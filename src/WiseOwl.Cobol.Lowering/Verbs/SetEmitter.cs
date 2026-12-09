@@ -434,21 +434,26 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         }
     }
 
+    /// <summary>⛔ THE ONLY DIFFERENCE BETWEEN THE TWO ARMS (kb/Work PB555), asked by the text below and by <see cref="SetNodes.TryConditions"/>. §2023:14.9.39.4 GR6 stores
+    /// "the literal in the VALUE clause … If more than one literal is specified in the VALUE clause, the conditional variable is set to the value of the FIRST literal that
+    /// appears in the VALUE clause"; GR7 stores "the literal in the FALSE phrase of the VALUE clause" (§2023:13.18.63.4 GR20's literal-4). Everything after it is the ONE store
+    /// both rules describe in the same words, so the FALSE arm inherits the figurative fill, the group-image splice and the category funnel without a second copy. The binder
+    /// has already refused a FALSE arm with no phrase (§2023:14.9.39.3 SR7, COBOL2049). ⛔ THE ARM IS THE GROUP'S, NOT THE STATEMENT'S (kb/Work PB450): §2023:14.9.39.2
+    /// Format 4's outer <c>…</c> repeats the whole <c>{ condition-name-1 } … TO { TRUE | FALSE }</c> unit, so one statement may store TRUE into one group and FALSE into the
+    /// next.</summary>
+    internal static string ConditionLiteral(Condition88 cond, bool toTrue) => toTrue ? cond.Values[0].Low : cond.FalseValue!;
+
+    /// <summary>Whether the conditional variable <paramref name="variable"/> is an ORDINARY (alphanumeric) group, which takes its value through the one group-image store: it
+    /// has neither a PICTURE nor an as-if one (<see cref="DataItem.OperandPic"/>, the ONE category reader, is null for exactly that shape). A bit or national group is not one:
+    /// its as-if value is boolean or national positions, which the store routes to <c>FromBits</c> or <c>FromNat</c>.</summary>
+    internal static bool TakesGroupImage(DataItem variable) => variable.OperandPic is null && variable.IsGroup;
+
     public void EmitSet(BoundSetConditions set)
     {
+        if (SetNodes.TryConditions(ctx, Data, set, out var nodes)) { WriteNodes(nodes); return; }
         foreach (var (parent, cond, toTrue) in set.Sets)
         {
-            // ⛔ THE ONLY DIFFERENCE BETWEEN THE TWO ARMS (kb/Work PB555). §2023:14.9.39.4 GR6 stores "the literal in
-            // the VALUE clause … If more than one literal is specified in the VALUE clause, the conditional
-            // variable is set to the value of the FIRST literal that appears in the VALUE clause"; GR7 stores
-            // "the literal in the FALSE phrase of the VALUE clause" — §2023:13.18.63.4 GR20's literal-4. Everything
-            // after this line is the ONE store both rules describe in the same words, so the FALSE arm inherits
-            // the figurative fill, the group-image splice and the category funnel without a second copy. The
-            // binder has already refused a FALSE arm with no phrase (§2023:14.9.39.3 SR7, COBOL2049).
-            // ⛔ THE ARM IS THE GROUP'S, NOT THE STATEMENT'S (kb/Work PB450): §2023:14.9.39.2 Format 4's outer `…`
-            // repeats the whole `{ condition-name-1 } … TO { TRUE | FALSE }` unit, so one statement may store
-            // TRUE into one group and FALSE into the next.
-            string low = toTrue ? cond.Values[0].Low : cond.FalseValue!;
+            string low = ConditionLiteral(cond, toTrue);
             // ⛔ THE ONE §2023:13.18.63 VALUE RECIPE — DataEmitter.ValueImageOf → ValueInitializer.InitializerFrom,
             // the SAME method that renders the conditional variable's OWN VALUE clause and the report section's
             // format-4 operand (kb/Work PB506). §2023:14.9.39.4 GR6 does not describe a store of its own: it says the
@@ -470,13 +475,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             // membership relation) already called this recipe's shared pieces, which is why a SET-then-IF
             // round-trip returned FALSE; both arms now read §2023:13.18.63's rules from the same code.</para>
             string rhs = Data.ValueImageOf(parent.Item, low);
-            // An ORDINARY (alphanumeric) group has neither a PICTURE nor an as-if one (DataItem.OperandPic, the
-            // ONE category reader, is null for exactly that shape); it is the receiver that takes its value
-            // through the group-image store below rather than as a record-struct assignment. The VALUE clause's
-            // own rule for that subject — §2023:13.18.63.3 SR4, "Alphanumeric literals in the VALUE clause of an
-            // alphanumeric group item shall not exceed the size of the group item" — is how InitializerFrom
-            // described it just now.
-            bool imageGroup = parent.Item.OperandPic is null && parent.Item.IsGroup;
+            // An ORDINARY (alphanumeric) group (TakesGroupImage) is the receiver that takes its value through the
+            // group-image store below rather than as a record-struct assignment. The VALUE clause's own rule for that
+            // subject — §2023:13.18.63.3 SR4, "Alphanumeric literals in the VALUE clause of an alphanumeric group item
+            // shall not exceed the size of the group item" — is how InitializerFrom described it just now.
+            bool imageGroup = TakesGroupImage(parent.Item);
             // ⛔ An ORDINARY group receiver takes the value through THE ONE GROUP-IMAGE STORE, not a bare
             // assignment: PlaceRenderer.Write's MemberPlace arm assigns the record struct, so handing it a string
             // is the CS0029 above. §2023:14.9.25.4 GR4 — a group receiver is "filled without consideration for the

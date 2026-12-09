@@ -22,7 +22,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// and a sender that is a numeric data item of the same kind, a fixed-point numeric literal, or a fill that sends a number (§2023:14.9.25.4 GR6d.3.b: a digit-only <c>ALL literal</c>
 /// or a figurative constant whose character is a digit; <c>MoveEmitter.FillNumber</c> decides it once for both paths), the figurative constant ZERO, or an alphanumeric or
 /// national literal or elementary item held in its own carrier, read as an unsigned integer (§2023:14.9.25.4 GR6d.3; kb/Work PB6886). Also GR6c's same-usage copy between two
-/// floating-point items held in their native carriers (<see cref="SameUsageFloat"/>). Every other numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886
+/// floating-point items held in their native carriers (<see cref="SameUsageFloat"/>), and a numeric-edited receiver edited by its fixed-point mask (<see cref="Edited"/>) from a
+/// fixed-point literal, ZERO or a native fixed-point item (kb/Work PB6886). Every other numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886
 /// states why for each shape: a refusal is the unconverted path and never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the stored value is evaluated into a
 /// local first, as <see cref="PlaceIdentification.SenderFirst"/> writes it, and otherwise the order is unobservable.</para>
@@ -38,6 +39,12 @@ internal static class NumericMove
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly MethodRef ParseWide = RuntimeRefs.Int128.Parse;
     private static readonly MethodRef FromAlphanumericSending = RuntimeRefs.CobolNum.FromAlphanumericSending;
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly MethodRef EditFormat = RuntimeRefs.CobolEdit.Format;
+
+    /// <summary>The positions of <c>CobolEdit.Format</c>'s <c>currency</c> and <c>edits</c> parameters (value, valueScale, picture, blankWhenZero, currency, commaMode, edits,
+    /// currencyString).</summary>
+    private const int EditCurrencyParameter = 4, EditRulesParameter = 6;
 
     /// <summary>The statement that stores <paramref name="sender"/> into <paramref name="target"/>, or false when the MOVE is not this class or a place has no tree.</summary>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
@@ -51,6 +58,13 @@ internal static class NumericMove
         {
             if (!tree.Places.TryRead(from, out var content) || content.Type is not PrimitiveType { Kind: var kind } || kind != floatCarrier.Kind) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, content, floatCarrier,
+                v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+            return statement is not null;
+        }
+        if (IsMaskEditedReceiver(target))
+        {
+            if (EditedSender(ctx, b, tree.Places, sender, target.Item) is not { } edited) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Edited(b, edited, target.Item), Text,
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
@@ -76,6 +90,44 @@ internal static class NumericMove
         && CarrierTypes.Of(target.Item.Carrier) is PrimitiveType { Kind: Primitive.Single or Primitive.Double } carrier
             ? (field.Place, carrier)
             : null;
+
+    /// <summary>A numeric-edited receiver edited by its fixed-point mask (<c>RuntimeApi.EditFormatFor</c>'s <c>CobolEdit.Format</c> arm): an elementary item held in its own string
+    /// field, not floating-point edited (<c>FormatFloatStore</c>), not LOCALE edited (<c>CobolLocaleEdit</c>), and with no PICTURE EDITING rules (their
+    /// <c>EditRule[]</c> argument has no node form yet, kb/Work PB6886).</summary>
+    private static bool IsMaskEditedReceiver(Place target) =>
+        target is MemberPlace or DynTablePlace
+        && target.Item is { IsGroup: false, StoreAsImage: false, IsDynamicLength: false, IsAnyLength: false,
+            Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false, LocaleEdit: null, EditMask: not null } pic }
+        && pic.EditingRules is null or { Count: 0 };
+
+    /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6), the scaled value <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s
+    /// numeric-edited arm: <see cref="Sent"/>'s value of a fixed-point numeric literal, the figurative constant ZERO, or a fixed-point numeric item held in its native carrier.
+    /// Null for every other sender: a fill that sends a number (the text's <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move),
+    /// a computed or floating-point value, an edited or image-stored item, and a place with no tree.</summary>
+    private static NumValue? EditedSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
+        sender is BoundNumericLiteral or BoundFigurative { Kind: 'Z' }
+            or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric }
+        && MoveEmitter.FillNumber(ctx, sender, target) is null
+            ? Sent(ctx, b, places, sender, target)
+            : null;
+
+    /// <summary>⛔ THE FIXED-POINT MASK EDIT OF A MOVE (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by, the receiving data item"):
+    /// <c>CobolEdit.Format</c> of the sender's unscaled value at its own scale, whose "further alignment, zero fill or truncation, and transfer of digits take place as described
+    /// in … 13.18.40" (§2023:14.6.8.2 GR5), with the receiver's editing configuration as the typed facts the text writes as <c>ArithmeticEmitter.BwzFlag</c> and
+    /// <c>EmitContext.EditCfg</c>: BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the item's currency string (§2023:12.3.7.4 GR13).
+    /// The currency symbol takes the parameter's default, as the text leaves it to C#.</summary>
+    private static EmitExpr Edited(EmitBuilder b, NumValue value, DataItem target)
+    {
+        var pic = target.Pic!;
+        var unscaled = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
+        return b.Call(EditFormat, null, unscaled, b.Constant(Int, value.Scale), b.Constant(Text, pic.EditMask!), b.Constant(Bool, target.BlankWhenZero),
+            DefaultOf(b, EditFormat, EditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma), b.Constant(EditFormat.ParameterTypes[EditRulesParameter], null),
+            b.Constant(Text, pic.CurrencyString));
+    }
+
+    /// <summary>The default the method <paramref name="method"/> declares for its parameter at <paramref name="position"/>, as a constant of that parameter's type.</summary>
+    private static EmitExpr DefaultOf(EmitBuilder b, MethodRef method, int position) =>
+        b.Constant(method.ParameterTypes[position], method.Defaults.Single(d => d.Position == position).Value);
 
     /// <summary>The carrier of a receiver of the class, or null (<see cref="NativeCarrier"/>).</summary>
     private static PrimitiveType? ReceiverCarrier(Place target) => target is MemberPlace or DynTablePlace ? NativeCarrier(target.Item) : null;

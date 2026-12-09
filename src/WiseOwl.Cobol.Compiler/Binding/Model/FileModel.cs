@@ -430,7 +430,7 @@ public sealed class FileModel
     /// <summary>Whether <paramref name="record"/> is one of this file's record description entries (<see cref="Records"/>), by
     /// reference identity. Read off the record's own <see cref="DataItem.RecordOfFile"/>, which <see cref="AddRecord"/> writes
     /// beside the list, so every record-to-file question asks one fact rather than scanning the list (kb/Work PB3212 review
-    /// R1-3). A subordinate item is no record and answers false; <see cref="RecordLayout.IsInRecordOfFile"/> asks it of the root.</summary>
+    /// R1-3). A subordinate item is no record and answers false; <see cref="FileKeyMatching.IsInRecordOfFile"/> asks it of the root.</summary>
     public bool HoldsRecord(DataItem record) => ReferenceEquals(record.RecordOfFile, this);
 
     /// <summary>The prefix of the run-unit cell names of an external file's record area (<see cref="ExternalAreaName"/>), which no
@@ -513,9 +513,9 @@ public sealed class FileModel
     /// this file (§1985:IX.2.7.3 SR2, §1985:IX.2.5.3 SR2; §2023:12.4.5.12.3 SR2, §2023:12.4.5.6.3 SR2), and so do the implicit keys
     /// of the other record descriptions (GR4) and START's generic keys (SR6 b) 1. "within a record of the file"): an operand
     /// outside the file's records can never be the refused key, its fault is its own, and it is judged as if no clause were
-    /// refused. One predicate, <see cref="RecordLayout.IsInRecordOfFile"/>, the one those rules are stated on.</summary>
+    /// refused. One predicate, <see cref="FileKeyMatching.IsInRecordOfFile"/>, the one those rules are stated on.</summary>
     public bool CouldBeRefusedRecordKey(DataItem? operand) =>
-        (PrimeKeyClauseRefused || AlternateKeyNames.Any(a => a.ClauseRefused)) && RecordLayout.IsInRecordOfFile(this, operand);
+        (PrimeKeyClauseRefused || AlternateKeyNames.Any(a => a.ClauseRefused)) && FileKeyMatching.IsInRecordOfFile(this, operand);
 
     /// <summary>The source position of the RECORD KEY clause's data-name-1 — where §2023:12.4.5.12.3's syntax rules
     /// report, since they are screened post-build (the operand resolves only once the data forest is indexed).</summary>
@@ -795,7 +795,7 @@ public sealed class FileModel
     /// different paragraph, so this fact is NOT knowable while a SELECT is being bound).
     /// <para>⛔ It is also THE FACT THAT THE FILE IS UNDER COMMIT CONTROL AT RUN TIME, for every organization §2023:9.1.18.2
     /// admits (kb/Work PB3340): §2023:14.6.13.1.3 GR8's emission (<c>SequentialIoEmitter.Item8Applies</c>), its
-    /// EC-FLOW-ROLLBACK declaration (<c>EcBinder.NodeKindRaises</c>) and the syntax rules that key on subject-hood
+    /// EC-FLOW-ROLLBACK declaration (<c>StatementRaiseDeclarations.NodeKindRaises</c>) and the syntax rules that key on subject-hood
     /// (§2023:14.9.27.3 SR8's leading conjunct, read at <c>StatementValidation.CheckOpenSharingAllOther</c>; kb/Work PB319)
     /// read it.</para></summary>
     public bool SubjectToApplyCommit { get; set; }
