@@ -90,17 +90,35 @@ def case_05_a_unit_maps_to_its_rows_only_when_the_reference_and_its_words_agree(
                  (mapped["disposition"], mapped["rows"]), ("rows", ["1985-GR-VI.5.12.4-2"]))
     keyed = T.map_unit(catalog, "SIGN-TEST-F1-1", [4], "SIGN", "VI-42 5.12.4 GR2")
     expect.equal("a format-keyed name keeps its format", keyed.get("format"), 1)
-    fmt = T.map_unit(catalog, "MPY-TEST-F1-1", [4], "MULTIPLY BY", "VI-107 6.20.4 GR1")
-    expect.equal("a format-keyed name adds the statement's FMT row", fmt["rows"], ["1985-GR-VI.6.20.4-1", "1985-FMT-VI.6.20.2"])
+    fmt = T.map_unit(catalog, "MPY-TEST-F1-1", [4], "MULTIPLY BY", "VI-106 6.19.4 GR1")
+    expect.equal("a format-keyed name adds the statement's FMT row, at the held text's number",
+                 fmt["rows"], ["1985-GR-VI.6.20.4-1", "1985-FMT-VI.6.20.2"])
     section_only = T.map_unit(catalog, "SIGN-TEST-2", [4], "SIGN", "VI-42 5.12.4")
     expect.equal("a section with no rule named is ambiguous: every row of it is a candidate",
                  (section_only["disposition"], section_only["resolution"], section_only["literal"]),
                  ("open", "ambiguous", ["1985-GR-VI.5.12.4-1", "1985-GR-VI.5.12.4-2"]))
 
 
-def case_06_numbering_one_section_short_is_never_believed_but_offers_the_section_the_words_name(expect):
+def case_06_nists_numbering_of_the_nucleus_statements_is_carried_to_the_held_texts(expect):
+    def section(ref):
+        return [T.held(c).locator for c in T.parse_reference(ref)]
+    expect.equal("NIST's 6.12 (EVALUATE, no ENTER before it) is the held 6.13, its rules kept",
+                 [(T.held(c).locator, T.held(c).rules, T.held(c).page) for c in T.parse_reference("VI-87 6.12.4 GR2")],
+                 [("VI.6.13.4", [2], 87)])
+    expect.equal("a section below ENTER keeps its number", section("VI-81 6.11.4 GR1"), ["VI.6.11.4"])
+    expect.equal("a whole section and a two-digit one move", section("VI-140 6.26 VI-95 6.17.3/4"),
+                 ["VI.6.27", "VI.6.18.3", "VI.6.18.4"])
+    expect.equal("another chapter's section 6 and chapter VI's section 5 keep theirs",
+                 section("IV-41 6.14.2 VI-42 5.12.4"), ["IV.6.14.2", "VI.5.12.4"])
+    expect.equal("a page alone has no section to move", section("VI-31"), [None])
     unit = T.map_unit(_catalog(), "MPY-TEST-F1-1", [4], "MULTIPLY BY", "VI-106 6.19.4 GR1")
-    expect.equal("the literal reference names MOVE: a word of the unit does not agree, so the unit stays open",
+    expect.equal("NIST's MULTIPLY 6.19.4 resolves to the held MULTIPLY, whose subject names the unit: mapped",
+                 (unit["disposition"], unit["rows"]), ("rows", ["1985-GR-VI.6.20.4-1", "1985-FMT-VI.6.20.2"]))
+
+
+def case_06b_a_held_section_the_words_do_not_name_is_never_believed_but_offers_the_section_they_name(expect):
+    unit = T.map_unit(_catalog(), "MPY-TEST-F1-1", [4], "MULTIPLY BY", "VI-106 6.18.4 GR1")
+    expect.equal("NIST's 6.18.4 is the held MOVE: a word of the unit does not agree, so the unit stays open",
                  (unit["disposition"], unit["resolution"], unit["literal"], unit["literal-agrees"]),
                  ("open", "ambiguous", ["1985-GR-VI.6.19.4-1"], False))
     expect.equal("MULTIPLY is the one section of the chapter whose subject names the unit: its rule 1 is offered",
