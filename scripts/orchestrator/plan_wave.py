@@ -269,6 +269,9 @@ class PlanState:
     # {branch: why}: the branches another account owns, or whose owner cannot be read (prune_worktrees.foreign_rows,
     # kb/Work PB6759): each account finishes its own, so no finisher is planned over one (kb/Work PB6059)
     foreign: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    # {note: its OWN claim}, read before any packing united it with others (kb/Work PB6971 review R1-1): the claim the
+    # partition guard asks of each parked note; None reads it from the clusters as given (the campaign lane packs none)
+    own_claims: Mapping[str, Claim] | None = None
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -303,6 +306,8 @@ class PlanState:
         self.open_ids = {n["id"] for c in every for n in c["notes"] if n["id"] in self.notes}
         self.note_file = {n["id"]: c["file"] for c in every for n in c["notes"]}
         self.note_claim = {n["id"]: cluster_claim(c) for c in every for n in c["notes"]}
+        if self.own_claims is None:
+            self.own_claims = dict(self.note_claim)
 
     def notes_group(self, kind: str, ids: list[str], **kw: Any) -> Group:
         """A group of these notes on the first one's primary file, its claim the union of their clusters' claims."""
@@ -774,7 +779,7 @@ def plan_partition(s: PlanState) -> None:
                 # claims, so a note of it whose own claim no running work holds was grouped with a held note by a file:
                 # refuse the plan rather than park it (the file-level hold, back through grouping for the fourth time)
                 if not g.continues and (free := [i for i in g.notes
-                                                 if not any(hold(s.note_claim.get(i, Claim()), x.claim) for x in held_by.values())]):
+                                                 if not any(hold(s.own_claims.get(i, Claim()), x.claim) for x in held_by.values())]):
                     raise SystemExit(f"⛔ plan_wave: group {g.notes[0]}… would park {', '.join(free)}, whose own claims share "
                                      f"no member with the running work that holds it ({'; '.join(h for _, h in hits)}): a "
                                      f"grouping step joined them by a file (kb/Work PB6971); fix that step, never park them")
@@ -987,7 +992,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          abandoned: set[str] | None = None, tiers: dict[str, int | None] | None = None,
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
-         lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None) -> dict[str, Any]:
+         lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None,
+         own_claims: Mapping[str, Claim] | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes, kb/Work PB4951).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1050,7 +1056,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, frozenset(lane_findings), dict(foreign or {}))
+                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), own_claims)
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1279,6 +1285,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     busy = classify_inflight(raw, meta, reports, states, unlanded)
     if not a.no_branches:   # the units each worktree's and branch's actual diff touches in a shared file (PB3670)
         inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.git, REPO)
+    # each note's OWN claim, before packing unites it with others: the partition guard's (PB6971 review R1-1)
+    own_claims = {n["id"]: cluster_claim(c) for c in clusters + half_clusters for n in c["notes"]}
     if not a.cluster:   # the fix lane (the campaign lane builds its own groups): pack what running work does not hold
         clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"],
                                 held=lambda c: any(x.finished is None and hold(c, x.claim) for x in busy.values()))
@@ -1288,7 +1296,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             lane_findings=lane_findings, foreign=foreign)
+             lane_findings=lane_findings, foreign=foreign, own_claims=own_claims)
     waiting.update(p["waiting"])
     if a.drain:
         campaign += " — DRAIN (finishers of started work only)"
