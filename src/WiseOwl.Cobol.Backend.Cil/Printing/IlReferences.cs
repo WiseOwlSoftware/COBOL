@@ -207,7 +207,8 @@ internal sealed partial class IlReferences
     private static string MemberKey(EmitType declaring, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
     {
         var text = new StringBuilder(isStatic ? "static " : "instance ");
-        text.Append(TypeKey(declaring)).Append("::").Append(name);
+        // a member of a primitive type (string.Concat, int.ToString) is declared by the base library's class, whose name the signature grammar's short form (string, i4) is not
+        text.Append(declaring is PrimitiveType p ? "[System.Runtime]System." + p.Kind : TypeKey(declaring)).Append("::").Append(name);
         if (arity > 0) text.Append('`').Append(arity);
         text.Append('(').Append(ParametersKey(parameters)).Append(')').Append(TypeKey(returns));
         return text.ToString();
