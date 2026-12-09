@@ -27,8 +27,9 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // INTERNAL (not private): an INVOKE BY CONTENT conversion composes the FORMAL's value/image at
         // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
         // generated file (the OO slice-2 review's cross-class-profile rule).
+        // Each profile and root field is a member node (kb/Work PB6939) of its item's data family, the family its initializer was built under.
         foreach (var item in ProfiledItems(ctx.Data))
-            w.Line($"internal static readonly NumProfile {item.ProfileName} = {EmitHole.Text(NumProfileTree.Of(item.Pic!, ctx.SignEncoding))};");
+            w.Member(Field(item.ProfileName, RuntimeRefs.Types.NumProfile, NumProfileTree.Of(item.Pic!, ctx.SignEncoding), isStatic: true, isReadOnly: true, Visibility.Internal));
         // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
         // a fresh instance IS the §2023:14.6.2.3.2 initial state; the registry's cached singleton IS last-used state.
         // EXCEPT the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is STATIC data
@@ -43,16 +44,42 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(idx.Cell))
                 // A RECURSIVE unit's WS table cell rides its table's static storage (RouteStaticUnitStorage —
                 // a last-used table with per-activation indexes would silently lose SET positions).
-                w.Line($"private {(ctx.Data.StorageTier.StaticIndexCells.Contains(idx.Cell) ? "static " : "")}long {idx.Cell} = 1;   // INDEX-NAME {idx.Name}");
+                w.Member(IndexCell(idx));
         // (A METHOD's table cells are never here: a method owns no WORKING-STORAGE, §2023:13.5.3 SR1, and its LOCAL/LINKAGE
         // table cells are per-activation method locals, emitted in OoEmitMethod.)
         foreach (var f in phys.RootPhysicals())
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(f.Name))
                 // A static-channel root is a STATIC field: a RECURSIVE unit's WS (§2023:13.5.4 GR1 — see
                 // RouteStaticUnitStorage).
-                w.Line($"private {(ctx.Data.StorageTier.StaticRootFields.Contains(f.Name) ? "static " : "")}{f.Type} {f.Name} = {EmitHole.Text(fields.InitOf(f))};   // {f.Comment}");
+                w.Member(Field(f.Name, FieldType(f), fields.InitOf(f), ctx.Data.StorageTier.StaticRootFields.Contains(f.Name), isReadOnly: false, Visibility.Private, f.Comment));
         if (ctx.Data.EmitsStaticReset) EmitStaticReset(w);
     }
+
+    /// <summary>A field of the program's data, stamped with the family that built its initializer, the item's own data family, and its end-of-line comment (kb/Work PB6939).</summary>
+    private static FieldDecl Field(string name, EmitType type, EmitExpr initializer, bool isStatic, bool isReadOnly, Visibility visibility, string? comment = null)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(initializer.Origin);
+        // an object reference held as possibly null (StorageTypes.ElementTreeType) is a nullable declaration of its class: the annotation stands on the
+        // declaration, and inside a type only as a type argument (rule D10)
+        var (declared, nullability) = type is NullableType { Inner: var reference } ? (reference, Nullability.Nullable) : (type, Nullability.Oblivious);
+        var field = b.Stamp(new FieldDecl(name, declared, nullability, isStatic, isReadOnly, visibility, [], initializer));
+        return comment is null ? field : field with { Comments = [b.Stamp(new Comment(comment, CommentPlacement.EndOfLine))] };
+    }
+
+    /// <summary>The cell of an INDEXED BY index-name: a <c>long</c> occurrence number, 1 when the program's storage is created, of the tables family (kb/Work PB6939).</summary>
+    private FieldDecl IndexCell(IndexDeclaration idx)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Tables);
+        return Field(idx.Cell, new PrimitiveType(Primitive.Int64), b.Constant(new PrimitiveType(Primitive.Int64), 1L), ctx.Data.StorageTier.StaticIndexCells.Contains(idx.Cell),
+            isReadOnly: false, Visibility.Private, $"INDEX-NAME {idx.Name}");
+    }
+
+    /// <summary>The tree type of a root field (the node twin of <see cref="PhysicalModel.Physical.Type"/>): a Tier-B class backing and a stored implicit filler are strings, any other field its
+    /// item's field type (<see cref="StorageTypes.FieldTreeType"/>).</summary>
+    private static EmitType FieldType(PhysicalModel.Physical f) =>
+        f.Source is null || f.Source.Class is { Tier: RedefinesTier.StringCanonical } ? new PrimitiveType(Primitive.String) : f.Source.FieldTreeType();
 
     /// <summary>Emit the <c>__ResetStatics</c> of a unit with STATIC data — a RECURSIVE program or a function
     /// (static working-storage, §2023:13.5.4 GR1) — the
@@ -147,6 +174,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // storage, and PlaceRenderer never calls them for a view (a RedefViewPlace's Read is its window).
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return;
         foreach (var child in item.Children) EmitStructTypeDecls(child, w);   // nested types first (any order is fine)
+        w.DeclareTextRecord(item.StructName);
         using (w.Block($"private record struct {item.StructName}"))
         {
             foreach (var f in phys.PhysicalChildrenOf(item))

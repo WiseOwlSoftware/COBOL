@@ -92,9 +92,10 @@ internal sealed class ProgramClassEmitter
 
         var b = _owner.Current.Ctx.Tree!.Builder;
         using var shell = b.Family(EmitFamily.ProgramShell);
-        // The members in declaration order (kb/Work PB6902): the shell's own fields are nodes, and each run of members an emitter still writes as text is recorded in place
-        // between them (a class-body door), so the class is written in the order it always was.
-        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        // The members in declaration order (kb/Work PB6902, PB6939): ONE run of members holds the class body, each member node written into it where it stands
+        // (CodeWriter.Member) and each stretch an emitter still writes as text recorded in place between them (a class-body door), so the class is written in the
+        // order it always was and a blank line before a member is that member's trivia.
+        var run = w.OpenMembers();
         FieldDecl Field(string name, EmitType type, bool isStatic = false, bool isReadOnly = false) =>
             b.Stamp(new FieldDecl(name, type, type is ModuleType ? Nullability.NotNull : Nullability.Oblivious, isStatic, isReadOnly, Visibility.Private, []));
         var flag = new PrimitiveType(Primitive.Boolean);
@@ -104,24 +105,23 @@ internal sealed class ProgramClassEmitter
         if (unit.Parent is { } container)
         {
             var outer = new ModuleType(QualifiedClassName(container));
-            members.Add(Field("__outer", outer, isReadOnly: true));
+            w.Member(Field("__outer", outer, isReadOnly: true));
             // its constructor, which stores the instance (the registrar's factory passes it)
             var instance = b.Stamp(new ParameterDecl("__o", outer, Nullability.NotNull, null));
-            members.Add(b.Stamp(new ConstructorDecl([instance], Visibility.Public, b.Block(
+            w.Member(b.Stamp(new ConstructorDecl([instance], Visibility.Public, b.Block(
                 b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false)), b.Load(b.ParamAt(0, "__o", outer))))))));
         }
         // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
-        members.Add(Field("__asCalled", flag));
+        w.Member(Field("__asCalled", flag));
         // The guard's storage duration IS the connector's scope (kb/Work PB168): §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
         // enters the INITIAL state (for a non-INITIAL unit's static data that is cases 1 to 3), and §2023:14.6.2.3.3 keeps them LAST-USED otherwise. A RECURSIVE unit's
         // fresh per-activation instances therefore share ONE registration (static; __ResetStatics returns it to false on the initial-state cases), while an INITIAL
         // or canceled unit re-registers per fresh instance.
-        if (data.Files.Declared.Count > 0) members.Add(Field("__filesRegistered", flag, isStatic: data.UnitStaticWs));
+        if (data.Files.Declared.Count > 0) w.Member(Field("__filesRegistered", flag, isStatic: data.UnitStaticWs));
         // The report ENGINES are per-INSTANCE objects with their own per-INSTANCE guard (the PB168 review fleet caught them riding the sometimes static registration
         // guard: a RECURSIVE unit's second activation skipped the block and NRE'd on a null __RPT_n). One guard per scope.
-        if (data.Reports.Declared.Count > 0) members.Add(Field("__reportsConstructed", flag));
+        if (data.Reports.Declared.Count > 0) w.Member(Field("__reportsConstructed", flag));
 
-        var run = w.OpenMembers();
         // The OBJECT-COMPUTER members — __COLLATE / __COLLATE_NAT / the __CLASSIFY field — from the ONE helper the OO
         // emitter shares (kb/Work PB111: a CLASS-ID with either clause used to be a CS0103 on its emitted methods).
         ObjectComputerEmit.EmitMembers(data, w, classificationField: true);
@@ -201,11 +201,7 @@ internal sealed class ProgramClassEmitter
                 + $"// LINKAGE formal #{f.Position + 1} — the caller-storage carrier (ISO §2023:13.7.1; design D1)");
             // the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8; kb/Work PB2089)
             if (f.KeepsArgumentArea)
-            {
-                members.Add(run.Close());
-                members.Add(b.Stamp(new FieldDecl(f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, Nullability.Nullable, false, false, Visibility.Private, [])));
-                run = w.OpenMembers();
-            }
+                w.Member(b.Stamp(new FieldDecl(f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, Nullability.Nullable, false, false, Visibility.Private, [])));
             // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
             // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
             if (f.Item.OmittedGuard is { } og)
@@ -214,7 +210,7 @@ internal sealed class ProgramClassEmitter
         }
         w.Line();
 
-        _formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w);
+        w.Member(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, w, self, ActivateBody(unit)));
         // ⛔ THE MAIN-PROGRAM ENTRY BINDS NO FORMAL (ISO §2023:13.7.4 GR3 and GR5; docs/CONFORMANCE.md DOC-A.1-116; kb/Work
         // PB2671): an AREA formal no earlier Call laid over an argument still holds its class's never-set NULL
         // data-address pointer, so it takes the same category-default cell an omitted argument gives it
@@ -223,7 +219,6 @@ internal sealed class ProgramClassEmitter
         // EC-DATA-PTR-NULL. A pointer an earlier Call set is kept: the formal still refers to what it bound.
         var unboundAreas = formals.Where(x => x.Formal.IsArea).Select(x => x.Formal).ToList();
         bool describes = OoEmitter.WantsExternalDescribes(data);
-        members.Add(run.Close());
         var activate = ImmutableArray.CreateBuilder<EmitStmt>();
         if (unboundAreas.Count > 0)
         {
@@ -240,8 +235,7 @@ internal sealed class ProgramClassEmitter
         // it from the activation BOUNDARY, which calls DescribeExternals() before Call() (§2023:14.9.4.4 GR3e precedes GR3g; kb/Work PB233).
         if (describes) activate.Add(b.Do(b.Call(new MethodRef(self, "DescribeExternals", [], VoidType, false, 0), b.Load(b.ThisAt(self)))));
         activate.Add(b.Do(b.Call(ActivateBody(unit), b.Load(b.ThisAt(self)))));
-        members.Add(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(activate.ToImmutable()), [], program)));
-        run = w.OpenMembers();
+        w.Member(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(activate.ToImmutable()), [], program)));
         if (describes)
             _oo.EmitExternalDescribes(data, unit.RegistryKey, "public void DescribeExternals()", $"{data.UnitChecking.ExternalCheckMask}", w);
         // The INSTANCE-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
@@ -251,7 +245,6 @@ internal sealed class ProgramClassEmitter
         var instanceCells = data.CellFieldsOf(CellLifetime.Instance).ToList();
         if (instanceCells.Count > 0 || _owner.Current.Transactions.NeedsEndStorage)
         {
-            members.Add(run.Close());
             var storageEnd = RuntimeRefs.Types.StorageEnd;
             var why = b.Load(b.ParamAt(0, "__why", storageEnd));
             var end = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -261,16 +254,14 @@ internal sealed class ProgramClassEmitter
             var retire = w.OpenStatements();
             _owner.Current.Transactions.EmitRetire(w);
             if (retire.Close() is { Recording.IsEmpty: false } retired) end.Add(retired);
-            members.Add(b.Stamp(new MethodDecl("EndStorage", [b.Stamp(new ParameterDecl("__why", storageEnd, Nullability.Oblivious, null))], VoidType, Nullability.Oblivious,
+            w.Member(b.Stamp(new MethodDecl("EndStorage", [b.Stamp(new ParameterDecl("__why", storageEnd, Nullability.Oblivious, null))], VoidType, Nullability.Oblivious,
                 false, Visibility.Public, b.Block(end.ToImmutable()), [])));
-            run = w.OpenMembers();
         }
         _owner.Current.Transactions.EmitMembers(w);
         _owner.Current.Communication.EmitMembers(w);
         // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
         // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
         // through SequentialIoEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
-        members.Add(run.Close());
         var closes = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in data.Files.Declared)
             // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
@@ -283,8 +274,7 @@ internal sealed class ProgramClassEmitter
                 _owner.Current.SeqIo.EmitImplicitClose(file);
                 closes.Add(close.Close());
             }
-        members.Add(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));
-        run = w.OpenMembers();
+        w.Member(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));
         // §2023:14.6.13.1.4 #3 for a condition raised at a RUNTIME site: the ABI face of this unit's Format-3
         // selection, so the raise site — which has no statement-level node to hang a dispatch on — reaches
         // the declaratives of the ACTIVATION that is executing (kb/Work PB367b; the activation boundary in
@@ -298,30 +288,26 @@ internal sealed class ProgramClassEmitter
         // boundary installs this for the activation; a later edition emits nothing and raises EC-ARGUMENT-FUNCTION.
         if (unit.IsCobol85Element)
         {
-            members.Add(run.Close());
-            members.Add(b.Stamp(new PropertyDecl("IsCobol85", flag, Nullability.Oblivious, false, Visibility.Private,
+            w.Member(b.Stamp(new PropertyDecl("IsCobol85", flag, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Constant(flag, true))), program)));
-            run = w.OpenMembers();
         }
         if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
         {
-            members.Add(run.Close());
-            members.Add(EmitRunGlobalUse(unit, b));
-            run = w.OpenMembers();
+            w.Member(EmitRunGlobalUse(unit, b));
         }
         // The Format-2 half of §2023:14.9.49.4 GR4 (kb/Work PB369): per visible report, the selector its GENERATE
         // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
         _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit, w);
         w.Line();
-        members.Add(run.Close());
 
         // the dispatcher's declarations (kb/Work PB6906); a program with no paragraph has nothing to dispatch: its activation is an empty method
-        if (unit.Bound.Paragraphs.Count > 0) members.AddRange(_owner.Current.Dispatch.EmitDispatcher(unit.Bound, w));
-        else members.Add(b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), [])));
+        if (unit.Bound.Paragraphs.Count > 0)
+            foreach (var member in _owner.Current.Dispatch.EmitDispatcher(unit.Bound, w)) w.Member(member);
+        else w.Member(b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), [])));
 
         // the contained programs, each beginning its own unit, so after this class's members are recorded
-        foreach (var child in unit.Children) members.Add(EmitProgramClass(child, w));
-        return b.Stamp(new TypeDecl(unit.ClassName, TypeDeclKind.SealedClass, Visibility.Internal, [program], members.ToImmutable(), []));
+        foreach (var child in unit.Children) w.Member(EmitProgramClass(child, w));
+        return b.Stamp(new TypeDecl(unit.ClassName, TypeDeclKind.SealedClass, Visibility.Internal, [program], run.Close(), []));
     }
 
     private static readonly EmitType VoidType = new PrimitiveType(Primitive.Void);

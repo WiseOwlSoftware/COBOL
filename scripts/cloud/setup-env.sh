@@ -54,10 +54,10 @@ trap 'rm -rf "$WORK"' EXIT
 #    is cloned, so it cannot read toolchain.env or call scripts/install-tool.sh: the two blocks between the markers are
 #    copies of theirs, and toolchain.py's and toolchain_audit.py's self-tests keep each one identical. ──────────
 # >>> toolchain (kept byte-identical in toolchain.env and scripts/cloud/setup-env.sh)
-DOTNET_SDK_VERSION=11.0.100
+DOTNET_SDK_VERSION=11.0.101
 PYTHON_VERSION=3.15.2
 JDK_VERSION=27.0.1
-PWSH_VERSION=7.7.0
+PWSH_VERSION=7.7.1
 GIT_LINUX_VERSION=2.56.1
 GIT_WINDOWS_VERSION=2.56.1
 GH_VERSION=2.106.1

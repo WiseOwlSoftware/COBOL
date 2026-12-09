@@ -136,27 +136,41 @@ def case_10_what_a_row_owes_is_its_kinds_and_its_row_fields(expect):
     """§6.1, kb/Work PB4688: the flagged test of an SR row needs both of its row fields; an older catalog's rows have none."""
     def row(kind, **fields):
         return {"rule-id": "R", "kind": kind, **fields}
-    expect.equal("GR, RV and AR owe an accepted test", [T.owed(row(k)) for k in ("GR", "RV", "AR")], [("accepted",)] * 3)
+    expect.equal("GR, RV and AR owe an accepted test", [T.owed(row(k), "2023") for k in ("GR", "RV", "AR")], [("accepted",)] * 3)
     expect.equal("an SR that restricts and is a syntax rule owes a flagged test too",
-                 T.owed(row("SR", restricts="yes", **{"identified-as": "syntax-rule"})), ("accepted", "flagged"))
+                 T.owed(row("SR", restricts="yes", **{"identified-as": "syntax-rule"}), "2023"), ("accepted", "flagged"))
     expect.equal("an SR that restricts but is no syntax rule owes the accepted test alone",
-                 T.owed(row("SR", restricts="yes", **{"identified-as": "other"})), ("accepted",))
+                 T.owed(row("SR", restricts="yes", **{"identified-as": "other"}), "2023"), ("accepted",))
     expect.equal("an SR that does not restrict owes the accepted test alone",
-                 T.owed(row("SR", restricts="no", **{"identified-as": "syntax-rule"})), ("accepted",))
-    expect.equal("an SR of an older catalog has no row fields: the accepted test alone", T.owed(row("SR")), ("accepted",))
+                 T.owed(row("SR", restricts="no", **{"identified-as": "syntax-rule"}), "2023"), ("accepted",))
+    expect.equal("an SR of an older catalog has no row fields: the accepted test alone", T.owed(row("SR"), "85"), ("accepted",))
     expect.equal("an FMT row of the newest catalog owes both polarities and its points",
-                 T.owed(row("FMT", restricts="yes")), ("accepted", "flagged", "points"))
-    expect.equal("an FMT row of an older catalog owes the accepted test and its points", T.owed(row("FMT")), ("accepted", "points"))
+                 T.owed(row("FMT", restricts="yes"), "2023"), ("accepted", "flagged", "points"))
+    expect.equal("an FMT row of an older catalog owes the accepted test and its points", T.owed(row("FMT"), "85"),
+                 ("accepted", "points"))
     expect.equal("a DOC row owes a test per value it enumerates",
-                 T.owed(row("DOC", enumerates="fixed,variable")), ("value:fixed", "value:variable"))
-    expect.equal("a DOC row that enumerates none owes its determination", T.owed(row("DOC", enumerates="none")), ("determination",))
+                 T.owed(row("DOC", enumerates="fixed,variable"), "2023"), ("value:fixed", "value:variable"))
+    expect.equal("a DOC row that enumerates none owes its determination", T.owed(row("DOC", enumerates="none"), "2023"),
+                 ("determination",))
     try:
-        T.owed(row("XX"))
+        T.owed(row("XX"), "2023")
         expect("a kind with no obligation is refused", False, "no error")
     except ValueError:
         expect("a kind with no obligation is refused", True)
     got = _classify([_row("R-fmt", "FMT")], [])
     expect.equal("classify carries what the row owes", got["R-fmt"].owes, ("accepted", "points"))
+
+
+def case_11_an_argument_rule_that_sets_an_exception_owes_a_test_observing_it_from_2002(expect):
+    """§6.1, kb/Work PB6925: EC-ARGUMENT-FUNCTION exists from 2002 (§2002:15.2), so the 85 row owes its accepted test alone."""
+    sets = {"rule-id": "AR-1", "kind": "AR", "sets-exception": "yes", "sets-exception-by": "shall be greater than zero"}
+    for edition in ("2002", "2014", "2023"):
+        expect.equal(f"at {edition}", T.owed(sets, edition), ("accepted", "exception"))
+    expect.equal("at 85, no exception condition exists to observe", T.owed(sets, "85"), ("accepted",))
+    expect.equal("an AR row that sets none owes the accepted test alone",
+                 T.owed({"rule-id": "AR-2", "kind": "AR", "sets-exception": "no"}, "2023"), ("accepted",))
+    got = _classify([_row("R-ar", "AR") | {"sets-exception": "yes"}], [])
+    expect.equal("classify owes at the edition it counts (85)", got["R-ar"].owes, ("accepted",))
 
 
 if __name__ == "__main__":

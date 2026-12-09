@@ -123,7 +123,8 @@
         "WiseOwl.Cobol.Backend.Cil.Catalog",
         "WiseOwl.Cobol.Backend.Cil.Families",
         "WiseOwl.Cobol.Backend.Cil.Lowering",
-        "WiseOwl.Cobol.Backend.Cil.Model"
+        "WiseOwl.Cobol.Backend.Cil.Model",
+        "WiseOwl.Cobol.Backend.Cil.Printing"
       ]
     },
     {

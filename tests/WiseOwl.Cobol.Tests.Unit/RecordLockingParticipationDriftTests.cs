@@ -228,7 +228,7 @@ public sealed class RecordLockingParticipationDriftTests
         var reg35 = new FileRegistry();
         RegisterSequential(reg35, "F", absent, framing);
         Assert.Equal("35", OpenAs(reg35, "F", c, FileOpenMode.Extend));
-        Assert.False(Connector(reg35, "F").IsOpen);
+        Assert.False(Connector(reg35, "F").Modes.IsOpen);
         FileHarness.TryDelete(absent);
 
         // '61': a sibling holds the file NO OTHER (Table 19 refuses every opener); a RETRY phrase that exhausts
@@ -243,7 +243,7 @@ public sealed class RecordLockingParticipationDriftTests
             reg.OpenStatic("G", FileOpenMode.IO);   // the implementor default of I-O is NO OTHER
             Assert.Equal("00", reg.Status("G"));
             Assert.Equal("61", OpenAs(reg, "F", c, FileOpenMode.Extend));
-            Assert.False(Connector(reg, "F").IsOpen);
+            Assert.False(Connector(reg, "F").Modes.IsOpen);
             Open(reg, "F", FileOpenMode.Extend, c.PhraseSharing, FileRetryKind.Times, 2);
             Assert.Equal("61", reg.Status("F"));
             reg.Close("G");

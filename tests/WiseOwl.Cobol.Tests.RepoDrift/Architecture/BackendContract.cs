@@ -123,6 +123,9 @@ internal static class BackendContract
             "Model.CsNameScope.RecordStructReserved",
             "Model.CsNames.Allocate()", "Model.CsNames.DeriveImportedTypeNames()", "Model.CsNames.SimpleName()", "Model.CsNames.CSharpNamespace()",
             "Model.CsNames.CSharpReservedKeywords", "Model.CsNames.HostEntryMembers", "Model.CsNames.ImportedNamespaces",
+            // the CLR namespaces a module imports, by name (ModuleDecl.Imports, kb/Work PB6939): metadata names, which each back end spells
+            "Model.CsNames.SystemNamespace", "Model.CsNames.RuntimeNamespace", "Model.CsNames.RuntimeIoNamespace",
+            "Model.CsNames.RuntimeExceptionsNamespace", "Model.CsNames.RuntimeGlobalizationNamespace",
             "Model.CsNames.ImportedTypeNames", "Model.CsNames.ProgramClassMembers", "Model.CsNames.RecordStructMembers",
             "Model.DataItem.Sanitize()", "Model.DataItem.IdentifierCharacters()", "Model.DataItem.WordIdentifier()",
             // the synthesized CLR names of the OO model (NamingConvention, the one naming of every compiler-made member and
@@ -138,6 +141,8 @@ internal static class BackendContract
             "Model.NamingConvention.InstanceFileKeyName()", "Model.NamingConvention.InstanceFileKeyPrefix",
             "Model.NamingConvention.SetAccessorName()", "Model.NamingConvention.SumCounterName()",
             "Model.NamingConvention.SumCounterPrefix", "Model.OoClassSymbol.FactoryOrInstanceClrNames",
+            // every type an object reference to a class may be typed by, its interfaces when it is carried (kb/Work PB6939, PB6947)
+            "Model.OoClassSymbol.ReferenceClrNames",
             // the class interfaces and copies of multiple class inheritance (kb/Work PB5580): allocated CLR names of one family
             "Model.NamingConvention.ClassInterfaceName()", "Model.NamingConvention.ClassInterfacePrefix",
             "Model.NamingConvention.FactoryInterfaceName()", "Model.NamingConvention.FactoryInterfacePrefix",

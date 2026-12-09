@@ -66,21 +66,25 @@ OBLIGATION = {
     "DOC": "a test per value the row enumerates, otherwise the determination docs/CONFORMANCE.md carries",
 }
 NON_SUPPORT = "DOCUMENTED-NON-SUPPORT"
+#: The editions with no EC-ARGUMENT-FUNCTION: an argument rule's violation sets it from 2002 (§2002:15.2, §2023:15.3);
+#: the 1985 standard, with its 1989 intrinsic-function amendment, leaves the result undefined, so no test observes it.
+NO_ARGUMENT_EXCEPTION = frozenset({"85"})
 
 
-def owed(row: dict[str, Any]) -> tuple[str, ...]:
-    """What a row owes (§6.1), from its kind and, on a 2023 row, its row fields (kb/Work PB4688):
+def owed(row: dict[str, Any], edition: str) -> tuple[str, ...]:
+    """What a row owes at `edition` (§6.1), from its kind and, on a 2023 row, its row fields (kb/Work PB4688, PB6925):
 
         accepted      a test that accepts at the edition and whose output shows the rule's effect (GR, RV, AR, SR, FMT)
         flagged       a test the edition refuses: an FMT row, and an SR row with `restricts: yes` `identified-as: syntax-rule`
         points        every coverage point of an FMT row (`coverage.py`; the points are PB6050's)
         value:<v>     a test per value a DOC row `enumerates`
         determination the determination docs/CONFORMANCE.md carries, for a DOC row that enumerates no value
+        exception     a test that observes the exception condition the rule sets: an AR row with `sets-exception: yes`, at
+                      an edition that has EC-ARGUMENT-FUNCTION (from 2002: NO_ARGUMENT_EXCEPTION)
 
-    A row of an older held edition's catalog has no row fields: its SR row owes an accepted test alone, and its FMT row an
-    accepted test and its points (a violation test at 85 is a diagnosis-layer test, §8). An AR row owes its accepted test
-    alone until the rows that set an exception condition are decided (§6.1 owes them one observing it from 2002: kb/Work
-    PB6925). A kind this lacks is refused."""
+    A row of an older held edition's catalog has no row fields: its SR row owes an accepted test alone, its FMT row an
+    accepted test and its points (a violation test at 85 is a diagnosis-layer test, §8), and its AR row the accepted test
+    alone. A kind this lacks is refused."""
     kind = row.get("kind")
     if kind not in OBLIGATION:
         raise ValueError(f"{row.get('rule-id')}: row kind {kind!r} has no obligation in §6.1 (obligations.OBLIGATION)")
@@ -93,6 +97,8 @@ def owed(row: dict[str, Any]) -> tuple[str, ...]:
     if kind == "DOC":
         values = row.get("enumerates", "none")
         return tuple(f"value:{v}" for v in values.split(",")) if values not in ("", "none") else ("determination",)
+    if kind == "AR" and row.get("sets-exception") == "yes" and edition not in NO_ARGUMENT_EXCEPTION:
+        return ("accepted", "exception")
     return ("accepted",)
 #: The one tree whose tests can join a per-edition suite (`generate.Case.in_suite` requires it); the `wiseowl/` tree never does.
 SUITE_TREE = "cases"
@@ -138,7 +144,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
             named.setdefault(rule, []).append(c)
     out: list[RowFacts] = []
     for row in rows:
-        rule_id, kind, owes = row["rule-id"], row["kind"], owed(row)   # owed refuses a kind §6.1 gives no obligation
+        rule_id, kind, owes = row["rule-id"], row["kind"], owed(row, edition)   # owed refuses a kind §6.1 gives no obligation
         tests = named.get(rule_id, [])
         accepted = [c for c in tests if accepts(c, edition)]
         repair: tuple[str, ...] = ()

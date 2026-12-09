@@ -355,9 +355,14 @@ framework refs), and hands packaging to `AssemblyPackager` (kb/Work PB6838, PB68
 
 **The CIL back ends: two writers under one lowering.** Both are direct CIL writers that emit no C# and need no Roslyn.
 Today their lowering still reads the bound program itself, once, in `Backend.Cil` (`CilBackend.Emit`, `CilLowering`),
-and hands a writer one `IlModule`; this is the interim the emit tree retires (kb/Work PB6838): from the pilot's IL
-printer (plan r2 P3) on, `Backend.Cil` prints the same `EmitModule` the C# printer prints, lowering its structured
-control to branches privately, and admission is the tree's (§3.6). No library's types cross the writer seam (§3.5). The
+and hands a writer one `IlModule`; this is the interim the emit tree retires (kb/Work PB6838). The IL printer that
+retires it exists (`Backend.Cil/Printing/IlPrinter.cs`, plan r2 P3, kb/Work PB6939): it prints the same `EmitModule` the
+C# printer prints, lowering its structured control to branches privately, and admission is the tree's (§3.6). The
+program shell (its member runs and the module header) is nodes, and the printer prints a COBOL program end to end: its
+tests print hand-built trees and the pilot program through both writers, verify them, and run them against Roslyn's
+build (`IlPrinterProgramTests`). The live CIL back ends do not call it yet, because no family is Converted and the
+explicit back ends admit only Converted families: the next package wires `CilBackend` to `IlPrinter`, promotes the pilot
+rows and deletes the interim lowering in one change (kb/Work PB6939). No library's types cross the writer seam (§3.5). The
 branch-level lowering is shared by the two CIL writers and by no other back end, so DESIGN.md §1.1's "no shared
 branch-level IR" holds: the C# printer preserves structure and has no lowered form.
 
@@ -484,8 +489,13 @@ composes the C# printer and an IL printer over the one emit tree:
   is no back end is an error naming its source, never a default. `--emit-csharp` is accepted under `auto` and `csharp`,
   where the `.g.cs` is always printed, and refused under `srm` and `cecil`.
 - The phases are `Lower` (the one lowering) and `PrintCSharp` (the C# printer over the tree); the IL printer's phases
-  (`CheckTree`, `PrintIl`, `WriteIl`) and the crash wrapping of an IL printer's internal failure (`CIL0003`) arrive with
-  the IL printer (P3), because no program reaches it before a family is `Lowered`. `CompilerDriver.Result.Backend` and
+  (`CheckTree`, `PrintIl`, `WriteIl`) and the crash wrapping of an IL printer's internal failure (`CIL0003`) arrive when
+  the back end composes the IL printer (P3's wiring), because no program reaches it before a family is `Lowered`.
+- `IlBodyBuilder` types the evaluation stack as it walks a body's control flow (`IlStackTypes`, kb/Work PB6939): an
+  operand, store, argument, return or join of a verification type its rule does not accept (ECMA-335 III.1.5,
+  III.1.8.1.2.3, III.1.7.5) is an `IlStackTypeException`, the back end's `CIL0002`, raised when the body is built
+  instead of when the runtime JIT-compiles it. It is a model of the verifier's type rules; ILVerify still verifies
+  every image the tests write. `CompilerDriver.Result.Backend` and
   `.BackendReason` carry the choice to `--timings` and to `ListingHeader.Backend` / `.BackendReason` (JSON and HTML).
 
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
