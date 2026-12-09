@@ -8,6 +8,6 @@ through its own `DiagnosticCatalog` descriptor carrying `Annex: A4` and the `dec
 second method of one name in a factory or instance definition, or a second prototype of one name in an interface),
 **COBOL0822**. Item 1, the repetition of `object-class-name-2` in a `CLASS-ID … INHERITS` clause (§2023:11.3.2 —
 multiple class inheritance), is **implemented** (kb/Work PB5580; the A.4.10 row names the one narrow shape it does
-not build, COBOL8989); item 2, the `INTERFACE-ID … INHERITS` repetition
+not build, two imported classes on two lineages, COBOL8989); item 2, the `INTERFACE-ID … INHERITS` repetition
 (§2023:11.6.2), is **implemented** — `INHERITS FROM interface-name-2 …` parses, resolves and enforces §2023:11.6.3 SR2
 (COBOL0840) and SR3/SR6 (COBOL2791, the INHERITS-clause rule it shares with §2023:11.3.3 SR3/SR4/SR5/SR6/SR7).
