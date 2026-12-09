@@ -45,9 +45,12 @@ internal static class BackendAnswers
             {
                 if (method.Binding is not { } binding) continue;
                 binding.RaisingObjects = Resolve(method.Raising, table);
-                // A universal dispatch case exists for a method that overrides nothing and has no BY VALUE formal (§2023:9.3.6 match
-                // rule 3 a): a universal invocation passes every argument BY REFERENCE, §2023:14.9.23.3 SR6).
-                if (method.OverrideOf is not null || binding.Formals.Any(f => f.ByValue)) continue;
+                // A universal dispatch case exists for a method whose emitted slot overrides nothing and that has no BY VALUE formal
+                // (§2023:9.3.6 match rule 3 a): a universal invocation passes every argument BY REFERENCE, §2023:14.9.23.3 SR6). Whether
+                // the slot overrides is a fact of the type that renders it, not of the method's OVERRIDE clause: a class of several
+                // superclasses renders a copy of each class off its emitted base's lineage (kb/Work PB5580), and a copy of an override
+                // stacked above nothing that declares the name renders a fresh slot. So every method that can have a case is described.
+                if (binding.Formals.Any(f => f.ByValue)) continue;
                 binding.FormalDescriptions = [.. binding.Formals.Select(f => ActivationDescriptions.OfFormal(f, table))];
                 binding.ReturningDescription = binding.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
             }

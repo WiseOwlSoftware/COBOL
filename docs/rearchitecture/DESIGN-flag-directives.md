@@ -281,7 +281,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     operand, scope-exact like d/e (kb/Work PB3288; there is no group-wide name set): a data
     reference is the item the binder identified (qualifiers honoured) and is flagged only when the item IS some file's
     `FileStatusItem` in the current unit or a containing program. Operand navigation reuses the canonical
-    `ConditionBinder.SoleDataRef` (a lone reference, not an expression) + `valueOperand().nonNumericLiteral()`
+    `SoleOperand.DataRef` (a lone reference, not an expression) + `valueOperand().nonNumericLiteral()`
     (an alphanumeric, hexadecimal or national literal) — no bespoke tree walk (`feedback_path_a_leverage_tooling`).
   * **d I-O-DECLARATIVE (DONE)** — two rules: (1) a statement that CAN be specified with an INVALID KEY phrase
     (`AdmitsInvalidKey`: WRITE/START or a random READ on a KEYED file — Organization RELATIVE/INDEXED, the only ones
