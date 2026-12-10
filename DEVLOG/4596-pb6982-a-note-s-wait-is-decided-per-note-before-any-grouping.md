@@ -1,4 +1,4 @@
-## PB6982: a note's wait is decided per note before any grouping, and a hold expires with its holder's activity
+## Entry 4596 — 2026-12-09 16:54 PST — PB6982: a note's wait is decided per note before any grouping, and a hold expires with its holder's activity
 
 The owner's rule (a shared FILE never holds work, only a shared MEMBER does; PB4452, PB6517) had been restated five times and
 broken five times, because the planner decided a hold on the group, after grouping by file: a free note joined to a held one
@@ -27,3 +27,4 @@ parked, nothing is lost, no packed group waits), against an oracle written from 
 rule turns it red. `test_planner.py` case 199 now pins that a DECISION or BOUNCED branch holds nothing. The design doc states
 the rule once (DESIGN-orchestrator-loop.md section 9.2); PB6982 records the adoption of the review's changes, their order and
 its process rule.
+
