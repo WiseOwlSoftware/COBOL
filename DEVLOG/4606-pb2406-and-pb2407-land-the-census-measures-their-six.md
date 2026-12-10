@@ -1,4 +1,4 @@
-## PB2406 and PB2407 land: the census measures their six tolerated edge rows at zero
+## Entry 4606 — 2026-12-09 23:09 PST — PB2406 and PB2407 land: the census measures their six tolerated edge rows at zero
 
 The moves PB2406 (the cursor records and external conditions into Compiler/Binding/Model, the compile clock read through
 Frontend/Common) and PB2407 (CompilationInputs to Frontend/Common) were already in the code, but their six census-only
@@ -21,3 +21,4 @@ The review lane's tick returned silently when all its agent slots were busy, so 
 stalled to anyone reading a lanes log (account 1 read c5e-10 that way: 3 of 3 slots held by account 2's reviews and
 finishers). The tick now says so and names the branches that wait (`review_lane.py --self-test`: GREEN, the cap arm
 asserts the message).
+
