@@ -1959,7 +1959,7 @@ other, and the digests of a hit are those of the compile it replays: a hit hands
 its restored C#, assembly and runtime configuration are the bytes the first compile wrote, so a case's digest is the same
 whether its program was compiled or restored (`ArchOracleDriftTests.AnObservation_IsTheSame_WhetherTheStoreIsColdOrWarm`). Before
 this, the capture ran with the store off and every gate compiled the carried families twice, once for the digests and once in the
-host: about 20,000 compiles, a quarter to a third of a Conformance leg's CPU. A program the store may not hold (it read the compile
+host: about 20,000 compiles twice. A program the store may not hold (it read the compile
 clock, or the repository) is compiled by whoever asks, as ever. The whole population is 21,574 compiles: 76 to 86 s on the 32-core
 box beside other gates, 180 to 210 s beside this gate's own hosts. Two rules make it pay:
 - *The capture store* (`CaptureStore`, `<store>/conformance-captures/<compiler key>.tsv`). The COMPILER KEY is the harness key
@@ -1977,6 +1977,16 @@ box beside other gates, 180 to 210 s beside this gate's own hosts. Two rules mak
 - *The gate measures its own CPU* (kb/Work PB6988, PB6989): the verdict's `runs` carry each host's `cpu_s`, the CPU seconds of
   its whole process tree (the job's accounting), and `differential.capture_cpu_s` the capture's, because wall time on a box three
   gates share says nothing of what a change costs.
+
+*Measured* (kb/Work PB6989, 2026-12-10, CPU seconds of the process trees from the job's accounting, the carried families alone, the
+20,789 cases of the two theories, on a quiet box). The old flow: the capture with the store off 361 s, the host over an empty store
+1,423 s, 1,784 together. The new flow: the capture over an empty store 472 s (it writes the entries: 19,814 of them), the host after it
+1,067 s (20,361 of its compiles are hits), 1,539 together: 245 s less CPU, and the wall of the two legs 229 s (82 + 147) against the
+host's 325 s alone with the capture beside it. The 1,067 s the host still spends is not compiling: each accepted program is run as a
+process of its own (`dotnet <dll>`, 85 ms of CPU for a suite program, measured over 40 runs, unchanged by `DOTNET_gcConcurrent=0` and
+`DOTNET_TieredPGO=0`), 7,886 of them, about 670 s: the cost a CARRIED case saves, which the capture store and the pass set do not
+touch. A whole gate (run 000002-20261210T172813Z, nothing carried, the store holding the accept programs of an earlier capture): Conformance 2,929 s of CPU, Unit
+2,109 s, RepoDrift 426 s, the capture 130 s.
 
 *Measured* (2026-11-16, the 32-core box with other fleets' gates beside every run, so a figure is a reading, not a bench):
 the whole population (run 000005-20261116T091855Z) had a test phase of 575 s, Conformance 574.5 s and Unit 288.1 s; a
