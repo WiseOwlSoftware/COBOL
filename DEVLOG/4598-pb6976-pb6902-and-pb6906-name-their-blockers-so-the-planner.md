@@ -1,4 +1,4 @@
-## PB6976: PB6902 and PB6906 name their blockers, so the planner stops dispatching them as no-ops
+## Entry 4598 — 2026-12-09 17:01 PST — PB6976: PB6902 and PB6906 name their blockers, so the planner stops dispatching them as no-ops
 
 Wave 20262432's fix-lane plan, made at b3b19acc05, held one group: a finisher for PB6902 and PB6906. Wave 20262428a had
 already re-probed both notes earlier that day and found them waiting on other families' producers. Its addenda named those
@@ -23,3 +23,4 @@ commit there is the answer. Now, after FINDINGS, the only register-only commit t
 stamp (`stamp_only`), so a note commit makes the branch WAITING FOR REVIEW. The self-test's `findings-noted` row pins this.
 With the rule change taken out, that row reads DECISION and the self-test goes RED (2). The design doc's coverage paragraph
 (DESIGN-test-build-ci.md, REGISTER-ONLY commits) says the same.
+
