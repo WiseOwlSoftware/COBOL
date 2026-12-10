@@ -26,9 +26,11 @@ public sealed class ClauseOperandQualificationSpecTests
 {
     private static readonly int[] AllEditions = [85, 2002, 2014, 2023];
 
-    private static void AssertRejects(string source, string code)
+    private static void AssertRejects(string source, string code) => AssertRejects(source, code, AllEditions);
+
+    private static void AssertRejects(string source, string code, int[] editions)
     {
-        foreach (int ed in AllEditions)
+        foreach (int ed in editions)
         {
             var (ok, diags) = EditionHarness.Compile(source, ed);
             Assert.False(ok, $"--std {ed}: accepted source the standard forbids; diagnostics: {string.Join(" | ", diags)}");
@@ -72,16 +74,22 @@ public sealed class ClauseOperandQualificationSpecTests
         => AssertRejects(TwoLinageFileProgram(), "COBOL2024");
 
     /// <summary>A subscript is not part of §2023:8.4.2.2.2 Format 1, and §2023:13.18.34.3 SR1 forecloses the only reason to
-    /// write one. The subscript is not discarded silently with the program dying at OPEN.</summary>
+    /// write one. The subscript is not discarded silently with the program dying at OPEN. COBOL-2002 admits it
+    /// (§2002:13.16.32.2 SR1, kb/Work PB5658; the golden pb5658_linage_subscripted).</summary>
     [Fact]
     public void LinageOperand_Subscripted_IsRejected()
-        => AssertRejects(TableOperandProgram("T-LINES (2)"), "COBOL2024");
+        => AssertRejects(TableOperandProgram("T-LINES (2)"), "COBOL2024", [85, 2014, 2023]);
 
     /// <summary>§2023:13.18.34.3 SR1 over the RESOLVED item — the unsubscripted spelling of the same violation, which
     /// no written-shape screen can see. The rule has its own site in the compiler.</summary>
     [Fact]
     public void LinageOperand_SubjectToOccurs_IsRejected()
-        => AssertRejects(TableOperandProgram("T-LINES"), "COBOL2025");
+    {
+        AssertRejects(TableOperandProgram("T-LINES"), "COBOL2025", [85, 2014, 2023]);
+        // COBOL-2002 admits a table element written with its subscripts, so the unsubscripted one is a table element
+        // reference without them (§2002:8.4.1.2.2 SR5).
+        AssertRejects(TableOperandProgram("T-LINES"), "COBOL2270", [2002]);
+    }
 
     /// <summary>§2023:8.4.3.14.3 SR2 — "The LINAGE-COUNTER identifier shall not be referenced as a receiving operand."
     /// The outcome was already a rejection; the SENTENCE was "a reference shape WiseOwl COBOL does not yet implement
