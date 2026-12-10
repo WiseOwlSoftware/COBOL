@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The data-binding state of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296,
+/// The data-binding state of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1),
 /// step 1 of the <see cref="DataBinder"/> extract): the facts the data pipeline produces, in the two shapes the code has.
 /// <list type="bullet">
 /// <item>A VALUE SLICE is a record of the facts ONE producer writes, frozen when its producer is done and read only after
@@ -45,7 +45,7 @@ public sealed class DataBindState
     /// <summary>The files the unit declares (<see cref="FileSlice"/>); a container's GLOBAL files are <see cref="Inherited"/>'s.</summary>
     public FileSlice Files { get; } = new();
 
-    /// <summary>The communication description entries this source element declares (ISO/IEC 1989:2002 Annex A.1; kb/Work PB4677).</summary>
+    /// <summary>The communication description entries this source element declares (ISO/IEC 1989:2002 Annex A.1).</summary>
     public CommunicationSlice Communication { get; } = new();
 
     /// <summary>What the entry walk recorded about the clauses each entry wrote (<see cref="ClauseFacts"/>).</summary>
@@ -61,8 +61,8 @@ public sealed class DataBindState
     /// <summary>The DEBUG-ITEM family and EXCEPTION-OBJECT, which no entry declares (<see cref="ImplicitRegisters"/>).</summary>
     public ImplicitRegisters Implicit { get; } = new();
 
-    /// <summary>The report description entries this unit declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>;
-    /// kb/Work PB2357): written by <see cref="ReportSectionBinder"/> alone, read by every later phase. Their names (the report-names,
+    /// <summary>The report description entries this unit declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>):
+    /// written by <see cref="ReportSectionBinder"/> alone, read by every later phase. Their names (the report-names,
     /// the sum counters, the report entries) are the symbol table's (<see cref="SymbolTable"/>).</summary>
     public ReportScope Reports { get; } = new();
 
@@ -124,7 +124,7 @@ public sealed class DataBindState
     /// <see cref="DataItem.Storage"/>.</summary>
     public FactSet<DataItem> ImageForcedItems { get; }
 
-    /// <summary>ELEMENTARY items a CHARACTER CHANNEL can write (kb/Work PB992), appended at UsageCollected by
+    /// <summary>ELEMENTARY items a CHARACTER CHANNEL can write, appended at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> beside <see cref="WholeGroupReferenced"/> and promoted by
     /// <c>StorageFormPass</c> exactly as a whole-referenced group's leaves are. A channel that delivers CHARACTERS rather
     /// than a value — §2023:14.9.25.4 GR4's group move into an elementary receiver, and §2023:14.2.3 GR8's shared storage between a
@@ -134,7 +134,7 @@ public sealed class DataBindState
     public FactSet<DataItem> CharacterChannelItems { get; }
 
     /// <summary>The numeric stores through the rules of the MOVE statement whose receiver is a SIGN HOLDER and whose sender may
-    /// be negative (<see cref="Bound.SendersSignStore"/>; kb/Work PB5852), appended at UsageCollected by
+    /// be negative (<see cref="Bound.SendersSignStore"/>), appended at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> from every <see cref="Bound.BoundMove"/> and INITIALIZE store, and read whole by
     /// <c>StorageFormPass</c>, which at 1985 and 2002 promotes to its image each receiver such a store can hand a negative zero
     /// (§1985:VI.6.19.4 GR4b.1 places the sign of the SENDING OPERAND, and a native carrier holds only a value).</summary>
@@ -153,15 +153,14 @@ public sealed class DataBindState
 
     /// <summary>⛔ THE per-TYPE runtime carriers of the THROUGH ranges' <c>IN alphabet-name-1</c> phrase (ISO §2023:14.7.8 GR2 —
     /// "the collating sequence used for range evaluation is the collating sequence defined by that alphabet"), one per
-    /// ALPHABET the phrase resolves to (kb/Work PB3214). Appended by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> in the
+    /// ALPHABET the phrase resolves to. Appended by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> in the
     /// entry walk (a level-88 VALUE THROUGH range) and while the procedure division binds (an EVALUATE WHEN range), and read
     /// whole by code generation through <see cref="DataBindResult.RangeCollations"/>, in the order the carriers were made
     /// (<see cref="RangeCollationId.Ordinal"/>). Identity-keyed: the binder makes one carrier per alphabet definition.</summary>
     public FactSet<RangeCollationCarrier> RangeCollations { get; }
 
     /// <summary>What each written operand of this forest's procedure division resolved to, keyed by its parse node, and the
-    /// procedure state of each source element this forest's binder bound (<see cref="Binding.ResolvedOperands"/>, kb/Work
-    /// PB6388). Appended at ProcedureBound by the binder's identification steps (<c>ReferenceResolver.Identify</c>, the
+    /// procedure state of each source element this forest's binder bound (<see cref="Binding.ResolvedOperands"/>). Appended at ProcedureBound by the binder's identification steps (<c>ReferenceResolver.Identify</c>, the
     /// subscript renderer, <c>ConditionBinder.ConditionOf</c>, <c>NameResolution.ResolveIndexName</c>, the file, record and
     /// report operand resolutions) and by the procedure drivers; read whole by <see cref="Validation.FlagConformancePass"/>.</summary>
     internal ResolvedOperands ResolvedOperands { get; }

@@ -11,11 +11,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE READER OF A WRITTEN LIST, AS THE PARSE GIVES IT</b> (DESIGN-architecture-review §8.3 (4), kb/Work PB6290). A
+/// ⛔ <b>THE READER OF A WRITTEN LIST, AS THE PARSE GIVES IT</b> (DESIGN-architecture-review §8.3 (4)). A
 /// subscript list and the argument list of either function-identifier form separate their items by a space alike
 /// (§2023:8.3.5 SR1), so one reader serves both: the leaf-token walk of a parse node, the name-token test, the segmenter of
-/// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed cut (<see cref="GiveAwayClosingList"/>,
-/// kb/Work PB136, PB5781) that decides whether the '(' after a name is that name's or begins the next item. It is a parse
+/// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed cut (<see cref="GiveAwayClosingList"/>) that decides whether the '(' after a name is that name's or begins the next item. It is a parse
 /// utility that holds no binding state: the subscript binder, the reference-modification binder, the intrinsic argument
 /// lists, the CONSTANT entries, the report writer and the SEARCH ALL rules call it by this name.
 /// </summary>
@@ -40,10 +39,10 @@ internal static class WrittenListReader
     /// context-sensitive word that can be user-defined). Whether it names one HERE is the resolver's question.</summary>
     internal static bool IsNameToken(IToken t) => CobolLexer.SubscriptTriggerTokens.Contains(t.Type);
 
-    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE (kb/Work PB2113).
+    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE.
     /// The grammar already split the list — each <c>subscriptItem</c> is one operand, separated by §2023:8.3.5's space or
     /// comma/semicolon-plus-space — so a segment is an item. The one decision the grammar cannot make is
-    /// <see cref="GiveAwayClosingList"/>'s, the declarations' (kb/Work PB136): Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c>
+    /// <see cref="GiveAwayClosingList"/>'s, the declarations': Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c>
     /// is two subscripts, <c>DOG (BAKER (I) 3)</c> two with BAKER(I) the first. A list given away makes the item two
     /// segments: the item itself, whose reference is read without the list (<see cref="ReferenceResolver.ReadWritten"/>),
     /// and the list's single item, written in its own parentheses.
@@ -94,7 +93,7 @@ internal static class WrittenListReader
         Unreadable,
     }
 
-    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST ITEM (kb/Work PB136, PB5781): does the '(' after a name, at
+    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST ITEM: does the '(' after a name, at
     /// the item's own level, belong to that name, or does it begin the NEXT item of the list? Every list whose items a
     /// space may separate (§2023:8.3.5 SR1) asks it — a subscript list (<see cref="SegmentsOf"/>), and an argument list of
     /// either function-identifier form (<c>IntrinsicBinder.ArgumentsOf</c>) — because the lexer typed the paren after
@@ -157,7 +156,7 @@ internal static class WrittenListReader
                         if (q.subscriptPart() is [var qsp, ..]) sp = qsp;
                     }
                     if (sp is null) continue;
-                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name (kb/Work PB1455's sweep): the qualifiers
+                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers
                     // written before it
                     if (cannotBeSubscripted(new WrittenQualifiedName(head, qualifiers ?? (IReadOnlyList<IToken>)[]))) (cuts ??= []).Add(sp);
                     return;   // the first list decides; what follows it is that list's own reading

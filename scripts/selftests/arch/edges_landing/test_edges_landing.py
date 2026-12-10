@@ -67,8 +67,8 @@ def case_03_the_check_reads_committed_revisions(expect):
 
 
 def case_04_a_census_only_growth_is_outside_the_walked_count(expect):
-    # The boundary kb/Work PB6991 keeps `half`: a row's census `uses` rising at the same walked pairs and census key
-    # (PB6902's ObjectComputerEmit -> AlphabetDef) is not this check's to see; closing that half changes this case.
+    # The boundary the check leaves open: a row's census `uses` rising at the same walked pairs and census key
+    # (ObjectComputerEmit -> AlphabetDef) is not this check's to see; closing that half changes this case.
     base, head = _doc("c1", ("A", "B", 2)), _doc("c1", ("A", "B", 2))
     base["tolerated"][0]["uses"], head["tolerated"][0]["uses"] = 1, 2
     expect.equal("a uses-only growth at unchanged pairs and census key is not judged", M.grown(base, head), [])

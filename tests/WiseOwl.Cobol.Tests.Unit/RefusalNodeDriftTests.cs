@@ -8,17 +8,16 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB1029 — a refusal must carry its diagnostic IN THE TYPE. Before this, ~140 binder sites
-/// reported an error and then returned an ordinary <c>BoundNop</c>, ~110 more returned one after a callee that was
-/// merely TRUSTED to have reported, and the operand-level error nodes (<c>BoundExprError</c>,
-/// <c>BoundOperandError</c>, <c>BoundBoolError</c>) had public constructors, so a refusal could be built with no
+/// <summary>A refusal must carry its diagnostic IN THE TYPE. A binder site that reports an error and then returns an ordinary <c>BoundNop</c>, one that returns it after a callee
+/// merely TRUSTED to have reported, or a public constructor on the operand-level error nodes (<c>BoundExprError</c>,
+/// <c>BoundOperandError</c>, <c>BoundBoolError</c>) lets a refusal be built with no
 /// report at all: <c>STRING ALL "AB" … INTO X</c> (§2023:14.9.43.3 SR2), <c>INSPECT … FOR ALL 1</c> (§2023:14.9.22.3 SR3),
 /// <c>B-AND SPACE</c> (§2023:8.8.2) and <c>SUM(T(ALL, ALL))</c> over a one-dimensional table (§2023:8.4.2.3.3 SR3) all
-/// compiled clean and aborted the run unit.
-/// <para>The shape now: every refusal node is obtainable only through a factory that puts it on the
+/// compile clean and abort the run unit.
+/// <para>The shape: every refusal node is obtainable only through a factory that puts it on the
 /// <see cref="EditionContext"/> refusal ledger, and <c>StatementBinder.BindStatement</c> fails the compile with
 /// COBOL2362 when a statement bound a refusal and drew no error. These tests keep the constructors closed and
-/// keep the two old idioms — report-then-no-op, and failure-guarded no-op — out of the binder.</para></summary>
+/// keep the two idioms — report-then-no-op, and failure-guarded no-op — out of the binder.</para></summary>
 [Trait("Sweep", "tree")]
 public sealed class RefusalNodeDriftTests
 {
@@ -119,7 +118,7 @@ public sealed class RefusalNodeDriftTests
     }
 
     /// <summary>The scan's failure branches, fired once (feedback_green_gates_arent_evidence): the exact
-    /// pre-PB1029 ACCEPT index-name refusal and the pre-PB1029 file-name resolution arm.</summary>
+    /// unreported ACCEPT index-name refusal and the unreported file-name resolution arm.</summary>
     [Fact]
     public void TheScan_ActuallyFails_OnThePrePb1029Shapes()
     {

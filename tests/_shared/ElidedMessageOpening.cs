@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE ONE DEFINITION OF "A DIAGNOSTIC MESSAGE THAT OPENS WITH AN ELIDED STATEMENT" (kb/Work PB388, PB4121, PB4160).
+/// ⛔ THE ONE DEFINITION OF "A DIAGNOSTIC MESSAGE THAT OPENS WITH AN ELIDED STATEMENT".
 /// <para>A message that begins <c>CALL … USING BY VALUE</c> or <c>READ … KEY IS X</c> echoes a statement the programmer
 /// never wrote: the general format's ellipsis stands for operands the binder HAS in hand, and the console renders the
 /// U+2026 as <c>.</c> (<c>CALL . USING BY VALUE</c>). The cure is to name the phrase the message is about, as the
@@ -39,10 +39,10 @@ internal static class ElidedMessageOpening
     /// <c>EditionDiagnostic(</c>, the warning form and the three <c>EditionContext</c> seams whose caller string IS the
     /// head of the message they write: <c>Extension(id, seen)</c> (<c>"{seen} is a nonstandard extension"</c>),
     /// <c>Removed(code, message)</c> and <c>Declined(descriptor, seen)</c> (<c>"{seen}: title"</c>).
-    /// <para>The messages of the RUNNING program (kb/Work PB4212) open the same way and are caught by the same head:
+    /// <para>The messages of the RUNNING program open the same way and are caught by the same head:
     /// the emitter's <c>detail</c> that <c>CobolIndex</c> puts in front of its exception text (<c>LandAmount(…, detail, …)</c>,
     /// <c>AugmentSetTarget(…, detail)</c>), <c>FileRegistry.MisroutedVerb(verb, …)</c>, and any <c>new …Exception(</c>.</para>
-    /// <para>⛔ A CONSTRUCT'S TEXT IS A HEAD TOO (kb/Work PB4268). <c>NoteExpansionDeferred(</c> and <c>BoundDeferredToExpansion(</c>
+    /// <para>⛔ A CONSTRUCT'S TEXT IS A HEAD TOO. <c>NoteExpansionDeferred(</c> and <c>BoundDeferredToExpansion(</c>
     /// carry the text of a statement the binder deferred to an expansion, and the emitter's pipeline-defect exception once
     /// opened with it (<c>$"{n.Construct}: a statement of an unexpanded …"</c>) — so the text opened a message through a
     /// <c>{…Construct}</c> hole no <c>VERB …</c> pattern can see. <see cref="ConstructHole"/> is that head: a lone hole

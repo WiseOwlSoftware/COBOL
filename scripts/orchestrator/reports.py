@@ -124,7 +124,7 @@ def header_sha(fields: tuple[int, re.Pattern[str], re.Pattern[str]], header: str
 # A header with no parsable stamp, or one naming another head than the branch's tip, is not reviewed.
 REVIEW = re.compile(r"^\**Review:\**\s*(?P<verdict>CLEAN|FINDINGS)\s+(?:(?P<n>\d+)\s+)?(?P<reviewer>[^\s`*]+)\s+"
                     r"(?P<sha>[0-9a-f]{7,40})\b(?:\s+(?P<file>\S+))?", re.M)
-#: The status of a report answering a dispatch nothing ever ran for (progress.answer_orphans, kb/Work PB5097): no
+#: The status of a report answering a dispatch nothing ever ran for (progress.answer_orphans): no
 #: worktree, branch or work, so it is no attempt at its notes (groups.failed_attempts, kb/Work PB6983).
 NEVER_STARTED = "NOT STARTED"
 FINISH_STATUSES = {"SPLIT", NEVER_STARTED}
