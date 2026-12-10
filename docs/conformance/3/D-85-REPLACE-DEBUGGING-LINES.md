@@ -16,7 +16,7 @@
   `END` with `-fdebugging-line`, so it keeps the line a debugging line: reading Q, the reading COPY's GR9 states for COPY.
   What GR11 still decides is unchanged: a replacement whose replaced text begins on a debugging line puts every line it
   introduces on a debugging line, and a literal that would continue onto a debugging line is an error (COBOL7039). Code:
-  `CopyProcessor.IntroducedText` applies one rule to COPY and REPLACE. Source:
+  `ReplacingMatcher.IntroducedText` applies one rule to COPY and REPLACE. Source:
   `kb/Work/PB5887/2026-11-16-the-text-is-open.md`. Witnesses:
   `conformance:cases/XII.3@1985-REPLACE-STATEMENT/pb5887-replace-pseudo-text-debugging-line` and
   `conformance:cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-debugging-introduced-lines`.

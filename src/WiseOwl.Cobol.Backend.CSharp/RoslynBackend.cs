@@ -93,7 +93,7 @@ public sealed class RoslynBackend : TreePrinterBackend
 
     /// <summary>The program's C# source: the bound compilation lowered once (<see cref="Lowerer.Lower"/>) and printed (<see cref="CSharpPrinter.Print"/>).
     /// The one composition the back end and every test that reads the generated text share.</summary>
-    internal static string Render(Binding.Model.BoundCompilation program, string assemblyName, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null,
+    internal static string Render(Binding.Model.BoundCompilation program, string assemblyName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null,
         string? documentRoot = null)
         => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs), documentRoot);
 

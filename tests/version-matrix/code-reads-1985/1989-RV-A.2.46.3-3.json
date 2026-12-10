@@ -65,5 +65,12 @@
   "evidence": "Attacked the 'generated object code' half the reader did not examine, and repeated compilations. refute-1985-pb6839-a (--std 85, listing on by default): runs/v1-003 listing heading on every page 2026-12-06 15:59:53 -08:00 vs WHEN-COMPILED 2026120615595328-0800 (same instant, second precision vs hundredths); runs/v1-004 15:59:55 vs 2026120615595534-0800; runs/v1-005 (--compile-only) heading 16:00:35 vs the constant \"2026120616003561-0800\" in v1.g.cs (the contained program's DISPLAY of the function embeds the same constant). The output assembly v1.dll carries no compile time: its PE TimeDateStamp is 0xE2110440 (decodes to 2090-03-09, a deterministic-build hash, not a time), so no second, disagreeing time is 'provided in the generated object code'. A failed compile's listing (runs/v1-002) has no WHEN-COMPILED value to compare. CompilationInputs#ReadCompilationTime caches the first read, which the emitter's stamp (ProgramEmitter) and the listing (ListingFacts/ListingBuilder) both answer. cite.py: OK  §1989:A.2.46.3 RV3 (2.46.3 Returned Values) the text is in RV3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs#ReadCompilationTime",
+   "to": "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadCompilationTime",
+   "digest": "98e283962f3ed13b10b7c005198ee0649af04ffedec2cafb9b7a01d0c1db513e"
+  }
+ ]
 }

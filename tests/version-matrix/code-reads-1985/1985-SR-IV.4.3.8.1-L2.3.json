@@ -2,70 +2,50 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.3",
  "rule-digest": "6a8dbe6cd93c",
  "read": {
-  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
-  "slice": "1985-57f1-c",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-001",
   "sources": {
-   "reader": "86778d48b7d95a294722fce9a07c9a3dcd3c18aa0c1a5c12d4c6bbb1433c4be0",
-   "refuter": "a9e8164bf0c67649f85c72a0d9fe66c3282d68fb1f8e333c665f0ad076318d47"
+   "reader": "c10e1936f3b66ef92f8a407ce69462eec7b0c4b4c3cf45c47c71e5c6129a1f3b",
+   "refuter": "2381b3951fe3cb6dfd548f66500df08265f51effda4f5e48543601cf731e37f6"
   },
   "imported": {
-   "reader": "bde57b1f4bf3de4816c5e74ea1b6e54f7301b1bbf6cbc82dadc7aea372ee1b45",
-   "refuter": "883dd2e9a839fb22d2b5db969370e82f3c63fa5066985fe5100e712f271d83b7"
+   "reader": "4ae38749ea1ed57ce6484c963f24ff948c21ea93a7bb9a084b7544821ba1a0ca",
+   "refuter": "fab42781f261113a870b532db2fda8aa4dfda468fd462c3cf1538c0c3218e847"
   }
  },
  "reader": {
-  "edition-search": "The grammar rules (qualification, dataReference, procedureName, reportGroupReference, COPY) take (OF | IN) as one alternative set with no predicate; a grep of .IN()/.OF() over src/WiseOwl.Cobol.Compiler and src/WiseOwl.Cobol.Frontend finds only the alphabet-phrase peels (DataBinder#RangeAlphabetPhraseOf, WhenPhraseBinder#BindRangeHigh) and unrelated OF uses; no CobolVersion or ConstructRegistry check distinguishes the two words in qualification.",
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": "",
-  "seeded": true,
   "rule-id": "1985-SR-IV.4.3.8.1-L2.3",
   "verdict": "CONFORMS",
-  "requirement": "In every 1985 qualification format (1 data/condition-name by data-name, file-name or cd-name; 2 paragraph by section; 3 text-name by library-name; 4 LINAGE-COUNTER; 5 PAGE/LINE-COUNTER; 6 report data by data-name/report-name) the compiler must treat IN and OF as the same connective.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindRangeHigh; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#FindCopybook",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#GateRangeAlphabetPhrase",
-    "switches": "the 2002 THROUGH-range IN alphabet-name phrase, reached only when a trailing IN word names a declared alphabet; at 85 it refuses (COBOL0900) where the OF spelling refuses as a bad qualifier (COBOL1639)",
-    "same-arm-as-latest": false
-   }
-  ],
-  "behaviour-differs-by-edition": "no: qualification treats IN and OF alike at every edition; the only IN-only reading is the 2002+ alphabet-name range phrase, gated off at 85",
-  "witnesses-cover": "part: no witnesses at the edition; probes cover formats 1 to 6 (cd-name qualifier not probed)",
+  "requirement": "At --std 85 IN and OF are interchangeable in every qualification format: data-name/condition-name qualifiers incl. record-, file- and cd-names (format 1), paragraph-name IN/OF section-name (2), COPY text-name IN/OF library-name (3), LINAGE-COUNTER (4), PAGE-COUNTER/LINE-COUNTER (5) and report data-names qualified by report-name (6), with identical resolution and diagnostics.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand",
+  "edition-consulted": [],
+  "edition-search": "the grammar alternatives are (OF | IN) with no predicate; grep '\"OF\"|\"IN\"' and 'CobolLexer.(OF|IN)|.(OF|IN)()' over Compiler/Frontend/Lowering: the only IN-specific readers are DataBinder.RangeAlphabetPhraseOf and WhenPhraseBinder.BindRangeHigh (the 2002 'IN alphabet-name' phrase, taken only when the qualifier names an alphabet, which no 1985 qualifier can) and VersionConformancePass CLASS/SUM arms (not qualification); ReferenceResolver reads qualification().cobolWord() without the connective",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb567_condition_name_qualification and qualified_unique_match cover data-name/condition-name qualification; not covered: paragraph IN section, COPY IN library, LINAGE-COUNTER/PAGE-COUNTER/LINE-COUNTER qualifiers, report-name and file-name qualifiers, ODO/RENAMES operands",
   "probes": [
    {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/q1.cob",
+    "printed": "1212 / ONE-IN-G1 / ONE-OF-X-OF-G1 / NOT-ONE-G2 / 02 03 / AAABBB / LIBVLIBV / S2-P2 / S3-P2",
+    "expected": "mixed IN/OF chains on data-, condition-, record- and file-name qualifiers, LINAGE-COUNTER IN/OF file, COPY OF LIBA and COPY IN LIBB, PERFORM P2 IN S2 / OF S3, GO TO P9 IN S3 all resolve the same"
+   },
+   {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q1.cob",
-    "printed": "C IN B IN A / C OF B IN A -> ABCD ABCD; C IN B OF A2 / C IN A2 -> WXYZ WXYZ; F-ONE IN F OF B IN A -> COND-IN; E IN T IN A (2) set, E OF A (2) -> XYZ; C IN B IN A (2:2) -> BC; LINAGE-COUNTER IN PFL / OF PFL -> 01 01; PERFORM P2 IN S2 / OF S2 -> P2 P2",
-    "expected": "every IN spelling identical to its OF spelling (Formats 1, 2, 4)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/q2.cob",
+    "printed": "[XY][XYZ][AB] / P2 / P3",
+    "expected": "OCCURS DEPENDING ON N IN G1 / N OF G2, RENAMES A IN R THRU B OF R, PERFORM P2 IN S2 THRU P3 OF S2"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q2.cob",
-    "printed": "USE BEFORE REPORTING DL IN RPT fires; GENERATE DL IN RPT and GENERATE DL OF RPT each present HELLO; LINE-COUNTER IN/OF RPT -> 0000000002 twice; PAGE-COUNTER IN RPT -> 0000000001",
-    "expected": "Format 5 and report-group qualification read the same with IN and OF"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q3.cob",
-    "printed": "SF IN SREC IN SFL then SF OF SFL (file-name qualifier) -> FI2; SF OF WREC -> WS; Format 6 TOT IN RPT / TOT OF RPT -> +0010 +0010",
-    "expected": "Format 1 file-name qualifier and Format 6 report-name qualifier equal under IN and OF"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/q3.cob",
+    "printed": "PC 0000000001 0000000001 / LC 0000000002 0000000001 / SA +010 +005",
+    "expected": "PAGE-COUNTER/LINE-COUNTER IN RA and OF RB, sum counter SA IN RA / SA OF RB select the right report"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q4.cob",
-    "printed": "COPY CB IN LIBX and (q5.cob) COPY CB OF LIBX both: CBL3620 COPY copybook 'CB OF LIBX' not found (same lookup)",
-    "expected": "Format 3 text-name IN/OF library-name resolve the same way"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/q6.cob",
-    "printed": "EVALUATE WHEN \"A\" THRU K IN AL (AL an alphabet) -> COBOL0900 the THROUGH range's IN alphabet-name phrase requires COBOL-2002; q7.cob with OF AL -> COBOL1639 'K OF AL' not under the given qualifier",
-    "expected": "both refused at 85 (AL is no qualifier of K; the 2002 IN alphabet phrase does not exist at 85)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-001/src/q4.cob",
+    "printed": "COBOL1639 'X IN G3' and COBOL1639 'X OF G3' (identical), COBOL1639 for unqualified X",
+    "expected": "the same refusal for either connective"
    }
   ],
   "citations": [
@@ -74,13 +54,21 @@
     "check": "OK  §1985:IV.4.3.8.1 SRL2.3  (4.3.8.1 Qualification)  the text is in SRL2.3"
    }
   ],
-  "notes": "Every qualification format parses (OF | IN) as one token alternative and the resolver never looks at which word was written; probes of formats 1 to 6 print identical results for both spellings. At 85 the IN-only reading of a trailing IN alphabet-name (EVALUATE/VALUE range phrase) draws COBOL0900 where OF draws COBOL1639; both refuse an invalid program. The cd-name qualifier was not probed."
+  "notes": "Every qualification production spells (OF | IN) and the binder reads the qualifier word, never the connective, so the two are equivalent by construction; probes over all six 1985 formats agree. Side observation outside this rule: DISPLAY of a SUM counter whose report item is PIC 999 shows '+010' (a sign), worth a look under the 1985 SUM clause rules.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.3",
   "refutation": "UPHELD",
-  "classes": "a,b,d,e",
-  "evidence": "cd1.cob (runs/cd1-001, --std 85): Format 1 cd-name qualifier, CD CI FOR INPUT with an 87-char record CREC; QN and SK duplicated in WORKING-STORAGE: MOVE TO QN IN CI / DISPLAY QN IN CI, QN OF CI -> 'CD-IN/CD-IN'; QN OF CREC OF CI vs QN IN CREC IN CI -> 'CD-OF/CD-OF'; SK IN CI/SK OF CI vs SK IN WR -> 'Z1/WS'; ref-modified QN IN CI (1:3)/QN OF CI (2:2) -> 'CD-/D-'. cd2.cob (runs/cd2-002): output CD with the data-name-list form (SYMBOLIC DESTINATION IS QX, DESTINATION TABLE OCCURS 2) and an input CD with an 88 OKC: QX IN CO (1)/QX OF CO (2)/QX OF WR -> 'D1/D2/WS-QUEUE'; STK OF CO vs STK IN WR -> 'AB/00'; condition-name OKC IN CI and OKC OF CREC OF CI both true; DC OF CO -> 0005. (cd2-001 drew COBOL6169, my 85-char record, a correct XIV.2.2.3 SR5 refusal.) q8.cob (runs/q8-002): IN/OF in Data and Environment Division qualifier positions the reader did not try: RECORD KEY IS K IN IREC, ALTERNATE RECORD KEY K2 OF IREC, FILE STATUS FS IN G1, OCCURS DEPENDING ON N IN G1, ASCENDING KEY E OF T, 66 RENAMES A IN G3 THRU B OF G3, START KEY = K2 IN IREC, READ KEY IS K OF IREC -> 'FOUND / AB / 00 AAAA / 00'. No spelling-dependent behaviour found. cite.py: OK  §1985:IV.4.3.8.1 SRL2.3  (4.3.8.1 Qualification)  the text is in SRL2.3",
+  "classes": "a,c,d,e",
+  "evidence": "'OK  §1985:IV.4.3.8.1 SRL2.3 ... IN and OF are logically equivalent.' Refuter probes at --std 85 aimed at statements where IN is also a keyword or the qualifier sits in a clause the reader did not try: rq1 (exit 0) UNSTRING ... INTO A IN G1 DELIMITER IN D IN G1 COUNT IN C OF G1 / A OF G2 DELIMITER IN D OF G2 COUNT IN C IN G2 TALLYING IN T IN G1 printed 'AB   |, |02|CD   |02|02'; EVALUATE TRUE WHEN E2 IN G2 / WHEN E2 OF G1 printed E2-G1; EVALUATE E IN G2 WHEN 1 THRU E OF G1 / WHEN E IN G1 THRU 9 printed THRU-OK (the 2002 IN alphabet-name reading did not capture the qualifier); OCCURS ASCENDING KEY IS KK IN EL with SEARCH ALL ... WHEN KK IN EL (IX) = E IN G2 printed FOUND 3; MOVE CORRESPONDING; indexed file with RECORD KEY IS K IN RX, ALTERNATE RECORD KEY IS AK OF RX, FILE STATUS IS ST IN G1, START KEY IS NOT < K IN RX / = AK IN RX printed 'START K02 00' / 'ALT K01 02'; SORT ON DESCENDING KEY K IN RS printed BBB, AAA; ALTER P9 IN S3 TO PROCEED TO P8 OF S3 printed ALTERED. rq3: data-names ADDRESS, SUPER and SELF (not reserved at 85, reserved later) as qualified/qualifier: ADDRESS OF G1 / ADDRESS IN G2 printed AD1 AD2, K OF SUPER / K IN SUPER and K OF SELF / K IN SELF identical. rq4: format 1 cd-name qualifier, QN IN CA / QN OF CB / QN IN CAR printed QA|QB|QA. (LENGTH is a 1985 reserved word, TEXT LENGTH, so its COBOL0901 is not this rule.) No construct distinguishes the connectives.",
   "edition-sites-missed": [],
   "corrected": ""
  }
