@@ -24,3 +24,9 @@ Nine notes of group B, each re-probed on this branch's build before any edit.
 Not started, left open: PB6038, PB6176, PB6070, PB5578, and the citation sweep PB5922, PB6118 and PB6488.
 
 Batches: `E:\COBOL-coord\scratch\w20262435b\batch-2002.json` (2002 GAP 2558 → 2555) and `batch-1985.json` (a KEPT row's witness).
+
+Preflight found three red classes. Each is fixed in this change.
+
+- `RecordDelimiterClauseTests` pinned the old refusal. It is now `LineSequentialByDelimiter_At85_AdmitsReversed`. `docs/FILES_DESIGN.md` and `DOC-A.1-150` are corrected to match.
+- `binder-member-readers.json` now lists `FlagConformancePass` as a reader of `DataBinder.Demand`. This is a decision: FLAG-14 needs the entry-to-item map, and that map is published nowhere else. The file also lists the new `SpecialNamesBinder.FloatingFormIssue` with its two readers.
+- The two-arm Cite baseline was lowered from 680 to 679, because PB6632 removed one two-arm call.

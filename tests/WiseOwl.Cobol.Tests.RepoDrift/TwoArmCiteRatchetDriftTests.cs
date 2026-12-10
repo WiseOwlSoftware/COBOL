@@ -33,7 +33,7 @@ public sealed class TwoArmCiteRatchetDriftTests
     /// §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8, the source of the rule number the message's words print as well. Lowered to
     /// 680 by kb/Work PB6423: VersionConformancePass's reserved-word report cited §2023:8.9 (the list) through its own two-arm
     /// call, and now prints EditionInfo.ReservedWordProhibitionRule, the one citation of §2023:8.3.2.1 SR1 at every edition.</summary>
-    private const int Baseline = 680;
+    private const int Baseline = 679;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
