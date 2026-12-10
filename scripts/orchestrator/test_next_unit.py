@@ -8,7 +8,11 @@ Proves, against a coordination directory built from units.jsonl lines:
     the enqueue unit starts only for its holds or while it is not ticking;
   - a handoff's `enqueue` is a request: it runs the unit only while rule 5 finds agent work, so a
     handoff that names it to wait for a merge, with only WAITING TO LAND / ENQUEUED / NOT QUEUED rows in the survey,
-    runs the wave and yields to rule 4; every other named unit is still an order;
+    runs the wave; every other named unit is still an order;
+  - rule 2 and the housekeeping, end to end through the survey file: a DECISION row needing a judgment starts a
+    `decide` unit (outranking a named unit), a done decide unit's row at the same tip is not asked again, and the
+    LANDED and recorded-ABANDONED rows become the housekeeping (the triage itself: selftests/orchestrator/next_unit);
+  - a unit that failed or ended split leaves its branches to the survey: no rule reads its outcome;
   - `enqueue_chains` finds the runs of consecutive enqueue units (the drift measure; a retired meter line in the
     history is invisible).
 Run: python scripts/orchestrator/test_next_unit.py"""
@@ -27,8 +31,9 @@ import next_unit  # noqa: E402
 ensure_utf8()
 
 TMP = scratch_dir("next-unit-test-")
-REPO = TMP / "repo"          # not a git tree: clean, nothing unpushed, no worktrees
-REPO.mkdir()
+WORK = TMP / "Work"          # the register abandon_records reads
+WORK.mkdir()
+(WORK / "PB1.md").write_text("---\nid: PB1\n---\n\n`w3c` ABANDONED: superseded by `w3d`.\n", encoding="utf-8", newline="\n")
 NOW = dt.datetime(2026, 10, 25, 12, 0, tzinfo=dt.timezone.utc)
 fails = []
 
@@ -58,7 +63,7 @@ def coord(case: str, lines: list[dict], readings: list[dict] | None = None) -> p
 
 
 def choose(cdir, handoff=None, operator=None):
-    return next_unit.choose(handoff, cdir, REPO, NOW, False, None, operator=operator)
+    return next_unit.choose(handoff, cdir, NOW, work_dir=WORK, operator=operator)
 
 
 # no meter unit, whatever the readings say
@@ -73,8 +78,8 @@ check("the history's retired meter lines change nothing", (c["unit"], "meter_unr
 # rule 5 and the REVIEW LANE: a branch WAITING FOR REVIEW is the review lane's while it ticks; the enqueue
 # unit starts for its holds, or for the branch while the lane is not ticking (the unit then ticks it once).
 def lane_case(case: str, ticked_min_ago: float | None, holds: list[dict], handoff: dict | None = None,
-              rows: list[dict] | None = None) -> dict:
-    cdir = coord(case, [])
+              rows: list[dict] | None = None, lines: list[dict] | None = None) -> dict:
+    cdir = coord(case, lines or [])
     real = dt.datetime.now(dt.timezone.utc)
     (cdir / "land-lane").mkdir()
     rows = rows if rows is not None else [
@@ -121,14 +126,40 @@ check("a handoff naming enqueue while a hold stands runs the unit, naming the ha
 c = lane_case("wait-stale", 500, [], handoff=wait_handoff)
 check("a handoff naming enqueue while the review lane is not ticking and a branch waits for review runs the unit",
       c["unit"], "enqueue")
-# a declined enqueue falls through to the rules after it, not to the wave alone
-bare = {**wait_handoff, "branches_pending": []}   # no DONE branch, so no unticking-lane work either
-c = choose(coord("wait-failed", []), handoff={**bare, "outcome": "failed"})
-check("a declined enqueue yields to rule 4: the last unit failed", c["unit"], "resume")
+# a failed or split unit leaves its branches to the survey: its outcome alone chooses nothing
+bare = {**wait_handoff, "branches_pending": [], "next_unit": None}
+for outcome in ("failed", "split"):
+    c = choose(coord("ended-" + outcome, []), handoff={**bare, "outcome": outcome})
+    check(f"a unit that ended {outcome} with nothing pending: the wave", c["unit"], "wave")
 # every other named unit is still an order
-for name in ("resume", "wave"):
+for name in ("campaign", "wave"):
     c = choose(coord("named-" + name, []), handoff={**wait_handoff, "next_unit": name})
     check(f"a handoff naming {name} still runs it", c["unit"], name)
+
+# RULE 2 AND THE HOUSEKEEPING, through the landing lane's survey file
+decision = {"name": "w3a", "state": "DECISION", "tip": "t1", "worktree": "wt", "conflicts": False, "finisher": False}
+rows = [decision,
+        {"name": "w3b", "state": "DECISION", "tip": "t2", "worktree": "wt", "conflicts": False, "finisher": True},
+        {"name": "w3c", "state": "DECISION", "tip": "t3", "worktree": "wt", "conflicts": False, "finisher": False},
+        {"name": "w3e", "state": "LANDED", "tip": "t5", "worktree": "wt", "conflicts": False},
+        {"name": "w3f", "state": "DECISION", "tip": "t6", "worktree": "wt", "conflicts": False, "finisher": False,
+         "foreign": "OTHER ACCOUNT"}]
+named_wave = {**wait_handoff, "next_unit": "wave", "next_unit_reason": "more fixes"}
+c = lane_case("decide", 1, [], handoff=named_wave, rows=rows)
+check("a DECISION row needing a judgment starts a decide unit, outranking a named wave, at its tip only",
+      (c["unit"], c["decision_rows"]), ("decide", ["w3a@t1"]))
+check("the housekeeping: the LANDED row and the recorded ABANDONED one; never the finisher's or another account's",
+      c["housekeeping"], {"landed": 1, "abandon": ["w3c"]})
+answered = {**unit("decide", 5), "handoff_outcome": "done", "decision_rows": ["w3a@t1"]}
+c = lane_case("decided", 1, [], handoff=named_wave, rows=rows, lines=[answered])
+check("a row a done decide unit had at the same tip is not asked again: the named unit runs", c["unit"], "wave")
+c = lane_case("decided-moved", 1, [], handoff=named_wave, rows=[{**decision, "tip": "t9"}, *rows[1:]], lines=[answered])
+check("the same branch at a new tip is a new question", (c["unit"], c["decision_rows"]), ("decide", ["w3a@t9"]))
+c = lane_case("decide-failed", 1, [], handoff=named_wave, rows=rows, lines=[{**answered, "handoff_outcome": "failed"}])
+check("a decide unit that failed answered nothing: its row is asked again", c["unit"], "decide")
+c = choose(coord("no-survey", []))
+check("no landing-lane survey: no DECISION row read and no housekeeping, said",
+      (c["unit"], c["housekeeping"], "no survey" in c.get("survey", "")), ("wave", {}, True))
 
 
 # the drift measure: runs of consecutive enqueue units (a retired meter line between two is invisible, any other unit
@@ -138,7 +169,7 @@ def timed(name, minutes_ago, minutes):
 
 
 chain_lines = [timed("wave", 600, 30), timed("enqueue", 500, 20), timed("meter", 470, 1), timed("enqueue", 440, 40),
-               timed("enqueue", 380, 10), timed("wave", 300, 30), timed("enqueue", 200, 15), timed("resume", 150, 5),
+               timed("enqueue", 380, 10), timed("wave", 300, 30), timed("enqueue", 200, 15), timed("decide", 150, 5),
                timed("enqueue", 100, 10), timed("enqueue", 50, 10)]
 chains = next_unit.enqueue_chains(chain_lines)
 check("enqueue_chains finds the runs of two or more", [(x["units"], x["hours"]) for x in chains], [(3, 1.17), (2, 0.33)])

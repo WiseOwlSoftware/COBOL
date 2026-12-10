@@ -911,6 +911,16 @@ def finisher_due(row: Row) -> bool:
     return row.state == 'DECISION' and findings_open(row)
 
 
+def finisher_answers(row: Row) -> bool:
+    """A DECISION row a finisher answers with no decision to make: its review findings (finisher_due), or an
+    unfinished report (FINISH_STATUSES: SPLIT, NOT STARTED) whose lead note is still open, which the planner's
+    finisher arm continues (plan_wave.unfinished). The loop's chooser sends every other DECISION row to a `decide`
+    unit (next_unit.triage); a SPLIT branch whose lead is already landed is superseded, and that is a judgment."""
+    rep = row.report
+    return finisher_due(row) or (row.state == 'DECISION' and rep is not None and rep.status in FINISH_STATUSES
+                                 and not rep.lead_terminal)
+
+
 def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bool:
     """Has the review lane handed `branch`'s review findings back to the planner at `tip`: ATTEMPT_LIMIT of its findings
     finishers ended there with the head unchanged, recorded as a FINDINGS hold (review_lane.plan_findings
