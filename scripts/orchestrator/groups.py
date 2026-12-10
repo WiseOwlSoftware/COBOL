@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
 import coord  # noqa: E402  (agent_model: the implementer's default model, from its agent definition)
 import work  # noqa: E402  (tier_rank: the one tier order)
-from reports import Report  # noqa: E402
+from reports import NEVER_STARTED, Report  # noqa: E402
 from inflight import Claim  # noqa: E402
 from clusters import Note, cluster_claim  # noqa: E402
 from once_rule import without_repeats  # noqa: E402  (a pred states each sentence once: Group.absorb, join_preds)
@@ -135,9 +135,11 @@ def letters():
 def failed_attempts(nid: str, reports: Iterable[Report], live: Callable[[Report], bool]) -> int:
     """The failed attempts at a note (kb/Work PB6983): the reports naming it, as lead or as a rider of the group, that
     ended without landing its remaining work. Its caller asks only about a note that is still open, so a report whose
-    branch landed counts too (a half landing). `live(report)`: the report's work is still on its way to main
-    (plan_wave.going_on), which is no attempt yet."""
-    return sum(1 for r in reports if nid in r.notes and not live(r))
+    branch landed counts too (a half landing). A NOT STARTED report (progress.answer_orphans: a queued dispatch whose
+    runner died before it began, no worktree, branch or work) attempted nothing, so it has nothing to diagnose and is no
+    attempt. `live(report)`: the report's work is still on its way to main (plan_wave.going_on), which is no attempt yet."""
+    return sum(1 for r in reports if nid in r.notes and r.status != NEVER_STARTED and not live(r))
+
 
 
 def design_route(g: Group, notes: dict[str, Note], ow: Mapping[str, Any]) -> str | None:

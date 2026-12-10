@@ -580,7 +580,8 @@ def going_on(s: PlanState, r: Report) -> bool:
     """The report's work is still on its way to main, so it is no failed attempt yet (kb/Work PB6983): its branch is IN
     FLIGHT by its own lifecycle (`owned`), its gate still runs, or it is a FINISHED or READY report on a branch neither
     landed nor abandoned (awaiting its train, its review or its landing; a review finisher answering its FINDINGS
-    continues that attempt). A SPLIT, NOT STARTED or gate-ended report stopped short: a finisher of it is a retry."""
+    continues that attempt). A SPLIT or gate-ended report stopped short: a finisher of it is a retry. (A NOT STARTED
+    report attempted nothing, so groups.failed_attempts never counts it.)"""
     if (r.branch and r.branch in s.owned) or r.gate_state == "RUNNING":
         return True
     unlanded = bool(r.branch) and r.branch not in s.abandoned and s.classify(r.branch) not in LANDED_CLASSES
