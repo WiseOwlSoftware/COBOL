@@ -1343,7 +1343,7 @@ controls 161 of 161 each, and the entries the earlier rule wrote refuted for exa
 entries verbatim, 0 conflicts; `--check` GREEN.
 
 **Stage 4, tenth step: the Sequential I-O module** (kb/Work PB4696). The 484 open units of SQ101M to SQ303M, 407 of them under
-no ANSI-REFERENCE and 6 OBSOLETE flags, are adjudicated: 465 to `rows`, 19 `excluded` (`ccvs-scaffolding`). The reading is the
+no ANSI-REFERENCE and 6 OBSOLETE flags, are adjudicated: 468 to `rows`, 16 `excluded` (`ccvs-scaffolding`). The reading is the
 ninth step's with the sequential module's chapter (§1985:VII.4): a unit's test executes OPEN, CLOSE, READ, WRITE or REWRITE
 statements on a sequential file (an FD whose file control entry says no ORGANIZATION or ORGANIZATION IS SEQUENTIAL) and checks
 their effect. Its region is narrower than the ninth step's because SQ programs number several tests alike (SQ114A's
@@ -1360,14 +1360,21 @@ records vary (RECORD VARYING, RECORD CONTAINS integer-2 TO integer-3, or a recor
 (§1985:VII.2.7.1, §1985:VII.2.8.1, §1985:VII.3.4.1, §1985:VII.3.7.1), LINAGE-COUNTER when the region reads it (§1985:VII.1.3.7),
 the file control entry for an OPEN of a file SELECTed OPTIONAL (§1985:VII.2.3.4 GR2), the I-O status for a FILE STATUS item
 the region reads (§1985:VII.1.3.5), the USE statement as the ninth step (§1985:VII.4.6.1), and the rows NIST's own reference
-names in chapter VII (SQ125A's and SQ131A's `1.5.3(1)A` names no held section and adds none). The 19 exclusions are setup
-steps that never report and check nothing (SQ144A's SEQ-TEST-OP-01 to RD-06, SQ228A's SEQ-TEST-OP-01 to RD-05, SQ136A to SQ140A's SEQ-TEST-OP-01,
-SQ129A's OPEN-TEST-01, SQ212A's REWRITE-44-1 and 44-2). SQ302M's and SQ303M's six OBSOLETE flags describe sequential files, so
+names in chapter VII (SQ125A's and SQ131A's `1.5.3(1)A` names no held section and adds none). A region with no check of its
+own whose sequential-file statement a USE procedure follows (it applies to the statement's file or open mode), where that
+procedure reads the file's FILE STATUS item and performs a PASS or FAIL itself, is checked by that procedure, and the
+procedure's reads are the region's: SQ129A's OPEN-TEST-01 (an OPEN INPUT of an absent file, status 35 checked by the INPUT
+procedure), SQ212A's REWRITE-44-1 and 44-2 (status 44 checked by the procedure on SQ-VS7; their golden never reports them
+because the conforming run stops after the first status-44 WRITE, kb/Work PB367), and the reported SQ125A SEQ-TEST-OP-02,
+SQ147A READ-TEST-01, SQ151A WRITE-TEST-01 and SQ229A READ-TEST-01, which so gain the I-O status rows. A procedure that reads
+no status and only fails an entry it did not expect (SQ139A's and SQ140A's NOT-DECL-9) checks no statement. The 16 exclusions
+are setup steps that never report and that nothing checks (SQ144A's SEQ-TEST-OP-01 to RD-06, SQ228A's SEQ-TEST-OP-01 to RD-05,
+SQ136A to SQ140A's SEQ-TEST-OP-01). SQ302M's and SQ303M's six OBSOLETE flags describe sequential files, so
 each takes its element's chapter VII candidates and none of the relative, indexed or report writer modules'. The refuter is a
 second extraction sharing no code with the adjudicator (its own reader, end program cut, file table, test-run reading,
 statement scan, USE and reference reading, rows by locator): 484 checked, 0 refuted; given every proposal's rows swapped for
-another's, one row dropped, or each disposition flipped, it refuted 484 of 484 each time. Mapped 2,571 to 3,036, ambiguous 2,285
-to 2,210, unmapped 1,823 to 1,414, excluded 217 to 236; the NIST term 5,376 of 6,685 to 5,355 of 6,666. `--build` keeps 2,166
+another's, one row dropped, or each disposition flipped, it refuted 484 of 484 each time. Mapped 2,571 to 3,039, ambiguous 2,285
+to 2,210, unmapped 1,823 to 1,414, excluded 217 to 233; the NIST term 5,376 of 6,685 to 5,358 of 6,669. `--build` keeps 2,166
 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.

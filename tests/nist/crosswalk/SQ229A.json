@@ -27,6 +27,19 @@
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14",
+    "1985-GR-VII.1.3.5-1",
+    "1985-GR-VII.1.3.5-L2.1",
+    "1985-GR-VII.1.3.5-p1",
+    "1985-GR-VII.1.3.5-2",
+    "1985-GR-VII.1.3.5-L2.2",
+    "1985-GR-VII.1.3.5-3",
+    "1985-GR-VII.1.3.5-L2.3",
+    "1985-GR-VII.1.3.5-p3",
+    "1985-GR-VII.1.3.5-4",
+    "1985-GR-VII.1.3.5-L2.4",
+    "1985-GR-VII.1.3.5-5",
+    "1985-GR-VII.1.3.5-L2.5",
+    "1985-GR-VII.1.3.5-p5",
     "1985-GR-VII.4.6.1-p1",
     "1985-FMT-VII.4.6.2",
     "1985-GR-VII.4.6.4-1",
@@ -35,11 +48,9 @@
     "1985-GR-VII.4.6.4-4",
     "1985-GR-VII.4.6.4-5",
     "1985-GR-VII.4.6.4-6",
-    "1985-GR-VII.4.6.4-7",
-    "1985-GR-VII.1.3.5-4",
-    "1985-GR-VII.1.3.5-L2.4"
+    "1985-GR-VII.4.6.4-7"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test READ 01) executes READ SQ-FS1 (line 601); the USE procedure SQ-FS1-DECLARATIVE (§1985:VII.4.6); its reference VII-5, 1.3.5(4)F (VII 1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test READ 01, checked by the USE procedure SQ-FS1-DECLARATIVE) executes READ SQ-FS1 (line 601); the I-O status it reads (SQ-FS1-STATUS, §1985:VII.1.3.5); the USE procedure SQ-FS1-DECLARATIVE (§1985:VII.4.6); its reference VII-5, 1.3.5(4)F (VII 1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
   }
  ]
 }
