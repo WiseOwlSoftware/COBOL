@@ -36,18 +36,6 @@ internal static class TestRepo
     /// </remarks>
     public static string Root { get; } = Locate();
 
-    /// <summary>The prefix every path a build of this repository records stands under (<c>Directory.Build.props</c>' PathMap,
-    /// kb/Work PB6986): the checkout's root is written as <c>/_/</c>, so no build's bits name the directory it was built in.</summary>
-    public const string BuildRoot = "/_/";
-
-    /// <summary>⛔ THE ONE MAP FROM A RECORDED BUILD PATH BACK TO THIS CHECKOUT (kb/Work PB6986): a path a build recorded (a PDB
-    /// document, a <c>[CallerFilePath]</c>) under <see cref="BuildRoot"/> is the file at the same place under <see cref="Root"/>;
-    /// any other path is returned as it is.</summary>
-    public static string FromBuildPath(string recorded) =>
-        recorded.StartsWith(BuildRoot, StringComparison.Ordinal)
-            ? At(recorded[BuildRoot.Length..].Split('/', StringSplitOptions.RemoveEmptyEntries))
-            : recorded;
-
     /// <summary>An absolute path under the repo root, from root-relative segments.</summary>
     public static string At(params string[] segments) => Path.Combine([Root, .. segments]);
 

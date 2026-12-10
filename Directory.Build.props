@@ -73,7 +73,7 @@
        CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath holds it. The cost: a stack trace and an IDE's
        navigation show `/_/src/...`, never the checkout's path, in every configuration (a map in some configurations only
        would give those builds per-worktree bits again); a test that opens a recorded path maps it back with
-       TestRepo.FromBuildPath, the one place. -->
+       TypeReferenceWalk.SourceOf, the one place. -->
   <PropertyGroup>
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
   </PropertyGroup>
