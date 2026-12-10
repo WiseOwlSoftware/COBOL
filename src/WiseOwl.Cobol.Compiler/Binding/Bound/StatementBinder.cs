@@ -526,7 +526,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // non-table item) or a shape the resolver has not built — and the error count since this statement began
         // is what tells the two apart. A statement whose bind already drew an error is a refused statement: the
         // compile fails anyway, and announcing a gap in WiseOwl COBOL on top of it (`INSPECT A(1) …` on a non-table
-        // item, drawing COBOL2096 AND "not implemented") sends the user after the wrong party.
+        // item would draw COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
             data.Edition.Warning(DiagnosticCatalog.StatementNotImplemented,
                 $"{gap} — not implemented; reaching this statement aborts the run unit "

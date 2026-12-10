@@ -1009,7 +1009,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <c>RenderNum</c> must obey it too: otherwise a single COMP-1/COMP-2 argument demotes the whole
     /// list to binary64 even under <c>ARITHMETIC IS STANDARD-DECIMAL</c>, where §2023:15.4.1 r1 is unconditional (the
     /// returned value <i>shall equal</i> the equivalent arithmetic expression) and §2023:8.8.1.5.2 GR1 converts every
-    /// fixed-point operand into an SDIDI EXACTLY. MEASURED against the unfixed ordering, with three 18-digit items and a COMP-2
+    /// fixed-point operand into an SDIDI EXACTLY. MEASURED with the float branch ahead of the mode branch, with three 18-digit items and a COMP-2
     /// pair: <c>FUNCTION MEDIAN(H1 H2 H3 F1 F1)</c> returned 100000000000000004.76 where the SDIDI-exact answer
     /// is 100000000000000001, and <c>FUNCTION MAX(H1 H2 H3 F1)</c> returned the same 100000000000000004.76
     /// against 100000000000000003 — the three distinct 18-digit operands all collapse to ONE binary64 (the ulp
@@ -1062,7 +1062,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <see cref="IntArg"/> and keeps its own range raise.</para>
     /// <para>⛔ IT NEVER SATURATES. Clamping a binary64 past the carrier to
     /// <see cref="Int128.MaxValue"/> answers for a DIFFERENT integer, so every function whose value depends on its
-    /// argument's value answered silently wrong — MOD(1.0E39, 7) = 1 where the integer 10³⁹'s binary64 value answers
+    /// argument's value would answer silently wrong — MOD(1.0E39, 7) = 1 where the integer 10³⁹'s binary64 value answers
     /// 5, ANNUITY(0, 1.0E39) = 1 / 1.7e38. The clamp is right only where the function's answer is CONSTANT past a
     /// bound, and that is the arm's knowledge, not the position's: such an arm takes <see cref="IntArgWideSaturating"/>
     /// instead.</para>
@@ -1663,7 +1663,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         Operands(ic).Any(x => Landed(x).Real);
 
     /// <summary>Does EVERY argument render as floating? (An all-float selection list stays in the float lane —
-    /// each argument's content is its double; a mixed list rides the SDIDI RV-15.59.4-1 D2.)</summary>
+    /// each argument's content is its double; a mixed list rides the SDIDI, RV-15.59.4-1 D2.)</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the LANDED operand, as its sibling does.</remarks>
     private bool AllRealArguments(BoundIntrinsicCall ic) =>
         Operands(ic).All(x => Landed(x).Real);
@@ -2226,7 +2226,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // ⛔ THE --permissive COERCION OF A PARENTHESIZED ITEM OR LITERAL AT A CHARACTER POSITION: the
             // binder makes `(X9)` an arithmetic expression, so strict mode refuses it at a string function (COBOL0844 / COBOL1627) and
             // --permissive warns and coerces — the coercion offered every other operand that holds characters is its own image, and the
-            // enclosed item or literal is that operand (it is not the bare spelling). The two
+            // enclosed item or literal is that operand. The two
             // numeric-admitting positions (CONCAT, BASECONVERT argument-1) are no coercion site: their "data item or literal" rule
             // refuses the expression's SHAPE in every mode (IntrinsicArgumentRules.IsCoercible), so this arm never serves them.
             : n.EnclosedOperand is { } enclosed

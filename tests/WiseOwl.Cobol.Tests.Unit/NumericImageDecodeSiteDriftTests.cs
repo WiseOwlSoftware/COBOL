@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// float carrier from its fill image. Any other emitter that needs a value or a carrier from an image
 /// asks one of the two readers (an overlapping MOVE's in-place store asks <c>CarrierOfImage</c>). The
 /// operand text of a non-zoned windowed leaf (<c>OperandText.NonTextBytes</c>) and a float item's content copy
-/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value: until then each
-/// spelled its own lane choice, so a lane added to the one reader reached neither.
+/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value, so a lane added to
+/// the one reader reaches both.
 /// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its back-end scope and
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it
 /// would be in no index, so a change it governs would meet it late, at a whole gate or only in a Linux leg.</para></summary>

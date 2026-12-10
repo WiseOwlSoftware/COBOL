@@ -241,7 +241,7 @@ public sealed class WindowsConsoleDeviceTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    // DESIGN-listing.md section 8 (`--listing-output -` writes the listing through the process's
+    // DESIGN-listing.md section 8: `--listing-output -` writes the listing through the process's
     // standard output writer, so a listing read on a console shows its characters as themselves whatever the console's code
     // page. The listing's UTF-8 bytes written past that writer, to the raw handle, would be read as UTF-16 by a console whose output
     // encoding StandardStreams set to it, and the whole listing would show as CJK characters. Text and

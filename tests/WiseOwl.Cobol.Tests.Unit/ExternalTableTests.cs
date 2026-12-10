@@ -12,8 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// connector SHALL BE external data items — is the descriptor's own <see cref="ExternalFileDescriptor.NonExternalItem"/> field,
 /// set by the codegen when a present item is not external. Two non-external describers would compare EQUAL
 /// (<c>"!" == "!"</c>) and silently pass; either describer's mark is a violation regardless of equality. Conjunct 2 (same
-/// corresponding item) is the equality of the reference texts, which no reader splits or searches (
-/// a ';'-split would find a "!" token inside a record name externalized AS "A;!;B" and raise a false mismatch). A null ref (clause
+/// corresponding item) is the equality of the reference texts, which no reader splits or searches (a ';'-split would find a "!" token inside a record name externalized AS "A;!;B" and raise a false mismatch). A null ref (clause
 /// unspecified) is never a violation. The single-program face of conjunct 1 is enforced at COMPILE time (COBOL1624); this covers
 /// the cross-compilation / permissive-carried-to-runtime face.
 /// </summary>

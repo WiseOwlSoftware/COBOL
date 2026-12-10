@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// builds, once per source element, the <see cref="PlaceTable"/> of every data item and the place of every CONTROL
 /// operand of a report, from the facts a finished binding fixed. It follows the storage-form pass because the places it
 /// builds read the early-image facts that pass settles (<see cref="IPlaceFacts.IsImageBackedEarly"/>), and it precedes
-/// nothing that changes one, so a place built here is the place the emitters would build when they asked for it.
+/// nothing that changes one, so a place built here is the place the emitters build when they ask for it.
 /// <para>A compilation that already carries a failing diagnostic is not emitted, so no table is built for it: a refused
 /// declaration is a state the builder is not asked about.</para>
 /// </summary>

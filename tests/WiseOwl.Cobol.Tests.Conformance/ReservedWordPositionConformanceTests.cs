@@ -360,7 +360,7 @@ public sealed class ReservedWordPositionConformanceTests
     /// <para>The GOBACK, VALIDATE, RAISE and FREE rows are words whose statement needs few or no
     /// operands, so a statement PARSES as a prefix of what follows them (<c>GOBACK</c> in <c>MOVE GOBACK TO W-X</c>,
     /// <c>VALIDATE W-N</c> in <c>ADD VALIDATE W-N TO W-N</c>): the recovery must not resume at them, because the token
-    /// after that prefix (TO, '=') can follow no statement — it drew "unexpected 'TO'" / "unexpected '='".</para></summary>
+    /// after that prefix (TO, '=') can follow no statement — a resumed parse would draw "unexpected 'TO'" / "unexpected '='".</para></summary>
     [Theory]
     [InlineData(2023, "DISPLAY RECEIVE.", "RECEIVE")]
     [InlineData(85, "DISPLAY RECEIVE.", "RECEIVE")]
@@ -641,10 +641,10 @@ public sealed class ReservedWordPositionConformanceTests
     /// <summary>⛔ A RESERVED VERB WRITTEN AS A PROCEDURE-NAME IS NAMED BY COBOL0901, IN EVERY PROCEDURE-NAME SLOT.
     /// A procedure-name is a user-defined word (ISO §2023:8.3.2.2; §2023:14.4.1 "A procedure-name is a word used to refer to
     /// a paragraph or section"), so §2023:8.3.2.1 SR1 "Reserved words shall not be used as user-defined words or system-names"
-    /// holds there. RECEIVE, SEND (reserved at 85, 2002 and 2023) and VALIDATE (from 2002) also begin a statement, and the
-    /// slot had no arm for a reserved word: <c>PERFORM RECEIVE.</c> parsed as an inline PERFORM whose RECEIVE statement
-    /// refused the period, <c>GO TO SEND.</c> as the 1985 target-less GO TO followed by a SEND statement, each a COBOL0001
-    /// at the period that never named the word. Every PERFORM format, both ends of THRU, both GO TO formats.
+    /// holds there. RECEIVE, SEND (reserved at 85, 2002 and 2023) and VALIDATE (from 2002) also begin a statement, so a
+    /// slot with no arm for a reserved word would parse <c>PERFORM RECEIVE.</c> as an inline PERFORM whose RECEIVE statement
+    /// refuses the period, and <c>GO TO SEND.</c> as the 1985 target-less GO TO followed by a SEND statement, each a COBOL0001
+    /// at the period that never names the word. Every PERFORM format, both ends of THRU, both GO TO formats.
     /// <para>With the procedure DEFINED under the word, the source has one fault per word, so exactly one diagnostic:
     /// the COBOL0901 (the definition and the reference are the same word, reported once). With no such procedure,
     /// §2023:14.9.28.3 SR12 / §2023:8.4.2.1 are broken as well, and the only other diagnostic is that rule's COBOL1639 — never a

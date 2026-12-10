@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// an external file connector's entry identity (<c>FileEntryIdentity.Of</c>, the string two
+/// An external file connector's entry identity (<c>FileEntryIdentity.Of</c>, the string two
 /// describers compare for EC-EXTERNAL-FILE-MISMATCH) is the WHOLE of ISO §2023:12.4.5.3 GR1: §2023:14.8.4.4 says "the rules
 /// specified in 12.4.5, File control entry General rule 1 apply", and GR1 lists a) through m). The fingerprint must not
 /// omit c) RECORD DELIMITER, d) RESERVE, g) COLLATING SEQUENCE and k)'s SUPPRESS WHEN phrase, so an entry differing

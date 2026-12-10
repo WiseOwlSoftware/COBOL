@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// backend that is not C# could only parse that text back. Instead the carrier is <see cref="DataItem.ResidentCarrier"/>
 /// with a <see cref="CarrierValueSegment"/> on the path, the containing program is a <see cref="ContainerAnchor"/> on
 /// the bridge, and the sort key carries its member chain of items. These facts pin it: a
-/// program group exercising every former leak binds to a model whose names are all bare identifiers and whose accesses
-/// are the structural forms; and the two carriers of the former joined text expose no string but a name.
+/// program group exercising every such site binds to a model whose names are all bare identifiers and whose accesses
+/// are the structural forms; and the two carriers of such joined text expose no string but a name.
 /// </summary>
 public sealed class ModelAccessStructureTests
 {
