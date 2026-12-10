@@ -1233,8 +1233,9 @@ class, which re-bind by name in the importer's run unit. (c) A copied class's ow
 of every published class is needed at schema 5 or only for a class a module marks copyable. The build follows the review, as slices: the
 `CarriedDefinition` extract (behaviour-neutral), schema 5 with the definition and the interfaces, then the copy unit and COBOL8989's retirement.
 
-**The review's amendments.** R1: the carried source is the publisher's source, so whether a class carries its
-definition is a recorded decision before slice 2, and a class without one is refused as a copy with a diagnostic naming that cause. R2: a copy
+**The review's amendments.** R1: the carried source is the publisher's source, so a class carries its definition
+only when its module is compiled with `--repository-definitions on` (default `off`; decision kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md),
+and an importer whose lineage needs a copy of a class published without one is refused with a diagnostic naming that cause and the option. R2: a copy
 records its definition's digest as an expansion does (`ExpansionIdentity.Key`), so a redeployed library whose class changed refuses the stale
 copy. R3, question (d): interface typing is needed for every published non-FINAL class (a later module decides the copy), its factory
 interface included. R4, questions (a) to (c): the `CompileState` exhaustiveness test extends to a class definition in slice 1, a copied
