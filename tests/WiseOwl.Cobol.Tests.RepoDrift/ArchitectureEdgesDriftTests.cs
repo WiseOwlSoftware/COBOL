@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// ⛔ NO PRODUCT DEPENDENCY CROSSES A LAYER THE ARCHITECTURE EDGES FILE DOES NOT ALLOW OR TOLERATE, AND A TOLERATED ROW
-/// NEVER GROWS (kb/Work PB2417; docs/rearchitecture/DESIGN-architecture-review.md §8.1 "The drift test"): a metadata walk
+/// NEVER GROWS (docs/rearchitecture/DESIGN-architecture-review.md §8.1 "The drift test"): a metadata walk
 /// over the built product assemblies (<see cref="TypeReferenceWalk"/>) measures every (outermost authored type,
 /// outermost product type) pair, and <c>docs/rearchitecture/architecture-edges.json</c> — the ONE place the layers and
 /// their allowed edges are written — must place every product namespace, allow or tolerate every cross-layer pair,
@@ -27,8 +27,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A pair the file does not list fails even when its row's count does not grow (PB2118 Draft 8, J1: a row-level count
-/// let a pair added inside a tolerated row through with no remover), and a pair the walk no longer measures fails too,
+/// A pair the file does not list fails even when its row's count does not grow (a row-level count
+/// would let a pair added inside a tolerated row through with no remover), and a pair the walk does not measure fails too,
 /// so the file is the code's current dependency picture and only ever shrinks. The file is the UNOPTIMIZED (Debug)
 /// image's measure; on a Release build the walk reads an optimized image, which can lack a reference Debug carries, so
 /// there only growth is checked and the ratchet refuses (TypeReferenceWalk's "Two images"). The census record is the second
@@ -38,8 +38,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// Two tool modes run this same checker, never a second copy of it. RATCHET (<c>WISEOWL_COBOL_ARCH_EDGES_RATCHET=1</c>,
 /// <see cref="ArchitectureEdges.Ratchet"/>) writes the falls the measurement shows — a vanished pair deleted, a count
 /// lowered, the file keyed to the newest census record — and then asserts like the gate does; it never adds a pair or
-/// a row, raises a count or names a remover, so a new dependency stays red after it (the file was seeded once, by
-/// PB2417; DESIGN-architecture-review §8.1 "The ratchet and the removers"). WHAT-IF
+/// a row, raises a count or names a remover, so a new dependency stays red after it (DESIGN-architecture-review §8.1 "The ratchet and the removers"). WHAT-IF
 /// (<c>WISEOWL_COBOL_ARCH_EDGES_WHATIF=&lt;map.json&gt;</c>, <see cref="WhatIf"/>) re-keys the pairs by a planned wave's
 /// move map and cut list before they aggregate and fails on any row the wave would grow; a Move/rename or Extract
 /// wave's brief records that answer before dispatch.
@@ -189,7 +188,7 @@ public sealed class ArchitectureEdgesDriftTests
         Assert.Empty(file.CheckCensus("c0ffee000000", new Dictionary<(string, string), int> { [("P.Low", "P.Mid")] = 1, [("P.Mid", "P.Low")] = 3 }));
     }
 
-    /// <summary>THE RATCHET ONLY FALLS (kb/Work PB2417, branch review R1-1; DESIGN-architecture-review §8.1 "The ratchet and the removers"): run on a
+    /// <summary>THE RATCHET ONLY FALLS (DESIGN-architecture-review §8.1 "The ratchet and the removers"): run on a
     /// measurement that adds a pair, swaps one pair for another inside a row (the reviewer's plant: the from type already
     /// has a pair in the row, so a reach rule would have named its remover), adds a row, or grows a census count, the
     /// ratchet writes none of it — the new pair is not listed, gets no remover and stays red, and the grown count stays
@@ -252,8 +251,8 @@ public sealed class ArchitectureEdgesDriftTests
         Assert.Empty(afterRemoval.CheckWalk(removed, PlantedNamespaces, noCensus));
     }
 
-    /// <summary>THE LANDING OF A REMOVER (kb/Work PB2417, branch review R2-1; DESIGN-architecture-review §8.1 "The landing of a remover"), in the
-    /// PB4319 shape: the remover's landing takes a row's last walked pair while the newest census still counts the row
+    /// <summary>THE LANDING OF A REMOVER (DESIGN-architecture-review §8.1 "The landing of a remover"), where the
+    /// remover's landing takes a row's last walked pair while the newest census still counts the row
     /// (a record older than the landing, or consts and <c>nameof</c>s the walk cannot see). Ratcheted at that census the
     /// row stays, census-only, naming the landed remover: both observers pass and <c>work.py check</c> refuses the
     /// terminal remover. Deleting the remover is refused too (a census-only row no note removes), with the census landing

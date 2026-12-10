@@ -69,7 +69,7 @@ public sealed class OoClassTable
     /// <summary>The PARAMETERIZED class and interface definitions (§2023:9.3.12 / §2023:9.3.13), in source order: kept OUT of
     /// <see cref="Classes"/> / <see cref="Interfaces"/> and out of every name lookup — each is a skeleton, its
     /// expansions are the classes (<see cref="OoExpansion"/>) — but each is still a class or interface definition, so
-    /// the binder binds it as itself, for its own rules, and emits nothing from it (kb/Work PB2051; OO deep-dive D12).</summary>
+    /// the binder binds it as itself, for its own rules, and emits nothing from it (OO deep-dive D12).</summary>
     public IReadOnlyList<OoClassSymbol> ParameterizedClasses => _parameterizedClasses;
     private readonly List<OoClassSymbol> _parameterizedClasses = [];
     /// <summary>The interface twin of <see cref="ParameterizedClasses"/>.</summary>
@@ -80,7 +80,7 @@ public sealed class OoClassTable
     /// enumeration each syntax-rule pass over class definitions reads: the OVERRIDE / FINAL
     /// resolution (<see cref="OverrideResolver.ResolveOverrides"/>) and the post-bind conformance passes (<see cref="OoConformance"/>).
     /// §2023:9.3.12 makes a parameterized definition a skeleton, but each rule of its text still governs it "whether or not
-    /// anything expands it" (<c>OoDriver.BindParameterized</c>; kb/Work PB2051), so a pass that walks <see cref="Classes"/> alone
+    /// anything expands it" (<c>OoDriver.BindParameterized</c>), so a pass that walks <see cref="Classes"/> alone
     /// leaves the skeleton's rules unasked. An EXPANDED parameterized definition is in neither list: its expansions are
     /// <see cref="Classes"/>.</summary>
     internal IEnumerable<OoClassSymbol> ClassDefinitions => _classes.Concat(_parameterizedClasses);
@@ -155,8 +155,8 @@ public sealed class OoClassTable
 
     private readonly Dictionary<Core.MethodDefinitionContext, OoMethodSymbol> _methodsByDefinition = [];
 
-    /// <summary>The bind session's source map, which <see cref="OoClassTableBuilder.Build"/> records each symbol's definition in (kb/Work
-    /// PB2401): what the table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
+    /// <summary>The bind session's source map, which <see cref="OoClassTableBuilder.Build"/> records each symbol's definition in;
+    /// it is what the table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
     private readonly SourceMap _sources;
 
     /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE. For each method-name an interface
@@ -165,7 +165,7 @@ public sealed class OoClassTable
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
     /// <see cref="InheritedPrototypeConflicts"/>, which <see cref="OoConformance.ValidateInterfaceInheritance"/> reports. Asked once, by
-    /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them, kb/Work PB2495) and before
+    /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them) and before
     /// any reader; <c>InheritedPrototypeOrderDriftTests</c> pins that order, and the reporter refuses to run before it.</summary>
     internal void ResolveInheritedPrototypes()
     {

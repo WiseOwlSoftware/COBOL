@@ -856,7 +856,7 @@ def rederive_main(run: Path, dry_run: bool) -> int:
 
 
 def unthrottled() -> None:
-    """⛔ NO PROCESS OF A GATE RUNS POWER-THROTTLED (kb/Work PB6992; `process_job.unthrottle_tree`): Windows applies
+    """⛔ NO PROCESS OF A GATE RUNS POWER-THROTTLED (`process_job.unthrottle_tree`): Windows applies
     EcoQoS to a background session's processes, and an audit measured 0.18 CPU-s a second throttled against 0.99 opted out.
     The opt-out is per process, so the gate opts itself and everything it starts out before any audit or host starts. A
     refusal is said, and the gate runs on: it changes how fast the gate is, never what it finds."""

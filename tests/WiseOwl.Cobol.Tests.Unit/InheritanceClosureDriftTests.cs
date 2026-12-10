@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A CLASS'S INHERITS LINEAGE AND AN INTERFACE'S INHERITS CLOSURE ARE EACH WALKED IN ONE PLACE:
-/// <c>OoClassSymbol.Lineage</c> (the class first, then each superclass depth-first in INHERITS-clause order, each class once;
-/// kb/Work PB5580) and <c>OoInterfaceSymbol.InheritedClosure</c>
-/// (nearest first, breadth-first in INHERITS-clause order). About a dozen sites once walked them by hand in three traversal
-/// orders (a stack, a queue, a recursion), so the IMPLEMENTS closure, the method surface and the run-time descriptions listed one
-/// graph in different orders, and a fix to one walk (cycle safety, the order) reached only its own site. This scan fails when a
+/// <c>OoClassSymbol.Lineage</c> (the class first, then each superclass depth-first in INHERITS-clause order, each class once)
+/// and <c>OoInterfaceSymbol.InheritedClosure</c>
+/// (nearest first, breadth-first in INHERITS-clause order). Walking them by hand at each site would give three traversal
+/// orders (a stack, a queue, a recursion), so the IMPLEMENTS closure, the method surface and the run-time descriptions would list one
+/// graph in different orders, and a fix to one walk (cycle safety, the order) would reach only its own site. This scan fails when a
 /// compiler file walks <c>.Base</c> in a loop (<c>c = c.Base</c>), hands an interface's <c>.Inherits</c> to a worklist or a
 /// recursion one element at a time, or builds a worklist of class or interface symbols, outside the two homes.
 /// </summary>

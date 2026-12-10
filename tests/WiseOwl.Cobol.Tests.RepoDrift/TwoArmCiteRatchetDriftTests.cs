@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A TWO-ARM <c>EditionInfo.Cite</c> / <c>CiteRule</c> CALL GIVES --std 2002 AND 2014 THE §2023 CLAUSE (kb/Work PB6488, root of PB5978).
+/// ⛔ A TWO-ARM <c>EditionInfo.Cite</c> / <c>CiteRule</c> CALL GIVES --std 2002 AND 2014 THE §2023 CLAUSE.
 /// <para>Each edition stands on its own text (CLAUDE.md rule 1), so a call that names only the 1985 and the §2023 text cites another
 /// edition's clause at 2002 and 2014. This test counts the two-arm calls and fails when the count RISES: a new call names its 2002
 /// and 2014 clauses (<c>y2002</c>, <c>y2014</c>, each checked with <c>scripts/spec/cite.py --check</c>); filling an existing site
@@ -18,7 +18,7 @@ public sealed class TwoArmCiteRatchetDriftTests
 {
     private static readonly TreeScope Sources = new(Under: ["src/"], Kinds: [".cs"]);
 
-    /// <summary>A two-arm call, and a chain call (<c>CiteByChain</c> / <c>CiteRuleByChain</c>, kb/Work PB6385), whose one argument is
+    /// <summary>A two-arm call, and a chain call (<c>CiteByChain</c> / <c>CiteRuleByChain</c>), whose one argument is
     /// the §2023 rule and whose 1985 arm the rule lineage derives: it too gives 2002 and 2014 the §2023 clause until the lineage
     /// links those editions (kb/Work PB5256), so it counts as a two-arm call.</summary>
     private static readonly Regex Call = new(@"\.Cite(?:Rule)?(?<chain>ByChain)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);

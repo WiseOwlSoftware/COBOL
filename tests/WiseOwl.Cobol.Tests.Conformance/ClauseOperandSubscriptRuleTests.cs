@@ -62,7 +62,7 @@ public sealed class ClauseOperandSubscriptRuleTests
         "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:12.4.5.8.3 SR1)")]
     [InlineData(2023, "", "\n    LINAGE IS TN(1) LINES", "", "LINAGE clause operand 'TN(1)'",
         "shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)")]
-    // COBOL-2002 and COBOL-2014 state their OWN rule for each clause (kb/Work PB6038), never the 2023 one nor a fixed sentence.
+    // COBOL-2002 and COBOL-2014 state their OWN rule for each clause, never the 2023 one nor a fixed sentence.
     [InlineData(2002, "", "", "01 TK.\n    05 E OCCURS 3 ASCENDING KEY K(1) INDEXED BY I.\n        10 K PIC X.",
         "OCCURS KEY IS 'K(1)'", "\"Data-name-2 shall be specified without the subscripting normally required\" (ISO §2002:13.16.36.2 SR5)")]
     [InlineData(2014, "", "", "01 TK.\n    05 E OCCURS 3 ASCENDING KEY K(1) INDEXED BY I.\n        10 K PIC X.",
