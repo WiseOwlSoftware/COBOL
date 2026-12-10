@@ -1026,6 +1026,15 @@ product assemblies, not a source scan and not an MSBuild workspace, so it costs 
   refusals name this path (`work.py`'s `EDGES_CENSUS_LANDING` and the checker's `ArchitectureEdges.CensusLanding`;
   `work.py` names the ratchet by the drift test's `RatchetCommand`, its one spelling, which the plan_wave cases check), and the drift test
   `TheRemoversLanding_RecordsACensus_TheOnlyWayACensusOnlyRowEnds` plants the shape.
+- **The landing of a pair.** A change that adds a walked pair to a tolerated row (a class split re-counts an existing
+  dependency once per new class) or adds a tolerated row keeps every gate green: the walk test holds the `pairs` it lists,
+  and the census observer holds `uses` against the newest committed record, which the change did not re-measure. So the
+  row's `uses` falls behind the code unseen, and the next change that records a census goes red for a growth it did not
+  make. The landing knows both trees, so `scripts/arch/edges_landing.py` (an `enqueue.py checks` landing check, run from
+  the merged head's own tree) refuses a change whose tolerated rows gain pairs, or which adds one, while the file's
+  `census` key is unchanged. A rename keeps the pair count and passes; a fall passes (the ratchet's). The remedy, on the
+  branch: record a census at the committed head, run the ratchet, and set each named row's `uses` to the census's count,
+  which the census observer names; the ratchet never raises one.
 - It is seen failing once, on a planted edge, before it lands (`brent-tools:architecture-audit` Phase 3), through
   self-tests that feed the checker a synthetic edge set: a planted edge, a planted pair inside a tolerated row (growth),
   a pair with no remover, a census-only row with no remover, an unplaced namespace, a dead allowance, a vanished pair, a
