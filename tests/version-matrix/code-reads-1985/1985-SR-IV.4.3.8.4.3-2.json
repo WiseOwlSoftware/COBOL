@@ -2,90 +2,72 @@
  "rule-id": "1985-SR-IV.4.3.8.4.3-2",
  "rule-digest": "e96289b894cb",
  "read": {
-  "pin": "9bfe9e1c444328f51723cb7eec638fd5fff840f6",
-  "slice": "1985-c06",
+  "pin": "6da090cffd3f20f5b2ecc6121d4fe20902a205e3",
+  "slice": "1985-f01",
   "sources": {
-   "reader": "6663a4d30cff01eb759cada987e40c35faa80c95596c03d260ae31de2d65d26d",
-   "refuter": "2e5dc192920a901ac7fc66f0ae13fc962abc1ebd863e561c14c3320df91d04e5"
+   "reader": "32255df801c6bd3f6bbd3ecd597ea640b42ecf11904ae31ec6bc2dfa8f845058",
+   "refuter": "0b4df9981290af30c8bfef9bae19a90d318b459fe6429e0104e7ade3f1963d6e"
   },
   "imported": {
-   "reader": "91ff25c57a513bf75558169bf9354066af897c0b1ab03d52d190712945a9b4a8",
-   "refuter": "21d2f48bedf0644a8ea11f94e095693855bfdc709022ff68929a56d74b37f82d"
+   "reader": "d4ed03be2b976085f331ba3617ffd1ca8166323cb98cf9c8f182969cc0cc62bf",
+   "refuter": "4ab44d2da7f29474469fdee37eba90b2f2883d527968b55b50ce4ad55f2638fb"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.4.3-2",
   "verdict": "CONFORMS",
-  "requirement": "Each reference-modification leftmost-character-position and length must be an arithmetic expression per §1985:VI.6.2.1 (identifiers of numeric elementary items, numeric literals, ZERO, operators, parentheses, and per IV.4.3.8.3.3 SR4 integer or numeric functions); every such form must be accepted and every other operand (alphanumeric, alphabetic, edited or group items, index-names, index data items, nonnumeric or ALL literals, other figurative constants, alphanumeric functions) refused, in both positions.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#MaterializePosition; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenPositionOperandClass; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexNameInPositionError; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IllegalPositionMessage; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#PositionRead; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Value",
+  "requirement": "At 1985 each reference-modification leftmost-character-position and length must be an arithmetic expression in the 1985 sense (§1985:VI.6.2.1: identifiers of numeric elementary items, numeric literals, figurative ZERO, combined by arithmetic operators and parentheses, plus integer/numeric function-identifiers per Amendment 1), so every such form is accepted and any other operand (nonnumeric literal, non-numeric item, group, index-name, index data item, condition-name, ALL literal, other figurative, alphanumeric function) is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadRefMod; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#MaterializePosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IllegalPositionMessage; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IsArithmeticOperandClass",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenPositionOperandClass",
-    "switches": "only the cited rule in COBOL0844 text (§1985:IV.4.3.8.4.3 SR2 / §2023:8.4.3.3.3 SR4); the check is IntrinsicArgumentRules.IsArithmeticOperandClass at every edition",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass",
+    "switches": "only the citation wording (EditionInfo.ClassRule / ArithmeticCitation / CiteRuleByChain); the refusal itself is the same IsArithmeticOperandClass verdict at every edition",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexNameInPositionError",
-    "switches": "only the cited rules in COBOL1637 text (IndexNameRule.NotAnIdentifier/Contexts and an inline Cite); the refusal is the same",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError",
+    "switches": "only the citation wording (NotAnIdentifier, ReferenceModificationContext, ReferenceModificationBounds); refused at every edition",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IllegalPositionMessage",
-    "switches": "only the cited rule in COBOL2363 text",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IllegalPositionMessage",
+    "switches": "only the citation (CiteRuleByChain of §2023:8.4.3.3.3 SR4 renders §1985:IV.4.3.8.4.3 SR2 at 85)",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#BindPosition",
-    "switches": "FigurativeAssociation.GateAllZeroAsArithmeticOperand, the edition edge of ALL ZERO as an operand",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition",
+    "switches": "FigurativeAssociation.GateAllZeroAsArithmeticOperand takes the edition for ALL ZERO only; the operand forms admitted are the same at every edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of SubscriptBinder.cs, Model/Position.cs, PositionRenderer.cs and CobolPosition.cs for Edition|CobolVersion|IsAtLeast|Dialect; the class screen and the expression route are edition-neutral apart from diagnostic citations and the ALL ZERO gate",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the three witnesses refuse an alphanumeric item, an index-name and a group in the leftmost position; the accepted range (compound expressions, scaled items, functions, ZERO, the length position) and the literal, figurative, edited, alphabetic and index-data-item refusals are not exercised",
+  "edition-search": "grep of Edition/ConstructRegistry/Cobol85 in Binding/RefModBinder.cs and Binding/PositionBinder.cs: RefModBinder consults the edition for SR1/SR3 exclusions and literal-range rules, not for the bound's operand form",
+  "behaviour-differs-by-edition": "no: the same 13 refusals (COBOL2363, COBOL0844, COBOL1637, COBOL1639) at --std 85 and --std 2023 (sr2refuse-002 and sr2refuse-003); only the cited rule text differs. The 1985 lexical rules (unary operator spacing COBOL2993, literal delimiter spacing COBOL2633) are separate rules that apply before SR2",
+  "witnesses-cover": "part: the witnesses cover an alphanumeric item, an index-name and a group as a bound; not literals, expressions with operators or functions, ZERO, nonnumeric literals, ALL literals, other figuratives, numeric-edited, alphabetic, index data item, condition-name or an alphanumeric function",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/c06rm.cob",
-    "printed": "B1 CDEFGH; B2 BCDEFGHIJ; B3 DE; B10 ABCDEFGHIJ; B11 J",
-    "expected": "W(3:6), W(2:), W(4:2), W(1:10), W(10:1)"
+    "class": "a,d,f",
+    "file": "E:/COBOL-coord/scratch/finish-wf_b4c2565d-c5e-10/coderead/probes/sr2legal.cob",
+    "printed": "LIT CD ABCDEFGHIJ IJ / DN BCD DE BC / EX EFGH D / DIV E AB / SUB EF / FN IJ / FN2 B / ODO YZ Y / FREF CD / RCV [     QQ   ] (run sr2legal-002, exit 0)",
+    "expected": "W=ABCDEFGHIJ, N=2, NC COMP=3, NP COMP-3=4, NS=-1: W(3:2)=CD, W(1:)=whole, W(+9:+2)=IJ; W(N:NC)=BCD, W(NP:N)=DE, W(NC + NS:N)=BC; W(N * 2 + 1:(NC - 1) * 2)=EFGH, W(N ** 2:1)=D; W(10 / N : - NS)=E, W( - NS + ZERO : N)=AB; W(TE(2):TE(1) - 3)=EF; W(FUNCTION LENGTH(W) - 1:2)=IJ; W(FUNCTION INTEGER(2.7):1)=B; ODO V(CNT - 1:2)=YZ; FUNCTION UPPER-CASE(..)(N + 1:N)=CD; receiving R(N * 3:N)=QQ at 6-7"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/c06rm.cob",
-    "printed": "B4 BCD (PIC 9V9 2.0); B5 CD (S9V9 1.5+1.5); B6 BCD (N / 2, B ** 1); B7 CD (unary); B8 BC (subscripted); B9 C (SIGN LEADING SEPARATE); B12 A (ZERO + 1); B13 BC (FUNCTION INTEGER); B14 CD (refmod of UPPER-CASE)",
-    "expected": "all accepted as arithmetic expressions, the shown substrings"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/n01alnum.cob .. n13lenidx.cob, n06litb.cob, n08allb.cob",
-    "printed": "COBOL0844 for PIC X (leftmost and length), PIC A, group, numeric-edited, compound XE + 1, USAGE INDEX item, FUNCTION UPPER-CASE; COBOL1637 for index-name (leftmost, and IX + 1 as length); COBOL2363 for SPACE, \"2\" and ALL \"2\"",
-    "expected": "every one refused: not an arithmetic expression (§1985:IV.4.3.8.4.3 SR2, §1985:VI.6.2.1)"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/n14fracb.cob",
-    "printed": "abnormal run-unit termination: reference-modification position 1.5 is not an integer (§1985:IV.4.3.8.4.4 GR4)",
-    "expected": "a legal arithmetic expression whose runtime value breaks GR4 compiles and is caught at run time"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes/src/n03index.cob",
-    "printed": "at --std 2023 the same COBOL1637 refusal, citing §2023:8.4.3.3.3 SR4",
-    "expected": "same refusal at both editions"
+    "class": "b,c,d",
+    "file": "E:/COBOL-coord/scratch/finish-wf_b4c2565d-c5e-10/coderead/probes/sr2refuse.cob",
+    "printed": "--std 85 (sr2refuse-002): COBOL2363 for \"2\" as leftmost, \"2\" as length, ALL \"1\", SPACE; COBOL0844 for XA PIC X, NE PIC Z9, group G, index data item IXD, AL PIC A, FUNCTION UPPER-CASE; COBOL1637 for IX and IX + 1; COBOL1639 for condition-name C-ON (plus an unrelated COBOL0900 on NE's numeric VALUE at 85). --std 2023: the same 13 refusals",
+    "expected": "none of these is an arithmetic expression at 1985 (§1985:VI.6.2.1 p1), so each bound is refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.4.3 SR2",
-    "check": "OK  §1985:IV.4.3.8.4.3 SR2  (4.3.8.4.3 Syntax Rules)  the text is in SR2: Leftmost-character-position and length must be arithmetic expressions."
+    "check": "OK  §1985:IV.4.3.8.4.3 SR2  (4.3.8.4.3 Syntax Rules)  the text is in SR2"
    },
    {
-    "cite": "§1985:VI.6.2.1",
-    "check": "OK  §1985:VI.6.2.1  the text is in the clause; it lies in p2: Those identifiers and literals appearing in an arithmetic expression must represent either numeric elementary items or numeric literals on which arithmetic may be performed."
+    "cite": "§1985:VI.6.2.1 p1",
+    "check": "OK  §1985:VI.6.2.1 p1  (6.2.1 Definition of an Arithmetic Expression)  the text is in p1"
    }
   ],
-  "notes": "Acceptance and refusal match the rule in every form probed. LEAD (diagnostic text only, harm misleads-diagnosis, no kb/Work note found): at --std 85, COBOL1637 from SubscriptBinder.cs#IndexNameInPositionError says '§1985:VI.5.8.3 SR13 makes both bounds arithmetic expressions' and speaks of 'SR13's five contexts'; the inline ed.Cite(\"§1985:VI.5.8.3 SR13\", \"§2023:8.4.3.3.3 SR4\") should cite §1985:IV.4.3.8.4.3 SR2, and IndexNameRule.cs#Contexts' 1985 arm names a rule (OCCURS SR13: an index-name 'not being data') that lists no contexts. Repro: probes/src/n03index.cob at --std 85; at 2023 the text is right. The probe header's PIC Z9 VALUE 2 also drew COBOL0900 at 85, which is outside this rule and was removed in the b reruns.",
+  "notes": "Both bounds bind through RefModBinder.ReadRefMod into PositionBinder.BindPosition with SegmentPosition.RefMod: integer shapes take the direct walk with the class/index-name screens queued, everything else is bound by the one expression binder (D18), and a bound that did not parse as an arithmetic expression is refused COBOL2363. Every legal 1985 form probed (literals, signed literals, DISPLAY/COMP/COMP-3/signed items, + - * / **, parentheses, unary minus, ZERO, a subscripted item, integer functions, an ODO item, a receiving refmod, a function-identifier's refmod) computed the right substring, and every non-arithmetic operand class was refused.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -98,8 +80,8 @@
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.4.3-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Refusal attack from §1985:IV.4.3.8.4.4 GR5 (a refmod of a numeric item is class alphanumeric, so not an arithmetic-expression operand): W(N(1:1):1) and W(1:N(2:1)) both refused COBOL0844 citing GR2/VI.6.2.1 (runs/x01-001, x02-001); alphanumeric function refmod W(FUNCTION CURRENT-DATE(1:1):1) refused COBOL0844 (x03-001); condition-name W(C88:1) refused COBOL1639 (x04-001); HIGH-VALUE and QUOTE refused COBOL2363 (x05-001, x06-001); a 2002 function FUNCTION BYTE-LENGTH at 85 refused COBOL1502 (x07-001). Acceptance (a01-002, EXIT 0): COMP and PACKED-DECIMAL and BINARY items (D1 BCD D), integer function LENGTH (D2 J), NUMVAL with ZEROES + 2 (D3 BC), index-subscripted numeric items in both positions (D4 BCD), ZEROS (D5 BCD), MOD and unary operators (D6 CD), ORD-MAX (D7 BC). cite.py: 'OK  §1985:IV.4.3.8.4.4 GR5 ... the text is in GR5'; 'OK  §1985:VI.6.2.1 ... it lies in p1 ... the figurative constant ZERO (ZEROS, ZEROES)'. Side finding outside this rule: W(FUNCTION MOD(7, 4):- 2 * - 1) is refused COBOL2993 (unary minus right after the colon); §1985:VI.6.2.2 requires a space before the operator, so the refusal follows the text. The reader's LEAD (COBOL1637 at 85 cites §1985:VI.5.8.3 SR13, SubscriptBinder.cs line 1040 and IndexNameRule.cs) is confirmed in source; it is diagnostic text only and does not change acceptance or refusal.",
+  "classes": "a,b,c,d,f",
+  "evidence": "rmlegal-001 (exit 0, all values right): decimal literals W(2.0:1)=B W(1:3.0)=ABC; P-scaled PIC 9P=20 -> T; PIC 9V9=2.0 -> W(NV:NV)=BC; ZEROS/ZEROES operands; binary op then unary W(3 * - 1 + 5:1)=B, W(3 - - 1:1)=D, signed literal W(3 - -1:1)=D (table 1 pairs); W(TE(IX):TE(IX - 2))=DE; numeric function NUMVAL, integer MOD and ORD bounds; ** with fractional exponent; N / 2 * 2. rmall0-001: ALL ZERO / ALL ZEROS accepted as ZERO (§1985:IV.4.2.2.2.3 SRL3.3 'the word ALL is redundant'). rmrefuse-002 refusals: '- - 3' and '+ + 2' COBOL1719 (table 1 unary-unary invalid), 1.0E0 COBOL0900 (no 1985 floating literal), FUNCTION BYTE-LENGTH COBOL1502 (2002 function), N(1:1) COBOL0844 (refmod is alphanumeric), HIGH-VALUE and QUOTE COBOL2363. fself-001: MOVE 5 TO N W(N:1) modifies position 5 (length evaluation at move time). cite.py: OK §1985:IV.4.3.8.4.3 SR2; OK §1985:VI.6.2.1; OK §1985:VI.6.2.3 SR3a; OK §1985:IV.4.2.2.2.3 SRL3.3.",
   "edition-sites-missed": [],
   "corrected": ""
  }
