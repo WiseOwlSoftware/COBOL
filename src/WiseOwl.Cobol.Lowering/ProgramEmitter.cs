@@ -86,8 +86,8 @@ internal sealed class ProgramEmitter
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
     /// sink is clean, so codegen never runs on an errored tree (exit criterion 9). Reads the compilation
     /// READ-ONLY — the storage-form decision and the file-connector qualification already ran inside Bind; the
-    /// OO class table and interface-data forests arrive ON the compilation (P6 Step 2), so emission no longer
-    /// touches the bind host's session state.</summary>
+    /// OO class table and interface-data forests arrive ON the compilation (P6 Step 2), so emission does not
+    /// touch the bind host's session state.</summary>
     /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
     /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>; DESIGN-external-repository
     /// §2023:4.5).</param>
@@ -103,7 +103,7 @@ internal sealed class ProgramEmitter
         bool anyFiles = comp.AnyFiles;
 
         var w = new CodeWriter();
-        // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2; kb/Work PB2097, PB6939): a declaration of the program shell, which the C# printer
+        // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2): a declaration of the program shell, which the C# printer
         // writes as the file's header (the generated-code banner, the nullable and warning pragmas, the line mapping DESIGN-listing.md section 6.9 needs, the assembly
         // attribute, the namespace and its using directives) and the IL printer as the assembly's attributes. Every emitted type lives in Cobol.<S>, and every name outside
         // it is global::-rooted: the using directives sit INSIDE the namespace and name their namespaces from global::, so a simple name such as CobolNum finds the
@@ -124,7 +124,7 @@ internal sealed class ProgramEmitter
             // class-less EC-free program keeps the zero-scaffolding invariant (SSOT §18.16: the test greps the namespace).
             if (_ecState.Active || classes.Count > 0) imports.Add(Import(CsNames.RuntimeExceptionsNamespace));
             // A CHARACTER CLASSIFICATION clause anywhere in the compilation group (a program, or a CLASS-ID whose methods carry it as an activation local): the
-            // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6; kb/Work PB64 T5 / PB111). Zero-scaffolding otherwise.
+            // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6). Zero-scaffolding otherwise.
             if (UnitsOf(comp).Any(u => u.Data.Configuration.Classification is not null)
                 || classes.Any(c => c.Data.Configuration.Classification is not null || c.FactoryData.Configuration.Classification is not null))
                 imports.Add(Import(CsNames.RuntimeGlobalizationNamespace));
@@ -172,8 +172,8 @@ internal sealed class ProgramEmitter
             .ToList();
         // A record's object-reference field names them too, by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
         // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
-        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
-        // runtime's type (CarrierTypes, kb/Work PB6947), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
+        // assembly and reserve no name here (an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
+        // runtime's type (CarrierTypes), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
         // A class-only module's are the same: its classes' methods name them too (the exception-object selector's type patterns, kb/Work PB6909).
         var ooTypes = textTypes
             .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
@@ -194,7 +194,7 @@ internal sealed class ProgramEmitter
                 w.StartUnit($"program {unit.ClassName}", unit.ClassName);
                 w.Declare(_programClasses.EmitProgramClass(unit, w));
             }
-        // The .NET host surface (DESIGN-external-repository §4.3; kb/Work PB2099): one public class per outermost unit, named
+        // The .NET host surface (DESIGN-external-repository §4.3): one public class per outermost unit, named
         // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.

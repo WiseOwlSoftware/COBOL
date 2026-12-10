@@ -41,17 +41,17 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         for (int i = 0; i < n; i++)
         {
             values[i] = StrUnstrOperand(phrases[i].strUnstrOperand(), "STRING sending operand");
-            if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not — PB110)
+            if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
                 values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                     $"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' is a figurative constant that "
                     + $"begins with the word ALL, which literal-1 {ctx.Edition.Edition.Cite("must not be", "shall not be")} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2")})",
                     $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2")})");
-            // ⛔ SR1 IS ONE SENTENCE ABOUT EVERY OPERAND OF THE STATEMENT, and it was enforced at ONE of its
-            // three identifier positions (kb/Work PB664 — the sweep the MOVE screen's landing asked for).
-            // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender compiled clean and stored
+            // ⛔ SR1 IS ONE SENTENCE ABOUT EVERY OPERAND OF THE STATEMENT, and it is enforced at ALL of its
+            // three identifier positions.
+            // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender would otherwise compile clean and store
             // "WiseOwl.Cobol.Runtime.CellPointer" — OperandText's `_ => Read(p).ToString()` arm, reached because
             // nothing upstream refused the operand — and `STRING <COMP> …` / `STRING <INDEX> …` / a NUMERIC
-            // literal-1 were accepted the same way. The receiver arm had the screen; the sending arm did not.
+            // literal-1 would be accepted the same way. The receiver arm and the sending arm both carry the screen.
             if (Sr1Offence(values[i], ctx.Edition.Edition) is { } sendOffence)
                 return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}'", sendOffence);
             if (Sr8Offence(values[i], ctx.Edition.Edition) is { } sendSr8)
@@ -101,13 +101,13 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (host.Expr.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier()) is not { } into)
             return new BoundUnsupported("STRING INTO operand");   // the chokepoint reported it — not a deferral
         string intoText = WrittenSource.Of(st.stringIntoPhrase().receivingIdentifier());
-        // §2023:14.9.43.3 SR4–SR6, SR11 — bind-time rejections (kb/Work PB88: each was a run-time loud stage on ILLEGAL
-        // source, the wrong-stage family; the statement compiled clean and died when control reached it).
+        // §2023:14.9.43.3 SR4–SR6, SR11 — bind-time rejections (each is refused at bind, not by a run-time loud stage on ILLEGAL
+        // source: a statement that compiles clean would die when control reaches it).
         if (into is RefModPlace)
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not be reference-modified ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR4")})");
         if (into.Item.Pic is { } intoPic && ItemCategory.IsEditedCategory(intoPic))
             // SR5 excludes ANY edited item, so it asks the ONE reader of Table 2's three edited categories:
-            // this site's own copy once covered only the numeric-edited and alphanumeric-edited forms (kb/Work PB155's sweep).
+            // a private copy at this site would cover only the numeric-edited and alphanumeric-edited forms.
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not reference an edited data item ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR5")})");
         if (into.Item.Justified)
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not be described with the JUSTIFIED clause ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR5")})");
@@ -123,10 +123,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             return Sr1Reject($"STRING INTO '{intoText}'", intoOffence);
         // ⛔ SR1's SECOND SENTENCE, and it is the same rule: "If any one of literal-1,
         // literal-2, identifier-1, identifier-2, or identifier-3 is of class national, then all shall be of
-        // class national." It names FIVE operands and was enforced at none of them — `01 NN PIC N(2). 01 XX
-        // PIC X(8). STRING NN DELIMITED BY SIZE INTO XX` compiled clean and transcoded silently. A rule
-        // implemented at half of its positions is how this one came to be implemented at one of three.
-        // The ONE all-or-nothing predicate (kb/Work PB980 — UNSTRING SR3 and INSPECT SR4 state the same rule).
+        // class national." It names FIVE operands and is enforced at all of them — `01 NN PIC N(2). 01 XX
+        // PIC X(8). STRING NN DELIMITED BY SIZE INTO XX` must not compile clean and transcode silently. A rule
+        // implemented at only some of its positions is a defect.
+        // The ONE all-or-nothing predicate (UNSTRING SR3 and INSPECT SR4 state the same rule).
         CobolClass?[] stringClasses =
             [IntrinsicArgumentRules.ClassOf(intoOperand), .. values.Select(IntrinsicArgumentRules.ClassOf),
              .. delims.Select(d => d is null ? null : IntrinsicArgumentRules.ClassOf(d))];
@@ -179,7 +179,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // both verbs' delimiter operands DO specify a literal, so StrUnstrSender, which serves all four positions,
         // substitutes the constant's literal there and is right to. This is the one position it must refuse: the
         // receiving side already does (COBOL1548), and without this the two arms disagree. A symbolic-character is a
-        // literal by the same ONE alias resolution (a figurative constant, §2023:12.3.7.4 GR11a; kb/Work PB1544).
+        // literal by the same ONE alias resolution (a figurative constant, §2023:12.3.7.4 GR11a).
         // "Identifier-1 is a data item": 2023 says so in SR8, whose lineage record is 1985's GR2 ("represents the sending
         // area"); the 1985 rule that refuses a literal here is SR2 ("Identifier-1 ... must reference data items"), so the
         // citation is by hand.
@@ -228,7 +228,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // ⛔ A FIGURATIVE ALL-LITERAL IS THE ALL PHRASE ONLY WHEN THE WORD ALL IS WRITTEN. The grammar
                 // reads `DELIMITED BY ALL "0"` as the ALL figurative (BeginsWithAll), and SR1 forbids that figurative here, so
                 // the binder reads it as the ALL phrase over the plain literal. A BARE symbolic-character is the same
-                // BoundAllLiteral without the word (BeginsWithAll false, §2023:12.3.7.4 GR11; kb/Work PB110): it is ONE
+                // BoundAllLiteral without the word (BeginsWithAll false, §2023:12.3.7.4 GR11): it is ONE
                 // occurrence of its character, and GR7's collapse of contiguous delimiters belongs to the ALL phrase
                 // alone, so two contiguous ones leave a receiving area space-/zero-filled (GR8).
                 if (v is BoundAllLiteral allLit)
@@ -240,7 +240,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             }
 
         var areas = new List<(Place Target, Place? DelimiterIn, Place? CountIn)>();
-        foreach (var t in un.unstringIntoPhrase().unstringIntoTarget())   // ONE INTO, then the receivers (§2023:14.9.48.2; kb/Work PB1183)
+        foreach (var t in un.unstringIntoPhrase().unstringIntoTarget())   // ONE INTO, then the receivers (§2023:14.9.48.2)
         {
             var drefs = t.receivingIdentifier();
             if (host.Expr.ResolveReceiving(drefs[0]) is not { } target)
@@ -254,8 +254,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             // reached the UNSTRING. An alphanumeric or national group stays exempt — §2023:14.9.43.4 GR3a's
             // alphanumeric-MOVE semantics carry a group receiver, including one holding a BINARY/PACKED leaf
             // (V59) — but a BIT group is class and category boolean (§2023:13.18.29.4 GR1a) and a strongly-typed group's
-            // category is its type-name (§2023:8.5.2.1), neither of which SR4's list admits (kb/Work PB1182: the receiver
-            // arm exempted every group, while Sr2OffendingCategory's sender arm already knew both).
+            // category is its type-name (§2023:8.5.2.1), neither of which SR4's list admits (the receiver
+            // arm does not exempt every group, as Sr2OffendingCategory's sender arm does not).
             if (target.DenotedItem is not null
                 && (target.Item.IsGroup
                     ? target.Item.GroupUsage is GroupUsage.Bit || StrongTypeModel.IsStrongGroup(target.Item)
@@ -353,10 +353,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // national data item if identifier-1 is of category national, and otherwise as an elementary alphanumeric
         // data item, and shall be moved into the current receiving area according to the rules for the MOVE
         // statement" — so the statement's conceptual item is minted once, and every receiver's store is a MOVE
-        // from it bound through the ONE move binder. The emitter used to carry a private copy of the MOVE rules
-        // per receiver category, and a copy is where ANY LENGTH, reference-modified and dynamic-length receivers
-        // went missing. Bound AFTER every syntax screen above, so a refused statement mints nothing. The same
-        // category is GR7's figurative-delimiter context (BoundUnstringStmt.CharacterCategory — kb/Work PB1185).
+        // from it bound through the ONE move binder. The emitter carries no private copy of the MOVE rules
+        // per receiver category: a copy is where ANY LENGTH, reference-modified and dynamic-length receivers
+        // go missing. Bound AFTER every syntax screen above, so a refused statement mints nothing. The same
+        // category is GR7's figurative-delimiter context (BoundUnstringStmt.CharacterCategory).
         var itemCategory =IntrinsicArgumentRules.ClassOf(source) is CobolClass.National
             ? PicCategory.National : PicCategory.Alphanumeric;
         var examined = ConceptualItem(itemCategory, "unstring");
@@ -414,7 +414,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// no literal. This is what §2023:14.9.48.2's `UNSTRING identifier-1` admits, and
     /// <see cref="StrUnstrOperand"/> delegates its two identifier arms here so the shapes cannot drift apart.</summary>
     private BoundOperand StrUnstrSender(Core.StrUnstrSenderContext? snd, string role)
-        => snd?.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)   // §2023:8.4.3.1.2 Format 4; kb/Work PB428
+        => snd?.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)   // §2023:8.4.3.1.2 Format 4
         : snd?.functionCall() is { } fn ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(fn), functionValue: true)
         : snd?.dataReference() is { } dref ? ScreenedField(dref, role)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
@@ -448,14 +448,13 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// alphanumeric-to-alphanumeric moves", which admit a group — including one holding a BINARY/PACKED leaf (V59).
     /// A BIT group is NOT: §2023:13.18.29.4 GR1b makes it an elementary item of usage bit.
     /// A STRONGLY-TYPED group is NOT: its class is its type-name and nothing gives it a usage, so SR1 reads the
-    /// usage off its elementary items and refuses one holding a leaf that is neither display nor national
-    ///.</para>
+    /// usage off its elementary items and refuses one holding a leaf that is neither display nor national.</para>
     /// <para>A FUNCTION-IDENTIFIER is described by its §2023:15.2 type, not by a data description entry (§2023:8.4.3.2.1 — "the
     /// unique data item that results from the evaluation of a function"): an alphanumeric function has "an implicit
     /// usage display" and a national function "an implicit usage national" and are admitted, a boolean function has
     /// "an implicit usage bit" and is refused, and the numeric, integer and index functions state no usage, so SR1's
-    /// "described implicitly or explicitly as usage display or national" is not met (owner 2026-10-24, kb/Work
-    /// PB3665; the choice is recorded in docs/CONFORMANCE.md). The folded FUNCTION LENGTH is one of them, and is
+    /// "described implicitly or explicitly as usage display or national" is not met (the choice is recorded in
+    /// docs/CONFORMANCE.md). The folded FUNCTION LENGTH is one of them, and is
     /// refused as the function it is, not as a numeric literal.</para>
     /// <para>Edition-invariant: SR1 is unchanged at 85/2002/2014/2023.</para></summary>
     private static string? Sr1Offence(BoundOperand op, EditionInfo edition) => op switch
@@ -471,14 +470,14 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             + UsageRequirement(edition),
         BoundNumericLiteral => "is a numeric literal; " + edition.Cite("SR2 admits only nonnumeric literals",
             "SR1 admits only alphanumeric, boolean and national literals"),
-        // ⛔ THE USAGE HALF IS THE ONE PREDICATE (kb/Work PB3228, with INSPECT SR1/SR2: ItemCategory.IsDisplayOrNationalUsage).
-        // This arm used to re-derive it from `Pic.Usage` guarded by !IsGroup, so a BIT GROUP — §2023:13.18.29.4 GR1b "treated
-        // as though it were an elementary data item of usage bit" — fell to `_ => null` and compiled clean, where INSPECT
-        // refused the same group under the word-identical sentence. Every shape is read by ItemCategory: an elementary
+        // ⛔ THE USAGE HALF IS THE ONE PREDICATE (with INSPECT SR1/SR2: ItemCategory.IsDisplayOrNationalUsage).
+        // Re-deriving it from `Pic.Usage` guarded by !IsGroup would let a BIT GROUP — §2023:13.18.29.4 GR1b "treated
+        // as though it were an elementary data item of usage bit" — fall to `_ => null` and compile clean, where INSPECT
+        // refuses the same group under the word-identical sentence. Every shape is read by ItemCategory: an elementary
         // item, a bit or national group by its as-if usage, an alphanumeric group as display (§2023:8.5.2.1), and a
         // STRONGLY-TYPED group — whose class and category are its type-name and which the standard gives
-        // no usage — by the elementary items it is made of: one holding a POINTER / OBJECT REFERENCE / BINARY ... leaf was
-        // compiled and then aborted at run time in the Tier-C whole-group island.
+        // no usage — by the elementary items it is made of: one holding a POINTER / OBJECT REFERENCE / BINARY ... leaf would be
+        // compiled and then abort at run time in the Tier-C whole-group island.
         BoundFieldOperand { Place: { } p } when p.DenotedItem is not null
             && ItemCategory.UsageOutsideDisplayOrNational(p.Item) is { } outside =>
             UsageOffence(p.Item, outside, edition),
@@ -539,7 +538,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// SUBSTITUTE …) is a permitted sender; FUNCTION ORD or a boolean function is not, for exactly the reason a
     /// numeric ITEM is not. An alphanumeric-EDITED or national-EDITED item (Category Alphanumeric/National WITH
     /// an EditMask — there is no *Edited enum member for them) is category alphanumeric-edited/national-edited,
-    /// NOT the category alphanumeric/national SR2 names (kb/Work PB155's sweep — the old screen passed
+    /// NOT the category alphanumeric/national SR2 names (a screen that matches the bare category passes
     /// them).</summary>
     private string? UnstringSenderCategory(BoundOperand source) => source switch
     {
@@ -574,28 +573,28 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// <summary>ISO §2023:14.9.48.3 SR2's category test as ONE predicate — the rule names identifier-1, -2, -3 AND
     /// -5 in a single sentence, so the sender, both delimiter operands and the DELIMITER IN receiver all ask
     /// this.
-    /// <para>⛔ IT IS A WHITELIST, AND THAT IS THE RULE'S OWN SHAPE (kb/Work PB664,
-    /// <c>feedback_model_the_rule_shape_not_one_case</c>): SR2 says the operand "shall reference data items of
-    /// category alphanumeric or national", so everything else offends BY CONSTRUCTION. It used to name the
-    /// categories it REFUSED — numeric, numeric-edited, boolean and the two edited forms — and the four
-    /// PICTURE categories the model gained later (data-pointer, program-pointer, function-pointer and object
-    /// reference) therefore passed as if they were admitted. MEASURED at f2bbf098b: `UNSTRING P DELIMITED BY
-    /// " " INTO B` over a USAGE POINTER sender stored "Cobo" — the first four characters of the CLR carrier's
-    /// type name — and `UNSTRING A DELIMITED BY P` compared every character against that type name and never
-    /// found a delimiter. A blacklist is a list that a new category joins silently.</para>
+    /// <para>⛔ IT IS A WHITELIST, AND THAT IS THE RULE'S OWN SHAPE
+    /// (<c>feedback_model_the_rule_shape_not_one_case</c>): SR2 says the operand "shall reference data items of
+    /// category alphanumeric or national", so everything else offends BY CONSTRUCTION. Naming the
+    /// categories it REFUSED — numeric, numeric-edited, boolean and the two edited forms — would let the four
+    /// PICTURE categories the model adds beyond them (data-pointer, program-pointer, function-pointer and object
+    /// reference) pass as if they were admitted: `UNSTRING P DELIMITED BY
+    /// " " INTO B` over a USAGE POINTER sender would store "Cobo" — the first four characters of the CLR carrier's
+    /// type name — and `UNSTRING A DELIMITED BY P` would compare every character against that type name and never
+    /// find a delimiter. A blacklist is a list that a new category joins silently.</para>
     /// <para>A GROUP has no PICTURE and answers by its GROUP-USAGE: an ordinary group is "an alphanumeric group
     /// item" (§2023:13.18.29.4 GR3) and a national group is category national (GR2), both admitted; a BIT group is
     /// class and category BOOLEAN (GR1a) and is not.</para>
     /// <para>⛔ ELEMENTARY OPERANDS ASK THE ONE CATEGORY PREDICATE, <see cref="ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)"/>.
     /// Category ALPHABETIC (PIC A) is a category of its own in §2023:8.5.2.1 Table 2, and SR2 names
     /// only alphanumeric and national, so a PIC A sender, delimiter or DELIMITER IN receiver offends — this screen
-    /// used to match <c>PicCategory.Alphanumeric</c> directly, which the storage model also uses for PIC A (one
-    /// string carrier), and so admitted it. The predicate reads the alphabetic rider the model keeps
+    /// does not match <c>PicCategory.Alphanumeric</c> directly, which the storage model also uses for PIC A (one
+    /// string carrier), because that would admit it. The predicate reads the alphabetic rider the model keeps
     /// (<c>PicInfo.IsAlphabetic</c>) and the edited axes, and it takes the PLACE: a reference-modified operand is
     /// the §2023:8.4.3.3.4 GR6 unique data item, whose category is the item's own with the exhaustive GR6 a)-c)
     /// rewrites — alphabetic SURVIVES the slice (so <c>A(1:2)</c> over PIC A offends, kb/Work PB73) while a
     /// slice of a numeric or numeric-edited item is category alphanumeric (or national) and is a LEGAL operand,
-    /// which the old screen, reading the inner item, refused. SR4's identifier-4 is a different rule and keeps
+    /// which a screen reading the inner item would refuse. SR4's identifier-4 is a different rule and keeps
     /// category alphabetic (<see cref="UnstringReceiverAllowed"/>).</para></summary>
     private string? Sr2OffendingCategory(Place place) => place.Item.Pic switch
     {
@@ -612,7 +611,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     };
 
     /// <summary>A STRING / UNSTRING syntax-rule violation: reported at BIND (COBOL1651 — the compile fails) and
-    /// staged loud as the backstop the caller returns (kb/Work PB88: the stage alone let illegal source compile
+    /// staged loud as the backstop the caller returns (the stage alone would let illegal source compile
     /// clean and die at run time). ONE helper, so no rule site can forget the diagnostic half again.</summary>
     private BoundStatement Reject(string message)
     {
@@ -637,8 +636,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// WRITTEN operand: the ALL-literal node says so (<see cref="BoundAllLiteral.BeginsWithAll"/>, a bare symbolic
     /// character does not), but <c>ALL SPACES</c> / <c>ALL ZEROS</c> bind to a plain <see cref="BoundFigurative"/> that
     /// has lost the word, so the operand's first TOKEN is asked as well (the rule's own words: it "begins with" ALL;
-    /// no data-name, function or literal can start with the reserved word). kb/Work PB1181: `STRING ALL SPACES …`
-    /// compiled clean.</summary>
+    /// no data-name, function or literal can start with the reserved word). `STRING ALL SPACES …`
+    /// must not compile clean.</summary>
     private static bool BeginsWithAllWord(Core.StrUnstrOperandContext? written, BoundOperand bound) =>
         bound is BoundAllLiteral { BeginsWithAll: true } || written?.Start?.Type == Core.ALL;
 
@@ -659,10 +658,10 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// <summary>⛔ ISO §2023:14.9.43.3 SR8 — the OFFENCE phrase for a STRING identifier-1 / identifier-2 that is an
     /// ELEMENTARY NUMERIC data item and is not "an integer without the symbol 'P' in its picture character-string",
     /// closed by the rule's citation at the edition in force (<see cref="IntegerRule"/>), or <see langword="null"/>.
-    /// Only SR7's identifier-4 was ever asked whether it is an integer
-    /// (now <see cref="OperandPositions.StringPointer"/>), so `STRING N DELIMITED BY SIZE` over <c>PIC 9V9</c> sent "12". A group, a
+    /// SR8 asks this of identifier-1 / identifier-2 as SR7 does of identifier-4
+    /// (<see cref="OperandPositions.StringPointer"/>); without it `STRING N DELIMITED BY SIZE` over <c>PIC 9V9</c> would send "12". A group, a
     /// reference-modified slice (the §2023:8.4.3.3.4 GR6 unique item is not the numeric description) and a literal are not
-    /// "an elementary numeric data item" and pass; a non-DISPLAY/NATIONAL usage was already refused by SR1.</summary>
+    /// "an elementary numeric data item" and pass; a non-DISPLAY/NATIONAL usage is refused by SR1.</summary>
     private static string? Sr8Offence(BoundOperand op, EditionInfo edition)
     {
         if (op is not BoundFieldOperand { Place: { } p } || p.DenotedItem is null || p.Item.IsGroup
@@ -684,7 +683,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// separately). Callers exempt a group (SR10) and a reference-modified slice before consulting this.</summary>
     private static bool UnstringReceiverAllowed(PicInfo? pic) => pic is
         { Category: PicCategory.Alphanumeric, EditMask: null }
-        // EditMask: null on the National arm too (kb/Work PB155's sweep): SR4 names CATEGORY national, and a
+        // EditMask: null on the National arm too: SR4 names CATEGORY national, and a
         // national-edited picture (Category National WITH an EditMask) is category national-edited — the
         // alphanumeric arm screened its edited form while this arm admitted one. (Unreachable until Phase 4a
         // residue #2 lands — a national-edited ITEM is 0899 at declaration; shaped for that landing.)

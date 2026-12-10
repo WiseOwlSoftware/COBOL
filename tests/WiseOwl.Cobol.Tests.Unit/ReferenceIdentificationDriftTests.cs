@@ -9,16 +9,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A DATA REFERENCE IS IDENTIFIED IN ONE PLACE, AND A SUM COUNTER IS COUNTED WITH THE DATA-NAMES OF ITS SPELLING.
 ///
-/// <para><b>PB3287.</b> <c>ReferenceResolver.ResolveForAddressOf</c> re-sequenced the front half of
-/// <c>ResolveImplCore</c> by hand (the ref-mod count, the name lookup, the subscript screen) and dropped two of its
-/// screens: ADDRESS OF a LINKAGE record the procedure division may not reference (ISO §2023:13.7.3 SR4) compiled clean, and
-/// an ambiguous or index-name operand was told it "names none". The sequence is now ONE method,
+/// <para><c>ReferenceResolver.ResolveForAddressOf</c> and <c>ResolveImplCore</c> share the front half (the ref-mod count, the
+/// name lookup, the subscript screen), so ADDRESS OF a LINKAGE record the procedure division may not reference (ISO
+/// §2023:13.7.3 SR4) is refused and an ambiguous or index-name operand is not told it "names none". The sequence is ONE method,
 /// <c>Identify</c>; the two entries differ only by what they build after it. A screen added to it reaches both, and a
 /// third entry that re-wrote the sequence would be red here.</para>
-/// <para><b>PB3232.</b> A REPORT SECTION sum counter is a data-name (§2023:13.18.54.4 GR5), so for §2023:8.4.2.2.3 SR1 it is one
-/// candidate among the ordinary data items of its spelling. <c>SumCounterFamilyFor</c> counted the counters alone, and
-/// consulted the ordinary lookup only when the written qualifiers reached no counter, so the counter silently won
-/// every collision it had no qualifier for.</para>
+/// <para>A REPORT SECTION sum counter is a data-name (§2023:13.18.54.4 GR5), so for §2023:8.4.2.2.3 SR1 it is one
+/// candidate among the ordinary data items of its spelling. <c>SumCounterFamilyFor</c> counts the counters and the ordinary data items in the one lookup,
+/// so the counter does not silently win a collision it has no qualifier for.</para>
 /// <para>These are source scans because the property is WHERE the rule is written; the behavioural half is the
 /// conformance corpus (<c>pb3232_sum_counter_qualified_beside_data_item</c>, the <c>pb3232-</c> and <c>pb3287-</c>
 /// negatives, <c>pb3287_address_of_linkage_sr4_admitted</c>).</para>
@@ -57,7 +55,7 @@ public sealed class ReferenceIdentificationDriftTests
         Assert.Contains("Identify(dref, report: true, forAddressOf: true)", addressOf, StringComparison.Ordinal);
 
         // The entries keep only their own tail: none re-reads the written reference, re-looks the name up or re-runs a
-        // screen the identification step owns (the pre-PB3287 ResolveForAddressOf did all four).
+        // screen the identification step owns.
         foreach (var (entry, body) in new[] { ("ResolveImplCore", core), ("ResolveForAddressOf", addressOf) })
             foreach (string owned in new[]
                      { "ReadWritten(", "DataItemNamed(", "IdentifyDataName(", "ReadSubscripts(",
@@ -79,7 +77,7 @@ public sealed class ReferenceIdentificationDriftTests
                 $"ReferenceResolver.Identify no longer asks {screen} — the screen moved out of the one identification step.");
         // §2023:13.7.3 SR4 is asked at exactly three sites of the resolver — the identification step (every identifier), the
         // reported lookup of a TABLE name (FindReportedItem) and the queued screen of a subscript or reference-modification
-        // data-name (PositionBinder.BindPosition, kb/Work PB5846) — besides the definition.
+        // data-name (PositionBinder.BindPosition) — besides the definition.
         Assert.Equal(4,Regex.Matches(Code(ReferenceResolver), @"\bScreenLinkageReference\(").Count);
     }
 
@@ -152,8 +150,7 @@ public sealed class ReferenceIdentificationDriftTests
         // procedure-division operand.
         var reportSection = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
         // Every member that answers the data items a written data-name names, wherever a binder file reaches it: the procedure
-        // division's verdict, the table's identification beneath it, and the clause, region and record sets beside it (review R1-3
-        // of step 6b's remainder slice 1: matching DataItemNamed alone let a file call ctx.Symbols.IdentifyDataName, or the qualified
+        // division's verdict, the table's identification beneath it, and the clause, region and record sets beside it (matching DataItemNamed alone would let a file call ctx.Symbols.IdentifyDataName, or the qualified
         // set, for a procedure-division operand unseen).
         var lookup = new Regex(@"\.(DataItemNamed|IdentifyDataName|IdentifyEntryClauseOperand|IdentifyRegionOperand|IdentifyWithin)\(");
         foreach (string file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
@@ -185,7 +182,7 @@ public sealed class ReferenceIdentificationDriftTests
         string body = Code(BodyOf("internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor("));
         // The counters (`matches`) and the ordinary candidates the SAME qualifiers reach in the SAME source element are
         // ONE count: the ambiguity verdict is asked of the ordinary set with the counters counted beside it, never of the
-        // counters alone, and the count is the ONE verdict's (DataBinder.UniqueOrReportAmbiguous, kb/Work PB6302).
+        // counters alone, and the count is the ONE verdict's (DataBinder.UniqueOrReportAmbiguous).
         Assert.Matches(@"data\.Symbols\.IdentifyDataName\(written,", body);
         Assert.Matches(@"DeclaringDepth\(item\)\s*==\s*counterDepth", body);
         Assert.Matches(@"ordinary\.WithReportEntries\(matches\.Count\)", body);
@@ -209,7 +206,7 @@ public sealed class ReferenceIdentificationDriftTests
     /// <summary>The two references that name a TABLE rather than a place — the SEARCH / SORT table operand and the
     /// table(ALL) intrinsic argument — look their item up through <c>FindReportedItem</c>, which reports an unidentified
     /// name and screens a LINKAGE item the procedure division may not reference (§2023:13.7.3 SR4). A bare
-    /// lookup (<c>DataItemNamed</c>) there is the pre-PB3287 shape: <c>SEARCH L-TABLE</c> compiled clean over such a record.</summary>
+    /// lookup (<c>DataItemNamed</c>) there would let <c>SEARCH L-TABLE</c> compile clean over such a record.</summary>
     [Fact]
     public void TheTableOperand_LooksItsItemUpThroughTheReportedLookup()
     {

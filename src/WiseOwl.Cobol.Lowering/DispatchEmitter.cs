@@ -108,7 +108,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         int last = LastElementPc(bound);
         var parameters = ImmutableArray.CreateBuilder<ParameterDecl>();
         parameters.AddRange(Param(b, "__startPc", Int), Param(b, "__exitPc", Int), Param(b, DispatchState.DirectParam, Bool, b.Constant(Bool, false)));
-        if (dispatchState.SegmentEntry) parameters.Add(Param(b, "__lastUsed", Bool, b.Constant(Bool, false)));   // __lastUsed: an implicit entry (§1985:XVI.1.4.3; kb/Work PB5380)
+        if (dispatchState.SegmentEntry) parameters.Add(Param(b, "__lastUsed", Bool, b.Constant(Bool, false)));   // __lastUsed: an implicit entry (§1985:XVI.1.4.3)
         members.Add(b.Stamp(new MethodDecl("__Dispatch", parameters.ToImmutable(), Int, Nullability.Oblivious, false, Visibility.Private,
             doors.DispatchMethod(0, last, last + 1, bound.Paragraphs.Count - 1), [])));
         return members.ToImmutable();
@@ -130,10 +130,10 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // lives in the runtime RunMain boundary.
             if (ctx.Data.Files.Declared.Count > 0)
             {
-                // ⛔ ONE GUARD PER SCOPE (kb/Work PB168 — the review fleet caught all three riding one flag):
+                // ⛔ ONE GUARD PER SCOPE:
                 // connector REGISTRATION is run-unit-scoped for a UnitStaticWs unit (the flag is static
                 // there); report-engine CONSTRUCTION assigns per-INSTANCE fields and takes its own instance
-                // guard below. There is no THIRD thing to guard any more: the LINAGE operand values and the
+                // guard below. There is no THIRD thing to guard: the LINAGE operand values and the
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
                 // nothing per-activation is installed on a connector at all.
                 var registered = Field(b, self, "__filesRegistered", Bool, isStatic: ctx.Data.UnitStaticWs);
@@ -153,13 +153,13 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                     body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(constructed)), b.Block([.. construct])));
                 }
             }
-            // The APPLY COMMIT clause becomes active with its element (ISO §2023:12.4.6.3.4 GR5; kb/Work PB3338) — after the
+            // The APPLY COMMIT clause becomes active with its element (ISO §2023:12.4.6.3.4 GR5) — after the
             // registration, because commit control sets the connector's registered posture (FileRegistry.RegisterCommitControl).
             // ISO/IEC 1989:2002 A.1.2.3 GR6, GR28: the communication facility's, before the first procedure division statement. Both are their emitters' text.
             AddRun(body, doors.Activation());
             // Execution begins at the first NONdeclarative procedure (ISO §2023:14.2.3 GR1) — declarative sections
             // occupy the pcs below EntryPc, entered only via __RunUse or an explicit PERFORM (ISO §2023:14.9.49.3 SR4 —
-            // no other statement may reference them from outside their section; kb/Work PB362).
+            // no other statement may reference them from outside their section).
             // X3.23-1985: the FIRST execution of the first nondeclarative procedure is DEBUG-CONTENTS "START PROGRAM".
             // A later CALL of an instance in its last-used state is not the first execution of that procedure: its entry is a
             // transfer of control with no causing statement of this program, so DEBUG-CONTENTS stays spaces (GR11) and DEBUG-LINE
@@ -179,7 +179,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // The top-level run is bounded at the source element's LAST paragraph (the last MAIN paragraph,
             // F3HandlerBasePc − 1, when the unit has appended Format-3 handler pc-ranges above it): its completion is
             // the activation's own return, taken by the at-exit test, so this one call never reaches the dispatcher's
-            // implicit-GOBACK arm (§2023:14.6.3; kb/Work PB3511) and never runs into the synthetic handlers. Every bounded
+            // implicit-GOBACK arm (§2023:14.6.3) and never runs into the synthetic handlers. Every bounded
             // __RunUse / out-of-line PERFORM passes its own exit pc. GOBACK (an implicit one too, §2023:14.6.3) / a called program's EXIT PROGRAM
             // returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3).
             var args = ImmutableArray.CreateBuilder<EmitExpr>();
@@ -393,7 +393,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // The ONE dispatcher exit: every statement that transfers control out of a
         // paragraph body sets __pc and jumps HERE, so no lowered C# container (an inline PERFORM's loop,
         // a GO TO … DEPENDING switch) can capture the jump the way a bare `break` was captured, and the
-        // paragraph's fall-through epilogue — which is BEFORE this label, inside the case — can no longer
+        // paragraph's fall-through epilogue — which is BEFORE this label, inside the case — cannot
         // overwrite a target the statement set. Planted only when a transfer was rendered, so a
         // transfer-free unit's generated source is unchanged.
         if (dispatchState.TransferUsed)
@@ -422,7 +422,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var run = new List<EmitStmt> { b.LocalDecl(pc, b.Load(b.ParamAt(0, "__startPc", Int))) };
         // An implicit transfer from the control mechanism of an iterative PERFORM (its second and later executions of the
         // range) enters the independent segment in its last-used state: the call starts in the range's own segment, so
-        // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3; kb/Work PB5380). The segment table stays text, as above.
+        // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3). The segment table stays text, as above.
         if (segmentEntry && ctx.Element.DispatchName == "__Dispatch")
         {
             // `if (__lastUsed && (uint)__pc < (uint)__N) __seg = __SegOf[__pc];`
@@ -479,8 +479,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
     /// over the bounded pc range. Guarded by the OBJECT-TIME switch (<c>RunUnit.DebugMode</c>, default ON — the CCVS
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
-    /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does (kb/Work
-    /// PB5292). Emitted ONLY for a debug-active program.</summary>
+    /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
     private IEnumerable<EmitMember> EmitDebugRunner(EmitBuilder b, ModuleType self)
     {
         var cause = RuntimeRefs.Types.DebugCause;
@@ -508,15 +507,14 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var runDebug = new List<EmitStmt>
         {
             b.Commented(b.If(b.Unary(UnaryOp.Not, DebugMode()), b.Block(b.Return())), "the X3.23-1985 object-time debug switch (default ON)"),
-            // ⛔ THIS GUARD IS NOT §2023:14.9.49.4 GR2's, and deliberately raises no EC-FLOW-USE (kb/Work
-            // PB368 asked the question of both guards). The two are EDITION-DISJOINT: USE FOR DEBUGGING is the
+            // ⛔ THIS GUARD IS NOT §2023:14.9.49.4 GR2's, and deliberately raises no EC-FLOW-USE. The two are EDITION-DISJOINT: USE FOR DEBUGGING is the
             // X3.23-1985 declarative ISO 2002 deleted (`use-for-debugging-removed-2002`, COBOL0902), and
             // EC-FLOW-USE is a 2002 EC-model name — at --std 85 there is no exception-name to set, and at 2002+
             // there is no debugging declarative to re-enter. GR2's guard is EmitRunUseBody's. This one is
             // §1985:XV.3.2.4 GR1's, asked of the statement that transferred control here.
             b.If(b.Load(F(DispatchState.DebugInSectionField, Bool)), b.Block(b.Return())),
             // A SECTION subject (__ss..__se, its own pcs) is executed when control reaches it from outside: a transfer made from one of its own
-            // paragraphs, a loop back to its first, is not (§1985:XV.3.2.4 GR3 a; kb/Work PB5414).
+            // paragraphs, a loop back to its first, is not (§1985:XV.3.2.4 GR3a).
             b.If(b.Logical(LogicalOp.AndAlso,
                     b.Binary(BinaryOp.GreaterOrEqual, b.Load(F(DispatchState.DebugFromField, Int)), P(4, "__ss", Int)),
                     b.Binary(BinaryOp.LessOrEqual, b.Load(F(DispatchState.DebugFromField, Int)), P(5, "__se", Int))),
@@ -672,9 +670,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         members.AddRange(doors.Selectors());   // the exception-statements family's selectors (EmitUseMachinery)
         if (!ctx.Element.UseDecls) return members.ToImmutable();   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
         // Under the EC model __RunUse RETURNS the declarative's resume action, and __IoCheck must HAND IT BACK
-        // to the verb site — the old `__RunUse(…); return;` discarded it, so a Format-1 declarative's RESUME AT
-        // procedure-name never transferred on the plain (non-EC-masked) path of any I-O verb (kb/Work PB141;
-        // RESUME NEXT STATEMENT survived only because discarding −1 happens to mean fall-through). An EC-free
+        // to the verb site — discarding it (`__RunUse(…); return;`) would leave a Format-1 declarative's RESUME AT
+        // procedure-name untransferred on the plain (non-EC-masked) path of any I-O verb (RESUME NEXT
+        // STATEMENT alone would survive, because discarding −1 happens to mean fall-through). An EC-free
         // build keeps the void form byte-identical.
         // ⛔ THE HOOK REPORTS WHETHER A PROCEDURE RAN. Every explicit I-O statement treats "no
         // declarative applied" and "a declarative completed normally" alike — both fall through — but the SORT/MERGE
@@ -809,14 +807,14 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             {
                 // The procedure's statements are OTHER source text than the statement whose raise selected it, and
                 // that statement's guard flags are still standing here — so the procedure starts from all-off and each
-                // of its statements sets only what its own line enables (§2023:7.3.25.4 GR6; kb/Work PB891). This is also
+                // of its statements sets only what its own line enables (§2023:7.3.25.4 GR6). This is also
                 // §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for the F3 handlers imp-2/3/4, which run here.
                 var baseline = b.NewLocal("__ckU", RuntimeRefs.Types.CheckingFlags);
                 body.Add(b.Commented(b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "the procedure's checking baseline (§2023:7.3.25.4 GR6)"));
                 EmitStmt Restore() => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline))));
                 var signal = b.NewLocal("__rs", RuntimeRefs.Types.ResumeSignal);
                 EmitExpr Resumed() => b.Call(RuntimeRefs.ResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal)));
-                // ⛔ THE FALL-OFF IS TWO-WAY (kb/Work PB1122 Task B). §2023:14.6.13.1.2 GR1: a declarative does not complete normally
+                // ⛔ THE FALL-OFF IS TWO-WAY. §2023:14.6.13.1.2 GR1: a declarative does not complete normally
                 // when a RESUME / GOBACK / EXIT PROGRAM / STOP it specifies is executed "or a fatal exception occurs within
                 // the scope of the declarative". The statements unwind (a RESUME returns its action below; the others leave
                 // through the finally), so what is left to record is the fatal exception — and a RESUME that GR1 made a

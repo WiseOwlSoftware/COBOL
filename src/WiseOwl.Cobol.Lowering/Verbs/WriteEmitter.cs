@@ -12,7 +12,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
 /// Emits the sequential WRITE (ISO §2023:14.9.51), with its ADVANCING and LINAGE positioning, and REWRITE (§2023:14.9.35).
-/// One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2326).
+/// One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, SequentialIoEmitter io)
 {
@@ -26,15 +26,15 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (wr.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         string name = FileKeyExpr(wr.File);
-        string image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
+        string image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
         // ⛔ ONE CALL FOR EVERY WRITE SHAPE. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
         // WRITE — single locking releases the connector's prior lock, WITH LOCK locks the record written — and
         // both are ALL FILES rules, so the ADVANCING phrases are the statement's PRESENTATION shape and travel
-        // as an argument, never as a choice of runtime entry. This used to be a three-arm dispatch whose two
-        // print-control arms rendered `WriteAdvancing`/`WriteBeforeAndAfter`, which have no lock or RETRY
+        // as an argument, never as a choice of runtime entry. A dispatch by print-control shape would use
+        // `WriteAdvancing`/`WriteBeforeAndAfter`, which have no lock or RETRY
         // parameter, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` — one legal statement of
         // §2023:14.9.51.2's Format 1, which prints the ADVANCING phrase, the retry-phrase and the WITH LOCK bracket
-        // together — silently dropped both phrases. UNCONDITIONAL: the decision is made where the OPEN's own
+        // together — would silently drop both phrases. UNCONDITIONAL: the decision is made where the OPEN's own
         // SHARING phrase is visible (§2023:9.1.15), and the runtime body governs every connector.
         // Status lands on the connector either way.
         var (retryKind, retryAmount) = io.RenderRetry(wr.Retry);
@@ -121,16 +121,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// content when the file has one (GR13 a)); on a FIXED-length file the byte size of record-name-1 itself
     /// (GR13 b)), a compile-time constant in the same byte basis that sizes the file's records
     /// (<see cref="FileModel.RecordWidth"/> is the widest of these) — the runtime's −1 on a fixed file means the
-    /// WRITE's whole-record-area rule, which is exactly what a shorter record-name-1 must NOT get here (kb/Work
-    /// PB1168), and an image's character count is not a byte count for every record shape (a pointer-class
+    /// WRITE's whole-record-area rule, which is exactly what a shorter record-name-1 must NOT get here, and an image's character count is not a byte count for every record shape (a pointer-class
     /// record sends no character image); and −1 on a variable-length file without DEPENDING, whose image is the
     /// record at its current length (GR13 b)/c)).
     /// <para>⛔ A VARIABLE-LENGTH record-name-1 in a FIXED-length file (D-FRA (vi), <see cref="FileModel.FixedFormRecords"/>)
     /// is the size it occupies in the fixed form — every member at its maximum, <see cref="RecordLayout.MaxRecordSize"/>
     /// (the sum §2023:13.18.43.4 GR8b states) — never <see cref="RecordLayout.PhysicalWidth"/>, which is only the record's FIXED run:
-    /// a REWRITE of a record that exactly fills the file's integer-1 bytes was refused '44' as "3 bytes".</para>
-    /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (kb/Work PB6966,
-    /// <see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>, determination D-FIXED-REWRITE-SIZE): §1985:II.2.1.4.1
+    /// a REWRITE of a record that exactly fills the file's integer-1 bytes would be refused '44' as "3 bytes".</para>
+    /// <para>⛔ BEFORE 2002 A FIXED-LENGTH FILE'S RECORD IS integer-1 POSITIONS WHATEVER ITS DESCRIPTION (<see cref="DialectBehavior.FixedFileRewriteCountsFileRecordSize"/>, determination D-FIXED-REWRITE-SIZE): §1985:II.2.1.4.1
     /// lets the file process only its one record size, so §1985:VII.4.5.4 GR10's equality holds for a shorter description and the
     /// length is the runtime's −1, the file's fixed record width, which pads the image as WRITE does; from 2002 a record is its
     /// description's size (§2002:13.16.41.3 GR3) and the length is that size.</para></summary>
@@ -145,7 +143,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (rw.Unsupported is { } u) { w.Line(LoudStmt(u)); debug.LandBeforeIo(); return; }
         if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
-        string image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
+        string image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (D-WRT1)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed runtime
         // entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
         // and the GR12 lock discipline. Unconditional, and the runtime body governs every
@@ -180,7 +178,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         BoundNumericLiteral n => RuntimeApi.HostInt32Literal(n.Text),
         BoundOperandError e => LoudValue("int", e.Feature),
         // An integer identifier (§2023:14.9.51.3 SR14 — identifier-2 an integer data item) reads by VALUE through the ONE integer
-        // landing (kb/Work PB86's sweep: the raw read mis-counted a P-scaled item; the `_ => "1"` default was a swallow).
+        // landing (a raw read mis-counts a P-scaled item).
         _ => RuntimeApi.HostInt32(NumericRenderer.Align(num.AsNum(lines, ReceiverContext.None), 0)),
     };
 }

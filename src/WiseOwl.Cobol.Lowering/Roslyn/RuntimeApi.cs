@@ -17,12 +17,11 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// DESIGN-codegen-backend §3): every C# fragment that names a runtime member routes through here, so a runtime
 /// rename breaks THIS file at compile time instead of silently mis-emitting text. The guard test
 /// (<c>tests/WiseOwl.Cobol.Tests.Characterization/RuntimeApiGuardTests.cs</c>) forbids a bare <c>Cobol*.</c> access in
-/// every other CodeGen file but the anchored writers it names: the incremental migration ended with kb/Work PB2302 (step 1 of
-/// the RuntimeApi extract), which routed the last three renderers here.
+/// every other CodeGen file but the anchored writers it names.
 /// </summary>
 internal static class RuntimeApi
 {
-    // ── The CALL-site exception carrier (ISO §2023:14.9.4.4 GR3h/GR3i; kb/Work PB233). Its two classification
+    // ── The CALL-site exception carrier (ISO §2023:14.9.4.4 GR3h/GR3i). Its two classification
     //    predicates are asked in BOTH directions, and both route here so the runtime member is named once:
     //    at COMPILE time to split the statement's enabled name set into catch arms, and as EMITTED TEXT in the
     //    arm that must test the raised name at run time. ──
@@ -42,14 +41,14 @@ internal static class RuntimeApi
     public static bool CallEcIsCarried(string ec) => CobolCallException.CanCarry(ec);
 
     /// <summary>A COBOL-85 relation or sign condition over a computed operand: false when the expression raises a size error
-    /// (<c>CobolSizeError.FalseWhenRaised</c>, kb/Work PB5501).</summary>
+    /// (<c>CobolSizeError.FalseWhenRaised</c>).</summary>
     public static string SizeErrorFalse(string condition) =>
         $"{nameof(CobolSizeError)}.{nameof(CobolSizeError.FalseWhenRaised)}(() => {condition})";
 
     /// <summary>Boolean NOT — ISO §2023:8.8.4.5 boolean expressions (the D-B1 '0'/'1' string substrate).</summary>
     public static string BoolNot(string operand) => $"{nameof(CobolBool)}.{nameof(CobolBool.Not)}({operand})";
 
-    /// <summary>The alphabet-name class condition's membership test (ISO §2023:8.8.4.4.4 GR3 a; kb/Work PB109):
+    /// <summary>The alphabet-name class condition's membership test (ISO §2023:8.8.4.4.4 GR3 a):
     /// <c>CobolClass.IsInCodedSet(arg, CobolClass.CodedSetKind.&lt;kind&gt;)</c>.</summary>
     public static string ClassInCodedSet(string arg, string kind) =>
         $"{nameof(CobolClass)}.{nameof(CobolClass.IsInCodedSet)}({arg}, {nameof(CobolClass)}.{nameof(CobolClass.CodedSetKind)}.{kind})";
@@ -88,7 +87,7 @@ internal static class RuntimeApi
         $"{nameof(CobolNum)}.{nameof(CobolNum.ParseDisplay)}({image}, {profile})";
 
     /// <summary>ACCEPT's device transfer into a fixed-point numeric receiver under the decimal device form, converted to the
-    /// receiver's unscaled value — <c>AcceptSource.DeviceNumeric</c> (ISO §2023:14.9.1.4 GR1; kb/Work PB3513).
+    /// receiver's unscaled value — <c>AcceptSource.DeviceNumeric</c> (ISO §2023:14.9.1.4 GR1).
     /// <paramref name="size"/> is the receiver's character-position count, an <c>int</c> expression.</summary>
     public static string AcceptDeviceNumeric(string profile, string size, bool commaMode) =>
         $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceNumeric)}({profile}, {size}, {(commaMode ? "true" : "false")})";
@@ -119,7 +118,7 @@ internal static class RuntimeApi
         $"{nameof(CobolNum)}.{nameof(CobolNum.FormatExactFunctionText)}({value}{FunctionTextFlags(deSign, commaMode, ", ")})";
 
     /// <summary>The DIGITS-ONLY characters a numeric value's text sends to a group - <c>CobolNum.GroupDigits</c> (ISO §2023:14.9.25.4 GR4;
-    /// kb/Work PB3613, docs/CONFORMANCE.md D-B4). The same method the compiler calls on a numeric literal's text.</summary>
+    /// docs/CONFORMANCE.md D-B4). The same method the compiler calls on a numeric literal's text.</summary>
     public static string NumGroupDigits(string text) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.GroupDigits)}({text})";
 
@@ -139,7 +138,7 @@ internal static class RuntimeApi
 
     /// <summary>The numeric MOVE-rules store (decimal alignment, truncation/zero-fill) — <c>CobolNum.Store</c>,
     /// or <c>CobolNum.StoreU</c> when the VALUE expression is on the unsigned-wide lane (<c>NumX.U</c> — a
-    /// 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal, kb/Work R10). The lane is picked by
+    /// 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal). The lane is picked by
     /// NAME, never by overload: an int constant converts implicitly to both Int128 and UInt128, so a same-name
     /// pair makes every <c>Store(0, …)</c>-shaped emission a CS0121 ambiguity.</summary>
     public static string NumStore(string value, string scale, string profile, bool u = false) =>
@@ -155,14 +154,14 @@ internal static class RuntimeApi
 
     /// <summary>The DECIMAL DEVICE FORM of a numeric item — <c>CobolNum.DisplayDecimal</c> (<c>DisplayDecimalU</c> for a
     /// UInt128-carrier read, by name as <see cref="NumFormatDisplay"/> is): what DISPLAY shows of the item under
-    /// <c>--numeric-display decimal</c>, the default (ISO §2023:14.9.11.4 GR1, DOC-A.1-56; kb/Work PB3505). The
+    /// <c>--numeric-display decimal</c>, the default (ISO §2023:14.9.11.4 GR1, DOC-A.1-56). The
     /// <paramref name="value"/> is a native carrier read or an item's character image (the runtime has an overload per
     /// carrier, as <c>FormatDisplay</c> has); <paramref name="commaMode"/> is the unit's decimal separator
     /// (DECIMAL-POINT IS COMMA). The digit-image arm is <see cref="NumFormatDisplay"/>.</summary>
     public static string NumDisplayDecimal(string value, string profile, bool commaMode, bool u = false) =>
         $"{nameof(CobolNum)}.{(u ? nameof(CobolNum.DisplayDecimalU) : nameof(CobolNum.DisplayDecimal))}({value}, {profile}, {(commaMode ? "true" : "false")})";
 
-    // ── A numeric function's returned value under DISPLAY's decimal device form (kb/Work PB3514, DOC-A.1-92) ─────────────
+    // ── A numeric function's returned value under DISPLAY's decimal device form (DOC-A.1-92) ─────────────
 
     /// <summary>The device text of a returned value carried as a scaled integer - <c>CobolNum.DeviceFunctionText(unscaled, scale, commaMode)</c>:
     /// the temporary's description derived from the value (GnuCOBOL 3.2.0's <c>cob_alloc_field</c>).</summary>
@@ -240,8 +239,7 @@ internal static class RuntimeApi
         $"{nameof(CobolNum)}.{nameof(CobolNum.FormatImage)}({value}, {profile})";
 
     /// <summary>The 1985 and 2002 image store of a sign holder: <see cref="NumFormatImage"/>, except that a zero value takes the
-    /// SENDING operand's sign <paramref name="senderNegative"/> (<c>CobolNum.FormatImageSendersSign</c>, §1985:VI.6.19.4 GR4b.1;
-    /// kb/Work PB5852).</summary>
+    /// SENDING operand's sign <paramref name="senderNegative"/> (<c>CobolNum.FormatImageSendersSign</c>, §1985:VI.6.19.4 GR4b.1).</summary>
     public static string NumFormatImageSendersSign(string value, string senderNegative, string profile) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.FormatImageSendersSign)}({value}, {senderNegative}, {profile})";
 
@@ -272,7 +270,7 @@ internal static class RuntimeApi
         $"{nameof(CobolNum)}.{(sending ? nameof(CobolNum.ParseImageSending) : nameof(CobolNum.ParseImage))}({image}, {profile})";
 
     /// <summary>The table SORT (ISO §2023:14.9.40 Format 2) — <c>CobolTable.SortInPlace(occurrences, comparison)</c>
-    /// over the table's CURRENT occurrences (GR20; kb/Work PB1174): the stable <c>OrderBy</c> §2023:14.9.40.4 GR19c/GR3c
+    /// over the table's CURRENT occurrences (GR20): the stable <c>OrderBy</c> §2023:14.9.40.4 GR19c/GR3c
     /// want, with the framework array sort's comparer-exception wrapper undone so a key comparison's fatal COBOL
     /// exception condition still reaches the statement guard.</summary>
     public static string TableSortInPlace(string occurrences, string comparison) =>
@@ -306,7 +304,7 @@ internal static class RuntimeApi
         $"{nameof(CobolClass)}.{nameof(CobolClass.IsBoolean)}({value})";
 
     /// <summary>⛔ THE FLOATING-POINT CLASS CONDITIONS — <c>CobolFloatClass.Is</c> over a float carrier read (ISO
-    /// §2023:8.8.4.4.4 GR3 g)–m) and n) 1. b.; kb/Work PB225). <paramref name="carrier"/> is the item's OWN
+    /// §2023:8.8.4.4.4 GR3g to GR3m and GR3n). <paramref name="carrier"/> is the item's OWN
     /// <c>float</c>/<c>double</c> field, never a widened value: a binary32 → binary64 widening quiets a signaling
     /// NaN.</summary>
     public static string FloatClass(string carrier, FloatClassTest test) =>
@@ -317,7 +315,7 @@ internal static class RuntimeApi
     public static string FloatClassImage(string image, string profile, FloatClassTest test) =>
         $"{nameof(CobolFloatClass)}.{nameof(CobolFloatClass.IsImage)}({image}, {profile}, {nameof(FloatClassTest)}.{test})";
 
-    /// <summary>NUMERIC over a COMPUTED numeric operand's value (ISO §2023:8.8.4.4.4 GR3n.1.c; kb/Work PB1401) —
+    /// <summary>NUMERIC over a COMPUTED numeric operand's value (ISO §2023:8.8.4.4.4 GR3n.1.c) —
     /// <c>CobolValueClass.IsNumeric</c>: the operand is evaluated and its content is a valid value by
     /// construction. <paramref name="dec"/> is the operand lifted to its decimal form.</summary>
     public static string ValueClassIsNumeric(string dec) =>
@@ -341,7 +339,7 @@ internal static class RuntimeApi
     public static string NumSendingImage(string image, string profile, bool sending) =>
         sending ? $"{nameof(CobolNum)}.{nameof(CobolNum.SendingImage)}({image}, {profile})" : image;
 
-    /// <summary>The FLOAT decode lane (kb/Work PB164 wave 2) — the IEEE bit reinterpretation (the Int128 lane would
+    /// <summary>The FLOAT decode lane — the IEEE bit reinterpretation (the Int128 lane would
     /// numerically CONVERT).</summary>
     /// <param name="binary32Carrier">NO DEFAULT, so every site states which value it wants.
     /// <c>true</c> — the item is binary32 (<c>PicInfo.IsSingle</c>) and the read is a STORE, COPY, class test or
@@ -357,14 +355,13 @@ internal static class RuntimeApi
     /// <summary>The UNSIGNED decode (the Step D arm-1 dissolution) — a UInt128-carried window decodes to its container
     /// value, bit-identically through the signed lane. There is no 8-byte (<c>ulong</c>) twin: <c>ParseBinaryImage</c>
     /// already returns an unsigned item's full width as a non-negative <c>Int128</c>, so <c>NumericRenderer</c>'s
-    /// generic StoreAsImage arm decodes a <c>PIC 9(10..18) COMP-5</c> window identically (kb/Work PB164, the Step D
-    /// review; the unused twin was deleted by kb/Work PB2181).</summary>
+    /// generic StoreAsImage arm decodes a <c>PIC 9(10..18) COMP-5</c> window identically.</summary>
     /// <param name="sending">As <see cref="NumParseImage"/> — no default, so a new site states whether it is a
     /// §2023:14.6.13.2 GR2 sending reference.</param>
     public static string NumParseImageU128(string image, string profile, bool sending) =>
         $"{nameof(CobolNum)}.{(sending ? nameof(CobolNum.ParseImageU128Sending) : nameof(CobolNum.ParseImageU128))}({image}, {profile})";
 
-    /// <summary>The FLOAT encode lane (kb/Work PB164 wave 2) — distinctly named because FormatImage overloads on a
+    /// <summary>The FLOAT encode lane — distinctly named because FormatImage overloads on a
     /// float would make integer call sites ambiguous.</summary>
     /// <param name="binary32">NO DEFAULT: the RECEIVING item's width, <c>PicInfo.IsSingle</c>. A
     /// binary32 item encodes through <c>CobolNum.FormatImageSingle</c> after an explicit <c>(float)</c> — a no-op on
@@ -387,7 +384,7 @@ internal static class RuntimeApi
     /// <summary>The DYNAMIC LENGTH receiving store (ISO §2023:8.5.1.10.4 — replace, truncate on the right at the
     /// maximum size, NO padding) — <c>CobolDynString.Store</c>. <paramref name="limit"/> is the item's
     /// §2023:8.5.1.10.1 MAXIMUM SIZE (<c>DataItem.DynMaxSize</c>, from <c>CobolDynString.MaxSizeOf</c>) — always a real
-    /// character count, never the "-1 = no LIMIT phrase" sentinel it used to be.</summary>
+    /// character count, never a "-1 = no LIMIT phrase" sentinel.</summary>
     public static string DynStore(string value, string limit) =>
         $"{nameof(CobolDynString)}.{nameof(CobolDynString.Store)}({value}, {limit})";
 
@@ -428,7 +425,7 @@ internal static class RuntimeApi
     public static string TimingIntervalScaled(string unscaledOfCarrierType, string scale) =>
         $"{nameof(CobolTiming)}.{nameof(CobolTiming.Interval)}({unscaledOfCarrierType}, {scale})";
 
-    /// <summary>The asynchronous messaging facility's statements (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; kb/Work PB4744): one call of
+    /// <summary>The asynchronous messaging facility's statements (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE): one call of
     /// <c>AsyncMessaging</c> each, returning the <c>MessageOutcome</c> the statement stores and dispatches from.</summary>
     public static string AsyncSendToServer(string server, string image, string extents, string slots, string checking) =>
         $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.SendToServer)}({server}, {image}, {extents}, {slots}, {checking})";
@@ -436,17 +433,16 @@ internal static class RuntimeApi
     public static string AsyncSendResponse(string to, string image, string extents, string slots, string raising, string raisingLast, string checking) =>
         $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.SendResponse)}({to}, {image}, {extents}, {slots}, {raising}, {raisingLast}, {checking})";
 
-    /// <summary>The slots a SEND carries beside its image: every message tag of an elementary tag or a group's leaf vector beside its token (<c>AsyncMessaging.SlotsOf</c>,
-    /// kb/Work PB4744, PB4957).</summary>
+    /// <summary>The slots a SEND carries beside its image: every message tag of an elementary tag or a group's leaf vector beside its token (<c>AsyncMessaging.SlotsOf</c>).</summary>
     public static string AsyncSlotsOf(string area) => $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.SlotsOf)}({area})";
 
-    /// <summary>A received area's leaf vector with each tag its positions decoded to resolved against the message's slots (<c>AsyncMessaging.Resolved</c>, kb/Work PB4957).</summary>
+    /// <summary>A received area's leaf vector with each tag its positions decoded to resolved against the message's slots (<c>AsyncMessaging.Resolved</c>).</summary>
     public static string AsyncResolved(string leaves, string slots) => $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.Resolved)}({leaves}, {slots})";
 
     public static string AsyncReceive(string from, string capacity, string wait, string checking) =>
         $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.Receive)}({from}, {capacity}, {wait}, {checking})";
 
-    /// <summary>An elementary message tag's content: its positions of the received image, resolved against the message's slots (<c>AsyncMessaging.TagOf</c>, kb/Work PB4957).</summary>
+    /// <summary>An elementary message tag's content: its positions of the received image, resolved against the message's slots (<c>AsyncMessaging.TagOf</c>).</summary>
     public static string AsyncTagOf(string image, string slots) => $"{nameof(AsyncMessaging)}.{nameof(AsyncMessaging.TagOf)}({image}, {slots})";
 
     /// <summary>The size an unbounded RECEIVE's area took after its store (<c>AsyncMessaging.Received</c>; §2023:14.6.11 GR7).</summary>
@@ -462,7 +458,7 @@ internal static class RuntimeApi
         $"{nameof(RunUnit)}.{nameof(RunUnit.SetExitStatus)}({status})";
 
     /// <summary>The CURRENT run unit's factory object of a class (ISO §2023:9.3.14.2 — created before its first
-    /// reference by a run unit; kb/Work PB1069) — <c>RunUnit.Current.FactoryObject&lt;F&gt;()</c>, where
+    /// reference by a run unit) — <c>RunUnit.Current.FactoryObject&lt;F&gt;()</c>, where
     /// <paramref name="factoryCs"/> is the generated factory type.</summary>
     public static string FactoryObject(string factoryCs) =>
         $"{nameof(RunUnit)}.{nameof(RunUnit.Current)}.{nameof(RunUnit.FactoryObject)}<{factoryCs}>()";
@@ -474,7 +470,7 @@ internal static class RuntimeApi
     public static string EditFormat(string value, string scale, string maskLiteral, string cfgArgs) =>
         $"{nameof(CobolEdit)}.{nameof(CobolEdit.Format)}({value}, {scale}, {maskLiteral}{cfgArgs})";
 
-    /// <summary>THE edited MOVE-semantics store keyed on the receiver's picture (data-model design D21 / kb/Work PB66 —
+    /// <summary>THE edited MOVE-semantics store keyed on the receiver's picture (data-model design D21 —
     /// the form dispatch lives HERE, never at a call site): a floating-point numeric-edited receiver takes
     /// <c>CobolEdit.FormatFloatStore</c> (TRUNCATION) over the sender's exact form (an unscaled Int128 + scale, a CobolDec, or a
     /// binary64 — §2023:14.9.25.4 GR6 item 4: overflow → EC-DATA-OVERFLOW + the pinned saturated image, underflow → zero);
@@ -482,7 +478,7 @@ internal static class RuntimeApi
     /// (<paramref name="alignedFixed"/> — the caller's rescale, which a floating-point form never needs).</summary>
     public static string EditFormatFor(PicInfo pic, Emit.NumX value, string alignedFixed, string alignedScale, string cfgArgs)
     {
-        // A format-2 (LOCALE) receiver edits through CobolLocaleEdit (§2023:13.18.40.5 GR9–r15; PB64 T6) — the arm
+        // A format-2 (LOCALE) receiver edits through CobolLocaleEdit (§2023:13.18.40.5 GR9–r15) — the arm
         // sits FIRST because a locale item has NO EditMask and the deref below is reachable-null for it. Its
         // cfgArgs carry at most the blankWhenZero: flag — EmitContext.EditCfg produces "" for a locale item
         // (no currencyString:, no commaMode: — §2023:13.18.40.5 GR9 / §2023:12.3.7.4 GR14) and EditsArg "" (no EDITING).
@@ -500,7 +496,7 @@ internal static class RuntimeApi
     /// the landing: a MOVE is TRUNCATION (§2023:14.6.8.4 GR2, <see cref="EditFormatFor"/>), and the
     /// no-phrase arithmetic store and the report's rounded implicit COMPUTE (<c>MoveEmitter.ConvertSource</c>) are the
     /// receiver's §2023:14.7.4.3 mode, where an inexact PROHIBITED raises <see cref="CobolSizeError.ProhibitedInexact"/>
-    /// (rule 7, kb/Work PB3990) for the caller's keep to catch.</summary>
+    /// (rule 7) for the caller's keep to catch.</summary>
     public static string EditFormatFloat(PicInfo pic, Emit.NumX value, CobolRounding mode, string cfgArgs)
     {
         var (store, _, args) = FloatEditEntry(value);
@@ -510,14 +506,13 @@ internal static class RuntimeApi
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked method names and the leading
     /// value arguments) for a value's carrier — ONE choice for <see cref="EditFormatFloat"/> and
     /// <see cref="EditTryFormatFloat"/>, total over <see cref="Emit.NumXCarrier"/> (the <see cref="FloatResultantEntry"/>
-    /// shape). The unsigned-wide carrier takes its own distinctly named entries (kb/Work PB2163's sibling sweep: it
-    /// fell to the scaled arm and handed a <c>UInt128</c> to the <c>Int128</c> overload, CS1503 on a MOVE or an
-    /// arithmetic store of a 16-byte unsigned COMP-5 item into a floating-point edited receiver).</summary>
+    /// shape). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the <c>Int128</c> overload, as a MOVE or an
+    /// arithmetic store of a 16-byte unsigned COMP-5 item into a floating-point edited receiver would otherwise do).</summary>
     private static (string Store, string Try, string Args) FloatEditEntry(Emit.NumX value) => value.Carrier switch
     {
         // An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP
         // decimal - 0.3 is +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as
-        // beside an operator (CobolDec.FromApproximation, kb/Work PB1606); only a floating-point DATA ITEM is read by its
+        // beside an operator (CobolDec.FromApproximation); only a floating-point DATA ITEM is read by its
         // exact binary value (the Binary64 arm below).
         Emit.NumXCarrier.Binary64 when value.Approximate =>
             (nameof(CobolEdit.FormatFloatStore), nameof(CobolEdit.TryFormatFloat), DecFromApproximation(value.Expr)),
@@ -567,8 +562,7 @@ internal static class RuntimeApi
             + $"{Emit.EmitText.CsLiteral(le.Picture)}, {LocaleTagArg(le.Locale)}, {le.Size}{(blankWhenZero ? ", blankWhenZero: true" : "")})";
     }
 
-    /// <summary>The CORRECTLY-ROUNDED scaled-value→double conversion — <c>CobolFloat.ScaledToDouble</c> (kb/Work
-    /// PB115; the ONE conversion <c>NumericRenderer.Real</c> emits for a scaled float-lane argument).</summary>
+    /// <summary>The CORRECTLY-ROUNDED scaled-value→double conversion — <c>CobolFloat.ScaledToDouble</c> (the ONE conversion <c>NumericRenderer.Real</c> emits for a scaled float-lane argument).</summary>
     public static string ScaledToDouble(string unscaled, int scale) =>
         $"{nameof(CobolFloat)}.{nameof(CobolFloat.ScaledToDouble)}({unscaled}, {scale})";
 
@@ -578,7 +572,7 @@ internal static class RuntimeApi
         $"{nameof(CobolFloat)}.{nameof(CobolFloat.ScaledToSingle)}({unscaled}, {scale})";
 
     /// <summary>The checked store of an already single-converted fixed-point MOVE sender —
-    /// <c>CobolFloat.StoreScaledSingleChecked</c> (ISO §2023:14.9.25.4 GR6d.4a; kb/Work PB1110).</summary>
+    /// <c>CobolFloat.StoreScaledSingleChecked</c> (ISO §2023:14.9.25.4 GR6d.4a).</summary>
     public static string FloatStoreScaledSingleChecked(string converted) =>
         $"{nameof(CobolFloat)}.{nameof(CobolFloat.StoreScaledSingleChecked)}({converted})";
 
@@ -606,8 +600,7 @@ internal static class RuntimeApi
     /// carries it, so every fixed- AND floating-point edited call site gets it from the one producer.
     /// <para>literal-2 / literal-3 / literal-1 travel as STRING literals (§2023:13.18.40.3 SR9 allows 50 characters)
     /// and the FLOATING flag travels beside them, because §2023:13.18.40.5 GR6 makes an extended editing sign
-    /// control symbol a floating insertion symbol and only the binder saw the character-string that decides it
-    ///.</para></summary>
+    /// control symbol a floating insertion symbol and only the binder saw the character-string that decides it.</para></summary>
     public static string EditsArg(IReadOnlyList<CobolEdit.EditRule>? rules)
     {
         if (rules is null || rules.Count == 0) return "";
@@ -625,7 +618,7 @@ internal static class RuntimeApi
     /// <para>⛔ It takes the <see cref="PicInfo"/>, never a bare mask: the mask and the item's PICTURE EDITING
     /// rules are rendered TOGETHER from the one item, which is what keeps a new emit site from doing what all
     /// three existing ones did — pass the mask and drop <see cref="PicInfo.EditingRules"/>, so
-    /// <c>PIC XXTXX EDITING "T" IS ":"</c> rendered the mask LETTER (kb/Work PB490; §2023:13.18.40.4 GR7 names
+    /// <c>PIC XXTXX EDITING "T" IS ":"</c> rendered the mask LETTER (§2023:13.18.40.4 GR7 names
     /// character-1 as an alphanumeric-edited constituent, and GR10 names it identically for national-edited).
     /// This is the character-category twin of <see cref="EditFormatFor"/>, which owns the numeric-edited form
     /// dispatch for the same reason. ⛔ ONE entry point for BOTH edited character categories, deliberately: an
@@ -656,7 +649,7 @@ internal static class RuntimeApi
         $"{nameof(CobolNum)}.{nameof(CobolNum.DigitMagnitude)}({image})";
 
     /// <summary>A signed numeric DISPLAY item's replaced digit image re-signed with the sign the item's CURRENT image
-    /// carries, a zero magnitude included — <c>CobolNum.RetainSign</c> (ISO §2023:14.9.22.4 GR4 d; kb/Work PB1128).
+    /// carries, a zero magnitude included — <c>CobolNum.RetainSign</c> (ISO §2023:14.9.22.4 GR4d).
     /// <paramref name="digits"/> is the replaced digit run, <paramref name="current"/> the item's image before the
     /// statement.</summary>
     public static string NumRetainSign(string digits, string current, string profile) =>
@@ -707,7 +700,7 @@ internal static class RuntimeApi
 
     /// <summary>Where a run-time integer check stands (kb/Work PB5889): the function and the argument's 1-based position, rendered as
     /// the check's trailing arguments. What a failure does is the activation's edition's, decided at run time by the one answer to
-    /// every broken argument rule (<c>ExceptionEngine.ArgumentError</c>, kb/Work PB6019), never by the site. A function name is a
+    /// every broken argument rule (<c>ExceptionEngine.ArgumentError</c>), never by the site. A function name is a
     /// catalogued intrinsic name (letters, digits and hyphens), so it needs no escape.</summary>
     internal readonly record struct IntegerArgumentSite(string Function, int Argument)
     {
@@ -734,7 +727,7 @@ internal static class RuntimeApi
     /// <c>CobolPosition&lt;use&gt;.Value*</c> over the value on its OWN carrier, so
     /// §2023:8.4.2.3.4 GR1b / §2023:8.4.3.3.4 GR5)c)'s integrality test reads the exact intermediate.
     /// Keyed by the same carrier kinds as <see cref="IntegerArgOf"/>; the result is the position's exact integer on the
-    /// 38-digit segment temporary's capacity (saturated by sign past it, kb/Work PB2695) — a table subscript's is an
+    /// 38-digit segment temporary's capacity (saturated by sign past it) — a table subscript's is an
     /// <c>Int128</c>, narrowed to <c>long</c> only by the subscript read, so its diagnostic names the true value.</summary>
     public static string PositionValueOf(IntegerArgCarrier carrier, string value, int scale, bool refMod) => carrier switch
     {
@@ -755,7 +748,7 @@ internal static class RuntimeApi
     /// <c>NumericRenderer.DeU</c> before it reaches the intake.</summary>
     public enum IntegerArgCarrier { Scaled, Dec, Real }
 
-    /// <summary>⛔ THE argument-1 domain screen (ISO §2023:15.3 AR14; kb/Work PB952) — <c>CobolIntrinsics.DomainScaled</c>
+    /// <summary>⛔ THE argument-1 domain screen (ISO §2023:15.3 AR14) — <c>CobolIntrinsics.DomainScaled</c>
     /// / <c>DomainDec</c> / <c>DomainReal</c> over the operand on its OWN carrier, returning the binary64 the body
     /// computes on. The carrier picks the overload by NAME (an integer expression converts to Int128 and to double
     /// alike — CS0121): the exact scaled integer at its scale, the SDIDI, or a binary64 that is already the value.
@@ -770,7 +763,7 @@ internal static class RuntimeApi
     }
 
     /// <summary>The SAME screen over an SDIDI operand whose body takes the carrier UNNARROWED
-    /// (<c>IntrinsicRenderer.WholeRangeBodies</c>; kb/Work PB999) — <c>CobolIntrinsics.DomainDecAdmitted</c>, which
+    /// (<c>IntrinsicRenderer.WholeRangeBodies</c>) — <c>CobolIntrinsics.DomainDecAdmitted</c>, which
     /// shares <c>DomainDec</c>'s predicate and returns the admitted <c>CobolDec?</c> (null = rejected) instead of
     /// its binary64.</summary>
     public static string DomainArgAdmitted(Emit.NumX x, WiseOwl.Cobol.Compiler.Binding.IntrinsicDomain domain, string function, string rule) =>
@@ -799,8 +792,8 @@ internal static class RuntimeApi
         $"{nameof(CobolNum)}.{(checkedPath ? nameof(CobolNum.RescaleChecked) : nameof(CobolNum.RescaleStoreCap))}({value}, {fromScale}, {toScale}, {RoundingText(mode)})";
 
     /// <summary>The unsigned-wide lane of <see cref="NumRescaleStore"/> — <c>CobolNum.RescaleCheckedU</c> or
-    /// <c>CobolNum.RescaleStoreCapU</c>, the same two landing forms with no default (kb/Work PB2163's sibling sweep:
-    /// the edited landing handed the <c>UInt128</c> to the <c>Int128</c> kernels, CS1503).</summary>
+    /// <c>CobolNum.RescaleStoreCapU</c>, the same two landing forms with no default, so a <c>UInt128</c> is
+    /// never handed to the <c>Int128</c> kernels.</summary>
     public static string NumRescaleStoreU(string value, string fromScale, string toScale, CobolRounding mode, bool checkedPath) =>
         $"{nameof(CobolNum)}.{(checkedPath ? nameof(CobolNum.RescaleCheckedU) : nameof(CobolNum.RescaleStoreCapU))}({value}, {fromScale}, {toScale}, {RoundingText(mode)})";
 
@@ -835,17 +828,17 @@ internal static class RuntimeApi
     public static string NumWiden(string value) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.Widen)}({value})";
 
-    /// <summary>An algebraic-value comparison with an unsigned-wide side — <c>CobolNum.CompareU</c> (kb/Work
-    /// R10). The overload set covers U-vs-U and either mixed order; operands are passed with their own scales.</summary>
+    /// <summary>An algebraic-value comparison with an unsigned-wide side — <c>CobolNum.CompareU</c>.
+    /// The overload set covers U-vs-U and either mixed order; operands are passed with their own scales.</summary>
     public static string NumCompareU(string a, string aScale, string b, string bScale) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.CompareU)}({a}, {aScale}, {b}, {bScale})";
 
     /// <summary>The Int128-lane exact non-widening comparison at each operand's own scale —
-    /// <c>CobolNum.Compare</c> (fix-queue PB65: the common-scale alignment wrapped at 39 aligned digits).</summary>
+    /// <c>CobolNum.Compare</c> (no common-scale alignment, which would wrap at 39 aligned digits).</summary>
     public static string NumCompareScaled(string a, string aScale, string b, string bScale) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.Compare)}({a}, {aScale}, {b}, {bScale})";
 
-    /// <summary>The escape-CHECKED widening rescale — <c>CobolNum.RescaleEscape</c> (fix-queue PB65: a
+    /// <summary>The escape-CHECKED widening rescale — <c>CobolNum.RescaleEscape</c> (a
     /// value-semantics alignment past the Int128 intermediate is the size-error condition, never a wrap).</summary>
     public static string NumRescaleEscape(string value, string fromScale, string toScale, CobolRounding mode) =>
         $"{nameof(CobolNum)}.{nameof(CobolNum.RescaleEscape)}({value}, {fromScale}, {toScale}, {RoundingText(mode)})";
@@ -863,7 +856,7 @@ internal static class RuntimeApi
         $"({decExpr}).{nameof(CobolDec.ToUnscaledChecked)}({scale}, {RoundingText(mode)})";
 
     /// <summary>⛔ The catch arm of §2023:14.7.4.3 GR7 in an arithmetic statement with no SIZE ERROR phrase and checking off
-    /// (kb/Work PB3990; <c>ArithmeticEmitter.KeepsOnProhibitedInexact</c>): it takes <see cref="CobolSizeError.ProhibitedInexact"/>'s
+    /// (<c>ArithmeticEmitter.KeepsOnProhibitedInexact</c>): it takes <see cref="CobolSizeError.ProhibitedInexact"/>'s
     /// condition alone, filtered on <see cref="CobolSizeError.IsProhibitedInexact"/>, and does nothing, so the resultant
     /// keeps its content and execution continues (docs/CONFORMANCE.md DOC-A.1-70). <paramref name="exceptionVar"/> is the
     /// caught exception's emitted name.</summary>
@@ -871,13 +864,12 @@ internal static class RuntimeApi
         $"catch ({nameof(CobolSizeError)} {exceptionVar}) when ({exceptionVar}.{nameof(CobolSizeError.IsProhibitedInexact)}) {{ }}";
 
     /// <summary>Is a data-address / pointer expression the NULL pointer? The runtime's null is the
-    /// <c>ManagedPointer.Null</c> SINGLETON, never a C# null — a bare <c>is null</c> test is always false on it (kb/Work
-    /// PB80: the LENGTH r4a association guard read an unallocated BASED entry as associated).</summary>
+    /// <c>ManagedPointer.Null</c> SINGLETON, never a C# null — a bare <c>is null</c> test is always false on it (the LENGTH r4a association guard would read an unallocated BASED entry as associated).</summary>
     public static string PtrIsNull(string ptrExpr) => $"({ptrExpr} is null || {ptrExpr}.{nameof(ManagedPointer.IsNull)})";
 
     /// <summary>The algebraic sign of an SDIDI intermediate as an <c>int</c> (−1/0/+1) — <c>Int128.Sign</c> over the
     /// significand, which carries the value's sign exactly at every exponent (a sign condition over a
-    /// STANDARD-DECIMAL expression, or over a native integer power — kb/Work PB84, NIST NC250A).</summary>
+    /// STANDARD-DECIMAL expression, or over a native integer power — NIST NC250A).</summary>
     public static string DecSign(string decExpr) =>
         $"{nameof(Int128)}.{nameof(Int128.Sign)}(({decExpr}).{nameof(CobolDec.Sig)})";
 
@@ -893,8 +885,8 @@ internal static class RuntimeApi
     public static string DecPow(string baseOperand, string expOperand, string mode, bool standardIntermediate = false) =>
         $"{nameof(CobolDec)}.{(standardIntermediate ? nameof(CobolDec.PowStandard) : nameof(CobolDec.Pow))}({baseOperand}, {expOperand}, {mode})";
 
-    /// <summary>The FINAL TRANSFER of a native product past the Int128 carrier — <c>CobolDec.MulAtScale</c> (kb/Work PB1143,
-    /// review finding N1): the exact product rounded once to <paramref name="resultScale"/> with <paramref name="mode"/>,
+    /// <summary>The FINAL TRANSFER of a native product past the Int128 carrier — <c>CobolDec.MulAtScale</c>:
+    /// the exact product rounded once to <paramref name="resultScale"/> with <paramref name="mode"/>,
     /// as an unscaled Int128 at that scale. <paramref name="checkedTransfer"/> is the statement's ON SIZE ERROR /
     /// EC-SIZE checking (PROHIBITED raises only when it is on).</summary>
     public static string DecMulAtScale(string left, int leftScale, string right, int rightScale, int resultScale,
@@ -903,8 +895,7 @@ internal static class RuntimeApi
         + $"{RoundingText(mode)}, {(checkedTransfer ? "true" : "false")})";
 
     /// <summary>A NESTED native quotient formed on the SDIDI — <c>CobolDec.DivTruncatedToOdd</c>: the quotient truncated at
-    /// <paramref name="resultScale"/>, held to 34 digits by round-to-odd, the same value the scaled and wide lanes form
-    /// (kb/Work PB3538 review finding R2-1).</summary>
+    /// <paramref name="resultScale"/>, held to 34 digits by round-to-odd, the same value the scaled and wide lanes form.</summary>
     public static string DecDivTruncatedToOdd(string leftOperand, string rightOperand, int resultScale) =>
         $"{nameof(CobolDec)}.{nameof(CobolDec.DivTruncatedToOdd)}({leftOperand}, {rightOperand}, {resultScale})";
 
@@ -921,8 +912,7 @@ internal static class RuntimeApi
     /// <summary>The negation of an SDIDI value, its operand evaluated once — <c>CobolDec.Negate</c>.</summary>
     public static string DecNegate(string operand) => $"{nameof(CobolDec)}.{nameof(CobolDec.Negate)}({operand})";
 
-    // ── An SDIDI value WITH THE PRECISION its operands carry, when only the run time knows it (CobolDecWithPrecision,
-    //    kb/Work PB3538 review finding R3-1) — the form a nested quotient reads the precision of.
+    // ── An SDIDI value WITH THE PRECISION its operands carry, when only the run time knows it (CobolDecWithPrecision) — the form a nested quotient reads the precision of.
 
     /// <summary>An SDIDI value whose precision is the fraction digits it is held at — <c>CobolDecWithPrecision.Own</c>.</summary>
     public static string DecOwnPrecision(string value) =>
@@ -957,11 +947,11 @@ internal static class RuntimeApi
     /// <summary>The SDIDI value of a precision-carrying expression.</summary>
     public static string DecWithPrecisionValue(string pair) => $"{pair}.{nameof(CobolDecWithPrecision.Value)}";
 
-    // ── The EXACT WIDE intermediate (CobolWide, kb/Work PB1900) — one spelling per operation, so the renderer never
+    // ── The EXACT WIDE intermediate (CobolWide) — one spelling per operation, so the renderer never
     //    writes the runtime type's member names out for itself.
 
     /// <summary>The widest magnitude, in decimal digits, the exact wide form holds (<c>CobolWide.MaxDigits</c>): the bound the
-    /// intrinsic renderer's wide column selects the form against (the arithmetic lanes ask <c>NumericLanes</c>, kb/Work PB6307).</summary>
+    /// intrinsic renderer's wide column selects the form against (the arithmetic lanes ask <c>NumericLanes</c>).</summary>
     public const int WideMaxDigits = CobolWide.MaxDigits;
 
     /// <summary>An <c>Int128</c>-lane value lifted into the exact wide form (same unscaled magnitude; the caller tracks the scale).</summary>
@@ -990,7 +980,7 @@ internal static class RuntimeApi
         $"{nameof(CobolWide)}.{nameof(CobolWide.Mul)}({left}, {right})";
 
     /// <summary>The exact power of a wide value to a compile-time integer exponent ≥ 1 (the caller multiplies the scale by
-    /// <paramref name="exponent"/>; kb/Work PB2617).</summary>
+    /// <paramref name="exponent"/>).</summary>
     public static string WidePow(string wide, int exponent) =>
         $"{nameof(CobolWide)}.{nameof(CobolWide.Pow)}({wide}, {exponent})";
 
@@ -1025,7 +1015,7 @@ internal static class RuntimeApi
     /// <summary>A wide value as binary64 (<c>CobolWide.ToDouble</c>).</summary>
     public static string WideToDouble(string wide, int scale) => $"({wide}).{nameof(CobolWide.ToDouble)}({scale})";
 
-    // ── The EXACT VALUE of a native operand (CobolExact, kb/Work PB4111, PB4568, PB4575): the intake of the native SDIDI lane's
+    // ── The EXACT VALUE of a native operand (CobolExact): the intake of the native SDIDI lane's
     //    …Exact bodies, one spelling per carrier, and the run-time-scaled exact carrier (NumX.Exact) of an expression in which an
     //    exact wide intermediate meets an SDIDI-carried operand. A precision is written only where it is not the scale (or, for an
     //    SDIDI value, the places it is held at): the runtime's default is that rule.
@@ -1074,17 +1064,16 @@ internal static class RuntimeApi
         $"{nameof(CobolExact)}.{nameof(CobolExact.DivTruncated)}({left}, {right}, {receiverScale})";
 
     /// <summary>The FINAL-TRANSFER native quotient of two exact values, the SDIDI of the exact quotient's round-to-odd 34 digits
-    /// (<c>CobolExact.DivToOdd</c>, kb/Work PB4599), screened by <paramref name="modeExpr"/> when it is PROHIBITED.</summary>
+    /// (<c>CobolExact.DivToOdd</c>), screened by <paramref name="modeExpr"/> when it is PROHIBITED.</summary>
     public static string ExactDivToOdd(string left, string right, string modeExpr, int floatSignificandDigits) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.DivToOdd)}({left}, {right}, {modeExpr}{FloatSignificandArg(floatSignificandDigits)})";
 
-    /// <summary>The SUBSIDIARY quotient of a native <c>DIVIDE ... REMAINDER</c> over exact values (<c>CobolExact.SubsidiaryQuotient</c>,
-    /// kb/Work PB4640): the exact quotient truncated at identifier-3's <paramref name="scale"/>.</summary>
+    /// <summary>The SUBSIDIARY quotient of a native <c>DIVIDE ... REMAINDER</c> over exact values (<c>CobolExact.SubsidiaryQuotient</c>): the exact quotient truncated at identifier-3's <paramref name="scale"/>.</summary>
     public static string ExactSubsidiaryQuotient(string left, string right, int scale) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.SubsidiaryQuotient)}({left}, {right}, {scale})";
 
     /// <summary>The FINAL TRANSFER of a native quotient of two exact values into a fixed-point resultant, landed from the exact quotient
-    /// rounded once at <paramref name="scale"/> in <paramref name="mode"/> (<c>CobolExact.QuotientAtScale</c>, kb/Work PB4701).</summary>
+    /// rounded once at <paramref name="scale"/> in <paramref name="mode"/> (<c>CobolExact.QuotientAtScale</c>).</summary>
     public static string ExactQuotientAtScale(string left, string right, int scale, CobolRounding mode, bool checkedTransfer) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.QuotientAtScale)}({left}, {right}, {scale}, {RoundingText(mode)}, {(checkedTransfer ? "true" : "false")})";
 
@@ -1096,30 +1085,30 @@ internal static class RuntimeApi
     public static string ExactPow(string exact, string int128Exponent) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.Pow)}({exact}, {int128Exponent})";
 
-    /// <summary>An exact value raised to a non-integer exponent (<c>CobolExact.PowReal</c>, kb/Work PB4923): the binary64 approximation in
+    /// <summary>An exact value raised to a non-integer exponent (<c>CobolExact.PowReal</c>): the binary64 approximation in
     /// the kind of its operands; <paramref name="taken"/> is the enabled range conditions' spelling, or null for the unchecked power;
     /// <paramref name="negativeBaseRealRoots"/> the COBOL-85 negative-base rule.</summary>
     public static string ExactPowReal(string exact, string exponent, string? taken, bool negativeBaseRealRoots) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.PowReal)}({exact}, {exponent}{(taken is null ? "" : ", " + taken)}"
         + $"{(negativeBaseRealRoots ? ", negativeBaseRealRoots: true" : "")})";
 
-    /// <summary>The arithmetic operator <c>**</c> on the binary64 carrier (<c>CobolPower.Binary64</c>, kb/Work PB2628), screened by
+    /// <summary>The arithmetic operator <c>**</c> on the binary64 carrier (<c>CobolPower.Binary64</c>), screened by
     /// §2023:8.8.1.2 GR6; <paramref name="taken"/> is the enabled range conditions' spelling (<c>CobolPower.Binary64Checked</c>), or
     /// null for the unchecked power.</summary>
     public static string Binary64Pow(string b, string exponent, string? taken) => taken is null
         ? $"{nameof(CobolPower)}.{nameof(CobolPower.Binary64)}({b}, {exponent})"
         : $"{nameof(CobolPower)}.{nameof(CobolPower.Binary64Checked)}({b}, {exponent}, {taken})";
 
-    /// <summary>A float ITEM's content as an exact value, every digit of its binary expansion (<c>CobolExact.FromBinary64</c>, kb/Work PB4730).</summary>
+    /// <summary>A float ITEM's content as an exact value, every digit of its binary expansion (<c>CobolExact.FromBinary64</c>).</summary>
     public static string ExactFromBinary64(string doubleExpr) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.FromBinary64)}({doubleExpr})";
 
     /// <summary>An engine's approximation (a function's binary64 returned value) on the exact lane: its shortest round-trip decimal,
-    /// remembering the binary64 (<c>CobolExact.FromApproximation</c>, kb/Work PB4730).</summary>
+    /// remembering the binary64 (<c>CobolExact.FromApproximation</c>).</summary>
     public static string ExactFromApproximation(string doubleExpr) =>
         $"{nameof(CobolExact)}.{nameof(CobolExact.FromApproximation)}({doubleExpr})";
 
-    /// <summary>The FINAL TRANSFER of an exact value into a FLOAT receiver (<c>FloatResultant.FromExact</c>, kb/Work PB4730): rounded ONCE
+    /// <summary>The FINAL TRANSFER of an exact value into a FLOAT receiver (<c>FloatResultant.FromExact</c>): rounded ONCE
     /// into the binary64 (<paramref name="single"/>: binary32) item by <paramref name="mode"/> from every digit of the value; a checked
     /// transfer raises the size error a value past the format's range is (<c>FromExactOrRaise</c>).</summary>
     public static string ExactToBinary64(string exact, CobolRounding mode, bool single, bool checkedTransfer) =>
@@ -1163,7 +1152,7 @@ internal static class RuntimeApi
 
     /// <summary>A fixed-point value of UNBOUNDED width lifted into SDIDI form as a STANDARD-DECIMAL operand —
     /// <c>CobolDec.FromParsed(unscaled, -scale, mode)</c>, which rounds a significand past the SDIDI's 34 digits under
-    /// the INTERMEDIATE ROUNDING mode (ISO §2023:8.8.1.5.2 GR1; kb/Work PB2918). <see cref="DecFrom"/> is the exact lift for
+    /// the INTERMEDIATE ROUNDING mode (ISO §2023:8.8.1.5.2 GR1). <see cref="DecFrom"/> is the exact lift for
     /// an operand proven to fit.</summary>
     public static string DecLiftRounded(string unscaled, int scale, string modeExpr) =>
         $"{nameof(CobolDec)}.{nameof(CobolDec.FromParsed)}({unscaled}, {-scale}, {modeExpr})";
@@ -1173,7 +1162,7 @@ internal static class RuntimeApi
         $"{nameof(CobolDec)}.{nameof(CobolDec.FromUnsigned)}({unsigned}, {scale}, {modeExpr})";
 
     /// <summary>A value as the standard intermediate data item of ARITHMETIC IS STANDARD holds it — <c>CobolDec.ToSidi</c>:
-    /// truncated to 32 significant digits, in the 10^-999 to 10^1000 - 10^968 range (§2002:8.8.1.3.1.1; kb/Work PB5575),
+    /// truncated to 32 significant digits, in the 10^-999 to 10^1000 - 10^968 range (§2002:8.8.1.3.1.1),
     /// inexact being a size error under INTERMEDIATE ROUNDING IS PROHIBITED (<paramref name="modeExpr"/>).</summary>
     public static string DecToSidi(string value, string modeExpr) => $"{value}.{nameof(CobolDec.ToSidi)}({modeExpr})";
 
@@ -1195,7 +1184,7 @@ internal static class RuntimeApi
 
     /// <summary>The §2023:8.8.1.5.1 implementor-defined float→SDIDI conversion of a floating-point DATA ITEM's value -
     /// <c>CobolDec.FromBinary64</c>: the binary64's exact value rounded once to 34 digits under the INTERMEDIATE
-    /// ROUNDING mode (§2023:8.8.1.5.2 GR1; kb/Work PB1606).</summary>
+    /// ROUNDING mode (§2023:8.8.1.5.2 GR1).</summary>
     public static string DecFromBinary64(string doubleExpr, string modeExpr) =>
         $"{nameof(CobolDec)}.{nameof(CobolDec.FromBinary64)}({doubleExpr}, {modeExpr})";
 
@@ -1225,7 +1214,7 @@ internal static class RuntimeApi
     /// <summary>A Try store as an EXPRESSION that raises: <paramref name="tryCall"/>'s image when it answers true, else
     /// a thrown EC-SIZE-TRUNCATION <c>CobolSizeError</c> carrying <paramref name="detail"/> — the edited receivers'
     /// counterpart of <see cref="NumStoreOrRaise"/>, for a final transfer that has no SIZE ERROR flag to latch (a report
-    /// printable item's implicit COMPUTE under the presenting statement's checking, kb/Work PB4031).</summary>
+    /// printable item's implicit COMPUTE under the presenting statement's checking).</summary>
     public static string SizeRaisingImage(string tryCall, string imgVar, string detail) =>
         $"({tryCall} ? {imgVar} : throw {nameof(CobolSizeError)}.{nameof(CobolSizeError.Truncation)}({Emit.EmitText.CsLiteral(detail)}))";
 
@@ -1245,7 +1234,7 @@ internal static class RuntimeApi
     public const string SizeTruncationChecking =
         $"{nameof(Runtime.Exceptions.ExceptionState)}.{nameof(Runtime.Exceptions.ExceptionState.SizeTruncationChecking)}";
 
-    /// <summary>A boolean ITEM operand of an item-width-carrying expression (ISO §2023:14.9.8.4 GR3; kb/Work PB589) —
+    /// <summary>A boolean ITEM operand of an item-width-carrying expression (ISO §2023:14.9.8.4 GR3) —
     /// <c>CobolBool.Item(v)</c>: it contributes its own run-time positions to the width.</summary>
     public static string BoolItem(string value) => $"{nameof(CobolBool)}.{nameof(CobolBool.Item)}({value})";
 
@@ -1280,12 +1269,12 @@ internal static class RuntimeApi
 
     /// <summary>A floating-point intermediate landed to a scaled integer at a target fraction scale for a STORE — the
     /// CHECKED <c>CobolFloat.ToScaled</c> (RAISES the size error past the carrier — an ON SIZE ERROR / EC-SIZE
-    /// store; never a saturated sentinel, kb/Work PB2967) or the UNCHECKED <c>CobolFloat.ToScaledUnchecked</c> (the
+    /// store; never a saturated sentinel) or the UNCHECKED <c>CobolFloat.ToScaledUnchecked</c> (the
     /// low-order digits — a MOVE, §2023:14.6.8.2 GR4; the no-phrase store; INVOKE BY CONTENT). The caller names the LANDING
     /// — there is no default, so a new site has to say which store it is. An INTERMEDIATE consumer
     /// (no store, no capacity check) takes <see cref="FloatToScaledIntermediate"/>.
-    /// <para>⛔ <paramref name="approximation"/> IS THE VALUE'S KIND, AND THERE IS NO DEFAULT FOR THE SAME REASON (kb/Work
-    /// PB4516): <c>NumX.Approximate</c> - an engine-produced approximation (a function's returned value, a non-integer
+    /// <para>⛔ <paramref name="approximation"/> IS THE VALUE'S KIND, AND THERE IS NO DEFAULT FOR THE SAME REASON:
+    /// <c>NumX.Approximate</c> - an engine-produced approximation (a function's returned value, a non-integer
     /// power), which lands by its shortest round-trip decimal (<c>CobolFloat.ToScaledApproximation*</c>) - against a
     /// floating-point DATA ITEM's content, which lands by its exact binary value. The kind decides the landing's NAME here,
     /// in the one place that spells it.</para></summary>
@@ -1356,8 +1345,7 @@ internal static class RuntimeApi
     /// <c>FromBinary64Bits</c> over an unsigned hex literal (binary32 in the low 32 bits of <paramref name="bits"/>).
     /// The SET Format-15 canonical values (ISO §2023:14.9.39.4 rules 33–35, <c>IeeeSpecials.Bits</c>) are spelled ONLY
     /// through this: an opaque runtime call, because an inline <c>BitConverter</c> reinterpretation of a constant
-    /// is a JIT floating constant, and the JIT's binary64 constant quiets a binary32 signaling NaN (kb/Work
-    /// PB961).</summary>
+    /// is a JIT floating constant, and the JIT's binary64 constant quiets a binary32 signaling NaN.</summary>
     public static string FloatFromBits(ulong bits, bool single) =>
         single
             ? $"{nameof(CobolFloat)}.{nameof(CobolFloat.FromBinary32Bits)}(0x{(uint)bits:X8}u)"
@@ -1372,13 +1360,13 @@ internal static class RuntimeApi
     /// <summary>The checked store of a STANDARD-DECIMAL MOVE algebraic value into a float receiver —
     /// <c>CobolFloat.StoreChecked(dec, single)</c>. The SDIDI is handed over WHOLE, because the range test is on
     /// the algebraic value and a <c>ToDouble</c> would have already collapsed it to ±Infinity (ISO §2023:14.9.25.4
-    /// GR6 d)4.a; kb/Work PB271).</summary>
+    /// GR6 d)4.a).</summary>
     public static string FloatStoreDecChecked(string dec, bool single) =>
         $"{nameof(CobolFloat)}.{nameof(CobolFloat.StoreChecked)}({dec}, {(single ? "true" : "false")})";
 
     /// <summary>⛔ THE BOOLEAN-receiver store (§2023:14.6.8.6 — "after any necessary conversion", boolean-ZERO pad, explicit
     /// justification) — <c>CobolBool.Store</c>: each sending character converts to a boolean position ('1' to one, every
-    /// other character to zero, determination D-B5, kb/Work PB3666) and the result is fitted with boolean zeros. Every
+    /// other character to zero, determination D-B5) and the result is fitted with boolean zeros. Every
     /// emitter that stores CHARACTERS into a boolean item asks THIS (a storage-area store, a GR4 group move or a READ, asks
     /// <c>ReceivingStore.StorageCharacters</c>, which converts through <c>BoolFromCharacters</c>). The determination, word
     /// for word in docs/DATA_MODEL_DESIGN.md D19 and docs/CONFORMANCE.md D-B5, pinned by
@@ -1451,8 +1439,7 @@ internal static class RuntimeApi
     // ── STRING / UNSTRING (CobolStringOps; ISO §2023:14.9.43 / §2023:14.9.48) ──
 
     /// <summary>One sending operand's transfer into the STRING working image — <c>CobolStringOps.StringTransfer</c>
-    /// (writes the statement's one <c>char[]</c> image in place, advances the pointer, latches the overflow flag by ref;
-    /// kb/Work PB6251). A statement, not an expression.</summary>
+    /// (writes the statement's one <c>char[]</c> image in place, advances the pointer, latches the overflow flag by ref). A statement, not an expression.</summary>
     public static string StrTransfer(string acc, string src, string delim, string ptrVar, string ovfVar) =>
         $"{nameof(CobolStringOps)}.{nameof(CobolStringOps.StringTransfer)}({acc}, {src}, {delim}, ref {ptrVar}, ref {ovfVar});";
 
@@ -1478,7 +1465,7 @@ internal static class RuntimeApi
     /// JUSTIFIED receiver right-justifies (left space-fill / left truncation), otherwise left-justified with
     /// right space-fill / right truncation. Every emitter storing a character image into an
     /// alphanumeric/national receiver routes here — MOVE, STRING, the INVOKE formal copy-back, ACCEPT
-    /// temporal (kb/Work PB139's one-rule-one-place extraction of six hand-rolled ternaries).</summary>
+    /// temporal.</summary>
     public static string StrStoreAligned(string value, string width, bool justified) =>
         justified ? StrStoreJustified(value, width) : StrStore(value, width);
 
@@ -1505,17 +1492,16 @@ internal static class RuntimeApi
     public static string PtrUpByAmountDec(string ptr, string dec, bool down) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.UpByAmountDec)}({ptr}, {dec}, {(down ? "true" : "false")})";
 
-    /// <summary>ALLOCATE — <c>CobolPtr.Allocate</c> over the FULL Int128 size (no emitter-side narrowing —
-    /// the PB22 wrap family), with the GR6/GR8 fill character and the GR5 not-available out-flag.
+    /// <summary>ALLOCATE — <c>CobolPtr.Allocate</c> over the FULL Int128 size (no emitter-side narrowing), with the GR6/GR8 fill character and the GR5 not-available out-flag.
     /// <paramref name="nullImageOffsets"/> are the based item's pointer-member positions, seeded with the NULL
-    /// image (GR9; kb/Work PB1071) - empty for the CHARACTERS form.</summary>
+    /// image (GR9) - empty for the CHARACTERS form.</summary>
     public static string PtrAllocate(string sizeInt128, string fillCharLiteral, string notAvailVar,
                                      IReadOnlyCollection<int>? nullImageOffsets = null) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.Allocate)}({sizeInt128}, {fillCharLiteral}, out {notAvailVar}"
         + (nullImageOffsets is { Count: > 0 } ? $", [{string.Join(", ", nullImageOffsets)}])" : ")");
 
     /// <summary>ALLOCATE with a native-float expression — <c>CobolPtr.AllocateReal</c> (GR1's round-UP on
-    /// the double; kb/Work PB151).</summary>
+    /// the double).</summary>
     public static string PtrAllocateReal(string sizeDouble, string fillCharLiteral, string notAvailVar) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.AllocateReal)}({sizeDouble}, {fillCharLiteral}, out {notAvailVar})";
 
@@ -1529,7 +1515,7 @@ internal static class RuntimeApi
     public static string PtrFree(string ptr, string notAllocVar) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.Free)}({ptr}, out {notAllocVar})";
 
-    // ── Indexes (CobolIndex; ISO §2023:14.9.39.4 GR2a.1, GR3, GR4 a), GR29 · §2023:13.18.38.4 GR2 — kb/Work PB459) ──
+    // ── Indexes (CobolIndex; ISO §2023:14.9.39.4 GR2a.1, GR3, GR4 a), GR29 · §2023:13.18.38.4 GR2) ──
 
     /// <summary>THE SET-family amount landing over an EXACT scaled fixed-point amount —
     /// <c>CobolIndex.TryAmount</c>. The amount keeps its scale all the way in, so the integrality test
@@ -1540,7 +1526,7 @@ internal static class RuntimeApi
         + $"{nameof(SetAmountRule)}.{rule}, {EmitText.CsLiteral(detail)}, out long {outVar})";
 
     /// <summary>The NATIVE-FLOAT lane of <see cref="IndexTryAmount"/> — <c>CobolIndex.TryAmountReal</c>, whose
-    /// integrality test runs on the <c>double</c> itself (the <c>CobolPtr.UpByReal</c> shape, kb/Work PB151).</summary>
+    /// integrality test runs on the <c>double</c> itself (the <c>CobolPtr.UpByReal</c> shape).</summary>
     public static string IndexTryAmountReal(string amountDouble, SetAmountRule rule, string detail, string outVar) =>
         $"{nameof(CobolIndex)}.{nameof(CobolIndex.TryAmountReal)}({amountDouble}, "
         + $"{nameof(SetAmountRule)}.{rule}, {EmitText.CsLiteral(detail)}, out long {outVar})";
@@ -1556,13 +1542,12 @@ internal static class RuntimeApi
         $"{nameof(CobolIndex)}.{nameof(CobolIndex.Augment)}({index}, {amount}, {(down ? "true" : "false")}, "
         + $"{EmitText.CsLiteral(detail)})";
 
-    /// <summary>The COBOL-2002 table-range test of SET Format 1 — <c>SetIndexTableRange.WithinTable</c> (§2002:14.8.35.3 GR2a.1, kb/Work PB5674).
+    /// <summary>The COBOL-2002 table-range test of SET Format 1 — <c>SetIndexTableRange.WithinTable</c> (§2002:14.8.35.3 GR2a.1).
     /// <see langword="false"/> is "the execution of the SET statement is unsuccessful".</summary>
     public static string IndexWithinTable(string occurrence, long highest, string detail) =>
         $"{nameof(SetIndexTableRange)}.{nameof(SetIndexTableRange.WithinTable)}({occurrence}, {highest}, {EmitText.CsLiteral(detail)})";
 
-    /// <summary>The COBOL-2002 table-range augment of SET Format 2 — <c>SetIndexTableRange.AugmentWithinTable</c> (§2002:14.8.35.3 GR3b,
-    /// kb/Work PB5674).</summary>
+    /// <summary>The COBOL-2002 table-range augment of SET Format 2 — <c>SetIndexTableRange.AugmentWithinTable</c> (§2002:14.8.35.3 GR3b).</summary>
     public static string IndexAugmentWithinTable(string index, string amount, bool down, long highest, string detail) =>
         $"{nameof(SetIndexTableRange)}.{nameof(SetIndexTableRange.AugmentWithinTable)}({index}, {amount}, {(down ? "true" : "false")}, {highest}, "
         + $"{EmitText.CsLiteral(detail)})";
@@ -1576,8 +1561,8 @@ internal static class RuntimeApi
         $"{nameof(CobolString)}.{nameof(CobolString.RefMod)}({s}, {start}, {len}{(allowZeroLength ? ", allowZeroLength: true" : "")})";
 
     /// <summary>The checked ZERO-BASED offset of a reference modifier's leftmost position — <c>CobolString.RefModStartOffset</c>,
-    /// for an operand that needs the position, not the slice (<c>ADDRESS OF identifier-1(leftmost:length)</c>, kb/Work
-    /// PB1407). <paramref name="size"/> is the C# <c>int</c> expression of identifier-1's positions: a literal for a
+    /// for an operand that needs the position, not the slice (<c>ADDRESS OF identifier-1(leftmost:length)</c>).
+    /// <paramref name="size"/> is the C# <c>int</c> expression of identifier-1's positions: a literal for a
     /// fixed item, the CURRENT extent for an occurs-depending group, or
     /// <see cref="UnknownRefModSize"/> where only the run-time knows them.</summary>
     public static string StrRefModStartOffset(string start, string len, string size, bool allowZeroLength = false) =>
@@ -1661,7 +1646,7 @@ internal static class RuntimeApi
     /// slice the compiler computes (a REDEFINES view, an occurs-depending group's current extent, an INVOKE/CALL
     /// boundary prefix, a READ … INTO current record) as opposed to a reference modification the PROGRAM wrote,
     /// which is <see cref="StrRefMod(string, string, string, bool)"/>. The first is lenient by design (a short
-    /// image pads); the second ends the run unit on a range violation (kb/Work PB1707, R60).
+    /// image pads); the second ends the run unit on a range violation.
     /// <c>RuntimeApiWindowDriftTests</c> holds the two lists apart.</summary>
     public static string StrWindow(string s, string start, string len) =>
         $"{nameof(CobolString)}.{nameof(CobolString.Window)}({s}, {start}, {len})";
@@ -1672,7 +1657,7 @@ internal static class RuntimeApi
         $"{nameof(CobolString)}.{nameof(CobolString.WindowInto)}({s}, {start}, {len}, {rhs}"
         + $"{(pad is null ? "" : $", pad: {pad}")})";
 
-    /// <summary>⛔ THE IN-PLACE OVERLAPPING MOVE (ISO §2023:14.6.10 GR1; kb/Work PB1910, docs/CONFORMANCE.md D-OVL2) — the
+    /// <summary>⛔ THE IN-PLACE OVERLAPPING MOVE (ISO §2023:14.6.10 GR1, docs/CONFORMANCE.md D-OVL2) — the
     /// receiver's storage image after a numeric DISPLAY sender is converted into it, in place:
     /// <c>OverlappingMove.DisplayToDisplay</c>. <paramref name="receiverAt"/> is the receiver's first byte minus the
     /// sender's (a compile-time constant, <c>MoveOverlap.Classify</c>'s).</summary>
@@ -1707,14 +1692,13 @@ internal static class RuntimeApi
 
     /// <summary>The three-way comparison of a relation whose <paramref name="figIsLeft"/> side is a FIGURATIVE
     /// SEED — <c>CobolString.CompareFig</c> sizes it to the OTHER operand's own runtime character-position count
-    /// (ISO §2023:8.3.3.6.4 GR2 over §2023:8.4.3.3.4 GR5; kb/Work PB297). <paramref name="weightsArg"/> is the trailing
+    /// (ISO §2023:8.3.3.6.4 GR2 over §2023:8.4.3.3.4 GR5). <paramref name="weightsArg"/> is the trailing
     /// pad/collation argument (", pad: '0'" or ", __COLLATE"), possibly empty.</summary>
     public static string StrCompareFig(string a, string b, bool figIsLeft, string weightsArg) =>
         $"{nameof(CobolString)}.{nameof(CobolString.CompareFig)}({a}, {b}, "
         + $"figIsLeft: {(figIsLeft ? "true" : "false")}{weightsArg})";
 
-    /// <summary>A NUMERIC item read as a position through its own profile (the checked §2023:14.6.13.2 GR2 read, kb/Work
-    /// PB41: the item's value, never its unscaled storage) — <c>CobolPosition&lt;use&gt;.Read(x, profile)</c>:
+    /// <summary>A NUMERIC item read as a position through its own profile (the checked §2023:14.6.13.2 GR2 read: the item's value, never its unscaled storage) — <c>CobolPosition&lt;use&gt;.Read(x, profile)</c>:
     /// <c>PlaceRenderer.CountRead</c>'s OCCURS DEPENDING count and <c>PositionRenderer</c>'s subscript and
     /// reference-modifier reads.</summary>
     public static string PositionRead(string expr, string profile, bool refMod) =>
@@ -1729,8 +1713,7 @@ internal static class RuntimeApi
     /// position read may name. The text names the field and C#
     /// overload resolution supplies the conversion, which lets one text serve a carrier the post-bind whole-group analysis
     /// chooses later, so it is good only for the carriers listed here. <c>PositionCarrierOverloadDriftTests</c> holds the list
-    /// to the runtime method's overloads by reflection and the binder's description test (<c>PositionBinder.HasDirectRead</c>,
-    /// kb/Work PB6301) to the list. <c>Int128</c> is here for a second reason: the D18 segment temporary is a 19-digit integer
+    /// to the runtime method's overloads by reflection and the binder's description test (<c>PositionBinder.HasDirectRead</c>) to the list. <c>Int128</c> is here for a second reason: the D18 segment temporary is a 19-digit integer
     /// position item, the wide tier, read back through the same read.</summary>
     public static readonly FrozenSet<CarrierKind> PositionReadCarriers = FrozenSet.Create(
         CarrierKind.Int64, CarrierKind.String, CarrierKind.Int128, CarrierKind.UInt64, CarrierKind.UInt128);
@@ -1756,7 +1739,7 @@ internal static class RuntimeApi
         $"{nameof(CobolTable)}.{nameof(CobolTable.At)}({path}, {oneBasedIndex})";
 
     /// <summary>An OCCURS DEPENDING element access that also tests data-name-1 against integer-1..integer-2 at the
-    /// reference (ISO §2023:13.18.38.4 GR7, EC-BOUND-ODO; kb/Work PB1268) — <c>CobolTable.At(path, index, count, min,
+    /// reference (ISO §2023:13.18.38.4 GR7, EC-BOUND-ODO) — <c>CobolTable.At(path, index, count, min,
     /// max)</c>.</summary>
     public static string TableAtOdo(string path, string oneBasedIndex, string count, int minOccurs, int maxOccurs) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.At)}({path}, {oneBasedIndex}, {count}, {minOccurs}, {maxOccurs})";
@@ -1770,8 +1753,7 @@ internal static class RuntimeApi
 
     /// <summary>The current POSITION extent of an occurs-depending GROUP operand (ISO §2023:13.18.38.4 GR8) — the fixed
     /// prefix plus data-name-1's clamped value × the element width — <c>CobolTable.OdoExtent</c>. The unit is the
-    /// group's own (bit positions for a subtree holding USAGE BIT leaves, character positions otherwise; kb/Work
-    /// PB173) — the CHARACTER channel uses <see cref="TableOdoExtentChars"/>.</summary>
+    /// group's own (bit positions for a subtree holding USAGE BIT leaves, character positions otherwise) — the CHARACTER channel uses <see cref="TableOdoExtentChars"/>.</summary>
     public static string TableOdoExtent(string occ, int minOccurs, int maxOccurs, int fixedUnits, int elemUnits) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.OdoExtent)}({occ}, {minOccurs}, {maxOccurs}, {fixedUnits}, {elemUnits})";
 
@@ -1784,14 +1766,14 @@ internal static class RuntimeApi
 
     /// <summary>The current CHARACTER extent of an occurs-depending GROUP operand — <see cref="TableOdoExtentTrimmed"/>
     /// rounded up to whole characters (<c>CobolTable.OdoExtentChars</c>; the trailing filler is given back before the
-    /// ceiling, kb/Work PB3167). Identity when the positions ARE characters, so the image channel has ONE arm rather
+    /// ceiling). Identity when the positions ARE characters, so the image channel has ONE arm rather
     /// than a units branch.</summary>
     public static string TableOdoExtentChars(
         string occ, int minOccurs, int maxOccurs, int fixedUnits, int elemUnits, int trailingUnits, int positionsPerChar) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.OdoExtentChars)}"
         + $"({occ}, {minOccurs}, {maxOccurs}, {fixedUnits}, {elemUnits}, {trailingUnits}, {positionsPerChar})";
 
-    /// <summary>A table(ALL) intrinsic argument's enumeration (ISO §2023:15.3; kb/Work PB62) — <c>CobolTable.AllArgs&lt;T&gt;</c>
+    /// <summary>A table(ALL) intrinsic argument's enumeration (ISO §2023:15.3) — <c>CobolTable.AllArgs&lt;T&gt;</c>
     /// over one range lambda per ALL level (each <c>Func&lt;long[], long&gt;</c>, the index vector in) and the element
     /// lambda; yields the <c>T[]</c> a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
     public static string TableAllArgs(string csType, IEnumerable<string> countLambdas, string elementLambda, string? leadLambda = null) =>
@@ -1799,12 +1781,12 @@ internal static class RuntimeApi
         + (leadLambda is null ? ")" : $", {leadLambda})");
 
     /// <summary>The storage image of a whole table, its current occurrences in storage order — <c>CobolTable.AllImage</c>
-    /// (X3.23-1985 USE FOR DEBUGGING general rule 24 c; kb/Work PB4855).</summary>
+    /// (X3.23-1985 USE FOR DEBUGGING general rule 24 c).</summary>
     public static string TableAllImage(IEnumerable<string> countLambdas, string elementLambda) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.AllImage)}(new Func<long[], long>[] {{ {string.Join(", ", countLambdas)} }}, {elementLambda})";
 
     /// <summary>The statement that ends the reference when a held table(ALL) argument's copy found no occurrence —
-    /// <c>CobolTable.RequireOccurrences(count)</c> (ISO §2023:15.3 AR14; kb/Work PB4162).</summary>
+    /// <c>CobolTable.RequireOccurrences(count)</c> (ISO §2023:15.3 AR14).</summary>
     public static string TableRequireOccurrences(string count) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.RequireOccurrences)}({count});";
 
@@ -1837,27 +1819,25 @@ internal static class RuntimeApi
 
     /// <summary>Declare the connector's record area NATIONAL — <c>CobolFile.RegisterNationalArea</c>, emitted
     /// right after the registration (the <see cref="FileRegisterSharing"/> pattern) for exactly the files whose
-    /// record area is of category national, so §2023:14.9.30.4 GR15's short-record fill is the NATIONAL space
-    ///.</summary>
+    /// record area is of category national, so §2023:14.9.30.4 GR15's short-record fill is the NATIONAL space.</summary>
     public static string FileRegisterNationalArea(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterNationalArea)}({name})";
 
     /// <summary>Declare the connector's RECORD clause as carrying a DEPENDING phrase —
     /// <c>CobolFile.RegisterRecordLengthFromDepending</c>, emitted right after the registration (the
-    /// <see cref="FileRegisterNationalArea"/> pattern) for exactly those files (§2023:14.9.51.4 GR21/GR22; kb/Work
-    /// PB1191).</summary>
+    /// <see cref="FileRegisterNationalArea"/> pattern) for exactly those files (§2023:14.9.51.4 GR21/GR22).</summary>
     public static string FileRegisterRecordLengthFromDepending(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterRecordLengthFromDepending)}({name})";
 
     /// <summary>Declare the connector's input-output area count — <c>CobolFile.RegisterReserve</c>, emitted right after
     /// the registration (the <see cref="FileRegisterNationalArea"/> pattern) for exactly the files whose file control
-    /// entry writes the RESERVE clause (ISO §2023:12.4.5.14.3 GR1; kb/Work PB643).</summary>
+    /// entry writes the RESERVE clause (ISO §2023:12.4.5.14.3 GR1).</summary>
     public static string FileRegisterReserve(string name, int areas) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterReserve)}({name}, {areas})";
 
     /// <summary>Declare the connector's RERUN clause of the integer-1 RECORDS form — <c>CobolFile.RegisterRerunRecords</c>,
     /// emitted right after the registration (the <see cref="FileRegisterReserve"/> pattern) for exactly the files such a
-    /// clause names (§1985:VII.2.12.4 GR2 d; kb/Work PB5198). <paramref name="device"/> and <paramref name="file"/> are
+    /// clause names (§1985:VII.2.12.4 GR2d). <paramref name="device"/> and <paramref name="file"/> are
     /// C# string literals.</summary>
     public static string FileRegisterRerunRecords(string name, long every, string device, string file) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterRerunRecords)}({name}, {every}L, {device}, {file})";
@@ -1871,7 +1851,7 @@ internal static class RuntimeApi
     public static string FileRegisterCodeSet(string name, string toNative) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterCodeSet)}({name}, {toNative})";
 
-    /// <summary>The file's record format registration (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause; kb/Work PB5578):
+    /// <summary>The file's record format registration (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause):
     /// <c>CobolFile.RegisterRecordFormat</c> over the <c>RecordFormat</c> construction expression <paramref name="format"/>.</summary>
     public static string FileRegisterRecordFormat(string name, string format) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterRecordFormat)}({name}, {format})";
@@ -1881,7 +1861,7 @@ internal static class RuntimeApi
     public static string FileRegisterRecordSelector(string name, string lambdaHeader) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterRecordSelector)}({name}, {lambdaHeader}";
 
-    /// <summary>The SELECT-spelled file-name (ISO §2023:15.28.4 RV1c/r2b — kb/Work PB63) as the registration's trailing
+    /// <summary>The SELECT-spelled file-name (ISO §2023:15.28.4 RV1c/r2b) as the registration's trailing
     /// named argument; empty when the caller has none.</summary>
     private static string SelectNameArg(string? selectName) => selectName is null ? "" : $", selectName: {selectName}";
 
@@ -1893,8 +1873,7 @@ internal static class RuntimeApi
     /// element that DESCRIBED the file was compiled under — a run unit may link programs from separate
     /// compilations, so it can be neither a process-wide setting nor a property of the registry.
     /// <para>It is ALWAYS rendered, at every edition including the default: a registration whose edition is
-    /// invisible in the generated text is exactly the state PB344 found (no edition reached the runtime at
-    /// all), and an emitted named argument is what makes a wrong one readable in a <c>--emit-cs</c> dump.</para></summary>
+    /// invisible in the generated text is a state in which no one can check which edition a program was compiled for, and an emitted named argument is what makes a wrong one readable in a <c>--emit-cs</c> dump.</para></summary>
     private static string EditionArg(int edition) => $", edition: {edition}";
 
     /// <summary>Register an INDEXED connector — <c>CobolFile.RegisterIndexed</c> (the prime key's byte windows per
@@ -1925,26 +1904,24 @@ internal static class RuntimeApi
 
     // ⛔ THERE IS NO UNGOVERNED RENDERER FOR A RECORD VERB, AND THERE MUST NEVER BE ONE AGAIN.
     // READ, WRITE, REWRITE and DELETE each have EXACTLY ONE renderer here — FileReadShared / FileWriteShared /
-    // FileRewriteShared / FileDeleteShared, and FileReadKeyedShared for the Format-2 random read (kb/Work
-    // PB338 collapsed its two halves — an ungoverned ReadKeyed plus a post-read status patch — into that ONE
-    // governed entry) — because whether a connector is open FOR FILE SHARING is a RUN-TIME fact: ISO §2023:9.1.15,
+    // FileRewriteShared / FileDeleteShared, and FileReadKeyedShared for the Format-2 random read (ONE governed entry, never an ungoverned ReadKeyed plus a post-read status patch) —
+    // because whether a connector is open FOR FILE SHARING is a RUN-TIME fact: ISO §2023:9.1.15,
     // "The SHARING phrase on an OPEN statement overrides the SHARING clause in the file control entry for
     // establishing the sharing mode". No property of the file control entry or of the statement can see it, so
     // an emitter that CHOOSES between a governed and an ungoverned entry is guessing. It guessed wrong for every
     // connector opened `SHARING WITH READ ONLY` / `NO OTHER` by the OPEN's own phrase, which then read a record
     // another connector had locked with '00' where §2023:14.9.30.4 GR9/GR10 b) require '51'. So there is nothing to
     // choose: render the governed one and let the runtime, one layer down, decide where the OPEN is visible.
-    // ⛔ AND THE RUNTIME NO LONGER "FALLS THROUGH TO THE PLAIN BODY" ON A `_connectorShares` MISS — that
-    // sentence stood here while it was the SAME defect one layer down: a connector with no
-    // SHARING and no LOCK MODE clause never consulted the physical file's lock table, so it read, rewrote and
-    // DELETED records another connector held locked. `FileRegistry.ShareOf` now gives a miss the
+    // ⛔ AND THE RUNTIME DOES NOT "FALL THROUGH TO THE PLAIN BODY" ON A `_connectorShares` MISS: a connector with no
+    // SHARING and no LOCK MODE clause still consults the physical file's lock table, so it cannot read, rewrite or
+    // DELETE records another connector holds locked. `FileRegistry.ShareOf` gives a miss the
     // §2023:12.4.5.9.4 GR1b.2 implementor default and the governed body runs for EVERY connector; only lock
     // ACQUISITION is still gated, by `LocksEffective`.
     // ⛔ The same rule holds for a verb's SHAPE: the ADVANCING phrase rides INSIDE FileWriteShared as a
-    // `WriteAdvance` argument. FileWriteAdvancing/FileWriteBeforeAndAfter existed as separate renderers, and
-    // because neither entry has a lock or RETRY parameter, `WRITE R AFTER ADVANCING 1 LINE WITH LOCK` — one
-    // legal statement of §2023:14.9.51.2 Format 1 — silently lost both phrases. (The descriptor carries ONE amount
-    // and the GR25 e)/f) placement: §2023:14.9.51.2 prints one ADVANCING operand — kb/Work PB712.)
+    // `WriteAdvance` argument: a separate FileWriteAdvancing/FileWriteBeforeAndAfter renderer
+    // would have no lock or RETRY parameter, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK` — one
+    // legal statement of §2023:14.9.51.2 Format 1 — would silently lose both phrases. (The descriptor carries ONE amount
+    // and the GR25 e)/f) placement: §2023:14.9.51.2 prints one ADVANCING operand.)
 
     /// <summary>The ONE governed FORMAT-2 (random) keyed READ (§2023:9.1.16 / §2023:14.9.30.4 GR9–GR12) —
     /// <c>CobolFile.ReadKeyedShared</c> (I-O status result, out image). It OWNS the physical retrieval, so
@@ -1955,8 +1932,7 @@ internal static class RuntimeApi
         string ignoringLock, string retryKind, string retryAmount, string imgVar, string? areaExtents = null) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.ReadKeyedShared)}({name}, {keyIndex}, {keyImage}, {lockRef}, {ignoringLock}, {retryKind}, {retryAmount}, out var {imgVar}{AreaExtentsArg(areaExtents)})";
 
-    /// <summary>⛔ THE ONE SPELLING of the record area's EXTENT TABLE argument (determination D-FRA (v); kb/Work
-    /// PB1053) on every <c>CobolFile</c> entry that takes a record-area image: a NAMED trailing argument, so it can
+    /// <summary>⛔ THE ONE SPELLING of the record area's EXTENT TABLE argument (determination D-FRA (v)) on every <c>CobolFile</c> entry that takes a record-area image: a NAMED trailing argument, so it can
     /// follow whichever optional arguments an entry has; nothing at all when the record is not a variable-length
     /// group (<see cref="Emit.RecordAreaImage.Extents"/> answered null).</summary>
     private static string AreaExtentsArg(string? areaExtents) => areaExtents is null ? "" : $", areaExtents: {areaExtents}";
@@ -2027,8 +2003,7 @@ internal static class RuntimeApi
     /// of reference out of the area exactly as the random READ and DELETE do. NOT data-name-1's
     /// own rendering: that agreed with the rule only until <paramref name="len"/> reached past it.</param>
     /// <param name="len">A <see cref="StartKeyLength"/> expression (<see cref="StartKeyLengthScaled"/> /
-    /// <see cref="StartKeyLengthReal"/> / <see cref="StartKeyLengthWidth"/>) — never a pre-narrowed <c>int</c>
-    ///.</param>
+    /// <see cref="StartKeyLengthReal"/> / <see cref="StartKeyLengthWidth"/>) — never a pre-narrowed <c>int</c>.</param>
     public static string FileStartIndexed(string name, int keyIndex, string opLiteral, string recordAreaImage, string len,
         string? areaExtents = null) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.StartIndexed)}({name}, {keyIndex}, {opLiteral}, {recordAreaImage}, {len}{AreaExtentsArg(areaExtents)})";
@@ -2051,12 +2026,12 @@ internal static class RuntimeApi
     public static string StartKeyLengthWidth(int storageWidth) =>
         $"{nameof(StartKeyLength)}.{nameof(StartKeyLength.OfWidth)}({storageWidth})";
 
-    // ⛔ NO MODE-SPECIFIC "IMPLICIT OPEN" RENDERER LIVES HERE. `FileOpenInput` / `FileOpenOutput` used to, for
-    // the SORT/MERGE USING and GIVING transfers alone, and their whole defect was the parameter they did NOT
+    // ⛔ NO MODE-SPECIFIC "IMPLICIT OPEN" RENDERER LIVES HERE. `FileOpenInput` / `FileOpenOutput` would serve
+    // the SORT/MERGE USING and GIVING transfers alone, and their whole defect would be the parameter they do NOT
     // take: §2023:14.9.40.4 GR12a/GR15 a) and §2023:14.9.24.4 GR7a/GR12 a) each render the initiation "as if an OPEN
     // statement with the … SHARING WITH READ ONLY / SHARING WITH NO OTHER phrase had been executed", and an
-    // entry point with no sharing parameter silently dropped every one of them. The implicit
-    // opens now render through the SAME two entries an explicit OPEN does — <see cref="FileOpen"/> for the
+    // entry point with no sharing parameter would silently drop every one of them. The implicit
+    // opens render through the SAME two entries an explicit OPEN does — <see cref="FileOpen"/> for the
     // "without a SHARING phrase" arm and <see cref="FileOpenShared"/> for a phrase-bearing one — so the DRIFT IS
     // COMPILE-ENFORCED: there is no phrase-less implicit-open renderer left for a new call site to reach.
 
@@ -2091,7 +2066,7 @@ internal static class RuntimeApi
     /// footing start, top margin, bottom margin — a literal operand renders a constant per GR6 a), a data-name
     /// operand the element's own field read per GR6 b)). <c>null</c> when the FD carries no LINAGE clause; a
     /// <c>null</c> <paramref name="footing"/> is §2023:13.18.34.4 GR1's ABSENT FOOTING phrase, which is not the value
-    /// zero (kb/Work PB525 — see <see cref="LinagePage"/>).</summary>
+    /// zero (see <see cref="LinagePage"/>).</summary>
     public static string LinagePageExpr(string body, string footing, string top, string bottom) =>
         $"new {nameof(LinagePage)}({body}, {footing}, {top}, {bottom})";
 
@@ -2103,7 +2078,7 @@ internal static class RuntimeApi
     public static string FileBeginOpen(string name, Binding.Bound.BoundOpenMode mode) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.BeginOpen)}({name}, {FileOpenModeExpr(mode)})";
 
-    /// <summary>A CLOSE statement's scope (§2023:14.9.49.4 GR6 b)–e); kb/Work PB5261) — <c>CobolFile.BeginClose</c>.</summary>
+    /// <summary>A CLOSE statement's scope (§2023:14.9.49.4 GR6 b)–e)) — <c>CobolFile.BeginClose</c>.</summary>
     public static string FileBeginClose(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.BeginClose)}({name})";
 
@@ -2119,8 +2094,7 @@ internal static class RuntimeApi
     /// <para><paramref name="tape"/> = the file-name's §2023:14.9.27.2 tape phrase, which routes to the ONE
     /// written-form entry <c>CobolFile.OpenTape</c> instead (§2023:14.9.27.4 GR11 for NO REWIND, the COBOL-85
     /// backward retrieval for REVERSED — the runtime owns the medium test and the positioning, exactly as it
-    /// owns Table 14's for CLOSE). The mode still travels, so the runtime never has to re-derive it
-    ///.</para></summary>
+    /// owns Table 14's for CLOSE). The mode still travels, so the runtime never has to re-derive it.</para></summary>
     public static string FileOpen(string name, Binding.Bound.BoundOpenMode mode,
         Binding.Bound.BoundOpenTapePhrase tape, string elementArgs)
     {
@@ -2137,7 +2111,7 @@ internal static class RuntimeApi
 
     /// <summary>⛔ THE ONE rendering of a bound tape phrase as the runtime <c>OpenTapePhrase</c> member — the
     /// plain entry and the sharing entry share it, because §2023:14.9.27.2 puts the SHARING/RETRY phrases and the
-    /// per-file-name tape phrase in one general format and a statement may write both (kb/Work PB317/PB668).
+    /// per-file-name tape phrase in one general format and a statement may write both.
     /// The two enums are deliberately separate types — the bound tree is backend-neutral — and this is the ONE
     /// seam between them, so a new tape phrase is a member on each side and one arm here.</summary>
     public static string OpenTapePhraseExpr(Binding.Bound.BoundOpenTapePhrase tape) =>
@@ -2150,7 +2124,7 @@ internal static class RuntimeApi
 
     /// <summary>⛔ THE ONE rendering of a bound open mode as the runtime <c>FileOpenMode</c> member — the
     /// sharing entry, the tape-phrase entry and any future one share it, so a new mode cannot reach one caller
-    /// and miss another (the emitter used to carry its own copy of this switch inline).</summary>
+    /// and miss another.</summary>
     public static string FileOpenModeExpr(Binding.Bound.BoundOpenMode mode) =>
         $"{nameof(FileOpenMode)}.{mode switch
         {
@@ -2195,7 +2169,7 @@ internal static class RuntimeApi
     public static string TerminateOnUncoveredFatalStatus(string name, string verbLiteral) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.TerminateOnUncoveredFatalStatus)}({name}, {verbLiteral})";
 
-    // ── COMMIT AND ROLLBACK (ISO §2023:9.1.18; kb/Work PB3338) — TransactionEmitter's calls ───────────────────────────────
+    // ── COMMIT AND ROLLBACK (ISO §2023:9.1.18) — TransactionEmitter's calls ───────────────────────────────
     //    Each names the facade by its FULL name: a COMMIT or ROLLBACK statement acts on the run unit's clauses whatever
     //    element executes it (§2023:14.9.7.1), and an APPLY COMMIT clause may name only data items, so an element that
     //    emits these calls need not describe a file, and the file-I/O namespace import is emitted only for one that does.
@@ -2208,7 +2182,7 @@ internal static class RuntimeApi
     /// <summary>Retire the element instance's clause (canceled, or an INITIAL program returned) — <c>CobolFile.RetireApplyCommit</c>.</summary>
     public static string RetireApplyCommit() => $"{TransactionFacade}.{nameof(CobolFile.RetireApplyCommit)}(this)";
 
-    // ── The communication facility (ISO/IEC 1989:2002 Annex A.2; kb/Work PB4677). ──
+    // ── The communication facility (ISO/IEC 1989:2002 Annex A.2). ──
 
     private static string MessageControlFacade =>
         $"global::{typeof(global::WiseOwl.Cobol.Runtime.Communication.MessageControl).FullName}";
@@ -2237,7 +2211,7 @@ internal static class RuntimeApi
         $"{nameof(CobolStandardData)}.{nameof(CobolStandardData.Image)}({storage}, {StandardParts(layout)})";
 
     /// <summary>The characters in standard data format of an elementary binary or packed item whose DISPLAY image is <paramref name="image"/>
-    /// (<c>CobolStandardData.Characters</c>, kb/Work PB5378): the same characters <see cref="StandardDataImage"/> gives the item inside a group.</summary>
+    /// (<c>CobolStandardData.Characters</c>): the same characters <see cref="StandardDataImage"/> gives the item inside a group.</summary>
     public static string StandardDataCharacters(string image, string profile) =>
         $"{nameof(CobolStandardData)}.{nameof(CobolStandardData.Characters)}({image}, {profile})";
 
@@ -2294,48 +2268,47 @@ internal static class RuntimeApi
     public static string FileLastReadLength(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.LastReadLength)}({name})";
 
-    /// <summary>A READ's ODO-too-long outcome — <c>CobolFile.ReadExceedsRecordMaximum</c> (§2023:9.1.13.6 item 4 b);
-    /// kb/Work PB1513): sets '34' on the connector and yields the status.</summary>
+    /// <summary>A READ's ODO-too-long outcome — <c>CobolFile.ReadExceedsRecordMaximum</c> (§2023:9.1.13.6 item 4 b): sets '34' on the connector and yields the status.</summary>
     public static string FileReadExceedsRecordMaximum(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.ReadExceedsRecordMaximum)}({name})";
 
     /// <summary>The logical record a WRITE / REWRITE / RELEASE released, at its released length —
-    /// <c>CobolFile.ReleasedRecord</c> (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3; kb/Work PB1195).</summary>
+    /// <c>CobolFile.ReleasedRecord</c> (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3).</summary>
     public static string FileReleasedRecord(string image, string length) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.ReleasedRecord)}({image}, {length})";
 
     /// <summary>The record the last successful READ made available, at its own length —
-    /// <c>CobolFile.CurrentRecord</c> (determination D-FRA; kb/Work PB981).</summary>
+    /// <c>CobolFile.CurrentRecord</c> (determination D-FRA).</summary>
     public static string FileCurrentRecord(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.CurrentRecord)}({name})";
 
     /// <summary>The extent table the current record was sent with — <c>CobolFile.CurrentRecordExtents</c>
-    /// (determination D-FRA (v); kb/Work PB1053).</summary>
+    /// (determination D-FRA (v)).</summary>
     public static string FileCurrentRecordExtents(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.CurrentRecordExtents)}({name})";
 
     // ── SORT / MERGE (CobolSort; ISO §2023:14.9.40 / §2023:14.9.24) ──
 
     /// <summary>Initialize the per-SD store — <c>CobolSort.Init</c> — with the statement's key descriptors (the store
-    /// orders runs while the release phase fills its memory limit, kb/Work PB3339) and its two collating sequences,
+    /// orders runs while the release phase fills its memory limit) and its two collating sequences,
     /// snapshotted at statement start (ISO §2023:14.6.6 GR5: a locale switch during the SORT/MERGE has no effect on them).</summary>
     public static string SortInit(string sd, string keys, string weights, string natWeights) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.Init)}({sd}, {keys}, {weights}, {natWeights})";
 
     /// <summary>Register the statement as the run unit's active format 1 SORT, with its scope's declaratives (or
-    /// <c>null</c>), for §2023:14.9.40.4 GR17 — <c>CobolSort.RegisterFormat1Sort</c> (kb/Work PB1177; <c>EcEmitter.SortUseScope</c>).</summary>
+    /// <c>null</c>), for §2023:14.9.40.4 GR17 — <c>CobolSort.RegisterFormat1Sort</c> (<c>EcEmitter.SortUseScope</c>).</summary>
     public static string SortRegisterFormat1Sort(string sd, string useScope) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.RegisterFormat1Sort)}({sd}, {useScope})";
 
     /// <summary>The implicit USING release of one record image — <c>CobolSort.Release</c>, with the size the
     /// record had when READ and the sort-merge file's record range (the EC-SORT-MERGE-RELEASE test, §2023:14.9.40.4
     /// GR12 b) / §2023:14.9.24.4 GR7b), and the record's EXTENT TABLE when a variable-length group record is released
-    /// (D-FRA (v); kb/Work PB1053).</summary>
+    /// (D-FRA (v)).</summary>
     public static string SortRelease(string sd, string image, string readSize, int min, int max, string? extents = null, string? slots = null) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.Release)}({sd}, {image}, {readSize}, {min}, {max}{(extents is null ? "" : $", extents: {extents}")}{(slots is null ? "" : $", slots: {slots}")})";
 
     /// <summary>The SORT/MERGE statement's association of its own sort-merge file — <c>CobolSort.AssociationMade</c>
-    /// (§2023:12.4.5.3 GR3b; kb/Work PB1097). <paramref name="assign"/> is data-name-1's content.</summary>
+    /// (§2023:12.4.5.3 GR3b). <paramref name="assign"/> is data-name-1's content.</summary>
     public static string SortAssociationMade(string assign) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.AssociationMade)}({assign})";
 
@@ -2348,10 +2321,10 @@ internal static class RuntimeApi
     /// The implicit USING release (§2023:14.9.40.4 GR12b) renders <see cref="SortRelease"/> instead.
     /// <paramref name="min"/>..<paramref name="max"/> is the record range §2023:13.18.43.4 GR14 / GR19 test,
     /// <paramref name="size"/> the GR13 a) DEPENDING ON value (null: the image's own length, GR13 b)/c)) and
-    /// <paramref name="extents"/> the record's extent table (D-FRA (v); kb/Work PB1053) and
+    /// <paramref name="extents"/> the record's extent table (D-FRA (v)) and
     /// <paramref name="slots"/> the leaf vector of a record holding managed slots;
     /// <paramref name="rangeFailsStatement"/> makes a record outside the range unsuccessful with checking off too
-    /// (COBOL-85, §1985:VII.3.8.4 GR10; kb/Work PB5124).</summary>
+    /// (COBOL-85, §1985:VII.3.8.4 GR10).</summary>
     public static string SortReleaseStatement(string sd, string image, int min, int max, string? size = null, string? extents = null,
         string? slots = null, bool rangeFailsStatement = false) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.ReleaseStatement)}({sd}, {image}, {min}, {max}{(size is null ? "" : $", size: {size}")}{(extents is null ? "" : $", extents: {extents}")}{(slots is null ? "" : $", slots: {slots}")}{(rangeFailsStatement ? ", rangeFailsStatement: true" : "")})";
@@ -2373,15 +2346,13 @@ internal static class RuntimeApi
         $"{nameof(CobolSort)}.{nameof(CobolSort.AfterUseProcedure)}({useScope}, {action})";
 
     /// <summary>§2023:14.9.40.4 GR17's question at an activating site (a CALL, an INVOKE) once the activation has returned, its
-    /// RETURNING item is delivered and its propagation pickup has run — <c>CobolSort.AfterActivationReturn</c> (kb/Work
-    /// PB1177, PB3246; emitted by <c>CallEmitter.EmitActivationReturned</c>, the one tail of the CALL and INVOKE lanes).
+    /// RETURNING item is delivered and its propagation pickup has run — <c>CobolSort.AfterActivationReturn</c> (emitted by <c>CallEmitter.EmitActivationReturned</c>, the one tail of the CALL and INVOKE lanes).
     /// Fully qualified, as <see cref="SortTerminationSignalType"/> is: every activating site asks it, and a group whose classes
-    /// declare no file has no <c>using</c> of the I-O namespace (the PB922 reason).</summary>
+    /// declare no file has no <c>using</c> of the I-O namespace.</summary>
     public static string SortAfterActivationReturn { get; } =
         $"global::WiseOwl.Cobol.Runtime.IO.{nameof(CobolSort)}.{nameof(CobolSort.AfterActivationReturn)}()";
 
-    /// <summary>The split form of <see cref="SortAfterActivationReturn"/> for a site that emits a propagation pickup (kb/Work
-    /// PB3246, review R1-1): <c>CobolSort.TakeActivationReturnTermination</c> takes THIS activation's request out of the run
+    /// <summary>The split form of <see cref="SortAfterActivationReturn"/> for a site that emits a propagation pickup: <c>CobolSort.TakeActivationReturnTermination</c> takes THIS activation's request out of the run
     /// unit's pending slot before the pickup can run a declarative that activates again.</summary>
     public static string SortTakeActivationReturnTermination { get; } =
         $"global::WiseOwl.Cobol.Runtime.IO.{nameof(CobolSort)}.{nameof(CobolSort.TakeActivationReturnTermination)}()";
@@ -2397,7 +2368,7 @@ internal static class RuntimeApi
         $"{SortTerminationSignalType}.{nameof(Runtime.Exceptions.SortTerminationSignal.EndsActivation)}(ref {flag})";
 
     /// <summary>The C# type a format 1 SORT statement's landing catches — <c>SortTerminationSignal</c> (§2023:14.9.40.4 GR17),
-    /// fully qualified so the emission does not depend on the conditional <c>using</c> (the PB922 reason).</summary>
+    /// fully qualified so the emission does not depend on the conditional <c>using</c>.</summary>
     public static string SortTerminationSignalType { get; } =
         $"global::WiseOwl.Cobol.Runtime.Exceptions.{nameof(Runtime.Exceptions.SortTerminationSignal)}";
 
@@ -2432,7 +2403,7 @@ internal static class RuntimeApi
         $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedImage)}({sd})";
 
     /// <summary>The just-returned record's extent table — <c>CobolSort.LastReturnedExtents</c> (determination D-FRA
-    /// (v); kb/Work PB1053).</summary>
+    /// (v)).</summary>
     public static string SortLastReturnedExtents(string sd) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedExtents)}({sd})";
 
@@ -2441,8 +2412,7 @@ internal static class RuntimeApi
     public static string SortLastReturnedSlots(string sd) =>
         $"{nameof(CobolSort)}.{nameof(CobolSort.LastReturnedSlots)}({sd})";
 
-    /// <summary>The short-record right-fill of a SORT/MERGE transfer (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13;
-    /// kb/Work PB1140) — <c>CobolSort.FillTo</c>. <paramref name="national"/> is
+    /// <summary>The short-record right-fill of a SORT/MERGE transfer (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13) — <c>CobolSort.FillTo</c>. <paramref name="national"/> is
     /// <c>FileModel.ShortRecordFillNational</c> of the file the record moves to; <paramref name="extents"/> is the
     /// returned record's extent table on the GIVING side (null on the USING side, whose record has none).</summary>
     public static string SortFillTo(string image, string width, string national, string? extents = null) =>
@@ -2497,7 +2467,7 @@ internal static class RuntimeApi
         $"{ReportEngine(reportIndex)}.{nameof(CobolReport.Place)}({lineVar}, {columnExpr}, {image})";
 
     /// <summary>Is slot <paramref name="slot"/> of report group <paramref name="groupIndex"/>'s presence snapshot
-    /// present — <c>CobolReport.IsPresent</c> (§2023:13.18.41.4 GR2; kb/Work PB1272). Emitted inside the declaring
+    /// present — <c>CobolReport.IsPresent</c> (§2023:13.18.41.4 GR2). Emitted inside the declaring
     /// program's line compose (depth 0).</summary>
     public static string ReportIsPresent(int reportIndex, int groupIndex, int slot) =>
         $"{ReportEngine(reportIndex)}.{nameof(CobolReport.IsPresent)}({groupIndex}, {slot})";
@@ -2506,13 +2476,13 @@ internal static class RuntimeApi
     /// (<c>ReportModel.CsIndex</c>) — the ONE spelling of that field, so the emitter and the place renderer
     /// cannot drift apart.
     /// <para><paramref name="depth"/> is the containment distance to the DECLARING program (0 = this one): a GLOBAL
-    /// report (ISO §2023:13.18.27.4 GR2; kb/Work PB369) is one engine, owned by the program that declares it and reached
+    /// report (ISO §2023:13.18.27.4 GR2) is one engine, owned by the program that declares it and reached
     /// from a contained program through the <c>__outer</c> chain.</para></summary>
     public static string ReportEngine(int reportIndex, int depth = 0) => $"{OuterChain(depth)}__RPT_{reportIndex}";
 
     /// <summary>Ask the engine of the report at <paramref name="reportIndex"/> whether sum counter
     /// <paramref name="counterId"/> may be moved to its printable item — false (and EC-REPORT-SUM-SIZE raised) while
-    /// its size error indicator is set (ISO §2023:13.18.54.4 GR4; kb/Work PB1130). Emitted inside the declaring program's
+    /// its size error indicator is set (ISO §2023:13.18.54.4 GR4). Emitted inside the declaring program's
     /// line compose, so the engine is this program's own (depth 0).</summary>
     public static string ReportSumPresentable(int reportIndex, int counterId) =>
         $"{ReportEngine(reportIndex)}.{nameof(CobolReport.SumPresentable)}({counterId})";
@@ -2537,8 +2507,7 @@ internal static class RuntimeApi
 
     /// <summary>The argument list that ADDRESSES one SUM counter for <c>CobolReport.SumImage</c> /
     /// <c>SetSumImage</c> — THE ONE SPELLING, so a read and a write of the same reference cannot select different
-    /// counters. With no <paramref name="subscripts"/> it is the counter's id (GR1's identity: an entry occurrence,
-    /// kb/Work PB882). With subscripts it is a REPEATING entry's family: the first id of the family's
+    /// counters. With no <paramref name="subscripts"/> it is the counter's id (GR1's identity: an entry occurrence). With subscripts it is a REPEATING entry's family: the first id of the family's
     /// block, the extent of each OCCURS level (outermost first) and the one-based subscript values, which the engine
     /// turns into the occurrence's id with §2023:8.4.2.3.4 GR2's EC-BOUND-SUBSCRIPT test. The two lists are collection
     /// expressions over <c>ReadOnlySpan</c> parameters, so the access allocates nothing.</summary>
@@ -2551,7 +2520,7 @@ internal static class RuntimeApi
     /// <summary>Read a SUM counter's content as its character image under its GR1 profile <paramref name="profile"/>
     /// (ISO §2023:13.18.54.4 GR1/GR4) — <c>CobolReport.SumImage</c>. <paramref name="counterAddress"/> is
     /// <see cref="ReportSumAddress"/>'s. The counter's register is an image-carried numeric item
-    /// (<c>DataItem.StoreAsImage</c>; kb/Work PB2553), so every consumer reads it as it reads any such item.</summary>
+    /// (<c>DataItem.StoreAsImage</c>), so every consumer reads it as it reads any such item.</summary>
     public static string ReportSumImage(int reportIndex, int depth, string counterAddress, string profile) =>
         $"{ReportEngine(reportIndex, depth)}.{nameof(CobolReport.SumImage)}({counterAddress}, {profile})";
 
@@ -2560,7 +2529,7 @@ internal static class RuntimeApi
     public static string ReportDependingCount(string valueExpr, int minOccurs, int maxOccurs) =>
         $"{nameof(CobolReport)}.{nameof(CobolReport.DependingCount)}({valueExpr}, {minOccurs}, {maxOccurs})";
 
-    /// <summary>The prior-control key of a floating-point CONTROL item (ISO §2023:13.18.16.4 GR3; kb/Work PB1234) —
+    /// <summary>The prior-control key of a floating-point CONTROL item (ISO §2023:13.18.16.4 GR3) —
     /// <c>CobolReport.FloatControlKey</c>, the item's exact bit pattern, over its OWN carrier value
     /// (<paramref name="carrier"/> is a <c>float</c> or a <c>double</c> expression; the overload follows it).</summary>
     public static string ReportFloatControlKey(string carrier) =>
@@ -2576,7 +2545,7 @@ internal static class RuntimeApi
     public static string ReportFloatControlEqual => $"{nameof(CobolReport)}.{nameof(CobolReport.FloatControlEqual)}";
 
     /// <summary>The break test of an image-carried NUMERIC CONTROL item — <c>CobolReport.NumericControlEqual</c> over the
-    /// two saved character images and the item's profile (§1985:XIII.3.7.4 GR3 a; kb/Work PB5782).</summary>
+    /// two saved character images and the item's profile (§1985:XIII.3.7.4 GR3a).</summary>
     public static string ReportNumericControlEqual(string a, string b, string profile) =>
         $"{nameof(CobolReport)}.{nameof(CobolReport.NumericControlEqual)}({a}, {b}, {profile})";
 
@@ -2621,11 +2590,11 @@ internal static class RuntimeApi
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Text)}({args}, {position}, {width}, {groupAtoms ?? "null"}, {unbound})";
 
     /// <summary>A DYNAMIC LENGTH formal's text carrier adoption — <c>CobolArgAdapt.DynText</c> (ISO §2023:13.18.19;
-    /// §2023:14.2.3 GR9's second-regime dynamic-length record — kb/Work PB165).</summary>
+    /// §2023:14.2.3 GR9's second-regime dynamic-length record).</summary>
     public static string ArgAdaptDynText(string args, int position, string limit) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.DynText)}({args}, {position}, {limit})";
 
-    // ── The VARIABLE-LENGTH GROUP boundary carrier (ISO §2023:8.5.1.12; kb/Work PB204). A third crossing form
+    // ── The VARIABLE-LENGTH GROUP boundary carrier (ISO §2023:8.5.1.12). A third crossing form
     //    beside the native cell and the character image, because a variable-length group has neither a fixed
     //    record window nor an invertible flat image — see CobolVarGroup.
 
@@ -2634,8 +2603,8 @@ internal static class RuntimeApi
 
     /// <summary>A variable-length record type's contiguous-image layout — <c>CobolContiguousLayout.Of(…)</c> over its
     /// component list, the ONE builder a cell-backed group's layout calls too and the ONE object that both
-    /// decomposes a record read back (determination D-FRA; kb/Work PB981) and locates a key a variable-length member
-    /// precedes (D-KWV; kb/Work PB1025). Emitted once per record type as the static field
+    /// decomposes a record read back (determination D-FRA) and locates a key a variable-length member
+    /// precedes (D-KWV). Emitted once per record type as the static field
     /// <see cref="ContiguousLayoutField"/>.</summary>
     public static string ContiguousLayoutOfComponents(int runWidth, IEnumerable<int> fixedAt, IEnumerable<int> maxSize,
         IEnumerable<int> layoutCodes, IEnumerable<int> tableWidth, OdoTail odo) =>
@@ -2644,20 +2613,19 @@ internal static class RuntimeApi
 
     /// <summary>The content a dynamic-length component receives from component <paramref name="ordinal"/> of the carrier
     /// <paramref name="carrier"/> — <c>CobolVarGroup.ReceivedDyn</c> (§2023:8.5.1.10.4; the whole content for a formal's
-    /// copy-in, kb/Work PB1937; <paramref name="national"/> decodes the UTF-16BE image first, kb/Work PB3441).</summary>
+    /// copy-in; <paramref name="national"/> decodes the UTF-16BE image first).</summary>
     public static string VarGroupReceivedDyn(string carrier, int ordinal, int maxSize, string storageExpr, bool national) =>
         $"{carrier}.{nameof(CobolVarGroup.ReceivedDyn)}({ordinal}, {maxSize}, {storageExpr}{(national ? ", national: true" : "")})";
 
     /// <summary>Store component <paramref name="ordinal"/> of <paramref name="carrier"/> into the dynamic-capacity table
     /// <paramref name="tableExpr"/> — <c>CobolVarGroup.StoreTableComponent</c> (§2023:14.6.9.2 recreation when carried,
-    /// §2023:14.6.9.4 space fill when not; kb/Work PB393, PB2746).</summary>
+    /// §2023:14.6.9.4 space fill when not).</summary>
     public static string VarGroupStoreTableComponent(string carrier, int ordinal, string tableExpr, int elementWidth, int unit,
                                                      string storeLambda) =>
         $"{carrier}.{nameof(CobolVarGroup.StoreTableComponent)}({ordinal}, {tableExpr}, {elementWidth}, {unit}, {storeLambda})";
 
     /// <summary>Store the NESTED component <paramref name="ordinal"/> of <paramref name="carrier"/> into the table of
-    /// variable-length group elements <paramref name="tableExpr"/> — <c>CobolVarGroup.StoreGroupTableComponent</c> (kb/Work
-    /// PB2496, PB2746).</summary>
+    /// variable-length group elements <paramref name="tableExpr"/> — <c>CobolVarGroup.StoreGroupTableComponent</c>.</summary>
     public static string VarGroupStoreGroupTableComponent(string carrier, int ordinal, string tableExpr, string storeLambda) =>
         $"{carrier}.{nameof(CobolVarGroup.StoreGroupTableComponent)}({ordinal}, {tableExpr}, {storeLambda})";
 
@@ -2667,20 +2635,20 @@ internal static class RuntimeApi
         $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Concat)}({carriersExpr})";
 
     /// <summary>The carrier of the first <paramref name="countExpr"/> occurrences of an OCCURS DEPENDING table of
-    /// variable-length group elements (<c>CobolTable.ConcatVarImages</c>, kb/Work PB244): every occurrence's
+    /// variable-length group elements (<c>CobolTable.ConcatVarImages</c>): every occurrence's
     /// <paramref name="carrierLambda"/> (its <c>AsVarImage</c>) concatenated, fixed runs and components in
     /// occurrence order — <see cref="VarGroupConcat"/> at the count a statement's operand names.</summary>
     public static string TableConcatVarImages(string tableExpr, string countExpr, string carrierLambda) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.ConcatVarImages)}({tableExpr}, {countExpr}, {carrierLambda})";
 
     /// <summary>The current-extent image of an OCCURS DEPENDING table whose elements are variable-length groups
-    /// (<c>CobolTable.ConcatImages</c>, kb/Work PB244): the first <paramref name="countExpr"/> occurrences of
+    /// (<c>CobolTable.ConcatImages</c>): the first <paramref name="countExpr"/> occurrences of
     /// <paramref name="tableExpr"/>, each rendered by the element lambda <paramref name="imageLambda"/>.</summary>
     public static string TableConcatImages(string tableExpr, string countExpr, string imageLambda) =>
         $"{nameof(CobolTable)}.{nameof(CobolTable.ConcatImages)}({tableExpr}, {countExpr}, {imageLambda})";
 
     /// <summary>A dynamic-length ELEMENTARY RECORD's image framed by its DYNAMIC LENGTH STRUCTURE — ISO §2023:12.3.7.4 GR18
-    /// length field, data, GR19 delimiter (<c>CobolDynStructure.FrameWith</c>; kb/Work PB1094). A group record frames
+    /// length field, data, GR19 delimiter (<c>CobolDynStructure.FrameWith</c>). A group record frames
     /// each member through its layout (<c>RecordExtents.MediumImage</c>) instead.</summary>
     public static string DynStructureFrame(int code, string contentExpr) =>
         $"{nameof(CobolDynStructure)}.{nameof(CobolDynStructure.FrameWith)}({code}, {contentExpr})";
@@ -2702,9 +2670,9 @@ internal static class RuntimeApi
     /// variable-length member precedes.</summary>
     public static string ContiguousLayoutOf(string record) => $"{record}.{ContiguousLayoutProperty}";
 
-    /// <summary>A carrier's components (<c>CobolVarGroup.Components</c>, kb/Work PB6534) — what a group splices in place when
+    /// <summary>A carrier's components (<c>CobolVarGroup.Components</c>) — what a group splices in place when
     /// it flattens a nested variable-length group's carrier into its own, every fact of each component with it (its content,
-    /// its occurrence carriers, kb/Work PB2496, and its element creation, kb/Work PB2690).</summary>
+    /// its occurrence carriers, and its element creation).</summary>
     public static string VarGroupComponents(string carrier) => $"{carrier}.{nameof(CobolVarGroup.Components)}";
 
     /// <summary>One component of a carrier the composer states whole: <paramref name="content"/>, the
@@ -2724,8 +2692,7 @@ internal static class RuntimeApi
 
     /// <summary>A FIXED-length group's record image <paramref name="image"/> (of shape <paramref name="imageShape"/>) as the
     /// carrier of the variable-length group shape <paramref name="to"/> (ISO §2023:8.5.1.12.3 sentence 3 / §2023:14.6.9.1 — its
-    /// table is treated as a dynamic-capacity table of its fixed or DEPENDING count) — <c>VarGroupConversion.FromImage</c>
-    ///.</summary>
+    /// table is treated as a dynamic-capacity table of its fixed or DEPENDING count) — <c>VarGroupConversion.FromImage</c>.</summary>
     public static string VarGroupFromImage(string image, string imageShape, string to) =>
         $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.FromImage)}({image}, {imageShape}, {to})";
 
@@ -2742,25 +2709,21 @@ internal static class RuntimeApi
     public static string VarGroupToImage(string carrier, string from, string imageShape, int totalWidth) =>
         $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.ToImage)}({carrier}, {from}, {imageShape}, {totalWidth})";
 
-    /// <summary>A fixed-length formal's store back over a variable-length argument's storage (§2023:14.2.3 GR8;
-    /// kb/Work PB965) — <c>VarGroupConversion.OverlayImage</c>; <paramref name="received"/> is the receiving references the
+    /// <summary>A fixed-length formal's store back over a variable-length argument's storage (§2023:14.2.3 GR8) — <c>VarGroupConversion.OverlayImage</c>; <paramref name="received"/> is the receiving references the
     /// activated element made through the formal.</summary>
     public static string VarGroupOverlayImage(string current, string currentShape, string image, string imageShape,
         string received) =>
         $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.OverlayImage)}({current}, {currentShape}, {image}, {imageShape}, {received})";
 
-    /// <summary>A variable-length formal's carrier stored back over a fixed-length argument's record image (§2023:14.2.3 GR8;
-    /// kb/Work PB2690) — <c>VarGroupConversion.OverlaidImage</c>.</summary>
+    /// <summary>A variable-length formal's carrier stored back over a fixed-length argument's record image (§2023:14.2.3 GR8) — <c>VarGroupConversion.OverlaidImage</c>.</summary>
     public static string VarGroupOverlaidImage(string currentImage, string imageShape, string view, string viewShape) =>
         $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.OverlaidImage)}({currentImage}, {imageShape}, {view}, {viewShape})";
 
-    /// <summary>A variable-length group's carrier rebuilt in the shape of another, compatible one (ISO §2023:8.5.1.12;
-    /// kb/Work PB480) — <c>VarGroupConversion.Reshape</c>.</summary>
+    /// <summary>A variable-length group's carrier rebuilt in the shape of another, compatible one (ISO §2023:8.5.1.12) — <c>VarGroupConversion.Reshape</c>.</summary>
     public static string VarGroupReshape(string carrier, string from, string to) =>
         $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.Reshape)}({carrier}, {from}, {to})";
 
-    /// <summary>A variable-length view's store back over the variable-length storage it views (ISO §2023:14.2.3 GR8;
-    /// kb/Work PB480) — <c>VarGroupConversion.Overlay</c>; <paramref name="received"/> is <see cref="VarGroupOverlayImage"/>'s.</summary>
+    /// <summary>A variable-length view's store back over the variable-length storage it views (ISO §2023:14.2.3 GR8) — <c>VarGroupConversion.Overlay</c>; <paramref name="received"/> is <see cref="VarGroupOverlayImage"/>'s.</summary>
     public static string VarGroupOverlay(string current, string view, string currentShape, string viewShape, string received) =>
         $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.Overlay)}({current}, {view}, {currentShape}, {viewShape}, {received})";
 
@@ -2779,7 +2742,7 @@ internal static class RuntimeApi
     public static string ArgAdaptVarGroupValue(string args, int position, string formalAtoms) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.VarGroupValue)}({args}, {position}, {formalAtoms})";
 
-    // ── The MANAGED-SLOT boundary carrier (class pointer / class object-reference; kb/Work PB663). The FOURTH
+    // ── The MANAGED-SLOT boundary carrier (class pointer / class object-reference). The FOURTH
     //    crossing form: its value is a managed reference with no byte image, so neither the native numeric cell
     //    nor the character image can carry it — see CobolArgAdapt.Slot.
 
@@ -2802,7 +2765,7 @@ internal static class RuntimeApi
 
     /// <summary>A BY VALUE image-carried formal's DETACHED value-copy cell (§2023:14.2.3 GR10, image form) —
     /// <c>CobolArgAdapt.TextValue</c>. <paramref name="profile"/> / <paramref name="scale"/> are the FORMAL's
-    /// description (the record GR10's COMPUTE fills — kb/Work PB873), <c>"null"</c> / <c>"0"</c> for a formal
+    /// description (the record GR10's COMPUTE fills), <c>"null"</c> / <c>"0"</c> for a formal
     /// with no numeric description; <paramref name="unbound"/> is the factory of the formal's unbound value, which an
     /// OMITTED argument's carrier reads.</summary>
     public static string ArgAdaptTextValue(string args, int position, string width, string profile, string scale,
@@ -2827,21 +2790,21 @@ internal static class RuntimeApi
     public static string ArgAdaptPresent(string args, int position) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Present)}({args}, {position})";
 
-    /// <summary>The storage of an AREA formal (§2023:14.2.3 GR8; kb/Work PB2087) — <c>CobolArgAdapt.Area</c>: the argument's
+    /// <summary>The storage of an AREA formal (§2023:14.2.3 GR8) — <c>CobolArgAdapt.Area</c>: the argument's
     /// own cell area when it can hold <paramref name="areaWidth"/> positions BY REFERENCE, else a fresh cell.</summary>
     public static string ArgAdaptArea(string args, int position, int areaWidth, bool byValueFormal, string formalShape, string fresh) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({args}, {position}, {areaWidth}, {(byValueFormal ? "true" : "false")}, {formalShape}, {fresh})";
 
-    /// <summary>The storage of a METHOD's area formal (§2023:14.2.3 GR8; kb/Work PB2087) — <c>CobolArgAdapt.Area</c>'s one
+    /// <summary>The storage of a METHOD's area formal (§2023:14.2.3 GR8) — <c>CobolArgAdapt.Area</c>'s one
     /// decision over the method ABI's area parameter and presence: the argument's own area when it can hold
     /// <paramref name="areaWidth"/> positions and the formal can be laid over it, else a fresh cell.
     /// <paramref name="formalShape"/> is a variable-length formal's atoms ("null" for every other formal) and
     /// <paramref name="fresh"/> the factory of the category-default cell every area formal takes when it is not laid
-    /// over its argument (kb/Work PB2094, PB2671; <c>DataEmitter.AreaFormalShape</c>).</summary>
+    /// over its argument (<c>DataEmitter.AreaFormalShape</c>).</summary>
     public static string ArgAdaptAreaOf(string sharedArea, string present, int areaWidth, string formalShape, string fresh) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Area)}({sharedArea}, {present}, {areaWidth}, {formalShape}, {fresh})";
 
-    /// <summary>The storage area a carrier-resident BY REFERENCE formal occupies (§2023:14.2.3 GR8; kb/Work PB2089) —
+    /// <summary>The storage area a carrier-resident BY REFERENCE formal occupies (§2023:14.2.3 GR8) —
     /// <c>CobolArgAdapt.ArgumentArea</c>: its argument's <c>CobolArg.Area</c>, or null.</summary>
     public static string ArgAdaptArgumentArea(string args, int position) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.ArgumentArea)}({args}, {position})";
@@ -2853,9 +2816,9 @@ internal static class RuntimeApi
     /// <summary>The storage area of a cell-backed argument: a data pointer at <paramref name="offset"/>
     /// characters into <paramref name="cell"/> — the <c>CobolArg.Area</c> an area formal is laid over. A variable-length
     /// group's area also states the component ordinal it begins at and its §2023:8.5.1.12 atoms (<paramref name="dynBase"/>,
-    /// <paramref name="shape"/>; kb/Work PB2094), so a formal of the same storage numbers its components from there. A
+    /// <paramref name="shape"/>), so a formal of the same storage numbers its components from there. A
     /// reference-modified slice whose length is a run-time value states that evaluated length as <paramref name="extent"/>
-    /// (<c>CellPointer.Extent</c>; kb/Work PB2077), so a formal is laid over it only when it fits within the slice.</summary>
+    /// (<c>CellPointer.Extent</c>), so a formal is laid over it only when it fits within the slice.</summary>
     public static string ArgArea(string cell, string offset, string? dynBase = null, string? shape = null, string? extent = null) =>
         (dynBase, extent) switch
         {
@@ -2872,13 +2835,13 @@ internal static class RuntimeApi
     public static string ReadOnlyTextView(string read) =>
         $"ManagedPointer<string>.OverField(() => {read}, static _ => {{ }})";
 
-    /// <summary>The BY CONTENT record of a group whose values ride managed slots (§2023:14.2.3 GR9; kb/Work PB1940) —
+    /// <summary>The BY CONTENT record of a group whose values ride managed slots (§2023:14.2.3 GR9) —
     /// <c>CobolArgAdapt.ContentRecord</c>: a detached copy of <paramref name="width"/> positions of <paramref name="area"/>
     /// and of its <paramref name="components"/> variable-length components.</summary>
     public static string ArgAdaptContentRecord(string area, int width, int components) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.ContentRecord)}({area}, {width}, {components})";
 
-    /// <summary>The RETURNING delivery of a group whose values ride managed slots (§2023:14.6.5; kb/Work PB1940) —
+    /// <summary>The RETURNING delivery of a group whose values ride managed slots (§2023:14.6.5) —
     /// <c>CobolArgAdapt.StoreReturnArea</c>: the returning item's area <paramref name="source"/> — its positions and its
     /// <paramref name="components"/> variable-length components — into the receiver's.</summary>
     public static string ArgAdaptStoreReturnArea(string ret, string source, int width, int components) =>
@@ -2886,7 +2849,7 @@ internal static class RuntimeApi
 
     /// <summary>RETURNING delivery into the caller's item (§2023:14.6.5) — <c>CobolArgAdapt.StoreReturn</c>.
     /// <paramref name="description"/> is the SENDING item's description when it has one — its
-    /// <c>NumProfile</c> field, or a variable-length group's atoms array (kb/Work PB962/PB965, PB2280).</summary>
+    /// <c>NumProfile</c> field, or a variable-length group's atoms array.</summary>
     public static string ArgAdaptStoreReturn(string ret, string value, string? description = null) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.StoreReturn)}({ret}, {value}{(description is null ? "" : $", {description}")})";
 
@@ -2914,8 +2877,7 @@ internal static class RuntimeApi
     /// spelling the emitters compare a <c>CallEmitter.BoundaryLength</c> against.</summary>
     public const int UnstatedBoundaryLength = CobolArg.Unstated;
 
-    /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>;
-    /// kb/Work PB2587): a static lambda over the sending operand <paramref name="parameter"/> whose body
+    /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>): a static lambda over the sending operand <paramref name="parameter"/> whose body
     /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>
     public static string MoveLandingNew(string parameter, string record) =>
         $"new {nameof(MoveLanding)}(static {parameter} => {record})";
@@ -2939,10 +2901,10 @@ internal static class RuntimeApi
     /// <summary>The sending value's exact decimal, for a floating-point edited receiver — <see cref="MoveSending.ExactValue"/>.</summary>
     public static string MoveSendingExactValue(string sending) => $"{sending}.{nameof(MoveSending.ExactValue)}";
 
-    /// <summary>A sending operand the activating element states for its argument (<see cref="MoveSending"/>; kb/Work PB2587):
+    /// <summary>A sending operand the activating element states for its argument (<see cref="MoveSending"/>):
     /// <paramref name="characters"/> always, the flags and the value only when set, so the common case reads as itself.
     /// <paramref name="computed"/> marks a numeric function's returned value that the binder folded to a literal
-    /// (<see cref="MoveSending.Computed"/>, kb/Work PB3969).
+    /// (<see cref="MoveSending.Computed"/>).
     /// <para>⛔ <paramref name="image"/> IS REQUIRED, AND NULL IS AN ANSWER: it is the sender's representation
     /// when that is not its characters (<see cref="MoveSending.StorageImage"/>; <c>StorageImage.IfDiffers</c>), so a
     /// producer of a sending operand cannot be written without deciding whether a plain-group formal reads something else.</para></summary>
@@ -2970,8 +2932,8 @@ internal static class RuntimeApi
     public static string ArgSdidiValue(string mode, string dec, SignEncoding signEncoding) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.SdidiValue)}({mode}, {dec}, {nameof(SignEncoding)}.{signEncoding})";
 
-    /// <summary>The carrier of the predefined NULL written as a CALL / function-activation argument (kb/Work PB1630;
-    /// <see cref="PredefinedNullArgument"/> states the rule).</summary>
+    /// <summary>The carrier of the predefined NULL written as a CALL / function-activation argument
+    /// (<see cref="PredefinedNullArgument"/> states the rule).</summary>
     public static string PredefinedNullArgumentCarrier =>
         $"{nameof(PredefinedNullArgument)}.{nameof(PredefinedNullArgument.Instance)}";
 
@@ -2989,9 +2951,9 @@ internal static class RuntimeApi
     public static string RunModule(string registrarEnsureRegistered, string mainPathLiteral) =>
         $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.RunModule)}({registrarEnsureRegistered}, {mainPathLiteral})";
 
-    // ── The module's one registration member (DESIGN-external-repository §4.5, §11.2; kb/Work PB2097). It states the
+    // ── The module's one registration member (DESIGN-external-repository §4.5, §11.2). It states the
     //    versions this compiler's runtime declares, as compiled against, as the module's repository record does
-    //    (RepositoryAttributeRenderer.ModuleRecord, kb/Work PB2100), so the run unit a module joins can refuse it when its
+    //    (RepositoryAttributeRenderer.ModuleRecord), so the run unit a module joins can refuse it when its
     //    runtime major or call ABI differs (RuntimeAbi.Skew). ──
 
     /// <summary>The body of a module's <c>EnsureRegistered()</c>: <c>ProgramRegistry.RegisterModule(registrar,
@@ -3015,12 +2977,11 @@ internal static class RuntimeApi
     public static string PtrOffsetOf(string ptr) => $"{nameof(CobolPtr)}.{nameof(CobolPtr.OffsetOf)}({ptr})";
 
     /// <summary>The first cell component a data-address pointer currently addresses — the run-time base of a BASED or
-    /// area-formal class's component ordinals (<c>CobolPtr.DynBaseOf</c>; <c>Binding.Model.PositionPointerDynBase</c>,
-    /// kb/Work PB2094).</summary>
+    /// area-formal class's component ordinals (<c>CobolPtr.DynBaseOf</c>; <c>Binding.Model.PositionPointerDynBase</c>).</summary>
     public static string PtrDynBaseOf(string ptr) => $"{nameof(CobolPtr)}.{nameof(CobolPtr.DynBaseOf)}({ptr})";
 
-    /// <summary>Read a pointer-class member's MANAGED SLOT of a shared storage area — <c>CobolPtr.SlotRead</c>
-    /// (kb/Work PB231 — the pointer third). A class-pointer / class-object member holds a managed reference and
+    /// <summary>Read a pointer-class member's MANAGED SLOT of a shared storage area — <c>CobolPtr.SlotRead</c>.
+    /// A class-pointer / class-object member holds a managed reference and
     /// has no byte image, so its value rides the cell's slot at the same byte offset its RESERVED bytes occupy;
     /// <paramref name="nullStateExpr"/> is the item's own <c>PicInfo.DefaultInitializer</c>, which makes ISO
     /// §2023:14.9.3.4 GR9's "data items of class object or class pointer in the allocated storage are initialized to
@@ -3069,8 +3030,8 @@ internal static class RuntimeApi
                  : $"{cellExpr}.{nameof(StorageCell.DynAt)}((int)({ordinal}))";
 
     /// <summary>The SENDING read of a dynamic-length item through a description that does not own its storage —
-    /// <c>CobolDynString.Agree</c>, ISO §2023:14.6.13.2 GR5's agreement with THIS description's maximum size (kb/Work
-    /// PB1118). <paramref name="valueExpr"/> is the plain read; the result is the same content.</summary>
+    /// <c>CobolDynString.Agree</c>, ISO §2023:14.6.13.2 GR5's agreement with THIS description's maximum size.
+    /// <paramref name="valueExpr"/> is the plain read; the result is the same content.</summary>
     public static string DynAgree(string valueExpr, int maxSize) =>
         $"{nameof(CobolDynString)}.{nameof(CobolDynString.Agree)}({valueExpr}, {maxSize})";
 
@@ -3098,8 +3059,7 @@ internal static class RuntimeApi
 
     /// <summary>The trailing <c>elems</c> argument of <c>StorageCell.ContiguousAt</c>, <c>VarGroupAt</c> and
     /// <c>StoreVarGroupAt</c>: for each component that is a
-    /// dynamic-capacity table of VARIABLE-LENGTH elements, the element's window shape (<c>CellGroupShape</c>,
-    /// kb/Work PB244); nothing when no component has one.</summary>
+    /// dynamic-capacity table of VARIABLE-LENGTH elements, the element's window shape (<c>CellGroupShape</c>); nothing when no component has one.</summary>
     private static string CellElemShapes(IReadOnlyList<CellGroupShape?> shapes) =>
         shapes.All(s => s is null) ? "" : $", [{string.Join(", ", shapes.Select(CellShapeText))}]";
 
@@ -3107,11 +3067,10 @@ internal static class RuntimeApi
         : $"new {nameof(CellGroupShape)}({s.Width}, {IntSpan(s.DynFixedAt)}, {IntSpan(s.DynTable)}, {IntSpan(s.DynMax)}, {IntSpan(s.DynLayout)}"
           + (s.Elems is null || s.Elems.All(e => e is null) ? ")" : $", [{string.Join(", ", s.Elems.Select(CellShapeText))}])");
 
-    /// <summary>The OCCURS DEPENDING table a variable-length group holds as its trailing storage (<c>OdoTail</c>,
-    /// kb/Work PB244, PB2497), as the argument of the cell's group helpers and of a record layout; <c>default</c> for
+    /// <summary>The OCCURS DEPENDING table a variable-length group holds as its trailing storage (<c>OdoTail</c>), as the argument of the cell's group helpers and of a record layout; <c>default</c> for
     /// a group that holds none. <paramref name="odo"/> is the table's element width, maximum count and components per
     /// occurrence (zero when absent), and for a table counted in bits its lead bits, unit and the last occurrence's
-    /// trailing filler (kb/Work PB3030, PB3167 review R1-1).</summary>
+    /// trailing filler.</summary>
     private static string OdoTailOf(OdoTail odo) =>
         odo.Max <= 0 ? "default"
         : odo.PositionsPerCharacter <= 1 ? $"new {nameof(OdoTail)}({odo.Elem}, {odo.Max}, {odo.Comps})"
@@ -3124,7 +3083,7 @@ internal static class RuntimeApi
         $"{OdoTailOf(odo)}.{nameof(OdoTail.CutAt)}({countExpr})";
 
     /// <summary>A receiving store's run that keeps the occurrences past <paramref name="countExpr"/> —
-    /// <c>OdoTail.KeepUnused</c> (§2023:13.18.38.4 GR8 a; kb/Work PB3030).</summary>
+    /// <c>OdoTail.KeepUnused</c> (§2023:13.18.38.4 GR8a).</summary>
     public static string OdoTailKeepUnused(OdoTail odo, string receivedExpr, string currentExpr, string countExpr) =>
         $"{OdoTailOf(odo)}.{nameof(OdoTail.KeepUnused)}({receivedExpr}, {currentExpr}, {countExpr})";
 
@@ -3141,8 +3100,8 @@ internal static class RuntimeApi
         + $"{(fixedForm ? ", true" : "")}{(count is null ? "" : $", count: {count}")})";
 
     /// <summary>A cell-backed variable-length group's EXTENT TABLE — <c>StorageCell.ContiguousExtentsAt</c>
-    /// (determination D-FRA (v); kb/Work PB1053). <paramref name="dynStructure"/> is each dynamic-length member's
-    /// DYNAMIC LENGTH STRUCTURE code (<c>CobolDynStructure.Code</c>; kb/Work PB1094), 0 for none.</summary>
+    /// (determination D-FRA (v)). <paramref name="dynStructure"/> is each dynamic-length member's
+    /// DYNAMIC LENGTH STRUCTURE code (<c>CobolDynStructure.Code</c>), 0 for none.</summary>
     public static string CellVarContiguousExtents(string cellExpr, int width, string dynBase,
                                                   IEnumerable<int> dynFixedAt, IEnumerable<int> dynMax,
                                                   IEnumerable<int> dynStructure, IEnumerable<int> dynTable,
@@ -3150,8 +3109,7 @@ internal static class RuntimeApi
         $"{cellExpr}.{nameof(StorageCell.ContiguousExtentsAt)}({width}, (int)({dynBase}), {IntSpan(dynFixedAt)}, {IntSpan(dynMax)}, {IntSpan(dynStructure)}, {IntSpan(dynTable)}, {OdoTailOf(odo)}, {count})";
 
     /// <summary>A cell-backed variable-length group's §2023:8.5.1.12 component carrier — <c>StorageCell.VarGroupAt</c>;
-    /// <paramref name="byReference"/> for a BY REFERENCE crossing's carrier, which states each table's creation (kb/Work
-    /// PB2690).</summary>
+    /// <paramref name="byReference"/> for a BY REFERENCE crossing's carrier, which states each table's creation.</summary>
     public static string CellVarCarrier(string cellExpr, string fixedAtExpr, int width, string dynBase,
                                         IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable,
                                         OdoTail odo, string count, IReadOnlyList<CellGroupShape?> dynElem, bool byReference = false) =>
@@ -3180,7 +3138,7 @@ internal static class RuntimeApi
         + $"{CSharpLiteral.Format(rule, quote: true)})";
 
     /// <summary>The bound method's half of an ACTIVE-CLASS returning item's conformance for a universal invocation
-    /// (ISO §2023:14.8.3.3 rule 2 b) 4. through §2023:14.9.23.4 GR7c; kb/Work PB2985) — see
+    /// (ISO §2023:14.8.3.3 rule 2 b) 4. through §2023:14.9.23.4 GR7c) — see
     /// <see cref="CobolObject.CheckActiveClassReturning"/>. <paramref name="enabledInMethod"/> is the C# text of the
     /// method's EC-OO-UNIVERSAL checking (a literal folded at bind time).</summary>
     public static string ObjCheckActiveClassReturning(string enabledInMethod, string what, string receiving, string sending) =>
@@ -3188,7 +3146,7 @@ internal static class RuntimeApi
         + $"{CSharpLiteral.Format(what, quote: true)}, {receiving}, {sending})";
 
     /// <summary>The bound method's half of an ACTIVE-CLASS formal's conformance for a universal invocation (ISO §2023:14.8.2.3.2
-    /// rule 4 through §2023:14.9.23.4 GR7c; kb/Work PB2985) — see <see cref="CobolObject.CheckActiveClassFormal"/>.</summary>
+    /// rule 4 through §2023:14.9.23.4 GR7c) — see <see cref="CobolObject.CheckActiveClassFormal"/>.</summary>
     public static string ObjCheckActiveClassFormal(string enabledInMethod, string what, string argument, string formal) =>
         $"{nameof(CobolObject)}.{nameof(CobolObject.CheckActiveClassFormal)}({enabledInMethod}, "
         + $"{CSharpLiteral.Format(what, quote: true)}, {argument}, {formal})";
@@ -3205,23 +3163,23 @@ internal static class RuntimeApi
     /// <c>SetPropagatingObject</c> for GOBACK/EXIT RAISING identifier-1, §2023:14.9.18.4 GR1b.2). An
     /// interface-described reference (§2023:13.18.60.4 GR22c) is emitted as its C# INTERFACE type, which has no
     /// implicit conversion to the class root, so the explicit reference conversion is written here once for every
-    /// raise site (kb/Work PB814: `GOBACK RAISING` and `RAISE` of an interface-typed identifier were both a
+    /// raise site (without it `GOBACK RAISING` and `RAISE` of an interface-typed identifier fail with a
     /// Roslyn CS1503 on conforming source). Every object a COBOL reference can hold is a <c>CobolObject</c>, so
     /// the conversion cannot fail at run time.</summary>
     public static string AsExceptionObject(string objectRefExpr) => $"({nameof(CobolObject)}?)({objectRefExpr})";
 
-    /// <summary>A spelled OMITTED argument through a universal receiver (ISO §2023:14.9.23.2; kb/Work PB757) —
+    /// <summary>A spelled OMITTED argument through a universal receiver (ISO §2023:14.9.23.2) —
     /// <c>CobolInvokeArg.OmittedArgument()</c>.</summary>
     public static string ObjOmittedArgument => $"{nameof(CobolInvokeArg)}.{nameof(CobolInvokeArg.OmittedArgument)}()";
 
     /// <summary>A reference-modified argument through a universal receiver, described at its EVALUATED length
-    /// (ISO §2023:8.4.3.3.4 GR5c; kb/Work PB480) and boxed LIVE over the slice (§2023:14.2.3 GR8; kb/Work PB2087) —
+    /// (ISO §2023:8.4.3.3.4 GR5c) and boxed LIVE over the slice (§2023:14.2.3 GR8) —
     /// <c>CobolInvokeArg.ReferenceModified(description, get, set, area)</c>.</summary>
     public static string ObjReferenceModifiedArgument(string descriptionExpr, string getExpr, string setStatement, string areaExpr) =>
         $"{nameof(CobolInvokeArg)}.{nameof(CobolInvokeArg.ReferenceModified)}({descriptionExpr}, () => {getExpr}, __v => {{ {setStatement} }}, {areaExpr})";
 
     /// <summary>An identifier argument through a universal receiver, boxed LIVE over the argument's own storage
-    /// (§2023:14.2.3 GR8; kb/Work PB2087) — <c>new CobolInvokeArg(description, get, set, area)</c>.</summary>
+    /// (§2023:14.2.3 GR8) — <c>new CobolInvokeArg(description, get, set, area)</c>.</summary>
     public static string ObjLiveArgument(string descriptionExpr, string getExpr, string setStatement, string areaExpr) =>
         $"new {nameof(CobolInvokeArg)}({descriptionExpr}, () => {getExpr}, __v => {{ {setStatement} }}, {areaExpr})";
 
@@ -3242,7 +3200,7 @@ internal static class RuntimeApi
     public static string ObjNormalizeMethodName(string nameExpr) =>
         $"{nameof(CobolObject)}.{nameof(CobolObject.NormalizeMethodName)}({nameExpr})";
 
-    // ── USAGE BIT record images (ISO §2023:13.18.60.4 GR5 / §2023:8.5.1.6.3; design D19, fix-queue PB43) ──
+    // ── USAGE BIT record images (ISO §2023:13.18.60.4 GR5 / §2023:8.5.1.6.3; design D19) ──
     // The VALUE carrier stays a '0'/'1' string for both boolean usages; only USAGE BIT's IMAGE is packed.
 
     /// <summary>Pack a bit run's carrier into its packed record image — <c>CobolBits.Pack</c>.</summary>
@@ -3250,8 +3208,7 @@ internal static class RuntimeApi
         $"{nameof(CobolBits)}.{nameof(CobolBits.Pack)}({bitsExpr}, {countExpr})";
 
     /// <summary>Pack every boolean position the carrier holds — <c>CobolBits.Pack(bits)</c>. For an operand
-    /// whose position count is the carrier's own length (a reference-modified usage-bit slice, §2023:8.4.3.3.4 GR5c;
-    /// kb/Work PB173), so the slice expression is evaluated once and no count is re-derived at the call site.</summary>
+    /// whose position count is the carrier's own length (a reference-modified usage-bit slice, §2023:8.4.3.3.4 GR5c), so the slice expression is evaluated once and no count is re-derived at the call site.</summary>
     public static string BitsPackAll(string bitsExpr) =>
         $"{nameof(CobolBits)}.{nameof(CobolBits.Pack)}({bitsExpr})";
 
@@ -3260,7 +3217,7 @@ internal static class RuntimeApi
         $"{nameof(CobolBits)}.{nameof(CobolBits.Unpack)}({imageExpr}, {countExpr})";
 
     /// <summary>The UTF-16BE byte serialization of a national string — <c>NationalImage.Bytes</c> (D-N1; the ONE
-    /// national→bytes reduction, shared with the runtime CONVERT NAT arm — PB59 family 5b's ANY storage channel).</summary>
+    /// national→bytes reduction, shared with the runtime CONVERT NAT arm).</summary>
     public static string NatBytes(string expr) =>
         $"{nameof(NationalImage)}.{nameof(NationalImage.Bytes)}({expr})";
 
@@ -3289,7 +3246,7 @@ internal static class RuntimeApi
 
     /// <summary>The national content of a WHOLE storage image, for a receiver whose length is its content's (a
     /// dynamic-length national item, §2023:8.5.1.10.4) — <c>NationalImage.FromStorage</c>, an odd tail completed with the
-    /// alphanumeric space (design D-N8, kb/Work PB546).</summary>
+    /// alphanumeric space (design D-N8).</summary>
     public static string NatFromStorage(string imageExpr) =>
         $"{nameof(NationalImage)}.{nameof(NationalImage.FromStorage)}({imageExpr})";
 
@@ -3305,7 +3262,7 @@ internal static class RuntimeApi
 
     /// <summary>The carrier of a table of bit occurrences laid <paramref name="strideExpr"/> bits apart —
     /// <c>CobolBits.Strided</c>; <paramref name="padsExpr"/> is the table's STORED implicit filler between the occurrences
-    /// (§2023:8.5.1.6.3, kb/Work PB3564).</summary>
+    /// (§2023:8.5.1.6.3).</summary>
     public static string BitsStrided(string occurrencesExpr, string strideExpr, string padsExpr) =>
         $"{nameof(CobolBits)}.{nameof(CobolBits.Strided)}({occurrencesExpr}, {strideExpr}, {padsExpr})";
 
@@ -3544,7 +3501,7 @@ internal static class RuntimeApi
     public static string Intrinsic(string method, string args) =>
         ConstantFold.Call($"{nameof(CobolIntrinsics)}.{method}({args})");
 
-    /// <summary>A <c>CobolLocale</c> call (the §2023:15.51–§2023:15.54 LOCALE functions; kb/Work PB64 T4 — same catalog-name discipline).</summary>
+    /// <summary>A <c>CobolLocale</c> call (the §2023:15.51–§2023:15.54 LOCALE functions; same catalog-name discipline).</summary>
     public static string LocaleFn(string method, string args) =>
         $"{nameof(CobolLocale)}.{method}({args})";
 
@@ -3577,29 +3534,28 @@ internal static class RuntimeApi
 
     /// <summary>The run unit's module stack, resolved once per activation — <c>CobolModule.Stack</c>. A METHOD
     /// activation pushes its frame through it INSIDE the method body (ISO §2023:15.65.4 RV5 — "This may be by a CALL
-    /// statement, an INVOKE statement, a function reference, or an inline invocation"; fix-queue PB36), never at
+    /// statement, an INVOKE statement, a function reference, or an inline invocation"), never at
     /// an INVOKE site, because a method is reached by several paths — a typed direct call, the universal
     /// <c>__CobolInvoke</c> switch, an inline invocation.</summary>
     public static string ModuleStack() => $"{nameof(CobolModule)}.{nameof(CobolModule.Stack)}";
 
-    /// <summary>A method activation's resource check (ISO §2023:14.9.23.4 GR7b; kb/Work PB2659) — the head of every method
+    /// <summary>A method activation's resource check (ISO §2023:14.9.23.4 GR7b) — the head of every method
     /// body that executes statements: <c>ActivationStack.RequireForMethod("M", "C")</c>, EC-OO-METHOD when the stack the
     /// activation needs is not available. <paramref name="methodLiteral"/> and <paramref name="classLiteral"/> are C#
     /// string literals.</summary>
     public static string MethodActivationResources(string methodLiteral, string classLiteral) =>
         $"{nameof(ActivationStack)}.{nameof(ActivationStack.RequireForMethod)}({methodLiteral}, {classLiteral})";
 
-    /// <summary>FUNCTION MODULE-NAME's runtime read (§2023:15.65) — <c>CobolModule.Name(ModuleNameKeyword.X)</c>, the member named
-    ///.</summary>
+    /// <summary>FUNCTION MODULE-NAME's runtime read (§2023:15.65) — <c>CobolModule.Name(ModuleNameKeyword.X)</c>, the member named by <paramref name="keyword"/>.</summary>
     public static string ModuleNameFn(ModuleNameKeyword keyword) =>
         $"{nameof(CobolModule)}.{nameof(CobolModule.Name)}({nameof(ModuleNameKeyword)}.{keyword})";
 
-    /// <summary>The SDIDI lane's subsidiary quotient (§2023:14.9.12.4 GR6c, kb/Work PB3017, PB3975) - the SDIDI quotient truncated
+    /// <summary>The SDIDI lane's subsidiary quotient (§2023:14.9.12.4 GR6c) - the SDIDI quotient truncated
     /// at the GIVING receiver's scale.</summary>
     public static string DecSubsidiaryQuotient(string quotient, int scale) =>
         $"{nameof(CobolDec)}.{nameof(CobolDec.SubsidiaryQuotient)}({quotient}, {scale})";
 
-    /// <summary>The subsidiary quotient (§2023:14.9.12.4 GR6c, kb/Work PB2923) of a FLOATING-POINT numeric-edited identifier-3: the
+    /// <summary>The subsidiary quotient (§2023:14.9.12.4 GR6c) of a FLOATING-POINT numeric-edited identifier-3: the
     /// SDIDI quotient as that item holds it under truncation, <c>CobolEdit.TruncateToFloatShape</c> -
     /// <paramref name="cfgArgs"/> is <c>EmitContext.EditCfg</c>, as for the item's store.</summary>
     public static string EditTruncateToFloatShape(PicInfo pic, string quotient, string cfgArgs) =>
@@ -3617,7 +3573,7 @@ internal static class RuntimeApi
     /// <summary>ISO §2023:13.18.8.4 GR3's content test over an operand's image — <c>CobolEdit.IsBlanked</c>.</summary>
     public static string EditIsBlanked(string read) => $"{nameof(CobolEdit)}.{nameof(CobolEdit.IsBlanked)}({read})";
 
-    // ── The expression and condition renderers' runtime names (kb/Work PB2302, step 1 of the RuntimeApi extract): every name
+    // ── The expression and condition renderers' runtime names: every name
     //    NumericRenderer, ConditionRenderer and OperandText wrote out for themselves, so RuntimeApiGuardTests holds them at zero.
     //    A member that answers at COMPILE time calls the runtime (so a runtime change of the rule is the compiler's too); every
     //    other one returns the emitted text.
@@ -3646,7 +3602,7 @@ internal static class RuntimeApi
 
     /// <summary>A binary64 dyadic operation (ISO §2023:8.8.1.3, native arithmetic): with <paramref name="taken"/> null, the bare IEEE
     /// operator for a sum, difference or product and <c>CobolFloat.Div</c> for a quotient (a zero divisor is a size error whether
-    /// or not checking is enabled, kb/Work PB1605); with the checks taken, <c>CobolFloat.AddChecked</c>, <c>SubChecked</c>,
+    /// or not checking is enabled); with the checks taken, <c>CobolFloat.AddChecked</c>, <c>SubChecked</c>,
     /// <c>MulChecked</c> or <c>DivChecked</c>.</summary>
     public static string FloatBinary(string op, string x, string y, string? taken)
     {
@@ -3715,7 +3671,7 @@ internal static class RuntimeApi
     /// <summary>The ALPHABETIC-LOWER class test (<c>CobolClass.IsAlphabeticLower</c>; ISO §2023:8.8.4.4.4 GR3).</summary>
     public static string ClassIsAlphabeticLower(string operand, string classification) =>
         $"{nameof(CobolClass)}.{nameof(CobolClass.IsAlphabeticLower)}({operand}{classification})";
-    /// <summary>⛔ THE MEMBER ANCHORS OF EMITTED TEXT (kb/Work PB6373; DESIGN-architecture-review §8.3 (9)): one constant per
+    /// <summary>⛔ THE MEMBER ANCHORS OF EMITTED TEXT (DESIGN-architecture-review §8.3 (9)): one constant per
     /// runtime member an emitter spells into the C# it writes, <c>Type.Member</c>, built from <c>nameof</c> so that a runtime
     /// rename breaks THIS file at compile time instead of every compiled program at Roslyn time. An emitter writes
     /// <c>{RuntimeApi.Access.ExceptionStateSet}(…)</c> where it once wrote <c>ExceptionState.Set(…)</c>, and the text it

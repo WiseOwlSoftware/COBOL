@@ -25,7 +25,7 @@ using Core = CobolParserCore;
 /// <see cref="SectionInfo.Range"/>, §2023:14.9.49.3 SR1 + §2023:14.4.2).
 /// <para>A USE statement's trigger scope is <see cref="UseStatementBinder"/>'s and the USE FOR DEBUGGING subjects and targets
 /// <see cref="DebugDeclarativeResolver"/>'s; the table holds the pc space, the sections, the declarative scopes and the
-/// procedure-name resolution over them (kb/Work PB2345; docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para>
+/// procedure-name resolution over them (docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para>
 /// </summary>
 internal sealed class ProcedureTableBuilder(BinderContext ctx)
 {
@@ -90,13 +90,13 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// see: a declarative section (§2023:14.9.49.3 SR1: "zero, one, or more procedural paragraphs" — the section is still
     /// SELECTED, §2023:14.9.49.4 GR3, so it needs a pc to dispatch to), and any section of a program that compiles a USE FOR
     /// DEBUGGING section (§1985:XV.3.2.4 GR3 a: the debugging section runs "Immediately before each execution of the named
-    /// procedure", and PERFORM of an empty section and the fall-through into it each execute it, kb/Work PB5568). It is a
+    /// procedure", and PERFORM of an empty section and the fall-through into it each execute it). It is a
     /// paragraph-name-OMITTED paragraph with no sentences: like <see cref="AddAnonymousParagraph"/> it is named nowhere
-    /// (kb/Work PB990 — it used to be registered under the SECTION's own name, so every such section declared a paragraph
-    /// its source never wrote, and <c>PERFORM</c> of the section was ambiguous with it). Its DEBUG-LINE is the section header's
+    /// (registering it under the SECTION's own name would declare a paragraph
+    /// its source never wrote, and <c>PERFORM</c> of the section would be ambiguous with it). Its DEBUG-LINE is the section header's
     /// line where §1985:XV.3.2.4 GR16a asks for "the first statement of that procedure" (an empty first section's START
     /// PROGRAM): the section has none, and GR12 leaves the identification to the implementor (the golden
-    /// pb5633_debug_line_empty_section_85 pins it, kb/Work PB5633).</summary>
+    /// pb5633_debug_line_empty_section_85 pins it).</summary>
     public void AddEmptyAnonymousParagraph(SectionInfo section, HashSet<string> used)
     {
         AddUnnamedParagraph([], section, used);
@@ -112,8 +112,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);
         _paraHeaderLine.Add(0);   // no paragraph-name, so no declaration to point at
         // The paragraph-name-OMITTED paragraph (§2023:14.4.3) has NO name — the empty string, never a display
-        // placeholder (kb/Work PB63 / RV-15.30.3-2: EXCEPTION-LOCATION's r2b2 field printed the placeholder where
-        // the standard defines an empty procedure field or the bare section-name).
+        // placeholder (EXCEPTION-LOCATION's r2b2 field carries an empty procedure field or the bare section-name,
+        // as the standard defines, not a placeholder).
         _paras.Add(("", method, sentences));
     }
 
@@ -168,7 +168,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         AddAnonymousParagraph(pd.sentence(), null, used);
 
         // The grammar writes the division's own paragraphs ahead of its sections, because every paragraph after a
-        // section header is that section's (§2023:14.4.2; kb/Work PB4230), so the two walks below run in source order.
+        // section header is that section's (§2023:14.4.2), so the two walks below run in source order.
         foreach (var para in pd.paragraphDefinition())
         {
             using var _ = ctx.Edition.At(para);   // the paragraph header's position
@@ -188,11 +188,11 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     }
 
     /// <summary>⛔ THE ONE OPENING OF A SECTION, DECLARATIVE OR NOT: its header name (the one reader,
-    /// <see cref="HeaderName"/>, kb/Work PB4238), its section-name declaration through the one funnel (§2023:8.3.2.2; kb/Work PB65,
-    /// PB1083) and its <see cref="SectionInfo"/> at the next pc with its COBOL-85 segment-number and whether it is
+    /// <see cref="HeaderName"/>), its section-name declaration through the one funnel (§2023:8.3.2.2) and its
+    /// <see cref="SectionInfo"/> at the next pc with its COBOL-85 segment-number and whether it is
     /// declarative — THE fact §2023:14.9.28.3 SR11 (and GO TO's / ALTER's analogous constraints) asks about, recorded where it is
     /// known rather than re-derived from pc arithmetic later. Every fact a section header carries is added here once, so a
-    /// declarative and a nondeclarative section cannot come to differ in it (the shape kb/Work PB2921 shipped once).</summary>
+    /// declarative and a nondeclarative section cannot come to differ in it.</summary>
     private SectionInfo OpenSection(Core.ProcedureNameContext header, Core.IntegerLiteralContext? segment,
         Antlr4.Runtime.ParserRuleContext at, bool isDeclarative)
     {
@@ -208,7 +208,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// paragraph-name-OMITTED one, named nowhere, so GO TO / PERFORM section enters them; then each named paragraph;
     /// then, for a section with zero paragraphs, one no-op pc when <paramref name="emptySectionOwnsPc"/>; then the range is closed
     /// and the section declared in the scope the caller entered (a METHOD's section in the method's procedure division,
-    /// §2023:8.3.2.2.28; kb/Work PB1010).</summary>
+    /// §2023:8.3.2.2.28).</summary>
     private void CollectSectionBody(SectionInfo info, Core.ProcedureNameContext header, Core.SentenceContext[] lead,
         IEnumerable<(Core.ProcedureNameContext Name, Core.SentenceContext[] Sentences)> paragraphs, bool emptySectionOwnsPc,
         HashSet<string> used)
@@ -240,8 +240,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <c>paragraph-name-1.</c>, and §2023:14.4.1 gives qualification ("a paragraph-name (that may be qualified)") to the
     /// procedure-name that REFERS to a procedure. A qualified header is refused here (COBOL5716), by name and as
     /// written; the head word is still returned and declared so the one error is not followed by a "not defined" for
-    /// every reference to the procedure. Reading the node's text instead glued the words into one name
-    /// (<c>P1OFS1</c>) that <c>PERFORM P1OFS1</c> then ran (the shape that PB2040 closed for the file-name operand).</summary>
+    /// every reference to the procedure. Reading the node's text instead would glue the words into one name
+    /// (<c>P1OFS1</c>) that <c>PERFORM P1OFS1</c> would then run.</summary>
     /// <param name="kind">"paragraph" or "section", for the message.</param>
     private string HeaderName(Core.ProcedureNameContext pn, string kind)
     {
@@ -268,7 +268,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // DECLARATIVES first (ISO §2023:14.2.3 GR1 — execution begins with the first NONdeclarative procedure; the
         // declarative sections share the ONE pc space, entered only via the USE dispatch or an explicit PERFORM —
         // §2023:14.9.49.3 SR4 admits no other reference into a declarative section from outside it, and
-        // ResolveProcedureOperand enforces it, kb/Work PB362). The walk records the BoundDeclarative scopes
+        // ResolveProcedureOperand enforces it). The walk records the BoundDeclarative scopes
         // (StatementBinder.Declaratives.cs).
         CollectDeclaratives(pd, used);
         _entryPc = _paras.Count;
@@ -355,7 +355,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <param name="written">The procedure-name as written: a <c>procedureName</c>, a USE FOR DEBUGGING operand, or one word.</param>
     /// <param name="referencingSection">The section CONTAINING the reference, which §2023:8.4.2.2.1 SR6 is measured against.
     /// Passed in rather than read from the ambient cursor, because the debug subject is resolved after collection, when the cursor
-    /// no longer stands where the reference was written.</param>
+    /// does not stand where the reference was written.</param>
     /// <param name="report">The reference itself (true), or a prescan or probe that classifies it first (false).</param>
     internal ProcedureResolution Identified(ParserRuleContext written, SectionInfo? referencingSection, bool report) =>
         ctx.Symbols.IdentifyProcedure(written, report, new ProcedureSite(ctx.CurrentMethodScope, referencingSection)) switch
@@ -367,8 +367,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         };
 
     /// <summary>A resolution that SUCCEEDED, carrying the range together with the section that owns the
-    /// denoted procedure — the ONE constructor for the success case, so no path can forget the section
-    ///.</summary>
+    /// denoted procedure — the ONE constructor for the success case, so no path can forget the section.</summary>
     private static ProcedureResolution Found(PcRange range, SectionInfo? section, bool isSection = false) =>
         new(new ResolvedProcedure(range, section, isSection), null);
 
@@ -413,7 +412,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// X3.23-1985 DEBUG-LINE of a debug-subject procedure (VCR 7.17), read by <see cref="DebugDeclarativeResolver"/>.</summary>
     internal IReadOnlyList<int> ParaLines => _paraLine;
 
-    /// <summary>The COBOL-85 segment-number of each of <paramref name="count"/> pcs (kb/Work PB5084; a paragraph outside every
+    /// <summary>The COBOL-85 segment-number of each of <paramref name="count"/> pcs (a paragraph outside every
     /// section, and an appended handler paragraph, is segment 0), or null when no section is an independent segment: the run
     /// time needs the map only to return an independent segment to its initial state (§1985:XVI.1.4.3), so a program without
     /// one keeps the generated source it had.</summary>
@@ -437,7 +436,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     public int EntryPc => _entryPc;
     public IReadOnlyList<BoundDeclarative> Declaratives => _declaratives;
 
-    /// <summary>Collect a METHOD's declaratives portion (kb/Work PB1010; ISO §2023:14.2.2 SR10 — "Formats 1 and 2 may be
+    /// <summary>Collect a METHOD's declaratives portion (ISO §2023:14.2.2 SR10 — "Formats 1 and 2 may be
     /// specified in a source element if and only if that source element is a function definition, a function
     /// prototype definition, a method definition, a program definition, or a program prototype definition"), at
     /// the current end of the class's ONE pc space and under the method scope the caller has entered
@@ -507,9 +506,9 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
 
         // Leading sentences past the USE form an anonymous paragraph at the section start (handler bodies that
         // CCVS writes directly under the section header) — §2023:14.4.3's paragraph-name-OMITTED paragraph, named
-        // NOWHERE. ⛔ It used to be registered through AddParagraph under the SECTION's own name, which
-        // declared a paragraph the source never wrote: a legal `PERFORM handler-section` drew COBOL2121 "declared 2
-        // times (paragraph 'H' in section 'H'; section 'H')", and §2023:8.3.2.2's one-type-per-word census found the section
+        // NOWHERE. ⛔ Registering it through AddParagraph under the SECTION's own name would
+        // declare a paragraph the source never wrote: a legal `PERFORM handler-section` would draw COBOL2121 "declared 2
+        // times (paragraph 'H' in section 'H'; section 'H')", and §2023:8.3.2.2's one-type-per-word census would find the section
         // name used as a paragraph-name.
         // A declarative section with ZERO paragraphs is legal (§2023:14.9.49.3 SR1 — "zero, one, or more procedural
         // paragraphs"; §2023:14.4.2), and it is still SELECTED: §2023:14.9.49.4 GR3 says "the first declarative that

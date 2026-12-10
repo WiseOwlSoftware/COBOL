@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// construct obey?" and produces an ANSWER. Both questions arise on every edition-varying feature and they are
 /// NOT the same question: the source of a behaviour change is legal at every edition, so no diagnostic can
 /// carry it.
-/// <para>⛔ <b>THE ADMISSION TEST FOR A MEMBER</b> (kb/Work PB344, earned by a member that had to be withdrawn).
+/// <para>⛔ <b>THE ADMISSION TEST FOR A MEMBER</b>.
 /// Annex E is INFORMATIVE and, per §2023:E.1, lists "the substantive changes between <b>the previous COBOL
 /// standard</b> and this Working Draft International Standard" — ONE prior edition, the 2014 one. An E.2 item is
 /// therefore evidence about a prior edition's RULES only when it says what the prior rule STATED; where its
@@ -44,7 +44,7 @@ public enum DialectBehavior
     /// have the lowest ordinal position in the collating sequence" (§2002:14.8.26.3 GR12), so only a record whose
     /// key IS that lowest value is made available and the usual outcome is at end (the standard's own NOTE:
     /// "normally get an at end condition for indexed"); from 2023 the at end condition is unconditional. The
-    /// prior text overturned kb/Work PB344's reading of the annex alone. INDEXED ONLY: the
+    /// prior text, not the annex alone, sets this. INDEXED ONLY: the
     /// relative and sequential sub-rule blocks print rule b) unamended.</summary>
     IndexedReadPreviousAfterOpenAtEnd = 0,
 
@@ -56,7 +56,7 @@ public enum DialectBehavior
     /// 2002 and 2014 a compile-time arithmetic expression (CONSTANT AS, <c>&gt;&gt;DEFINE</c>,
     /// <c>&gt;&gt;IF</c>/<c>&gt;&gt;EVALUATE</c>) is evaluated in standard arithmetic, and from 2023 in the
     /// implementor's documented mode (docs/CONFORMANCE.md DOC-A.1-29). The consumer is
-    /// <c>WiseOwl.Cobol.Frontend.Expressions.CompileTimeArithmetic.For</c> — kb/Work PB1592.</summary>
+    /// <c>WiseOwl.Cobol.Frontend.Expressions.CompileTimeArithmetic.For</c>.</summary>
     CompileTimeArithmeticImplementorDefined = 1,
 
     /// <summary>ISO/IEC 1989:2023 §2023:9.1.15 / §2023:14.9.27.4 Table 19 — the FILE SHARING facility (Annex A.4.7, an OPTIONAL
@@ -69,8 +69,8 @@ public enum DialectBehavior
     /// program is compiled for a processor on which it is not in effect. At <c>--std 85</c> 1985's own rule answers the OPEN of a
     /// physical file another connector of the run unit holds open: its status 41 is keyed to the physical file (<i>"An OPEN
     /// statement is attempted for a file in the open mode"</i>, §1985:VII.1.3.5, where "file" is <i>"the physical file
-    /// regardless of the file-name used"</i>, §1985:II.2), so that OPEN answers '41' in every pair of modes (the owner's decision
-    /// of 2026-11-24, kb/Work PB6161, replacing PB670's option (i)); no file lock is taken against other run units, and a host
+    /// regardless of the file-name used"</i>, §1985:II.2), so that OPEN answers '41' in every pair of modes (the owner's decision);
+    /// no file lock is taken against other run units, and a host
     /// refusal by a process outside the run unit answers '30'. From 2002, '41' is keyed to the file connector
     /// (§2002:9.1.12.6, §2023:9.1.13.7 GR1) and the facility's Table 19 answers the same OPEN ('00' or '61'). The edge is
     /// DERIVED (docs/VERSION_CHANGE_REFERENCE.md Table 7 row 7.39). Consumers: <c>FileRegistry.SharedOpenAttempt</c> (the
@@ -113,7 +113,7 @@ public enum DialectBehavior
     /// alone: an index "greater than the highest permissible occurrence number for identifier-1" ends the search at once, and
     /// an index "not greater" starts the serial search by "evaluating the conditions in the order that they are written";
     /// §1985:VI.6.23.4 GR2 lets a PERFORM or SEARCH leave an index "outside the range of its associated table", which is how a
-    /// program arrives at occurrence 0. So at <c>--std 85</c> an index below 1 starts the scan (kb/Work PB5121; VCR row 7.56), and
+    /// program arrives at occurrence 0. So at <c>--std 85</c> an index below 1 starts the scan (VCR row 7.56), and
     /// the incremented index is judged against both bounds (§1985:VI.6.22.4 GR2b), "outside the permissible range of occurrence
     /// values"): an index of 0 advances to occurrence 1, one below 0 ends the search after its first pass (kb/Work PB5302). Both editions are QUOTED. The consumer is <c>SearchBinder.BindSearch</c>, which sets
     /// <c>BoundSearch.IndexBelowTableIsUnsuccessful</c> for <c>ControlFlowEmitter.EmitSerialScan</c>.</summary>
@@ -137,7 +137,7 @@ public enum DialectBehavior
     /// words it the same). §1985:XIII.3.19.4 GR4 has no size error indicator: "the sum counter serves as a source data item.
     /// The report writer control system moves the data contained in the sum counter, according to the rules of the MOVE
     /// statement, to the printable item for presentation", so at <c>--std 85</c> a counter whose addition overflowed still
-    /// presents the content it holds, and nothing is raised (kb/Work PB5248; VCR row 7.58). The consumer is
+    /// presents the content it holds, and nothing is raised (VCR row 7.58). The consumer is
     /// <c>CobolReport.SumPresentable</c>, over the edition the compilation baked into the report.</summary>
     SumSizeErrorBlanksPrintableItem = 8,
 
@@ -145,8 +145,8 @@ public enum DialectBehavior
     /// effect at all if a TERMINATE is next executed for the report" (the 2002 text, 13.16.35.3 GR4 a), words it the same).
     /// §1985:XIII.3.10.8 GR3 gives every body group the saved-integer arm of the fit test, and §1985:XIII.4.7.4 GR1 has TERMINATE
     /// produce the control footings as body groups, so at <c>--std 85</c> the saved integer is still there for the first
-    /// control footing TERMINATE produces: it takes the page advance and the placement the integer gives (kb/Work PB5245;
-    /// VCR row 7.59). The consumer is <c>CobolReport.TerminateCore</c>.</summary>
+    /// control footing TERMINATE produces: it takes the page advance and the placement the integer gives
+    /// (VCR row 7.59). The consumer is <c>CobolReport.TerminateCore</c>.</summary>
     TerminateDiscardsSavedNextGroup = 9,
 
     /// <summary>ISO/IEC 1989:2023 §2023:13.18.28.4 GR1 — GROUP INDICATE "has the same effect as a PRESENT WHEN clause where the
@@ -154,7 +154,7 @@ public enum DialectBehavior
     /// group" after an INITIATE, a page advance or a control break (the 2002 text, 13.16.26.3 GR1, words it the same), so a
     /// GENERATE the USE procedure's SUPPRESS PRINTING inhibited still used the occasion up. §1985:XIII.3.13.4 GR1 keys the
     /// indication to "the first presentation of the detail report group", and §1985:XIII.4.6.4 GR3 says a suppressed group
-    /// is not presented, so at <c>--std 85</c> only a GENERATE whose group was presented consumes it (kb/Work PB5246; VCR row
+    /// is not presented, so at <c>--std 85</c> only a GENERATE whose group was presented consumes it (VCR row
     /// 7.60). The consumer is <c>CobolReport.GenerateCore</c>.</summary>
     GroupIndicateConsumedByIssuedGenerate = 10,
 
@@ -164,8 +164,8 @@ public enum DialectBehavior
     /// the same. The 1989 intrinsic function module bounds the year below only: §1989:A.2.16.3 AR1 a. "It must be an integer
     /// greater than 1600" (§1989:A.2.17.3 AR1 the same), and DATE-OF-INTEGER and DAY-OF-INTEGER take "a positive integer that
     /// represents a number of days succeeding December 31, 1600" (§1989:A.2.12.3 AR1, §1989:A.2.13.3 AR1). So at
-    /// <c>--std 85</c> INTEGER-OF-DATE (100000101) is 3,067,672 and DATE-OF-INTEGER (3067672) is 100000101 (kb/Work PB5130;
-    /// VCR row 7.61). Both editions are QUOTED. The consumer is <c>IntrinsicBinder.BindFunctionResult</c>, which sets
+    /// <c>--std 85</c> INTEGER-OF-DATE (100000101) is 3,067,672 and DATE-OF-INTEGER (3067672) is 100000101
+    /// (VCR row 7.61). Both editions are QUOTED. The consumer is <c>IntrinsicBinder.BindFunctionResult</c>, which sets
     /// <c>BoundIntrinsicCall.IntegerDateFormUnbounded</c> for the four <c>CobolDate</c> bodies.</summary>
     IntegerDateFormBounded = 11,
 
@@ -174,7 +174,7 @@ public enum DialectBehavior
     /// non-space character"; the 2002 text words it the same. The 1989 intrinsic function module asks only its class,
     /// §1989:A.2.30.3 AR4 "Argument-2, if specified, must be a nonnumeric literal or alphanumeric data item", and AR1 makes cs
     /// "the string of one or more characters specified by argument-2", so at <c>--std 85</c> a currency string such as "Fr."
-    /// or "CRC" is admitted and scanned as written (kb/Work PB5161; VCR row 7.62). Both editions are QUOTED. The consumers
+    /// or "CRC" is admitted and scanned as written (VCR row 7.62). Both editions are QUOTED. The consumers
     /// are <c>IntrinsicBinder.BindNumvalCFamily</c> (the literal screen, and <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>
     /// for a data item) and <c>CobolIntrinsics.NumvalCDec</c>.</summary>
     NumvalCCurrencyContentRules = 12,
@@ -217,7 +217,7 @@ public enum DialectBehavior
     /// named in the CANCEL statement must not refer directly or indirectly to any program that has been called and has not yet
     /// executed an EXIT PROGRAM statement", and the run unit's main program is active without having been called, so at
     /// <c>--std 85</c> a CANCEL naming it is §1985:X.5.3.4 GR8's "No action is taken when an explicit or implicit CANCEL
-    /// statement is executed naming a program that has not been called in this run unit" (kb/Work PB5241; VCR row 7.66).
+    /// statement is executed naming a program that has not been called in this run unit" (VCR row 7.66).
     /// Both editions are QUOTED. The consumer is <c>CallBinder</c>'s CANCEL arm, which sets
     /// <c>BoundCancel.RefusesEveryActiveProgram</c> for <c>CallEmitter.EmitCancel</c> and so for
     /// <c>ProgramTable.Cancel</c>.</summary>
@@ -228,7 +228,7 @@ public enum DialectBehavior
     /// and the size error condition is raised"; the 2002 text (§2002:8.8.1.1) words it the same, and §2002:F.1 item 14 records it as a
     /// substantive change. §1985:VI.6.2.3 GR5c raises the size error condition only "If no real number exists as the result of the
     /// evaluation", so at <c>--std 85</c> <c>(-32) ** 0.2</c> is −2, the real fifth root of −32, and <c>(-4) ** 0.5</c> is still a size
-    /// error (kb/Work PB5186; VCR row 7.67). Both editions are QUOTED. The consumer is <c>ExpressionBinder.BindPower</c>, which sets
+    /// error (VCR row 7.67). Both editions are QUOTED. The consumer is <c>ExpressionBinder.BindPower</c>, which sets
     /// <c>BoundPower.NegativeBaseRealRoots</c> for <c>NumericRenderer.Power</c> and so for
     /// <c>CobolPower.Binary64(double, CobolExact)</c> and <c>CobolExact.PowReal</c>.</summary>
     NegativeBaseRequiresIntegerExponent = 17,
@@ -237,7 +237,7 @@ public enum DialectBehavior
     /// selection objects of a WHEN phrase are evaluated only when the phrase is analyzed. §1985:VI.6.13.4 GR1 says instead
     /// that the statement "operates as if each selection subject and selection object were evaluated" and assigned a value
     /// before any comparison (GR2), so at <c>--std 85</c> an object a WHEN phrase never reaches is evaluated too, which is
-    /// observable when it references a function (X3.23a-1989 RANDOM's next number; kb/Work PB5183; VCR row 7.69). Both
+    /// observable when it references a function (X3.23a-1989 RANDOM's next number; VCR row 7.69). Both
     /// editions are QUOTED. The consumer is <c>EvaluateBinder.Bind</c>, which hoists the analysis of each such pair to the
     /// beginning of the statement when this behaviour is inactive.</summary>
     EvaluateObjectsInWhenPhraseOrder = 18,
@@ -247,7 +247,7 @@ public enum DialectBehavior
     /// same physical file opens it. §1985:IX.1.3.4 gives '38' when "an OPEN statement is attempted on a file previously closed with
     /// lock", and the 1985 conventions say "The terms file referenced by file-name and file mean the physical file regardless of the
     /// file-name used in the COBOL program" (§1985:II.2), so at <c>--std 85</c> the PHYSICAL FILE is locked and every OPEN of it
-    /// through any file-name answers '38' (kb/Work PB5210; VCR row 7.70). Both editions are QUOTED. COBOL-2023 removed the phrase
+    /// through any file-name answers '38' (VCR row 7.70). Both editions are QUOTED. COBOL-2023 removed the phrase
     /// (§2023:E.2, COBOL0902), so the 2023 edition never reaches the rule. The consumers are <c>FileRegistry.CloseWithLock</c> and
     /// <c>FileRegistry.ClosedWithLock</c>.</summary>
     CloseWithLockLocksFileConnector = 19,
@@ -257,7 +257,7 @@ public enum DialectBehavior
     /// resultant identifiers are undefined", the others are stored, and "control is transferred to the end of the arithmetic
     /// statement"; the change record §1985:B.2.2 item 45 adds "the program will continue", a zero divisor and an exponentiation
     /// violation included (GR1, GR2). So at <c>--std 85</c> an unphrased arithmetic statement keeps the resultant it cannot form
-    /// and the run unit goes on (kb/Work PB5484; VCR row 7.71). Both editions are QUOTED. The consumer is
+    /// and the run unit goes on (VCR row 7.71). Both editions are QUOTED. The consumer is
     /// <c>ArithmeticEmitter.EmitArith</c>, which gives such a statement the two-phase shape with every raise caught when this
     /// behaviour is inactive.</summary>
     UnphrasedSizeErrorIsFatal = 20,
@@ -267,7 +267,7 @@ public enum DialectBehavior
     /// "Identifiers, literals, or arithmetic expressions appearing within a selection object must be valid operands for comparison to the
     /// corresponding operand in the set of selection subjects", and §1985:VI.6.13.4 GR1 says each literal "is assigned the value and class
     /// of the specified literal", so at <c>--std 85</c> <c>EVALUATE 5 WHEN 5</c> is legal; a relation condition's "at least one reference to a
-    /// variable" (§1985:VI.6.3.1.1) is not an EVALUATE rule, and GnuCOBOL 3.2 -std=cobol85 accepts it (kb/Work PB5481; VCR row 7.75).
+    /// variable" (§1985:VI.6.3.1.1) is not an EVALUATE rule, and GnuCOBOL 3.2 -std=cobol85 accepts it (VCR row 7.75).
     /// Both editions are QUOTED. The consumer is <c>EvaluateOperandCombinations.IsPermitted</c>.</summary>
     EvaluateRefusesLiteralSubjectLiteralObject = 21,
     /// <summary>§2014:7.3.5.2 GR1 — "The results of all arithmetic operations shall be as if ARITHMETIC IS STANDARD-DECIMAL were in
@@ -275,7 +275,7 @@ public enum DialectBehavior
     /// shall be used for all arithmetic operations", the 2002 standard intermediate data item of 32 significant digits whose every
     /// operation result is truncated to 32 (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the range 10^-999 to
     /// 10^1000 - 10^968 (§2002:8.8.1.3.1.1), so at <c>--std 2002</c> a compile-time expression whose exact value has more than 32
-    /// digits is cut where 2014 keeps 34 (kb/Work PB5575; VCR row 7.77). Both editions are QUOTED. From 2023 the mode is
+    /// digits is cut where 2014 keeps 34 (VCR row 7.77). Both editions are QUOTED. From 2023 the mode is
     /// implementor-defined (<see cref="CompileTimeArithmeticImplementorDefined"/>). The consumer is
     /// <c>CompileTimeArithmetic.For</c>.</summary>
     CompileTimeArithmeticIsStandardDecimal = 22,
@@ -283,25 +283,25 @@ public enum DialectBehavior
     /// effect for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", so a
     /// WRITE or REWRITE that names record-name-1 is formatted and converted by the record description entry it names. §2002:13.16.49.3 GR1 says instead
     /// that the clauses "are evaluated for READ, REWRITE, and WRITE statements associated with that file when a CODE-SET clause or FORMAT clause is
-    /// specified", so at <c>--std 2002</c> every such statement selects its entry by the conditions (kb/Work PB5578; VCR row 7.78). Both editions are
+    /// specified", so at <c>--std 2002</c> every such statement selects its entry by the conditions (VCR row 7.78). Both editions are
     /// QUOTED. The consumer is <c>SequentialIoEmitter</c>'s record-entry argument of the governed WRITE and REWRITE.</summary>
     SelectWhenOnlyForFilePhraseStatements = 23,
     /// <summary>§2002:14.8.44.3 GR2 — "If the data item referenced by identifier-1 is a zero-length item, execution of the UNSTRING
     /// statement terminates immediately" (§2023:14.9.48.4 GR2 the same), before the overflow test of GR15a, so a zero-length sender is
     /// neither an overflow nor a completed transfer: neither phrase runs. §1985:VI.6.27.4 has no such rule, and its GR17 makes a POINTER
     /// value "greater than the size of the data item referenced by identifier-1" an overflow, so at <c>--std 85</c> a zero-length sender
-    /// with a WRITTEN pointer of 1 is the overflow condition and runs ON OVERFLOW (kb/Work PB5816; VCR row 7.80). With no POINTER phrase
+    /// with a WRITTEN pointer of 1 is the overflow condition and runs ON OVERFLOW (VCR row 7.80). With no POINTER phrase
     /// there is no identifier-7 (GR13a: the examination begins "with the leftmost character position"), so no overflow: the first transfer
-    /// of GR13 examines zero characters and NOT ON OVERFLOW runs (GR20; kb/Work PB5858). Both editions are QUOTED. The consumer is <c>StringEmitter.EmitUnstring</c>.</summary>
+    /// of GR13 examines zero characters and NOT ON OVERFLOW runs (GR20). Both editions are QUOTED. The consumer is <c>StringEmitter.EmitUnstring</c>.</summary>
     UnstringZeroLengthSenderTerminates = 24,
     /// <summary>§2014:8.8.1.3.1.3.1 situation 2 — under ARITHMETIC IS STANDARD a standard intermediate data item "is the argument of a
     /// function and there is no equivalent arithmetic expression defined for the rules of the function" is rounded to 31 digits, and
     /// the 2014 INTEGER function (§2014:15.40.3 RV1) has no equivalent expression and no exception, so its argument is rounded.
     /// §2002:15.34.3 RV1 is that exception at 2002: "When standard arithmetic is specified, argument-1 is not rounded", so at
-    /// <c>--std 2002</c> FUNCTION INTEGER (1 - 1 / 10 ** 32) is 0 and from 2014 it is 1 (kb/Work PB5575; VCR row 7.81). Both editions
+    /// <c>--std 2002</c> FUNCTION INTEGER (1 - 1 / 10 ** 32) is 0 and from 2014 it is 1 (VCR row 7.81). Both editions
     /// are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s argument intake and <c>NumericRenderer.DecArithmetic</c>, which hands the
     /// rounding to the INTEGER that MOD's, REM's, INTEGER-PART's and FRACTION-PART's equivalent arithmetic expressions name
-    /// (<c>DecArithmetic.Integer</c>, kb/Work PB6069).</summary>
+    /// (<c>DecArithmetic.Integer</c>).</summary>
     IntegerArgumentRoundedUnderStandardArithmetic = 25,
     /// <summary>§2023:13.18.37.4 GR4a — the integer placed in the save location by an absolute NEXT GROUP lets LINE-COUNTER
     /// be set to FOOTING, "causing a page advance to take place just before any other non-dummy body group is printed for
@@ -310,13 +310,13 @@ public enum DialectBehavior
     /// been presented on the page", and its "If no body group has yet been presented on the page" paragraph reads the save
     /// location. So at <c>--std 85</c> a body group whose trial sum does not pass its lower limit (a control footing of
     /// LINE PLUS 0 after FOOTING was reached) stays on the current page and the save location is left for a later group
-    /// (kb/Work PB5823; VCR row 7.82). Both editions are QUOTED. The consumer is <c>ReportGroupPresentation.PresentBody</c>.</summary>
+    /// (VCR row 7.82). Both editions are QUOTED. The consumer is <c>ReportGroupPresentation.PresentBody</c>.</summary>
     SavedNextGroupForcesPageAdvance = 26,
     /// <summary>§2014:13.18.54.3 GR3 and §2023:13.18.54.4 GR3 — "Each addition is tested for size error; if a size error occurs,
     /// the EC-REPORT-SUM-SIZE exception condition is set to exist", at the addition. §2002:13.16.52.3 GR3 says the addition
     /// sets "the associated size error indicator" and nothing else, and its GR4 raises the exception condition when the
     /// item is presented, so at <c>--std 2002</c> a GENERATE whose addition overflows raises nothing and the condition
-    /// is raised when the entry is presented (kb/Work PB5643; VCR row 7.83). Both editions are QUOTED; 1985 has no
+    /// is raised when the entry is presented (VCR row 7.83). Both editions are QUOTED; 1985 has no
     /// exception conditions. The consumer is <c>SumCounters.Accumulate</c>.</summary>
     SumSizeErrorRaisedAtAddition = 27,
     /// <summary>§2002:13.16.32.3 GR6 and §2023:13.18.34.4 GR6 — a LINAGE value that violates the two value rules sets EC-I-O-LINAGE, and "the
@@ -325,13 +325,13 @@ public enum DialectBehavior
     /// leaves the file open, with a broken page. §1985:VII.3.7.4 GR2 says only "The value must be greater than zero"; the implementor's status
     /// for the violation, '90', is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessfully executed statement), and §1985:VII.4.3.4 GR1 makes only a
     /// successful OPEN put the file in an open mode. So at <c>--std 85</c> the OPEN is refused, the file is not open, and a WRITE answers
-    /// '48', a CLOSE '42' (kb/Work PB5845; VCR row 7.84). Both editions are QUOTED. The consumer is <c>FileRegistry.SharedOpenAttempt</c>.</summary>
+    /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>FileRegistry.SharedOpenAttempt</c>.</summary>
     LinageViolatingOpenLeavesFileOpen = 28,
     /// <summary>§2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a — "When a signed numeric item is the receiving item, the sign of
     /// the numeric value shall be represented in the receiving operand": the value after alignment and truncation, so a sender
     /// whose digits all truncate away stores a positive zero. §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 say instead that "the
     /// sign of the sending operand is placed in the receiving item", so at <c>--std 85</c> and <c>--std 2002</c> <c>MOVE -100 TO
-    /// S99</c> stores a NEGATIVE zero (kb/Work PB5852; VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
+    /// S99</c> stores a NEGATIVE zero (VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
     /// consumers are <c>SendersSignStore.Applies</c>, which <c>StorageFormPass</c>'s promotion of the receivers that can be handed a
     /// negative zero and <c>MoveEmitter.ConvertSource</c>'s numeric store both ask.</summary>
     MoveSignIsTheValuesSign = 29,
@@ -340,7 +340,7 @@ public enum DialectBehavior
     /// another file connector"), and 2023 adds more ('06', '09', '71'). §1985:VII.1.3.5, §1985:VIII.1.3.4 and §1985:IX.1.3.4 give
     /// "a list of the values placed in the I-O status for the previously named conditions" for each module and an implementor's
     /// condition the form 9x. So at <c>--std 85</c> the program's I-O status is the runtime's condition projected onto those
-    /// lists (<c>IoStatus1985.Report</c>; kb/Work PB5882; VCR row 7.86; docs/FILES_DESIGN.md D33), and from 2002 it is the
+    /// lists (<c>IoStatus1985.Report</c>; VCR row 7.86; docs/FILES_DESIGN.md D33), and from 2002 it is the
     /// condition itself, less the values 2023 adds (<see cref="IoStatusValuesOutside2002List"/>). Both editions are QUOTED.
     /// The consumer is <c>FileConnector.ProgramStatus</c>.</summary>
     IoStatusValuesOutside1985Lists = 30,
@@ -351,7 +351,7 @@ public enum DialectBehavior
     /// which sum counters are defined within the control footing report group", and that a counter that is its own addend
     /// adds "the initial value of that sum counter at the time of summation"; no 1985 syntax rule forbids a forward or a
     /// self addend. So at <c>--std 85</c> <c>SA SUM SB SC</c>, <c>SB SUM SC</c>, <c>SC SUM WS-A</c> gives SA the zero SB
-    /// still holds, and <c>S5 SUM WS-A S5</c> is legal and doubles S5's subtotal (kb/Work PB5894, PB5895; VCR row 7.87). Both
+    /// still holds, and <c>S5 SUM WS-A S5</c> is legal and doubles S5's subtotal (VCR row 7.87). Both
     /// editions are QUOTED. The consumers are <c>ReportWriterEmitter.RegisterCrossEngineAdditions</c> (the order) and
     /// <c>ReportSectionBinder.ScreenRolledChains</c>'s call (the refusal).</summary>
     SumAdditionsInDependencyOrder = 31,
@@ -364,11 +364,11 @@ public enum DialectBehavior
     /// or the record size used within the program" (§1985:VII.2.8.4 GR1), so a WRITE writes the record at its size, and a READ
     /// of a line outside the minimum and maximum record size is the record length conflict of §1985:VII.4.4.4 GR13, "the
     /// record is truncated on the right to the maximum size" with the I-O status '04' and no remainder (§2002:14.8.29.3 GR13
-    /// and §2014:14.9.29.3 GR14 the same; kb/Work PB5903; VCR row 7.88). The same frame decides two more arms before 2023: a
+    /// and §2014:14.9.29.3 GR14 the same; VCR row 7.88). The same frame decides two more arms before 2023: a
     /// REWRITE is the sequential size rule, '44' unless the record has the character positions of the record being replaced
-    /// (§1985:VII.4.5.4 GR10, kb/Work PB5915; 2023's §2023:14.9.35.4 GR17c pads a shorter one), and the vertical positioning
+    /// (§1985:VII.4.5.4 GR10; 2023's §2023:14.9.35.4 GR17c pads a shorter one), and the vertical positioning
     /// of an ADVANCING phrase or a LINAGE page has no image on the medium, so each WRITE releases exactly one line in WRITE
-    /// order (§1985:VII.4.7.4 GR12, kb/Work PB5984). Both editions are QUOTED. The consumers are
+    /// order (§1985:VII.4.7.4 GR12). Both editions are QUOTED. The consumers are
     /// <c>SequentialConnector.ReadRecord</c>, <c>SequentialConnector.WriteRecord</c>, <c>SequentialConnector.WriteAdvancingRecord</c>
     /// and <c>SequentialConnector.RewriteRecord</c>, through <c>SequentialConnector.LineSequentialFileRules</c> and
     /// <c>SequentialConnector.LineDelimiterOnlyFrames</c>.</summary>
@@ -383,7 +383,7 @@ public enum DialectBehavior
     /// GR9a) adds a sum counter of the SUM entry's own group, which has no repetition. So at <c>--std 85</c> a SOURCE or VALUE
     /// entry as the operand is refused (COBOL6764), a sum counter of another report is refused (COBOL2731), and a
     /// non-repeating sum counter of the same group is a crossfoot; from 2002 the first two are legal and the third is refused
-    /// (COBOL2730) (kb/Work PB5022, PB5253, PB5048; VCR row 7.89). Both editions are QUOTED. The consumer is
+    /// (COBOL2730) (VCR row 7.89). Both editions are QUOTED. The consumer is
     /// <c>ReportSectionBinder.ResolveRolledAddend</c> and its <c>RolledRepetitionFault</c>.</summary>
     SumDataNameRules = 33,
     /// <summary>§2002:13.16.37.3 GR5 and §2023:13.18.39.4 GR5 — "If integer-2 is omitted, a value of 999 is assumed for the page
@@ -393,7 +393,7 @@ public enum DialectBehavior
     /// its PAGE clause prints no width phrase (§1985:XIII.3.8.2), its COLUMN NUMBER clause no right-hand bound (§1985:XIII.3.11.3,
     /// §1985:XIII.3.11.4 GR2), and "The report writer logical record structure of the file associated with file-name-1 is defined by
     /// the implementor" (§1985:XIII.3.2.4 GR2). So at <c>--std 85</c> a printable item may stand at any column, and the line is
-    /// bounded only by the report file's record (the Annex A.1 item 159 latitude; kb/Work PB6024; VCR row 7.90). Both editions are
+    /// bounded only by the report file's record (the Annex A.1 item 159 latitude; VCR row 7.90). Both editions are
     /// QUOTED. The consumers are <c>ReportSectionBinder</c>'s RD binding (<c>ReportModel.PageWidth</c>, null at 85) and through it
     /// the column screens and <c>ReportWriterEmitter</c>'s report construction.</summary>
     ReportPageWidth = 34,
@@ -403,7 +403,7 @@ public enum DialectBehavior
     /// subscripted by the first index-name associated with identifier-1". ANSI X3.23-1985 has neither sentence: §1985:VI.6.22.3 SR4
     /// asks only that "Each data-name-1, data-name-2 must be subscripted by the first index-name associated with identifier-1 along
     /// with other subscripts as required", and puts no subscript rule on a condition-name. So at <c>--std 85</c> <c>WHEN K (IX + 1) = 2</c>,
-    /// <c>WHEN C1 (IX - 1)</c> and <c>WHEN C1 (JX)</c> compile, and from 2002 each is refused (COBOL1965) (kb/Work PB5193, PB5530; VCR
+    /// <c>WHEN C1 (IX - 1)</c> and <c>WHEN C1 (JX)</c> compile, and from 2002 each is refused (COBOL1965) (VCR
     /// row 7.91). Both editions are QUOTED. The consumer is <c>SearchAllFormat2Rules</c> (<c>CheckConditionNameSide</c> and
     /// <c>CheckKeySubscript</c>).</summary>
     SearchAllKeySubscriptSentences = 35,
@@ -497,7 +497,7 @@ public enum DialectBehavior
     /// (§2023:13.18.28.4 GR1 the same), and items subject to different PRESENT WHEN clauses may overlap. COBOL-85 has no
     /// PRESENT WHEN clause, and "Within a given print line, the printable items must be defined in ascending column number
     /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2; kb/Work PB5251). The consumer is <c>ReportSectionBinder.PresentWhenClausesOf</c>.</summary>
+    /// (§1985:XIII.3.11.3 SR2). The consumer is <c>ReportSectionBinder.PresentWhenClausesOf</c>.</summary>
     GroupIndicateAsPresentWhen = 48,
     /// <summary>§2002:13.16.52.2 SR6 — "Data-name-2 shall be the name of a detail. It may be qualified by a report-name",
     /// with no restriction to the current report. §1985:XIII.3.19.3 SR2 requires a detail "described in the same report as
@@ -525,7 +525,7 @@ public enum DialectBehavior
     /// literal", and the 2002 sign condition (§2002:8.8.4.1.6) states no such sentence. COBOL-85 asks a variable of both:
     /// "The relation condition must contain at least one reference to a variable" (§1985:VI.6.3.1.1) and
     /// "Arithmetic-expression-1 must contain at least one reference to a variable" (§1985:VI.6.3.1.5), so <c>IF 2 * 2 =
-    /// 4</c> and <c>IF 1 + 1 IS POSITIVE</c> are outside the 1985 text (kb/Work PB5826; the warning severity is
+    /// 4</c> and <c>IF 1 + 1 IS POSITIVE</c> are outside the 1985 text (the warning severity is
     /// D-RELLITERAL's). The consumers are <c>StatementValidation.CheckRelationHasNonLiteralOperand</c> and
     /// <c>StatementValidation.CheckSignConditionHasVariable</c>.</summary>
     RelationOperandNotALiteral = 53,
@@ -541,7 +541,7 @@ public enum DialectBehavior
     /// condition is set to exist and the execution of the RELEASE statement is unsuccessful" (§2023:13.18.43.4 GR14b the
     /// same); with the checking off the result is undefined (§2023:14.6.13.1.1) and the record is released (D-SMA (c)).
     /// COBOL-85 has no exception checking and states the outcome: "the output statement is unsuccessful and, except during
-    /// execution of a RELEASE statement, the associated I-O status is set" (§1985:VII.3.8.4 GR10; kb/Work PB5124). The
+    /// execution of a RELEASE statement, the associated I-O status is set" (§1985:VII.3.8.4 GR10). The
     /// consumer is <c>SortBinder</c>'s RELEASE binding (<c>BoundRelease.RangeFailsStatement</c>).</summary>
     ReleaseOutsideRecordRangeRaisesException = 55,
     /// <summary>§2002:F.2 item 67 — "Data-names referenced in a data description entry need not be qualified when they are
@@ -582,8 +582,8 @@ public enum DialectBehavior
     /// <summary>§2023:15.32.3 RV1/RV2 — FUNCTION EXCEPTION-STATEMENT returns "63 spaces" or "a 63-character alphanumeric
     /// character-string that is the name of the statement". §2002:15.27.2 RV1/RV2 and §2014:15.29.2 RV1/RV2 say 31 for both
     /// ("the returned value is 31 spaces", "a 31-character alphanumeric character-string"), so at <c>--std 2002</c> and
-    /// <c>--std 2014</c> FUNCTION LENGTH (FUNCTION EXCEPTION-STATEMENT) is 31 and from 2023 it is 63 (kb/Work PB5698, PB5717;
-    /// VCR row 7.117). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c> (which passes the width) and
+    /// <c>--std 2014</c> FUNCTION LENGTH (FUNCTION EXCEPTION-STATEMENT) is 31 and from 2023 it is 63
+    /// (VCR row 7.117). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c> (which passes the width) and
     /// <c>EcFunctions.StatementLength</c>.</summary>
     ExceptionStatementIs63Characters = 61,
     /// <summary>§2002:14.8.13.3 GR2 (and §2014:14.9.13.3 GR2) — "If an EXIT statement is executed within the range of a declarative
@@ -593,14 +593,14 @@ public enum DialectBehavior
     /// states no such rule — GR3 imports only GOBACK's GR3 and GR4, not GR6 — so from 2023 the condition is never set
     /// (docs/conformance/3/D-GLOBAL-EXIT.md). Both editions are QUOTED. The consumer is <c>StatementRaiseDeclarations.NodeKindRaises</c>, which
     /// declares the raise only while this behaviour is inactive, so <c>CallEmitter.EmitExitProgram</c> and <c>EmitGoback</c>
-    /// write the check only at 2002 and 2014 (kb/Work PB5715; VCR row 7.118).</summary>
+    /// write the check only at 2002 and 2014 (VCR row 7.118).</summary>
     FlowGlobalExitIsNeverSet = 62,
     /// <summary>§2014:13.18.40.3 GR12 — a floating-point numeric-edited PICTURE's exponent "shall be '+9', '+99', '+999', '+9999',
     /// or '+9(n)' where n = 1, 2, 3, or 4", and its significand carries 1 through 36 digit positions (§2014:13.18.40.2 SR12;
     /// §2023:13.18.40.3 SR15, GR13 b). COBOL-2002 allows "'+9', '+99', '+999', or '+9(n)' where n = 1, 2, or 3"
     /// (§2002:13.16.38.3 GR12) and 1 through 31 digit positions for any numeric-edited item, counted over the significand and the
     /// exponent together (§2002:13.16.38.2 SR6; character-string-1 is both, §2002:13.16.38.3 GR12b), so at
-    /// <c>--std 2002</c> <c>PIC +9.9E+9999</c> and <c>PIC +9(32)E+99</c> are refused (kb/Work PB5712; VCR row 7.119). Both editions
+    /// <c>--std 2002</c> <c>PIC +9.9E+9999</c> and <c>PIC +9(32)E+99</c> are refused (VCR row 7.119). Both editions
     /// are QUOTED. The consumer is <c>PictureAnalyzer.AnalyzeFloatEdited</c>; the implementor's own widest intermediate
     /// (<c>SendingValueTemp.WidestFloatEditedPic</c>) is analyzed at the newest edition and is not the program's PICTURE.</summary>
     FloatEditedPictureWideBounds = 63,
@@ -609,7 +609,7 @@ public enum DialectBehavior
     /// unit", so SR28 confines that symbol, whose literal-7 is alphanumeric, to a numeric-edited item with usage display
     /// (§2023:12.3.7.3 SR25 and SR28 the same). COBOL-2002 has no such rule: its SR24 asks only a literal-7 that is written
     /// (§2002:12.2.6.2 SR24), so at <c>--std 2002</c> the default '$' is the COBOL currency sign and a national numeric-edited item
-    /// may use it (§2002:13.16.38.3 GR2; kb/Work PB5614; VCR row 7.120). Both editions are QUOTED. The consumer is
+    /// may use it (§2002:13.16.38.3 GR2; VCR row 7.120). Both editions are QUOTED. The consumer is
     /// <c>ConfigurationSlice.FinalizeCurrencySigns</c>.</summary>
     ImpliedDollarCurrencyClause = 64,
     /// <summary>§2014:14.9.4.2 SR14 — "If identifier-1 references a restricted program-pointer, the signature of the
@@ -618,7 +618,7 @@ public enum DialectBehavior
     /// prototype decides, "If the NESTED phrase is not specified, program-prototype-name-1, or the program prototype specified
     /// in the definition of identifier-1 if it is defined as a restricted program-pointer, is used to determine the
     /// characteristics of the called program" (§2002:14.8.4.3 GR7), so at <c>--std 2002</c> <c>CALL PA AS PRB</c> compiles
-    /// whatever the two signatures are (kb/Work PB5714; VCR row 7.121). Both editions are QUOTED. The consumer is
+    /// whatever the two signatures are (VCR row 7.121). Both editions are QUOTED. The consumer is
     /// <c>CallBinder.Identifier1Screen</c>.</summary>
     CallRestrictedPointerSignatureSame = 65,
     /// <summary>§2014:14.9.4.2 SR11 (FORMATS 1 AND 2) — "Identifier-2 and identifier-3 shall not be described with the ANY
@@ -626,7 +626,7 @@ public enum DialectBehavior
     /// (§2023:14.9.4.3 SR11 and SR18 the same), so from 2014 a program-prototype CALL's BY REFERENCE argument and its
     /// RETURNING item may be ANY LENGTH. COBOL-2002 states the rule once, under ALL FORMATS: "Identifier-2, identifier-3, and
     /// identifier-4 shall not be described with the ANY LENGTH clause" (§2002:14.8.4.2 SR10), so at <c>--std 2002</c> every
-    /// USING operand and the RETURNING item of every format is refused (kb/Work PB5611; VCR row 7.122). Both editions are
+    /// USING operand and the RETURNING item of every format is refused (VCR row 7.122). Both editions are
     /// QUOTED. The consumer is <c>CallBinder.ScreenCallOperand</c>.</summary>
     CallAnyLengthOperandRuleByFormat = 66,
     /// <summary>§2002:14.8.29.3 GR18c.2 (and §2014:14.9.29.3 GR19c.2) — for a file position indicator "established by a prior OPEN or
@@ -635,34 +635,34 @@ public enum DialectBehavior
     /// relative file whose lowest record is above RRN 1 is at end, status '10', for a READ PREVIOUS that follows the OPEN (a START
     /// names an existing record, so its READ PREVIOUS still returns that record). §2023:14.9.30.4 GR21 relative rule b) is
     /// direction-blind — "the first existing record that is selected is made available, regardless of whether NEXT or PREVIOUS is
-    /// specified" — so from 2023 PREVIOUS after OPEN returns the lowest record (kb/Work PB5742, the relative twin of
+    /// specified" — so from 2023 PREVIOUS after OPEN returns the lowest record (the relative twin of
     /// <see cref="IndexedReadPreviousAfterOpenAtEnd"/>; VCR row 7.123). Both editions are QUOTED. The consumer is
     /// <c>RelativeConnector.SelectSequentialSlot</c>.</summary>
     RelativeReadPreviousAfterOpenComparesFpi = 67,
     /// <summary>§2014:13.10.2 SR3 — "All subscripts of data-name-1 and data-name-2 shall be literals" (§2023:13.10.3 SR3 the same), the
     /// operand of a constant entry's LENGTH OF / BYTE-LENGTH OF phrase. COBOL-2002's constant entry has no such rule: its SR3 says
     /// only "Data-name-1 and data-name-2 may be qualified" (§2002:13.9.2 SR3), so at <c>--std 2002</c> the subscripts are ordinary ones
-    /// (§2002:8.4.1.2.2) and a data-name or an arithmetic expression may be written (kb/Work PB5709; VCR row 7.124). Both editions are
+    /// (§2002:8.4.1.2.2) and a data-name or an arithmetic expression may be written (VCR row 7.124). Both editions are
     /// QUOTED. The consumer is <c>ConstantLengthOperand.BindConstantLength</c>.</summary>
     ConstantLengthSubscriptsAreLiterals = 68,
     /// <summary>§2014:8.4.2.11.2 SR5 — "If identifier-1 references a strongly-typed group item, identifier-1 shall be defined with a
     /// TYPE clause referencing a type declaration described with the STRONG phrase" (§2002:8.4.2.11.2 SR4 the same), so below 2023
     /// the ADDRESS OF a group that is merely subordinate to a strong record and carries no TYPE clause of its own is refused
-    /// (kb/Work PB5705; VCR row 7.125). §2023:8.4.3.11.3 has no such rule: its GR2 (§2023:8.4.3.11.4) types the group by position.
+    /// (VCR row 7.125). §2023:8.4.3.11.3 has no such rule: its GR2 (§2023:8.4.3.11.4) types the group by position.
     /// Both editions are QUOTED. The consumer is <c>AddressOfOperandScreen.Admit</c>.</summary>
     AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause = 69,
     /// <summary>§2023:7.3.25.3 SR3 — "No exception-name-1 and file-name-1 combination shall be specified more than once in a TURN
     /// directive", so from 2023 a name may be written again with another file-name (<c>&gt;&gt;TURN EC-I-O F1 EC-I-O F2 CHECKING ON</c>).
     /// §2014:7.3.20.2 SR3 and §2002:7.2.19.2 SR3 key on the name alone — "No exception-name shall be specified more than once in one
     /// TURN directive" — and their SR4 keeps "No file-name shall be specified more than once for one exception condition", so below
-    /// 2023 that directive is refused (kb/Work PB5725; VCR row 7.126). Both editions are QUOTED. The consumer is
+    /// 2023 that directive is refused (VCR row 7.126). Both editions are QUOTED. The consumer is
     /// <c>TurnDirectiveProcessor.ParseTurn</c>.</summary>
     TurnDirectiveRepeatsOnlyNameFileCombination = 70,
     /// <summary>§2023:10.6.2 SR4c — "The only clauses that may be specified in the SPECIAL-NAMES paragraph are the ALPHABET clause, the
     /// CURRENCY clause, the DECIMAL-POINT clause, the LOCALE clause, and the SYMBOLIC-CHARACTERS clause" of a program, function or
     /// method prototype. §2014:10.6.2 SR4c and §2002:10.5.2 SR5c list only "the LOCALE clause, the CURRENCY clause, and the
     /// DECIMAL-POINT clause", so at <c>--std 2002</c> and <c>--std 2014</c> an ALPHABET or SYMBOLIC CHARACTERS clause in a prototype is
-    /// refused COBOL2272 (kb/Work PB5706; VCR row 7.127). Both editions are QUOTED. The consumer is
+    /// refused COBOL2272 (VCR row 7.127). Both editions are QUOTED. The consumer is
     /// <c>PrototypeUnitRules.AdmittedInPrototype</c>.</summary>
     PrototypeSpecialNamesAdmitAlphabetAndSymbolic = 71,
     /// <summary>§2014:12.3.6.2 SR26 — "Literal-8 shall be an alphanumeric or national literal consisting of a single character"
@@ -670,7 +670,7 @@ public enum DialectBehavior
     /// symbol the same string (§2014:12.3.6.2 SR21; §2023:12.3.7.3 SR21 "unless they specify identical currency strings").
     /// COBOL-2002 asks more of the PICTURE SYMBOL literal: "Literal-8 shall be an alphanumeric literal consisting of a single
     /// character. It shall not be a figurative constant. No two occurrences of literal-8 may be the same value" (§2002:12.2.6.2
-    /// SR22), so at <c>--std 2002</c> a national literal-8 and a repeated literal-8 are refused (kb/Work PB5707; VCR row 7.128).
+    /// SR22), so at <c>--std 2002</c> a national literal-8 and a repeated literal-8 are refused (VCR row 7.128).
     /// Both editions are QUOTED. The consumers are <c>SpecialNamesBinder.CurrencyOperandOf</c> and
     /// <c>SpecialNamesBinder.SwitchBindCurrency</c>.</summary>
     CurrencyPictureSymbolLiteralAlphanumericAndUnique = 72,
@@ -679,7 +679,7 @@ public enum DialectBehavior
     /// §2002:11.5.2 at SR5, and "Parameter-name-1 is the name given to the formal parameter" (§2002:11.2.3 GR5, §2002:11.5.3 GR3), so
     /// at <c>--std 2002</c> <c>USING P P</c> names two formal parameters P and is accepted; what 2002 refuses is a REFERENCE to P,
     /// which identifies neither formal uniquely (§2002:8.4.1), and every occurrence an expansion replaces is such a reference
-    /// (kb/Work PB5753; VCR row 7.129). Both editions are QUOTED. The consumer is <c>OoExpansion.Expand</c>.</summary>
+    /// (VCR row 7.129). Both editions are QUOTED. The consumer is <c>OoExpansion.Expand</c>.</summary>
     ParameterNameAppearsOnceInUsingClause = 73,
     /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
     /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
@@ -710,7 +710,7 @@ public enum DialectBehavior
     /// locale-collated key) or the fatal I-O status of an implicit OPEN, READ, WRITE or CLOSE is the verb's to dispose of: the
     /// declarative runs, the statement is terminated and the run unit continues. §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no such
     /// item: "If execution of the declarative completes normally the execution of the run unit is terminated abnormally", and with
-    /// no applicable declarative the general fatal procedure applies as for every other statement (kb/Work PB5612; VCR row 7.133).
+    /// no applicable declarative the general fatal procedure applies as for every other statement (VCR row 7.133).
     /// Both editions are QUOTED. The consumers are <c>EcEmitter.VerbDisposes</c> (the SORT/MERGE guard) and
     /// <c>SortEmitter.EmitTransferUse</c> (the implicit transfers).</summary>
     SortMergeStatementDisposesItsFatalConditions = 77,
@@ -739,7 +739,7 @@ public enum DialectBehavior
     /// such a value an invalid subscript: "otherwise the execution of the SET statement is unsuccessful and the content of the
     /// receiving operand is unchanged" (§2002:14.8.35.3 GR2a.1; GR3b for UP / DOWN BY), the EC-BOUND-SUBSCRIPT condition of
     /// §2002:8.4.1.2.3 GR2. At <c>--std 2002</c> with checking for that condition enabled the SET raises it and leaves the index
-    /// unchanged (kb/Work PB5674; VCR row 7.136); with checking not enabled the 2002 outcome is implementor-defined and the value
+    /// unchanged (VCR row 7.136); with checking not enabled the 2002 outcome is implementor-defined and the value
     /// is stored (D-SET-INDEX-UNCHECKED). The consumer is <c>SetEmitter</c>, which emits <c>SetIndexTableRange.WithinTable</c> /
     /// <c>AugmentWithinTable</c> only while this is not active.</summary>
     SetIndexOutsideTableStored = 80,
@@ -751,18 +751,18 @@ public enum DialectBehavior
     /// (§2002:9.1.12.9 GR1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
     /// the program's I-O status is the runtime's condition with those four reported as COBOL-85 reports them, '71' by its
     /// documented 9x, '99', '62' by '98', '06' by the record length conflict '04' and '09' by '00' (<c>IoStatus2002.Report</c>;
-    /// kb/Work PB5900; VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
+    /// VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
     /// <c>FileConnector.ProgramStatus</c>.</summary>
     IoStatusValuesOutside2002List = 81,
     /// <summary>ISO/IEC 1989:2002 §2002:14.8.24.3 GR4b — the NUMBER a fill whose characters are digits sends to a numeric or
     /// numeric-edited receiver of a MOVE (a digit-only <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE a PROGRAM COLLATING
     /// SEQUENCE makes a digit). From 2002 "the number of digits is the same as the number of digits in the receiving operand",
     /// both sides of the decimal point counted for a noninteger receiver, so <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.21
-    /// (kb/Work PB426, PB5351; a figurative constant is an unsigned integer of that many digits, kb/Work PB5677). COBOL-85
+    /// (a figurative constant is an unsigned integer of that many digits). COBOL-85
     /// repeats the string "until the size of the resultant string is greater than or equal to the number of character positions
     /// in the associated data item" (§1985:IV.4.2.2.2.3), a SIGN SEPARATE position and every position of an edited picture
     /// included, and moves it "as if the sending operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4b),
-    /// so the same MOVE holds 121.00 (kb/Work PB5176; VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
+    /// so the same MOVE holds 121.00 (VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
     /// all is the bind-time <c>MoveKind.FillNumber</c>; the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
     /// which renders that number.</summary>
     FillNumberSpansReceiverDigits = 82,
@@ -773,7 +773,7 @@ public enum DialectBehavior
     /// normally". COBOL-85 has neither sentence: §1985:XI.4.1.4 GR11 performs the implicit functions "such that any associated
     /// USE AFTER EXCEPTION/ERROR procedures are executed" and terminates nothing; an invalid key condition leaves the as-if
     /// WRITE "unsuccessful and the file is not affected" (§1985:IX.1.3.5), so the MERGE goes on writing the merged records
-    /// (GR11b) and closes the file (GR11c). Below 2002 the two cells continue (kb/Work PB6755; VCR row 7.139;
+    /// (GR11b) and closes the file (GR11c). Below 2002 the two cells continue (VCR row 7.139;
     /// D-SORT-IMPLICIT-TRANSFERS (e)). Both editions are QUOTED. The consumer is <c>SortEmitter.RuleFor</c>.</summary>
     MergeTerminatesOnUnhandledNonfatalTransfer = 83,
     /// <summary>§2023:13.18.35.4 GR5a — "If in addition the NEXT PAGE phrase is present and the report group is a report footing, the
@@ -786,7 +786,7 @@ public enum DialectBehavior
     /// the report is currently positioned" when none is on it. So at <c>--std 85</c> a footing whose current page holds no report
     /// group (a summary report that presented nothing, §1985:XIII.4.3.4 GR1, or every group SUPPRESSed) is presented on that page
     /// with no page advance, and PAGE-COUNTER is unchanged (§1985:XIII.3.5.5 GR5); a report heading, page heading, body group or
-    /// page footing already on the page still sends it to a new one (kb/Work PB6778; VCR row 7.140). Both editions are QUOTED.
+    /// page footing already on the page still sends it to a new one (VCR row 7.140). Both editions are QUOTED.
     /// The consumer is <c>ReportGroupPresentation.PresentHeadingFooting</c>.</summary>
     ReportFootingNextPageAlwaysAdvances = 84,
     /// <summary>§2014:15.64.2 AR1 — the exponent of a NUMVAL-F argument: "n is one, two, three, or four digits representing the
@@ -795,8 +795,8 @@ public enum DialectBehavior
     /// for that mode of arithmetic, the returned value is the position of the first digit of the exponent". §2002:15.56.2 AR1 says
     /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
     /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
-    /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION (kb/Work PB5719;
-    /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION
+    /// (VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
     /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
     NumvalFExponentRules = 85,
     /// <summary>§2014:15.39.3 RV1 — "When argument-1 is a floating-point numeric-edited item, the data description entry with which
@@ -816,7 +816,7 @@ public enum DialectBehavior
     /// determined by the sum of the number of bytes in all fixed length elementary items"; §2014 and §2023:13.18.43.4 GR3 the same)
     /// and leaves the 1985 sentence to the informative annex (§2002:E.1.1.4.1), so from 2002 §2002:14.8.33.3 GR16 counts the
     /// description's size and a shorter description is refused '44'. The Format 1 rule and the REWRITE size test
-    /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; kb/Work PB6966; VCR row 7.143).
+    /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; VCR row 7.143).
     /// The consumer is <c>WriteEmitter.RewriteLengthArg</c>.</summary>
     FixedFileRewriteCountsFileRecordSize = 87,
 }

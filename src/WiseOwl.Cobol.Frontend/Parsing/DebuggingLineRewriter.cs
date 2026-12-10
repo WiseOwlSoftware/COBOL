@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A FIXED-FORM DEBUGGING LINE BECOMES SOURCE OR COMMENT (kb/Work PB1705, owner decision R56).
+/// ⛔ THE ONE PLACE A FIXED-FORM DEBUGGING LINE BECOMES SOURCE OR COMMENT (owner decision R56).
 /// <para>The COBOL-85 debug module compiles an indicator-<c>D</c> line only when the program's SOURCE-COMPUTER paragraph
 /// says <c>WITH DEBUGGING MODE</c>; otherwise it is a comment line. The reference-format stage that reads the
 /// indicator runs before any clause is bound — and before the clause is even in the text it has read — so it cannot
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para><b>Per source unit.</b> ISO §2023:12.3.5.4 GR1: "All clauses of the SOURCE-COMPUTER paragraph apply to the source
 /// unit in which they are explicitly or implicitly specified and to any source unit contained within that source
 /// unit" (<c>cite.py --check 12.3.5.4</c>), so a debugging line is source when its own unit — or a unit that contains
-/// it (kb/Work PB1088, the binder's <c>ConfigurationStep</c> twin of this rule) — declares the mode. A unit is the
+/// it (the binder's <c>ConfigurationStep</c> twin of this rule) — declares the mode. A unit is the
 /// run of tokens from its <c>PROGRAM-ID</c>/<c>FUNCTION-ID</c>/<c>CLASS-ID</c>/<c>INTERFACE-ID</c>/<c>METHOD-ID</c>
 /// paragraph header to its <c>END PROGRAM/FUNCTION/CLASS/INTERFACE/METHOD</c> header, nesting as the source nests.
 /// The clause itself is read from the tokens of the unit's SOURCE-COMPUTER paragraph, never from a debugging line
@@ -51,8 +51,7 @@ public static class DebuggingLineRewriter
     /// <c>WITH DEBUGGING MODE</c> clause. Byte-identical (no token touched) when the text holds no debugging line.
     /// Must run before every other rewriter and every reader of the token list, and after
     /// <see cref="CommonTokenStream.Fill"/>.
-    /// <para>Returns what this pass read of THIS stream, built fresh per call (<see cref="DebuggingLineReading"/>, kb/Work
-    /// PB6243), so a caller that lexes again replaces one reading with the next and no marker of a discarded lex survives.</para></summary>
+    /// <para>Returns what this pass read of THIS stream, built fresh per call (<see cref="DebuggingLineReading"/>), so a caller that lexes again replaces one reading with the next and no marker of a discarded lex survives.</para></summary>
     public static DebuggingLineReading Rewrite(CommonTokenStream tokenStream, bool debuggingSectionsAreComments = false)
     {
         tokenStream.Fill();
@@ -209,7 +208,7 @@ public static class DebuggingLineRewriter
 
     /// <summary>Whether the SOURCE-COMPUTER paragraph whose header word is <paramref name="visible"/>[<paramref name="at"/>]
     /// holds <c>DEBUGGING MODE</c> (the <c>WITH</c> is optional in the clause, and the clause follows the computer-name or,
-    /// from 2002, stands without one — §2002:12.2.4.1; kb/Work PB830, PB5609). The paragraph ends at its period; the empty form
+    /// from 2002, stands without one — §2002:12.2.4.1). The paragraph ends at its period; the empty form
     /// <c>SOURCE-COMPUTER. OBJECT-COMPUTER. …</c> (§2023:12.3.5.3 SR1 lets the second period go) ends at the next paragraph's
     /// header word.</summary>
     private static bool DeclaresMode(IList<IToken> tokens, List<int> visible, int at)
@@ -355,7 +354,7 @@ public static class DebuggingLineRewriter
     }
 }
 
-/// <summary>⛔ WHAT ONE DEBUGGING-LINE PASS READ OF ONE TOKEN STREAM (<see cref="DebuggingLineRewriter.Rewrite"/>; kb/Work PB6243),
+/// <summary>⛔ WHAT ONE DEBUGGING-LINE PASS READ OF ONE TOKEN STREAM (<see cref="DebuggingLineRewriter.Rewrite"/>),
 /// one immutable value built fresh per call, so each lex attempt's reading replaces the last and no caller clears a collector.
 /// <para><paramref name="FirstSourceRegionLine"/>: the first debugging line INSIDE A PICTURE OR SUBSCRIPT REGION that is source —
 /// the lexer skipped its text, so the caller must blank its carrier and lex again
@@ -365,8 +364,8 @@ public static class DebuggingLineRewriter
 /// lines the caller may still have to diagnose, because a source line is not a comment line and the logical conversion passed it
 /// over as one. They are THIS stream's — the final one's are complete apart from the region lines the caller blanked on the way.</para>
 /// <para><paramref name="MisplacedLines"/>: the lines that stand where no debugging line may (§1985:VI.7.3), in source order.</para>
-/// <para><paramref name="CommentLines"/>: the line of the text (the lexer's, 1-based) of every line this pass makes comment (kb/Work
-/// PB5588): each hidden debugging line, and each line of a hidden debugging section, "compiled as if they were comment lines"
+/// <para><paramref name="CommentLines"/>: the line of the text (the lexer's, 1-based) of every line this pass makes comment:
+/// each hidden debugging line, and each line of a hidden debugging section, "compiled as if they were comment lines"
 /// (§1985:VI.4.3.4 GR5, §1985:XV.2.1.3 GR2). The lexer skips a floating comment, so no token says what a comment line held; a
 /// reader of the TEXT that must not judge a comment line (the COBOL-85 gate of <c>*&gt;</c>, <c>SurvivingFloatingComments</c>)
 /// asks this set, the one place that decides it.</para>

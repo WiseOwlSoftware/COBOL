@@ -28,7 +28,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// The REPORT SECTION's binder (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15 report group
-/// description; docs/REPORT_WRITER_DESIGN.md §3; kb/Work PB2357, step 7 of the <see cref="DataBinder"/> extract): binds each RD
+/// description; docs/REPORT_WRITER_DESIGN.md §3): binds each RD
 /// entry into a <see cref="ReportModel"/> (<see cref="BindReportSection"/>), resolves the names those entries use once the data
 /// division is built (<see cref="ResolveReports"/>), makes a container's GLOBAL reports visible
 /// (<see cref="InheritContainerReports"/>) and answers the report-item refusal every other section's name lookup asks
@@ -200,7 +200,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // §2023:13.18.39.4 GR2a — integer-1 is the page limit, and "If integer-1 is not specified, the report
                 // consists of a single page of indefinite length": a PAGE clause that gives only integer-2 (the page
                 // width, GR2b) leaves the report UNPAGED. GR5 — "If integer-2 is omitted, a value of 999 is assumed
-                // for the page width": ReportModel.PageWidth already holds that default (none at COBOL-85, kb/Work PB6024).
+                // for the page width": ReportModel.PageWidth already holds that default (none at COBOL-85).
                 // Every integer of the clause is a literal position, so an integer constant-name stands there
                 // (§2023:13.10.3 SR2) — read through the ONE reader; a refused constant reads as 1, the
                 // recovery value no range rule below trips on (the compile has already failed).
@@ -262,7 +262,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (!footing) model.Footing = lastDetail ? model.LastDetail : model.PageLimit;   // GR3e
     }
 
-    /// <summary>⛔ THE PAGE CLAUSE'S INTEGER RULES (ISO §2023:13.18.39.3 SR5, SR6; kb/Work PB1270), asked of the WRITTEN
+    /// <summary>⛔ THE PAGE CLAUSE'S INTEGER RULES (ISO §2023:13.18.39.3 SR5, SR6), asked of the WRITTEN
     /// integers before the §2023:13.18.39.4 GR3 defaults exist — a default is the programmer's integer copied, so asking
     /// after it would report one fault twice, and SR6 says "wherever specified".
     /// <list type="bullet">
@@ -321,8 +321,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// <summary>ISO §2023:13.18.39.3 SR5 — "Integer-1 shall not exceed 9999."</summary>
     private const int MaxPageLimit = 9999;
 
-    /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>; kb/Work
-    /// PB1129). literal-1 is screened here (SR1 — "Literal-1 shall be an alphanumeric literal": a numeric, national or
+    /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>).
+    /// literal-1 is screened here (SR1 — "Literal-1 shall be an alphanumeric literal": a numeric, national or
     /// boolean literal are not one; a figurative constant is the string it stands for, <see cref="CodeFigurativeCharacters"/>) and decoded through the ONE literal readers
     /// (<see cref="SpecialNamesBinder.OperandLiteralClass"/> / <see cref="SpecialNamesBinder.LiteralCharsOf"/> — a §2023:8.8.3.3 concatenation folds, a
     /// hexadecimal format decodes). identifier-1 is kept as the WRITTEN reference, exactly as the SOURCE clause's
@@ -330,7 +330,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// rules (<see cref="ResolveReportCode"/>) and its value is bound in the procedure phase. A constant-name written
     /// where identifier-1 could stand is literal-1: it "may be used anywhere that a format specifies a literal of the
     /// class and category of constant-name-1" (ISO §2023:13.10.3 SR2), "as if literal-1 … were written" (§2023:13.10.4 GR1), so
-    /// it takes SR1's screen and the literal's characters (kb/Work PB780; it was refused as an unresolved identifier-1).
+    /// it takes SR1's screen and the literal's characters.
     /// Returns null for an operand that was refused, so no code is emitted for it.</summary>
     private ReportCodeModel? BindCodeClause(Core.ReportCodeClauseContext cc, ReportModel model)
     {
@@ -535,8 +535,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         code.Item = LookupQualified(codeOperand, where, out bool ambiguous);
         if (code.Item is not { } item)
         {
-            // A report entry's data-name is declared, and §2023:13.15.3 SR7 bars this clause from naming it (kb/Work PB4226's
-            // sibling): the one report-item refusal, under the report section's own rule, not "does not resolve".
+            // A report entry's data-name is declared, and §2023:13.15.3 SR7 bars this clause from naming it:
+            // the one report-item refusal, under the report section's own rule, not "does not resolve".
             if (!ambiguous
                 && !ReportEntryReferenceRefused(default, $"{where} '{code.Written}'", codeOperand.Name, codeOperand.Qualifiers, inReportSection: true))
                 Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{code.Written}', which does not resolve "
@@ -617,7 +617,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var runs = ReportEntryRuns(rd);
         ScreenReportDescriptionHasGroup(entries, model);
         // The flat screens read the level hierarchy of the WRITTEN entries, so each runs over one run between constant
-        // entries: a constant ends the report group before it (kb/Work PB1954, see ReportEntryRuns), and an entry
+        // entries: a constant ends the report group before it (see ReportEntryRuns), and an entry
         // after it is subordinate to nothing before it.
         foreach (var (start, end, _) in runs)
         {
@@ -689,8 +689,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ THE VARYING CLAUSE'S SYNTAX RULES, asked ONCE per WRITTEN entry over the flat entry array (kb/Work
-    /// PB1306) — the <see cref="ScreenReportLineNesting"/> shape, so a §2023:13.18.38 subtree replay cannot multiply them.
+    /// <summary>⛔ THE VARYING CLAUSE'S SYNTAX RULES, asked ONCE per WRITTEN entry over the flat entry array — the <see cref="ScreenReportLineNesting"/> shape, so a §2023:13.18.38 subtree replay cannot multiply them.
     /// <list type="bullet">
     /// <item>§2023:13.18.64.3 SR1 — "The entry containing the VARYING clause shall also contain an OCCURS clause or, if the
     /// VARYING clause appears in a report group description entry, a multiple LINE or multiple COLUMN clause."</item>
@@ -763,9 +762,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     }
 
     /// <summary>⛔ THE REPORT SECTION'S ENTRIES IN SOURCE ORDER (ISO §2023:13.8.2: <c>{ constant-entry |
-    /// report-group-description-entry } …</c>; kb/Work PB1226). A constant entry binds into the compile-time
+    /// report-group-description-entry } …</c>). A constant entry binds into the compile-time
     /// constant table at the point it stands, unless a reference bound it earlier on demand (a reference may precede
-    /// the entry it names, kb/Work PB1231, <c>SymbolTable.Identify</c>); the report group entries between two constants bind as
+    /// the entry it names, <c>SymbolTable.Identify</c>); the report group entries between two constants bind as
     /// one run (<see cref="ReportEntryRuns"/>) through <see cref="BindReportEntries"/>, which takes an index range for
     /// exactly this. A constant is a level-01 entry (§2023:13.10.2), so it ends the group before it: the entries after it
     /// have no 01 entry to belong to, and the builder's group is dropped so
@@ -804,7 +803,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     + "— a counter block was not filled by its entry's occurrences (kb/Work PB1271)");
     }
 
-    /// <summary>⛔ THE NEXT GROUP CLAUSE (ISO §2023:13.18.37; kb/Work PB957), bound once per RD after every group is
+    /// <summary>⛔ THE NEXT GROUP CLAUSE (ISO §2023:13.18.37), bound once per RD after every group is
     /// complete — its syntax rules read the group's TYPE (which may follow the clause in the entry) and, for SR6a,
     /// SR6c and SR7, the group's lines. The binding is the runtime's own
     /// <see cref="WiseOwl.Cobol.Runtime.IO.ReportNextGroup"/>; the engine applies it after the group's last line is
@@ -939,7 +938,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ THE CENSUS OF A REPORT'S GROUPS (ISO §2023:13.18.57.3 SR13–SR15; kb/Work PB1299), asked once every CH/CF
+    /// <summary>⛔ THE CENSUS OF A REPORT'S GROUPS (ISO §2023:13.18.57.3 SR13–SR15), asked once every CH/CF
     /// has its control level (<see cref="ControlLevelOf"/>, SR10/SR11):
     /// <list type="bullet">
     /// <item>SR13 — "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
@@ -984,7 +983,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e); kb/Work PB1222, PB1270), asked once
+    /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e)), asked once
     /// the group is complete and the page regions are known:
     /// <list type="bullet">
     /// <item>a) "If any two or more absolute lines are defined using line numbers that are not in increasing numerical
@@ -1065,7 +1064,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // heading before it), FOOTING + integer-2 (a page footing, a report footing with no page footing before
             // it) — the seeds MinimumLastLine walks. A page heading after a report heading, a report footing after a page
             // footing, start LOWER (the previous group's final LINE-COUNTER plus integer-2); at COBOL-85 the description
-            // fixes that preceding group, so the walk starts from it (Cobol85FinalLineCounter, kb/Work PB1003); from
+            // fixes that preceding group, so the walk starts from it (Cobol85FinalLineCounter); from
             // COBOL-2002 PRESENT WHEN makes it conditional and the walk starts from the region. So each of the two
             // questions is answered on every page the group is printed on:
             //   - its LAST line against the lower limit — GR2 d) "any report heading (when not on a page by itself) or
@@ -1159,7 +1158,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ THE LINE CLAUSE'S OPERAND RULES (ISO §2023:13.18.35.3 SR3, SR5, SR7, SR8; kb/Work PB1001 + PB1002),
+    /// <summary>⛔ THE LINE CLAUSE'S OPERAND RULES (ISO §2023:13.18.35.3 SR3, SR5, SR7, SR8),
     /// screened ONCE per WRITTEN clause over the flat entry array — the <see cref="ScreenReportLineNesting"/>
     /// shape, so a §2023:13.18.38 Format 3 subtree replay cannot report one clause once per repetition. They read the
     /// RD's page model (bound before the groups — <c>BindReportDescriptionClauses</c>) and the group's TYPE, which
@@ -1248,7 +1247,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ THE MULTIPLE COLUMN CLAUSE'S RULES (ISO §2023:13.18.14.3 SR10; kb/Work PB1222), screened ONCE per WRITTEN
+    /// <summary>⛔ THE MULTIPLE COLUMN CLAUSE'S RULES (ISO §2023:13.18.14.3 SR10), screened ONCE per WRITTEN
     /// clause over the flat entry array — the <see cref="ScreenReportLineClauses"/> shape, and the COLUMN arm of the
     /// two-arm rule whose LINE arm (§2023:13.18.35.3 SR10 c)/d)) <see cref="MultipleLineOperands"/> already screens. "If more
     /// than one integer-1 or integer-2 operand is specified the clause is referred to as a multiple COLUMN clause and
@@ -1378,9 +1377,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 if (c.blankWhenZeroClause() is not null) written |= ReportEntryClause.BlankWhenZero;
             }
             // SR5 — "The TYPE clause may be specified only in a level 1 entry and shall be specified in every level 1
-            // entry." Both halves are properties of the WRITTEN entry. The binder used to honour a TYPE clause at any
-            // level (retyping the enclosing group) and to make a TYPE-less level 1 entry a detail group by default.
-            //
+            // entry." Both halves are properties of the WRITTEN entry. A TYPE clause below level 1 and a TYPE-less level 1
+            // entry are each refused below.
             if (level == 1 && !type)
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a level 1 entry with no TYPE clause; "
                     + $"the TYPE clause shall be specified in every level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2 Format 1", "§2023:13.15.3 SR5")})");
@@ -1438,7 +1436,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // SOURCE, SUM and VALUE are the ONE brace of the entry format, at every edition (§2023:13.15.2; §1985:XIII.3.9.2),
                 // and "The VALUE clause must not conflict with other clauses in the data description of the item"
                 // (§1985:XIII.3.22.4 GR1): the entry takes one operand list, and a second clause was dropped in silence.
-                //
                 if (ReportEntryClauseTable.AlternativesWritten(written) is var several and not ReportEntryClause.None)
                     Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes {ReportEntryClauseTable.Words(several)}; "
                         + "the SOURCE, SUM and VALUE clauses are alternatives of one another, and an entry takes one of them "
@@ -1477,8 +1474,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // §1985:XIII.3.9.3 SR11 Table 1 lists the COLUMN cells of its GROUP INDICATE rows (3 to 5) as permitted, not required,
                 // and permits a combination only; §1985:XIII.3.13.3 SR1 then asks the entry to "define a printable item", which §1985:III.2
                 // defines as an elementary report entry that contains a COLUMN NUMBER clause, a PICTURE clause and a SOURCE, SUM or VALUE
-                // clause: a program meets every syntax rule, so COBOL-85 refuses the entry with no COLUMN clause as 2002 and later do
-                // (kb/Work PB5806, which reverses the GROUP INDICATE half of kb/Work PB5243). The SOURCE-or-VALUE half is Table 1's,
+                // clause: a program meets every syntax rule, so COBOL-85 refuses the entry with no COLUMN clause as 2002 and later do. The SOURCE-or-VALUE half is Table 1's,
                 // asked above, so it is the 2002 and later rule's alone here.
                 if (elementary && !column) faults.Add("has no COLUMN clause");
                 if (elementary && DialectBehaviors.IsActive(DialectBehavior.ReportEntryClauseRules, Edition.DialectLevel) && !source && !value) faults.Add("has neither a SOURCE nor a VALUE clause");
@@ -1493,8 +1489,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
     }
 
-    /// <summary>⛔ §1985:XIII.3.9.3 SR11 Table 1, asked of one ELEMENTARY entry of format 3 at COBOL-85 (<see cref="ReportEntryClauseTable"/>;
-    /// kb/Work PB5243): the entry's clauses must be the cells of one row. An entry that writes none of the format 3 clauses is
+    /// <summary>⛔ §1985:XIII.3.9.3 SR11 Table 1, asked of one ELEMENTARY entry of format 3 at COBOL-85 (<see cref="ReportEntryClauseTable"/>): the entry's clauses must be the cells of one row. An entry that writes none of the format 3 clauses is
     /// format 2, whose rules <see cref="ScreenReportEntryFormats"/> asks; an entry that writes more than one of SOURCE, SUM and VALUE
     /// is refused once as that, not again as a table row it cannot match.</summary>
     private void ScreenReportEntryClauseTable(string where, ReportEntryClause written, bool formatThree)
@@ -1509,7 +1504,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 + "(§1985:XIII.3.9.3 SR11)");
     }
 
-    /// <summary>⛔ THE 1985 REPORT GROUP ENTRY FORMATS (§1985:XIII.3.9.2, §1985:XIII.3.9.3 SR4, SR6, SR8; kb/Work PB5079),
+    /// <summary>⛔ THE 1985 REPORT GROUP ENTRY FORMATS (§1985:XIII.3.9.2, §1985:XIII.3.9.3 SR4, SR6, SR8),
     /// asked of one entry below level 01 at COBOL-85, where the entry is of format 2 (<c>level-number [data-name-1] [LINE NUMBER
     /// …] [USAGE …]</c>) or format 3 (<c>PICTURE</c> in every row of its Table 1, SR11). An entry with no PICTURE clause and none of
     /// the clauses only format 3 prints is format 2.
@@ -1525,8 +1520,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// <item>SR3 — "In format 2 the level-number may be any integer from 02 to 48 inclusive. In format 3 the level-number may
     /// be any integer from 02 to 49 inclusive.", with SR4a — "The first entry that describes a report group must be a format 1
     /// entry": a level 01 entry is format 1, which prints none of the clauses only format 3 has (PICTURE, SIGN, JUSTIFIED,
-    /// BLANK WHEN ZERO, COLUMN, SOURCE, VALUE, SUM, GROUP INDICATE), and a level 49 entry is format 3, so it has a PICTURE
-    /// (kb/Work PB5316: `01 DL TYPE DETAIL LINE PLUS 1 COLUMN 1 PIC S99 … SOURCE WS-A` compiled and printed).</item>
+    /// BLANK WHEN ZERO, COLUMN, SOURCE, VALUE, SUM, GROUP INDICATE), and a level 49 entry is format 3, so it has a PICTURE.</item>
     /// </list>
     /// COBOL-2002 and later have one entry format, whose rules the screens above already ask.</summary>
     private void ScreenReportEntryFormats(Core.ReportGroupEntryContext[] entries, int self, int level, string where,
@@ -1543,7 +1537,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // JUSTIFIED and BLANK WHEN ZERO are clauses of the Nucleus (§1985:XIII.3.9.4 GR2 makes the Report Writer's the same), each
         // "only at the elementary item level" (§1985:VI.5.6.3 SR1) and "only for an elementary item" (§1985:VI.5.4.3 SR1), and
         // the group formats (format 1 and format 2, §1985:XIII.3.9.2) do not print them: a group entry below level 01 that writes
-        // one is refused here (kb/Work PB5850; the 2002 and later screen refuses it as §2023:13.15.3 SR15's missing COLUMN clause).
+        // one is refused here (the 2002 and later screen refuses it as §2023:13.15.3 SR15's missing COLUMN clause).
         if (level > 1 && !elementary
             && (written & (ReportEntryClause.Justified | ReportEntryClause.BlankWhenZero)) is var groupClauses and not ReportEntryClause.None)
             Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a group entry and writes "
@@ -1629,8 +1623,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         /// <summary>The entry scope stack: one frame per entry on the current level path. It carries the
         /// PRESENT WHEN condition (§2023:13.18.41.4 GR2b) AND the frame entry's REPETITION COUNT (§2023:13.15.4 GR3), so
         /// §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 can read "the repeating entry, and any number of successive
-        /// repeating entries at higher levels" off the stack instead of a hand-maintained special case
-        ///.</summary>
+        /// repeating entries at higher levels" off the stack instead of a hand-maintained special case.</summary>
         /// <para>The frame also carries the entry's EFFECTIVE usage (ISO §2023:13.18.60.4 GR1 — "If the USAGE
         /// clause is specified or implied at a group level, it applies only to each elementary item in the
         /// group"), so a printable item inherits the usage written on a group entry above it instead of the
@@ -1739,10 +1732,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // of two rules each screened at the one place it belongs, not a third rule to write down here.
             // Pinned by conformance-suite/cases/13.18.63-VALUE/pb558-condition-name-in-report-section, all four editions.
             //
-            // The finding this replaced WAS real when it was measured: the walk dropped an 88 entry in silence,
-            // and a later `IF condition-name` compiled and then aborted at RUN time. PB485 (14d0b9d93,
-            // 2026-09-05) gave the level-number a domain on both its axes and closed it — measured again here
-            // before writing this, not assumed.
+            // Without that domain the walk would drop an 88 entry in silence, and a later
+            // `IF condition-name` would compile and then abort at RUN time.
             // The entry's SUBTREE: itself plus every following entry of a higher level number (§2023:13.15 — the
             // level-number hierarchy). It is what a repeating entry replays.
             int subtreeEnd = i + 1;
@@ -2115,9 +2106,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             string? entryName = ge.dataName().NameOrNull();
             // ⛔ A level-01 entry that repeats (the multiple LINE clause, the only vehicle a level-01 entry may carry:
             // §2023:13.18.38.3 SR1a refuses its OCCURS) is still ONE report group — one name, one TYPE, one set of lines
-            // — whose report lines the replay multiplies (§2023:13.18.35.4 GR9; kb/Work PB4109). Only the FIRST repetition
-            // opens the group, so a GENERATE names exactly one group (a replay used to add one per operand, and
-            // ReportGroupResolution then found the name twice in one RD: a false COBOL1920).
+            // — whose report lines the replay multiplies (§2023:13.18.35.4 GR9). Only the FIRST repetition
+            // opens the group, so a GENERATE names exactly one group (a replay that added one per operand would make
+            // ReportGroupResolution find the name twice in one RD: a false COBOL1920).
             bool opensGroup = level == 1 && ordinal == 0;
             if (opensGroup)
             {
@@ -2138,8 +2129,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
             // The clauses that DESCRIBE the entry's item — PICTURE, USAGE (its own, and the one §2023:13.18.60.4 GR1 hands
             // down from an enclosing entry), SIGN, JUSTIFIED, BLANK WHEN ZERO and the VALUE literals — decoded once per
-            // entry by the reader a constant's length phrase also asks (DataBinder.ReportItemDescription.cs, kb/Work
-            // PB1941). The rest of the entry's clauses are the walk's, captured below (clauses may appear in any order
+            // entry by the reader a constant's length phrase also asks (DataBinder.ReportItemDescription.cs). The rest of the entry's clauses are the walk's, captured below (clauses may appear in any order
             // within the entry — RW104A).
             var described = _d.DescribeReportItem(at);
             string? picText = described.PicText, usageText = described.UsageText;
@@ -2149,7 +2139,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             var valueRaws = new List<string>(described.ValueRaws);
             int valueOpsWritten = 0;
             List<EditingPhraseSpec>? reportEditing = described.Editing;   // PICTURE EDITING phrases (§2023:13.18.40.2)
-            LocaleEditSpec? reportLocale = described.Locale;   // PICTURE format 2 — the LOCALE phrase (PB113 / PB64 T6)
+            LocaleEditSpec? reportLocale = described.Locale;   // PICTURE format 2 — the LOCALE phrase
             SignSpec? ownSign = described.OwnSign;
             bool justified = described.Justified, blankWhenZero = described.BlankWhenZero, groupIndicate = false;
             // A repetition VEHICLE that was REFUSED (an OCCURS clause a §2023:13.18.38.3 syntax rule rejected):
@@ -2225,7 +2215,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         // §2023:13.18.14.3 SR6 — "Neither integer-1 nor integer-2 shall exceed the page width": the
                         // absolute column and the relative offset are both written integers, so the rule is
                         // decidable here against ReportModel.PageWidth (the PAGE clause's integer-2, else GR5's 999). A
-                        // COBOL-85 report has no page width, and its COLUMN NUMBER clause no bound (§1985:XIII.3.11.3; PB6024).
+                        // COBOL-85 report has no page width, and its COLUMN NUMBER clause no bound (§1985:XIII.3.11.3).
                         if (model.PageWidth is { } pageWidth && column > pageWidth)
                             Edition.Error(DiagnosticCatalog.ReportColumnBeyondPageWidth, $"RD '{model.Name}' entry "
                                 + $"'{entryName ?? "FILLER"}': the COLUMN clause's {(relative ? "relative offset" : "column")} "
@@ -2257,7 +2247,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     groupIndicate = true;
                 else if (clause.reportPresentWhenClause() is { } pw)
                     // condition-1 is any condition (§2023:13.18.41.2 Format 1), a function-identifier included: its
-                    // activation runs at each evaluation (ReportWriterBinder.BindReportGroupClauses, kb/Work PB4517).
+                    // activation runs at each evaluation (ReportWriterBinder.BindReportGroupClauses).
                     ownCond = pw.condition();
                 else if (clause.reportVaryingClause() is not null)
                 {
@@ -2404,15 +2394,15 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     // No report line has been opened in this group, so no entry above this one has a LINE clause
                     // and ScreenReportEntryClausePresence has refused the COLUMN entry (§2023:13.15.3 SR9) — said once,
                     // at the written entry, never here per replay. (The converse is not what this test means: a
-                    // line opened by an EARLIER entry says nothing about this entry's ancestry, kb/Work PB1224.)
+                    // line opened by an EARLIER entry says nothing about this entry's ancestry.)
                     chain.Add((level, ownCond, EntryRepetitions(columns, ownOccurs), entryName));
                     return;
                 }
                 // ⛔ NO OPERAND, NO PRINTABLE ITEM. An entry with a COLUMN clause and no SOURCE,
                 // VALUE or SUM operand is either an ISO §2023:13.15.3 SR10 violation ScreenReportEntryClausePresence
-                // already refused, or one whose written operands were each refused at their own clause. A
-                // figurative SPACE sender used to be FABRICATED here in place of the missing operand — the
-                // compiler inventing source the programmer did not write — which printed `000` under PIC 999.
+                // already refused, or one whose written operands were each refused at their own clause. No
+                // figurative SPACE sender is FABRICATED here in place of the missing operand: that would be the
+                // compiler inventing source the programmer did not write, and it would print `000` under PIC 999.
                 if (sumClause is null && sourceOps.Count == 0 && valueRaws.Count == 0)
                 {
                     chain.Add((level, ownCond, EntryRepetitions(columns, ownOccurs), entryName));
@@ -2449,7 +2439,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     ScreenReportUsage(pic.Usage, model.Name, entryName, picText is null ? null : $"PICTURE {picText}");
                 // §2023:13.18.52.3 SR1's report bullet — "a numeric report group description entry whose picture
                 // character-string contains the symbol 'S'" — and SR2, through the ONE elementary-subject test the
-                // data description entry reads (kb/Work PB537: this arm had no screen at all).
+                // data description entry reads.
                 if (ownSign is not null
                     && ClauseSubjectRules.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
                         reportGroup: true) is { } signDefect)
@@ -2462,8 +2452,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // those that are described under the general format for a data description entry and shall obey the
                 // syntax rules and general rules defined for each clause." The SUBJECT rules of the last two (what the
                 // elementary item they are written on may BE: §2023:13.18.8.3 SR1/SR2, §2023:13.18.32.3 SR3) are the data
-                // division's CheckClauseSubjects, and these are its predicates, not a second copy of them (kb/Work
-                // PB507, PB1288). The clause is cleared on a violation, as the data division clears it, so nothing
+                // division's CheckClauseSubjects, and these are its predicates, not a second copy of them. The clause is cleared on a violation, as the data division clears it, so nothing
                 // downstream applies it to an item it may not describe.
                 if (blankWhenZero && ClauseSubjectRules.BlankWhenZeroViolation(pic, Edition.Edition) is { } bwzFault)
                 {
@@ -2485,8 +2474,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // report entry's VALUE operands never pass through the data-division literal funnel (they are
                 // collected by ExtractValueOperandList and stored as FieldValueSource), so
                 // `10 COLUMN 1 PIC ZZ9.99 VALUE 10.` compiled clean at --std 85 and PRINTED the 2023 edited image
-                // ` 10.00`, while `01 X PIC ZZ9.99 VALUE 10.` was refused there (kb/Work PB921, the third arm).
-                // ⛔ AND IT IS NOT THE ONLY ALL-FORMATS RULE THE REPORT ARM SKIPPED (kb/Work PB586's sibling sweep):
+                // ` 10.00`, while `01 X PIC ZZ9.99 VALUE 10.` was refused there.
+                // ⛔ AND IT IS NOT THE ONLY ALL-FORMATS RULE THE REPORT ARM SKIPPED:
                 // §2023:13.18.63.3 SRs 1-9 open "ALL FORMATS", so SR2's range ("all literals in the VALUE clause shall
                 // be numeric and shall be permissible values within the range indicated by the PICTURE clause"),
                 // SR3's sign and SR4/SR5's class bind a format-4 literal exactly as a format-1 one. MEASURED
@@ -2539,8 +2528,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 // THE OPERAND LIST (§2023:13.18.63.2 format 4 / §2023:13.18.53.2 — both clauses write `{ operand } …`).
                 // The entry has exactly ONE of the three: they are the alternatives of one brace (§2023:13.15.2;
                 // §1985:XIII.3.9.2), and ScreenReportEntryClausePresence refuses an entry that writes two — so no arm
-                // below chooses between clauses (kb/Work PB5243; there used to be an order, SUM, SOURCE, VALUE, that
-                // dropped the other clauses' operands). There is no fourth arm: §2023:13.15.3 SR10 forbids the
+                // below chooses between clauses.
+                // There is no fourth arm: §2023:13.15.3 SR10 forbids the
                 // operand-less entry, and the guard above returns before one reaches here.
                 // A multiple COLUMN SUM entry supplies one counter PER printable item, paired with
                 // its repetition by the same SourceAt reader a multi-operand SOURCE uses.
@@ -2644,7 +2633,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// relative line reproduces exactly that against LINE-COUNTER. That is also the whole of a multiple LINE
     /// clause's §2023:13.18.35.4 GR9 equivalence, whose "unequal vertical intervals" are its several operands.</para>
     /// </summary>
-    /// <para>THE NEXT PAGE PHRASE (ISO §2023:13.18.35.2 Format 1; kb/Work PB1001) is a FLAG on the group's first line,
+    /// <para>THE NEXT PAGE PHRASE (ISO §2023:13.18.35.2 Format 1) is a FLAG on the group's first line,
     /// never a kind: <c>integer-1 ON NEXT PAGE</c> is an absolute line and the bare <c>ON NEXT PAGE</c> operand a
     /// relative one, so every placement rule below and in the engine stays the phrase-less rule, and the phrase
     /// adds exactly what §2023:13.18.35.4 GR4a ("no page fit test takes place and the page fit is declared
@@ -2829,7 +2818,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// arithmetic-expression, each operand shall be enclosed in parentheses." ENFORCED, not assumed from the
     /// grammar's shape: operands are separated by nothing but a space, so without the parentheses the standard's
     /// own general format would not say where one operand ends. EVERY operand takes them, including the bare
-    /// identifiers. (kb/Work PB852.)</summary>
+    /// identifiers.</summary>
     private void ScreenSourceOperandParens(Core.ReportValueOperandContext[] ops, string where)
     {
         if (ops.Length <= 1) return;
@@ -2843,9 +2832,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 + $"shall be enclosed in parentheses (ISO §2023:13.18.53.3 SR7); '{WrittenSource.Of(o)}' is not.");
     }
 
-    /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND (kb/Work PB852 × PB883 × PB1316): the bare
+    /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND: the bare
     /// <c>dataReference</c> an operand IS when it is written as identifier-1 / data-name-1 — else null, meaning
-    /// arithmetic-expression-1. <see cref="SoleOperand.DataRef"/> is the SYNTACTIC walk (kb/Work PB6673: the one sole-operand
+    /// arithmetic-expression-1. <see cref="SoleOperand.DataRef"/> is the SYNTACTIC walk (the one sole-operand
     /// descent, so SOURCE and SUM class a form exactly as every other sole-operand rule does); this adds the one semantic fact
     /// the syntax cannot say: a bare word that names a CONSTANT is no identifier. §2023:13.10.3 SR2 lets a constant-name
     /// "be used anywhere that a format specifies a literal of the class and category of constant-name-1", the
@@ -2871,7 +2860,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// `{ identifier-1 | arithmetic-expression-1 } …`). identifier-1 is §2023:13.18.53.4 GR1's implicit MOVE sender; an
     /// arithmetic-expression-1 operand, an identifier under the clause's ROUNDED phrase (SR5) and a constant-name
     /// are <see cref="FieldComputeSource"/>, GR2's implicit COMPUTE. BOTH arms keep the operand as its parse tree
-    /// and bind it in the PROCEDURE phase through the ONE host binder (the kb/Work PB482 argument: a subscript may
+    /// and bind it in the PROCEDURE phase through the ONE host binder (a subscript may
     /// be an index-name or an expression and has no value at data bind), so every shape an operand can take — a
     /// subscript, a reference-modification, a counter of this or another report, a sum counter of the current
     /// report, a VARYING counter in scope — is bound by the machinery that already knows it.</summary>
@@ -2887,8 +2876,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// <summary>⛔ ISO §2023:13.18.54.4 GR1 — the sum counter's digit count, "derived from the corresponding number of
     /// digits, excluding insertion editing characters, in the PICTURE clause of the entry containing the SUM
     /// clause". It is the counter's CAPACITY: an addition past it is the GR3 size error, and a set size error
-    /// indicator prints the item as spaces (GR4), so an undercount is a wrong answer on every report (kb/Work
-    /// PB1296). The count is per category, over the categories §2023:13.18.54.3 SR2 admits (a receiving operand of a
+    /// indicator prints the item as spaces (GR4), so an undercount is a wrong answer on every report. The count is per category, over the categories §2023:13.18.54.3 SR2 admits (a receiving operand of a
     /// numeric MOVE):
     /// <list type="bullet">
     /// <item>numeric — the '9' positions (<see cref="PicInfo.Digits"/>, the digits the item stores);</item>
@@ -2902,8 +2890,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// indicator existed). At COBOL-85 that count is capped: §1985:XIII.3.19.4 GR1 c. gives the alphanumeric and
     /// alphanumeric edited counter "the size of that data item, excluding any editing characters, or 18 characters,
     /// whichever is smaller", so an X(20) entry has an 18-digit counter that the GR4 MOVE left-justifies in its 20
-    /// positions. The 2002 text dropped the cap (§2002:13.16.52.3 GR1 reads every category's digits the 2023 way;
-    /// kb/Work PB5247).</item>
+    /// positions. The 2002 text dropped the cap (§2002:13.16.52.3 GR1 reads every category's digits the 2023 way).</item>
     /// </list></summary>
     private static int SumCounterDigits(PicInfo pic, int year) => pic.Category switch
     {
@@ -3012,7 +2999,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         model.EntryFamilies.Add(family);
         // §2023:13.18.54.4 GR5 — a data-name immediately after the level number names THE COUNTER. Publish it into
         // the source element's name space so GR12's permission to read or alter it can be exercised; the entry
-        // keeps its own counter whether or not another entry spells its name the same way (GR1, kb/Work PB882).
+        // keeps its own counter whether or not another entry spells its name the same way (GR1).
         if (entryName is not null)
         {
             _d.Symbols.Reports.DeclareSumCounter(entryName, model, family);
@@ -3110,8 +3097,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>The UNPRINTABLE item an elementary entry with a PICTURE and no COLUMN clause describes (ISO §2023:13.18.53.4 GR3,
     /// "defines an unprintable item"): what its data-name names (<see cref="ReportModel.ItemOf"/>) and the category
-    /// §2023:13.18.54.3 SR4's "numeric data item" asks of data-name-1 when no printable item was analysed for it (kb/Work
-    /// PB1294). The analysis is the printable item's own, so an entry's PICTURE is judged by one analyzer; it is run ONLY for
+    /// §2023:13.18.54.3 SR4's "numeric data item" asks of data-name-1 when no printable item was analysed for it. The analysis is the printable item's own, so an entry's PICTURE is judged by one analyzer; it is run ONLY for
     /// the unprintable entry, whose printable twin does not exist, so no diagnostic is raised twice. The item is composed into
     /// no line and emitted nowhere: it is a description, with no uid and no native name.</summary>
     private DataItem UnprintableItem(Core.ReportGroupEntryContext ge, int level, string? entryName, string picText, string? usageText,
@@ -3164,7 +3150,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// whole clause is referred to as a SUM clause even though the SUM keyword may appear more than once" — and
     /// §2023:13.18.54.4 GR1 establishes ONE counter per ENTRY, so the groups are terms of a single counter and each
     /// keeps its OWN UPON list (GR7c2 attaches the phrase to its group). The clause's one RESET phrase and one
-    /// rounded-phrase follow the groups (§2023:13.18.54.2; kb/Work PB1295), and the grammar says so.</para></summary>
+    /// rounded-phrase follow the groups (§2023:13.18.54.2), and the grammar says so.</para></summary>
     private ReportSumModel BindSumClause(Core.ReportSumClauseContext clause, ReportSumFamily family,
         int id, string? entryName, ReportGroupModel group, ReportModel model, bool hasColumn)
     {
@@ -3190,7 +3176,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         }
         // §2023:13.18.54.2 — the rounded-phrase sits OUTSIDE the repeated SUM … UPON group (PDF p487 rendered), so the
         // clause has at most one. It governs §2023:13.18.54.4 GR4's delivery of the counter to the printable item, which
-        // is why SR3 requires the COLUMN clause that defines that item (kb/Work PB852's sibling sweep).
+        // is why SR3 requires the COLUMN clause that defines that item.
         if (clause.roundedPhrase() is { } rnd)
         {
             if (!hasColumn && Edition.Edition.SumRoundedRequiresColumn)
@@ -3404,8 +3390,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                              && RefModBinder.RefModExclusion(ctl.Item, Edition.Edition) is { } why)
                         Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted, $"RD '{model.Name}': CONTROL operand '{op}': reference "
                             + $"modification of {why} is not permitted ({EditionInfo.Designated(RefModBinder.RefModIdentifierRule(Edition.Edition))})");
-                    // The literal BOUNDS are screened by the same one screen the procedure division uses (kb/Work
-                    // PB1707 part 1): a CONTROL operand's positions are integer literals by SR4 and no statement
+                    // The literal BOUNDS are screened by the same one screen the procedure division uses:
+                    // a CONTROL operand's positions are integer literals by SR4 and no statement
                     // exists here for an EC-BOUND-REF-MOD checking directive to govern, so a violation is the
                     // error. A zero length is not judged (REF-MOD-ZERO-LENGTH is a per-line directive this data
                     // clause cannot be folded against); the run-time test still owns it.
@@ -3560,10 +3546,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // §2023:13.18.12.4 GR2 — the CODE characters "are not included in the descriptions of the lines in the report,
             // but are included in the logical record size": the record is the code PLUS the line. The record's size is
             // the maximum the RECORD clause establishes (§2023:14.9.30.4 GR6) in ANY of its three formats (§2023:13.18.43.4 GR6
-            // integer-1, GR7 integer-3, GR18 integer-5; kb/Work PB2519), the one reading FileModel.RecordClause gives
+            // integer-1, GR7 integer-3, GR18 integer-5), the one reading FileModel.RecordClause gives
             // every consumer.
             // A column past it is cut from the record (the Annex A.1 159) latitude, docs/CONFORMANCE.md DOC-A.1-159) —
-            // the occupancy GR4 reads is NOT cut with it (ReportLineImage), kb/Work PB1934.
+            // the occupancy GR4 reads is NOT cut with it (ReportLineImage).
             // The record holds the CODE characters first (§1985:XIII.3.6.4 GR1, §2023:13.18.12.4 GR1), so a record shorter than
             // the code cannot hold it: refused (COBOL7441), never written longer than the record. A record
             // exactly the code's size leaves the line no column: the record is the code alone.
@@ -3598,7 +3584,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     private const string ColumnOverlapRule =
         "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR8a)";
 
-    /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8; kb/Work PB1222), asked
+    /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The
     /// walk is the NOMINAL one (<see cref="NominalPlacements"/>), so a rule is judged on what the entries as
     /// written place, never on one presentation's presence pattern:
@@ -3722,7 +3708,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         addend.Rejected = true;   // cleared only by the one success path at the end
         // ⛔ AN ARITHMETIC-EXPRESSION ADDEND TAKES SR6, NOT SR4/SR5 (ISO §2023:13.18.54.3 SR6 — "If the addend is
         // arithmetic-expression-1, any identifiers it contains may reference entries in any section of the data
-        // division other than the report section"; kb/Work PB883). There is no base name to look up: the whole
+        // division other than the report section"). There is no base name to look up: the whole
         // tree binds through the ONE expression binder in the procedure phase, and the only DATA-phase question
         // is SR6's — does any identifier in it name a report-section item?
         if (addend.IsExpression)
@@ -3734,7 +3720,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     + "is arithmetic-expression-1, any identifiers it contains may reference entries in any "
                     + "section of the data division OTHER THAN the report section (ISO "
                     // COBOL-85's SUM addend is identifier-1 alone (§1985:XIII.3.19.2): an arithmetic-expression addend is a 2002 form
-                    // (report-sum-forms-2002, gated at 85), so its rule says so the edition gate's way (kb/Work PB4950 review R1-1).
+                    // (report-sum-forms-2002, gated at 85), so its rule says so the edition gate's way.
                     + "§2023:13.18.54.3 SR6" + NotInCobol85("an arithmetic-expression addend of the SUM clause") + ").");
                 return;
             }
@@ -3766,14 +3752,14 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (sumAmbiguous) return;
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.Name}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
-                // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter; kb/Work PB6010).
+                // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).
                 + $"to a data item outside the report section ({Edition.Edition.Cite("§1985:XIII.3.19.3 SR1", "ISO §2023:13.18.54.3 SR5")})");
             return;
         }
         // SR5's category half. A group item and every non-numeric category fail it — the addend is added into
         // the counter by §2023:13.18.54.4 GR3's ADD, which has no meaning for a non-numeric sending operand.
         // A USAGE INDEX item is class INDEX, never numeric (§2023:8.5.2.1 Table 2), but its storage PicInfo carries category
-        // Numeric — the R27/PB640 trap the INSPECT tally counter had.
+        // Numeric, so the usage is tested as well.
         if (item.Pic is not { Category: PicCategory.Numeric, Usage: not Usage.Index })
         {
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.Name}': SUM addend '{addend.Written}' is "
@@ -3799,7 +3785,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     private readonly Dictionary<Core.ReportValueOperandContext, ReportEntryFamily?> _rolledAddendEntries =
         new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>⛔ SR4's DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4; kb/Work PB1294). The addend names an entry
+    /// <summary>⛔ SR4's DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4). The addend names an entry
     /// of the report section whose VALUE §2023:13.18.54.4 GR6 adds: the sum counter of an entry that contains a SUM clause,
     /// else "the operand of the SOURCE or VALUE clause". Resolved once per written addend against every entry of every
     /// report description of the source element (a report-name qualifier picks the description, SR4 g)), then screened
@@ -3865,7 +3851,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         {
             // (A report GROUP, an entry with no SUM, SOURCE or VALUE clause and a name no entry carries are one answer
             // here: none is an elementary entry with a value, and telling them apart would search the groups by name
-            // outside the one funnel, `ReportGroupResolution` — kb/Work PB365.)
+            // outside the one funnel, `ReportGroupResolution`.)
             Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} names no entry of the report section that carries "
                 + "a value (a report group is not an elementary item, and an entry with no SUM, SOURCE or VALUE clause has "
                 + "nothing to add): " + Edition.Edition.Cite(
@@ -3921,8 +3907,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // §1985:XIII.3.19.3 SR1 — with no UPON phrase a sum counter addend "must be defined either in the same report
         // group that contains this SUM clause or in a report group which is at a lower level in the control hierarchy of
         // this report": a counter of ANOTHER report is in neither. SR4 g) ("there are no restrictions" for a different
-        // report description) is COBOL-2002's (§2002:13.16.52.2 SR3g), so below 2002 it is refused (kb/Work PB5253;
-        // DialectBehavior.SumDataNameRules, VCR row 7.89).
+        // report description) is COBOL-2002's (§2002:13.16.52.2 SR3g), so below 2002 it is refused (DialectBehavior.SumDataNameRules, VCR row 7.89).
         if (!DialectBehaviors.IsActive(DialectBehavior.SumDataNameRules, Edition.DialectLevel) && !ReferenceEquals(data.Report, target.Report))
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameGroups, $"{where} names the sum counter '{data.Name}' of report "
@@ -3956,8 +3941,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// with the lowest level of nesting. Levels superordinate to those corresponding levels may specify any number of
     /// repetitions." The rule is COBOL-2002's (§2002:13.16.52.2 SR3b); COBOL-85's SUM clause (§1985:XIII.3.19.3 SR1)
     /// has no repetition and admits a sum counter of the SUM entry's own group — the crossfoot of
-    /// §1985:XIII.3.19.4 GR9a — so below 2002 the same-group arm asks nothing of repetition (kb/Work PB5022, PB5048;
-    /// <see cref="DialectBehavior.SumDataNameRules"/>, VCR row 7.89).</summary>
+    /// §1985:XIII.3.19.4 GR9a — so below 2002 the same-group arm asks nothing of repetition (<see cref="DialectBehavior.SumDataNameRules"/>, VCR row 7.89).</summary>
     private string? RolledRepetitionFault(ReportEntryFamily data, ReportSumFamily target)
     {
         int d = data.Extents.Count, t = target.Extents.Count;
@@ -4076,7 +4060,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>A SUM term whose UPON phrase names a detail of ANOTHER report is evaluated by a GENERATE of that detail
     /// (§2023:13.18.54.4 GR7c.2), so the report that owns the detail records the term: its presentation evaluates the term's
-    /// operands (<see cref="ReportModel.UponTriggeredTerms"/>, kb/Work PB6349). Asked once every UPON operand of the term has resolved.</summary>
+    /// operands (<see cref="ReportModel.UponTriggeredTerms"/>). Asked once every UPON operand of the term has resolved.</summary>
     private static void RecordUponTriggers(ReportSumTerm term, ReportModel model)
     {
         foreach (var det in term.Upon)
@@ -4089,13 +4073,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// names). Token-level scan over each PRESENT WHEN condition the report WRITES — read off the written entries
     /// (<see cref="ReportModel.WrittenEntries"/>), the <see cref="ScreenReportEntryClausePresence"/> shape, because
     /// the rule is about the clause as written: a condition on an entry that produces no line, no printable field
-    /// and no counter (a body group with no LINE clause, say) is a PRESENT WHEN clause all the same (kb/Work
-    /// PB1289). The names it may not reference are those of EVERY report description of the source element
+    /// and no counter (a body group with no LINE clause, say) is a PRESENT WHEN clause all the same. The names it may not reference are those of EVERY report description of the source element
     /// ("other report section data item"), not this RD's alone.</summary>
     private void CheckConditionOperands(ReportModel model)
     {
         // Each condition refused here is recorded, so the procedure phase does not bind it a second time and word the
-        // same reference again under §2023:13.8.6.2.3, the other sections' rule (kb/Work PB4226's sibling: one verdict).
+        // same reference again under §2023:13.8.6.2.3, the other sections' rule (one verdict).
         var conds = new List<Core.ConditionContext>();
         foreach (var ge in model.WrittenEntries)
             foreach (var clause in ge.reportGroupBody().reportGroupClause())
@@ -4166,8 +4149,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// set is therefore "report-section-exclusive", never "every report-section name".</summary>
     private bool IsReportSectionOnlyName(string name) => _d.Symbols.Declared.IsReportSectionOnlyName(name);
 
-    /// <summary>⛔ THE ONE SECTION SCREEN OVER A REPORT VALUE CLAUSE'S ARITHMETIC-EXPRESSION OPERAND (kb/Work
-    /// PB852 × PB883). Both clauses constrain which items the identifiers INSIDE the expression may name, and
+    /// <summary>⛔ THE ONE SECTION SCREEN OVER A REPORT VALUE CLAUSE'S ARITHMETIC-EXPRESSION OPERAND. Both clauses constrain which items the identifiers INSIDE the expression may name, and
     /// they draw the line in different places — so one walk, one caller-supplied policy:
     /// <list type="bullet">
     /// <item>SUM, ISO §2023:13.18.54.3 SR6: "If the addend is arithmetic-expression-1, any identifiers it contains may
@@ -4331,7 +4313,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// report entry is a reference the standard forbids — and saying "not defined" about a name the report section
     /// declares is false and sends the reader hunting a declaration that is right there. Returns true having
     /// reported; false when the written reference names no report entry, or when it reaches several
-    /// <paramref name="dataItems"/> (kb/Work PB3767: §2023:8.4.2.2.3 SR1's ambiguity is then the verdict), leaving the caller's
+    /// <paramref name="dataItems"/> (§2023:8.4.2.2.3 SR1's ambiguity is then the verdict), leaving the caller's
     /// own verdict. ⛔ THE ORDER IS THE LOOKUP'S, NOT THIS METHOD'S: <c>SymbolTable.IdentifyDataName</c> leaves
     /// no data item that a NEARER report entry hides (<c>NameSet.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
     /// items an arm passes are already the ones that rank with the report entries, and several of them are the ambiguity
@@ -4340,7 +4322,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// nearest tier): none, or several when the caller found no unique one.</param>
     /// <param name="subject">The reference as the caller words it: <c>'PV OF DL'</c>, or <c>FILE STATUS 'PN'</c>.</param>
     /// <param name="inReportSection">The reference is an operand of a clause of the REPORT SECTION itself (an RD's
-    /// <c>OCCURS … DEPENDING ON</c>, kb/Work PB4226). §2023:13.8.6.2.3 bars only the OTHER sections and the procedure
+    /// <c>OCCURS … DEPENDING ON</c>). §2023:13.8.6.2.3 bars only the OTHER sections and the procedure
     /// division, so it is not the rule broken there; §2023:13.15.3 SR7 is, and a sum counter is admitted in the report section
     /// only where a rule names it (a SOURCE clause, §2023:13.18.53.3 SR4; a SUM clause, SR7 itself).</param>
     internal bool ReportEntryReferenceRefused(NameCandidates<DataItem> dataItems, string subject, string name,
@@ -4367,14 +4349,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             + "here may not name. "
             + (isSumCounter
                 ? sectionRule
-                // COBOL-85 has no section rule (SumCounterOperand85); its rule is the entry's, one per format (kb/Work PB5310,
-                // PB6026), and this entry defines no sum counter.
+                // COBOL-85 has no section rule (SumCounterOperand85); its rule is the entry's, one per format, and this entry defines no sum counter.
                 : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), sectionRule)));
         return true;
     }
 
-    /// <summary>The COBOL-85 rule a report group description entry's data-name is held to, by the entry's format (§1985:XIII.3.9.2;
-    /// kb/Work PB6026): §1985:XIII.3.9.3 SR5 for the level 1 entry, SR7 for a group entry below it, SR10d for an elementary entry.</summary>
+    /// <summary>The COBOL-85 rule a report group description entry's data-name is held to, by the entry's format (§1985:XIII.3.9.2): §1985:XIII.3.9.3 SR5 for the level 1 entry, SR7 for a group entry below it, SR10d for an elementary entry.</summary>
     private static string EntryDataNameRule1985(ReportEntryFormat? format) => format switch
     {
         ReportEntryFormat.ReportGroup =>
@@ -4449,7 +4429,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 + $"leftmost-position and length shall be integer literals ({EditionInfo.Designated(rule.In(Edition.Edition))}) — the prior control has the "
                 + "same data description as the slice (§2023:13.18.16.4 GR3), so its extent is fixed at compile time.");
         else if (sfx.BeyondHostLimit)
-            // kb/Work PB1579: the literals ARE integer literals (the rule above holds), but one lies beyond the host
+            // The literals ARE integer literals (the rule above holds), but one lies beyond the host
             // range, and the slice is laid out as the prior control's own description — the limit a written
             // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
             Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
@@ -4459,7 +4439,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     }
 
     /// <summary>⛔ THE ONE SHAPE SCREEN FOR A CONTROL OPERAND — the syntax rules over data-name-1, one arm per
-    /// rule (kb/Work PB177 arm C). Returns the diagnostic to raise and the clause of the message naming the rule
+    /// rule. Returns the diagnostic to raise and the clause of the message naming the rule
     /// violated, or null when the operand is legal. Each arm carries its OWN descriptor, so a rule from outside
     /// §2023:13.18.16.3 keeps its own citation instead of being folded into a clause list it does not belong to.
     /// <para>Every arm was MISSING and each was measured before it was written: SR3 and SR5 compiled and RAN
@@ -4470,8 +4450,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// items and dynamic-CAPACITY tables), so SR7 does not reach the ODO shape and SR5 exists precisely because
     /// it does not — two rules, two arms, and a screen written for only one of them would leave the other
     /// open.</para>
-    /// <para>⛔ THE SR3 ARM RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>
-    /// (kb/Work PB177 arm C follow-up). <see cref="DataItem.Occurs"/> is the FIXED physical capacity and is NULL
+    /// <para>⛔ THE SR3 ARM RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>.
+    /// <see cref="DataItem.Occurs"/> is the FIXED physical capacity and is NULL
     /// for a Format-4 dynamic-capacity table, so the first spelling missed BOTH dynamic shapes — the operand that
     /// IS the dynamic table and the operand subordinate to one — and SR7 structurally cannot cover the first of
     /// them (§2023:8.5.1.12.1 defines "variable-length group" over items SUBORDINATE to the group, so the table entry
@@ -4483,10 +4463,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // At COBOL-85 no rule names OCCURS here (the lineage records 2023's SR3 NEW, and §1985:XIII.3.7.3 SR1 is the report-section
         // ban plus "Data-name-1 may be qualified"): 1985 refuses the operand because a data-name in a general format may not be
         // subscripted unless the format permits it (§1985:III.2), and SR1 permits only qualification. So the 1985 arm is that
-        // composite, written by hand (kb/Work PB6678; it used to cite SR1 alone, which says nothing of OCCURS).
+        // composite, written by hand (SR1 alone says nothing of OCCURS).
         // "Subject to an OCCURS clause" is §2023:8.4.2.3.3 SR2's question under another name, so it is asked through
-        // THE one walk (DataItem.SubscriptLevels, outermost first — kb/Work PB877); the message names the
-        // INNERMOST level, which is the one the hand-written self→parent loop used to report.
+        // THE one walk (DataItem.SubscriptLevels, outermost first); the message names the
+        // INNERMOST level.
         if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"is subject to the OCCURS clause on '{innermost.CobolName ?? innermost.ClrName}': data-name-1 shall "
@@ -4506,8 +4486,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // specification in the environment or data division may specify the name of a data item as an explicit
         // reference in order to identify those data items that are to be referenced implicitly in procedure
         // division statements related to such specifications." The CONTROL clause is not on SR10's list. COBOL-85 has neither
-        // rule and provides for the control instead (§1985:XIII.3.7.4 GR3b; <see cref="EditionInfo.ControlOperandMayBeIndexDataItem"/>,
-        // kb/Work PB5774), so <paramref name="indexAdmitted"/> skips the arm there.
+        // rule and provides for the control instead (§1985:XIII.3.7.4 GR3b; <see cref="EditionInfo.ControlOperandMayBeIndexDataItem"/>),
+        // so <paramref name="indexAdmitted"/> skips the arm there.
         if (!indexAdmitted && item.Pic is { Usage: Usage.Index })
             return (DiagnosticCatalog.ReportControlOperandIndex,
                 "is an index data item: an index data item may be referenced explicitly only in a SEARCH or SET "

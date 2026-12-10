@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1705 (owner decision R56): a fixed-form debugging line reaches the lexer as
+/// Owner decision R56: a fixed-form debugging line reaches the lexer as
 /// <see cref="TextCarrier.DebugLine.Text"/> plus its program text, and <see cref="DebuggingLineRewriter"/>
 /// keeps its tokens (the line is SOURCE) or moves them to the <see cref="CobolLexer.ABSENT_DEBUG_LINE"/> channel (the line
 /// is a COMMENT) according to the program's SOURCE-COMPUTER … WITH DEBUGGING MODE clause. The scope of the clause is
@@ -58,7 +58,7 @@ public sealed class DebuggingLineRewriterTests
     {
         var tokens = Rewritten(["PROGRAM-ID. P.", "SOURCE-COMPUTER. IBM-PC.", D("DISPLAY NOCLAUSE."), "STOP RUN."]);
         AssertComment(tokens, "NOCLAUSE");
-        Assert.Equal(CobolLexer.ABSENT_DEBUG_LINE, tokens.Single(t => t.Type == CobolLexer.DEBUG_LINE).Channel);   // PB4412: a text-less debugging line is found absent by its marker
+        Assert.Equal(CobolLexer.ABSENT_DEBUG_LINE, tokens.Single(t => t.Type == CobolLexer.DEBUG_LINE).Channel);   // a text-less debugging line is found absent by its marker
         Assert.Contains(tokens, t => t.Text == "STOP" && t.Channel == TokenConstants.DefaultChannel);
     }
 
@@ -121,7 +121,7 @@ public sealed class DebuggingLineRewriterTests
         AssertComment(tokens, "SPILL");
     }
 
-    /// <summary>kb/Work PB1915: the rewriter finds a unit's boundaries and its SOURCE-COMPUTER clause by token TYPE, so it must
+    /// <summary>The rewriter finds a unit's boundaries and its SOURCE-COMPUTER clause by token TYPE, so it must
     /// see the words ISO §2023:7.3.10.4 made of them — a SUBSTITUTE literal-5 for SOURCE-COMPUTER is that paragraph header
     /// (GR4), and a unit headed by a synonym of PROGRAM-ID is a unit. The lexer applies the directive as it emits each token,
     /// so the filled stream the rewriter reads already carries the effective types.</summary>
@@ -145,7 +145,7 @@ public sealed class DebuggingLineRewriterTests
         AssertComment(tokens, "SECONDLINE");     // a separate unit names no clause
     }
 
-    /// <summary>kb/Work PB2490: the markers of the debugging lines the stream keeps as SOURCE are named to the caller, who
+    /// <summary>The markers of the debugging lines the stream keeps as SOURCE are named to the caller, who
     /// diagnoses the ones the logical conversion passed over as comments (a source line between the parts of a literal). The
     /// lines of a unit with no clause are comments, and a comment is named to no one.</summary>
     [Fact]
@@ -172,7 +172,7 @@ public sealed class DebuggingLineRewriterTests
     [InlineData("PROGRAM-ID. P.|SOURCE-COMPUTER. X.|OBJECT-COMPUTER. X.|{D}|DATA DIVISION.|{D}|PROCEDURE DIVISION.|{D}", 0)]
     [InlineData("PROGRAM-ID. P.|SOURCE-COMPUTER. X.|{D}|PROCEDURE DIVISION.|{D}", 1)]
     [InlineData("{D}|PROGRAM-ID. P.|OBJECT-COMPUTER. X.|{D}", 1)]
-    [InlineData("PROGRAM-ID. O.|OBJECT-COMPUTER. X.|PROCEDURE DIVISION.|PROGRAM-ID. I.|{D}|PROCEDURE DIVISION.|END PROGRAM I.|END PROGRAM O.", 0)]   // review R1-1: a contained program follows its container's OBJECT-COMPUTER
+    [InlineData("PROGRAM-ID. O.|OBJECT-COMPUTER. X.|PROCEDURE DIVISION.|PROGRAM-ID. I.|{D}|PROCEDURE DIVISION.|END PROGRAM I.|END PROGRAM O.", 0)]   // a contained program follows its container's OBJECT-COMPUTER
     [InlineData("PROGRAM-ID. O.|PROCEDURE DIVISION.|PROGRAM-ID. I.|OBJECT-COMPUTER. X.|{D}|END PROGRAM I.|END PROGRAM O.", 0)]
     public void Rewrite_NamesTheDebuggingLinesBeforeTheEndOfObjectComputer(string program, int expected)
     {
@@ -198,11 +198,11 @@ public sealed class DebuggingLineRewriterTests
         Assert.True(before.SequenceEqual(stream.GetTokens()), "no token object may be replaced when no line is carried");
     }
 
-    /// <summary>kb/Work PB2113: a subscript is no lexer region of its own any more (the SUBSCRIPT mode is gone), so a
+    /// <summary>A subscript is no lexer region of its own (there is no SUBSCRIPT mode), so a
     /// debugging line inside one is lexed like any other — the DEFAULT <see cref="CobolLexer.DEBUG_LINE"/> marker, its text
     /// as tokens behind it — and the rewriter decides it in place: SOURCE under the clause, the absent channel without it
-    /// (ISO §2023:12.3.5.4 GR1; kb/Work PB1705). Nothing is named for a second lex: that is the PICTURE region's need alone
-    /// (kb/Work PB1913, below).</summary>
+    /// (ISO §2023:12.3.5.4 GR1). Nothing is named for a second lex: that is the PICTURE region's need alone
+    /// (below).</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -220,8 +220,8 @@ public sealed class DebuggingLineRewriterTests
         Assert.Equal(clause ? TokenConstants.DefaultChannel : CobolLexer.ABSENT_DEBUG_LINE, plus.Channel);
     }
 
-    /// <summary>kb/Work PB5990: the lines a unit without the mode makes comment are returned, and only those, so the caller can read
-    /// them as source once more (§1985:VI.7.3, "with or without"); blanking their carriers makes a second lex find no marker.</summary>
+    /// <summary>The lines a unit without the mode makes comment are returned, and only those, so the caller can read
+    /// them as source (§1985:VI.7.3, "with or without"); blanking their carriers makes a second lex find no marker.</summary>
     [Fact]
     public void HiddenLines_AreTheLinesOfAUnitWithoutTheMode_AndBlankingTheirCarriersLeavesNoMarker()
     {
@@ -240,7 +240,7 @@ public sealed class DebuggingLineRewriterTests
         Assert.Equal(blanked, DebuggingLineRewriter.WithCarriersBlanked(blanked, hidden)); // a blank carrier is left as it stands
     }
 
-    /// <summary>kb/Work PB1913's second lex, over the one region that still needs it — an open PICTURE character-string:
+    /// <summary>The second lex, over the one region that still needs it — an open PICTURE character-string:
     /// blanking the carrier keeps every column and offset, and the second lex reads the line's text as the picture.</summary>
     [Fact]
     public void WithCarriersBlanked_MakesTheLineSourceAtTheSameColumns_AndTheSecondLexSeesNoMarker()
@@ -282,7 +282,7 @@ public sealed class DebuggingLineRewriterTests
     private static string[] DefaultChannelWords(List<IToken> tokens) =>
         [.. tokens.Where(t => t.Channel == TokenConstants.DefaultChannel && t.Type != TokenConstants.EOF).Select(t => t.Text)];
 
-    /// <summary>kb/Work PB5291, §1985:XV.2.1.3 GR2: without WITH DEBUGGING MODE a USE FOR DEBUGGING section is comment text, so its words
+    /// <summary>§1985:XV.2.1.3 GR2: without WITH DEBUGGING MODE a USE FOR DEBUGGING section is comment text, so its words
     /// leave the default channel whatever they are, and the DECLARATIVES portion that held only such sections leaves with them.</summary>
     [Fact]
     public void NoMode_ADebuggingSectionIsComment_AndSoIsAPortionHoldingNothingElse()
@@ -331,7 +331,7 @@ public sealed class DebuggingLineRewriterTests
         return [.. DebuggingLineRewriter.Rewrite(stream, debuggingSectionsAreComments: sections).CommentLines.Order()];
     }
 
-    /// <summary>kb/Work PB5588: the lines (of the text) the rewriter makes comment are what a reader of the text that skips comment
+    /// <summary>The lines (of the text) the rewriter makes comment are what a reader of the text that skips comment
     /// lines asks (§1985:XV.2.1.3 GR2, §1985:VI.4.3.4 GR5). The lexer skips a floating comment, so no token says it was there: a
     /// debugging line is one line, a debugging section runs from its header to the line before the next header or END DECLARATIVES,
     /// and a portion that holds only such sections is comment with its header and its END DECLARATIVES.</summary>

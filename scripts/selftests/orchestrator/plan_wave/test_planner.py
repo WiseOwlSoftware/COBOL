@@ -3076,7 +3076,7 @@ def case_169_block(expect):
 
 
 def case_169a_over_generated_clusters_only_a_shared_member_joins_or_holds(expect):
-    # THE PARTITION'S PROPERTY (kb/Work PB6985, the owner's rule of kb/Work PB6517): over clusters generated at random on
+    # THE PARTITION'S PROPERTY (the owner's rule that a shared file never holds work, only a shared member does): over clusters generated at random on
     # a few files, with members or claimed whole, at random group sizes, every note is placed once, or waits as the
     # OVERFLOW of a group whose claim shares a member with its own cluster's, or because it shares members with several
     # groups one implementer cannot hold together; no two placed groups share a member
@@ -3733,7 +3733,7 @@ def case_198_pb3528_reports_tied_on_wave_and_mtime_ar(expect):
 def case_199_pb3528_an_undecided_branch_this_wave_doe(expect):
     # ... and a branch no group of this wave finishes still holds a group that meets it on a member while its work is ACTIVE
     # (inflight.waits); one nobody is doing (a DECISION or BOUNCED branch, IDLE_STATES) holds nothing: a hold expires with
-    # its holder's activity (the tooling review of 2026-12-09, change 3)
+    # its holder's activity
     def planned(state):
         p2 = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
                      busy={"worktree dl-3 (worktree-dl-3)": running({F_BIND}, "worktree-dl-3", {F_BIND: ["Binder.Bind"]},
@@ -4404,7 +4404,7 @@ def _report_on(lead, branch, slug, status="DONE", answers=None):
 
 
 def case_238_pb6983_a_failed_note_is_planned_in_no_arm_until_examined(expect):
-    # The owner (2026-12-09): "one failure should be diagnosed before retrying". At the live count (1) every note with a
+    # The owner's rule: "one failure should be diagnosed before retrying". At the live count (1) every note with a
     # failed attempt waits, whichever arm would plan it: PB3's finisher (a SPLIT), PB10's cluster (two reports), PB4's half
     # note (a half landing on a gone branch), PB12 as a RIDER of PB5's group, and PB13's finisher unit, whose branch also
     # carries PB14 (no report names PB14: it waits with the unit). PB1's branch awaiting landing is untouched.
@@ -4481,7 +4481,7 @@ def case_239_pb6983_an_examination_readmits_and_the_next_failure_stops_it_again(
 
 
 def case_240_pb6983_a_never_started_dispatch_is_no_failed_attempt(expect):
-    # The orphan answer (progress.answer_orphans, kb/Work PB5097) writes a NOT STARTED report for a queued dispatch whose
+    # The orphan answer (progress.answer_orphans) writes a NOT STARTED report for a queued dispatch whose
     # runner died before it began: no worktree, branch or work. It attempted nothing, so its notes go straight back to the
     # planner, never to the examination hold. The report is the writer's own, read by the reader every planner uses.
     import progress   # noqa: PLC0415

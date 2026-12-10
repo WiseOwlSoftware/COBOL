@@ -180,12 +180,12 @@ internal sealed partial class ControlFlowBinder
         // §2023:14.9.28.4 GR12: "Item identification for identifier-2, identifier-5, index-name-1, or index-name-3 is done each
         // time the content of the data item referenced by the identifier ... is set or augmented", so ControlFlowEmitter
         // places an object-property induction variable's accessors around each setting and augmenting store, where the
-        // UNTIL condition's next evaluation sees the value (kb/Work PB2078: around the whole PERFORM, the condition read
-        // the property's old value and the loop never ended).
+        // UNTIL condition's next evaluation sees the value (accessors around the whole PERFORM would leave the condition reading
+        // the property's old value, and the loop would never end).
         if (var is SetPlaceTarget { Place: var claimed }) ctx.Data.Procedure.ClaimInterleavedReceiver(claimed);
         // §2023:14.9.28.3 SR2 — "Each identifier shall reference a numeric elementary item described in the data
         // division": the varied identifier is a class-closed position of the ONE operand-class screen. A PIC X
-        // induction variable used to compile and throw at run time.
+        // induction variable is refused here, not compiled to throw at run time.
         if (var is SetPlaceTarget { Place: var vp })
             OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifier, vp, WrittenSource.Of(dref));
         var from = BindVaryingOperand(ops[0], firstLevel ? VaryingSlot.FirstFrom : VaryingSlot.AfterFrom);
@@ -231,10 +231,10 @@ internal sealed partial class ControlFlowBinder
             ? SoleOperand.FunctionCall(written) : null;
         bool functionIdentifier = soleFunction is not null;
         // FROM and BY print an identifier, not an arithmetic expression, so a numeric or integer function there is the COBOL-85
-        // placement rule's (§1985:IV.4.3.8.3.3 SR4; IntrinsicBinder.ScreenIdentifierPlacement, kb/Work PB5108).
+        // placement rule's (§1985:IV.4.3.8.3.3 SR4; IntrinsicBinder.ScreenIdentifierPlacement).
         if (soleFunction is not null)
             host.Intrinsic.ScreenIdentifierPlacement(soleFunction, e is BoundUdfEvaluatedExpr window ? window.Inner : e);
-        // ⛔ ONLY A SOLE PRIMARY OR ONE SIGNED LITERAL IS A MEMBER OF THE BRACE GROUP (§2023:8.8.1.1, §2023:8.3.3.3.2 SR2; kb/Work PB4865):
+        // ⛔ ONLY A SOLE PRIMARY OR ONE SIGNED LITERAL IS A MEMBER OF THE BRACE GROUP (§2023:8.8.1.1, §2023:8.3.3.3.2 SR2):
         // the binder drops grouping parentheses and a separated unary sign, so Classify sees only the BoundNumRef or literal
         // underneath and would admit `BY (FUNCTION TWO)`, `BY + FUNCTION TWO` or `FROM + (1)` as the identifier or literal
         // §2023:14.9.28.2 prints. The WRITTEN shape decides, through the ONE sole-operand readers: a single unparenthesized primary

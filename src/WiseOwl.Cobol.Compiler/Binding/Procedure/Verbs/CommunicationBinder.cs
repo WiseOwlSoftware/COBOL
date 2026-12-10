@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A.2; docs/rearchitecture/DESIGN-communication-facility.md §4; kb/Work PB4677): one
+/// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A.2; docs/rearchitecture/DESIGN-communication-facility.md §4): one
 /// <see cref="BoundCommunicationStatement"/> per statement, carrying the CD's implicit description as its area. Each method asks the statement's syntax rules:
 /// A.2.1.2, A.2.2.2, A.2.3.2, A.2.4.2, A.2.5.2 and A.2.6.2, and X3.23-1985's §1985:XIV.3 where its rules differ. The facility's edges are the edition pass's; the one
 /// edition fact read here is <see cref="Prints2002"/>, which text the program's edition prints: the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
-/// and the numbering and wording every diagnostic quotes (<see cref="SyntaxRule"/>, kb/Work PB5343).
+/// and the numbering and wording every diagnostic quotes (<see cref="SyntaxRule"/>).
 /// </summary>
 internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder host)
 {
@@ -120,7 +120,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         if (key is null) return new BoundCommunicationStatement(verb, cd, CommunicationAreaOf(cd)) { Path = path };
         var keyOperand = host.Move.SendingOperand(key.sendingOperand(), $"{statement} KEY operand");
         // §1985:XIV.3.2.3 SR4 and §1985:XIV.3.3.3 SR4: "Literal-1 or the content of the data item referenced by identifier-1 must be defined as alphanumeric";
-        // an alphanumeric function-identifier is an identifier there (§1985:IV.4.3.8.3.3 SR3, kb/Work PB5240). The phrase is 85's alone
+        // an alphanumeric function-identifier is an identifier there (§1985:IV.4.3.8.3.3 SR3). The phrase is 85's alone
         // (communication-key-phrase-removed-2002), so the rule has no later row.
         if (!IsAlphanumericKey(keyOperand))
             using (ctx.Edition.At(key.sendingOperand()))
@@ -197,7 +197,6 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
                 indicatorItem = BindSendDataOperand(ind.sendIdentifier());
                 // "a one-character integer without an operational sign" (§1985:XIV.3.6.3 SR2): an integer has no digit position right of the point, so a trailing P
                 // makes one, and "the scaling position character P is not counted in the size of the data item" (§1985:VI.5.9.4 GR8), so PIC 9P is one character.
-                //
                 if (!IsIntegerItem(indicatorItem, static pic => pic is { Digits: 1, Signed: false }))
                     using (ctx.Edition.At(ind))
                         ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND WITH {WrittenSource.Of(ind.sendIdentifier())}: {Cite(SendIdentifier2)}");
@@ -214,7 +213,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     }
 
     /// <summary>⛔ IDENTIFIER-1, IDENTIFIER-2 AND IDENTIFIER-3 BIND THROUGH ONE DOOR: each is an identifier, so a function-identifier (§2002:8.4.2.1.1 Format 1,
-    /// through the one function door, which also asks COBOL-85's placement rule, kb/Work PB5108), an inline method invocation (Format 4: "Inline method invocation
+    /// through the one function door, which also asks COBOL-85's placement rule), an inline method invocation (Format 4: "Inline method invocation
     /// references a temporary data item returned from invocation of a method", §2002:8.4.2.4) or a data reference. The rules of each position are then asked of
     /// the operand it binds to.</summary>
     private BoundOperand BindSendIdentifier(Core.SendIdentifierContext identifier) =>
@@ -274,7 +273,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     }
 
     /// <summary>Whether a bound SEND operand is an integer data item whose description also meets <paramref name="describedAs"/>, judged from the operand as bound.
-    /// A data item asks the one operand-class classifier of the identifier positions (<see cref="OperandClassScreen.IsIn"/>, kb/Work PB6384), which
+    /// A data item asks the one operand-class classifier of the identifier positions (<see cref="OperandClassScreen.IsIn"/>), which
     /// refuses an index data item and a reference-modified item (an alphanumeric or national unique data item, §2023:8.4.3.3.4 GR6, §1985:IV.4.3.8.4.4 GR5); an inline method invocation
     /// is its temporary item, "with the same class, category, and content" as the method's returning item (§2002:8.4.2.4.3 GR1), so it is asked the same. A
     /// LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER is an integer special register, asked through its implicit description, whose size is the LINAGE page size's

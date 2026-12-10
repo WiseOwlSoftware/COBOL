@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The <c>USAGE NATIONAL</c> storage-image codec: a national item's characters as the bytes its storage holds, and back
-/// (kb/Work PB2646: these members were in <see cref="CobolBits"/>, the USAGE BIT codec). WiseOwl COBOL represents a
+/// (the USAGE BIT codec is <see cref="CobolBits"/>). WiseOwl COBOL represents a
 /// national character position as one UTF-16 code unit in <see cref="BytesPerNational"/> bytes, high-order byte first
 /// (determinations D-N1/D-N3; ISO §2023:13.18.60.4 GR8 leaves the size and representation to the implementor). A byte
 /// image is a string of one character per byte under the storage-byte law (<see cref="StorageByte"/>), the convention
@@ -17,7 +17,7 @@ public static class NationalImage
     /// first) per national position (D-N1: national is UTF-16, one code unit per character position). ⛔ THE ONE
     /// national→bytes reduction: <c>CobolIntrinsics.Convert</c>'s NAT source arm and the compiler-emitted CONVERT
     /// ANY raw-storage channel (a national leaf's storage bits, §2023:15.19.3 AR7) both ride it — never a second
-    /// serializer (fix-queue PB59 family 5b). The char==byte string convention is <see cref="CobolBits.Pack"/>'s, and every byte
+    /// serializer. The char==byte string convention is <see cref="CobolBits.Pack"/>'s, and every byte
     /// becomes a character through <see cref="StorageByte"/>'s law.</summary>
     [GeneratedCodeCallable]
     public static string Bytes(string s)
@@ -56,7 +56,7 @@ public static class NationalImage
     /// DOC-A.1-31) reads through <see cref="StorageByte.ImageByte"/>: the byte is <c>?</c> and EC-DATA-CONVERSION is
     /// set (§2023:8.1.2 1: every character of the alphanumeric coded character set occupies the same number of bytes, so
     /// the storage image of one that cannot is decided once, DOC-A.1-33) — never the code unit's truncated low-order
-    /// byte, which turned U+20AC into U+00AC through a national REDEFINES view.</para></summary>
+    /// byte, which would turn U+20AC into U+00AC through a national REDEFINES view.</para></summary>
     [GeneratedCodeCallable]
     public static string ReadWindow(string image, int startByte, int positions)
     {
@@ -97,7 +97,7 @@ public static class NationalImage
     /// determined by the length of new content"). The image's UTF-16BE pairs decode as <see cref="ReadWindow"/>
     /// decodes them; an ODD byte count cannot be whole national content, so its last position is completed with the
     /// alphanumeric space, the fill §2023:14.9.25.4 GR4's elementary-move rules supply and the fixed national receiver
-    /// already takes (design D-N8, kb/Work PB546): the three bytes "ABC" become two positions, U+4142 and U+4320.</summary>
+    /// already takes (design D-N8): the three bytes "ABC" become two positions, U+4142 and U+4320.</summary>
     [GeneratedCodeCallable]
     public static string FromStorage(string image)
     {

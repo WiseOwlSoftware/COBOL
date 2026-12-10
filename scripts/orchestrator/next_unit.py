@@ -272,7 +272,7 @@ def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]]
 def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Path,
                   now: dt.datetime | None = None) -> tuple[Triage | None, str]:
     """`triage` of the landing lane's current survey, or (None, why) when the lane has none younger than
-    land_lane.SURVEY_MAX_AGE_MIN: rows read from an old survey would decide branches as they no longer are."""
+    land_lane.SURVEY_MAX_AGE_MIN: rows read from an old survey would decide branches as they were, not as they are."""
     import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset)
     import prune_worktrees  # noqa: PLC0415  (abandon_records: the one reader of an ABANDONED record)
     lane = land_lane.view(cdir)

@@ -143,7 +143,7 @@ public static class CobolBool
         return edit.ToImage();
     }
 
-    /// <summary>⚖ DETERMINATION D-B5 (docs/CONFORMANCE.md §3; kb/Work PB3666) — the characters a boolean data item
+    /// <summary>⚖ DETERMINATION D-B5 (docs/CONFORMANCE.md §3) — the characters a boolean data item
     /// RECEIVES from a character sender. ISO §2023:14.6.8.6 transfers the data "after any necessary conversion, into the
     /// corresponding boolean positions of the receiving data item", §2023:3.21 makes a boolean character "the value zero
     /// or one", and no rule converts any other character: the standard leaves it to the implementor (§2023:14.6.13.2 GR1)
@@ -197,7 +197,7 @@ public static class CobolBool
     public static bool EqualAll(string? concrete, string bits) =>
         Equal(concrete, Fill(bits, (concrete ?? "").Length));
 
-    // ── The ITEM-WIDTH-carrying value (ISO §2023:14.9.8.4 GR3; kb/Work PB589) ─────────────────────────────────────
+    // ── The ITEM-WIDTH-carrying value (ISO §2023:14.9.8.4 GR3) ─────────────────────────────────────
     // "The number of boolean positions in the value resulting from the evaluation of boolean-expression-1 is the
     // number of boolean positions in the largest boolean item referenced in the expression." The largest ITEM is
     // a RUN-TIME quantity whenever an item's length is: a reference-modified operand B(1:N) or B(K:) is the

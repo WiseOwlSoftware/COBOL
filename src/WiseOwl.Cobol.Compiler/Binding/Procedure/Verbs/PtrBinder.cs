@@ -24,16 +24,15 @@ using Core = CobolParserCore;
 /// <para>⛔ NO NAME LOOKUP LIVES HERE. Every operand resolves through <see cref="ReferenceResolver"/> — a place
 /// via <c>ExpressionBinder.ResolveSending</c>/<c>ResolveReceiving</c> by its role, a declaration
 /// via <c>DeclarationOf</c> — so the scoping rules are the resolver's in ONE
-/// place. The raw <c>ctx.Data.ByName</c> lookup <c>PtrResolveBased</c> used to carry (the documented SymbolTable
-/// bypass, moved verbatim by P7 Step 10g and flagged as a behavior-sensitive follow-up) is GONE: it answered a
+/// place. A raw <c>ctx.Data.ByName</c> lookup in <c>PtrResolveBased</c> (a SymbolTable bypass) would answer a
 /// scoped question from the unit-wide map, so inside a method definition the §2023:14.9.39.3 SR18 / §2023:14.9.3.3 SR1
-/// based-item verdict was wrong in both directions.</para></summary>
+/// based-item verdict would be wrong in both directions.</para></summary>
 internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>The one §2023:8.4.3.11.3 operand screen of every data-address-identifier surface.</summary>
     private readonly AddressOfOperandScreen _addressScreen = new(ctx);
 
-    /// <summary>⛔ THE ONE BINDER FOR THE WHOLE PRINTED SET FORMAT 7 (ISO §2023:14.9.39.2; kb/Work PB450).
+    /// <summary>⛔ THE ONE BINDER FOR THE WHOLE PRINTED SET FORMAT 7 (ISO §2023:14.9.39.2).
     /// <para>The rendered figure (PDF p760 / folio 730) is
     /// <c>SET { ADDRESS OF data-name-1 | identifier-5 } … TO identifier-6</c>: the brace is a plain required
     /// choice, the <c>…</c> is OUTSIDE it, so the statement carries a LIST of receiving operands, each
@@ -135,11 +134,11 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             }
             // identifier-5 — SR17 "Identifier-5 shall reference a data item of category data-pointer";
             // GR12 stores the address into it.
-            // ⛔ THE RULE'S OWN WORDS, AND NO U+2026 (kb/Work PB388 — the diagnostic renderer transliterates
+            // ⛔ THE RULE'S OWN WORDS, AND NO U+2026 (the diagnostic renderer transliterates
             // an ellipsis to ASCII, so a message spelling the statement with one reads as `SET . TO …`). The
-            // former text named the SENDER's spelling ("the receiver of SET … TO ADDRESS OF"), which is false
-            // for every Format-7 sender that is a plain pointer or NULL — and those now reach this screen,
-            // because the receiving LIST may mix the two spellings.
+            // text names the RECEIVER's role, not the SENDER's spelling ("the receiver of SET … TO ADDRESS OF" is false
+            // for every Format-7 sender that is a plain pointer or NULL, and those reach this screen,
+            // because the receiving LIST may mix the two spellings).
             if (PtrResolvePointer(dref, "identifier-5, a receiving operand of SET Format 7 "
                                       + "(ISO §2023:14.9.39.2; §2023:14.9.39.3 SR17)", receiving: true) is not { } tp) return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.39.3 SR19's first sentence over identifier-5 ("If identifier-5 references a restricted
@@ -165,9 +164,9 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// UNRESTRICTED pointer was stored into a RESTRICTED one and a based item rebased through it read another
     /// type's storage — exactly what §2023:13.18.60.4 GR23's last sentence ("A restricted data-pointer shall contain
     /// only the predefined address NULL or the address of a data item of the specified type") forbids. Both
-    /// routes now call THIS method, which words the verdict of <see cref="StrongTypeModel.DataPointerStore"/>, the one predicate
+    /// routes call THIS method, which words the verdict of <see cref="StrongTypeModel.DataPointerStore"/>, the one predicate
     /// the argument lane (<see cref="AddressConformanceReason"/>) asks too. A THIRD route, the implicit SET of
-    /// INITIALIZE … REPLACING (<c>SetPointerBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4; kb/Work PB3966), asks it too and
+    /// INITIALIZE … REPLACING (<c>SetPointerBinder.ScreenImplicitSet</c>, §2023:14.9.20.4 GR4), asks it too and
     /// names the statement and the subordinate receiver through <paramref name="implicitSet"/> — the one place the
     /// receiver is not an operand the user wrote.</para></summary>
     /// <param name="implicitSet">The words that lead the diagnostic when the store is an implicit SET (the statement,
@@ -201,7 +200,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>§2023:14.9.39.3 SR19 over ONE <c>ADDRESS OF data-name-1</c> receiver of a Format-7 statement — BOTH of the
-    /// rule's sentences that name data-name-1, written once (kb/Work PB665; the identifier-5 receivers' pair is
+    /// rule's sentences that name data-name-1, written once (the identifier-5 receivers' pair is
     /// <see cref="ScreenPointerReceiverRestriction"/>). Asked PER RECEIVER, because the restriction is data-name-1's,
     /// not the statement's — a mixed list may hold a restricted receiver beside an unrestricted one — and against
     /// identifier-6 in EITHER spelling (<paramref name="senderRestriction"/> is §2023:13.18.60.4 GR23's for a pointer
@@ -264,7 +263,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// shapes (a class rejected for a national or pointer-class leaf, an OCCURS-resident anchor, a
     /// carrier-resident LINKAGE formal) and reference-modified operands stage LOUD — never a pointer to the
     /// wrong storage, and the diagnostic INTERPOLATES the class's own RejectReason rather than listing the
-    /// reasons it might have been. A COMP/float/INDEX leaf is NOT un-forcible any more:
+    /// reasons it might have been. A COMP/float/INDEX leaf is NOT un-forcible:
     /// every numeric byte form rides the cell, and neither is a USAGE BIT leaf: the
     /// §2023:8.5.1.6.3 packing rides it too.
     /// <para>⛔ THE ONE BINDER FOR EVERY <c>dataAddressIdentifier</c> SURFACE — the SET Format-7
@@ -314,7 +313,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     internal string? AddressConformanceReason(DataItem formal, BoundAddressOf? data, BoundProgramAddress? program, CobolPassMode mode)
     {
         var fcat = formal.Pic?.Category;
-        // Every citation is the edition in force's own (kb/Work PB4950, PB6342 review R1-2); pointers and address-identifiers
+        // Every citation is the edition in force's own; pointers and address-identifiers
         // came with COBOL-2002, so CiteRuleFrom2002.
         var edition = ctx.Edition.Edition;
         if (data is { } da)
@@ -400,15 +399,15 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         {
             // ⛔ NAME THE ACTUAL REASON. The cell forcer already recorded WHY it refused — the residue clause
             // ByteWindowResidueOf produced, carried on the class as its RejectReason — and
-            // this site used to print a HAND-WRITTEN LIST of every reason it might have been instead, so the
-            // one surface that could not say what was wrong was the one the user reads. Its two siblings
-            // (CallMakeExternal, PtrBindBasedAndAddressables) had always interpolated it; this was the third
+            // this site prints that reason, not a HAND-WRITTEN LIST of every reason it might have been, so the
+            // user reads what is wrong. Its two siblings
+            // (CallMakeExternal, PtrBindBasedAndAddressables) interpolate it too; this is the third
             // arm of that dispatch. The list survives only as the fallback for the shapes that never reach
             // the forcer at all, and those get the fact the class itself carries: the storage tier the record was left
-            // in (kb/Work PB3286 — the text that stood here named an "OCCURS-resident anchor", which was false for the
-            // contained-program shape that reached it: a record the data pass never claimed). A root is never an
-            // OCCURS-resident item, and a carrier-resident LINKAGE formal no longer reaches here (an addressed formal
-            // is never resident, kb/Work PB1019).
+            // in (not an "OCCURS-resident anchor", which would be false for the
+            // contained-program shape that reaches it: a record the data pass never claimed). A root is never an
+            // OCCURS-resident item, and a carrier-resident LINKAGE formal never reaches here (an addressed formal
+            // is never resident).
             string why = root.Class is { Tier: RedefinesTier.Rejected, RejectReason: { } reason }
                 ? reason
                 : $"record '{root.CobolName ?? root.ClrName}' was not claimed for a cell by the data pass; its storage "
@@ -492,10 +491,9 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         // Form 2: ALLOCATE based-item [INITIALIZED] [RETURNING pointer].
         var basedRef = al.dataReference();
         if (PtrResolveBased(basedRef) is not { } based) return BoundRejected.Reported(ctx.Edition);
-        // ⛔ §2023:14.9.3.3 SR4 AND SR5 — the restricted-data-pointer type-safety pair, BOTH directions, and neither
-        // existed before kb/Work PB153. Measured on this tree beforehand: `01 T TYPEDEF STRONG. 02 F PIC 9(4).
-        // 01 V TYPE T BASED. 01 P USAGE POINTER. ALLOCATE V RETURNING P.` bound clean, silently defeating the
-        // Annex D.9.2.2 type-safety guarantee this whole model exists to provide.
+        // ⛔ §2023:14.9.3.3 SR4 AND SR5 — the restricted-data-pointer type-safety pair, BOTH directions. Without them
+        // `01 T TYPEDEF STRONG. 02 F PIC 9(4). 01 V TYPE T BASED. 01 P USAGE POINTER. ALLOCATE V RETURNING P.` would bind
+        // clean, silently defeating the Annex D.9.2.2 type-safety guarantee this whole model exists to provide.
         //   SR5: "If both data-name-1 and data-name-2 are specified and data-name-1 references a strongly-typed
         //         group item, the data item referenced by data-name-2 shall be restricted to the type of
         //         data-name-1."
@@ -565,19 +563,19 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The SET UP/DOWN BY pointer arm (ISO §2023:14.9.39.2 Format 10): every receiving operand shall be of
     /// category data-pointer (§2023:14.9.39.3 SR23). GR19's non-integer-amount rule is a VALUE rule, realized EXACTLY
     /// at runtime (<c>CobolPtr.UpByScaled</c> → EC-SIZE-ADDRESS fatal; 2.0 moves by 2).
-    /// <para>⛔ IT NO LONGER SNIFFS A FORMAT, AND THE SR23 SCREEN NOW COVERS EVERY OPERAND INCLUDING THE FIRST.
-    /// This used to peek <c>drefs[0]</c> and return null for a non-pointer, so the SAME two
-    /// operands gave a correct SR23 diagnostic when the pointer was written first and a run-time crash when it
+    /// <para>⛔ IT DOES NOT SNIFF A FORMAT, AND THE SR23 SCREEN COVERS EVERY OPERAND INCLUDING THE FIRST.
+    /// Peeking <c>drefs[0]</c> and returning null for a non-pointer would give the SAME two
+    /// operands a correct SR23 diagnostic when the pointer was written first and a run-time crash when it
     /// was written second — the format decided by source order, which is a variable in no rule of §2023:14.9.39. The
-    /// selection is now <see cref="SetFormatSelection"/>'s, over the whole receiving list, and this method is
+    /// selection is <see cref="SetFormatSelection"/>'s, over the whole receiving list, and this method is
     /// entered only once Format 10 has been chosen; the screen it keeps is the RULE, run uniformly.</para>
-    /// <para>The screen resolves through <see cref="PtrResolvePointer"/> (the committing form), which is also
-    /// what kb/Work PB221 asked for: a probe's Place is unscreened and must never enter the bound tree, and
-    /// committing the FIRST operand's probe made <c>SET P(XE) Q(XE) UP BY 4</c> diagnose COBOL0844 for Q and
+    /// <para>The screen resolves through <see cref="PtrResolvePointer"/> (the committing form), because
+    /// a probe's Place is unscreened and must never enter the bound tree, and
+    /// committing the FIRST operand's probe would make <c>SET P(XE) Q(XE) UP BY 4</c> diagnose COBOL0844 for Q and
     /// not for P — one statement, one rule, two verdicts.</para></summary>
     public BoundStatement BindSetUpDown(Core.SetIndexStatementContext ud)
     {
-        // Every receiver is a data reference: SetBinder.BindSet refused any other identifier format first.
+        // Every receiver is a data reference: SetBinder.BindSet refuses any other identifier format first.
         var drefs = Array.ConvertAll(ud.setReceivingIdentifier(), r => r.dataReference());
         if (drefs.Length == 0)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET UP BY / DOWN BY with no receiving operand (ISO §2023:14.9.39.2)");
@@ -637,13 +635,13 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Resolve a reference that must be a BASED 01/77 item (SR18 / §2023:14.9.3.3 SR1).
-    /// <para>⛔ THE LOOKUP IS THE RESOLVER'S, AND IT IS SCOPE-AWARE. This used to read
-    /// <c>ctx.Data.ByName</c> — the UNIT-WIDE multimap, which has no notion of the reference's scope — and the
-    /// SR18 verdict then went wrong in BOTH directions inside a method definition: a legal method-local
-    /// <c>01 MB BASED</c> was refused, and a method-local NON-based item that legally shadows an object-level
-    /// BASED one was accepted for rebasing (§2023:11.7.4 GR5 — "the use of that word in this method refers to the
+    /// <para>⛔ THE LOOKUP IS THE RESOLVER'S, AND IT IS SCOPE-AWARE. Reading
+    /// <c>ctx.Data.ByName</c> — the UNIT-WIDE multimap, which has no notion of the reference's scope — would send the
+    /// SR18 verdict wrong in BOTH directions inside a method definition: a legal method-local
+    /// <c>01 MB BASED</c> would be refused, and a method-local NON-based item that legally shadows an object-level
+    /// BASED one would be accepted for rebasing (§2023:11.7.4 GR5 — "the use of that word in this method refers to the
     /// declaration in this method. The declaration in the containing object definition is inaccessible to this
-    /// method"). It is <see cref="NameResolution.DeclarationOf"/> now, so every scope the resolver learns
+    /// method"). It is <see cref="NameResolution.DeclarationOf"/>, so every scope the resolver learns
     /// reaches this screen for free; a special-case "also look in <c>scope.Method.ByName</c>" written here would
     /// have been the symbol table's precedence (<see cref="SymbolTable.IdentifyDataName"/>) copied into a second place.</para>
     /// <para>The BARE-NAME guard stays, and it is SR18's rule rather than the resolver's: a based entry is
@@ -655,7 +653,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         if (item is { IsBased: true }) return item;
         // A name no declaration in scope carries — or one several carry — is an §2023:8.4.2.1/§2023:8.4.2.2.1 failure the
         // resolver has already stated precisely. Adding "shall be a BASED level-01/77 item" on top of it would
-        // send the reader hunting a BASED clause for a name that is not declared at all (the PB457 shape).
+        // send the reader hunting a BASED clause for a name that is not declared at all (the undeclared-name shape).
         if (item is null && ctx.Refs.WasDiagnosed(dref)) return null;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
             $"'{WrittenSource.Of(dref)}': the operand shall be a BASED level-01/77 item (ISO §2023:14.9.39.3 SR18 / "
@@ -664,7 +662,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The place of a BASED item as the statement wrote it (§2023:14.9.39.3 SR18 / §2023:14.9.3.3 SR1: a bare level-01/77 name, so no subscript
-    /// exists): the operand the statement explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5; kb/Work PB4855). The
+    /// exists): the operand the statement explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5). The
     /// statement's emitter works from the item; this place is read only by the debug reference walk.</summary>
     private Place? BasedPlace(DataItem based) => ctx.Refs.Places.PlaceForItem(based, []);
 }

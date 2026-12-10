@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// participated or been considered (GR8d). CHARACTERS is an implied always-matching one-character operand (GR8e).
 /// This shared cycle is why an earlier <c>ALL "A"</c> starves a later <c>LEADING "AH"</c> to zero — the leading
 /// 'A' is consumed before the LEADING operand is ever tried.</para>
-/// <para>⛔ BACKWARD IS A DIRECTION OF THE SCAN, NEVER OF THE MATCHING (§2023:14.9.22.4 GR8 NOTE 2, kb/Work PB1152).
+/// <para>⛔ BACKWARD IS A DIRECTION OF THE SCAN, NEVER OF THE MATCHING (§2023:14.9.22.4 GR8 NOTE 2).
 /// The current position walks from the rightmost character to the leftmost, and at each one a literal is compared
 /// LEFT-TO-RIGHT starting at that position — exactly as forward. The texts and the patterns are never reversed,
 /// because a reversed pattern matches the literal ENDING at the current position, which is the wrong rule (Annex
@@ -67,8 +67,7 @@ public static class CobolInspect
     /// its delimiter ENCOUNTERED FROM the AFTER-derived start; absent ⇒ as if BEFORE were not specified (GR9b — the
     /// asymmetry with AFTER is deliberate spec text).</para>
     /// <para>⛔ BEFORE COBOL-2023 THE BEFORE DELIMITER IS MEASURED FROM THE LEFTMOST POSITION
-    /// (<paramref name="beforeFromLeftmost"/>, <see cref="DialectBehavior.InspectBeforeFromFirstEligiblePosition"/>,
-    /// kb/Work PB5120). §1985:VI.6.18.4 GR8 b, the 2002 text and the 2014 text give BEFORE the portion "from its
+    /// (<paramref name="beforeFromLeftmost"/>, <see cref="DialectBehavior.InspectBeforeFromFirstEligiblePosition"/>). §1985:VI.6.18.4 GR8 b, the 2002 text and the 2014 text give BEFORE the portion "from its
     /// leftmost character position up to, but not including, the first occurrence of literal-2 within the content
     /// of the data item referenced by identifier-1", and AFTER its own portion; an operand with both participates in
     /// their intersection, which is EMPTY when the BEFORE delimiter's first occurrence lies left of the AFTER
@@ -322,7 +321,7 @@ public static class CobolInspect
     /// encountered (<see cref="Region"/>).
     /// <para>GR22: a FIGURATIVE literal-5 (<paramref name="toFigurative"/>) has the size of the from-set, so the
     /// to-set is its value repeated to that RUN-TIME size (an identifier-6 function-identifier's size is known only
-    /// here, kb/Work PB1126; an ALL literal repeats per §2023:8.3.3.6.4 GR2). A non-figurative to-set of another size
+    /// here; an ALL literal repeats per §2023:8.3.3.6.4 GR2). A non-figurative to-set of another size
     /// sets EC-RANGE-INSPECT-SIZE (Table 13 fatal) before any character is converted; with checking off the results
     /// are undefined and the deterministic outcome maps only the common prefix.</para>
     /// </summary>

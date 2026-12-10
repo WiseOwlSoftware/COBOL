@@ -40,7 +40,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             ? ConcatFolder.Fold(ce, ctx.Edition, ctx.Data.LiteralEnv).Value
             // A keyword figurative constant is communicated as the value it represents (§1985:IV.4.2.2.2.3: SPACE
             // "Represents one or more of the character space from the computer's character set"), one character as in
-            // DISPLAY, never as its spelling (kb/Work PB5074: STOP SPACE displayed the word SPACE).
+            // DISPLAY, never as its spelling (STOP SPACE does not display the word SPACE).
             : nn?.figurativeConstant() is { } fig
               && ConcatFolder.FigurativeChar(fig, PicCategory.Alphanumeric, ctx.Data.LiteralEnv) is { } c
                 ? c.ToString()
@@ -56,7 +56,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     private BoundStatement BindStopWord(Core.CobolWordContext word)
     {
         string written = word.GetText();
-        // The ONE resolution of a literal-alias word (ExpressionBinder.LiteralAliasOf, kb/Work PB1544); a constant-name is a
+        // The ONE resolution of a literal-alias word (ExpressionBinder.LiteralAliasOf); a constant-name is a
         // COBOL-2002 entry, so at COBOL-85 only the symbolic-character half can answer.
         if (host.Expr.LiteralAliasOf(word) is { Symbolic: { } sym }) return new BoundStopLiteral(sym.Value);
         // From 2002 the statement itself is removed: the edition gate's COBOL0902 refuses it, whatever the word names.
@@ -113,9 +113,9 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     ///         not propagate it). Excluded: a BIT group and a usage-BIT item, an index data item, a pointer, an
     ///         object reference and a non-integer COMP/BINARY item. ADMITTED: a <c>PIC X(3)</c> DISPLAY item, a
     ///         GROUP-USAGE NATIONAL group (§2023:13.18.29.4 GR2b), an ALPHANUMERIC group (§2023:8.5.2.1 — "An alphanumeric
-    ///         group item is treated as though it had a usage of display"; kb/Work PB411), and a
-    ///         REFERENCE-MODIFIED display/national operand (§2023:8.4.3.3.4 GR6 preserves usage) — the last three were
-    ///         the residual over-rejections PB217 and PB411 closed.</item>
+    ///         group item is treated as though it had a usage of display"), and a
+    ///         REFERENCE-MODIFIED display/national operand (§2023:8.4.3.3.4 GR6 preserves usage) — the last three are
+    ///         admitted, not over-rejected.</item>
     ///   <item>SR3/SR7 — "If literal-1 is numeric, it shall be an integer". The CONDITIONAL is what makes the
     ///         non-numeric form conforming: a rule that has to say "if it is numeric" presupposes that it may
     ///         not be.</item>
@@ -152,8 +152,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// of it, through the SAME entry the written MOVE's screens use: <see cref="MoveBinder.ScreenImplicitMoveToPosition"/>
     /// over the exit status's position, an elementary integer — §2023:14.9.25.3 SR1 (an index, message-tag, object or
     /// pointer operand is COBOL0809) and the whole validity chain, SR2 and SR6–SR10, whose Table 16 refuses a
-    /// boolean sender to a numeric receiver as COBOL0819 exactly as the header arm does (review round 1, R1-1;
-    /// <c>MoveTable16AskerDriftTests</c> forbids a hand-composed subset of that question). Any other operand
+    /// boolean sender to a numeric receiver as COBOL0819 exactly as the header arm does
+    /// (<c>MoveTable16AskerDriftTests</c> forbids a hand-composed subset of that question). Any other operand
     /// renders through <c>NumericRenderer.ExitStatus</c>, so a scaled or floating one is accepted as GnuCOBOL
     /// accepts it. §2023:14.9.18.4 GR10 only says the contents are passed to the operating system, with constraints
     /// the implementor defines; the truncation toward zero is that determination, docs/CONFORMANCE.md item 192,
@@ -172,7 +172,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// and screened by the position's own syntax rules — the <c>CountOperand</c> pattern (PERFORM … TIMES), which
     /// is the model this copies rather than adding a fifth <c>OperandContext</c> member: the slot does not admit
     /// an arithmetic EXPRESSION at all, so routing it through the expression spine would repeat the very category
-    /// error PB169 is.</summary>
+    /// error of rejecting a legal STATUS literal.</summary>
     private BoundOperand? StatusOperand(Core.StatusPhraseContext sp)
     {
         if (sp.literal() is { } l)
@@ -192,16 +192,16 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     }
 
     /// <summary>⛔ THE POSITION'S SCREEN, KEYED ON THE BOUND SHAPE — never on which parse arm produced it.
-    /// The first cut asked SR3/SR4 inside the <c>sp.literal()</c> arm and SR2 inside the
-    /// <c>sp.dataReference()</c> arm, which is wrong on BOTH sides of the general format: §2023:13.10.4 GR1 makes a
+    /// Asking SR3/SR4 inside the <c>sp.literal()</c> arm and SR2 inside the
+    /// <c>sp.dataReference()</c> arm would be wrong on BOTH sides of the general format: §2023:13.10.4 GR1 makes a
     /// constant-name's effect "as if literal-1 … were written where constant-name-1 is written", so
-    /// <c>78 K VALUE 1.5.</c> + <c>STATUS K</c> arrives on the dataReference arm AS a numeric literal and skipped
-    /// SR3 entirely (measured: it compiled clean and exited 1); and §2023:12.3.7.4 GR11 makes a symbolic-character
+    /// <c>78 K VALUE 1.5.</c> + <c>STATUS K</c> arrives on the dataReference arm AS a numeric literal and would skip
+    /// SR3 entirely (compiling clean and exiting 1); and §2023:12.3.7.4 GR11 makes a symbolic-character
     /// reference a figurative constant, likewise on the dataReference arm. One screen over the shapes the ONE
     /// §2023:8.3.3 literal→operand mapping and <c>FieldOperand</c> can produce is what keeps the next literal form
-    /// from finding a hole — the identifier arm had a completeness structure (<see cref="AdmittedStatusItem"/>)
-    /// while the literal arm was two ad-hoc <c>is</c> patterns over a six-shape mapping, and that asymmetry WAS
-    /// the defect generator.
+    /// from finding a hole — the identifier arm has a completeness structure (<see cref="AdmittedStatusItem"/>),
+    /// and two ad-hoc <c>is</c> patterns over a six-shape literal mapping would be an asymmetry that generates
+    /// defects.
     /// <para>⛔ WHAT IS *NOT* SCREENED IS THE POINT. §2023:8.3.3.6.3 SR1 admits a figurative constant "whenever
     /// 'literal' appears in a format", narrowed only (a) where "the literal is restricted to a numeric literal"
     /// — §2023:14.9.42.3 SR3's CONDITIONAL "if literal-1 is numeric" is the proof that it is not — and (b) where a
@@ -209,8 +209,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// statement BY NAME and gives the figurative a length of one character there. So <c>STATUS SPACE</c>,
     /// <c>STATUS ALL "5"</c> and <c>STATUS B"01"</c> are CONFORMING source: the remedy is to RENDER them under
     /// the GR5 mapping docs/CONFORMANCE.md item 192 already publishes, not to add a sixth rejection arm — which
-    /// would mint the rejects-legal-source defect PB169 exists to close, one literal form over. Measured before
-    /// the fix: each compiled clean and died at run time with NotImplementedCobolFeatureException.</para>
+    /// would reject legal source, one literal form over. Left unrendered, each would compile clean and die at
+    /// run time with NotImplementedCobolFeatureException.</para>
     /// <para>The one word the grammar carries here that is NOT a literal is <c>NULL</c>: §2023:8.3.3.6.2 lists no NULL
     /// format (it is a predefined address / object reference, §2023:8.4.3.10.1) and §2023:8.4.3.10.3 SR1 confines it to an
     /// INITIALIZE/SET sending operand, a prototype argument, and a pointer-or-object-reference relation
@@ -229,7 +229,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
                 StatusError("the status literal shall not be a zero-length literal", "SR4", "SR8");
                 break;
             // NULL never reaches here: the phrase is no §2023:8.4.3.10.3 SR1 context, so the ONE literal mapping refused
-            // it (COBOL2576, kb/Work PB1427) and handed back a BoundOperandError.
+            // it (COBOL2576) and handed back a BoundOperandError.
             // SR2/SR6 — an integer data item, OR a data item with usage display or usage national.
             case BoundFieldOperand { Place: var place } when !AdmittedStatusItem(place):
                 StatusError($"the status operand '{text}' shall reference an integer data item or a data "
@@ -244,14 +244,14 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// and are excluded by name.
     /// <para>⛔ THE USAGE ALTERNATIVE ASKS <see cref="ItemCategory.UsageOf"/>, THE ONE §2023:8.5.2.1 USAGE READER —
     /// never <see cref="DataItem.OperandPic"/> alone, and never <c>Pic</c> guarded by <c>IsGroup</c> (the
-    /// spelling D20's own doc comment forbids by name, and which this screen had before kb/Work PB217).
+    /// spelling D20's own doc comment forbids by name, and which this screen must not use).
     /// §2023:13.18.29.3 SR3 implies USAGE NATIONAL for the subject of a GROUP-USAGE NATIONAL entry and §2023:13.18.29.4
     /// GR2 b makes such a group "treated as though it were an elementary data item of usage national … described
     /// with PICTURE N(m)" — so it IS "a data item with usage national" and SR2 admits it; §2023:8.5.2.1 says "An
     /// alphanumeric group item is treated as though it had a usage of display", so an ALPHANUMERIC group is a
-    /// data item with usage display and SR2 admits it too. Asking <c>OperandPic</c> instead answered NULL for
-    /// that group and the screen concluded "no usage at all", rejecting — with a diagnostic quoting SR6 — the
-    /// very shape SR6's second alternative names (kb/Work PB411: measured on both verbs). The reader settles all
+    /// data item with usage display and SR2 admits it too. Asking <c>OperandPic</c> instead answers NULL for
+    /// that group, so the screen would conclude "no usage at all" and reject — with a diagnostic quoting SR6 — the
+    /// very shape SR6's second alternative names. The reader settles all
     /// group kinds with no hand-list: national admitted, BIT (usage bit) not, alphanumeric admitted, and a
     /// strongly-typed or variable-length group refused because §2023:3.11 excludes it from "alphanumeric group item"
     /// and the standard gives it no usage of its own.</para>
@@ -278,7 +278,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (p is RefModPlace) return usage is Usage.Display or Usage.National;
         // An INTEGER data item (any usage — BINARY, PACKED, COMP-5 …) is the first alternative. A group has no
         // operand PICTURE, so it can only ever reach the usage alternative below — which is where §2023:8.5.2.1 put it.
-        // An integer BY VALUE, not by spelling (kb/Work PB5892's sibling; PB272): a P-scaled item (PIC 99P COMP, scale below 0) holds
+        // An integer BY VALUE, not by spelling: a P-scaled item (PIC 99P COMP, scale below 0) holds
         // an integer, the one question NumericLanes.IsIntegerByValue asks of a fixed-point description's scale.
         if (p.Item.OperandPic is { Category: PicCategory.Numeric, IsFloat: false } integer
             && NumericLanes.IsIntegerByValue(NumericLane.Scaled, integer.Scale)) return true;
@@ -316,13 +316,13 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         return new BoundContinueAfter(host.Expr.BindExpr(secs), checkLtz);
     }
 
-    /// <summary>Bind a GO TO statement — ONE ARM PER PRINTED GENERAL FORMAT (ISO §2023:14.9.17.2; kb/Work PB412).
-    /// <para>⛔ The format is not reconstructed here from optional children any more: <c>goToStatement</c> carries
+    /// <summary>Bind a GO TO statement — ONE ARM PER PRINTED GENERAL FORMAT (ISO §2023:14.9.17.2).
+    /// <para>⛔ The format is not reconstructed here from optional children: <c>goToStatement</c> carries
     /// one grammar alternative per printed format, so <see cref="GoToFormats.Of"/> is TOTAL and the switch below
-    /// has no fall-through arm to catch the complement. It used to: the Format-2 test was
-    /// <c>dataReference() is not null &amp;&amp; names.Length >= 1</c> and the bare test <c>names.Length == 0</c>,
-    /// which left "everything else" — <c>GO TO A B.</c> among it — dropping into the Format-1 arm, where
-    /// <c>names[0]</c> was bound and the remaining procedure-names were discarded in silence.</para></summary>
+    /// has no fall-through arm to catch the complement. Tests such as
+    /// <c>dataReference() is not null &amp;&amp; names.Length >= 1</c> and <c>names.Length == 0</c> would leave
+    /// "everything else" — <c>GO TO A B.</c> among it — dropping into the Format-1 arm, where
+    /// <c>names[0]</c> would be bound and the remaining procedure-names discarded in silence.</para></summary>
     public BoundStatement BindGoTo(Core.GoToStatementContext g)
     {
         var names = g.procedureName();
@@ -343,7 +343,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
                 }
                 // §2023:14.9.17.3 SR1 — identifier-1 is a class-closed position: screened through the
                 // ONE operand-class screen, BOTH halves of the rule at once (numeric elementary AND integer). A
-                // PIC 9V9 selector used to be truncated by the emitter and silently select procedure-name-2.
+                // PIC 9V9 selector would otherwise be truncated by the emitter and silently select procedure-name-2.
                 // identifier-1 is any identifier format the grammar's sending slot admits: a
                 // function-identifier's temporary item (§2023:8.4.3.2.4 GR1) is classed by its result by the same screen.
                 var (selector, written) =
@@ -383,17 +383,17 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// per-format predicate re-derived here:
     /// <list type="bullet">
     ///   <item><b>SR7</b> "An EXIT PROGRAM statement may be specified only in a program procedure division" —
-    ///         <c>Enclosing.InProgramProcedureDivision</c>. It used to be the single test <c>host.InMethod</c>,
-    ///         so ONE of the four non-program source elements §2023:14.2.2 SR10 names was refused and a FUNCTION
-    ///         definition's EXIT PROGRAM was accepted AND handed the program-activation machinery.</item>
+    ///         <c>Enclosing.InProgramProcedureDivision</c>. It is not the single test <c>host.InMethod</c>,
+    ///         which would refuse ONE of the four non-program source elements §2023:14.2.2 SR10 names and accept a FUNCTION
+    ///         definition's EXIT PROGRAM AND hand it the program-activation machinery.</item>
     ///   <item><b>SR8</b> "The EXIT PERFORM statement may be specified only in an inline or exception-checking
     ///         PERFORM statement. The CYCLE phrase shall not be specified within an exception-checking PERFORM
     ///         statement." — BOTH sentences, <c>Enclosing.InPerform</c> and
-    ///         <c>Enclosing.InExceptionCheckingPerform</c>. Sentence 1 was enforced NOWHERE, and the accepted
-    ///         statement did not quietly do nothing: the emitter's F3Region.None arm wrote a bare C# <c>break;</c>
-    ///         into the pc dispatcher's <c>switch (__pc)</c> without advancing <c>__pc</c>, so the paragraph ran
-    ///         forever. Sentence 2 was enforced by a parse-subtree walk owned by the Format-3 PERFORM binder —
-    ///         the same question answered twice, in two places, one of them not at all.</item>
+    ///         <c>Enclosing.InExceptionCheckingPerform</c>. Sentence 1 must be enforced: an accepted
+    ///         statement would not quietly do nothing, because the emitter's F3Region.None arm writes a bare C# <c>break;</c>
+    ///         into the pc dispatcher's <c>switch (__pc)</c> without advancing <c>__pc</c>, so the paragraph would run
+    ///         forever. Sentence 2 is asked here too, not by a parse-subtree walk owned by the Format-3 PERFORM binder —
+    ///         one question, answered in one place.</item>
     ///   <item><b>SR9</b> "The EXIT statement with the SECTION phrase may be specified only in a section" —
     ///         <c>ctx.CurrentSection</c>, the bind position's section (kept: it is the same probe's data, and the
     ///         bound node needs the section's end pc anyway).</item>
@@ -408,7 +408,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// the paragraph or in a section without paragraphs", Format 1) is NOT asked here, and neither are GO TO's
     /// §2023:14.9.17.3 SR2 and STOP's §2023:14.9.42.3 SR1: all three are stated over a statement SEQUENCE, which is a fact
     /// of the parse tree and not of the bind cursor, so they are asked once for every statement by the funnel
-    /// (<c>PlacementRules.RefusedOutOfSequence</c> over <c>StatementPosition</c>; kb/Work PB397).</para>
+    /// (<c>PlacementRules.RefusedOutOfSequence</c> over <c>StatementPosition</c>).</para>
     /// SR2 ("shall not be specified in a declarative procedure for which the GLOBAL phrase is specified") and
     /// SR6 (the RAISING LAST placement) are the remaining §2023:14.9.14.3 placement rules; both are stated again for
     /// GOBACK by §2023:14.9.18.3 SR1/SR5 over the SHARED raising binder, so they are one cluster with the GOBACK verb
@@ -501,7 +501,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
                 "EXIT FUNCTION may be specified only in a function definition (the pre-2023 §2023:14.9.14 "
                 + "function form of the EXIT statement; this is not a function procedure division)");
         }
-        // §2002:14.8.13.2 SR2 — a flat prohibition over every EXIT format (as EXIT PROGRAM and GOBACK, kb/Work PB5618).
+        // §2002:14.8.13.2 SR2 — a flat prohibition over every EXIT format (as EXIT PROGRAM and GOBACK).
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT FUNCTION")))
             return BoundRejected.Reported(ctx.Edition);
         if (e.raisingPhrase() is { } raising)
@@ -527,8 +527,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
 
 
     /// <summary>PERFORM's own procedure-name rule, quoted, for the operand diagnostic — ONE sentence with the
-    /// operand and rule number substituted, because §2023:14.9.28.3 SR12 and SR13 ARE one sentence written twice
-    ///.</summary>
+    /// operand and rule number substituted, because §2023:14.9.28.3 SR12 and SR13 ARE one sentence written twice.</summary>
     private string PerformNameRule(string operand, string rule)
     {
         string later = $"\"{operand} shall be the name of either a paragraph or a section in the same source element as that "
@@ -668,9 +667,9 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         // ⛔ THE `FirstOrDefault()` IS RECOVERY AFTER A REPORTED VIOLATION, NOT A CHOICE. The
         // §2023:14.9.28.2 Format-2 bracket admits ONE phrase, so a well-formed head has exactly one here; a head with
         // more has already been refused by CheckInlineHeadCardinality (COBOL2117) before this runs, and
-        // binding the first phrase merely keeps the rest of the bind from cascading. It used to be the ONLY
-        // treatment — every phrase after the first was silently DELETED from the bound tree, so no later pass
-        // could even see it, and `PERFORM 3 TIMES UNTIL X > 100` ran three times with no diagnostic at any --std.
+        // binding the first phrase merely keeps the rest of the bind from cascading. It is not the ONLY
+        // treatment: silently DELETING every phrase after the first from the bound tree would hide it from every later pass,
+        // and `PERFORM 3 TIMES UNTIL X > 100` would run three times with no diagnostic at any --std.
         var opt = p.performOptions() ?? p.performInlineHead()?.performOptions().FirstOrDefault();
         if ((p.performTimes() ?? opt?.performTimes()) is { } t) return new PerformTimes(CountOperand(t));
         if ((p.performUntil() ?? opt?.performUntil()) is { } u)
@@ -697,14 +696,14 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// INTRINSIC, which <see cref="ExpressionBinder.FieldOperand"/> already resolves), or a data reference. §2023:14.9.28.3
     /// SR2 "Identifier-1 shall be an integer" is enforced HERE for every shape through the ONE integer classifier
     /// (<see cref="IntrinsicResultType.IsIntegerOperand"/>): a scale-0 numeric elementary item that is not USAGE
-    /// INDEX, or a function whose resolved type is integer (§2023:15.2 type 5). kb/Work PB86: a non-integer item was
-    /// accepted and its unscaled digits iterated; a function count ran once.</summary>
+    /// INDEX, or a function whose resolved type is integer (§2023:15.2 type 5). Accepting a non-integer item would
+    /// iterate its unscaled digits, and a function count would run once.</summary>
     private BoundOperand CountOperand(Core.PerformTimesContext t)
     {
         BoundOperand op =
             t.integerLiteral() is { } lit ? new BoundNumericLiteral(lit.Digits())
             : t.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
-            // §2023:14.9.28.2 Format 2's `{identifier-1 | integer-1} TIMES`; kb/Work PB428.
+            // §2023:14.9.28.2 Format 2's `{identifier-1 | integer-1} TIMES`.
             : t.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
             : t.dataReference() is { } d ? host.Expr.FieldOperand(d)
             : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "PERFORM TIMES count shape (ISO §2023:14.9.28.2 Format 2)");

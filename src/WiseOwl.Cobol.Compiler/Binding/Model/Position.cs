@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE TYPED POSITION CARRIER (D10's second half, kb/Work PB2151; docs/rearchitecture/DESIGN-binder-bound-tree.md
+/// ⛔ THE TYPED POSITION CARRIER (D10's second half; docs/rearchitecture/DESIGN-binder-bound-tree.md
 /// §2023:3.9): an integer-valued run-time address term — a subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>), a
 /// reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and the offsets and ordinals the place model
 /// computes from them. The binder builds STRUCTURE and the code generator renders it
@@ -51,8 +51,7 @@ public closed record Position
         _ => false,
     };
 
-    /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c> (kb/Work
-    /// PB2616). <c>Lowering.Roslyn.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
+    /// <summary>⛔ TRUE WHEN THIS DIRECTLY RENDERED POSITION CANNOT BE EVALUATED IN THE HOST'S <c>long</c>. <c>Lowering.Roslyn.PositionRenderer</c> renders <c>+ - *</c> as C# <c>long</c> arithmetic, but §2023:8.4.2.3.4
     /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1" — the expression's value,
     /// not a 64-bit machine product that wraps — so an expression whose worst case does not fit the host's
     /// <c>long</c> is not a shape this carrier may render. The worst case is a COMPILE-TIME digit bound: a
@@ -61,7 +60,7 @@ public closed record Position
     /// (<c>+ -</c> add them, <c>*</c> multiplies them). Narrow operands (the ordinary <c>T(I + 1)</c>) keep the
     /// <c>long</c> fast path; a position that answers true is bound through the ONE expression binder instead
     /// (<c>PositionBinder.MaterializePosition</c>), whose intermediate rule is the arithmetic statements'
-    /// (§2023:8.8.1.3 native arithmetic, kb/Work PB1900) and whose result then meets the §2023:8.4.2.3.4 bound check.
+    /// (§2023:8.8.1.3 native arithmetic) and whose result then meets the §2023:8.4.2.3.4 bound check.
     /// <para>A bare leaf never answers true: an item read is a single <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> and does no arithmetic. Every
     /// operator node answers for itself, and a leaf that is itself past <c>long</c> (a 19–38 digit item) makes its
     /// parent operator exceed, since a saturated read is not the value.</para></summary>
@@ -154,19 +153,19 @@ public enum PositionReadForm
     Digits,
 }
 
-/// <summary>A data item read as an ordinal position (kb/Work PB41: the item's VALUE, never its unscaled storage).
+/// <summary>A data item read as an ordinal position (the item's VALUE, never its unscaled storage).
 /// <paramref name="Path"/> is the item's structural access path; the profile is <paramref name="Item"/>'s.</summary>
 public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position;
 
 /// <summary>A statement-local integer <paramref name="Local"/> — a report VARYING counter (rendered as a <c>long</c> when
 /// <paramref name="AsLong"/>), a hoisted item identification (ISO §2023:14.6.4), a loop variable — by its identity, never
-/// its name (<see cref="MethodLocal"/>, kb/Work PB4321).</summary>
+/// its name (<see cref="MethodLocal"/>).</summary>
 public sealed record PositionLocal(MethodLocal Local, bool AsLong = false) : Position;
 
 /// <summary>A statement-local integer array <paramref name="Local"/> — a table(ALL) enumeration's index vector (ISO §2023:15.3),
 /// one current occurrence per ALL level. Not itself a position: each element is one (<see cref="PositionLocalElement"/>),
 /// and the enumeration that declares it (<see cref="TableAllPlace"/>) and the subscripts that read it name the SAME
-/// vector, by its identity (<see cref="MethodLocal"/>, kb/Work PB4321).</summary>
+/// vector, by its identity (<see cref="MethodLocal"/>).</summary>
 public sealed record LocalVector(MethodLocal Local);
 
 /// <summary>One element of a statement-local integer array — a table(ALL) enumeration's current occurrence of one
@@ -195,8 +194,7 @@ public sealed record PositionPointerOffset(string PointerField) : Position;
 /// AREA formal (§2023:14.2.3 GR8) — numbers its components from it, as its character window is displaced by the offset.</summary>
 public sealed record PositionPointerDynBase(string PointerField) : Position;
 
-/// <summary>⛔ THE ONE STRUCTURED FORM OF EVERY ADDRESS THE PLACE MODEL COMPUTES FROM SUBSCRIPTS (kb/Work PB2151;
-/// DESIGN-binder-bound-tree.md §3.9.1): <paramref name="Origin"/> + Σ (index − 1) × stride over
+/// <summary>⛔ THE ONE STRUCTURED FORM OF EVERY ADDRESS THE PLACE MODEL COMPUTES FROM SUBSCRIPTS (DESIGN-binder-bound-tree.md §3.9.1): <paramref name="Origin"/> + Σ (index − 1) × stride over
 /// <paramref name="Terms"/>, outermost level first. A Tier-B view's byte offset (the item's in-class offset plus each
 /// in-class OCCURS level's per-occurrence storage width, ISO §2023:13.18.44), its bit twin (§2023:8.5.1.6.3's bit positions,
 /// strided by <c>BitLayout.StrideBits</c>), a cell component ordinal (<c>DataItem.ClassDynOrdinal</c> plus each level's
@@ -218,7 +216,7 @@ public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> T
 /// <summary>One subscript term of a <see cref="PositionOffset"/>: <c>(Index − 1) × Stride</c>, the displacement of the
 /// <paramref name="Index"/>-th occurrence of a level whose occurrences are <paramref name="Stride"/> units apart.</summary>
 /// <param name="Bound">The range the subscript is tested against where the term locates a table element by arithmetic
-/// (a Tier-B view window, kb/Work PB5762); null for a term whose index is in range by construction.</param>
+/// (a Tier-B view window); null for a term whose index is in range by construction.</param>
 [OperandModel]
 public readonly record struct OffsetTerm(Position Index, long Stride, OccurrenceBound? Bound = null);
 

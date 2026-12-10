@@ -10,13 +10,12 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// No group item is a numeric data item — ISO §2023:8.5.2.1 gives an alphanumeric group class alphanumeric, a bit group
 /// class boolean, a national group class national and a strongly-typed group its type-name — so a group item, an
 /// elementary alphanumeric or national item, and a reference-modified slice (§2023:8.4.3.3.4) are NOT permissible
-/// arithmetic operands. The refusal names the operand's own class (kb/Work PB1400; pinned below by
+/// arithmetic operands. The refusal names the operand's own class (pinned below by
 /// <see cref="TheRefusal_NamesTheSection8521ClassOfTheOperand"/>).
 /// <para>
-/// WiseOwl COBOL accepted all of them and decoded their digit characters — and did so INCONSISTENTLY: a group of
-/// <c>PIC X</c> leaves computed, while a group of <c>PIC 9</c> leaves compiled and then THREW at run time. The
-/// operand whose digits were unambiguous failed and the merely-textual one succeeded. Owner decision 2026-07-29:
-/// reject under strict conformance, keep the leniency DIALECT-GATED behind <c>--permissive</c>.
+/// Strict conformance rejects all of them. Decoding their digit characters is a leniency that is DIALECT-GATED behind
+/// <c>--permissive</c> (owner decision), and it is INCONSISTENT: a group of <c>PIC X</c> leaves computes, while a
+/// group of <c>PIC 9</c> leaves compiles and then THROWS at run time.
 /// </para>
 /// <para>
 /// The NEGATIVE half (strict rejection at all four editions) lives in the negative corpus as
@@ -103,8 +102,8 @@ public sealed class ArithmeticOperandClassTests
         Assert.Contains(expectedPrefix, output);
     }
 
-    /// <summary>⛔ THE LENIENCY STAYS DIALECT-GATED AT THE POSITION OPERANDS TOO (kb/Work PB170;
-    /// dialect_two_axes — every leniency is dialect-gated). The new screen sits in
+    /// <summary>⛔ THE LENIENCY STAYS DIALECT-GATED AT THE POSITION OPERANDS TOO (dialect_two_axes — every
+    /// leniency is dialect-gated). The screen sits in
     /// <c>PositionBinder.ResolveSubscriptName</c>, on the fast path EVERY subscript and reference-modification
     /// in the corpus takes, and it must have the SAME two lanes the expression-binder screen has: strict rejects,
     /// <c>--permissive</c> warns and decodes the digit characters. The decode is not new behaviour to write —
@@ -207,16 +206,15 @@ public sealed class ArithmeticOperandClassTests
     }
 
     /// <summary>
-    /// ⛔ A NUMERIC-EDITED OPERAND IS REJECTED (owner decision 2026-08-02, REVERSING DA6's admission — the
-    /// control above used to be <c>01 E PIC ZZ9 VALUE 7</c> and asserted it de-edited).
+    /// ⛔ A NUMERIC-EDITED OPERAND IS REJECTED (owner decision, REVERSING DA6's admission of de-edited operands).
     /// <para>
-    /// The old reading took de-editing to make a numeric-edited item a legal arithmetic operand. It does not:
+    /// De-editing does not make a numeric-edited item a legal arithmetic operand:
     /// §2023:8.8.1.1 admits "an identifier referencing a <b>numeric data item</b>", §2023:8.5.2.13 calls this a
     /// "<b>numeric-edited</b> data item" — a distinct defined term — and §2023:8.5.2.1 Table 2 puts that category in
     /// class ALPHANUMERIC (usage display) or NATIONAL, never numeric. Every de-editing rule in the standard is a
     /// MOVE/editing rule (§2023:14.9.25.4 GR6d.1), and GR6d1 has to GRANT de-editing for the MOVE, which would be
-    /// unnecessary if it were generally available. The sibling `IntrinsicArgumentRules` 'n' screen had already
-    /// refuted this same reading, so the two rested on readings of §2023:8.8.1.1 that could not both be right.
+    /// unnecessary if it were generally available. The sibling `IntrinsicArgumentRules` 'n' screen
+    /// refutes the same reading, so both rest on the one reading of §2023:8.8.1.1.
     /// </para>
     /// <para>⚠ Both external oracles were consulted before landing: NO NIST program depends on it (the whole
     /// NIST corpus stayed green through the flip), and GnuCOBOL's own suite exercises de-editing only under
@@ -232,13 +230,12 @@ public sealed class ArithmeticOperandClassTests
         Assert.Contains("COBOL0844", detail + output);
     }
 
-    /// <summary>⛔ ONE SOURCE DEFECT, ONE DIAGNOSTIC. The token renderer's fast path used to run
-    /// its §2023:8.8.1.1 screen INSIDE the token loop, and the loop's exits to the D18 materializer are
+    /// <summary>⛔ ONE SOURCE DEFECT, ONE DIAGNOSTIC. The token renderer's fast path queues
+    /// its §2023:8.8.1.1 screens and flushes them only when the fast path commits, because the loop's exits to the D18 materializer are
     /// ORDER-DEPENDENT: a later token with no case arm — <c>**</c> — abandons the fast path AFTER the earlier
     /// name was screened, and D18 then re-binds the same operand through the expression binder, which screens it
-    /// again. Measured before the fix: <b>two</b> COBOL0844s for one <c>E(XE ** 2)</c>, in BOTH lanes
-    /// (Error+Error under strict, Warning+Warning under --permissive). The screens are now queued and flushed
-    /// only when the fast path commits, so an exit discards them — deduplication by control flow, not by a set,
+    /// again: a screen run inside the loop would draw <b>two</b> COBOL0844s for one <c>E(XE ** 2)</c>, in BOTH lanes
+    /// (Error+Error under strict, Warning+Warning under --permissive). An exit discards the queued screens — deduplication by control flow, not by a set,
     /// which is what makes the NEXT late exit automatic.</summary>
     [Theory]
     [InlineData(false)]
@@ -287,8 +284,7 @@ public sealed class ArithmeticOperandClassTests
         Assert.Equal("RM=BC", output.Trim());   // the coercion computes occurrence 2 on BOTH routes
     }
 
-    /// <summary>⛔ THE COBOL1637 REFERENCE-MODIFICATION MESSAGE CITES THE RULE OF ITS OWN EDITION FOR EACH CLAIM (kb/Work
-    /// PB6088). The bounds are arithmetic expressions by §1985:IV.4.3.8.4.3 SR2 and §2023:8.4.3.3.3 SR4; §1985:VI.5.8.3 SR13
+    /// <summary>⛔ THE COBOL1637 REFERENCE-MODIFICATION MESSAGE CITES THE RULE OF ITS OWN EDITION FOR EACH CLAIM. The bounds are arithmetic expressions by §1985:IV.4.3.8.4.3 SR2 and §2023:8.4.3.3.3 SR4; §1985:VI.5.8.3 SR13
     /// (OCCURS) says nothing of reference modification, and the 1985 text closes no list of contexts, so the 1985 message
     /// claims no "five contexts" while the 2023 one names §2023:13.18.38.3 SR7's five.</summary>
     [Theory]
@@ -308,8 +304,8 @@ public sealed class ArithmeticOperandClassTests
         else Assert.Contains(contexts, message, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ NO COBOL1637 MESSAGE AT 85 ATTRIBUTES A CLOSED LIST OF CONTEXTS TO §1985:VI.5.8.3 SR13 (kb/Work PB6088, the
-    /// review finding R1-1). SR13 only requires INDEXED BY and says an index-name is not data; the 1985 message says what the
+    /// <summary>⛔ NO COBOL1637 MESSAGE AT 85 ATTRIBUTES A CLOSED LIST OF CONTEXTS TO §1985:VI.5.8.3 SR13.
+    /// SR13 only requires INDEXED BY and says an index-name is not data; the 1985 message says what the
     /// formats show, and from COBOL-2002 on §2023:13.18.38.3 SR7 "admits an index-name only" in its list. One statement per
     /// message site: an arithmetic operand (COMPUTE), INSPECT, and ACCEPT.</summary>
     [Theory]

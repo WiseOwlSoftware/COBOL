@@ -38,20 +38,20 @@ internal readonly record struct IndexUse(IToken Token, IndexDeclaration Decl);
 
 /// <summary>
 /// ⛔ <b>SUBSCRIPTS: THE WRITTEN POSITIONS OF A TABLE ELEMENT REFERENCE, BOUND TO TYPED POSITIONS</b> (ISO §2023:8.4.2.3,
-/// DESIGN-architecture-review §8.3 (4), kb/Work PB2374). "Subscripts are used when reference is made to an individual element
+/// DESIGN-architecture-review §8.3 (4)). "Subscripts are used when reference is made to an individual element
 /// within a table of like elements" (§2023:8.4.2.3.1). This type reads a written <c>subscriptPart</c> into one
 /// <see cref="Position"/> per subscript (a subscript is an arithmetic expression, an index-name with an optional relative
 /// integer, or ALL — §2023:8.4.2.3.2), screens the rules a subscript list is held to (SR2 and SR3's count, SR4's index-name
 /// association, SR5's "each table element reference shall be subscripted", SR6's ALL) and the subscript's own shape
 /// (<see cref="ScreenIndexNameSubscriptShape"/>), and binds each position through the ONE position binder a reference
-/// modifier's bounds share (<see cref="PositionBinder"/>, kb/Work PB6290: §2023:8.4.3.3.3 SR4 gives both the
+/// modifier's bounds share (<see cref="PositionBinder"/>: §2023:8.4.3.3.3 SR4 gives both the
 /// arithmetic-expression operand form). The written list itself is read by <see cref="WrittenListReader"/>.
 /// </summary>
 internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 {
     /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST OF <paramref name="dref"/> AGAINST <paramref name="item"/>, read ONCE for
-    /// both commit entries (<see cref="Resolve"/> and <see cref="ResolveForItem"/> each carried a copy before kb/Work
-    /// PB1030): §2023:8.4.2.3.2's empty-parentheses screen, the segment renderer, §2023:8.4.2.3.3 SR4's index-name
+    /// both commit entries (<see cref="Resolve"/> and <see cref="ResolveForItem"/> share it, one copy of the screens):
+    /// §2023:8.4.2.3.2's empty-parentheses screen, the segment renderer, §2023:8.4.2.3.3 SR4's index-name
     /// association and the SR2/SR3/SR5 arity screen. Null when the list is acceptable (<paramref name="indexExprs"/>
     /// then holds the rendered subscripts); otherwise the non-place answer.</summary>
     /// <param name="subject">Which statement's TABLE operand the reference is (<see cref="TableSubject"/>), or
@@ -116,7 +116,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         }
     }
 
-    /// <summary>⛔ THE ENCLOSING OCCURRENCE A SEARCH'S WHEN PHRASES NAME (kb/Work PB3365; ISO §2023:14.9.37.4 GR1: "The
+    /// <summary>⛔ THE ENCLOSING OCCURRENCE A SEARCH'S WHEN PHRASES NAME (ISO §2023:14.9.37.4 GR1: "The
     /// subscript that is used to determine the occurrence of each superordinate table to search is specified by the user
     /// in the WHEN phrases"). Runs <paramref name="bindWhile"/> — the binding of one WHEN condition — and returns the
     /// subscripts of the enclosing tables that its FIRST committed reference to <paramref name="table"/> (or to an item
@@ -137,7 +137,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// occurrence it bounds (§2023:14.9.37.4 GR1); the WHEN condition still evaluates its own copy each time it is tried.
     /// An OBJECT-PROPERTY subscript is the same shape on the OTHER pending list (<c>ProcedureBindState.PropertyOps</c>,
     /// which the per-evaluation wrapper drains alongside the pre-ops), so its pending GET is captured as well
-    /// (<see cref="EnclosingOccurrence.PropertyOps"/>; kb/Work PB3365 review R2-1).</para></summary>
+    /// (<see cref="EnclosingOccurrence.PropertyOps"/>).</para></summary>
     internal EnclosingOccurrence? CaptureEnclosingSubscripts(DataItem table, Action bindWhile)
     {
         var saved = _enclosingCapture;
@@ -198,7 +198,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>⛔ §2002:14.8.36.2 SR13 — "If data-name-2 is subject to more than one level of OCCURS clauses, subscripts shall
     /// be specified for all levels with the exception that the rightmost subscript shall be the word ALL": at COBOL-2002 a
     /// table SORT subject of a nested table writes ALL as its rightmost subscript, where the later editions let the
-    /// subject omit its own level's subscript (§2023:8.4.2.3.3 SR5e, kb/Work PB5641). Returns <see langword="true"/> when the
+    /// subject omit its own level's subscript (§2023:8.4.2.3.3 SR5e). Returns <see langword="true"/> when the
     /// reference is rejected.</summary>
     private bool ScreenTableSubjectRightmostAll(Core.DataReferenceContext dref, DataItem table)
     {
@@ -267,11 +267,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <see cref="DataItem.IsTableElement"/>. <b>SR3</b> — "the number of subscripts shall equal the number of
     /// OCCURS clauses in the description of the table element being referenced" — is
     /// <see cref="DataItem.SubscriptArity"/>.</para>
-    /// <para>⛔ BOTH WERE DECIDABLE HERE AND NEITHER WAS DECIDED. The resolver returned a bare null on an arity
-    /// mismatch and what the programmer saw depended on WHICH SIDE OF THE STATEMENT the reference stood on:
-    /// <c>MOVE 1 TO PLAIN (1)</c> drew the receiving chokepoint's catch-all, COBOL0899 "a reference shape
+    /// <para>⛔ BOTH ARE DECIDABLE HERE AND DECIDED HERE. A bare null from the resolver on an arity
+    /// mismatch would show the programmer a result that depends on WHICH SIDE OF THE STATEMENT the reference stands on:
+    /// <c>MOVE 1 TO PLAIN (1)</c> would draw the receiving chokepoint's catch-all, COBOL0899 "a reference shape
     /// WiseOwl COBOL does not yet implement as a receiver" — a promise, about source no edition of the standard will
-    /// ever admit (the PB489 shape) — while <c>DISPLAY PLAIN (1)</c> COMPILED CLEAN and aborted at run time on
+    /// ever admit — while <c>DISPLAY PLAIN (1)</c> would COMPILE CLEAN and abort at run time on
     /// <c>NotImplementedCobolFeatureException</c>, where §2023:4.2.2 requires a compile-time mechanism.</para>
     /// <para><b>SR5</b> — "Each table element reference shall be subscripted except when such reference appears"
     /// as a SEARCH subject, in a REDEFINES clause, in an OCCURS KEY IS phrase, in a SORT statement's KEY phrase or
@@ -281,9 +281,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// through the SORT binder's own data-description walk, and REDEFINES / OCCURS KEY / SUM through the data
     /// binder — never through <see cref="Resolve"/> or <see cref="ResolveForItem"/>, the procedure-division callers
     /// of this screen. (The third caller is the data division's constant entry, <c>CONSTANT AS LENGTH OF
-    /// data-name-2</c> — ConstantLengthOperand.BindConstantLength, kb/Work PB1016 — which is not an SR5 context either.)
-    /// Before PB681 the omitted case was left to <see cref="PlaceForItem"/>, whose null NOBODY reported:
-    /// <c>MOVE E TO B</c> over a table element compiled clean and aborted the run unit at the MOVE.</para></summary>
+    /// data-name-2</c> — ConstantLengthOperand.BindConstantLength — which is not an SR5 context either.)
+    /// The omitted case is not left to <see cref="PlaceForItem"/>, whose null NOBODY reports:
+    /// <c>MOVE E TO B</c> over a table element would compile clean and abort the run unit at the MOVE.</para></summary>
     internal bool ScreenSubscriptArity(Core.DataReferenceContext dref, DataItem item, int written)
     {
         // ⛔ THE SR5 BOUNDARY IS A PROPERTY OF THE ENTRY POINTS, and it is written down where they are: the seven
@@ -346,7 +346,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>True when any subscript of <paramref name="dref"/>, AS WRITTEN, names the index-name
     /// <paramref name="index"/> — the ONE reader for the two SEARCH rules that prohibit it: §2023:14.9.37.3 SR5's second
     /// sentence over the Format-1 VARYING identifier-2 ("shall not be subscripted by the first or only index-name
-    /// specified in the INDEXED phrase … for identifier-1", kb/Work PB211) and SR10's over a Format-2 WHEN operand.
+    /// specified in the INDEXED phrase … for identifier-1") and SR10's over a Format-2 WHEN operand.
     /// Asked of the source text for the reason <see cref="SubscriptSegments"/> gives: the rendered subscript has
     /// already erased which name was written. Index-names are user-defined words, compared case-insensitively
     /// (§2023:8.1.3.2 GR3a).</summary>
@@ -372,23 +372,21 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     internal List<PositionSegment>? SubscriptSegmentsOf(Core.SubscriptPartContext? group) =>
         group is null ? null : WrittenListReader.SegmentsOf(group, CannotBeSubscripted);
 
-    /// <summary>⛔ THE ONE DECLARATION-INFORMED <c>'('</c> PREDICATE (kb/Work PB136, corrected by PB877) — the
+    /// <summary>⛔ THE ONE DECLARATION-INFORMED <c>'('</c> PREDICATE — the
     /// segmenter's question "does this name own the <c>'('</c> that follows it, or does that paren open a new
     /// subscript?", answered by §2023:8.4.2.3.3 SR2: a name that may carry a subscript owns its paren; a name that may
     /// not cannot, so the paren can only begin a parenthesized-expression subscript.
     /// <para>⛔ IT IS A NAMED MEMBER, NOT A LAMBDA AT EACH CALL SITE, AND THAT IS THE POINT. Both callers —
     /// <see cref="SubscriptSegments"/> (the §2023:14.9.37.3 SR8/SR9 source-text reader) and
-    /// <see cref="InterpretSubscripts"/> (the rendering path) — spelled the lambda out for themselves, and
-    /// <see cref="SubscriptSegments"/>'s own doc-comment CLAIMED they used "the same declaration-informed '(' rule".
-    /// They did, by coincidence of two identical copies; PB877 corrected one of them and the claim would have
-    /// become false in silence. One rule, one place, and the claim is now structural.</para>
+    /// <see cref="InterpretSubscripts"/> (the rendering path) — share it, so the "same declaration-informed '(' rule"
+    /// is structural: two copies of a lambda could drift apart in silence. One rule, one place.</para>
     /// <para>Answers true ONLY for a name that RESOLVES to a data item on which no subscript may be written.
     /// An UNRESOLVED name answers false — it may be a function reference (<c>FUNCTION INTEGER (X)</c>), whose
     /// argument list must not be split from it — and so does a table element, which owns its paren.</para>
-    /// <para>⛔ ASKED OF THE WHOLE QUALIFIED NAME (kb/Work PB1455's sibling sweep). §2023:8.4.2.3.2 hangs the subscript list
+    /// <para>⛔ ASKED OF THE WHOLE QUALIFIED NAME. §2023:8.4.2.3.2 hangs the subscript list
     /// off <c>qualified-data-name-1</c>, so in <c>X (E OF T (1))</c> the paren belongs to <c>E OF T</c>; asking the
-    /// LAST word alone asked about <c>T</c> — a group that carries no OCCURS — split <c>(1)</c> off as a second
-    /// subscript of X, and refused the legal reference COBOL2270 ("E OF T … shall be subscripted").</para></summary>
+    /// LAST word alone would ask about <c>T</c> — a group that carries no OCCURS — split <c>(1)</c> off as a second
+    /// subscript of X, and refuse the legal reference COBOL2270 ("E OF T … shall be subscripted").</para></summary>
     internal bool CannotBeSubscripted(WrittenQualifiedName written) => refs.Names.DataItemNamed(written) is { IsTableElement: false };
 
     // ── Intrinsic-argument entries (ISO §2023:15.3; consumed by IntrinsicBinder) ─────────────────────────────────
@@ -434,10 +432,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     {
         rightmostAllWritten = false;
         var positions = new List<Position>();
-        // kb/Work PB136 — declaration-informed '(' splitting, through the ONE predicate: an
-        // inline `IsTable` lambda stood here and answered only §2023:8.4.2.3.3 SR2's FIRST half, so a name SUBORDINATE
+        // Declaration-informed '(' splitting, through the ONE predicate: a predicate answering only
+        // §2023:8.4.2.3.3 SR2's FIRST half would split off the '(' of a name SUBORDINATE
         // to an OCCURS — legally subscripted, and a legal arithmetic-expression-1 subscript under §2023:8.4.2.3.2 +
-        // §2023:8.8.1.1 + §2023:8.4.3.1.2 Format 2 — had its own '(' split off as an EXTRA subscript.
+        // §2023:8.8.1.1 + §2023:8.4.3.1.2 Format 2 — as an EXTRA subscript.
         var segments = WrittenListReader.SegmentsOf(ctx, CannotBeSubscripted);
         if (admitRightmostAll && segments.Count > 0 && IsAllSegment(segments[^1]))
         {
@@ -454,12 +452,12 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
 
     /// <summary>⛔ §2023:8.4.2.3.2 WRITES A SUBSCRIPT AS EXACTLY <c>ALL | arithmetic-expression-1 | index-name-1 [{+|-} integer-1]</c>
-    /// (kb/Work PB6292; the same three alternatives in §2002 and §2014, whose rules are §2002:8.4.1.2.3 and §2014:8.4.1.2.3's). An
+    /// (the same three alternatives in §2002 and §2014, whose rules are §2002:8.4.1.2.3 and §2014:8.4.1.2.3's). An
     /// index-name is admitted as the WHOLE subscript or as the left operand of ONE <c>+</c> or <c>-</c> and an unsigned integer
     /// literal; it is no operand of arithmetic-expression-1 (§2023:8.8.1.1 names identifiers of numeric data items, numeric
     /// literals and ZERO), so <c>T (IX * 2)</c>, <c>T (J + IX)</c>, <c>T (IX + J)</c>, <c>T (IX + 1 + 1)</c>, <c>T (- IX)</c>
     /// and <c>T ((IX))</c> are the R29 shape (<see cref="IndexNameInArithmeticSubscriptError"/>). The 1985 edition's shape gate
-    /// (<c>VisitSubscriptPart</c>, kb/Work PB5074) already refuses every one of them, so this asks only where the 2002 subscript is.
+    /// (<c>VisitSubscriptPart</c>) already refuses every one of them, so this asks only where the 2002 subscript is.
     /// The screen runs on the WRITTEN position, ahead of the direct walk and the D18 route, so both reach one verdict.
     /// Names inside a function argument or a nested subscript belong to that reference's own position.</summary>
     private void ScreenIndexNameSubscriptShape(Core.ArithmeticExpressionContext expr)
@@ -506,11 +504,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>⛔ §2023:8.4.2.3.3 SR4 — THE ONE CONSUMER OF THE INDEX→TABLE ASSOCIATION on the reference side:
     /// "Index-name-1 shall correspond to a data description entry in the hierarchy of the table being referenced
     /// that contains an INDEXED BY phrase specifying that index-name."
-    /// <para>kb/Work PB459 measured the hole: §2023:14.9.39.4 GR1 builds the association ("Index-names are associated
+    /// <para>§2023:14.9.39.4 GR1 builds the association ("Index-names are associated
     /// with a given table by being specified in the INDEXED BY phrase of the OCCURS clause for that table") and
-    /// <c>DataItem.IndexNames</c> holds it, but outside SEARCH nothing read it — so
-    /// <c>MOVE 77 TO E2(IX1)</c>, with IX1 the index of an unrelated table, compiled clean and wrote through that
-    /// other table's occurrence number, with no diagnostic at any stage.</para>
+    /// <c>DataItem.IndexNames</c> holds it; this screen reads it outside SEARCH, so
+    /// <c>MOVE 77 TO E2(IX1)</c>, with IX1 the index of an unrelated table, is refused rather than written through that
+    /// other table's occurrence number with no diagnostic at any stage.</para>
     /// <para>The rule is applied EXACTLY as written: the index-name must appear in SOME entry of the referenced
     /// item's own hierarchy — SR4 says "in the hierarchy of the table being referenced", not "on the OCCURS level
     /// this subscript position selects", so a multi-dimensional reference that names its own table's indexes out

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>INITIALIZE's REPLACING phrase (ISO §2023:14.9.20.2; kb/Work PB2344, docs/rearchitecture/DESIGN-architecture-review.md
+/// <summary>INITIALIZE's REPLACING phrase (ISO §2023:14.9.20.2; docs/rearchitecture/DESIGN-architecture-review.md
 /// §8.3): each REPLACING item's category-name and sending operand, screened by §2023:14.9.20.3 SR3, SR4 (its SET half and
 /// its MOVE half) and SR6, bound to the phrase node <see cref="InitializeReplacingItem"/> the statement carries. It also
 /// decodes the VALUE phrase's category-name, the same grammar rule (<c>initializeCategory</c>) under §2023:5.2.6.4's
@@ -31,7 +31,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             if (cats.IsEmpty) continue;   // every word was a repeat — reported by the pure check
             // §2023:14.9.20.3 SR4 makes identifier-2 "the SENDING item" of a MOVE, so it binds as MOVE's sending
             // operand does, function-identifier included (§2023:8.4.3.1.2 Format 1; §2023:8.4.3.2.3 SR1 bars one only from
-            // a RECEIVING operand; fix-queue PB10) — with ONE difference on the literal slot: §2023:8.4.3.10.3 SR1a/SR1b
+            // a RECEIVING operand) — with ONE difference on the literal slot: §2023:8.4.3.10.3 SR1a/SR1b
             // lets NULL "be used only as a sending operand in an INITIALIZE … statement", and NULL is identifier-2
             // (§2023:8.4.3.1.2 Format 8) carried on that slot.
             var send = item.sendingOperand();
@@ -43,7 +43,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2
             // shall be specified". literal-1 is what the rule excludes, and it excludes it because GR4 makes
             // the implicit statement a SET for exactly these five categories and no literal is a SET sending
-            // operand (§2023:14.9.39). Unreachable until the words became spellable.
+            // operand (§2023:14.9.39).
             string senderText = WrittenSource.Of(
                 lit ?? send?.dataReference() ?? (Antlr4.Runtime.ParserRuleContext?)send?.functionCall(), "the sending operand");
             // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
@@ -68,7 +68,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
     /// receiving operand shall be valid". §2023:14.9.39's pointer and object-reference formats admit only a sending
     /// operand of the receiver's own category, so category agreement is the NECESSARY condition, checked here
     /// (the receiver-specific rules — a restricted pointer's type or signature, an object reference's class — are
-    /// asked per RECEIVING OPERAND by <c>SetPointerBinder.ScreenImplicitSet</c>, at the store; kb/Work PB3817).
+    /// asked per RECEIVING OPERAND by <c>SetPointerBinder.ScreenImplicitSet</c>, at the store).
     /// <para>It is checked at BIND time rather than left to the backend because <see cref="InitializeSetFrom"/>
     /// renders the SET statement's own straight copy: a mismatched sender would otherwise reach Roslyn as a
     /// CS-level type error on emitted code, which names no COBOL rule.</para></summary>
@@ -136,9 +136,9 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var cat in InitializeCategories.All)
         {
             if (!cats.Contains(cat) || InitializeCategories.Table16Receiver(cat) is not { } recvPos) continue;
-            // ⛔ THE WHOLE CHAIN, NOT A HAND-PICKED SUBSET. This asked SR8 and SR10 and never
-            // SR9, so `INITIALIZE G REPLACING ALPHANUMERIC DATA BY VG` over a variable-length group VG compiled
-            // clean and aborted the run unit. The receiving operand of SR4's MOVE is "an item of the specified
+            // ⛔ THE WHOLE CHAIN, NOT A HAND-PICKED SUBSET. Asking SR8 and SR10 and never
+            // SR9 would let `INITIALIZE G REPLACING ALPHANUMERIC DATA BY VG` over a variable-length group VG compile
+            // clean and abort the run unit. The receiving operand of SR4's MOVE is "an item of the specified
             // category" — an ELEMENTARY item with a Table-16 position and no data item, which SR9's reader
             // reads (null receiver) as "not a group", i.e. a violation when the sender is a variable-length group.
             if (MoveTable16.Validity(value, recvPos, receiverItem: null, MoveTable16.CitationsOf(ctx.Edition.Edition))?.Reason is not { } refusal) continue;
@@ -179,8 +179,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
 
     /// <summary>Decode ONE printed category-name word (ISO §2023:14.9.20.2 "where category-name is:"). Every one of
     /// the thirteen is a required word with one hyphenated spelling, so this is a total token switch — the
-    /// two-token <c>ALPHANUMERIC EDITED</c> / <c>NUMERIC EDITED</c> forms the rule used to carry are in no
-    /// edition of the standard and are gone with the EDITED lexer token.</summary>
+    /// two-token <c>ALPHANUMERIC EDITED</c> / <c>NUMERIC EDITED</c> forms are in no
+    /// edition of the standard, so the rule has none.</summary>
     private static InitializeCategory InitializeCategoryOf(Core.InitializeCategoryNameContext cat) =>
         cat.ALPHABETIC() is not null ? InitializeCategory.Alphabetic
         : cat.ALPHANUMERIC_EDITED() is not null ? InitializeCategory.AlphanumericEdited

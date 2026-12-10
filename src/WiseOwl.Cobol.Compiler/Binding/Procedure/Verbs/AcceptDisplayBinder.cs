@@ -23,10 +23,9 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// SPECIAL-NAMES mnemonic-name (SR2). Format 2: FROM a temporal source; the <c>YYYYMMDD</c>/<c>YYYYDDD</c>
     /// four-digit-year phrases are COBOL-2002+ and rejected below that edition (the version-gating rule).
     /// <para>Format 3 (screen) is the DECLINED Annex A.4.2 module and is refused by name here — see
-    /// <see cref="ScreenFormatOf"/>. ⚠ This comment used to read "its syntax does not parse under the Format-1
-    /// rule, so nothing silently degrades", and that was exactly wrong: <c>ACCEPT screen-name-1</c> is the
-    /// MINIMAL format-3 statement and is token-identical to the format-1 device ACCEPT, so it parsed, bound,
-    /// and read device input into a screen record with no diagnostic anywhere.</para>
+    /// <see cref="ScreenFormatOf"/>. ⚠ <c>ACCEPT screen-name-1</c> is the
+    /// MINIMAL format-3 statement and is token-identical to the format-1 device ACCEPT, so it parses as one;
+    /// binding it as the device format would read device input into a screen record with no diagnostic anywhere.</para>
     /// The receiver resolves like any other (qualified / subscripted / ref-modified).</summary>
     public BoundStatement BindAccept(Core.AcceptStatementContext ac)
     {
@@ -127,10 +126,9 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // "unsigned elementary integer data item of usage display" of 6/8/5/7/8/1 digits. It is materialized as
         // exactly that item (a compiler temp the emitter fills from the clock, once) and the transfer is
         // MoveBinder.BindMoveOf's implicit MOVE, which the emitter renders with MoveEmitter like every other move.
-        // The emitter used to write its OWN numeric / edited / alphanumeric / national / float / group arms — a
-        // second copy of MoveEmitter.ConvertSource, which is why its float arm could be missing while MOVE's was
-        // live (PB420 had to fix it twice); a receiver category added to the MOVE rules now reaches ACCEPT with
-        // no edit here.
+        // The emitter writes no numeric / edited / alphanumeric / national / float / group arms of its own — a
+        // second copy of MoveEmitter.ConvertSource would drift from MOVE's; a receiver category added to the MOVE
+        // rules reaches ACCEPT with no edit here.
         if (ConceptualItem(kind, ac.Start.Line) is not { } conceptual) return new BoundUnsupported("ACCEPT date/time temporary");
         var sender = new BoundFieldOperand(conceptual);
 
@@ -169,7 +167,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// <summary><c>ACCEPT … FROM mnemonic-name-1</c> (ISO §2023:14.9.1 Format 1, SR2): the mnemonic shall be declared in
     /// SPECIAL-NAMES and associated with a device CAPABLE OF INPUT. An undeclared name or an output-only device is
     /// a bind-time rejection — the legacy silently treated every FROM word as the console; the spec says reject.
-    /// The operand is the WORD the grammar admits (<c>acceptSource</c>'s <c>cobolWord</c> arm, kb/Work PB2499), so
+    /// The operand is the WORD the grammar admits (<c>acceptSource</c>'s <c>cobolWord</c> arm), so
     /// there is no subscript, reference modification or qualifier here to read or to lose.</summary>
     private BoundStatement BindAcceptFromMnemonic(Place target, Core.CobolWordContext mnemonic)
     {
@@ -210,8 +208,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
 
     /// <summary>Is this ACCEPT / DISPLAY the SCREEN format (ISO §2023:14.9.1.2 format 3 / §2023:14.9.11.2 format 2 —
     /// Annex A.4.2 items 1 and 9)? Returns the REASON it was recognized, or null for the device/temporal formats.
-    /// <para>⛔ THE TWO RECOGNITIONS ARE NOT EQUALLY VISIBLE, and that asymmetry is the whole defect kb/Work
-    /// PB260 measured. A positioning or exception phrase can only be the screen format. But the MINIMAL screen
+    /// <para>⛔ THE TWO RECOGNITIONS ARE NOT EQUALLY VISIBLE, and that asymmetry is the whole defect. A positioning or exception phrase can only be the screen format. But the MINIMAL screen
     /// statement — <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> — is token-identical to its device
     /// format, so it parsed and bound as one: the screen record's characters were written to standard output and
     /// device input was read into a screen record, with no diagnostic anywhere. Only the operand's DECLARATION
@@ -219,7 +216,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
     /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase only
-    /// when no enclosing statement may take it (ConditionalPhraseAssociation's presumed reading, kb/Work PB1528); when
+    /// when no enclosing statement may take it (ConditionalPhraseAssociation's presumed reading); when
     /// the operand then proves to be no screen-name, the statement is no screen statement at all, and
     /// <see cref="DeviceFormatPhrase"/> names it.</para></summary>
     private string? ScreenFormatOf(Core.ScreenPositionPhraseContext? position, Core.ConditionalPhrasesContext phrases,
@@ -266,8 +263,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
     {
-        // Format 2 (screen) — Annex A.4.2 item 9, DECLINED. See ScreenFormatOf: `DISPLAY SG` used to print the
-        // screen record and `DISPLAY SG COLUMN 5` used to bind as a THREE-operand device DISPLAY.
+        // Format 2 (screen) — Annex A.4.2 item 9, DECLINED. See ScreenFormatOf: `DISPLAY SG` is not printed as
+        // a screen record and `DISPLAY SG COLUMN 5` is not bound as a THREE-operand device DISPLAY.
         if (ScreenFormatOf(display.screenPositionPhrase(), display.conditionalPhrases(), display.dataReference()) is { } why)
         {
             ScreenFacility.ReportDisplayScreen(ctx.Edition, why);
@@ -283,8 +280,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         {
             // Each operand is positioned at its own first token, so the operand screens below (COBOL1637's index-name,
             // the excluded-class refusal) and a FUNCTION or inline-invocation operand's diagnostics name the operand's
-            // line and column and not the DISPLAY statement's, whatever line of a continued DISPLAY it stands on (kb/Work
-            // PB4383). A data reference positions itself again in ReferenceResolver.ResolveImpl; the other operand forms
+            // line and column and not the DISPLAY statement's, whatever line of a continued DISPLAY it stands on. A data reference positions itself again in ReferenceResolver.ResolveImpl; the other operand forms
             // have no resolver to do it. The UPON phrase and the NO ADVANCING word are no operand and keep the statement.
             using var operandAt = ctx.Edition.At(child as Antlr4.Runtime.ParserRuleContext);   // null (a terminal) leaves the position standing
             BoundOperand? op = child switch

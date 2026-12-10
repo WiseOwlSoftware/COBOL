@@ -135,8 +135,8 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     + "REMAINDER (" + ctx.Edition.Edition.CiteRule("§1985:VI.6.11.2", "§2023:14.9.12.2") + ")");
             }
             // Format 4 prints ONE sending `INTO {identifier-2 | literal-2}` and Format 5 ONE `BY {identifier-1 |
-            // literal-1}`, neither with ROUNDED: the same discipline as every GIVING form (kb/Work PB2144 — this
-            // arm used to bind the phrase whole, so `INTO B C` or `INTO B ROUNDED` compiled clean).
+            // literal-1}`, neither with ROUNDED: the same discipline as every GIVING form (a
+            // phrase bound whole would let `INTO B C` or `INTO B ROUNDED` compile clean).
             BoundExpr dividend, divisor;
             if (into is not null) (dividend, divisor) = (GivingSendingOperand("DIVIDE", "INTO", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 4", "§2023:14.9.12.2 Format 4"), into), a);
             else if (by is not null) (dividend, divisor) = (a, GivingSendingOperand("DIVIDE", "BY", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 5", "§2023:14.9.12.2 Format 5"), by));
@@ -150,10 +150,10 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     $"DIVIDE REMAINDER with {quotients.Count} GIVING receivers: Formats 4–5 print exactly one quotient receiver "
                     + "(" + ctx.Edition.Edition.CiteRule("§1985:VI.6.11.2", "§2023:14.9.12.2") + ")");
             }
-            // kb/Work PB128: identifier-4 rides the ONE receiving chokepoint like every other resultant —
-            // the direct Refs.Resolve bypass skipped the CONSTANT RECORD / CAPACITY-register / constant-name
+            // identifier-4 rides the ONE receiving chokepoint like every other resultant —
+            // a direct Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY-register / constant-name
             // screens, and §2023:14.9.12.3 SR2 fixes its category (numeric or numeric-edited). It is identified when the remainder
-            // is stored (§1985:VI.6.11.4 GR4; kb/Work PB5386), like every arithmetic receiver.
+            // is stored (§1985:VI.6.11.4 GR4), like every arithmetic receiver.
             if (host.Expr.ResolveReceivingAtStore(rem.receivingIdentifier()) is not { } r0
                 || host.Expr.ScreenResultant(r0, rem.receivingIdentifier(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2")) is not { } r)
                 return new BoundUnsupported($"DIVIDE REMAINDER receiver '{WrittenSource.Of(rem.receivingIdentifier())}'");
@@ -220,8 +220,8 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     $"{verb} with GIVING writes ROUNDED after the {phrase} operand '{WrittenSource.Of(Written(operand))}': "
                     + $"that operand is sending, and only the GIVING receivers take a rounded-phrase ({EditionInfo.Designated(format)})");
         // The WRAPPER is bound, so the operand walk's function-call arm fires: passing a raw FunctionCallContext
-        // re-springs PB45's trap (the walk descends into the ARGUMENT and drops the function; `ADD 1 TO
-        // FUNCTION SQRT(9) GIVING X` computed 1 + 9).
+        // drops the function (the walk descends into the ARGUMENT; `ADD 1 TO
+        // FUNCTION SQRT(9) GIVING X` would compute 1 + 9).
         return host.Expr.BindArithmeticStatementOperand(operands[0]);
     }
 
@@ -254,8 +254,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
     public BoundStatement BindCompute(Core.ComputeStatementContext compute)
     {
         // COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8). The .g4 alternative is predicate-free; the
-        // 2002 introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators
-        // — kb/Work PB157 corrected the stale {is2002()}? claim here).
+        // 2002 introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators).
         if (compute.booleanExpression() is { } boolExpr) return BindComputeBoolean(compute, boolExpr);
         if (compute.arithmeticExpression() is not { } expr)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "COMPUTE with no expression after '=': both COMPUTE formats print an "
@@ -273,9 +272,9 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                 && ctx.Refs.Probe(r) is { Item.OperandPic.Category: PicCategory.Boolean });
         // The sole right-hand operand is classified and bound by the ONE reader the boolean expression's own leaf
         // uses (BooleanExpressionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand: a category-boolean data reference, a
-        // boolean constant-name or a boolean function-identifier, each through enclosing parentheses, §2023:8.8.2; kb/Work
-        // PB3565). This arm used to read an unparenthesized data reference only, so `COMPUTE B8 = FUNCTION
-        // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` were refused.
+        // boolean constant-name or a boolean function-identifier, each through enclosing parentheses, §2023:8.8.2).
+        // So `COMPUTE B8 = FUNCTION
+        // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` are all re-routed.
         bool rhsBoolean = host.Cond.Boolean.IsSoleBooleanOperand(expr);
         // ⛔ ONLY WHERE FORMAT 2 IS PRINTED: below COBOL-2002 there is no boolean COMPUTE to re-route to,
         // and a boolean receiver or operand (boolean data, a boolean function, each refused where written as a 2002
@@ -283,8 +282,8 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // operand, §1985:VI.6.8.3 SR1's numeric receiver), never a §2023:14.9.8 Format 2 rule.
         if ((receiverBoolean || rhsBoolean) && ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
         {
-            // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site — this arm
-            // built the error NODE without the DIAGNOSTIC, so the statement compiled clean and threw at run time.
+            // Not a sole identifier (`COMPUTE B = N + 1`): the refusal carries the DIAGNOSTIC as well as the error NODE,
+            // so the statement cannot compile clean and throw at run time.
             var rerouted = host.Cond.Boolean.BindSoleBooleanOperand(expr) ?? RefuseNonBooleanComputeOperand(expr);
             return BuildComputeBoolean(compute, rerouted);
         }
@@ -304,9 +303,9 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
 
     private BoundStatement BindComputeBoolean(Core.ComputeStatementContext compute, Core.BooleanExpressionContext boolExpr)
     {
-        // ⛔ F2 → F1 RE-ROUTE, THE MIRROR OF THE ONE ABOVE (fix-queue PB51). `COMPUTE <numeric> = ZERO` parsed
-        // as Format 2 and was REJECTED as "a boolean COMPUTE expression shall not consist solely of an ALL
-        // literal" — on a statement §2023:8.8.1.1 makes legal arithmetic ("An arithmetic expression may be … the
+        // ⛔ F2 → F1 RE-ROUTE, THE MIRROR OF THE ONE ABOVE.
+        // `COMPUTE <numeric> = ZERO` parses as Format 2 and must not be rejected as "a boolean COMPUTE expression shall not consist solely of an ALL
+        // literal" — it is a statement §2023:8.8.1.1 makes legal arithmetic ("An arithmetic expression may be … the
         // figurative constant ZERO"), with a diagnostic naming a construct the source does not contain.
         // WHY IT LANDS HERE: a bare `ZERO` is not adjacent to an operator or paren, so ZeroTokenRewriter leaves
         // it figurative and F1's `arithmeticExpression` cannot match it — the parser takes F2, whose
@@ -315,11 +314,11 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // ⚠ THE TEST IS ON THE PARSE TREE, NOT THE BOUND NODE, precisely because that normalisation is lossy:
         // `ComputeFormats.SoleFormat1Literal` asks whether the SOURCE wrote a sole figurative ZERO, so `ALL B"0"`
         // keeps its Format-2 verdict. It is the ONE reading: §2023:14.5.3.3's phrase association asks it too, so the SIZE
-        // ERROR pair a Format-1 reading admits was associated with this COMPUTE at parse (kb/Work PB3830 review
-        // R2-1). The operand is then read by the ONE arithmetic-operand reading (ComputeZeroOperand), so `ALL ZERO`
+        // ERROR pair a Format-1 reading admits is associated with this COMPUTE at parse. The operand is then read by the ONE
+        // arithmetic-operand reading (ComputeZeroOperand), so `ALL ZERO`
         // meets §2023:8.3.3.6.3 SR1a)'s edition gate exactly as `ADD ALL ZERO TO X` does ("the only figurative constant
-        // permitted is ZERO (ZEROS, ZEROES) without the ALL phrase": COBOL0902 from 2002; kb/Work PB1415) — the
-        // re-route built a bare zero and compiled `COMPUTE X = ALL ZERO` clean at 2023.
+        // permitted is ZERO (ZEROS, ZEROES) without the ALL phrase": COBOL0902 from 2002);
+        // a re-route to a bare zero would compile `COMPUTE X = ALL ZERO` clean at 2023.
         // ⚠ AND IT IS GATED ON A NON-BOOLEAN RECEIVER: with a boolean receiver GR4's boolean reading is the right
         // one and Format 2 genuinely applies, so that path is untouched.
         // ⚙ MEASURED SCOPE: every OTHER arithmetic position already accepts a bare ZERO — ADD/SUBTRACT/MULTIPLY,
@@ -328,11 +327,11 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // not the grammar re-architecture the queue entry proposed.
         if (ComputeFormats.SoleFormat1Literal(boolExpr, ctx.Edition.Edition) is { } sole
             // OperandPic: a GROUP-USAGE BIT receiver is boolean (§2023:13.18.29.4 GR1b) — raw Pic
-            // read it as non-boolean and misrouted `COMPUTE <bit-group> = ZERO` to the arithmetic channel.
-            // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868 review R1-1): below COBOL-2002 a boolean receiver selects no
+            // reads it as non-boolean and would misroute `COMPUTE <bit-group> = ZERO` to the arithmetic channel.
+            // ⛔ ONLY WHERE FORMAT 2 IS PRINTED: below COBOL-2002 a boolean receiver selects no
             // boolean format (there is none), so the sole literal is a Format 1 operand whatever the receiver, and the
-            // receiver draws its own 1985 refusal (§1985:VI.6.8.3 SR1). Asking the receiver there left `COMPUTE <PIC 1> = "5"`
-            // with no format at all, and the compiler threw.
+            // receiver draws its own 1985 refusal (§1985:VI.6.8.3 SR1). Asking the receiver there would leave `COMPUTE <PIC 1> = "5"`
+            // with no format at all.
             && (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition)
                 || (compute.computeStore().Length > 0
                 && (compute.computeStore(0).receivingIdentifier().dataReference() is not { } r0
@@ -350,7 +349,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
         // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, BooleanOperatorGate.Check on the F2
         // booleanExpression); Step 14h.4b.
-        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 TO BIND. SoleFormat1Literal took every sole nonnumeric
+        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 TO BIND. SoleFormat1Literal takes every sole nonnumeric
         // literal whatever the receiver; what is left is either a sole arithmetic expression in parentheses (a Format 1
         // right side the parse put in the boolean alternative: bound as Format 1, its operands and receivers asked the
         // 1985 rules) or a right side that writes a boolean operator, a construct the edition lacks. For that one the
@@ -373,9 +372,8 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // LITERAL — Format 6, the only construction that sets BoundBoolAll.IsAllLiteral. Figurative ZERO —
         // bare or `ALL ZERO`, whose ALL is Format 1's OPTIONAL word (§2023:8.3.3.6.2) — is a DISJOINT §2023:8.8.2
         // operand alternative and legal here, as is a B-NOT fold (the expression is then not "solely" the
-        // literal). The old bound-node test conflated all three with the ALL literal and rejected them
-        // (kb/Work PB157 — the PB51 reading, decided by the spec; §2023:8.3.3.6.3 SR2 excludes figuratives from
-        // Format 6's literal-1).
+        // literal). A bound-node test would conflate all three with the ALL literal and reject them
+        // (§2023:8.3.3.6.3 SR2 excludes figuratives from Format 6's literal-1).
         if (rhs is BoundBoolAll { IsAllLiteral: true })
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "a boolean COMPUTE expression shall not consist solely of an ALL "
                 + "literal (ISO §2023:14.9.8.3 SR3, Format 2)");
@@ -399,22 +397,19 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (store.roundedPhrase() is not null)
                 ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "ROUNDED may not be specified on a boolean COMPUTE "
                     + "(ISO §2023:14.9.8 Format 2)");
-            // kb/Work PB128: the Format-2 boolean receivers ride the ONE receiving chokepoint (the direct
-            // Refs.Resolve bypass skipped the CONSTANT RECORD / CAPACITY / constant-name screens); the
+            // The Format-2 boolean receivers ride the ONE receiving chokepoint (a direct
+            // Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY / constant-name screens); the
             // ARITHMETIC category screen deliberately does not apply — §2023:14.9.8.3 SR2's boolean-receiver rule
             // is BuildComputeBoolean's own.
             // Null is REPORTED by the chokepoint (an undefined name, a non-receivable identifier form, a constant): a
             // second "is unresolvable" here contradicted the rule it had just named.
             if (host.Expr.ResolveReceiving(store.receivingIdentifier()) is not { } p) continue;
-            // OperandPic — THE ONE category reader (D20/PB79; kb/Work PB157): a GROUP-USAGE BIT receiver IS
-            // an elementary boolean for SR2 (§2023:13.18.29.4 GR1b's as-if PICTURE 1(m)); raw Pic rejected it
-            // while the SENDING side of the same statement accepted it.
-            // (kb/Work PB173 LANDED: the PB157 containment that staged a reference-modified BIT-GROUP receiver
-            // loud is DELETED, together with DiagnosticCatalog.RefModBitGroupSlice. Its premise — "the boolean
-            // channel sizes in BOOLEAN positions while the group ref-mod substrate slices the PACKED BYTE
-            // image" — was a true description of a SUBSTRATE defect, and the substrate is now a BitImagePlace
-            // over the unpacked boolean string (§2023:8.4.3.3.4 GR5a). The units agree, so the receiver is an
-            // ordinary boolean one and needs no exclusion.)
+            // OperandPic — THE ONE category reader (D20): a GROUP-USAGE BIT receiver IS
+            // an elementary boolean for SR2 (§2023:13.18.29.4 GR1b's as-if PICTURE 1(m)); raw Pic would reject it
+            // while the SENDING side of the same statement accepts it.
+            // A reference-modified BIT-GROUP receiver is a BitImagePlace over the unpacked boolean string
+            // (§2023:8.4.3.3.4 GR5a); its units agree with the boolean channel, so it is an ordinary
+            // boolean receiver and needs no exclusion.
             var cat = p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category;
             if (cat is not PicCategory.Boolean)
                 ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"the receiver '{WrittenSource.Of(store.receivingIdentifier())}' of a boolean "
