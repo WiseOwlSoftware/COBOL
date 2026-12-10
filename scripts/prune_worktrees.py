@@ -57,7 +57,9 @@ who acts next:
        reviewer stamps the head it reviewed, kb/Work PB3476). A report naming neither, or followed by a commit no
        report describes (an agent resumed after writing it), covers nothing: DECISION, with the count;
     2. its header's review stamp COVERS the tip (`stamp_covers`, the one rule the planner's FINDINGS arm reads too,
-       kb/Work PB3394): the stamp names the tip, or an older head the same coverage reaches; CLEAN and FINDINGS alike;
+       kb/Work PB3394): the stamp names the tip, or an older head the same coverage reaches; for a FINDINGS stamp a
+       register-only commit is mechanical only when it is the landing's DEVLOG number stamp (`stamp_only`): a note
+       commit after FINDINGS answers them, so it is reviewed (kb/Work PB6976);
     3. the landing lane's newest attempt AT THE TIP (land_lane.view: its head, or the end head its run left).
   WAITING FOR REVIEW  coverage 1 holds, but no review stamp covers the tip (none, or one at an older head followed by
                    commits that are not mechanical; reports.REVIEW, written by review_findings.py stamp): ONE
@@ -209,6 +211,7 @@ import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by 
 import gate_slot  # noqa: E402  (scripts/: THE reader of the git common dir, kb/Work PB6845)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects, kb/Work PB3582)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main, kb/Work PB3610, PB5110)
+from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch, kb/Work PB6759)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
@@ -694,13 +697,26 @@ def register_path(path: str) -> bool:
     return path.startswith('DEVLOG/') or (note != path and note.endswith('.md') and note.count('/') <= 1)
 
 
-def mechanical(commits: list[str], graph: Ancestry, repo=REPO) -> set[str]:
+def stamp_only(paths: list[str]) -> bool:
+    """A register-only commit's paths that are the landing's DEVLOG number stamp and nothing else: a numbered entry
+    (`DEVLOG/NNNN-slug.md`, devlog.ENTRY_NAME) with at most the pending entry it replaces. No agent writes a numbered
+    entry (the finisher brief: "never number or stamp it yourself"), so every other register-only commit after a
+    FINDINGS stamp is an answer to the findings: a branch whose fix is a `kb/Work/` note (a notes-only branch) answers
+    them with exactly such a commit, and it is re-reviewed, never handed to another finisher (kb/Work PB6976)."""
+    names = [p.removeprefix('DEVLOG/') for p in paths if p.startswith('DEVLOG/')]
+    return (len(names) == len(paths) and any(ENTRY_NAME.match(n) for n in names)
+            and all(ENTRY_NAME.match(n) or PENDING_NAME.match(n) for n in names))
+
+
+def mechanical(commits: list[str], graph: Ancestry, repo=REPO, *, findings: bool = False) -> set[str]:
     """The commits (beyond the graph's base) that change nothing a reviewer reads or a test runs: a merge whose tree IS
     the clean merge of its two parents (no hand resolution: what `enqueue.py land`'s own merge of origin/main makes;
     git_merge.is_clean_merge, kb/Work PB3610, PB5110),
     or a REGISTER-ONLY commit: one that changes only DEVLOG/ and `kb/Work/` notes (`register_path`: an entry, its
-    stamp, a note's text or frontmatter; kb/Work PB3849). Parents and trees come from the graph; every one-parent
-    commit's files from ONE `git diff-tree --stdin` (git_batch.diff_names); a merge costs its one `git merge-tree`.
+    stamp, a note's text or frontmatter; kb/Work PB3849). `findings`: the commits follow a FINDINGS stamp, so a
+    register-only commit is mechanical only when it is the DEVLOG number stamp (`stamp_only`, kb/Work PB6976). Parents
+    and trees come from the graph; every one-parent commit's files from ONE `git diff-tree --stdin`
+    (git_batch.diff_names); a merge costs its one `git merge-tree`.
    """
     out = set()
     for c in commits:
@@ -709,18 +725,19 @@ def mechanical(commits: list[str], graph: Ancestry, repo=REPO) -> set[str]:
             out.add(c)
     singles = [c for c in commits if len(graph.parents(c)) == 1]
     for c, paths in zip(singles, git_batch.diff_names(repo, [(c, graph.parents(c)[0]) for c in singles])):
-        if paths and all(register_path(p) for p in paths):
+        if paths and all(register_path(p) for p in paths) and (not findings or stamp_only(paths)):
             out.add(c)
     return out
 
 
 def unreviewed_since(reviewed: str, tip: str, *, repo=REPO, base: str = git_batch.BASE,
-                     graph: Ancestry | None = None) -> list[str] | None:
+                     graph: Ancestry | None = None, findings: bool = False) -> list[str] | None:
     """THE REVIEW'S COVERAGE (MANDATORY-PRACTICES I10, L9; kb/Work PB3027, PB3023), one rule read by this survey and by
     `enqueue.py land`: the commits of `tip` after the `reviewed` head that no reviewer read, newest first — every commit
     not on `base` but a mechanical one (above). [] = the review still covers the tip; None = `reviewed` is not a commit
     of `tip` (unreadable, or another history), so it covers nothing. `graph`: the pass's Ancestry over `base` holding
-    `tip` (the survey's, read once for every row); else one is read here for `tip` alone."""
+    `tip` (the survey's, read once for every row); else one is read here for `tip` alone. `findings`: `reviewed` was
+    stamped FINDINGS (mechanical's `findings`)."""
     if not tip:
         return None
     if graph is None:
@@ -736,14 +753,16 @@ def unreviewed_since(reviewed: str, tip: str, *, repo=REPO, base: str = git_batc
     if not graph.is_ancestor(full, head):
         return None
     since = graph.newest_first(graph.beyond(head) - graph.beyond(full))
-    skip = mechanical(since, graph, repo)
+    skip = mechanical(since, graph, repo, findings=findings)
     return [c for c in since if c not in skip]
 
 
 def review_holds(rv: Review, tip: str | None, *, repo=REPO, graph: Ancestry | None = None) -> bool:
     """A review stamp at an OLDER head still holds at `tip`: every commit since its head is mechanical
-    (unreviewed_since == []: main merged in cleanly, the DEVLOG stamp, a notes-only commit). False when it names the tip itself."""
-    return bool(tip) and not rv.covers(tip) and unreviewed_since(rv.sha, tip, repo=repo, graph=graph) == []
+    (unreviewed_since == []: main merged in cleanly, the DEVLOG stamp, a notes-only commit after a CLEAN stamp; after a
+    FINDINGS stamp a notes-only commit answers the findings, kb/Work PB6976). False when it names the tip itself."""
+    return bool(tip) and not rv.covers(tip) and unreviewed_since(rv.sha, tip, repo=repo, graph=graph,
+                                                                 findings=rv.verdict == 'FINDINGS') == []
 
 
 def stamp_covers(rv: Review, tip: str | None, *, repo=REPO, graph: Ancestry | None = None) -> bool:
@@ -1919,6 +1938,7 @@ def self_test() -> int:
                      # kb/Work PB3394: a FINDINGS stamp at a head the branch moved past (its answers committed after
                      # the review), and one followed only by the DEVLOG stamp
                      ('findings-moved', 'src/FM.cs'), ('findings-stamped', 'src/FS.cs'), ('findings-resumed', 'src/FR.cs'),
+                     ('findings-noted', 'src/FN.cs'),
                      # ONE RULE FOR A FINISHED BRANCH: the report's coverage, the review's,
                      # and the landing lane's newest attempt at the tip. `lane-pred` carries no report and lands
                      # through `lane-stopped`, cut from it; the other `lane-*` are each one attempt's outcome; a
@@ -2017,6 +2037,13 @@ def self_test() -> int:
         fstamped_at = scratch.git('rev-parse', 'findings-stamped')
         scratch.git('switch', '-q', 'findings-stamped')
         commit('DEVLOG/0043-the-findings.md', '## Entry 43 — 2026-10-11 21:00 PDT — findings\n\nWhy.\n', 'DEVLOG 43: stamp')
+        # kb/Work PB6976: a FINDINGS stamp, then a notes-only commit answering it (a branch whose fix is a note): the
+        # answer is unreviewed work, WAITING FOR REVIEW, never the same findings handed to another finisher
+        fnoted_at = scratch.git('rev-parse', 'findings-noted')
+        scratch.git('switch', '-q', 'findings-noted')
+        scratch.write({'kb/Work/PB9103.md': 'the blocker the review named\n', 'DEVLOG/pending-noted-answer.md': '## Answer\n\nWhy.\n'})
+        scratch.git('add', 'kb/Work/PB9103.md', 'DEVLOG/pending-noted-answer.md')
+        scratch.git('commit', '-q', '-m', 'review R1-1: the blocker filed as a note')
         scratch.git('switch', '-q', '-c', 'succ', 'pred')
         commit('src/V.cs', 'class SuccessorX {}\n', 'succ')
         # `fnd-pred` was reviewed FINDINGS; a later wave's finisher `fnd-fix` merged it and was reviewed CLEAN
@@ -2060,7 +2087,8 @@ def self_test() -> int:
         tips = {b: scratch.git('rev-parse', b) for b in ('done-branch', 'review-findings', 'succ', 'fnd-pred', 'fnd-fix',
                                                                 'unreviewed', 'reviewed-moved', 'cpred', 'csucc',
                                                                 'xpred', 'xsucc', 'upred', 'usucc', 'pred', 'rpred',
-                                                                'rsucc', 'tpred', 'tsucc', 'gsucc', 'hpred', 'hsucc', 'findings-moved')}
+                                                                'rsucc', 'tpred', 'tsucc', 'gsucc', 'hpred', 'hsucc', 'findings-moved',
+                                                                'findings-noted')}
         # modified-only: an unlanded change to an EXISTING file that declares no new name (train 1039b review: the
         # name test called it LANDED, and --apply would have deleted it)
         scratch.git('switch', '-q', '-c', 'modified-only', 'main')
@@ -2208,6 +2236,8 @@ def self_test() -> int:
                 # 30 h old, over --stale-hours: an old report WITH findings is still the finisher's, never "land it"
                 ('w9992b-PB51-report.md', f'Status: DONE\nBranch: findings-stamped\nHEAD: {fstamped_at[:12]}\n'
                                           f'**Review:** FINDINGS 1 w9992b-r1 {fstamped_at[:12]} E:/s/review-w9992-b.jsonl\n', 30),
+                ('w9992d-PB53-report.md', f'Status: DONE\nBranch: findings-noted\nHEAD: {tips["findings-noted"]}\n'
+                                          f'**Review:** FINDINGS 1 w9992d-r1 {fnoted_at[:12]} E:/s/review-w9992-d.jsonl\n', 10),
                 ('w9992c-PB52-report.md', f'Status: DONE\nBranch: findings-resumed\nHEAD: {fresumed_at[:12]}\n'
                                           f'**Review:** FINDINGS 1 w9992c-r1 {fresumed_at[:12]} E:/s/review-w9992-c.jsonl\n', 10),
                 ('w9998o-PB16-report.md', f'Status: DONE\nBranch: fnd-pred\nHEAD: {tips["fnd-pred"]}\n'
@@ -2393,7 +2423,7 @@ def self_test() -> int:
                 'rpred': 'IN FLIGHT', 'rpred-fix': 'IN FLIGHT', 'rsucc': 'WAITING TO LAND',
                 'tpred': 'IN FLIGHT', 'tsucc': 'IN FLIGHT',
                 'gpred': 'IN FLIGHT', 'gsucc': 'DECISION', 'hpred': 'IN FLIGHT', 'hsucc': 'WAITING FOR REVIEW',
-                'findings-moved': 'WAITING FOR REVIEW', 'findings-stamped': 'DECISION',
+                'findings-moved': 'WAITING FOR REVIEW', 'findings-stamped': 'DECISION', 'findings-noted': 'WAITING FOR REVIEW',
                 'rp-pred': 'IN FLIGHT', 'rp-succ': 'DECISION', 'rp-part': 'DECISION', 'rp-partc': 'DECISION',
                 'rp-gone': 'DECISION', 'rp-dead': 'DECISION', 'an-pred': 'IN FLIGHT', 'an-succ': 'WAITING FOR REVIEW',
                 'cw-pred': 'IN FLIGHT', 'cw-stale': 'IN FLIGHT', 'cw-moved': 'IN FLIGHT', 'cw-lost': 'IN FLIGHT',
@@ -2946,7 +2976,7 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 88 · 27 in flight · 7 waiting for review · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 89 · 27 in flight · 8 waiting for review · '
                                                       '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
                                                       '0 bounced · 8 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
