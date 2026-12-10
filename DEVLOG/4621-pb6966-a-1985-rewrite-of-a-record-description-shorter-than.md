@@ -1,4 +1,4 @@
-## PB6966: a 1985 REWRITE of a record description shorter than integer-1 replaces the fixed record
+## Entry 4621 — 2026-12-10 06:39 PST — PB6966: a 1985 REWRITE of a record description shorter than integer-1 replaces the fixed record
 
 Re-probe (Debug build, `--std 85`): sequential `FD F1 RECORD CONTAINS 10 CHARACTERS`, `01 A1 PIC X(4)`, `01 B1 PIC X(7)`:
 REWRITE B1 and REWRITE A1 answered 44 (run `E:/COBOL-coord/scratch/w20262435e/runs/rw-003` is the 2023 arm; the 85 run before
@@ -18,3 +18,4 @@ Goldens: `VII.3.8@1985-RECORD-CLAUSE/pb6966_rewrite_fixed_file_shorter_descripti
 `14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description_2002` (portable: unverified, it goes on past a 44).
 Relative and indexed files never took this path (the note's relative probe answered 00). The row 1985-GR-VII.3.8.4-3
 gained the 85 witness and keeps its re-read. Status-read files re-recorded for the two new tests.
+
