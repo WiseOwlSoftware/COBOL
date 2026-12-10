@@ -473,7 +473,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     /// names its documents, under <c>/_/</c>, never under this checkout's directory. A path there makes the deterministic MVID a
     /// function of the directory: the runtime's MVID then differs per worktree, every emitted program records it, and one
     /// program compiled in two worktrees is two byte strings, so the program differential carries no suite program
-    /// across worktrees (§3.14.13).</summary>
+    /// across worktrees (DESIGN-test-build-ci.md section 3.14.13).</summary>
     [Fact]
     public void NoBuild_RecordsItsCheckoutPath()
     {
