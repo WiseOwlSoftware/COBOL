@@ -35,11 +35,7 @@ The record is `kb/Work/PB6520/2026-12-09-merged-main-finish.md`.
   re-sited again from the merged rows). GAP is unchanged.
 - 12 moved non-canonical citations rewritten. The citation baseline went from 1727 to 1715 on main's.
 
-**Tests.**
-- Unit, file/store/sharing/lock/ABI filter: 11,221 of 11,222 passed. The one failure was
-  `RepositoryRelocateTests.AFileReplacedByABuildThatNoLongerCarriesTheUnit_IsReportedReplaced_NotMalformed`, which passes
-  alone (`Passed: 2`) and is unrelated (a lead in the report).
-- RepoDrift: `Passed: 270, Failed: 0`.
-- `gate.py --audits-only`: GREEN.
+**Tests.** The gate at the merged head a69aeb9486: `=== BUILD-LOCAL GATE: GREEN — Conformance 30,553/30,553 ran ·
+Unit 45,963/45,963 ran · RepoDrift 322/322 ran · Characterization 39/39 ran (skipped 0)` (run 000001-20261210T015755Z).
 
 The emitted C# cannot change: the only compiler edits are comments and a bind-time constant whose value is the same.
