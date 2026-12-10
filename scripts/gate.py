@@ -552,8 +552,8 @@ class Gate:
         plan: dict[str, Path | None] = {asm: None for asm in todo}
         # ⭐ THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). The Conformance
         # host's plan is DEFERRED: the other hosts start now, and in its own thread the capture (the compiles the capture
-        # store does not hold, made through the compiled-program store its host then hits: one compile of each program,
-        # kb/Work PB6989) decides which of its cases are carried; when no pass set stands at this tree's harness key it
+        # store does not hold, made through the compiled-program store its host then hits: one compile of each program)
+        # decides which of its cases are carried; when no pass set stands at this tree's harness key it
         # carries none, and the pass this gate records leaves the set. Anything it cannot read leaves the whole population
         # to run.
         asm_d = gate_differential.ASSEMBLY

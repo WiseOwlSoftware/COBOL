@@ -303,7 +303,7 @@ class Host:
         """THE PROGRAM DIFFERENTIAL'S CAPTURE (scripts/gate_differential.py): the built oracle host's
         `digests` verb over this build, in the environment a test host has (`scrubbed_env`), handed the suite the
         Conformance host is handed, through the compiled-program store the host compiles through (a program compiled here is
-        a hit for the host, and the reverse: kb/Work PB6989); `only`: a file of the oracle ids to digest (one a line), else
+        a hit for the host, and the reverse); `only`: a file of the oracle ids to digest (one a line), else
         every one. Returns `out`; raises OSError naming the failure."""
         host = self.built_assembly(self.repo / ORACLE_HOST, "WiseOwl.Cobol.ArchOracle")
         env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed}

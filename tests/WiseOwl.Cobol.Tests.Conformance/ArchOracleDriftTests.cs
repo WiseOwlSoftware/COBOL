@@ -219,7 +219,7 @@ public sealed class ArchOracleDriftTests
         }
     }
 
-    /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM (kb/Work PB5862, PB6989): the oracle observes a compile through the same path a
+    /// <summary>AN OBSERVATION IS THE SAME COLD OR WARM: the oracle observes a compile through the same path a
     /// case does (the source staged beside the store's own, the compile made by the store), twice, of a program no store has seen.
     /// The first compile MISSes and stores; the second HITs, and its result carries the inputs the first recorded
     /// (<see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.Replayed"/>), so a digest taken from the hit is the digest of the compile it replays:
