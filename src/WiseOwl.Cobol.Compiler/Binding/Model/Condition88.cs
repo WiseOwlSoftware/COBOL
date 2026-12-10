@@ -20,6 +20,10 @@ public sealed class Condition88
     /// <summary>The condition-name as written in the source.</summary>
     public required string Name { get; init; }
 
+    /// <summary><see cref="Name"/> as the declaring token wrote it, which a listing prints; null when the word is written as it is
+    /// spelled (<see cref="DataItem.WrittenName"/>).</summary>
+    public string? WrittenName { get; init; }
+
     /// <summary>The conditional variable (the immediately superior data item the condition tests).</summary>
     public required DataItem Parent { get; init; }
 
@@ -78,7 +82,7 @@ public sealed class Condition88
     /// CLONE's storage, not the template's.</para></summary>
     public Condition88 CopyOnto(DataItem newParent)
     {
-        var c = new Condition88 { Name = Name, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation, FalseValue = FalseValue };
+        var c = new Condition88 { Name = Name, WrittenName = WrittenName, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation, FalseValue = FalseValue };
         c.Values.AddRange(Values);
         c._clonedFrom = this;
         return c;

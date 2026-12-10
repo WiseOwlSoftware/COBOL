@@ -2847,8 +2847,16 @@ lowercase with Annex C. Three pieces, each in one place:
   input (`CobolWordRule.WrittenText`), so COBOL2773 still names the character the user wrote; a name that leaves the compiler as an
   external name, the ASSIGN operand's host file name, is read the same way (`AssignTargetRule`), and the diagnostics that print a procedure-division
   reference's name (the COBOL1639 family of `NameResolution.ReportUnidentified`) and a clause's words (`DataBinder.Spelled`) read the written
-  token too (`WrittenSource`); a data-division clause operand (`WrittenDataName`), the listing's data map and its cross-reference still show the
-  stand-in (kb/Work PB6176). A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
+  token too (`WrittenSource`). So does every other printed spelling of a declared or referenced word: one reader, `CobolWordRule.WrittenSpelling`
+  (the word as the programmer wrote it, the lexer's spelling returned unread for a word of basic characters), is asked where a binder keeps the
+  word it declares or quotes. A data-division clause operand keeps its written words beside the comparison ones (`WrittenDataName.NameAsWritten`,
+  `QualifiersAsWritten`; `WrittenDataName.Written` is what a diagnostic quotes), a procedure-name's message text reads its words written
+  (`ProcedureNameShape.AsWritten`), and each declaration the symbol table enters carries the written spelling of its declaring token
+  (`NameEntry.Written`, from `DataItem.WrittenName`, `Condition88.WrittenName`, `IndexDeclaration.WrittenName`, `FileModel.WrittenName`,
+  `ReportModel.WrittenName`, `CommunicationDescription.WrittenName`, a paragraph's or section's header and a constant's name token):
+  the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). The data
+  item's own name inside a diagnostic about that item (`DataItem.CobolName` in a message) and a REDEFINES target still show the stand-in
+  (kb/Work PB6176). A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,
   `OoBinder.OoMethodNameOf`; kb/Work PB2840); a name held in a data item is formed by the same function, which the
   emitted C# calls with the compiled program's edition (`RuntimeApi.ExternalizedNameInEdition`; kb/Work PB2991),

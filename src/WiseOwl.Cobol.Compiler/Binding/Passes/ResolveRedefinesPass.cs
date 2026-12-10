@@ -123,9 +123,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
                     // An operand naming nothing in the record is reported, never skipped silently: the alias would then have
                     // no picture and no span, and every reference to it would fail downstream with an unrelated message.
                     using var __r = binder.Edition.At(ren);
-                    string missing = info.From is null ? info.FromOperand.Name : info.ThruOperand?.Name!;
+                    string missing = info.From is null ? info.FromOperand.SpelledName : info.ThruOperand!.Value.SpelledName;
                     binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
-                        $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.Name}{(info.ThruOperand?.Name is { } tn ? " THRU " + tn : "")}: "
+                        $"'{ren.CobolName ?? "FILLER"}' RENAMES {info.FromOperand.SpelledName}{(info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "")}: "
                         + $"'{missing}' does not name an item of the record ({binder.Edition.Edition.CiteRule("§1985:VI.5.11.3 SR4", "§2023:13.18.45.3 SR4",
                             y2002: "§2002:13.16.43.2 SR4", y2014: "§2014:13.18.45.2 SR4")}; "
                         + $"{binder.Edition.Edition.Citation()})");

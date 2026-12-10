@@ -91,6 +91,13 @@ public sealed class DataItem
         "both GR-1 exclusion lists exclude the NAME of a subject; a cloned SUBORDINATE keeps its own (ISO §2023:13.18.49.4 GR2a — 'the same names, descriptions, and hierarchy')")]
     public string? CobolName { get; init; }
 
+    /// <summary><see cref="CobolName"/> AS THE DECLARING TOKEN WROTE IT, which a listing prints (<see cref="CobolName"/> is the lexer's
+    /// edition spelling, <c>CobolNames.EditionSpelling</c>, the one comparer's key); null when the word is written as it is spelled, and for
+    /// an item no token declares (kb/Work PB6176).</summary>
+    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
+        "the name travels with the clone exactly as CobolName does: both GR-1 exclusion lists exclude the NAME of a subject, a cloned SUBORDINATE keeps its own")]
+    public string? WrittenName { get; init; }
+
     /// <summary>The CLR name of this item's member or field — the same for every backend (kb/Work PB4265;
     /// DESIGN-backend-abstraction §1.2): <see cref="CsNames.Allocate"/>d at bind time in the item's scope (its group's
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.
@@ -771,6 +778,12 @@ public sealed class DataItem
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "the INDEXED BY phrase of that OCCURS clause (ISO §2023:13.18.38), riding it")]
     public List<string> IndexNames { get; } = [];
+
+    /// <summary>Each <see cref="IndexNames"/> name as the declaring token wrote it, in the same order, which a listing prints; shorter
+    /// than <see cref="IndexNames"/> (or empty) where no token wrote the name, and then the name stands (kb/Work PB6176).</summary>
+    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
+        "rides the INDEXED BY phrase beside IndexNames")]
+    public List<string> IndexNamesWritten { get; } = [];
 
     /// <summary>The index-name DECLARATIONS this item's INDEXED BY phrase makes — one per <see cref="IndexNames"/>
     /// entry, each with its own cell (kb/Work PB919), minted when the item is registered in its scope

@@ -47,4 +47,109 @@ public sealed class UndefinedNameWrittenTextTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    private const string ClauseOperands = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. CLAUSEOPS.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT F ASSIGN TO "f.dat".
+               DATA DIVISION.
+               FILE SECTION.
+               FD F LINAGE IS ZႠB LINES.
+               01 R PIC X.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  05 AႠB PIC X.
+                  05 T PIC X OCCURS 1 TO 5 DEPENDING ON NႠ.
+               66 REN RENAMES QႠ.
+               PROCEDURE DIVISION.
+                   PERFORM NOPARႠ
+                   STOP RUN.
+        """;
+
+    /// <summary>Each undefined operand a data division clause or a PERFORM names is printed as written: the LINAGE operand and the
+    /// OCCURS DEPENDING ON operand (<c>WrittenDataName</c>), the RENAMES operand and the procedure-name
+    /// (<c>ProcedureNameShape.AsWritten</c>).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ClauseOperandDiagnostics_PrintTheWordAsWritten(int edition)
+    {
+        string dir = ScratchDirectory.Create("pb6176clause");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, ClauseOperands);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.False(r.Success);
+            string all = string.Join("\n", r.Errors);
+            Assert.Contains("LINAGE clause operand 'ZႠB'", all);
+            Assert.Contains("gives the name 'ZႠB'", all);
+            Assert.Contains("OCCURS DEPENDING ON 'NႠ'", all);
+            Assert.Contains("RENAMES QႠ", all);
+            Assert.Contains("PERFORM 'NOPARႠ' names no procedure", all);
+            Assert.False(CobolNames.HasReservedSpelling(all), "a stand-in character reached a diagnostic: " + all);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private const string Declared = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. LISTED.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT FႠ ASSIGN TO "f.dat".
+               DATA DIVISION.
+               FILE SECTION.
+               FD FႠ.
+               01 RႠ PIC X.
+               WORKING-STORAGE SECTION.
+               01 AႠB PIC X.
+               01 G.
+                  05 TႠ PIC X OCCURS 3 INDEXED BY IႠ.
+                  05 FLAGႠ PIC X.
+                     88 CONDႠ VALUE "Y".
+               PROCEDURE DIVISION.
+               PARႠ.
+                   MOVE "Y" TO FLAGႠ
+                   DISPLAY AႠB TႠ (IႠ)
+                   STOP RUN.
+        """;
+
+    /// <summary>The listing's data map and cross-reference print each declared name as written: a data-name, a record-name, a
+    /// condition-name, an index-name, a file-name and a paragraph-name (<c>NameEntry.Written</c>).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ListingDataMapAndCrossReference_PrintTheWordsAsWritten(int edition)
+    {
+        string dir = ScratchDirectory.Create("pb6176listing");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, Declared);
+            string listingBase = Path.Combine(dir, "p");
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline,
+                Listing: new WiseOwl.Cobol.Listing.ListingRequest(OutputBase: listingBase) { Sections = WiseOwl.Cobol.Listing.ListingSectionSet.All }),
+                new RoslynBackend());
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            string listing = File.ReadAllText(listingBase + ".lst");
+            string[] mapAndXref = listing[listing.IndexOf("CROSS-REFERENCE", StringComparison.Ordinal)..].Split('\n');
+            foreach (string word in new[] { "AႠB", "RႠ", "TႠ", "FLAGႠ", "CONDႠ", "IႠ", "FႠ", "PARႠ" })
+                Assert.Contains(mapAndXref, line => line.Contains(" " + word + " ", StringComparison.Ordinal));
+            Assert.False(CobolNames.HasReservedSpelling(string.Concat(mapAndXref)), "a stand-in character reached the cross-reference");
+            string dataMap = listing[..listing.IndexOf("CROSS-REFERENCE", StringComparison.Ordinal)];
+            // The .NET line names the generated C# member and the CONNECTOR line the run-time registry key: names the run time compares, not the program's words.
+            string[] dataMapLines = [.. dataMap[dataMap.LastIndexOf("LVL KIND", StringComparison.Ordinal)..].Split('\n').Where(l => !l.TrimStart().StartsWith(".NET", StringComparison.Ordinal) && !l.TrimStart().StartsWith("CONNECTOR", StringComparison.Ordinal))];
+            Assert.False(CobolNames.HasReservedSpelling(string.Concat(dataMapLines)), "a stand-in character reached the data map");
+            Assert.Contains(dataMapLines, line => line.Contains(" AႠB ", StringComparison.Ordinal));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

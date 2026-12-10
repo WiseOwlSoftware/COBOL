@@ -57,6 +57,28 @@ public static class CobolWordRule
             : text;
     }
 
+    /// <summary>The user-defined word <paramref name="word"/> (a token's or a node's text, the lexer's edition spelling) AS THE PROGRAMMER
+    /// WROTE IT: the input from <paramref name="node"/>'s first token to its last when the word holds a character the edition spells
+    /// otherwise (<see cref="CobolNames.EditionSpelling"/>: a stand-in, or a final sigma written as sigma), else <paramref name="word"/> itself.
+    /// A word of basic characters has one spelling at every edition, so it reads and allocates nothing. The one reader of a printed
+    /// name's spelling for a listing and a diagnostic (kb/Work PB6176).</summary>
+    public static string WrittenSpelling(Antlr4.Runtime.ParserRuleContext? node, string word)
+    {
+        foreach (char c in word)
+            if (c >= 0x80)
+                return node is not null ? Parsing.WrittenSource.Of(node) : word;
+        return word;
+    }
+
+    /// <summary><see cref="WrittenSpelling(ParserRuleContext?, string)"/> for the one token that is the word.</summary>
+    public static string WrittenSpelling(IToken token, string word)
+    {
+        foreach (char c in word)
+            if (c >= 0x80)
+                return Parsing.WrittenSource.Of(token);
+        return word;
+    }
+
     /// <summary>The §2023:8.3.2.1 maximum COBOL-word length for a targeted edition.</summary>
     [EditionDerived]
     public static int MaxLength(int dialectLevel) =>

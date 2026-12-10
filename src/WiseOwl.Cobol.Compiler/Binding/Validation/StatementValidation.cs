@@ -612,11 +612,12 @@ internal sealed class StatementValidation(DataBinder data)
     /// condition-name, else null.</param>
     /// <param name="name">The operand's word, for the one query of what it is declared as (kb/Work PB1906); null for a
     /// special register (<see cref="ReferenceResolver.WrittenWordOf"/>), which names no word to look up.</param>
+    /// <param name="nameAsWritten"><paramref name="name"/> as the programmer wrote it, the spelling a message prints (kb/Work PB6176).</param>
     /// <param name="qualifiers">The operand's qualifiers as written.</param>
     /// <param name="isProcedureName">Whether the operand's word names a paragraph or section (the binder holds the procedure table;
     /// kb/Work PB6355).</param>
     /// <returns>Always false: the operand is refused, HAVING REPORTED.</returns>
-    public bool RejectSetConditionName(string refText, bool toTrue, string? switchName, string? name,
+    public bool RejectSetConditionName(string refText, bool toTrue, string? switchName, string? name, string? nameAsWritten,
         IReadOnlyList<string> qualifiers, bool isProcedureName)
     {
         string set = $"SET '{refText}' TO {(toTrue ? "TRUE" : "FALSE")}";
@@ -627,7 +628,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (name is not null && declared is { Kind: DeclarationKind.TypeDeclarationCondition
                 or DeclarationKind.TypeName or DeclarationKind.TypeDeclarationMember })
             data.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                $"{set} — '{refText}' {declared.Value.DeclaredAs(refText, name, data.Edition.Edition)}, so the reference "
+                $"{set} — '{refText}' {declared.Value.DeclaredAs(refText, nameAsWritten ?? name, data.Edition.Edition)}, so the reference "
                 + $"identifies no resource ({EditionInfo.Designated(data.Edition.Edition.Citation())}), and {SetConditionRule(data.Edition.Edition)} requires a condition-name associated with "
                 + "a conditional variable.");
         else if (switchName is not null)
