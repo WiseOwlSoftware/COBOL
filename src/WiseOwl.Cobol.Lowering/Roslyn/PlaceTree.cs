@@ -173,6 +173,15 @@ internal sealed class PlaceTree
         OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO classes carry no tree)"),
     };
 
+    /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
+    /// names, which holds the <c>CobolReport</c> that maintains the report's LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15.4 GR1). A GLOBAL report of a containing program
+    /// (<paramref name="depth"/> above 0) is reached through the <c>__outer</c> chain, which the tree does not name: it refuses.</summary>
+    public EmitExpr ReportEngine(int reportIndex, int depth)
+    {
+        if (depth != 0) throw Unbuilt($"the engine of a report declared {depth} program(s) out (the __outer chain)");
+        return _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, RuntimeApi.ReportEngineField(reportIndex), RuntimeRefs.Types.CobolReport, false)));
+    }
+
     private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
 
     /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the

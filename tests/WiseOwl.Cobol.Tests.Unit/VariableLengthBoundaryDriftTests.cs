@@ -103,11 +103,13 @@ public sealed class VariableLengthBoundaryDriftTests
 
         // The emitters that send a variable-length group's CHARACTERS out - DISPLAY, a function's string argument, the
         // digit decode of a group in a numeric position - read the group through the ONE reader, PlaceRenderer.VarGroupOperandImage,
-        // which asks the transfer capability: no consumer spells its own copy of that gate.
+        // whose one test, PlaceRenderer.IsVarGroupOperand (which the emit-tree twins ask too), asks the transfer capability: no consumer spells its own copy of that gate.
         string reader = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
-        Match body = Regex.Match(reader, @"string\? VarGroupOperandImage\(.*?\n\s*: null;", RegexOptions.Singleline);
+        Match body = Regex.Match(reader, @"bool IsVarGroupOperand\(.*?;", RegexOptions.Singleline);
         Assert.True(body.Success && CodeOccurrences(body.Value, "CurrentExtentTransferImageCapable") > 0,
-            "PlaceRenderer.VarGroupOperandImage no longer asks CurrentExtentTransferImageCapable (kb/Work PB3424).");
+            "PlaceRenderer.IsVarGroupOperand no longer asks CurrentExtentTransferImageCapable (kb/Work PB3424).");
+        Assert.True(Regex.IsMatch(reader, @"string\? VarGroupOperandImage\([^)]*\) =>\s*IsVarGroupOperand\(p\)"),
+            "PlaceRenderer.VarGroupOperandImage no longer reads its group through IsVarGroupOperand (kb/Work PB3424, PB6895).");
         foreach (string[] consumer in new[]
         {
             new[] { "Emit", "OperandText.cs" },
