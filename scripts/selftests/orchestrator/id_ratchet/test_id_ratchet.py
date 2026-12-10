@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cases of id_ratchet.py, the drift test that the count of kb/Work ids cited in scripts/orchestrator only goes down: the
 count is of DISTINCT ids over every text file of the tree (the ratchet file and compiled caches excepted), and the real
-tree's count may not exceed the number in id_ratchet.json. A change that cites a new id fails here until it removes one;
-`python scripts/orchestrator/id_ratchet.py --lower` records a fall.
+tree's count must equal the number in id_ratchet.json. A change that cites a new id fails here until it removes one;
+a change that removes ids records the fall with `python scripts/orchestrator/id_ratchet.py --lower` in the same change.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/id_ratchet/test_id_ratchet.py"""
 from __future__ import annotations
 
@@ -29,12 +29,11 @@ def case_010_the_count_is_of_distinct_ids_over_every_text_file_but_the_ratchet(e
                  ir.cited_ids(d, ratchet), {"PB12", "PB7"})
 
 
-def case_020_the_trees_count_does_not_exceed_its_ratchet(expect):
+def case_020_the_ratchet_equals_the_trees_count(expect):
     count, top = len(ir.cited_ids()), ir.read_max()
-    expect(f"scripts/orchestrator cites {count} distinct kb/Work ids, the ratchet is {top}: remove a citation, or the "
-           "ratchet only goes down", count <= top)
-    if count < top:
-        print(f"NOTE     the count fell to {count}: run python scripts/orchestrator/id_ratchet.py --lower", flush=True)
+    expect(f"scripts/orchestrator cites {count} distinct kb/Work ids and the ratchet is {top}: above it, remove citations; "
+           "below it, run python scripts/orchestrator/id_ratchet.py --lower in the same change (a fall left unrecorded is "
+           "headroom for the next change)", count == top)
 
 
 if __name__ == "__main__":

@@ -2941,19 +2941,19 @@ loss in them, or is retired.
 
 | Number | Source | Definition |
 |---|---|---|
-| Compiler notes landed per day | `git log --first-parent -p` of main over `kb/Work/PB*.md` | a commit that removes `status: open`, `half`, `owner` or `blocked` and adds `status: landed`, on a note whose `process_only` is not true; process-only landings are counted beside it |
+| Compiler notes landed per day | `git log --first-parent -p` of `origin/main` over `kb/Work/PB*.md` | a commit that removes a non-terminal `status:` (`work.STATUSES` less `work.TERMINAL_STATUSES`) and adds `status: landed`, on a note whose `process_only`, read at that commit, is not true; process-only landings are counted beside it; a note git cannot show at the commit is counted and printed UNMEASURED |
 | Hours, actionable to merged (median, p90) | the same commits and the notes' `filed` | merge time minus the start of the `filed` date; no actionable moment is recorded, so this is an upper bound and says so |
-| Share of actionable notes waiting, and why | `plan_wave.py --dry-run --from-budget` | notes on its `waiting (a later wave)` line over those plus the notes of its planned groups; notes awaiting landing are not actionable; the reasons are grouped by their leading words |
-| Dollars and gate minutes per landed note | `scripts/telemetry/usage_report.py` (`total_cost`), `landing_measure.py` records | the window's telemetry `cost_usd` over the UTC days it spans, and the `local_gate_s` of landings merged in it, each over the compiler notes landed: tooling landings spend too, so they are in the numerator only |
+| Share of actionable notes waiting, and why | `plan_wave.py --dry-run --from-budget` | the plan record `plan_wave.py --json-out` writes (`plan_record`): waiting notes plus the notes of its skipped groups (the group cap, the budget, a missing predecessor), over those plus the notes of its planned groups; notes awaiting landing are not actionable; the reasons are grouped by their leading words |
+| Dollars and gate minutes per landed note | `scripts/telemetry/usage_report.py` (`total_cost`), `landing_measure.py` records | the telemetry `cost_usd` of the events whose `event.timestamp` is inside the window, and the `local_gate_s` of landings merged in it, each over the compiler notes landed: tooling landings spend too, so they are in the numerator only |
 
 An input that cannot be read prints `UNMEASURED` and the reason (git failing, the planner refusing or printing no plan, no
 telemetry file for the window, no landing carrying a gate figure, no compiler note landed); no figure falls back to a
 default. The planner takes about a minute, so a full run keeps its waiting figure in `<coord>/flow-numbers.json`, and
-`--brief`, the one line the session probe prints (`flow : ...`), reads that file and its age. Cases:
+`--brief`, the one line the session probe prints (`flow : ...`), reads that file and prints its age. Cases:
 `scripts/selftests/orchestrator/flow_numbers/`.
 
 **The id ratchet.** Each kb/Work id in the orchestrator's code is a rule restated where it is applied. The number of
 distinct `PB<digits>` ids named anywhere under `scripts/orchestrator` only goes down: `id_ratchet.json` holds the count and
-the self-test case `scripts/selftests/orchestrator/id_ratchet/` fails when the tree names more. A change that deletes
-citations lowers the file with `python scripts/orchestrator/id_ratchet.py --lower`. A rule is stated once, here or in a
+the self-test case `scripts/selftests/orchestrator/id_ratchet/` fails unless the tree names exactly that many. A change
+that deletes citations lowers the file with `python scripts/orchestrator/id_ratchet.py --lower`. A rule is stated once, here or in a
 design document, and the code that applies it cites no note.
