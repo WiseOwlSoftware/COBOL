@@ -8,7 +8,9 @@ ends without writing one (docs/rearchitecture/DESIGN-orchestrator-loop.md sectio
       its STATUS.md headline, and the unit's own milestone lines (<coord>/milestones.jsonl).
   checkpoint.py synthesize --unit wave --out <handoff.json>
       the unit ended with no valid handoff (a crash, a kill, a terminated background task): write a schema-valid handoff
-      from the last checkpoint and the CURRENT worktrees, outcome `split`, `next_unit: resume`, flagged `synthesized`.
+      from the last checkpoint and the CURRENT worktrees, outcome `split`, flagged `synthesized`. It names no next unit:
+      next_unit.py chooses from the landing lane's survey, which classifies the worktrees the unit left, and the planner
+      continues each SPLIT branch as a finisher.
 
 A unit's model still writes the real handoff at the end; this exists so a death at minute 100 costs minutes, not the
 unit (wave 1017 died with no handoff and its successor rebuilt everything from stderr and git).
@@ -140,7 +142,7 @@ def synthesize(cdir: pathlib.Path, repo: pathlib.Path, unit: str) -> dict:
                f"the supervisor. {seen}. {len(pending)} worktree(s) hold work or could not be measured (see checkpoint.json)"
                f"{'; git could not measure ' + ', '.join(unknown) if unknown else ''}. Last milestones: {said}")
     return {"schema_version": 1, "unit": unit, "outcome": "split", "summary": summary[:SUMMARY_CAP],
-            "next_unit": "resume", "next_unit_reason": "the unit ended without a handoff; rebuild from the checkpoint",
+            "next_unit": None,
             "branches_pending": pending, "workflow": {"state": "stopped", "scratch": str(cdir / "scratch").replace("\\", "/")},
             "synthesized": True, "checkpoint": str(cdir / CHECKPOINT).replace("\\", "/")}
 

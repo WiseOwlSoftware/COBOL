@@ -44,10 +44,10 @@ GUARANTEE is the landing check (`scripts/orchestrator/landing_check.py`, run by 
 landing's ACTUAL diff with its declared set and with every in-flight branch (DESIGN-architecture-review §8.7).
 
   * its MEMBERS: the members its site blocks name in a file (`path#Member`, `path (`member`, …)`, work.NoteSites.members)
-    for a site file that is no caller; the planner's partition meets on those, and on every other file whole
-    (inflight.collision, scripts/arch/source_units.py).
+    for a site file that is no caller; the planner's partition meets on those, and claims every other file whole,
+    which meets nothing (inflight.hold, scripts/arch/source_units.py).
 
-Callers: `inflight.declared_sets` (the planner's collision and hold checks, the spec renderer's and the
+Callers: `inflight.declared_sets` (the planner's hold checks, the spec renderer's and the
 landing check's computed set, all on THE index of the tree) returns `note_file_set`'s `files` and
 `members`, and
 `work.py check` fails an open Delete-program note whose names are unknown (on `load()`: the newest committed record, a check
@@ -353,12 +353,12 @@ def callers(index: dict, names: list[str], repo: Path = REPO, drifted: dict[str,
 
 def note_file_set(text: str, repo: Path = REPO, index: dict | Callable[[], dict] | None = None,
                   drifted: dict[str, str] | Callable[[], dict[str, str]] | None = None) -> dict:
-    """{sites, names, how, unknown, files, members, sited, index} of one note: its DECLARED set (DESIGN-architecture-review
+    """{sites, names, how, unknown, files, members, index} of one note: its DECLARED set (DESIGN-architecture-review
     §8.7), what inflight.declared_sets returns and file_census_notes renders. `files` is its
     structured sites (work.note_sites: the files they name, and, for a RESTRUCTURING note only, every tracked code file
     under a folder they name) plus every caller the index finds of the names it moves or changes. `members` is {file:
     the members its sites name in it} for the site files every mention of which names members (work.NoteSites.members)
-    and that are no caller: the partition reads those by member and every other file whole (inflight.collision).
+    and that are no caller: the partition reads those by member, and every other file is claimed whole, which meets nothing (inflight.hold).
     A FIX-LANE note's folder site reserves NOTHING: a fix changes files, and a folder named as where
     to look (`Binding/`, `src/WiseOwl.Cobol.Runtime`) would reserve its whole subsystem, holding every unrelated fix on
     any file under it. A restructuring note that moves or
@@ -384,7 +384,7 @@ def note_file_set(text: str, repo: Path = REPO, index: dict | Callable[[], dict]
         commit = idx["commit"]
     members = {p: list(ms) for p, ms in sorted(sites.members.items()) if p in files and p not in found}
     return {"sites": list(sites.paths), "names": names, "how": how, "unknown": unknown, "files": sorted(files),
-            "members": members, "sited": sites.declared, "index": commit}
+            "members": members, "index": commit}
 
 
 # ── self-test ──────────────────────────────────────────────────────────────────────────────────────────────────
