@@ -72,7 +72,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
     'bigcontext' {
         Call 'msg_1' 900000
         WaitStopUnit
-        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'stopped at STOP-UNIT'; next_unit = 'resume' }
+        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'stopped at STOP-UNIT'; next_unit = $null }
         exit 0
     }
     'bigsubagent' {
@@ -85,7 +85,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
     }
     'owner' {
         Call 'msg_1' 5000
-        Hand @{ schema_version = 1; unit = 'resume'; outcome = 'owner-question'; summary = 'needs the owner'
+        Hand @{ schema_version = 1; unit = 'decide'; outcome = 'owner-question'; summary = 'needs the owner'
             owner_question = @{ question = 'Adopt reading A or reading B of 13.18.38.3 SR6?'; context = 'kb/Work/PB1' } }
         exit 0
     }
@@ -103,7 +103,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
         Set-Content -Path (Join-Path $coord 'fleet-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP-loop'))
         # The wind-down must never create the owner's GLOBAL stop: other sessions' agents obey it.
         Set-Content -Path (Join-Path $coord 'global-stop-seen.txt') -Value (Test-Path (Join-Path $coord 'scratch/STOP'))
-        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'wound down by STOP'; next_unit = 'resume' }
+        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'split'; summary = 'wound down by STOP'; next_unit = $null }
         Emit @{ type = 'result'; subtype = 'success'; session_id = $sid }
         WaitEof
         exit 0
@@ -131,7 +131,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
         Call 'msg_1' 5000
         $mark = Join-Path $coord 'steered.txt'
         if (-not (Test-Path $mark)) {
-            & pwsh -NoProfile -File (Join-Path $PSScriptRoot '../steer.ps1') -Unit resume -Reason 'operator: hold the enqueue unit' -CoordDir $coord | Out-Null
+            & pwsh -NoProfile -File (Join-Path $PSScriptRoot '../steer.ps1') -Unit decide -Reason 'operator: hold the enqueue unit' -CoordDir $coord | Out-Null
             Set-Content -Path $mark -Value 'steered'
         }
         Hand @{ schema_version = 1; unit = 'wave'; outcome = 'done'; summary = 'names enqueue'; next_unit = 'enqueue'; next_unit_reason = 'branches ready' }
@@ -147,7 +147,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
         Emit @{ type = 'system'; subtype = 'background_tasks_changed'; tasks = @(); session_id = $sid }
         Emit @{ type = 'system'; subtype = 'task_notification'; task_id = 'wf1'; status = 'completed'; session_id = $sid }
         Call 'msg_2' 7000
-        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'done'; summary = 'woken by the task completion'; next_unit = 'resume' }
+        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'done'; summary = 'woken by the task completion'; next_unit = 'wave' }
         Emit @{ type = 'result'; subtype = 'success'; total_cost_usd = 0.42; session_id = $sid }
         WaitEof
         exit 0
@@ -155,7 +155,7 @@ switch ($env:FAKE_CLAUDE_MODE) {
     default {
         Call 'msg_1' 5000
         Call 'msg_2' 7000
-        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'done'; summary = 'fake unit done'; next_unit = 'resume' }
+        Hand @{ schema_version = 1; unit = 'wave'; outcome = 'done'; summary = 'fake unit done'; next_unit = 'wave' }
         Emit @{ type = 'result'; subtype = 'success'; total_cost_usd = 0.42; session_id = $sid }
         WaitEof
         exit 0
