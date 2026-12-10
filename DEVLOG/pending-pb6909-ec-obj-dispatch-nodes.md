@@ -39,3 +39,13 @@ pattern's rule lives in one place (B13, `EmitBodyChecker.IsReference`). It admit
 its own two messages, which its planted defects pin. The sibling,
 `EcEmitter.ObjectApplicableTest` (§2023:14.6.13.1.5's RAISING-phrase test), stays text: its consumers are text owned by kb/Work PB6896,
 and the pattern nodes are now available to that conversion.
+
+**Review round 1, R1-1: BASE in a Format-4 USE.** The census typed every name as `new ModuleType(name)`, but the standard class BASE
+(§2023:16.1) and its factory are the runtime's `BASE` and `__FACTORY_BASE`, which no module declares. So the selector of
+`USE AFTER EXCEPTION OBJECT BASE` (legal: §2023:14.9.49.3 SR16) was a tree the checker refused, with two `ModuleType` findings and two
+B13 findings. Every test host checks the tree, so such a program could not pass a test. The census now carries the class, not its
+name: `OoClassSymbol.FactoryOrInstanceClasses` is a `ClassRef` pair marked `StandardClass.Base` and `BaseFactory` for BASE, and
+`CarrierTypes.OfClass` is the one map from a `ClassRef` to its tree type, read by an object reference's carrier and the selector's
+type patterns alike. New case `pb6909_use_exception_object_base` raises an instance and the factory object of a subclass of BASE, then
+a class outside it. With the old line restored it fails with the same four findings; with the fix it passes. No other site builds a
+`ModuleType` from an OO class name. R1-2: DESIGN-emit-tree.md section 5 again says that `__EcPerform` and `__RunF3` stay text.
