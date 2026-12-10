@@ -319,7 +319,7 @@ internal static class ReplacingOperandReader
     }
 
     /// <summary>The content of a <c>==pseudo-text==</c> between its delimiters at <paramref name="from"/> and
-    /// <paramref name="to"/>. Pseudo-text-1 is compared with separator runs ignored (§2023:7.2.3.4 GR9c1), so the
+    /// <paramref name="to"/>. Pseudo-text-1 is compared with separator runs ignored (§2023:7.2.3.4 GR9c.1), so the
     /// separators beside its delimiters go. Pseudo-text-2 is PLACED, and its separator space is part of what it places
     /// (§1985:XII.2.3 SR4 "zero, one, or more text words" between the delimiters; §1985:XII.2.4 GR10, spaces being
     /// introduced "only between text words where there already exists a space"): the separators beside each of its
