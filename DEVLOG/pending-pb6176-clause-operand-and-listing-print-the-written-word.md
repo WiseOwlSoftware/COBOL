@@ -35,3 +35,9 @@ paragraph names). Conformance case `wiseowl/cases/8.4.1@2002-Uniqueness-of-refer
 
 **Still open (PB6176 stays open, its note lists them).** A data item's own name inside a message about that item (about 540 `CobolName`
 interpolations), a REDEFINES target, the FILES `CONNECTOR` and `.NET` lines, a PROGRAM-ID entry.
+
+**Verdicts.** `dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter "FullyQualifiedName~UndefinedNameWrittenText"`: Passed 8, Failed 0. The Unit drift,
+listing, symbol-table and written-name classes (32,359 tests): the two census pins above were the only reds, fixed. Conformance
+`DisplayName~pb6176-undefined-name`: Passed 3 (2002, 2014, 2023). RepoDrift `BackendContractDriftTests` and `ArchitectureEdgesDriftTests`: Passed 21
+(the new members are classified CobolWord in `BackendContract`; `CobolWordRule` reads the input interval itself and takes no edge to `Parsing`).
+`generate.py --check` GREEN; `semgrep/verify.py` PASS (no count grew).
