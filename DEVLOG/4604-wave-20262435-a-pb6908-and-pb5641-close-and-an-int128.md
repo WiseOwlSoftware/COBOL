@@ -1,4 +1,4 @@
-## Wave 20262435 A: PB6908 and PB5641 close, and an Int128 integer into a binary64 receiver is nodes (PB6886)
+## Entry 4604 — 2026-12-09 20:49 PST — Wave 20262435 A: PB6908 and PB5641 close, and an Int128 integer into a binary64 receiver is nodes (PB6886)
 
 Group A of wave 20262435 was planned as the finish of PB6908 (`status: half`, the USE tiers) onto the comments branch of PB6973
 (`comments-no-history-2`, merged first, a fast-forward to 55a1fcb8ec). Re-probing every note on a fresh build changed the group's shape.
@@ -23,3 +23,4 @@ PB6892, PB6895, PB6894 and PB6874 joined the group through shared files and carr
 shape waits on a renderer its own text names (the arithmetic and intrinsic families, `PlaceTree`'s window places, the family flip).
 
 Targeted tests: `NumericMoveTests`, `RuntimeRefsDriftTests`, `EmitFamiliesDriftTests`: `Passed! - Failed: 0, Passed: 25`.
+
