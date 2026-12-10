@@ -143,6 +143,12 @@ public sealed class PaddingCharacterSpec
 {
     public string? Literal { get; init; }
     public WrittenDataName? DataName { get; init; }
+
+    /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
+    /// (<see cref="Binding.SubscriptedClauseOperand.PaddingCharacter"/>, kb/Work PB5658); empty when none is written. The clause
+    /// names the occurrence they select.</summary>
+    public IReadOnlyList<int> Subscripts { get; init; } = [];
+
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
     public DataItem? Item { get; set; }
 
@@ -1285,12 +1291,17 @@ public sealed record ReportClauseName(string Name, WiseOwl.Cobol.Editions.Diagno
 
 /// <summary>One LINAGE clause operand (ISO §2023:13.18.34.4 GR6): a fixed literal value (GR6a) or a data-name whose
 /// content is read at the GR6b evaluation points (OPEN OUTPUT / WRITE ADVANCING PAGE / page overflow), resolved
-/// post-build to <see cref="Item"/> (SR1/SR2 — an elementary unsigned integer not under OCCURS, so a plain
-/// name lookup suffices).</summary>
+/// post-build to <see cref="Item"/> (SR1/SR2 — an elementary unsigned integer; at COBOL-2002 it may be a table element named by
+/// <see cref="Subscripts"/>).</summary>
 public sealed record LinageOperand(int? Literal, WrittenDataName? DataName)
 {
     /// <summary>The resolved data item for the <see cref="DataName"/> form (set post-build); null for a literal.</summary>
     public DataItem? Item { get; set; }
+
+    /// <summary>The integer-literal subscripts written on the data-name, outermost table level first: COBOL-2002 admits them
+    /// (<see cref="Binding.SubscriptedClauseOperand.Linage"/>, kb/Work PB5658); empty when none is written. The operand's value is
+    /// the occurrence they select.</summary>
+    public IReadOnlyList<int> Subscripts { get; init; } = [];
 
     /// <summary>The source position of this operand — where §2023:13.18.34.3's syntax rules and the operand's own
     /// resolution report (both run post-build, once the data forest is indexed).</summary>

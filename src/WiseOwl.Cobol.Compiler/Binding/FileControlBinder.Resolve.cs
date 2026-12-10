@@ -30,7 +30,7 @@ public sealed partial class FileControlBinder
             if (file.FileStatusOperand is { } sn)
             {
                 file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _);
-                if (!ScreenClauseOperandOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, file.FileStatusSubscripts,
+                if (!_host.ScreenClauseOperandOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, file.FileStatusSubscripts,
                         "FILE STATUS", sn, file.FileStatusAt))
                     file.FileStatusItem = null;
                 ScreenFileStatusItem(file);   // §2023:12.4.5.8.3 — the clause's own syntax rules over the resolved item
@@ -66,7 +66,7 @@ public sealed partial class FileControlBinder
                     // Where the row admits it (COBOL-2002), the key names the occurrence its integer-literal subscripts select
                     // (§2002:5.1.3), judged once the item is known (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2); a refusal
                     // makes it no key, with no cascade.
-                    if (!ScreenClauseOperandOccurrence(item, row, subscripts, face, key, at))
+                    if (!_host.ScreenClauseOperandOccurrence(item, row, subscripts, face, key, at))
                     {
                         refused = true;
                         item = null;
@@ -78,7 +78,7 @@ public sealed partial class FileControlBinder
                 {
                     op.Item = _host.ResolveClauseOperand(op.Operand, $"{face} SOURCE", op.At, out bool refused,
                         clauseRuleReportsAbsence: true);
-                    if (!ScreenClauseOperandOccurrence(op.Item, row, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
+                    if (!_host.ScreenClauseOperandOccurrence(op.Item, row, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
                     {
                         refused = true;
                         op.Item = null;
@@ -105,7 +105,7 @@ public sealed partial class FileControlBinder
             if (file.RelativeKeyOperand is { } rl)
             {
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
-                if (!ScreenClauseOperandOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, file.RelativeKeySubscripts,
+                if (!_host.ScreenClauseOperandOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, file.RelativeKeySubscripts,
                         "RELATIVE KEY", rl, file.RelativeKeyAt))
                     file.RelativeKeyItem = null;
                 // A written operand left with no item was reported by its resolution; FileControlKeyScreen.Screen
@@ -139,7 +139,7 @@ public sealed partial class FileControlBinder
                 var subscripts = file.Varying.DependingSubscripts;
                 if (file.VaryingDependingItem is { } depending
                     && !(subscripts.Count > 0
-                        ? ScreenClauseOperandOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, subscripts,
+                        ? _host.ScreenClauseOperandOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, subscripts,
                             "RECORD DEPENDING ON", vn, file.Varying.DependingAt)
                         : ScreenRecordDependingOccurs(file, depending, vn.Name)))
                     file.VaryingDependingItem = null;
@@ -151,22 +151,6 @@ public sealed partial class FileControlBinder
         ResolveValueOfDataNames();   // §1985:VII.3.9.3 SR1, SR2
         ResolveRerunConditions();   // §1985:IV.4.3.8.1 SRL2.1 — a RERUN condition-name-1 a data item also spells
         ResolveApplyCommit();   // §2023:12.4.6.3.3 — its identifiers, and SR9's FILE STATUS / LINAGE / RECORD items resolved above
-    }
-
-    /// <summary>⛔ THE WRITTEN SUBSCRIPTS OF A RESOLVED FILE-CLAUSE OPERAND, SCREENED: a data-name-n is a user-defined word
-    /// "including qualification and subscripting if needed" (§2023:5.2.4), so where the operand's <paramref name="row"/> admits a
-    /// subscript the operand names the occurrence its literal subscripts select, and the subscript rules of the edition
-    /// (§2023:8.4.2.3.3 SR2/SR3/SR5, §2023:8.4.2.3.4 GR2) are asked of it once, by <see cref="DataBinder.ScreenOperandOccurrence"/>.
-    /// A refusal makes the clause resolve to no item, so the rules judging the item stay silent and the refusal is the one
-    /// verdict. Only an edition whose row admits the subscript asks (the others refused it at capture and reach the item as
-    /// before).</summary>
-    private bool ScreenClauseOperandOccurrence(DataItem? item, SubscriptedClauseOperand row, IReadOnlyList<int> subscripts, string face,
-        WrittenDataName operand, Editions.DiagnosticCursor at)
-    {
-        if (item is null || !row.AdmitsAt(Edition.Edition)) return true;
-        using var _ = Edition.At(at);
-        return DataBinder.ScreenOperandOccurrence(item, subscripts, face, operand.Written + WrittenSubscripts(subscripts),
-            Edition);
     }
 
     /// <summary>⛔ THE RECORD CLAUSE'S DEPENDING OPERAND NAMES NO TABLE ELEMENT. The clause's data-name-1 is written
@@ -190,10 +174,6 @@ public sealed partial class FileControlBinder
                 y2014: "shall be subscripted, and data-name-1 is written without a subscript (ISO §2014:8.4.1.2.2 SR5)")));
         return false;
     }
-
-    /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
-    private static string WrittenSubscripts(IReadOnlyList<int> subscripts) =>
-        subscripts.Count == 0 ? "" : $"({string.Join(", ", subscripts)})";
 
     /// <summary>Screen the FILE STATUS clause's data-name-1 against the clause's own syntax rules (ISO §2023:12.4.5.8.3) —
     /// the FILE-CONTROL twin of <see cref="ResolveLinage"/>'s operand screen, run post-build for the same reason: an
@@ -368,8 +348,15 @@ public sealed partial class FileControlBinder
             string name = operand.Name;
             op.Item = _host.ResolveClauseOperand(operand, "LINAGE clause operand", op.At, out bool _);
             if (op.Item is not { } item) continue;   // unresolved — reported by the resolution, one verdict
+            // Where the row admits a subscript (COBOL-2002, §2002:13.16.32.2 SR1), the operand is the occurrence its written
+            // subscripts select, and a table element written without one is §2002:8.4.1.2.2 SR5's unsubscripted reference.
+            if (!_host.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.Linage, op.Subscripts, "LINAGE clause operand", operand, op.At))
+            {
+                op.Item = null;
+                continue;
+            }
             using var _ = Edition.At(op.At);
-            if (RecordLayout.IsSubjectToOccurs(item))
+            if (RecordLayout.IsSubjectToOccurs(item) && !SubscriptedClauseOperand.Linage.AdmitsAt(Edition.Edition))
                 Edition.Error(DiagnosticCatalog.LinageClauseOperandRule,
                     Edition.Edition.Cite(
                         $"LINAGE clause operand '{name}' is subject to an OCCURS clause, so naming it is a table element reference, which "
@@ -435,7 +422,7 @@ public sealed partial class FileControlBinder
             clauseRuleReportsAbsence: true);
         if (refused) return;
         // SR5's table element reference: the occurrence the written subscripts select, or a refusal (kb/Work PB6993).
-        if (!ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.AssignUsing, file.AssignUsingSubscripts, "ASSIGN USING",
+        if (!_host.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.AssignUsing, file.AssignUsingSubscripts, "ASSIGN USING",
                 operand, file.AssignUsingAt))
             return;
         using var _ = Edition.At(file.AssignUsingAt);

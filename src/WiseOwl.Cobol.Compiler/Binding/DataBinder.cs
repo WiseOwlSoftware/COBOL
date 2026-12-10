@@ -1345,6 +1345,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return true;
     }
 
+    /// <summary>⛔ THE WRITTEN SUBSCRIPTS OF A RESOLVED data-name-n CLAUSE OPERAND, SCREENED: a data-name-n is a user-defined word
+    /// "including qualification and subscripting if needed" (§2023:5.2.4), so where the operand's <paramref name="row"/> admits a
+    /// subscript the operand names the occurrence its literal subscripts select, and the subscript rules of the edition
+    /// (§2023:8.4.2.3.3 SR2/SR3/SR5, §2023:8.4.2.3.4 GR2) are asked of it once, by <see cref="ScreenOperandOccurrence"/>.
+    /// A refusal makes the clause resolve to no item, so the rules judging the item stay silent and the refusal is the one
+    /// verdict. Only an edition whose row admits the subscript asks (the others refused it at capture and reach the item as
+    /// before).</summary>
+    internal bool ScreenClauseOperandOccurrence(DataItem? item, SubscriptedClauseOperand row, IReadOnlyList<int> subscripts, string face,
+        WrittenDataName operand, Editions.DiagnosticCursor at)
+    {
+        if (item is null || !row.AdmitsAt(Edition.Edition)) return true;
+        using var _ = Edition.At(at);
+        return ScreenOperandOccurrence(item, subscripts, face, operand.Written + SubscriptText(subscripts),
+            Edition);
+    }
+
+    /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
+    private static string SubscriptText(IReadOnlyList<int> subscripts) =>
+        subscripts.Count == 0 ? "" : $"({string.Join(", ", subscripts)})";
+
     /// <summary>ISO §2023:8.4.3.3.3's NOTE as a screen of its own, for the one data-name-n operand that LEGITIMATELY
     /// carries a subscript and so cannot take <see cref="ScreenDataNameShape"/> whole: SEARCH ALL Format 2's
     /// <c>data-name-1</c> / <c>data-name-2</c> (§2023:14.9.37.2), which §2023:14.9.37.3 SR8 requires to be "subscripted by the

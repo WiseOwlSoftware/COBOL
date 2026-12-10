@@ -572,8 +572,13 @@ public readonly record struct ReportColumnSpec(
 public sealed record ReportOccursSpec(
     int Min, int Max, WrittenDataName? DependingOperand, int? Step)
 {
-    /// <summary>data-name-1, resolved post-build (the SOURCE-operand pattern) — the §2023:13.18.38.4 GR13 count.</summary>
+    /// <summary>data-name-1, resolved post-build (the SOURCE-operand pattern) — the §2023:13.18.38.4 GR13 count, read from the
+    /// occurrence <see cref="DependingSubscripts"/> selects.</summary>
     public DataItem? DependingItem { get; set; }
+
+    /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
+    /// (<see cref="SubscriptedClauseOperand.OccursDependingOn"/>, kb/Work PB5658); empty when none is written.</summary>
+    public IReadOnlyList<int> DependingSubscripts { get; init; } = [];
 
     /// <summary>⛔ THE AXIS DECIDES WHICH HALF OF GR10 AND GR12 APPLIES, AND A STEP DISPLACES ON THAT AXIS ONLY.
     /// §2023:13.18.38.4 GR10a/GR10b and GR12a/GR12b are the COLUMN (horizontal) arms; GR10c/GR10d and GR12c/GR12d are
