@@ -36,7 +36,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // ONE classification (VarParts) feeds this composer, the boundary carrier and the record layout, so the
         // DISPLAY format, the crossing and the file image cannot disagree about what a member is.
         var parts = VarParts(group).Select(CurrentPartImage).ToList();
-        w.Line($"public readonly string CurrentImage({OdoParameter(group)}) => "
+        w.Line($"public readonly string {RecordStructMembers.CurrentImageName}({OdoParameter(group)}) => "
             + $"{(parts.Count > 0 ? string.Join(" + ", parts) : "\"\"")};");
     }
 
@@ -96,11 +96,11 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         VarPartKind.Fixed => AsImageOf(p.Field),
         VarPartKind.OdoFixed => OdoPrefixImage(p),
         VarPartKind.DynLeaf or VarPartKind.DynTable or VarPartKind.DynGroupTable => CurrentMemberImage(p.Item!, agree: "true"),
-        VarPartKind.Nested => $"{p.Field.Name}.CurrentImage({OdoArgument(p.Item!)})",
+        VarPartKind.Nested => $"{p.Field.Name}.{RecordStructMembers.CurrentImageName}({OdoArgument(p.Item!)})",
         VarPartKind.NestedTable =>
-            $"string.Concat(global::System.Array.ConvertAll({p.Field.Name}, __e => __e.CurrentImage()))",
+            $"string.Concat(global::System.Array.ConvertAll({p.Field.Name}, __e => __e.{RecordStructMembers.CurrentImageName}()))",
         // The first __odo occurrences, each at its own current extent (§2023:13.18.38.4 GR8).
-        VarPartKind.OdoTable => RuntimeApi.TableConcatImages(p.Field.Name, "__odo", "static __e => __e.CurrentImage()"),
+        VarPartKind.OdoTable => RuntimeApi.TableConcatImages(p.Field.Name, "__odo", $"static __e => __e.{RecordStructMembers.CurrentImageName}()"),
         _ => throw new InvalidOperationException($"unknown variable-length part {p.Kind}"),
     };
 
@@ -157,7 +157,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     private static string DynElementImage(DataItem d) =>
         // A GROUP element of fixed image renders through its AsImage; one that is itself a variable-length group
         // through its own CurrentImage - each occurrence at its own current extent.
-        d.IsGroup ? d.ElementTransferImageCapable ? "static __e => __e.AsImage()" : "static __e => __e.CurrentImage()"
+        d.IsGroup ? d.ElementTransferImageCapable ? "static __e => __e.AsImage()" : $"static __e => __e.{RecordStructMembers.CurrentImageName}()"
         // A class pointer/object ELEMENT (a strong variable-length group's dynamic-capacity table of
         // them reaches the one-way CurrentImage only): each occurrence is its 8 positions exactly as a fixed table's
         // are (SlotImageOf) - the pointer's storage image of DOC-A.1-216, or the object's reserved placeholder. The

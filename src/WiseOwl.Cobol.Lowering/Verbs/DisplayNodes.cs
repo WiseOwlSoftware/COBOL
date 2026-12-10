@@ -74,7 +74,7 @@ internal static class DisplayNodes
         BoundNumericLiteral n => b.Constant(Text, n.Image),
         BoundAllLiteral all => b.Constant(Text, all.Literal),
         BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, 1)),
-        BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.IsGroup: true } field => Group(places, field.Place),
+        BoundFieldOperand { Place: MemberPlace or DynTablePlace or OdoGroupPlace, Place.Item.IsGroup: true } field => Group(places, field.Place),
         BoundFieldOperand { Place: MemberPlace or DynTablePlace } field => Item(b, places, field.Place, form, comma),
         BoundComputedOperand { Expr: BoundLinageCounterRef { File.InstanceKeyField: null } counter } => LinageCounter(b, counter),
         _ => null,
@@ -92,16 +92,17 @@ internal static class DisplayNodes
         return NumValue.Widened(b, read) is { } value ? b.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplay, null, value, b.Constant(Int, digits)) : null;
     }
 
-    /// <summary>A fixed-length group's characters as <c>OperandText.AsTransferString</c> reads them (DOC-A.1-56): a group with only the one-way transfer image (a class pointer
-    /// or object leaf) is that image (<see cref="PlaceTree.GroupImage"/>), and every other group its value (<see cref="PlaceTree.SendingGroupValue"/>): an alphanumeric group its
-    /// storage image, a bit group its boolean positions, a national group its national positions (§2023:13.18.29.4 GR1b, GR2b and GR3). Null for a variable-length group, whose
-    /// current-extent image (<c>PlaceRenderer.VarGroupOperandImage</c>, DOC-A.1-57) has no node, and for a group the place tree refuses (a view, an alias, an occurs-depending
-    /// extent, a group with no image: the loud Tier-C island).</summary>
+    /// <summary>A group's characters as <c>OperandText.AsTransferString</c> reads them, in its order: a variable-length group is its current-extent image
+    /// (<see cref="PlaceTree.CurrentImage"/>, DOC-A.1-57; <c>PlaceRenderer.IsVarGroupOperand</c>); a group with only the one-way transfer image (a class pointer or object leaf)
+    /// is that image (<see cref="PlaceTree.SendingGroupImage"/>, DOC-A.1-56); and every other group its value (<see cref="PlaceTree.SendingGroupValue"/>): an alphanumeric group
+    /// its storage image, a bit group its boolean positions, a national group its national positions (§2023:13.18.29.4 GR1b, GR2b and GR3). An occurs-depending group sends
+    /// its current extent (§2023:13.18.38.4 GR8). Null for a group the place tree refuses (a view, an alias, a variable-length group in a storage cell, a bit or national
+    /// occurs-depending group, a group with no image: the loud Tier-C island).</summary>
     private static EmitExpr? Group(PlaceTree places, Place group)
     {
-        if (group is { ImageCapable: false, Item.CurrentExtentTransferImageCapable: true }) return null;
+        if (PlaceRenderer.IsVarGroupOperand(group)) return PlaceTree.TryBuild(() => places.CurrentImage(group), out var current) ? current : null;
         bool transferOnly = group is { ImageCapable: false, TransferImageCapable: true };
-        return PlaceTree.TryBuild(() => transferOnly ? places.GroupImage(group, transfer: true) : places.SendingGroupValue(group), out var characters) ? characters : null;
+        return PlaceTree.TryBuild(() => transferOnly ? places.SendingGroupImage(group, transfer: true) : places.SendingGroupValue(group), out var characters) ? characters : null;
     }
 
     /// <summary>A folded call's returned value under the decimal form: <c>CobolNum.DeviceFunctionText(unscaled, scale, comma)</c>, the temporary its value describes (DOC-A.1-92),
