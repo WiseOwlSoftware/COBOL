@@ -1610,7 +1610,7 @@ def _mention_members(raw: str, block: str, end: int) -> tuple[tuple[str, ...], b
 #: its first commit. Every cluster is a campaign the moment an operator runs it (orchestrate.ps1 -Cluster), and the
 #: open notes of older, long-idle clusters declare no site block: refusing those would turn the check into a backlog,
 #: so they stay readable (the planner reads each one's set as empty: it holds nothing and is planned UNPARTITIONED,
-#: inflight.collision), and the open notes of the RUNNING campaigns (kb/Work PB3353) carry their blocks. A note of a
+#: inflight.hold), and the open notes of the RUNNING campaigns (kb/Work PB3353) carry their blocks. A note of a
 #: cluster the owner RANKS AS A CAMPAIGN needs one whatever its id (campaign_leads): the campaign's notes are planned
 #: side by side, and two of them planned unsited would run in parallel on one function.
 SITES_REQUIRED_FROM = 3443

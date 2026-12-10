@@ -110,10 +110,11 @@ public sealed class Format4UseObjectSelectorDriftTests
         finally { FileHarness.TryDelete(path); }
     }
 
-    /// <summary>The generated <c>__EcObjDispatch</c> body — the two GR14 passes and the -3 tail.</summary>
+    /// <summary>The generated <c>__EcObjDispatch</c> body — the two GR14 passes, up to the -3 tail's comment (each test's statement is a braced block, so the body
+    /// ends at the tail and not at the first closing brace).</summary>
     private static string Selector(string csharp)
     {
-        var body = Regex.Match(csharp, @"__EcObjDispatch\(object\?\s+__obj\)\s*\{(?<b>.*?)\n\s*\}",
+        var body = Regex.Match(csharp, @"__EcObjDispatch\(object\?\s+__obj\)\s*\{(?<b>.*?)no qualifying declarative",
             RegexOptions.Singleline);
         Assert.True(body.Success, $"no generated __EcObjDispatch in:\n{csharp}");
         return body.Groups["b"].Value;

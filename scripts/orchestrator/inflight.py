@@ -3,10 +3,9 @@ section 16.3; the partition of section 9): the in-flight work's file sets (infli
 every worktree's and unlanded branch's changed files, committed or not, and every dispatch-ledger group no report
 answers), the units an owner's actual diff touches in a shared file (inflight_units), the planner's reading of that
 set by the branch survey's lifecycle states (classify_inflight), the local branches and their classification as the planner reads them (local_branches,
-git_branch_classifier, branch_carrier, branch_replays, unlanded_branch_notes), and the ONE meeting rule of two declared
-sets (Claim, declared_sets, computed_file_set, collision_set, collision: two claims meet only on a file either claims
-whole, or on a member of one that matches a member of the other) and the narrower rule of a HOLD (hold: running work
-holds a group only where a member of one matches a member of the other).
+git_branch_classifier, branch_carrier, branch_replays, unlanded_branch_notes), the declared sets (Claim, declared_sets,
+computed_file_set, collision_set) and the ONE rule of two of them meeting (hold: a member of one matches a member of the
+other; a shared file, or a file either side claims whole, is no meeting).
 
 Its readers: the wave planner (plan_wave.py), the landing check's guarantee (landing_check.py), the spec renderer
 (make_dispatch_specs.py: the declared set of a group it records), check_practices.py (two groups of one wave that
@@ -194,7 +193,7 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
          all pass their reports, so the three read one rule. Its writers are structured: the planner's record of a planned wave and the spec
          renderer's record of every group it renders (record_dispatch, through make_dispatch_specs.py), each with the
          group's exact file set and member claims; a group recorded with none is an owner with an EMPTY set, which
-         meets nothing (collision), never dropped. An attended dispatch made without a rendered group (a direct Agent call) is in flight
+         meets nothing (hold), never dropped. An attended dispatch made without a rendered group (a direct Agent call) is in flight
          from its worktree's first edit (sources 1-2), and the landing check is the guarantee behind it.
     `git` has prune_worktrees.git's shape (*args, cwd=); `terminal(note_id)` says whether a note is landed or retired.
     `meta`, when given, receives per owner what the planner (classify_inflight) and the landing check
@@ -258,7 +257,7 @@ def inflight_file_sets(*, git: Callable[..., Any] | None = None, repo: pathlib.P
         if (terminal is not None and all(terminal(i) for i in g.get("notes", []))) or any(answers(r, g) for r in reports):
             continue
         # A group recorded with NO files is in flight all the same, with its notes (its own notes are never held twice:
-        # plan() reads them), and its EMPTY set meets nothing (collision); a recorded group's `members`
+        # plan() reads them), and its EMPTY set meets nothing (hold); a recorded group's `members`
         # are the members it claims in its files (a file with none is claimed whole)
         owner = f"dispatched {ledger_slug(g)} ({', '.join(g.get('notes', [])[:3])})"
         out[owner] = {f.replace(chr(92), "/") for f in g.get("files", [])}
@@ -292,27 +291,25 @@ class IndexPolicy:
 class Claim:
     """A DECLARED SET as the partition reads it (DESIGN-architecture-review §8.7): the `files` a group,
     a note or an in-flight owner changes and, per file, the `members` it changes there (scripts/arch/source_units.py's
-    units: a C# member, a Python function, a Markdown section); a file with no `members` entry is claimed WHOLE. `sited`
-    is False when a note behind it declares no site block (work.NoteSites.declared): its set is only what the planner
-    located for it, so a group holding one claims its primary file whole (collision_set). Union (`|`) keeps a file
-    whole when either side claims it whole."""
+    units: a C# member, a Python function, a Markdown section); a file with no `members` entry is claimed WHOLE, which
+    is an UNKNOWN claim on it: it meets nothing (`hold`). Union (`|`) keeps every member either side names, so a whole
+    claim on one side never erases the members the other side knows."""
     files: frozenset[str] = frozenset()
     members: Mapping[str, frozenset[str]] = dataclasses.field(default_factory=dict, hash=False)
-    sited: bool = True
 
     def __or__(self, other: "Claim") -> "Claim":
         files = self.files | other.files
-        members = {f: frozenset().union(*(c.members[f] for c in (self, other) if f in c.files))
-                   for f in files if all(f in c.members for c in (self, other) if f in c.files)}
-        return Claim(files, members, self.sited and other.sited)
+        members = {f: frozenset().union(*(c.members[f] for c in (self, other) if f in c.members))
+                   for f in files if any(f in c.members for c in (self, other))}
+        return Claim(files, members)
 
     @classmethod
-    def of(cls, files: Iterable[str], members: Mapping[str, Iterable[str]] | None = None, sited: bool = True) -> "Claim":
+    def of(cls, files: Iterable[str], members: Mapping[str, Iterable[str]] | None = None) -> "Claim":
         """A claim from repo-relative paths (either separator) and {path: member names} (a groups file's `member_set`,
         a ledger entry's `members`); a member entry for a file outside `files` is ignored."""
         fs = frozenset(f.replace(chr(92), "/") for f in files)
         ms = {f.replace(chr(92), "/"): frozenset(v) for f, v in (members or {}).items()}
-        return cls(fs, {f: v for f, v in ms.items() if f in fs}, sited)
+        return cls(fs, {f: v for f, v in ms.items() if f in fs})
 
     def member_lists(self) -> dict[str, list[str]]:
         """{file: sorted member names}, the JSON form a groups file and the dispatch ledger record."""
@@ -340,7 +337,7 @@ def declared_sets(repo: pathlib.Path, policy: IndexPolicy) -> Callable[[str], Cl
 
     def claim(text: str) -> Claim:
         fs = member_index.note_file_set(text, repo, index, drifted)
-        return Claim.of(fs["files"], fs["members"], fs["sited"])
+        return Claim.of(fs["files"], fs["members"])
 
     return claim
 
@@ -359,69 +356,33 @@ def computed_file_set(repo: pathlib.Path, ids: list[str], policy: IndexPolicy) -
 
 
 def collision_set(primary: str, declared: list[Claim]) -> Claim:
-    """A group's declared set, the one the partition checks: its notes' declared sets united,
-    plus its primary file, for the fix lane and a campaign alike. The primary file (fix_clusters' scored reading of the
-    notes' prose, or a campaign cluster's site) is claimed WHOLE unless every note of the group declares a site block
-    and one of them names it: then the notes' own reading (a member or the whole file) decides. The fix lane's
-    prose-scored sites (fix_clusters' `files`) rank and group its notes and never enter it otherwise."""
-    out = functools.reduce(lambda a, b: a | b, declared, Claim())
-    if primary and (not out.sited or primary not in out.files):
-        out = out | Claim(frozenset({primary}))
-    return out
-
-
-def unit_meet(f: str, mine: Claim, theirs: Claim) -> str | None:
-    """Whether two claims meet on the file `f` both hold, and on what: `f` when either claims it whole, `f#<member>`
-    when a member of one matches a member of the other (source_units.match: `collision` meets `inflight.collision`,
-    a type meets its members, a section its subsections), None when their members are disjoint. NO FILE IS EXEMPT
-    (kb/Work PB5110): the shared registries are one file per entry, so plain git merges two landings' additions and a file
-    both change is a real meeting."""
-    a, b = mine.members.get(f), theirs.members.get(f)
-    if a is None or b is None:
-        return f
-    hit = source_units.meet(a, b)
-    return f"{f}#{hit}" if hit else None
-
-
-def collision(mine: Claim, theirs: Claim) -> str | None:
-    """THE meeting rule of the partition (question 5), or None when the two never meet: the
-    label of what they share, the first shared file (by name) on which they meet (unit_meet: a member of it, or the
-    whole file). Two claims that meet are ONE step while one implementer holds them (kb/Work PB4396): within a wave the
-    planner absorbs a group into the first one it meets with room (plan_wave.plan_partition), and past that only a
-    shared MEMBER (`hold`) makes it overflow, otherwise it runs beside; against FINISHED work it is
-    planned onto that branch, and RUNNING work holds it only by `hold`. Two groups on DIFFERENT MEMBERS of one file never
-    meet: git's three-way merge combines them, and the
-    landing's merge conflict, when one still happens, is repaired then (developers do this all
-    the time). An EMPTY set meets NOTHING: a group
-    none of whose notes declares a site block, or a dispatch the ledger recorded with no files, holds nothing and is
-    held by nothing; the plan and its spec name it UNPARTITIONED (unpartitioned), its implementer adds the `**Sites:**`
-    paragraph in its first checkpoint, and from its first edit its worktree's actual diff is in flight like any other.
-    Paths are repo-relative POSIX."""
-    for f in sorted(mine.files & theirs.files):
-        if hit := unit_meet(f, mine, theirs):
-            return hit
-    return None
+    """A group's declared set, the one the partition checks: its notes' declared sets united, plus its primary file
+    (fix_clusters' scored reading of the notes' prose, or a campaign cluster's site), for the fix lane and a campaign
+    alike. The primary file adds no member: a note's own reading names the members, and a file no note reads by member
+    is claimed whole, which meets nothing (`hold`). The fix lane's prose-scored sites (fix_clusters' `files`) rank and
+    group its notes and never enter it otherwise."""
+    return functools.reduce(lambda a, b: a | b, declared, Claim(frozenset({primary}) if primary else frozenset()))
 
 
 def hold(mine: Claim, theirs: Claim) -> str | None:
-    """THE rule of a HOLD(edits to different members of one file typically
-    merge without conflict), or None: the label (`file#member`) of the first shared file on which a member of `mine`
-    matches a member of `theirs`. A shared FILE never holds work, and neither does a file either side claims WHOLE (no
-    member list: an index-found caller, a site named whole, a file the diff reader could not read); only two edits to
-    the same member do. Running work holds a group by this rule, and so does check_practices.py O2 (two groups of
-    one wave may not edit one member); `collision` stays the rule of ABSORBING a group into one with room and of JOINING
-    a finished branch (kb/Work PB4396), where meeting on the file is what makes one step. Git's merge at landing is the authority on a conflict this rule cannot foresee (a finisher
-    repairs a real one). The dispatch ledger's render check (dispatch_ledger.in_flight_overlaps) reads the same rule, so
-    a group the planner plans is a group that renders. A file-level hold for running work is not part of the rule: it held 113 notes
-    behind two branches through Directory.Build.props, but independent changes to one file merge and only overlapping
-    changes need work: the member rule is the rule. A
-    PROSE unit (source_units.is_prose: a Markdown section, a whole table or chapter) never holds: two edits in one
-    section are mostly independent rows or paragraphs, and a real conflict is the landing's finisher's."""
+    """THE ONE MEETING RULE OF TWO CLAIMS (the owner's rule, kb/Work PB4452, PB6517: "the merge process should handle
+    multiple independent changes to the same file. Only if the changes overlap will work be needed"), or None: the label
+    (`file#member`) of the first shared file (by name) on which a member of `mine` matches a member of `theirs`
+    (source_units.meet: `hold` meets `inflight.hold`, a type meets its members, a section its subsections). A shared
+    FILE never meets, and neither does a file either side claims WHOLE (an UNKNOWN claim: no member list, an
+    index-found caller, a site named whole, a note with no site block, a file the diff reader could not read), nor an
+    empty claim. A PROSE unit (source_units.is_prose: a Markdown section, a whole table or chapter) never meets: two
+    edits in one section are mostly independent rows or paragraphs. Every decision that two pieces of work are one
+    reads it: running work holding a note (`waits`), a group of the wave joining another or overflowing into it
+    (plan_wave.plan_partition), a group continuing a finished branch, check_practices.py O2 (two groups of one wave
+    may not edit one member) and the dispatch ledger's render check (dispatch_ledger.in_flight_overlaps). Sharing only
+    a file is a PACKING PREFERENCE (clusters.pack_by_cost, plan_wave.plan_partition), never a meeting. Git's merge at
+    landing is the authority on a conflict this rule cannot foresee, and a finisher repairs a real one."""
     for f in sorted(mine.files & theirs.files):
-        if source_units.is_prose(f):
+        if source_units.is_prose(f) or f not in mine.members or f not in theirs.members:
             continue
-        if f in mine.members and f in theirs.members and (hit := unit_meet(f, mine, theirs)):
-            return hit
+        if hit := source_units.meet(mine.members[f], theirs.members[f]):
+            return f"{f}#{hit}"
     return None
 
 

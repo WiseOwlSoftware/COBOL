@@ -77,9 +77,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
     /// it checks (every type, argument, operator, conversion and constant rule, and the members of declared module types); what only the text around it knows, it does not
-    /// state: a local, label, parameter or <c>this</c> the text declares.</summary>
-    public static EmitBodyChecker ForFragment(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where) =>
-        new(types, findings, where, null, null, isLambda: false, [], null, [], open: true);
+    /// state: a local, label, parameter or <c>this</c> the text declares. <paramref name="ooTypes"/> are the module's (<see cref="EmitModule.OoTypes"/>), references in a fragment as in a body.</summary>
+    public static EmitBodyChecker ForFragment(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, IReadOnlySet<string> ooTypes) =>
+        new(types, findings, where, null, null, isLambda: false, [], null, [], open: true, ooTypes: ooTypes);
 
     /// <summary>Check <paramref name="fragment"/>, a statement or an expression, by the rules of <see cref="ForFragment"/>.</summary>
     public void CheckFragment(EmitNode fragment)
@@ -964,7 +964,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return result;
     }
 
-    /// <summary>A pattern over a subject of type <paramref name="subject"/>: its constants are of that type, and a relational pattern is one of the four ordering operators.</summary>
+    /// <summary>A pattern over a subject of type <paramref name="subject"/>: its constants are of that type, a relational pattern is one of the four ordering operators, and a type
+    /// pattern tests a reference for a reference type (B13).</summary>
     private void Pattern(EmitPattern pattern, EmitType subject)
     {
         switch (pattern)
@@ -979,6 +980,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             case AndPattern a:
                 Pattern(a.Left, subject);
                 Pattern(a.Right, subject);
+                break;
+            case OrPattern o:
+                Pattern(o.Left, subject);
+                Pattern(o.Right, subject);
+                break;
+            case TypePattern t:
+                // B13 (kb/Work PB6909): an isinst of a reference against a reference type, the one form the exception-object selector states
+                if (!IsReference(subject)) Report(t, $"B13: a type pattern tests a value of type {T(subject)}, which is no reference");
+                if (!IsReference(t.Tested) || t.Tested is NullableType || t.Tested is ModuleType { QualifiedName: var tested } && _types.TryGetValue(tested, out var decl) && decl.Kind == TypeDeclKind.StaticClass)
+                    Report(t, $"B13: a type pattern tests for the type {T(t.Tested)}, which is no reference type an object can be an instance of");
                 break;
             case PropertyPattern p:
                 foreach (var sub in p.Subpatterns)
@@ -1260,6 +1271,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// operators) and are <c>ceq</c> of them in the CLI (ECMA-335 III.1.5: an enum is its underlying type on the stack), so the two back ends agree (kb/Work PB6906: the debug
     /// runner's <c>__dbgCause == DebugCause.StartProgram</c>).</summary>
     private static bool IsRuntimeEnum(EmitType type) => type is RuntimeType r && RuntimeInterfaceMembers.IsEnum(r.Type);
+
+    /// <summary>Whether a value of <paramref name="type"/> is an object reference as far as the tree states (B13): no value type, generic parameter, by-ref or <c>void</c>, and a
+    /// module type only when this module declares it or it is an object type the module does not declare (<see cref="EmitModule.OoTypes"/>), as B9 holds a null test.</summary>
+    private bool IsReference(EmitType type) => type switch
+    {
+        GenericParameter or ByRefType => false,
+        PrimitiveType { Kind: Primitive.Void } => false,
+        ModuleType m => _ooTypes.Contains(m.QualifiedName) || (_types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind != TypeDeclKind.RecordStruct),
+        NullableType n => IsReference(n.Inner),
+        _ => !EmitDeclarationChecker.IsValueType(_types, type),
+    };
 
     /// <summary>An identity comparison: <c>==</c> or <c>!=</c> of two references of one type, which C# binds to reference equality and the CLI executes as <c>ceq</c>
     /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, and a module
