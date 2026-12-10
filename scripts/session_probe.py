@@ -273,6 +273,13 @@ def growth() -> list[str]:
     return [f"growth : {l}" for l in py("scripts/gate_growth.py", "status").lines]
 
 
+def flow() -> list[str]:
+    """THE FOUR FLOW NUMBERS every tooling change is judged against (DESIGN-orchestrator-loop.md section 18): compiler notes
+    landed per day, hours from actionable to merged, the share waiting, dollars and gate minutes per landed note. The rule
+    lives in flow_numbers.py; the probe prints its --brief line, whose waiting share is the last full reading's."""
+    return [f"flow : {l}" for l in py("scripts/orchestrator/flow_numbers.py", "--brief").lines]
+
+
 def ci_disabled() -> list[str]:
     """⛔ A DISABLED GATE MUST NOT BE INVISIBLE. Reported here because the probe is the one thing every session reads, and
     "CI is off" is exactly the kind of live state that rots into a false sense of coverage (feedback_green_gates_arent_
@@ -389,6 +396,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("holds", holds),
     ("slots", slots),
     ("growth", growth),
+    ("flow", flow),
     ("ci disabled", ci_disabled),
     ("ci main", ci_main),
     ("merge queue", merge_queue),

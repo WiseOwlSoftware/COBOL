@@ -42,16 +42,16 @@ public sealed class RefusalNodeDriftTests
     public void Refused_WithNoErrorRecorded_FailsTheCompile_Unbuilt_DoesNot()
     {
         var refused = new EditionContext(2023);
-        BoundOperandError.Refused(refused, "probe operand");
+        BoundFailure.Refused<BoundOperandError>(refused, "probe operand");
         Assert.Contains(refused.Diagnostics, d => d.Contains("COBOL2362", StringComparison.Ordinal));
 
         var unbuilt = new EditionContext(2023);
-        BoundExprError.Unbuilt(unbuilt, "probe shape");
+        BoundFailure.Unbuilt<BoundExprError>(unbuilt, "probe shape");
         Assert.Empty(unbuilt.Diagnostics);
 
         var reported = new EditionContext(2023);
         reported.Error("COBOL1757", "the rule the source broke");
-        BoundBoolError.Refused(reported, "probe boolean");
+        BoundFailure.Refused<BoundBoolError>(reported, "probe boolean");
         BoundRejected.Reported(reported);
         Assert.Single(reported.Diagnostics);
     }

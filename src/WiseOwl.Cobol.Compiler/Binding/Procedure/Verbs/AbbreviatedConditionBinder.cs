@@ -265,7 +265,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
         var subject = carry.PartialSubject;
         carry.PartialSubject = null;   // SR5 elides the LEFTMOST portion only
         bool not = pc.NOT() is not null;
-        if (subject is not { } subj) return cond.Refused("partial-expression with no selection subject");
+        if (subject is not { } subj) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "partial-expression with no selection subject");
         if (pc.classConditionName() is { } cls) return cond.Class.BindClassConditionOn(cls, not, () => subj.Content, carry);
         if (pc.POSITIVE() is not null || pc.NEGATIVE() is not null || pc.ZERO() is not null)
         {
@@ -286,7 +286,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
                         + "single numeric data item described with a usage other than a standard floating-point usage, "
                         + "or any form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1; §2023:14.9.13.3 SR8 splices the "
                         + "subject into the partial-expression)");
-                    return cond.Refused("sign condition over a boolean-expression selection subject");
+                    return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition over a boolean-expression selection subject");
                 }
                 return cond.BindSignConditionOn(kind, not, subj.Node, carry);
             }
@@ -346,7 +346,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
         {
             _ = cond.Relation.ComparisonOperand(ar.comparisonOperand());   // its object's own faults are not hidden by the missing subject
             ReportAbbreviatedRelationWithoutSubject(ar);
-            return cond.Refused("abbreviated relation with no preceding relation subject");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "abbreviated relation with no preceding relation subject");
         }
         RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
         RelationalOperator op = negateOperator ? written.Negated() : written;
@@ -388,7 +388,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
             $"'{written}' abbreviates a relation after a boolean relation condition, and the first relation condition of "
             + "an abbreviated combined relation condition shall not be a boolean relation condition (ISO §2023:8.8.4.12.3 SR1; "
             + "a relation involving operands of class boolean is a boolean relation, §2023:8.8.4.2.1)");
-        return cond.Refused($"abbreviated relation '{written}' after a boolean relation");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"abbreviated relation '{written}' after a boolean relation");
     }
 
     /// <summary>A bare operand written as the object of a relation whose subject AND operator are omitted (§2023:8.8.4.12.4 GR1:
