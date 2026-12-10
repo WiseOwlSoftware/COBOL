@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// was the program itself). <c>HostFileProbeDriftTests</c> forbids every other stream/content open under
 /// <c>WiseOwl.Cobol.Runtime/IO</c> for the same reason it forbids <c>File.Exists</c>: the mistake is invisible in
 /// review and costs a crash, so the guard is structural.</para>
-/// <para>What it does NOT hold (kb/Work PB6520): the reading of a host FAILURE (<see cref="HostFaultClassifier"/>: the errno and
+/// <para>What it does NOT hold: the reading of a host FAILURE (<see cref="HostFaultClassifier"/>: the errno and
 /// HRESULT tables and the I-O status a DELETE FILE or WRITE answers for one), the size of a connector's input-output areas
 /// (<see cref="IoAreaSizing"/>), the file vocabulary's enums (one file each) and the shared append stream
 /// (<see cref="SharedAppendStream"/>). The lock-file and lock-directory primitives, the directory fsync and the sort work file stay
