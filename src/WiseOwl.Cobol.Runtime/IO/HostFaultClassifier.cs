@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A HOST FAILURE IS CLASSIFIED (kb/Work PB6520; the errno and HRESULT tables, kb/Work PB795): whether an
+/// ⛔ THE ONE PLACE A HOST FAILURE IS CLASSIFIED (the errno and HRESULT tables): whether an
 /// <see cref="IOException"/> the operating environment raised is a sharing refusal, a file or directory already at the path, a file
 /// that is gone, or the medium's boundary, and the I-O status a DELETE FILE or a WRITE answers for one
 /// (<see cref="DeleteFileStatus"/>, <see cref="WriteStatus"/>). Each errno is a per-host fact, asked here once; the I-O status
@@ -35,7 +35,7 @@ public static class HostFaultClassifier
         _ => false,
     };
 
-    /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS "NO FILE IS THERE" (kb/Work PB3946, the opposite direction of
+    /// <summary>⛔ THE ONE HOST CLASSIFICATION OF A REFUSAL AS "NO FILE IS THERE" (the opposite direction of
     /// <see cref="IsAlreadyExists"/>): did a handle opened <see cref="FileMode.Open"/> fail because the path names no file — or its
     /// directory is gone? That is what an OPEN that decided on its presence probe to USE an existing file meets when another run unit
     /// removed it between the probe and the handle, and the OPEN is made again from its start over the path as it now stands

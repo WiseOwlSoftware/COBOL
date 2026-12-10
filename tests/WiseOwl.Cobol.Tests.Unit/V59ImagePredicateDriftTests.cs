@@ -60,14 +60,13 @@ public sealed class V59ImagePredicateDriftTests
     /// <summary>CALL's READ and WRITE halves are ONE image round-trip and must agree about which groups have an
     /// image. If they diverged, a group could cross in through <c>FromImage</c> and back out through a raw write,
     /// or be admitted by one half and refused by the other.
-    /// <para>⛔ THE INVARIANT CHANGED SHAPE AT kb/Work PB177 ARM B, DELIBERATELY — record the reason rather than
-    /// relaxing the count. This fact used to demand TWO spellings of <c>IsImageCapable</c> in
-    /// <c>CallEmitter</c>, one per half, and the two were NOT in fact in lockstep: the write half's own guard
-    /// let an imageless group FALL THROUGH to a raw <c>PlaceRenderer.Write</c>, rendering
-    /// <c>_G = &lt;string&gt;;</c> (backend CS0029) where the read half staged the Tier-C loud. The fix deleted
-    /// the write half's copy so every non-<c>RedefViewPlace</c> group routes to
+    /// <para>⛔ THE INVARIANT IS STRUCTURAL, NOT A COUNT — do not relax it to a count of spellings. The write half has
+    /// no <c>IsImageCapable</c> guard of its own in <c>CallEmitter</c>: a second guard would not be in lockstep with the
+    /// read half's, and would let an imageless group FALL THROUGH to a raw <c>PlaceRenderer.Write</c>, rendering
+    /// <c>_G = &lt;string&gt;;</c> (backend CS0029) where the read half stages the Tier-C loud. Every
+    /// non-<c>RedefViewPlace</c> group routes to
     /// <c>PlaceRenderer.WriteFullGroupImage</c>, whose arm order carries the SAME predicate — the lockstep is
-    /// now a STRUCTURAL fact instead of a count this test has to police. So: the read half still guards HERE,
+    /// a STRUCTURAL fact instead of a count this test has to police. So: the read half guards HERE,
     /// the write half must DELEGATE, and <c>BoundaryImageChannelTests</c> holds the ONE writer's arms.</para></summary>
     [Fact]
     public void CallEmitter_ReadAndWriteHalves_UseTheSamePredicate()
@@ -78,8 +77,8 @@ public sealed class V59ImagePredicateDriftTests
         int character = CodeOccurrences(src, "IsCharacterImage");
         Assert.True(capable >= 1,
             $"Expected the CALL argument (read-half) group guard on BoundaryImageCapable; found {capable}.");
-        // ⛔ THE PREDICATE WIDENED AT kb/Work PB204, AND THE NARROW ONE IS NOW ITSELF THE DEFECT. V59's lesson
-        // was that guarding a CALL on IsCharacterImage rejected conforming source; PB204's is the same lesson
+        // ⛔ THE PREDICATE IS THE WIDE ONE, AND THE NARROW ONE IS ITSELF THE DEFECT. V59's lesson
+        // is that guarding a CALL on IsCharacterImage rejects conforming source; the same lesson holds
         // one predicate further out. §2023:14.8.2.2 and §2023:14.8.3.2 ADMIT a VARIABLE-LENGTH group across a Format-2
         // CALL / RETURNING / INVOKE boundary "subject to compatibility as described in 8.5.1.12", and
         // IsImageCapable is false for such a group BY DEFINITION — so a guard spelled that way refused every
@@ -90,11 +89,11 @@ public sealed class V59ImagePredicateDriftTests
             + "IsImageCapable and §2023:14.8.2.2 admits it subject to §2023:8.5.1.12 compatibility, so that predicate "
             + $"rejects conforming source (kb/Work PB204). Found {narrow} occurrence(s).");
         // The WRITE half delegates instead of testing: it must hand every group to the ONE writer.
-        // ⛔ MEASURED WITH THE COMMENT-STRIPPER, NOT RAW TEXT. This was `Assert.Contains("WriteFullGroupImage",
-        // src)` against the unstripped file, and the PB177 comment block directly above the fixed arm names the
-        // method twice — so deleting the actual delegating CALL would have left this assertion green. A drift
+        // ⛔ MEASURED WITH THE COMMENT-STRIPPER, NOT RAW TEXT. A raw `Assert.Contains("WriteFullGroupImage",
+        // src)` against the unstripped file would match the comment block directly above the fixed arm, which names the
+        // method twice — so deleting the actual delegating CALL would leave this assertion green. A drift
         // test satisfied by the comment explaining the drift is worse than no drift test: it reads as evidence.
-        // The same method's capability counts already used CodeOccurrences; this line simply joins them.
+        // The same method's capability counts use CodeOccurrences; this line simply joins them.
         Assert.True(CodeOccurrences(src, "WriteFullGroupImage") >= 1,
             "CallStringWrite must DELEGATE the group arm to PlaceRenderer.WriteFullGroupImage — no occurrence "
             + "found in CODE (comments stripped).");

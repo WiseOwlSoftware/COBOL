@@ -385,7 +385,7 @@ public static class TableValueOdometer
 
     /// <summary>⛔ HOW MANY table elements one phrase names: the length of the §2023:13.18.63.4 GR12 fill from the
     /// <paramref name="from"/> tuple through the <paramref name="to"/> tuple in odometer order, known BEFORE any
-    /// element is filled, so the fill is bounded by the phrase and never by a cap (kb/Work PB1716: a 64,000,000-
+    /// element is filled, so the fill is bounded by the phrase and never by a cap (a 64,000,000-
     /// element defensive cap was the only bound, and a phrase violating SR23 ran all the way to it — about 30 s
     /// to reject a 26-line program).
     /// <para>The count is the MIXED-RADIX distance between the tuples: one occurrence at dimension k spans the

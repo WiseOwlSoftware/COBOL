@@ -20,8 +20,7 @@ internal readonly record struct ConstantReading(ConstantReadingKind Kind, Concat
 
     public static ConstantReading Of(ConcatFolder.Folded value) => new(ConstantReadingKind.Constant, value);
 
-    /// <summary>⛔ THE ONE "a word stands at a literal position only as a constant-name" message (kb/Work PB1942,
-    /// PB2588): every position whose literal may be a constant-name reports a word that names none in these words.</summary>
+    /// <summary>⛔ THE ONE "a word stands at a literal position only as a constant-name" message: every position whose literal may be a constant-name reports a word that names none in these words.</summary>
     /// <param name="operand">The standard's name for the operand ("literal-7").</param>
     /// <param name="word">The word as written.</param>
     public static string NotAConstantMessage(string operand, string word) =>

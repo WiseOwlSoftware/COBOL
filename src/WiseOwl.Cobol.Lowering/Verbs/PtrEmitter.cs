@@ -63,8 +63,8 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         // Every other cell-backed class — ADDRESS-OF-forced or EXTERNAL — addresses the cell member the class
         // NAMES (RedefinesClass.BackingCellClrName): the unit's own per-instance cell, the EXTERNAL cell property
         // over ExternalStore (whose one seed composer the property already calls), or — in a contained program —
-        // the ref-bridge to the container's cell. This used to look the class up in THIS unit's
-        // tables, which a contained program's ADDRESS OF a GLOBAL name could never satisfy.
+        // the ref-bridge to the container's cell. The class is never looked up in THIS unit's
+        // tables: a contained program's ADDRESS OF a GLOBAL name could never satisfy that lookup.
         if (cls.IsCellBacked)
             return $"{RuntimeApi.Access.ManagedPointerAt}({cls.BackingCellClrName}, {offsetText})";
         return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
@@ -88,11 +88,11 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
 
     /// <summary>⛔ THE ONE C# STRING THAT IS identifier-1's CONTENT, for every address-identifier that LOCATES a unit by
     /// name (§2023:8.4.3.12.4 GR1 a and §2023:8.4.3.13.4 GR1 a — "the content of the data item referenced by identifier-1"; the
-    /// vendor <c>TO ENTRY</c> identifier reads it the same way; kb/Work PB1417 + PB1452). It is the operand's character
+    /// vendor <c>TO ENTRY</c> identifier reads it the same way). It is the operand's character
     /// IMAGE (<see cref="OperandText.FieldImage"/>), never <see cref="PlaceRenderer.Read"/>: SR1 admits an alphanumeric
     /// or national GROUP item (§2023:8.5.2.1), whose <c>Read</c> is its record struct and not a string — the ref-modified
     /// slice and an elementary item read as the same string either way. The name is formed in the compiled program's
-    /// edition spelling (<see cref="RuntimeApi.ExternalizedNameInEdition"/>, kb/Work PB2991), as a literal naming the same
+    /// edition spelling (<see cref="RuntimeApi.ExternalizedNameInEdition"/>), as a literal naming the same
     /// program is.</summary>
     private string NameImage(Place name) =>
         RuntimeApi.ExternalizedNameInEdition(OperandText.FieldImage(name), ctx.Data.DialectLevel);
@@ -109,7 +109,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// <para><paramref name="src"/> is the already-landed sender expression, rendered ONCE by
     /// <c>SetEmitter.EmitSetPointer</c> for the whole receiving list, because identifier-6 sits OUTSIDE the
     /// printed repetition. A <c>ManagedPointer.Null</c> sender is SR19's TO NULL, which disassociates the item
-    /// (§2023:13.18.5.4 GR2's initial state; kb/Work PB89).</para></summary>
+    /// (§2023:13.18.5.4 GR2's initial state).</para></summary>
     public void EmitSetAddressOfBased(DataItem based, string src)
     {
         if (based.Class?.BasedPointerField is not { } addr)
@@ -125,12 +125,12 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// each pointer moves by n bytes (GR20; character positions in this model). Every §2023:14.9.39.4 rule over the
     /// statement lives in the runtime's <c>CobolPtr</c> — GR18's NULL trap, GR19's integrality test on the
     /// AMOUNT (EC-SIZE-ADDRESS) and GR20's range test on the RESULTING ADDRESS (EC-RANGE-PTR).
-    /// <para>⛔ THREE lanes (NATIVE float, SDIDI under a standard mode — kb/Work PB5619 — and the exact scaled Int128), and the shape is <see cref="SetEmitter.LandAmount"/>'s by construction:
+    /// <para>⛔ THREE lanes (NATIVE float, SDIDI under a standard mode, and the exact scaled Int128), and the shape is <see cref="SetEmitter.LandAmount"/>'s by construction:
     /// a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double, an SDIDI amount keeps its
-    /// <c>CobolDec</c> so the test runs on its own exponent, and every other amount arrives as its EXACT scaled <c>Int128</c> with its scale. The former third lane rendered
-    /// <c>long __ptrBy = (long)(…)</c>, which WRAPPED the magnitude GR20 rejects — measured,
-    /// <c>SET P UP BY 18446744073709551618</c> displaced by 2 and <c>SET P UP BY 1844674407370955162.0</c>
-    /// raised GR19's condition for an amount that IS an integer.</para></summary>
+    /// <c>CobolDec</c> so the test runs on its own exponent, and every other amount arrives as its EXACT scaled <c>Int128</c> with its scale. A fourth lane rendering
+    /// <c>long __ptrBy = (long)(…)</c> would WRAP the magnitude GR20 rejects:
+    /// <c>SET P UP BY 18446744073709551618</c> would displace by 2 and <c>SET P UP BY 1844674407370955162.0</c>
+    /// would raise GR19's condition for an amount that IS an integer.</para></summary>
     public void EmitSetPointerUpDown(BoundSetPointerUpDown s)
     {
         if (SetNodes.TryPointerUpDown(ctx, s, out var nodes))
@@ -140,7 +140,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         }
         var w = ctx.Writer;
         // The amount lands through the ONE landing: `SET P UP BY A ** 2` — an SDIDI intermediate
-        // under native arithmetic since PB69, and every STANDARD-DECIMAL expression — was `(long)(CobolDec)`.
+        // under native arithmetic, and every STANDARD-DECIMAL expression — is never narrowed to `(long)(CobolDec)`.
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
         string tmp = SetEmitter.PointerAmountName(ctx.Names.NextPtr());
         if (x.Dec)
@@ -187,7 +187,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         {
             if (based.Class?.BasedPointerField is not { } addr || based.Class is not { } cls)
             {
-                // Unreachable from a compiled program since PB151's bind-time COBOL1695 — the belt stays.
+                // Unreachable from a compiled program: bind-time COBOL1695 rejects it first — the belt stays.
                 w.Line(LoudStmt($"ALLOCATE '{based.CobolName}' — the based item has no pointer bridge "
                     + $"({based.Class?.RejectReason ?? "unclassified"})"));
                 return;
@@ -200,17 +200,17 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             EmitStorageNotAvail(w, na);   // GR5c — data-name-2 and the based address already hold NULL
             return;
         }
-        NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // kb/Work PB84, PB5619 — an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
-        // GR1's round-UP per lane (kb/Work PB151/PB142). §2023:14.9.3.4 GR1 and §2023:14.7.9.3 GR1 (RETRY n TIMES) are the
+        NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
+        // GR1's round-UP per lane. §2023:14.9.3.4 GR1 and §2023:14.7.9.3 GR1 (RETRY n TIMES) are the
         // standard's ONLY two "rounded up to the next whole number" clauses, so the scaled lane's round-up is
         // NumericRenderer.AlignRoundedUp — the one place that rule is written — and not a second local ceiling.
         // The SDIDI lane (every arithmetic expression under a standard mode) stays inside CobolPtr.AllocateDec for the same
         // reason: the value keeps its own exponent so a fraction 1E-20 above an integer still rounds up, and a request past
         // Int128 is GR5's storage-not-available, never EC-SIZE-OVERFLOW.
         // The NATIVE-FLOAT lane stays inside CobolPtr.AllocateReal, which fuses the same ceiling with GR2's
-        // ≤ 0 ⇒ NULL and the storage-not-available outcomes only ALLOCATE defines (the old `(long)(double)`
-        // truncated 2.5 → 2, a silently undersized cell). Either way the size travels as the FULL Int128 — the
-        // old `(long)` narrowing wrapped a 20-digit request into a small VALID allocation (the PB22 cast family).
+        // ≤ 0 ⇒ NULL and the storage-not-available outcomes only ALLOCATE defines (a `(long)(double)` cast
+        // would truncate 2.5 → 2, a silently undersized cell). Either way the size travels as the FULL Int128 — a
+        // `(long)` narrowing would wrap a 20-digit request into a small VALID allocation.
         string alloc = x.Real
             ? RuntimeApi.PtrAllocateReal($"({x.Expr})", fill, na)
             : x.Dec
@@ -238,12 +238,11 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         }
     }
 
-    /// <summary>The OPTIONS INITIALIZE clause's fill character as a C# char literal (§2023:14.9.3.4 GR8/GR9;
-    /// kb/Work PB151's arm).
-    /// <para>⛔ This USED to be the decode itself — two private methods, invisible to every other consumer, whose
-    /// <c>raw[0]</c> fall-through silently accepted a fill literal §2023:11.9.10.3 SR1 forbids and took its first
-    /// character, and whose private §2023:11.9.10.4 GR5 map spelled HIGH-VALUES as U+FFFF where the rest of the
-    /// compiler then said U+00FF. literal-1's byte is now decoded ONCE at bind time, where SR1 gets
+    /// <summary>The OPTIONS INITIALIZE clause's fill character as a C# char literal (§2023:14.9.3.4 GR8/GR9).
+    /// <para>⛔ This does not decode the fill itself: a private decode, invisible to every other consumer, with a
+    /// <c>raw[0]</c> fall-through would silently accept a fill literal §2023:11.9.10.3 SR1 forbids and take its first
+    /// character, and a private §2023:11.9.10.4 GR5 map could spell HIGH-VALUES as U+FFFF where the rest of the
+    /// compiler says U+00FF. literal-1's byte is decoded ONCE at bind time, where SR1 gets
     /// its diagnostic, and the figurative arms resolve through the compiler's single definition — all three
     /// initial-state arms reading one fact through <see cref="InitialStateBackground"/>.</para></summary>
     private string OptionsFillCharLiteral() => _background.AllocateFillLiteral();
@@ -258,7 +257,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// result to every target. Not locatable → GR4: the value is the NULL program address and
     /// EC-PROGRAM-NOT-FOUND is set to exist. The condition is FATAL (Table 13): with checking enabled it is raised
     /// through <see cref="EcEmitter.EmitConditionRaise"/>, and unless a declarative or WHEN phrase RESUMEs, the run
-    /// unit terminates abnormally (§2023:14.6.13.1.3 5)/7); kb/Work PB1549 — the outcome the CALL arm reaches). With
+    /// unit terminates abnormally (§2023:14.6.13.1.3 5)/7) — the outcome the CALL arm reaches). With
     /// checking off, §2023:14.6.13.1.3 GR8 leaves continuation to the implementor; this one continues with the NULL
     /// value.</summary>
     public void EmitSetEntry(BoundSetEntry s)
@@ -293,7 +292,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     }
 
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c>
-    /// (ISO §2023:14.9.39.2 Format 8 + §2023:8.4.3.12; kb/Work PB452): resolve the named function through the run-unit
+    /// (ISO §2023:14.9.39.2 Format 8 + §2023:8.4.3.12): resolve the named function through the run-unit
     /// ProgramTable ONCE (§2023:8.4.3.12.4 GR2 — the externalized function-name), screen it, then assign to every
     /// receiver. The <see cref="EmitSetEntry"/> program twin, with ONE structural difference — Format 8 carries a
     /// SECOND screen:
@@ -301,7 +300,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// <item>§2023:8.4.3.12.4 GR4 — not locatable: EC-FUNCTION-NOT-FOUND is set to exist and "the value of the
     /// address-identifier is the predefined address NULL". The value is DEFINED, so the store still happens, and
     /// the raise is checking-gated; both conditions are FATAL (Table 13), so a checked raise that is not RESUMEd
-    /// terminates the run unit (§2023:14.6.13.1.3 5)/7); kb/Work PB1549).</item>
+    /// terminates the run unit (§2023:14.6.13.1.3 5)/7)).</item>
     /// <item>§2023:14.9.39.4 GR14 — located but of a different signature: EC-FUNCTION-PTR-INVALID, "no data items are
     /// changed, and the execution of the SET statement is terminated". ⛔ THE STORE-SKIP IS NOT CHECKING-GATED:
     /// the standard NAMES the outcome, so it holds whether or not the condition is being checked; only the EC

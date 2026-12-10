@@ -96,7 +96,7 @@ public sealed class GlobalBridgeResidenceDriftTests : WiseOwlCobolTestBase
     /// <summary>The storage-less residence: a GLOBAL constant-name (§2023:13.18.27.4 GR1 lists constant-names among the
     /// global names) substitutes in a contained program — including in its DATA DIVISION, since the substitution is
     /// compile-time (§2023:13.10.4 GR1) — and a contained program's own declaration of the name, constant or data item,
-    /// shadows it (§2023:8.4.6). The contained-program reference used to fail as an undefined name.</summary>
+    /// shadows it (§2023:8.4.6). The contained-program reference does not fail as an undefined name.</summary>
     [Fact]
     public void AGlobalConstantIsVisibleInAContainedProgramAndShadowable()
     {

@@ -32,8 +32,8 @@ public enum OoNameUnresolved
 /// <para><see cref="IsFormal"/> is the third outcome, and sets neither: the name is a PARAMETER-NAME of the parameterized
 /// definition the reference is written in (§2023:11.3.4 GR6 / §2023:11.6.4 GR4 — "may be specified within this class definition
 /// only where an object-class-name or an interface-name is permitted"). It names whatever class or interface each expansion
-/// passes (§2023:12.3.8.4 GR5 / GR8), so the definition itself knows no symbol for it — only that the reference is legal (kb/Work
-/// PB2051). It is not <see cref="Ok"/>: a site that needs the symbol has nothing to read, and asks <see cref="IsFormal"/> first
+/// passes (§2023:12.3.8.4 GR5 / GR8), so the definition itself knows no symbol for it — only that the reference is legal.
+/// It is not <see cref="Ok"/>: a site that needs the symbol has nothing to read, and asks <see cref="IsFormal"/> first
 /// when the definition is bound as itself.</para></summary>
 public readonly record struct OoNameResult(OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool IsFormal = false)
 {

@@ -71,10 +71,10 @@ internal static class RuntimeInterfaceMembers
 
     private static readonly ConcurrentDictionary<string, FrozenSet<string>> s_defaults = new(StringComparer.Ordinal);
 
-    /// <summary>⛔ THE BASE MEMBERS AN INTERFACE GIVES A BODY (kb/Work PB6879, review R1-1): C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
+    /// <summary>⛔ THE BASE MEMBERS AN INTERFACE GIVES A BODY: C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
     /// class that lists <c>IProg</c> needs no <c>D</c> (CS0535 asks for a most-specific implementation among the class's interfaces, default bodies included). Each is the interface's own
     /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member(parameter shapes)</c> for each, so a default for one overload
-    /// releases that overload alone (review r2, R2-2).</summary>
+    /// releases that overload alone.</summary>
     public static FrozenSet<string> DefaultBodiesOf(string key) => s_defaults.GetOrAdd(key, _ =>
     {
         var supplied = new HashSet<string>(StringComparer.Ordinal);
@@ -141,14 +141,14 @@ internal static class RuntimeInterfaceMembers
         return t.FullName ?? t.Name;
     }
 
-    /// <summary>⛔ THE EXCEPTION CLASS A CATCH NAMES (rule B6, kb/Work PB6902 review R1-2): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
+    /// <summary>⛔ THE EXCEPTION CLASS A CATCH NAMES (rule B6): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
     /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type, which the node set gives no base type; a
     /// primitive, an interface, a struct, an array, a generic parameter, or a class outside the hierarchy), which C# refuses as a catch type (CS0155).</summary>
     public static Type? ExceptionClass(EmitType type) =>
         (type switch { RuntimeType r => Resolve(r.Type), GenericInstance { Definition: RuntimeType d } => Resolve(d.Type), _ => null }) is { IsClass: true } t
             && typeof(Exception).IsAssignableFrom(t) ? t : null;
 
-    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rule B4, PB6882 review R1-3), as canonical shapes: the parameters and the return type a lambda of <paramref name="delegateType"/>
+    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rule B4, kb/Work PB6882), as canonical shapes: the parameters and the return type a lambda of <paramref name="delegateType"/>
     /// must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments (<c>Func&lt;int, T&gt;</c> returns
     /// the tree's <c>T</c>). Null when <paramref name="delegateType"/> names no runtime delegate of that arity.</summary>
     public static (ImmutableArray<string> Parameters, string Return)? DelegateSignature(EmitType delegateType)

@@ -14,7 +14,7 @@ using Xunit.Abstractions;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AFTER WARM-UP THE LEXER PERFORMS NO ATN SIMULATION (kb/Work PB1715; DESIGN-test-build-ci.md §3.14.5 M6):
+/// ⛔ AFTER WARM-UP THE LEXER PERFORMS NO ATN SIMULATION (DESIGN-test-build-ci.md §3.14.5 M6):
 /// once the suite's sources have been lexed, lexing them again takes a cached DFA edge for every ASCII character
 /// of every token, and every mode of CobolLexer.g4 has a cached start state. A semantic predicate anywhere on a
 /// path the DFA must cache breaks it, because ANTLR 4.13.2 never caches a start state whose closure passed through a
@@ -48,7 +48,7 @@ public sealed class LexerDfaCacheDriftTests(ITestOutputHelper output)
         for (int i = 0; i < dfa.Length; i++) dfa[i] = new DFA(CobolLexer._ATN.GetDecisionState(i), i);
 
         // The warm-up lex carries the front end's own LexerErrorListener, so the one lex of the suite also holds every
-        // mode TOTAL (kb/Work PB4233, LexerTotalityDriftTests): no source may meet text no rule of its mode matches.
+        // mode TOTAL (LexerTotalityDriftTests): no source may meet text no rule of its mode matches.
         var warm = new Tally();
         var untotal = new List<string>();
         foreach (var (path, text) in sources)

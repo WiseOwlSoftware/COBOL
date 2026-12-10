@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <list type="bullet">
 /// <item><see cref="Selector"/>: the runtime element whose declaratives §2023:14.6.13.1.4 #3 selects over for a nonfatal
 /// condition raised at a RUNTIME site (§2023:14.9.49.4 GR3, GR4a: "the source element that contains the statement that
-/// caused the condition"; kb/Work PB367b, PB1010). A program's activation installs the program; a method's prologue
+/// caused the condition"). A program's activation installs the program; a method's prologue
 /// installs its own selection where it is in scope (<c>ModuleStack.InstallSelector</c>); null outside every activation. A
 /// runtime raise site (a CONVERT substitution, a dynamic table's growth) knows no statement of its own, only the activation it
 /// runs in, so any selector fixed elsewhere would let a callee's raise run the ACTIVATOR's declaratives. A generated element
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <see cref="ExternalChecks"/> bits, latched at the activation boundary before the activated element's checking scope
 /// opens; the activated element's external-item registrations AND it with their own half.</item>
 /// <item><see cref="ActivatorApplyCommit"/>: the ACTIVATING element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3,
-/// GR4; kb/Work PB3338), which the activation of an APPLY COMMIT clause raises under.</item>
+/// GR4), which the activation of an APPLY COMMIT clause raises under.</item>
 /// </list>
 /// A method activation inherits what its prologue does not install (its frame is pushed with the running context), and the
 /// main program's activation has no activating element, so its two activator facts are the root's: zero and false.

@@ -5,7 +5,7 @@ using System.Net.Sockets;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ THE ONE START OF A THREAD THE TRANSPORT OWNS (docs/rearchitecture/DESIGN-message-control.md §5.5, kb/Work PB6789). Every accept loop, link pump and bell read blocks
+/// ⛔ THE ONE START OF A THREAD THE TRANSPORT OWNS (docs/rearchitecture/DESIGN-message-control.md §5.5). Every accept loop, link pump and bell read blocks
 /// on a socket, and none may wait on the thread pool: a run unit's own blocking work, or a host's, can hold every pool thread, and the pool adds one only about every half
 /// second, so a SEND whose Hello waits for a pool thread to accept it waits for as many injections as threads were blocked ahead of it. Nor may their IO be the pool's:
 /// the runtime completes an asynchronous socket operation on a pool thread (on Windows the IO poller queues each completion there). So these threads are dedicated,

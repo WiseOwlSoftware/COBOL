@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// ⛔ THE MIGRATION HATCH ONLY SHRINKS (kb/Work PB6838 decision 7, PB6848; DESIGN-emit-tree.md §5; the plan's section 2.5). A Roslyn semantic walk over
 /// <c>src/WiseOwl.Cobol.Lowering</c> lists every member that writes raw C# text, that is, that calls a text-recording method of the emitters' writer (<c>CodeWriter</c>) or makes an
 /// <c>UnconvertedStatements</c>, <c>UnconvertedExpr</c> or <c>UnconvertedMembers</c> node (by <c>new</c>, through <c>EmitBuilder</c>, or by opening or closing a run of text,
-/// <c>CodeWriter.OpenMembers</c>/<c>OpenStatements</c> and the run's <c>Close</c>, kb/Work PB6902 review R1-3: a member that opens a run and hands the writer to an unconverted
+/// <c>CodeWriter.OpenMembers</c>/<c>OpenStatements</c> and the run's <c>Close</c>; a member that opens a run and hands the writer to an unconverted
 /// producer makes a door though it writes no line itself, so it stays a site until it opens no run), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
 /// signature, so a new overload of a listed member, or a member of a same-named nested type, is a new member. The committed file <c>Architecture/UnconvertedCSharpSites.json</c>
 /// lists the members allowed to, seeded with the members that wrote text when the lowering assembly was made (kb/Work PB6839).
@@ -29,8 +29,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// </list>
 /// The recorder's own file (<c>CodeWriter.cs</c>) and the builder's (<c>EmitBuilder.cs</c>, whose <c>Unconverted</c> factories are the one door the hatch nodes are made through)
 /// are the mechanism, not its users, and are not read. That a member of a Converted or Lowered family writes no raw text is not judged here: analyzer WOCA0006
-/// (<c>ConvertedFamilyRawTextAnalyzer</c>, kb/Work PB6954) judges it member by member at build time, the one mechanism for that rule. What counts as raw text and how a member is keyed are the
-/// analyzer's alone (<c>TryRawText</c>, <c>MemberKey</c>, kb/Work PB6957): this census calls them, so the two cannot disagree.
+/// (<c>ConvertedFamilyRawTextAnalyzer</c>) judges it member by member at build time, the one mechanism for that rule. What counts as raw text and how a member is keyed are the
+/// analyzer's alone (<c>TryRawText</c>, <c>MemberKey</c>): this census calls them, so the two cannot disagree.
 /// To prune the list after a conversion run this test class with <c>WISEOWL_WRITE_UNCONVERTED_SITES=1</c>: the file is rewritten as the members still found, and never wider.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -91,7 +91,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, metadataImportOptions: MetadataImportOptions.All));
     }
 
-    /// <summary>Whether <paramref name="node"/> writes raw text, by the analyzer's one definition (<see cref="ConvertedFamilyRawTextAnalyzer.TryRawText"/>, kb/Work PB6957): a call or a
+    /// <summary>Whether <paramref name="node"/> writes raw text, by the analyzer's one definition (<see cref="ConvertedFamilyRawTextAnalyzer.TryRawText"/>): a call or a
     /// method group of a text-recording method, or a hatch node made by <c>new</c>. Only the nodes that can hold such an operation are bound to one.</summary>
     private static bool WritesRawText(SyntaxNode node, SemanticModel model) =>
         node is InvocationExpressionSyntax or ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax or IdentifierNameSyntax or MemberAccessExpressionSyntax
@@ -180,12 +180,12 @@ public sealed class UnconvertedCSharpRatchetDriftTests
                 }
                 """);
             var sites = Census([file], dir, withLoweringReference: true);
-            // a member that opens a run of text, or closes one, is a site though it writes no line itself (review R1-3); a member it hands the writer to is not, unless it writes
+            // a member that opens a run of text, or closes one, is a site though it writes no line itself; a member it hands the writer to is not, unless it writes
             Assert.Equal(["Planted.cs#Planted.ClosesARun(CodeWriter.MemberRun)", "Planted.cs#Planted.MakesAnExpression()", "Planted.cs#Planted.MakesStatements()",
                 "Planted.cs#Planted.MakesThroughTheBuilder(EmitBuilder)", "Planted.cs#Planted.MethodGroup(CodeWriter, List<string>)", "Planted.cs#Planted.Nested.Writes(CodeWriter)", "Planted.cs#Planted.OpensMembers(CodeWriter)",
                 "Planted.cs#Planted.OpensStatements(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter, bool)"], sites);
 
-            // PB6957: the analyzer, run over the same file with the file listed whole, refuses exactly these members: one definition of raw text and one member key
+            // The analyzer, run over the same file with the file listed whole, refuses exactly these members: one definition of raw text and one member key
             var refused = (await Compile([file], withLoweringReference: true)
                 .WithAnalyzers([new ConvertedFamilyRawTextAnalyzer()], new AnalyzerOptions([new PlantedTable("Planted.cs")])).GetAnalyzerDiagnosticsAsync())
                 .Where(d => d.Id == ConvertedFamilyRawTextAnalyzer.RawTextId)

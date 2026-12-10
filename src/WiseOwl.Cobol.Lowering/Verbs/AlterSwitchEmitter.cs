@@ -31,7 +31,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
             w.Line($"private int {field} = {defaultPc};   // ALTERable GO TO target pc (control-flow design D4; instance — ALTER state is per-program-instance, ISO §2023:14.6.2.3.2 resets it via a fresh instance)");
     }
 
-    /// <summary>⛔ AN INDEPENDENT SEGMENT'S INITIAL STATE (kb/Work PB5084; CONTROL_FLOW_DESIGN D4). §1985:XVI.1.4.3: "On subsequent
+    /// <summary>⛔ AN INDEPENDENT SEGMENT'S INITIAL STATE (CONTROL_FLOW_DESIGN D4). §1985:XVI.1.4.3: "On subsequent
     /// transfers of control to the segment, an independent segment is also in its initial state when" control reaches it
     /// from a segment with a different segment-number by falling through, by a SORT or MERGE entering its procedure, or by
     /// an explicit transfer; it is in its LAST-USED state when control returns to it implicitly (the end of a PERFORM range,
@@ -98,7 +98,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// <c>__pc = _alter_X; goto __xfer;</c>) — the written target until an ALTER executes, then the most recent
     /// ALTER's destination; −1 (a never-ALTERed target-less GO TO, undefined per ANSI-85) exits the dispatcher
     /// loop. Like every transfer out of a paragraph it leaves through <see cref="DispatchState.TransferOut(string,string)"/>,
-    /// never a bare <c>break</c> a lowered container could capture (kb/Work PB405).</summary>
+    /// never a bare <c>break</c> a lowered container could capture.</summary>
     public void EmitGoTo(BoundGoToAlterable g)
     {
         var w = ctx.Writer;

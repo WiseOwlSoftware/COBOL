@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>FileControlBinder.ScreenApplyCommitSubject</c>) in BOTH lanes.
 /// </summary>
 /// <remarks>
-/// <para>⛔ WHY THIS EXISTS. Until kb/Work PB3338 the APPLY COMMIT clause was declined (Annex A.4.3 item 2),
-/// so the family was recorded CONFORMS as vacuously satisfied (kb/Work PB371) and only <c>--permissive</c>, where the
-/// declined clause was a warning, reached the rules. Since PB3338 the clause is accepted for a RELATIVE or
+/// <para>⛔ WHY THIS EXISTS. If the APPLY COMMIT clause were declined (Annex A.4.3 item 2),
+/// the family would be CONFORMS as vacuously satisfied and only <c>--permissive</c>, where the
+/// declined clause is a warning, would reach the rules. The clause is accepted for a RELATIVE or
 /// INDEXED file, so every forbidden shape is a program a user can write in the strict lane. The corpus negatives pin the
 /// strict lane's refusal by code; this class pins, for both lanes, that the refusal is the rule's own (its citation in
 /// the message) and that it is the only refusal: every diagnostic is the rule's.</para>

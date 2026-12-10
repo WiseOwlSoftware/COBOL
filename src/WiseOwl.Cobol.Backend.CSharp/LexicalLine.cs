@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// ⛔ THE SEQUENCE POINT OF A LINE THE WRITER ITSELF EMITTED, READ WITHOUT A PARSE (DESIGN-listing.md section 6.9; kb/Work PB6822).
+/// ⛔ THE SEQUENCE POINT OF A LINE THE WRITER ITSELF EMITTED, READ WITHOUT A PARSE (DESIGN-listing.md section 6.9).
 /// <see cref="CSharpDirectiveWriter"/> must know where the first code of each line that Roslyn gives a sequence point begins and ends, and which
 /// locals a declaration with a constant initializer declares. The emitters write each line from a closed set of shapes, so the writer
 /// reads those shapes by their own text: the keyword a line begins with, the closing parenthesis of a header, the first semicolon outside

@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <see cref="SocketTransport"/> OVER REAL AF_UNIX SOCKETS (kb/Work PB4742; docs/rearchitecture/DESIGN-message-control.md §5.1, §5.4.1, §5.5, §9 S2b): each transport
+/// ⛔ <see cref="SocketTransport"/> OVER REAL AF_UNIX SOCKETS (docs/rearchitecture/DESIGN-message-control.md §5.1, §5.4.1, §5.5, §9 S2b): each transport
 /// stands for one run unit with its own run id under one socket directory of a fresh MCS identity. Nothing sleeps: a test waits on the signal the transport's pumps
 /// raise, and the wait's limit only guards a hang. The protocol over these transports is <see cref="MessagingProtocolTests"/>' subject (over <see cref="InMemoryTransport"/>);
 /// this class holds the medium to the same <see cref="IPeerTransport"/> contract, plus what only a socket has: the publication window, a kill, a refused connect.
@@ -19,14 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SocketTransportTests : IDisposable
 {
     /// <summary>Only ever the failure of a hang, and one harness unit: the transport's accept loops and pumps run on threads of their own, never the pool's, yet a fixed limit still measures the host
-    /// (gate run 000003-20261107T040901Z, on a host also running a Linux gate: 61 s and 91 s, red, for cases that take a fraction of a second, the first two of the class to use a pump).</summary>
+    /// (on a loaded host, cases that take a fraction of a second can take over a minute).</summary>
     private static readonly TimeSpan Guard = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
 
     private readonly string _work = ScratchDirectory.Create("pb4742-");
     private readonly McsSocketDirectory _sockets;
     private readonly List<(SocketTransport Transport, ManualResetEventSlim Wake)> _made = [];
 
-    /// <summary>Every fault the transports this test made reported (<see cref="SocketTransport.Fault"/>, kb/Work PB6921), in the order reported.</summary>
+    /// <summary>Every fault the transports this test made reported (<see cref="SocketTransport.Fault"/>), in the order reported.</summary>
     private readonly ConcurrentQueue<(string Where, Exception Fault)> _faults = new();
 
     public SocketTransportTests()
@@ -96,7 +96,7 @@ public sealed class SocketTransportTests : IDisposable
     [MemberData(nameof(Caught))]
     public void TheFaultRuleIsQuietOnASocketsEndAndNamesEverythingElse(Exception caught, bool reported)
     {
-        // kb/Work PB6887, PB6921: MessagingThreads.Sort is the one place every catch-all of the messaging runtime sorts what it caught (the pump's loop and its
+        // MessagingThreads.Sort is the one place every catch-all of the messaging runtime sorts what it caught (the pump's loop and its
         // drop of the stream, the accept and adoption arms, the bell read, each step of the messaging end), so this one table is the rule at every site.
         var faults = new List<(string Where, Exception Fault)>();
         MessagingThreads.Sort(caught, "a step", (where, fault) => faults.Add((where, fault)));
@@ -237,7 +237,7 @@ public sealed class SocketTransportTests : IDisposable
     [Fact]
     public void AKilledPartnersEndReachesTheOtherEndWhileEveryThreadPoolThreadIsBlockedElsewhere()
     {
-        // kb/Work PB6486, PB6800: the end of a killed partner's link must never wait on a receive the OS can leave pending, nor on a pool thread to complete one.
+        // The end of a killed partner's link must never wait on a receive the OS can leave pending, nor on a pool thread to complete one.
         // The pump polls and reads only what the socket holds, on its own thread, so the end is posted with every pool thread held.
         var (server, serverWake, serverRun) = Run();
         var (requestor, requestorWake, _) = Run();
@@ -327,7 +327,7 @@ public sealed class SocketTransportTests : IDisposable
     [Fact]
     public void AnExceptionInALinksPumpThatIsNoSocketsEndIsReportedAndTheLinkStillEnds()
     {
-        // kb/Work PB6921: the pump's catch-all discarded every exception, so a fault there (PB6887's exit 134 had three such candidate thread bodies) left no trace. The
+        // the pump's catch-all does not discard an exception, since a fault there would then leave no trace. The
         // wake throwing from the second post on stands for any such fault: once in the pump's loop (its catch), once as the link's end is posted (the thread's own guard).
         var serverWake = new ManualResetEventSlim(false);                              // disposed with the transport (Made)
         int posts = 0;
@@ -382,7 +382,7 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(File.Exists(FileOf("s", "UNPUB", serverRun)));
     }
 
-    /// <summary>An accept that fails with <paramref name="failure"/> once and then is <paramref name="accept"/>, the transport's own (which waits on no pool thread, kb/Work PB6789).</summary>
+    /// <summary>An accept that fails with <paramref name="failure"/> once and then is <paramref name="accept"/>, the transport's own (which waits on no pool thread).</summary>
     private static Func<Socket, CancellationToken, ValueTask<Socket>> FailsOnce(SocketError failure, Action failed, Func<Socket, CancellationToken, ValueTask<Socket>> accept)
     {
         int calls = 0;
@@ -419,7 +419,7 @@ public sealed class SocketTransportTests : IDisposable
     [Fact]
     public void AnAcceptFailureOfAnyTypeLeavesTheServerAccepting()
     {
-        // kb/Work PB6887: the accept loop caught a named few exception types; any other left its thread unhandled, and the CLR aborts the whole process for that (134 on Linux).
+        // the accept loop caught a named few exception types; any other left its thread unhandled, and the CLR aborts the whole process for that (134 on Linux).
         var (server, serverWake, serverRun) = Run();
         var (requestor, _, _) = Run();
         using var failed = new ManualResetEventSlim(false);
@@ -435,7 +435,7 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(failed.Wait(Guard), "the accept never failed");
         Assert.Equal(ConnectOutcome.Connected, requestor.Connect(Server("ANYFAIL", serverRun)).Outcome);
         Assert.IsType<LinkAccepted>(Next(server, serverWake));
-        // kb/Work PB6921: caught, and named, since it is no socket's end.
+        // caught, and named, since it is no socket's end.
         var (where, fault) = Assert.Single(_faults);
         Assert.StartsWith("messaging accept ", where);
         Assert.IsType<NotSupportedException>(fault);
@@ -460,7 +460,7 @@ public sealed class SocketTransportTests : IDisposable
     [Fact]
     public void AnAcceptedSocketThatCannotBeAdoptedIsClosedAndLeavesTheServerAcceptingAndTheBellRinging()
     {
-        // kb/Work PB6134: an exception from the step after the accept ended the accept loop silently, so a requestor's connect still queued in the
+        // an exception from the step after the accept ended the accept loop silently, so a requestor's connect still queued in the
         // backlog (the OS accepts it for a listening socket) was never answered and its SEND waited for the server's Hello for good.
         var (server, serverWake, serverRun) = Run();
         var (requestor, _, _) = Run();
@@ -479,7 +479,7 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(bellDelivered.Wait(Guard), "the accept never delivered");
         requestor.RingBells("ADOPTS");
         Assert.Equal("ADOPTS", Assert.IsType<BellRung>(Next(bell, bellWake)).Spelling);
-        // kb/Work PB6218: on the bell arm the unadoptable socket faults ReadRingAsync, not the accept loop; it must be closed there (its handle released), not left to a finalizer.
+        // on the bell arm the unadoptable socket faults ReadRingAsync, not the accept loop; it must be closed there (its handle released), not left to a finalizer.
         Assert.True(SpinWait.SpinUntil(() => bellSocket!.SafeHandle.IsClosed, Guard), "the unadoptable bell socket was never closed");
     }
 
@@ -515,7 +515,7 @@ public sealed class SocketTransportTests : IDisposable
     [Fact]
     public void AConnectToAListenerWhoseBacklogIsFullThrowsWithinTheBoundInsteadOfHanging()
     {
-        // kb/Work PB6798: the connect had no bound, so a listener that is stopped, suspended or hung (its backlog full, nothing accepting) held the requestor's thread for ever.
+        // the connect had no bound, so a listener that is stopped, suspended or hung (its backlog full, nothing accepting) held the requestor's thread for ever.
         var (server, _, serverRun) = Run();
         var (requestor, _, _) = Run();
         using var release = new CancellationTokenSource();
@@ -528,9 +528,9 @@ public sealed class SocketTransportTests : IDisposable
             requestor.ConnectBound = TimeSpan.FromMilliseconds(400);
             var thrown = Assert.Throws<IOException>(() => requestor.Connect(Server("FULL", serverRun)));
             Assert.Contains("did not take the connection", thrown.Message);
-            // kb/Work PB6798 review R1-1: each retry costs at least one 50 ms slice, so a 400 ms bound issues about 8 connects. Linux answers a full AF_UNIX backlog EAGAIN
-            // and then reports the unconnected socket writable at once, and the loop spun (about 190 000 connects a second) until a writable answer that finds no
-            // connection waited out its slice. The ceiling is twice the slice count: a slow host only lowers the count, so this is no time limit.
+            // Each retry costs at least one 50 ms slice, so a 400 ms bound issues about 8 connects. Linux answers a full AF_UNIX backlog EAGAIN
+            // and then reports the unconnected socket writable at once, and a loop that spins (about 190 000 connects a second) until a writable answer that finds no
+            // connection waits out its slice. The ceiling is twice the slice count: a slow host only lowers the count, so this is no time limit.
             Assert.InRange(requestor.ConnectsIssued, 1, 2 * (400 / 50) + 2);
         }
         finally
@@ -543,7 +543,7 @@ public sealed class SocketTransportTests : IDisposable
     [Fact]
     public async Task AConnectThatIsWaitingEndsWhenTheTransportIsAborted()
     {
-        // kb/Work PB6798: the run unit's kill is seen between the connect's slices, not after its bound.
+        // the run unit's kill is seen between the connect's slices, not after its bound.
         var (server, _, serverRun) = Run();
         var (requestor, _, _) = Run();
         using var release = new CancellationTokenSource();

@@ -9,8 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GENERATED OPERAND WALK READS EVERY FIELD OF EVERY NODE OF THE OPERAND MODEL (kb/Work PB6224, PB5957;
-/// DESIGN-architecture-review §8.5 (b)). <see cref="BoundReferences"/> once found a node's state by reflection over its instance
+/// ⛔ THE GENERATED OPERAND WALK READS EVERY FIELD OF EVERY NODE OF THE OPERAND MODEL
+/// (DESIGN-architecture-review §8.5 (b)). <see cref="BoundReferences"/> once found a node's state by reflection over its instance
 /// fields; it now reads <see cref="BoundOperandWalk"/>, which <c>BoundVisitorGenerator</c> emits from the semantic model. These tests
 /// hold the generated walk to the RUNTIME's own view of the same types, so the walk cannot drift from what the reflection walk read:
 /// <list type="bullet">

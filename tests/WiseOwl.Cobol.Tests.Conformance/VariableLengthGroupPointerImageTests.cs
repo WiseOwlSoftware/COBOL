@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB3358 - the CHARACTERS a strongly-typed variable-length group shows at a class pointer or object-reference
+/// The CHARACTERS a strongly-typed variable-length group shows at a class pointer or object-reference
 /// leaf when it is DISPLAYed. ISO 1989:2023 §2023:14.9.11.4 GR7 leaves the format to the implementor and DOC-A.1-57 defines
 /// it: the members' images in declaration order at their current extents, a pointer leaf contributing the storage image
 /// of DOC-A.1-216 (NULL of every category is eight zero positions), an object leaf the D-SLOT placeholder of DOC-A.1-214
@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// occurrence and leaves the pointer positions' own characters to this class, whose expected strings are BUILT from the
 /// determination, never written as raw bytes. Each shape here is a member kind the composer classifies separately
 /// (<c>GroupImageCodec.VarParts</c>): a fixed leaf and a fixed table of them, an OCCURS DEPENDING table of them, and a
-/// dynamic-capacity table of them, whose element lambda (<c>GroupImageCodec.DynElementImage</c>) failed the backend
-/// compile until it learned the slot-carried element.
+/// dynamic-capacity table of them, whose element lambda (<c>GroupImageCodec.DynElementImage</c>) must handle the
+/// slot-carried element.
 /// </summary>
 public sealed class VariableLengthGroupPointerImageTests
 {
@@ -56,7 +56,7 @@ public sealed class VariableLengthGroupPointerImageTests
     }
 
     /// <summary>An OCCURS DEPENDING table of pointers, its count inside the group: DISPLAY sends the group, so the table
-    /// is used to the count's value (§2023:13.18.38.4 GR8b) - two NULL images after "hello", "05" and the count "2".</summary>
+    /// extends to the count's value (§2023:13.18.38.4 GR8b) - two NULL images after "hello", "05" and the count "2".</summary>
     [Fact]
     public void OccursDependingPointerTable_ShowsTheCountsNullImages()
     {

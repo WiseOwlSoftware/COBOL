@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE KEYED LIFECYCLE'S HOST PRIMITIVES EACH HAVE ONE HOME (kb/Work PB6431; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3, census R0-0039 at 9e65164eb): <c>KeyedConnector</c> decides WHEN its handle is taken, kept and given back, when a
+/// ⛔ THE KEYED LIFECYCLE'S HOST PRIMITIVES EACH HAVE ONE HOME (docs/rearchitecture/DESIGN-architecture-review.md
+/// §8.3): <c>KeyedConnector</c> decides WHEN its handle is taken, kept and given back, when a
 /// statement enters the store mutex and when a dead owner is settled; <c>StoreHandle</c> is the handle that is its §2023:9.1.15
 /// file lock, <c>StoreStatementMutex</c> the run unit's statement count and mutex hold on one
 /// <c>KeyedStore</c>, and <c>DeadOwnerSettle</c> the scratch-handle settle of a connector with no writable handle.
@@ -24,10 +24,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class KeyedConnectorBoundaryDriftTests
 {
-    /// <summary>The ceiling of <c>KeyedConnector.cs</c>'s lines: the 1,381 the extraction left it (kb/Work PB6431: the 1,315 of the
+    /// <summary>The ceiling of <c>KeyedConnector.cs</c>'s lines: the 1,381 (the 1,315 of the
     /// file and the 128 of its DeadOwners partial before, less the statement mutex, the settle and <c>StoreStatement</c>) plus a
     /// fix's headroom, below the 1,443 of the type and its partial, so no extracted concern can come back whole. A change that needs
-    /// more extracts the concern it adds; the next extraction (kb/Work PB6432's kept state) lowers it.</summary>
+    /// more extracts the concern it adds; the next extraction (the kept state) lowers it.</summary>
     private const int KeyedConnectorLineCeiling = 1420;
 
     private static string Io(params string[] segments) => TestRepo.Src(["WiseOwl.Cobol.Runtime", "IO", .. segments]);

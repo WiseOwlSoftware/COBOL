@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ THE CARRIER AN ARITHMETIC VALUE IS HELD ON WHILE AN EXPRESSION IS EVALUATED (kb/Work PB5891 review R1-3), as the
+/// <summary>⛔ THE CARRIER AN ARITHMETIC VALUE IS HELD ON WHILE AN EXPRESSION IS EVALUATED, as the
 /// code generator's <c>NumericRenderer</c> holds it (<c>NumX</c>'s flags) and the type 6 classifier predicts it. The lane decides
 /// the PRECISION of every operation: <see cref="Scaled"/>, <see cref="Wide"/> and <see cref="Exact"/> keep every digit (the native
 /// Int128 lane, its 256-bit wide form at a compile-time scale, and the run-time-scaled exact form), <see cref="Sdidi"/> rounds each result to the SDIDI's 34 significant digits (§2023:8.8.1.5.2;
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// operands that are not floating-point items it enters the SDIDI.</summary>
 internal enum NumericLane { Scaled, Wide, Exact, Sdidi, Binary64, Approximation }
 
-/// <summary>⛔ THE ONE RULE OF WHICH LANE AN OPERATION TAKES (kb/Work PB5891 review R1-3: the screen and the code generator ask one
+/// <summary>⛔ THE ONE RULE OF WHICH LANE AN OPERATION TAKES (the screen and the code generator ask one
 /// question). <c>NumericRenderer.CombineCore</c> dispatches on <see cref="Combine"/>'s answer, and the type 6 classifier
 /// (<c>IntrinsicArgumentRules.Intermediate</c>) bounds an intermediate's exactness by the precision of the same answer; the bind-time
 /// carrier prediction <c>FunctionValueLane</c> folds through it too. <c>NumericLaneDriftTests</c> renders every operand kind beside
@@ -44,8 +44,7 @@ internal static partial class NumericLanes
         return NumericLane.Scaled;
     }
 
-    /// <summary>The lane of a power (<c>NumericRenderer.Power</c> dispatches on it and the bound lane walk's <c>PowerLane</c> reads it,
-    /// kb/Work PB6307): the SDIDI under a decimal engine (§2023:8.8.1.5.4); natively an exponent that is an integer BY VALUE
+    /// <summary>The lane of a power (<c>NumericRenderer.Power</c> dispatches on it and the bound lane walk's <c>PowerLane</c> reads it): the SDIDI under a decimal engine (§2023:8.8.1.5.4); natively an exponent that is an integer BY VALUE
     /// (<see cref="IsIntegerByValue"/>) over a base that is no binary64 is the EXACT power, whose compile-time
     /// form for a literal exponent is <see cref="LiteralPower"/>'s; every other power is the engine's binary64, a float item's content
     /// when an operand is one. <paramref name="exponentIsIntegerByValue"/> is <see cref="IsIntegerByValue"/>'s answer for the exponent's
@@ -57,7 +56,7 @@ internal static partial class NumericLanes
         return @base == NumericLane.Binary64 || exponent == NumericLane.Binary64 ? NumericLane.Binary64 : NumericLane.Approximation;
     }
 
-    /// <summary>⛔ DOES AN ARGUMENT KEEP SIGNIFICANCE (kb/Work PB5893, the coordinator's ruling "exactness where exact, significance where
+    /// <summary>⛔ DOES AN ARGUMENT KEEP SIGNIFICANCE (the coordinator's ruling "exactness where exact, significance where
     /// not"): an argument at a §2023:15.3 type 10 (numeric) position of a function whose value a FLOATING-POINT receiver takes (COMP-1,
     /// COMP-2, every FLOAT usage, and a floating-point numeric-edited item: <c>ReceiverContext.IsFloatingPoint</c>), or nested in one. Its
     /// operations stay exact (the fixed family's lanes: an all-fixed-point argument is never taken onto binary64 by the receiver), and a
@@ -71,7 +70,7 @@ internal static partial class NumericLanes
     /// <summary>⛔ IS THIS QUOTIENT THE FINAL QUOTIENT (the SDIDI's 34 significant digits by round-to-odd, <c>NumericRenderer.ExactFinalQuotient</c>
     /// and <c>DecBinary</c>) RATHER THAN THE NESTED ONE (truncated at <c>CobolNum.NestedQuotientScale</c>)? The one rule <c>LaneOf</c> and
     /// the renderer's <c>NestedQuotient</c> both read. A floating-point numeric-edited receiver makes every quotient of its expression final
-    /// (it has no fraction scale to cut one at, kb/Work PB2638). In an argument that keeps significance
+    /// (it has no fraction scale to cut one at). In an argument that keeps significance
     /// (<see cref="ArgumentKeepsSignificance"/>) a quotient is final unless its divisor is a literal it is certain to divide exactly within
     /// the nested quotient's guard digits (<see cref="TerminatesWithinGuardDigits"/>), which keeps it exact:
     /// <c>REM ((Y * 100 - X * 10.25) * 4 / 4, 1000)</c> is 10.25, where a 35-digit SDIDI quotient would round it.</summary>
@@ -92,8 +91,7 @@ internal static partial class NumericLanes
         return m.IsOne && twos <= CobolNum.NestedQuotientGuardDigits && fives <= CobolNum.NestedQuotientGuardDigits;
     }
 
-    /// <summary>⛔ THE ONE QUESTION "IS THIS CARRIER AN INTEGER BY ITS VALUE" (kb/Work PB5891 review R2-1, R2-2; PB272's value-not-spelling
-    /// rule): an Int128-lane value whose scale is 0 or NEGATIVE holds an integer (a P-scaled item, PIC 99P, is its unscaled digits
+    /// <summary>⛔ THE ONE QUESTION "IS THIS CARRIER AN INTEGER BY ITS VALUE" (a value rule, not a spelling rule): an Int128-lane value whose scale is 0 or NEGATIVE holds an integer (a P-scaled item, PIC 99P, is its unscaled digits
     /// times a power of ten). The renderer's exact power asks it of its exponent, the bind-time carrier prediction states a leaf's
     /// integrality by it, and the type 6 classifier passes it to <see cref="Power"/>, so the three cannot disagree on which power is
     /// exact. Before it the renderer asked for scale 0 exactly, so <c>3 ** U</c> over <c>U PIC 99P VALUE 40</c> took the binary64
@@ -120,11 +118,10 @@ internal static partial class NumericLanes
     // Which exact carrier an operation over two exact operands takes (the Int128 lane, its 256-bit wide form, or the run-time-scaled
     // exact form), and the scale, digit bound and precision of the result, written ONCE. The bound lane walk (LaneOf) reads it over the
     // facts of bound nodes; the code generator (NumericRenderer.CombineAdditive, Multiply, Divide, Power) reads it over the facts of the
-    // operands it rendered and only spells the answer in C#. Before PB6307 each wrote the law for itself and an internal compiler error
-    // (NumericRenderer.AssertLane) was all that held the two copies equal.
+    // operands it rendered and only spells the answer in C#. One law serves both: the code generator does not write it a second time, so no copy can drift from it (NumericRenderer.AssertLane checks the agreement).
 
     /// <summary>The digit bound of an exact operand's unscaled value: its own (<see cref="ExactFacts.Digits"/>), or, when it states none,
-    /// the bound of the 16-byte <see cref="Int128"/> carrier that holds it (<see cref="PicInfo.CarrierDigitBound"/>, kb/Work PB3538).</summary>
+    /// the bound of the 16-byte <see cref="Int128"/> carrier that holds it (<see cref="PicInfo.CarrierDigitBound"/>).</summary>
     internal static int DigitBound(ExactFacts x) => x.Digits > 0 ? x.Digits : PicInfo.CarrierDigitBound;
 
     /// <summary>The digit bound of the unscaled quotient of two exact operands truncated at <paramref name="scale"/> fraction digits: the
@@ -139,8 +136,7 @@ internal static partial class NumericLanes
     /// the operands' <see cref="ExactFacts.FractionPrecision"/>.</summary>
     private static int? Carried(ExactFacts a, ExactFacts b, int value) => a.Precision is null && b.Precision is null ? null : value;
 
-    /// <summary>⛔ A SUM OR DIFFERENCE OF TWO EXACT OPERANDS (<c>NumericRenderer.CombineAdditive</c>; kb/Work PB1900, PB3538, PB4729,
-    /// PB4752). Its digit bound is both operands aligned to the common scale plus one carry digit, known only when both bounds are and
+    /// <summary>⛔ A SUM OR DIFFERENCE OF TWO EXACT OPERANDS (<c>NumericRenderer.CombineAdditive</c>). Its digit bound is both operands aligned to the common scale plus one carry digit, known only when both bounds are and
     /// "unknown" (0) past the Int128 lane's 38. Beside a WIDE operand it stays on the wide form while that bound fits it, else the
     /// run-time-scaled exact form; otherwise it leaves the Int128 lane for the exact form when the ALIGNMENT shifts an operand past 38
     /// digits (an operand of no bound of its own counted at its 39-digit carrier), or when two known bounds within the lane sum past
@@ -172,7 +168,7 @@ internal static partial class NumericLanes
     /// <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/> of a cross-aligning function's list with an operand of unknown bound.</summary>
     internal static bool AlignmentLeavesLane(bool shifted, int alignedBound) => shifted && alignedBound > PicInfo.ScaledCarrierDigits;
 
-    /// <summary>⛔ A PRODUCT OF TWO EXACT OPERANDS (<c>NumericRenderer.Multiply</c>; kb/Work PB1900, PB4729): the sum of the operands'
+    /// <summary>⛔ A PRODUCT OF TWO EXACT OPERANDS (<c>NumericRenderer.Multiply</c>): the sum of the operands'
     /// digit bounds at the sum of their scales, on the Int128 lane while that bound fits it and neither operand is wide, else on the
     /// wide form while it fits that, else on the run-time-scaled exact form (a bound past 77 digits is not a value past them).</summary>
     internal static ExactFacts Product(ExactFacts a, ExactFacts b)
@@ -184,7 +180,7 @@ internal static partial class NumericLanes
         return new(NumericLane.Scaled, a.Scale + b.Scale, digits, precision);
     }
 
-    /// <summary>⛔ A NESTED QUOTIENT OF TWO EXACT OPERANDS (<c>NumericRenderer.Divide</c>; numeric design D2, kb/Work PB3538, PB4729): the
+    /// <summary>⛔ A NESTED QUOTIENT OF TWO EXACT OPERANDS (<c>NumericRenderer.Divide</c>; numeric design D2): the
     /// quotient truncated at the ONE working scale <c>w = </c><see cref="CobolNum.NestedQuotientScale"/><c>(receiver scale, operands'
     /// precision)</c>, with <see cref="QuotientDigitBound"/>'s bound: on the Int128 lane while that fits it and neither operand is wide,
     /// else on the wide form while both it and the divisor scaled up to the dividend fit that, else on the run-time-scaled exact form.
@@ -201,8 +197,7 @@ internal static partial class NumericLanes
         return ExactFacts.RunTimeScaled;
     }
 
-    /// <summary>⛔ AN EXACT BASE RAISED TO A LITERAL INTEGER EXPONENT <paramref name="n"/> AT A COMPILE-TIME SCALE (<c>NumericRenderer.Power</c>;
-    /// kb/Work PB2617, PB4575): for n ≥ 1 over a base on the Int128 lane or the wide form whose digit bound is stated and whose power's
+    /// <summary>⛔ AN EXACT BASE RAISED TO A LITERAL INTEGER EXPONENT <paramref name="n"/> AT A COMPILE-TIME SCALE (<c>NumericRenderer.Power</c>): for n ≥ 1 over a base on the Int128 lane or the wide form whose digit bound is stated and whose power's
     /// bound (base digits × n) fits the wide form, the base itself for n = 1 and otherwise the wide value at scale base scale × n, digit
     /// bound base digits × n and precision base precision × n; null for every other power, which the run-time-scaled exact form takes.</summary>
     internal static ExactFacts? LiteralPower(ExactFacts @base, Int128 n)

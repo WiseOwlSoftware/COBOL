@@ -8,9 +8,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// ⛔ THE COPY AND REPLACE STATEMENTS SHARE ONE OPERAND READER AND ONE MATCHER, AND LIBRARY TEXT IS FOUND IN ONE PLACE
-/// (kb/Work PB2324; DESIGN-architecture-review §8.3, R0-0029). The text-manipulation stage was one 1,874-line type that
-/// located library text, parsed both statements, read and screened their operands and applied the replacing action. It is
-/// five types now, and these facts keep the seams where the extract put them: the text stage probes and reads library
+/// (DESIGN-architecture-review §8.3). The text-manipulation stage is five types, not one that
+/// locates library text, parses both statements, reads and screens their operands and applies the replacing action,
+/// and these facts keep the seams where they are: the text stage probes and reads library
 /// text only through <c>CopyTextLocator</c>; the replacing action (§2023:7.2.3.4 GR9, §2023:7.2.4.4 GR8) is written once,
 /// in <c>ReplacingMatcher</c>, and the operand pairs are read once, in <c>ReplacingOperandReader</c>, and BOTH statements
 /// ask both, so COPY REPLACING and REPLACE can never disagree about what an operand is or what matches.

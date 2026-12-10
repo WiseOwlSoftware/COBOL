@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// ⛔ THE ONE KEY COMPARISON of SORT and MERGE (ISO §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3 — the relation-condition comparison
 /// rules per key), over a fixed number of SLOTS, each holding one record's keys DECODED ONCE: a chunk being sorted has
-/// one slot per record, a merge one per run head (<see cref="SortWork"/>, kb/Work PB3339). A NUMERIC key column holds
+/// one slot per record, a merge one per run head (<see cref="SortWork"/>). A NUMERIC key column holds
 /// the records' algebraic values (GR8 / §2023:8.8.4.2.4 — a collating sequence NEVER applies to a numeric comparison); a
 /// NATIONAL key column holds the records' DECODED national character positions (§2023:8.8.4.2.9 compares national
 /// POSITIONS, and the record image carries each as a UTF-16BE byte pair — §2023:13.18.60.4 GR8 / D-N1); a collated column
@@ -65,7 +65,7 @@ internal sealed class SortKeyColumns
     /// <summary>The one lane selection — shared by the columns and by the resident estimate
     /// (<see cref="ResidentBytesPerRecord"/>), so the two cannot disagree about what a record's keys cost.</summary>
     private static Lane LaneOf(in CobolSort.Key key, CobolCollation? seq) =>
-        // A FLOAT key (an Ieee-form profile, kb/Work PB164 wave 2) decodes through the IEEE lane and compares as its
+        // A FLOAT key (an Ieee-form profile wave 2) decodes through the IEEE lane and compares as its
         // ALGEBRAIC double value (§2023:14.9.40.4 GR8 → §2023:8.8.4.2.4 — a numeric key compares by value regardless of usage;
         // its raw big-endian IEEE bytes would order every negative after every positive). double.CompareTo is a total
         // order, so an exotic NaN payload cannot throw.
@@ -152,8 +152,8 @@ internal sealed class SortKeyColumns
     /// decoder <see cref="NationalImage.ReadWindow"/>. §2023:8.8.4.2.9 states the comparison over national character positions
     /// ("the length of an operand is the number of national character positions in the operand") while the record
     /// image stores two bytes per position (§2023:13.18.60.4 GR8; D-N1), so comparing the raw window would weigh BYTES — and
-    /// the high byte of every Latin national character is U+0000, which is how a national key silently compared EQUAL
-    /// across whole records before kb/Work PB678.</summary>
+    /// the high byte of every Latin national character is U+0000, which is how a national key silently would compare EQUAL
+    /// across whole records without it.</summary>
     private static string Operand(in StoredFrame record, in CobolSort.Key k) =>
         k.Class is CobolSort.KeyClass.National
             ? NationalImage.ReadWindow(record.Image ?? "", k.At(record.Image ?? "", record.Extents),

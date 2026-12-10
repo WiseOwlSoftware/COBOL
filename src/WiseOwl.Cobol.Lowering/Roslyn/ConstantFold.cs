@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (kb/Work PB6898; owner 2026-12-07: "the compiler should fold anything it can at
-/// compile time, rather than do it at runtime"; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
+/// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (the compiler folds anything it can at
+/// compile time, rather than at runtime; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
 /// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The text
 /// it writes for the call (<see cref="RuntimeApi.Intrinsic"/>, <see cref="RuntimeApi.DateFn"/>) is parsed (<see cref="ConstantExpressionParser"/>),
 /// and when every part of it is a constant it is EVALUATED BY THE RUNTIME BODY ITSELF, by reflection over the runtime assembly the program will

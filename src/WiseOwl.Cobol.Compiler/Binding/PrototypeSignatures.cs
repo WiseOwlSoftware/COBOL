@@ -52,14 +52,14 @@ internal static class PrototypeSignatures
 {
     /// <summary>True when the two prototypes have the same signature (see the type remarks for the derivation). A formal
     /// that is itself a restricted program- or function-pointer is compared by the prototype its TO phrase names
-    /// (<see cref="NamedRestriction(DataItem)"/>, kb/Work PB4491), never by that prototype's own signature, so the
+    /// (<see cref="NamedRestriction(DataItem)"/>), never by that prototype's own signature, so the
     /// comparison never recurses.</summary>
     public static bool Same(CalleeSignature a, CalleeSignature b) => FirstDifference(a, b) is null;
 
     /// <summary>True when two looked-up prototype signatures are both known and not <see cref="Same"/>. A side that is
     /// null names a prototype its tables do not hold — refused where it was declared — so the pair raises no signature
     /// fault of its own (one fault, one diagnostic). Every name-to-name signature screen of the SET, CALL and argument
-    /// binders asks this (kb/Work PB6342: it lived on <c>StatementBinder</c>, a binder <see cref="ProgramPointerStore"/>
+    /// binders asks this (it lived on <c>StatementBinder</c>, a binder <see cref="ProgramPointerStore"/>
     /// cannot reach).</summary>
     public static bool Differ(CalleeSignature? a, CalleeSignature? b) => a is not null && b is not null && !Same(a, b);
 
@@ -145,11 +145,11 @@ internal static class PrototypeSignatures
     /// the strong type, a variable-length group's matching information; a bit / national group is the elementary
     /// <c>PIC 1(m)</c> / <c>N(m)</c> item §2023:13.18.29.4 GR1b / GR2 b) treat it as, and an alphanumeric group is never
     /// an elementary item; a restricted program- or function-pointer is asked its USAGE clause, the TO phrase by the
-    /// prototype it names, kb/Work PB4491);</item>
+    /// prototype it names);</item>
     /// <item>for a TYPED restricted pointer, the type declaration its TYPE clause references (<see cref="PointerTypeOf"/>):
     /// §2023:8.13's "type declarations required for the description of parameters", which §2023:14.8.2.3.2's BY REFERENCE "of the
     /// same type" reads and the pair-mode relation does not;</item>
-    /// <item>for two groups that are NOT bit / national groups, their SUBORDINATE entries (kb/Work PB1115, row
+    /// <item>for two groups that are NOT bit / national groups, their SUBORDINATE entries (row
     /// SR-13.7.3-2): such a group's data description entry carries no PICTURE, USAGE or length of its own, so what
     /// describes it is the entries subordinate to it.
     /// Before this half, <c>01 L-G. 05 PIC 9(2). 05 PIC X(2).</c> in a prototype and
@@ -166,14 +166,14 @@ internal static class PrototypeSignatures
     /// two bit groups of one length still compared by their subordinate split, the
     /// elementary <c>PIC 1(8)</c> would equal both a 4+4 and a 2+6 bit group while those two differed, and a SET
     /// between the 4+4 and the 2+6 pointer would be refused although two SETs through a <c>PIC 1(8)</c> pointer
-    /// carry the same address there (kb/Work PB3101, review finding R1-1).</item>
+    /// carry the same address there.</item>
     /// </list></summary>
     private static bool SameDescription(DataItem a, DataItem b) =>
         OoConformance.SignatureDifference(a, b, "prototype's item", "definition's item") is null
         && string.Equals(PointerTypeOf(a), PointerTypeOf(b), StringComparison.Ordinal)
         && (!DescribedBySubordinates(a) || !DescribedBySubordinates(b) || StrongTypeModel.SameElementaryLayout(a, b));
 
-    /// <summary>⛔ THE SIGNATURE'S OWN HALF OF A TYPED RESTRICTED POINTER FORMAL (kb/Work PB4491, branch review R1-1): the
+    /// <summary>⛔ THE SIGNATURE'S OWN HALF OF A TYPED RESTRICTED POINTER FORMAL: the
     /// §2023:8.5.3.1 type identity of the type declaration its TYPE clause references (<c>ActivationDescription.PointerType</c>),
     /// null for an untyped one (a <c>FUNCTION-POINTER TO</c> entry, which no TYPEDEF rule governs). §2023:8.13 puts "type
     /// declarations required for the description of parameters and returning items" in the signature, and for a restricted
@@ -202,7 +202,7 @@ internal static class PrototypeSignatures
     /// the rules that send to it. It is NOT the pointer's type, not its USAGE clause and not its description in a signature:
     /// §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, the pair-mode checks of §2023:9.3.8.2.3, §2023:8.5.3.1's
     /// type-declaration equivalence and the signature graph itself (<see cref="Same"/>, §2023:13.7.3 SR2) compare the TO phrase by
-    /// the prototype it names (<see cref="NamedRestriction(DataItem)"/>; kb/Work PB3758, PB4107, PB4442, PB4491).</summary>
+    /// the prototype it names (<see cref="NamedRestriction(DataItem)"/>).</summary>
     public static string? SignatureRestriction(DataItem pointer) =>
         pointer.PointerRestrictionIdentity ?? NamedRestriction(pointer);
 
@@ -212,7 +212,7 @@ internal static class PrototypeSignatures
     /// <see cref="DataItem.RestrictedPrototype"/> — by <c>BinderDriver.ResolvePointerRestrictions</c> for the group's forests
     /// and by <c>RepositoryCodec.Decode</c> for a decoded record's. The order the pointers are stamped in changes nothing:
     /// an identity reads its signature's <see cref="SignatureKey"/>, which describes a pointer formal by its TO phrase and
-    /// never by a stamp (kb/Work PB4491; <c>SignatureIdentityDriftTests</c>).</summary>
+    /// never by a stamp (<c>SignatureIdentityDriftTests</c>).</summary>
     public static void StampContentRestrictions(IEnumerable<DataItem> pointers)
     {
         foreach (var pointer in pointers)
@@ -220,8 +220,8 @@ internal static class PrototypeSignatures
                 pointer.PointerRestrictionIdentity = Identity(prototype);
     }
 
-    /// <summary>⛔ THE TO PHRASE OF A RESTRICTED PROGRAM- OR FUNCTION-POINTER'S USAGE CLAUSE, AS AN IDENTITY (kb/Work
-    /// PB4107): <c>TO</c> and the folded externalized name of the prototype it names — the written name for one the unit's
+    /// <summary>⛔ THE TO PHRASE OF A RESTRICTED PROGRAM- OR FUNCTION-POINTER'S USAGE CLAUSE, AS AN IDENTITY:
+    /// <c>TO</c> and the folded externalized name of the prototype it names — the written name for one the unit's
     /// tables do not hold. ISO §2023:9.3.6 match rule 3 e), §2023:14.8.2.3.2 rule 2 and §2023:14.8.3.3 ask "the same ... USAGE clauses",
     /// and §2023:8.5.3.1's equivalence the same of two type declarations' items: the standard lists the clause texts that match
     /// on meaning (currency strings, DECIMAL-POINT IS COMMA, the LOCALE phrase) and none for the TO phrase, so
@@ -241,8 +241,8 @@ internal static class PrototypeSignatures
     /// program-address-identifier creates (§2023:8.4.3.13.4 GR3), which has no item to read them from.</summary>
     internal readonly record struct PrototypeRestriction(string Named, string Content);
 
-    /// <summary>⛔ THE CANONICAL, GROUP-INDEPENDENT IDENTITY OF A PROTOTYPE'S SIGNATURE (DESIGN-external-repository §6.4;
-    /// kb/Work PB2103, PB4491): <c>SIG &lt;hex&gt;</c>, the SHA-256 of the prototype's namespace and its
+    /// <summary>⛔ THE CANONICAL, GROUP-INDEPENDENT IDENTITY OF A PROTOTYPE'S SIGNATURE (DESIGN-external-repository §6.4):
+    /// <c>SIG &lt;hex&gt;</c>, the SHA-256 of the prototype's namespace and its
     /// <see cref="SignatureKey"/>. Two separately compiled groups that describe one signature therefore spell a pointer's
     /// content restriction with ONE string, which the run-time relations compare (§2023:13.18.60.4 GR25: "the address of a
     /// program with the same signature as that identified by the specified program-prototype-name"; GR26 its function
@@ -284,7 +284,7 @@ internal static class PrototypeSignatures
     /// <item>a variable-length or an alphanumeric group — its shape and length (with the layout, which settles §2023:8.5.1.12's
     /// compatibility: two identical layouts are compatible);</item>
     /// <item>any other, a restricted class pointer included — ANY LENGTH, the category, the §2023:9.3.6 3 e) clause identity
-    /// (a pointer's TO phrase by the prototype or type it names, never what it may contain: kb/Work PB4491), a typed
+    /// (a pointer's TO phrase by the prototype or type it names, never what it may contain), a typed
     /// restricted pointer's type declaration (<c>PointerTypeOf</c>, §2023:8.13) and the LOCALE external identification.</item>
     /// </list>
     /// Two facts cannot key exactly, and both answer the relation's false of an item even against itself, so no two
@@ -310,7 +310,7 @@ internal static class PrototypeSignatures
             ActivationShape.AlphanumericGroup => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"GROUP {d.Positions}"),
             // A restricted class pointer by its USAGE clause's TO phrase (Clauses), as SignatureDifference compares it — never
             // by ContentRestriction, so a key never reads a stamp and no identity depends on another — and by the type
-            // declaration a typed one references (PointerType, as SameDescription compares it; kb/Work PB4491).
+            // declaration a typed one references (PointerType, as SameDescription compares it).
             _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses
                  + (d.PointerType is { } pointerType ? " POINTER-TYPE " + pointerType : "")
                  + (d.LocaleExternal is { } locale ? (d.LocaleFromLiteral ? " LOCALE L:" + locale : " LOCALE W:" + CobolNames.Fold(locale)) : ""),

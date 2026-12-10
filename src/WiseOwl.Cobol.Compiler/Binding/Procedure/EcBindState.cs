@@ -38,13 +38,13 @@ internal sealed class EcBindState
 
     /// <summary>PD-header RAISING object alternatives — `[FACTORY OF] object-class-name-1` and
     /// `interface-name-1` (§2023:14.2.1 / §2023:14.2.2 SR8–SR9), as the <see cref="Model.RaisingTarget"/> tuples the
-    /// GOBACK §2023:14.9.18.3 SR4 / EXIT §2023:14.9.14.3 SR5 identifier check compares against (kb/Work PB815/PB814).</summary>
+    /// GOBACK §2023:14.9.18.3 SR4 / EXIT §2023:14.9.14.3 SR5 identifier check compares against.</summary>
     public List<Model.RaisingTarget> PdRaisingObjects { get; } = [];
 
-    // ⛔ `InF3When` LIVED HERE and is gone. "Am I binding inside a WHEN phrase of an
+    // ⛔ NO `InF3When` FLAG LIVES HERE. "Am I binding inside a WHEN phrase of an
     //    exception-checking PERFORM?" is one question that FOUR syntax rules ask — §2023:14.9.33.3 SR1 (RESUME),
     //    §2023:14.9.14.3 SR6 and §2023:14.9.18.3 SR5 (the RAISING LAST placement), and the XS-RESUME-OPERAND ban — and a
-    //    bool owned by the EC state answered it for exactly one of them. It is now a frame of the ONE bind
+    //    bool owned by the EC state would answer it for exactly one of them. It is a frame of the ONE bind
     //    position probe: `ctx.Enclosing.InPerformWhen` (see EnclosingContext), pushed by EcBindExceptionPerform
     //    around each handler body and popped with it, so a nested bind cannot leave it set.
 

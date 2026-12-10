@@ -8,7 +8,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary><see cref="EditionCiteSlotAnalyzer"/> (WOCA0004; kb/Work PB5922 review round 1, R1-1) reports a <c>Cite</c> call whose
+/// <summary><see cref="EditionCiteSlotAnalyzer"/> (WOCA0004) reports a <c>Cite</c> call whose
 /// COBOL-2002 or COBOL-2014 citation is not the argument the call chooses at that edition, and nothing else. The analyzer runs over
 /// the real compilation of every <c>src/</c> project at build time, so a clean build is the sweep; these tests plant each shape.</summary>
 public sealed class EditionCiteSlotAnalyzerTests

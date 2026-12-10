@@ -62,16 +62,16 @@ internal sealed class SortStore(SortMemory memory)
 /// results are undefined when it is not checked).</summary>
 internal sealed record Format1SortRegistration(object? UseScope, long Ordinal);
 
-/// <summary>⛔ THE RUN UNIT'S SORT-MERGE FILE STORES, keyed by COBOL file-name (kb/Work PB1570; the owner is
+/// <summary>⛔ THE RUN UNIT'S SORT-MERGE FILE STORES, keyed by COBOL file-name (the owner is
 /// <see cref="RunUnit.SortFiles"/>). A sort-merge file's store exists only while a SORT/MERGE statement of THIS run
 /// unit executes (ISO §2023:14.9.40.4 GR9 phases; §9 sort-merge file model), and the -ACTIVE rules (§2023:14.9.40.4 GR10 / GR13,
 /// §2023:14.9.24.4 GR8) name the procedures of "an executing SORT/MERGE statement" — a statement of the same run unit:
 /// "A run unit is an independent entity that may be executed without communicating with, or being coordinated with,
 /// any other run unit except that it may communicate via messages with other run units, process files, and set and
-/// test switches" (§2023:14.6.1), and a sort-merge file is none of those. The table used to be one process-wide static
-/// <c>Dictionary</c> on <see cref="CobolSort"/>, so two run units in one process (the <see cref="RunUnit.Run"/> /
-/// <see cref="RunUnit.Begin"/> host shape, or two concurrent hosts) shared and mutated each other's sort files, an
-/// abandoned statement's store outlived its run unit, and one run unit's procedure phase could raise
+/// test switches" (§2023:14.6.1), and a sort-merge file is none of those. The table is not a process-wide static
+/// <c>Dictionary</c> on <see cref="CobolSort"/>: two run units in one process (the <see cref="RunUnit.Run"/> /
+/// <see cref="RunUnit.Begin"/> host shape, or two concurrent hosts) would share and mutate each other's sort files, an
+/// abandoned statement's store would outlive its run unit, and one run unit's procedure phase could raise
 /// EC-SORT-MERGE-ACTIVE in another. A run unit executes on one logical thread (<see cref="RunUnit"/>), so the
 /// table needs no lock; a new run unit is a new object, so it starts with no store.</summary>
 public sealed class SortFileTable
@@ -83,7 +83,7 @@ public sealed class SortFileTable
     /// activation returns (<see cref="AfterActivationReturn"/>), else null.</summary>
     private string? _exitTerminated;
 
-    /// <summary>The run unit's sort memory limit and work directory (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK) —
+    /// <summary>The run unit's sort memory limit and work directory (docs/CONFORMANCE.md §3 D-SWK) —
     /// read from the environment ONCE, at the run unit's first SORT or MERGE, so an executing statement's limit cannot
     /// change under it. Lazy, not read when the run unit is built: an unreadable limit stops the run, and
     /// only a statement runs inside the activation boundary that reports the stop. A host (or a test) may set it before
@@ -151,11 +151,11 @@ public sealed class SortFileTable
     /// <see cref="SortTerminationSignal"/> unwinds the rest of the range to the statement's landing as a completion
     /// that is not normal. Asked by every emitted activating site AFTER the return has been picked up completely - the
     /// RETURNING delivery and the propagation pickup of a <c>GOBACK ... RAISING</c> the same activation staged
-    /// (§2023:14.9.18.4 GR1b); kb/Work PB3246): a CALL or function activation and an INVOKE (both
+    /// (§2023:14.9.18.4 GR1b)): a CALL or function activation and an INVOKE (both
     /// <c>CallEmitter.EmitActivationReturned</c>), and the host boundary (<c>ProgramTable.CallFromHost</c>).</summary>
     internal void AfterActivationReturn() => TerminateAfterActivation(TakeActivationReturnTermination());
 
-    /// <summary>⛔ THE REQUEST BELONGS TO THE ACTIVATION THAT LEFT IT (kb/Work PB3246, review R1-1): the file-name of the SORT
+    /// <summary>⛔ THE REQUEST BELONGS TO THE ACTIVATION THAT LEFT IT: the file-name of the SORT
     /// the activation just returned from asked to have terminated, taken OUT of the run unit's one pending slot. An activating
     /// site that emits a propagation pickup takes it before the pickup runs, because the pickup can run the activator's own USE
     /// procedure and that procedure can activate again: left in the slot, the nested activation's return would consume this

@@ -10,6 +10,6 @@ internal interface IPageSink
     /// <paramref name="marks"/> are the header's tree marks: a tree's own on its root, zeros on every other page.</summary>
     PagePointer Write(PageKind kind, ReadOnlySpan<byte> body, byte flags, ushort entries, uint next, TreeMarks marks);
 
-    /// <summary>A page the tree no longer references.</summary>
+    /// <summary>A page the tree stops referencing.</summary>
     void Release(PagePointer page);
 }

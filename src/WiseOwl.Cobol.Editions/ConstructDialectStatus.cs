@@ -51,7 +51,7 @@ public sealed record ConstructDialectStatus(
     /// of the reference format, the GLOBAL clause in the linkage section, the Annex F.2 relaxations), the 1985 rule an 85 program
     /// writing the construct breaks, in the edition form (<c>§1985:X.4.6.3 SR1</c>). <see cref="ConstructRegistry.Check"/> cites it
     /// at <c>--std 85</c> in place of <see cref="Citation"/>, so the refusal names the rule of the edition in force (kb/Work
-    /// PB4950, PB6010). Null on a row whose construct the 1985 text does not have at all (an introduction), whose refusal cites
+    /// PB4950). Null on a row whose construct the 1985 text does not have at all (an introduction), whose refusal cites
     /// the edition where it begins. <c>ConstructRegistryDriftTests.EveryRelaxationRow_CitesIts1985RuleAt85</c> refuses a
     /// relaxation row whose 85 message cites no 1985 rule.</summary>
     public string? Rule1985 { get; init; }

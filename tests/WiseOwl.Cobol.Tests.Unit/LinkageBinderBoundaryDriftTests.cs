@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE LINKAGE FACTS HAVE ONE HOME AND ONE WRITER, AND THE BINDER HANDS THEM OUT AS READ-ONLY VIEWS (kb/Work PB2359;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
+/// ⛔ THE LINKAGE FACTS HAVE ONE HOME AND ONE WRITER, AND THE BINDER HANDS THEM OUT AS READ-ONLY VIEWS
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
 /// <para>Step 9 of the <c>DataBinder</c> extract moved the LINKAGE / EXTERNAL / GLOBAL partial into
 /// <c>LinkageBinder</c>: the unit's linkage roots, its PROCEDURE DIVISION USING formals and RETURNING item, its EXTERNAL
 /// records' backings, its GLOBAL roots and the fields the emitter must not declare, with every writer of them. Two

@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ THE ONE TABLE OF THE FILE CONTROL ENTRY'S KEY SYNTAX RULES (ISO/IEC 1989:2023 §2023:12.4.5), screened by
 /// <see cref="FileControlKeyScreen"/> from <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed.
-/// <para>WHY IT EXISTS. These rules were enforced by <c>KeyedIoBinder.KeyedValidateFile</c>, which ran on the
-/// FIRST KEYED VERB that named the file. An entry whose RECORD KEY and ALTERNATE RECORD KEY both sat under an
-/// OCCURS clause therefore compiled with zero diagnostics when the procedure division only OPENed and CLOSEd the
-/// file, and grew two errors the moment a READ was added (kb/Work PB699, measured). They are syntax rules of the
+/// <para>WHY IT EXISTS. These rules are not enforced by <c>KeyedIoBinder.KeyedValidateFile</c>, which runs on the
+/// FIRST KEYED VERB that names the file: an entry whose RECORD KEY and ALTERNATE RECORD KEY both sit under an
+/// OCCURS clause would then compile with zero diagnostics when the procedure division only OPENs and CLOSEs the
+/// file, and draw two errors the moment a READ is added. They are syntax rules of the
 /// ENTRY: the entry violates them whether or not a statement references the file, and §2023:4.2.2's mechanism has to
 /// be able to indicate it. The screen therefore lives with the entry, and the verbs keep only the rules that are
 /// genuinely stated about a STATEMENT.</para>
@@ -23,17 +23,17 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <see cref="FileOrganization"/> that meant two things at once — the format that CARRIES a clause and the files
 /// a rule is IN FORCE over — which are the same for a rule stated inside a format and OPPOSITE for §2023:12.4.5.2 SR8
 /// and SR9, whose whole subject is a clause written where its format does not apply. Those two rules therefore
-/// had no row and no site: `SELECT F ASSIGN … RECORD KEY IS K.` (no ORGANIZATION clause, so record sequential by
-/// §2023:12.4.5.10.3 GR6) compiled clean and bound a key nothing read (kb/Work PB742, measured).</para>
+/// need a row of their own, or they have no site: `SELECT F ASSIGN … RECORD KEY IS K.` (no ORGANIZATION clause, so record sequential by
+/// §2023:12.4.5.10.3 GR6) would compile clean and bind a key nothing reads.</para>
 /// <para>⛔ TWO ARMS OF ONE SENTENCE ARE TWO ROWS WITH ONE RULE-ID. §2023:12.4.5.12.3 SR2 and §2023:12.4.5.6.3 SR2 each
-/// join a CATEGORY and a LOCATION with "within"; only the location arm was ever screened, so a `PIC 9(5)` prime
-/// key built an index on an operand the standard forbids, silently. The inventory row is one, and
-/// it earns CONFORMS only when every row carrying its id is live — which is why PB699 recorded no verdict for
-/// either while it held the location arm alone.</para>
+/// join a CATEGORY and a LOCATION with "within"; screening only the location arm lets a `PIC 9(5)` prime
+/// key build an index on an operand the standard forbids, silently. The inventory row is one, and
+/// it earns CONFORMS only when every row carrying its id is live, so neither earns a verdict
+/// while the location arm stands alone.</para>
 /// <para>WHY A TABLE. The three key clauses state overlapping rule SETS keyed by organization — §2023:12.4.5.12.3 and
 /// §2023:12.4.5.6.3 state the identical OCCURS ban word for word, §2023:12.4.5.13.3 states it a third time for the relative
 /// key — and the shape where one member of such a set is written down is exactly the shape in which the missing
-/// members hide (kb/Work PB354 found two that way, PB699 a third). One row per rule, one loop, one report site:
+/// members hide. One row per rule, one loop, one report site:
 /// adding the next key rule is a row, and <c>FileControlKeyRuleDriftTests</c> re-derives every row's RULE TEXT
 /// from <c>specs/ISO_COBOL_2023.md</c> so a row can neither carry an inherited clause number nor go stale.</para>
 /// <para>⛔ EDITIONS ARE A COLUMN, NOT A SWITCH. The RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses
@@ -41,15 +41,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// so a 2023 row is in force at every edition by default. Where an edition prints a rule DIFFERENTLY, the rule is a row of
 /// its own whose <see cref="FileControlKeyRule.Window"/> is that edition alone and which RESTATES the 2023 row it stands for
 /// (<see cref="FileControlKeyRule.Supersedes"/>): <see cref="Rules1985"/> (below COBOL-2002: the 1985 numbering and wording, and
-/// §1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3's group holding an OCCURS DEPENDING ON table, kb/Work PB5445), <see cref="Rules2002"/>
+/// §1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3's group holding an OCCURS DEPENDING ON table), <see cref="Rules2002"/>
 /// (COBOL-2002's wider "variable-length data item") and <see cref="Rules2014"/> (the 2014 OCCURS rule). A 2023 row whose words a
 /// lower edition does not print at all carries a window from the edition that does. <see cref="RulesFor"/> is then one filter
 /// for every edition: the rows the edition's window holds, less the 2023 rows a held row restates. The SORT-MERGE entry is
 /// one such case: below COBOL-2002 it is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2), one rule that answers every clause the
-/// 2002+ sort-merge rows would, so it is a 1985 row and those rows are windowed from 2002 (kb/Work PB5071;
-/// <see cref="FileModel.BeyondAssign"/>).</para>
+/// 2002+ sort-merge rows would, so it is a 1985 row and those rows are windowed from 2002 (<see cref="FileModel.BeyondAssign"/>).</para>
 /// <para>⚖ THE SIBLING SITE. Entry rules that are decidable from the CLAUSES ALONE — §2023:12.4.5.5.2 SR2 (no DYNAMIC
-/// or RANDOM on a sequential file, kb/Work PB692) and the §2023:12.4.5.9.3 SR2 screen beside it — stay inline in
+/// or RANDOM on a sequential file) and the §2023:12.4.5.9.3 SR2 screen beside it — stay inline in
 /// <c>FileControlBinder.BindFileControl</c>, because they need nothing resolved and can report as the entry is read.
 /// This table holds the rules that need a RESOLVED DATA ITEM: a key clause names a data-name whose OCCURS
 /// ancestry, PICTURE and owning record description are unknown until the data forest is indexed. That is the
@@ -96,9 +95,9 @@ internal static class FileControlKeyRules
                 + $"'{f.SelectName}' (ISO §2023:12.4.5.12.3 SR2)"),
 
         // SR2's OTHER obligation. The sentence joins a CATEGORY and a LOCATION with "within", and a rule read as
-        // one predicate gets one screen: the location half above shipped alone and a `PIC 9(5)` prime key built
+        // one predicate gets one screen: the location half above alone would let a `PIC 9(5)` prime key build
         // an index on an operand the standard forbids, silently. Two rows, one rule-id — the
-        // inventory row is CONFORMS only when BOTH are live, which is why PB699 left it without a verdict.
+        // inventory row is CONFORMS only when BOTH are live.
         new("SR-12.4.5.12.3-2", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR2",
             "shall reference a data item of category alphanumeric or category national",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
@@ -132,7 +131,7 @@ internal static class FileControlKeyRules
                 + "(ISO §2023:12.4.5.12.3 SR1)")
         { Window = Cobol2023 },
 
-        // SR3 — kb/Work PB1073. §2023:8.5.1.11.1 defines the term: "a dynamic-capacity table or a dynamic-length
+        // SR3. §2023:8.5.1.11.1 defines the term: "a dynamic-capacity table or a dynamic-length
         // elementary item". The TABLE arm is a key under an OCCURS clause and SR1 above already reports it (a
         // dynamic-capacity table cannot even be in a record, COBOL1526), so this row asks the elementary arm
         // alone rather than telling the program the same fact in two sentences. A GROUP that merely CONTAINS a
@@ -146,9 +145,9 @@ internal static class FileControlKeyRules
             (_, op) => $"{op.ClauseFace} {op.Written} is a dynamic-length elementary item, which is a variable-length "
                 + $"data item (ISO §2023:8.5.1.11.1); {op.OperandFace} shall not reference one (ISO §2023:12.4.5.12.3 SR3)"),
 
-        // ⛔ THE MINIMUM-RECORD-SIZE RULE. Unenforced until 2026-09-22: a RECORD KEY that a
-        // dynamic-length item preceded compiled clean, was sliced at its FIXED-run offset, and a READ … KEY
-        // returned a different record. The reach is FileKeyMatching.KeyWindowOf's — the ONE answer SORT/MERGE's
+        // ⛔ THE MINIMUM-RECORD-SIZE RULE. A RECORD KEY that a
+        // dynamic-length item precedes would compile clean, be sliced at its FIXED-run offset, and a READ … KEY
+        // would return a different record. The reach is FileKeyMatching.KeyWindowOf's — the ONE answer SORT/MERGE's
         // §2023:14.9.40.3 SR6g reads too — so a key after a variable-length member is measured at its furthest byte.
         new("SR-12.4.5.12.3-4", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR4",
             "data-name-1 and each data-name-2 shall be contained within the first n bytes of the record",
@@ -217,7 +216,7 @@ internal static class FileControlKeyRules
             (_, op) => $"{op.ClauseFace} {op.Written} is a dynamic-length elementary item, which is a variable-length "
                 + $"data item (ISO §2023:8.5.1.11.1); {op.OperandFace} shall not reference one (ISO §2023:12.4.5.6.3 SR3)"),
 
-        // SR4 — kb/Work PB1073. The rule is stated about the ALTERNATE key and counts the PRIME key and every OTHER
+        // SR4. The rule is stated about the ALTERNATE key and counts the PRIME key and every OTHER
         // alternate clause as the keys it may not coincide with, so two clauses naming the same item each violate it
         // (each coincides with the other) and a prime key is never itself a subject. Its closing sentence — "This
         // restriction does not apply in the case where either key is specified using the SOURCE phrase" — is
@@ -705,7 +704,7 @@ internal static class FileControlKeyRules
                 + "is written without a subscript (ISO §2014:8.4.1.2.2 SR5)")),
     ]);
 
-    /// <summary>⛔ THE 2002 READING OF THE SAME RULE (kb/Work PB5445, review R1-1). COBOL-2002 words the rule as the 2023 text does
+    /// <summary>⛔ THE 2002 READING OF THE SAME RULE. COBOL-2002 words the rule as the 2023 text does
     /// — "Data-name-1 and data-name-2 shall not reference a variable-length data item" (§2002:12.3.4.12.2 SR3 for the RECORD KEY,
     /// §2002:12.3.4.5.2 SR3 for the ALTERNATE RECORD KEY) — but defines the term wider: an alphanumeric group item "that has an
     /// entry subordinate to it that specifies the variable-table format of the OCCURS clause is a variable-length data item"

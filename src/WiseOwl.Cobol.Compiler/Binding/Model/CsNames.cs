@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// THE ONE ALLOCATOR OF THE CLR NAMES a module emits for a COBOL word (docs/rearchitecture/DESIGN-external-repository.md
-/// §2023:4.5; docs/rearchitecture/DESIGN-backend-abstraction.md §2.4; kb/Work PB2093, PB4265). The names are decided HERE, at
+/// §2023:4.5; docs/rearchitecture/DESIGN-backend-abstraction.md §2.4). The names are decided HERE, at
 /// bind time, and are the module's ABI: a program compiled by either backend (Roslyn, or a direct-CIL one) exposes the
 /// same type, field and method names, so one can call or inherit from the other. Uniqueness bites on a REFERENCE, not on
 /// a declaration (ISO §2023:8.4.2.1: "In order to use a resource, a statement shall contain a reference that uniquely
@@ -35,7 +35,7 @@ public static class CsNames
 {
     /// <summary>The members a group's <c>record struct</c> carries that are not its COBOL members: the image and
     /// leaf-vector facilities the emitter writes (<c>RecordStructEmitter</c>, <c>GroupImageCodec</c>) and the members
-    /// C# synthesizes for every <c>record struct</c> (a field spelled like one is CS0102 — the PB2093 crash).</summary>
+    /// C# synthesizes for every <c>record struct</c> (a field spelled like one is CS0102).</summary>
     public static readonly FrozenSet<string> RecordStructMembers = FrozenSet.ToFrozenSet(
     [
         // written by the emitter (RecordStructEmitter.EmitLeafMethods; GroupImageCodec)
@@ -70,7 +70,7 @@ public static class CsNames
     public static readonly string RuntimeGlobalizationNamespace = typeof(WiseOwl.Cobol.Runtime.Globalization.CharacterClassification).Namespace!;
 
     /// <summary>The namespaces a program module imports (<c>ProgramEmitter.Emit</c> states each as a <c>ModuleDecl.Imports</c> entry, which the C# printer writes as
-    /// <c>using global::&lt;namespace&gt;;</c> inside the module's namespace; kb/Work PB6939), so the types of each are named by SIMPLE name in the emitted C#. The ONE list
+    /// <c>using global::&lt;namespace&gt;;</c> inside the module's namespace), so the types of each are named by SIMPLE name in the emitted C#. The ONE list
     /// <see cref="ImportedTypeNames"/> is derived from; the emitter names each by its member above, so it cannot import one that is not here.</summary>
     public static readonly IReadOnlyList<string> ImportedNamespaces =
         [SystemNamespace, RuntimeNamespace, RuntimeIoNamespace, RuntimeExceptionsNamespace, RuntimeGlobalizationNamespace];
@@ -85,8 +85,7 @@ public static class CsNames
     public static readonly FrozenSet<string> ImportedTypeNames = DeriveImportedTypeNames();
 
     /// <summary>The C# reserved keywords (<c>int</c>, <c>double</c>, <c>void</c>, …). Every <see cref="CsNameScope"/>
-    /// holds them, so <see cref="Allocate"/> never returns one and a CLR name needs no C#-only <c>@</c> spelling (kb/Work
-    /// PB4265). The contextual keywords (<c>var</c>, <c>value</c>, <c>record</c>) are identifiers wherever a declaration
+    /// holds them, so <see cref="Allocate"/> never returns one and a CLR name needs no C#-only <c>@</c> spelling. The contextual keywords (<c>var</c>, <c>value</c>, <c>record</c>) are identifiers wherever a declaration
     /// puts a name, so they are not here. WRITTEN here rather than read from Roslyn, because the model references no
     /// code-generation backend: <c>CsNameReservationDriftTests</c> is red the day the set differs from the
     /// reserved keywords of the Roslyn the compiler builds against (<c>SyntaxFacts.GetReservedKeywordKinds</c>), so a
@@ -149,7 +148,7 @@ public static class CsNames
     }
 
     /// <summary>The namespace every type a module emits lives in (docs/rearchitecture/DESIGN-external-repository.md
-    /// §2023:4.5; kb/Work PB2097): <c>Cobol.&lt;S&gt;</c>, where <c>&lt;S&gt;</c> is the assembly simple name made ONE CLR
+    /// §2023:4.5): <c>Cobol.&lt;S&gt;</c>, where <c>&lt;S&gt;</c> is the assembly simple name made ONE CLR
     /// identifier by <see cref="DataItem.Sanitize"/> (each character an identifier cannot hold, <c>.</c> included,
     /// written <c>_uXXXX_</c>; a leading digit prefixed), so <c>PAY.V2.dll</c> is <c>Cobol.PAY_u002E_V2</c> and never
     /// meets a type <c>V2</c> in <c>Cobol.PAY</c>, and no emitted type lives directly in <c>Cobol</c>. Two COBOL
@@ -199,7 +198,7 @@ public sealed record ModuleNamespace(string ClrName)
     /// never begins with an underscore followed by a letter, ISO §2023:8.3.2.1), like the registrar's.</summary>
     public const string GroupAtomsClass = "__GroupAtoms";
 
-    /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE (kb/Work PB6834, review R1-2), whether
+    /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE, whether
     /// or not it emits each: a program of one of these names is published under the same allocated name by every back
     /// end, so the names a host binds to do not depend on the back end that compiled the module.</summary>
     public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass];

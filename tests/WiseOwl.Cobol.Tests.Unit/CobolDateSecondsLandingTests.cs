@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE STANDARD-NUMERIC-TIME-FORM FLOOR IS ENFORCED ON EVERY CARRIER.
 /// <para>§2023:7.3.17.4 GR4/GR5: a standard numeric time form value "shall be greater than or equal to zero and less than
 /// 86,401 / 86,400". The formatted-time family screens the LANDED (unscaled, scale) pair, and the float and SDIDI
-/// landings used to truncate toward zero first — a COMP-2 <c>−1.0E−10</c> became 0 and was formatted as midnight.
+/// landings must not truncate toward zero first — a COMP-2 <c>−1.0E−10</c> would become 0 and be formatted as midnight.
 /// <c>CobolDate.SecondsOfReal</c> / <c>SecondsOfDec</c> round toward negative infinity instead, so a negative value
 /// lands negative and every bound is crossed by the landed value exactly when it is crossed by the exact one.</para>
 /// </summary>
@@ -66,7 +66,7 @@ public sealed class CobolDateSecondsLandingTests
 
     /// <summary>End to end through the formatted-time body: the landed negative takes the §2023:15.3 out-of-range path
     /// (the substituted zero-length result with checking off, the fatal EC-ARGUMENT-FUNCTION with it on) — under
-    /// LEAP-SECOND OFF and ON alike — where it used to format as midnight.</summary>
+    /// LEAP-SECOND OFF and ON alike — never as midnight.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -771,10 +771,15 @@ phrase rather than a shared predicate: REVERSED admits RECORD sequential organiz
 *number* for GR21 c) to compare) and the INPUT group only (COBOL2211 — the phrase's whole effect is a
 retrieval direction), where §2023:14.9.27.3 SR5/SR6 give NO REWIND both sequential kinds (§2023:9.1.7.2) and both INPUT
 and OUTPUT. The LINE SEQUENTIAL cell is reachable at COBOL-85 only, by a file made line sequential with RECORD
-DELIMITER IS LINE-SEQUENTIAL (kb/Work PB5844; the LINE SEQUENTIAL phrase arrived in 2023 and REVERSED left in 2002):
-a line sequential file has no backward walk, so the phrase is refused there too
-(`RecordDelimiterClauseTests.LineSequentialByDelimiter_At85_RefusesReversed`); the negative golden witnesses the
-other half of the same rule with a RELATIVE file.
+DELIMITER IS LINE-SEQUENTIAL (kb/Work PB5844; the LINE SEQUENTIAL phrase arrived in 2023 and REVERSED left in 2002),
+and there the file is a sequential file whose delimiter is only the method of determining a record's length
+(§1985:VII.2.8.4 GR1 and GR3), so §1985:VII.4.3.3 SR1 admits the phrase (kb/Work PB6965). The line-delimited medium
+positions no record by its ordinal (`RecordCodec.PositionsByOrdinal` is false for `LineRecordCodec`), so the OPEN
+INPUT ignores REVERSED as §1985:VII.4.3.4 GR10 provides for a phrase that does not apply to the medium, and the
+READs deliver the records in the order written (determination `docs/conformance/3/D-REVERSED-LINE-DELIMITED-85.md`;
+`RecordDelimiterClauseTests.LineSequentialByDelimiter_At85_AdmitsReversed`, golden
+`pb6965-reversed-line-delimited-85`). COBOL2210 stays the refusal of a file whose ORGANIZATION clause writes LINE
+SEQUENTIAL; the negative golden witnesses the other half of the same rule with a RELATIVE file.
 
 ### D12. The OPEN statement's REPEATED GROUP is the bound tree's shape: one `BoundOpenFile` per file-name, carrying its OWN group's mode and phrases. The statement node holds no phrase state.
 
@@ -2219,7 +2224,10 @@ RECORD … DEPENDING ON — means exactly that reference, and exactly that resol
 **COBOL-2002's reading (kb/Work PB5602).** §2002:5.1.3 lists "User-defined word, including qualification and subscription if needed" as
 what a data-name-n operand is, and the 2002 clauses (FILE STATUS §2002:12.3.4.7.2 SR1, RECORD KEY §2002:12.3.4.12.2 SR1, ALTERNATE RECORD
 KEY §2002:12.3.4.5.2 SR1, RELATIVE KEY §2002:12.3.4.13.2 SR1, key COLLATING SEQUENCE §2002:12.3.4.6.2, READ/START KEY) say only "may be
-qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 SR1). At `EditionInfo.SubscriptedClauseOperands` (2002 alone) the
+qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 SR1). Whether a clause admits the subscript is its row of
+`SubscriptedClauseOperand` (one cell per edition, each citing its rule; kb/Work PB6984, PB6993): these clauses admit it at 2002 alone, and
+ASSIGN … USING (§2023:12.4.5.2 SR7) and RECORD … DEPENDING ON (§2023:13.18.43.3 SR6) at 2002, 2014 and 2023, no rule of theirs refusing it
+(`FileModel.AssignUsingSubscripts`, `VaryingRecordInfo.DependingSubscripts`). Where the row admits it the
 capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals the clause needs (a key's location is
 fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataBinder.ScreenOperandOccurrence` judges them
 against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). The file model carries them beside the qualifiers

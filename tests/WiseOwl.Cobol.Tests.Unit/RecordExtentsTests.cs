@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE EXTENT TABLE of a variable-length record (docs/CONFORMANCE.md §3 determination D-FRA (v); kb/Work PB1053).
+/// ⛔ THE EXTENT TABLE of a variable-length record (docs/CONFORMANCE.md §3 determination D-FRA (v)).
 /// A record with dynamic-length members on BOTH sides of a fixed member — or side by side — is sent as its contiguous
 /// image (ISO §2023:8.5.1.11.2), and no split of the characters alone recovers it: <c>"AA" "KEY" "CCCC"</c> and
 /// <c>"AAKEY" "CCC" "C"</c> are the same characters. The table travels beside the record, and these pin the four
@@ -77,7 +77,7 @@ public sealed class RecordExtentsTests
     [Fact]
     public void ATableForOtherCharacters_DoesNotDescribeTheRecord()
     {
-        // A record truncated on its way is no longer the image the table describes.
+        // A record truncated on its way is not the image the table describes.
         var extents = new RecordExtents([0, 3], [2, 4]);
         Assert.False(extents.Describes(Written.Length - 1, 5, [0, 3], [1, 1]));
         Assert.True(extents.Describes(Written.Length, 5, [0, 3], [1, 1]));

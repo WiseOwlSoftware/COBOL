@@ -18,14 +18,14 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// Emits a file connector's registration with the runtime: the assignment and executing element, LINAGE, the record areas
 /// (national, SAME RECORD AREA, the record-format selector), RERUN, RESERVE, the code set and the sharing mode. One of the
-/// parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2326).
+/// parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places, ConditionRenderer conditions, SequentialIoEmitter io)
 {
 
     /// <summary>Emit one <c>Register</c> per SELECTed file (at <c>Main</c> start): a sequential file and a report file here; a relative
     /// or indexed file through <paramref name="keyedIo"/>'s <see cref="KeyedIoEmitter.EmitRegistration"/>, which the caller hands in so
-    /// that this emitter holds no reference to the keyed one (the keyed emitter takes this one at construction; kb/Work PB6264). The
+    /// that this emitter holds no reference to the keyed one (the keyed emitter takes this one at construction). The
     /// ASSIGN target becomes a host path at run time (the runtime's <c>ResolveHostPath</c>); the record width is the FD record-area
     /// image width.</summary>
     public void EmitFileRegistration(CodeWriter w, KeyedIoEmitter keyedIo)
@@ -33,11 +33,11 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         foreach (var file in ctx.Data.Files.Declared)
         {
             if (file.IsSortMerge) continue;   // an SD is the runtime's sort work (ISO §2023:13.4.6; D-SWK) — never a host file
-            // ⛔ THE RECORD-LESS ARM IS DECIDED ONCE, ABOVE THE ORGANIZATION SPLIT (kb/Work PB345). It used to be
-            // asked TWICE and answered differently — here it registered only a REPORT file, and
-            // KeyedIoEmitter.EmitRegistration returned outright — so a legal record-description-less FD
-            // (ISO §2023:13.4.5.3 SR3) produced NO file connector on either arm and its first I-O verb aborted the run
-            // unit. Since PB345 every such FD carries §2023:14.9.30.4 GR6's implied record description, synthesized at
+            // ⛔ THE RECORD-LESS ARM IS DECIDED ONCE, ABOVE THE ORGANIZATION SPLIT. Asking it
+            // twice would answer differently (the sequential arm registering only a REPORT file, and
+            // KeyedIoEmitter.EmitRegistration returning outright), so a legal record-description-less FD
+            // (ISO §2023:13.4.5.3 SR3) would produce NO file connector on either arm and its first I-O verb would abort
+            // the run unit. Every such FD carries §2023:14.9.30.4 GR6's implied record description, synthesized at
             // bind time (FileControlBinder.MaterializeImpliedRecord), so exactly TWO shapes reach here with no record:
             //   • a REPORT FILE, which legally has none (ISO §2023:9.1.22 / §2023:13.18.46 / §2023:13.4.5.3 SR8) and MUST still
             //     register, or its OPEN falls through to the keyed registries and the report engine's writes go
@@ -54,14 +54,14 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
                         .Select(r => r.LineWidth).DefaultIfEmpty(1).Max());
                     // The width is the widest RD's LINE WIDTH, not a record length: the connector is registered as a
                     // file with NO record description, so no rule comparing its bytes with a record length (the
-                    // layout notice) applies to it (kb/Work PB677).
+                    // layout notice) applies to it.
                     w.Line($"{RuntimeApi.FileRegisterReport(FileKeyExpr(file), CsLiteral(file.AssignTarget), $"{width}", file.Optional ? "true" : "false", ctx.Data.DialectLevel, CsLiteral(file.SelectName))};");
-                    // ⛔ The SAME connector properties every other registration declares (kb/Work PB643): a report
+                    // ⛔ The SAME connector properties every other registration declares: a report
                     // file has input-output areas (§2023:12.4.5.14.3 GR1), §2023:13.4.5.2 Format 3 prints CODE-SET for it
                     // (§2023:13.18.13.4 GR1 converts "during output operations"), and its SELECT is a Format 3 entry
-                    // that may write SHARING / LOCK MODE (§2023:12.4.5.15, §2023:12.4.5.9). This arm used to `continue` past
-                    // all three, so `FD RPT CODE-SET IS EB REPORT IS R` wrote native "ABC" where the EBCDIC medium
-                    // holds C1C2C3, and a report file declared SHARING WITH ALL OTHER refused a reader '61' as if it
+                    // that may write SHARING / LOCK MODE (§2023:12.4.5.15, §2023:12.4.5.9). This arm does not `continue` past
+                    // all three: that would write native "ABC" for `FD RPT CODE-SET IS EB REPORT IS R` where the EBCDIC medium
+                    // holds C1C2C3, and refuse a reader '61' on a report file declared SHARING WITH ALL OTHER as if it
                     // had written no clause.
                     EmitAreaRegistrations(w, file);
                     EmitSharingRegistration(w, file);
@@ -72,7 +72,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
             bool lineSeq = file.Organization == FileOrganization.LineSequential;
             // A variable-length file registers its record-size bounds (ISO §2023:13.18.43.4 GR9/GR10) — the connector
             // length-frames its records and enforces the GR14 '44' boundary checks.
-            // A variable-length record (D-FRA; kb/Work PB981) implies Format 2 (§2023:13.18.43.4 GR5) and reaches past
+            // A variable-length record (D-FRA) implies Format 2 (§2023:13.18.43.4 GR5) and reaches past
             // the character area, so the connector learns the record descriptions' own maximum (GR14/GR15's
             // truncation bound) separately from the area width it pads to.
             string vary = file.RecordSizeVaries ? $", {file.VaryMin}, {file.VaryMax}" : "";
@@ -86,7 +86,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
 
     /// <summary>⛔ THE EXECUTING RUNTIME ELEMENT'S OWN FILE-STATEMENT OPERANDS — the <c>assign, assignDynamic,
     /// page</c> triple every emitted OPEN (and the SORT/MERGE implicit opens) passes, rendered HERE, inside the
-    /// element that runs the statement (kb/Work PB673).
+    /// element that runs the statement.
     /// <para><b>The rule.</b> ISO §2023:12.4.5.3 GR3 makes the association an act of the STATEMENT — <i>"The
     /// association occurs at the time of execution of an OPEN, SORT, or MERGE statement that referenced
     /// file-name-1"</i> — and both arms name the element that performs it: a) <i>"identified by the specification
@@ -98,7 +98,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// per-activation: an EXTERNAL one is a single object per run unit shared by every describing element
     /// (§2023:13.18.22.4 GR4 a, whose file control entries §2023:12.4.5.3 GR1 b requires only to be CONSISTENT — unlike
     /// GR1 i's FILE STATUS, which must name the same external item), and a RECURSIVE unit's internal one is
-    /// unit-scoped last-used state across activations (§2023:8.6.4 / §2023:14.6.2.3.3, kb/Work PB168). A connector-held
+    /// unit-scoped last-used state across activations (§2023:8.6.4 / §2023:14.6.2.3.3). A connector-held
     /// closure therefore answered with whichever element/activation installed it LAST, which is the executing one
     /// only by accident. Rendering the operands at the statement makes the right answer structural: the emitting
     /// unit IS the executing element, and the emitted expression reads the LIVE activation's storage.</para>
@@ -114,11 +114,11 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// <summary>⛔ THE ONE RENDERING OF THE EXECUTING ELEMENT'S ASSIGN SPECIFICATION (§2023:12.4.5.3 GR3 a)/b)): the
     /// content of data-name-1 when the file control entry writes the USING phrase, else the literal/device value.
     /// Shared by the OPEN entries (<see cref="ExecutingElementArgs"/>) and by the SORT/MERGE statement's association
-    /// of its OWN sort-merge file (<see cref="SortEmitter"/>, kb/Work PB1097), so the two cannot render the
+    /// of its OWN sort-merge file (<see cref="SortEmitter"/>), so the two cannot render the
     /// operand differently.</summary>
     internal (string Assign, bool Dynamic) ExecutingAssignment(FileModel file)
     {
-        if (file.AssignUsingItem is { } item && places.Of(item) is { } p)
+        if (file.AssignUsingItem is { } item && places.OccurrenceOf(item, file.AssignUsingSubscripts) is { } p)
             // OperandText.FieldImage is THE operand-to-character-image renderer for every shape — an elementary
             // alphanumeric leaf reads its carrier, an alphanumeric group its generated AsImage(). No second arm.
             return (OperandText.FieldImage(p), true);
@@ -138,7 +138,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
                 io.LinageOpExpr(lin.Top, absent: "0"), io.LinageOpExpr(lin.Bottom, absent: "0"))
             : "null";
 
-    /// <summary>⛔ §2023:14.9.30.4 GR15's RECORD-AREA CATEGORY, told to the connector (kb/Work PB327): "If the
+    /// <summary>⛔ §2023:14.9.30.4 GR15's RECORD-AREA CATEGORY, told to the connector: "If the
     /// record-area associated with file-name-1 is specified implicitly or explicitly as ALPHANUMERIC, a trailing
     /// space is defined to be the alphanumeric space character. If the record-area associated with file-name-1 is
     /// specified implicitly or explicitly as NATIONAL, a trailing space is defined to be the national space
@@ -147,7 +147,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// exactly when a record description is (<see cref="FileModel.RecordAreaIsNational"/> over
     /// <see cref="FileModel.IsNationalRecord"/>, the ONE category reader, never a re-derivation from the leaves).
     /// Emitted only for a national area, so every other program's registration is unchanged byte for byte.
-    /// <para>⛔ ANY record description of the FD, not merely the WIDEST one (kb/Work PB329). §2023:13.18.33.4 GR3 —
+    /// <para>⛔ ANY record description of the FD, not merely the WIDEST one. §2023:13.18.33.4 GR3 —
     /// "Multiple level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same
     /// area" (§2023:9.1.2's NOTE says the same) — makes every record description of an FD describe the SAME record
     /// area, so an area one of them declares national IS "specified … as national", which is what the READ's pad and
@@ -159,7 +159,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// <i>record-name-1</i>, which an FD carrying BOTH a national and an alphanumeric record description does not
     /// share with its area, so a WRITE / REWRITE names its own category (<see cref="EmitWrite"/>,
     /// <see cref="EmitRewrite"/>: <c>nationalRecord:</c>) and the connector's trailing-space strip, space fill,
-    /// character-set screen and on-medium encoding of a written record never read this flag (kb/Work PB1191).</para></summary>
+    /// character-set screen and on-medium encoding of a written record never read this flag.</para></summary>
     internal static void EmitNationalAreaRegistration(CodeWriter w, FileModel file)
     {
         if (file.RecordAreaIsNational)
@@ -172,14 +172,14 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// so the next such property is a line HERE and not three edits at the registrations (kb/Work PB793).</summary>
     internal static void EmitAreaRegistrations(CodeWriter w, FileModel file)
     {
-        EmitNationalAreaRegistration(w, file);   // §2023:14.9.30.4 GR15 (kb/Work PB327)
-        // §2023:14.9.51.4 GR21 / GR22 (kb/Work PB1191): a RECORD clause WITH the DEPENDING phrase keeps a line sequential
+        EmitNationalAreaRegistration(w, file);   // §2023:14.9.30.4 GR15
+        // §2023:14.9.51.4 GR21 / GR22: a RECORD clause WITH the DEPENDING phrase keeps a line sequential
         // record at data-name-1's length — the connector's trailing-space strip is off for it.
         if (file.Varying is { DependingOperand: not null })
             w.Line($"{RuntimeApi.FileRegisterRecordLengthFromDepending(FileKeyExpr(file))};");
         EmitCodeSetRegistration(w, file);        // §2023:13.18.13.4 GR2/GR6 (kb/Work PB793)
-        EmitReserveRegistration(w, file);        // §2023:12.4.5.14.3 GR1 (kb/Work PB643)
-        EmitRerunRegistration(w, file);          // §1985:VII.2.12.4 GR2 d (kb/Work PB5198)
+        EmitReserveRegistration(w, file);        // §2023:12.4.5.14.3 GR1
+        EmitRerunRegistration(w, file);          // §1985:VII.2.12.4 GR2 d
     }
 
     /// <summary>The I-O-CONTROL RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR2d), told to the connector:
@@ -252,7 +252,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// statement selects its entry by the SELECT WHEN conditions: the FILE phrase's statement always does (§2023:13.18.51.4 GR2: the clauses have effect
     /// for "REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase"), and so does every statement at <c>--std 2002</c>
     /// (§2002:13.16.49.3 GR1: "evaluated for READ, REWRITE, and WRITE statements associated with that file"), which
-    /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file with one entry has nothing to select (kb/Work PB5578).</summary>
+    /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file with one entry has nothing to select.</summary>
     internal string? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
     {
         if (filePhrase || !file.TranslatesByRecord) return null;
@@ -298,17 +298,17 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// SHARING clause's mode. Files with neither clause emit nothing: they have no LOCK MODE, so §2023:12.4.5.9.4 GR1
     /// sets no record locks for them. They are NOT outside the sharing arbitration — every OPEN is arbitrated
     /// against ISO §2023:14.9.27.4 Table 19 by <c>FileRegistry.SharedOpenAttempt</c> whether this call is emitted or
-    /// not (kb/Work PB321).
+    /// not.
     /// <para>⛔ A LOCK-MODE-ONLY FILE HAS NO SHARING MODE OF ITS OWN, so it registers <c>null</c> — the
     /// UNDETERMINED implementor default of §2023:9.1.15 (<i>"If no specification is made in either location, the
     /// implementor defines the sharing mode in which the file is opened"</i>; a LOCK MODE clause is not such a
-    /// specification). It used to register ALL OTHER, which answered kb/Work PB322's owner determination here, in
-    /// the emitter, for one file shape only — while a clause-less file's default stayed undecided.</para></summary>
+    /// specification). It does not register ALL OTHER: that would answer the implementor default here, in
+    /// the emitter, for one file shape only, while a clause-less file's default stays undecided.</para></summary>
     private void EmitSharingRegistration(CodeWriter w, FileModel file)
     {
         if (file.Sharing == SharingMode.None && file.LockMode is null) return;
-        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15 / kb/Work PB322. Every
-        // named mode goes through the ONE rendering, SequentialIoEmitter.RuntimeSharing (kb/Work PB714, PB6343).
+        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15. Every
+        // named mode goes through the ONE rendering, SequentialIoEmitter.RuntimeSharing.
         string sharing = file.Sharing == SharingMode.None ? "(FileSharing?)null" : SequentialIoEmitter.RuntimeSharing(file.Sharing);
         string lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
         {

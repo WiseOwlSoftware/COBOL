@@ -24,7 +24,7 @@ internal readonly record struct UsageClausePhrases(
 
 public sealed partial class DataBinder
 {
-    /// <summary>⛔ THE ONE READER OF A USAGE CLAUSE'S OPTIONAL PHRASES (ISO §2023:13.18.60.2; kb/Work PB174, PB3517).
+    /// <summary>⛔ THE ONE READER OF A USAGE CLAUSE'S OPTIONAL PHRASES (ISO §2023:13.18.60.2).
     /// The grammar parses <c>binarySign? noSignPhrase? floatFormatPhrase*</c> after every usage word, so this
     /// method decides, for each phrase the clause carries, whether the usage's line of the general format prints
     /// it — by asking <see cref="UsagePhraseRules"/>, the one table of that fact — and refuses it by name when it
@@ -36,7 +36,7 @@ public sealed partial class DataBinder
     /// §2023:13.15.4 GR2 makes "the same clauses as those that are described under the general format for a data
     /// description entry". The third host, a screen description entry, is declined with its whole module
     /// (<c>ScreenFacility</c>, COBOL1560). <c>UsageClausePhraseDriftTests</c> reads every host out of the
-    /// grammar and probes each, so a fourth cannot ship unscreened (branch review R1-1 of kb/Work PB3517).</para>
+    /// grammar and probes each, so a fourth cannot ship unscreened.</para>
     /// <para>The FLOAT-DECIMAL-16/-34 tail is a bracketed choice-indicator group, and the FLOAT-BINARY-* tail a
     /// single bracket, so the float phrases are also screened for REPEAT: §2023:5.2.6.4, "any single alternative may
     /// be specified only once" (COBOL1718). The same clause makes their order free ("The alternatives may be

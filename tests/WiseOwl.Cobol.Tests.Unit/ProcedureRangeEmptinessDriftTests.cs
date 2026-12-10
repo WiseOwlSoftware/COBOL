@@ -15,24 +15,24 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ "IS THIS PROCEDURE RANGE EMPTY?" IS NOT A QUESTION THE NUMBERS CAN ANSWER, AND FOR YEARS EVERY CONSUMER
-/// ANSWERED IT WITH THE NUMBERS (kb/Work PB440).
+/// ⛔ "IS THIS PROCEDURE RANGE EMPTY?" IS NOT A QUESTION THE NUMBERS CAN ANSWER, AND NO CONSUMER MAY ANSWER IT
+/// WITH THE NUMBERS.
 /// <para>A section with ZERO paragraphs is legal COBOL — ISO §2023:14.4.2, "A section consists of a section header
 /// followed by zero, one, or more successive paragraphs" — and it resolves to the pc pair <c>(s, s−1)</c>. So
 /// does a legal INVERTED THRU range whose two procedures are ADJACENT, which §2023:14.9.28.4 GR6 explicitly permits
 /// ("There is no necessary relationship between procedure-name-1 and procedure-name-2") and NIST NC102A
 /// PFM-TEST-F1-10 exercises. One must execute NOTHING; the other must execute from <c>s</c> until control
-/// reaches <c>s−1</c>. Every hand-written <c>start &gt; end</c> / <c>Start &lt;= End</c> test was therefore
-/// answering the wrong question, and the two answers it got wrong were both wrong-answer defects: the binder
-/// deleted a PERFORM's whole control phrase, and the SORT emitter dropped an entire INPUT PROCEDURE.</para>
-/// <para>The bit is now CARRIED by <see cref="PcRange.IsEmpty"/> and the dispatch call is built in exactly one
+/// reaches <c>s−1</c>. A hand-written <c>start &gt; end</c> / <c>Start &lt;= End</c> test therefore
+/// answers the wrong question, with wrong-answer results: the binder deletes a PERFORM's whole control phrase, and the
+/// SORT emitter drops an entire INPUT PROCEDURE.</para>
+/// <para>The bit is CARRIED by <see cref="PcRange.IsEmpty"/> and the dispatch call is built in exactly one
 /// place, which refuses an empty range. These tests keep both true.</para>
 /// <para>⛔ THE SAME ONE-SITE PROPERTY IS ASSERTED FOR THE USE DECLARATIVE'S <c>__RunUse</c> CALL
-/// (kb/Work PB367). Six selection paths — <c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>,
-/// <c>__EcObjDispatch</c>, <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook — each spelled the
+/// Six selection paths — <c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>,
+/// <c>__EcObjDispatch</c>, <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook — would each spell the
 /// declarative's pc pair out themselves, so ONE wrong handler end (derived from paragraph SHAPE rather than from
-/// ISO §2023:14.9.49.3 SR1's "remainder of the section") truncated the selected declarative on every USE format at
-/// once and no single place could be corrected. It is now
+/// ISO §2023:14.9.49.3 SR1's "remainder of the section") would truncate the selected declarative on every USE format at
+/// once and no single place could be corrected. It is
 /// <see cref="DispatchState.RunUseCall(int, PcRange)"/>, and these facts keep it that way.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -61,7 +61,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
         Assert.False(PcRange.At(3).IsEmpty);
         Assert.False(PcRange.Of(3, 7).IsEmpty);
         // Whether a NAME is a paragraph's is not a fact of its range: a section of one paragraph is PcRange.At(n) as a
-        // paragraph is, so ALTER asks ResolvedProcedure.IsSection (kb/Work PB5195) and PcRange carries no IsParagraph.
+        // paragraph is, so ALTER asks ResolvedProcedure.IsSection and PcRange carries no IsParagraph.
         Assert.Null(typeof(PcRange).GetProperty("IsParagraph"));
     }
 
@@ -98,7 +98,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
         }
     }
 
-    // ── kb/Work PB3254: the lexical span of a composed THRU keeps BOTH operands' extents ─────────────────────
+    // ── The lexical span of a composed THRU keeps BOTH operands' extents ─────────────────────
 
     [Fact]
     public void ThroughSpansEveryParagraphOfBothOperandsInWhicheverOrder()
@@ -216,7 +216,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
     {
         // An ordering or equality comparison between a `.Start` and an `.End` is the shape that answered the
         // wrong question. PcRange.IsEmpty is the sanctioned answer to emptiness, and ResolvedProcedure.IsSection to
-        // whether a name is a paragraph's (kb/Work PB5195).
+        // whether a name is a paragraph's.
         var handDecode = new Regex(@"\.Start\s*(<=|<|>=|>|==|!=)\s*[A-Za-z_][A-Za-z0-9_]*\.End"
             + @"|\.End\s*(<=|<|>=|>|==|!=)\s*[A-Za-z_][A-Za-z0-9_]*\.Start");
 
@@ -246,7 +246,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
             + string.Join("\n  ", hits));
     }
 
-    // ── The USE declarative's bounded call has ONE construction site too (kb/Work PB367) ─────────────────────
+    // ── The USE declarative's bounded call has ONE construction site too ─────────────────────
 
     [Fact]
     public void RunUseCallRefusesAnEmptyRange()

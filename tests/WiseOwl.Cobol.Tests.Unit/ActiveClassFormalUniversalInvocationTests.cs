@@ -10,13 +10,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN ACTIVE-CLASS FORMAL HANDED AN ARGUMENT BY A UNIVERSAL INVOCATION IS A CONFORMANCE VIOLATION OF THE INVOCATION, NOT OF
-/// THE ARGUMENT (kb/Work PB2985, the formal half of <see cref="ActiveClassReturningUniversalSenderTests"/>). ISO §2023:14.8.2.3.2
+/// THE ARGUMENT (the formal half of <see cref="ActiveClassReturningUniversalSenderTests"/>). ISO §2023:14.8.2.3.2
 /// rule 4 admits an ACTIVE-CLASS formal only when "the method to be activated shall be invoked with the predefined object
 /// references SELF or SUPER, or with an object reference described with the ACTIVE-CLASS phrase" (4 a)) or "with that
 /// object-class-name or with an object reference described with that object-class-name and the ONLY phrase" (4 b)); a
 /// universal invoking reference is none of them. §2023:14.9.23.4 GR7c makes the violation EC-OO-UNIVERSAL when checking is
-/// enabled in both the activated method and the activating runtime element. Before PB2985 the run-time lane asked only
-/// §2023:9.3.6 3 d) 4./5. (the argument's VALUE, <see cref="ActivationMatch.Matches"/>) and never rule 4.
+/// enabled in both the activated method and the activating runtime element. The run-time lane does not ask only
+/// §2023:9.3.6 3 d) 4./5. (the argument's VALUE, <see cref="ActivationMatch.Matches"/>): it asks rule 4 too.
 /// </summary>
 public sealed class ActiveClassFormalUniversalInvocationTests
 {

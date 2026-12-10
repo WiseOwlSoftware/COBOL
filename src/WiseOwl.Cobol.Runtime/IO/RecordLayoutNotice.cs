@@ -27,8 +27,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// mechanism, on either side of that line.
 /// </para>
 /// <para>
-/// It is also what SURVIVED owner decision 2026-09-07 (kb/Work PB802, "no sidecar of any type") for the case the
-/// catalog used to answer: a RELATIVE or INDEXED store reopened through a SEQUENTIAL description now opens '00'
+/// It is also what REMAINS under owner decision ("no sidecar of any type") for the case the
+/// catalog would answer: a RELATIVE or INDEXED store reopened through a SEQUENTIAL description opens '00'
 /// — the sequential format states nothing for the store to contradict — and this notice is what tells the user
 /// on stderr that the byte count and the record description disagree.
 /// </para>
@@ -64,7 +64,7 @@ internal static class RecordLayoutNotice
     /// <summary>Test seam: forget which paths have been reported (the set is process-wide). Internal, as the
     /// whole type is: the runtime's own <c>SequentialConnector</c> is its one product caller and the unit tests
     /// reach the seam through <c>InternalsVisibleTo</c>, so no host sees it (DESIGN-architecture-review §8.7 test-only
-    /// rule (b); kb/Work PB6436).</summary>
+    /// rule (b)).</summary>
     internal static void ResetForTests()
     {
         lock (Reported) Reported.Clear();

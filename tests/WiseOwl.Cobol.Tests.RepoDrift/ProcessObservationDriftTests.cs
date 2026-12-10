@@ -30,9 +30,8 @@ public sealed class ProcessObservationDriftTests
     private static readonly System.Text.RegularExpressions.Regex BoundedWait =
         new(@"WaitForExit\s*\(\s*[^)\s]", System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    // The observer itself and this test (which must quote the needles). The two generator drift tests that were
-    // exempt here no longer impose a bounded wait (kb/Work PB3022: no fixed time limit in a test), so they no longer
-    // need to be; named individually so that a new exemption is a deliberate edit here, not a silent inheritance.
+    // The observer itself and this test (which must quote the needles). Each is named individually, so that a new exemption is
+    // a deliberate edit here, not a silent inheritance.
     private static readonly string[] Exempt =
     [
         "ProcessObserver.cs", "ProcessObservationDriftTests.cs",

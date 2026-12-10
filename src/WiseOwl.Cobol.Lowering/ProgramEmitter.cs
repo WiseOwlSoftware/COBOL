@@ -165,13 +165,27 @@ internal sealed class ProgramEmitter
             w.StartUnit($"skeleton {skeleton.ClrName}");
             _oo.EmitSkeletonUnit(skeleton, comp.PublishesSignatures, w);
         }
+        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912)
+        var textTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
+            .Concat(comp.Interfaces.Select(i => i.ClrName))
+            .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
+            .ToList();
+        // A record's object-reference field names them too (kb/Work PB6939), by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
+        // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
+        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
+        // runtime's type (CarrierTypes, kb/Work PB6947), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
+        // A class-only module's are the same: its classes' methods name them too (the exception-object selector's type patterns, kb/Work PB6909).
+        var ooTypes = textTypes
+            .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
+            .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
+            .Concat(comp.Imported.Interfaces.Select(i => i.ClrName));
         if (units.Count == 0)
         {
             w.StartUnit("module trailer");
             ModuleRegistrarEmitter.EmitEmptyEntry(w, ns);
             w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
             _atoms.Emit(w);
-            return w.ToModule(assemblySimpleName);
+            return w.ToModule(assemblySimpleName, ooTypes);
         }
 
         foreach (var unit in units)
@@ -185,11 +199,6 @@ internal sealed class ProgramEmitter
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
         w.StartUnit("host entries");
-        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912)
-        var textTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
-            .Concat(comp.Interfaces.Select(i => i.ClrName))
-            .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
-            .ToList();
         new HostEntryEmitter(comp.SignEncoding, _atoms,
             (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None, unitType: entryClass)),
             comp.Edition).Emit(comp.EntryUnits,
@@ -198,14 +207,7 @@ internal sealed class ProgramEmitter
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
-        // A record's object-reference field names them too (kb/Work PB6939), by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
-        // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
-        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
-        // runtime's type (CarrierTypes, kb/Work PB6947), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
-        return w.ToModule(assemblySimpleName, textTypes
-            .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
-            .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
-            .Concat(comp.Imported.Interfaces.Select(i => i.ClrName)));
+        return w.ToModule(assemblySimpleName, ooTypes);
     }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained

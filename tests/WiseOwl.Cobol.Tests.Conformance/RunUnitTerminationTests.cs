@@ -221,10 +221,10 @@ public sealed class RunUnitTerminationTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    // ── kb/Work PB2846: the main module's own registration is INSIDE the run-unit boundary ──
+    // ── The main module's own registration is INSIDE the run-unit boundary ──
 
-    /// <summary>A module of another runtime major is refused by the run unit's module registration (PB2097:
-    /// EC-PROGRAM-NOT-FOUND, ISO §2023:14.9.4.4 GR3 "If the program cannot be located", cite.py OK). When that module is the
+    /// <summary>A module of another runtime major is refused by the run unit's module registration (EC-PROGRAM-NOT-FOUND,
+    /// ISO §2023:14.9.4.4 GR3 "If the program cannot be located", cite.py OK). When that module is the
     /// run unit's own MAIN, the refusal reaches the §2023:14.6.12 abnormal-termination surface (a stderr diagnostic naming the
     /// condition and the skew, exit 1), never an unhandled .NET exception: the emitted <c>Main</c> hands its
     /// registration to the runtime boundary (<c>ProgramRegistry.RunModule</c>), so no statement of the entry runs

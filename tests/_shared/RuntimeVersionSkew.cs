@@ -14,10 +14,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <para>The skewed text keeps the length of the recorded one: a witness may patch it over the text a compiled module
 /// recorded in its user-string heap, whose entries are length-prefixed and so cannot grow or shrink. The next major
 /// keeps the digit count except at an all-nines major, where the previous one does (9 → 8, 99 → 98).</para>
-/// <para>The earlier shape had each witness build <c>Major + 1</c> itself. When the kb/Work PB3339 branch raised the
-/// runtime to major 9, the patched text "10.0.0.0" came out longer than the recorded "9.0.0.0" and the byte-patch
-/// witness failed in its own setup at the landing's Linux gate; the witnesses that compile a fresh string never
-/// noticed.</para>
+/// <para>Each witness takes the skewed text from here rather than building <c>Major + 1</c> itself: at major 9 that
+/// gives "10.0.0.0", longer than the recorded "9.0.0.0", so a byte-patch witness would fail in its own setup.
+/// Witnesses that compile a fresh string would not notice.</para>
 /// </remarks>
 internal static class RuntimeVersionSkew
 {

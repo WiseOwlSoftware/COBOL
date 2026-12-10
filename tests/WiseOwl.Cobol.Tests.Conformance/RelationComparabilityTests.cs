@@ -34,7 +34,7 @@ public sealed class RelationComparabilityTests
     /// <param name="Cls">Its §2023:8.5.2.1 class (Zero = the figurative ZERO, whose class the context picks, §2023:8.3.3.6.4 GR4).</param>
     /// <param name="NumericInteger">§2023:8.8.4.2.5's admitted numeric operand: an integer literal or an integer numeric
     /// data item of usage display or national. A function-identifier is neither.</param>
-    /// <param name="Literal">A literal or figurative constant (a literal-to-literal pair is PB1470's rule, skipped).</param>
+    /// <param name="Literal">A literal or figurative constant (a literal-to-literal pair is a separate rule, skipped).</param>
     /// <param name="IndexName">An index-name (§2023:8.8.4.2.13 rows 1 and 2), as opposed to an index data item.</param>
     /// <param name="NumericItemOrLiteral">§2023:8.8.4.2.13 row 2's partner: "a numeric data item or numeric literal".</param>
     private sealed record Kind(string Name, string Operand, Cls Cls, bool NumericInteger = false, bool Literal = false,
@@ -63,7 +63,7 @@ public sealed class RelationComparabilityTests
         // (§2023:8.4.3.2.1), numeric by §2023:15.2 items 4 and 5, so it is row 2's "numeric data item".
         // A function-identifier is NEVER item 6's numeric integer operand: §2023:15.2 states no usage for the item a numeric,
         // integer or index function returns, and §2023:8.8.4.2.5 admits only "an integer literal or an integer numeric data
-        // item of usage display or national" (kb/Work PB3691, docs/CONFORMANCE.md D-FNUSE).
+        // item of usage display or national" (docs/CONFORMANCE.md D-FNUSE).
         new("FI", "FUNCTION INTEGER(NF)", Cls.Numeric, NumericItemOrLiteral: true),                       // INTEGER function (§2023:15.2 GR5)
         new("FN", "FUNCTION SQRT(ND)", Cls.Numeric, NumericItemOrLiteral: true),                           // NUMERIC function (§2023:15.2 GR4)
         new("FL", "FUNCTION LENGTH(XA)", Cls.Numeric, NumericItemOrLiteral: true),                         // an INTEGER function the binder FOLDS: the function it folds, not "an integer literal"
@@ -176,8 +176,8 @@ public sealed class RelationComparabilityTests
     }
 
     /// <summary>⛔ A NUMERIC, INTEGER OR INDEX FUNCTION-IDENTIFIER IS NO ITEM-6 INTEGER OPERAND at ANY relation surface, in
-    /// either operand order (kb/Work PB3691; §2023:8.8.4.2.5; docs/CONFORMANCE.md D-FNUSE): the one checkpoint refuses it with
-    /// COBOL2532, and an index function opposite a character operand was always §2023:8.8.4.2.13's COBOL2533.</summary>
+    /// either operand order (§2023:8.8.4.2.5; docs/CONFORMANCE.md D-FNUSE): the one checkpoint refuses it with
+    /// COBOL2532, and an index function opposite a character operand is always §2023:8.8.4.2.13's COBOL2533.</summary>
     [Theory]
     [InlineData("RCMPF1", "IF FUNCTION INTEGER(ND) = XA CONTINUE END-IF", "COBOL2532")]
     [InlineData("RCMPF2", "IF XA = FUNCTION INTEGER(ND) CONTINUE END-IF", "COBOL2532")]
@@ -218,8 +218,8 @@ public sealed class RelationComparabilityTests
     }
 
     /// <summary>⛔ THE SIBLING ARM: a THROUGH range with an IN alphabet-name lowers to
-    /// <c>BoundRangeMembership</c>, not the inclusive relation pair, and that node used to be built outside the
-    /// checkpoint — so the same breach compiled clean once the phrase was written. §2023:14.9.13.4 GR4a.5 makes it
+    /// <c>BoundRangeMembership</c>, not the inclusive relation pair, and that node is built inside the
+    /// checkpoint, so the same breach is refused once the phrase is written. §2023:14.9.13.4 GR4a.5 makes it
     /// "selection-subject &gt;= left-part AND selection-subject &lt;= right-part" either way.</summary>
     [Theory]
     [InlineData("RCMPR1", "NB", "\"0001\"", "\"0020\"", "COBOL2532")]
@@ -275,9 +275,9 @@ public sealed class RelationComparabilityTests
         EditionHarness.AssertHasDiagnostic(strictErrors, "COBOL2532");
     }
 
-    /// <summary>kb/Work PB1427 at the same checkpoint: NULL is class pointer (§2023:8.4.3.10.1) and §2023:8.4.3.10.3 SR1a
+    /// <summary>At the same checkpoint: NULL is class pointer (§2023:8.4.3.10.1) and §2023:8.4.3.10.3 SR1a
     /// admits it only "in a pointer-or-object-reference relation condition" — opposite a character or numeric operand
-    /// it no longer borrows that operand's class (COBOL0869); and a boolean operand is compatible only with an
+    /// it does not borrow that operand's class (COBOL0869); and a boolean operand is compatible only with an
     /// operand that may BE boolean (§2023:8.3.3.6.4 GR4: ZERO may; SPACE may not — COBOL0844).</summary>
     [Theory]
     [InlineData("RCMPN1", "IF XA = NULL CONTINUE END-IF", "COBOL0869")]

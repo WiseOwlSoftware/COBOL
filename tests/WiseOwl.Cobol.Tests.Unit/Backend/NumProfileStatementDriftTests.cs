@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
 /// <summary>
-/// ⛔ EVERY MEMBER OF THE RUNTIME'S <c>NumProfile</c> IS STATED BY THE COMPILER'S ONE LIST (kb/Work PB6834, review R1-1).
+/// ⛔ EVERY MEMBER OF THE RUNTIME'S <c>NumProfile</c> IS STATED BY THE COMPILER'S ONE LIST.
 /// <see cref="PicInfo.ProfileValues"/> is what an item's profile says; the C# back end spells that list as an initializer
 /// (<c>NumProfileTree.Of</c>) and the CIL back ends call each member's init setter with its value, so
 /// neither back end holds a member list of its own. This test closes the other side: a member the runtime adds to

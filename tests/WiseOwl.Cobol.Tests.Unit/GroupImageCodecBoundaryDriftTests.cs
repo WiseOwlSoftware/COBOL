@@ -11,8 +11,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GROUP IMAGE CODEC IS THREE JOBS IN THREE TYPES (kb/Work PB2337; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3, census R0-0042).
+/// ⛔ THE GROUP IMAGE CODEC IS THREE JOBS IN THREE TYPES (docs/rearchitecture/DESIGN-architecture-review.md
+/// §8.3).
 /// <para>The extract split one 1,400-line type into the run-time image a record struct carries (<c>GroupImageCodec</c>:
 /// <c>AsImage</c>/<c>FromImage</c>, the variable-length group's current image, carrier and record layout), the
 /// compile-time INITIAL image a byte-addressed area starts at (<c>ImageInitializer</c>), and the USAGE BIT faces
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// seed's types (<see cref="ValueInitializer"/>, <see cref="SeedRecipe"/>, <see cref="Subscripts"/>), so a second
 /// seeder cannot grow back inside it;</item>
 /// <item>the initializer emits no member of the record struct: no method of it takes a <see cref="CodeWriter"/>;</item>
-/// <item>the bit codec holds no state, and the stored implicit bit filler (<see cref="BitFiller"/>, kb/Work PB3564) is
+/// <item>the bit codec holds no state, and the stored implicit bit filler (<see cref="BitFiller"/>) is
 /// read and written by it alone among the three, so the two faces and the run packing cannot each place it.</item>
 /// </list>
 /// </summary>
@@ -96,10 +96,10 @@ public sealed class GroupImageCodecBoundaryDriftTests
             + "there alone (kb/Work PB3564):\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ THE PHYSICAL LAYOUT IS THE DECLARATION'S ALONE. It used to carry each field's initializer
-    /// text, so it held set-once <c>null!</c> back-edges to the VALUE and image initializers that walk it (a four-type cycle
-    /// any construction outside one order turned into a NullReferenceException) and keyed its memo on every context an
-    /// initializer varies with. It names no initializer now, and the VALUE recipe names neither the slicer nor
+    /// <summary>⛔ THE PHYSICAL LAYOUT IS THE DECLARATION'S ALONE. It carries no field initializer
+    /// text, which would need set-once <c>null!</c> back-edges to the VALUE and image initializers that walk it (a four-type cycle
+    /// any construction outside one order turns into a NullReferenceException) and a memo keyed on every context an
+    /// initializer varies with. It names no initializer, and the VALUE recipe names neither the slicer nor
     /// the field initializer above it, so every dependency is a constructor parameter.</summary>
     [Fact]
     public void TheLayout_NamesNoInitializer_AndTheRecipeHasNoBackEdge()

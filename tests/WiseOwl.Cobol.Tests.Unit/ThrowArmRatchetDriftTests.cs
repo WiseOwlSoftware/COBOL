@@ -9,11 +9,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE HAND THROW ARMS CAN ONLY FALL (kb/Work PB6169; DESIGN-architecture-review §8.5 "The ratchet"). A switch over a <c>closed</c>
+/// ⛔ THE HAND THROW ARMS CAN ONLY FALL (DESIGN-architecture-review §8.5 "The ratchet"). A switch over a <c>closed</c>
 /// hierarchy that names every case is exhaustive, and a forgotten case is CS8509, an error under <c>TreatWarningsAsErrors</c>; a
-/// <c>_ =&gt; throw</c> or <c>default: throw</c> arm beside it turns that compile error back into a run-time throw. PB6169 removed every
-/// such arm the compiler proves dead (it built with the arm gone) and closed the compiler's and front end's remaining abstract hierarchies
-/// whose cases are all in their assembly. The arms that remain are over a partial function (a switch that covers some cases of a root on
+/// <c>_ =&gt; throw</c> or <c>default: throw</c> arm beside it turns that compile error back into a run-time throw. No such arm remains where
+/// the compiler proves it dead (the code builds with the arm gone), and the compiler's and front end's abstract hierarchies
+/// whose cases are all in their assembly are closed. The arms that remain are over a partial function (a switch that covers some cases of a root on
 /// purpose), an enum (whose unnamed values a switch cannot exclude) or another open domain. This test counts them per file, a discard
 /// arm whose expression is a <c>throw</c> and a <c>default:</c> section whose first statement is one, and fails when a file's count
 /// rises above its pin: a new consumer of a closed root names its cases. A count below its pin is reported too, so the pin follows the
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ThrowArmRatchetDriftTests
 {
-    /// <summary>The pins, measured when PB6169 landed. A file absent here is pinned at zero.</summary>
+    /// <summary>The pins. A file absent here is pinned at zero.</summary>
     private static readonly Dictionary<string, int> Pins = new(StringComparer.Ordinal)
     {
         ["WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs"] = 1,
@@ -48,8 +48,8 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Model/Carrier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs"] = 1,
-        // The ArithmeticMode tables, each a switch over an enum whose unnamed values its discard arm refuses; raised from 6 by kb/Work
-        // PB5719, whose NumvalFCapacityExponent is one more such table.
+        // The ArithmeticMode tables, each a switch over an enum whose unnamed values its discard arm refuses; NumvalFCapacityExponent
+        // is one of them.
         ["WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs"] = 7,
         ["WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs"] = 1,
@@ -88,7 +88,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs"] = 4,
         ["WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/DataDivision/SeedNodes.cs"] = 1,
-        ["WiseOwl.Cobol.Lowering/Emit/CSharpOperators.cs"] = 2,   // the C# spelling of a RelationalOperator and of a LogicalOperator: a switch over an open enum, a partial function over its named members (kb/Work PB6490)
+        ["WiseOwl.Cobol.Lowering/Emit/CSharpOperators.cs"] = 2,   // the C# spelling of a RelationalOperator and of a LogicalOperator: a switch over an open enum, a partial function over its named members
         ["WiseOwl.Cobol.Lowering/Emit/CSharpTypes.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs"] = 4,
         ["WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs"] = 1,
@@ -143,14 +143,13 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Listing/SourceSectionBuilder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Listing/SyntaxSpanBuilder.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs"] = 1,
-        ["WiseOwl.Cobol.Frontend/Common/RelationalOperator.cs"] = 1,   // Negated over the open RelationalOperator enum, a partial function over its named members (moved from Parsing/ by kb/Work PB6490)
+        ["WiseOwl.Cobol.Frontend/Common/RelationalOperator.cs"] = 1,   // Negated over the open RelationalOperator enum, a partial function over its named members
         ["WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs"] = 3,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs"] = 1,
         // ANTLR's own `default: throw new NoViableAltException(this)` arm of every LL(1) decision: the generated parser is a
-        // partial function over the token stream by construction. Raised from 150 by kb/Work PB6811, which took the predicates
-        // off cobolWord: the decisions that read a cobolWord first stopped being adaptive predictions (whose dead end
-        // AdaptivePredict throws, no arm) and became LL(1) switches, each with its arm; the parse is the same.
+        // partial function over the token stream by construction. The decisions that read a cobolWord first
+        // are LL(1) switches, each with its arm, not adaptive predictions (whose dead end AdaptivePredict throws, no arm).
         ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 161,
         ["WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs"] = 4,

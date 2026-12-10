@@ -20,8 +20,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <c>Geometry.StorageAt</c>), never the fixed run alone (<c>Geometry.FixedChars</c>, which <c>StorageCell.RunOf</c> cuts
 /// the reservations out of). A reader indexing this record by fixed-run offsets would read an occurrence shifted by every
 /// reservation before it.</para>
-/// <para>⛔ AN OCCURRENCE OF THE FORMAL'S OWN DYNAMIC-CAPACITY TABLE IS A SCOPE OF ITS OWN (kb/Work PB2690 branch review
-/// round 1 of wave 1078 A, finding R1-1): its element lies in an element cell whose positions and component ordinals start
+/// <para>⛔ AN OCCURRENCE OF THE FORMAL'S OWN DYNAMIC-CAPACITY TABLE IS A SCOPE OF ITS OWN: its element lies in an element cell whose positions and component ordinals start
 /// again at zero, so a fixed table nested in it (opposite a dynamic-capacity table nested in the argument's element) is
 /// recorded in that occurrence's own record, keyed by the component ordinal and the occurrence number its store
 /// reached (<see cref="StorageCell.Received(ReadOnlySpan{long}, long, int)"/>), and read back through

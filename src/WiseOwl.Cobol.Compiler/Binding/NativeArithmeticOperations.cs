@@ -219,7 +219,7 @@ internal static class NativeArithmeticOperations
     /// item described with a usage of binary-char ... is an operand in an arithmetic expression, an arithmetic statement ... the
     /// techniques used shall be those specified for native arithmetic"). An arithmetic statement is one operation. A statement
     /// whose operations disagree (<c>IF FL &gt; 1 AND D / 3 * 3 = 20</c>) is false: standard as a statement, and each of its
-    /// native operations puts native arithmetic in force for itself where it binds and renders (kb/Work PB5648 review R1-1;
+    /// native operations puts native arithmetic in force for itself where it binds and renders (
     /// <c>BinderContext.OperationArithmetic</c>, <c>BoundExpr.NativeArithmeticOperation</c>). The statements nested in it (an IF's
     /// branches, a conditional phrase's statements) are not its own: each is asked when it binds.</summary>
     internal static bool StatementUsesNativeArithmetic(CobolParserCore.StatementContext statement,

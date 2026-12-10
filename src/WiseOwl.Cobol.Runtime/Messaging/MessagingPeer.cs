@@ -111,7 +111,7 @@ internal sealed class MessagingPeer
         }
     }
 
-    /// <summary>Where <see cref="End"/> reports a step's exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6887): the process's
+    /// <summary>Where <see cref="End"/> reports a step's exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule): the process's
     /// standard error by default; a test replaces it to see the report, as it replaces <see cref="SocketTransport.Fault"/>.</summary>
     internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
 
@@ -141,7 +141,7 @@ internal sealed class MessagingPeer
         {
             if (_ended) throw new ObjectDisposedException(nameof(MessagingPeer), "the run unit was killed");
             _wake!.Reset();                              // an event queued after this reset sets the wake again, so none is missed
-            if (!Pump(until: true)) _wake.Wait();         // every event is posted by a pump that holds no read pending (PeerLink, kb/Work PB6800), so a link's end always wakes it
+            if (!Pump(until: true)) _wake.Wait();         // every event is posted by a pump that holds no read pending (PeerLink), so a link's end always wakes it
         }
         var result = _result;
         _result = null;

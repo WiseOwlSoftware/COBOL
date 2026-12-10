@@ -27,19 +27,19 @@ public sealed class ReferenceFormatLogicalConversionTests
 
     private static string[] Codes(DiagnosticBag bag) => bag.Diagnostics.Select(d => d.Code).ToArray();
 
-    [Theory] // kb/Work PB1362 — §2023:7.3.24.3 GR2 "The default reference format of a compilation group is fixed form":
+    [Theory] // §2023:7.3.24.3 GR2 "The default reference format of a compilation group is fixed form":
     // with no directive and no selection, a non-numeric or blank sequence area and text past margin R stay fixed.
     [InlineData("ABC001 DISPLAY \"X\".\n", "DISPLAY \"X\".")]
     [InlineData("       DISPLAY \"X\".                                                     TAG00001\n", "DISPLAY \"X\".")]
     public void NoDirective_NoSelection_IsReadInFixedForm(string src, string expectedLine)
         => Assert.Equal(expectedLine, Convert(src).Text.Text.Split('\n')[0].Trim());
 
-    [Fact] // kb/Work PB1362 — the Free selection reads the same text from column 1 (the §2023:4.2.10 GR3 mechanism).
+    [Fact] // The Free selection reads the same text from column 1 (the §2023:4.2.10 GR3 mechanism).
     public void FreeSelection_ReadsFromColumnOne()
         => Assert.Equal("ABC001 DISPLAY \"X\".",
             Convert("ABC001 DISPLAY \"X\".\n", initial: InitialReferenceFormat.Free).Text.Text.Split('\n')[0]);
 
-    [Theory] // kb/Work PB1361 — §2023:7.3.3 SR2/SR3 + §2023:6.3.2: a directive is recognized in the program-text area OF THE
+    [Theory] // §2023:7.3.3 SR2/SR3 + §2023:6.3.2: a directive is recognized in the program-text area OF THE
     // FORMAT IN EFFECT. Fixed: positions 8-72 of a source line, the sequence area holding anything; free: the line.
     // Each row: the text, then the resultant first two lines — a consumed directive leaves an empty slot and the next
     // line is read FREE (from column 1); otherwise the next line is read FIXED (from column 8).
@@ -55,7 +55,7 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.Equal(second, lines[1].TrimEnd());
     }
 
-    [Theory] // kb/Work PB1361 — in free form the whole line is the program-text area (§2023:6.4.1): a directive past column
+    [Theory] // In free form the whole line is the program-text area (§2023:6.4.1): a directive past column
     // 72 switches the format, and a sequence number before `>>` makes the line program text, not a directive.
     [InlineData(74, "000100     DISPLAY \"G\".", "DISPLAY \"G\".")]
     [InlineData(0, "000100     DISPLAY \"G\".", "DISPLAY \"G\".")]
@@ -65,7 +65,7 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.Equal(expected, Convert(src, std: 2002).Text.Text.Split('\n')[2].Trim());
     }
 
-    [Theory] // kb/Work PB1494 — §2023:6.3.3 / §2023:6.2.2: a character that is not a fixed indicator is COBOL2616 and the line
+    [Theory] // §2023:6.3.3 / §2023:6.2.2: a character that is not a fixed indicator is COBOL2616 and the line
     // is read as source; the NIST CCVS letters keep their CCVS meaning only under --nist (ccvsIndicators).
     [InlineData('E', false, true, "DISPLAY \"L\".")]
     [InlineData('X', false, true, "DISPLAY \"L\".")]
@@ -83,9 +83,9 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.Equal(line.Replace("<debug>", TextCarrier.DebugLine.Text), m.Text.Split('\n')[0]);
     }
 
-    [Fact] // kb/Work PB1494 — §2023:6.5 GR5: a source line's program-text area is copied. The comment-entry reading of
+    [Fact] // §2023:6.5 GR5: a source line's program-text area is copied. The comment-entry reading of
     // AUTHOR / INSTALLATION / DATE-WRITTEN / DATE-COMPILED / SECURITY / REMARKS belongs to the IDENTIFICATION DIVISION;
-    // a PROCEDURE DIVISION paragraph so named and the lines after it were silently dropped.
+    // a PROCEDURE DIVISION paragraph so named and the lines after it are not dropped.
     public void CommentEntryParagraphs_AreOnlyInTheIdentificationDivision()
     {
         string src = "000100 IDENTIFICATION DIVISION.\n"
@@ -103,8 +103,8 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.Equal("DISPLAY \"IN-REMARKS\".", lines[6].Trim());
     }
 
-    [Fact] // kb/Work PB3245 review R1-1, docs/CONFORMANCE.md D-CE1: a FREE-form comment-entry is commentary too, so no
-           // character of it reaches the lexer (an apostrophe in a name was an unclosed literal, COBOL5563). The header
+    [Fact] // docs/CONFORMANCE.md D-CE1: a FREE-form comment-entry is commentary too, so no
+           // character of it reaches the lexer (an apostrophe in a name is not an unclosed literal, COBOL5563). The header
            // is written as in fixed form; the entry is the rest of the header line (GnuCOBOL 3.2 -free), so the next line
            // is program text; a header word may be indented and need not carry its period.
     public void FreeFormCommentEntry_IsTheRestOfItsHeaderLine_AndIsDiscarded()
@@ -134,9 +134,9 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.DoesNotContain("REMARKS. .", lines);
     }
 
-    [Fact] // kb/Work PB1494 sibling, found with PB3245: the division a FREE segment leaves the text in is the one the next
-           // segment starts in. A free segment never handed it on, so a fixed segment after a free PROCEDURE DIVISION
-           // header still read REMARKS in Area A as a comment-entry paragraph and dropped the paragraph's lines.
+    [Fact] // The division a FREE segment leaves the text in is the one the next
+           // segment starts in. A free segment that did not hand it on would let a fixed segment after a free PROCEDURE DIVISION
+           // header read REMARKS in Area A as a comment-entry paragraph and drop the paragraph's lines.
     public void FreeSegment_HandsItsDivisionToTheNextSegment()
     {
         string src = ">>SOURCE FORMAT FREE\n"
@@ -152,7 +152,7 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.Equal("DISPLAY \"IN-REMARKS\".", lines[6].Trim());
     }
 
-    [Fact] // kb/Work PB1361 + PB1690 — §2023:7.3.3 SR2: in free form "000100 >>SOURCE ..." is NOT a directive (the sequence
+    [Fact] // §2023:7.3.3 SR2: in free form "000100 >>SOURCE ..." is NOT a directive (the sequence
            // number is program text, so the format is not switched) and is diagnosed by name, COBOL2691; the directive
            // text is cut so the parser does not add a nameless second error.
     public void FreeFormLine_WithTextBeforeTheIndicator_IsNotADirective_AndIsDiagnosed()
@@ -178,7 +178,7 @@ public sealed class ReferenceFormatLogicalConversionTests
     [Theory] // §2023:6.3.5 "Comment lines and blank lines may be interspersed among lines containing the parts of a literal".
     [InlineData("000600* a comment with a \"quote")]
     [InlineData("000600/ a page-eject comment")]
-    [InlineData("")]                                   // an EMPTY line — crashed the PB82 origin tracking before PB1491
+    [InlineData("")]                                   // an EMPTY line — the origin tracking handles it
     [InlineData("000600")]                             // §2023:6.3.6: only spaces between margin C and margin R
     [InlineData("000600     *> a floating comment line")]
     public void ContinuedLiteral_JoinsAcrossADiscardedLine(string between)
@@ -281,7 +281,7 @@ public sealed class ReferenceFormatLogicalConversionTests
         Assert.Equal(expected, Codes(bag).Count(c => c == "COBOL0900"));
     }
 
-    [Theory] // kb/Work PB5588: a line the debugging comment treatment made comment (§1985:XV.2.1.3 GR2, §1985:VI.4.3.4 GR5) holds
+    [Theory] // A line the debugging comment treatment made comment (§1985:XV.2.1.3 GR2, §1985:VI.4.3.4 GR5) holds
     // any characters (§1985:III, Comment Line), so its `*>` is no introduction, whether or not a character stands before it; the
     // gate reads the lines of the TEXT, so the same characters on the line beside it still are one.
     [InlineData("000100     MOVE A TO X. *> c\n000200     MOVE A TO X.\n", 1, 0, 0)]

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ PARAMETERIZED CLASSES ACROSS ASSEMBLIES: SKELETONS, EXPANSIONS, THEIR KEY, THEIR PLACEMENT AND STALE EXPANSIONS
-/// (ISO §2023:9.3.12, §2023:9.3.13, §2023:12.3.8.3 SR4/SR6, §2023:12.3.8.4 GR5/GR8; DESIGN-external-repository §10.5, §17.1; kb/Work PB2104). Each Fact
+/// (ISO §2023:9.3.12, §2023:9.3.13, §2023:12.3.8.3 SR4/SR6, §2023:12.3.8.4 GR5/GR8; DESIGN-external-repository §10.5, §17.1). Each Fact
 /// compiles a library that defines a class BOX and the parameterized class HOLD USING ELEM into a directory, and one or more
 /// callers against it, as separate compilations, and reads what each wrote with the same reader a later compilation uses. The
 /// multi-unit goldens (<c>conformance-suite/wiseowl/cases/12.3.8-REPOSITORY/pb2104_expand_skeleton_from_repository</c> and
@@ -192,7 +192,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    /// <summary>kb/Work PB4502 review R2-1: the expansion's own assembly is written by a nested compilation, and a write the host
+    /// <summary>The expansion's own assembly is written by a nested compilation, and a write the host
     /// refuses there (a directory standing where its `.g.cs` goes) is the group's OutputNotWritable, exit 73, never a BackendError
     /// (exit 70, Roslyn refusing generated C#). Nothing of the group's own module is written.</summary>
     [Fact]
@@ -252,7 +252,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Theory]   // kb/Work PB4650, ISO §2023:9.3.12: a group that WRITES the class an existing expansion was compiled against elsewhere does not import it.
+    [Theory]   // ISO §2023:9.3.12: a group that WRITES the class an existing expansion was compiled against elsewhere does not import it.
     [InlineData("CLIENT1", "CLIENT2")]
     [InlineData("CLIENT2", "CLIENT1")]
     public void AnExpansionCompiledAgainstALibrarysClass_IsNotImported_ByAGroupThatWritesThatClassItself(string first, string second)
@@ -289,7 +289,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4650, ISO §2023:9.3.12: the same, where the other home is a second library's class — the file (a) would write is not written over.
+    [Fact]   // ISO §2023:9.3.12: the same, where the other home is a second library's class — the file (a) would write is not written over.
     public void AnExpansionCompiledAgainstAnotherAssemblysClass_IsNotImported_NorWrittenOver()
     {
         WithDirectory("expansion-other-home-library", dir =>
@@ -372,7 +372,7 @@ public sealed class ExternalRepositoryExpansionTests
         END PROGRAM {id}.
         """;
 
-    [Theory]   // kb/Work PB4650, ISO §2023:9.3.12: whether an expansion is the class this compilation names does not depend on what its code happens to reference.
+    [Theory]   // ISO §2023:9.3.12: whether an expansion is the class this compilation names does not depend on what its code happens to reference.
     [InlineData(false, 2014, 2014)]   // the formal is named by no member: the expansion's assembly has no reference to BOX's
     [InlineData(true, 2014, 2014)]    // a skeleton REPOSITORY entry from another library that no member uses
     [InlineData(false, 2014, 2023)]   // the skeleton's state is not the groups': the expansion is made apart, in an assembly of its own
@@ -396,7 +396,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4650: an expansion is made over the homes of ALL the classes it names, not any one of them (one assembly shared by two in only one of the compilations).
+    [Fact]   // an expansion is made over the homes of ALL the classes it names, not any one of them (one assembly shared by two in only one of the compilations).
     public void AnExpansionOverADifferentHomeOfOneNamedClass_IsNotImported_ThoughAnotherNamedClassSharesTheHome()
     {
         WithDirectory("expansion-homes-set", dir =>
@@ -428,7 +428,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4650: the refusal states the reason that applies when the file (a) would write holds the same expansion made over other homes.
+    [Fact]   // the refusal states the reason that applies when the file (a) would write holds the same expansion made over other homes.
     public void AnExpansionWhoseFileHoldsTheSameExpansionOverAnotherHome_IsRefusedWithThatReason_WhenItCannotLiveInTheGroup()
     {
         WithDirectory("expansion-file-held-foreign-state", dir =>
@@ -886,7 +886,7 @@ public sealed class ExternalRepositoryExpansionTests
     /// expansion's text and the expansion's own compilation both do.</summary>
     private const string RelationOfLiterals = "IF 1 = 1 DISPLAY \"A\".\n        INVOKE ITEM \"SHOW\".";
 
-    [Fact]   // kb/Work PB4469: the group binds an own-assembly expansion's text to type its callers and the expansion's compilation binds it again; one report.
+    [Fact]   // the group binds an own-assembly expansion's text to type its callers and the expansion's compilation binds it again; one report.
     public void AWarningBothTheGroupAndTheExpansionRaise_IsReportedOnce_AtTheExpandsEntry()
     {
         WithDirectory("expansion-warning-once", dir =>
@@ -901,7 +901,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    /// <summary>kb/Work PB4502 review R3-1: when the host refuses the GROUP's own `.g.cs` after the expansion's assembly is written,
+    /// <summary>When the host refuses the GROUP's own `.g.cs` after the expansion's assembly is written,
     /// the OutputNotWritable result keeps what the write phase had gathered: the expansion's warning, which the group's report has
     /// already withdrawn, and the expansion's files.</summary>
     [Fact]
@@ -919,7 +919,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4469: a check-only compilation runs no sub-compilation, so the group's bind of the text is the one report there is.
+    [Fact]   // a check-only compilation runs no sub-compilation, so the group's bind of the text is the one report there is.
     public void ACheckOnlyCompilation_StillReportsAnOwnAssemblyExpansionsWarning_Once()
     {
         WithDirectory("expansion-warning-check-only", dir =>
@@ -936,7 +936,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4469: the same text in the group's own assembly (arm b) is reported once, at the same column as arm (a) reports it.
+    [Fact]   // the same text in the group's own assembly (arm b) is reported once, at the same column as arm (a) reports it.
     public void AWarningOfAnExpansionInTheGroupsAssembly_IsReportedOnce_AtTheExpandsEntrysColumn()
     {
         WithDirectory("expansion-warning-in-group", dir =>
@@ -974,7 +974,7 @@ public sealed class ExternalRepositoryExpansionTests
 
     private static string[] WithCode(CompilerDriver.Result r, string code) => [.. r.Warnings.Where(w => w.Contains(code, StringComparison.Ordinal))];
 
-    [Theory]   // kb/Work PB4483, ISO §2023:9.3.12: an imported expansion is a class this compilation compiles nothing of; the client that made it reported its text.
+    [Theory]   // ISO §2023:9.3.12: an imported expansion is a class this compilation compiles nothing of; the client that made it reported its text.
     [InlineData("CLIENT1", "CLIENT2")]
     [InlineData("CLIENT2", "CLIENT1")]
     public void AnImportedExpansion_ReportsNoWarningOfItsText_WhicheverClientMadeIt(string first, string second)
@@ -1002,7 +1002,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4483: the text of a repository skeleton expanded in the group's assembly gets the edition pass's parse-tree arm too.
+    [Fact]   // the text of a repository skeleton expanded in the group's assembly gets the edition pass's parse-tree arm too.
     public void AnExpansionInTheGroupsAssembly_ReportsItsTextsEditionWarning_AtTheEntry_AsItsOwnAssemblyWould()
     {
         WithDirectory("expansion-edition-in-group", dir =>
@@ -1022,7 +1022,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4483: two places of a repository text that raise the same words are two reports, in each placement and in a check-only compile.
+    [Fact]   // two places of a repository text that raise the same words are two reports, in each placement and in a check-only compile.
     public void TwoPlacesOfARepositoryTextRaisingOneWarning_AreTwoReports_InEveryPlacement()
     {
         WithDirectory("expansion-two-places", dir =>
@@ -1078,7 +1078,7 @@ public sealed class ExternalRepositoryExpansionTests
         END PROGRAM CLIENTW.
         """;
 
-    [Theory]   // kb/Work PB4483 review R1-1, ISO §2023:8.9: the once-per-word COBOL0901 belongs to each text; a report the group withdraws hides none.
+    [Theory]   // ISO §2023:8.9: the once-per-word COBOL0901 belongs to each text; a report the group withdraws hides none.
     [InlineData(false)]
     [InlineData(true)]
     public void AReservedWordOfAWithdrawnExpansionText_DoesNotHideTheSameWordInAnotherText(bool declares) =>
@@ -1088,7 +1088,7 @@ public sealed class ExternalRepositoryExpansionTests
     /// character of a word: Annex B.3 item 3 permits it only inside a word.</summary>
     private const string RemovedCharacterWord = "ABC・";
 
-    [Theory]   // kb/Work PB4649, ISO §2023:8.3.2.1 + Annex B.3: the word-character screen walks the text of an expansion of a repository skeleton, per text.
+    [Theory]   // ISO §2023:8.3.2.1 + Annex B.3: the word-character screen walks the text of an expansion of a repository skeleton, per text.
     [InlineData(false)]
     [InlineData(true)]
     public void ARemovedCharacterOfAnExpansionText_IsReportedAtTheEntry_InEveryPlacement_AndOncePerText(bool declares) =>
@@ -1132,7 +1132,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4721, ISO §2023:8.3.2.1: a word the CLIENT wrote into an expansion (its name) is one fault, reported where it is written, not again at the EXPANDS entry.
+    [Fact]   // ISO §2023:8.3.2.1: a word the CLIENT wrote into an expansion (its name) is one fault, reported where it is written, not again at the EXPANDS entry.
     public void AnIllegalWordTheClientWroteIntoAnExpansion_IsReportedOnce_WhereItIsWritten()
     {
         WithDirectory("expansion-client-word", dir =>
@@ -1160,7 +1160,7 @@ public sealed class ExternalRepositoryExpansionTests
                 .Replace($"CLASS {written} EXPANDS", $"CLASS {written}{asPhrase} EXPANDS", StringComparison.Ordinal);
     }
 
-    [Fact]   // kb/Work PB4721 review R1-1, ISO §2023:8.3.2.1: the word-length ceiling reads the client's expansion name once, in the group placement too.
+    [Fact]   // ISO §2023:8.3.2.1: the word-length ceiling reads the client's expansion name once, in the group placement too.
     public void AnOverlongNameTheClientWroteIntoAnExpansion_IsReportedOnce_InTheGroupPlacement()
     {
         WithDirectory("expansion-client-long-name", dir =>
@@ -1174,7 +1174,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4721 review R1-2, ISO §2023:8.3.2.1 + Annex B.3: an expansion compiled in an assembly of its own does not report the client's word again.
+    [Fact]   // ISO §2023:8.3.2.1 + Annex B.3: an expansion compiled in an assembly of its own does not report the client's word again.
     public void ARemovedCharacterTheClientWroteIntoAnExpansion_IsReportedOnce_InTheOwnAssemblyPlacement()
     {
         WithDirectory("expansion-client-word-apart", dir =>
@@ -1188,7 +1188,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Theory]   // kb/Work PB4721 review R1-3: every way the client writes a token into an expansion is screened once, where it is written.
+    [Theory]   // every way the client writes a token into an expansion is screened once, where it is written.
     [InlineData(" AS X\"ABC\"", "HOLD-BOX", "COBOL1635")]   // the specifier's externalized-name literal, a literal screen
     [InlineData("", "HOLD-BOX_", "COBOL2773")]             // the renamed header, a word screen
     public void ATokenTheClientWroteIntoAnExpansion_IsScreenedOnce_InTheGroupPlacement(string asPhrase, string name, string code)
@@ -1204,7 +1204,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4721 review R1-3: an illegal ACTUAL the client wrote is reported where it is written, not again in each expansion that stands it where a formal stood.
+    [Fact]   // an illegal ACTUAL the client wrote is reported where it is written, not again in each expansion that stands it where a formal stood.
     public void AnIllegalActualTheClientWrote_IsReportedWhereItIsWritten_NotInTheExpansion()
     {
         WithDirectory("expansion-client-actual", dir =>
@@ -1217,7 +1217,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // kb/Work PB4483: a skeleton written in the group is the user's own text, reported where it is written, wherever its expansion is placed.
+    [Fact]   // a skeleton written in the group is the user's own text, reported where it is written, wherever its expansion is placed.
     public void ASkeletonWrittenInTheGroup_IsReportedWhereItIsWritten_WhetherItsExpansionIsWrittenApartOrImported()
     {
         WithDirectory("expansion-own-skeleton", dir =>
@@ -1241,7 +1241,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // PB4457: an error of the sub-compilation is reported at the EXPANDS entry whatever shape the position takes.
+    [Fact]   // an error of the sub-compilation is reported at the EXPANDS entry whatever shape the position takes.
     public void ADiagnosticOfAnExpansionText_IsRelabelledToTheExpandsEntry()
     {
         string temp = Path.Combine(Path.GetTempPath(), "expansion-0123456789abcdef.cob");
@@ -1277,7 +1277,7 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Empty(warnings);
         Assert.Equal(errors[0], Assert.Single(records).ToString());
     }
-    [Fact]   // PB4457: the CLI names the generated C# only when there is a file to open.
+    [Fact]   // the CLI names the generated C# only when there is a file to open.
     public void TheBackendFailureHeadline_NamesTheGeneratedCSharp_OnlyWhenItExists()
     {
         Assert.Equal("error: backend compilation failed:", Program.BackendFailureHeadline(null));

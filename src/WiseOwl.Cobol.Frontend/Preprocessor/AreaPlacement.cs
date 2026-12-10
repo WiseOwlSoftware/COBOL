@@ -31,7 +31,7 @@ public enum AreaPlacement
     WithinLineInAreaB,
 }
 
-/// <summary>The COBOL-85 area of a fixed-form position (<see cref="ReferenceFormatMap.AreaAt"/>; kb/Work PB5313).</summary>
+/// <summary>The COBOL-85 area of a fixed-form position (<see cref="ReferenceFormatMap.AreaAt"/>).</summary>
 public enum FixedFormArea
 {
     /// <summary>The position has no area: its line was read in free form (§2023:6.4.1), or no source line holds it.</summary>

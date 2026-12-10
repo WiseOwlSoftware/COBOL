@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The NUMVAL-C / TEST-NUMVAL-C LOCALE arm's scanner (ISO §2023:15.68.3 AR5 / §2023:15.94.4; kb/Work PB64 T6), pinned
+/// The NUMVAL-C / TEST-NUMVAL-C LOCALE arm's scanner (ISO §2023:15.68.3 AR5 / §2023:15.94.4), pinned
 /// against the INVARIANT locale (tag "" — currency ¤, decimal '.', grouping ',', negative convention
 /// PARENTHESES per CurrencyNegativePattern 0) so every verdict is host-stable and hand-derived. The tag is
 /// always explicit — the current-locale arm rides the conformance goldens, which own a run unit.
@@ -17,8 +17,8 @@ public sealed class NumvalCLocaleScanTests
 {
     /// <summary>The LOCALE value at two fraction digits. ⛔ THE FUNCTION HAS ONE VALUE PROJECTION, AND IT CARRIES
     /// ITS OWN SCALE: §2023:15.68.4 RV1 fixes the returned value with no arithmetic-mode qualification,
-    /// so the SDIDI is the value in every mode and the scale-2 rendering is this TEST's convenience — it used to
-    /// be a scaled-<c>Int128</c> twin of the same rule, and a twin only one caller reaches is a copy nothing
+    /// so the SDIDI is the value in every mode and the scale-2 rendering is this TEST's convenience — it is not
+    /// a scaled-<c>Int128</c> twin of the same rule, and a twin only one caller reaches is a copy nothing
     /// contradicts.</summary>
     private static Int128 Scaled2(string text, string tag = "") =>
         CobolIntrinsics.NumvalCLocaleDec(text, tag).ToUnscaled(2, CobolRounding.Truncation);
@@ -153,7 +153,7 @@ public sealed class NumvalCLocaleScanTests
         Assert.Equal(4, CobolIntrinsics.TestNumvalCLocale("0\u00A0\u00A01", ""));           // still one ordinal per character
     }
 
-    /// <summary>The scenario PB2766 names, over the whole host population: every culture's OWN formatted currency
+    /// <summary>The scenario over the whole host population: every culture's OWN formatted currency
     /// string — the raw .NET text, U+200F after an ar-* currency symbol and U+00A0 / U+202F grouping included — is
     /// conforming NUMVAL-C LOCALE input for that culture and evaluates to the formatted value (§2023:15.68.3 AR5 b,
     /// §2023:15.68.4 RV1).</summary>

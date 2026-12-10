@@ -6,10 +6,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A SUBSCRIPTED data-name-n OPERAND IS REFUSED BY ITS OWN CLAUSE'S RULE, IN THE EDITION IN FORCE. The one
-/// data-name-n screen (<c>DataBinder.ScreenDataNameShape</c>, COBOL2024) used to close every clause operand's refusal with one
+/// data-name-n screen (<c>DataBinder.ScreenDataNameShape</c>, COBOL2024) does not close every clause operand's refusal with one
 /// fixed sentence, "the operand shall not be subject to any OCCURS clauses", which is false for an OCCURS KEY data-name-2 (it
 /// lies under the table's OCCURS by definition) and is not the rule OCCURS DEPENDING, CAPACITY or RENAMES state; and at
-/// COBOL-85 it quoted the Identifier definition Amendment 1 replaced. Now each caller passes its clause's rule: at 85 the
+/// COBOL-85 it does not quote the Identifier definition Amendment 1 replaced. Each caller passes its clause's rule: at 85 the
 /// data-name definition, §1985:III.2 p69 ("represents a word which must not be reference-modified, subscripted, or qualified
 /// unless specifically permitted by the rules of the format"), with the clause's own 1985 sentence where it has one; at 2023
 /// the clause's own syntax rule. Expected texts are the rules', each checked with <c>cite.py --check</c>.

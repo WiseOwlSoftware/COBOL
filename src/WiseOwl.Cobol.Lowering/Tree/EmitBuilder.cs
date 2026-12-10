@@ -142,6 +142,10 @@ public sealed class EmitBuilder
     public RelationalPattern RelationalPattern(BinaryOp op, Constant bound) => new(op, bound) { Origin = Current };
     /// <summary>A conjunction of two patterns.</summary>
     public AndPattern AndPattern(EmitPattern left, EmitPattern right) => new(left, right) { Origin = Current };
+    /// <summary>A type pattern.</summary>
+    public TypePattern TypePattern(EmitType tested) => new(tested) { Origin = Current };
+    /// <summary>A disjunction of two patterns.</summary>
+    public OrPattern OrPattern(EmitPattern left, EmitPattern right) => new(left, right) { Origin = Current };
     /// <summary>A switch-expression arm.</summary>
     public SwitchArm SwitchArm(EmitPattern pattern, EmitExpr value) => new(pattern, value) { Origin = Current };
     /// <summary>A switch expression.</summary>

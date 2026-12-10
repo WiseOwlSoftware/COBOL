@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE NATIVE SDIDI LANE OVER EXACT ARGUMENTS (kb/Work PB4111, PB4568; docs/CONFORMANCE.md DOC-A.1-123): the bodies that evaluate
+/// ⛔ THE NATIVE SDIDI LANE OVER EXACT ARGUMENTS (docs/CONFORMANCE.md DOC-A.1-123): the bodies that evaluate
 /// a function under NATIVE arithmetic when its value is returned on the SDIDI — beside an argument the SDIDI carries (a
 /// floating-point literal, a power), an argument expression the exact wide lane could not take, a binary64 beside an exact
 /// selection — and VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE in every native call. Each takes its arguments as their EXACT
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// stay the STANDARD-DECIMAL bodies, where §2023:15.4.1 1) makes the 34-digit SDIDI evaluation the value.</para>
 /// <para>WHAT IS ROUNDED, ONCE. A computed value (a sum, a difference, a remainder, a quotient) is rounded to the SDIDI's 34 digits in
 /// the native intermediate rounding mode; a selection returns the content of the selected argument itself, every digit of it
-/// (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1: a float item's 41-digit expansion included, kb/Work PB4730); an ordinal is exact. The SUM,
+/// (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1: a float item's 41-digit expansion included); an ordinal is exact. The SUM,
 /// RANGE, MEAN, MIDRANGE, MEDIAN, MOD and REM bodies are exact at any size the arbitrary-precision form holds (|value| &lt; 10^6145);
 /// VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE take the wide form first and, where their work leaves it, the same identity on the
 /// arbitrary-precision form; none of them evaluates an SDIDI image.</para>
@@ -48,7 +48,7 @@ public static partial class CobolIntrinsics
     public static CobolExact MedianExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Median(xs, mode);
 
     /// <summary>MEDIAN (§2023:15.61.4) EXACTLY, never cut to the SDIDI's 34 digits: the lane of a list that aligns an argument of unknown
-    /// bound (kb/Work PB4792, review R1-1), whose value the Int128 body held whole before the alignment could leave it.</summary>
+    /// bound, whose value the Int128 body holds whole before the alignment could leave it.</summary>
     [GeneratedCodeCallable]
     public static CobolExact MedianWhole(params ReadOnlySpan<CobolExact> xs) => Median(xs, null);
 
@@ -79,7 +79,7 @@ public static partial class CobolIntrinsics
         return sdidi is { } mode ? CobolExact.FromDec(mean.ToDecRounded(mode)) : mean;
     }
 
-    /// <summary>⛔ THE BINARY64 EVALUATION OF AN ARITHMETIC-FAMILY BODY (kb/Work PB4923; docs/CONFORMANCE.md DOC-A.1-92b): when ANY argument
+    /// <summary>⛔ THE BINARY64 EVALUATION OF AN ARITHMETIC-FAMILY BODY (docs/CONFORMANCE.md DOC-A.1-92b): when ANY argument
     /// is binary64 (<see cref="CobolExact.TryBinary64"/>: a float item's content or an approximation, written, or returned by a nested
     /// selection, which only the run time knows) the function's equivalent arithmetic expression is evaluated in binary64
     /// (§2023:15.4.1: "an implementor-defined approximation of the value of that expression"), as the float lane evaluates it for a
@@ -87,7 +87,7 @@ public static partial class CobolIntrinsics
     /// kind its arguments have (<see cref="CobolExact.OfBinary64Result"/>). False, with nothing evaluated, when every argument is
     /// fixed-point: the body is then exact. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
     /// <para><paramref name="floatFamily"/> is true for a function of the §2023:15.4.1 floating-math family (VARIANCE, STANDARD-DEVIATION,
-    /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>, kb/Work PB4979): its binary64 value is always an
+    /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>): its binary64 value is always an
     /// engine approximation and lands by its shortest round-trip decimal, never a float item's content that lands by its exact expansion.</para></summary>
     private static bool TryBinary64Args(ReadOnlySpan<CobolExact> xs, out double[] doubles, out bool floatContent)
     {
@@ -171,7 +171,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>MEAN (§2023:15.60.4 RV1): <c>(argument-11 + … + argument-1n) / n</c>, the exact sum divided ONCE — the SDIDI quotient every
-    /// lane forms (kb/Work PB3860, PB4075; <see cref="MeanWide"/> is the same quotient over a wide sum); the binary64 mean when an
+    /// lane forms (<see cref="MeanWide"/> is the same quotient over a wide sum); the binary64 mean when an
     /// argument is binary64 (<see cref="TryBinary64Args"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolExact MeanExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
@@ -240,7 +240,7 @@ public static partial class CobolIntrinsics
     /// under native arithmetic: a mean off by δ adds exactly δ² (the cross term Σ(xᵢ − m) is 0), so VARIANCE (P, P − 1) of a 39-digit
     /// P answered 10^10 for 0.25, and VARIANCE of 10^30, 10^30 + 1, 10^30 + 1 answered 0.2222223333 for 2/9. Deviations whose squares
     /// leave the 77 digits take the same identity on the arbitrary-precision form (<see cref="VarianceBig"/>).
-    /// <para>⛔ THE BINARY64 EVALUATION WHEN AN ARGUMENT IS BINARY64 (kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b): a nested selection that returned
+    /// <para>⛔ THE BINARY64 EVALUATION WHEN AN ARGUMENT IS BINARY64 (docs/CONFORMANCE.md DOC-A.1-92b): a nested selection that returned
     /// a float item's content is binary64, a run-time fact (<see cref="TryBinary64Args"/>), so the variance is formed in binary64 as
     /// <c>VARIANCE (F M)</c> forms it, and is itself an approximation (the floating-math family's value, which lands by its shortest round-trip decimal).</para></summary>
     [GeneratedCodeCallable]
@@ -256,7 +256,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>The identity of <see cref="VarianceOfExact"/> where a step leaves the wide form: the same numerator
     /// <c>n·Σdᵢ² − (Σdᵢ)²</c> and denominator <c>n²</c> formed by <see cref="CobolExact"/>'s operations (the wide form, then the
-    /// arbitrary-precision one, kb/Work PB4592), divided once, so a variance of arguments past 77 digits is the exact variance
+    /// arbitrary-precision one), divided once, so a variance of arguments past 77 digits is the exact variance
     /// rounded once and never the SDIDI body's.</summary>
     private static CobolDec VarianceBig(ReadOnlySpan<CobolExact> xs, CobolRounding mode)
     {
@@ -311,7 +311,7 @@ public static partial class CobolIntrinsics
     /// raise site (<see cref="PresentValueDomain"/>). The 34-digit term quotients of <see cref="PresentValueDec"/> answered
     /// PRESENT-VALUE (0, P, 1 − P) = 0 for 1 and PRESENT-VALUE (3, 10^33 + 1, −4·10^33) = 0.3 for 0.25. A discount whose powers leave
     /// the wide form (many periods at a rate of many places) takes the same identity on the arbitrary-precision form (<see cref="PresentValueBig"/>).
-    /// <para>⛔ A BINARY64 RATE OR AMOUNT (<see cref="TryBinary64Args"/>, kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b) takes the binary64 body
+    /// <para>⛔ A BINARY64 RATE OR AMOUNT (<see cref="TryBinary64Args"/>; docs/CONFORMANCE.md DOC-A.1-92b) takes the binary64 body
     /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed:
     /// the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
     [GeneratedCodeCallable]
@@ -324,7 +324,7 @@ public static partial class CobolIntrinsics
         return CobolExact.FromDec(TryPresentValue(rate, amounts, mode, out CobolDec value) ? value : PresentValueBig(discount, amounts, mode));
     }
 
-    /// <summary>⛔ ANNUITY (§2023:15.9.4) WITH A RATE THAT MAY BE A NESTED SELECTION OF A FLOAT ITEM (kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b).
+    /// <summary>⛔ ANNUITY (§2023:15.9.4) WITH A RATE THAT MAY BE A NESTED SELECTION OF A FLOAT ITEM (docs/CONFORMANCE.md DOC-A.1-92b).
     /// Argument-1 is a number, so a nested <c>MAX (F M2)</c> returns F's binary64 content when F is the greatest, a run-time fact
     /// (<see cref="CobolExact.TryBinary64"/>): the value is then <c>ANNUITY (F n)</c>'s binary64 (<see cref="Annuity(double, double)"/>, the
     /// domain screen §2023:15.9.3 AR2/r3 through the same raise site as <see cref="AnnuityDec"/>), an approximation
@@ -342,8 +342,8 @@ public static partial class CobolIntrinsics
 
     /// <summary>The identity of <see cref="PresentValueExact"/> where a step leaves the wide form (many periods at a rate of many
     /// places): <c>Σ aₖ·d^(n−k) / d^n</c> for the discount base d = 1 + rate, the numerator by Horner's rule
-    /// (<c>Nₖ = Nₖ₋₁·d + aₖ</c>), formed by <see cref="CobolExact"/>'s operations (the arbitrary-precision form past the wide one,
-    /// kb/Work PB4592) and divided once.</summary>
+    /// (<c>Nₖ = Nₖ₋₁·d + aₖ</c>), formed by <see cref="CobolExact"/>'s operations (the arbitrary-precision form past the wide one)
+    /// and divided once.</summary>
     private static CobolDec PresentValueBig(CobolExact discount, ReadOnlySpan<CobolExact> amounts, CobolRounding mode)
     {
         discount = discount.Working();

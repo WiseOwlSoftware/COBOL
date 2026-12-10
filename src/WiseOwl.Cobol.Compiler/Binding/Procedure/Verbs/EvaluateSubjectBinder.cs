@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Frontend.Expressions;
 
-/// <summary>EVALUATE's selection SUBJECTS (kb/Work PB2338; docs/rearchitecture/DESIGN-architecture-review.md §8.3):
+/// <summary>EVALUATE's selection SUBJECTS (docs/rearchitecture/DESIGN-architecture-review.md §8.3):
 /// one <see cref="SubjectSlot"/> per subject for the whole statement, its bare-operand resolution, its assigned value or
 /// truth value (§2023:14.9.13.4 GR3) and its Table 15 COLUMN before §2023:14.9.13.3 SR6. The pairing with a WHEN
 /// phrase's objects is <see cref="WhenPhraseBinder"/>'s, which reads a subject only through its slot.</summary>
@@ -20,26 +20,26 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     public SubjectSlot[] Bind(Core.EvaluateStatementContext ev)
     {
         var subjects = ev.evaluateSubject();
-        // ⛔ ONE SLOT PER SELECTION SUBJECT, FOR THE WHOLE STATEMENT (ISO §2023:14.9.13.4 GR3, kb/Work PB394): "At the
+        // ⛔ ONE SLOT PER SELECTION SUBJECT, FOR THE WHOLE STATEMENT (ISO §2023:14.9.13.4 GR3): "At the
         // beginning of the execution of the EVALUATE statement, each selection subject is evaluated and assigned
-        // a value, a range of values, or a truth value". The subject used to be re-BOUND inside BindWhenItem —
-        // per selection PAIR, and therefore per WHEN — so the subject EXPRESSION was emitted once per relational
+        // a value, a range of values, or a truth value". A subject re-BOUND inside BindWhenItem would be bound
+        // per selection PAIR, and therefore per WHEN, so the subject EXPRESSION would be emitted once per relational
         // use, twice for a THRU arm. A slot binds it once and every pair reads the same node.
         var slots = new SubjectSlot[subjects.Length];
         for (int i = 0; i < subjects.Length; i++) slots[i] = new SubjectSlot(this, subjects[i], SubjectUsageOf(ev, i));
-        // ⛔ GR3 IS AN OBLIGATION OF THE STATEMENT, NOT OF WHICHEVER ARM HAPPENS TO READ THE SUBJECT (kb/Work
-        // PB396). "At the beginning of the execution of the EVALUATE statement, each selection subject is
-        // evaluated and assigned a value, a range of values, or a truth value" (ISO §2023:14.9.13.4 GR3). The slots
-        // were bound LAZILY, from inside the pair binder, so a statement no arm read the subject in never
-        // evaluated it: `WHEN ANY` against every subject — and, before the §2023:14.9.13.2 grammar repair, an
-        // EVALUATE whose only clause was WHEN OTHER — compiled the subject away entirely. Measured: an
-        // undefined selection subject lost its COBOL1639 (§2023:8.4.2.1), `EVALUATE R (9)` over `OCCURS 3` lost
-        // EC-BOUND-SUBSCRIPT, and `EVALUATE A / B` with B = 0 lost EC-SIZE-ZERO-DIVIDE — all three fatal on the
+        // ⛔ GR3 IS AN OBLIGATION OF THE STATEMENT, NOT OF WHICHEVER ARM HAPPENS TO READ THE SUBJECT.
+        // "At the beginning of the execution of the EVALUATE statement, each selection subject is
+        // evaluated and assigned a value, a range of values, or a truth value" (ISO §2023:14.9.13.4 GR3). Slots
+        // bound LAZILY, from inside the pair binder, would leave a statement no arm reads the subject in never
+        // evaluating it: `WHEN ANY` against every subject — and an
+        // EVALUATE whose only clause is WHEN OTHER — would compile the subject away entirely, so an
+        // undefined selection subject would lose its COBOL1639 (§2023:8.4.2.1), `EVALUATE R (9)` over `OCCURS 3` would lose
+        // EC-BOUND-SUBSCRIPT, and `EVALUATE A / B` with B = 0 would lose EC-SIZE-ZERO-DIVIDE — all three fatal on the
         // identical program with one dead WHEN arm added. Touching every slot HERE, before any arm binds, both
         // resolves the operand and — through SubjectUsage.NeedsIntermediate, which is true for every shape but
         // "one use, in the first arm" — registers the evaluation as the statement's PRE-op, which is the
         // generated-code position of "the beginning of the execution".
-        // ⛔ AND THE SAME FOR A TRUTH VALUE (kb/Work PB842 / PB912): a subject that is condition-1 by its FORM —
+        // ⛔ AND THE SAME FOR A TRUTH VALUE: a subject that is condition-1 by its FORM —
         // a written condition, or a bare level-88 / switch-status condition-name — is assigned its truth value here,
         // once, before any arm binds (GR3 e). SR6 b)'s one-boolean-character boolean subject is condition-1 only
         // for a TRUE/FALSE pairing (a per-WHEN reclassification), so its truth value binds on first demand.
@@ -54,10 +54,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     {
         if (subject.booleanLiteral() is not null) return EvaluateSubjectOperand.TrueOrFalse;
         if (subject.condition() is not null) return EvaluateSubjectOperand.Condition;  // EVALUATE X > 1, NOT BW, X NUMERIC
-        // An address-identifier IS identifier-1 (§2023:8.4.3.1.2 Format 9; kb/Work PB1060) — Table 15's Identifier column.
+        // An address-identifier IS identifier-1 (§2023:8.4.3.1.2 Format 9) — Table 15's Identifier column.
         if (subject.addressIdentifier() is not null) return EvaluateSubjectOperand.Identifier;
         // §2023:14.9.13.2's boolean-expression-1 (Table 15's Boolean-expression COLUMN) before SR6 reclassifies it by its
-        // result length (kb/Work PB1412).
+        // result length.
         if (BooleanOperatorBearing(subject) is not null)
             return EvaluateOperandCombinations.AsSubjectOperand(EvaluateObjectOperand.BooleanExpression);
         if (BareOperand(subject) is not { } vo) return null;
@@ -69,7 +69,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// all excluded by construction (the reference must reduce to one data reference); the CLASS is read from the
     /// ONE category reader, <c>DataItem.OperandPic</c>, so a bit GROUP or a national group's §2023:13.18.29.4 GR1b/GR2b
     /// as-if PICTURE answers exactly as its elementary twin does — reading raw <c>Pic</c> would return null for
-    /// every group and silently drop them (the kb/Work PB728/PB741 shape).</summary>
+    /// every group and silently drop them (a silent drop).</summary>
     private bool IsDataItemOfClassBooleanOrNumeric(Core.EvaluateSubjectContext subject, in BareOperandAnalysis bare)
     {
         if (bare.IsConditionName) return false;   // a condition-name is not a data item in this position
@@ -80,7 +80,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         return ctx.Refs.Probe(dref) is { Item.OperandPic.Category: PicCategory.Boolean or PicCategory.Numeric };
     }
 
-    // ⛔ A SELECTION OPERAND HAS TWO PARSE SPELLINGS, ASKED THROUGH ONE PAIR OF READERS PER SIDE (kb/Work PB1412). The
+    // ⛔ A SELECTION OPERAND HAS TWO PARSE SPELLINGS, ASKED THROUGH ONE PAIR OF READERS PER SIDE. The
     // grammar's `valueOperand` alternative takes every operand it can; its `{boolExprAhead()}? booleanExpression` one
     // takes an operand carrying a boolean operator (`A B-AND C`) — and, because the discriminator's scan is
     // condition-shaped, can also take an OPERATOR-FREE one (`(B"1")`), which is the bare operand it encloses. So the
@@ -101,11 +101,11 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// relation, a sign test, <c>NOT</c> over a boolean item (§2023:8.8.4.3.2) and every combined condition mean here
     /// exactly what they mean in an IF — or, through the SHARED bare-operand resolution the classifier already
     /// made, a level-88 condition-name (§2023:8.8.4.2.7 GR2), a switch-status condition-name (§2023:8.8.4.6), or SR6 b)'s
-    /// boolean subject as a §2023:8.8.4.3 simple boolean condition (kb/Work PB400: one resolution, consulted twice).</para>
-    /// <para>⛔ BOUND ONCE, NEVER PER WHEN (kb/Work PB842 / PB912). This used to run inside the pair binder, so the
-    /// condition was re-bound — and re-emitted — once per WHEN arm, and a user-defined function inside it was
-    /// refused (COBOL1509) because a per-WHEN re-bind would have over-activated it. With the truth value in an
-    /// intermediate the re-bind and the refusal are both gone. The intermediate is taken on the SAME
+    /// boolean subject as a §2023:8.8.4.3 simple boolean condition (one resolution, consulted twice).</para>
+    /// <para>⛔ BOUND ONCE, NEVER PER WHEN. Running inside the pair binder would re-bind — and re-emit — the
+    /// condition once per WHEN arm, and a user-defined function inside it would be
+    /// refused (COBOL1509) because a per-WHEN re-bind over-activates it. With the truth value in an
+    /// intermediate there is neither re-bind nor refusal. The intermediate is taken on the SAME
     /// <see cref="SubjectUsage.NeedsIntermediate"/> test as a value subject's: a single read in the first arm is
     /// itself the one evaluation at "the beginning of the execution of the EVALUATE statement".</para>
     /// <para>A class test reads the ORIGINAL operand's character content here (the condition is bound over the
@@ -122,7 +122,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// <summary>
     /// ⛔ ONE SELECTION SUBJECT, BOUND ONCE FOR THE WHOLE STATEMENT — ISO §2023:14.9.13.4 GR3, "At the beginning of
     /// the execution of the EVALUATE statement, each selection subject is evaluated and assigned a value, a
-    /// range of values, or a truth value" (kb/Work PB394).
+    /// range of values, or a truth value".
     /// <para>The chained-selection lowering pairs the subject against every WHEN's object, and a RANGE object
     /// pairs against it TWICE (GR4 a) 5. — "selection-subject &gt;= left-part AND selection-subject &lt;=
     /// right-part"). Binding the subject inside that loop meant the subject EXPRESSION was emitted once per
@@ -130,7 +130,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// two THRU arms consumed FOUR values of <c>FUNCTION RANDOM</c> and printed a branch no single subject value
     /// can select. The slot binds it once and hands the same node to every pair.</para>
     /// <para><b>Both halves are lazy on purpose.</b> The bare-operand analysis is the resolution
-    /// <c>ClassifyPair</c> used to redo per pair; the VALUE is bound only if some pair actually asks for one, so
+    /// <c>ClassifyPair</c> would otherwise redo per pair; the VALUE is bound only if some pair actually asks for one, so
     /// a condition-name / class-test / TRUE-FALSE subject never runs a value bind (which would be a symbol
     /// lookup no rule asks for, and a diagnostic no rule licenses).</para>
     /// </summary>
@@ -189,7 +189,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         public bool IsDataItemOfClassBooleanOrNumeric => owner.IsDataItemOfClassBooleanOrNumeric(node, Bare);
 
         /// <summary>The subject's bare value operand: its <c>valueOperand</c>, or the one an operator-free boolean
-        /// expression reduces to (null for a boolean-EXPRESSION subject, which has none — kb/Work PB1412).</summary>
+        /// expression reduces to (null for a boolean-EXPRESSION subject, which has none).</summary>
         public Core.ValueOperandContext? BareValueOperand => BareOperand(node);
 
         /// <summary>The subject's operator-bearing boolean expression (boolean-expression-1), or null.</summary>
@@ -235,13 +235,13 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         inPlace = null;
         var subject = slot.Node;
         // ⛔ boolean-expression-1 (§2023:14.9.13.4 GR3d) — "assigned a boolean value according to the rules for evaluating
-        // boolean expressions" (kb/Work PB1412). The slot's ONE bound tree is the value, held in a boolean intermediate of
+        // boolean expressions". The slot's ONE bound tree is the value, held in a boolean intermediate of
         // its §2023:8.8.2 GR10 result length through the same store a boolean function argument takes
         // (SendingValueTemp.MaterializeBoolean) when more than one pair reads it. A length no intermediate item can
         // describe (positionless, or a run-time function length) stays un-held, as ArgumentOrder.StoreAt leaves it.
         if (BooleanOperatorBearing(subject) is not null && slot.Bare.Boolean is { } boolean)
         {
-            // ExpressionAsWritten: an operator-bearing boolean expression is not identifier-1 of a class partial (§2023:8.8.4.4.2; kb/Work PB4763).
+            // ExpressionAsWritten: an operator-bearing boolean expression is not identifier-1 of a class partial (§2023:8.8.4.4.2).
             var written = inPlace = new BoundBoolOperand(boolean) { ExpressionAsWritten = true };
             int? positions = BooleanExpressionBinder.BoolResultLength(boolean);
             if (!slot.NeedsIntermediate || positions is not > 0
@@ -250,7 +250,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
             return new BoundFieldOperand(held) { ExpressionAsWritten = true };
         }
         BoundOperand value;
-        // An address-identifier subject (kb/Work PB1060) is a VALUE subject of class pointer, through the ONE
+        // An address-identifier subject is a VALUE subject of class pointer, through the ONE
         // address-identifier operand binder the relation operand uses; GR3's materialization below applies to it as
         // to any identifier (a pointer the intermediate cannot model stays the bound operand).
         if (subject.addressIdentifier() is { } sai)
@@ -261,7 +261,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
             if (slot.Bare.Form is BareOperandForm.ConditionName or BareOperandForm.SwitchStatus) return null;
             value = inPlace = EvaluateOperands.BindValueOperand(host, vo);
         }
-        // ⛔ NeedsIntermediate, NOT `Uses > 1` (kb/Work PB396). The §2023:14.9.25.4 GR1 argument this slot already
+        // ⛔ NeedsIntermediate, NOT `Uses > 1`. The §2023:14.9.25.4 GR1 argument this slot already
         // carried — at ONE use the single render IS the one evaluation, so nothing is observable and no
         // intermediate is created — holds only when that use is the FIRST arm's. At ZERO uses (every object
         // paired with this subject is ANY) it has no premise at all: nothing renders the subject, so without
@@ -270,10 +270,10 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // statement". Materializing gives it the one PRE-op store §2023:14.9.13.4 GR3 requires, at the head.
         if (!slot.NeedsIntermediate || host.SendingValue.Materialize(value, "evaluate") is not { } frozen) return value;
         // The intermediate is the implementor's device; every §2023:8.8.4.2 operand rule is about the operand WRITTEN,
-        // so the relation checkpoint is told which one this stands for (kb/Work PB1468 — an index-name subject's
-        // intermediate is a numeric item, and `EVALUATE I1 WHEN I2 WHEN IDA` was refused as numeric-vs-index).
+        // so the relation checkpoint is told which one this stands for (an index-name subject's
+        // intermediate is a numeric item, and `EVALUATE I1 WHEN I2 WHEN IDA` would be refused as numeric-vs-index).
         // ExpressionAsWritten follows the written operand: the intermediate stands for it, and an arithmetic or
-        // parenthesized subject is not identifier-1 of a class partial (§2023:8.8.4.4.2; kb/Work PB4804, PB4763).
+        // parenthesized subject is not identifier-1 of a class partial (§2023:8.8.4.4.2).
         var intermediate = new BoundFieldOperand(frozen) { ExpressionAsWritten = value.ExpressionAsWritten };
         host.Cond.Relation.RecordIntermediate(intermediate, value);
         return intermediate;
@@ -282,12 +282,12 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     /// <summary>How the statement's WHEN phrases USE selection subject <c>index</c> — the two facts that
     /// together decide whether §2023:14.9.13.4 GR3's evaluation needs the implementor's intermediate result item.
     /// <para><c>Uses</c> counts the RELATIONAL uses: GR4 a) 5.'s range form pairs the subject against BOTH
-    /// bounds, so it counts twice, and <c>WHEN OTHER</c> pairs with nothing at all. ⛔ <c>ANY</c> counts ZERO
-    /// (kb/Work PB396): GR4 a) 1. makes the result true WITHOUT consulting the subject, so an ANY object emits
-    /// no render of it — the comment this replaced claimed counting ANY as a use "only over-materializes, never
-    /// under-", and the opposite was true: an EVALUATE whose every object is ANY counted one use, skipped the
-    /// intermediate, and then evaluated the subject NOWHERE.</para>
-    /// <para><c>ReadByFirstPhrase</c> (the use is in the first phrase AND every earlier pair of it is ANY, kb/Work PB6232) is the other half, and it is what makes a single use safe to leave
+    /// bounds, so it counts twice, and <c>WHEN OTHER</c> pairs with nothing at all. ⛔ <c>ANY</c> counts ZERO:
+    /// GR4 a) 1. makes the result true WITHOUT consulting the subject, so an ANY object emits
+    /// no render of it — counting ANY as a use would not "only over-materialize, never
+    /// under-": an EVALUATE whose every object is ANY would count one use, skip the
+    /// intermediate, and then evaluate the subject NOWHERE.</para>
+    /// <para><c>ReadByFirstPhrase</c> (the use is in the first phrase AND every earlier pair of it is ANY) is the other half, and it is what makes a single use safe to leave
     /// un-hoisted: the one render then sits in the FIRST arm's condition, which the emitted if/else-if chain
     /// always executes, so it happens "at the beginning of the execution of the EVALUATE statement". A single
     /// use in a LATER arm does not — an earlier arm can select and the render is skipped — so that shape takes
@@ -302,7 +302,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
                 var objects = phrase.evaluateWhenItem();
                 var item = index < objects.Length ? objects[index] : null;
                 bool reads = item is not null && item.ANY() is null;
-                // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c; kb/Work PB6232), so the render of subject
+                // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c), so the render of subject
                 // `index` runs unconditionally only when every pair before it is ANY, which is true without a render.
                 if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); seenFirst = true; }
                 if (reads) uses += item!.valueRange() is not null ? 2 : 1;

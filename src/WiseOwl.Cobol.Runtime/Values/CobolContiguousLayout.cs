@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ONE LAYOUT OF A VARIABLE-LENGTH RECORD'S CONTIGUOUS IMAGE (docs/CONFORMANCE.md §3 determinations D-FRA
-/// and D-KWV; kb/Work PB981, PB1025). A WRITE / RELEASE sends a variable-length record "as though it were in fact
+/// and D-KWV). A WRITE / RELEASE sends a variable-length record "as though it were in fact
 /// contiguous with its neighbors" (ISO §2023:8.5.1.11.2), so a record read back — or a record held in a sort store or
 /// an indexed file — carries no marker of where a dynamic member ends. This object is that record type's
 /// component layout, emitted ONCE per record type beside its <c>FromContiguousImage</c>, and it answers the two
@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// record, which varies from record to record when a dynamic member precedes it.</item>
 /// </list>
 /// Both answers read the SAME two sources, so they agree by construction and a key is found exactly where the
-/// decomposition puts it: the record's own EXTENT TABLE (<see cref="RecordExtents"/>, determination D-FRA (v);
-/// kb/Work PB1053) when it travelled with the record and describes it — every layout then round-trips, whatever
+/// decomposition puts it: the record's own EXTENT TABLE (<see cref="RecordExtents"/>, determination D-FRA (v))
+/// when it travelled with the record and describes it — every layout then round-trips, whatever
 /// number of variable-length members sit on either side of a fixed one — and otherwise the ONE take step: walking
 /// the components left to right, each takes as many whole units (one character position of a dynamic-length item, one
 /// element of a dynamic-capacity table) as the record holds beyond the FIXED material still to come, up to its
@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// collapsed to nothing (the §2023:8.5.1.12.3 zero-length accounting).</param>
 /// <param name="FixedAt">Component k's offset in the FIXED run.</param>
 /// <param name="Unit">Component k's unit width in image characters: the element width of a table, the image characters of
-/// one character position of a dynamic-length item (one alphanumeric, two for a national item's UTF-16BE bytes - kb/Work
-/// PB3441), the unit its fixed form pads and trims by.</param>
+/// one character position of a dynamic-length item (one alphanumeric, two for a national item's UTF-16BE bytes),
+///the unit its fixed form pads and trims by.</param>
 /// <param name="MaxUnits">Component k's maximum size in units (§2023:8.5.1.10.1 / the table's maximum capacity).</param>
 /// <param name="StructureCodes">Component k's LAYOUT CODE: its DYNAMIC LENGTH STRUCTURE (§2023:12.3.7.4 GR18/GR19) as
 /// <see cref="CobolDynStructure.Code"/> when the clause names one, else the bare unit of its data
@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (<see cref="CobolDynStructure.Frame"/>). A WRITE / REWRITE / RELEASE converts once on the way out
 /// (<see cref="MediumImage"/> + <see cref="MediumExtents"/>); a READ / RETURN converts back once in
 /// <see cref="Decompose"/>. An unstructured layout's two forms are the same string, so nothing else changes.</para></param>
-/// <param name="Odo">The group's OCCURS DEPENDING table (<see cref="OdoTail"/>; kb/Work PB244, PB2497), the record's
+/// <param name="Odo">The group's OCCURS DEPENDING table (<see cref="OdoTail"/>), the record's
 /// trailing storage (§2023:13.18.38.3 SR22), or <c>default</c> when it holds none. Its two shapes are two layouts:
 /// <list type="bullet">
 /// <item>ELEMENTS OF A FIXED IMAGE (<c>Comps</c> zero): the table is the LAST component, one element per unit up to
@@ -72,8 +72,8 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// <paramref name="tableWidth"/>[k] is its element width when it is a dynamic-capacity table and 0 for a dynamic-length
     /// item; <paramref name="maxSize"/>[k] is the table's maximum capacity or the item's maximum size in IMAGE characters
     /// (§2023:8.5.1.10.1: its maximum size in positions, each <see cref="CobolDynStructure.UnitOf"/> its layout code wide, two
-    /// for a national item, kb/Work PB3441); <paramref name="layoutCodes"/>[k] is its layout code (<see cref="CobolDynStructure.Code"/>,
-    /// or its unit alone, <see cref="CobolDynStructure.PlainCode"/>; ISO §2023:12.3.7.4 GR18/GR19; kb/Work PB1094).
+    /// for a national item); <paramref name="layoutCodes"/>[k] is its layout code (<see cref="CobolDynStructure.Code"/>,
+    /// or its unit alone, <see cref="CobolDynStructure.PlainCode"/>; ISO §2023:12.3.7.4 GR18/GR19).
     /// <list type="bullet">
     /// <item>A table's unit is its element width and its maximum its capacity; a dynamic-length item's unit is the image
     /// characters of one position and its maximum that many positions of it.</item>
@@ -192,13 +192,13 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         return new RecordExtents([.. extents.FixedAt], lengths, this);
     }
 
-    /// <summary>The EXTENT TABLE of a record of this type (D-FRA (v); kb/Work PB1053): each variable-length
+    /// <summary>The EXTENT TABLE of a record of this type (D-FRA (v)): each variable-length
     /// component's fixed-run offset and the length, in characters, of its content in <paramref name="current"/> —
     /// the carrier the record's own <c>AsVarImage()</c> composes, whose components are exactly the ones this layout
     /// lists, in the same flattened order. What a WRITE / REWRITE / RELEASE of the record sends beside its
     /// contiguous image. A carrier holding a table of variable-length elements holds the components of the occurrences
     /// it was composed with (<c>AsVarImage(__odo)</c>), so its table describes exactly those: the count a READ finds
-    /// again (<see cref="OdoTail.CountFrom"/>; kb/Work PB2497).</summary>
+    /// again (<see cref="OdoTail.CountFrom"/>).</summary>
     [GeneratedCodeCallable]
     public RecordExtents ExtentsOf(CobolVarGroup current)
     {
@@ -220,7 +220,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         : throw new ArgumentException("an extent table has at most one length per component of its layout", nameof(lengths));
 
     /// <summary>⛔ THE FIXED FORM OF A VARIABLE-LENGTH RECORD — the record as a file of FIXED-LENGTH records holds it
-    /// (determination D-FRA (vi); kb/Work PB1562). ISO §2023:13.18.43.4 GR6 makes every record of a Format 1 file the same
+    /// (determination D-FRA (vi)). ISO §2023:13.18.43.4 GR6 makes every record of a Format 1 file the same
     /// size and §2023:9.1.6 makes the record type and size fixed file attributes that every program using the file
     /// shares, so such a file can neither frame its records as variable-length ones nor carry an extent table: a
     /// second program describing the same file as <c>RECORD CONTAINS 20</c> over <c>PIC X(20)</c> must read the
@@ -230,7 +230,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// drops the padding: a space in a fixed-size field is padding, never data.
     /// <para>The padding is the space of the member's own unit (<see cref="NationalImage.SpacesFor"/>, the unit its
     /// layout code names): the space character for an alphanumeric member, the national space (the UTF-16BE pair) for a
-    /// national one, whose image is its two bytes a position (DOC-A.1-63, kb/Work PB3441). Returns <paramref name="image"/> unchanged
+    /// national one, whose image is its two bytes a position (DOC-A.1-63). Returns <paramref name="image"/> unchanged
     /// when <paramref name="extents"/> do not describe it (a record sent through another description, a table read
     /// from a frame) — there is then no member boundary to pad at.</para></summary>
     /// <param name="image">The record's contiguous image (<c>CurrentImage()</c>).</param>
@@ -262,7 +262,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// take step otherwise. <paramref name="fixedForm"/> says the record is the fixed form of a file of
     /// FIXED-LENGTH records (<see cref="ToFixedForm"/>): the members then take their maximum widths and each drops
     /// the space padding that fills its field.
-    /// <para>⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS (kb/Work PB2497; determination D-FRA (viii)) is decomposed at the
+    /// <para>⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS (determination D-FRA (viii)) is decomposed at the
     /// count the record states: its extent table's (<see cref="StatesCount"/>), or the MAXIMUM for the fixed form,
     /// where every occurrence sits at its fixed-form position. Otherwise it is decomposed at <paramref name="count"/>,
     /// the count the READ / RETURN supplies (clamped to the table's bounds; the maximum by default).</para></summary>
@@ -280,7 +280,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// holds, so that <see cref="Decompose"/> ignored its <c>count</c>? Always, unless the table's elements are
     /// variable-length groups: the record's length then says nothing, and only its own extent table (when it travelled
     /// and describes the record) or the fixed form of a file of fixed-length records states the count. When it does
-    /// not, the READ / RETURN decomposes the record again at the count data-name-1 gives (kb/Work PB2497;
+    /// not, the READ / RETURN decomposes the record again at the count data-name-1 gives (
     /// determination D-FRA (viii)).</summary>
     [GeneratedCodeCallable]
     public bool StatesCount(string record, RecordExtents? extents, bool fixedForm) =>
@@ -312,7 +312,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     }
 
     /// <summary>⛔ A FILE RECORD'S CONTIGUOUS IMAGE, DECOMPOSED — the READ / RETURN half of a variable-length
-    /// record (docs/CONFORMANCE.md §3 determination D-FRA; kb/Work PB981, PB1053). A WRITE sends the record "as
+    /// record (docs/CONFORMANCE.md §3 determination D-FRA). A WRITE sends the record "as
     /// though it were in fact contiguous with its neighbors" (ISO §2023:8.5.1.11.2) — the group's <c>CurrentImage()</c>
     /// — so the characters alone carry no marker of where a dynamic member ends. Two sources can say where:
     /// <list type="bullet">
@@ -340,7 +340,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// the right as necessary").</para>
     /// <para><c>_spaceUnit</c>[k] is the image characters of one position of component k's SPACE - one for an
     /// alphanumeric item (and every component when null), two for a national item, whose space is the national space the
-    /// fixed form pads it with (<see cref="NationalImage.SpacesFor"/>) and drops (<see cref="NationalImage.TrimTrailingSpaces"/>; kb/Work PB3441).</para></summary>
+    /// fixed form pads it with (<see cref="NationalImage.SpacesFor"/>) and drops (<see cref="NationalImage.TrimTrailingSpaces"/>).</para></summary>
     private CobolVarGroup Split(string record, IReadOnlyList<int>? recorded, bool fixedForm)
     {
         var dyn = new VarComponent[FixedAt.Length];

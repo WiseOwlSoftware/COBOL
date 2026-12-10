@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// be identical.</para>
 /// <para><b>One exclusive-or node.</b> The 2023 introduction gate (<c>LogicalOperatorGate</c>) recognizes the one
 /// <c>xorOperator</c> rule; a tier that wrote the XOR / EXCLUSIVE_OR tokens itself would be a connective the gate
-/// never sees (the partial-expression spine's XOR was exactly that, kb/Work PB1392). So no parser rule but
+/// never sees (a partial-expression spine that wrote XOR itself would be exactly that). So no parser rule but
 /// <c>xorOperator</c> — and <c>reservedGatedWord</c> (generated into CobolWords.g4 from cobol-words.json), where the
 /// words are user-defined below 2023 — may name the tokens.</para>
 /// </summary>

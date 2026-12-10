@@ -13,7 +13,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// ⛔ A GENERAL FORMAT IS NAMED AND CITED ONE WAY BY EVERY TABLE THAT SCREENS IT.
 /// <see cref="ClauseCardinalities.ByClauseContext"/>, <see cref="ClosedFormats.ByContext"/> and
 /// <see cref="ParagraphPeriods.ByContext"/> each reference a <see cref="GeneralFormat"/> rather than carry their own copy of its
-/// subclauses and subject; until PB6452 the copies disagreed (a repeated file description clause at <c>--std 85</c> cited
+/// subclauses and subject; two copies could disagree (a repeated file description clause at <c>--std 85</c> cited
 /// "ANSI X3.23-1985" while an unrecognized one cited <c>§1985:VII.3.2.2</c>). The type's private constructor keeps every
 /// format in <see cref="GeneralFormat.All"/>; these tests hold the tables to that list and to one format per key, and each
 /// format to the shape its messages need. The citations themselves are checked against the standards'

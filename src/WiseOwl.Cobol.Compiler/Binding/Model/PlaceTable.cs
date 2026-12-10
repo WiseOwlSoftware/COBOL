@@ -5,13 +5,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ <b>THE PLACES OF ONE SOURCE ELEMENT'S DATA, BUILT WHEN BINDING IS DONE</b> (DESIGN-architecture-review §8.3 (4),
-/// DESIGN-backend-abstraction §1.3 L6, kb/Work PB2375). A statement operand reaches the code generator as a
+/// DESIGN-backend-abstraction §1.3 L6). A statement operand reaches the code generator as a
 /// <see cref="Place"/> in the bound tree; the other places it needs are the ones named by an ITEM and no written
 /// subscript: a file's record area and its RELATIVE KEY, FILE STATUS and ASSIGN USING items, a linkage formal and the
-/// RETURNING item, an OCCURS DEPENDING item, the subject of an object property. Those used to be built by the emitters,
-/// at emit time, by asking the reference resolver (24 calls, so the backend input carried the binder). The binder now
-/// builds every one of them once, in the model layer (<see cref="PlaceBuilder"/>), in the pass that follows the last
-/// fact the builder reads (the storage-form pass), and the backend reads the finished <see cref="Place"/>.
+/// RETURNING item, an OCCURS DEPENDING item, the subject of an object property. The emitters do not build them at emit
+/// time by asking the reference resolver (the backend input would carry the binder). The binder builds every one of them once, in the
+/// model layer (<see cref="PlaceBuilder"/>), in the pass that follows the last fact the builder reads (the storage-form
+/// pass), and the backend reads the finished <see cref="Place"/>.
 /// <para>A <see cref="Place"/> exists for an item that is not a table element (§2023:8.4.2.3.3 SR5: a table element is
 /// referenced with a subscript, so by-item resolution has none to give) and whose declaration was not refused; every
 /// other item has an entry that says so, and <see cref="Of"/> returns null for it. An item the table never saw is a
@@ -55,7 +55,7 @@ internal sealed class PlaceTable
         subscripts.Count == 0 ? Of(item) : _builder.ResolveOccurrence(item, subscripts);
 
     /// <summary>The place a file's FILE STATUS clause names — the item with the subscripts the clause wrote on it
-    /// (<see cref="OccurrenceOf"/>; COBOL-2002, kb/Work PB5602) — or null when the file has no resolved FILE STATUS item.</summary>
+    /// (<see cref="OccurrenceOf"/>; COBOL-2002) — or null when the file has no resolved FILE STATUS item.</summary>
     public Place? FileStatusOf(FileModel file) =>
         file.FileStatusItem is { } item ? OccurrenceOf(item, file.FileStatusSubscripts) : null;
 

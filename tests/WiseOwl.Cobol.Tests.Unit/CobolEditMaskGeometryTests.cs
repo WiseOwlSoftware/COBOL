@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>The edited-mask (digits, scale) geometry — ISO §2023:13.18.40.3's P scaling against EVERY kind of
-/// digit position, not only the literal 9/Z/* (kb/Work PB155: `PIC $$$$PP` has no 9/Z/* at all, so its
+/// digit position, not only the literal 9/Z/* (`PIC $$$$PP` has no 9/Z/* at all, so its
 /// rightmost P run classified as LEADING and MaskScale answered +2 where the value is a multiple of 10^2,
 /// scale −2 — mis-shaping both the §2023:14.7.7 composite of operands and the §2023:13.18.63.3 VALUE window).
 /// <see cref="CobolEdit.MaskScale"/>/<see cref="CobolEdit.MaskCapacity"/> are the ONE canonical geometry
@@ -17,7 +17,7 @@ public class CobolEditMaskGeometryTests
     // trailing P anchored on 9/Z/* (the NC124A shape) — a multiple of 10^P, scale −P
     [InlineData("ZZZPP", -2)]
     [InlineData("99PP", -2)]
-    // trailing P anchored on a FLOATING string's digit positions (PB155 — no 9/Z/* at all)
+    // trailing P anchored on a FLOATING string's digit positions (no 9/Z/* at all)
     [InlineData("$$$$PP", -2)]
     [InlineData("++++PP", -2)]
     // trailing P with a trailing FIXED sign after it — the fixed insertion is NOT a digit position and

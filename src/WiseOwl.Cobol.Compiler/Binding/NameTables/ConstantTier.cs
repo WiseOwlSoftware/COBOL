@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 internal sealed class ConstantTier
 {
     /// <summary>The bound constants by name (§2023:13.10.4 GR1 substitution source): this element's OWN entries only. The
-    /// GLOBAL constants of the containing programs are <c>ConstantNames._inheritedConstants</c>, read after these (kb/Work
-    /// PB1009).</summary>
+    /// GLOBAL constants of the containing programs are <c>ConstantNames._inheritedConstants</c>, read after
+    /// these.</summary>
     internal Dictionary<CobolName, ConstantDef> Bound { get; } = [];
 
     /// <summary>The element's constant entries by name, in source order (a duplicated name, §2023:13.10.3 SR9, has

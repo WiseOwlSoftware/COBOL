@@ -14,13 +14,13 @@ using Core = CobolParserCore;
 internal enum SourceUnitKind { ProgramDefinition, ProgramPrototype, FunctionDefinition, FunctionPrototype }
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF A SOURCE UNIT'S SHAPE — ISO §2023:10.6.1 (kb/Work PB894 for the prototype kinds, PB1507 for the
-/// rest). The grammar parses every PROGRAM-ID / FUNCTION-ID unit with ONE superset rule (<c>programUnit</c> /
+/// ⛔ THE ONE SCREEN OF A SOURCE UNIT'S SHAPE — ISO §2023:10.6.1.
+/// The grammar parses every PROGRAM-ID / FUNCTION-ID unit with ONE superset rule (<c>programUnit</c> /
 /// <c>nestedProgram</c>: any division, <c>nestedProgram*</c>, an optional end marker of either keyword), because
 /// ANTLR cannot make the four formats differ by the kind of the paragraph that opens them. What the formats say is
-/// therefore read HERE, from <see cref="FormatOf"/>, for EVERY unit kind — until PB1507 only the two prototype kinds
-/// were asked, so a function nested in a program, a function without its end marker, <c>END FUNCTION</c> closing a
-/// program and a program that contains programs but owns no procedure division all compiled clean.
+/// therefore read HERE, from <see cref="FormatOf"/>, for EVERY unit kind — not only the two prototype kinds
+/// asked: otherwise a function nested in a program, a function without its end marker, <c>END FUNCTION</c> closing a
+/// program and a program that contains programs but owns no procedure division all compile clean.
 /// <para>The four formats differ in exactly the dimensions of <see cref="Format"/>: whether the unit can be a
 /// contained program-definition, whether it has the <c>[ procedure-division [ program-definition ] … ]</c> slot,
 /// which keyword closes it, and whether the end marker is bracketed. A fifth kind, or a fifth dimension, is one row
@@ -77,7 +77,7 @@ internal static class SourceUnitShape
         var format = FormatOf(kind);
 
         // The 1985 rule a program-definition arm rests on is the end program header's (§1985:X.2.5.4): GR2 says what the header
-        // ends, GR1 where it is required (kb/Work PB4950).
+        // ends, GR1 where it is required.
         void Refuse(ParserRuleContext at, string requirement, string rule1985 = "§1985:X.2.5.4 GR2")
         {
             using var _ = edition.At(at);

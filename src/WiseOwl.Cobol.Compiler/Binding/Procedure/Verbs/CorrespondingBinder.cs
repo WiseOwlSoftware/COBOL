@@ -74,8 +74,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         if (sending is null || receiving is null)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"{verbName} CORRESPONDING: its general format prints exactly two group "
                 + "operands, the sending group and the receiving group");
-        // ⛔ WHEN THE GROUP OPERANDS ARE IDENTIFIED IS AN EDITION RULE, AND A VERB RULE BELOW 2002 (kb/Work PB5185, PB5814,
-        // PB5767). §1985:VI.6.19.4 GR1 makes MOVE CORRESPONDING "the same as if the user had referred to each pair of
+        // ⛔ WHEN THE GROUP OPERANDS ARE IDENTIFIED IS AN EDITION RULE, AND A VERB RULE BELOW 2002.
+        // §1985:VI.6.19.4 GR1 makes MOVE CORRESPONDING "the same as if the user had referred to each pair of
         // corresponding identifiers in separate MOVE statements", and GR2 evaluates "Any length evaluation or subscripting
         // associated with identifier-2 ... immediately before the data is moved to the respective data item", so at 85 each MOVE
         // pair identifies the groups afresh. ADD and SUBTRACT CORRESPONDING state no exception, so the general sentence of
@@ -85,32 +85,32 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
         var identificationMark = host.Window.Mark;
         if (host.Expr.ResolveSending(sending) is var srcR && srcR.Place is not { } src)
-            return srcR.Refusal(ctx.Edition);   // kb/Work PB1030
+            return srcR.Refusal(ctx.Edition);
         if (host.Expr.ResolveReceiving(receiving) is not { } dst)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME
-        // (kb/Work PB236, row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall
+        // (row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall
         // specify group data items and shall not be reference-modified" — and ADD §2023:14.9.2.3 SR6 / SUBTRACT
         // §2023:14.9.44.3 SR6 — "Identifier-4 and identifier-5 shall be alphanumeric group items, national group
         // items, variable-length groups, or strongly-typed group items and shall not be described with
-        // level-number 66". The predicate and the citation were already right here; the STAGE was not: the old
-        // BoundUnsupported made `ADD CORR ELEM TO GRP` compile clean and throw NotImplementedCobolFeatureException
-        // only if the statement was reached, where ISO §2023:4.2.2 ¶2 requires a compile-time mechanism.
-        // ⛔ AND THE LEVEL-66 CLAIM THAT USED TO STAND HERE WAS FALSE. This comment said a RENAMES entry
-        // "already failed the resolves above"; it does not. DataBinder.BindRenames builds it with Pic null and
-        // no Children into `_lastRoot.Renames66`, so DataItem.IsGroup is false for it and it landed in the
-        // elementary-operand arm — rejected for a reason the rule does not give. SR6 excludes it BY NAME, and
-        // StatementValidation now says so. MOVE's SR12 names no level number, and a THROUGH alias IS an
+        // level-number 66". The refusal is a compile-time diagnostic, as ISO §2023:4.2.2 ¶2 requires a compile-time
+        // mechanism: a BoundUnsupported would let `ADD CORR ELEM TO GRP` compile clean and throw
+        // NotImplementedCobolFeatureException only if the statement was reached.
+        // ⛔ A LEVEL-66 ENTRY IS NOT A GROUP HERE. A RENAMES entry does not "already fail the resolves above":
+        // DataBinder.BindRenames builds it with Pic null and
+        // no Children into `_lastRoot.Renames66`, so DataItem.IsGroup is false for it and it lands in the
+        // elementary-operand arm — which would reject it for a reason the rule does not give. SR6 excludes it BY NAME, and
+        // StatementValidation says so. MOVE's SR12 names no level number, and a THROUGH alias IS an
         // alphanumeric group item (§2023:13.18.45.4 GR2), so it is admitted there and its members are
         // the elementary items GR2 says it includes (CorrMembers).
-        // ⛔ AND SR12's SECOND HALF IS NOW CHECKED INSTEAD OF ASSUMED. What stood here claimed
-        // SR12's "not reference-modified" half "DOES hold structurally: reference modification resolves only over
-        // elementary character items, never a group" — false. A group item IS reference-modifiable and has its own
-        // golden (conformance-suite/cases/8.4.3.3-Reference-modification/pb70_group_reference_modification.cob). Nothing checked the prohibition;
-        // the shape was refused only by an accident of CorrOperand.Create's default arm, under a storage-shape
-        // message naming neither the rule nor reference modification — and once that factory switched on
-        // Place.Undecorated the accident stopped refusing it at all, so `MOVE CORRESPONDING
-        // G1(1:3) TO G2` moved the WHOLE group with the modifier silently discarded. The screen below reads the
+        // ⛔ SR12's SECOND HALF IS CHECKED, NOT ASSUMED. Its "not reference-modified" half does not hold
+        // structurally: reference modification does not resolve only over
+        // elementary character items — a group item IS reference-modifiable and has its own
+        // golden (conformance-suite/cases/8.4.3.3-Reference-modification/pb70_group_reference_modification.cob). Unchecked,
+        // the shape would be refused only by an accident of CorrOperand.Create's default arm, under a storage-shape
+        // message naming neither the rule nor reference modification — and, since that factory switches on
+        // Place.Undecorated, not refused at all, so `MOVE CORRESPONDING
+        // G1(1:3) TO G2` would move the WHOLE group with the modifier silently discarded. The screen below reads the
         // PLACE, decorations intact, which is the only level at which a reference modifier is visible.
         // Both operands are screened before the verdict — a statement with two bad operands reports two
         // diagnostics, not the first one only (a short-circuit here would hide the second).
@@ -120,7 +120,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
 
         // A per-pair MOVE re-runs the identification steps the two group operands registered while they resolved (a subscript
         // the direct walk cannot read, here a data-name in a redefined record, becomes a statement pre-op that stores a
-        // temporary, kb/Work PB5767): they are taken off the statement's queue, so they do not run once before the first pair,
+        // temporary): they are taken off the statement's queue, so they do not run once before the first pair,
         // and run again before EACH pair (BoundCorresponding.PairIdentification).
         IReadOnlyList<BoundStatement> pairIdentification = (perPair ? host.Window.TakeOperandSteps(identificationMark) : null) ?? [];
         int id = _corrCounter++;
@@ -241,7 +241,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// §2023:13.18.45.4 GR2, "data-name-1 defines an alphanumeric group item that includes all elementary items
     /// starting with data-name-2 … and concluding with data-name-3" — they are those ELEMENTARY items
     /// (<see cref="RenamesInfo.IncludedElementaryItems"/>).
-    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORRFILLER, kb/Work PB229): A FILLER GROUP IS WALKED THROUGH,
+    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORRFILLER): A FILLER GROUP IS WALKED THROUGH,
     /// NOT CUT OFF. §2023:14.7.6 GR1 asks of the two data items themselves that they "are not implicitly or explicitly
     /// described with the keyword FILLER and have the same data-name and the same qualifiers, if any, up to, but not
     /// including, D1 and D2", and §2023:8.4.2.2.1 defines the qualifiers as "superordinate names from the hierarchy to
@@ -249,11 +249,11 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// shall a FILLER item be referred to explicitly"), so an item under it has exactly the qualifiers it would have
     /// beside it, and corresponds with a namesake standing there on the other side. Rule 5 is where the standard
     /// names the intermediate groups whose subordinates are excluded — "when the group item contains an OCCURS or
-    /// REDEFINES clause" — and a FILLER group carrying one of those is cut off by it, like any other. What stood here
-    /// excluded every FILLER group's whole subtree on "the legacy/NIST-proven reading", an oracle and not the rule;
-    /// measured, <c>ADD CORRESPONDING</c> silently skipped such an item. The rule-6 universe
-    /// (<see cref="NamesakeCounts"/>) already stood FILLER subordinates at this level, so the two now agree.</para>
-    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORR66, kb/Work PB966): §2023:14.7.6 GR1 compares "the same
+    /// REDEFINES clause" — and a FILLER group carrying one of those is cut off by it, like any other. Excluding
+    /// every FILLER group's whole subtree on "the legacy/NIST-proven reading" would follow an oracle and not the rule;
+    /// <c>ADD CORRESPONDING</c> would silently skip such an item. The rule-6 universe
+    /// (<see cref="NamesakeCounts"/>) stands FILLER subordinates at this level, so the two agree.</para>
+    /// <para>⚠ DETERMINATION (docs/CONFORMANCE.md §3 D-CORR66): §2023:14.7.6 GR1 compares "the same
     /// qualifiers, if any, up to, but not including, D1 and D2", and an alias is in no included item's
     /// qualifier chain — the items are subordinate to the renamed RECORD, not to the alias. Read with GR2's own
     /// wording, the alias includes elementary items and no groups, so each included item stands directly in D1
@@ -303,7 +303,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     private static bool RuleFiveExcludesSubordinates(DataItem group) =>
         group.IsTable || group.RedefinesTargetName is not null;
 
-    /// <summary>⛔ THE RULE-6 UNIVERSE (§2023:14.7.6 GR6, kb/Work PB1111): how many data items answer to each name
+    /// <summary>⛔ THE RULE-6 UNIVERSE (§2023:14.7.6 GR6): how many data items answer to each name
     /// AT THIS QUALIFICATION LEVEL of one CORRESPONDING operand — every subordinate item named so, ELIGIBLE OR NOT
     /// (an OCCURS or REDEFINES entry, a level-66 alias), because "DU OF G1" identifies each of them. A nameless
     /// group (FILLER) contributes no qualifier, so its subordinates stand at THIS level too and are counted; a
@@ -353,12 +353,12 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// this leg absent, <c>MOVE CORRESPONDING</c> over two <c>TYPE PT</c> groups would have silently copied a
     /// pointer. <see cref="ItemCategory.IsIndexMessageTagObjectOrPointer"/> is §2023:13.16.3 SR24e's and
     /// §2023:13.18.60.3 SR11's population too — one class test, three rules.</para>
-    /// <para>⛔ AND "IS IT A DATA ITEM AT ALL" IS SCREENED HERE, not inside the rule-2 filter where it used to
-    /// sit. A PICTURE-less entry with no subordinates is neither elementary (§2023:8.5.1.3.1 — "The most basic
+    /// <para>⛔ AND "IS IT A DATA ITEM AT ALL" IS SCREENED HERE, not inside the rule-2 filter.
+    /// A PICTURE-less entry with no subordinates is neither elementary (§2023:8.5.1.3.1 — "The most basic
     /// subdivisions of a record, that is, those not further subdivided, are called elementary items") nor a group item — an
     /// error-recovery artifact (a refused MESSAGE-TAG or staged FUNCTION-POINTER entry, a picture-less
     /// <c>USAGE NATIONAL</c> awaiting COBOL0881) — and §2023:14.7.6 speaks only of "a data item in D1". Keeping it
-    /// in a MOVE-validity filter made the exclusion invisible to ADD and SUBTRACT CORRESPONDING, which reached
+    /// in a MOVE-validity filter would make the exclusion invisible to ADD and SUBTRACT CORRESPONDING, which would reach
     /// it only through rule 3's numeric test by luck of ordering.</para></summary>
     private static bool CorrEligible(DataItem item) =>
         item.CobolName is not null
@@ -392,7 +392,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// no row in <c>docs/VERSION_CHANGE_REFERENCE.md</c>, while the direct MOVE through this same table admits
     /// it at every edition. Two answers to one question is the defect; if the edition axis is real it belongs in
     /// <see cref="MoveTable16"/>, where BOTH askers would get it, behind a sourced VCR row.</para>
-    /// <para>⛔ AND IT ASKS THE WHOLE QUESTION, NOT ONLY TABLE 16 (kb/Work PB391, second half). Rule 2 says
+    /// <para>⛔ AND IT ASKS THE WHOLE QUESTION, NOT ONLY TABLE 16. Rule 2 says
     /// "the rules for the MOVE statement", and §2023:14.9.25.3 SR10 — the rule that routes to Table 16 — governs only
     /// <i>"all other cases not described in Syntax rules 8 and 9"</i>. Asking <see cref="MoveValidity.Table16Refusal"/>
     /// alone therefore skipped SR8 (a <c>BINARY-CHAR</c>/<c>-SHORT</c>/<c>-LONG</c>/<c>-DOUBLE</c> sender needs a
@@ -437,8 +437,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         /// <summary>The operand over a resolved group place, or <see langword="null"/> for a storage shape no CORRESPONDING
         /// pair can be reached in (the caller fails loud — a genuine DEFERRAL: this factory is about storage forms a pair
         /// item can be reached in). A <see cref="RefModPlace"/> operand never arrives, because §2023:14.9.25.3 SR12's second
-        /// half REFUSES it at bind in the syntax-rule catalog — not, as the claim here used to read, because
-        /// a group "cannot" be reference-modified. It can, and this switch's <see cref="Place.Undecorated"/> would have let
+        /// half REFUSES it at bind in the syntax-rule catalog — not because
+        /// a group "cannot" be reference-modified. It can, and this switch's <see cref="Place.Undecorated"/> would let
         /// it straight through.
         /// <para>⛔ THE SWITCH IS OVER THE STORAGE FORM, SO IT ASKS <see cref="Place.Undecorated"/>. An
         /// occurs-depending group operand resolves to an <c>OdoGroupPlace</c> WRAPPING the member place, and a decoration

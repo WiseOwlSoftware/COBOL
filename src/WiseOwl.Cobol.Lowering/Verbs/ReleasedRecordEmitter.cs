@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// Emits the released record of a WRITE (ISO §2023:14.9.51.4 GR4), REWRITE (§2023:14.9.35.4 GR6) or RELEASE
 /// (§2023:14.9.32.4 GR3): the image the statement sends, and the store that makes it also available in the SAME RECORD AREA
-/// the file shares. One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2326).
+/// the file shares. One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io)
 {
@@ -38,7 +38,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
             ? area
             : RecordAreaImage.SendImage(record);
 
-    /// <summary>⛔ THE IMAGE OF THE WHOLE RECORD AREA (kb/Work PB5217) - what a WRITE or REWRITE sends for the bytes past a
+    /// <summary>⛔ THE IMAGE OF THE WHOLE RECORD AREA - what a WRITE or REWRITE sends for the bytes past a
     /// shorter record-name-1 (<see cref="SentRecordImage"/>) and what a keyed READ, DELETE or START reads its key out of. The
     /// area is the storage every level-1 entry of the file implicitly redefines (§2023:13.18.33.4 GR3), so it is read at its
     /// full width (<see cref="AreaUse.Whole"/>), never through its widest record's OCCURS DEPENDING view: that
@@ -49,8 +49,8 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
         places.RecordArea(file) is { } area ? RecordAreaImage.SendImage(area, AreaUse.Whole) : null;
 
     /// <summary>⛔ DOES THE RECORD A STATEMENT JUST RELEASED HAVE ANYWHERE TO BE "ALSO AVAILABLE"? (§2023:14.9.51.4 GR4
-    /// for WRITE, §2023:14.9.35.4 GR6 for REWRITE, §2023:14.9.32.4 GR3 for RELEASE — one rule, three statements; kb/Work
-    /// PB1195.) The rule is the SAME RECORD AREA clause's: <i>"The logical record is also available as a record of
+    /// for WRITE, §2023:14.9.35.4 GR6 for REWRITE, §2023:14.9.32.4 GR3 for RELEASE — one rule, three statements.)
+    /// The rule is the SAME RECORD AREA clause's: <i>"The logical record is also available as a record of
     /// other file-names referenced in the same SAME RECORD AREA clause ... as well as the file associated with
     /// record-name-1"</i>. Character-window records share one backing, so among them it holds for free; it needs
     /// an emitted store exactly where an OUT-OF-LINE record (D-FRA, <see cref="RecordLayout.IsOutOfLineRecord"/>) is on

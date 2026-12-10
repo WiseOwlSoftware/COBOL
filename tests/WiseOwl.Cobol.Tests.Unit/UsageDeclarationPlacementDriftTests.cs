@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The §2023:13.18.60.3 declaration-placement screen's SHAPE, held against drift.
 ///
-/// <para><b>Why this test exists, and why it is the non-negotiable half of PB183.</b> The screen rejects source.
+/// <para><b>Why this test exists, and why it is the non-negotiable half of the placement screen.</b> The screen rejects source.
 /// Its failure mode is therefore NOT a missing diagnostic — it is a compiler that refuses a legal program, and
 /// the specific way that happens here is written into the standard: <b>SR14 names FIVE usage phrases and the
 /// NEIGHBOURING SR4 names SIX</b>. The difference is INDEX. "The two lists should obviously be the same" is a
@@ -71,7 +71,7 @@ public sealed class UsageDeclarationPlacementDriftTests
         ["Bit"] = null,
         ["Pointer"] = "POINTER",
         ["ProgramPointer"] = "PROGRAM-POINTER",
-        // FUNCTION-POINTER has a bound model (kb/Work PB452/PB817: PicInfo.FunctionPointerItem), so BOTH the
+        // FUNCTION-POINTER has a bound model (PicInfo.FunctionPointerItem), so BOTH the
         // written clause and the resolved profile name it.
         ["FunctionPointer"] = "FUNCTION-POINTER",
         ["FloatShort"] = null,
@@ -86,9 +86,9 @@ public sealed class UsageDeclarationPlacementDriftTests
         ["BinaryShort"] = null,
         ["BinaryLong"] = null,
         ["BinaryDouble"] = null,
-        // The member landed with kb/Work PB487 and this row is the verdict the missing one was holding open.
+        // The member exists and this row is its verdict.
         // SR14 names MESSAGE-TAG FIRST in its five-phrase list, so the phrase arm carries it. The usage binds
-        // since kb/Work PB4740 (its PicInfo is the MessageTag category), so the class arm sees it as well, and
+        // (its PicInfo is the MessageTag category), so the class arm sees it as well, and
         // SR21 ("If the MESSAGE-TAG phrase is specified, no other usage phrase shall be specified in the same
         // data description entry") is enforced as COBOL2158 (MessageTagUsageExclusive).
         ["MessageTag"] = "MESSAGE-TAG",
@@ -134,7 +134,7 @@ public sealed class UsageDeclarationPlacementDriftTests
     /// <summary>⛔ SR14's SUBJECT IS A USAGE PHRASE, READ FROM THE WRITTEN CLAUSE OR THE RESOLVED PROFILE'S USAGE
     /// — never the resolved CATEGORY. The REDEFINES screen of §2023:13.18.44.3 SR12/SR14 names
     /// CLASSES ("class object, message-tag, or pointer") and asks <c>PointerObjectClass</c>; the placement screen
-    /// names the five PHRASES that produce those classes and asks <c>Sr14PhraseOf</c>. On every profile the two agree (message-tag included since kb/Work PB4740, when the usage gained a class).
+    /// names the five PHRASES that produce those classes and asks <c>Sr14PhraseOf</c>. On every profile the two agree (message-tag included: its usage has a class).
     /// A written clause on an item with no profile at all is seen by the phrase reader alone.</summary>
     [Fact]
     public void Sr14PhraseReaderAgreesWithTheClassPredicate()
@@ -208,12 +208,12 @@ public sealed class UsageDeclarationPlacementDriftTests
         ["UsageDeclarationPlacement"] = "SR14 arm A: a group's own written USAGE",
     };
 
-    /// <summary>⛔ EVERY WRITTEN-ENTRY SCREEN IS ASKED OF THE TYPE ENTRY TOO, IN THE SAME ORDER (kb/Work PB3129 and
-    /// its review finding R1-1). <c>ConformanceForest</c> prunes every entry that carries a TYPE clause together with
+    /// <summary>⛔ EVERY WRITTEN-ENTRY SCREEN IS ASKED OF THE TYPE ENTRY TOO, IN THE SAME ORDER.
+    /// <c>ConformanceForest</c> prunes every entry that carries a TYPE clause together with
     /// its clones, so a rule the first loop asks of an entry's COMPOSED shape (§2023:13.18.57.4 GR1: "as though the data
     /// description identified by type-name-1 had been coded in place of the TYPE clause") is blind to the TYPE
-    /// spelling unless the composed-entry loop asks it too. That blind spot was closed one rule at a time (PB1212:
-    /// EXTERNAL and BASED; PB3129: SR14) and the review found SR4 and §2023:13.18.5.3 SR2 still open: so the list is
+    /// spelling unless the composed-entry loop asks it too. That blind spot closes one rule at a time:
+    /// EXTERNAL and BASED, SR14, SR4 and §2023:13.18.5.3 SR2 each need it, so the list is
     /// read from the source here, and a new first-loop screen fails this test until the second loop asks it or
     /// <see cref="WrittenOnlyArms"/> records why it need not.</summary>
     [Fact]

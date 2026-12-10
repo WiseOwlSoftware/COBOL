@@ -6,8 +6,7 @@ using Antlr4.Runtime.Tree;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE STATEMENTS THE RECOVERY LEFT BEFORE THEIR END, AND WHAT IS STILL DUE TO EACH (kb/Work PB6453, PB6455,
-/// PB6457; the bookkeeping of kb/Work PB4382, PB4436, PB4437, PB4438, PB4447, PB4449). The error strategy owns one per parse
+/// <summary>⛔ THE STATEMENTS THE RECOVERY LEFT BEFORE THEIR END, AND WHAT IS STILL DUE TO EACH. The error strategy owns one per parse
 /// (<see cref="CobolErrorStrategy"/>): it records each statement whose rule a recovery returned from, or a report carried
 /// into a construct the prediction closed early, and asks, at a report and at each synchronization point, whether the token
 /// is such a statement's own terminator or next phrase (ISO §2023:14.5.3.2 GR1, §2023:14.5.3.3 GR4), so the one fault stays
@@ -31,7 +30,7 @@ internal sealed class RecoveryLedger
     public void NotePhrase(RuleContext statement, int phraseAt)
         => _left.Find(l => ReferenceEquals(l.Statement, statement))?.Phrases.Add(phraseAt);
 
-    /// <summary>⛔ THE TERMINATOR OF A STATEMENT THE RECOVERY LEFT IS THAT STATEMENT'S OWN (kb/Work PB4382, PB4299 R10).
+    /// <summary>⛔ THE TERMINATOR OF A STATEMENT THE RECOVERY LEFT IS THAT STATEMENT'S OWN.
     /// A fault caught by the rule of a statement that an explicit scope terminator closes (ISO §2023:14.5.3.2: "The scope of
     /// a statement may be explicitly terminated by using its associated scope terminator as specified in Table 12")
     /// ends that rule: ANTLR's generated rule reports, recovers and returns. <c>IF W-N = 1 ELSE DISPLAY W-A END-IF.</c>
@@ -59,7 +58,7 @@ internal sealed class RecoveryLedger
     }
 
     /// <summary>⛔ THE TERMINATOR OF A LEFT STATEMENT IS ITS OWN WHERE AN OLDER OPEN STATEMENT'S OPTIONAL TERMINATOR WOULD
-    /// MATCH IT (kb/Work PB4447; ISO §2023:14.5.3.2 GR1). <c>IF A EVALUATE W WHEN 1 IF B ELSE DISPLAY X END-IF DISPLAY "Y"
+    /// MATCH IT (ISO §2023:14.5.3.2 GR1). <c>IF A EVALUATE W WHEN 1 IF B ELSE DISPLAY X END-IF DISPLAY "Y"
     /// END-EVALUATE END-IF.</c>: the inner IF has no statement-1 and is left by the recovery, the WHEN group's block ends
     /// at the END-IF it cannot take, the EVALUATE (whose END-EVALUATE is optional) returns, and the outer IF's optional
     /// END-IF matches the left IF's END-IF without any failure, so no recovery sees it: the EVALUATE was closed early with
@@ -87,8 +86,7 @@ internal sealed class RecoveryLedger
         return true;
     }
 
-    /// <summary>⛔ THE NEXT PHRASE OF A CONTAINING STATEMENT ENDS THE LEFT STATEMENTS INSIDE IT (kb/Work PB4447 review R1-1;
-    /// ISO §2023:14.5.3.3 GR4b). A conditional statement contained within another is implicitly terminated by "the next phrase
+    /// <summary>⛔ THE NEXT PHRASE OF A CONTAINING STATEMENT ENDS THE LEFT STATEMENTS INSIDE IT (ISO §2023:14.5.3.3 GR4b). A conditional statement contained within another is implicitly terminated by "the next phrase
     /// of any containing statement", and "any phrase encountered is the next phrase of the most-recently preceding
     /// unterminated statement with which that phrase may be syntactically associated". <c>IF A IF B ELSE DISPLAY X ELSE
     /// DISPLAY Y END-IF END-IF.</c>: the inner IF is left at its first ELSE (its statement-1 is missing), has taken the one
@@ -154,7 +152,7 @@ internal sealed class RecoveryLedger
     }
 
     /// <summary>⛔ A PHRASE WORD OF A STATEMENT THE RECOVERY LEFT CONTINUES THAT STATEMENT, WHILE THE STATEMENT'S FORMAT PERMITS
-    /// ANOTHER OCCURRENCE OF THE PHRASE (kb/Work PB4436 review R1-1, PB4449). <c>IF A DISPLAY "Q" IF B END-IF ELSE DISPLAY "Z"
+    /// ANOTHER OCCURRENCE OF THE PHRASE. <c>IF A DISPLAY "Q" IF B END-IF ELSE DISPLAY "Z"
     /// END-IF.</c>: the first IF's block cannot take the second IF, whose statement-1 is missing, so the prediction ended the
     /// first IF before it, and the ELSE (the next WHEN or the WHEN OTHER of an EVALUATE or a SEARCH, the NOT phrase of a
     /// statement with paired conditional phrases) meets no open statement that takes it. The statement is left by the
@@ -208,7 +206,7 @@ internal sealed class RecoveryLedger
     /// <summary>The newest statement the recovery left (<see cref="_left"/>) that is still due something and
     /// which <paramref name="takes"/> (the token at <paramref name="token"/> is its terminator or its next phrase), returned
     /// in <paramref name="taker"/>; removed from the records when <paramref name="consume"/> (its terminator is met). A
-    /// record is no longer due where a separator period stands
+    /// record is not due where a separator period stands
     /// between (§2023:14.5.3.3 GR1, its item c), where the statement ended in its own terminator after all, or where the statement
     /// enclosing it ended (§2023:14.5.3.2 GR2).</summary>
     private bool TakenByALeftStatement(Parser recognizer, IToken token, Func<LeftStatement, bool> takes, bool consume,
@@ -282,8 +280,8 @@ internal sealed class RecoveryLedger
         _left.Add(new(rule, start, statement, enclosing));
     }
 
-    /// <summary>⛔ A STATEMENT WHOSE BLOCK THE PREDICTION ENDED BEFORE THE MALFORMED ONE IS LEFT TOO (kb/Work PB4382,
-    /// review R2-1). <c>IF A IF B END-IF END-IF.</c>: the outer IF's block cannot take the inner IF, whose statement-1 is
+    /// <summary>⛔ A STATEMENT WHOSE BLOCK THE PREDICTION ENDED BEFORE THE MALFORMED ONE IS LEFT TOO.
+    /// <c>IF A IF B END-IF END-IF.</c>: the outer IF's block cannot take the inner IF, whose statement-1 is
     /// missing, so the prediction ends the outer IF before it and the inner IF is the sentence's next statement; the
     /// outer IF is as much left before its end (its END-IF is still written) as the one the recovery returns from. A
     /// statement of a list that stands before <paramref name="faulted"/>'s statement, ends in an imperative block and

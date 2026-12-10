@@ -54,7 +54,7 @@ public readonly record struct CommunicationReceipt([property: GeneratedCodeCalla
 
 /// <summary>
 /// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY AT RUN TIME (§2002:A.2; COBOL-85's communication module;
-/// docs/rearchitecture/DESIGN-communication-facility.md; kb/Work PB4677). The compiled program hands over the CD's area as its
+/// docs/rearchitecture/DESIGN-communication-facility.md). The compiled program hands over the CD's area as its
 /// image and stores back the image each call returns: "The message control system (MCS) always references the record according
 /// to the data description defined in" A.1.2.3 GR2, GR16 and GR24, so the positions are <see cref="CommunicationArea"/>'s, and a
 /// user's redefinitions of the area never reach this class. The run unit's side of the dialogue (the portion of a message it
@@ -96,7 +96,7 @@ public static class MessageControl
         Session.Receive(cd, format, area, segment, into, noDataPhrase);
 
     /// <summary>The area of a CD with the INITIAL clause before the first procedure division statement (A.1.2.3 GR6, GR28). Only the program that establishes the run unit
-    /// can have been scheduled by the MCS; a CALLed program's INITIAL CD is initialized to spaces "in all other cases" (§1985:XIV.2.2.4 GR28; kb/Work PB5282).</summary>
+    /// can have been scheduled by the MCS; a CALLed program's INITIAL CD is initialized to spaces "in all other cases" (§1985:XIV.2.2.4 GR28).</summary>
     [GeneratedCodeCallable]
     public static string InitialArea(CdActivation cd, CommunicationFormat format, string area) =>
         Session.InitialArea(cd, format, area, scheduledProgram: RunUnit.Current.Modules.RunningIsMain);

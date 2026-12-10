@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The implicit PUSH ALL / POP ALL of ISO/IEC 1989:2023 §2023:14.9.28.4 GR14 as ordinary directive-stack ops (kb/Work
-/// PB1004, PB1066): "An implicit PUSH ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1.
+/// The implicit PUSH ALL / POP ALL of ISO/IEC 1989:2023 §2023:14.9.28.4 GR14 as ordinary directive-stack ops:
+/// "An implicit PUSH ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1.
 /// Immediately preceding the END PERFORM phrase, there is an implicit POP ALL …".
 ///
 /// <para>⛔ ONE MECHANISM. The two ops go through the SAME <see cref="DirectiveStateStack"/> as a written
@@ -21,8 +21,8 @@ using Core = CobolParserCore;
 /// (<see cref="ConditionalCompilationProcessor"/>'s implicit-op program, keyed to its state encounters by
 /// <see cref="ConditionalCompilationResult.KeyImplicitOps"/>). Only the parse tree can place the ops, so the front end
 /// collects them after the parse and — when a DEFINE, FLAG or SOURCE FORMAT written inside a bracket would change what
-/// a later directive or line sees — re-runs the stages that hold the state with them (kb/Work PB1066;
-/// <c>Frontend.Parse</c>). The "TURN OFF ALL" half of the same sentence is the binder's
+/// a later directive or line sees — re-runs the stages that hold the state with them
+/// (<c>Frontend.Parse</c>). The "TURN OFF ALL" half of the same sentence is the binder's
 /// <c>TurnState.WithAllDisabledFrom</c>.</para>
 ///
 /// <para>Placement, in the resultant-line frame every directive event uses: the PUSH at the LAST line of

@@ -5,13 +5,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// A CALL whose receiver is an object PROPERTY (RETURNING or BY REFERENCE, kb/Work PB2078) runs the property's SET at the
+/// A CALL whose receiver is an object PROPERTY (RETURNING or BY REFERENCE) runs the property's SET at the
 /// return, and that SET is NOT part of the activation. ISO §2023:14.9.4.4 GR3h: "If the program was not successfully called
 /// and an exception condition was set to exist" selects the ON EXCEPTION phrase; 3) i): "If the program was successfully
 /// called, after control is returned from the called program the ON EXCEPTION phrase, if specified, is ignored." The
-/// emitted SET used to run inside the activation's try, so a condition the SET method raised (here its own CALL of a
-/// program that is not in the run unit) took the OUTER ON EXCEPTION phrase and the run continued, although the outer
-/// program was successfully called (train 1039b review). The abnormal arm is observable only as the exit code, the
+/// emitted SET does not run inside the activation's try: a condition the SET method raises (here its own CALL of a
+/// program that is not in the run unit) would otherwise take the OUTER ON EXCEPTION phrase and the run would continue, although the outer
+/// program was successfully called. The abnormal arm is observable only as the exit code, the
 /// stderr surface and the stdout that stops, so it is asserted here rather than as a corpus golden.
 /// </summary>
 public sealed class CallPropertyReceiverPartitionTests

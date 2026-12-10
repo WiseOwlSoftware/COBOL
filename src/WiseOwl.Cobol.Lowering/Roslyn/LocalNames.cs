@@ -14,7 +14,7 @@ internal sealed record CSharpLocal(string Name) : MethodLocal
 }
 
 /// <summary>
-/// ⛔ THE ONE SPELLING OF A METHOD LOCAL IN THE GENERATED C# (kb/Work PB4321; DESIGN-backend-abstraction.md §1.3 L8). The
+/// ⛔ THE ONE SPELLING OF A METHOD LOCAL IN THE GENERATED C# (DESIGN-backend-abstraction.md §1.3 L8). The
 /// neutral tree names a local by its identity (<see cref="MethodLocal"/>); this is where the Roslyn backend turns that
 /// identity into a C# identifier, so the declaration and every read of one local spell it alike. Every name is in the
 /// <c>__</c> space no COBOL word can reach (§2023:8.3.2.1: a hyphen or underscore is never the first character of a
@@ -33,7 +33,7 @@ internal static class LocalNames
         MethodDataLocal d => d.Root.ClrName,
         MethodRedefinesBackingLocal b => b.Class.BackingClrName,
         // MethodLocal is open by design: a backend derives its own kind (CSharpLocal here), and a closed root in compiler.model
-        // would name that codegen subtype, a layer the model may not depend on (kb/Work PB6169; ArchitectureEdgesDriftTests).
+        // would name that codegen subtype, a layer the model may not depend on (ArchitectureEdgesDriftTests).
         _ => throw new System.InvalidOperationException($"LocalNames has no arm for {local.GetType().Name}"),
     };
 

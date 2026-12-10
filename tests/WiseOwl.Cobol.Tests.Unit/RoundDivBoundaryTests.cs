@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE ONE ROUNDING KERNEL IS EXACT OVER EVERY DIVISOR ITS CALLERS PASS.
 /// <para><c>CobolNum.RoundDiv</c> decides the three NEAREST-* modes (§2023:14.7.4.3 GR4/GR5/GR6: "rounded to the nearest
-/// value that can be represented", a tie being two values equally near) from the remainder. It used to compare
-/// <c>2·|rem|</c> with the divisor, and on the <see cref="Int128"/> lane the doubling wraps NEGATIVE once
+/// value that can be represented", a tie being two values equally near) from the remainder. Comparing
+/// <c>2·|rem|</c> with the divisor is wrong on the <see cref="Int128"/> lane: the doubling wraps NEGATIVE once
 /// <c>|rem|</c> passes 2^126 (about 8.5e37): <c>COMPUTE Q ROUNDED = (A * B) / (C * D)</c> over four
-/// <c>PIC 9(19)</c> items, 9.025e37 ÷ 9.409e37 = 0.959, stored 0 with no size error. The kernel now compares
+/// <c>PIC 9(19)</c> items, 9.025e37 ÷ 9.409e37 = 0.959, stored 0 with no size error. The kernel compares
 /// <c>|rem|</c> with its complement <c>divisor − |rem|</c>, which cannot overflow on any carrier. The
 /// <see cref="UInt128"/> lane wraps at 2^127 in the same way and the <see cref="BigInteger"/> lane never does, so
 /// the rows run all three carriers over the same shapes: the answer is the carrier-independent exact one.</para>
@@ -113,9 +113,9 @@ public sealed class RoundDivBoundaryTests
                 }
     }
 
-    /// <summary>The sibling in the same chain (kb/Work PB2640's sweep, the PB2641 family): <c>Int128.MinValue</c> (-2^127,
+    /// <summary>A sibling case: <c>Int128.MinValue</c> (-2^127,
     /// a legal signed 16-byte COMP-5 value) has no signed negation, so <c>Divide</c>'s "make the divisor positive" step
-    /// left <c>Min ÷ -3</c> NEGATIVE and <c>Min ÷ -1</c> silently <c>Min</c>, and a divisor of exactly <c>Min</c> reached
+    /// would leave <c>Min ÷ -3</c> NEGATIVE and <c>Min ÷ -1</c> silently <c>Min</c>, and a divisor of exactly <c>Min</c> would reach
     /// <c>RoundDiv</c> negative. The quotient is formed on the magnitudes and signed afterwards.</summary>
     [Fact]
     public void TheSignedMinimum_AsDividendOrDivisor_DividesOnItsMagnitude()
@@ -149,7 +149,7 @@ public sealed class RoundDivBoundaryTests
     public void TheWideAlignment_AcceptsADivisorOfTheSignedMinimum()
     {
         // exp = 1 and a = Min: the dividend scales into the 256-bit numerator (QuotientAtScale), whose divisor 2^127
-        // used to be refused. (Min × 10) ÷ Min = 10.
+        // must not be refused. (Min × 10) ÷ Min = 10.
         Assert.Equal((Int128)10, CobolNum.Divide(Int128.MinValue, 0, Int128.MinValue, 0, 1, CobolRounding.Truncation));
     }
 

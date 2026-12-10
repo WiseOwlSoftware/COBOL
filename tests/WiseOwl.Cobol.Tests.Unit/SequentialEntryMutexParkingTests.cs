@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ENTRY MUTEX OF AN UNCOVERED SHARING WRITER IS PARKED BETWEEN STATEMENTS, NOT PUBLISHED AND RETIRED AROUND EACH ONE
-/// (kb/Work PB4387; docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.3, <c>SequentialConnector.UncoveredChangeGuard</c>). Before,
-/// every WRITE and REWRITE of a connector no APPLY COMMIT names, under <c>SHARING WITH ALL OTHER</c>, created, locked, listed and
-/// renamed a lock file and then renamed it away and deleted it with the lock directory, about ten metadata operations a record
-/// (SQ214A: 3 s alone, 19 to 30 s in 24 copies on a loaded ReFS volume). The guarantee it gave (PB3340 R1-1: another writer's
+/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.3, <c>SequentialConnector.UncoveredChangeGuard</c>). Published and retired around each statement, it would have
+/// every WRITE and REWRITE of a connector no APPLY COMMIT names, under <c>SHARING WITH ALL OTHER</c>, create, lock, list and
+/// rename a lock file and then rename it away and delete it with the lock directory, about ten metadata operations a record
+/// (SQ214A: 3 s alone, 19 to 30 s in 24 copies on a loaded ReFS volume). The guarantee (another writer's
 /// transaction cannot begin inside one change) is kept: the byte is held from the lock test through the release of the record and
 /// held by no one between statements. What is pinned here is a COUNT of publications and the lock directory's NAMES, never a time.
 /// <para>The cases cover the sidecar endpoint itself (two writers interleaving, a holder that died, a parked file removed under
@@ -103,7 +103,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
     }
 
     /// <summary>Two writers interleaving: the byte excludes every other endpoint exactly while it is HELD, and a parked byte excludes
-    /// no one (PB3340 R1-1's guarantee, which parking keeps).</summary>
+    /// no one (the guarantee that parking keeps).</summary>
     [Fact]
     public void A_parked_entry_mutex_excludes_no_one_and_a_held_one_excludes_everyone()
     {

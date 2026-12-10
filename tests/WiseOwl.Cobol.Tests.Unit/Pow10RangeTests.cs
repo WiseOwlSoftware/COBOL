@@ -7,10 +7,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB2633 and PB648 - <c>Pow10.AsWide</c> / <c>FiveAsWide</c> answer ONLY inside their tables. The fallback loop
-/// they used to carry wrapped the Int128 silently past 10^38 and returned 1 for a negative exponent, which is how the
-/// codomain clamp (since retired, kb/Work PB3829) at a trailing-P receiver's scale of -2 formed 10^39 as a negative
-/// number and clamped every ACOS result to -1 (= -100 in PIC S9PP).
+/// <c>Pow10.AsWide</c> / <c>FiveAsWide</c> answer ONLY inside their tables. A fallback loop would wrap the Int128
+/// silently past 10^38 and return 1 for a negative exponent, which is how a codomain clamp at a trailing-P receiver's
+/// scale of -2 would form 10^39 as a negative number and clamp every ACOS result to -1 (= -100 in PIC S9PP).
 /// </summary>
 /// <remarks>Every expected value is computed by BigInteger arithmetic or from the cited rounding rule, never
 /// observed.</remarks>
@@ -57,8 +56,8 @@ public sealed class Pow10RangeTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Pow10.FiveAsWide(n));
 
     /// <summary>The caller the hardening exposed: an Int128 significand reaches 39 digits, where the numerator pre-scale's
-    /// headroom (38 - digits) is -1 and <c>AsWide(-1)</c> used to answer 1 while the quotient's exponent still counted
-    /// the step, so 10^38 x 10^-35 (= 1000) over 10^20 came out ten times too large. Exact: 1000 / 10^20 = 10^-17.</summary>
+    /// headroom (38 - digits) is -1 and <c>AsWide(-1)</c> must not answer 1 while the quotient's exponent still counts
+    /// the step: 10^38 x 10^-35 (= 1000) over 10^20 would come out ten times too large. Exact: 1000 / 10^20 = 10^-17.</summary>
     [Fact]
     public void CobolDecDiv_OfA39DigitNumerator_ScalesByTheIntendedPower()
     {
@@ -67,8 +66,8 @@ public sealed class Pow10RangeTests
         Assert.Equal(0, CobolDec.Compare(CobolDec.Div(a, b, CobolRounding.NearestEven), new CobolDec(1, -17)));
     }
 
-    /// <summary>The PB2633 receiver shape, landed by the one float quantizer (kb/Work PB3829 retired the codomain clamp
-    /// that first exposed the wrapped power): a trailing-P receiver has a NEGATIVE scale, and the float lands ONCE at it
+    /// <summary>The trailing-P receiver shape, landed by the one float quantizer (no codomain clamp
+    /// can expose a wrapped power): a trailing-P receiver has a NEGATIVE scale, and the float lands ONCE at it
     /// with the statement's mode (§2023:14.7.4.3). One unit at scale s is 10^-s, so ACOS(-1) = 3.14... is 0.314... units at
     /// scale -1 and far less below: truncation and the nearest modes give 0 units, AWAY-FROM-ZERO (r3) gives 1 unit,
     /// TOWARD-LESSER (r9) of ASIN(-1) = -1.57... gives -1 unit and TOWARD-GREATER (r8) gives 0. ACOS(0.5) truncated is

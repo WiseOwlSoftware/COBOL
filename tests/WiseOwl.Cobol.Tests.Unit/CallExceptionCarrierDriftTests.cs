@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>CallEmitter.EnabledOtherCallNames</c> — ISO §2023:14.9.4.4 GR3h item 2's second disjunct), so a level-3 name
 /// this carrier can raise but that the list omits reaches NO arm at all: with checking enabled the condition
 /// silently bypasses its declarative and terminates the run unit instead. That is exactly how
-/// EC-FUNCTION-NOT-FOUND went unhandled until kb/Work PB233 — nothing in the tree contradicted a name that was
+/// EC-FUNCTION-NOT-FOUND can go unhandled: nothing in the tree contradicts a name that is
 /// simply absent from a lookup. A STALE entry costs the other way: a dead disjunct in the filter of every CALL
 /// statement compiled under that name's checking.
 /// <para>So the list is not hand-maintained blind. This re-derives it from the four files that own the
@@ -34,12 +34,12 @@ public sealed class CallExceptionCarrierDriftTests
     [
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramRegistry.cs"),
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramTable.cs"),
-        // PB6607: ProgramTable's catalog (a refused module) and its GR3d admission (a non-conforming argument) are their own
+        // ProgramTable's catalog (a refused module) and its GR3d admission (a non-conforming argument) are their own
         // types, each raising the conditions it decides.
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramCatalog.cs"),
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ActivationConformance.cs"),
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ExternalTable.cs"),
-        // PB165: StoreReturn is total — a result it cannot store raises EC-PROGRAM-ARG-MISMATCH (§2023:14.9.4.4 GR4)
+        // StoreReturn is total — a result it cannot store raises EC-PROGRAM-ARG-MISMATCH (§2023:14.9.4.4 GR4)
         // instead of being silently discarded, so the RETURNING landing is a carrier file too.
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "CallAbi.cs"),
     ];

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>The name classes of §1985:X.1.3.8.2 GR1's set as the rows of <see cref="NameSet"/> read them, a set of
 /// them being a question's classes. Each member is named after the <see cref="DeclarationKind"/> its declarations are answered as
-/// (<c>GlobalNameClassDriftTests</c> holds the two lists and the resolver's arms to one another, kb/Work PB5975).</summary>
+/// (<c>GlobalNameClassDriftTests</c> holds the two lists and the resolver's arms to one another).</summary>
 [Flags]
 internal enum NameSetClass
 {
@@ -37,7 +37,7 @@ internal enum NameSetClass
 }
 
 /// <summary>⛔ THE NAME SET OF ONE SOURCE ELEMENT: §1985:X.1.3.8.2 GR1's set of names across every class, as ONE ordered list of rows
-/// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 13; kb/Work PB5975, PB6278, PB6485). Each row is a
+/// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 13). Each row is a
 /// <see cref="NameSetClass"/> flag and the arm that answers, from that class's table, the declarations of a spelling it holds, in
 /// both views (as declared, and as a reference in a scope can name it); <see cref="NearestInNameSet"/> walks the rows in their order,
 /// so the arm order and the tie rule are written once. The element's table composes it (<see cref="SymbolTable.NameSet"/>), and a
@@ -60,7 +60,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// <summary>One class of the set and the arm that answers it.</summary>
     private readonly record struct Row(NameSetClass Class, Arm Answer);
 
-    /// <summary>⛔ THE ONE ENUMERATION OF THE CLASSES, IN THE ARM ORDER (kb/Work PB6278 landed it; at a tie the first row keeps the
+    /// <summary>⛔ THE ONE ENUMERATION OF THE CLASSES, IN THE ARM ORDER (at a tie the first row keeps the
     /// answer): data item, report entry, sum counter, constant-name, index-name, file-name, report-name, cd-name, condition-name,
     /// CAPACITY register. A class that takes no qualifier (a file-name, report-name, constant-name, cd-name, sum counter or CAPACITY
     /// register held by spelling) is in the set only for an unqualified reference: qualification is applied first, and a qualified
@@ -100,7 +100,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
                 // One that the written qualifiers reach NONE of is still the declaration a refusal words ("declared, but not under the
                 // given qualifiers"), but the reference does not name it: it ranks behind every other class (int.MaxValue), so a
                 // qualified `RELF OF X` that only a container's GLOBAL level-88 satisfies is not hidden by an own `INDEXED BY RELF`
-                // (§2023:8.4.6.2.1 GR1: qualification is applied over the whole set before GR3 ranks it; kb/Work PB4432 review R2-1).
+                // (§2023:8.4.6.2.1 GR1: qualification is applied over the whole set before GR3 ranks it).
                 if (s.Table.Indexes.IndexCandidates(key, qualifiers, scope) is { } named)
                     Offer(ref nearest, new(DeclarationKind.IndexName,
                         Depth: named.Count > 0 ? named.NearestDepth(i => s.Forest.DeclaringDepth(i.Table)) : int.MaxValue,
@@ -119,7 +119,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
                 Offer(ref nearest, new(DeclarationKind.FileName, Depth: s.Inherited.FileDepth(file), Line: file.EntryAt.Line));
         }),
         // A report-name: this element's own RD, or a containing element's GLOBAL one, as named only when no nearer declaration hides it
-        // (§1985:X.1.3.8.2 GR3a; kb/Work PB5973).
+        // (§1985:X.1.3.8.2 GR3a).
         new(NameSetClass.ReportName, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
         {
             if (qualifiers.Count == 0
@@ -158,7 +158,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     private ReportScope Reports => reports;
     private InheritedGlobals Inherited => inherited;
 
-    /// <summary>⛔ THE ONE RESOLVER OF §1985:X.1.3.8.2 ACROSS NAME CLASSES (kb/Work PB5975; §2023:8.4.6.2.1 is its successor). GR1:
+    /// <summary>⛔ THE ONE RESOLVER OF §1985:X.1.3.8.2 ACROSS NAME CLASSES (§2023:8.4.6.2.1 is its successor). GR1:
     /// "The set of names to be used for determination of a referenced object consists of all names which are defined in program B
     /// and all global names which are defined in program A and in any programs which directly or indirectly contain program A. Using
     /// this set of names, the normal rules for qualification and any other rules for uniqueness of reference are applied until one or

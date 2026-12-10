@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// The diagnostic summary's table of flagged constructs by edition (DESIGN-listing.md section 6.11; kb/Work PB5947), over hand-built
+/// The diagnostic summary's table of flagged constructs by edition (DESIGN-listing.md section 6.11), over hand-built
 /// diagnostics: the builder groups the edition flags the diagnostics carry by edition, kind and construct, never reading a code or
 /// a message; the text listing prints the table under the summary's list and the HTML page prints the same words with each listing
 /// line a link to its diagnostic. Every expected value is read off the diagnostics the test builds.

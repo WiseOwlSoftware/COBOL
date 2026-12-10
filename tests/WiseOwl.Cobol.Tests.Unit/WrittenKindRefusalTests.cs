@@ -29,7 +29,7 @@ public sealed class WrittenKindRefusalTests
     private const string Config = "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n";
     private const string Table = "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-N PIC 9.\n"
         + "       01 W-X PIC X(4).\n       01 TB.\n          05 TE PIC X OCCURS 4 INDEXED BY IX.\n";
-    // The rest of the PB4224 sentence (AdmittedKinds.Refusal's statement arm): what a statement position says of the token.
+    // The rest of the sentence (AdmittedKinds.Refusal's statement arm): what a statement position says of the token.
     private const string AStatementIsNoLiteral = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a literal is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
     private const string AStatementIsNoWord = "a statement may begin at this position, and a statement begins with the first "
@@ -60,7 +60,7 @@ public sealed class WrittenKindRefusalTests
     // A literal of a category the position does not take, and a literal where no literal is expected. The figurative
     // ZERO is named wherever the parse expects the arithmetic ZERO_ARITH, because a ZERO written there parses: beside an
     // arithmetic operator the token rewriter makes it ZERO_ARITH, and after SET … TO alone the parse does
-    // (ZeroSignReading, kb/Work PB4120). The theory below writes the ZERO and requires it to parse.
+    // (ZeroSignReading). The theory below writes the ZERO and requires it to parse.
     [InlineData("set-index-alphanumeric", 2023, Table + "       PROCEDURE DIVISION.\n           SET IX TO \"A\".\n           STOP RUN.\n",
         "COBOL5506: cannot parse construct near '\"A\"'. The alphanumeric literal \"A\" is not expected here: of the literals, "
         + "only a numeric literal or the figurative constant ZERO is expected at this position")]
@@ -138,7 +138,7 @@ public sealed class WrittenKindRefusalTests
     // ⛔ A LITERAL OR A USER-DEFINED WORD WHERE A STATEMENT MUST BEGIN. A statement may begin at the
     // position, and a statement begins with the first word of its statement name (ISO §2023:14.5.3.1; Table 12 of §2023:14.5.1), which
     // a literal (a figurative constant included, §2023:8.3.3.1, the `ALL literal-1` format of §2023:8.3.3.6.2 too) or a user-defined
-    // word is not. The sentence lists no expected word (review R1-1): a position that follows an operand also takes what
+    // word is not. The sentence lists no expected word: a position that follows an operand also takes what
     // would lengthen it, which the parser has left behind, so a list would claim the operators are refused.
     [InlineData("literal-after-then", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 THEN 5 END-IF.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
@@ -157,11 +157,11 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
     [InlineData("literal-after-when", 2023, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
-    // The position directly after an operand (review R1-1): `IF W-N = 1 5` could be lengthened (AND, OR, an operator), and
+    // The position directly after an operand: `IF W-N = 1 5` could be lengthened (AND, OR, an operator), and
     // the sentence says nothing of the words it takes, only that a literal begins no statement.
     [InlineData("literal-after-a-condition", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 5 CONTINUE END-IF.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral)]
-    // PB4426: the same sentence at each edition, for the selection object (a THRU may lengthen it) and the condition.
+    // The same sentence at each edition, for the selection object (a THRU may lengthen it) and the condition.
     [InlineData("literal-after-when-85", 85, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
         "COBOL5506: unexpected '5'. The integer literal 5 is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("literal-after-when-2002", 2002, Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 5 END-EVALUATE.\n           STOP RUN.\n",
@@ -202,7 +202,7 @@ public sealed class WrittenKindRefusalTests
         var errors = Compile(text, edition);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
         Assert.Contains(expected, errors[0], StringComparison.Ordinal);
-        // ⛔ A NAMED ELEMENT IS ONE THE PARSE TAKES THERE (review R1-1): where the refusal names the figurative constant
+        // ⛔ A NAMED ELEMENT IS ONE THE PARSE TAKES THERE: where the refusal names the figurative constant
         // ZERO, the same statement with ZERO written for the refused literal parses.
         if (expected.Contains("the figurative constant ZERO", StringComparison.Ordinal))
         {

@@ -52,12 +52,10 @@ public sealed class ClassSpellingDriftTests
     private static string Flattened(string text) =>
         CommentMarker.Replace(text, m => new string(' ', m.Length)).Replace('\r', ' ').Replace('\n', ' ');
 
-    /// <summary>The review of kb/Work PB1400 found the refuted rule still stated as fact in the class doc of the test
-    /// that pins its correction; the sweep that followed found it in source comments and corpus fixtures across the
-    /// tree, which a sweep of <c>ExpressionBinder.cs</c> alone could not see. The second review round found two corpus
-    /// fixtures that INFERRED the class from groupness ("is a group item and so of class alphanumeric"), a shape the
-    /// first pattern did not have, and the widened pattern then found four more sites. Every C# source and every
-    /// corpus program is scanned, as whole files with comment continuations joined.</summary>
+    /// <summary>The refuted rule must not be stated as fact anywhere: not in the class doc of the test that pins its
+    /// correction, not in source comments or corpus fixtures across the tree (which a sweep of <c>ExpressionBinder.cs</c>
+    /// alone cannot see), and not INFERRED from groupness ("is a group item and so of class alphanumeric"). Every C#
+    /// source and every corpus program is scanned, as whole files with comment continuations joined.</summary>
     [Fact]
     public void NoSourceOrCorpusComment_SaysEveryGroupIsClassAlphanumeric()
     {
@@ -81,8 +79,8 @@ public sealed class ClassSpellingDriftTests
     }
 
     /// <summary>The sweep above is only as good as its pattern, and a zero over the tree cannot show that. These are
-    /// the forms the PB1400 review rounds found in the tree (each one caught here, including the two the first
-    /// pattern missed and the claim a line break split), and the true statements beside them that must pass.</summary>
+    /// the forms found in the tree (each one caught here, including the inferred ones and a claim a line break
+    /// splits), and the true statements beside them that must pass.</summary>
     [Theory]
     [InlineData("// a group is class alphanumeric", true)]
     [InlineData("/// A group item (class alphanumeric, ISO §2023:8.5) is not numeric", true)]

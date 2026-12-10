@@ -26,17 +26,16 @@ public enum DirectiveOperandForm
 }
 
 /// <summary>
-/// One directive's OPERAND syntax — the column <c>constructs/</c> gained beside <c>directiveWords</c> at
-/// kb/Work PB794, so that "which words may follow this directive word" is DATA on the same row that already
+/// One directive's OPERAND syntax — the column <c>constructs/</c> carries beside <c>directiveWords</c>,
+/// so that "which words may follow this directive word" is DATA on the same row that already
 /// carries "from which edition may this directive word appear at all".
 ///
 /// <para>ISO §2023:7.3.3 SR6: "Compiler-instruction is composed of compiler-directive words, system-names, and
 /// user-defined words <b>as specified in the syntax of each directive</b>." Each directive's general format says
 /// exactly which; for ten of them that syntax is a closed word set, and modelling it as data means the next such
-/// directive is one row plus a regen rather than another hand-written check with another diagnostic code. Before
-/// PB794 seven directive lines that violate their own printed general format compiled in silence
-/// (<c>&gt;&gt;SOURCE FORMAT UNKNOWN</c> among them) while six other stages each wrote the same rule again with a
-/// code of its own.</para>
+/// directive is one row plus a regen rather than another hand-written check with another diagnostic code. A
+/// directive line that violates its own printed general format (<c>&gt;&gt;SOURCE FORMAT UNKNOWN</c> among them) is
+/// refused by this one rule, not compiled in silence or refused by a stage with a code of its own.</para>
 ///
 /// <para>⛔ <see cref="ChoiceOmissible"/> is decided by the PRINTED UNDERLINING, never by the braces
 /// (feedback_underlining_not_bracketing). §2023:7.3.24.2 underlines both FIXED and FREE, so SOURCE FORMAT's choice

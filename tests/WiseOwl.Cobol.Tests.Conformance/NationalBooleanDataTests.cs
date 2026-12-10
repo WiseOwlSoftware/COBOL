@@ -84,11 +84,9 @@ public sealed class NationalBooleanDataTests
 
     // ── §2023:13.18.60.3 SR12 — ALL FIVE PICTURE SHAPES COMPILE at every national-bearing edition ─────────
 
-    /// <summary>⛔ THIS SET USED TO PIN A REFUSAL, and that is why it is written this way now (kb/Work PB646;
-    /// the same correction kb/Work PB492 made for national-edited and kb/Work PB327 made for the FD record
-    /// below). SR12 admits FIVE picture shapes under usage national — "a boolean, national, national-edited,
-    /// numeric, or numeric-edited data item" — and a GREEN test asserting COBOL0899 on three of them read as
-    /// a DECISION that they were not supported ([[green_test_can_hold_a_gap_open]]). They are supported; the
+    /// <summary>⛔ THIS SET MUST NOT PIN A REFUSAL. SR12 admits FIVE picture shapes under usage national — "a boolean, national, national-edited,
+    /// numeric, or numeric-edited data item" — and a GREEN test asserting COBOL0899 on three of them would read as
+    /// a DECISION that they are not supported ([[green_test_can_hold_a_gap_open]]). They are supported; the
     /// theory enumerates all five, so a shape cannot be dropped from the permission without this failing.</summary>
     public static TheoryData<string, string, string> Sr12Shapes() => new()
     {
@@ -118,9 +116,8 @@ public sealed class NationalBooleanDataTests
     }
 
     /// <summary>An FD record with a national leaf COMPILES AND ROUND-TRIPS, and its disk image is the UTF-16BE
-    /// pair serialization (kb/Work PB327 — this test USED to pin the refusal, the shape
-    /// feedback_green_test_can_hold_a_gap_open warns about: a green test pinning a loud stage reads as a
-    /// decision). §2023:13.18.60.4 GR8 leaves a national character's storage size to the implementor and D-N1 pins
+    /// pair serialization (a green test pinning a refusal here would read as a
+    /// decision, the shape feedback_green_test_can_hold_a_gap_open warns about). §2023:13.18.60.4 GR8 leaves a national character's storage size to the implementor and D-N1 pins
     /// TWO bytes, high-order first, so `05 F-N PIC N(4). 05 F-X PIC X(4).` is a TWELVE-byte record — the same
     /// geometry §2023:14.9.30.4 GR14/GR15 count in bytes and §2023:12.4.5.12.4 GR4 places keys in. The assertion reads the
     /// record back through the alphanumeric member and through a REDEFINES of the national one, so a
@@ -173,9 +170,8 @@ public sealed class NationalBooleanDataTests
     }
 
     /// <summary>REDEFINES over a national item OVERLAYS ITS BYTES, and the overlay is the UTF-16BE pair
-    /// serialization (kb/Work PB231 — RESIDUE-11 discharged; these two tests USED to pin the refusal, which is
-    /// exactly the shape feedback_green_test_can_hold_a_gap_open warns about: a green test pinning a loud stage
-    /// reads as a decision).
+    /// serialization (a green test pinning a refusal here would read as a decision, the shape
+    /// feedback_green_test_can_hold_a_gap_open warns about).
     /// <para>The derivation: §2023:13.18.44.4 GR1 associates the storage of the two entries over "an area sufficient
     /// to contain the number of bits required by the data item referenced by the subject of the entry", and
     /// §2023:13.18.60.4 GR8 leaves a national character's size to the implementor — WiseOwl COBOL pins TWO bytes,
@@ -200,8 +196,8 @@ public sealed class NationalBooleanDataTests
         Assert.Contains("B2=[A] B4=[B] LEN=8", output, StringComparison.Ordinal);
     }
 
-    /// <summary>An EXTERNAL group containing a national leaf is ORDINARY cell-backed storage (kb/Work PB231 —
-    /// the same discharge as the REDEFINES twin above, through the same gate: §2023:13.18.22 conditions EXTERNAL on
+    /// <summary>An EXTERNAL group containing a national leaf is ORDINARY cell-backed storage
+    /// (the same rule as the REDEFINES twin above, through the same gate: §2023:13.18.22 conditions EXTERNAL on
     /// nothing subordinate at all, and the run-unit cell is a byte area in which a national position takes its
     /// two §2023:13.18.60.4 GR8 bytes). The alphanumeric leaf after it proves the DISPLACEMENT: GX starts at byte 8,
     /// not byte 4, so writing GN cannot disturb it.</summary>
@@ -254,7 +250,7 @@ public sealed class NationalBooleanDataTests
     // ── Positive facts ──────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>ISO §2023:13.18.32.4 GR2, the RECEIVER-LARGER direction, over EVERY usage the rule names its fill for
-    /// (kb/Work PB737 added the third): "the data is aligned at the rightmost character position or boolean
+    /// (three usages): "the data is aligned at the rightmost character position or boolean
     /// position in the data item with zero fill for the leftmost boolean positions and space fill for the
     /// leftmost character positions", then "For data items … described as usage national, national zeros …
     /// national spaces"; "For data items … described as usage bit, bit zeros shall be used for zero fill".
@@ -284,7 +280,7 @@ public sealed class NationalBooleanDataTests
         Assert.Equal("NJ=  AB!\nBJ=0011\nBB=0011", stdout);
     }
 
-    /// <summary>kb/Work PB737 — ISO §2023:13.18.32.4 GR1, the SENDER-LARGER direction, over the usages the rule names:
+    /// <summary>ISO §2023:13.18.32.4 GR1, the SENDER-LARGER direction, over the usages the rule names:
     /// "When the receiving data item is described with the JUSTIFIED clause and the sending operand is larger
     /// than the receiving data item, the leftmost character positions or boolean positions of the sending operand
     /// shall be truncated." The DISPLAY-alphanumeric half is pinned by
@@ -359,9 +355,9 @@ public sealed class NationalBooleanDataTests
 
     /// <summary>An ALPHANUMERIC group containing a national leaf carries that leaf's STORAGE BYTES — two per
     /// character position, high-order first (§2023:13.18.60.4 GR8; D-N1) — so its image is 2n wide, not n
-    /// (kb/Work PB327; this test used to assert one character per position, and that assertion is what kept
-    /// `FUNCTION LENGTH(G)` and the group's own image disagreeing: measured before the fix,
-    /// `01 G. 05 A PIC X(2). 05 N PIC N(3).` answered LENGTH 8 while `MOVE G TO R` moved 5 characters).
+    /// (one character per position would make
+    /// `FUNCTION LENGTH(G)` and the group's own image disagree: `01 G. 05 A PIC X(2). 05 N PIC N(3).`
+    /// must answer LENGTH 8 and `MOVE G TO R` must move 8 characters).
     /// <para>The standard states the consequence itself, at §2023:13.18.29.4 GR2's NOTE: "Without the GROUP-USAGE
     /// NATIONAL clause, the content of such a group item would be treated as category alphanumeric, possibly
     /// leading to corruption or invalid handling of data." The remedy it names — GROUP-USAGE NATIONAL — is the

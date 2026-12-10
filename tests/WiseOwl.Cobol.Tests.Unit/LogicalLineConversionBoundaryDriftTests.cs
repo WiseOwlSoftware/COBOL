@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE §2023:6.5 LOGICAL CONVERSION IS ONE PASS WITH ONE STATE OWNER (kb/Work PB2328; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3, census R0-0033). <c>LogicalLineConverter</c> is the entry: it reads the physical lines, splits them into reference-format
+/// ⛔ THE §2023:6.5 LOGICAL CONVERSION IS ONE PASS WITH ONE STATE OWNER (docs/rearchitecture/DESIGN-architecture-review.md
+/// §8.3). <c>LogicalLineConverter</c> is the entry: it reads the physical lines, splits them into reference-format
 /// segments and hands each segment to the classifier of its format (<c>FixedFormConverter</c>, <c>FreeFormConverter</c>), and
 /// each classifier feeds the one <c>LogicalLineBuilder</c>, which owns the resultant lines, the latest logical line and the
 /// literal state, and is the only place the program text is scanned. The types cannot say that a second entry, a second

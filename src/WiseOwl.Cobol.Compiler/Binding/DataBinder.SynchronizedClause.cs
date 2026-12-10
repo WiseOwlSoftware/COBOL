@@ -67,8 +67,8 @@ public sealed partial class DataBinder
     /// meaning for one the targeted edition has not yet acquired, which no pre-existing program can legally contain
     /// (CA14, owner-approved option (a)).
     /// <para>Asked of the entry that WROTE the clause (<see cref="DataItem.ClonedFrom"/> null), wherever it is written: a
-    /// TYPEDEF's group as well as a storage group (kb/Work PB494 — the gate sat in the storage forest's usage walk, so
-    /// <c>01 TG TYPEDEF SYNC.</c> compiled clean at COBOL-2002 and COBOL-2014), and never again at a member a TYPE
+    /// TYPEDEF's group as well as a storage group (a gate in the storage forest's usage walk would let
+    /// <c>01 TG TYPEDEF SYNC.</c> compile clean at COBOL-2002 and COBOL-2014), and never at a member a TYPE
     /// clause copied from that declaration.</para></summary>
     private void GateSynchronizedGroup(DataItem group)
     {

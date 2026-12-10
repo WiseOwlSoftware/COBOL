@@ -1482,7 +1482,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // checked by the normalizer); what it owes is r3's "The maximum permitted value and minimum permitted value
         // of the exponent is implementor-defined" (kb/Work PB99 — beyond the range the generated C# double literal
         // was Roslyn's CS0594, never a COBOL diagnostic).
-        if (NumericLiteral.IsFloatingPointForm(text))
+        // A literal the normalizer refused for its form (SR2/SR3/SR4) is not judged again for its value.
+        if (NumericLiteral.IsFloatingPointForm(text)
+            && SpecialNamesBinder.FloatingFormIssue(text, ctx.Edition.Edition.Year) is NumericLiteral.FloatingLiteralIssue.None)
         {
             // ⛔ ONE RANGE, IN EVERY ARITHMETIC MODE (owner decision D-B, 2026-08-30; kb/Work PB156 + PB195). The
             // literal IS its exact §2023:8.3.3.3.3 rule-5 value wherever it appears, carried on the SDIDI lane

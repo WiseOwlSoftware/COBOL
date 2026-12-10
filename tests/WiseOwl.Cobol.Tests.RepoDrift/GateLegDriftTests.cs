@@ -12,9 +12,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE GATE'S TEST-ASSEMBLY HALF, ARM (4) OVER THE TREE (kb/Work PB1708, PB4328; DESIGN-test-build-ci.md §3.14.4):
+/// ⛔ THE GATE'S TEST-ASSEMBLY HALF, ARM (4) OVER THE TREE (DESIGN-test-build-ci.md §3.14.4):
 /// every test project under tests/ links tests/_shared/Gate/ and names GateTestFramework, and no test source names its own xunit
-/// framework. It reads every test project and test source, so it runs in this assembly (kb/Work PB5230); the orderer, the
+/// framework. It reads every test project and test source, so it runs in this assembly; the orderer, the
 /// shard deal and the per-assembly arms are Unit's <c>GateLegDriftTests</c>. This assembly's own per-assembly arms are
 /// below, as every gated assembly carries them.
 /// </summary>
@@ -45,7 +45,7 @@ public sealed class GateLegDriftTests
         var testProjects = TrackedTree.Files(TestProjects).Select(rel => TestRepo.At(rel.Split('/')))
             .Where(p => File.ReadAllText(p).Contains("<IsTestProject>true</IsTestProject>", StringComparison.Ordinal))
             .ToList();
-        // The gated assemblies' ONE statement is the targets file (kb/Work PB5230 review R1-4): each is a test project here,
+        // The gated assemblies' ONE statement is the targets file: each is a test project here,
         // and the committed weights name exactly them.
         string[] gated = GatedAssemblies();
         Assert.True(gated.Length >= 4, $"the targets file names {gated.Length} gated assemblies: it did not load");

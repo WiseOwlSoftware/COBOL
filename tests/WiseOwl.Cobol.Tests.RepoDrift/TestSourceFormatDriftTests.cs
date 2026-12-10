@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ NO TEST LETS THE DETECTOR CHOOSE THE REFERENCE FORMAT OF THE PROGRAM IT COMPILES (kb/Work PB1757, R57, PB6033).
+/// ⛔ NO TEST LETS THE DETECTOR CHOOSE THE REFERENCE FORMAT OF THE PROGRAM IT COMPILES (kb/Work PB6033).
 ///
 /// <para><b>What happened.</b> Every test harness compiled with <c>InitialReferenceFormat.Auto</c>, whose heuristic read
 /// 2,905 of the 3,576 goldens of the old corpus as FREE form (text past column 72 vetoes fixed form), so 181 positive

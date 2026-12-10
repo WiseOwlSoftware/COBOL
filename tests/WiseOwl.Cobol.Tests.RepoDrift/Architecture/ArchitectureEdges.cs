@@ -23,8 +23,8 @@ internal sealed record EdgesRow(string From, string To, int Uses, int WalkUses, 
     IReadOnlyList<EdgesPair> Pairs);
 
 /// <summary>
-/// THE ARCHITECTURE EDGES FILE, <c>docs/rearchitecture/architecture-edges.json</c> (kb/Work PB2417;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.1): the ONE place the layers and their allowed edges are
+/// THE ARCHITECTURE EDGES FILE, <c>docs/rearchitecture/architecture-edges.json</c> (DESIGN-architecture-review.md §8.1):
+/// the ONE place the layers and their allowed edges are
 /// written. A cross-layer dependency is allowed if and only if its layer pair is listed; an edge inside a layer is
 /// free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the notes that
 /// remove it, and its two observers' counts only ever fall. <see cref="CheckWalk"/> is the per-gate observer (the
@@ -152,12 +152,12 @@ internal sealed record ArchitectureEdges(
 
     /// <summary>
     /// THE RATCHET (DESIGN-architecture-review §8.1 "The ratchet and the removers"): the file after the measurement, where every change is a fall —
-    /// a listed pair the walk no longer measures is deleted, <c>walkUses</c> becomes the pairs that remain, <c>uses</c>
+    /// a listed pair the walk does not measure is deleted, <c>walkUses</c> becomes the pairs that remain, <c>uses</c>
     /// becomes the census's count when that is LOWER (never higher), a row both observers read zero is deleted, a row
     /// whose last walked pair goes keeps its removers as a census-only row, and the file is keyed to
     /// <paramref name="census"/>. It never adds a row or a pair, never raises a count and never names a remover: a new
     /// pair, a new row or a grown count stays red after it, until a change files the note that removes it and adds it
-    /// by hand (the file was SEEDED once, by kb/Work PB2417, and only ratchets after).
+    /// by hand (the file is SEEDED once and only ratchets after).
     /// </summary>
     public ArchitectureEdges Ratchet(IReadOnlyCollection<MeasuredPair> measured,
         IReadOnlyDictionary<(string From, string To), int> censusEdges, string census)
@@ -203,7 +203,7 @@ internal sealed record ArchitectureEdges(
     /// re-keys an outermost type to another namespace, <paramref name="cuts"/> removes pairs, before the pairs
     /// aggregate). <paramref name="productNamespaces"/> is every namespace an assembly declares a product type in;
     /// <paramref name="censusEdges"/> is the census's cross-namespace counts (the other observer of a dead allowance).
-    /// The FALLS (a listed pair the walk no longer measures, a dead allowance) are checked only on the measure the file
+    /// The FALLS (a listed pair the walk does not measure, a dead allowance) are checked only on the measure the file
     /// is: never under a what-if, whose shrinking rows are its point, and never on an OPTIMIZED image
     /// (<paramref name="optimizedImage"/>, <see cref="TypeReferenceWalk.Optimized"/>), which can lack a reference the
     /// unoptimized image the file measures carries; every growth check runs on both images.

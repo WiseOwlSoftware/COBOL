@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SEQUENTIAL TRANSACTION JOURNAL OVER REAL BYTES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4 to 2.2.2.8 and
-/// 2.2.2.12; kb/Work PB3340): <see cref="SequentialJournal"/> driven as its owner drives it, through the fault-injecting
+/// 2.2.2.12): <see cref="SequentialJournal"/> driven as its owner drives it, through the fault-injecting
 /// <see cref="FaultHostMedium"/>, with every operation of each named row REFUSED, made the point of a DEATH and the point of a
 /// POWER LOSS in turn, and the invariants of 2.2.2.12 asserted after "the next entry" (a fresh run unit's entry step):
 /// <b>I1</b> F holds exactly the state at the last COMMIT or exactly the state the COMMIT made durable, never a third, and the
@@ -220,7 +220,7 @@ public sealed class SequentialJournalTests
     [Fact]
     public void Append_then_capture_then_rollback_restores_the_before_file_and_truncates_to_L()
     {
-        // "R1-1 append then capture": the before file holds C1 C2 X1; truncated to L after the restore: C1 C2.
+        // "append then capture": the before file holds C1 C2 X1; truncated to L after the restore: C1 C2.
         Sweep(C1C2, C1C2, C1C2, (o, _, _) =>
         {
             o.Begin(SequentialJournal.StartState.Present);
@@ -235,7 +235,7 @@ public sealed class SequentialJournalTests
     [Fact]
     public void Capture_then_rewrite_journals_nothing_after_the_capture()
     {
-        // "R1-1 capture then REWRITE": F = C1 C2; OPEN OUTPUT, WRITE X1 X2, ..., REWRITE Y1, ROLLBACK: F = C1 C2.
+        // "capture then REWRITE": F = C1 C2; OPEN OUTPUT, WRITE X1 X2, ..., REWRITE Y1, ROLLBACK: F = C1 C2.
         Sweep(C1C2, C1C2, C1C2, (o, _, _) =>
         {
             o.Begin(SequentialJournal.StartState.Present);
@@ -304,7 +304,7 @@ public sealed class SequentialJournalTests
     [Fact]
     public void A_creation_rolled_back_removes_the_file()
     {
-        // "R1-2 created by OPEN OUTPUT": removed; a later OPEN INPUT answers '35'.
+        // "created by OPEN OUTPUT": removed; a later OPEN INPUT answers '35'.
         Sweep(null, null, null, (o, _, _) =>
         {
             o.Begin(SequentialJournal.StartState.Absent);

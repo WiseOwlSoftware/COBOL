@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// data division or by any other procedure division statements, except in the following cases: 1) Sum counters may
 /// be inspected or altered in the procedure division. 2) Report groups of type DETAIL are accessed by the GENERATE
 /// statement", and §2023:13.15.3 SR7: "The data-name shall not be referenced in any other way." The reference is refused
-/// (COBOL5092), under THAT rule — it used to be told COBOL1639 "no declaration gives the name", false about a
+/// (COBOL5092), under THAT rule, not COBOL1639 "no declaration gives the name", which is false about a
 /// name the report section declares. One lookup (the symbol table's, <c>Declarations.ReportEntriesNamed</c>) and one refusal
-/// (<c>ReportSectionBinder.ReportEntryReferenceRefused</c>) serve every arm that used to say "not defined"; the complement
+/// (<c>ReportSectionBinder.ReportEntryReferenceRefused</c>) serve every arm that could say "not defined"; the complement
 /// test names the arms so a fourth cannot be added without asking.
 /// </summary>
 public sealed class ReportItemReferenceTests
@@ -110,7 +110,7 @@ public sealed class ReportItemReferenceTests
 
     /// <summary>§2023:8.4.2.2.3 SR1 (§1985:IV.4.3.8.1 SRL2.1) — a report entry's data-name is a user-defined name like any other, so a
     /// working-storage item that shares its spelling makes the unqualified name nonunique: the reference is the ambiguity (COBOL1639,
-    /// counting the report entry), never the item's silently (kb/Work PB5775; it was read as the item's before).</summary>
+    /// counting the report entry), never the item's silently.</summary>
     [Fact]
     public void AnOrdinaryItemOfTheSameSpelling_MakesTheUnqualifiedNameNonunique()
     {
@@ -168,7 +168,7 @@ public sealed class ReportItemReferenceTests
         Assert.Single(depending, x => x.Contains(ReportItemCode) && x.Contains("DEPENDING ON"));
     }
 
-    /// <summary>kb/Work PB3766 — the clauses of a CONTAINED program's own data division reach the container's GLOBAL
+    /// <summary>The clauses of a CONTAINED program's own data division reach the container's GLOBAL
     /// report items (§2023:13.18.27.4 GR1), so a FILE STATUS clause and an OCCURS … DEPENDING ON object that name one are
     /// refused as report items too: the GLOBAL reports are inherited before the unit's post-build resolvers run, and
     /// they were inherited after, so both said "not defined". Without the GLOBAL clause the name is no name of the
@@ -218,7 +218,7 @@ public sealed class ReportItemReferenceTests
     }
 
     /// <summary>The complement of the scans above (feedback_measure_the_selectors_complement): the arms that
-    /// used to say "not defined" about a report entry's name each ask the one refusal before they say it, and nothing
+    /// could say "not defined" about a report entry's name each ask the one refusal before they say it, and nothing
     /// else reports the descriptor. The data division's file-control arms are named by MEMBER: a
     /// file-level substring would stay green when a new arm in the same file forgot the question.</summary>
     [Fact]
@@ -237,11 +237,11 @@ public sealed class ReportItemReferenceTests
         // carries the COBOL-85 edge.
         Assert.Contains("ReportItemOperandRefused(",
             MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));
-        string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half (kb/Work PB2296 M7)
+        string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING
-                     "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
+                     "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY
                  })
             Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
 
@@ -254,10 +254,10 @@ public sealed class ReportItemReferenceTests
         Assert.Empty(reporters.Except(TestRepo.ReportSectionSources(), StringComparer.Ordinal));
     }
 
-    /// <summary>kb/Work PB4226: a SEARCH ALL Format 2 condition-name operand the written reference does not reach is the
+    /// <summary>A SEARCH ALL Format 2 condition-name operand the written reference does not reach is the
     /// condition binder's verdict, given once: a report entry of a NEARER source element is the referenced item (ISO
     /// §2023:8.4.6.2.1 GR3a) and draws the report-item refusal alone, and a misqualified condition-name the misqualified
-    /// wording alone. The SEARCH ALL screen used to add its own COBOL1965 to both, calling the report entry a
+    /// wording alone. The SEARCH ALL screen adds no COBOL1965 of its own to either: it would call the report entry a
     /// condition-name.</summary>
     [Theory]
     [InlineData("WHEN CN", ReportItemCode)]
@@ -307,7 +307,7 @@ public sealed class ReportItemReferenceTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL1965"));
     }
 
-    /// <summary>kb/Work PB4226 arm 2: an RD's OCCURS … DEPENDING ON naming a report entry is refused under the rule the
+    /// <summary>An RD's OCCURS … DEPENDING ON naming a report entry is refused under the rule the
     /// REPORT SECTION's own clauses break, ISO §2023:13.15.3 SR7 ("The data-name shall not be referenced in any other way"),
     /// never §2023:13.8.6.2.3 (the other sections' rule) and never COBOL1639's "not declared" / "not under the given
     /// qualifiers" (the report section declares the name). A sum counter is told where the report section admits one;
@@ -327,8 +327,8 @@ public sealed class ReportItemReferenceTests
         Assert.Equal(sumCounter, refusal.Contains("§2023:13.18.53.3 SR4", StringComparison.Ordinal));
     }
 
-    /// <summary>kb/Work PB4226's siblings, the other report-section clauses that name a report entry: an RD CODE clause's
-    /// identifier-1 draws the one report-item refusal under §2023:13.15.3 SR7 (it was "does not resolve to a data item" AND a
+    /// <summary>The other report-section clauses that name a report entry: an RD CODE clause's
+    /// identifier-1 draws the one report-item refusal under §2023:13.15.3 SR7 (not "does not resolve to a data item" AND a
     /// second COBOL5092 from the procedure phase), and a PRESENT WHEN condition draws §2023:13.15.3 SR16's COBOL1559 alone (the
     /// procedure phase added COBOL5092 under §2023:13.8.6.2.3). An undeclared CODE operand keeps its one COBOL2713.</summary>
     [Theory]

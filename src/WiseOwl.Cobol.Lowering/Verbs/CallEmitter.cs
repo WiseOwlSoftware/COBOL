@@ -34,26 +34,26 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     public bool EmitCall(BoundCallProgram c)
     {
         var w = ctx.Writer;
-        // §2023:14.9.4.4 GR3a (kb/Work PB133 wave B): "item identification is done for identifier-3 at the
+        // §2023:14.9.4.4 GR3a: "item identification is done for identifier-3 at the
         // beginning of the execution of the CALL statement" — and 14.2.3 GR8 fixes each BY REFERENCE
         // argument's STORAGE AREA at the same point. The aliasing carriers re-render their subscript and
         // ref-mod expressions on every access, so a callee that reaches the caller's index item through
         // another BY REFERENCE argument could re-aim them mid-call; each variable index is hoisted into a
         // statement-local evaluated here, once.
         c = HoistOnceOnlyIdentification(c);
-        // §2023:14.9.4.4 GR12 + GR3a (kb/Work PB5623): RETURNING identifier-3 is an ordinary reference, not an argument, so when it is
+        // §2023:14.9.4.4 GR12 + GR3a: RETURNING identifier-3 is an ordinary reference, not an argument, so when it is
         // (part of) a formal parameter whose argument was omitted the reference raises EC-PROGRAM-ARG-OMITTED right here, in this
         // CALL's own checking scope; the activated program's delivery of the result is outside it.
         if (c.Returning is { } returned && PlaceRenderer.RootGuard(returned) is { } omittedGuard)
             w.Line(PlaceRenderer.OmittedReferenceRaise(omittedGuard));
-        // ⛔ kb/Work PB2078: the same identification for an object-property receiver -- its object, and the GET of a BY
+        // ⛔ The same identification for an object-property receiver -- its object, and the GET of a BY
         // REFERENCE argument -- here; its SET runs at the return (Settle below), before either EXCEPTION phrase reads it.
         var receivers = BoundCallProgram.Receivers(c.Args, c.Returning).ToList();
         brackets.Identify(receivers);
         // An EC-active group's CALL site consumes a callee-staged RAISING propagation itself (the pickup below
         // runs the §2023:14.9.49 F3 selection and honors RESUME); an EC-free site emits none, and the staging — which
-        // names THIS activation (kb/Work PB892 Arm B) — is then never raised anywhere (§2023:14.9.18.4 GR1b).
-        // §2023:14.9.4.4 GR3d's ACTIVATING half (kb/Work PB133 wave C2b): this statement's TURN state.
+        // names THIS activation — is then never raised anywhere (§2023:14.9.18.4 GR1b).
+        // §2023:14.9.4.4 GR3d's ACTIVATING half: this statement's TURN state.
         string invocation = InvocationText(c,
             argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"));
 
@@ -61,8 +61,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // The ACTIVATING half of §2023:14.8.4.1's both-elements rule is NOT emitted here: this CALL statement's enabled
         // EC-EXTERNAL-* names are statement-guard checking flags (EcEmitter.FatalAmbientGates), and the activation
         // boundary (ProgramTable.CallProgram) reads them before the activated element's checking scope opens — the
-        // ONE handshake the CALL, a function activation and an INVOKE's method activation share (kb/Work PB1138).
-        // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition (kb/Work PB233) ────────────────────
+        // ONE handshake the CALL, a function activation and an INVOKE's method activation share.
+        // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition ────────────────────
         // ON EXCEPTION is the ONLY phrase that diverts a failed activation. GR3h item 1 names it explicitly,
         // and §2023:14.6.13.1.3 #1 admits only "a conditional phrase WITHOUT the NOT phrase" — so a CALL written
         // with only NOT ON EXCEPTION behaves exactly like a CALL with no phrase at all (item 2 or item 3
@@ -84,7 +84,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         }
         int id = ctx.Names.NextCall();
         if (hasPhrase) w.Line($"bool __callErr{id} = false;");
-        // ⛔ A RECEIVING PROPERTY'S SET RUNS OUTSIDE THE ACTIVATION'S EXCEPTION PARTITION (kb/Work PB2078, train 1039b review). The catch arms
+        // ⛔ A RECEIVING PROPERTY'S SET RUNS OUTSIDE THE ACTIVATION'S EXCEPTION PARTITION. The catch arms
         // below are §2023:14.9.4.4 GR3h's "program not successfully called"; a condition the SET method raises (its own failed
         // CALL, say) arises after a SUCCESSFUL call, which GR3i hands to 14.6.13.1, never to ON EXCEPTION. So the SET is
         // settled after the try, on a successful return only (a failed activation stored nothing).
@@ -117,7 +117,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             using (w.Block($"if ({called})")) brackets.Settle(receivers);
         else
             brackets.Settle(receivers);   // nothing to close: marks an accessor-less bracket placed
-        // §2023:14.9.4.4 GR3i's two outcomes of a SUCCESSFUL call are ALTERNATIVES (kb/Work PB606): "If an exception
+        // §2023:14.9.4.4 GR3i's two outcomes of a SUCCESSFUL call are ALTERNATIVES: "If an exception
         // condition is propagated from the called program, execution continues as specified in 14.6.13.1 …;
         // otherwise, control is transferred … to imperative-statement-2". So the propagation is picked up FIRST
         // — before either phrase body, which also keeps an activation inside a phrase body from consuming THIS
@@ -139,7 +139,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         new(callErr is null ? null : $"!{callErr}", ComplementsPhrase: true, propagated is null ? null : $"!{propagated}",
             "§2023:14.9.4.4 GR3i — a successful call that propagated nothing");
 
-    /// <summary>§2023:14.9.4.4 GR3a's once-only identification (kb/Work PB133 wave B; PB1123): "item identification is done
+    /// <summary>§2023:14.9.4.4 GR3a's once-only identification: "item identification is done
     /// for identifier-3 at the beginning of the execution of the CALL statement" and §2023:14.2.3 GR8 fixes each BY
     /// REFERENCE argument's storage area at the same point, so the ALIASING operands' places — each BY REFERENCE
     /// argument and the RETURNING identifier — have every run-time address fragment (subscript, reference-modifier
@@ -155,8 +155,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         var ret = c.Returning is { } rp ? PlaceIdentification.Freeze(rp, hoist) : c.Returning;
         return c with { Args = args, Returning = ret };
     }
-    /// <summary>⛔ WHETHER THIS SITE DESCRIBES ITS OPERANDS FOR §2023:14.9.4.4 GR3d)'s RUN-TIME CONFORMANCE CHECK (kb/Work PB165,
-    /// PB2103): it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group
+    /// <summary>⛔ WHETHER THIS SITE DESCRIBES ITS OPERANDS FOR §2023:14.9.4.4 GR3d)'s RUN-TIME CONFORMANCE CHECK:
+    /// it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group
     /// compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/> false — a dynamic Format-1 CALL, a program-prototype whose
     /// details §2023:12.3.8.4 GR10 b) or c) took from a prototype or the external repository, a GR11 b) / c) function, a
     /// pointer target), so the program actually activated may have been recompiled with another signature after the bind
@@ -168,12 +168,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private static bool DescribesOperands(BoundCallProgram c, bool argMismatchChecking) =>
         argMismatchChecking && !c.CalleeCompiledHere;
 
-    /// <summary>⛔ WHETHER THIS SITE LEAVES §2023:14.2.3 GR9 / GR10's COMPUTE TO THE ACTIVATION BOUNDARY (kb/Work PB2549): it held no
+    /// <summary>⛔ WHETHER THIS SITE LEAVES §2023:14.2.3 GR9 / GR10's COMPUTE TO THE ACTIVATION BOUNDARY: it held no
     /// signature of the activated program (<see cref="BoundCallProgram.CalleeSignatureKnown"/> false, so no argument carries
     /// the <see cref="BoundCallArg.Formal"/> <see cref="LandedForFormal"/> lands into) and passes some argument BY CONTENT or
     /// BY VALUE. GR10 fills every BY VALUE record by "a COMPUTE statement without the ROUNDED phrase", and GR9 every BY
     /// CONTENT one whose program the activating element has a program-specifier for, or whose value is a COMPUTED numeric
-    /// (<c>MoveSending.Computed</c>, kb/Work PB3969: a function's returned value has no representation for GR9's first regime
+    /// (<c>MoveSending.Computed</c>: a function's returned value has no representation for GR9's first regime
     /// to move "without conversion") — which program a CALL by data-name or
     /// through a program-pointer reaches is known only at run time — so the site states its program-specifiers and its
     /// EC-SIZE-TRUNCATION state, and <c>ProgramTable.CallProgram</c> lands each argument through the formal's registered
@@ -185,7 +185,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// describes its operands (<see cref="DescribesOperands"/>) or leaves its crossings to the activation boundary
     /// (<see cref="LandsAtRunTime"/>): the externalized names of the activating element's §2023:12.3.8.2 program-specifiers (its
     /// own and its containers', §2023:12.3.8.3). When the element writes none every program it can reach is on rule 1's lane, so
-    /// a site with crossings to land states the EMPTY array (the runtime still lands its BY VALUE arguments, GR10, and its computed BY CONTENT ones, kb/Work PB3969) and one
+    /// a site with crossings to land states the EMPTY array (the runtime still lands its BY VALUE arguments, GR10, and its computed BY CONTENT ones) and one
     /// with none states nothing. A site that states nothing (null) has no argument for the runtime to land: it held the
     /// signature and landed every argument at compile time, or it passes every argument BY REFERENCE.</summary>
     private string ProgramSpecifiersText(bool landsAtRunTime) => ctx.Data.Configuration.ProgramSpecifierNames.Count > 0
@@ -193,7 +193,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         : landsAtRunTime ? ", programSpecifiers: global::System.Array.Empty<string>()" : "";
 
     /// <summary>The <c>CobolArg[]</c> expression of one bound call's arguments — the ONE argument-array text of
-    /// <see cref="EmitCall"/>, which renders every activation, statement-position or operand (kb/Work PB892).</summary>
+    /// <see cref="EmitCall"/>, which renders every activation, statement-position or operand.</summary>
     private string ArgsArrayText(BoundCallProgram c, bool describeArguments)
     {
         if (c.Args.Count == 0) return "global::System.Array.Empty<CobolArg>()";
@@ -202,9 +202,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     }
 
     /// <summary>⛔ THE ONE ACTIVATION-INVOCATION RENDERER — <see cref="EmitCall"/> renders every activation through it —
-    /// statement-position and operand (kb/Work PB892) — so the three activation
-    /// targets cannot be taught to one site and not the other (the two-arm dispatch, kb/Work PB847: the
-    /// per-evaluation site read <c>c.LiteralName!</c> and had no pointer arm at all).
+    /// statement-position and operand — so the three activation
+    /// targets cannot be taught to one site and not the other (a per-evaluation site reading
+    /// <c>c.LiteralName!</c> would have no pointer arm at all).
     /// <list type="bullet">
     ///   <item>a PROGRAM-POINTER CALL target (§2023:14.9.4.3 SR1; P10 Step 7) — <c>ProgramRegistry.CallPointer</c>;</item>
     ///   <item>a FUNCTION-POINTER function-identifier (§2023:8.4.3.2.4 GR4/GR6c) — <c>ProgramRegistry.CallFunctionPointer</c>,
@@ -218,9 +218,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         bool describe = DescribesOperands(c, argMismatchChecking);
         string head = $"{CsLiteral(ctx.Element.SelfPath)}, {ArgsArrayText(c, describe)}, "
             + $"{(c.Returning is { } rp ? ReturningArgText(rp, describe ? c.ReturningDescription : null) : "null")}";
-        // ⛔ GR3d's activating half rides EVERY arm (kb/Work PB1040's sweep): the two pointer arms used to drop it, so
-        // a CALL through a program-pointer or a function-pointer never raised the argument-count or RETURNING
-        // mismatch that the same CALL by name did.
+        // ⛔ GR3d's activating half rides EVERY arm: a pointer arm that dropped it would let
+        // a CALL through a program-pointer or a function-pointer skip the argument-count or RETURNING
+        // mismatch that the same CALL by name raises.
         bool landsAtRunTime = LandsAtRunTime(c);
         string site = (argMismatchChecking ? ", siteArgMismatchChecking: true" : "")
             + (describe || landsAtRunTime ? ProgramSpecifiersText(landsAtRunTime) : "")
@@ -232,14 +232,14 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         string nameExpr = c.LiteralName is { } literal
             ? CsLiteral(literal)
             : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(c.DynamicName!, num),
-                ctx.Data.DialectLevel);   // GR3b — the identifier's value at CALL time (GR3a: read once), formed in the edition's spelling (PB2991)
+                ctx.Data.DialectLevel);   // GR3b — the identifier's value at CALL time (GR3a: read once), formed in the edition's spelling
         return $"{RuntimeApi.Access.ProgramRegistryCallProgram}({nameExpr}, {head}"
             + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : SiteRulesText())}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
             + $"{site});";
     }
 
     /// <summary>⛔ THE RULES A CALL'S FAILED ACTIVATION CITES AT RUN TIME, AT THE EDITION THE CALL WAS COMPILED UNDER (kb/Work PB4950's
-    /// decision; PB6712, PB6760): the activation boundary has no edition of its own, so the call site hands it the citation its
+    /// decision): the activation boundary has no edition of its own, so the call site hands it the citation its
     /// edition chooses for each failure the boundary detects (the runtime's <c>CallSiteRules</c>), as <c>EditionInfo.CiteRule</c>
     /// prints it, and nothing where that is the text the run time already writes (COBOL-2023's). COBOL-85 has no exception condition
     /// by name. Its rule for a program that cannot be located and for one whose resources are not available is one rule,
@@ -289,7 +289,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <summary>The current statement's enabled level-3 names that a <see cref="CobolCallException"/> can
     /// actually carry (empty when none / no wrapper). ONE filter, asked once and split two ways below: an
     /// enabled name outside <see cref="CobolCallException.CarriedNames"/> — EC-PROGRAM-ARG-OMITTED is the live
-    /// example, having left this carrier at kb/Work PB133 —
+    /// example, as it never rides this carrier —
     /// has no raise site to match, so naming it in a catch filter emits a disjunct that can never be true, and
     /// a <c>&gt;&gt;TURN EC-ALL CHECKING ON</c> unit would emit a two-hundred-way one on every CALL.</summary>
     private List<string> EnabledCallNames() =>
@@ -345,7 +345,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         }
     }
 
-    /// <summary>⛔ THE ACTIVATING STATEMENT'S TAIL, ONCE FOR EVERY ACTIVATION (kb/Work PB3246): what the activator does when
+    /// <summary>⛔ THE ACTIVATING STATEMENT'S TAIL, ONCE FOR EVERY ACTIVATION: what the activator does when
     /// the activation has returned and its RETURNING item is delivered, in the one order the standard gives it - the
     /// propagation pickup (<see cref="EmitPropagationPickup"/>), THEN §2023:14.9.40.4 GR17's question. A <c>GOBACK … RAISING</c>
     /// condition is raised in the activating element "after the result, if any, of the activated element is returned"
@@ -354,12 +354,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// rest of the range, so it must come last: asked first, it left before the pickup and the staged condition was raised
     /// at the activator's next, unrelated activation. The CALL lane (<see cref="EmitCall"/>, a function activation and a
     /// program-pointer CALL included) and the INVOKE lane (every <c>OoEmitter</c> form: instance, SELF, SUPER, factory,
-    /// universal and New, whose <c>NEW OVERRIDE</c> is a user method, kb/Work PB1582; an inline method invocation and an
+    /// universal and New, whose <c>NEW OVERRIDE</c> is a user method; an inline method invocation and an
     /// object-property access are INVOKEs bound as their statement's pre-ops) both end here, so the order cannot be taught to
     /// one and not the other. The INVOKE tail is emitted after the RETURNING delivery (§2023:14.9.23.4 GR8) and the copy-outs, so
     /// identifier-4 holds the result exactly as a CALL's RETURNING item does; asked in the method's own epilogue, the
     /// termination unwound past that delivery and dropped the result. ⛔ The request is TAKEN before the pickup and ACTED ON
-    /// after it (kb/Work PB3246, review R1-1): the pickup can run the activator's own USE procedure, a declarative may
+    /// after it: the pickup can run the activator's own USE procedure, a declarative may
     /// CALL, INVOKE or activate a function, and that nested activation's tail would otherwise consume THIS activation's
     /// request and terminate the SORT in the middle of the declarative (its RESUME and the rest of it skipped). A RESUME AT
     /// procedure-name the pickup's declarative takes leaves the statement before the termination is acted on: the
@@ -378,7 +378,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             return null;
         }
         // The request is THIS activation's: taken before the pickup, which can run the activator's own USE procedure and so
-        // activate again - the nested return must not find it (review R1-1).
+        // activate again - the nested return must not find it.
         string taken = $"__gr17{ctx.Names.NextEc()}";
         w.Line($"var {taken} = {RuntimeApi.SortTakeActivationReturnTermination};   // §2023:14.9.40.4 GR17 request of THIS activation's return");
         string? raised = EmitPropagationPickup(site, reportRaised);
@@ -395,12 +395,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <para>Whether the pickup is EMITTED still gates on the group's EC participation (<c>EcState.Active</c>) —
     /// zero scaffolding for a group that uses no EC feature. Whether it RAISES gates on
     /// <paramref name="site"/>'s own <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>, which answers
-    /// the per-name question for a name chosen at run time. Before kb/Work PB408 the group gate was the ONLY
-    /// gate and the per-name test was taken in the callee, so this site raised conditions the activating element
-    /// had turned off and skipped ones it had turned on.</para></summary>
+    /// the per-name question for a name chosen at run time. A group gate alone, with the per-name test taken in the callee,
+    /// would raise conditions the activating element had turned off and skip ones it had turned on.</para></summary>
     /// <returns>With <paramref name="reportRaised"/>, the name of a <c>bool</c> local that is true once a
     /// propagated condition (a name or an object) was RAISED here — the §2023:14.9.4.4 GR3i "propagated" test the
-    /// CALL's NOT ON EXCEPTION phrase keys on (kb/Work PB606). Null when no pickup is emitted (nothing can be
+    /// CALL's NOT ON EXCEPTION phrase keys on. Null when no pickup is emitted (nothing can be
     /// raised) or no caller asked.</returns>
     private string? EmitPropagationPickup(IProfiledStatement site, bool reportRaised = false)
     {
@@ -417,12 +416,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // The object was RAISED here iff a USE AFTER EXCEPTION OBJECT declarative took it. One that no declarative
             // took becomes the NAMED EC-OO-EXCEPTION below, and THAT is raised (and reported) only by the named arm's
             // activator-checking gate (§2023:14.9.4.4 GR3i: the NOT ON EXCEPTION phrase keys on a condition "propagated"
-            // and raised, the reading the named arm already follows — kb/Work PB606, PB1121).
+            // and raised, the reading the named arm already follows).
             if (raised is not null)
                 w.Line($"if (__or{id} != {RuntimeApi.Access.DispatchResultNoHandler}) {raised} = true;");
             using (w.Block($"if (__or{id} == {RuntimeApi.Access.DispatchResultNoHandler})   // no declarative took it: item 3 (PROPAGATE ON), else item 4"))
             {
-                // Item 3 — under >>PROPAGATE ON the activator re-propagates it (kb/Work PB1119); it returns, so what
+                // Item 3 — under >>PROPAGATE ON the activator re-propagates it; it returns, so what
                 // follows is item 4 for an element without the directive (or a main program, which has no activator).
                 if (ec.ObjectPropagationReturn($"__po{id}") is { } propagate)
                     w.Line(propagate + "   // §2023:14.6.13.1.5 item 3");
@@ -464,8 +463,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         return landsAtRunTime ? WithMoveSending(a, built, approximateReal) : built;
     }
 
-    /// <summary>⛔ THE ACTIVATING ELEMENT'S HALF OF §2023:14.2.3 GR9's MOVE AT A SITE THAT CANNOT SEE THE FORMAL (kb/Work PB2587), AND
-    /// THE MARK THAT LANDS A COMPUTED VALUE IN GR9's FIRST REGIME TOO (kb/Work PB3969): the BY CONTENT
+    /// <summary>⛔ THE ACTIVATING ELEMENT'S HALF OF §2023:14.2.3 GR9's MOVE AT A SITE THAT CANNOT SEE THE FORMAL, AND
+    /// THE MARK THAT LANDS A COMPUTED VALUE IN GR9's FIRST REGIME TOO: the BY CONTENT
     /// argument <paramref name="a"/>'s <c>CobolArg</c> (<paramref name="built"/>) with its <c>Sending</c> stated — what a MOVE's SENDER decides, rendered from the argument's own description, for the activated
     /// unit's <c>MoveLanding</c> to apply the receiver's half to when the program reached is one the element has a
     /// program-specifier for and the formal is a non-numeric elementary item (<c>ActivationConformance.LandArguments</c>):
@@ -480,7 +479,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     ///     (§2023:8.3.3.6.4 GR2), ZERO also as the value 0;</item>
     ///   <item>an arithmetic expression, a function-identifier or a boolean expression — read back from the cell it was
     ///     evaluated into ONCE (§2023:14.9.4.4 GR3a), never evaluated again (<c>CobolArgAdapt.WithValueSending</c>); a NUMERIC
-    ///     value is marked <c>MoveSending.Computed</c> (kb/Work PB3969): it has no representation of its own (§2023:15.4.1), so the
+    ///     value is marked <c>MoveSending.Computed</c>: it has no representation of its own (§2023:15.4.1), so the
     ///     boundary lands it through the formal in GR9's first regime too, never handing the formal the cell's image.</item>
     /// </list>
     /// Nothing for an argument with no MOVE to send — omitted, BY REFERENCE or BY VALUE, a pointer, an address-identifier,
@@ -489,7 +488,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     {
         if (a.Omitted || a.Mode is not CobolPassMode.Content || a.Formal is not null) return built;
         // A boolean expression's value is its '0'/'1' text, a boolean literal's too (docs/CONFORMANCE.md D-B3); a boolean or national
-        // FUNCTION value (usage bit / national, StaticUsageOf) also states its representation (kb/Work PB3587).
+        // FUNCTION value (usage bit / national, StaticUsageOf) also states its representation.
         if (a.ContentBool is not null) return RuntimeApi.ArgWithValueSending(built, null, approximate: false);
         if (a.Value is BoundComputedOperand computed) return RuntimeApi.ArgWithValueSending(built, StorageImage.Converter(computed), approximateReal);
         string? sending = a.Place is { } p ? PlaceSending(p) : a.Value switch
@@ -521,7 +520,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     }
 
     /// <summary>A GROUP argument with no image to cross as (a pointer / object-class leaf, a variable-length shape outside
-    /// the current-extent gate — <see cref="Place.BoundaryImageCapable"/>, asked of the OPERAND, kb/Work PB204): the carrier
+    /// the current-extent gate — <see cref="Place.BoundaryImageCapable"/>, asked of the OPERAND): the carrier
     /// arm stages it loud and the MOVE's sending half states nothing for it. A redefinition view is the group's storage
     /// and always has one.</summary>
     private static bool HasNoBoundaryImage(Place p) => p.Item.IsGroup && !p.BoundaryImageCapable && p is not RedefViewPlace;
@@ -529,7 +528,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <summary>An elementary sender's characters as a MOVE sends them, and the value of a numeric or numeric-edited one
     /// (§2023:14.9.25.4 GR5's de-editing is the numeric read's own) — see <see cref="WithMoveSending"/>. A sender of usage national
     /// or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>): the activated
-    /// unit sends the characters to an elementary formal and the representation to a plain-group formal (kb/Work PB3587).</summary>
+    /// unit sends the characters to an elementary formal and the representation to a plain-group formal.</summary>
     private string ElementarySending(BoundOperand op)
     {
         string chars = OperandText.AsString(op, num, deSign: true);
@@ -541,7 +540,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             _ => false,
         };
         if (!numeric) return RuntimeApi.MoveSendingNew(chars, image);
-        // ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO A LITERAL (FUNCTION LENGTH) IS STILL A FUNCTION'S RETURNED VALUE (kb/Work PB3969):
+        // ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO A LITERAL (FUNCTION LENGTH) IS STILL A FUNCTION'S RETURNED VALUE:
         // it has no representation of its own (§2023:15.4.1), so it is marked Computed exactly as the evaluated-cell arm marks one
         // (CobolArgAdapt.WithValueSending) and the boundary lands it through the formal, not as the literal's one-digit image.
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
@@ -551,16 +550,16 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             : RuntimeApi.MoveSendingNew(chars, image, value: (x.Expr, x.Scale), computed: computed);
     }
 
-    /// <summary>⛔ THE ACTIVATING ELEMENT'S §2023:14.2.3 GR9/GR10 COMPUTE (kb/Work PB640) — wrapped around EVERY
+    /// <summary>⛔ THE ACTIVATING ELEMENT'S §2023:14.2.3 GR9/GR10 COMPUTE — wrapped around EVERY
     /// argument carrier shape <see cref="ArgCarrierText"/> builds, which is why it is a wrapper and not a
     /// branch inside one of them.
     /// <para>GR9's second branch and GR10 both say the linkage record is "allocated by the activating runtime
     /// element during the process of initiating the activation" and make the argument the sending operand of
-    /// "a COMPUTE statement without the ROUNDED phrase" into it. This implementation used to perform that
+    /// "a COMPUTE statement without the ROUNDED phrase" into it. This implementation does not perform that
     /// COMPUTE entirely CALLEE-side (<c>CobolArgAdapt.NumValue</c> / <c>Num</c>), where the activating
     /// element's <c>&gt;&gt;TURN EC-SIZE CHECKING</c> state, its USE declaratives and §2023:14.9.4.4 GR3g's
-    /// "control is transferred to the called program" have all already been left behind — so a BY CONTENT /
-    /// BY VALUE argument overflowing its formal's description under checking stored DOC-A.1-70's low-order
+    /// "control is transferred to the called program" have all already been left behind, which would let a BY CONTENT /
+    /// BY VALUE argument overflowing its formal's description under checking store DOC-A.1-70's low-order
     /// digits silently where §2023:14.7.5's no-phrase rule 4 sets EC-SIZE-TRUNCATION to exist.</para>
     /// <para>The raise needs no new machinery: EC-SIZE-TRUNCATION is a FATAL ambient gate
     /// (<c>EcEmitter.FatalAmbientGates</c>) and a CALL is not an <c>IArithmeticStatement</c>, so a CALL
@@ -576,9 +575,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// guard is <c>PicInfo.IsClassNumeric</c> and not a bare category test: an index item's storage
     /// description carries category Numeric with ZERO digits, so landing it through a numeric profile stored
     /// <c>value % 10^0</c> = 0 and <c>BY CONTENT</c> an index of 3 crossed as 0 (measured). A FLOATING-POINT
-    /// formal is a numeric receiver of the same COMPUTE (§2023:14.8.2.3.3 2) a) names no exemption — kb/Work PB1114:
-    /// the activator's COMPUTE covered the fixed-point formals only, so a fixed-point argument BY CONTENT to a
-    /// FLOAT-LONG formal of a NESTED activation arrived as 0): it lands through <c>FloatResultant</c> rather
+    /// formal is a numeric receiver of the same COMPUTE (§2023:14.8.2.3.3 2) a) names no exemption; a fixed-point argument BY CONTENT to a
+    /// FLOAT-LONG formal of a NESTED activation would otherwise arrive as 0): it lands through <c>FloatResultant</c> rather
     /// than <c>CobolNum.Store</c>, because a float description has no digit positions to reduce to (§2023:14.6.8.3
     /// GR1 — the IEEE receiver takes the algebraic value, rounded as the no-ROUNDED COMPUTE rounds it).
     /// <c>a.Formal</c> is null for exactly GR9's FIRST branch, whose
@@ -603,7 +601,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             : built;
 
     /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the trailing
-    /// <c>CobolArg</c> constructor arguments (kb/Work PB873 + PB965): an elementary NUMERIC item's whole
+    /// <c>CobolArg</c> constructor arguments: an elementary NUMERIC item's whole
     /// <c>NumProfile</c> (Place.DescribedItem — a reference-modified view denotes no item and is character storage;
     /// a USAGE INDEX item's storage description has no digit positions for a profile to state), and a GROUP's
     /// §2023:8.5.1.12 atoms when it has a table or a variable-length member (<see cref="BoundaryAtoms"/> — the fact
@@ -618,7 +616,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>The emitted <c>NumProfile</c> of an elementary NUMERIC place's storage, or null when it has none
     /// (see <see cref="PlaceDescription"/>) — the ONE place that decides which items state a numeric profile, for the
-    /// activating element's <c>CobolArg</c> and the activated unit's registration alike (kb/Work PB1040).</summary>
+    /// activating element's <c>CobolArg</c> and the activated unit's registration alike.</summary>
     private static string? BoundaryProfile(Place p, SignEncoding signEncoding) => BoundaryProfile(p.DescribedItem, signEncoding);
 
     /// <summary>The emitted <c>NumProfile</c> storage of <paramref name="item"/>'s description states across the boundary,
@@ -632,30 +630,29 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     internal static EmitExpr? BoundaryProfileNode(DataItem? item, SignEncoding signEncoding) =>
         item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index ? NumProfileTree.Of(pp, signEncoding) : null;
 
-    /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>, kb/Work PB1040): the same
+    /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>): the same
     /// facts the activating element's <c>CobolArg</c> states for its receiver — <see cref="BoundaryProfile(Place, SignEncoding)"/> and
     /// <see cref="BoundaryLength(Place)"/> always, and its §2023:14.8.3 <paramref name="description"/> when the unit checks
-    /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>, kb/Work
-    /// PB165, PB2403) — emitted at the unit's <c>ProgramRegistry.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
-    /// initiation. A node (kb/Work PB6902): every fact is one. Null when it states nothing.</summary>
+    /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>) — emitted at the unit's <c>ProgramRegistry.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
+    /// initiation. A node: every fact is one. Null when it states nothing.</summary>
     internal EmitExpr? RegisteredReturning(EmitBuilder b, Place p, ActivationDescription? description)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
         return RegisteredBoundary(b, p.DescribedItem, BoundaryLength(p), description, landing: null);
     }
 
-    /// <summary>⛔ THE REGISTERED DESCRIPTION of one FORMAL (<c>BoundaryItem</c>, kb/Work PB165): what the activated unit
+    /// <summary>⛔ THE REGISTERED DESCRIPTION of one FORMAL (<c>BoundaryItem</c>): what the activated unit
     /// states for a formal so that §2023:14.8.2 has something to compare an argument with at a CALL whose activated program is
     /// located by name at run time — its storage length, measured by the function that measures the activating element's
     /// argument (<see cref="ArgumentLength(Place)"/>), and its <paramref name="description"/>, which the binder built with the builder
-    /// that describes that argument (<see cref="BoundUnit.FormalDescriptions"/>; kb/Work PB2403), so the two sides cannot
+    /// that describes that argument (<see cref="BoundUnit.FormalDescriptions"/>), so the two sides cannot
     /// disagree about what they compare — both stated only by a unit that checks EC-PROGRAM-ARG-MISMATCH
     /// (<paramref name="describe"/>; the description is null otherwise). A NUMERIC formal also states its
-    /// CARRIER (<c>CarrierLanding</c>; kb/Work PB2549) whatever the unit checks, so that §2023:14.2.3 GR9's second regime and
+    /// CARRIER (<c>CarrierLanding</c>) whatever the unit checks, so that §2023:14.2.3 GR9's second regime and
     /// GR10 can land an argument into it at a CALL whose activating element did not know it (<c>BoundaryItem.Land</c>):
     /// the same profile and the same carrier type argument <see cref="LandedForFormal"/> lands with, from the one
     /// <see cref="NumericLandingPic"/>. A non-numeric ELEMENTARY formal (<see cref="IsMovedFormal"/>) states its RECORD
-    /// BUILDER instead (<c>MoveLanding</c>; kb/Work PB2587) — GR9's "otherwise, a MOVE statement", the receiving half
+    /// BUILDER instead (<c>MoveLanding</c>) — GR9's "otherwise, a MOVE statement", the receiving half
     /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
     /// <para>Every fact is a node (kb/Work PB6902) except the record builder: <see cref="MovedRecordBuilder.MovedRecord"/> returns C# text over a run-time
     /// <c>MoveSending</c>, which a node cannot take (kb/Work PB6882 decision 7), so a moved formal's description is text (<see cref="RegisteredFormal.MovedText"/>)
@@ -722,11 +719,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// carrier the landing takes: a CLASS-numeric formal (<c>PicInfo.IsClassNumeric</c>, so a USAGE INDEX item — "of class
     /// index", GR9's SET leg — is not one). Asked by the activating element's compile-time landing
     /// (<see cref="LandedForFormal"/>) and by the activated unit's registration (<see cref="RegisteredFormal"/>), so the two
-    /// lanes of one crossing cannot disagree about which formals they land (kb/Work PB2549).</summary>
+    /// lanes of one crossing cannot disagree about which formals they land.</summary>
     private static PicInfo? NumericLandingPic(DataItem formal) => formal.Pic is { IsClassNumeric: true } pic ? pic : null;
 
-    /// <summary>⛔ THE ACTIVATING ELEMENT'S STATEMENT OF ONE ARGUMENT for §2023:14.9.4.4 GR3d)'s run-time comparison (kb/Work
-    /// PB165) — wrapped around EVERY argument shape <see cref="ArgCarrierText"/> builds, so no arm can be left undescribed:
+    /// <summary>⛔ THE ACTIVATING ELEMENT'S STATEMENT OF ONE ARGUMENT for §2023:14.9.4.4 GR3d)'s run-time comparison —
+    /// wrapped around EVERY argument shape <see cref="ArgCarrierText"/> builds, so no arm can be left undescribed:
     /// the argument's storage LENGTH (<see cref="ArgumentLength"/> — §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's "same length") and
     /// its DESCRIPTION (<see cref="BoundCallArg.Description"/>, built at bind time by the builder the activated unit's
     /// registration uses). A reference-modified argument's length is its EVALUATED length (§2023:8.4.3.3.4 GR5c), so its
@@ -769,7 +766,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         return facts.Count == 0 ? built : b.CloneWith(built, facts.ToImmutable());
     }
 
-    /// <summary>⛔ THE STORAGE LENGTH an item states for §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's "same length" (kb/Work PB165):
+    /// <summary>⛔ THE STORAGE LENGTH an item states for §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's "same length":
     /// <see cref="BoundaryLength"/> for a text-carried item, and the item's BYTE-LENGTH (<c>DataItem.ImageWidth</c>, the one
     /// width authority) for a fixed-point or floating-point native cell — so a <c>PIC 9(4)</c> argument and a <c>PIC X(4)</c>
     /// formal are both four long. A USAGE INDEX item, a pointer or object reference and a variable-length group state none
@@ -789,19 +786,19 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             : RuntimeApi.UnstatedBoundaryLength;
 
     /// <summary>The emitted §2023:8.5.1.12 ATOMS of a group place that has a table or a variable-length member
-    /// (<c>CobolArg.Atoms</c>; kb/Work PB2280), or null when it has neither (its one §2023:8.5.1.12 fact is then its length,
+    /// (<c>CobolArg.Atoms</c>), or null when it has neither (its one §2023:8.5.1.12 fact is then its length,
     /// which the runtime reads off the carrier). A reference-modified view is character storage, never a group.</summary>
     internal static string? BoundaryAtoms(Place p, GroupAtomTable table) =>
         // A redefinition or cell VIEW of a group is that group's storage and states its atoms like any other (the
-        // group a CALL claims onto a cell is one — kb/Work PB2087); a reference-modified one denotes no item.
-        // A bit / national group crosses as its ELEMENTARY value, which has no image layout (kb/Work PB1166).
+        // group a CALL claims onto a cell is one); a reference-modified one denotes no item.
+        // A bit / national group crosses as its ELEMENTARY value, which has no image layout.
         p.DescribedItem is { IsAsIfElementary: false } item
         && VariableLengthCompatibility.GroupAtoms(item) is { } atoms
         && VariableLengthCompatibility.HasTableOrVariable(atoms)
             ? table.Ref(atoms)
             : null;
 
-    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT (kb/Work PB2087) — the C# expression of the cell area it
+    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT — the C# expression of the cell area it
     /// occupies, or null when its storage is not a cell. ISO §2023:14.2.3 GR8: "If the argument is passed by reference,
     /// the activated runtime element operates as if the formal parameter occupies the same storage area as the argument."
     /// An argument whose class lives in a <c>StorageCell</c> — a group a CALL claims (<c>PtrBindBasedAndAddressablesPass</c>),
@@ -817,8 +814,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (p is RefModPlace rm)
         {
             if (rm.Inner is not RedefViewPlace) return null;
-            // ⛔ A SLICE WHOSE LENGTH IS A RUN-TIME VALUE STATES ITS EVALUATED EXTENT (kb/Work PB2077 review round 3;
-            // docs/CONFORMANCE.md D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its MAXIMUM extent, so the evaluated slice
+            // ⛔ A SLICE WHOSE LENGTH IS A RUN-TIME VALUE STATES ITS EVALUATED EXTENT (docs/CONFORMANCE.md D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its MAXIMUM extent, so the evaluated slice
             // can be shorter than a group formal, and a formal laid over identifier-1 would then read and write the
             // positions past the slice. The area still states the slice (GR8 — every slice at least as long as the formal
             // is shared storage, so a second argument over the same positions sees the formal's stores), and its extent
@@ -833,7 +829,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // a character offset a reference-modified slice can be displaced by.
         if (FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view
             || start is not null && view.Coding is not null) return null;
-        // ⛔ A BIT ITEM HAS AN AREA TOO (kb/Work PB2095): its window is stated in BIT positions of the cell
+        // ⛔ A BIT ITEM HAS AN AREA TOO: its window is stated in BIT positions of the cell
         // (BitWindow.Offset, absolute in the cell), and §2023:14.9.4.3 SR6 — "identifier-2 shall be described such that
         // it is aligned on a byte boundary" — makes a BY REFERENCE bit item's first bit a whole number of characters
         // into the cell, so its area begins at that bit offset over the bits a character holds. The activated element's
@@ -842,11 +838,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             ? $"({PositionRenderer.Render(bit.Offset)}) / {BitLayout.BitsPerCharacter}"
             : PositionRenderer.Render(view.Offset);
         string offset = start is null ? at : $"({at}) + ({start}) - 1";
-        // ⛔ A VARIABLE-LENGTH GROUP'S AREA ALSO BEGINS AT A COMPONENT (kb/Work PB2094): its dynamic-length items and
+        // ⛔ A VARIABLE-LENGTH GROUP'S AREA ALSO BEGINS AT A COMPONENT: its dynamic-length items and
         // dynamic-capacity tables are slots of the cell numbered from the group's first component ordinal
         // (VarGroupWindow.DynBase), so the area states that ordinal and the group's §2023:8.5.1.12 atoms, and a formal of the
         // same storage numbers its own components from there (CobolArgAdapt.Area). A group whose atoms cannot be stated
-        // (one the binder already refused; a USAGE BIT run is one fixed atom since kb/Work PB2691) states no area: no
+        // (one the binder already refused; a USAGE BIT run is one fixed atom) states no area: no
         // description could be shown to share its storage, so the formal holds a copy.
         if (view.Coding is VarGroupWindow g)
             return view.DescribedItem is { } group && VariableLengthCompatibility.GroupAtoms(group) is { } atoms
@@ -863,7 +859,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <summary>The trailing named <c>Area</c> argument of a BY REFERENCE <c>CobolArg</c>, or empty when it has none.</summary>
     private string AreaArgument(Place p) => ArgumentArea(p) is var area && area != "null" ? $", Area: {area}" : "";
 
-    /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (kb/Work PB1940): ISO §2023:14.2.3 GR9 —
+    /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS: ISO §2023:14.2.3 GR9 —
     /// "the activated runtime element operates as if the record in the linkage section were allocated by the activating
     /// runtime element during the process of initiating the activation and as if this record does not occupy the same
     /// storage area as the argument". A strongly-typed group with an object-reference or pointer leaf has no character
@@ -877,25 +873,24 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             ? $", Area: {RuntimeApi.ArgAdaptContentRecord(area, p.Item.ByteWidth, CellComponents.PerOccurrence(p.Item))}"
             : "";
 
-    /// <summary>The RETURNING item's <c>CobolArg</c> (kb/Work PB962/PB965): the same BY REFERENCE carrier an
+    /// <summary>The RETURNING item's <c>CobolArg</c>: the same BY REFERENCE carrier an
     /// argument gets (§2023:14.2.3 GR6 NOTE 1 — "the storage for the returning item is allocated in the activating
     /// source unit") plus the same description, so the activated element's delivery can place the result by
     /// the RECEIVER's shape.
-    /// <para>⛔ It also states the receiver's fixed CHARACTER LENGTH (<see cref="BoundaryLength"/>, kb/Work PB1040): the
+    /// <para>⛔ It also states the receiver's fixed CHARACTER LENGTH (<see cref="BoundaryLength"/>): the
     /// delivery fits the result to it and the activation checks it against the callee's, §2023:14.8.3.3's same-PICTURE
-    /// rule for the one boundary fact a string carrier does not carry itself — and, at a site that describes its operands
-    /// (kb/Work PB165), the receiver's §2023:14.8.3 <paramref name="description"/>.</para></summary>
+    /// rule for the one boundary fact a string carrier does not carry itself — and, at a site that describes its operands,
+    /// the receiver's §2023:14.8.3 <paramref name="description"/>.</para></summary>
     private string ReturningArgText(Place rp, ActivationDescription? description) =>
         $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RefCarrier(rp)}, {PlaceDescription(rp)}"
         + $"{(BoundaryLength(rp) is var length && length != RuntimeApi.UnstatedBoundaryLength ? $", Length: {length}" : "")}"
         + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
         // A receiver whose values ride managed slots states its AREA, the storage §2023:14.6.5's delivery places the result
-        // in (§2023:14.2.3 GR6 NOTE 1 — "the storage for the returning item is allocated in the activating source unit";
-        // kb/Work PB1940): its references cannot cross as characters.
+        // in (§2023:14.2.3 GR6 NOTE 1 — "the storage for the returning item is allocated in the activating source unit"): its references cannot cross as characters.
         + $"{(rp.DescribedItem is { } g && ActivationCrossing.LeafCarried(g) ? AreaArgument(rp) : "")})";
 
     /// <summary>⛔ THE FIXED CHARACTER LENGTH a place's text-carried storage has across the activation boundary
-    /// (<see cref="CobolArg.Length"/>; kb/Work PB1040), <see cref="CobolArg.Unstated"/> when it has none. ONE
+    /// (<see cref="CobolArg.Length"/>), <see cref="CobolArg.Unstated"/> when it has none. ONE
     /// answer for both ends of a RETURNING crossing — the activating element's receiver
     /// (<see cref="ReturningArgText"/>) and the activated unit's registration (<c>ProgramEmitter</c>) — measured in
     /// the unit <see cref="CallStringRead"/> measures the image in (<see cref="BoundaryImageWidth"/>), so the two
@@ -904,7 +899,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// run-time value and an ANY LENGTH item takes the other side's (§2023:14.8.3.3 rules 4 and 5).</summary>
     internal static int BoundaryLength(Place p) =>
         // DescribedItem is null for a reference-modified view, which is an alphanumeric slice with no item length of
-        // its own (§2023:8.4.3.3.4 GR5/GR6); the identity question is the model's, never re-derived here (kb/Work PB602).
+        // its own (§2023:8.4.3.3.4 GR5/GR6); the identity question is the model's, never re-derived here.
         BoundaryLength(p.DescribedItem, ActivationCrossing.Of(p));
 
     /// <summary>The rule of <see cref="BoundaryLength(Place)"/> for storage of <paramref name="item"/>'s description that
@@ -921,15 +916,15 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <param name="a">The argument.</param>
     /// <param name="approximateReal">Set when the argument is an expression whose binary64 value is an engine's APPROXIMATION
     /// (a function's returned value; <c>NumX.Approximate</c>): the cell cannot say so, and the MOVE that sends it must read it
-    /// by its shortest round-trip decimal (<c>MoveSending.Approximate</c>, kb/Work PB1606).</param>
+    /// by its shortest round-trip decimal (<c>MoveSending.Approximate</c>).</param>
     private string ArgCarrierText(BoundCallArg a, ref bool approximateReal)
     {
-        // §2023:14.9.4.4 GR11 (kb/Work PB133 wave C): the omitted argument crosses as the NULL carrier —
+        // §2023:14.9.4.4 GR11: the omitted argument crosses as the NULL carrier —
         // CobolArgAdapt.Present answers false, the formal's adapters hand out the GR12 checked-raise carrier,
         // and a forwarded omitted formal stays omitted (GR1c) because IsNull rides the carrier itself.
         if (a.Omitted)
             return $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RuntimeApi.Access.ManagedPointerNull}, null)";
-        // §2023:14.9.4.2 Format 2's boolean-expression-1 (kb/Work PB238) — FIRST, because a boolean value is
+        // §2023:14.9.4.2 Format 2's boolean-expression-1 — FIRST, because a boolean value is
         // string-CARRIED like an alphanumeric one and the Place/Value arms below read a place or an operand
         // this argument does not have. §2023:8.8.2 rule 10 fixes the value's length at the largest boolean ITEM
         // referenced (0 = literals only, which carry no item width, so the callee's own store fits it) — the
@@ -937,12 +932,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // OoEmitter's INVOKE twin apply it. Digits/Scale are 0: this is character storage, not numeric meta.
         if (a.ContentBool is { } cb)
         {
-            // A known formal's record is filled by GR9's MOVE (kb/Work PB2587, PB1014) through the one boolean-argument record
+            // A known formal's record is filled by GR9's MOVE through the one boolean-argument record
             // the INVOKE lane uses; with no formal known the value crosses as itself (GR9's first regime).
             string record = a.Formal is { } bf ? BooleanArgumentRecord(cb, bf) : BooleanRenderer.RenderAtItemWidth(cb, num);
             return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({record}), null)";
         }
-        // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE (kb/Work PB239). §2023:14.9.4.3
+        // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE. §2023:14.9.4.3
         // SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the receiving role, so the carrier is
         // a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create — the
         // callee's pointer formal adopts it through the Managed crossing like any pointer argument, and a store
@@ -955,41 +950,40 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 + $"{ptr.ProgramAddressText(pa, callArgument: true)}), null)";
         if (a.Place is { } p)
         {
-            // THE CARRIED DESCRIPTION (kb/Work PB873): the argument's WHOLE numeric profile — sign, sign
+            // THE CARRIED DESCRIPTION: the argument's WHOLE numeric profile — sign, sign
             // position and byte form, not just (digits, scale) — because a formal that sees this storage as
             // characters sees its representation (§2023:14.2.3 GR8 / GR9's first branch). Only an elementary NUMERIC
             // item has one (Place.DescribedItem — a reference-modified view denotes no item and is character storage), and a USAGE INDEX item's storage
             // description has no digit positions for a profile to state.
-            // ⛔ …and a GROUP's §2023:8.5.1.12 layout (kb/Work PB965) rides beside it: the one description a
+            // ⛔ …and a GROUP's §2023:8.5.1.12 layout rides beside it: the one description a
             // variable-length group formal needs to meet a fixed-length group argument (§2023:14.8.2.2).
             // (Its §2023:14.8.2 description and length for GR3 d)'s run-time check are stated around every arm by
-            // Described — kb/Work PB165. A forwarded formal states its OWN description, which is the same place.)
+            // Described. A forwarded formal states its OWN description, which is the same place.)
             string meta = PlaceDescription(p);
-            // ⛔ V59 RESIDUE FIX: the predicate is IsImageCapable, not the pre-V59 IsCharacterImage. A group whose
-            // only non-character leaf is BINARY/PACKED now HAS a whole-group image — V59 gave those leaves their
+            // ⛔ The predicate is IsImageCapable, not IsCharacterImage. A group whose
+            // only non-character leaf is BINARY/PACKED HAS a whole-group image — those leaves have
             // pinned bytes — and `RecordStructEmitter` emits AsImage()/FromImage() for exactly IsImageCapable
-            // items. Guarding on the stricter predicate therefore loud-staged a CALL whose codec had actually been
-            // generated: `01 G. 05 N PIC S9(4) COMP. 05 A PIC X(3).` answered BYTE-LENGTH(G) = 5 and then threw
-            // "no whole-group character image" on `CALL "SUB" USING G`. That claim was false, and refusing the
-            // CALL rejected conforming source — §2023:14.2.3 GR8 (`cite.py`-verified): "If the argument is passed by
+            // items. Guarding on the stricter predicate would loud-stage a CALL whose codec is actually
+            // generated: `01 G. 05 N PIC S9(4) COMP. 05 A PIC X(3).` answers BYTE-LENGTH(G) = 5 and would then throw
+            // "no whole-group character image" on `CALL "SUB" USING G`. Refusing the
+            // CALL would reject conforming source — §2023:14.2.3 GR8 (`cite.py`-verified): "If the argument is passed by
             // reference, the activated runtime element operates as if the formal parameter occupies the same
             // storage area as the argument", which WiseOwl COBOL realizes through the very image round-trip that
             // exists. Only a variable-length group or a group with a pointer/object-class leaf is still
-            // genuinely imageless and stays loud (every NUMERIC leaf kind joined the image across kb/Work
-            // PB164 waves 1–2 + the R40 INDEX pin) — the wording matches the predicate actually tested.
-            // ⛔ THE PREDICATE IS BoundaryImageCapable, NOT IsImageCapable (kb/Work PB204). §2023:14.8.2.2 admits a
+            // genuinely imageless and stays loud (every NUMERIC leaf kind has an image) — the wording matches the predicate actually tested.
+            // ⛔ THE PREDICATE IS BoundaryImageCapable, NOT IsImageCapable. §2023:14.8.2.2 admits a
             // VARIABLE-LENGTH group across a Format-2 boundary "subject to compatibility as described in
-            // 8.5.1.12" — an admission, checked at bind by ArgumentConformance (kb/Work PB3101) — so staging it
+            // 8.5.1.12" — an admission, checked at bind by ArgumentConformance — so staging it
             // loud here refused conforming source. Only a group with NO boundary image at all (a
             // pointer/object-class leaf, or a variable-length shape outside the current-extent gate) is loud.
             // Asked of the OPERAND (Place.BoundaryImageCapable — a subscripted dynamic-table element has an image
-            // although its entry does not, kb/Work PB189).
+            // although its entry does not).
             if (HasNoBoundaryImage(p))
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell("
                     + LoudValue("string", TierCIsland.Reason(p.Item, "CALL USING group"))
                     + "), null)";
             // ⛔ FORWARDING A FORMAL PARAMETER AS AN ARGUMENT — ISO §2023:8.8.4.8.4 GR1c and §2023:14.9.4.4 GR12, for
-            // EVERY passing mode and EVERY residency (kb/Work PB165; PB133 wave C landed only the
+            // EVERY passing mode and EVERY residency (not only the
             // BY REFERENCE + carrier-resident corner). GR1c: the omitted-argument condition is true "if the
             // argument corresponding to data-name-1 is itself a formal parameter for which the omitted-argument
             // condition is true" — so omission is TRANSITIVE through any number of forwardings. GR12 exempts
@@ -1002,7 +996,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             {
                 // A CARRIER-RESIDENT formal's carrier IS the caller's storage (§2023:14.2.3 GR8), so passing it
                 // through is both the presence fact and the aliasing — and its argument's AREA rides along, so an area
-                // formal of the next activation is laid over the same positions (kb/Work PB2089).
+                // formal of the next activation is laid over the same positions.
                 if (fwd is { CarrierResident: true } rf)
                     return $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, "
                         + $"{rf.CarrierField}, {meta}{AreaArgument(p)})";
@@ -1011,18 +1005,18 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 // PRESENCE has to be taken from the incoming carrier. Rebuilding it unconditionally is what made an
                 // omitted group formal arrive at the next callee as PRESENT (measured: `CALL "S8" AS NESTED USING
                 // OMITTED` → the inner `LH IS OMITTED` test answered false). An area formal's AREA is its carrier
-                // field itself — the argument's own cell area it was laid over (kb/Work PB2087) — read WITHOUT
+                // field itself — the argument's own cell area it was laid over — read WITHOUT
                 // dereferencing it, because GR12 exempts this reference form even when the formal is omitted.
-                // A method formal forwarded to a CALL passes the area it occupies the same way (kb/Work PB2087).
+                // A method formal forwarded to a CALL passes the area it occupies the same way.
                 return $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, "
                     + $"{Forwarded(probe, RefCarrier(p))}, {meta}{AreaArgument(p)})";
             }
-            // §2023:14.2.3 GR9's MOVE leg (kb/Work PB2587): the record of a known non-numeric formal's description, filled by
+            // §2023:14.2.3 GR9's MOVE leg: the record of a known non-numeric formal's description, filled by
             // the MOVE — read through the same omitted-formal guard as the snapshot below, so a forwarded omitted formal
             // stays omitted and is never read (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12).
             if (MovedFormal(a) is { } record)
                 return MovedArgText(Forwarded(probe, $"ManagedPointer<string>.Cell({records.RecordValue(new BoundFieldOperand(p), record)})"));
-            // ⛔ …AND A KNOWN GROUP FORMAL's is GR4's non-elementary MOVE (kb/Work PB3562): "no conversion of data from one
+            // ⛔ …AND A KNOWN GROUP FORMAL's is GR4's non-elementary MOVE: "no conversion of data from one
             // form of internal representation to another", so a USAGE BIT or USAGE NATIONAL elementary argument crosses as
             // its STORAGE image (packed bits, UTF-16BE pairs), the one codec a MOVE to the group uses
             // (StorageImage.GroupMoveSender), not as its operand text, which the formal's text adapter would copy
@@ -1034,12 +1028,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // call initiation; the mode rides the wire so the arg is honest about which rule produced it
             // (the BY VALUE callee re-conforms through its own NumValue cell, GR10).
             // ⛔ The snapshot READS the operand, so when the operand is a forwarded formal the read has to be
-            // guarded: a reference to an omitted formal raises its *-ARG-OMITTED (kb/Work PB971), and GR12 says this
+            // guarded: a reference to an omitted formal raises its *-ARG-OMITTED, and GR12 says this
             // reference form does not. The guard also carries the omission on, per GR1c.
-            // ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS crosses BY CONTENT as its detached record (ContentRecordArgument,
-            // kb/Work PB1940), which the formal of the same type is laid over; its carrier is read only by a formal that
+            // ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS crosses BY CONTENT as its detached record (ContentRecordArgument),
+            // which the formal of the same type is laid over; its carrier is read only by a formal that
             // cannot be, so it is a VIEW, read when (if ever) it is asked for — a variable-length one has no character
-            // image at all (kb/Work PB3139), and an eager snapshot of it staged that loud on every CALL.
+            // image at all, and an eager snapshot of it would stage that loud on every CALL.
             string contentRecord = ContentRecordArgument(a, p);
             string snapshot = contentRecord != "" ? RuntimeApi.ReadOnlyTextView(CallContentRead(p)) : ActivationCrossing.Of(p) switch
             {
@@ -1048,44 +1042,44 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own
                 // carrier — §2023:14.2.3 GR9/GR10's allocated record, whose filling is "a COMPUTE statement without
                 // the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or
-                // pointer. A SET between two items of the same category IS this copy (kb/Work PB663).
+                // pointer. A SET between two items of the same category IS this copy.
                 _ => $"ManagedPointer<{CallCellCarrier(p)}>.Cell({PlaceRenderer.Read(p)})",
             };
             return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, {Forwarded(probe, snapshot)}, {meta}{contentRecord})";
         }
         switch (a.Value)
         {
-            // §2023:14.2.3 GR9's MOVE leg (kb/Work PB2587) for every operand shape a MOVE can send — a nonnumeric or numeric
+            // §2023:14.2.3 GR9's MOVE leg for every operand shape a MOVE can send — a nonnumeric or numeric
             // literal, a figurative constant, an arithmetic expression (§2023:14.8.2.3.3 rule 2 d) takes its VALUE as the
-            // sending operand, kb/Work PB1946) or a function-identifier — into the record of a known non-numeric
+            // sending operand) or a function-identifier — into the record of a known non-numeric
             // formal's description. `12.5` into PIC ZZ9.99 is edited and `-5` into PIC X(4) loses its sign (§2023:14.9.25.4
             // GR6), a literal into a JUSTIFIED formal is right-justified, and a figurative fills an edited formal's data
             // positions while its insertion positions keep their own characters.
             case { } sent when sent is not BoundPredefinedNull && MovedFormal(a) is { } record:
                 return MovedArgText($"ManagedPointer<string>.Cell({records.RecordValue(sent, record)})");
             // ⛔ A national literal (usage national, §2023:8.3.3.5.4 GR3a) into a KNOWN GROUP formal is GR4's unconverted move, so
-            // it crosses as its storage image (kb/Work PB3562: StorageImage.GroupMoveSender, the one sending codec);
+            // it crosses as its storage image (StorageImage.GroupMoveSender, the one sending codec);
             // into any other formal it crosses as its characters.
             case BoundStringLiteral s:
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell("
                     + (GroupFormal(a) is not null ? StorageImage.GroupMoveSender(s, num, "CALL argument") : CsLiteral(s.Value))
                     + "), null)";
-            // ⛔ ONE NUMERIC-ARGUMENT FUNNEL (kb/Work PB263 + PB264, PB3760). A written numeric literal reaches this switch
+            // ⛔ ONE NUMERIC-ARGUMENT FUNNEL. A written numeric literal reaches this switch
             // in ONE bound shape, BoundNumericLiteral, in every mode: the binder states §2023:14.9.4.4 GR8's answer by the operand's
             // kind (BoundCallArg), so a BoundComputedOperand is an arithmetic expression - `(3)` included, whose grouping
             // parentheses the expression binder dropped - and takes the expression arm below. A reader here that recovered a
             // literal from a computed operand sent `(3)` into a plain-group formal as a numeric cell (its overpunched image).
-            // ⛔ …EXCEPT INTO A KNOWN FORMAL OF ANOTHER CATEGORY (kb/Work PB1113): an elementary one took the MOVE leg
+            // ⛔ …EXCEPT INTO A KNOWN FORMAL OF ANOTHER CATEGORY: an elementary one took the MOVE leg
             // above, and a GROUP formal is §2023:14.9.25.4 GR4's non-elementary move - "as if it were an alphanumeric to
             // alphanumeric elementary move ... no conversion" - so the literal crosses as a MOVE of it to the group stores
-            // it: the digits of its value, through the one sending codec (kb/Work PB3570, StorageImage.GroupMoveSender;
+            // it: the digits of its value, through the one sending codec (kb/Work StorageImage.GroupMoveSender;
             // docs/CONFORMANCE.md D-B4), as the written `MOVE -12 TO G` and the INVOKE lane store them (the numeric cell
             // crossed as the overpunched "1K").
             case BoundNumericLiteral n when a.Formal is { IsGroup: true }:
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({StorageImage.GroupMoveSender(n, num, "CALL argument")}), null)";
             case BoundNumericLiteral n:
                 return NumericArgText(a.Mode, n.Text, ctx.SignEncoding);
-            // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL (kb/Work PB1418).
+            // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL.
             // `FUNCTION F(FUNCTION UPPER-CASE(X))` binds its argument as a computed operand over an alphanumeric
             // BoundIntrinsicCall, and the arithmetic arm below rendered it as a NUMBER — the callee's PIC X(4)
             // formal received "0000" for "ABCD" (measured). §2023:15.4 puts the returned value in "a temporary
@@ -1094,16 +1088,16 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell("
                     // …and a KNOWN GROUP formal takes a national or boolean function value as GR4's unconverted move does, its
-                    // storage image (kb/Work PB3562 - the same codec as the literal arm above and a MOVE to the group).
+                    // storage image (the same codec as the literal arm above and a MOVE to the group).
                     + (GroupFormal(a) is not null ? StorageImage.GroupMoveSender(sc, num, "CALL argument") : OperandText.AsString(sc, num))
                     + "), null)";
-            // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE (kb/Work PB3613): it crosses as the
+            // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: it crosses as the
             // digits of its value through the one group-move sender (StorageImage.GroupMoveSender; docs/CONFORMANCE.md D-B4),
             // as the numeric literal arm above and `MOVE FUNCTION f TO G` store them - not as a numeric cell, which the group formal's
             // text adapter would read as the cell's own 38-digit image. A formal this activating element cannot see (a Format-1 CALL)
             // reads the digits of the argument's Sending - of the value the receiver-less evaluation below delivers, at its OWN
-            // exponent for an SDIDI value (CobolArgAdapt.SdidiValue, kb/Work PB3677: a STANDARD-DECIMAL function, COMP-2 0.0001, was
-            // cut to the 6 working fraction digits before the Format-1 formal saw it).
+            // exponent for an SDIDI value (CobolArgAdapt.SdidiValue: a STANDARD-DECIMAL function, COMP-2 0.0001, is not
+            // cut to the 6 working fraction digits before the Format-1 formal sees it).
             case BoundComputedOperand { IsNumericFunctionValue: true } nf when GroupFormal(a) is not null:
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({StorageImage.GroupMoveSender(nf, num, "CALL argument")}), null)";
             case BoundComputedOperand expr:
@@ -1111,13 +1105,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 // A GENUINE runtime expression snapshots its computed value (§2023:14.2.3 GR9/GR10 — the CALL BY
                 // VALUE grammar leg binds Mode=Value; a UDF expression argument to a BY REFERENCE formal binds
                 // Mode=Content per §2023:8.4.3.2.4 GR5b — the mode is bound, not assumed here).
-                // An unsigned-wide result (a HIGHEST-ALGEBRAIC fold literal — kb/Work R10) funnels through the
+                // An unsigned-wide result (a HIGHEST-ALGEBRAIC fold literal) funnels through the
                 // same DeU rule as every arithmetic consumer: loud beyond the Int128 intermediate, never a wrap.
-                // An SDIDI intermediate (a STANDARD-DECIMAL expression; a native integer power — kb/Work PB69) lands
-                // through the ONE landing at the receiver-less working scale (kb/Work PB84 — `(long)(CobolDec)` was
+                // An SDIDI intermediate (a STANDARD-DECIMAL expression; a native integer power) lands
+                // through the ONE landing at the receiver-less working scale (`(long)(CobolDec)` would be
                 // a Roslyn error on `CALL … BY VALUE A ** 2`).
-                // ⛔ THE EXPRESSION IS EVALUATED FOR THE FORMAL'S DESCRIPTION WHEN THE ACTIVATING ELEMENT KNOWS IT (kb/Work
-                // PB289; PB165's BoundCallArg.Formal is the spine). §2023:14.2.3 GR9's second branch and GR10 make the crossing "a
+                // ⛔ THE EXPRESSION IS EVALUATED FOR THE FORMAL'S DESCRIPTION WHEN THE ACTIVATING ELEMENT KNOWS IT
+                // (BoundCallArg.Formal is the spine). §2023:14.2.3 GR9's second branch and GR10 make the crossing "a
                 // COMPUTE statement without the ROUNDED phrase" into a record of the formal's description, so the argument is
                 // the COMPUTE's sending operand and the formal its resultant: a quotient or product lands at the formal's
                 // fraction digits, an expression into a floating-point formal evaluates in binary64, and a nested product
@@ -1133,14 +1127,14 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                     ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks)
                     : ReceiverContext.None;
                 NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless));
-                // ⛔ …AND AN SDIDI VALUE NO FORMAL CAN CUT CROSSES AT ITS OWN EXPONENT (kb/Work PB3677). Landing it at the receiver-less
+                // ⛔ …AND AN SDIDI VALUE NO FORMAL CAN CUT CROSSES AT ITS OWN EXPONENT. Landing it at the receiver-less
                 // floor (6 fraction digits) cut the value before any formal saw it: GR9 moves it "without conversion" and GR10 / GR9's
                 // second regime COMPUTE it into the formal "without the ROUNDED phrase", so only the formal cuts. A Format-1 CALL of
                 // FUNCTION MIN(F 3), F COMP-2 0.0001, sent 0000100 where AS NESTED and MOVE send the value's 24 digits, and the value 2
                 // sent 2000000; with a program-specifier the COMPUTE into PIC 9V9(12) landed 0.333333000000 of 0.3333333333333333.
                 if (rcv.Receiverless && num.SdidiOf(rendered) is { } dec)
                     return RuntimeApi.ArgSdidiValue(RuntimeApi.PassModeText(a.Mode), dec, ctx.SignEncoding);
-                // ⛔ …AND SO DOES AN ENGINE'S APPROXIMATION, BY ITS SHORTEST ROUND-TRIP DECIMAL (kb/Work PB4516). A function's returned
+                // ⛔ …AND SO DOES AN ENGINE'S APPROXIMATION, BY ITS SHORTEST ROUND-TRIP DECIMAL. A function's returned
                 // binary64 (`FUNCTION EXP10 (-6)`, no formal known) is one value in every channel (§2023:15.4), and a binary cell carries the
                 // double's EXPANSION to the boundary, where GR10's COMPUTE into a fixed-point formal truncated 9.99999999999999954748E-7
                 // to 0.000000 at six places. The decimal round-trips to the same double for a floating-point formal, and lands exactly
@@ -1148,14 +1142,14 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
                     return RuntimeApi.ArgSdidiValue(RuntimeApi.PassModeText(a.Mode), RuntimeApi.DecFromApproximation(rendered.Expr), ctx.SignEncoding);
                 NumX x = num.Landed(rendered, rcv);
-                // ⛔ THE FLOAT LANE CROSSES AS A FLOAT (kb/Work PB238). `Landed` documents its own contract:
+                // ⛔ THE FLOAT LANE CROSSES AS A FLOAT. `Landed` documents its own contract:
                 // "A float under NATIVE arithmetic stays binary64 — the consumer's own float arm applies", and
                 // this consumer had none, so `(Int128)(…)` TRUNCATED the fraction away: `01 F FLOAT-LONG
                 // VALUE 1.5` reached a `PIC S9(3)V99` BY VALUE formal as 001.00 (measured), where §2023:14.2.3 GR10
                 // makes the crossing "a COMPUTE statement without the ROUNDED phrase" ⇒ 001.50. The FIX IS THE
                 // LANE'S OWN CARRIER, not a pre-rounding at some working scale the receiver never chose — the
-                // same answer PB264 gave the 19+-digit case (widen to Int128 rather than check the narrowing)
-                // and PB201 gave the position operand ("a position operand's CARRIER, not its class"). No
+                // same answer as the 19+-digit case (widen to Int128 rather than check the narrowing)
+                // and the position operand ("a position operand's CARRIER, not its class"). No
                 // Digits/Scale meta rides with it: a binary floating-point item has neither, and
                 // CobolArgAdapt's float arm reads the value itself.
                 if (x.Real)
@@ -1163,26 +1157,26 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                     approximateReal = x.Approximate;
                     return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<double>.Cell((double)({x.Expr})), null)";
                 }
-                // ⛔ THE CELL IS Int128, NOT long, AND THE CONVERSION IS WIDENING (kb/Work PB264). This used to
-                // be `ManagedPointer<long>.Cell((long)(x.Expr))` — an UNCHECKED narrowing of a value that the
-                // DeU/Landed funnel above delivers on the Int128 lane, so an argument beyond 18 digits crossed
+                // ⛔ THE CELL IS Int128, NOT long, AND THE CONVERSION IS WIDENING.
+                // `ManagedPointer<long>.Cell((long)(x.Expr))` would be an UNCHECKED narrowing of a value that the
+                // DeU/Landed funnel above delivers on the Int128 lane, so an argument beyond 18 digits would cross
                 // as its MODULAR LOW-ORDER BITS: a silent wrong value, in the one direction the callee cannot
                 // detect. Widening to the lane's own carrier removes the narrowing rather than checking it —
                 // there is no value on the Int128 lane that an Int128 cell cannot hold — and every carrier the
-                // ABI accepts is read back through CobolArgAdapt's ReadNumericCell (kb/Work R12).
+                // ABI accepts is read back through CobolArgAdapt's ReadNumericCell.
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<Int128>.Cell((Int128)({x.Expr})), {ValueMeta(ctx.SignEncoding, 38, x.Scale, signed: true)})";
             }
-            // ⛔ NULL IS AN IDENTIFIER, NOT A FILL (kb/Work PB1630). §2023:8.4.3.1.2 Format 8 (predefined-address) and
+            // ⛔ NULL IS AN IDENTIFIER, NOT A FILL. §2023:8.4.3.1.2 Format 8 (predefined-address) and
             // §2023:8.4.3.10.3 SR1a admit it "as an argument in a program-prototype format CALL statement, a
             // function-prototype format function activation", and §2023:14.8.2.3.3 hands it to a pointer / object-reference
-            // formal by a SET. This arm used to fall into the figurative fill below and cross as a one-character
-            // string, which every slot adapter refused at run time (EC-PROGRAM-ARG-MISMATCH on legal source). It
+            // formal by a SET. This arm does not fall into the figurative fill below, which would cross it as a one-character
+            // string that every slot adapter refuses at run time (EC-PROGRAM-ARG-MISMATCH on legal source). It
             // crosses in its OWN mode — BY CONTENT or BY VALUE (§2023:14.9.4.3 SR22 admits class pointer and object) — as
             // the storage-free NULL carrier whose value the formal's own slot adapter supplies, so the crossing is
             // the same whether or not this activating element knows the formal (§2023:12.3.8.4 GR10c).
             case BoundPredefinedNull:
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, {RuntimeApi.PredefinedNullArgumentCarrier}, null)";
-            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD (kb/Work PB1418 + PB1617) —
+            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD —
             // through the ONE fill the INVOKE lane shares (FigurativeArgumentImage).
             case BoundAllLiteral or BoundFigurative:
                 return $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Content)}, ManagedPointer<string>.Cell({FigurativeArgumentImage(a.Value, a.Formal, ctx.Data)}), null)";
@@ -1192,7 +1186,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         }
     }
 
-    /// <summary>⛔ THE FORMAL WHOSE RECORD §2023:14.2.3 GR9's MOVE LEG FILLS (kb/Work PB2587), or null. GR9's second regime — "a
+    /// <summary>⛔ THE FORMAL WHOSE RECORD §2023:14.2.3 GR9's MOVE LEG FILLS, or null. GR9's second regime — "a
     /// program for which there is a program-specifier in the REPOSITORY paragraph of the activating runtime element", "a
     /// program and the NESTED phrase is specified on the CALL statement", "a function" — allocates "a data item with the
     /// same description and the same number of bytes as the formal parameter" and fills it, when the formal is neither
@@ -1206,7 +1200,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private static DataItem? MovedFormal(BoundCallArg a) =>
         !a.Omitted && a.Mode is CobolPassMode.Content && a.Formal is { } f && IsMovedFormal(f) ? f : null;
 
-    /// <summary>The KNOWN plain-group formal a BY CONTENT argument is moved into (kb/Work PB3562), or null. A group is not
+    /// <summary>The KNOWN plain-group formal a BY CONTENT argument is moved into, or null. A group is not
     /// <see cref="IsMovedFormal"/>'s: its record is filled by §2023:14.9.25.4 GR4's move "as if it were an alphanumeric to
     /// alphanumeric elementary move, except that there is no conversion", which the formal's text adapter performs as a
     /// character copy of the cell - so the cell must hold the sender's storage image, not its operand text. A bit or
@@ -1216,7 +1210,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>⛔ THE ONE TEST OF WHICH FORMALS §2023:14.2.3 GR9's MOVE LEG FILLS (see <see cref="MovedFormal"/>) — asked by the
     /// activating element's compile-time MOVE and by the activated unit's registration (<see cref="RegisteredFormal"/>), so
-    /// the two lanes of one crossing cannot disagree about which formals they move into (kb/Work PB2587; the
+    /// the two lanes of one crossing cannot disagree about which formals they move into (the
     /// <see cref="NumericLandingPic"/> of the MOVE).</summary>
     internal static bool IsMovedFormal(DataItem f) =>
         f is { IsAnyLength: false, OperandPic: { Category: not PicCategory.Numeric } }
@@ -1228,7 +1222,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private static string MovedArgText(string carrier) =>
         $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Content)}, {carrier}, null)";
 
-    /// <summary>⛔ THE RECORD OF A KNOWN FORMAL FILLED FROM A BOOLEAN VALUE (kb/Work PB46, PB2587, PB1014) — the C# string
+    /// <summary>⛔ THE RECORD OF A KNOWN FORMAL FILLED FROM A BOOLEAN VALUE — the C# string
     /// expression a BY CONTENT boolean-expression-1 or boolean literal-2 (<paramref name="value"/>) crosses as into
     /// <paramref name="formal"/>, for the CALL and function lanes (<see cref="ArgCarrierText"/>) and the INVOKE lane alike.
     /// <para>⛔ ANY LENGTH IS TESTED FIRST, AND THE ORDER IS THE WHOLE POINT. §2023:13.18.2.3 SR1 admits the picture symbol '1'
@@ -1241,8 +1235,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// NATIONAL one in spaces with the boolean characters moved as-is (§2023:14.9.25.4 GR6a — "If the sending item is of class
     /// boolean, its boolean value shall be moved"), an alphanumeric-edited or national-edited one EDITS them (GR6 —
     /// `B"10"` into PIC XBX is "1 0"), and a JUSTIFIED one right-justifies — and a plain GROUP formal takes the characters
-    /// as §2023:14.9.25.4 GR4's group move does, an alphanumeric copy to the group's image width, space-filled (kb/Work
-    /// PB1113). There is no second store of a boolean beside the MOVE's (PB1014: the hand-written one skipped the editing).
+    /// as §2023:14.9.25.4 GR4's group move does, an alphanumeric copy to the group's image width, space-filled.
+    /// There is no second store of a boolean beside the MOVE's (a hand-written one would skip the editing).
     /// A NUMERIC formal never reaches here: §2023:14.8.2.3.3 rule 2 a) refuses a boolean sender at bind (COBOL0828).</para></summary>
     internal string BooleanArgumentRecord(BoundBoolExpr value, DataItem formal)
     {
@@ -1256,7 +1250,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 $"CallEmitter.BooleanArgumentRecord: a BY CONTENT boolean argument reached formal '{formal.CobolName}', which no MOVE fills (bind refuses it)");
     }
 
-    /// <summary>⛔ THE ONE VALUE OF A FIGURATIVE-CONSTANT / ALL-LITERAL ARGUMENT (kb/Work PB1418 + PB1617) — the C#
+    /// <summary>⛔ THE ONE VALUE OF A FIGURATIVE-CONSTANT / ALL-LITERAL ARGUMENT — the C#
     /// string expression every activation that knows its formal crosses: the Format-2 CALL and the user-defined
     /// function (<see cref="ArgText"/>) and the INVOKE (<c>OoEmitter</c>'s content-fill arm).
     /// <para>The rule is §2023:14.2.3 GR9's second branch: for "a program and the NESTED phrase", a prototyped program, "a
@@ -1271,15 +1265,15 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// argument"), a numeric formal (the COMPUTE reads the value), an ANY LENGTH formal (whose record takes "the
     /// same … length as the argument") or a dynamic-length one (not a fixed-length item) — the figurative's length
     /// is the one §2023:8.3.3.6.4 GR3 b)/c) gives it: one character, or one occurrence of literal-1.</para>
-    /// <para>Before PB1617 the width was stated for an ELEMENTARY formal only, so a GROUP formal received one
-    /// occurrence that the callee space-padded (measured: <c>CALL … AS NESTED USING BY CONTENT ALL "*"</c> into
-    /// <c>01 G. 05 A PIC X(2). 05 B PIC X(2).</c> displayed <c>*   </c>), and the INVOKE lane had no arm at all.</para></summary>
+    /// <para>The width is stated for a GROUP formal as well as an ELEMENTARY one: otherwise a GROUP formal would receive one
+    /// occurrence that the callee space-pads (<c>CALL … AS NESTED USING BY CONTENT ALL "*"</c> into
+    /// <c>01 G. 05 A PIC X(2). 05 B PIC X(2).</c> would display <c>*   </c>), and the INVOKE lane needs the same arm.</para></summary>
     internal static string FigurativeArgumentImage(BoundOperand fill, DataItem? formal, DataBindResult data)
     {
         int? width = FigurativeFillWidth(formal);
         return fill switch
         {
-            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule EmitText.RepeatToWidth folds (kb/Work PB297).
+            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule EmitText.RepeatToWidth folds.
             BoundAllLiteral all => CsLiteral(width is { } w ? RepeatToWidth(all.Literal, w) : all.Literal),
             BoundFigurative fig =>
                 $"new string({FigurativeLiterals.Literal(formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal))}, {width ?? 1})",
@@ -1307,11 +1301,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         : BoundaryImageWidth(formal);
 
     /// <summary>The PROCEDURE DIVISION USING formal this argument place denotes AS A WHOLE, or null
-    /// (ISO §2023:8.8.4.8.4 GR1c / §2023:14.9.4.4 GR12 — kb/Work PB165).
+    /// (ISO §2023:8.8.4.8.4 GR1c / §2023:14.9.4.4 GR12).
     /// <para>⛔ THE TEST IS IDENTITY AGAINST THE UNIT'S FORMAL LIST, not a <c>__lnk</c> prefix match on the
     /// emitted field name. The name match could only ever see a CARRIER-RESIDENT formal — only those are reached
     /// through a <c>__lnk{Uid}</c> carrier — so a GROUP formal, whose carrier is a copy-in field with
-    /// an ordinary name, fell through and lost its omitted state on every forward. Identity sees both, and it
+    /// an ordinary name, would fall through and lose its omitted state on every forward. Identity sees both, and it
     /// keeps seeing both when a future residency rule changes.</para>
     /// <para>Identity against the formal's own <c>DataItem</c> is itself the whole-item test: a SUBITEM
     /// resolves to the subordinate item, never to the level-01 root, and a level-01 entry cannot carry OCCURS,
@@ -1321,7 +1315,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private LinkageFormal? WholeFormal(Place p) =>
         p is RefModPlace ? null : ctx.Element.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item));
 
-    /// <summary>⛔ THE ONE RENDERING OF THE PRESENCE FACT (§2023:8.8.4.8.4 GR1; kb/Work PB757): a C# boolean that is
+    /// <summary>⛔ THE ONE RENDERING OF THE PRESENCE FACT (§2023:8.8.4.8.4 GR1): a C# boolean that is
     /// true when the formal's argument was omitted. The program arm tests its null carrier; the method arm reads
     /// its presence parameter. The §2023:8.8.4.8 condition, the CALL forward and the INVOKE forward all render it
     /// here, so no consumer spells either arm itself.</summary>
@@ -1341,14 +1335,14 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private static string Forwarded(OmittedProbe? formal, string built) =>
         formal is null ? built : $"({OmittedTest(formal)} ? {RuntimeApi.Access.ManagedPointerNull} : {built})";
 
-    // ⛔ WHETHER AN ARGUMENT IS A NUMERIC LITERAL IS THE BINDER'S STATEMENT, NEVER A RECOVERY FROM A BOUND EXPRESSION (kb/Work
-    // PB165, PB3760): the emitted carrier and the §2023:14.8.2.3.3 conformance verdict must agree about what §2023:14.9.4.4 GR8 says an
+    // ⛔ WHETHER AN ARGUMENT IS A NUMERIC LITERAL IS THE BINDER'S STATEMENT, NEVER A RECOVERY FROM A BOUND EXPRESSION:
+    // the emitted carrier and the §2023:14.8.2.3.3 conformance verdict must agree about what §2023:14.9.4.4 GR8 says an
     // argument IS, and both read the operand's kind. A literal's sign is inside it (§2023:8.3.3.3.2 SR2), and the parse-tree
     // reduction that says so (SoleOperand.NumericLiteralOrZero) also sees what the bound tree cannot: `-1.234E-5` (a lexer
     // spelling the expression binder takes as BoundNegate(BoundNumLiteral)) is one literal, and `(3)` is an expression.
 
-    /// <summary>⛔ THE ONE numeric-LITERAL argument carrier build, for every notation and every pass mode
-    /// (kb/Work PB263 + PB264). A numeric literal argument crosses as the <c>(unscaled value, scale)</c> pair
+    /// <summary>⛔ THE ONE numeric-LITERAL argument carrier build, for every notation and every pass mode.
+    /// A numeric literal argument crosses as the <c>(unscaled value, scale)</c> pair
     /// that <see cref="NumericLiteral.TryUnscaledParts"/> derives EXACTLY from the literal — its §2023:8.3.3.3.2 rule-4
     /// value for the fixed-point form, its §2023:8.3.3.3.3 rule-5 value ("the algebraic product of the value of its
     /// significand and the quantity derived by raising ten to the power of the exponent") for the
@@ -1356,10 +1350,10 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// conformance (<c>CobolArgAdapt.Num</c> for §2023:14.2.3 GR9, <c>NumValue</c> for GR10's "COMPUTE statement
     /// without the ROUNDED phrase") receives the value the program actually wrote.
     /// <para>THE CARRIER AND THE DIGIT META COME FROM THE RENDERED VALUE, never from the source text. The digit
-    /// count used to be <c>Text.Count(char.IsAsciiDigit)</c>, which counts a floating-point literal's EXPONENT
-    /// digits as significand digits, and the cell type was re-derived from that miscount — so
-    /// <c>BY CONTENT 1.5E+3</c> asked for a <c>long</c> cell and got a <c>double</c> expression, a raw Roslyn
-    /// CS1503 on conforming source with no COBOL diagnostic at all (PB263). <c>IntLiteralCore</c> now decides
+    /// count is not <c>Text.Count(char.IsAsciiDigit)</c>, which would count a floating-point literal's EXPONENT
+    /// digits as significand digits and re-derive the cell type from that miscount — so
+    /// <c>BY CONTENT 1.5E+3</c> would ask for a <c>long</c> cell and get a <c>double</c> expression, a raw Roslyn
+    /// CS1503 on conforming source with no COBOL diagnostic at all. <c>IntLiteralCore</c> decides
     /// the rendering and its carrier together, so they cannot disagree.</para></summary>
     private static string NumericArgText(CobolPassMode mode, string literalText, SignEncoding signEncoding)
     {
@@ -1380,7 +1374,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     }
 
     /// <summary>The carried description of a numeric argument with NO data item behind it — a literal or a
-    /// computed expression (kb/Work PB873): a DISPLAY item of the value's own digit count and scale, signed when
+    /// computed expression: a DISPLAY item of the value's own digit count and scale, signed when
     /// the value can be negative. §2023:14.2.3 GR9's first branch allocates such an argument's record "of the same
     /// length as the argument" and moves it "without conversion", so its image is that DISPLAY form; the pair
     /// this replaced (digits, scale) spelled only the unsigned digit run and so could not carry a negative
@@ -1392,12 +1386,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <c>OverField</c> over the native field; a whole group crosses as its character image, distributed back
     /// through <c>FromImage</c> — the deep-dive group round-trip). One arm per <see cref="CallCrossing"/>, so
     /// the ACTIVATING element's carrier and the ACTIVATED element's formal are built from the ONE
-    /// classification and cannot drift apart (kb/Work PB663).</summary>
+    /// classification and cannot drift apart.</summary>
     public string RefCarrier(Place p) => ActivationCrossing.Of(p) switch
     {
-        // §2023:14.8.2.2's variable-length sentence, realized (kb/Work PB204): the carrier is the group's
+        // §2023:14.8.2.2's variable-length sentence, realized: the carrier is the group's
         // current-extent components, aliased through the SAME OverField shape every other form uses.
-        // ⛔ It reads the argument's STORAGE (kb/Work PB2690): a formal's fixed table past a dynamic-capacity table's
+        // ⛔ It reads the argument's STORAGE: a formal's fixed table past a dynamic-capacity table's
         // capacity sees, and creates, the occurrences the table creates (ISO §2023:14.2.3 GR8, §2023:8.5.1.9.3, §2023:8.5.1.9.5).
         CallCrossing.VarGroup => RuntimeApi.VarGroupOverField(
             PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument", byReference: true),
@@ -1418,7 +1412,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// and did not compile) and whose read half was the picture-digit image (lossy for a BinaryCapacity item's
     /// beyond-picture container values), while the CALLEE side built a <c>ManagedPointer&lt;long&gt;</c> cell
     /// its own carrier-typed reads could not use. One predicate, both sides, native and value-exact.
-    /// <para>⛔ AND THE FLOAT LEAF JOINED THEM (kb/Work PB238). R12's argument was about the four FIXED-POINT
+    /// <para>⛔ AND THE FLOAT LEAF JOINED THEM. R12's argument was about the four FIXED-POINT
     /// carriers and left <c>p.Item.Pic is { IsFloat: true }</c> on the character route, where a binary64 value
     /// decoded through the RECEIVER's zoned profile (<c>CobolArgAdapt.NumValue</c>'s string arm calls
     /// <c>CobolNum.ParseDisplay</c>) — a numeric item read as digit characters it was never written as. The
@@ -1430,7 +1424,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// receiver, so that pairing is a conformance violation to report, never a crossing to invent.</para>
     /// </summary>
     internal static bool CallPlaceIsString(Place p) =>
-        // A string-carried item (the ONE carrier decision, kb/Work PB3255): both ABI sides are C# strings, char-correct. A
+        // A string-carried item (the ONE carrier decision): both ABI sides are C# strings, char-correct. A
         // view's storage is its backing's characters.
         p is RedefViewPlace || ActivationCrossing.StringCarried(p.Item);
 
@@ -1451,12 +1445,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// with DN3=3 must still carry all 15 character positions in, and carry the callee's full table back out).
     /// Every call site of this helper (the BY REFERENCE carrier, BY CONTENT snapshot, callee copy-out, and
     /// RETURNING delivery) is such a boundary.
-    /// <para>⛔ A GROUP CROSSES AS ITS STORAGE IMAGE, NOT AS ITS OPERAND VALUE (kb/Work PB173 — measured, and
-    /// PRE-EXISTING at cefa0e12: `01 G GROUP-USAGE BIT. 05 B1 PIC 1(4). 05 B2 PIC 1(4).` holding 11001010 and
-    /// passed BY REFERENCE arrived in the callee as 00110001 and came home as 00110000). §2023:14.2.3 GR8 makes the
+    /// <para>⛔ A GROUP CROSSES AS ITS STORAGE IMAGE, NOT AS ITS OPERAND VALUE (`01 G GROUP-USAGE BIT. 05 B1 PIC 1(4). 05 B2 PIC 1(4).` holding 11001010 and
+    /// passed BY REFERENCE would otherwise arrive in the callee as 00110001 and come home as 00110000). §2023:14.2.3 GR8 makes the
     /// formal occupy "the same storage area as the argument", so the carrier is the group's character IMAGE —
     /// the exact inverse of the write half's <c>FromImage</c>. Routing through <c>OperandText.FieldImage</c>
-    /// instead delivered a BIT group's OPERAND value (§2023:13.18.29.4 GR1b's m boolean positions, <c>AsBits</c>)
+    /// instead would deliver a BIT group's OPERAND value (§2023:13.18.29.4 GR1b's m boolean positions, <c>AsBits</c>)
     /// into a <c>FromImage</c> that reads ceil(m/8) PACKED characters — two alphabets, one carrier, silent
     /// argument corruption on legal source that §2023:14.9.4.3 SR6 explicitly admits ("If the BY REFERENCE phrase is
     /// specified or implied for an identifier-2 that is a bit data item, identifier-2 shall be described such
@@ -1476,7 +1469,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // since before this change (measured at cefa0e12: `CALL "S" USING G(1:3)` = one CS1061; with the group
         // test widened, two).
         p is RefModPlace ? OperandText.FieldImage(p)
-        // ⛔ A BIT / NATIONAL GROUP CROSSES AS THE ELEMENTARY ITEM IT IS TREATED AS (kb/Work PB1166). §2023:14.8.2.1 /
+        // ⛔ A BIT / NATIONAL GROUP CROSSES AS THE ELEMENTARY ITEM IT IS TREATED AS. §2023:14.8.2.1 /
         // §2023:14.8.3.1 NOTE: "A bit group or national group is treated as an elementary item", and §2023:14.8.2.3.2
         // "Additionally" b)/c) and §2023:14.8.3.3 "Additionally" 2)/3) pair it with an elementary bit / national item of
         // the same position count — so both ends of every such crossing must speak the ELEMENTARY alphabet, the
@@ -1487,24 +1480,24 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // every boundary read here (§2023:14.2.3 GR8), so an occurs-depending wrapper is unwrapped.
         : IsAsIfGroupCrossing(p) ? PlaceRenderer.SendingGroupValue(FullAllocation(p))
         : p.Item.IsGroup
-            ? PlaceRenderer.GroupImage(p)   // the FULL image (GR8 is a sending-operand rule, not a boundary one) — window or struct (kb/Work PB80)
-        // ⛔ AN IMAGE-CARRIED NUMERIC LEAF CROSSES AS ITS STORAGE BYTES (kb/Work PB970), for the same reason the
+            ? PlaceRenderer.GroupImage(p)   // the FULL image (GR8 is a sending-operand rule, not a boundary one) — window or struct
+        // ⛔ AN IMAGE-CARRIED NUMERIC LEAF CROSSES AS ITS STORAGE BYTES, for the same reason the
         // group arm above does: §2023:14.2.3 GR8 — "the activated runtime element operates as if the formal parameter
         // occupies the same storage area as the argument" — and GR9's first branch moves the argument "without
         // conversion". The window already HOLDS those bytes (zoned digits, radix-2, BCD, IEEE), so the read is the
-        // window itself. It used to be `OperandText.FieldImage` — the OPERAND (DISPLAY) text — while the other
-        // half of the same channel, `CobolArgAdapt.Text`'s native-cell arm, delivers the STORAGE image (kb/Work
-        // PB873): one carrier, two alphabets, so `PIC S9(5) COMP-3` −42 reached a redefined COMP-3 formal as
-        // bytes 00 00 0C and came home as garbage. The predicate is exactly the one the write half keys on.
+        // window itself. It is not `OperandText.FieldImage` — the OPERAND (DISPLAY) text — because the other
+        // half of the same channel, `CobolArgAdapt.Text`'s native-cell arm, delivers the STORAGE image: one carrier,
+        // two alphabets would make `PIC S9(5) COMP-3` −42 reach a redefined COMP-3 formal as
+        // bytes 00 00 0C and come home as garbage. The predicate is exactly the one the write half keys on.
         : IsImageCarriedNumeric(p)
             ? PlaceRenderer.Read(p)
             : OperandText.FieldImage(p);
 
     /// <summary>True when an ELEMENTARY numeric place's storage is a character window holding its record image
     /// (an image-stored leaf, or a Tier-B REDEFINES view) — the numeric population of the <see cref="CallCrossing.Text"/>
-    /// form, whose boundary image is its STORAGE (kb/Work PB970). ONE predicate for the read and the write half.
+    /// form, whose boundary image is its STORAGE. ONE predicate for the read and the write half.
     /// The item whose description the reference has — none for a reference-modified view, the renamed item for a level-66
-    /// alias — is <see cref="Place.DescribedItem"/>'s (kb/Work PB602, PB5335).</summary>
+    /// alias — is <see cref="Place.DescribedItem"/>'s.</summary>
     internal static bool IsImageCarriedNumeric(Place p) =>
         p.DescribedItem is { IsGroup: false, Pic.Category: PicCategory.Numeric } item
         && PlaceRenderer.HoldsNumericImage(p);
@@ -1515,15 +1508,15 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// maximum length is used. For an occurs-depending group item passed by content, the length of the argument
     /// is determined by the rules of the OCCURS clause for a sending data item" — §2023:13.18.38.4 GR8's current-count
     /// part, which <see cref="PlaceRenderer.SendingGroupImage"/> owns. Both the CALL and the INVOKE BY CONTENT
-    /// arms read through here (kb/Work PB965 finisher — measured: `CALL … USING BY CONTENT OG` with the ODO count
-    /// at 2 of 5 delivered all five occurrences).</summary>
+    /// arms read through here (`CALL … USING BY CONTENT OG` with the ODO count
+    /// at 2 of 5 delivers two occurrences, not all five).</summary>
     internal static string CallContentRead(Place p) =>
         // SendingGroupValue is the ONE sending dispatch: an alphanumeric group's current-extent image, a bit /
-        // national group's current-extent boolean / national positions (the elementary alphabet — kb/Work PB1166).
+        // national group's current-extent boolean / national positions (the elementary alphabet).
         p is OdoGroupPlace ? PlaceRenderer.SendingGroupValue(p, "CALL BY CONTENT argument") : CallStringRead(p);
 
-    /// <summary>A place that crosses the boundary as a bit / national group's ELEMENTARY value (kb/Work PB1166 —
-    /// see <see cref="CallStringRead"/>). A redefinition view over one crosses the same way (kb/Work PB1653): its
+    /// <summary>A place that crosses the boundary as a bit / national group's ELEMENTARY value (see
+    /// <see cref="CallStringRead"/>). A redefinition view over one crosses the same way: its
     /// window's coding IS the elementary alphabet (<see cref="BitWindow"/> boolean positions, <see cref="NationalWindow"/>
     /// national positions), so the view's value is exactly what <c>PlaceRenderer.SendingGroupValue</c> /
     /// <c>PlaceRenderer.Write</c> read and store — excluding it sent a national group's 2m storage bytes against a
@@ -1534,9 +1527,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private static Place FullAllocation(Place p) => p is OdoGroupPlace o ? o.Inner : p;
 
     /// <summary>The character width of a formal's TEXT crossing — the unit <see cref="CallStringRead"/> measures it
-    /// in: a bit / national group's as-if position count (kb/Work PB1166), else its record image width. ONE
+    /// in: a bit / national group's as-if position count, else its record image width. ONE
     /// answer for the CALL callee's carrier window and the INVOKE argument / copy-out windows.
-    /// <para>⛔ An ELEMENTARY <c>USAGE BIT</c> item crosses as its boolean POSITIONS too (kb/Work PB3586), exactly as a bit
+    /// <para>⛔ An ELEMENTARY <c>USAGE BIT</c> item crosses as its boolean POSITIONS too, exactly as a bit
     /// group does: <see cref="DataItem.ImageWidth"/> is its OCCUPANCY (<c>ceil(n/8)</c> storage characters,
     /// <c>BitLayout.Characters</c>), so a <c>PIC 1(8) USAGE BIT</c> RETURNING item stated length 1 and the delivery fitted
     /// its eight-position result to one position: the caller read all zeros.</para></summary>
@@ -1548,7 +1541,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <summary>The character window of an ELEMENTARY string-carried formal — its carrier's width: the PICTURE's
     /// length for every character category, and for an image-stored NUMERIC formal its storage image
     /// (<see cref="DataItem.ImageWidth"/>, the one width authority), which for a BINARY / PACKED formal is its BYTES,
-    /// not its digit count (kb/Work PB1466: a promoted <c>USAGE BINARY-DOUBLE</c> formal is 8 positions, not 19). ONE
+    /// not its digit count (a promoted <c>USAGE BINARY-DOUBLE</c> formal is 8 positions, not 19). ONE
     /// answer for the CALL callee's resident carrier and the INVOKE argument / copy-out windows.</summary>
     internal static int ElementaryFormalWindow(DataItem formal) =>
         Math.Max(1, formal.StoreAsImage ? formal.ImageWidth : formal.Pic!.Length);
@@ -1556,9 +1549,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <summary>⛔ A BOUNDARY COPY of a character image into its storage — the write half of a BY REFERENCE argument's view
     /// (<see cref="RefCarrier"/>, the typed INVOKE's argument store, the universal box's copy-out) and a formal's copy-in:
     /// <see cref="CallStringWrite"/>, except that a GROUP of a cell-backed class takes the image as the copy it is, which
-    /// records no receiving reference (<see cref="PlaceRenderer.WriteGroupCopy"/>; kb/Work PB2690). The test is on the
+    /// records no receiving reference (<see cref="PlaceRenderer.WriteGroupCopy"/>). The test is on the
     /// group's FULL allocation, the storage <see cref="CallStringWrite"/> itself stores into, so every group arm of it is
-    /// covered: a plain group, an occurs-depending group (its <c>OdoGroupPlace</c> wrapper; branch review R1-2), and a bit
+    /// covered: a plain group, an occurs-depending group (its <c>OdoGroupPlace</c> wrapper), and a bit
     /// or national group crossing as its elementary value (the as-if arm, whose store is the same view's coded write). A
     /// group's write half is a whole-image copy at the activated element's return, whichever occurrences it stored into, so
     /// recording it would make every occurrence a receiving reference; an ELEMENTARY or reference-modified argument's view
@@ -1572,38 +1565,36 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // The boundary WRITE half of the §2023:14.2.3 GR8/GR9 full-allocation rule above: a group (including an
         // occurs-depending group — OdoGroupPlace.Write delegates to the full-width struct) distributes the whole
         // image through FromImage, never the GR8a current-extent splice.
-        // ⛔ NO `&& p.Item.IsImageCapable` HERE — THE ONE WRITER OWNS THE GUARD (kb/Work PB177 arm B, the EIGHTH
-        // two-arm-dispatch instance in this repo). This arm used to carry the capability test itself and an
-        // imageless group therefore FELL THROUGH to the raw `PlaceRenderer.Write(p, value)` at the bottom, which
+        // ⛔ NO `&& p.Item.IsImageCapable` HERE — THE ONE WRITER OWNS THE GUARD (a second copy of it here
+        // would be a two-arm dispatch). A capability test in this arm would let an
+        // imageless group FALL THROUGH to the raw `PlaceRenderer.Write(p, value)` at the bottom, which
         // for a group MemberPlace renders `_G = <string>;` — a backend CS0029 (measured: a sub-program whose
         // `PROCEDURE DIVISION USING G` names a group with a USAGE POINTER leaf, compiled ALONE, so the
-        // caller-side ArgText screen above gives it no cover). Its READ twin `CallStringRead` correctly staged
-        // the Tier-C loud through `OperandText.FieldImage`, and the comment right here claimed the two were
-        // "kept in lockstep deliberately" while they were not. Routing EVERY non-RedefViewPlace group to
+        // caller-side ArgText screen above gives it no cover). Its READ twin `CallStringRead` stages
+        // the Tier-C loud through `OperandText.FieldImage`, so the two are kept in lockstep. Routing EVERY non-RedefViewPlace group to
         // `WriteFullGroupImage` makes the lockstep a STRUCTURAL fact — `WriteGroupImage`'s own arm order stages
         // the same loud — instead of something a drift test has to assert. All FIVE live callers inherit it with
         // no edit: ProgramEmitter's callee formal copy-in (ProgramEmitter.cs), the CALL BY REFERENCE cell
         // (CallEmitter.cs), the two INVOKE argument write-backs (OoEmitter.cs — the BY REFERENCE copy-out and
-        // the RETURNING delivery), and ReportWriterEmitter's `CONTROL IS <group>` restore. (⚠ this sentence used
-        // to say "three", which under-counted the two OO sites — the enumeration is now the grep.)
+        // the RETURNING delivery), and ReportWriterEmitter's `CONTROL IS <group>` restore.
         // The RECEIVING twin of CallStringRead's first arm: a ref-modded operand splices its slice back
         // (§2023:8.4.3.3.4 GR6 — an elementary alphanumeric item over the slice), and takes NEITHER the group image
         // store NOR the numeric decode/re-encode below, whose predicates both read through to the INNER item.
         p is RefModPlace ? PlaceRenderer.Write(p, value)
-        // The receiving twin of CallStringRead's bit / national group arm (kb/Work PB1166): the ONE as-if writer
+        // The receiving twin of CallStringRead's bit / national group arm: the ONE as-if writer
         // (PlaceRenderer.Write's as-if arm — FromBits / FromNat) distributes the elementary value to the subordinates.
         : IsAsIfGroupCrossing(p) ? PlaceRenderer.Write(FullAllocation(p), value)
         : p.Item.IsGroup && p is not RedefViewPlace
-            ? PlaceRenderer.WriteFullGroupImage(p, value, "CALL boundary copy")   // the FULL image — an ODO wrapper is unwrapped (kb/Work PB80)
-        // ⛔ AN IMAGE-CARRIED NUMERIC LEAF: the boundary text IS its storage image, of EVERY byte form (kb/Work
-        // PB970 — the mirror of CallStringRead's arm). §2023:14.6.5 delivers "the content of the data item" and
+            ? PlaceRenderer.WriteFullGroupImage(p, value, "CALL boundary copy")   // the FULL image — an ODO wrapper is unwrapped
+        // ⛔ AN IMAGE-CARRIED NUMERIC LEAF: the boundary text IS its storage image, of EVERY byte form (the mirror
+        // of CallStringRead's arm). §2023:14.6.5 delivers "the content of the data item" and
         // §2023:14.2.3 GR8: a BY REFERENCE formal "occupies the same storage area as the argument" — content in,
         // content out — so the text is stored as it stands, fitted to the item's character positions: no decode,
         // and so no value conversion to lose content that is not a valid representation (a RETURNING item
-        // holding spaces came home as 000 — kb/Work PB962). This used to be TWO arms: the zoned one stored the
-        // text, and a BINARY/PACKED one decoded it as DISPLAY digits and re-encoded it (kb/Work PB181) — right
-        // only while the channel carried operand text, and wrong for every native argument, whose adapter has
-        // delivered the storage image since kb/Work PB873. A float leaf fell to the raw write below with no arm.
+        // holding spaces would come home as 000). One arm serves every form: a zoned arm that stores the
+        // text beside a BINARY/PACKED one that decodes it as DISPLAY digits and re-encodes it would be right
+        // only while the channel carries operand text, and wrong for every native argument, whose adapter
+        // delivers the storage image. A float leaf takes this arm rather than the raw write below.
         : IsImageCarriedNumeric(p)
             ? PlaceRenderer.Write(p, RuntimeApi.StrStore(value, $"{p.Item.ImageWidth}"))
             : PlaceRenderer.Write(p, value);
@@ -1637,7 +1628,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>Emit GOBACK (ISO §2023:14.9.18): move the RETURNING source into the header RETURNING item (GR2 — the
     /// activation result), stage a RAISING exception condition for the activator (the EC model — picked up at
-    /// the activating statement's pickup, and never raised when the activator emitted none — kb/Work PB892), then return to
+    /// the activating statement's pickup, and never raised when the activator emitted none), then return to
     /// THIS program's activation entry (<see cref="DispatchState.ReturnToActivator"/>: directly, or by <see cref="ProgramReturn"/>),
     /// returning control to the activator (called program) or ending the run unit (main program, GR3).</summary>
     public bool EmitGoback(BoundGoback g)
@@ -1655,7 +1646,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // the GOBACK statement, the EC-FLOW-GLOBAL-GOBACK exception condition is set to exist." This is the
         // RUN-TIME half of the rule pair whose syntax half (§2023:14.9.18.3 SR1) the binder refuses; GR6 governs
         // LEGAL source — a GOBACK in an ordinary paragraph a global declarative PERFORMs — so it cannot be
-        // decided at bind time (kb/Work PB409). The raise is FIRST: the condition exists when the statement is
+        // decided at bind time. The raise is FIRST: the condition exists when the statement is
         // executed, and with checking enabled and no applicable handler §2023:14.6.13.1.3 #7 terminates the run unit
         // before the return happens. With checking off the helper returns and the GOBACK proceeds.
         // ⛔ CHECKING-GATED at EMIT, like every other raise site: with the name not enabled at this statement the
@@ -1664,13 +1655,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // generated file carries no ExceptionState using.
         if (ctx.Element.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
             w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}({CsLiteral(TerminationNodes.GlobalGobackDetail)});");
-        // §2002:14.8.17.3 GR1/GR3 (kb/Work PB5715): a GOBACK in a function, or in a program under a calling element, "operates as if
+        // §2002:14.8.17.3 GR1/GR3: a GOBACK in a function, or in a program under a calling element, "operates as if
         // executing" the EXIT FUNCTION / EXIT PROGRAM statement, so it also sets EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2). A
         // GOBACK in a main program operates as STOP (GR2) and sets nothing; `__asCalled` is true in every function activation.
         EmitFlowGlobalExit(TerminationNodes.GobackAsExit, calledOnly: true);
-        // The move was BOUND by CallBinder.BindGoback (kb/Work PB880) into the header's RETURNING item. A RETURNING
-        // source with no such item has no move: the binder folded it into Status (the main-program exit status,
-        // kb/Work PB4335), emitted below with the written status phrase.
+        // The move was BOUND by CallBinder.BindGoback into the header's RETURNING item. A RETURNING
+        // source with no such item has no move: the binder folded it into Status (the main-program exit status),
+        // emitted below with the written status phrase.
         if (g.ReturningMove is { } rm)
             move.Emit(rm);
         if (g.Raising is { } r)
@@ -1711,7 +1702,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     public void EmitExitProgram(BoundExitProgram ep)
     {
         var w = ctx.Writer;
-        // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 (kb/Work PB5715): FIRST, like GOBACK's GR6 — the condition exists when the statement
+        // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2: FIRST, like GOBACK's GR6 — the condition exists when the statement
         // is executed, before GR6's return. __asCalled-gated: in a program not under a calling runtime element GR5 treats the statement as
         // CONTINUE and "No exception condition is raised" (§2002:14.8.13.3 GR5, §2014:14.9.13.3 GR5), the more specific rule.
         if (TerminationNodes.TryExitProgram(ctx, dispatch, ec, debug, ep, out var nodes))
@@ -1739,19 +1730,19 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>Stage a <c>RAISING</c> phrase's exception condition for the ACTIVATOR (ISO §2023:14.9.18.4 GR1b) /
     /// §2023:14.9.14.4 GR3 — consumed by the activating statement's pickup; the staging names the activating
-    /// ACTIVATION, so when that activator emitted no pickup nothing else can take it — kb/Work PB892 Arm B).
+    /// ACTIVATION, so when that activator emitted no pickup nothing else can take it.
     /// Staging is UNCONDITIONAL and raises nothing here.
-    /// <para>⛔ IT USED TO BRANCH ON A BIND-TIME <c>Enabled</c> FLAG, AND THAT FLAG WAS THIS ELEMENT'S OWN
-    /// <c>&gt;&gt;TURN</c> STATE (kb/Work PB408). GR1 b) names one element and it is the other one: "an exception
+    /// <para>⛔ IT DOES NOT BRANCH ON A BIND-TIME <c>Enabled</c> FLAG: THAT FLAG IS THIS ELEMENT'S OWN
+    /// <c>&gt;&gt;TURN</c> STATE. GR1 b) names one element and it is the other one: "an exception
     /// condition is raised in the activating runtime element if checking for that exception condition is enabled
-    /// in the activating runtime element". So a declarative in an activator that had enabled the condition never
-    /// ran when the callee had it off, and one in an activator that had DISABLED it ran when the callee had it
-    /// on — measured in both directions inside a single compilation group, which §2023:7.3.25.4 GR6/GR8 make possible
+    /// in the activating runtime element". A branch on it would make a declarative in an activator that enables the condition never
+    /// run when the callee has it off, and one in an activator that DISABLES it run when the callee has it
+    /// on — both directions occur inside a single compilation group, which §2023:7.3.25.4 GR6/GR8 allow
     /// because a TURN directive scopes to the statements that FOLLOW IT IN THE COMPILATION GROUP. The disabled +
-    /// fatal arm additionally terminated the run unit from inside the CALLEE citing §2023:14.6.13.1.3 #8; that rule's
+    /// fatal arm would additionally terminate the run unit from inside the CALLEE citing §2023:14.6.13.1.3 #8; that rule's
     /// latitude governs a fatal condition that already EXISTS, and GR1 b) stops one coming into existence in an
-    /// unchecked activator at all — the identical misapplication <c>ProgramTable.ApplyPropagationDefault</c> had
-    /// already had removed on the runtime side.</para></summary>
+    /// unchecked activator at all — the same misapplication <c>ProgramTable.ApplyPropagationDefault</c>
+    /// avoids on the runtime side.</para></summary>
     public void EmitRaisingStage(BoundRaising r, string verb)
     {
         var w = ctx.Writer;
@@ -1777,7 +1768,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 : "";
             // An OBJECT status is admitted only when the header's RAISING phrase names its class or an interface it
             // implements (§2023:14.6.13.1.5 item 1 — the one census, ElementEmissionScope.PdRaisingObjectCsTypes); otherwise the GOBACK
-            // is "as if EXCEPTION EC-OO-EXCEPTION were specified" (kb/Work PB1121).
+            // is "as if EXCEPTION EC-OO-EXCEPTION were specified".
             w.Line($"{RuntimeApi.Access.ExceptionStateSetPropagatingLast}({ec.ObjectApplicableTest($"{RuntimeApi.Access.ExceptionStateExceptionObject}")}, {names}{loc});"
                 + "   // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3.a — the PD-header RAISING list is GR1b3a's operand; §2023:14.6.13.1.5 item 1 for an object)");
             return;

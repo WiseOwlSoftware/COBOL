@@ -204,7 +204,7 @@ public sealed class TypedefStrongTests
     }
 
     // ── ISO §2023:8.5.3.1, THE SAME-TYPE TEST ITSELF ──────────────────────────────────────────────
-    // TypedefSameTypeTests-PB427. The clause has TWO alternatives over typed items and ONE relation under them:
+    // The clause has TWO alternatives over typed items and ONE relation under them:
     //   "Two typed items are of the same type when:
     //    — The items are described with TYPE clauses that reference equivalent type declarations; or
     //    — The items are described as subordinate items in equivalent type declarations, starting at the same
@@ -409,7 +409,7 @@ public sealed class TypedefStrongTests
     /// <summary>ISO §2023:14.8.2.2 — "If either the formal parameter or the corresponding argument is a strongly-typed
     /// group item, both shall be of the same type." PLAING is an ordinary 4-byte group and the formal is a
     /// strongly-typed 4-byte group, so every LENGTH test the activation boundary applies is satisfied and only this
-    /// sentence refuses the crossing. It was implemented NOWHERE before kb/Work PB427 — the program ran.</summary>
+    /// sentence refuses the crossing; without that check the program would run.</summary>
     [Fact]
     public void CallArgumentNotSameTypeAsStrongFormal_Rejected()
     {

@@ -179,12 +179,12 @@ public sealed class EmitTreeShapeDriftTests
 
     private sealed record PlantedBackend(WiseOwl.Cobol.Backend.CSharp.RoslynBackend Backend);
 
-    /// <summary>A string hidden in a struct whose name says nothing (finding R1-5 a).</summary>
+    /// <summary>A string hidden in a struct whose name says nothing.</summary>
     private readonly record struct Spelling(string Text);
 
     private sealed record PlantedHiddenText(Spelling Hint);
 
-    /// <summary>An object the walk cannot see into (finding R1-5 b's carrier, outside <c>Constant.Value</c>).</summary>
+    /// <summary>An object the walk cannot see into (a carrier outside <c>Constant.Value</c>).</summary>
     private sealed record PlantedObject(object Payload);
 
     private sealed record PlantedClass(System.Text.StringBuilder Text);

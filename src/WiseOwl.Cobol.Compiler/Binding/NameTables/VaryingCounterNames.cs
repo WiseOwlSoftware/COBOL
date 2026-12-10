@@ -24,7 +24,7 @@ internal sealed class VaryingCounterNames(ElementEntries entries, ReportModel mo
     private readonly List<(int Level, CobolName Name)> _enclosing = [];
     private readonly List<CobolName> _own = [];
 
-    /// <summary>The walk reaches an entry of <paramref name="level"/>: the entries at that level or deeper are no longer above it.</summary>
+    /// <summary>The walk reaches an entry of <paramref name="level"/>: the entries at that level or deeper are not above it.</summary>
     public void BeginEntry(int level)
     {
         _enclosing.RemoveAll(c => c.Level >= level);

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE SEAM OF NESTED STATEMENT EMISSION (kb/Work PB6264; DESIGN-architecture-review §8.3). A statement's phrases, a condition's
+/// ⛔ THE ONE SEAM OF NESTED STATEMENT EMISSION (DESIGN-architecture-review §8.3). A statement's phrases, a condition's
 /// per-evaluation pre-ops and an EC-checked region nest arbitrary statements, so the verb emitters and the renderers reach the statement
 /// dispatch (<see cref="StatementEmitter"/>) through this narrow interface, handed to each at construction by <see cref="UnitEmitters"/>.
 /// It is the only cycle of the per-unit emitter graph: every other collaborator is a constructor parameter built before its consumer, and

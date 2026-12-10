@@ -6,7 +6,7 @@ using System.Reflection;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>⛔ THE RUN-TIME LOCATE STEP FOR A NAME NO REGISTERED MODULE CARRIES (DESIGN-external-repository §11.2, §15.5; the
-/// implementor-defined part of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b; kb/Work PB6607): the one reader of
+/// implementor-defined part of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b): the one reader of
 /// <see cref="RuntimeFeatures.DynamicProbe"/>, the one reflection of the runtime, and the memo of every name it probed and why
 /// a probe failed, which every not-found message carries (<see cref="NotLocatedReason"/>). A module it finds registers
 /// through its one registration member into the run unit's <see cref="ProgramCatalog"/>.</summary>
@@ -14,8 +14,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
 {
     private readonly HashSet<string> _probedNames = new(ExternalizedNames.Comparer);
     /// <summary>Why the probe could not supply a name (a load failure, a module with no registrar, a refused module),
-    /// keyed by <see cref="ProbeKey"/> — the externalized name AND the kind of unit the lookup asked for (kb/Work
-    /// PB2847): a program lookup and a function lookup of one name are two probes with two reasons ("does not carry the
+    /// keyed by <see cref="ProbeKey"/> — the externalized name AND the kind of unit the lookup asked for: a program lookup and a function lookup of one name are two probes with two reasons ("does not carry the
     /// program X" is not "does not carry the function X"), and CALL and SET … TO ENTRY, which look up a program the
     /// same way, share one. Appended to the EC-PROGRAM-NOT-FOUND / EC-FUNCTION-NOT-FOUND message by every path that
     /// reports a miss (<see cref="NotLocatedReason"/>), so a module that is present but unusable is diagnosable

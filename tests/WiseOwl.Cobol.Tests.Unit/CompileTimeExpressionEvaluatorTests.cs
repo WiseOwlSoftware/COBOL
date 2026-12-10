@@ -71,7 +71,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
     [InlineData("0.25", "0.25", true)]
     [InlineData("-5", "-5", true)]
     [InlineData("42", "42", true)]
-    // kb/Work PB1230 — the literal is carried AS WRITTEN, its '+' included (§2023:13.10.4 GR1 "as if literal-1 … were
+    // The literal is carried AS WRITTEN, its '+' included (§2023:13.10.4 GR1 "as if literal-1 … were
     // written"): `+5` and `5` are one value but two literals, and a constant substitutes the one it was given.
     [InlineData("+5", "+5", true)]
     [InlineData("+0.25", "+0.25", true)]
@@ -97,8 +97,8 @@ public sealed class CompileTimeExpressionEvaluatorTests
     }
 
     /// <summary>§2023:8.8.1.2 Table 3, row "Unary + or −" × column "Unary + or −" = '—'. This is the
-    /// walker the note's two-arm framing MISSES: <c>EvaluateArithmeticOperand</c> reaches
-    /// <c>SoleNumericLiteral</c>, which toggles the sign through a stacked unary chain and used to reclassify
+    /// walker a two-arm framing misses: <c>EvaluateArithmeticOperand</c> reaches
+    /// <c>SoleNumericLiteral</c>, which toggles the sign through a stacked unary chain and would reclassify
     /// <c>- - 2</c> as the literal 2 — a value for an expression the standard does not admit. The screen runs
     /// BEFORE that probe, which is why the order in the method body is load-bearing.</summary>
     [Fact]
@@ -153,7 +153,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
                                            && x.Message.Contains("36 digit positions", StringComparison.Ordinal));
     }
 
-    /// <summary>kb/Work PB1230 — <see cref="CompileTimeExpressionEvaluator.CtNumber.IsInteger"/> is the §2023:13.10.3 SR2
+    /// <summary><see cref="CompileTimeExpressionEvaluator.CtNumber.IsInteger"/> is the §2023:13.10.3 SR2
     /// "constant-name-1 is an integer" answer the integer positions (OCCURS bound, PICTURE repetition, subscript) read:
     /// an integer literal whatever its sign, never a literal with a decimal point or an exponent, and every §2023:7.3.6.3
     /// GR3 expression result. The value, not the written text, is what an integer position consumes.</summary>
@@ -205,7 +205,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
     }
 
     [Theory] // §2023:7.3.6.2 SR1b / §2023:13.10.3 SR6 — the figurative ZERO is no numeric literal, so no operand position takes it
-    // (kb/Work PB1229: the ZERO_ARITH arm used to evaluate to 0, and an expression with ZERO in it compiled).
+    // (a ZERO_ARITH arm that evaluated to 0 would let an expression with ZERO in it compile).
     [InlineData("ZERO + 1")]
     [InlineData("1 + ZERO")]
     [InlineData("ZEROS * 3")]

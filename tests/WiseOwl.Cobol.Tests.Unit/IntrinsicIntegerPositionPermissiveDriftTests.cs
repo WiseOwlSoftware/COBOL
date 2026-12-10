@@ -18,24 +18,24 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <remarks>
 /// <para><b>The rule.</b> ISO §2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or
 /// an integer data item shall be specified." A floating-point item is neither, so STRICT conformance refuses it there
-/// (COBOL1627, kb/Work PB248) and only <c>--permissive</c> binds it. What it then means is the determination
+/// (COBOL1627) and only <c>--permissive</c> binds it. What it then means is the determination
 /// docs/CONFORMANCE.md DOC-A.1-124 records: an operand represents an integer exactly when its value has no nonzero
 /// fraction digit, the same value gets the same answer at every rule that asks, and with EC-ARGUMENT-FUNCTION
 /// checking off a non-integer is TRUNCATED to the integer the implementor defines. So a <c>FLOAT-LONG</c> holding
 /// 5 and one holding 5.5 must both answer exactly what the integer literal 5 answers.</para>
 ///
-/// <para><b>Why a drift test and not more programs.</b> PB248 moved a whole CLASS of source — a float
-/// at an integer position — out of the strict lane, and every mechanism reasoned "the binder rejects that, so this
-/// path is unreachable" became potentially wrong in the permissive lane, which nothing probed. PB635 measured it once:
-/// ten functions emitted calls to <c>…Real</c> bodies that did not exist (Roslyn CS0117 on a program the front end had
-/// accepted). <c>FloatIntegerArgumentPermissiveTests</c> covers the functions those defects named; this covers the
+/// <para><b>Why a drift test and not more programs.</b> The permissive lane admits a whole CLASS of source — a float
+/// at an integer position — that the strict lane rejects, so every mechanism that reasons "the binder rejects that, so this
+/// path is unreachable" is potentially wrong in the permissive lane, which only this test probes. Without it:
+/// ten functions emit calls to <c>…Real</c> bodies that do not exist (Roslyn CS0117 on a program the front end had
+/// accepted). <c>FloatIntegerArgumentPermissiveTests</c> covers the functions that crash names; this covers the
 /// POPULATION, derived from <see cref="IntrinsicArgumentRules.Verified"/> — the spec-verified schemas the strict
 /// screen itself reads — so a new integer position, or a schema that gains one, fails here until a fixture probes it.</para>
 ///
 /// <para><b>The probe is the RUN.</b> One program, every fixture three times: over a <c>FLOAT-LONG</c> holding the
 /// integer, over one holding that integer plus one half, and over the integer literal — the control. A backend error
-/// is the PB635 crash; a value that differs from the control is a function whose answer depends on how its argument
-/// happened to be stored, which is the invariant kb/Work PB21 was opened for.</para>
+/// is that crash; a value that differs from the control is a function whose answer depends on how its argument
+/// happened to be stored, which is the invariant under test.</para>
 /// </remarks>
 public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolTestBase
 {
@@ -146,7 +146,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
 
-        // ⛔ A BACKEND error is the PB635 signature: Roslyn refusing generated C# for source the front end accepted.
+        // ⛔ A BACKEND error is the crash signature: Roslyn refusing generated C# for source the front end accepted.
         Assert.True(compiled.Success,
             $"--permissive must accept a float at every §2023:15.3 type-6 position and generate C# that compiles "
             + $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Errors)}");

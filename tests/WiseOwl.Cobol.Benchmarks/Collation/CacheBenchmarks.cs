@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Collation.Cache;
 namespace WiseOwl.Cobol.Benchmarks.Collation;
 
 /// <summary>
-/// The collation key cache (<c>Runtime/Collation/Cache/</c>, kb/Work PB106): what a HIT costs against building the
+/// The collation key cache (<c>Runtime/Collation/Cache/</c>): what a HIT costs against building the
 /// key, what a MISS costs against a plain build (the price of storing), and — the design question the cache exists
 /// to answer — where comparing through cached keys beats the allocation-free streaming comparison. The README's
 /// integration rule ("SORT/MERGE and indexed keys go through the cache; a relation condition does not") is what

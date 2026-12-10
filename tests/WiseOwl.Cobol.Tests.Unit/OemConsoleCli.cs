@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The <c>cobol</c> command run as a user runs it, with its standard output and standard error REDIRECTED to files and,
 /// on Windows, under a console whose code page is the OEM one (cp437): the one place a test takes the bytes the command
-/// puts on the wire (kb/Work PB899's <see cref="CliDiagnosticEncodingTests"/>, and kb/Work PB5941 review R1-1's
-/// <c>--listing-output -</c>).
+/// puts on the wire (<see cref="CliDiagnosticEncodingTests"/> and the
+/// <c>--listing-output -</c> case).
 /// </summary>
 /// <remarks>
 /// An in-process run (<c>Program.Parse(...).Invoke()</c> under <c>Console.SetOut</c>) cannot see either thing these tests

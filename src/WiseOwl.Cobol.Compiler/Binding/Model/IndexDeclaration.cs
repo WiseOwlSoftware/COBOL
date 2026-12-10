@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
 {
     /// <summary>Every INDEX-NAME declaration under <paramref name="root"/> (its subtree's <c>INDEXED BY</c> declarations, each
-    /// with its own cell — kb/Work PB919). The ONE subtree walk every cell router, bridge and emitter reads; a model query, so
+    /// with its own cell). The ONE subtree walk every cell router, bridge and emitter reads; a model query, so
     /// a backend asks it without the binder.</summary>
     public static IEnumerable<IndexDeclaration> Under(DataItem root)
     {

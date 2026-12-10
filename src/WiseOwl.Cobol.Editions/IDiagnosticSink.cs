@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Editions;
 /// The report channel <see cref="ConstructRegistry.Check"/> writes to — layer-neutral so BOTH
 /// <c>WiseOwl.Cobol.Frontend</c> (the preprocessor / parse-layer error strategy) and <c>WiseOwl.Cobol.Compiler</c>
 /// (the binder/validator, via the <c>EditionContext</c> adapter) can receive the SAME structured edition
-/// diagnostic. This ends the duplicate strict/permissive severity logic each layer used to carry.
+/// diagnostic. This keeps the strict/permissive severity logic in one place, not one copy per layer.
 /// </summary>
 public interface IDiagnosticSink
 {

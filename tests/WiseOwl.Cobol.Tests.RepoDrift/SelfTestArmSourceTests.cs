@@ -6,10 +6,10 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// The arm reader the compiler's own generator and extractor tests use (<see cref="SelfTestArmSource"/>: the census's
-/// and the derived-verdict batch's declared arms, kb/Work PB4395 item 2) is seen to fire: a planted deleted arm is
+/// and the derived-verdict batch's declared arms) is seen to fire: a planted deleted arm is
 /// reported by name, a label split across two literals (an f-string's among them, after a CRLF) is found whole, and a
 /// present label is not reported. It reads no file. The pipeline scripts' arms are <c>scripts/self_test_arms.py</c>'s,
-/// whose own self-test plants the same cases (kb/Work PB4395 item 1).
+/// whose own self-test plants the same cases.
 /// </summary>
 public sealed class SelfTestArmSourceTests
 {

@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The exception paths of RETURN ... INTO that need no USE declarative or end in a terminated run unit (kb/Work PB722,
-/// campaign PB3353: sort and file I/O tests cover the abnormal and exception paths as fully as the success paths). ISO
+/// The exception paths of RETURN ... INTO that need no USE declarative or end in a terminated run unit (sort and file I/O tests cover the abnormal and
+/// exception paths as fully as the success paths). ISO
 /// §2023:14.9.34.4 GR1: a RETURN executed outside an output procedure being executed by a SORT/MERGE that references the
 /// file sets the EC-FLOW-RETURN exception condition; GR3: a RETURN executed in the current output procedure after the
 /// AT END phrase ran sets EC-SORT-MERGE-RETURN; both are Table 13 fatal, so with checking enabled and no handler

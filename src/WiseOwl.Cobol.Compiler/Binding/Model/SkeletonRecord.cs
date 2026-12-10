@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ EVERY COMPILE-TIME INPUT THAT CHANGES WHAT A SKELETON'S SOURCE MEANS (ISO §2023:9.3.12: an expansion "is treated in all
-/// respects the same as if it were a class that is not a parameterized class"; DESIGN-external-repository §6.1, §10.5; kb/Work
-/// PB2104). A parameterized definition published to the external repository is expanded by a compilation that was not the one
+/// respects the same as if it were a class that is not a parameterized class"; DESIGN-external-repository §6.1, §10.5).
+/// A parameterized definition published to the external repository is expanded by a compilation that was not the one
 /// it was written for, so the expansion is made under THIS state, not the expanding compilation's: the importer re-lexes the
 /// recorded source at <see cref="Edition"/> and <see cref="Permissive"/> with the recorded <see cref="CobolWordsMap"/>, and the
 /// expansion's own assembly is compiled with the directive lines the three text members state. The text members are DIRECTIVE
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="SignEncoding"><c>Options.SignEncoding</c> (the over-punch convention is baked into every emitted profile).</param>
 /// <param name="FlagExtensions"><c>Options.FlagExtensions</c> (it only adds warnings, but a skeleton states every option the
 /// expanding compile could read, so the key and the separate compile agree on it).</param>
-/// <param name="NumericDisplay"><c>Options.NumericDisplay</c> (PB3505: the form DISPLAY and ACCEPT give a numeric operand).</param>
+/// <param name="NumericDisplay"><c>Options.NumericDisplay</c> (the form DISPLAY and ACCEPT give a numeric operand).</param>
 /// <param name="CobolWordsMap"><c>BindSession.CobolWords</c> as the <c>&gt;&gt;COBOL-WORDS</c> directive lines that state it.</param>
 /// <param name="DirectiveFolds"><c>BindSession.Turn</c>, <c>Propagate</c>, <c>RefModZeroLength</c> and <c>LeapSecond</c> folded at
 /// the definition's first line, as the directive lines that state that fold.</param>
@@ -35,7 +35,7 @@ internal sealed record CompileState(int Edition, bool Permissive, SignEncoding S
     /// <summary>Does <paramref name="other"/> bind a source the way this state does? Every member but <see cref="FlagExtensions"/>, which
     /// only adds warnings. The ONE answer for both questions that need it: whether an expansion of a skeleton read from the repository may
     /// be compiled in a group's own assembly (<c>ExpansionPlacementPass</c>), and whether the group's screens of that text say what the
-    /// skeleton's own compilation said (<c>BinderDriver.Bind</c>, kb/Work PB4483).</summary>
+    /// skeleton's own compilation said (<c>BinderDriver.Bind</c>).</summary>
     public bool BindsAs(CompileState other) => this with { FlagExtensions = false } == other with { FlagExtensions = false };
 }
 

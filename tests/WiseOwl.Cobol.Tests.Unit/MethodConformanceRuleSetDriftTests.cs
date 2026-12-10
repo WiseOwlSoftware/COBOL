@@ -37,7 +37,7 @@ public sealed class MethodConformanceRuleSetDriftTests
         Assert.Contains("MethodConformanceMismatches(", body);
         // Every member the rule set calls for one of its rules is banned here: SignatureDifference is its
         // per-item pair-mode comparison (rules 2/3, 6 and 7; ActivationSignature is the run-time relation it
-        // delegates to, kb/Work PB3101), OptionalMismatch rule 8, ObjectRefAssignmentMismatch rule 5,
+        // delegates to), OptionalMismatch rule 8, ObjectRefAssignmentMismatch rule 5,
         // ReturningCircularity the closing sentence, .Raising rule 9. An asker that calls one beside
         // MethodConformanceMismatches is a second copy.
         foreach (string own in new[] { "SignatureDifference(", "ActivationSignature.", "OptionalMismatch(",
@@ -62,8 +62,8 @@ public sealed class MethodConformanceRuleSetDriftTests
             Assert.Contains(arm, rule9);
     }
 
-    /// <summary>§2023:9.3.8.2.3's closing sentence — the mutual-reference ban between the two RETURNING descriptions (kb/Work
-    /// PB1498, owner decision R63) — is one of the rule set's rules, so every asker applies it, and every asker names
+    /// <summary>§2023:9.3.8.2.3's closing sentence — the mutual-reference ban between the two RETURNING descriptions (owner decision R63)
+    /// — is one of the rule set's rules, so every asker applies it, and every asker names
     /// interface-1 and interface-2 for it.</summary>
     [Fact]
     public void TheRuleSet_CarriesTheReturningCircularitySentence()

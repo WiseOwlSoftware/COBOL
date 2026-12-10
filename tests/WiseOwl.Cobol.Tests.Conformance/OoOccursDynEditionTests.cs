@@ -89,8 +89,8 @@ public sealed class OoOccursDynEditionTests
         """;
 
     // OCCURS DYNAMIC under a SCREEN-section entry: the screen section is parsed but never routed through
-    // OdoBindOccursSpec, so the introduction gate does not reach it (DEVLOG-736 verdict-change witness).
-    // ⚠ Since kb/Work PB260 this program does NOT compile — the SCREEN SECTION is refused as the declined
+    // OdoBindOccursSpec, so the introduction gate does not reach it.
+    // ⚠ This program does NOT compile — the SCREEN SECTION is refused as the declined
     // Annex A.4.2 module (COBOL1560). That is not what this test measures: Count0900 counts COBOL0900
     // diagnostics naming the OCCURS DYNAMIC clause, and the assertion is still that there are none.
     private const string ScreenSectionDynamic = """

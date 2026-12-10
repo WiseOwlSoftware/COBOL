@@ -211,7 +211,7 @@ internal static class StorageFormEquivalence
 }
 
 /// <summary>
-/// The StorageForm agreement gate (born as the PHASE-05 Step 2 prove-then-delete gate; re-aimed by kb/Work PB3255): every
+/// The StorageForm agreement gate (a prove-then-delete gate): every
 /// elementary item is classified and its <see cref="StorageForm"/> agrees with the one carrier decision
 /// (<see cref="StorageFormEquivalence"/>). Drives the FULL <c>BinderDriver.Bind</c> path (whose group tail runs
 /// <c>StorageFormPass</c>: the promotion, the classification and the OO crossing harmonize), NOT the bare
@@ -255,9 +255,9 @@ public sealed class StorageFormEquivalenceTests
 public abstract class StorageFormNistEquivalenceTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
-    /// <summary>Partition count, chosen from the MEASURED serial cost: 171.5 s ÷ 8 ≈ 21 s per collection on the
-    /// battery #41 trx, but 131 s for the slowest of the eight (<c>_P6</c>) under a 2026-10-31 loaded gate, so sixteen
-    /// partitions put the slowest near 65 s (kb/Work PB4325, step 2 of PB4323).</summary>
+    /// <summary>Partition count, chosen from the MEASURED serial cost: about 21 s per collection when the
+    /// serial run is split eight ways, but 131 s for the slowest of the eight under a loaded gate, so sixteen
+    /// partitions put the slowest near 65 s.</summary>
     public const int Partitions = 16;
 
     /// <summary>The whole-corpus parse bar the unpartitioned sweep asserted, apportioned below.</summary>

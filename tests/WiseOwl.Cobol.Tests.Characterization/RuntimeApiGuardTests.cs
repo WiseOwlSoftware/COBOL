@@ -11,10 +11,9 @@ namespace WiseOwl.Cobol.Tests.Characterization;
 /// <summary>
 /// The P7 Step 4b guard, now FORBID-ALL (DESIGN-codegen-backend §3): every C# fragment naming a runtime member routes
 /// through the <c>nameof</c>-anchored <c>RuntimeApi</c> façade, so a runtime rename breaks ONE file at compile
-/// time. The Step-9-final sweep (DEVLOG 810) drove every Step-9 emitter to ZERO; Step 12 routed
-/// <c>IntrinsicRenderer</c> (the static-channel deletion); kb/Work PB2302 (step 1 of the RuntimeApi extract) routed the
-/// last three, <c>NumericRenderer</c>, <c>ConditionRenderer</c> and <c>OperandText</c>, and emptied the ratchet's table, so
-/// no file of the code generator (src/WiseOwl.Cobol.Lowering, which writes the text, and src/WiseOwl.Cobol.Backend.CSharp, whose printer produces it, kb/Work PB6848) outside the façade holds a bare runtime access (the repository attribute types are written by the compiler's <c>RepositoryAttributes</c> as <c>typeof</c>/<c>nameof</c> values, outside this directory, and spelled by the back end's <c>RepositoryAttributeRenderer</c> from those values). kb/Work PB6373 widened the
+/// time. Every emitter routes through the façade (the static-channel <c>IntrinsicRenderer</c>, <c>NumericRenderer</c>,
+/// <c>ConditionRenderer</c> and <c>OperandText</c> included), so the ratchet's table is empty:
+/// no file of the code generator (src/WiseOwl.Cobol.Lowering, which writes the text, and src/WiseOwl.Cobol.Backend.CSharp, whose printer produces it, kb/Work PB6848) outside the façade holds a bare runtime access (the repository attribute types are written by the compiler's <c>RepositoryAttributes</c> as <c>typeof</c>/<c>nameof</c> values, outside this directory, and spelled by the back end's <c>RepositoryAttributeRenderer</c> from those values). The second test widens the
 /// guard past the <c>Cobol</c> prefix: the second test reads the runtime's public type names from its assembly and counts
 /// them in every back-end file's string literals.
 /// <para><b>Counting rule (the Step-9-final recorded refinement):</b> comment lines (<c>//</c>-led) are
@@ -31,8 +30,7 @@ public sealed class RuntimeApiGuardTests
     /// <summary>Matches a bare runtime member-access fragment. Excluded by construction: the <c>WiseOwl.Cobol.</c>
     /// namespace (a dot follows its <c>Cobol</c>, where the pattern needs a letter), the compiler-internal <c>CobolLiteral.</c> codec (not a runtime type), the two typed-enum
     /// runtime types (<c>CobolRounding.</c>/<c>CobolPassMode.</c> — see the counting rule above), and
-    /// <c>CobolNames.</c>, the ONE Annex C word fold the emitters CALL at compile time to compare COBOL words (kb/Work
-    /// PB1402) — never a fragment of emitted text. A <c>RuntimeRefs.</c>-qualified name is the generated, typed tree catalogue (kb/Work PB6870): a
+    /// <c>CobolNames.</c>, the ONE Annex C word fold the emitters CALL at compile time to compare COBOL words — never a fragment of emitted text. A <c>RuntimeRefs.</c>-qualified name is the generated, typed tree catalogue (kb/Work PB6870): a
     /// compile-checked reference the C# printer turns into text, so it is the tree's route as <c>RuntimeApi</c> is the text's, never a bare access.</summary>
     private static readonly Regex Bare = new(@"(?<!\bRuntimeRefs\.)\bCobol(?!Literal\.|Rounding\.|PassMode\.|Names\.)[A-Za-z0-9]+\.", RegexOptions.Compiled);
 
@@ -94,9 +92,9 @@ public sealed class RuntimeApiGuardTests
     }
 
     /// <summary>⛔ EVERY RUNTIME TYPE NAME, NOT ONLY THE <c>Cobol</c>-PREFIXED ONES, REACHES EMITTED TEXT THROUGH THE FAÇADE
-    /// (kb/Work PB6373; DESIGN-architecture-review §8.3 (9)). Measured when this test was added: 236 spellings of 132 members
-    /// in 24 files of the code generator (then the compiler's CodeGen folder), <c>ExceptionState</c>, <c>DispatchResult</c>, <c>HostLanding</c>, <c>AcceptSource</c>,
-    /// <c>ProgramRegistry</c> and others, which <see cref="Bare"/> could not see; each now writes its
+    /// (DESIGN-architecture-review §8.3 (9)). Without it 236 spellings of 132 members
+    /// in 24 files of the code generator went unseen, among them <c>ExceptionState</c>, <c>DispatchResult</c>, <c>HostLanding</c>, <c>AcceptSource</c>,
+    /// <c>ProgramRegistry</c> and others, which <see cref="Bare"/> cannot see; each writes its
     /// <c>RuntimeApi.Access</c> anchor, so a runtime rename breaks <c>RuntimeApi.cs</c> at compile time.</summary>
     [Fact]
     public void No_codegen_file_spells_a_runtime_type_into_emitted_text()

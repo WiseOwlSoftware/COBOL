@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// ⛔ THE ONE EXPRESSION OF A BYTE-RANGE LOCK ON WINDOWS: <c>LockFileEx</c> / <c>UnlockFileEx</c> on a RANGE of a file
 /// handle, read here once for both of its users — <see cref="HandleRegionLocks"/> (one byte of a connector's own handle:
 /// a record lock, the store mutex, a transaction's liveness byte) and <see cref="HandleColumnLockHost"/> (the width of a
-/// Table 19 column's range, kb/Work PB3482). The locks are owned by the HANDLE, conflict across handles of one process
+/// Table 19 column's range). The locks are owned by the HANDLE, conflict across handles of one process
 /// exactly as across processes, are MANDATORY for the bytes they cover (harmless: every range
 /// <see cref="HostRegionLocks"/> names lies at 2^62 or beyond, far past the end of any file), and go with the handle when
 /// it closes. A handle's own hold conflicts with its own exclusive request (<see cref="RegionLocks.ExclusiveNeedsWritableHandle"/>:

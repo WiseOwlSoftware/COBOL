@@ -47,7 +47,7 @@ public sealed class CliParserTests
         return output.ToString();
     }
 
-    /// <summary>kb/Work PB4340: check-batch takes only its manifest, so its help names no <c>&lt;source&gt;</c> and its
+    /// <summary>Check-batch takes only its manifest, so its help names no <c>&lt;source&gt;</c> and its
     /// usage line is <c>cobol check-batch &lt;manifest&gt;</c>; the compile's help still names its source and points at
     /// the batch check.</summary>
     [Fact]
@@ -62,7 +62,7 @@ public sealed class CliParserTests
         Assert.Contains($"cobol {Program.CheckBatchName} <manifest>", compile);
     }
 
-    /// <summary>kb/Work PB4340, the grammar half: a source written before check-batch is not a command line of either
+    /// <summary>The grammar half: a source written before check-batch is not a command line of either
     /// verb, so it is a usage error, never a batch run that ignores the source.</summary>
     [Fact]
     public void ASourceBeforeCheckBatch_IsAUsageError()
@@ -113,7 +113,7 @@ public sealed class CliParserTests
     public void Std_RejectsUnknownYear()
         => Assert.Contains(Errors("a.cob", "--std", "99"), m => m.Contains("--std must be one of"));
 
-    /// <summary>kb/Work PB4126: a <c>--std</c> value that is not an edition year (<c>COBOL-2002</c>, a word, an empty value, a
+    /// <summary>A <c>--std</c> value that is not an edition year (<c>COBOL-2002</c>, a word, an empty value, a
     /// signed or padded year) is a usage error naming the accepted values, never an exception out of the parser — the
     /// validator once read the token as an <c>int?</c> and threw <see cref="InvalidOperationException"/> on any it could not convert.
     /// Each is parsed AND invoked, because the throw was in the parse itself.</summary>
@@ -148,7 +148,7 @@ public sealed class CliParserTests
         Assert.False(Program.TryParseStd(null, out _));
     }
 
-    /// <summary>kb/Work PB4126, sibling arm: a check-batch manifest entry whose std field is present but is not an edition is a
+    /// <summary>Sibling arm: a check-batch manifest entry whose std field is present but is not an edition is a
     /// FAIL verdict naming the field as written, and compiles nothing. The source EXISTS and is valid (the 2023 control row passes
     /// it), so the old reading, which fell back to 2023 on text and compiled at any integer such as 1999, cannot also produce the
     /// FAIL: a regression to either arm turns this red.</summary>
@@ -194,7 +194,7 @@ public sealed class CliParserTests
         Assert.Equal(["d1", "d2"], opts.CopyPaths);
     }
 
-    /// <summary>⛔ <c>--sign-encoding</c> (kb/Work PB803, owner decision 2026-09-09) — the DISPLAY over-punch
+    /// <summary>⛔ <c>--sign-encoding</c> — the DISPLAY over-punch
     /// convention, Annex A.1 items 177/178. Both spellings, the documented IBM default when the option is absent,
     /// and a REFUSAL for an unrecognized value: it is refused by the parser exactly as <c>--std</c>'s year is,
     /// because nothing about the SOURCE is wrong — a bad option is a CLI argument error, never a COBOL####
@@ -213,7 +213,7 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--sign-encoding", "--run"));
     }
 
-    /// <summary>⛔ <c>--numeric-display</c> (kb/Work PB3505, owner decision PB3467) — the form DISPLAY gives a numeric
+    /// <summary>⛔ <c>--numeric-display</c> (owner decision PB3467) — the form DISPLAY gives a numeric
     /// operand, ISO §2023:14.9.11.4 GR1 / Annex A.1 item 56. An ABSENT option is the decimal form (GnuCOBOL 3.2.0's default),
     /// <c>digits</c> keeps the digit image, and anything else is a CLI argument error, as for <c>--sign-encoding</c>;
     /// the option must not swallow a following flag.</summary>
@@ -229,7 +229,7 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--numeric-display", "--run"));
     }
 
-    /// <summary>⛔ <c>--repository-update</c> (DESIGN-external-repository §9.1, §7.1, REPO-8; kb/Work PB2100) — whether the module
+    /// <summary>⛔ <c>--repository-update</c> (DESIGN-external-repository §9.1, §7.1, REPO-8) — whether the module
     /// carries its units' signatures for a later compilation's REPOSITORY paragraph to bind against. An ABSENT option is
     /// <c>on</c>, <c>off</c> writes a module with no signature, and anything else is a CLI argument error, as for
     /// <c>--sign-encoding</c>; the option must not swallow a following flag.</summary>
@@ -247,7 +247,7 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--repository-update", "--run"));
     }
 
-    /// <summary>kb/Work PB1362 — <c>--source-format</c>: ISO §2023:7.3.24.3 GR2 "The default reference format of a
+    /// <summary><c>--source-format</c>: ISO §2023:7.3.24.3 GR2 "The default reference format of a
     /// compilation group is fixed form", so an ABSENT option is fixed form; <c>free</c> and <c>auto</c> are the
     /// §2023:4.2.10 GR3 selection of the nonstandard behavior; anything else is a CLI argument error.</summary>
     [Fact]
@@ -335,7 +335,7 @@ public sealed class CliParserTests
         Assert.Equal("a.cob", on.SourcePath);
     }
 
-    /// <summary><c>--suppress NAME</c> (kb/Work PB2652, owner decision D20) is repeatable, takes one name per occurrence so it never
+    /// <summary><c>--suppress NAME</c> (owner decision D20) is repeatable, takes one name per occurrence so it never
     /// swallows the source, and refuses a name no diagnostic answers to as an argument error.</summary>
     [Fact]
     public void Suppress_IsRepeatable_AndRefusesAnUnknownName()
@@ -347,7 +347,7 @@ public sealed class CliParserTests
         Assert.Contains(Errors("a.cob", "--suppress", "COBOL9999X"), m => m.Contains("--suppress: 'COBOL9999X' is not a diagnostic"));
     }
 
-    /// <summary><c>--conformance-checking on|off</c> (kb/Work PB6127; ISO §2023:4.2.2's suboption for the conformance rules) is on by
+    /// <summary><c>--conformance-checking on|off</c> (ISO §2023:4.2.2's suboption for the conformance rules) is on by
     /// default, takes one value, and refuses any other as an argument error.</summary>
     [Fact]
     public void ConformanceChecking_IsOnByDefault_AndTakesOnOrOff()
@@ -372,7 +372,7 @@ public sealed class CliParserTests
         Assert.False(opts.Run);
     }
 
-    /// <summary>kb/Work PB3175: the exit code says WHOSE error it is. A source the binding phase refuses (an edition
+    /// <summary>The exit code says WHOSE error it is. A source the binding phase refuses (an edition
     /// diagnostic, a syntax rule the binder checks — COBOL1675 on an alphanumeric COMPUTE receiver) is a data/format
     /// error of the program, 65 like a parse error, never 70, the code of the compiler's own failure (the backend
     /// refusing its generated C#), which a conformance harness's adapter reads as the compiler having failed.</summary>
@@ -396,7 +396,7 @@ public sealed class CliParserTests
             Assert.InRange(Program.ExitCode(outcome), 0, 73);
     }
 
-    /// <summary>kb/Work PB6060: an exception a compiler pass throws reaches the user as a named internal error with the whole exception
+    /// <summary>An exception a compiler pass throws reaches the user as a named internal error with the whole exception
     /// text and status 70, never the runtime's raw unhandled-exception output, and never the 65 of a refused program. The throw
     /// is made inside a command's action, the route <c>Parse(args).Invoke()</c> takes, so the test also holds that
     /// <c>System.CommandLine</c> does not swallow it first.</summary>
@@ -419,7 +419,7 @@ public sealed class CliParserTests
         Assert.Contains(" at ", text);   // the stack is printed, not hidden
     }
 
-    /// <summary>kb/Work PB6060: the batch verbs run their entries in a parallel loop, which wraps a throw in an
+    /// <summary>The batch verbs run their entries in a parallel loop, which wraps a throw in an
     /// <see cref="AggregateException"/>; the pass named is the one that threw, not the loop's wrapper.</summary>
     [Fact]
     public void AnExceptionInAParallelEntry_NamesThePassThatThrew()
@@ -443,7 +443,7 @@ public sealed class CliParserTests
         catch (InvalidOperationException e) { throw new AggregateException(e); }
     }
 
-    /// <summary>kb/Work PB6060: a command that finishes passes its own status through the guard unchanged.</summary>
+    /// <summary>A command that finishes passes its own status through the guard unchanged.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(65)]

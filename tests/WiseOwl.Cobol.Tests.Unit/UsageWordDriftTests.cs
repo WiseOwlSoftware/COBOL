@@ -8,10 +8,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The drift guard behind <c>UsageFamilies.UsageWord</c>'s DERIVED default arm (kb/Work PB184's landing): the
+/// The drift guard behind <c>UsageFamilies.UsageWord</c>'s DERIVED default arm: the
 /// §2023:13.18.63.3 SR14 diagnostic names the usage the programmer wrote, so every <see cref="Usage"/> member has to
-/// render as words a COBOL program can contain. Before this, the default arm was
-/// <c>usage.ToString().ToUpperInvariant()</c> and rendered 'PROGRAMPOINTER', 'FLOATBINARY32', 'BINARYCHAR' and
+/// render as words a COBOL program can contain. A default arm of
+/// <c>usage.ToString().ToUpperInvariant()</c> would render 'PROGRAMPOINTER', 'FLOATBINARY32', 'BINARYCHAR' and
 /// 'OBJECTREFERENCE' — none of them COBOL words.
 ///
 /// <para>⛔ The point of the test is that adding a <see cref="Usage"/> member stays AUTOMATIC. The hyphenation

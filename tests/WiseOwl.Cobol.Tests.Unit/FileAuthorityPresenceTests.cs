@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and DELETE FILE together and adds <i>"The ability to detect this is processor dependent"</i>.)
 /// <para>These are the arms no conformance golden can reach: the corpus runner compiles a <c>.cob</c> and
 /// compares its output, with nowhere to express "and first make this file unreadable", so the ONLY place the
-/// authority precondition can be established is a test that builds it. kb/Work PB323 is what the gap cost —
-/// every <c>OpenCore</c> asked <c>File.Exists</c>, which swallows an access error and answers <c>false</c>, so
-/// a present file the process may not read was reported as '35' (not present) and, for an OPTIONAL file, as a
+/// authority precondition can be established is a test that builds it. The failure it guards against:
+/// an <c>OpenCore</c> that asks <c>File.Exists</c>, which swallows an access error and answers <c>false</c>, so
+/// a present file the process may not read is reported as '35' (not present) and, for an OPTIONAL file, as a
 /// SUCCESSFUL '05' open over an invented empty file whose first READ hit at end.</para>
 /// <para>The denial itself is real, not simulated: a DACL deny ACE on Windows, mode 000 on Unix. The helper
 /// PROVES the denial took — with a raw <c>File.OpenRead</c>, never with <see cref="HostFile.Probe"/>, because
@@ -33,8 +33,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>So every precondition is now CLASSIFIED from measurements — see <see cref="HostCapability"/>. The
 /// denial is applied, the host's own tool is asked whether it took, and the access is then really attempted;
 /// <i>the tool failed</i>, <i>the host granted it anyway</i> and <i>the host refused it</i> are three different
-/// answers with three different consequences. And a test whose precondition was not established no longer
-/// returns silently: <see cref="NoPrecondition"/> turns it RED with that evidence unless the bypass is MEASURED
+/// answers with three different consequences. And a test whose precondition was not established does not
+/// return silently: <see cref="NoPrecondition"/> turns it RED with that evidence unless the bypass is MEASURED
 /// (feedback: green_gates_arent_evidence, reachability_is_measured_not_deduced).</para>
 /// </summary>
 public sealed class FileAuthorityPresenceTests : IDisposable
@@ -59,9 +59,9 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     }
 
     /// <summary>⛔ THE PRECONDITION WAS NOT ESTABLISHED, AND THAT IS NOT ALLOWED TO BE SILENT.
-    /// <para>Every one of these sites used to be a bare <c>return</c>. A host on which the deny helper failed
-    /// therefore turned twenty §2023:14.9.27.4 GR3 assertions into vacuous passes and exactly ONE test red — and
-    /// that one test named the helper as the cause from a claim about the platform, not from anything it had
+    /// <para>A bare <c>return</c> at one of these sites is wrong. A host on which the deny helper fails
+    /// therefore turns twenty §2023:14.9.27.4 GR3 assertions into vacuous passes and exactly ONE test red — and
+    /// that one test names the helper as the cause from a claim about the platform, not from anything it has
     /// measured. Both halves of that are the defect: the twenty silent passes AND the unmeasured verdict.</para>
     /// <para>A test that could not establish its precondition now goes RED here, carrying the host's own
     /// evidence, unless this process is MEASURED to bypass file permissions on this host — the single case in
@@ -116,7 +116,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     /// <summary>A DIRECTORY at the ASSIGN path is not the §2023:9.1.6 <i>physical file</i>, so "the physical file is
     /// not present" is the true statement about it — the same answer <c>File.Exists</c> gave, which is why the
-    /// PB323 refactor left every OPEN of such a path at '35'.</summary>
+    /// shared probe leaves every OPEN of such a path at '35'.</summary>
     [Fact]
     public void Probe_DirectoryAtThePath_IsAbsent()
     {
@@ -142,9 +142,9 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// granted the access anyway is a statement about the HOST: the classification names the token identity the
     /// access was granted to and is written into the run's output, and every GR3 test in this class states the
     /// same thing for itself through <see cref="NoPrecondition"/> rather than passing vacuously.
-    /// <para>⚠ It can no longer be red merely because a host defeated one particular denial mechanism: that was
-    /// kb/Work PB795, where the GR3 witness was refused only as a SIDE EFFECT of
-    /// <c>icacls /inheritance:r</c> emptying the child's DACL — measured on 2026-09-06, a directory-scoped deny
+    /// <para>⚠ It is not red merely because a host defeated one particular denial mechanism: the GR3 witness is not
+    /// refused only as a SIDE EFFECT of
+    /// <c>icacls /inheritance:r</c> emptying the child's DACL — measured, a directory-scoped deny
     /// ACE alone leaves <c>File.OpenRead</c> of the child SUCCEEDING, because opening a child by full path
     /// consults the parent for FILE_TRAVERSE and "Bypass traverse checking" is granted to Everyone by
     /// default.</para></summary>
@@ -160,8 +160,8 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     /// <summary>GR3 is not conditioned on the OPTIONAL clause, and that is the silent half of the defect:
     /// GR13's at-end arm opens with <i>"If the file is NOT present"</i>, so an OPTIONAL file that IS present
-    /// and merely refused must never take it. Before PB323 the non-optional legs answered '35' and the OPTIONAL
-    /// legs answered a SUCCESSFUL '05'.</summary>
+    /// and merely refused must never take it. With a probe that swallows the access error the non-optional legs would answer '35' and the OPTIONAL
+    /// legs would answer a SUCCESSFUL '05'.</summary>
     [Theory]
     [InlineData("seq", false)]
     [InlineData("seq", true)]
@@ -232,7 +232,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// support write operations"</i>, 2. the I-O restatement of GR16.
     /// <para>Neither rule names an organization, and Table 20 is why they cannot: REWRITE sits under the I-O
     /// column for sequential, random AND dynamic access, so "supports the statements permitted in the I-O mode"
-    /// entails write capability whatever the organization. kb/Work PB328 was the three organizations
+    /// entails write capability whatever the organization. The failure to guard against is the three organizations
     /// disagreeing about that on ONE file — the sequential arm answered '37' because its I-O and EXTEND streams
     /// happen to be write opens, while the relative and indexed arms only read their store and answered '00',
     /// after which READ and REWRITE both reported '00' and the loss surfaced as a '30' at CLOSE on a file that
@@ -326,8 +326,8 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     /// <summary>The write-capability probe against the PRESENCE probe, on one file: they are different
     /// questions and the file answers them differently. This is the assertion that states what the fix is
-    /// discriminating against — before kb/Work PB328 the keyed OPEN arms had only the presence answer, which
-    /// says "Present" here, and read it as permission to proceed.</summary>
+    /// discriminating against — a keyed OPEN arm with only the presence answer, which
+    /// says "Present" here, would read it as permission to proceed.</summary>
     [Fact]
     public void PermitsWrite_SeesWhatThePresenceProbeCannot()
     {
@@ -389,7 +389,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.Equal("37", reg.Status("F"));
     }
 
-    /// <summary>⛔ kb/Work PB2848 — a record-locking OUTPUT writer on a file this process may WRITE but not READ
+    /// <summary>⛔ A record-locking OUTPUT writer on a file this process may WRITE but not READ
     /// is successful. §2023:14.9.27.4 GR3's '37' is "insufficient authority … to open the file" for the mode, and the
     /// mode here is OUTPUT: the connector's handle asks for READ as well only so a Linux host accepts the lock
     /// presence announcement (<c>SequentialConnector.HostAccess</c>), which is a preference of the lock, not a
@@ -427,14 +427,14 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.Equal("37", reg.Status("F"));
     }
 
-    /// <summary>⛔ kb/Work PB3372 — an EXTEND OPEN that SETS NO record lock needs only WRITE access, so on a file this
+    /// <summary>⛔ An EXTEND OPEN that SETS NO record lock needs only WRITE access, so on a file this
     /// process may write but not read it is successful. §2023:9.1.13.6 GR6) a) 1. makes EXTEND need only write support
     /// from the file, and the read half of <c>HostAccess</c> and the record count it feeds exist only to number the
     /// records a LOCK is published under (<see cref="OpenExtend_RecordLockingWriterOnAWriteOnlyFile_Is37"/>), which
     /// <c>FileRegistry.RecordLocksSetUnder</c> says this connector never sets: (1) a SHARING clause with no LOCK MODE
     /// clause (§2023:12.4.5.9.4 GR1a), (2) a SHARING phrase on the OPEN and no clause (GR1 b) 1.), (3) a LOCK MODE clause
-    /// under the NO OTHER default of EXTEND (GR3: "the LOCK MODE clause has no effect"). Before PB3372 each registered
-    /// a posture, asked for the read and answered '37'. The appended record is in the file.</summary>
+    /// under the NO OTHER default of EXTEND (GR3: "the LOCK MODE clause has no effect"). Otherwise each would register
+    /// a posture, ask for the read and answer '37'. The appended record is in the file.</summary>
     [Theory]
     [InlineData("sharing-clause-no-lock-mode")]
     [InlineData("open-sharing-phrase-no-clause")]
@@ -468,7 +468,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.EndsWith("APPENDED-REC-0002", File.ReadAllText(witness));
     }
 
-    /// <summary>⛔ kb/Work PB2848 — the host path of an ASSIGN target the host cannot make absolute is data, not a
+    /// <summary>⛔ The host path of an ASSIGN target the host cannot make absolute is data, not a
     /// crash. <see cref="CobolFile.ResolveHostPath"/> runs at registration and before the OPEN body, outside every
     /// I-O-status catch, and the content of a data-name-1 is an arbitrary string (§2023:12.4.5.3 GR3b): a path longer
     /// than the host allows or a NUL threw <see cref="PathTooLongException"/> / <see cref="ArgumentException"/>
@@ -503,7 +503,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.Equal(expected, reg.Status("F"));
     }
 
-    /// <summary>⛔ kb/Work PB4097 (review round 1, R1-2) — a dynamic target that names a file system ROOT (<c>C:/</c>, <c>/</c>) is a
+    /// <summary>⛔ A dynamic target that names a file system ROOT (<c>C:/</c>, <c>/</c>) is a
     /// directory, not a file: the OPEN's entry step looks for a lock directory beside the file, and a root has no directory to
     /// hold one, so it names no transaction (<c>SequentialJournal.Enter</c>) and the OPEN's own probe answers, an I-O status like
     /// every other open failure (§2023:12.4.5.3 GR3b: data-name-1 holds an arbitrary string; §2023:9.1.13.6 GR1). The OPEN INPUT of the
@@ -519,8 +519,8 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.Equal(expected, reg.Status("F"));
     }
 
-    /// <summary>The writable arms of the same entry step (<c>SequentialJournal.Enter</c>) reached the same throw before PB4097's
-    /// review. A root is a directory in the way of the file an OUTPUT would create (§2023:14.9.27.4 GR3's '37') and no file for an
+    /// <summary>The writable arms of the same entry step (<c>SequentialJournal.Enter</c>) meet the same refusal as the reader:
+    /// a root is a directory in the way of the file an OUTPUT would create (§2023:14.9.27.4 GR3's '37') and no file for an
     /// EXTEND or I-O OPEN to find ('35').</summary>
     [Theory]
     [InlineData(FileOpenMode.Output, "37")]
@@ -561,8 +561,8 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     // ── The DELETE FILE twin, now on the same probe (§2023:14.9.10.4 GR14/GR16) ───────────────────────────────────
 
-    /// <summary>§2023:14.9.10.4 GR16's '37'. Correct since kb/Work PB140; pinned here because PB323 moved it onto
-    /// the shared <see cref="HostFile.Probe"/> — the refactor has to preserve it.</summary>
+    /// <summary>§2023:14.9.10.4 GR16's '37'. Pinned because it rides on
+    /// the shared <see cref="HostFile.Probe"/> — a change to the probe has to preserve it.</summary>
     [Fact]
     public void DeleteFile_PresentButRefused_Is37()
     {
@@ -572,8 +572,8 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     }
 
     /// <summary>§2023:14.9.10.4 GR14's '05' — a SUCCESSFUL completion for a file that is not present. A DIRECTORY at
-    /// the path is not the §2023:9.1.6 physical file, so it takes the absent arm; before PB323 unified the probe,
-    /// <c>File.Delete</c>'s refusal made this a factually wrong '37' ("insufficient authority").</summary>
+    /// the path is not the §2023:9.1.6 physical file, so it takes the absent arm; a probe that let
+    /// <c>File.Delete</c>'s refusal decide would make this a factually wrong '37' ("insufficient authority").</summary>
     [Fact]
     public void DeleteFile_DirectoryAtThePath_Is05()
     {
@@ -623,7 +623,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         return refused ? witness : null;
     }
 
-    /// <summary>⛔ THE DENIAL IS EXPLICIT ON BOTH OBJECTS, AND THAT IS THE kb/Work PB795 FIX. GR3's witness has
+    /// <summary>⛔ THE DENIAL IS EXPLICIT ON BOTH OBJECTS, AND THAT IS WHAT MAKES THE WITNESS RELIABLE. GR3's witness has
     /// to be a file this process can neither open NOR observe — <c>HostFile.Probe</c> must answer
     /// <c>Unauthorized</c> and <c>File.Exists</c> must answer <c>false</c> — which on Windows takes TWO deny
     /// ACEs, because the two questions are answered by two different objects:
@@ -633,17 +633,17 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// <item><description>the DIRECTORY's <c>(RX)</c> deny takes FILE_LIST_DIRECTORY, which is what removes the
     /// implicit FILE_READ_ATTRIBUTES a caller gets on a child of a directory it may list.</description></item>
     /// </list>
-    /// <para>Measured on 2026-09-06, each alone is insufficient: a directory-scoped deny leaves
+    /// <para>Measured, each alone is insufficient: a directory-scoped deny leaves
     /// <c>File.OpenRead</c> of the child SUCCEEDING (opening a child by full path consults the parent only for
     /// FILE_TRAVERSE, and "Bypass traverse checking" is granted to Everyone by default), and a file-scoped deny
-    /// alone leaves <c>File.GetAttributes</c> SUCCEEDING. Until PB795 only the directory was denied, and the
-    /// refusal came from a SIDE EFFECT of <c>/inheritance:r</c> — it stops the directory propagating inheritable
-    /// ACEs, so the child's DACL, which held nothing else, was left empty. A precondition resting on an
+    /// alone leaves <c>File.GetAttributes</c> SUCCEEDING. Denying only the directory leaves the
+    /// refusal coming from a SIDE EFFECT of <c>/inheritance:r</c> — it stops the directory propagating inheritable
+    /// ACEs, so the child's DACL, which holds nothing else, is left empty. A precondition resting on an
     /// inheritance side effect is a precondition that a host can silently not have, and the GitHub Windows
-    /// runner is a host that did not (while the file-scoped deny in <see cref="NotReadable"/> worked there in
-    /// the same run — that is what narrowed it). The <c>/inheritance:r /grant:r</c> pair stays because it makes
+    /// runner is a host that does not (the file-scoped deny in <see cref="NotReadable"/> works there in
+    /// the same run). The <c>/inheritance:r /grant:r</c> pair stays because it makes
     /// the directory's own DACL deterministic; nothing now DEPENDS on what it propagates.</para>
-    /// <para>The file must be denied FIRST: once the directory refuses this process, <c>icacls</c> can no longer
+    /// <para>The file must be denied FIRST: once the directory refuses this process, <c>icacls</c> cannot
     /// reach the child to set anything on it.</para>
     /// <para><c>Applied</c> is what separates "the host bypassed the denial" from "the denial was never made" —
     /// the host's own tool reporting success, or the mode reading back as it was set. It is deliberately NOT the
@@ -677,8 +677,8 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     }
 
     /// <summary>⛔ THE WITNESS HAS TO BE A FILE THE ORGANIZATION UNDER TEST CAN ACTUALLY INTERPRET, or the test
-    /// establishes TWO contradictions and measures the wrong one. Every witness here used to be the plain text
-    /// <c>"HELLO-RECORD-0001"</c>, shared by all three organizations; since kb/Work PB802 a RELATIVE or INDEXED
+    /// establishes TWO contradictions and measures the wrong one. A plain-text witness
+    /// <c>"HELLO-RECORD-0001"</c>, shared by all three organizations, fails: a RELATIVE or INDEXED
     /// connector reads its §2023:9.1.6 fixed file attributes from the framed store's own HEADER, so a plain text file
     /// opened through one of those descriptions is a §2023:14.9.27.4 GR10 file attribute conflict — '39' — and GR10
     /// is answered BEFORE GR16's capability question, which is what these tests are about. So a keyed witness is
@@ -831,7 +831,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// <summary>⛔ UNDOING AN <c>icacls /deny</c> TAKES TWO STEPS, AND ONLY ONE OF THEM WAS EVER DONE. Its
     /// documented behaviour is <i>"an explicit deny ACE is added for the stated permissions AND the same
     /// permissions in any explicit grant are removed"</i> — so <c>/remove:d</c>, which deletes the deny ACE,
-    /// leaves the grant with a hole in it. Measured on 2026-09-06: after
+    /// leaves the grant with a hole in it. Measured: after
     /// <c>/inheritance:r /grant:r who:(F)</c> + <c>/deny who:(RX)</c> + <c>/remove:d who</c>, the directory's
     /// DACL reads <c>who:(W,D,WDAC,WO,DC)</c> — Full minus read and execute — so the recursive
     /// <c>Directory.Delete</c> in <see cref="Dispose"/> cannot enumerate it and the temp tree leaks one
@@ -848,7 +848,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// (<c>ProcessObservationDriftTests</c>). A private <c>WaitForExit(n)</c> here would report a contention
     /// timeout as a silently-unchanged DACL, and the tests above would then read the missing denial as a
     /// conforming '35'. The observer's budget applies.
-    /// <para>⛔ THE OBSERVATION IS RETURNED, AND SINCE kb/Work PB795 IT IS READ. Whether the denial WORKED is
+    /// <para>⛔ THE OBSERVATION IS RETURNED, AND IT IS READ. Whether the denial WORKED is
     /// still settled by a raw open and never by what icacls said — but whether it was APPLIED can only be
     /// answered by the tool that applied it, and those are two different questions. Conflating them is what let
     /// a host that defeated one denial mechanism be reported as a broken helper.</para></summary>

@@ -35,7 +35,7 @@ public sealed class ListingSectionRenderingTests
         Line(6, ListingLineKind.Source),
     ];
 
-    /// <summary>kb/Work PB6404: "not listed" counts each line the source section does not print
+    /// <summary>"Not listed" counts each line the source section does not print
     /// (<see cref="ListingLine.Printing"/> not <see cref="ListingLinePrinting.Printed"/>), so a further comment-entry line of a
     /// replaced DATE-COMPILED paragraph, listed but printed as part of its replacement, counts with the suppressed lines.</summary>
     [Fact]
@@ -237,7 +237,7 @@ public sealed class ListingSectionRenderingTests
         Assert.DoesNotContain(rows, r => r.StartsWith("VERB", StringComparison.Ordinal));
     }
 
-    /// <summary>Sections 6.5 and 6.8 (kb/Work PB5925 review R1-1): after a parse that recovered from a syntax error, the program
+    /// <summary>Sections 6.5 and 6.8: after a parse that recovered from a syntax error, the program
     /// map and the statement count each say they hold only what the recovery kept, the note wrapped to the page; a complete parse
     /// prints no note.</summary>
     [Fact]

@@ -5,9 +5,9 @@ namespace WiseOwl.Cobol.Editions;
 /// <summary>
 /// ⛔ THE ONE EDITION WINDOW OF A CATALOGUED ELEMENT, AND THE ONE VERDICT IT GIVES. Three catalogs carry an
 /// element's editions: the construct registry (<see cref="ConstructDialectStatus"/>), the intrinsic-function catalog
-/// (<c>IntrinsicSig</c>, the D8 window) and the exception-name catalog (<c>EcInfo.IntroducedIn</c>). Each used to write the
-/// window comparison itself, and the intrinsic arm decided its own severity, so a removed function was an error under
-/// <c>--permissive</c> where every removed construct is a warning. Every catalog now hands its columns to this type, which
+/// (<c>IntrinsicSig</c>, the D8 window) and the exception-name catalog (<c>EcInfo.IntroducedIn</c>). No catalog writes the
+/// window comparison itself or decides its own severity: a removed function would be an error under
+/// <c>--permissive</c> where every removed construct is a warning. Every catalog hands its columns to this type, which
 /// alone says where the element stands at an edition (<see cref="StatusAt"/>) and what the gate reports there
 /// (<see cref="VerdictAt"/>, whose severity is <see cref="EditionSeverityPolicy"/>'s).
 /// </summary>

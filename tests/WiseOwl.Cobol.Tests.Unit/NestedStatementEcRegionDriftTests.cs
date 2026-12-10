@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB441 — <b>a nested source statement list is an EC REGION BOUNDARY.</b> Enablement is keyed on the
+/// <b>a nested source statement list is an EC REGION BOUNDARY.</b> Enablement is keyed on the
 /// statement's own position in the compilation group (ISO §2023:7.3.25.4 GR6: "checking … is enabled for the procedure
 /// division statements and procedure division headers that follow in the compilation group"), so the region an
 /// emitter consults must be the region of the statement it is guarding — never the enclosing statement's.
@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class NestedStatementEcRegionDriftTests
 {
     /// <summary>The seam itself: the nested-list funnel opens the region scope. A refactor that emits a nested
-    /// list without it silently restores the PB441 shape for every emit-time-gated family at once.</summary>
+    /// list without it silently restores the ambient-region shape for every emit-time-gated family at once.</summary>
     [Fact]
     public void EmitStatementList_OpensTheNestedRegionScope()
     {

@@ -16,10 +16,9 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DATA-DESCRIPTION CLAUSE-PLACEMENT TABLE IS TOTAL, AND EACH ROW BITES (kb/Work PB507 / PB512 / PB518 /
-/// PB519; <c>DataBinder.ClausePlacement.cs</c>).
+/// ⛔ THE DATA-DESCRIPTION CLAUSE-PLACEMENT TABLE IS TOTAL, AND EACH ROW BITES (<c>DataBinder.ClausePlacement.cs</c>).
 ///
-/// <para>The defects this table closed were all one shape: a sentence of §2023:13.16.3 that names SEVERAL clauses,
+/// <para>The defects this table prevents are all one shape: a sentence of §2023:13.16.3 that names SEVERAL clauses,
 /// enforced for one of them. SR11 names PICTURE, JUSTIFIED and BLANK WHEN ZERO and only PICTURE had a screen; SR5
 /// names REDEFINES and BASED beside EXTERNAL and only BASED had one; SR6/SR7 were <c>continue</c> filters in a
 /// registration scan. So the drift tests pin the two properties that keep the NEXT clause from repeating it:
@@ -138,7 +137,7 @@ public sealed class DataClausePlacementDriftTests
         Assert.Contains(binder.Linkage.GlobalRoots, g => g.CobolName == "H");
     }
 
-    /// <summary>kb/Work PB519's RUNTIME arm: an EXTERNAL clause on the redefinER used to re-base the redefines
+    /// <summary>The RUNTIME arm: an EXTERNAL clause on the redefinER must not re-base the redefines
     /// ANCHOR onto the run-unit cell. The legal spelling — EXTERNAL on the anchor — still re-bases the class.</summary>
     [Fact]
     public void ExternalOnTheAnchor_StillRebasesTheWholeClass()

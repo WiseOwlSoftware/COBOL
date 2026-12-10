@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB4047 — an emitted assembly is compiled against the framework's REFERENCE assemblies. An ordinary MSBuild
+/// An emitted assembly is compiled against the framework's REFERENCE assemblies. An ordinary MSBuild
 /// .NET host project compiles against the targeting pack, so an emitted assembly that referenced an implementation
 /// assembly (<c>System.Private.CoreLib</c>, which the compiler's own process runs on) failed that host with CS0012 the
 /// moment it used one of the assembly's types (DOC-A.1-141 names a .NET host as the activating element; the generated

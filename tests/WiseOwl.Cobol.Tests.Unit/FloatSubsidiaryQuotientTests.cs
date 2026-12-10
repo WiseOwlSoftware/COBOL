@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SUBSIDIARY QUOTIENT OF DIVIDE ... GIVING identifier-3 REMAINDER WHEN IDENTIFIER-3 IS FLOATING-POINT (ISO
-/// §2023:14.9.12.4 GR6c, kb/Work PB2923): "a subsidiary quotient is developed that is signed and derived from the quotient by
+/// §2023:14.9.12.4 GR6c): "a subsidiary quotient is developed that is signed and derived from the quotient by
 /// truncation of digits at the least significant end and that has the same number of digits and the same decimal point
 /// location as the data item referenced by identifier-3". A floating-point item has no fixed decimal point, so the
 /// quotient is truncated INTO ITS SHAPE: a floating-point numeric-edited item keeps its significand's digits at the

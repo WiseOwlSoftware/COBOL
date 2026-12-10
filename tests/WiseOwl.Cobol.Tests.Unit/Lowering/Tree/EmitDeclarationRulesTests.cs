@@ -207,9 +207,12 @@ public sealed class EmitDeclarationRulesTests
         { "B12", "a by-reference return returns the local 'x', which ends with the call" },
         { "B12b", "the field 'n' of a value of this:R ends with the call" },
         { "B12c", "a by-reference return returns a Load, which is no ref of a place" },
-        { "B13", "B13: the temporary that holds a value is loaded" },
-        { "B13b", "B13: the temporary that holds a value is taken by Ref" },
-        { "B13c", "B13: a value is stored to the temporary that holds a value" },
+        { "B13", "a type pattern tests a value of type int, which is no reference" },
+        { "B13b", "a type pattern tests for the type int, which is no reference type" },
+        { "B13c", "a type pattern tests for the type this:Prog.Rec, which is no reference type" },
+        { "B14", "B14: the temporary that holds a value is loaded" },
+        { "B14b", "B14: the temporary that holds a value is taken by Ref" },
+        { "B14c", "B14: a value is stored to the temporary that holds a value" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -398,6 +401,14 @@ public sealed class EmitDeclarationRulesTests
         "B9d" => Wrap(b => b.Block(b.Return(b.IsNull(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), ActionT)))), ret: Bool),
         "B9e" => Wrap(b => b.Block(b.Return(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))))), ret: Bool, parameters: [new ParameterDecl("r", M("Prog.Rec"), Nullability.Oblivious, null) { Origin = EmitFamily.Display }],
             extraTypes: b => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Public)]),
+        // B13 (kb/Work PB6909): a type pattern is the CLI's isinst, an object reference tested for a reference type: never a value (CS8121), and never for a value type or a record
+        // struct, which C# would test by unboxing and the node does not state
+        "B13" => Wrap(b => b.Block(b.Return(b.IsPattern(b.Constant(Int, 1), b.OrPattern(b.TypePattern(Str), b.TypePattern(Obj))))), ret: Bool),
+        "B13b" => Wrap(b => b.Block(b.Return(b.IsPattern(b.Load(b.ParamAt(0, "o", Obj)), b.OrPattern(b.TypePattern(Str), b.TypePattern(Int))))), ret: Bool,
+            parameters: [new ParameterDecl("o", Obj, Nullability.Nullable, null) { Origin = EmitFamily.Display }]),
+        "B13c" => Wrap(b => b.Block(b.Return(b.IsPattern(b.Load(b.ParamAt(0, "o", Obj)), b.TypePattern(M("Prog.Rec"))))), ret: Bool,
+            parameters: [new ParameterDecl("o", Obj, Nullability.Nullable, null) { Origin = EmitFamily.Display }],
+            extraTypes: b => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Public)]),
         // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
@@ -412,10 +423,10 @@ public sealed class EmitDeclarationRulesTests
             Property(b, "P", RefInt, getter: b.Block(b.Return(b.AddressOf(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false)))))))]),
         "B12c" => Module(b => [RecordOf(b, "C", TypeDeclKind.SealedClass, FieldOf(b, "n", Int),
             Property(b, "P", RefInt, getter: b.Block(b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(M("C"))), new FieldRef(M("C"), "n", Int, false)))))))]),
-        // B13 (kb/Work PB6907): the temporary that holds a value has one use, its read-only address as a receiver; a load, a writable address or a store is a defect
-        "B13" => Wrap(b => b.Block(b.Return(b.Load(b.ValueAt(K(b, 1))))), ret: Int),
-        "B13b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Bump", [RefInt], VoidT, true, 0), null, b.AddressOf(b.ValueAt(K(b, 1)), EmitRefKind.Ref))))),
-        "B13c" => Wrap(b => b.Block(b.Do(b.Store(b.ValueAt(K(b, 1)), K(b, 2))))),
+        // B14 (kb/Work PB6907): the temporary that holds a value has one use, its read-only address as a receiver; a load, a writable address or a store is a defect
+        "B14" => Wrap(b => b.Block(b.Return(b.Load(b.ValueAt(K(b, 1))))), ret: Int),
+        "B14b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Bump", [RefInt], VoidT, true, 0), null, b.AddressOf(b.ValueAt(K(b, 1)), EmitRefKind.Ref))))),
+        "B14c" => Wrap(b => b.Block(b.Do(b.Store(b.ValueAt(K(b, 1)), K(b, 2))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
 
@@ -431,7 +442,7 @@ public sealed class EmitDeclarationRulesTests
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.ProgramShell);
         var findings = new List<EmitTreeFinding>();
-        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment").CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
+        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment", new HashSet<string>(StringComparer.Ordinal)).CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
         Assert.Contains(findings, f => f.Message.Contains("B9: a null test of a value of type this:Prog.Rec, which no declaration of the module states a reference", StringComparison.Ordinal));
     }
 
@@ -557,8 +568,9 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B12", "CS8168")]
     [InlineData("B12b", "CS8170")]
     [InlineData("B12c", "CS8150")]
-    [InlineData("B13b", "CS1510")]
-    [InlineData("B13c", "CS0131")]
+    [InlineData("B13", "CS8121")]
+    [InlineData("B14b", "CS1510")]
+    [InlineData("B14c", "CS0131")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

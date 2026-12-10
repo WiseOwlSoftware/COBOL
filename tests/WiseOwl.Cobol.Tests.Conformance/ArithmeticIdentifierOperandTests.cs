@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1142 — the arithmetic verbs' operand screens over EVERY identifier format the grammar writes in an
+/// The arithmetic verbs' operand screens over EVERY identifier format the grammar writes in an
 /// operand position: a data reference, a function-identifier (ISO §2023:8.4.3.1.2 Format 1) and an inline method
 /// invocation (Format 4).
 /// <para>
@@ -186,7 +186,7 @@ public sealed class ArithmeticIdentifierOperandTests
         }
     }
 
-    /// <summary>The dialect gate is the data item's (owner decision 2026-07-29): under --permissive both
+    /// <summary>The dialect gate is the data item's (an owner decision): under --permissive both
     /// identifier formats are ACCEPTED with the 0844 warning and digit-decode alike — 3.3 × 12 = 39.6.</summary>
     [Theory]
     [InlineData("FUNCTION UPPER-CASE(\"12\")", "PB1142PF")]

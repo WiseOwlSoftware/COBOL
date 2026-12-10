@@ -42,7 +42,7 @@ public sealed class LiveProcessTests
     [Fact]
     public void AnExitCodeThatIsNotExpectedFailsWithTheProgramsStderr()
     {
-        // kb/Work PB6887: a messaging server that aborted at exit (134) lost the exception text the CLR wrote, because the assertion saw only the code.
+        // a messaging server that aborts at exit (134) loses the exception text the CLR wrote unless the assertion carries stderr, not only the code.
         var psi = new ProcessStartInfo("git");
         psi.ArgumentList.Add("no-such-pb6887");
         using var failing = LiveProcess.Start(psi);
@@ -57,7 +57,7 @@ public sealed class LiveProcessTests
     [Fact]
     public void ACleanExitFailsOnAnyStderrEvenWhenTheCodeIsZero()
     {
-        // kb/Work PB6921: the runtime reports a messaging fault it survives on stderr and still exits 0, so the clean-exit assertion is what turns such a report into a red
+        // The runtime reports a messaging fault it survives on stderr and still exits 0, so the clean-exit assertion is what turns such a report into a red
         // that carries it. GIT_TRACE=2 has git write its trace to stderr and exit 0.
         var psi = new ProcessStartInfo("git");
         psi.ArgumentList.Add("--version");

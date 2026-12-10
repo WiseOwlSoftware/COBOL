@@ -101,7 +101,7 @@ public sealed class RuntimeRefsPrinterTests
         Assert.Equal(RuntimeApi.DecWithKnownPrecision("v", 2), Print(made));
     }
 
-    /// <summary>A size error is raised through its named factory (kb/Work PB6557: the constructor is private): the call
+    /// <summary>A size error is raised through its named factory (the constructor is private): the call
     /// <c>RuntimeApi.SizeRaisingImage</c> throws.</summary>
     [Fact]
     public void ASizeErrorFactory_PrintsAsTheThrowRuntimeApiWrote()

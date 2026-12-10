@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE RUN UNIT'S PROGRAM CATALOG (DESIGN-external-repository §11.2; kb/Work PB6607): every registered program and
+/// <summary>⛔ THE RUN UNIT'S PROGRAM CATALOG (DESIGN-external-repository §11.2): every registered program and
 /// function unit by its path, the OUTERMOST ones by their externalized names, and the set of modules registered, filled only
 /// by <see cref="RegisterModule"/> (a module whole, or not at all) and read by <see cref="ProgramTable"/>'s activation, CANCEL
 /// and pointer entries. <see cref="ProgramTable.Register"/> and <see cref="ProgramTable.RegisterModule"/> are the run unit's
@@ -93,8 +93,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         staged.Add(node);
     }
 
-    /// <summary>The rule a module that cannot be registered cites, in the edition of the element whose CALL probed for it (kb/Work
-    /// PB6712): a sibling module is registered on the first CALL that names one of its programs, inside that CALL's activating
+    /// <summary>The rule a module that cannot be registered cites, in the edition of the element whose CALL probed for it: a sibling module is registered on the first CALL that names one of its programs, inside that CALL's activating
     /// element, so a COBOL-85 caller is answered by §1985:X.5.2.4 GR3 ("the program specified by the CALL statement cannot be made
     /// available for execution at that time") and every later one by the CALL rule that sets EC-PROGRAM-NOT-FOUND.</summary>
     private string NotLocatedRule => owner.Exceptions.EditionRule("§1985:X.5.2.4 GR3", "ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND");

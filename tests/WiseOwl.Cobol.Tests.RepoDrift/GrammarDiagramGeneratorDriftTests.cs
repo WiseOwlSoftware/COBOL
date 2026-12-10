@@ -69,7 +69,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
         string stdout, stderr;
         using (var p = Process.Start(psi)!)
         {
-            // Both streams drained, each on a thread of its own (StreamPump, kb/Work PB6641), so neither pipe can fill and stall
+            // Both streams drained, each on a thread of its own (StreamPump), so neither pipe can fill and stall
             // the child while the pool is busy with other tests.
             var outText = new System.Text.StringBuilder();
             var errText = new System.Text.StringBuilder();
@@ -102,7 +102,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
     /// lossy by contract: when its event thread falls behind (a loaded host, where the thread pool that runs its callback
     /// is busy), the kernel's buffer fills, its reports are dropped and it raises <see cref="InternalBufferOverflowException"/>.
     /// The generator's run makes about 184 file events (162 of them java's <c>jar_cache*.tmp</c>), about 15 KB of reports
-    /// against the default 8 KB buffer, so a stall of a few seconds overflowed it twice on 2026-11-13. This test makes the
+    /// against the default 8 KB buffer, so a stall of a few seconds overflows it. This test makes the
     /// overflow certain instead of likely: it stalls the watcher's event thread (the hook runs on it) while it writes a
     /// burst of files whose reports need several times the buffer, plants a second probe while the thread is still
     /// stalled, and then releases the thread. On Windows the hook also drops every report of the burst and the second
@@ -169,7 +169,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
     /// Points the child's <see cref="Path.GetTempPath"/> at <paramref name="directory"/> on every platform the gate and
     /// the merge group run. The variables it reads differ by OS: on Windows <c>GetTempPath2</c> reads <c>TMP</c>, then
     /// <c>TEMP</c>; on Unix .NET reads <c>TMPDIR</c> alone and falls back to <c>/tmp/</c>. Setting only the Windows pair
-    /// sends a Linux run to <c>/tmp</c>, where no file is held (kb/Work PB5447 review R2-1).
+    /// sends a Linux run to <c>/tmp</c>, where no file is held.
     /// </summary>
     private static void PointTempAt(ProcessStartInfo psi, string directory)
     {
@@ -178,7 +178,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
 
 
     /// <summary>What a <see cref="FreshFileHolder"/> did, for the failure messages: how many files it held and skipped, how
-    /// many times its watcher overflowed (each one a wake-up, never an error: kb/Work PB5478), and every error its watcher
+    /// many times its watcher overflowed (each one a wake-up, never an error), and every error its watcher
     /// raised, its scan met or a take threw.</summary>
     private sealed record HolderReport(int Held, int Skipped, int Overflows, IReadOnlyList<string> Errors)
     {
@@ -197,14 +197,13 @@ public sealed class GrammarDiagramGeneratorDriftTests
     /// <see cref="FileSystemWatcher"/> is lossy by contract: its event thread is a thread-pool thread on Windows, a loaded
     /// host delays it, the kernel's buffer fills and its reports are DROPPED, and what is left is one
     /// <see cref="InternalBufferOverflowException"/>. Measured: the generator's run makes about 184 file events (162 of them
-    /// java's <c>jar_cache*.tmp</c>), about 15 KB of reports against the default 8 KB buffer, and a loaded gate and a
-    /// merge-group shard each overflowed it on 2026-11-13. A holder that took the files its reports named therefore missed
-    /// the files whose reports were dropped, and PB5463 rightly made that a red. So no report names a file here: every report
+    /// java's <c>jar_cache*.tmp</c>), about 15 KB of reports against the default 8 KB buffer, so a loaded host overflows it. A holder that took
+    /// the files its reports named would miss the files whose reports were dropped, and that is a red. So no report names a file here: every report
     /// (a create or rename of a file or directory) and every overflow only WAKES the scan thread, which lists the whole
     /// tree and takes each file it has not met before. A dropped report costs nothing, because the overflow that stands for
     /// it wakes the same scan; only a watcher error other than an overflow (it stopped watching) fails the test.</para>
     /// <para>The scan runs on a thread of its own, never on the watcher's event thread (on Linux that one thread also reads
-    /// inotify, and a stalled take there stalled every later event: kb/Work PB5463), and a file whose writer still refuses
+    /// inotify, and a stalled take there would stall every later event), and a file whose writer still refuses
     /// the share is waited out on a thread-pool work item of its own, so one slow writer never delays the scan. The wake-up
     /// is a monitor, not a disposable wait handle, so a report the watcher raises while it is being disposed cannot throw
     /// on its event thread.</para>
@@ -289,7 +288,7 @@ public sealed class GrammarDiagramGeneratorDriftTests
         /// files (<see cref="Holder_HoldsEveryFile_WhenItsWatcherOverflows"/> stalls every wake), every file written before
         /// the call has been met as well. It waits for that fact, not for a time: the file is created after the watch is in place, so its report,
         /// or the overflow that dropped it, is certain to wake a scan. Every way the probe can fail to be taken ends the wait
-        /// with an exception naming the cause (kb/Work PB5463 review R1-1): a watcher error (<see cref="Fail"/>), a probe
+        /// with an exception naming the cause: a watcher error (<see cref="Fail"/>), a probe
         /// gone or unopenable when it is taken, a scan or a take that threw, or the holder stopped first.
         /// </summary>
         public Task ProveAsync()

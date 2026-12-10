@@ -13,7 +13,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// ⛔ EVERY EDITION FLAG CARRIES ITS FLAG, BY CONSTRUCTION (DESIGN-listing.md section 6.11; kb/Work PB5947). The listing's table of
+/// ⛔ EVERY EDITION FLAG CARRIES ITS FLAG, BY CONSTRUCTION (DESIGN-listing.md section 6.11). The listing's table of
 /// flagged constructs by edition reads the flag each diagnostic carries (<see cref="EditionFlag"/>), never its code or message, so the
 /// table is complete exactly when every diagnostic that is an edition flag carries one. Three facts hold that:
 /// <list type="number">
@@ -25,9 +25,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// row at the edition compiled to, and none is recorded without the option;</item>
 /// <item>no source of the compiler but the funnels names a flag's code (COBOL0902, COBOL0903, COBOL2894, and the code each
 /// registry row with a removal edition pins, read from the rows, by literal or by its constant or descriptor), so no stage can report
-/// a flag the funnels did not make; the scan is shown able to fail on planted text. (Listing step pb5947's review lead R1-2, fixed by
-/// kb/Work PB5951's lead sweep: the scan knew the three band codes only, and the MERGE-in-a-SORT-procedure removal, which its row
-/// pins as COBOL1572, was reported by hand with no flag.)</item>
+/// a flag the funnels did not make; the scan is shown able to fail on planted text. (The scan knows every removal code its rows pin, not the three band codes only: the MERGE-in-a-SORT-procedure removal, which its row
+/// pins as COBOL1572, carries its flag too.)</item>
 /// </list>
 /// A row added to either register is checked with no change here. Expected values are the registers' own rows (the inputs).
 /// </summary>
@@ -167,7 +166,7 @@ public sealed class EditionFlagDriftTests
 
     /// <summary>The code the reserved-word list reports a removed user word under (§2023:8.9; <c>ReservedWordSet.UserWordVerdictAt</c>),
     /// which the registry's user-word rows pin too: its reports are the list's, for every reserved word, not one row's, and carry no
-    /// flag yet (kb/Work PB5947's dated file <c>2026-11-19-reserved-word-removal-flag</c>), so the scan does not take it from the rows.</summary>
+    /// flag yet, so the scan does not take it from the rows.</summary>
     private const string ReservedWordCode = EditionCodes.ReservedWord;
 
     /// <summary>The flags' codes: the three bands, and each code a registry row with a removal edition pins (read from the rows, so a

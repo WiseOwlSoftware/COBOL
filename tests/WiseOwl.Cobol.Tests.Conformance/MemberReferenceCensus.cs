@@ -47,7 +47,7 @@ internal static class MemberReferenceCensus
             : reference.Parent.Kind.ToString();
 
     /// <summary>
-    /// ⛔ D3'S WHOLE-POPULATION CENSUS, FAILING LOUDLY (kb/Work PB6850 R1-1; the oracle's <c>memberrefs</c> verb, run every night by
+    /// ⛔ D3'S WHOLE-POPULATION CENSUS, FAILING LOUDLY (kb/Work PB6850; the oracle's <c>memberrefs</c> verb, run every night by
     /// <c>.github/workflows/nightly.yml</c>'s <c>member-census</c> job): writes to <paramref name="outFile"/> every member reference of
     /// the assemblies <paramref name="cases"/> compile that <paramref name="catalogued"/> lacks, one a line (the paste-ready key, a
     /// TAB, the first case that has it; an empty file is a complete catalogue), and returns 0 only when there is none and at least

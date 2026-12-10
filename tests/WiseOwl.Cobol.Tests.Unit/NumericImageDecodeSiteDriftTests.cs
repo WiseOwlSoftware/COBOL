@@ -8,21 +8,20 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ ONLY THE NAMED CODEGEN SITES DECODE A NUMERIC IMAGE THROUGH A RUNTIME LANE.
 /// <c>NumericRenderer.WindowedNum</c> is THE reader of a windowed leaf's value, and <c>NumericRenderer.CarrierOfImage</c>
-/// THE crossing decode of a native carrier from its item's storage image; the table-SORT comparer used to carry a private
-/// SIGNED-only copy of the first, so a lane added to the one reader never reached it. Each other file
+/// THE crossing decode of a native carrier from its item's storage image; a table-SORT comparer carrying a private
+/// SIGNED-only copy of the first would miss a lane added to the one reader. Each other file
 /// listed decodes for a different job and says why at its call site: the codecs that BUILD the image (a record struct's,
 /// and a .NET host's published record's, which decodes the image the activated program left for its host,
 /// DESIGN-external-repository §4.3), two STORE-side re-derivations (INSPECT's sign, SET's INDEX augment) that are not
 /// sending reads of a numeric value, and the OPTIONS INITIALIZE background (InitialStateBackground), which seeds a native
 /// float carrier from its fill image. Any other emitter that needs a value or a carrier from an image
-/// asks one of the two readers (an overlapping MOVE's in-place store asks <c>CarrierOfImage</c>, kb/Work PB1910). The
+/// asks one of the two readers (an overlapping MOVE's in-place store asks <c>CarrierOfImage</c>). The
 /// operand text of a non-zoned windowed leaf (<c>OperandText.NonTextBytes</c>) and a float item's content copy
-/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value: until then each
-/// spelled its own lane choice, so a lane added to the one reader reached neither.
+/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value, so a lane added to
+/// the one reader reaches both.
 /// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its back-end scope and
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it
-/// was in no index, so a change it governs met it late: kb/Work PB2099 part 4 at a whole gate, PB1910
-/// only in its landing's Linux legs.</para></summary>
+/// would be in no index, so a change it governs would meet it late, at a whole gate or only in a Linux leg.</para></summary>
 [Trait("Sweep", "tree")]
 public sealed class NumericImageDecodeSiteDriftTests
 {
@@ -60,7 +59,7 @@ public sealed class NumericImageDecodeSiteDriftTests
 
     /// <summary>The two windowed readers that only format a value, the operand text and the float content copy, ask
     /// <c>NumericRenderer.WindowedNum</c> for it as a <c>WindowedRead.Content</c> read and spell no decode of their own
-    /// (kb/Work PB6287; <c>OperandText.cs</c> is no allowed decode site above, so its spelling a lane would be red there).</summary>
+    /// (<c>OperandText.cs</c> is no allowed decode site above, so its spelling a lane would be red there).</summary>
     [Fact]
     public void TheTextAndContentReads_AskTheOneWindowedReader()
     {

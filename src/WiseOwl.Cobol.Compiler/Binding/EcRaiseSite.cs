@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE STATEMENT AND THE CLAUSE THAT GOVERNS IT TRAVEL AS ONE VALUE (kb/Work PB388; CLAUDE.md rule 1).
+/// ⛔ THE STATEMENT AND THE CLAUSE THAT GOVERNS IT TRAVEL AS ONE VALUE (CLAUDE.md rule 1).
 /// RAISE (§2023:14.9.29), the GOBACK RAISING phrase (§2023:14.9.18) and the EXIT PROGRAM / FUNCTION / METHOD RAISING
 /// phrase (§2023:14.9.14) are bound by ONE code path — <see cref="Procedure.Verbs.RaisingBinder.EcBindRaising"/> over
 /// <see cref="EcNameResolution.TryResolve"/> — and every rule that path enforces is written down THREE TIMES in
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>⚠ The ordinals are pinned to the standard by <c>EcRaiseSiteDriftTests</c>, which re-derives each one
 /// from <c>spec-rule-catalog.json</c> by matching the rule TEXT — so an edition that renumbers §2023:14.9.14.3 fails
 /// a test instead of silently misdirecting a reader.</para>
-/// <para>⛔ A MESSAGE CITES THE RULE OF THE EDITION COMPILED AT (kb/Work PB4950, PB6175): <see cref="Cite"/> takes the edition and
+/// <para>⛔ A MESSAGE CITES THE RULE OF THE EDITION COMPILED AT (kb/Work PB4950): <see cref="Cite"/> takes the edition and
 /// a <see cref="EcRaiseRule"/>, never an ordinal of one edition. COBOL-2002 (§2002:14.8.13.2, 14.8.17.2, 14.8.28.2) and COBOL-2014
 /// (§2014:14.9.13.2, 14.9.17.2, 14.9.28.2) number these rules as COBOL-2023 does, in clauses of their own; the one exception is
 /// GOBACK at COBOL-2002, whose clause states only the GLOBAL-declarative rule (§2002:14.8.17.2 SR1) and whose GR1 has it operate
@@ -54,7 +54,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <param name="GlobalDeclarativeRule">The rule forbidding the STATEMENT inside a declarative procedure whose USE
 /// statement carries the GLOBAL phrase, or 0 for a statement that has no such rule. ⛔ It is a rule about the
 /// STATEMENT, not about its RAISING phrase — carried here because it is the same (statement → clause → ordinal)
-/// mapping this value exists to keep honest (kb/Work PB404, PB409), and a bare EXIT PROGRAM / GOBACK with no
+/// mapping this value exists to keep honest, and a bare EXIT PROGRAM / GOBACK with no
 /// RAISING phrase asks it too.</param>
 /// <param name="GlobalDeclarativeRule1985">COBOL-85's own GLOBAL-declarative rule, for the one statement of these that edition
 /// has (EXIT PROGRAM, §1985:X.5.4.3 SR2), or null.</param>
@@ -93,7 +93,7 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no such EcRaiseRule"),
     };
 
-    /// <summary>⛔ This site's citation of one of its rules AS THE EDITION COMPILED AT STATES IT (kb/Work PB4950, PB6175):
+    /// <summary>⛔ This site's citation of one of its rules AS THE EDITION COMPILED AT STATES IT (kb/Work PB4950):
     /// <c>Cite(e, EcRaiseRule.Level3)</c> → "ISO §2023:14.9.14.3 SR3" at COBOL-2023, "ISO §2014:14.9.13.2 SR3" at 2014,
     /// "ISO §2002:14.8.13.2 SR3" at 2002 and at COBOL-85, which has no RAISING phrase (see the type's remarks). The
     /// GLOBAL-declarative rule of EXIT PROGRAM at COBOL-85 is that edition's own. <paramref name="sub"/> spells a sub-item
@@ -113,13 +113,13 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     }
 
     /// <summary>⛔ THE GENERAL RULE THAT identifier-1 BECOMES THE CURRENT EXCEPTION OBJECT IN THE ACTIVATING RUNTIME ELEMENT, AS THE
-    /// EDITION COMPILED AT NUMBERS IT (kb/Work PB6219, PB4950): §2023:14.9.18.4 GR1b.2 in GOBACK's clause; COBOL-2014 and COBOL-2002 state
+    /// EDITION COMPILED AT NUMBERS IT (kb/Work PB4950): §2023:14.9.18.4 GR1b.2 in GOBACK's clause; COBOL-2014 and COBOL-2002 state
     /// it once, in EXIT PROGRAM's (§2014:14.9.13.3 GR3b, §2002:14.8.13.3 GR3b), which GOBACK's RAISING phrase follows there. The
     /// RAISING phrase is a COBOL-2002 construct, so COBOL-85 cites the rule of the edition that introduced it.</summary>
     public static string CurrentExceptionObjectRule(EditionInfo edition) =>
         edition.CiteRuleFrom2002("§2002:14.8.13.3 GR3b", "§2023:14.9.18.4 GR1b.2", "§2014:14.9.13.3 GR3b");
 
-    /// <summary>⛔ THE TABLE THAT NAMES EC-RAISING-NOT-SPECIFIED, AS THE EDITION COMPILED AT NUMBERS IT (kb/Work PB6219): COBOL-2023's
+    /// <summary>⛔ THE TABLE THAT NAMES EC-RAISING-NOT-SPECIFIED, AS THE EDITION COMPILED AT NUMBERS IT: COBOL-2023's
     /// Table 13 is Table 14 of COBOL-2014 and COBOL-2002, whose exception-name tables list the same condition.</summary>
     public static string RaisingNotSpecifiedTable(EditionInfo edition) =>
         edition.CiteRuleFrom2002("§2002:14.5.12.1.5 Table 14", "§2023:14.6.13.1.6 Table 13", "§2014:14.6.12.1.5 Table 14");

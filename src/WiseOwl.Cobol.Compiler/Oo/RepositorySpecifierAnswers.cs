@@ -11,7 +11,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE §2023:12.3.8.3 SR6 / SR9 / SR16 ANSWERS FOR THE REPOSITORY SPECIFIERS OF A COMPILATION GROUP (DESIGN-external-repository §8.4,
-/// §8.5; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (13), kb/Work PB6234): whether a CLASS, INTERFACE or PROPERTY specifier
+/// §8.5; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (13)): whether a CLASS, INTERFACE or PROPERTY specifier
 /// written without EXPANDS names something "there shall be information in the external repository" for, asked of the built class table
 /// (<see cref="OoClassTable"/>: its name tier and its importer) in the scope of the specifier's source element
 /// (<see cref="SourceElementScopes.RepositoryScopeFor"/>). One per bind session (<c>BindSession.RepositoryAnswers</c>), constructed over
@@ -32,7 +32,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
         // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
-        // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule, kb/Work PB6293).
+        // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule).
         if (table.IsParameterized(word) || elements.RepositoryScopeFor(specifier).IsFormal(word) || table.Names.ResolveSpecifier(specifier).Class is not null
             || table.Importer?.Refused(identity, isInterface: false) == true)
             return null;

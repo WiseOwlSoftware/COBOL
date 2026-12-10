@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The D-FRA split rule (docs/CONFORMANCE.md §3; kb/Work PB981) — <see cref="CobolContiguousLayout.Decompose"/>, the
+/// The D-FRA split rule (docs/CONFORMANCE.md §3) — <see cref="CobolContiguousLayout.Decompose"/>, the
 /// ONE decomposition of a variable-length record read back from a file. A WRITE sends the record "as though it
 /// were in fact contiguous with its neighbors" (ISO §2023:8.5.1.11.2), so the read record carries no marker of where a
 /// dynamic member ends; each component takes as many whole units as the record holds beyond the fixed material
@@ -64,7 +64,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal("KC", v.Fixed);   // the partial element is not taken; the fixed run reads on from there
     }
 
-    // ── CobolContiguousLayout.Position — a key a variable-length member precedes (kb/Work PB1025, D-KWV) ─────
+    // ── CobolContiguousLayout.Position — a key a variable-length member precedes (D-KWV) ─────
 
     // Record layout NM dynamic (max 10) · KY X(2) · FL X(20): fixed run 22, NM at fixed offset 0, KY at 0.
     private static readonly CobolContiguousLayout KeyAfterDynamic = new(22, [0], [1], [10L]);
@@ -101,7 +101,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal("20", record.Substring(layout.Position(record, 1), 2));
     }
 
-    // ── kb/Work PB244 shape (b): the OCCURS DEPENDING table as the record's trailing component ─────────────────
+    // ── shape (b): the OCCURS DEPENDING table as the record's trailing component ─────────────────
     // Record H X(1) · D dynamic (max 5) · T X(1) OCCURS 1 TO 3 DEPENDING: the activation-boundary carrier holds T in
     // its fixed run (fixed "H" + T at its current count), the record layout makes T the LAST component.
 
@@ -142,7 +142,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal("H", taken.Fixed);
     }
 
-    // ── kb/Work PB3030: a table counted in BITS (ISO §2023:8.5.1.6.3 puts each USAGE BIT occurrence at the next bit
+    // ── a table counted in BITS (ISO §2023:8.5.1.6.3 puts each USAGE BIT occurrence at the next bit
     // position, so occurrences share bytes). Member H = B PIC 1 USAGE BIT · TB PIC 1 USAGE BIT OCCURS 1 TO 8: the table
     // starts at bit 1 of H's first character (Lead 1), one bit per occurrence, and H is ceiling(9 / 8) = 2 characters.
 
@@ -174,7 +174,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal("Hay", new OdoTail(1, 2).KeepUnused("Hab", "Hxy", 1));   // the character arm: whole elements
     }
 
-    // ── kb/Work PB244 shape (b), the CELL-BACKED half: the same record in a storage cell ───────────────────────────
+    // ── shape (b), the CELL-BACKED half: the same record in a storage cell ───────────────────────────
     // Window H X(1) · D dynamic (max 5, ordinal 0 at window offset 1) · T X(1) OCCURS 1 TO 3 DEPENDING, held at its
     // maximum (3 positions) as the window's trailing storage: Ref "Hxyz", D "abc".
 
@@ -229,7 +229,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal("abcxy", taken.DynAt(0));
     }
 
-    // ── kb/Work PB244, a TABLE OF VARIABLE-LENGTH ELEMENTS in a cell ───────────────────────────────────────────────
+    // ── a TABLE OF VARIABLE-LENGTH ELEMENTS in a cell ───────────────────────────────────────────────
     // Window H X(1) · T X(1)+dynamic-DD OCCURS 1 TO 3 DEPENDING, at its maximum (3 positions): Ref "Hxyz", the
     // table's components (one per occurrence, ordinals 0..2, each BEFORE its occurrence's FX) "a", "bb", "ccc".
 
@@ -296,12 +296,12 @@ public sealed class CobolVarGroupContiguousTests
         second.SetDynAt(0, "c");
         var shape = new CellGroupShape(1, [0], [0], [5], [0]);
         Assert.Equal("Hab1c2", cell.ContiguousAt(0, 2, 0, [1], [1], default, 0, [shape]));
-        // Without the shape the element is its fixed run only - the image the pre-PB244 composer gave, now the
+        // Without the shape the element is its fixed run only - the
         // fixed-element lane (an element with no components of its own).
         Assert.Equal("H12", cell.ContiguousAt(0, 2, 0, [1], [1], default, 0));
     }
 
-    // ── kb/Work PB2497, a RECORD of an OCCURS DEPENDING table of VARIABLE-LENGTH ELEMENTS ────────────────────────────
+    // ── a RECORD of an OCCURS DEPENDING table of VARIABLE-LENGTH ELEMENTS ────────────────────────────
     // Record K X(1) · TE OCCURS 1 TO 3 DEPENDING ON K, each element DD dynamic (max 5) then FX X(1). At the maximum the
     // fixed run is "K" + three FX (4 positions) and DD(i) sits before FX(i): fixed offsets 1, 2, 3. One occurrence is
     // one fixed position and one component.

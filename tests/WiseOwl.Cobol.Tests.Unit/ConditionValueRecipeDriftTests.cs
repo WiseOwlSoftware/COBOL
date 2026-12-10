@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A LEVEL-88 LITERAL IS PLACED BY THE VALUE-CLAUSE RECIPE, NOT BY A RECIPE OF THE SET EMITTER'S OWN
-/// (kb/Work PB560) — and this keeps that true.
+/// — and this keeps that true.
 ///
 /// <para>ISO §2023:14.9.39.4 GR6 does not describe a store: it says the literal "is placed in the conditional
 /// variable according to the rules for the VALUE clause", and GR7 says the same of the FALSE phrase's
@@ -98,19 +98,19 @@ public sealed class ConditionValueRecipeDriftTests
     }
 
     /// <summary>The numeric-edited VALUE image has exactly THREE readers, and the list is EXHAUSTIVE — a fourth
-    /// caller is a fourth copy of §2023:13.18.63.3 SR6 (feedback_one_rule_one_place); the SET store used to be
-    /// exactly such a site, spelled differently.
+    /// caller is a fourth copy of §2023:13.18.63.3 SR6 (feedback_one_rule_one_place); a SET store that composed its own
+    /// image would be exactly such a site, spelled differently.
     /// <para>The three are the recipe that composes the image (<c>ValueInitializer</c>), the membership test
     /// that compares against it (<c>ConditionRenderer</c> — §2023:8.8.4.5.3 GR2 compares by the relation-condition
-    /// rules, so the store and the test must see the same image), and, since kb/Work PB920, the BINDER's
-    /// §2023:13.18.63.3 SR26 / SR27 screens (<c>DataBinder.ConditionValueOf</c>). The third was added
-    /// DELIBERATELY and is named here rather than worked around: those two syntax rules compare "<i>the value
+    /// rules, so the store and the test must see the same image), and the BINDER's
+    /// §2023:13.18.63.3 SR26 / SR27 screens (<c>DataBinder.ConditionValueOf</c>). The third is
+    /// DELIBERATE and is named here rather than worked around: those two syntax rules compare "<i>the value
     /// of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS the edited image —
     /// §2023:8.8.4.2.1's NOTE, "<i>All comparisons involving numeric-edited data items are alphanumeric or national
     /// comparisons, including when the associated VALUE clause is a numeric literal</i>". A screen that composed
     /// its own image would be the very drift this test exists to catch.</para>
-    /// <para>The rule itself lives in the binder, <c>ValueClauseImage</c> (kb/Work PB6832 took it out of the emitter's
-    /// <c>ValueInitializer</c> so the binder's screens do not reach into the C# back end); its file is listed as the home,
+    /// <para>The rule itself lives in the binder, <c>ValueClauseImage</c> (it is not in the emitter's
+    /// <c>ValueInitializer</c>, so the binder's screens do not reach into the C# back end); its file is listed as the home,
     /// not as a fourth reader.</para></summary>
     [Fact]
     public void TheNumericEditedValueImage_HasExactlyThreeReaders()
@@ -123,11 +123,11 @@ public sealed class ConditionValueRecipeDriftTests
         Assert.Equal(["DataBinder.cs", "MembershipRenderer.cs", "ValueClauseImage.cs", "ValueInitializer.cs"], callers);
     }
 
-    /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT (kb/Work PB920). SR6 is asked during BINDING as
-    /// well as during emission, so an <c>EmitContext</c> parameter would have made the binder unable to call it
+    /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT. SR6 is asked during BINDING as
+    /// well as during emission, so an <c>EmitContext</c> parameter would make the binder unable to call it
     /// — which is exactly how a second copy of the rule gets written. The signature carries the facts the rule
     /// needs instead: the dialect level and the item, whose PICTURE carries its own decimal-point mode
-    /// (<c>PicInfo.DecimalPointIsComma</c>, kb/Work PB2554 — the mode belongs to the item, not to the unit that
+    /// (<c>PicInfo.DecimalPointIsComma</c> — the mode belongs to the item, not to the unit that
     /// emits it).</summary>
     [Fact]
     public void TheNumericEditedValueImage_IsPhaseNeutral()

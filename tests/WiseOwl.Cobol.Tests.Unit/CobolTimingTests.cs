@@ -15,12 +15,12 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// CONTINUE AFTER's runtime lanes (ISO §2023:14.9.9.4 GR1; kb/Work PB138, PB1529) — the legs no stdout golden can pin:
+/// CONTINUE AFTER's runtime lanes (ISO §2023:14.9.9.4 GR1) — the legs no stdout golden can pin:
 /// the NON-FINITE intervals (`(long)double.NaN` saturates to 0, so a NaN interval is read as zero seconds on
-/// purpose, and kb/Work PB2841 pins that none of them is the fatal EC-DATA-NOT-FINITE), the raise REPORT the emitted §2023:14.6.13.1.4
+/// purpose, and pins that none of them is the fatal EC-DATA-NOT-FINITE), the raise REPORT the emitted §2023:14.6.13.1.4
 /// dispatch consumes, the exact truncation contract, and the saturation of a huge interval to the maximum
 /// meaningful value on EVERY carrier the interval can evaluate on. A suspension is OBSERVED through
-/// <see cref="CobolTiming.SuspensionObserver"/>, never timed (kb/Work PB1590: no test asserts a wall clock, and a
+/// <see cref="CobolTiming.SuspensionObserver"/>, never timed (no test asserts a wall clock, and a
 /// 86,400-second pause is the very thing under test).
 /// </summary>
 public sealed class CobolTimingTests
@@ -34,13 +34,13 @@ public sealed class CobolTimingTests
         Assert.Empty(suspensions);   // no suspension at all — observed, not timed
     }
 
-    /// <summary>⛔ kb/Work PB2841 — a NON-FINITE interval takes the rule of its kind, and never the fatal
+    /// <summary>⛔ a NON-FINITE interval takes the rule of its kind, and never the fatal
     /// EC-DATA-NOT-FINITE: §2023:14.6.13.2 GR3 limits that condition to a sending operand described with a STANDARD
     /// floating-point usage and the emitter raises it where such an operand is READ (CobolFloat.Sending), so a
     /// non-finite double that reaches <see cref="CobolTiming.ContinueAfter(double, bool)"/> is a non-standard usage's
     /// content (or a standard one read with its checking off). The checking is ON here, which is what makes the
     /// absence of the raise a witness. −∞ is a value below zero (§2023:14.9.9.4 GR1 a-c: reported when checked, else a
-    /// silent zero), +∞ is a number above the maximum meaningful value (the maximum, the PB2647 determination that
+    /// silent zero), +∞ is a number above the maximum meaningful value (the maximum, because
     /// an infinity is a number), and a NaN is no number: a zero interval, no suspension, no condition.</summary>
     [Fact]
     public void NonFiniteInterval_TakesTheRuleOfItsKind_NeverEcDataNotFinite()
@@ -89,9 +89,9 @@ public sealed class CobolTimingTests
         Assert.Equal([2000], suspensions);   // GR1: truncated toward zero, no ROUNDED
     }
 
-    /// <summary>§2023:14.9.9.4 GR1 / kb/Work PB1529 — an interval above the maximum meaningful value suspends for exactly
+    /// <summary>§2023:14.9.9.4 GR1: an interval above the maximum meaningful value suspends for exactly
     /// the maximum, however large it is: the double is compared with the maximum BEFORE it is narrowed, so 1E30 (past
-    /// the long range) and 9.3E18 (just past it) no longer wrap to a negative count and suspend 0 s.</summary>
+    /// the long range) and 9.3E18 (just past it) do not wrap to a negative count and suspend 0 s.</summary>
     [Theory]
     [InlineData(1e30)]
     [InlineData(9.3e18)]
@@ -104,8 +104,8 @@ public sealed class CobolTimingTests
         Assert.Equal([MaxMs], suspensions);
     }
 
-    /// <summary>The SCALED lane: a value at or past 2^63 saturates instead of wrapping — 2^64 used to
-    /// suspend 0 s and 2^64 + 3 suspended 3 s — at every scale, including the trailing-P negative scale (a stored
+    /// <summary>The SCALED lane: a value at or past 2^63 saturates instead of wrapping — 2^64 must not
+    /// suspend 0 s and 2^64 + 3 suspend 3 s — at every scale, including the trailing-P negative scale (a stored
     /// 1 at scale -30 is 10^30).</summary>
     [Theory]
     [InlineData("18446744073709551616", 0)]        // 2^64
@@ -146,9 +146,9 @@ public sealed class CobolTimingTests
         Assert.Empty(suspensions);
     }
 
-    /// <summary>The UNSIGNED-WIDE lane (kb/Work PB1529, R10): a 16-byte unsigned COMP-5 item at or above 2^127 used to
-    /// reach the runtime through an <c>(Int128)</c> cast that is NEGATIVE there, so the largest possible interval
-    /// suspended 0 s.</summary>
+    /// <summary>The UNSIGNED-WIDE lane (R10): a 16-byte unsigned COMP-5 item at or above 2^127 does not
+    /// reach the runtime through an <c>(Int128)</c> cast that is NEGATIVE there, which would suspend the largest possible
+    /// interval for 0 s.</summary>
     [Theory]
     [InlineData("340282366920938463463374607431768211455", 0)]   // 2^128 - 1
     [InlineData("170141183460469231731687303715884105728", 0)]   // 2^127
@@ -171,7 +171,7 @@ public sealed class CobolTimingTests
     }
 
     /// <summary>The SDIDI lane: <c>CobolDec.ToUnscaled</c> keeps only the low-order digits a store
-    /// could use, so 10^40 landed as 0 and the program suspended 0 s. The interval is now read through the saturating
+    /// could use, so 10^40 would land as 0 and the program suspend 0 s. The interval is read through the saturating
     /// <see cref="CobolNum.PositionOf(CobolDec)"/>: BIG * BIG (3.4 x 10^38), 10^40, 10^6000 and the largest 34-digit
     /// significand at the largest exponent are all above the maximum.</summary>
     [Theory]
@@ -200,7 +200,7 @@ public sealed class CobolTimingTests
         Assert.Equal([2000], suspensions);
     }
 
-    /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (kb/Work PB1529; the
+    /// <summary>⛔ THE EMITTED CALL IS TOTAL OVER EVERY CARRIER A NumX CAN BE (the
     /// <c>IntegerIntake</c> sibling is <c>IntrinsicCarrierAgreementDriftTests</c>). The carrier list is NOT kept here:
     /// <see cref="NumXCarrier"/> is the compiler's own enumeration, so a fifth carrier fails THIS test (the emitter
     /// throws on a carrier it does not map) before a user meets it. Each carrier must reach the runtime overload of
@@ -274,7 +274,7 @@ public sealed class CobolTimingTests
     }
 
     /// <summary>The same program under STANDARD-DECIMAL arithmetic: every expression is lifted to the SDIDI, whose
-    /// 10^40-class values used to land as zero.</summary>
+    /// 10^40-class values do not land as zero.</summary>
     [Fact]
     public void CompiledProgram_StandardDecimal_EveryExpressionSuspendsForTheMaximum()
     {

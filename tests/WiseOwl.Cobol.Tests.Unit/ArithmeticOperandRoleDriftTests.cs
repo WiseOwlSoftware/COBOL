@@ -16,15 +16,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY ARITHMETIC VERB ASKS ONE RECEIVER CLASSIFICATION, AND IT COVERS EVERY OPERAND ARM THE GRAMMAR WRITES
-/// (kb/Work PB1142, CLAUDE.md rule 5).
+/// (CLAUDE.md rule 5).
 ///
 /// <para><b>The defect this exists for.</b> ISO §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.26.2 / §2023:14.9.12.2 print the
 /// TO / FROM / BY / INTO operand as a RECEIVER in Format 1 and as ONE sending operand in Format 2, and the grammar
-/// parses the union in mixed rules (four then; two once kb/Work PB2114 made ADD, SUBTRACT and DIVIDE share one; ONE,
-/// <c>arithmeticPhraseOperand</c>, since kb/Work PB2144 folded MULTIPLY's BY operand and DIVIDE's BY operand in).
-/// Each verb binder used to screen Format 1 with its own hand-written list of
-/// NON-receivers — <c>literal() || functionCall()</c> — and when kb/Work PB428 gave all four rules an
-/// <c>inlineMethodInvocation</c> alternative, none of the four lists grew: <c>ADD A TO O :: "M"</c> compiled clean
+/// parses the union in mixed rules (ONE rule,
+/// <c>arithmeticPhraseOperand</c>, for ADD, SUBTRACT, MULTIPLY and DIVIDE alike).
+/// A verb binder that screens Format 1 with its own hand-written list of
+/// NON-receivers — <c>literal() || functionCall()</c> — misses a new operand alternative: with an
+/// <c>inlineMethodInvocation</c> alternative in each rule and no list growing, <c>ADD A TO O :: "M"</c> compiled clean
 /// with the receiver silently dropped, and the DIVIDE twin crashed the emitter. §2023:8.4.3.4.3 SR1 ("Inline method
 /// invocation shall not be specified as a receiving operand") was credited as holding STRUCTURALLY, but these
 /// rules are mixed-role, so the binder screen is the only enforcement.</para>

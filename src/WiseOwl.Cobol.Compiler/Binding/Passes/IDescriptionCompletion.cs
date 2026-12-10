@@ -20,9 +20,8 @@ internal enum DescriptionStage
 /// ONE ORDER. §2023:13.10.4 GR5/GR6 measure a constant's LENGTH OF / BYTE-LENGTH OF operand as described, and a
 /// constant entry is bound before the pipeline runs, so the operand's subtree is completed AHEAD
 /// (<c>DescriptionDemand.CompleteDescriptionAhead</c>) by every pass of <see cref="BindPipeline.Build"/> that implements this interface,
-/// in the pipeline's order (<see cref="BindPipeline.DescriptionCompletion"/>). It used to be a hand-written copy of that order,
-/// so a size-affecting pass added to the pipeline was silently absent from it and the operand was measured half-described
-/// (the kb/Work PB2465 wrong answer).</summary>
+/// in the pipeline's order (<see cref="BindPipeline.DescriptionCompletion"/>). A hand-written copy of that order
+/// would silently omit a size-affecting pass added to the pipeline, and the operand would be measured half-described.</summary>
 internal interface IDescriptionCompletion : IBindPass
 {
     /// <summary>Whether the pass composes the description or inherits into it.</summary>

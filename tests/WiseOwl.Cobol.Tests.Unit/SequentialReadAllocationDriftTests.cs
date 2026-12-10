@@ -7,11 +7,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SEQUENTIAL READ ALLOCATES THE RECORD IT DELIVERS AND NOTHING RECORD-SIZED BESIDE IT (kb/Work PB6530;
-/// DESIGN-architecture-review §5.4: a hot path allocates no per-call buffer a reused one can replace).
-/// <para>The record image is a string, so one record-sized allocation per READ is the floor. Before PB6530 a READ of a
-/// fixed-width record also built the blank record area up front, read into a fresh <c>char[]</c> and copied that into the
-/// string: about four record-sized allocations (SEQHOT measured 679 B per I/O statement for an 80-byte record). The bound
+/// ⛔ A SEQUENTIAL READ ALLOCATES THE RECORD IT DELIVERS AND NOTHING RECORD-SIZED BESIDE IT (DESIGN-architecture-review §5.4: a hot path allocates no per-call buffer a reused one can replace).
+/// <para>The record image is a string, so one record-sized allocation per READ is the floor. A READ of a
+/// fixed-width record that also built the blank record area up front, read into a fresh <c>char[]</c> and copied that into the
+/// string would make about four record-sized allocations (SEQHOT measured 679 B per I/O statement for an 80-byte record). The bound
 /// below is two record strings, so any one of those scratch buffers coming back fails it, while the allocator's own
 /// rounding does not. A varying frame and a line read through the same reused buffers (<c>FrameChars</c>, the line
 /// builder) and are held to the same bound.</para>

@@ -29,12 +29,12 @@ public enum InvokeForm
     /// the RUNTIME class, ignoring the containing class and its subclasses, so the call dispatches on the runtime class through
     /// the containing class's SUPER ENTRY (<c>NamingConvention.SuperEntryName</c>), whose body reaches the selected method
     /// non-virtually (a base call or a SUPER target) and which each runtime class whose answer differs overrides
-    /// (<c>OoClassSymbol.SuperEntryOverrides</c>; kb/Work PB5580). An override calling its superclass's method cannot recurse
+    /// (<c>OoClassSymbol.SuperEntryOverrides</c>). An override calling its superclass's method cannot recurse
     /// (slice 3b).</summary>
     Super,
     /// <summary><c>INVOKE object-class-name-1 OF SUPER "M" …</c>, a QUALIFIED SUPER: §2023:8.4.3.8.4 GR4 searches
     /// object-class-name-1's methods alone, whatever the runtime class, so the call reaches the selected method non-virtually
-    /// (a base call or a SUPER target; kb/Work PB5580).</summary>
+    /// (a base call or a SUPER target).</summary>
     SuperOf,
     /// <summary><c>INVOKE class-name "M" …</c> (non-NEW) → <c>__FACTORY_CLS.__Instance.M(…)</c> — a FACTORY
     /// method through the class's factory singleton (§2023:11.4/§2023:9.3.6; brief D11 — never null, no guard;
@@ -47,8 +47,7 @@ public enum InvokeForm
     NewSelf,
     /// <summary><c>INVOKE SUPER "New" RETURNING r</c> inside a FACTORY method: the standard class BASE's own New as
     /// §2023:8.4.3.8.4 GR3 selects it on the runtime class (<see cref="Super"/>), reached NON-virtually from there, so a
-    /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself (kb/Work
-    /// PB1582). The object it creates is still the RUNTIME factory's class (the virtual <c>__Create</c>).</summary>
+    /// <c>NEW OVERRIDE</c> that delegates to it creates the object instead of recursing into itself The object it creates is still the RUNTIME factory's class (the virtual <c>__Create</c>).</summary>
     NewSuper,
     /// <summary><c>INVOKE object-class-name-1 OF SUPER "New" RETURNING r</c> inside a FACTORY method: New as GR4 selects it
     /// (<see cref="SuperOf"/>), reached non-virtually.</summary>
@@ -63,8 +62,7 @@ public enum InvokeForm
 /// the invocation result (NEW's created object, or the method's <paramref name="ReturningSource"/> item per
 /// §2023:14.9.23.4 GR8); <paramref name="Args"/> carries the positionally-bound USING arguments (D6 — GR3).
 /// <paramref name="Method"/> is the method the binder selected, when it selected one of a class: a SUPER call's code
-/// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>;
-/// kb/Work PB5580).</summary>
+/// generator asks whether the emitted derivation reaches it by a base call (<c>OoClassSymbol.SuperCallReaches</c>).</summary>
 public sealed record BoundInvoke(
     InvokeForm Form, string? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
     IReadOnlyList<BoundInvokeArg>? Args = null, DataItem? ReturningSource = null,
@@ -94,7 +92,7 @@ public sealed record BoundInvokeArg(
     DataItem Formal, Place? Source, string? NumericLiteral, BoundStringLiteral? StringLiteral, bool WriteBack,
     bool ByContent = false)
 {
-    /// <summary>A BY CONTENT <b>arithmetic-expression-1</b> argument (ISO §2023:14.9.23.2; fix-queue PB46) — the
+    /// <summary>A BY CONTENT <b>arithmetic-expression-1</b> argument (ISO §2023:14.9.23.2) — the
     /// operand shape the format admits that is neither an identifier nor a literal, so it has no
     /// <see cref="Source"/> and no literal text.</summary>
     /// <remarks>
@@ -108,7 +106,7 @@ public sealed record BoundInvokeArg(
     /// as the digits GR4's move stores.</summary>
     public bool ContentFunctionValue { get; init; }
 
-    /// <summary>A BY CONTENT <b>boolean-expression-1</b> argument (ISO §2023:14.9.23.2; fix-queue PB46) — the third
+    /// <summary>A BY CONTENT <b>boolean-expression-1</b> argument (ISO §2023:14.9.23.2) — the third
     /// operand shape the format's BY CONTENT branch admits, and the one BY VALUE deliberately does not.</summary>
     /// <remarks>
     /// It is its OWN value channel, not a spelling of <see cref="ContentExpr"/>: a boolean expression evaluates
@@ -121,7 +119,7 @@ public sealed record BoundInvokeArg(
 
     /// <summary>A figurative-constant or ALL-literal <b>literal-2</b> (a <see cref="BoundFigurative"/> or
     /// <see cref="BoundAllLiteral"/>; ISO §2023:8.3.3.6.3 SR1 — "A figurative constant may be used whenever 'literal'
-    /// appears in a format"; kb/Work PB1617). Its OWN channel, not a spelling of <see cref="StringLiteral"/>: its
+    /// appears in a format"). Its OWN channel, not a spelling of <see cref="StringLiteral"/>: its
     /// value has no length of its own — §2023:14.2.3 GR9's MOVE into the formal's allocated record sizes it
     /// (§2023:8.3.3.6.4 GR2) and the formal's category picks HIGH-/LOW-VALUE's sequence — so the emitter renders it
     /// through the ONE argument fill the CALL and function lanes use (<c>CallEmitter.FigurativeArgumentImage</c>).
@@ -134,19 +132,19 @@ public sealed record BoundInvokeArg(
     /// GR9), and the binder has proved the formal OPTIONAL (§2023:14.9.23.3 SR18).</summary>
     public bool Omitted { get; init; }
 
-    /// <summary>An ADDRESS-IDENTIFIER argument (§2023:14.9.23.3 SR9; kb/Work PB1021): no <see cref="Source"/>, no
+    /// <summary>An ADDRESS-IDENTIFIER argument (§2023:14.9.23.3 SR9): no <see cref="Source"/>, no
     /// literal — the pointer VALUE §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create, a SENDING operand whatever the
     /// written phrase (SR19), so <see cref="WriteBack"/> is always false for it.</summary>
     public BoundAddressOperand? Address { get; init; }
 
-    /// <summary>The predefined NULL as the argument (kb/Work PB1137 + PB1630): an identifier (§2023:8.4.3.1.2 Format 6,
+    /// <summary>The predefined NULL as the argument: an identifier (§2023:8.4.3.1.2 Format 6,
     /// the NULL object reference of class object, §2023:8.4.3.7.3 SR2; Format 8, the NULL address of class pointer,
     /// §2023:8.4.3.10.1) passed BY CONTENT into a formal of class object reference or pointer — whichever the formal's
     /// class makes it (§2023:8.4.3.10.3 SR1 names "the associated data item's class"), so the value that crosses is the
     /// formal's own null. No <see cref="Source"/>, no literal, never written back.</summary>
     public bool PredefinedNull { get; init; }
 
-    /// <summary>The predefined object reference SELF as the argument (ISO §2023:8.4.3.8; kb/Work PB1137): the object on
+    /// <summary>The predefined object reference SELF as the argument (ISO §2023:8.4.3.8): the object on
     /// which the containing method runs, passed BY CONTENT into an object-reference formal — no
     /// <see cref="Source"/>, never written back (§2023:8.4.3.8.3 bars SELF as a receiving operand).</summary>
     public bool SelfObject { get; init; }
@@ -176,7 +174,7 @@ public sealed record BoundInvokeUniversal(
 
 }
 
-/// <summary>An INVOKE whose identifier-1 is the predefined object reference NULL (ISO §2023:14.9.23; kb/Work PB1136). It is
+/// <summary>An INVOKE whose identifier-1 is the predefined object reference NULL (ISO §2023:14.9.23). It is
 /// legal source: §2023:14.9.23.3 SR1 asks only that identifier-1 be an object reference, and §2023:8.4.3.7.3 SR2 describes NULL
 /// as "class object and category object reference" and "not a universal object reference", so no method roster exists
 /// to select from (SR4 a)–i) each name a description NULL does not have) and no formal exists for an argument to
@@ -190,7 +188,7 @@ public sealed record BoundInvokeNull : BoundStatement;
 /// <summary>One universal-dispatch argument: the storage and its description.</summary>
 public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.ActivationDescription Description)
 {
-    /// <summary>An ADDRESS-IDENTIFIER argument (ISO §2023:14.9.23.3 SR9; kb/Work PB1137): no <see cref="Source"/> — the
+    /// <summary>An ADDRESS-IDENTIFIER argument (ISO §2023:14.9.23.3 SR9): no <see cref="Source"/> — the
     /// pointer VALUE §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create crosses in the box under its class-pointer
     /// <see cref="Description"/>, and SR19 makes it a SENDING operand, so the box is never copied back.</summary>
     public BoundAddressOperand? Address { get; init; }
@@ -222,7 +220,7 @@ public sealed record BoundSetObjectRef(IReadOnlyList<Place> Targets, Place? Sour
 /// <param name="Written">The object-view as written, for the run-time diagnostic.</param>
 public sealed record BoundObjectView(Place Target, Place? Source, ObjectRefDescriptor View, string Written) : BoundStatement;
 
-/// <summary>SELF written as an identifier operand (ISO §2023:8.4.3.1.2 Format 6; §2023:8.4.3.8; kb/Work PB1425) — a relation
+/// <summary>SELF written as an identifier operand (ISO §2023:8.4.3.1.2 Format 6; §2023:8.4.3.8) — a relation
 /// operand (§2023:8.8.4.2.15), an argument, a RAISING phrase's identifier-1. §2023:8.4.3.8.4 GR1: SELF references "the object
 /// that was used to invoke the method in which the reference to SELF … appears", and §2023:8.4.3.8.3 SR7 describes it as
 /// class object, category object reference, not universal. The binder gives it the one description that says

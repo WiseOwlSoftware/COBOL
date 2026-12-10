@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB2097 — slice 1 of the §2023:8.13 external repository (docs/rearchitecture/DESIGN-external-repository.md §4.5,
+/// The §2023:8.13 external repository (docs/rearchitecture/DESIGN-external-repository.md §4.5,
 /// §2023:11.2, §2023:11.3), run as separately compiled modules beside each other, the way a run unit composed of several runtime
 /// modules is deployed (ISO/IEC 1989:2023 §2023:14.6.1, cite.py OK: "A run unit contains one or more runtime modules").
 /// <list type="bullet">
@@ -141,10 +141,10 @@ public sealed class ModuleRegistrationHostTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB2839: modules <c>P2839-R</c> and <c>P2839_R</c> are two assemblies and two namespaces, because the
-    /// identifier derived from a name is injective (<c>DataItem.IdentifierCharacters</c>). The old mapping wrote both
-    /// <c>Cobol.P2839_R</c>, so the second module's registrar was the first's, <c>RegisterModule</c> returned at once for
-    /// it, and <c>CALL "P2839_R"</c> answered EC-PROGRAM-NOT-FOUND ("does not carry the program").</summary>
+    /// <summary>Modules <c>P2839-R</c> and <c>P2839_R</c> are two assemblies and two namespaces, because the
+    /// identifier derived from a name is injective (<c>DataItem.IdentifierCharacters</c>). A mapping that wrote both
+    /// as <c>Cobol.P2839_R</c> would make the second module's registrar the first's, <c>RegisterModule</c> would return at once for
+    /// it, and <c>CALL "P2839_R"</c> would answer EC-PROGRAM-NOT-FOUND ("does not carry the program").</summary>
     [Fact]
     public void ModulesWhoseNamesDifferOnlyInHyphenAndUnderscore_AreTwoModules()
     {
@@ -175,12 +175,12 @@ public sealed class ModuleRegistrationHostTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB2843: two modules each DECLARE an outermost <c>P2843W</c>, the sibling's <c>AS "P2843X"</c>
+    /// <summary>Two modules each DECLARE an outermost <c>P2843W</c>, the sibling's <c>AS "P2843X"</c>
     /// (legal: §2023:8.3.2.2 2) externalizes the AS literal, so the two externalized names differ). Each outermost program's
     /// run-unit path is rooted at its externalized name (<c>ProgramTable.OutermostPath</c>), so loading the sibling
     /// leaves the main module's node, and its containee, in place: §2023:8.4.6.3 SR1 (cite.py OK) "that program-name may be
     /// referenced only by statements included in that containing program", and P2843W contains P2843H. With a
-    /// declared-name root the sibling's node replaced the main module's, and <c>CALL "P2843H"</c> was not found.</summary>
+    /// declared-name root the sibling's node would replace the main module's, and <c>CALL "P2843H"</c> would not be found.</summary>
     [Fact]
     public void ASiblingModuleDeclaringTheSameProgramNameAsAnotherName_LeavesTheFirstModulesContaineesCallable()
     {
@@ -221,7 +221,7 @@ public sealed class ModuleRegistrationHostTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>One module of the PB2920 pair: <c>PROGRAM-ID. {prog}</c> invokes its own class's factory methods
+    /// <summary>One module of the pair: <c>PROGRAM-ID. {prog}</c> invokes its own class's factory methods
     /// <c>OPENIT</c> and <c>CLOSEIT</c>; the class declares <c>CLASS-ID. P2920C{asPhrase}</c> and a factory file FF
     /// assigned to <paramref name="dat"/> whose FILE STATUS it shows after each verb.</summary>
     private static string ClassWithFactoryFile(string prog, string asPhrase, string tag, string dat, string callSibling) => $"""
@@ -272,12 +272,12 @@ public sealed class ModuleRegistrationHostTests
         END CLASS P2920C.
         """;
 
-    /// <summary>kb/Work PB2920: two modules each DECLARE <c>CLASS-ID. P2920C</c>, the sibling's <c>AS "P2920-LEDGER"</c>
+    /// <summary>Two modules each DECLARE <c>CLASS-ID. P2920C</c>, the sibling's <c>AS "P2920-LEDGER"</c>
     /// (legal: §2023:8.3.2.2 2) externalizes the AS literal, so the two classes differ). Each factory file's connector key is
     /// rooted at its class's externalized name (<c>ProgramTable.ClassPath</c>), so the sibling's factory opens, writes and
     /// closes ITS file and the main module's connector is still open when the main module closes it. With the declared
-    /// C# name as the root both factories shared one connector: the sibling's CLOSE closed the main module's file and the
-    /// main module's CLOSE answered status 42 (file not open).</summary>
+    /// C# name as the root both factories would share one connector: the sibling's CLOSE would close the main module's file and the
+    /// main module's CLOSE would answer status 42 (file not open).</summary>
     [Fact]
     public void TwoModulesDeclaringTheSameClassNameAsDifferentClasses_KeepTheirFactoryFileConnectorsApart()
     {
@@ -295,7 +295,7 @@ public sealed class ModuleRegistrationHostTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>One module of the PB2920 EXTERNAL pair: a factory method that shows <paramref name="tag"/>, in a class
+    /// <summary>One module of the EXTERNAL pair: a factory method that shows <paramref name="tag"/>, in a class
     /// whose factory describes the EXTERNAL item <c>P2920X</c> as <c>PIC X(<paramref name="width"/>)</c>.
     /// EC-EXTERNAL-FORMAT-CONFLICT checking is on for the whole module, so the method's activation compares this
     /// describer with every other one in the run unit (§2023:14.8.4.1; ISO §2023:14.8.4.3, cite.py OK).</summary>
@@ -335,11 +335,11 @@ public sealed class ModuleRegistrationHostTests
         END CLASS P2920C.
         """;
 
-    /// <summary>kb/Work PB2920, the EXTERNAL-describer arm: the two modules' classes describe the external item
+    /// <summary>The EXTERNAL-describer arm: the two modules' classes describe the external item
     /// <c>P2920X</c> as 4 and as 8 bytes. They are two classes (two externalized names), so each is a describer and the
     /// second activation is §2023:13.18.22.4 GR6's nonconformance (cite.py OK for §2023:14.8.4.3): EC-EXTERNAL-FORMAT-CONFLICT, the
     /// sibling's method never runs, and the declarative's RESUME continues. With the declared C# name as the describer's
-    /// identity the two classes were ONE describer, the comparison skipped it, and the sibling's method ran.</summary>
+    /// identity the two classes would be ONE describer, the comparison would skip it, and the sibling's method would run.</summary>
     [Fact]
     public void TwoModulesDeclaringTheSameClassNameAsDifferentClasses_AreTwoExternalDescribers()
     {

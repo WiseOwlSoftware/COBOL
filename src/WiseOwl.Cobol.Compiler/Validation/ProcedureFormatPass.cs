@@ -19,9 +19,9 @@ using Core = CobolParserCore;
 /// admits the superset so the refusal can NAME the rule instead of answering a bare COBOL0001.
 ///
 /// <list type="number">
-/// <item><b>An imperative-statement operand holds only imperative statements</b> (kb/Work PB351; §2023:14.5.1). Every
+/// <item><b>An imperative-statement operand holds only imperative statements</b> (§2023:14.5.1). Every
 /// conditional phrase of every statement spells its operand <c>statementBlock</c> (= <c>statement+</c>), so an IF with
-/// no END-IF written as a READ's AT END operand, a SEARCH WHEN operand or an EVALUATE WHEN operand compiled. §2023:14.5.1:
+/// no END-IF written as a READ's AT END operand, a SEARCH WHEN operand or an EVALUATE WHEN operand would compile. §2023:14.5.1:
 /// "An imperative statement specifies an unconditional action to be taken by the runtime element or is a conditional
 /// statement that is delimited by its explicit scope terminator", and "Any statement with a conditional phrase that is
 /// not terminated by its explicit scope terminator is a conditional statement." The ONE operand that is not an
@@ -29,10 +29,10 @@ using Core = CobolParserCore;
 /// a conditional statement optionally preceded by one or more imperative statements"), so a <c>statementBlock</c> is
 /// screened unless its parent is the IF statement — a NEW phrase rule is screened automatically, which a list of
 /// phrase rules could never be. The classification is <see cref="ConditionalStatements.IsConditional"/>.</item>
-/// <item><b>Format 1 (with sections) and Format 2 (without sections) are distinct</b> (kb/Work PB1146; §2023:14.2.1, §2023:14.4.1).
+/// <item><b>Format 1 (with sections) and Format 2 (without sections) are distinct</b> (§2023:14.2.1, §2023:14.4.1).
 /// The grammar parses <c>(declarativePart | sentence)* (paragraphDefinition+ … | sectionDefinition …)?</c> with a trailing <c>(sectionDefinition | declarativePart)*</c>, the union of the two
 /// formats (every paragraph after a section header is that section's, §2023:14.4.2, so a paragraph outside every section is
-/// one written before the first section header; kb/Work PB4230). Format 1 prints
+/// one written before the first section header). Format 1 prints
 /// nothing between the procedure division header (or END DECLARATIVES) and the first section header, prints ONE
 /// bracketed DECLARATIVES portion, and §2023:14.4.1 adds "If one paragraph is in a section, all paragraphs shall be in
 /// sections" — so once a division has a section (a DECLARATIVES portion is made of sections), a sentence or a paragraph
@@ -190,7 +190,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
     {
         var declaratives = ctx.declarativePart();
         // §2023:14.3: "Declarative sections shall be grouped at the beginning of the procedure division". A portion written
-        // after a sentence, a paragraph or a section is out of place (the ordering rule, kb/Work PB5987); one among the
+        // after a sentence, a paragraph or a section is out of place (the ordering rule); one among the
         // leading portions is a second one.
         var leading = new List<Core.DeclarativePartContext>();
         foreach (var portion in declaratives)

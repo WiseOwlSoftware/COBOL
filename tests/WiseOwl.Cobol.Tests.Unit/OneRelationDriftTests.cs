@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE CONFORMANCE QUESTION HAS ONE ASKER: THE RELATION OVER TWO DESCRIPTIONS (kb/Work PB3101; OO_DESIGN D6
+/// ⛔ THE CONFORMANCE QUESTION HAS ONE ASKER: THE RELATION OVER TWO DESCRIPTIONS (OO_DESIGN D6
 /// item 7). ISO §2023:9.3.5.3 GR6 writes the description identity once (the eight clauses) and the standard asks it from five
 /// places — the §2023:9.3.6 match, §2023:14.8.2.3.2 rule 2, §2023:9.3.8.2.3 GR3, §2023:11.7.3 SR3 and §2023:13.7.3 SR2. The compiler answered
 /// them twice, in two currencies: a <c>DataItem</c> comparator family re-derived each rule from the items' fields while the

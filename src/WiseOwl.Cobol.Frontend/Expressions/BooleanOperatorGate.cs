@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// <see cref="ConstructRegistry"/> funnel so the code and the §2023:4.2 severity are the registry's.
 /// <para><b>Why it lives in the frontend.</b> A compile-time boolean expression (ISO §2023:7.3.7.2 — "formed in accordance
 /// with 8.8.2") is evaluated by the conditional-compilation stage, before any compiler pass exists, from a directive
-/// FRAGMENT parse the compilation-unit walk never reaches. The gate used to be a private body of
-/// <c>VersionConformancePass</c>, so <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compiled clean at 2002 and 2014
-/// while the runtime twin <c>COMPUTE B1 = B1 B-SHIFT-L 1</c> was COBOL0900. Both lanes now call
+/// FRAGMENT parse the compilation-unit walk never reaches. The gate is no private body of
+/// <c>VersionConformancePass</c>, which would let <c>&gt;&gt;DEFINE G AS B"1100" B-SHIFT-L 1</c> compile clean at 2002 and 2014
+/// while the runtime twin <c>COMPUTE B1 = B1 B-SHIFT-L 1</c> is COBOL0900. Both lanes call
 /// THIS body: the pass per grammar site, the directive stage per evaluated fragment.
 /// <c>BooleanExpressionGateSiteDriftTests</c> enumerates the grammar sites and pins that each is gated and that the
 /// body is written once.</para>
@@ -45,9 +45,9 @@ public static class BooleanOperatorGate
                 ConstructRegistry.Check(edition, sink, construct, what);
     }
 
-    /// <summary>The quiet twin of <see cref="Check"/> (<see cref="ConstructRegistry.GateErrorCodeAt"/>, kb/Work PB6231): whether
+    /// <summary>The quiet twin of <see cref="Check"/> (<see cref="ConstructRegistry.GateErrorCodeAt"/>): whether
     /// <see cref="Check"/> reports an ERROR for <paramref name="operands"/> at <paramref name="edition"/>. A binder that finds a
-    /// construct its edition lacks reads it, and where it is true that report is the whole answer (kb/Work PB6868: below
+    /// construct its edition lacks reads it, and where it is true that report is the whole answer (below
     /// COBOL-2002 a boolean-operator COMPUTE is no Format 2 the binder may ask rules of).</summary>
     public static bool Refuses(EditionInfo edition, params IParseTree?[] operands) =>
         OperatorConstructs.Any(c => Writes(operands, c.Writes) && ConstructRegistry.GateErrorCodeAt(edition, c.Construct) is not null);

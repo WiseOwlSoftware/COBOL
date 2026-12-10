@@ -122,7 +122,7 @@ public sealed class AnnexBCDriftTests
     private const string C21 = "##### C.2.1 Characters from TR 10176:2001, Annex A";
     private const string C22 = "##### C.2.2 Additional characters";
 
-    /// <summary>⛔ COBOL 2002'S REPERTOIRE IS ITS OWN ANNEX C (§2002:C.2, kb/Work PB5702), not 2014's or 2023's: the lists the
+    /// <summary>⛔ COBOL 2002'S REPERTOIRE IS ITS OWN ANNEX C (§2002:C.2), not 2014's or 2023's: the lists the
     /// generator transcribes from it and from COBOL 2014's Annex B.3.1 equal the standards' text, and the position classes
     /// <see cref="CobolCharacterRepertoire.PositionOf"/> answers at 2002 are exactly the rule's (§2002:8.1.2.1 GR4b): a
     /// special or combining character is medial, any other character of C.2.1 is permitted anywhere, and a character outside
@@ -152,7 +152,7 @@ public sealed class AnnexBCDriftTests
         }
     }
 
-    /// <summary>⛔ COBOL 2014'S REPERTOIRE IS ITS OWN ANNEX B (§2014:8.1.2.1 GR4b, kb/Work PB6221): the lists the generator
+    /// <summary>⛔ COBOL 2014'S REPERTOIRE IS ITS OWN ANNEX B (§2014:8.1.2.1 GR4b): the lists the generator
     /// transcribes from B.3.1 and B.3.2 equal the standard's text, and the position classes
     /// <see cref="CobolCharacterRepertoire.PositionOf"/> answers at 2014 are exactly the rule's: a special or combining
     /// character (U+00B5 and U+00B7 among them) is medial, any other character of B.3.1 is permitted anywhere, and a character
@@ -234,7 +234,7 @@ public sealed class AnnexBCDriftTests
         Assert.Equal(crossing, CobolNames.NotApplied.Select(p => (p.First, p.Second)).ToList());
     }
 
-    /// <summary>⛔ THE DETERMINATION (kb/Work PB4420, owner decision 2026-11-01, GnuCOBOL's reading of §2023:8.1.3.2 GR4b): the
+    /// <summary>⛔ THE DETERMINATION (kb/Work PB4420, owner decision, GnuCOBOL's reading of §2023:8.1.3.2 GR4b): the
     /// fold applies no pair between a basic letter and an extended one. Today that leaves out exactly the dotted capital I
     /// (0130,0069), the Kelvin sign (212A,006B) and the dotless i of the 2002/2014 table (0131,0069); a table that gains a
     /// pair of the kind changes this list, and the change is seen here.</summary>
@@ -314,7 +314,7 @@ public sealed class AnnexBCDriftTests
 
     private static readonly Regex Pair2002 = new(@"\(&lt;U([0-9A-F]{4,5})&gt;,&lt;U([0-9A-F]{4,5})&gt;\)", RegexOptions.Compiled);
 
-    /// <summary>⛔ COBOL 2002'S CASE MAPPING IS ITS OWN ANNEX D (§2002:8.1.2.1 GR4c, kb/Work PB5702): the 600 pairs of D.2.1 and
+    /// <summary>⛔ COBOL 2002'S CASE MAPPING IS ITS OWN ANNEX D (§2002:8.1.2.1 GR4c): the 600 pairs of D.2.1 and
     /// D.2.2 as printed, less the two that cross between a basic and an extended letter, (0130,0069) and (0131,0069), which
     /// <see cref="CobolNames.NotApplied"/> already holds from the 2023 lists.</summary>
     [Fact]

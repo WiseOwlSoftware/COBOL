@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1005 — the ALL form of <c>&gt;&gt;PUSH</c> / <c>&gt;&gt;POP</c> has a POSITION rule:
+/// The ALL form of <c>&gt;&gt;PUSH</c> / <c>&gt;&gt;POP</c> has a POSITION rule:
 /// <list type="bullet">
 /// <item>ISO §2023:7.3.22.3 SR3 — "If ALL is specified, the PUSH directive shall be specified only in a compilation unit
 /// between clauses in divisions other than the procedure division and between statements in the procedure
@@ -40,7 +40,7 @@ public sealed class PushPopAllPlacementTests
         Assert.Contains(w, x => x.Contains(Code) && x.Contains("outside every compilation unit") && x.Contains(rule));
     }
 
-    /// <summary>kb/Work PB1065 (§2023:7.3.14.3 SR1, §2023:7.3.15.3 SR1) and PB1377 (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2): FLAG-02 and
+    /// <summary>§2023:7.3.14.3 SR1, §2023:7.3.15.3 SR1, §2023:7.3.20.3 SR2 and §2023:7.3.22.3 SR2: FLAG-02 and
     /// FLAG-14 "may be specified only between clauses … and only between statements", and a PUSH / POP NAMING one
     /// inherits the rule — each inside a MOVE draws the warning, each between statements draws none.</summary>
     [Theory]
@@ -143,7 +143,7 @@ public sealed class PushPopAllPlacementTests
         Assert.Contains("inside a clause (valueClause)", mine[0]);
     }
 
-    /// <summary>kb/Work PB6387: a statement's own phrase (EVALUATE WHEN, SEARCH WHEN, SEARCH ALL WHEN, OPEN's file group)
+    /// <summary>A statement's own phrase (EVALUATE WHEN, SEARCH WHEN, SEARCH ALL WHEN, OPEN's file group)
     /// is part of the statement, so a directive written before it is inside the statement (§2023:7.3.22.3 SR3,
     /// §2023:7.3.15.3 SR1), and between statements it is not.</summary>
     [Theory]
@@ -184,7 +184,7 @@ public sealed class PushPopAllPlacementTests
         Assert.DoesNotContain(Warnings(Program(between)), x => x.Contains(Code));
     }
 
-    /// <summary>kb/Work PB6387 review R1-4: the procedure division header is in the procedure division and is no statement, so
+    /// <summary>The procedure division header is in the procedure division and is no statement, so
     /// a directive between its USING, RETURNING and RAISING phrases is between no two statements (§2023:7.3.22.3 SR3,
     /// §2023:7.3.15.3 SR1); after the header's period, before the first statement, it is admitted.</summary>
     [Theory]

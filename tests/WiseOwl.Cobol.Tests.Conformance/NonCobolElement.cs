@@ -24,7 +24,7 @@ internal static class NonCobolElement
     /// <summary>Compile COBOL <paramref name="source"/> to <c>&lt;dir&gt;/&lt;name&gt;.dll</c> at
     /// <paramref name="dialect"/>, asserting success — a module a host loads by its file name. <paramref name="format"/> is the
     /// reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row passes
-    /// <see cref="InitialReferenceFormat.Fixed"/>, kb/Work PB6037).</summary>
+    /// <see cref="InitialReferenceFormat.Fixed"/>).</summary>
     public static void CompileCobol(string dir, string name, string source, int dialect = 2023,
         InitialReferenceFormat format = TestSourceFormat.Inline)
     {

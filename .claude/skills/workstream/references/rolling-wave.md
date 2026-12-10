@@ -30,12 +30,12 @@ gathering"; "use this new rolling functionality as it reduces context and token 
   (the local gate's record read, never re-gated; main merged in, the DEVLOG stamp, the landing checks, one pull request
   into the merge queue); the review lane handles the reviews and their finishers, the `enqueue` unit the other
   finishers, the re-arms and the leads.
-- **One step per file (kb/Work PB4396, owner 2026-11-01: "One step per file").** The notes whose claims meet on any file
-  are ONE group, sized by the turns an implementer holds (`clusters.notes_cap`, the cluster size `plan_wave.py` hands
-  `fix_clusters.py`: `model_rules.json` `wave.turns_per_group` + `wave.turns_per_note` per note, under
-  `wave.turn_budget_fraction` of the implementer's turn cap), never by a note count; a note on a file a finished
-  in-flight branch holds is planned ONTO that branch (its pred merges it first; groups.json `continues`). Past what one
-  implementer holds (kb/Work PB4452, within one wave; against RUNNING work any shared FILE holds, kb/Work PB6357 item 2):
+- **One step per member; one step per file is a preference (kb/Work PB4396, PB6985).** The notes whose claims share a
+  MEMBER (`inflight.hold`) are ONE group; notes that share only a file pack together while the group has room
+  (`clusters.pack_by_cost`, at most `wave.pack_notes_cap` notes, never above `clusters.notes_cap`); a note sharing a
+  member with a finished in-flight branch is planned ONTO that branch (its pred merges it first; groups.json
+  `continues`). A shared file, or a file claimed whole, never holds or joins work (kb/Work PB4452, PB6517). Past what one
+  implementer holds:
   work sharing only FILES runs beside the group as a group of its own; work on a MEMBER the group edits is the group's OVERFLOW (groups.json `overflow`), which the next
   wave plans onto the branch
   the group leaves. The chain lands ONCE, with its last link: the dispatch ledger keeps both records and the branch
@@ -142,5 +142,5 @@ releasing each GREEN subset, until the red member, whose report turns SPLIT (its
 functions by hand (a hand-built train is carried like the lane's). `enqueue.py land` refuses a branch that is no train
 while READY branches no live train carries wait (`--solo "<the owner's words>"` exempts one). Each returned group's tokens are recorded with
 `landing_measure.py group <slug> --notes N --files F --transcript <agent transcript> --cap C`, and the group cap follows the measured tokens per fix.
-Groups: notes sharing a site file are one group (a union over the cap splits by member); related file-unions of one area are packed up to
-`wave.pack_notes_cap` (`clusters.pack_by_cost`); `make_dispatch_specs.py` refuses a group whose notes or files a RUNNING ledger entry holds.
+Groups: notes sharing a member are one unit (`clusters.member_units`); units sharing a file, then an area, are packed up to
+`wave.pack_notes_cap` (`clusters.pack_by_cost`, a preference); `make_dispatch_specs.py` refuses a group whose notes or members a RUNNING ledger entry holds.

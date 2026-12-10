@@ -26,7 +26,6 @@
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitEcPerformMember(CodeWriter, bool)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitGatesOrInner(BoundEcChecked)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc(IReadOnlyList<BoundDeclarative>, CodeWriter, bool)",
-    "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitObjDispatchPass(IReadOnlyList<BoundDeclarative>, Func<BoundEoOperand, IReadOnlyList<string>?>, string, CodeWriter)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative>, CodeWriter, bool)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitOverflow(string, string, bool)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitRaise(BoundRaise)",

@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <summary>
 /// Each held edition's traceability inventory, as a VIEW: its rule catalog joined with its store of adjudications
 /// (one JSON file per adjudicated rule, named by its rule id), one row per catalog rule (DESIGN-spec-conformance-review.md
-/// section 4, kb/Work PB4992). <see cref="Rows"/> is the newest edition's; <see cref="RowsOf"/> any held edition's, whose
-/// rows carry the change record <see cref="Row.Next"/> that makes an older row's state its chain's (section 10.2, kb/Work PB4994).
+/// section 4). <see cref="Rows"/> is the newest edition's; <see cref="RowsOf"/> any held edition's, whose
+/// rows carry the change record <see cref="Row.Next"/> that makes an older row's state its chain's (section 10.2).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// its state is computed and stored nowhere (<c>SpecTraceabilityInventoryDriftTests.DerivedState</c> computes it on this
 /// side and holds it to the Python view's). A rule nobody has adjudicated has no store file and is a row with empty
 /// adjudication. The edition, its catalog, its locator, its store and the fields the store holds are the schema's
-/// <c>editions.of</c> (the one home of the editions, branch review R1-1): <see cref="Editions"/> are those that name a store.
+/// <c>editions.of</c> (the one home of the editions): <see cref="Editions"/> are those that name a store.
 /// </para>
 /// <para>
-/// What the view and the store REFUSE (a store file of a rule the catalog no longer has, one holding a field no store file
+/// What the view and the store REFUSE (a store file of a rule the catalog does not have, one holding a field no store file
 /// holds, one decided against other text, a stray, misnamed or case-colliding file) is the Python view's to say, once: the
 /// gate's INVENTORY VIEW audit runs it in every lane, and the drift tests' state parity runs it again. A store file this
 /// side cannot join is not read. The rows come back in catalog order, which is promised to no caller: every test keys a

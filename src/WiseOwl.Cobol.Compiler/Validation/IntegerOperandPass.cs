@@ -50,7 +50,7 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
 /// <summary>
 /// ⛔ THE ONE SCREEN for ISO §2023:5.5 SR1 — "When the term 'integer-n' (n = 1, 2, …) is used in a general format and
 /// associated rules, it refers to a fixed-point integer literal that shall be unsigned and nonzero unless otherwise
-/// specified in the associated rules." (kb/Work PB859.)
+/// specified in the associated rules."
 ///
 /// <para>The rule is GENERAL, so it is enforced generally: every <c>integerLiteral</c> in the parse tree is an
 /// <c>integer-n</c> and is NONZERO by default, with no code per clause. What IS per clause is only the exception —
@@ -60,8 +60,8 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
 /// <c>IntegerOperandSlotDriftTests</c> fails until it is classified, so the exception question is asked of every
 /// new site rather than remembered.</para>
 ///
-/// <para>Before this pass there was no site at all: <c>05 E PIC X OCCURS 0 TIMES.</c> was accepted, lowered, and
-/// reached the user as two Roslyn CS0029 errors naming generated C#. It runs pre-bind beside
+/// <para>Without this pass nothing screens the site: <c>05 E PIC X OCCURS 0 TIMES.</c> would be accepted, lowered, and
+/// reach the user as two Roslyn CS0029 errors naming generated C#. It runs pre-bind beside
 /// <see cref="LevelNumberPass"/> for the same reason: a pure syntax rule over the raw tree, and a zero that later
 /// phases would otherwise turn into a cascade or a backend failure.</para>
 /// </summary>
@@ -125,7 +125,7 @@ internal static class IntegerOperandRules
 
     /// <summary>⛔ EVERY grammar rule that writes <c>integerLiteral</c>, classified. Enumerated from the generated
     /// parser by <c>IntegerOperandSlotDriftTests</c> in both directions — a rule missing here, or a row naming a
-    /// rule that no longer writes <c>integerLiteral</c>, is red. Only the ZERO-PERMITTED and NOT-GOVERNED rows
+    /// rule that does not write <c>integerLiteral</c>, is red. Only the ZERO-PERMITTED and NOT-GOVERNED rows
     /// carry a decision; a <see cref="Nonzero"/> row records that the rule was read and found silent.</summary>
     internal static readonly IReadOnlyDictionary<Type, Classifier> Slots = new Dictionary<Type, Classifier>
     {
@@ -219,7 +219,7 @@ internal static class IntegerOperandRules
             : IntegerSlot.Default;
 
     /// <summary>⛔ EVERY grammar rule that may still spell a BARE <c>integerLiteral</c>, each with the REASON a constant-name
-    /// does not need the <c>integerOperand</c> rule there (kb/Work PB1948, completing PB1947). ISO §2023:13.10.3 SR2 —
+    /// does not need the <c>integerOperand</c> rule there ISO §2023:13.10.3 SR2 —
     /// "constant-name-1 may be used anywhere that a format specifies a literal of the class and category of
     /// constant-name-1" — makes every <c>integer-n</c> (§2023:5.5 SR1) a position a constant-name stands in, so a clause that
     /// prints an <c>integer-n</c> writes <c>integerOperand</c> and this table is where the exceptions are argued, never
@@ -317,19 +317,19 @@ internal static class IntegerOperandRules
     /// <summary>⛔ THE ONE READER of an <c>integer-n</c> the binder keeps in its model. A value
     /// beyond <see cref="HostLimit"/> has already been reported by <see cref="IntegerOperandPass"/> (it runs
     /// pre-bind), so this returns <see cref="HostLimit"/> for it — a value past every range rule the binder then
-    /// screens — rather than throwing: an <c>int.Parse</c> here used to take the whole compiler down with an
+    /// screens — rather than throwing: an <c>int.Parse</c> here would take the whole compiler down with an
     /// unhandled <see cref="OverflowException"/> on <c>PAGE LIMIT 77777777777</c>, <c>COLUMN 77777777777</c>
     /// and <c>LINAGE 77777777777</c>.</summary>
     internal static int HostValue(Core.IntegerLiteralContext operand) => HostValue(operand.Digits());
 
-    /// <summary>⛔ THE ONE READER of a SPECIAL-NAMES ORDINAL too (ISO §2023:12.3.7.3 SR14 b1/c1, SR16 e/f, SR17 b2/c2 — kb/Work
-    /// PB1091): an unsigned integer literal naming a 1-based position in a character set is read through THIS, whether
+    /// <summary>⛔ THE ONE READER of a SPECIAL-NAMES ORDINAL too (ISO §2023:12.3.7.3 SR14 b1/c1, SR16 e/f, SR17 b2/c2):
+    /// an unsigned integer literal naming a 1-based position in a character set is read through THIS, whether
     /// it is written as an <c>integerLiteral</c> (SYMBOLIC CHARACTERS integer-1) or as a numeric literal of an ALPHABET
     /// or CLASS literal phrase (whose digits <c>SpecialNamesBinder.IntegerLiteralDigits</c> extracts). The value SATURATES at
     /// <see cref="HostLimit"/>, which no character set reaches (UCS-4, the largest, has 0x110000 − 0x800), so a
     /// saturated ordinal is out of range exactly when the literal is and the clause's range rule — never a "not an
-    /// integer" answer — reports it. The former Switches partial of <c>DataBinder</c> had a second, private saturating reader for the
-    /// literal phrases and an <c>int.TryParse</c> before it (two decoders for one rule, the two-arm shape);
+    /// integer" answer — reports it. A second, private saturating reader for the
+    /// literal phrases, beside an <c>int.TryParse</c>, would be two decoders for one rule, the two-arm shape;
     /// <c>SpecialNamesOrdinalReaderDriftTests</c> holds it to this one.</summary>
     /// <param name="integerText">The literal's text: decimal digits, optionally signed.</param>
     internal static int HostValue(string integerText) =>
@@ -341,10 +341,10 @@ internal static class IntegerOperandRules
     /// source text rather than an <c>integerLiteral</c> node. It separates the two questions a
     /// bare <c>int.TryParse</c> conflated: "is this an integer literal?" (the return value) and "what is its value
     /// in the host model?" (<paramref name="value"/>, saturated at <see cref="HostLimit"/> — at int.MinValue for a
-    /// negative literal, the Format 2 VALUE subscript floor of kb/Work PB553 — like
+    /// negative literal, the Format 2 VALUE subscript floor — like
     /// <see cref="HostValue(Core.IntegerLiteralContext)"/>, so a range rule downstream still finds it out of range;
-    /// a diagnostic quotes the literal's own TEXT, never the saturated number). A <c>TryParse</c> answered "not an
-    /// integer" for an 11-digit literal, and each site then took ANOTHER branch: an integer constant-name was
+    /// a diagnostic quotes the literal's own TEXT, never the saturated number). A bare <c>TryParse</c> answers "not an
+    /// integer" for an 11-digit literal, and each site would then take ANOTHER branch: an integer constant-name would be
     /// refused as "not an INTEGER constant-name", a reference-modification literal as "not an integer literal", a
     /// 31-digit CURRENCY SIGN literal as not numeric. A site whose integer sizes or positions something the compiler
     /// lays out asks for <c>saturated</c> and raises COBOL2427 (<see cref="BeyondLimitMessage"/>) — handing the
@@ -352,7 +352,7 @@ internal static class IntegerOperandRules
     internal static bool TryHostValue(string text, out int value) => TryHostValue(text, out value, out _);
 
     /// <summary>The <c>long</c> twin of <see cref="TryHostValue(string, out int, out bool)"/> for an integer literal
-    /// used as a run-time POSITION (a subscript or a reference-modifier position, kb/Work PB2151): the position
+    /// used as a run-time POSITION (a subscript or a reference-modifier position): the position
     /// intakes take a <c>long</c> (<c>CobolNum.Position</c> saturates there), so the literal is read at that width and
     /// saturates at <see cref="long.MaxValue"/> / <see cref="long.MinValue"/> — still out of every table's and item's
     /// range, so the range rules downstream find it so.</summary>

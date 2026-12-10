@@ -11,12 +11,10 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// ⛔ NO DOCUMENTATION COMMENT UNDER <c>src/</c> OR <c>tests/</c> HOLDS TWO <c>summary</c> ELEMENTS OR TWO <c>remarks</c>
-/// ELEMENTS (kb/Work PB5932, listing step 6b-r4 review R1-2). A member inserted between an existing doc comment and the
+/// ELEMENTS. A member inserted between an existing doc comment and the
 /// member that comment documents leaves ONE comment block with two summaries above the new member: the new member's
 /// documentation shows the old member's contract, and the old member shows none. Nothing else catches it: the C# compiler
-/// accepts the shape without a warning, and the comment reads correctly line by line. The review of that branch found two
-/// such insertions; the sweep that followed found 45 more across the compiler, the runtime, the front end and the tests,
-/// each a contract attributed to the wrong member or a summary left behind by a deleted one.
+/// accepts the shape without a warning, and the comment reads correctly line by line. Each such block is a contract attributed to the wrong member, or a summary left behind by a deleted one.
 /// <para>
 /// The comments are read by Roslyn, as the documentation generator reads them (<see cref="DocumentationMode.Parse"/>):
 /// a top-level <c>summary</c> or <c>remarks</c> element of one <see cref="DocumentationCommentTriviaSyntax"/>, never a

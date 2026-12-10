@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ISO §2023:14.6.10 GR1 — AN OVERLAPPING MOVE'S RESULT IS UNDEFINED, SO WISEOWL COBOL FOLLOWS GNUCOBOL'S, AND THIS PINS
-/// THE ALGORITHM (kb/Work PB1910, PB1907; docs/CONFORMANCE.md §3 D-OVL2; CLAUDE.md rule 1).
+/// THE ALGORITHM (docs/CONFORMANCE.md §3 D-OVL2; CLAUDE.md rule 1).
 /// <para>Every expected image below was MEASURED with GnuCOBOL 3.2.0 (<c>cobc -std=cobol2014</c>, ASCII sign
 /// convention unless a case says IBM) on a program that overlays the receiver on the sender with <c>REDEFINES</c> and
 /// dumps the area byte by byte. The standard defines no value (Annex A.2 item 36), so no clause supplies these: they
@@ -133,7 +133,7 @@ public sealed class OverlappingMoveTests
     {
         // 9(6) holding 123456 into 9(3)PP PACKED-DECIMAL (digits 3, scale -2) over bytes 4 to 5: libcob 0x23 0x3F. The
         // first sender digit that fits the receiver is the SECOND (offset 6 - (3 + 2) = 1); counting the P positions as
-        // digits put it at offset 3 and gave 0x00 0x6F (the review finding R1-1 of the PB1910 round-1 review).
+        // digits put it at offset 3 and gave 0x00 0x6F.
         string area = Area("123456");
         string receiver = OverlappingMove.DisplayToPacked("123456", area.Substring(3, 2), 3, Zoned(6, 0, false), Packed(3, -2, false));
         Assert.Equal(Bytes(0x23, 0x3F), receiver);

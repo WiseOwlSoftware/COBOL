@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB5072 (review finding R1-4): the COBOL-85 VALUE-under-EXTERNAL gate asks of the RECORD, and the record
+/// <summary>The COBOL-85 VALUE-under-EXTERNAL gate asks of the RECORD, and the record
 /// is decided once per level-01 or level-77 entry as the walk reaches it, never by a backward scan of the section per VALUE
 /// clause. §1985:VI.5.15.3 SR4: "The VALUE clause must not be specified in any entry which is part of the description or
 /// redefinition of an external data record". This pins every transition of that per-walk state: a subordinate entry of an

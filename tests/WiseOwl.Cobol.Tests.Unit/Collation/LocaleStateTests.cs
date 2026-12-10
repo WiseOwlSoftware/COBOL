@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The run unit's ONE locale state (Runtime/Control/LocaleState.cs; DESIGN-locale-facility §4.3; kb/Work PB64 T1):
+/// The run unit's ONE locale state (Runtime/Control/LocaleState.cs; DESIGN-locale-facility §4.3):
 /// the §2023:14.6.6 state model (r1 a copy at activation, r3 category independence, §2023:14.9.39.4 GR25 persistence), SET
 /// format 11's four sources (GR22/GR23), format 12's saved-locale HANDLE (GR26/GR27; DETERMINATION L4) and its
 /// per-category snapshot, the two runtime conditions the statements own — EC-LOCALE-MISSING (GR24) and
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// through compiled COBOL; this pins the runtime's contract directly.
 /// </summary>
 [Collection("process-globals")]   // reads the process-global locale configuration (the site tailoring directory variable a
-                                  // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes; kb/Work PB126)
+                                  // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes)
 public sealed class LocaleStateTests
 {
     [Fact]
@@ -217,7 +217,7 @@ public sealed class LocaleStateTests
         });
     }
 
-    /// <summary>kb/Work PB3331 (review w1123b R1-1): a snapshot (§2023:14.6.6 GR5; §2023:12.4.5.7.4 GR1 for an open indexed file)
+    /// <summary>A snapshot (§2023:14.6.6 GR5; §2023:12.4.5.7.4 GR1 for an open indexed file)
     /// resolves ONE collator, at its first use, and keeps it. The engine's caches can be dropped between two uses
     /// (<c>LocaleCollationResolver.ClearLocaleCache</c>), which makes the next resolution a NEW collator, and
     /// <see cref="WiseOwl.Cobol.Runtime.Collation.CollationKey.CompareTo"/> refuses keys of two collators: the live form shows
@@ -242,7 +242,7 @@ public sealed class LocaleStateTests
         finally { LocaleCollationResolver.ClearLocaleCache(); }
     }
 
-    /// <summary>kb/Work PB3331 (review w1123b R1-1), the SORT arm of the pin: a sort larger than its memory limit merges
+    /// <summary>The SORT arm of the pin: a sort larger than its memory limit merges
     /// its runs while RETURN reads them, and each run head's key is built when the head advances
     /// (<c>SortKeyColumns.Set</c>). A cache clear between two RETURNs gave the heads keys of two collators, and the merge's
     /// comparison threw; through the statement's snapshot every key is one collator's, so the RETURNs complete in the

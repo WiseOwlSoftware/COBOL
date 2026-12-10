@@ -37,18 +37,18 @@ public sealed class ReportSumOperandCaptureDriftTests
         ["SumAddendRef"] = "the SUM addend capture — keeps the whole reference and screens §2023:13.18.54.3 SR5",
         ["UponDetailRef"] = "the UPON data-name-2 capture — screens §2023:13.18.54.3 SR7's shape",
         ["ControlOperandRef"] = "the CONTROL / TYPE CH-CF / RESET ON capture (kb/Work PB205) — keeps the ref-mod",
-        // ⛔ ADJUDICATED AT THE TRAIN-35 MERGE, not inherited. `OCCURS … DEPENDING ON data-name-1` (§2023:13.18.38.2
-        // Format 3, landed by kb/Work PB562 in train 34) writes DATA-NAME-1, not identifier-1 — and that position
+        // ⛔ ADJUDICATED, not inherited. `OCCURS … DEPENDING ON data-name-1` (§2023:13.18.38.2
+        // Format 3) writes DATA-NAME-1, not identifier-1 — and that position
         // admits QUALIFICATION ONLY: §2023:8.4.2.2.2 Format 1 is the qualified-data-name, which carries no subscript,
         // and §2023:8.4.3.3.3 SR5's NOTE bars reference modification "where data-name-n is used in a general format or
         // syntax rule". So the key helper's name + IN/OF pair IS the whole written reference here and nothing is
         // dropped — the opposite of §2023:13.18.54.3 SR5's addend, which is an identifier.
-        // ⚠ RESIDUE, reported to the registrar rather than fixed here (it is PB562's clause, not PB482's): the
+        // ⚠ RESIDUE, not fixed here (it belongs to the OCCURS clause, not the SUM capture): the
         // grammar's `dataReference` will still PARSE `DEPENDING ON WS-T(2)`, and the subscript is then dropped in
         // silence instead of being refused the way COBOL2046 refuses a subscripted UPON operand.
         ["ReportOccursOf"] = "OCCURS … DEPENDING ON data-name-1 (§2023:13.18.38.2 Format 3) — a data-name position: "
                              + "qualification only (§2023:8.4.2.2.2 Format 1), no reference modification (§2023:8.4.3.3.3 SR5 NOTE)",
-        // ⛔ THE SOURCE CLAUSE'S ARM IS NO LONGER ONE OF THESE. §2023:13.18.53's identifier-1 is an
+        // ⛔ THE SOURCE CLAUSE'S ARM IS NOT ONE OF THESE. §2023:13.18.53's identifier-1 is an
         // identifier exactly as §2023:13.18.54.3 SR5's is, and `BindSourceReference` — the one bare capture that dropped
         // its subscript and reference modification and staged COBOL0899 — is DELETED: the identifier is kept as its
         // WRITTEN reference (`FieldReferenceSource`) and bound in the procedure phase by the one operand binder.
@@ -109,8 +109,7 @@ public sealed class ReportSumOperandCaptureDriftTests
     }
 
     [Fact]   // ONE counter per ENTRY (§2023:13.18.54.4 GR1) however many times SUM appears (SR1): the grammar's one
-             // reportSumClause holds every SUM group (§2023:13.18.54.2 — RESET and the rounded-phrase follow them, kb/Work
-             // PB1295), the binder makes each group a term, and a single-group capture is what silently discarded
+             // reportSumClause holds every SUM group (§2023:13.18.54.2 — RESET and the rounded-phrase follow them), the binder makes each group a term, and a single-group capture is what silently discarded
              // every group but one.
     public void SumGroupsOfOneEntry_AreCollected_NotOverwritten()
     {
@@ -128,11 +127,11 @@ public sealed class ReportSumOperandCaptureDriftTests
         string emitter = File.ReadAllText(
             TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ReportWriterEmitter.cs"));
         Assert.Contains("AddSumTerm(", emitter);
-        // The bound addend EXPRESSIONS go through the ONE numeric renderer's ADD fold (kb/Work PB1686 — the same
+        // The bound addend EXPRESSIONS go through the ONE numeric renderer's ADD fold (the same
         // `Fold` ArithmeticEmitter.EmitInPlace evaluates an ADD's operands with), combined with the counter's content
         // and stored once; never a resolved storage item and never a per-addend alignment.
         Assert.Contains("num.Fold(addendExprs, rcv)", emitter);
-        // The run-time loud that used to fire for EVERY table addend may survive only as the
+        // A run-time loud for a table addend may survive only as the
         // already-diagnosed-at-bind backstop, never as the resolution path.
         Assert.DoesNotContain("SUM addend not resolvable to storage", emitter);
 

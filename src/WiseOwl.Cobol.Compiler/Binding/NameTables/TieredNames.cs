@@ -20,7 +20,7 @@ internal enum NameTier
 
 /// <summary>
 /// ⛔ THE ONE METHOD-OVERLAY PRECEDENCE of a name class that a method and its element both declare (docs/rearchitecture/
-/// DESIGN-architecture-review.md section 8.3 (10), "The method tier"; kb/Work PB6275, PB2157): in a method, the class's table of
+/// DESIGN-architecture-review.md section 8.3 (10), "The method tier"): in a method, the class's table of
 /// the method's <see cref="MethodTier"/> answers first (§2023:11.7.4 GR5, "the use of that word in this method refers to the
 /// declaration in this method"); a method declaration of the spelling in any other class (<see cref="MethodTiers.Declares(
 /// OoMethodDataScope, CobolName)"/>) leaves nothing, because the containing object's declaration is then "inaccessible to this

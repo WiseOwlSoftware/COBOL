@@ -98,7 +98,7 @@ public sealed class HandleColumnLockHostDriftTests
         finally { Clean(dir); }
     }
 
-    /// <summary>A kept lock's re-OPEN under the SAME column (<see cref="RunUnitFileLock.Amend"/>, kb/Work PB3483) keeps its
+    /// <summary>A kept lock's re-OPEN under the SAME column (<see cref="RunUnitFileLock.Amend"/>) keeps its
     /// own byte and is not refused by it — the test leaves the holder's own byte out — while another holder of a column its
     /// row refuses still refuses it, and the refusal leaves the kept column standing. SHARING WITH READ ONLY on I-O refuses
     /// its own column (READ ONLY beside a READ ONLY connector that writes).</summary>
@@ -219,8 +219,7 @@ public sealed class HandleColumnLockHostDriftTests
         }
     }
 
-    /// <summary>The question a share mode needs answered to yield (<see cref="RunUnitFileLock.AnotherOwesWrites"/>, kb/Work
-    /// PB3482, PB3499): does ANOTHER holder owe writes — is it an INPUT opener whose handle stands open for writing. A reader
+    /// <summary>The question a share mode needs answered to yield (<see cref="RunUnitFileLock.AnotherOwesWrites"/>): does ANOTHER holder owe writes — is it an INPUT opener whose handle stands open for writing. A reader
     /// that merely holds an INPUT column does not, however many hold one (the proxy this replaced asked "does another INPUT
     /// opener hold a column", and an unrelated reader answered yes). A holder never counts itself (the owed-writes range is
     /// asked around its own byte), a lock given back is not held and asks nothing, and the state follows a superseding request:
@@ -248,7 +247,7 @@ public sealed class HandleColumnLockHostDriftTests
             Assert.False(k.AnotherOwesWrites());                  // itself is no other
 
             // A second owing holder: each sees the other; one that stops owing (its transaction ended, a replacement under
-            // another mode) is no longer seen, and a Revert publishes what it replaced.
+            // another mode) is not seen, and a Revert publishes what it replaced.
             Assert.Equal(RunUnitFileLock.Outcome.Held, RunUnitFileLock.Take(Host, file, FileSharing.AllOther, FileOpenMode.IO, out var k2));
             Assert.Equal(RunUnitFileLock.Outcome.Held, k2!.Amend(FileSharing.AllOther, FileOpenMode.Input, owesWrites: true));
             Assert.True(k.AnotherOwesWrites());
@@ -385,8 +384,7 @@ public sealed class HandleColumnLockHostDriftTests
         finally { Clean(dir); }
     }
 
-    /// <summary>⛔ A PUBLICATION EVERY ONE OF ITS TRIES COLLIDES IN IS A LOCK THIS HOST CANNOT HOLD, NOT A REFUSAL (kb/Work
-    /// PB3498, the sibling of <c>FileConnector.Open</c>'s two attempts): the publication chooses another byte of its column's
+    /// <summary>⛔ A PUBLICATION EVERY ONE OF ITS TRIES COLLIDES IN IS A LOCK THIS HOST CANNOT HOLD, NOT A REFUSAL (the sibling of <c>FileConnector.Open</c>'s two attempts): the publication chooses another byte of its column's
     /// range after each collision with a holder or a tester, a bounded number of times, and a range an outside program
     /// holds exclusively collides every one. With no held column Table 19 refuses it, the outcome is
     /// <see cref="RunUnitFileLock.Outcome.Unavailable"/> (the OPEN goes on without a column; the share modes it falls back on
@@ -396,7 +394,7 @@ public sealed class HandleColumnLockHostDriftTests
     /// as it was (§2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>),
     /// refusing what it refused, and the outside program's range given back, the same requests are held. A held column the
     /// request IS refused by turns the same exhaustion into '61'
-    /// (<see cref="APublicationThatEveryTryCollidesInIsRefusedByAHeldColumnTable19Refuses"/>, kb/Work PB3518).</summary>
+    /// (<see cref="APublicationThatEveryTryCollidesInIsRefusedByAHeldColumnTable19Refuses"/>).</summary>
     [Fact]
     public void APublicationThatEveryTryCollidesInIsUnavailableAndLeavesWhatWasHeldStanding()
     {
@@ -437,8 +435,7 @@ public sealed class HandleColumnLockHostDriftTests
         finally { Clean(dir); }
     }
 
-    /// <summary>⛔ AN EXHAUSTED PUBLICATION DOES NOT HIDE A CONFLICT THE HOST CAN SEE (kb/Work PB3518, the review lead of
-    /// PB3498): Table 19 (§2023:14.9.27.4) prints <i>Unsuccessful open</i> for a SHARING WITH ALL OTHER I-O request beside a
+    /// <summary>⛔ AN EXHAUSTED PUBLICATION DOES NOT HIDE A CONFLICT THE HOST CAN SEE: Table 19 (§2023:14.9.27.4) prints <i>Unsuccessful open</i> for a SHARING WITH ALL OTHER I-O request beside a
     /// READ ONLY INPUT connector, and §2023:9.1.13.9 GR1 makes that '61'. When every try of the request's own publication collides
     /// (an outside program holds its column's range exclusively), the request cannot be held, but the column the other run
     /// unit has published is still there to be seen, so the answer is <see cref="RunUnitFileLock.Outcome.Refused"/> and
@@ -499,7 +496,7 @@ public sealed class HandleColumnLockHostDriftTests
         finally { Clean(dir); }
     }
 
-    /// <summary>⛔ A HANDLE THAT CARRIES NO BYTE-RANGE LOCK IS UNAVAILABLE, NEVER REFUSED, WHATEVER IS HELD (kb/Work PB3518, review
+    /// <summary>⛔ A HANDLE THAT CARRIES NO BYTE-RANGE LOCK IS UNAVAILABLE, NEVER REFUSED, WHATEVER IS HELD (review
     /// round 1): <see cref="IColumnLockHost.Establish"/> answers <i>a host failure to publish or test</i> as
     /// <see cref="RunUnitFileLock.Outcome.Unavailable"/>, and §2023:9.1.13.9 GR1 makes '61' another file connector's conflict, which a
     /// filesystem that cannot lock proves nothing of. The publication loop tells the two failures apart
@@ -507,7 +504,7 @@ public sealed class HandleColumnLockHostDriftTests
     /// its tries collided), and only the second goes on to look at the held columns: with a READ ONLY INPUT holder that
     /// Table 19 refuses a SHARING WITH ALL OTHER I-O request (§2023:14.9.27.4), the exhausted publication is Refused and the
     /// unlockable handle is Unavailable. What each failure then answers is the one protocol's
-    /// (<see cref="ColumnLockProtocolTests"/>, kb/Work PB6546); this host tells them apart, and the exhausted one beside a
+    /// (<see cref="ColumnLockProtocolTests"/>); this host tells them apart, and the exhausted one beside a
     /// held column is refused with real locks in <see cref="APublicationThatEveryTryCollidesInIsRefusedByAHeldColumnTable19Refuses"/>.</summary>
     [Fact]
     public void AHandleThatCarriesNoLockIsUnavailableWhileAnExhaustedPublicationBesideAHolderIsRefused()
@@ -526,7 +523,7 @@ public sealed class HandleColumnLockHostDriftTests
     }
 
     /// <summary>⛔ AN OWED-WRITES BYTE THAT CANNOT BE PUBLISHED FAILS THE WHOLE REQUEST AND TAKES BACK THE COLUMN BYTE IT ALREADY
-    /// ADDED (kb/Work PB3499, review round 1, MANDATORY-PRACTICES I11 exception path): the request publishes its column first
+    /// ADDED (review round 1, MANDATORY-PRACTICES I11 exception path): the request publishes its column first
     /// and the owed-writes byte second, so an outside program that holds the whole owed-writes range exclusively collides every
     /// try of the second publication. The outcome is <see cref="RunUnitFileLock.Outcome.Unavailable"/> (a lock this host cannot
     /// hold, never '61' for the failure itself: §2023:9.1.13.9 GR1 names another file connector; a held column Table 19 refuses is

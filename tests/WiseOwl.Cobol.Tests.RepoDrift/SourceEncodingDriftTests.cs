@@ -38,8 +38,8 @@ public sealed class SourceEncodingDriftTests
 
     /// <summary>The three populations the <see cref="Scopes"/> table names, each a declared scope of the COMMITTED tree:
     /// the drift-rule index (scripts/spec/drift_rules.py) sees the trees this class reads and
-    /// plans it for a change to a file under either (kb/Work PB3112: a root taken from the theory's parameter named
-    /// nothing, so the class governed no file), and a walk of the directory from the file system, which enters every
+    /// plans it for a change to a file under either (a root taken from the theory's parameter names
+    /// nothing, so the class would govern no file), and a walk of the directory from the file system, which enters every
     /// running test host's <c>bin/</c> and <c>obj/</c>, is never made.</summary>
     private static readonly TreeScope SrcGrammars = new(Under: ["src/"], Kinds: [".g4"]);
 
@@ -75,7 +75,7 @@ public sealed class SourceEncodingDriftTests
         foreach (string rel in Population(tree, pattern))
         {
             // The population is the COMMITTED tree (a build output is never in it), and the committed generated sources
-            // (.g.cs) are held to the same BOM-less convention (review R1-2 of PB3814).
+            // (.g.cs) are held to the same BOM-less convention.
             using var s = File.OpenRead(TestRepo.At(rel.Split('/')));
             if (s.Read(head, 0, 3) == 3 && head.AsSpan().SequenceEqual(Bom)) offenders.Add(rel[(tree.Length + 1)..]);
         }

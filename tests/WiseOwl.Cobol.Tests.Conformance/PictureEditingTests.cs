@@ -73,9 +73,8 @@ public sealed class PictureEditingTests
     }
 
     // ── The VARIABLE-WIDTH render — Annex D.24's own examples ──
-    // Both shapes below used to be staged loud with COBOL0899 and PINNED THERE BY TWO GREEN TESTS, which
-    // reads as a decision rather than a defect ([[green_test_can_hold_a_gap_open]]). They are legal COBOL-2023
-    // the standard demonstrates itself, so the tests now measure the IMAGE the standard states.
+    // Both shapes below are legal COBOL-2023 the standard demonstrates itself, so the tests measure the IMAGE the
+    // standard states; a test pinning a COBOL0899 refusal would read as a decision rather than a gap.
 
     /// <summary>A MULTI-CHARACTER literal, straight out of Annex D.24: <c>01 item PIC IS L999.99 EDITING L FOR
     /// NEGATIVE IS "DEBIT "</c> — "The statement 'MOVE -123.45 TO item' would result in 'DEBIT 123.45'" and
@@ -132,8 +131,7 @@ public sealed class PictureEditingTests
 
     /// <summary>The IS (simple insertion) form with a multi-character literal-1 on an ALPHANUMERIC-EDITED item:
     /// GR14's 'es' — "If character-1 is a simple insertion symbol … the size of literal-1 is counted in the size
-    /// of the item" — makes <c>PIC XXTXX EDITING T IS "::"</c> a SIX-character item rendering "AB::CD". The
-    /// under-count this replaces (LENGTH 5) is the lead appended to kb/Work PB491 from the PB492 report.</summary>
+    /// of the item" — makes <c>PIC XXTXX EDITING T IS "::"</c> a SIX-character item rendering "AB::CD", not LENGTH 5.</summary>
     [Fact]
     public void SimpleInsertionMultiCharLiteral_WidensTheItem()
     {

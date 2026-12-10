@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB5556 — <see cref="FileModel.ExtendRefusals"/> is the ONE statement of when a file cannot be OPENed EXTEND
+/// <see cref="FileModel.ExtendRefusals"/> is the ONE statement of when a file cannot be OPENed EXTEND
 /// (§1985:VII.4.3.3 SR2 and SR3, §1985:VIII.4.4.3 SR1, §1985:IX.4.4.3 SR1), read by <c>StatementValidation.CheckOpenModeForFile</c>
 /// (one diagnostic per cause) and, as <see cref="FileModel.CanOpenExtend"/>, by the USE ... ON EXTEND applicability rule
 /// (§1985:VII.4.6.4 GR5e). The expectations are written from the rules, not from the property: each row is the file's attributes

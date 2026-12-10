@@ -100,7 +100,7 @@ public sealed class CopyNameUserWordTests
 
     /// <summary>The same text-name copied twice, and a library-name written three times, are one type of user-defined word each.
     /// Every COPY names its library: a second library is available, so at 85 an unqualified text-name is refused
-    /// (§1985:XII.2.3 SR1, kb/Work PB5473).</summary>
+    /// (§1985:XII.2.3 SR1).</summary>
     [Fact]
     public void TheSameName_WrittenTwice_IsNoConflict()
     {
@@ -134,7 +134,7 @@ public sealed class CopyNameUserWordTests
     }
 
     /// <summary>A COPY statement between two separate programs lies in no source program (§1985:IV.4.2.2.1.1 "within a given source
-    /// program"): its text-name conflicts with neither neighbour's paragraph-name (review R2-1).</summary>
+    /// program"): its text-name conflicts with neither neighbour's paragraph-name.</summary>
     [Fact]
     public void ACopyBetweenSeparatePrograms_BelongsToNoProgram()
     {

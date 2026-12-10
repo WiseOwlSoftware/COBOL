@@ -17,7 +17,7 @@ internal readonly record struct IlIdiomSite(MethodDefinitionHandle Method, int O
 internal readonly record struct IlInitOnlyAccess(MethodDefinitionHandle Method, int Offset, FieldDefinitionHandle Field, string OpCode);
 
 /// <summary>
-/// THE TWO C# COMPILER IDIOMS, LOCATED BY THEIR EXACT SHAPE (kb/Work PB6846 review R1-1, R1-2). <see cref="IlVerifier"/> tags a
+/// THE TWO C# COMPILER IDIOMS, LOCATED BY THEIR EXACT SHAPE (kb/Work PB6846). <see cref="IlVerifier"/> tags a
 /// verifier finding only when it falls on a site found here, so the tag is the instruction AND its context, never an opcode or an
 /// error code alone:
 /// <list type="bullet">
@@ -48,7 +48,7 @@ internal static class IlIdioms
         public required ImmutableHashSet<FieldDefinitionHandle> NeutralizedFields { get; init; }
 
         /// <summary>Every <c>ldsflda</c>/<c>stsfld</c> of a neutralized field outside its type's static constructor that is not the
-        /// idiom: each one a finding the verifier owes, which the neutralized copy no longer makes.</summary>
+        /// idiom: each one a finding the verifier owes, which the neutralized copy does not make.</summary>
         public required ImmutableArray<IlInitOnlyAccess> NeutralizedFieldAccesses { get; init; }
 
         /// <summary>The IL byte ranges (file offset, length) of the unpin sites.</summary>
@@ -291,7 +291,7 @@ internal static class IlIdioms
             if (parameter >= 0 && sig.ParameterTypes[parameter].StartsWith(InAttribute, StringComparison.Ordinal)) return true;
             if (Definition(MetadataTokens.EntityHandle(token)) is not (MetadataReader reader, MethodDefinitionHandle handle)) return false;
             MethodDefinition method = reader.GetMethodDefinition(handle);
-            if (parameter < 0)   // a constructor and an init accessor write this, whatever the type declares (review R2-1)
+            if (parameter < 0)   // a constructor and an init accessor write this, whatever the type declares
                 return reader.GetString(method.Name) != ".ctor" && !sig.ReturnType.Contains(IsExternalInit, StringComparison.Ordinal)
                     && (HasAttribute(reader, method.GetCustomAttributes(), IsReadOnlyAttribute)
                     || HasAttribute(reader, reader.GetTypeDefinition(method.GetDeclaringType()).GetCustomAttributes(), IsReadOnlyAttribute));

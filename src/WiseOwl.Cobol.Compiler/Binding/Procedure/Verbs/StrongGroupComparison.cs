@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// compared. The operand that contains the elementary item that is greater than the corresponding elementary item
 /// is determined to be the greater operand. Two strongly-typed group operands are determined to be equal if all
 /// pairs of corresponding elementary items are equal."</para>
-/// <para>⛔ WHY A LOWERING AND NOT AN IMAGE. The relation used to be emitted as ONE whole-group character-image
+/// <para>⛔ WHY A LOWERING AND NOT AN IMAGE. The relation is not emitted as ONE whole-group character-image
 /// comparison, which is element order only when every leaf's character image happens to order like its value: a
-/// FLOAT leaf's image orders by its sign/exponent characters (<c>-5 &lt; 3</c> answered GE), a SIGNED DISPLAY leaf's
-/// overpunch does not order algebraically (it was staged COBOL0899 instead), a pointer leaf has no image at all
-/// (the run unit aborted), and a collating sequence with equal weights makes image-unequal leaves element-equal.
+/// FLOAT leaf's image orders by its sign/exponent characters (<c>-5 &lt; 3</c> would answer GE), a SIGNED DISPLAY leaf's
+/// overpunch does not order algebraically (it would need staging as COBOL0899), a pointer leaf has no image at all
+/// (the run unit would abort), and a collating sequence with equal weights makes image-unequal leaves element-equal.
 /// Each elementary pair is instead a <see cref="BoundRelational"/> over the two leaves' own places, so every leaf
 /// kind compares by the SAME rule an explicit relation between those two items uses (§2023:8.8.4.2.4 numeric,
 /// §2023:8.8.4.2.7/.9 alphanumeric/national under the collating sequence, §2023:8.8.4.2.8 boolean, §2023:8.8.4.2.16 pointer) —
@@ -203,8 +203,8 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// <paramref name="strict"/>" — false when every pair there is equal.
     /// <para>⛔ SPLIT IN HALVES, NOT CHAINED PAIR BY PAIR. The chain <c>a₁ &lt; b₁ ∨ (a₁ = b₁ ∧ (a₂ &lt; b₂ ∨ …))</c>
     /// nests one level per elementary item, and a strong group's OCCURS table makes that count arbitrary: at 1000
-    /// leaves the recursion over the nested condition overflowed the COMPILER's stack (measured on the PB1469
-    /// build). The halves are the same order — <c>before(L ++ R) = before(L) ∨ (equal(L) ∧ before(R))</c> — and
+    /// leaves the recursion over the nested condition overflows the COMPILER's stack.
+    /// The halves are the same order — <c>before(L ++ R) = before(L) ∨ (equal(L) ∧ before(R))</c> — and
     /// nest only log₂ n deep; <c>equal(L)</c> is one flat conjunction. Evaluation stays short-circuit: the right half
     /// is read only when the left half is wholly equal ("proceeds until a pair of elementary items is
     /// unequal").</para></summary>

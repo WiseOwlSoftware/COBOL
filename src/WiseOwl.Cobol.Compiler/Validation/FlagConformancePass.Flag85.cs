@@ -17,9 +17,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <summary>
 /// The <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11) and <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> (§2002:7.2.12) detectors — the
 /// same warning mechanism, the same <see cref="FlagState"/> fold and the same parse-tree walk as the FLAG-02 / FLAG-14
-/// detectors of <c>FlagConformancePass.cs</c> (kb/Work PB5600; <c>docs/rearchitecture/DESIGN-flag-directives.md</c>).
+/// detectors of <c>FlagConformancePass.cs</c> (<c>docs/rearchitecture/DESIGN-flag-directives.md</c>).
 /// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a test
-/// of the item the binder RESOLVED the operand to — never a spelling match, kb/Work PB3288, PB6388), each guarded by the
+/// of the item the binder RESOLVED the operand to — never a spelling match), each guarded by the
 /// option's fold at the construct's line so that a source with no FLAG-85 directive pays nothing.
 /// </summary>
 internal sealed partial class FlagConformancePass
@@ -79,7 +79,7 @@ internal sealed partial class FlagConformancePass
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a
-    //    constant-name, "used anywhere that a format specifies a literal" (§2002:13.9.2 SR2; kb/Work PB5745). ──
+    //    constant-name, "used anywhere that a format specifies a literal" (§2002:13.9.2 SR2). ──
     private void FlagCorresponding(int line, params CobolParserCore.DataReferenceContext?[] operands)
     {
         if (!_flag.IsOnAt(line, FlagOption.Flag85Corresponding)) return;

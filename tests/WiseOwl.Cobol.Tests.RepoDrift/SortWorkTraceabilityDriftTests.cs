@@ -8,11 +8,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ EVERY SORT/MERGE GENERAL RULE THAT SortWork.cs CITES IS TRACED TO SortWork.cs (kb/Work PB3339, branch review
-/// w1111c R1-1). When the external merge sort replaced the in-memory sort store, the ordering obligations moved out of
-/// <c>CobolSort.Sort</c> / <c>CobolSort.Merge</c>, which became one-line calls into <c>SortWork.Sequence</c>. The
-/// traceability inventory rows for those rules kept naming the old members, with notes about a record list and an
-/// index sort that no longer existed, and no row named SortWork.cs. A verdict is re-verified by reading the code its
+/// ⛔ EVERY SORT/MERGE GENERAL RULE THAT SortWork.cs CITES IS TRACED TO SortWork.cs.
+/// The ordering obligations live in the external merge sort, not in
+/// <c>CobolSort.Sort</c> / <c>CobolSort.Merge</c>, which are one-line calls into <c>SortWork.Sequence</c>. A traceability
+/// inventory row for such a rule that names the delegator (or a member that does not exist) and not SortWork.cs is
+/// refused. A verdict is re-verified by reading the code its
 /// row names, so a row that names only the delegator leaves the rule's real code unchecked. The rules are the ones
 /// SortWork.cs cites itself (<c>§2023:14.9.24.4 GRn</c>, <c>§2023:14.9.40.4 GRn</c>), so a rule the file takes on later is
 /// covered without editing this test.

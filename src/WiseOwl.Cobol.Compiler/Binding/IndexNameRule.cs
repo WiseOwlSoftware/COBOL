@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ⛔ THE RULE THAT AN INDEX-NAME IS NOT AN IDENTIFIER, IN THE EDITION IN FORCE (kb/Work PB4950): every COBOL1637 message
 /// (an index-name in an identifier or arithmetic position) cites <see cref="NotAnIdentifier"/> and <see cref="Contexts"/>
 /// through <see cref="EditionInfo.Cite"/>, so a program compiled at <c>--std 85</c> reads the 1985 rule and one compiled
-/// later reads the rule of its own edition (§2002:8.4.2.1.1 and §2002:13.16.36.2 SR7, §2014:8.4.2.1.1 and §2014:13.18.38.2 SR7, §2023:8.4.3.1.2 and §2023:13.18.38.3 SR7; kb/Work PB6488). The ONE place the wordings are written.
+/// later reads the rule of its own edition (§2002:8.4.2.1.1 and §2002:13.16.36.2 SR7, §2014:8.4.2.1.1 and §2014:13.18.38.2 SR7, §2023:8.4.3.1.2 and §2023:13.18.38.3 SR7). The ONE place the wordings are written.
 /// <para>The 1985 rule is §1985:VI.5.8.3 SR13: the index-name "not being data, cannot be associated with any data
 /// hierarchy"; the 1985 standard names no closed list of contexts, so the contexts arm cites its formats, not a rule.</para>
 /// </summary>

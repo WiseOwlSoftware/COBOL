@@ -55,7 +55,7 @@ internal sealed class SuiteObservation
 
     /// <summary>A compile the compiler crashed on (an exception), recorded as the command reports one: <see cref="Program.RunGuarded"/>, the
     /// command's one last line of defence, prints the fault and its stack and exits <see cref="Program.InternalErrorExitCode"/>, which
-    /// <c>run.py</c> reads as a compile that did not translate (kb/Work PB6829 review R1-4).</summary>
+    /// <c>run.py</c> reads as a compile that did not translate.</summary>
     internal void Crashed(string id, string operation, CompilerDriver.Options options, Exception crash)
     {
         using var stderr = new StringWriter { NewLine = "\n" };
@@ -79,7 +79,7 @@ internal sealed record JudgedTest(SuiteResult Result, SuiteObservation Observati
 /// <summary>
 /// ⛔ THE IN-PROCESS JUDGEMENT OF A MANIFEST TEST, MADE ONCE PER TEST AND HOST. The suite's tests are judged for
 /// <c>ConformanceSuiteTests</c> and again by the runner-drift comparison; each judgement compiles (through the compiled-program cache)
-/// and runs a program, and the second used to repeat the first in the same host. Both read the one judgement here, whichever asks first
+/// and runs a program, and the second would repeat the first in the same host. Both read the one judgement here, whichever asks first
 /// making it and the other waiting for it, so a host judges a test at most once.
 /// </summary>
 internal static class JudgedSuite

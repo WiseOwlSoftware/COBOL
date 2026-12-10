@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE TRANSACTIONS' HOLDINGS ARE THE FILE'S KEYS, NOT THEIR BYTES (DESIGN-runtime-library.md 2.2.1.10, in
-/// docs/rearchitecture; kb/Work PB3485). An INDEXED file whose collating sequence makes two key images one key (here
+/// docs/rearchitecture). An INDEXED file whose collating sequence makes two key images one key (here
 /// <c>ALPHABET … ALSO</c>: every upper-case letter shares its position with its lower-case twin) has records whose
 /// identity no byte compare can decide, and every expected value below is the standard's:
 /// <list type="bullet">
@@ -142,7 +142,7 @@ public sealed class HoldingsKeyOrderTests
 
     // ── The lock test: a holding is the file's key, whichever image names it ────────────────────────────────────────
 
-    /// <summary>§2023:12.4.5.12.4 GR1, §2023:9.1.16 (finding R2-3, R4-1): A under commit control DELETEs "abcd" by the image "ABCD";
+    /// <summary>§2023:12.4.5.12.4 GR1, §2023:9.1.16: A under commit control DELETEs "abcd" by the image "ABCD";
     /// B, outside commit control, meets the holding by EVERY image of the key — a WRITE answers '51', a READ finds the
     /// record gone ('23', the invalid key before any lock). A's ROLLBACK restores it, and B's WRITE then answers '22' (the
     /// key is taken) and its READ finds the record, which keeps the image it was WRITTEN with.</summary>
@@ -205,7 +205,7 @@ public sealed class HoldingsKeyOrderTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>§2023:14.9.51.4 GR35 (finding R2-4): A REWRITEs "abcd" and frees its unique alternate value "wxyz". B's WRITE of
+    /// <summary>§2023:14.9.51.4 GR35: A REWRITEs "abcd" and frees its unique alternate value "wxyz". B's WRITE of
     /// that value in any image answers '51' while A lives, and '22' (the value is taken again) after A's ROLLBACK; after A's
     /// COMMIT the value is free, and B's WRITE of it answers '00'.</summary>
     [Fact]
@@ -297,7 +297,7 @@ public sealed class HoldingsKeyOrderTests
 
     // ── The abnormal paths, under that sequence ─────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:9.1.18.5 (finding R3-1): A changes the file by the variant images and dies. B's WRITE of "abcd" by an
+    /// <summary>§2023:9.1.18.5: A changes the file by the variant images and dies. B's WRITE of "abcd" by an
     /// image A never named finds the holding, rolls A back, and evaluates the WRITE again: '22', never '00'; the record is
     /// as at the start of the run unit under its stored image.</summary>
     [Fact]
@@ -322,7 +322,7 @@ public sealed class HoldingsKeyOrderTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>§2023:9.1.18.5, 2.2.1.6 R6 step 5 (finding R3-1): A changes the file by the variant images and dies; the next
+    /// <summary>§2023:9.1.18.5, 2.2.1.6 R6 step 5: A changes the file by the variant images and dies; the next
     /// writable OPEN — its fence's dead-owner step, which retires the transaction through the OPEN's own key orders — finds
     /// the file as at the start of A's run unit and no transaction in it.</summary>
     [Fact]

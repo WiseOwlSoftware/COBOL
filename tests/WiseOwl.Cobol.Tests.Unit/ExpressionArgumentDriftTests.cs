@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// keyword-less and BY CONTENT operand (ISO §2023:14.9.4.2), the INVOKE statement's (§2023:14.9.23.2) and the inline method
 /// invocation's argument (§2023:8.4.3.4.2) are one brace: address-identifier, the <c>{boolExprAhead()}?</c>-gated boolean
 /// expression, the <c>{!numericLiteralIsLeftOperand()}?</c>-guarded literal and the arithmetic expression, in that measured
-/// order (fix-queue PB46: a reordered first cut destroyed the identifier path; kb/Work PB1135: a bare identifier arm read
-/// <c>N + 1</c> as two arguments). Five rules once carried five copies of it, so a change to one predicate or a new operand
+/// order (a reordered brace destroys the identifier path; a bare identifier arm reads
+/// <c>N + 1</c> as two arguments). Five rules must not carry five copies of it: a change to one predicate or a new operand
 /// kind applied to some of them would make CALL USING, INVOKE USING and an inline invocation accept different operands for
 /// the same list. This pins (1) the brace's order and its two predicates, (2) that no other rule writes the guarded
 /// literal arm again, and (3) that every host references the one rule.

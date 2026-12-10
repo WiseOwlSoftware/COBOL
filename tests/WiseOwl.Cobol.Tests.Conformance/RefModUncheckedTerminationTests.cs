@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// An UNCHECKED out-of-range reference modification ends the run unit (kb/Work PB1707 part 2; owner decision R60;
+/// An UNCHECKED out-of-range reference modification ends the run unit (owner decision R60;
 /// docs/CONFORMANCE.md §3 "DETERMINATION — an unchecked out-of-range reference modification ends the run unit").
 /// The arm no corpus golden can witness, because the golden harness requires exit 0 and this arm ends in abnormal
 /// run-unit termination (the same reason <see cref="DocA1Item218WitnessTests"/> is a test class).
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the item; 5) c): a specified length is a positive nonzero integer and "The sum of leftmost-position and length
 /// minus the value one shall be less than or equal to the number of positions in the data item referenced by
 /// identifier-1" (both cite.py OK). A violation is the fatal EC-BOUND-REF-MOD. With checking not enabled the
-/// standard names no outcome for the violated <c>shall</c>, so the owner's 2026-07-28 loud-abort rule decides: the
+/// standard names no outcome for the violated <c>shall</c>, so the owner's loud-abort rule decides: the
 /// run unit terminates and nothing is clamped or padded. The positions are DATA ITEMS here on purpose — a literal
 /// violation is refused at compile time (COBOL2670, negative:pb1707-refmod-literal-out-of-range) and never runs.
 /// Stdout is exactly what was displayed before the terminating statement.</para>
@@ -57,7 +57,7 @@ public sealed class RefModUncheckedTerminationTests
     public void Read_LengthPastTheItem_Terminates()
         => AssertTerminates(Program("RM70A", "DISPLAY CX(1:M)."), "BEFORE");
 
-    [Fact]   // PB1707's own repro: the saturated length must not reach an allocation ("Out of memory.").
+    [Fact]   // The saturated length must not reach an allocation ("Out of memory.").
     public void Read_SaturatedLength_Terminates_NotOutOfMemory()
         => AssertTerminates(Program("RM70B", "DISPLAY CX(1:N)."), "BEFORE");
 
@@ -73,7 +73,7 @@ public sealed class RefModUncheckedTerminationTests
     public void Read_ZeroLength_Terminates()
         => AssertTerminates(Program("RM70E", "DISPLAY CX(1:Z)."), "BEFORE");
 
-    [Fact]   // The WRITE twin answers the same violation the same way (it used to clamp and continue).
+    [Fact]   // The WRITE twin answers the same violation the same way (it neither clamps nor continues).
     public void Write_LengthPastTheItem_Terminates()
         => AssertTerminates(Program("RM70F", "MOVE \"XY\" TO CX(4:M)."), "BEFORE");
 

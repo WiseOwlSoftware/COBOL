@@ -7,9 +7,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE HOST-WIDE CHILD BUDGET IS THE ONE PLACE CHILD PARALLELISM IS SIZED (kb/Work PB6807; DESIGN-test-build-ci.md §3.11.3).
-/// One Conformance test host ran 31 run.py at <c>--jobs 8</c>, 203 <c>cobol.exe</c> on 32 processors, because each of 32
-/// partitions sized its own parallelism from <c>Environment.ProcessorCount</c> and nothing bounded the sum. The sizing now lives
+/// ⛔ THE HOST-WIDE CHILD BUDGET IS THE ONE PLACE CHILD PARALLELISM IS SIZED (DESIGN-test-build-ci.md §3.11.3).
+/// Without it one Conformance test host runs 31 run.py at <c>--jobs 8</c> (203 <c>cobol.exe</c> on 32 processors), because
+/// each of 32 partitions sizes its own parallelism from <c>Environment.ProcessorCount</c> and nothing bounds the sum. The sizing lives
 /// in <c>tests/_shared/ChildSlotPool.cs</c> (and <c>scripts/gate_slot.py</c>'s <c>ChildSlots</c>), and these sweeps refuse a
 /// second one: a test source that reads the processor count, or hands a runner a <c>--jobs</c> count, says on that line (or the
 /// line above) <c>child-budget-exempt: &lt;why it starts no child process&gt;</c>, or it is red.

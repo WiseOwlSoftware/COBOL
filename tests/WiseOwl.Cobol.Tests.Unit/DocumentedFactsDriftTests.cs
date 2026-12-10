@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE FACTS THE DOCUMENTS STATE ABOUT THE COMPILER ARE ONE FILE, HELD EQUAL TO THE COMPILER HERE.
-/// No compiler test opens a Markdown file (owner 2026-11-02: "There is no compelling reason a compiler change needs to
+/// No compiler test opens a Markdown file (owner: "There is no compelling reason a compiler change needs to
 /// read an markdown note"), so a document that states a number, a name list or an option set the compiler holds is
 /// checked by <c>scripts/doc_audits.py</c> against <c>tests/doc-facts/compiler-facts.json</c>, and THIS class is the other
 /// half: the file equals what the compiler reports, so a compiler change that moves a documented fact turns this test red
@@ -86,7 +86,7 @@ public sealed class DocumentedFactsDriftTests
             ["functionDeviceFormRowNames"] = Strings(new[] { FunctionDeviceForm.Argument, FunctionDeviceForm.FixedDigits, FunctionDeviceForm.Literal }
                 .SelectMany(FunctionDeviceFormDriftTests.RowsDeclaring)),
             // docs/VERSION_CHANGE_REFERENCE.md's <!-- behavior:id --> anchors, and the edition each behaviour changed in, which
-            // the rule lineage's screen reads (scripts/spec/lineage_screen.py, kb/Work PB5589: a behaviour that changed after
+            // the rule lineage's screen reads (scripts/spec/lineage_screen.py, a behaviour that changed after
             // an older edition marks that edition's rules in its clause).
             ["dialectBehaviors"] = new JsonArray([.. DialectBehaviors.All.ToArray().OrderBy(r => r.Id, StringComparer.Ordinal)
                 .Select(r => (JsonNode?)new JsonObject { ["id"] = r.Id, ["vcrRow"] = r.VcrRow, ["changedIn"] = r.ChangedIn })]),

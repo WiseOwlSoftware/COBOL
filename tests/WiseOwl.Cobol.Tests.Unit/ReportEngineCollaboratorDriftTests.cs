@@ -10,10 +10,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE REPORT WRITER ENGINE IS ONE ENTRY TYPE OVER FOUR OWNED COLLABORATORS, AND EACH STATE HAS ONE OWNER (kb/Work
-/// PB2316; docs/rearchitecture/DESIGN-architecture-review.md §8.3, census R0-0021). <see cref="CobolReport"/> was one
-/// 1,465-line type holding the control breaks, the page model and the print device, the group presentation and the SUM
-/// counters. It now keeps the entries the emitted code calls and the statements' order of events, and owns
+/// ⛔ THE REPORT WRITER ENGINE IS ONE ENTRY TYPE OVER FOUR OWNED COLLABORATORS, AND EACH STATE HAS ONE OWNER (docs/rearchitecture/DESIGN-architecture-review.md §8.3).
+/// <see cref="CobolReport"/> does not hold the control breaks, the page model and the print device, the group presentation
+/// and the SUM counters itself. It keeps the entries the emitted code calls and the statements' order of events, and owns
 /// <see cref="ReportControlBreaks"/>, <see cref="PageAdvance"/>, <see cref="ReportGroupPresentation"/> and
 /// <see cref="SumCounters"/>. This suite keeps that boundary true: the engine type holds no collection of its own (every
 /// registry and counter list is a collaborator's), the collaborators stay internal (no emitted name changed or was

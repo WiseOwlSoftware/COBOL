@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The BLANK WHEN ZERO / JUSTIFIED SUBJECT screen (§2023:13.18.8.3 SR1/SR2, §2023:13.18.32.3 SR3; kb/Work PB507). After CheckPictureRequired, whose ElementaryOnly rows have already cleared both clauses from every GROUP, and after UsageInheritancePass because SR2's usage may be INHERITED (§2023:13.18.60.4 GR1). Before everything that reads the flags (the edit/store emitters), so a refused clause is never applied.
+/// The BLANK WHEN ZERO / JUSTIFIED SUBJECT screen (§2023:13.18.8.3 SR1/SR2, §2023:13.18.32.3 SR3). After CheckPictureRequired, whose ElementaryOnly rows have already cleared both clauses from every GROUP, and after UsageInheritancePass because SR2's usage may be INHERITED (§2023:13.18.60.4 GR1). Before everything that reads the flags (the edit/store emitters), so a refused clause is never applied.
 /// </para>
 /// </remarks>
 internal sealed class CheckClauseSubjectsPass : IBindPass
@@ -60,7 +60,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
             string name = item.CobolName ?? "FILLER";
             // A PICTURE refused by its own rule leaves a recovery profile whose category is a storage placeholder, so the
             // clause's subject question has no answer there and its error would name a category the item does not have
-            // (kb/Work PB5191: `PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category
+            // (`PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category
             // alphanumeric"). The composition pass below still clears the clause.
             if (item.BlankWhenZero && !pic.IsRecovery && ClauseSubjectRules.BlankWhenZeroViolation(pic, binder.Edition.Edition) is { } bwz)
             {

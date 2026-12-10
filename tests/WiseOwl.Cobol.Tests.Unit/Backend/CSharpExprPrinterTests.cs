@@ -9,7 +9,7 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
 /// <summary>
-/// The C# printer prints exactly what the tree means (kb/Work PB6863, review R1-1; DESIGN-emit-tree.md section 2.3): the tree does no overload resolution and states every
+/// The C# printer prints exactly what the tree means (kb/Work PB6863; DESIGN-emit-tree.md section 2.3): the tree does no overload resolution and states every
 /// conversion, so the text may not let C# redo either. One test per arm of the precedence and constant rules; each fails without its fix.
 /// </summary>
 public sealed class CSharpExprPrinterTests
@@ -26,7 +26,7 @@ public sealed class CSharpExprPrinterTests
         return b;
     }
 
-    /// <summary>Review R3-2: <c>(long)x * (long)y</c> printed <c>x * y</c> would multiply ints in C# (and wrap) where the tree multiplies longs. An implicit conversion as an
+    /// <summary><c>(long)x * (long)y</c> printed <c>x * y</c> would multiply ints in C# (and wrap) where the tree multiplies longs. An implicit conversion as an
     /// operand is refused (B2; the checker refuses it too); the lowering states it explicit, and the cast prints.</summary>
     [Fact]
     public void AnImplicitConversion_AsAnOperand_IsRefused_AndTheExplicitOnePrintsItsCast()
@@ -41,7 +41,7 @@ public sealed class CSharpExprPrinterTests
         Assert.Equal("((long)(x)) * ((long)(y))", Print(product));
     }
 
-    /// <summary>Review R3-2: <c>M((double)i)</c> printed <c>M(i)</c> would bind an <c>M(int)</c> overload. An implicit conversion as an argument is refused.</summary>
+    /// <summary><c>M((double)i)</c> printed <c>M(i)</c> would bind an <c>M(int)</c> overload. An implicit conversion as an argument is refused.</summary>
     [Fact]
     public void AnImplicitConversion_AsAnArgument_IsRefused()
     {
@@ -115,7 +115,7 @@ public sealed class CSharpExprPrinterTests
         Assert.Equal("-5", Print(b.Constant(Int, -5)));
     }
 
-    /// <summary>Review R1-2 of PB6882: a float constant prints with the <c>f</c> suffix and its shortest round-trip digits, so C# types it as the tree's float, and its
+    /// <summary>A float constant prints with the <c>f</c> suffix and its shortest round-trip digits, so C# types it as the tree's float, and its
     /// special values by name; a negative one is no atom, so its negation is <c>-(-1.5f)</c>, never <c>--1.5f</c> (which C# reads as a decrement).</summary>
     [Fact]
     public void AFloatConstant_PrintsAsAFloatLiteral_AndANegativeOneIsParenthesizedAsAnOperand()

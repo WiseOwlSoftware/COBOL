@@ -87,7 +87,7 @@ public sealed class PointsBatchTests
     }
 
     /// <summary>The manifest line is <c>source TAB std TAB source-format</c>; a std or a format that is no value the compiler accepts
-    /// is <c>parsed: false</c>, never read at a default (the sibling of kb/Work PB4126's check-batch rule).</summary>
+    /// is <c>parsed: false</c>, never read at a default (the check-batch rule's sibling).</summary>
     [Theory]
     [InlineData("85", "fixed", true)]
     [InlineData("1999", "fixed", false)]

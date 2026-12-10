@@ -32,7 +32,7 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     /// <summary>⛔ THE ONE INSERT OF A CAPACITY REGISTER NAME: this element's own register (from <c>DynamicResolvePass</c>) and each
     /// container's GLOBAL one (from <see cref="InheritGlobalItem"/>, nearest container first), into <paramref name="method"/>'s own
     /// table when the dynamic table is a method's. ⛔ THE LIST IS KEPT IN NEAREST-DECLARING-ELEMENT ORDER BY THE INSERT, NOT BY THE
-    /// ORDER OF THE CALLS (kb/Work PB1674; PB3766 review R2-1): the containers' names are inherited before this element's registers
+    /// ORDER OF THE CALLS: the containers' names are inherited before this element's registers
     /// are minted, so a register goes after the last one at its own depth or nearer, the order <see cref="CapacityRegisterNamed"/>'s
     /// funnel reads (its first table is the nearest).</summary>
     internal void DeclareCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
@@ -93,8 +93,9 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     }
 
     /// <summary>The declaring depth and line of the table whose named CAPACITY register of <paramref name="name"/>, minted so far, is
-    /// declared in the nearest source element, or null when none is: the register arm of §1985:X.1.3.8.2's one resolver (<see cref="NameSet.NearestInNameSet"/>, kb/Work
-    /// PB5975), asked here because only this file reads a name in the register tables (<c>CapacityRegisterReferenceDriftTests</c>).
+    /// declared in the nearest source element, or null when none is: the register arm of §1985:X.1.3.8.2's one resolver
+    /// (<see cref="NameSet.NearestInNameSet"/>), asked here because only this file reads a name in the register tables
+    /// (<c>CapacityRegisterReferenceDriftTests</c>).
     /// A METHOD's own register is never in this table: it lives in the method's <c>MethodTier</c>.</summary>
     internal (int Depth, int Line)? NearestCapacityRegisterTable(string name)
     {

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 
 /// <summary>
 /// ⛔ THE CALL GRAPH OF A PROGRAM THAT CALLS BY LITERAL (docs/rearchitecture/DESIGN-listing.md sections 6.7 and 6.7.1, "The program-name
-/// literal"; kb/Work PB5925 step 7b review round 1, R1-2). At COBOL-85 every CALL and CANCEL names its program by literal-1 or by an
+/// literal"). At COBOL-85 every CALL and CANCEL names its program by literal-1 or by an
 /// identifier (§1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1: "Literal-1 must be a nonnumeric literal"), so a
 /// literal target is the reference the graph is made of: the occurrence stands at the literal, of the entry of the program it names, the
 /// contained SUB of this compilation here, and, where the group defines no such program, of the external program of that name. The
@@ -138,7 +138,7 @@ public sealed class ListingCallGraphTests : IDisposable
     private static int ExternalId(ListingCrossReference xref, string name) =>
         Assert.Single(xref.Symbols, s => s.Name == name && s.Kind == ListingSymbolKind.ExternalProgram).Id;
 
-    /// <summary>⛔ kb/Work PB5965: the CALL graph's edges follow the ONE scope rule (<c>ProgramNameScope.FirstVisible</c>) the run time
+    /// <summary>⛔ The CALL graph's edges follow the ONE scope rule (<c>ProgramNameScope.FirstVisible</c>) the run time
     /// resolves by, arm by arm (§1985:X.1.3.8.1 SR2, §1985:II.6.4.1.2 SR3; §2023:8.4.6.3): a contained program (arm 1), a COMMON program
     /// of a container (arm 3) under its exception (a COMMON program that is not recursive does not reach its own name), an outermost
     /// program of the group (arm 4), and a contained program that is not COMMON, which another outermost program does not reach. A
@@ -186,11 +186,11 @@ public sealed class ListingCallGraphTests : IDisposable
         Assert.Equal([(outer, r, 4), (r, r, 9), (r, cr, 10), (cr, cr, 16)], xref.Calls.Select(e => (e.From ?? 0, e.To, e.Line ?? 0)));
     }
 
-    /// <summary>⛔ kb/Work PB5963: a method or factory method contains no program and is contained in none, so the one arm of the scope of
+    /// <summary>⛔ A method or factory method contains no program and is contained in none, so the one arm of the scope of
     /// a program-name that reaches from its body is arm 4 (§2023:8.4.6.3 SR3: "that program-name may be referenced by statements included in
     /// any source element in the run unit"). Its CALL and CANCEL literals are edges to the group's outermost program, from the instance
     /// method's binder and from the factory method's alike; a contained program that is not COMMON is reached by no arm, so its name is
-    /// the external program of that name. Both binders were built without the scope, and every literal of a method was an external program.</summary>
+    /// the external program of that name. Without the scope, every literal of a method would be an external program.</summary>
     [Fact]
     public void AMethodsLiteral_ReachesAnOutermostProgramOfTheGroup()
     {
@@ -238,7 +238,7 @@ public sealed class ListingCallGraphTests : IDisposable
         Assert.Equal([(mp, 23, "CANCEL"), (mp, 32, "CALL"), (ExternalId(xref, "INNER"), 33, "CALL")],
             xref.Calls.Select(e => (e.To, e.Line ?? 0, e.Verb)));
         Assert.DoesNotContain(xref.Symbols, s => s.Name == "MP" && s.Kind == ListingSymbolKind.ExternalProgram);
-        // kb/Work PB6148: a method is no symbol of the cross-reference, so the source unit a CALL or CANCEL of a method stands in is
+        // A method is no symbol of the cross-reference, so the source unit a CALL or CANCEL of a method stands in is
         // the method's own name (DESIGN-listing.md section 6.7.1: the FROM column is "the source unit the line stands in"), never '-'.
         Assert.Equal([(null, "FM"), (null, "M1"), (null, "M1")], xref.Calls.Select(e => (e.From, e.FromUnit)));
         Assert.Equal(["FM", "M1", "M1"], xref.Calls.Select(e => CrossReferenceText.EndText(e.From, xref, e.FromUnit)));

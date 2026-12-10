@@ -6,7 +6,9 @@ Run: python scripts/self_tests.py --only scripts/selftests/comment_history/test_
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
+import tempfile
 
 import scratch_repo
 import selftest_cases
@@ -79,6 +81,49 @@ def case_070_strip(expect):
     expect.equal("the list goes with its space; a marker keeps its space; stranded punctuation joins the line above",
                  p.read_text(encoding="utf-8"),
                  "x = 1  # the value.\n# leads a line\n# a sentence ends here.\n# next\n")
+
+
+def case_080_a_missing_path_is_refused(expect):
+    # a path list written with CRLF names "file.cs\r": scanning it as zero marks would be a false GREEN
+    refused = False
+    try:
+        ch.files(["src/no-such-file.cs\r"])
+    except SystemExit as e:
+        refused = "no such path" in str(e)
+    expect.equal("a path that names nothing stops the scan", refused, True)
+
+
+def case_090_a_quote_of_the_standard_is_not_history(expect):
+    quoted = '    // §2023:13.18.33.1: "level numbers 66, 77, and 88 are used to identify special entries"'
+    own = "    // this method used to read the entry-bind default"
+    expect.equal("a verbatim run of the standard keeps its past tense",
+                 ch.quotes_the_standard(quoted, re.search(r"used to", quoted), True), True)
+    expect.equal("the code's own past tense is still history",
+                 ch.quotes_the_standard(own, re.search(r"used to", own), True), False)
+    italic = '    // GR7 k6: "<i>only literal-1 is used to represent the character in the native character set</i>"'
+    expect.equal("a quotation set in documentation markup is still the standard's text",
+                 ch.quotes_the_standard(italic, re.search(r"used to", italic), True), True)
+    expect.equal("a run the standard contains, written outside quotation marks, is the comment's own sentence",
+                 ch.quotes_the_standard(quoted, re.search(r"used to", quoted), False), False)
+
+
+def case_100_quotation_and_every_match(expect):
+    with tempfile.TemporaryDirectory() as d:
+        path = pathlib.Path(d) / "Q.cs"
+        path.write_text(
+            "// the procedure is used to determine the value it returns\n"
+            '// GR1: "The subscript that is used to determine the occurrence"; the binder no longer reads it\n'
+            '// §2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item\n'
+            '// within the hierarchical structure ... In addition, level numbers 66, 77, and 88 are used to identify\n'
+            '// special entries."\n'
+            "int x;\n"
+            "// level numbers 66, 77, and 88 are used to identify special entries\n"
+            "// every temporary area no longer than data-name-1 reads the same\n",
+            encoding="utf-8", newline="\n")
+        found = [(n, text) for n, _, text in ch.violations(path)]
+    expect.equal("an unquoted spec run, the second match after a quoted one, and a quote that ended before code; "
+                 "'no longer than' is a comparison, not history",
+                 found, [(1, "used to"), (2, "no longer"), (7, "used to")])
 
 
 if __name__ == "__main__":

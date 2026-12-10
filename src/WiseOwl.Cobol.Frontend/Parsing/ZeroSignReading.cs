@@ -5,8 +5,8 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE SECOND ROUND OF THE QUESTION "IS THIS FIGURATIVE ZERO AN ARITHMETIC OPERAND?", ASKED OF THE GRAMMAR (kb/Work
-/// PB3981, PB4120). <see cref="ZeroTokenRewriter.Rewrite"/> decides from the source characters, before any parse, by the
+/// ⭐ THE SECOND ROUND OF THE QUESTION "IS THIS FIGURATIVE ZERO AN ARITHMETIC OPERAND?", ASKED OF THE GRAMMAR.
+/// <see cref="ZeroTokenRewriter.Rewrite"/> decides from the source characters, before any parse, by the
 /// ZERO's neighbours: an arithmetic operator, the ref-mod colon or a paren pair around it alone. Two positions are
 /// arithmetic expressions that no neighbour can show, because the position is the grammar's:
 /// <list type="bullet">

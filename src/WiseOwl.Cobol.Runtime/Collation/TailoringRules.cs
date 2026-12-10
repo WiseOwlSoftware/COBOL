@@ -156,7 +156,7 @@ public sealed class TailoringRules
     /// without its <c>-u-</c> extension, then its explicit parents and script / region truncations: "nb" → "nb", "no";
     /// "es-MX" → "es-MX", "es-419", "es"), spelled as BCP 47 tags, root excluded because no tailoring changes the root
     /// order. A site <c>no.tailor</c> therefore applies to <c>nb</c> and an <c>es-419.tailor</c> to <c>es-MX</c>, exactly as
-    /// the CLDR data does (kb/Work PB6137; one chain, so the two lookups cannot disagree).</summary>
+    /// the CLDR data does (one chain, so the two lookups cannot disagree).</summary>
     internal static IEnumerable<string> Candidates(string localeTag) =>
         LocaleTag.Parse(localeTag).IsRoot
             ? []

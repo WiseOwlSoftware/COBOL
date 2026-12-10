@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the standard's (§2023:13.4.3, §2023:13.5.3, §2023:13.6.3, §2023:13.7.3, §2023:13.8.3, §2023:13.9.3 SR1 — each citation run through
 /// <c>cite.py --check</c>); (4) no site spells a placement refusal of its own: the method arm of
 /// <c>OoDataBinder.BindMethodData</c> and the class driver ask the table, and nothing raises
-/// <c>COBOL1519</c> by literal code; (5) the same screen's GLOBAL-clause walk (§2023:13.18.27.3 SR4, kb/Work PB1045)
+/// <c>COBOL1519</c> by literal code; (5) the same screen's GLOBAL-clause walk (§2023:13.18.27.3 SR4)
 /// knows every grammar rule that carries the clause, and is the only reporter of <c>COBOL1520</c>.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -112,12 +112,12 @@ public sealed class OoDefinitionRulesDriftTests
                 $"{file} raises COBOL1519 by literal code — the placement family is DiagnosticCatalog.OoDataDivisionPlacement, asked only through OoDefinitionRules.Screen");
     }
 
-    /// <summary>kb/Work PB1045, PB2724 — §2023:13.18.27.3 SR4 ("The GLOBAL clause shall not be specified in a factory
+    /// <summary>§2023:13.18.27.3 SR4 ("The GLOBAL clause shall not be specified in a factory
     /// definition, an instance definition, or a method definition") is asked of every entry SR1 lets carry the clause
     /// because <c>OoDefinitionRules.GlobalClauseSites</c> IS the grammar's list of the rules that reference the ONE
     /// <c>globalClause</c> rule. Two halves: (1) the GLOBAL token is matched by <c>globalClause</c> alone (less the USE
     /// statement, whose GLOBAL is the declarative's PHRASE, §2023:14.9.49.2, not this clause), so
-    /// no entry spells the clause a second time (a fused FD rule once hid the EXTERNAL AS asymmetry, kb/Work PB511);
+    /// no entry spells the clause a second time (a fused FD rule would hide the EXTERNAL AS asymmetry);
     /// (2) the table's hosts are exactly the rules whose ATN calls <c>globalClause</c>, so a GLOBAL clause added to any
     /// entry's grammar turns this red until it has a row and the SR4 walk cannot silently miss it the way the constant
     /// entry was missed.</summary>

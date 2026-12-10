@@ -11,16 +11,16 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB466 — the invariant that keeps procedure-name resolution able to ANSWER the question ISO §2023:8.4.2.2.1
+/// The invariant that keeps procedure-name resolution able to ANSWER the question ISO §2023:8.4.2.2.1
 /// asks: <b>a procedure-name scope records every declaration of a spelling, so "is this reference unique?" is
 /// still decidable at the reference.</b>
 ///
-/// <para><b>Why a drift test and not just the goldens.</b> The defect was not a wrong branch, it was a
-/// DESTROYED FACT: five scopes registered their names with <c>Dictionary.TryAdd</c>, whose documented contract
-/// is to keep the first and discard the rest, so by the time a GO TO asked whether <c>DUP-P</c> was ambiguous
-/// the multiplicity no longer existed anywhere in the compiler. A conformance golden can only prove that
-/// today's five scopes behave; it cannot stop a SIXTH scope from being added next year with the same
-/// one-line habit, and that scope's programs would compile silently wrong exactly as these did. So the shape
+/// <para><b>Why a drift test and not just the goldens.</b> The failure is not a wrong branch, it is a
+/// DESTROYED FACT: a scope that registers its names with <c>Dictionary.TryAdd</c>, whose documented contract
+/// is to keep the first and discard the rest, leaves no trace that the name was declared twice by the time a
+/// GO TO asks whether <c>DUP-P</c> is ambiguous. A conformance golden can only prove that
+/// today's scopes behave; it cannot stop a further scope from being added next year with the same
+/// one-line habit, and that scope's programs would compile silently wrong. So the shape
 /// itself is pinned here, over the source of the procedure-binding files, and the behaviour is pinned beside
 /// it end to end.</para>
 ///
@@ -31,8 +31,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ProcedureNameUniquenessDriftTests
 {
     /// <summary>The files that own or fill a procedure-name SCOPE: the scopes are the one store of names'
-    /// (<c>ProcedureNames.cs</c> over <c>ProcedureDefinitions.cs</c>: the program's, each method's and each section's, kb/Work
-    /// PB5932, PB6481), filled by the procedure
+    /// (<c>ProcedureNames.cs</c> over <c>ProcedureDefinitions.cs</c>: the program's, each method's and each section's),
+    /// filled by the procedure
     /// table as it collects the headers. A new one belongs in this list — the point is that adding a scope is a deliberate act, not
     /// a silent one (and <c>NameTableOwnershipDriftTests</c> refuses a name table anywhere outside <c>SymbolTable</c>).</summary>
     private static readonly string[] ScopeSources =

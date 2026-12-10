@@ -55,8 +55,7 @@ public static partial class CobolIntrinsics
         public int Compare(int i, int j) => _xs[i] > _xs[j] ? 1 : _xs[i] < _xs[j] ? -1 : 0;
     }
 
-    /// <summary>Unaligned (unscaled, scale) pairs, compared by value without widening (<see cref="CobolNum.Compare"/>,
-    /// fix-queue PB65).</summary>
+    /// <summary>Unaligned (unscaled, scale) pairs, compared by value without widening (<see cref="CobolNum.Compare"/>).</summary>
     internal readonly ref struct ScaledOrder(ReadOnlySpan<Int128> values, ReadOnlySpan<int> scales) : ISelectionOrder
     {
         private readonly ReadOnlySpan<Int128> _values = values;

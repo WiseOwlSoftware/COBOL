@@ -114,8 +114,7 @@ public sealed class SequentialFileIoSpecTests
 
     /// <summary>CA18 — §2023:14.9.35.4 GR17 (line-sequential REWRITE in place): (equal) a record of as many bytes as the
     /// line replaces it, '00'; (b) a record of MORE bytes than the line ⇒ '44', the line unchanged. The byte count
-    /// compared is record-name-1's — five bytes for every REWRITE REC here, whatever its trailing spaces (kb/Work
-    /// PB1168: GR17 has no trailing-space rule — the WRITE statement's is §2023:14.9.51.4 GR21). The space-fill of
+    /// compared is record-name-1's — five bytes for every REWRITE REC here, whatever its trailing spaces (GR17 has no trailing-space rule — the WRITE statement's is §2023:14.9.51.4 GR21). The space-fill of
     /// §2023:14.9.35.4 GR17c, for a record of FEWER bytes, needs a variable-length record and is the golden
     /// 2023/pb1168_ls_rewrite_gr17.
     /// The buggy path returned '30' for every line-sequential REWRITE (the seekable in-place branch was guarded
@@ -194,8 +193,8 @@ public sealed class SequentialFileIoSpecTests
     // §2023:14.9.35.3 SR2's first arm says the same for REWRITE. The strict compiler must therefore REJECT it, which
     // the two negative fixtures pin at all four editions. These tests pin the OTHER half, the half a rejection
     // test can never reach: under --permissive the compiler accepts the program, and having accepted it, it owes
-    // the phrase the meaning §2023:9.1.14 gives it. Both statements dropped the phrase entirely before — the WRITE
-    // arm without even a diagnostic, the REWRITE arm with one but still no branch (PB144's residue).
+    // the phrase the meaning §2023:9.1.14 gives it. Neither statement drops the phrase: the WRITE
+    // arm does not ignore it without a diagnostic, nor does the REWRITE arm diagnose it yet emit no branch.
 
     private const string SeqWriteInvalidKeyProgram = """
         IDENTIFICATION DIVISION.
@@ -242,18 +241,18 @@ public sealed class SequentialFileIoSpecTests
     {
         var (stdout, warnings) = RunAt(SeqWriteInvalidKeyProgram, edition, permissive: true);
         Assert.Equal("W-NIK\nW=00", stdout);
-        // The rule of the edition in force (kb/Work PB4950): §2023:14.9.51.3 SR2, and at COBOL-85 the sequential WRITE general format,
+        // The rule of the edition in force: §2023:14.9.51.3 SR2, and at COBOL-85 the sequential WRITE general format,
         // which prints no INVALID KEY phrase (§1985:VII.4.7.2).
         string rule = edition == 85 ? "§1985:VII.4.7.2" : "14.9.51.3 SR2";
         Assert.Contains(warnings, x => x.Contains("COBOL1720") && x.Contains("INVALID KEY")
             && x.Contains("WRITE") && x.Contains(rule));
     }
 
-    /// <summary>The REWRITE twin, one method away in the same binder (§2023:14.9.35.3 SR2 first arm). PB144 landed
-    /// the COBOL1720 screen here but still dropped the phrase, reasoning that a sequential REWRITE has no
+    /// <summary>The REWRITE twin, one method away in the same binder (§2023:14.9.35.3 SR2 first arm). The COBOL1720
+    /// screen here must not also drop the phrase on the reasoning that a sequential REWRITE has no
     /// '2x' condition to carry — true of the INVALID arm, false of the NOT INVALID arm, which §2023:9.1.14's final
     /// rule item 2 runs on the SUCCESSFUL completion this REWRITE has ('00', §2023:9.1.13.2 GR1). Expected stdout
-    /// is "R-NIK" then "R=00"; the pre-fix compiler warned and then printed only "R=00".</summary>
+    /// is "R-NIK" then "R=00"; a compiler that drops the phrase warns and then prints only "R=00".</summary>
     [Fact]
     public void Permissive_SequentialRewriteInvalidKey_RunsTheNotArmOnSuccess_AndWarns()
     {
@@ -376,7 +375,7 @@ public sealed class SequentialFileIoSpecTests
         Assert.Contains(errors, e => e.Contains("COBOL1720"));
     }
 
-    /// <summary>kb/Work PB737 — §2023:13.18.43.4 GR16's CLOSING SENTENCE, the third obligation of the rule whose two
+    /// <summary>§2023:13.18.43.4 GR16's CLOSING SENTENCE, the third obligation of the rule whose two
     /// lettered arms `pb339_into_current_record` already pins: "If the number of bytes determined as above is
     /// zero, the record is a zero-length item." §2023:13.18.43.3 SR7 makes integer-2 zero legal ("Integer-2 shall be
     /// greater than or equal to zero"), so a zero-length current record is a REACHABLE shape, not a corner.

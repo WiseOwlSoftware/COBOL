@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// <summary>
-/// ⛔ THE ONE WAY THE COMPILER REPLACES A FILE IT PRODUCES (DESIGN-external-repository §7.5; kb/Work PB2103). An output
+/// ⛔ THE ONE WAY THE COMPILER REPLACES A FILE IT PRODUCES (DESIGN-external-repository §7.5). An output
 /// directory is a repository directory (§7.4, §2023:9.3): another compilation may be reading an entry there while this one
 /// writes it, and the run-time probe of a running program may be reading it too. So a produced file is never written in
 /// place: it is written to <c>{target}.{Guid:N}.tmp</c> beside the target and then renamed over it

@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OPEN-MODE VIEW OF A FILE WHOSE CLOSE FAILED (kb/Work PB5261, the CLOSE-side arm of PB5200's stale-mode shape; the owner's
+/// ⛔ THE OPEN-MODE VIEW OF A FILE WHOSE CLOSE FAILED (the owner's
 /// standing rule MANDATORY-PRACTICES I11: each abnormal path is tested as fully as its success path).
 /// <para>§2023:14.9.49.4 GR6 b)–e) scopes a mode-specific USE procedure to a file "open in" that mode "or in the process of being
 /// opened in" it. A CLOSE takes the connector out of its open mode whether it succeeds or fails (§2023:14.9.6.4 GR8 for the

@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE TRANSACTION JOURNAL OF A SEQUENTIAL FILE UNDER APPLY COMMIT (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2;
-/// kb/Work PB3340; the owner's decision of 2026-10-19, "option a approved"): ONE run unit's open unit of work on ONE physical
+/// ⛔ THE TRANSACTION JOURNAL OF A SEQUENTIAL FILE UNDER APPLY COMMIT (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2):
+/// ONE run unit's open unit of work on ONE physical
 /// file F, kept in THREE transient files in F's lock directory (<see cref="SidecarLockFiles.LockDirectoryOf"/>) —
 /// <c>txn-&lt;id&gt;.live</c>, the HOLDER, whose lock is the owner's liveness on every host; <c>txn-&lt;id&gt;.journal</c>, the
 /// RECORD, readable by every run unit while its owner lives; and <c>txn-&lt;id&gt;.before</c>, the BEFORE FILE a capture copies F
@@ -133,7 +133,7 @@ internal sealed class SequentialJournal
         OfKeyedFile = ofKeyedFile;
     }
 
-    /// <summary>⛔ Whether the physical file is a RELATIVE or INDEXED file (2.2.2.14; kb/Work PB3492): the journal is then the second
+    /// <summary>⛔ Whether the physical file is a RELATIVE or INDEXED file (2.2.2.14): the journal is then the second
     /// client's, and records only what the keyed store cannot hold of itself — the creation (START <c>A</c>) and the capture
     /// (<c>K</c>) of the verbs that replace or remove the whole file. Its owner's COMMIT and ROLLBACK reach the run unit's keyed
     /// transaction in the file too (<c>TransactionCoordinator.CommitKeyed</c>, <c>RollbackKeyed</c>). In the owner's memory only: a dead
@@ -429,7 +429,7 @@ internal sealed class SequentialJournal
     /// <summary>Whether the transaction is over: committed or rolled back and retired.</summary>
     internal bool Retired => _holder is null;
 
-    /// <summary>⛔ WITHDRAW a transaction whose first change did not happen (2.2.2.14; kb/Work PB3492): an OPEN under commit control
+    /// <summary>⛔ WITHDRAW a transaction whose first change did not happen (2.2.2.14): an OPEN under commit control
     /// began it for a creation or a capture and is UNSUCCESSFUL with the file not affected (§2023:14.9.27.4 GR25: <i>"If the execution of
     /// the OPEN statement is unsuccessful, the file is not affected"</i>) — refused before it created the file, a capture refused
     /// before its <c>K</c> was handed over, or a creation refused and undone. The file is as the journal's start says, so nothing
@@ -469,7 +469,7 @@ internal sealed class SequentialJournal
     /// synced; START <c>A</c> — F removed (the owner's handle released first) and its directory synced; (3) <c>D R</c> appended
     /// and synced, so a journal a power loss resurrects after its before file went is retired and never rolled back again.
     /// The retirement is the caller's.
-    /// <para>⛔ F SHORTER THAN L IS LEFT AS IT STANDS (review finding R1-4 of kb/Work PB3340). In a run of the protocol F is
+    /// <para>⛔ F SHORTER THAN L IS LEFT AS IT STANDS. In a run of the protocol F is
     /// never shorter (the model asserts it at every rollback), but L is read from the operating environment's view of F, which
     /// counts another connector's appends that were released and never synced (an uncovered writer's CLOSE flushes, it does
     /// not sync); a power loss then takes them, and F ends shorter than L. None of the transaction's appends, which all lie
@@ -680,8 +680,8 @@ internal sealed class SequentialJournal
         }
         catch (UnauthorizedAccessException) { return Holdings.Unreadable; }
         // A spelling the host cannot make absolute, or has no directory beside (a root: "C:/", "/"), names no file, so no transaction
-        // lives on it: the OPEN's own probe answers for it (a data-name-1 holds an arbitrary string, §2023:12.4.5.3 GR3b); kb/Work PB2848,
-        // PB4097). The three exception types are SidecarRegionLocks's own set for the same call.
+        // lives on it: the OPEN's own probe answers for it (a data-name-1 holds an arbitrary string, §2023:12.4.5.3 GR3b).
+        // The three exception types are SidecarRegionLocks's own set for the same call.
         catch (Exception e) when (e is PathTooLongException or ArgumentException or NotSupportedException) { return Holdings.None; }
         if (names.Count == 0) return Holdings.None;
         var ids = new SortedSet<int>();

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <summary>
 /// A child process that STAYS ALIVE while the test acts on the rest of the machine — the second half of the
 /// child-process instruments, beside <see cref="ProcessObserver"/> (which observes a process that RUNS TO
-/// COMPLETION). A witness that needs two real run units (kb/Work PB2485: a file lock held by one process and tried
+/// COMPLETION). A witness that needs two real run units (a file lock held by one process and tried
 /// by another, a lock that dies with its holder, a descendant that inherits what its parent holds) cannot be built
 /// from an observation of a finished run: the holder must still be holding when the second process asks.
 /// <para>The protocol is the program's own stdin and stdout: the test <see cref="Send"/>s a line the program
@@ -40,7 +40,7 @@ internal sealed class LiveProcess : IDisposable
 
     /// <summary>
     /// Start <paramref name="psi"/> and take its FIRST stdout line, the line it prints before the test has sent it anything
-    /// (a holder's <c>HELD 00</c>). ⛔ THE OBSERVER'S RETRY RULE ON A LIVE PROCESS'S START (kb/Work PB6076; ProcessObserver's
+    /// (a holder's <c>HELD 00</c>). ⛔ THE OBSERVER'S RETRY RULE ON A LIVE PROCESS'S START (ProcessObserver's
     /// <c>ObserveWithRetry</c>, DESIGN-test-build-ci.md's ProcessObserver row): a first line that does not come within one
     /// harness unit is a start that was not observed, not a failed assertion; the process is killed and started once more,
     /// serialized with every other retry (<see cref="ProcessObserver.RetryGate"/>), so the retry gets the quietest machine
@@ -107,7 +107,7 @@ internal sealed class LiveProcess : IDisposable
     }
 
     /// <summary>What the process and the host did since its start, for a non-observation: its own processor time (near zero
-    /// is blocked or starved, near the wait is spinning) and the host's load (kb/Work PB3108's diagnosis, the observer's).</summary>
+    /// is blocked or starved, near the wait is spinning) and the host's load (the observer's diagnosis).</summary>
     private string Load()
     {
         string own;
@@ -140,7 +140,7 @@ internal sealed class LiveProcess : IDisposable
         var process = Process.Start(psi)
                       ?? throw new HarnessNonObservationException($"Process.Start returned null for '{psi.FileName} {psi.Arguments}'");
         var live = new LiveProcess(process, $"{psi.FileName} {psi.Arguments}");
-        // Both streams are read on threads of their own, never the thread pool (kb/Work PB6641: a pool read waits behind
+        // Both streams are read on threads of their own, never the thread pool (a pool read waits behind
         // the tests that block the pool, and the child hangs in a full pipe).
         live._stderrPump = StreamPump.Run(live.PumpStderr, "live stderr");
         _ = StreamPump.Run(live.PumpStdout, "live stdout");
@@ -148,7 +148,7 @@ internal sealed class LiveProcess : IDisposable
     }
 
     /// <summary>Reads the program's stdout into a queue for as long as it runs, so a line the test never asked for is still there to report when another step
-    /// of the test finds nothing to observe (kb/Work PB6134: the diagnosis of a hang between two processes needs both processes' output).</summary>
+    /// of the test finds nothing to observe (the diagnosis of a hang between two processes needs both processes' output).</summary>
     private void PumpStderr()
     {
         try

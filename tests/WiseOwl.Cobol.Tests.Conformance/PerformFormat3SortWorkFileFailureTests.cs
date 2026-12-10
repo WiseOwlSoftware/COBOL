@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1154 / PB3353 (branch review round 2, R2-2) — a failure of the SORT's own WORK FILE (the sort-merge file
+/// A failure of the SORT's own WORK FILE (the sort-merge file
 /// <c>SF</c> of the SD entry, whose storage is the implementor's: docs/CONFORMANCE.md §3 D-SWK) while the SORT sits in
 /// a WHEN phrase of an exception-checking PERFORM, beside <c>PerformFormat3IoConflictAndSortTests</c> (the USING-file
 /// failures: status 35, a file open, a MERGE out of sequence).

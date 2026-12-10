@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ WHERE A RECORD VARYING FILE'S FRAME N STARTS, IN MEMORY THAT DOES NOT GROW WITH THE FILE (kb/Work PB3350;
-/// docs/rearchitecture/DESIGN-runtime-library.md 2.2.3). The sequential connector's backward READ — §2023:14.9.30.4 GR21
+/// ⛔ WHERE A RECORD VARYING FILE'S FRAME N STARTS, IN MEMORY THAT DOES NOT GROW WITH THE FILE
+/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.3). The sequential connector's backward READ — §2023:14.9.30.4 GR21
 /// rule c)'s decreasing arm, and the COBOL-85 <c>OPEN INPUT … REVERSED</c> standing reversal — asks for the START of an
 /// ordinal, and the frames of a RECORD VARYING file are not uniformly wide the way a fixed record-sequential file's
 /// blocks are, so the start of frame N is found by walking. The index it answers from holds

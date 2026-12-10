@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// <summary>
 /// Keeps "the second element of an implicit weight is never renumbered" (UTS #10 Table 16: BBBB = … | 0x8000) stated
 /// ONCE. <c>CollationTable.IsImplicitSecond</c> is the rule: the tailoring builder's root lists and special positions
-/// and <c>ElementRemap</c> all ask it. Before it did, the builder and the remap each wrote the floor as a literal
-/// <c>0x8000</c> (kb/Work PB107 review R1-6), and a change to one moved the roots without moving the re-weighting.
+/// and <c>ElementRemap</c> all ask it. A floor written as a literal
+/// <c>0x8000</c> in the builder and the remap would let a change to one move the roots without moving the re-weighting.
 /// </summary>
 public sealed class ImplicitSecondDriftTests
 {

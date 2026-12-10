@@ -5,10 +5,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB162 — the <c>--permissive</c> lane for the vendor spellings of a FORMAT-1 CALL. ISO §2023:14.9.4.2
+/// The <c>--permissive</c> lane for the vendor spellings of a FORMAT-1 CALL. ISO §2023:14.9.4.2
 /// Format 1 (<c>cite.py --check 14.9.4.2 "Format 1 (Program)"</c> → OK) prints <c>[BY REFERENCE] {identifier-2}</c>
 /// and <c>BY CONTENT {identifier-2}</c> and nothing else: no BY VALUE, no literal, no expression. Those belong to
-/// Format 2, which the AS phrase selects. Strict keeps PB130's ISO-correct narrowing (COBOL0899, an error);
+/// Format 2, which the AS phrase selects. Strict keeps the ISO-correct narrowing (COBOL0899, an error);
 /// <c>--permissive</c> reports the same code as a WARNING and binds the argument with the Format-2 semantics the
 /// spelling plainly intends — a literal or expression crosses as a detached BY CONTENT value, BY VALUE as the Value
 /// mode. GnuCOBOL accepts all of these on a CALL naming no prototype, and IBM / Micro Focus accept BY VALUE and a
@@ -103,7 +103,7 @@ public sealed class FormatOneVendorCallPermissiveTests
             stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
-    // kb/Work PB4012 (owner decision 2026-10-28: "Yes, permissive accepts"): OMITTED passed BY REFERENCE is the sixth
+    // Permissive accepts OMITTED passed BY REFERENCE is the sixth
     // vendor spelling. Expected values, derived: §2023:14.9.4.4 GR11 makes an omitted argument's formal OMITTED, so the
     // callee's §2023:8.8.4.8 omitted-argument condition `B IS OMITTED` is true for the first two calls and false for the
     // third, which passes W in both positions.
@@ -135,7 +135,7 @@ public sealed class FormatOneVendorCallPermissiveTests
        END PROGRAM PB4012S1.
        """;
 
-    /// <summary>Strict: both OMITTED spellings are the standard's COBOL0899 (kb/Work PB3996, unchanged).</summary>
+    /// <summary>Strict: both OMITTED spellings are the standard's COBOL0899.</summary>
     [Fact]
     public void OmittedByReference_IsRejectedUnderStrict()
     {
@@ -160,7 +160,7 @@ public sealed class FormatOneVendorCallPermissiveTests
     }
 
     /// <summary>An OMITTED that a BY CONTENT phrase carries over (§2023:14.9.4.4 GR5) has no vendor lane: GnuCOBOL refuses
-    /// it too (cobc 3.2, kb/Work PB3996), so <c>--permissive</c> keeps the error.</summary>
+    /// it too (cobc 3.2), so <c>--permissive</c> keeps the error.</summary>
     [Fact]
     public void OmittedAfterByContent_StaysRejectedUnderPermissive()
     {
@@ -179,7 +179,7 @@ public sealed class FormatOneVendorCallPermissiveTests
         Assert.Single(errors, e => e.Contains("COBOL0899") && e.Contains("OMITTED (after BY CONTENT)"));
     }
 
-    // kb/Work PB4503 (owner decision 2026-11-03: "permissive accepts it at 85 too"). COBOL-85 has one CALL format and no
+    // Permissive accepts it at 85 too. COBOL-85 has one CALL format and no
     // program-prototype CALL, and each of the six vendor spellings is a COBOL-2002 introduction: BY VALUE
     // (call-by-value-2002), OMITTED (omitted-arguments-2002) and a literal or expression argument
     // (call-literal-expression-argument-2002, ISO/IEC 1989:2002 Annex F.2 item 15). One CALL per spelling, so no
@@ -214,7 +214,7 @@ public sealed class FormatOneVendorCallPermissiveTests
         Assert.Equal(6, errors.Count);
     }
 
-    /// <summary>kb/Work PB4503 review R1-1: at 85 every argument is judged before anything resolves, so a CALL whose bind fails
+    /// <summary>At 85 every argument is judged before anything resolves, so a CALL whose bind fails
     /// on an undefined name (an earlier operand, or the target) and a CALL with several such spellings report each of them.</summary>
     [Fact]
     public void VendorSpellings_At85_AreReportedWhateverElseTheCallGetsWrong()
@@ -252,7 +252,7 @@ public sealed class FormatOneVendorCallPermissiveTests
         Assert.DoesNotContain(warnings, w => w.Contains("Format 2"));
     }
 
-    /// <summary>The binding under <c>--permissive</c> at 85 is the one 2002 gives the spelling (PB162's, unchanged): a literal
+    /// <summary>The binding under <c>--permissive</c> at 85 is the one 2002 gives the spelling: a literal
     /// crosses as a detached BY CONTENT value. Expected values, derived: the callee sees the literal's own characters and
     /// its MOVE into B never reaches the caller.</summary>
     [Fact]
@@ -288,9 +288,9 @@ public sealed class FormatOneVendorCallPermissiveTests
         Assert.Equal(new[] { "A=ABCD B=QRST", "W=ABCD" }, stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
-    // kb/Work PB4508. §2023:8.9 reserves NULL from COBOL-2002 only (reserved-words.json r85 false), so at 85 an undeclared NULL in a
+    // §2023:8.9 reserves NULL from COBOL-2002 only (reserved-words.json r85 false), so at 85 an undeclared NULL in a
     // CALL argument is a user word, identifier-2 (a Format 1 spelling) that names nothing: the §2023:8.4.2.1 undefined reference
-    // (COBOL1639) and nothing else. The up-front judgement of PB4503 used to read it as a literal-2 COBOL-85 lacks and draw a
+    // (COBOL1639) and nothing else. The up-front judgement does not read it as a literal-2 COBOL-85 lacks and draw a
     // second, COBOL0900, refusal for the bare and BY CONTENT spellings.
     private const string UndeclaredNull85 = """
        IDENTIFICATION DIVISION.

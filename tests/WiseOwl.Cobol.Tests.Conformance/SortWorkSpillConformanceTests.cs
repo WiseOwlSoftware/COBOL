@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A SORT AND A MERGE MANY TIMES THE SORT MEMORY LIMIT, END TO END (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK).
+/// ⛔ A SORT AND A MERGE MANY TIMES THE SORT MEMORY LIMIT, END TO END (docs/CONFORMANCE.md §3 D-SWK).
 /// The program releases 30,000 records from an INPUT PROCEDURE, SORTs them GIVING two files, and MERGEs the two back
 /// through an OUTPUT PROCEDURE that checks the order it receives; it runs as its own process under the floor limit
 /// (64 KiB — the records are about a hundred times that) with its own work directory, and again under the default

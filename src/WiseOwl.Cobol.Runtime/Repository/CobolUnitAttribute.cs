@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Repository;
 
 /// <summary>
-/// The identity of one published unit (docs/rearchitecture/DESIGN-external-repository.md §5.3, §6.2; kb/Work PB2100):
+/// The identity of one published unit (docs/rearchitecture/DESIGN-external-repository.md §5.3, §6.2):
 /// its kind, its user-defined word and its externalized name (ISO §2023:8.3.2.2, §2023:8.13), carried by the unit's host-entry
 /// class — a program, a function or a prototype — or by its public CLR type — a class or an interface. Every unit of a
 /// module carries one whether or not the module carries signatures (§2023:7.1), and the assembly's
@@ -74,11 +74,11 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     public string[]? Superclasses { get; set; }
 
     /// <summary>The externalized name of the superclass whose type the class's type derives from, when that is not the first of
-    /// <see cref="Superclasses"/>: the class carries every other class of its lineage as a copy (multiple inheritance, kb/Work
-    /// PB5580), so this says which type of its derivation renders each superclass's methods; absent otherwise.</summary>
+    /// <see cref="Superclasses"/>: the class carries every other class of its lineage as a copy (multiple inheritance),
+    ///so this says which type of its derivation renders each superclass's methods; absent otherwise.</summary>
     public string? EmittedBase { get; set; }
 
-    /// <summary>Some class of the class's compilation carries it as a copy of its definitions (multiple inheritance, kb/Work PB5580),
+    /// <summary>Some class of the class's compilation carries it as a copy of its definitions (multiple inheritance),
     /// so its module declares its class and factory interfaces and every reference to it that admits a subclass is typed by
     /// them.</summary>
     public bool Carried { get; set; }

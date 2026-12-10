@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>
 /// ⛔ THE CHECKABLE EC-EXTERNAL CONDITIONS, WRITTEN ONCE. An ACTIVATION raises them when the activated
 /// element's external descriptions do not conform (ISO §2023:14.8.4): a CALL through <c>CobolCallException</c>
-/// (§2023:14.9.4.4 GR3e), an INVOKE's method activation through <c>CobolFatalException</c> (§2023:14.9.23.4 GR7d; kb/Work
-/// PB1138). EC-EXTERNAL-IMP has no raise site: this implementation defines no implementor-specific external checks.
+/// (§2023:14.9.4.4 GR3e), an INVOKE's method activation through <c>CobolFatalException</c> (§2023:14.9.23.4 GR7d).
+/// EC-EXTERNAL-IMP has no raise site: this implementation defines no implementor-specific external checks.
 /// <para>Each name is paired with its <see cref="ExternalChecks"/> bit. Three readers ask this one table: the statement
 /// raise declarations (<c>StatementRaiseDeclarations.ActivationSiteNames</c>), the checking fold's activated-element half of
 /// §2023:14.8.4.1 (<c>CheckingFold.ExternalMaskAt</c>, which hand-listed the trio) and the emitter's activating-element

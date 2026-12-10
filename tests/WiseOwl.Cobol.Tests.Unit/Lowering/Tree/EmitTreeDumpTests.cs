@@ -107,7 +107,7 @@ public sealed class EmitTreeDumpTests
             EmitTreeDump.Hash(Wrap(b => b.Block(b.Do(b.Constant(Int, 1))), family: EmitFamily.Move)));
     }
 
-    /// <summary>R1-4: a lone surrogate is escaped, so two trees that differ only in one (a national literal of NX"D800" against NX"DBFF") have different texts and
+    /// <summary>A lone surrogate is escaped, so two trees that differ only in one (a national literal of NX"D800" against NX"DBFF") have different texts and
     /// different hashes; UTF-8 would otherwise turn both into U+FFFD. A paired surrogate is escaped too, one unit at a time.</summary>
     [Fact]
     public void ALoneSurrogate_IsEscaped_SoTwoTreesThatDifferOnlyInOneHashApart()

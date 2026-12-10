@@ -62,8 +62,7 @@ public sealed class GroupTextScreenDriftTests
         + "at the entry";
 
     /// <summary>
-    /// "File-name: root list" → the screens (pass type → why it is about the written source) a fused walk (<c>FusedRuleWalk.Run</c>,
-    /// kb/Work PB6816) of that file over the written tree alone may carry. The exemption is of those screens, not of the walk: a screen
+    /// "File-name: root list" → the screens (pass type → why it is about the written source) a fused walk (<c>FusedRuleWalk.Run</c>) of that file over the written tree alone may carry. The exemption is of those screens, not of the walk: a screen
     /// added to it (a folded expression-formation screen, the edition pass's parse-tree arm) fails the guard until it is named here.
     /// </summary>
     private static readonly Dictionary<string, Dictionary<string, string>> WrittenSourceOnlyFusedWalks = new(StringComparer.Ordinal)
@@ -78,7 +77,7 @@ public sealed class GroupTextScreenDriftTests
     };
 
     /// <summary>
-    /// ⛔ kb/Work PB4483, PB6816: a fused walk (<c>FusedRuleWalk.Run(edition, roots, screens)</c>) is a parse-tree screen too, so its root
+    /// ⛔ A fused walk (<c>FusedRuleWalk.Run(edition, roots, screens)</c>) is a parse-tree screen too, so its root
     /// list is every text of the group (<c>ctx.Texts</c>), unless the walk is named in <see cref="WrittenSourceOnlyFusedWalks"/>; a named
     /// walk carries only the screens named there (each item of a list in its screen argument, resolved to the pass type of its
     /// <c>var x = …Pass.For(</c> local), and each named walk must still exist.
@@ -142,7 +141,7 @@ public sealed class GroupTextScreenDriftTests
     private static readonly Regex FrontendScreen = new(@"\b(?:LiteralScreen\.Run|WordCharacterScreen\.RunOnTree)\((?<root>[^,)]*)", RegexOptions.Compiled);
 
     /// <summary>
-    /// ⛔ kb/Work PB4649: the frontend's token screens (<c>LiteralScreen</c>, <c>WordCharacterScreen</c>) are screens of the source text too.
+    /// ⛔ The frontend's token screens (<c>LiteralScreen</c>, <c>WordCharacterScreen</c>) are screens of the source text too.
     /// The binder driver ran them over the written tree alone, so a COBOL-2023 word-character removal under <c>--permissive</c> in the
     /// text of an expansion of a repository skeleton was printed when that expansion was placed in an assembly of its own (its own
     /// compilation walked the text as its written tree) and never when it was placed in the group's. A compiler call of one of them
@@ -173,7 +172,7 @@ public sealed class GroupTextScreenDriftTests
     private static readonly Regex TokenPositionedCursor = new(@"\.At\(\s*[\w.?]+\.Line\s*,\s*[\w.?]+\.Column\s*\)", RegexOptions.Compiled);
 
     /// <summary>
-    /// ⛔ kb/Work PB4649: a reporter positions a sink at a TOKEN by <c>ExpansionToken.CursorOf</c>, which carries the expansion's region, and
+    /// ⛔ A reporter positions a sink at a TOKEN by <c>ExpansionToken.CursorOf</c>, which carries the expansion's region, and
     /// never by the token's line and column alone (<c>sink.At(token.Line, token.Column)</c>): that form prints a repository text's
     /// position in a file it never was in, and the group can neither name the expansion nor withdraw the report.
     /// </summary>

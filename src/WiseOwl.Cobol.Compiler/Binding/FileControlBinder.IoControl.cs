@@ -31,18 +31,18 @@ public sealed partial class FileControlBinder
     /// (Format 1) and sort-merge-area (Format 3) formats are storage-economy permissions (GR1/GR4 — shared/reusable
     /// ALLOCATION plus open-mode constraints on the program, nothing a typed-native runtime must alias) — bound as
     /// conformant no-ops; MULTIPLE FILE TAPE is obsolete and parsed-and-ignored (grammar note) once
-    /// <see cref="ScreenMultipleFileClause"/> has resolved its file list (kb/Work PB4307, PB4945), and so is the
+    /// <see cref="ScreenMultipleFileClause"/> has resolved its file list, and so is the
     /// X3.23-1985 RERUN clause (deleted by ISO 2002, 0902-gated ≥2002 by the version-conformance pass, VCR Table 7 row 7.15):
     /// its integer-1 RECORDS form is the one form provided, recorded on the file by <see cref="ScreenRerunClauses"/> for the
-    /// connector to write (§1985:VII.2.12.4 GR2 d, kb/Work PB5198), after it has asked the clause's format and its five syntax
-    /// rules, after the whole paragraph because SR4 and SR5 compare its clauses (kb/Work PB4919, PB4945) —
+    /// connector to write (§1985:VII.2.12.4 GR2d), after it has asked the clause's format and its five syntax
+    /// rules, after the whole paragraph because SR4 and SR5 compare its clauses —
     /// both skip SAME's screens through a <c>continue</c> below by design. The APPLY COMMIT clause (§2023:12.4.6.3) is the one
-    /// other arm that is not a no-op here: <see cref="BindApplyCommitClause"/> (kb/Work PB3338).
+    /// other arm that is not a no-op here: <see cref="BindApplyCommitClause"/>.
     /// EVERY SAME format also records its MEMBERSHIP on its files
-    /// (<see cref="FileModel.SameClauses"/>, kb/Work PB1139), which the SORT and MERGE statements read for
+    /// (<see cref="FileModel.SameClauses"/>), which the SORT and MERGE statements read for
     /// §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11 (<c>SortMergePhraseBinder.ScreenSameClauses</c>). The clause's OWN syntax rules —
     /// the arity its format prints and §2023:12.4.6.4.3 SR2, SR3 and SR5-SR10 — are <see cref="ScreenSameOperands"/> and
-    /// <see cref="ScreenSameClauses"/> (kb/Work PB1087).</summary>
+    /// <see cref="ScreenSameClauses"/>.</summary>
     internal void BindIoControl(Core.ProgramUnitContext program)
     {
         var io = program.environmentDivision()?.inputOutputSection()?.ioControlParagraph();
@@ -68,7 +68,7 @@ public sealed partial class FileControlBinder
                 continue;
             }
             if (clause.sameClause() is not { } same) continue;
-            // ⛔ EVERY SAME FORMAT IS RECORDED ON ITS FILES (kb/Work PB1139): the clause's membership is what
+            // ⛔ EVERY SAME FORMAT IS RECORDED ON ITS FILES: the clause's membership is what
             // §2023:14.9.40.3 SR10 and §2023:14.9.24.3 SR11 ask the SORT and MERGE statements about — "No pair of file-names in
             // the same SORT statement may be specified in the same SAME SORT AREA or SAME SORT-MERGE AREA clause" —
             // and until then only the RECORD AREA format was modelled (as a peer list), so those rules had nothing to read.
@@ -97,11 +97,11 @@ public sealed partial class FileControlBinder
                     "ISO §2023:12.4.6.4.3 SR11: \"A file or record area that is subject to an APPLY COMMIT clause shall not be "
                     + "specified with another file or record area that is not subject to an APPLY COMMIT clause\"");
             }
-        // The record-area clauses' storage is linked with the FD's records, after composition (LinkRecordAreas, kb/Work PB5761).
+        // The record-area clauses' storage is linked with the FD's records, after composition (LinkRecordAreas).
     }
 
     /// <summary>The X3.23-1985 MULTIPLE FILE TAPE clause against its general format (§1985:VII.2.11.2; the clause prints
-    /// no syntax rules) and its file-name references (kb/Work PB4307, PB4945). Each file-name resolves to a file; the file
+    /// no syntax rules) and its file-name references. Each file-name resolves to a file; the file
     /// list, <c>{file-name [POSITION integer]} …</c>, is not optional, so <c>MULTIPLE FILE TAPE.</c> is refused like
     /// <c>MULTIPLE FILE TAPE CONTAINS.</c>, which the parser already refuses. The grammar keeps the list optional on
     /// purpose: a required list would send the bare clause to the I-O-CONTROL error production, whose COBOL1970 ("not
@@ -111,14 +111,14 @@ public sealed partial class FileControlBinder
     private void ScreenMultipleFileClause(Core.MultipleFileClauseContext multiple)
     {
         // Each file-name-1 is a reference to a file (§1985:VII.2.11.3 GR1 names the files "used in the object program"),
-        // so it resolves like every other file-name (kb/Work PB4945's sweep): `MULTIPLE FILE TAPE CONTAINS NOSUCH` compiled clean.
+        // so it resolves like every other file-name: `MULTIPLE FILE TAPE CONTAINS NOSUCH` is refused rather than compiled clean.
         var onReel = new List<FileModel>();
         foreach (var entry in multiple.multipleFileTapeEntry())
             if (entry.fileName() is { } name && ResolveIoControlFile(name, "the MULTIPLE FILE clause") is { } file
                 && !onReel.Contains(file))
                 onReel.Add(file);
         // ⛔ The clause is the source program's statement that these files share a reel (§1985:VII.2.11.3 GR1), and the
-        // statements that read it are fully supported elements: OPEN's SR2 and GR20 d, MERGE's SR6 (kb/Work PB5086). The
+        // statements that read it are fully supported elements: OPEN's SR2 and GR20 d, MERGE's SR6. The
         // hardware exemption (§1985:I.1.5.2.5.1) excuses the clause's FUNCTION (a reel on disk storage), not those rules.
         var reel = new MultipleFileReel(onReel);
         foreach (var file in onReel) file.MultipleFileReels.Add(reel);
@@ -137,7 +137,7 @@ public sealed partial class FileControlBinder
         string word = name.GetText();
         if (_host.Symbols.IdentifyFile(name, report: true) is { } file) return file;
         using var _ = Edition.At(name);
-        var hider = _host.Symbols.Declared.FileNameHiddenBy(word);   // §1985:X.1.3.8.2 GR3a (kb/Work PB5980)
+        var hider = _host.Symbols.Declared.FileNameHiddenBy(word);   // §1985:X.1.3.8.2 GR3a
         Edition.Error(DiagnosticCatalog.UndefinedReference,
             $"{clause} names '{word}', which is not defined as a file: "
             + (hider is null
@@ -150,10 +150,10 @@ public sealed partial class FileControlBinder
 
     /// <summary>"Sequentially organized" for RERUN SR1 and SR2 (§1985:VII.2.12.3). A sort-merge file has no organization at
     /// all: its file control entry admits only ASSIGN (§1985:XI.2.3.3 SR2), so <see cref="FileModel.IsSequential"/>'s
-    /// default of Sequential on an SD is not an organization the program chose (kb/Work PB5312).</summary>
+    /// default of Sequential on an SD is not an organization the program chose.</summary>
     private static bool IsSequentiallyOrganized(FileModel file) => file.IsSequential && !file.IsSortMerge;
 
-    /// <summary>⛔ THE RERUN CLAUSE'S ONE FUNCTION (§1985:VII.2.12.4 GR1 b, GR2 d; kb/Work PB5198): the integer-1 RECORDS form
+    /// <summary>⛔ THE RERUN CLAUSE'S ONE FUNCTION (§1985:VII.2.12.4 GR1 b, GR2 d): the integer-1 RECORDS form
     /// with implementor-name-1 in its ON phrase, recorded on file-name-2 for the connector to write the rerun information
     /// "whenever integer-1 records of file-name-2 have been processed". The one form of GR2's seven this processor provides
     /// (GR2: "The implementor must provide at least one"), for a file of any organization or access (GR2 d: "File-name-2 may
@@ -169,11 +169,11 @@ public sealed partial class FileControlBinder
     }
 
     /// <summary>The X3.23-1985 RERUN clauses of one I-O-CONTROL paragraph against the clause's general format
-    /// (§1985:VII.2.12.2) and its five syntax rules (§1985:VII.2.12.3; kb/Work PB4919, PB4945). The Relative and Indexed
+    /// (§1985:VII.2.12.2) and its five syntax rules (§1985:VII.2.12.3). The Relative and Indexed
     /// I-O modules print a subset of the format and point here (§1985:VIII.2.6.3 GR1, §1985:IX.2.8.3 GR1). Asked at every
     /// edition, as <see cref="ScreenMultipleFileClause"/> is: from 2002 the clause is also COBOL0902 (removed), and under
     /// <c>--permissive</c> it is accepted with a warning, so its rules still hold. The clause is provided only in its integer-1 RECORDS form (<see cref="RecordRerunRecords"/>; §1985:VII.2.12.4 GR2 asks for
-    /// "at least one" form): the other forms are accepted and write nothing (kb/Work PB5198).
+    /// "at least one" form): the other forms are accepted and write nothing.
     /// <list type="bullet">
     /// <item>The format: <c>OF file-name-2</c>, outside brackets, follows both the END OF REEL/UNIT and the RECORDS
     /// phrases, so <c>RERUN ON X EVERY 100 RECORDS.</c> is refused (COBOL6496); the grammar keeps the file optional on
@@ -278,10 +278,10 @@ public sealed partial class FileControlBinder
 
     /// <summary>The RERUN clauses' condition-name-1 operands that identified a switch condition-name (<see cref="ScreenRerunClauses"/>),
     /// whose COBOL-85 uniqueness against the data items of their spelling <see cref="ResolveRerunConditions"/> asks once the data
-    /// division is declared (kb/Work PB6497 review R1-1).</summary>
+    /// division is declared.</summary>
     private readonly List<Core.CobolWordContext> _rerunConditions = [];
 
-    /// <summary>⛔ A RERUN CLAUSE'S condition-name-1 IS A SWITCH CONDITION-NAME REFERENCE LIKE ANY OTHER (kb/Work PB6497 review R1-1):
+    /// <summary>⛔ A RERUN CLAUSE'S condition-name-1 IS A SWITCH CONDITION-NAME REFERENCE LIKE ANY OTHER:
     /// at COBOL-85 a data item of its spelling makes it nonunique (§1985:IV.4.2.2.1.1, §1985:IV.4.3.8.1 SRL2.1), refused by the one
     /// reporter <see cref="DataBinder.ReportSwitchConditionRivalry"/>. Asked at the end of <see cref="ResolveFiles"/>, since the
     /// I-O-CONTROL paragraph is screened before the working-storage, local-storage and linkage items are declared.</summary>
@@ -293,7 +293,7 @@ public sealed partial class FileControlBinder
                     _host.ReportSwitchConditionRivalry(condition.GetText(), rivals);
     }
 
-    /// <summary>The source element's APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338), or null when its I-O-CONTROL
+    /// <summary>The source element's APPLY COMMIT clause (ISO §2023:12.4.6.3), or null when its I-O-CONTROL
     /// paragraph writes none. The code generator registers it at the runtime element's activation (§2023:12.4.6.3.4 GR5).</summary>
     public ApplyCommitModel? ApplyCommit { get; private set; }
 
@@ -310,15 +310,15 @@ public sealed partial class FileControlBinder
     /// data division is bound.
     /// <para>The operand list repeats an all-optional pair, so the symbol table is the only discriminator: a BARE word
     /// naming a file of THIS element's FILE-CONTROL paragraph is file-name-1 (SR1; §2023:8.4.2.2.2 gives a file-name no
-    /// qualified format, kb/Work PB2040), anything else is identifier-1. A file of a CONTAINING element — a GLOBAL one,
+    /// qualified format), anything else is identifier-1. A file of a CONTAINING element — a GLOBAL one,
     /// which SR1 and SR11 both keep out of a contained element's clause, or one with no GLOBAL clause, which SR1 keeps
     /// out — is therefore screened by <see cref="ResolveApplyCommit"/>, which decides by the element that declares what the word names,
-    /// and is refused under its own rule (<see cref="ScreenEnclosingFileOperand"/>, kb/Work PB3557).</para>
+    /// and is refused under its own rule (<see cref="ScreenEnclosingFileOperand"/>).</para>
     /// <para>A file of any organization on a mass storage device but a sort-merge or report file is accepted (§2023:9.1.18.2:
     /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be
     /// specified"</i>): the keyed organizations keep the transaction in their store (DESIGN-runtime-library.md 2.2.1.10)
     /// and the sequential ones — record sequential, line sequential and the print stream — in the transaction journal
-    /// (2.2.2, kb/Work PB3340).</para></summary>
+    /// (2.2.2).</para></summary>
     private void BindApplyCommitClause(Core.ApplyCommitClauseContext apply)
     {
         var clause = ApplyCommit ??= new ApplyCommitModel { At = Edition.Cursor };
@@ -411,7 +411,7 @@ public sealed partial class FileControlBinder
         // SR9 — "the file status data items and data-items specified in the linage or record clauses of those file
         // descriptions are automatically subject to the APPLY COMMIT clause … and they shall only be specified in the
         // linkage, working-storage or local-storage sections, or in the case of the record clause also in the file section".
-        // Over every file the clause names, sequential and keyed alike (§2023:9.1.18.2; kb/Work PB3340).
+        // Over every file the clause names, sequential and keyed alike (§2023:9.1.18.2).
         foreach (var file in clause.Files)
         {
             using var _ = Edition.At(clause.At);
@@ -444,24 +444,23 @@ public sealed partial class FileControlBinder
         + "specified in the APPLY COMMIT clause of the same source element.";
 
     /// <summary>⛔ AN OPERAND OF THE CLAUSE THAT NAMES A FILE OR RECORD AREA OF A CONTAINING ELEMENT IS SR1's OR SR11's
-    /// VIOLATION, never an undefined data-name nor an SR3 item (kb/Work PB3557). <see cref="BindApplyCommitClause"/> takes
+    /// VIOLATION, never an undefined data-name nor an SR3 item. <see cref="BindApplyCommitClause"/> takes
     /// a bare word for file-name-1 only when this element's own FILE-CONTROL paragraph selects it; every other word is
-    /// identifier-1. A container's GLOBAL file used to draw COBOL1639 "no declaration in this source element gives the
-    /// name" — false: it is visible here (§2023:13.18.27.4 GR1) — and the clause's own rule went unreported.
-    /// <para>⛔ THE OPERAND IS DECIDED BY THE ELEMENT THAT DECLARES WHAT IT NAMES, never by whether a name table holds it
-    /// (review R2-1): a container's GLOBAL record is inherited into this unit's data-name index with its depth
-    /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" no longer means "declared here". The one
+    /// identifier-1. A container's GLOBAL file is not told COBOL1639 "no declaration in this source element gives the
+    /// name" — false: it is visible here (§2023:13.18.27.4 GR1) — and the clause's own rule is reported.
+    /// <para>⛔ THE OPERAND IS DECIDED BY THE ELEMENT THAT DECLARES WHAT IT NAMES, never by whether a name table holds it:
+    /// a container's GLOBAL record is inherited into this unit's data-name index with its depth
+    /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" does not mean "declared here". The one
     /// data-name lookup (<c>SymbolTable.IdentifyDataName</c>, qualification first, then the nearest declaring element) and the
     /// depths of the other declarations the word can name are set side by side, and the NEAREST is the referenced item
     /// (§2023:8.4.6.2.1 GR3a): "If the name is declared in source element B, the item in source element B is the referenced
     /// item"; b): otherwise the nearest containing element's):</para>
     /// <list type="bullet">
     /// <item>A data item this element declares, or another kind of name (a constant, an alphabet, an index, a
-    /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>,
-    /// kb/Work PB4219): identifier-1 as written.</item>
+    /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>):
+    /// identifier-1 as written.</item>
     /// <item>A report entry nearer than any data item or file of the spelling (this element's own, against a container's
-    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>; review R2-2, the
-    /// kb/Work PB4196 order on this arm).</item>
+    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>).</item>
     /// <item>A container's GLOBAL file, bare and no farther than any data item of the spelling: SR11 — <i>"Where a file or
     /// record area is declared with the GLOBAL clause, it may only be specified in the APPLY COMMIT clause of the same
     /// source element"</i>; the file is outside this element's FILE-CONTROL paragraph too, so SR1 is broken with it, in
@@ -483,8 +482,8 @@ public sealed partial class FileControlBinder
         DeclarationFact? global = quals.Count == 0 ? _host.Symbols.Declared.InheritedFile(name) : null;
         int fileDepth = global?.Depth ?? int.MaxValue;
         // A constant-, index- or condition-name no farther than the GLOBAL file is the referenced item (§2023:8.4.6.2.1 GR3), and
-        // the operand resolves as written to its own refusal; a farther one does not hide the file (kb/Work PB4219: a
-        // container's GLOBAL table's INDEXED BY RELF used to beat a nearer container's GLOBAL file RELF).
+        // the operand resolves as written to its own refusal; a farther one does not hide the file (a
+        // container's GLOBAL table's INDEXED BY RELF must not beat a nearer container's GLOBAL file RELF).
         if (_host.Symbols.Declared.OtherThanData(name, quals, Model.Scope.Program) is { } declared
             && declared.Kind != DeclarationKind.FileName && declared.Depth <= fileDepth) return false;
         string written = operand.Written;
@@ -492,7 +491,7 @@ public sealed partial class FileControlBinder
         if (_host.Symbols.Declared.ReportEntriesNamed(name, quals) is [var entry, ..] && entry.Depth < fileDepth
             && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) <= entry.Depth))
             // At COBOL-85 a sum counter is a data-name, not refused (it returns false with its counter), and the operand then
-            // resolves as written (kb/Work PB5361).
+            // resolves as written.
             return _host.ReportSection.ReportItemOperandRefused(dataItems, $"APPLY COMMIT identifier-1 '{written}'", operand, out _);
         if (global is not null && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) < fileDepth))
         {
@@ -549,13 +548,13 @@ public sealed partial class FileControlBinder
     private void ApplyCommitRule(string what, string rule, string quoted) =>
         Edition.Error(DiagnosticCatalog.ApplyCommitClauseRule, $"APPLY COMMIT: {what} — ISO §2023:12.4.6.3.3 {rule}: \"{quoted}\"");
 
-    /// <summary>⛔ THE ONE REPORT FOR THE APPLY COMMIT ANTECEDENT FAMILY (kb/Work PB666) — the syntax rules of CLAIMED
+    /// <summary>⛔ THE ONE REPORT FOR THE APPLY COMMIT ANTECEDENT FAMILY — the syntax rules of CLAIMED
     /// clauses and statements whose antecedent is "a file subject to an APPLY COMMIT clause": §2023:12.4.5.9.3 SR1 (the
     /// LOCK MODE clause), §2023:12.4.6.4.3 SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 (OPEN's
     /// sharing phrase), §2023:14.9.30.3 SR5 / §2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases) and §2023:14.9.47.3 SR2
     /// (UNLOCK). Each caller passes its own rule quoted with its citation; the fact is
     /// <see cref="FileModel.SubjectToApplyCommit"/>, recorded off this paragraph.
-    /// <para>Each rule is enforced here in its own right (COBOL2974): since kb/Work PB3338 the APPLY COMMIT clause is
+    /// <para>Each rule is enforced here in its own right (COBOL2974): since the APPLY COMMIT clause is
     /// accepted for the keyed organizations, so every one of these forbidden shapes is a program a user can write.
     /// (§2023:12.4.6.4.4 GR3, the family's seventh member, is a general rule about an ACTIVE clause's sharing at run time,
     /// not a syntax rule.)</para></summary>
@@ -584,7 +583,7 @@ public sealed partial class FileControlBinder
     /// member left makes the area UNAVAILABLE — carries no obligation a conforming program can observe:
     /// the standard defines nothing about referencing an unavailable record area (and Annex A.2 item 5
     /// makes the unsuccessful case outright undefined), so WiseOwl COBOL's determination is that the storage
-    /// KEEPS ITS LAST CONTENT, documented at docs/CONFORMANCE.md §7, A.1 item 24 (kb/Work PB235).</para></summary>
+    /// KEEPS ITS LAST CONTENT, documented at docs/CONFORMANCE.md §7, A.1 item 24.</para></summary>
     private static void LinkSameRecordArea(SameClause clause)
     {
         DataItem? anchor = null;
@@ -592,13 +591,13 @@ public sealed partial class FileControlBinder
         {
             if (f.Records.Count == 0) continue;
             // The area's CHARACTER half is linked here; an out-of-line record (RecordLayout.IsOutOfLineRecord —
-            // D-FRA, kb/Work PB981) has no window over it and reaches the shared area through
+            // D-FRA) has no window over it and reaches the shared area through
             // FileModel.OutOfLineRecords, which is why every sharing file knows its peers
             // (FileModel.SameRecordAreaPeers, derived from the clause just recorded).
             if (f.CharacterAnchor is not { } fAnchor) continue;
             if (anchor is null) { anchor = fAnchor; continue; }
             // §2023:12.4.6.4.4 GR2: "equivalent to an implicit redefinition of the area with records aligned on the
-            // leftmost byte position" — implicit, like the FD's own records (kb/Work PB836).
+            // leftmost byte position" — implicit, like the FD's own records.
             if (!ReferenceEquals(fAnchor, anchor) && fAnchor.RedefinesTarget is null)
                 fAnchor.SetRedefinition(anchor, RedefinitionKind.SameRecordArea);
         }
@@ -609,7 +608,7 @@ public sealed partial class FileControlBinder
     /// contains (SR8) is silent about a clause whose own name resolution already failed.</summary>
     private readonly record struct SameSite(Core.SameClauseContext Ctx, SameClause Clause, bool Complete);
 
-    /// <summary>⛔ THE OPERAND RULES OF ONE SAME CLAUSE (kb/Work PB1087), returning the files its operands resolve
+    /// <summary>⛔ THE OPERAND RULES OF ONE SAME CLAUSE, returning the files its operands resolve
     /// to and whether all of them did.
     /// <para>The format prints <c>file-name-1 { file-name-2 } …</c> in all three formats (§2023:12.4.6.4.2), the braces
     /// REQUIRING a file-name-2, and §2023:12.4.6.4.4 GR1/GR2 define the clause over "two or more files referenced by
@@ -682,7 +681,7 @@ public sealed partial class FileControlBinder
     /// (§2023:12.4.6.4.3 SR5, SR6, SR7 — one rule shape, three rows) and the rule's own words. Both axes are switched
     /// BY AN UNREACHABLE-THROW arm only, so a new <see cref="SameFileKind"/> or <see cref="SameClauseKind"/> member
     /// fails loudly on its first SAME clause instead of falling into a silently unlimited cell.
-    /// <para>The EDITION is the third axis (kb/Work PB5250): below 2002 only the report-file row differs. §1985:XIII.2.4.3 SR2
+    /// <para>The EDITION is the third axis: below 2002 only the report-file row differs. §1985:XIII.2.4.3 SR2
     /// lets a report file appear "in a SAME clause for which the RECORD phrase is not specified" — SAME AREA
     /// (§1985:VII.2.13.3 SR3a limits it to one) and SAME SORT / SORT-MERGE AREA (§1985:XI.2.5.3 SR5b limits only a sort or merge
     /// file, so a report file is named in as many as the program writes) — where §2002:12.3.6.2 SR5 and §2023:12.4.6.4.3 SR5 bar it
@@ -784,8 +783,7 @@ public sealed partial class FileControlBinder
         _ => throw new System.Diagnostics.UnreachableException(),
     };
 
-    /// <summary>⛔ THE CROSS-CLAUSE RULES OF THE SAME CLAUSES OF ONE I-O-CONTROL PARAGRAPH (kb/Work PB1087;
-    /// §2023:12.4.6.4.3 SR5-SR10), over the membership every clause recorded: the per-file occurrence limits
+    /// <summary>⛔ THE CROSS-CLAUSE RULES OF THE SAME CLAUSES OF ONE I-O-CONTROL PARAGRAPH (§2023:12.4.6.4.3 SR5-SR10), over the membership every clause recorded: the per-file occurrence limits
     /// (<see cref="SameOccurrenceRule"/> — SR5, SR6, SR7), SR8 (a sort-merge-area clause names a sort or merge
     /// file), SR9 (a file-area clause that shares a file with a record-area clause is wholly inside it) and SR10 (a
     /// file-area clause is wholly inside every sort-merge-area clause that names one of its non-sort files). Both
@@ -809,7 +807,7 @@ public sealed partial class FileControlBinder
                     + $" ({cite}: {text})");
             }
 
-        // §2023:13.18.27.3 SR2 (kb/Work PB1242): the GLOBAL clause is written on neither the file description entry nor a
+        // §2023:13.18.27.3 SR2: the GLOBAL clause is written on neither the file description entry nor a
         // record description entry of any file the record-area clause shares.
         foreach (var site in sites.Where(s => s.Clause.Kind == SameClauseKind.RecordArea))
             foreach (var f in site.Clause.Members)
@@ -856,7 +854,7 @@ public sealed partial class FileControlBinder
 
         // SR10 asks the file-area format only. §1985:XI.2.5.3 SR5c says "that SAME clause" and could be read to take in
         // SAME RECORD AREA, but the validated NIST program ST135A writes a record-area clause that shares USELESS-FILE
-        // with a SAME SORT clause and omits DEADWEIGHT-FILE, so that reading is not the standard's (kb/Work PB5250).
+        // with a SAME SORT clause and omits DEADWEIGHT-FILE, so that reading is not the standard's.
         foreach (var area in sites.Where(s => s.Clause.Kind == SameClauseKind.Area))
         {
             var reported = new HashSet<SameSite>();

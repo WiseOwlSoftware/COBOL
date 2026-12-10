@@ -39,12 +39,12 @@ public static class CobolTiming
     [GeneratedCodeCallable]
     public static bool ContinueAfter(double seconds, bool checkLessThanZero)
     {
-        // ⛔ NO EC-DATA-NOT-FINITE SCREEN HERE (kb/Work PB2841, which corrects PB138's). §2023:14.6.13.2 GR3 raises
+        // ⛔ NO EC-DATA-NOT-FINITE SCREEN HERE. §2023:14.6.13.2 GR3 raises
         // EC-DATA-NOT-FINITE for a STANDARD floating-point SENDING OPERAND only, and that raise is made where such an
         // operand is READ (CobolFloat.Sending, wrapped by the emitter), so a NaN or an infinity that reaches this
         // method came from a NON-standard usage (FLOAT-LONG, COMP-2) or from a standard one with its checking off:
         // the standard names no condition for it, and every value takes the rule GR1 gives a value of its kind
-        // (PB2647's determination: an infinity is a number in ISO/IEC 60559, a NaN is not):
+        // (determination: an infinity is a number in ISO/IEC 60559, a NaN is not):
         //   -Infinity  a value less than zero → GR1 a-c (the sign test below, the saturating reader gives long.MinValue);
         //   +Infinity  a number greater than the maximum meaningful value → the maximum (MaxSeconds), like 1E30;
         //   NaN        no number, so no seconds: CobolNum.PositionOf reads it as 0 (the disposition CobolFloat.ToScaled
@@ -74,7 +74,7 @@ public static class CobolTiming
     [GeneratedCodeCallable]
     public static bool ContinueAfter(CobolDec seconds, bool checkLessThanZero) => Continue(Interval(seconds), checkLessThanZero);
 
-    // ⛔ THE INTERVAL RULE, SPLIT FROM THE SUSPENSION SO ITS OTHER READER SHARES IT (kb/Work PB4744; DESIGN-message-control.md section 0 Q5, section 5.4.4). CONTINUE AFTER
+    // ⛔ THE INTERVAL RULE, SPLIT FROM THE SUSPENSION SO ITS OTHER READER SHARES IT (DESIGN-message-control.md section 0 Q5, section 5.4.4). CONTINUE AFTER
     // arithmetic-expression-1 SECONDS of a RECEIVE evaluates its interval by this rule and not by a second copy: GR1's sign test, its truncation to whole seconds
     // and its replacement of a value above the maximum meaningful value. An interval is -1 for a value below zero (GR1 a-c), else 0 to MaxSeconds. The
     // non-finite dispositions of ContinueAfter(double, bool) are the rule's too.

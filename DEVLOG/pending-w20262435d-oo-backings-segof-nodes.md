@@ -12,8 +12,8 @@ change only (`_redef_WS_ARG` prints as a block-bodied getter), and the oracle pr
 names were re-sited by `record_verdicts` batches (1985, 2002, 2023); GAP unchanged (1985 0, 2002 2558, 2023 0).
 
 **PB6907 item 2.** The tree gains `ValuePlace` (the temporary that holds a value, `EmitBuilder.ValueAt`): the C# printer prints the value, the IL
-printer spills it to a local of its own and takes that local's address. Rule B13 restricts it to a read-only address (planted defects B13, B13b
-CS1510, B13c CS0131). `DispatchEmitter.SegmentOf` reads `__SegOf[pc]` through `ReadOnlySpan<byte>.get_Item` (a new base-library member, `ref
+printer spills it to a local of its own and takes that local's address. Rule B14 restricts it to a read-only address (planted defects B14, B14b
+CS1510, B14c CS0131). `DispatchEmitter.SegmentOf` reads `__SegOf[pc]` through `ReadOnlySpan<byte>.get_Item` (a new base-library member, `ref
 readonly`), so an independent segment's two dispatch statements are nodes and the `SegmentEnter`/`SegmentLastUsed` text doors are gone.
 `RuntimeRefsDriftTests` now recognises a `ref readonly` return by its `modreq(InAttribute)`, which reflection does not report as `IsIn`. Item 1 (an
 OO method's local-function dispatcher) remains open.

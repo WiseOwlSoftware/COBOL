@@ -3,21 +3,20 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE ISO §2023:8.4.2.2 CANDIDATE SET OF A QUALIFIABLE NAME REFERENCE — AND IT HAS NO INDEXER (kb/Work PB978;
-/// generalized over the name class by kb/Work PB919). §2023:8.4.2.2.1 makes the number of survivors the whole answer
+/// <summary>⛔ THE ISO §2023:8.4.2.2 CANDIDATE SET OF A QUALIFIABLE NAME REFERENCE — AND IT HAS NO INDEXER (generalized over the name class). §2023:8.4.2.2.1 makes the number of survivors the whole answer
 /// ("uniqueness shall be established through qualification for each user-defined name explicitly referenced";
 /// §2023:8.4.2.2.3 SR1 — "uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity
 /// of reference"): one survivor resolves, and zero or several is a resolution failure. Every DATA DIVISION resolver
 /// that returned a <c>List&lt;DataItem&gt;</c> invited its caller to read <c>[0]</c>, and three did — the report
 /// binder's CONTROL / SOURCE / SUM lookup, the OCCURS DEPENDING ON fallback and the file-control key and ASSIGN
 /// USING operands — so an ambiguous reference compiled clean and ran on whichever item was declared first. This type
-/// is the fix the way <see cref="ReferenceResolver.ProbeResult"/> was PB221's: the set can be COUNTED and NARROWED,
+/// is the cure, as <see cref="ReferenceResolver.ProbeResult"/> is: the set can be COUNTED and NARROWED,
 /// and its one member read only when there is exactly one (<see cref="Single"/>). The first-declared member is
 /// reachable only through <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, the ONE ambiguity verdict, which
 /// grants it solely under <c>--permissive</c> (the procedure division's disposition, kb/Work R33).
 /// <para>⛔ ONE TYPE FOR EVERY NAME CLASS SR1 COVERS, NOT ONE PER CLASS. SR1 is written about "each non unique
 /// user-defined name", so the data-name (<see cref="DataItem"/>) and index-name (<see cref="IndexDeclaration"/>)
-/// sets are the same type over different members and meet the same verdict — kb/Work PB919 measured the cost of
+/// sets are the same type over different members and meet the same verdict measured the cost of
 /// the alternative: index-names had no candidate set at all, and two tables' <c>INDEXED BY IX</c> silently shared
 /// one cell.</para></summary>
 public readonly struct NameCandidates<T> where T : class
@@ -32,7 +31,7 @@ public readonly struct NameCandidates<T> where T : class
     /// <summary>The survivors, the REPORT SECTION entries and the condition-names beside them, and <paramref name="dataItems"/> ordinary
     /// DATA ITEMS of the same spelling that a set of ANOTHER name class counts: the report groups of a GENERATE, USE BEFORE REPORTING or
     /// UPON operand, whose homonym data item is one more declaration of the name and no member of the set
-    /// (<see cref="DataItemCount"/>; kb/Work PB6302).</summary>
+    /// (<see cref="DataItemCount"/>).</summary>
     private NameCandidates(List<T>? items, int reportEntries, int conditionNames, int dataItems)
     {
         _items = items;
@@ -43,7 +42,7 @@ public readonly struct NameCandidates<T> where T : class
 
     /// <summary>The survivors plus <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling in the same source
     /// element: names §2023:8.4.2.2.3 SR1 counts with the ordinary ones, which <see cref="Count"/> counts and no member stands for
-    /// (<see cref="ReportEntryCount"/>; kb/Work PB5775).</summary>
+    /// (<see cref="ReportEntryCount"/>).</summary>
     internal NameCandidates(List<T> items, int reportEntries)
     {
         _items = items;
@@ -52,7 +51,7 @@ public readonly struct NameCandidates<T> where T : class
 
     /// <summary>The survivors, the REPORT SECTION entries beside them, and <paramref name="conditionNames"/> condition-names of the
     /// same spelling the qualifiers reach in the same source element where the edition puts condition-names in the data-names' disjoint
-    /// set (§1985:IV.4.2.2.1.1's fourth set; kb/Work PB5972): names SRL2.1 counts with the data items, which no member stands for
+    /// set (§1985:IV.4.2.2.1.1's fourth set): names SRL2.1 counts with the data items, which no member stands for
     /// (<see cref="ConditionNameCount"/>).</summary>
     internal NameCandidates(List<T> items, int reportEntries, int conditionNames)
     {
@@ -80,11 +79,11 @@ public readonly struct NameCandidates<T> where T : class
 
     /// <summary>These survivors with <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling counted beside them, in
     /// place of any the set carried: the ordinary data items a sum counter shares its spelling with, and the counters themselves
-    /// (<c>CounterResolver.SumCounterFamilyFor</c>; kb/Work PB3232, PB6302).</summary>
+    /// (<c>CounterResolver.SumCounterFamilyFor</c>).</summary>
     internal NameCandidates<T> WithReportEntries(int reportEntries) => new(_items, reportEntries, _conditionNames, _dataItems);
 
     /// <summary>These survivors with <paramref name="dataItems"/> ordinary data items of the same spelling counted beside them: the
-    /// homonyms of a report group (<c>ReportGroupResolution.Resolve</c>; kb/Work PB5775, PB6302).</summary>
+    /// homonyms of a report group (<c>ReportGroupResolution.Resolve</c>).</summary>
     internal NameCandidates<T> WithDataItems(int dataItems) => new(_items, _reportEntries, _conditionNames, dataItems);
 
     /// <summary>The declaration the reference identifies — non-null only when exactly one survives.</summary>
@@ -130,7 +129,7 @@ public readonly struct NameCandidates<T> where T : class
         more.Count == 0 ? this : new([.. _items ?? [], .. more], _reportEntries, _conditionNames, _dataItems);
 
     /// <summary>The survivors followed by another set's — one count over declarations of different origin that the
-    /// same reference can name (the record-key-names of several files, kb/Work PB1099 review R1-2).</summary>
+    /// same reference can name (the record-key-names of several files).</summary>
     internal NameCandidates<T> Plus(NameCandidates<T> other) =>
         other.Count == 0 ? this : Count == 0 ? other : new([.. _items ?? [], .. other._items ?? []], _reportEntries + other._reportEntries,
             _conditionNames + other._conditionNames, _dataItems + other._dataItems);

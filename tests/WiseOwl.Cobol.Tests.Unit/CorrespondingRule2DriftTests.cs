@@ -150,9 +150,9 @@ public sealed class CorrespondingRule2DriftTests
     /// <c>MoveTable16.Validity</c>, over a BOUND operand, which the written MOVE, INITIALIZE and the INVOKE screen
     /// reach, and <c>MoveTable16.DataItemRefusal</c>, over two data items, which §2023:14.7.6 GR2 reaches (a
     /// CORRESPONDING pair has no bound operand until after the pairing decision). Fixing one and not the other is
-    /// exactly the defect kb/Work PB391 landed against, so for every modeled sender x receiver the two entries
-    /// must return the SAME reason. They can only do that by running one chain (kb/Work PB878 made the per-rule
-    /// readers private, so no caller can compose a different one).</summary>
+    /// exactly the drift to guard against, so for every modeled sender x receiver the two entries
+    /// must return the SAME reason. They can only do that by running one chain (the per-rule
+    /// readers are private, so no caller can compose a different one).</summary>
     [Theory]
     [MemberData(nameof(Positions))]
     public void TheBoundAndItemKeyedShapeEntriesAnswerTogether(string sender)
@@ -167,7 +167,7 @@ public sealed class CorrespondingRule2DriftTests
         }
     }
 
-    /// <summary>The five cells kb/Work PB391 MEASURED wrong, as the table's own verdicts. The matrix above
+    /// <summary>The five cells a private copy answers wrongly, as the table's own verdicts. The matrix above
     /// proves the two askers agree; this proves they agree on the RIGHT answer, so a drift in
     /// <see cref="MoveTable16"/> itself cannot make both wrong together and still pass.</summary>
     [Theory]
@@ -206,9 +206,9 @@ public sealed class CorrespondingRule2DriftTests
 
     /// <summary>⛔ THE TRAP. §2023:14.7.6 GR4 — <i>"Neither data item ... is of class index, message-tag, object, or
     /// pointer"</i> — is the ONLY thing that keeps a pointer namesake pair out of the correspondence set: Table 16
-    /// has no pointer row or column and <see cref="MoveValidity.Table16Refusal"/> therefore ADMITS the pair. Before
-    /// kb/Work PB391 the exclusion was an ACCIDENT of the private copy's <c>_ =&gt; false</c> default, and
-    /// deleting that copy without adding rule 4 would have made <c>MOVE CORRESPONDING</c> copy pointers
+    /// has no pointer row or column and <see cref="MoveValidity.Table16Refusal"/> therefore ADMITS the pair. A
+    /// private copy's <c>_ =&gt; false</c> default would make the exclusion an ACCIDENT, and
+    /// deleting that copy without rule 4 would make <c>MOVE CORRESPONDING</c> copy pointers
     /// silently. Both halves are asserted so neither can be dropped as redundant.</summary>
     [Fact]
     public void CorrespondingRule4ClassExclusionIsTheOnlyThingRefusingAPointerPair()

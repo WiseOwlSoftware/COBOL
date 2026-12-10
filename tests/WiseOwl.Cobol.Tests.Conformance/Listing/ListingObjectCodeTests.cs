@@ -134,7 +134,7 @@ public sealed class ListingObjectCodeTests : IDisposable
         Assert.Equal(points.Count(p => p.File == source), map.Ranges.Count(r => listing.Lines[r.Line - 1].File == 1));
     }
 
-    /// <summary>An EVALUATE's second WHEN is tested after the first WHEN's statements (kb/Work PB5925 review R1-1): that test is the
+    /// <summary>An EVALUATE's second WHEN is tested after the first WHEN's statements: that test is the
     /// EVALUATE's code, a range of its own at its line between the two nested MOVEs, never part of the first MOVE's range. The third WHEN
     /// (OTHER) tests nothing, so the EVALUATE has two ranges.</summary>
     [Fact]
@@ -167,7 +167,7 @@ public sealed class ListingObjectCodeTests : IDisposable
     }
 
     /// <summary>A statement whose code begins with storing its flag (an ADD ON SIZE ERROR's size-error flag, a CALL ON EXCEPTION's
-    /// exception flag; kb/Work PB5925 review R2-1) owns that store: the range of the statement before it ends where the statement's first
+    /// exception flag) owns that store: the range of the statement before it ends where the statement's first
     /// range begins, and holds no store to a local (a MOVE to a data item and a DISPLAY of a literal store to none). The ADD follows an
     /// EVALUATE's last WHEN; the CALL follows a STRING whose ON OVERFLOW holds a DISPLAY.</summary>
     [Fact]

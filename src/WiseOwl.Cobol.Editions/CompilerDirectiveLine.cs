@@ -12,16 +12,16 @@ namespace WiseOwl.Cobol.Editions;
 /// "optionally followed by the COBOL character space … The compiler directive indicator shall be treated as
 /// though it were followed by a space if no space is specified after the indicator"; SR3/SR4, a directive "may be
 /// followed only by space characters and an optional inline comment". That is one fact about every directive
-/// line, and before PB794 it was written SEVEN times — <c>ConditionalCompilationProcessor.SplitDirective</c> plus
+/// line, and it is written ONCE, not as <c>ConditionalCompilationProcessor.SplitDirective</c> plus
 /// a hand-rolled <c>trimmed[2..].TrimStart()</c> in each of the PROPAGATE, LEAP-SECOND, REF-MOD-ZERO-LENGTH,
-/// COBOL-WORDS, TURN and FLAG stages, and an end-anchored regex in the reference-format normalizer. Six of the
-/// seven copies knew nothing about the inline comment, so <c>&gt;&gt;PROPAGATE ON *> on</c> was REJECTED and
-/// <c>&gt;&gt;SOURCE FORMAT FIXED *> switch</c> was not recognized at all — the following segment was then read
-/// in the wrong reference format and the error surfaced on a line the user had not written wrong.</para>
+/// COBOL-WORDS, TURN and FLAG stages, and an end-anchored regex in the reference-format normalizer.
+/// A copy that knows nothing about the inline comment would REJECT <c>&gt;&gt;PROPAGATE ON *> on</c> and not recognize
+/// <c>&gt;&gt;SOURCE FORMAT FIXED *> switch</c> at all — the following segment would be read in the wrong reference
+/// format and the error would surface on a line the user had not written wrong.</para>
 ///
 /// <para>⛔ A trailing PERIOD is not tolerated. SR3/SR4 admit space characters and an inline comment after the
-/// directive and nothing else; the reference-format regex used to allow <c>&gt;&gt;SOURCE FORMAT FREE.</c> while
-/// every operand-checking stage already rejected the same spelling on its own directive. One rule, one place:
+/// directive and nothing else; the reference-format regex does not allow <c>&gt;&gt;SOURCE FORMAT FREE.</c>, which
+/// every operand-checking stage rejects on its own directive. One rule, one place:
 /// the period reaches <see cref="CompilerDirectiveCatalog.CheckOperand"/> as part of the operand and is
 /// diagnosed there.</para>
 /// </summary>
@@ -63,7 +63,7 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
 
         string word = CobolKeywords.Spelling(s[wordStart..i].ToString());   // a keyword: the basic letters alone
         // §2023:7.3.3 SR3/SR4: the directive may be followed by an inline comment. The scan that finds it honours
-        // character-strings, so the *> inside >>DISPLAY "a *> b" is data (CobolSourceText, kb/Work PB2621).
+        // character-strings, so the *> inside >>DISPLAY "a *> b" is data (CobolSourceText).
         var rest = s[i..];
         string operand = SeparatorsAsSpaces(rest[..CobolSourceText.InlineCommentAt(rest)].ToString().TrimSpaces()).TrimSpaces();
         directive = new CompilerDirectiveLine(word, operand);
@@ -79,8 +79,7 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
         && (s.Length == word.Length || CobolSpace.IsSeparator(s[word.Length]));
 
     /// <summary>The index in <paramref name="line"/> where its compiler-directive indicator stands — after the spaces
-    /// that alone may precede it (§2023:7.3.3 SR2) — the column a diagnostic about the directive line names (kb/Work
-    /// PB1801).</summary>
+    /// that alone may precede it (§2023:7.3.3 SR2) — the column a diagnostic about the directive line names.</summary>
     public static int IndicatorIndex(ReadOnlySpan<char> line)
     {
         int i = 0;
@@ -89,8 +88,8 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
     }
 
     /// <summary>
-    /// Read the separator comma and semicolon of an operand as the separator space they stand for (kb/Work PB1373,
-    /// PB2003). ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon, immediately followed by a space, are separators
+    /// Read the separator comma and semicolon of an operand as the separator space they stand for.
+    /// ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon, immediately followed by a space, are separators
     /// that may be used anywhere the separator space is used" — so <c>&gt;&gt;COBOL-WORDS EQUATE "DISPLAY", WITH
     /// "SHOW"</c> and <c>&gt;&gt;TURN EC-SIZE; CHECKING ON</c> write the operands their space-only spellings write. That is
     /// one fact about every directive operand, so it is read ONCE, here, beside the indicator and the inline comment, and

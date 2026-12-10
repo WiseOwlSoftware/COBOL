@@ -72,7 +72,7 @@ public sealed class ReservedWordMigrationGateDriftTests
             + $"disagree with the rule; first {failures.Count}: " + string.Join(" | ", failures));
         // The population assertion (feedback_verdict_evidence_invariant): a rule that granted — or refused —
         // EVERY permissive exemption would satisfy the loop above vacuously if the expectation were derived the
-        // same wrong way. Both arms must be non-empty, and they are the two halves of kb/Work PB792.
+        // same wrong way. Both arms must be non-empty, and they are the two halves of the migration gate.
         Assert.True(exemptionsGranted > 0 && exemptionsRefused > 0,
             $"the probe is not discriminating: granted={exemptionsGranted} refused={exemptionsRefused}");
     }
@@ -80,8 +80,8 @@ public sealed class ReservedWordMigrationGateDriftTests
     // ── The behavioural half: a greedy operand list must not absorb the word under --permissive ──────────────
 
     /// <summary>A report group description entry whose VALUE clause is followed by <c>{0}</c>. It carries a COLUMN
-    /// clause because §2023:13.15.3 SR13 requires one in every elementary entry with a VALUE clause (kb/Work PB853 made
-    /// that rule live, and the COLUMN-less control stopped compiling). The VALUE operand
+    /// clause because §2023:13.15.3 SR13 requires one in every elementary entry with a VALUE clause, so a COLUMN-less control does not
+    /// compile. The VALUE operand
     /// list (<c>valueItem</c>, ISO §2023:13.18.63.2 format 4 — <c>{VALUE IS|VALUES ARE} {literal-1} …</c>, one or MORE
     /// literals, so the list is deliberately greedy and must NOT be narrowed) bottoms out at <c>cobolWord</c>,
     /// which is the user-defined-word slot §2023:8.3.2.1 SR1 governs. When the gate admits an always-reserved word
@@ -89,7 +89,7 @@ public sealed class ReservedWordMigrationGateDriftTests
     /// and the entry is refused — identically on both severity axes, because the migration mode has nothing to
     /// restore for such a word.
     /// <para>The entry writes COLUMN because §2023:13.15.3 SR13 requires it of every elementary report entry with a VALUE
-    /// clause — the control used to omit it, and became non-conforming source the day kb/Work PB853 enforced SR13
+    /// clause — a control without it is non-conforming source
     /// (COBOL2247).</para></summary>
     private const string ProbeTemplate = """
         IDENTIFICATION DIVISION.
