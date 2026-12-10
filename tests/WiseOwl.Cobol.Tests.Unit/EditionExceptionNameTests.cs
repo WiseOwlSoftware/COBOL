@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// omitted-argument condition once, EC-PROGRAM-ARG-OMITTED, for a called program, an activated function and an invoked method
 /// (§2002:14.8.4.3 GR12, §2002:8.4.2.2.3 GR7, §2002:14.8.22.3 GR10) and the locate miss of a function as EC-PROGRAM-NOT-FOUND
 /// (§2002:8.4.2.2.3 GR5); §2014 and §2023 split each by element kind. <see cref="ExceptionNameRule.NameInEdition"/> is the one
-/// table, and every consumer — the binder's per-statement declaration (<c>EcBinder.EcWrap</c>), the formal's guard
-/// (<c>EcBinder.MarkFormals</c>) and the activation emitters — asks it, so the next edition-dependent name is one row.
+/// table, and every consumer — the binder's per-statement declaration (<c>EcNameSetBinder.EcWrap</c>), the formal's guard
+/// (<c>OmittedArgumentBinder.MarkFormals</c>) and the activation emitters — asks it, so the next edition-dependent name is one row.
 /// </summary>
 public sealed class EditionExceptionNameTests
 {

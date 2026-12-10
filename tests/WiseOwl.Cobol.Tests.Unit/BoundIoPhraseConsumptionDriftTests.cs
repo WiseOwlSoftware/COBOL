@@ -36,9 +36,9 @@ public sealed class BoundIoPhraseConsumptionDriftTests
     /// PROPERTY to one of these nodes without wiring it fails the test that names the node.</summary>
     public static TheoryData<string, string> Nodes() => new()
     {
-        { nameof(BoundRead), "SequentialIoEmitter.cs" },
-        { nameof(BoundWrite), "SequentialIoEmitter.cs" },
-        { nameof(BoundRewrite), "SequentialIoEmitter.cs" },
+        { nameof(BoundRead), "ReadEmitter.cs" },
+        { nameof(BoundWrite), "WriteEmitter.cs" },
+        { nameof(BoundRewrite), "WriteEmitter.cs" },
         { nameof(BoundKeyedRead), "KeyedIoEmitter.cs" },
         { nameof(BoundKeyedWrite), "KeyedIoEmitter.cs" },
         { nameof(BoundKeyedRewrite), "KeyedIoEmitter.cs" },

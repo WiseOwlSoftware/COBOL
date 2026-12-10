@@ -826,7 +826,7 @@ expression node and names a sole numeric literal. Only the residue binds as an e
 grouping parenthesis (kb/Work PB3760 review R1-1):** GR8 asks what the argument CONSISTS of, so an operand the boolean
 node holds inside its `( booleanExpression )` factor — `(3)`, `(N)`, `((N))` — is the arithmetic expression §2023:8.8.1.1
 names ("an arithmetic expression enclosed in parentheses"), handed to every lane as `ArgumentOperand.Grouped` and bound
-as the computed operand it is (`ConditionBinder.CompoundOperand`), exactly as when no later B-operator steers it into
+as the computed operand it is (`RelationConditionBinder.CompoundOperand`), exactly as when no later B-operator steers it into
 that node; a parenthesized nonnumeric operand stays the boolean expression it is written as (§2023:8.8.2, "a boolean
 expression enclosed in parentheses"), so `("AB")` is refused as a boolean operand. Unwrapped, `(N)` crossed BY
 REFERENCE and the callee's store reached N. (A condition still unwraps them: `UnwrapBareBool` serves §2023:8.8.4.2.1, where
@@ -859,13 +859,13 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   lenient with the documented benign-empty read — GR12 leaves the content undefined).
   ⛔ **THE RAISE IS THE REFERENCE'S, KEYED TO THE OWNING ELEMENT'S KIND (kb/Work PB971).** §2023:14.9.4.4 GR12
   (program), §2023:8.4.3.2.4 GR8 (function) and §2023:14.9.23.4 GR10 (method) are one rule written three times, so it lives
-  in one place per half. BIND: `EcBinder.MarkFormals` gives every formal's root `DataItem` an
+  in one place per half. BIND: `OmittedArgumentBinder.MarkFormals` gives every formal's root `DataItem` an
   `OmittedFormalGuard` (the formal's `OmittedProbe` · `ActivatedElementKind` · name) — only when the compilation group can
   enable the kind's name at all, so a unit with no such >>TURN renders byte-identically — and every access-path
   builder roots through `PlaceBuilder.AddRoot` (the guard rides the root segment), so EVERY rendered reference (any verb, any operand,
   a subordinate, a REDEFINES view, a subscript or ref-mod position, a GLOBAL formal from a contained program) wraps
   its root in `OmittedFormal.Ref(ref …)` / `OmittedFormal.Carrier(…)`; and every statement queries >>TURN for
-  `OmittedFormal.ConditionName(EcBinder.ElementKindOf(element))`, so the statement's §2023:7.3.25.4 scope sets the flag
+  `OmittedFormal.ConditionName(OmittedArgumentBinder.ElementKindOf(element))`, so the statement's §2023:7.3.25.4 scope sets the flag
   the guard tests. RUNTIME: `OmittedFormal` raises through the kind's checked helper
   (`Program`/`Function`/`OoArgOmittedError`); the omitted CALL carrier raises NOTHING any more. Before PB971 the
   name was queried only around a CALL (as if the activator raised it), so no referencing statement ever enabled
