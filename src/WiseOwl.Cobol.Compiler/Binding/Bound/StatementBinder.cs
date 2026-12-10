@@ -337,7 +337,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             // header of the source element containing this … statement"): ITS OWN header RAISING phrase is
             // the per-element state while ITS statements bind. ⛔ It is loaded HERE, in the per-pc pass where
             // statements bind — loading it in the roster-registration loop above, which binds no
-            // statement, would check every method's GOBACK/EXIT RAISING was checked against the LAST method's header
+            // statement, would check every method's GOBACK/EXIT RAISING against the LAST method's header
             // (measured: a class whose last method raised CS815 refused the first method's
             // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
             if (!ReferenceEquals(raisingLoadedFor, mSym))
@@ -526,7 +526,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // non-table item) or a shape the resolver has not built — and the error count since this statement began
         // is what tells the two apart. A statement whose bind already drew an error is a refused statement: the
         // compile fails anyway, and announcing a gap in WiseOwl COBOL on top of it (`INSPECT A(1) …` on a non-table
-        // item must not draw COBOL2096 AND "not implemented") sends the user after the wrong party.
+        // item, drawing COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
             data.Edition.Warning(DiagnosticCatalog.StatementNotImplemented,
                 $"{gap} — not implemented; reaching this statement aborts the run unit "
