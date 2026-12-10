@@ -44,6 +44,9 @@ public sealed class GroupMoveTests
                01 NI PIC N(3).
                01 BI PIC 1(8) USAGE BIT.
                01 BD PIC 1(4).
+               01 OG.
+                  05 OC PIC 9 VALUE 2.
+                  05 OE PIC X OCCURS 1 TO 3 DEPENDING ON OC.
                PROCEDURE DIVISION.
                MAIN-PARA.
                    MOVE G1 TO G2.
@@ -64,6 +67,7 @@ public sealed class GroupMoveTests
                    MOVE G1 TO NI.
                    MOVE G1 TO BI.
                    MOVE G1 TO BD.
+                   MOVE OG TO X.
                    STOP RUN.
         """;
 
@@ -74,7 +78,7 @@ public sealed class GroupMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The sixteen group MOVEs of the class (national, usage-bit and boolean operands among them), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
+    /// <summary>The seventeen group MOVEs of the class (an occurs-depending sender among them) (national, usage-bit and boolean operands among them), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
     /// a hole or text; the CORRESPONDING pair of a numeric sender (an alphanumeric receiver of a numeric item is PB6886's text) and the group MOVE into a numeric item
     /// stay lines of text.</summary>
     [Fact]
@@ -82,7 +86,7 @@ public sealed class GroupMoveTests
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(19, nodes.Count);
+        Assert.Equal(20, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -94,7 +98,7 @@ public sealed class GroupMoveTests
     /// numeric literal's digits, D-B4) fitted to the receiver and taken by its <c>FromImage</c>; a figurative or <c>ALL literal</c> fills the whole width (§2023:8.3.3.6.4 GR2);
     /// a JUSTIFIED receiver is fitted on the right (§2023:13.18.32.4 GR2); two run-time identifications keep GR1's order through a local; the CORRESPONDING operands are
     /// <c>ref</c> locals. A national sender is its UTF-16BE pairs and a usage-bit sender its packed bits (D-N1; §2023:8.5.1.6.3), and an elementary receiver decodes its
-    /// characters from the fitted area by its usage (a boolean one's made boolean positions, D-B5).</summary>
+    /// characters from the fitted area by its usage (a boolean one's made boolean positions, D-B5). An occurs-depending sender sends its current extent (§2023:13.18.38.4 GR8).</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheTransfer()
     {
@@ -119,6 +123,7 @@ public sealed class GroupMoveTests
             "NI = NationalImage.ReadWindow(CobolString.Store(G1.AsImage(), 6), 0, 3);",
             "BI = CobolBits.Unpack(CobolString.Store(G1.AsImage(), 1), 8);",
             "BD = CobolBool.FromCharacters(CobolString.Store(G1.AsImage(), 4));",
+            "X = CobolString.Store(OG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(OG.OC, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

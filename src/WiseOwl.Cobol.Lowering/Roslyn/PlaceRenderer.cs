@@ -1014,8 +1014,15 @@ internal static class PlaceRenderer
             // the cell composition, cut to the OCCURS DEPENDING count when it holds the table
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => CellVarContiguous(v, g, count, transfer),
             VarGroupComposition.Loud { Item: var item } => EmitText.LoudValue("string", TierCIsland.Reason(item, context)),
-            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.CurrentImage({odo})",
+            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.{RecordStructMembers.CurrentImageName}({odo})",
         };
+
+    /// <summary>The struct arm of <see cref="VarGroupCurrentImage"/>'s one-way transfer composition, for <c>PlaceTree.CurrentImage</c>: the place whose record struct's generated
+    /// <c>CurrentImage</c> composes the image, and the occurs-depending wrapper whose CURRENT count that method takes (§2023:13.18.38.4 GR8), null for a group that holds no
+    /// such table. Null when <see cref="ComposeVarGroup"/> composes the group from a storage cell's window or not at all (the Tier-C loud), so the tree and the text read
+    /// the one decision.</summary>
+    internal static (Place Inner, OdoGroupPlace? Odo)? VarGroupTransferStruct(Place group) =>
+        ComposeVarGroup(group, VarGroupUse.TransferImage) is VarGroupComposition.Struct { Inner: var inner } ? (inner, group as OdoGroupPlace) : null;
 
     /// <summary>⛔ THE ONE-WAY CHARACTER IMAGE OF A VARIABLE-LENGTH GROUP OPERAND, or null when <paramref name="p"/> is not
     /// one: the current-extent image DISPLAY shows (CONFORMANCE.md A.1 item 57), gated by
@@ -1029,10 +1036,13 @@ internal static class PlaceRenderer
     /// is CS1061) except the cell-backed <see cref="VarGroupWindow"/>, whose view composes the
     /// same image from its cell.</summary>
     public static string? VarGroupOperandImage(Place p, string context) =>
+        IsVarGroupOperand(p) ? VarGroupCurrentImage(p, context, transfer: true) : null;
+
+    /// <summary>True when <paramref name="p"/> is the variable-length group operand whose one-way character image is <see cref="VarGroupOperandImage"/>'s current-extent image:
+    /// the one test its text and <c>PlaceTree.CurrentImage</c>'s callers ask.</summary>
+    internal static bool IsVarGroupOperand(Place p) =>
         p is { Item.IsGroup: true, ImageCapable: false, Item.CurrentExtentTransferImageCapable: true }
-            && (p is not RedefViewPlace || p is RedefViewPlace { Coding: VarGroupWindow })
-            ? VarGroupCurrentImage(p, context, transfer: true)
-            : null;
+            && (p is not RedefViewPlace || p is RedefViewPlace { Coding: VarGroupWindow });
 
     /// <summary>⛔ THE ONE §2023:8.5.1.12 CARRIER OF A GROUP OPERAND THAT MEETS A VARIABLE-LENGTH GROUP, IN ITS OWN SHAPE —
     /// for every statement that takes a compatible pair component by component: the §2023:14.9.25.4 GR9 MOVE's sending
