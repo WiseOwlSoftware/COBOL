@@ -32,7 +32,7 @@ internal static class ProcedureNameShape
         IsQualified(pn) ? " " + pn.GetChild(1).GetText() + " " + WordAsWritten(pn.GetChild(2)) : "";
 
     /// <summary>One word child of a name node AS THE PROGRAMMER WROTE IT (<c>CobolWordRule.WrittenSpelling</c>): a message quotes the
-    /// word the program holds, never the lexer's edition spelling of it (kb/Work PB6176).</summary>
+    /// word the program holds, never the lexer's edition spelling of it.</summary>
     public static string WordAsWritten(Antlr4.Runtime.Tree.IParseTree word) => word switch
     {
         Antlr4.Runtime.ParserRuleContext rule => CobolWordRule.WrittenSpelling(rule, rule.GetText()),

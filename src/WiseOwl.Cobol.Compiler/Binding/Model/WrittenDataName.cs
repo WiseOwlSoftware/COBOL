@@ -23,7 +23,7 @@ public readonly record struct WrittenDataName(string Name, IReadOnlyList<string>
 
     /// <summary><see cref="Name"/> as the programmer wrote it (<see cref="Name"/> is the lexer's edition spelling, the one comparer's
     /// key, which stands a character the edition does not fold for a private-use one), or null where the two are one
-    /// (<c>CobolWordRule.WrittenSpelling</c>, kb/Work PB6176).</summary>
+    /// (<c>CobolWordRule.WrittenSpelling</c>).</summary>
     public string? NameAsWritten { get; init; }
 
     /// <summary><see cref="Qualifiers"/> as the programmer wrote them, in the same order, or null where they are written as spelled.</summary>

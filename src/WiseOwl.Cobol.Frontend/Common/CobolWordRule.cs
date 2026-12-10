@@ -61,7 +61,7 @@ public static class CobolWordRule
     /// WROTE IT: the input from <paramref name="node"/>'s first token to its last when the word holds a character the edition spells
     /// otherwise (<see cref="CobolNames.EditionSpelling"/>: a stand-in, or a final sigma written as sigma), else <paramref name="word"/> itself.
     /// A word of basic characters has one spelling at every edition, so it reads and allocates nothing. The one reader of a printed
-    /// name's spelling for a listing and a diagnostic (kb/Work PB6176).</summary>
+    /// name's spelling for a listing and a diagnostic.</summary>
     public static string WrittenSpelling(Antlr4.Runtime.ParserRuleContext? node, string word)
     {
         foreach (char c in word)

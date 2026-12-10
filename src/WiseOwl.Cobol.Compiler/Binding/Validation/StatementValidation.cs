@@ -612,7 +612,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// condition-name, else null.</param>
     /// <param name="name">The operand's word, for the one query of what it is declared as (kb/Work PB1906); null for a
     /// special register (<see cref="ReferenceResolver.WrittenWordOf"/>), which names no word to look up.</param>
-    /// <param name="nameAsWritten"><paramref name="name"/> as the programmer wrote it, the spelling a message prints (kb/Work PB6176).</param>
+    /// <param name="nameAsWritten"><paramref name="name"/> as the programmer wrote it, the spelling a message prints.</param>
     /// <param name="qualifiers">The operand's qualifiers as written.</param>
     /// <param name="isProcedureName">Whether the operand's word names a paragraph or section (the binder holds the procedure table;
     /// kb/Work PB6355).</param>

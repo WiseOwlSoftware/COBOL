@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6176 — at --std 2002 the lexer writes a character 2002's Annex D does not fold but 2023's table does (U+10A0,
+/// At --std 2002 the lexer writes a character 2002's Annex D does not fold but 2023's table does (U+10A0,
 /// §2002:8.1.2.1 GR4c) as a private-use stand-in (<c>CobolNames.EditionSpelling</c>). A diagnostic that prints a word's
 /// spelling (COBOL1639's "gives the name" clause) prints the word the user wrote, never the stand-in.
 /// </summary>
