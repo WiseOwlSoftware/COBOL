@@ -1112,7 +1112,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The capture for an operand written where a general format prints <i>data-name-n</i>: the base
     /// word plus its IN/OF qualifiers (<see cref="KeyReference"/>), SCREENED first by
-    /// <see cref="ScreenDataNameShape"/> against the shapes §2023:8.4.2.2.2 Format 1 does not admit.
+    /// <see cref="ScreenDataNameShape"/> against the shapes a data-name-n operand does not take: a special register, a
+    /// reference-modifier, and a subscript the clause's own rule refuses.
     /// <para>⚠ NOT every clause operand goes through here, and the exceptions are principled rather than
     /// historical: §2023:13.18.16.3 SR4's CONTROL operand and its §2023:13.18.57.3 SR10 / §2023:13.18.54.3 SR8 twins EXPRESSLY
     /// permit a reference-modifier, so the data-name-n screen would reject source their own rules allow. Those
@@ -1128,20 +1129,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return KeyReference(dref);
     }
 
-    /// <summary>⛔ THE CAPTURE OF A data-name-n OPERAND WHOSE COBOL-2002 RULE SAYS ONLY "MAY BE QUALIFIED" (kb/Work PB5602):
-    /// <see cref="ClauseDataName"/>, except that at an edition that reads data-name-n as a user-defined word "including
-    /// qualification and subscription if needed" (<see cref="EditionInfo.SubscriptedClauseOperands"/>, §2002:5.1.3) a SUBSCRIPT written
-    /// on the operand is kept — as the integer literals the clause needs (COBOL7354 when it is anything else) — and not
-    /// refused. The caller screens them against the item they select from once the operand resolves
-    /// (<see cref="ScreenOperandOccurrence"/>). The other editions refuse a subscript exactly as <see cref="ClauseDataName"/>
-    /// does, and the subscripts come back empty.</summary>
+    /// <summary>⛔ THE CAPTURE OF A data-name-n OPERAND WHOSE CLAUSE ADMITS A SUBSCRIPT IN SOME EDITION (kb/Work PB5602, PB6993):
+    /// <see cref="ClauseDataName"/>, except that where the operand's row admits a subscript at the edition in force
+    /// (<paramref name="operand"/>, <see cref="SubscriptedClauseOperand"/>; data-name-n is a user-defined word "including
+    /// qualification and subscripting if needed", §2023:5.2.4) a SUBSCRIPT written on the operand is kept — as the integer
+    /// literals the clause needs (COBOL7354 when it is anything else) — and not refused. The caller screens them against the
+    /// item they select from once the operand resolves (<see cref="ScreenOperandOccurrence"/>). Where the row refuses, a
+    /// subscript is refused exactly as <see cref="ClauseDataName"/> refuses it, and the subscripts come back empty.</summary>
     internal (WrittenDataName Name, IReadOnlyList<int> Subscripts) ClauseDataNameSubscripted(
-        Core.DataReferenceContext dref, string clauseFace, string subscriptRule)
+        Core.DataReferenceContext dref, string clauseFace, SubscriptedClauseOperand operand, string subscriptRule)
     {
-        if (!ScreenDataNameShape(dref, clauseFace, Edition, subscriptRule, admitsSubscript2002: true))
+        if (!ScreenDataNameShape(dref, clauseFace, Edition, subscriptRule, operand))
             return (RefuseClauseOperand(dref), []);
         return (KeyReference(dref),
-            Edition.SubscriptedClauseOperands ? RefModBinder.ReadOperandSuffixes(dref).Subscript.Values : []);
+            operand.AdmitsAt(Edition.Edition) ? RefModBinder.ReadOperandSuffixes(dref).Subscript.Values : []);
     }
 
     private WrittenDataName RefuseClauseOperand(Core.DataReferenceContext dref)
@@ -1158,8 +1159,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>⛔ THE SHAPES A <i>data-name-n</i> OPERAND MAY NOT BE WRITTEN IN (kb/Work PB489). Where a general
-    /// format prints <c>data-name-n</c>, the reference is a QUALIFIED-DATA-NAME — ISO §2023:8.4.2.2.2 Format 1,
-    /// <c>data-name-1 [ data-qualifier ] … [ file-report-qualifier ]</c> — and nothing else. The grammar feeds
+    /// format prints <c>data-name-n</c>, the reference is a user-defined word "including qualification and subscripting if
+    /// needed" (ISO §2023:5.2.4), whose NOTE takes reference modification out of it. The grammar feeds
     /// these clauses the general <c>dataReference</c> nonterminal, which is shared with every procedure-division
     /// identifier position and therefore also admits the three shapes this screen refuses:
     /// <list type="bullet">
@@ -1169,10 +1170,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <i>"LINAGE-COUNTER may be referenced only in procedure division statements"</i>; §2023:8.4.3.15.3 SR1 restricts
     /// PAGE-COUNTER and LINE-COUNTER to a report-section SOURCE clause and the procedure division. A file
     /// description entry is neither.</item>
-    /// <item>a SUBSCRIPT. Subscripting belongs to §2023:8.4.2.3's qualified-data-name-WITH-subscripts, an identifier
-    /// form; Format 1 has no subscript, and each of these clauses independently forbids an operand
-    /// <i>"subject to any OCCURS clauses"</i> (§2023:13.18.34.3 SR1 for LINAGE, §2023:12.4.5.12.3 SR1 / §2023:12.4.5.6.3 SR1 /
-    /// §2023:12.4.5.13.3 SR1 for the keys), so a subscript can never be meaningful here.</item>
+    /// <item>a SUBSCRIPT the clause's own rule refuses. The subscript is part of the data-name-n operand by default, and the
+    /// editions from COBOL-2014 on restrict it clause by clause (§2014:E.2 item 25): LINAGE's operands "shall not be subject to
+    /// any OCCURS clauses" (§2023:13.18.34.3 SR1), and so do the keys' (§2023:12.4.5.12.3 SR1 / §2023:12.4.5.6.3 SR1 /
+    /// §2023:12.4.5.13.3 SR1). An operand whose clause admits the subscript names its row
+    /// (<see cref="SubscriptedClauseOperand"/>, kb/Work PB6984).</item>
     /// <item>a REFERENCE-MODIFIER. §2023:8.4.3.3.3's closing NOTE: <i>"Because the references to data items are
     /// restricted to identifiers, where data-name-n is used in a general format or syntax rule, then
     /// reference-modification is not permitted."</i></item>
@@ -1193,9 +1195,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// 2023 clause has none, the qualified-data-name rule the screen states being the whole of it). The operands differ in
     /// whether they may lie under an OCCURS at all: a file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2
     /// does by definition and is only not WRITTEN subscripted (§2023:13.18.38.3 SR2), so the one fixed sentence the screen once
-    /// closed with was false for some (kb/Work PB1281). ⚠ At COBOL-2002 and COBOL-2014 the message keeps the sentence it
-    /// printed before, <see cref="NotSubjectToOccurs"/>: those editions' own rules for each clause are owed to their reads
-    /// (kb/Work PB6038), and no 2023 rule is printed at them.</summary>
+    /// closed with was false for some (kb/Work PB1281). ⚠ At COBOL-2002 and COBOL-2014 the message prints
+    /// <see cref="NotSubjectToOccurs"/>: those editions' own rules for each clause are owed to their reads (kb/Work PB6038),
+    /// and no 2023 rule is printed at them.</summary>
     internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2023) =>
         edition.Cite(y1985, y2023, y2002: NotSubjectToOccurs, y2014: NotSubjectToOccurs);
 
@@ -1215,8 +1217,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// sentence: the operands differ in whether they may lie under an OCCURS at all (a file clause's may not; a
     /// table SORT key and a REDEFINES data-name-2 may, they are only not WRITTEN subscripted), so one fixed sentence
     /// was false for two of the four callers (kb/Work PB1281).</para></summary>
+    /// <para><paramref name="subscriptedOperand"/> is the operand's row of <see cref="SubscriptedClauseOperand"/> when its clause admits a
+    /// subscript in some edition; null for an operand no edition's rule lets carry one.</para>
     internal static bool ScreenDataNameShape(Core.DataReferenceContext dref, string clauseFace, EditionContext edition,
-        string subscriptRule, bool admitsSubscript2002 = false)
+        string subscriptRule, SubscriptedClauseOperand? subscriptedOperand = null)
     {
         using var _ = edition.At(dref);
         string? register =
@@ -1228,7 +1232,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ EVERY ARM OF THIS SCREEN NAMES THE RULE OF THE EDITION IT REFUSES AT (kb/Work PB5883 review R1-2).
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
                 $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints data-name-n"
-                + edition.Edition.Cite("", ", which is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1)", y2002: "")
+                + edition.Edition.Cite("", ", which is a user-defined word (ISO §2023:5.2.4)", y2002: "")
                 + $"; {register} is a special register"
                 + edition.Edition.Cite("", $" — an identifier of §2023:8.4.3.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}", y2002: "")
                 + " — and "
@@ -1263,19 +1267,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and the sentence was false; the reader that knows both carriers is the only one that can say which.
         var sfx = RefModBinder.ReadOperandSuffixes(dref);
         bool subscripted = sfx.Subscripts > 0, refModified = sfx.RefMods > 0;
-        // ⛔ COBOL-2002 PRINTS A SUBSCRIPTED data-name-n WHERE THE CLAUSE'S OWN RULE SAYS ONLY "MAY BE QUALIFIED"
-        // (kb/Work PB5602): §2002:5.1.3 lists "User-defined word, including qualification and subscription if needed" as the
-        // operand a data-name-n stands for, and the rule that took the subscript away is the 2014 text's ("Data-name-1 shall
-        // not be subscripted", §2014:13.18.16.2 SR3). A caller whose 2002 rule is that sentence says so
-        // (admitsSubscript2002); the subscript is then screened for the form the clause needs, and the item it selects
-        // after resolution (ScreenOperandOccurrence).
-        if (subscripted && admitsSubscript2002 && edition.SubscriptedClauseOperands)
+        // ⛔ A data-name-n IS A USER-DEFINED WORD "INCLUDING QUALIFICATION AND SUBSCRIPTING IF NEEDED" (§2002:5.1.3,
+        // §2023:5.2.4), AND EACH CLAUSE'S OWN RULE DECIDES WHETHER IT KEEPS THE SUBSCRIPT IN THE EDITION IN FORCE (kb/Work PB5602,
+        // PB6984): the caller names its row (subscriptedOperand), the subscript is then screened for the form the clause needs,
+        // and the item it selects after resolution (ScreenOperandOccurrence).
+        if (subscripted && subscriptedOperand?.At(edition.Edition) is { Admits: true } admission)
         {
             if (sfx.Subscript.NonLiteral)
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
                     $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal; the clause identifies one data "
-                    + "item, fixed when the program is compiled (ISO §2002:5.1.3: at COBOL-2002 the clause's data-name-n may be "
-                    + "subscripted, and each subscript shall be an integer literal)");
+                    + "item, fixed when the program is compiled. The clause's data-name-n may be subscripted ("
+                    + edition.Edition.CiteRule("", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                    + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and WiseOwl COBOL "
+                    + "requires each subscript to be an integer literal (docs/conformance, D-CLAUSE-SUBSCRIPT)");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition);
             return !sfx.Subscript.NonLiteral && !refModified;
         }
@@ -1288,8 +1292,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     "; a data-name in a general format \"represents a word which must not be reference-modified, subscripted, "
                         + "or qualified unless specifically permitted by the rules of the format\" (§1985:III.2 p69)",
                     // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
-                    ", which is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1) and carries no subscript "
-                        + "— subscripting is §2023:8.4.2.3's qualified-data-name-with-subscripts, an identifier form",
+                    ", a user-defined word \"including qualification and subscripting if needed\" (ISO §2023:5.2.4) whose "
+                        + "subscripting the clause's own rule restricts",
                     y2002: "",
                     y2014: ", whose subscripting each clause's own rule restricts (ISO §2014:E.2 item 25, \"Restrictions for "
                         + "Qualification and Subscripting of data-name-n\")")
@@ -1299,11 +1303,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return !subscripted && !refModified;
     }
 
-    /// <summary>⛔ THE SUBSCRIPTS OF A data-name-n CLAUSE OPERAND, SCREENED AGAINST THE ITEM THEY SELECT FROM (kb/Work PB5602),
-    /// asked once the operand has resolved to <paramref name="item"/>: §2002:8.4.1.2.2 SR2 (a subscript only on a table
-    /// element), SR3 (one subscript for each OCCURS clause, outermost first) and §2002:8.4.1.2.3 GR2 (the occurrence number
-    /// lies between 1 and the OCCURS clause's maximum). An operand written WITHOUT a subscript that names a table element
-    /// is §2002:8.4.1.2.2 SR5's omitted-subscript reference, which none of the clauses that call this lists as an exception.
+    /// <summary>⛔ THE SUBSCRIPTS OF A data-name-n CLAUSE OPERAND, SCREENED AGAINST THE ITEM THEY SELECT FROM (kb/Work PB5602,
+    /// PB6993), asked once the operand has resolved to <paramref name="item"/>, in the rules of the edition in force:
+    /// §2023:8.4.2.3.3 SR2 (a subscript only on a table element), SR3 (one subscript for each OCCURS clause, outermost first)
+    /// and §2023:8.4.2.3.4 GR2 (the occurrence number lies between 1 and the OCCURS clause's maximum); COBOL-2002 and COBOL-2014
+    /// number them §8.4.1.2.2 and §8.4.1.2.3. An operand written WITHOUT a subscript that names a table element is SR5's
+    /// omitted-subscript reference, which none of the clauses that call this lists as an exception.
     /// Reports and returns false; the cursor is the caller's.</summary>
     internal static bool ScreenOperandOccurrence(DataItem item, IReadOnlyList<int> subscripts, string face, string written,
         EditionContext edition)
@@ -1323,7 +1328,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 $"{face} '{written}': '{item.CobolName}' is a table element described under {arity} OCCURS "
                 + $"clause{(arity == 1 ? "" : "s")}, and the reference writes {subscripts.Count} subscript"
                 + $"{(subscripts.Count == 1 ? "" : "s")}; each table element reference shall be subscripted, one subscript "
-                + "for each OCCURS clause, outermost first (ISO §2002:8.4.1.2.2 SR3, SR5)");
+                + "for each OCCURS clause, outermost first ("
+                + edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR4", "§2023:8.4.2.3.3 SR3, SR5", y2002: "§2002:8.4.1.2.2 SR3, SR5",
+                    y2014: "§2014:8.4.1.2.2 SR3, SR5") + ")");
             return false;
         }
         var levels = item.SubscriptLevels();
@@ -1336,7 +1343,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + (max == 0
                     ? "a dynamic-capacity table, whose occurrences have no location fixed when the program is compiled"
                     : $"which has occurrences 1 through {max}")
-                + " (ISO §2002:8.4.1.2.3 GR2)");
+                + $" ({edition.Edition.CiteRule("§1985:IV.4.3.8.2.4 GR1", "§2023:8.4.2.3.4 GR2", y2002: "§2002:8.4.1.2.3 GR2", y2014: "§2014:8.4.1.2.3 GR2")})");
             return false;
         }
         return true;

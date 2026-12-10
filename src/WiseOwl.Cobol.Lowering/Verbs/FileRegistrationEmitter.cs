@@ -118,7 +118,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// operand differently.</summary>
     internal (string Assign, bool Dynamic) ExecutingAssignment(FileModel file)
     {
-        if (file.AssignUsingItem is { } item && places.Of(item) is { } p)
+        if (file.AssignUsingItem is { } item && places.OccurrenceOf(item, file.AssignUsingSubscripts) is { } p)
             // OperandText.FieldImage is THE operand-to-character-image renderer for every shape — an elementary
             // alphanumeric leaf reads its carrier, an alphanumeric group its generated AsImage(). No second arm.
             return (OperandText.FieldImage(p), true);
