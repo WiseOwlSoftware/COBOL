@@ -149,7 +149,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>What <see cref="Load"/> read: the records (by unit kind and folded externalized name), and the <paramref name="Entry"/> whose build they are (the located one, or
-    /// the one located again after another build replaced it, kb/Work PB6296).</summary>
+    /// the one located again after another build replaced it).</summary>
     private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
 
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
@@ -344,7 +344,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
             }
             else
             {
-                // The build the records were read from (Load's re-locate, kb/Work PB6296), never the one the search first met.
+                // The build the records were read from (Load's re-locate), never the one the search first met.
                 var read = loaded.Entry;
                 var origin = new RepositoryEntryOrigin(read.Path, read.Mvid, unit.Kind, record.ExternalizedName, read.AssemblyName);
                 if (unit.Kind is RepositoryUnitKind.Class or RepositoryUnitKind.Interface or RepositoryUnitKind.Expansion
@@ -362,12 +362,11 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
 
     /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): another runtime major or
     /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).
-    /// <para>⛔ THE RECORDS ARE THE LOCATED BUILD'S, OR THE ENTRY IS LOCATED AGAIN (DESIGN-external-repository §7.5; kb/Work
-    /// PB6296). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
+    /// <para>⛔ THE RECORDS ARE THE LOCATED BUILD'S, OR THE ENTRY IS LOCATED AGAIN (DESIGN-external-repository §7.5). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
     /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
     /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is
     /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, told the located build is
-    /// gone, so it reads the new build even when the replacement kept the file's length and last write time, kb/Work PB6652), and that entry is judged and loaded as any other; <see cref="Loaded.Entry"/> says which build answered.
+    /// gone, so it reads the new build even when the replacement kept the file's length and last write time), and that entry is judged and loaded as any other; <see cref="Loaded.Entry"/> says which build answered.
     /// <paramref name="relocated"/> stops a file that is replaced again meanwhile from being chased: it is reported unreadable,
     /// to be compiled again.</para></summary>
     private Loaded? Load(RepositoryEntry entry, bool report, bool relocated = false)
@@ -434,7 +433,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
 
     /// <summary>A file the search read that cannot answer, by its typed outcome: REPO-3 for a file that is no readable managed
     /// assembly or no repository entry, or a readable entry the located unit has left (<see cref="RepositoryReadFailure.None"/>:
-    /// the file was replaced by a build that does not carry it, kb/Work PB6618), REPO-7 for another schema, REPO-4 otherwise (a
+    /// the file was replaced by a build that does not carry it), REPO-7 for another schema, REPO-4 otherwise (a
     /// malformed or oversized record or index).</summary>
     private void ReportFileFault(RepositoryReadFailure failure, string reason)
     {
@@ -444,7 +443,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                 or RepositoryReadFailure.TooLarge:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable, $"{reason}: it cannot be read as a repository entry (ISO §2023:8.13)");
                 break;
-            case RepositoryReadFailure.None:   // a readable entry that no longer carries the unit: another build, never a damaged file
+            case RepositoryReadFailure.None:   // a readable entry that does not carry the unit: another build, never a damaged file
                 _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable,
                     $"{reason}: the file was replaced while this compilation read it; compile again (ISO §2023:8.13)");
                 break;
@@ -686,12 +685,11 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         var facts = hit.Record.Class!;
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
         // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
-        // (§2002:9.3.5 GRL2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
+        // (§2002:9.3.5 GRL2.2); a carried class is referenced through its class interfaces.
         foreach (var identity in facts.Superclasses)
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else Unanswered($"{what} a superclass", isInterface: false, identity);
-        // The class of its lineage the imported class's type derives from, so its copies are where its module emitted them (kb/Work
-        // PB5580). Each superclass import completed its own lineage before it returned, so the lineage is whole here unless a
+        // The class of its lineage the imported class's type derives from, so its copies are where its module emitted them. Each superclass import completed its own lineage before it returned, so the lineage is whole here unless a
         // superclass went unanswered, which is reported above. A resolved class keeps its own spelling of its externalized name (a
         // class of this group as written), so the two are compared by the mapping rule, the Annex C fold (§2023:8.3.2.2;
         // ExternalizedNames.Same), never ordinally.
