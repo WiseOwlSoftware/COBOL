@@ -100,6 +100,9 @@ def case_090_a_quote_of_the_standard_is_not_history(expect):
                  ch.quotes_the_standard(quoted, re.search(r"used to", quoted), True), True)
     expect.equal("the code's own past tense is still history",
                  ch.quotes_the_standard(own, re.search(r"used to", own), True), False)
+    italic = '    // GR7 k6: "<i>only literal-1 is used to represent the character in the native character set</i>"'
+    expect.equal("a quotation set in documentation markup is still the standard's text",
+                 ch.quotes_the_standard(italic, re.search(r"used to", italic), True), True)
     expect.equal("a run the standard contains, written outside quotation marks, is the comment's own sentence",
                  ch.quotes_the_standard(quoted, re.search(r"used to", quoted), False), False)
 
@@ -114,10 +117,12 @@ def case_100_quotation_and_every_match(expect):
             '// within the hierarchical structure ... In addition, level numbers 66, 77, and 88 are used to identify\n'
             '// special entries."\n'
             "int x;\n"
-            "// level numbers 66, 77, and 88 are used to identify special entries\n",
+            "// level numbers 66, 77, and 88 are used to identify special entries\n"
+            "// every temporary area no longer than data-name-1 reads the same\n",
             encoding="utf-8")
         found = [(n, text) for n, _, text in ch.violations(path)]
-    expect.equal("an unquoted spec run, the second match after a quoted one, and a quote that ended before code",
+    expect.equal("an unquoted spec run, the second match after a quoted one, and a quote that ended before code; "
+                 "'no longer than' is a comparison, not history",
                  found, [(1, "used to"), (2, "no longer"), (7, "used to")])
 
 

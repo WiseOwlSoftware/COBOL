@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The CODED CHARACTER SET an alphabet references (ISO §2023:12.3.7.4 GR7 + Table 6) and the runtime
-/// membership test of the alphabet-name class condition (§2023:8.8.4.4.4 GR3 a): the ordinal↔character
+/// membership test of the alphabet-name class condition (§2023:8.8.4.4.4 GR3a): the ordinal↔character
 /// correspondence per phrase (the CONFORMANCE.md determinations) and the three membership kinds.
 /// </summary>
 public sealed class CodedCharacterSetTests
@@ -164,7 +164,7 @@ public sealed class CodedCharacterSetTests
         Assert.Throws<ArgumentOutOfRangeException>(() => CollatingTable.Build(pos, order, order, 0));
     }
 
-    /// <summary>The runtime membership kinds (§2023:8.8.4.4.4 GR3 a): Ascii = the 128 ISO 646 characters;
+    /// <summary>The runtime membership kinds (§2023:8.8.4.4.4 GR3a): Ascii = the 128 ISO 646 characters;
     /// ScalarValues = well-formed UTF-16 (an unpaired surrogate is not a character of UCS-4/UTF-8); AllNative is total;
     /// a zero-length operand is FALSE (GR1).</summary>
     [Fact]

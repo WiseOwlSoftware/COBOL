@@ -224,7 +224,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// sections must not appear within USE FOR DEBUGGING statements."; SR8, no procedure-name-1 in a program with ALL PROCEDURES
     /// (<paramref name="allProcedures"/>); and SR6, a procedure-name "may appear in only one USE FOR DEBUGGING statement and may
     /// appear only once in that statement" — a repeat is not swallowed silently. A paragraph is one trigger
-    /// point and a section another, at its first paragraph (§1985:XV.3.2.4 GR3 a), so P and the section that
+    /// point and a section another, at its first paragraph (§1985:XV.3.2.4 GR3a), so P and the section that
     /// begins with P are two procedure-names.</summary>
     private void AddNamedDebugSubject(ResolvedProcedure named, string written, SectionInfo debugging, Core.UseDebugTargetContext? allProcedures)
     {
