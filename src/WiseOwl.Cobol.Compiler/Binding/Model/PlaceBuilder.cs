@@ -227,8 +227,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// a group data-name-1 — the record holding the table, or a record whose own table depends on this one — is
     /// refused there with its SR17/SR20 diagnostics and never reaches this wrap.</para></summary>
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
-        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } table
-            && ResolveItem(dep) is { } depPlace
+        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec: { Depending: not null } spec } table
+            && ResolveDepending(spec) is { } depPlace
             ? OdoModel.WrapGroup(place, depPlace, item, table)
             : place;
 
@@ -253,6 +253,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     internal Place? ResolveOccurrence(DataItem item, IReadOnlyList<int> subscripts) =>
         subscripts.Count == 0 ? ResolveItem(item)
             : ResolveItemAt(item, [.. subscripts.Select(n => (Position)new PositionConstant(n))]);
+
+    /// <summary>⛔ THE ONE PLACE OF AN OCCURS DEPENDING ON TABLE'S data-name-1: the admitted object
+    /// (<see cref="OccursSpec.Depending"/>) at the occurrence its COBOL-2002 subscripts select
+    /// (<see cref="OccursSpec.DependingSubscripts"/>, §2002:13.16.36.2 SR2; kb/Work PB5658), its own place when none is written.
+    /// Literal subscripts select every table level the object lies under, so the place is absolute: no operand's cursor
+    /// reaches it. Null for a table with no admitted object.</summary>
+    internal Place? ResolveDepending(OccursSpec spec) =>
+        spec.Depending is { } dep ? ResolveOccurrence(dep, spec.DependingSubscripts) : null;
 
     /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA. ISO §2023:13.18.33.4 GR3 — "Multiple
     /// level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — so
