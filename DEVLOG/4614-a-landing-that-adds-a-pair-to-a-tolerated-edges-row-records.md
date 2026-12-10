@@ -1,4 +1,4 @@
-## A landing that adds a pair to a tolerated edges row records a census (PB6991)
+## Entry 4614 — 2026-12-10 04:12 PST — A landing that adds a pair to a tolerated edges row records a census (PB6991)
 
 PB2406/PB2407's census found four tolerated rows of docs/rearchitecture/architecture-edges.json whose census `uses` had
 fallen behind the code while every gate stayed green: PR #2617's class splits and PB6902 added walked pairs (each with
@@ -18,3 +18,4 @@ the census sees, or a listed pair the source starts to use where the census coun
 the note's fourth row is that case (`Lowering.Roslyn -> Compiler.Binding` 9 -> 10, PB6902's
 `ObjectComputerEmit -> AlphabetDef`): the check replayed on PB6902's landing passes. The branch review found it (R1-1);
 the note's addendum names the two shapes the remaining fix can take.
+
