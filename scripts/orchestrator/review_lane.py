@@ -649,6 +649,10 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             say(line)
         slots = max_agents - sum(1 for r in rs if not finished(r))
         if slots <= 0:
+            busy = {r.get("branch") for r in rs if not finished(r)}
+            waiting = sorted(r["name"] for r in rows if r.get("state") == "WAITING FOR REVIEW" and r["name"] not in busy)
+            say(f"review lane: all {max_agents} agent slots busy; nothing launched"
+                + (f" ({len(waiting)} waiting for review: {', '.join(waiting)})" if waiting else ""))
             return 0
         atts = land_lane.by_branch(land_lane.attempts(cdir))
         cands: list[tuple[str, dict[str, Any], Plan, str]] = []
@@ -943,7 +947,8 @@ def self_test() -> int:
         c3 = fresh()
         f3 = Fake(c3, [row(f"m{i}", "WAITING FOR REVIEW", f"{i}{i}{i}{i}{i}{i}{i}") for i in range(1, 5)], max_agents=2)
         expect("at most max-agents agents run at once, in survey order", f3.tick() == [(REVIEW, "m1"), (REVIEW, "m2")], str(f3.said))
-        expect("a full cap starts nothing more", f3.tick() == [], str(f3.said))
+        expect("a full cap starts nothing more, and says so, naming the branches that wait",
+               f3.tick() == [] and any("slots busy" in s and "m3, m4)" in s and "m1" not in s for s in f3.said), str(f3.said))
 
         # 3. THE LEASE: another reviewer's `start` (an older wave's file here), a verdict at the head, and a dead reviewer past the ceiling.
         c4 = fresh()
