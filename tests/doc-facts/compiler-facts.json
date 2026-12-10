@@ -150,6 +150,11 @@
       "changedIn": 2002
     },
     {
+      "id": "fixed-file-rewrite-counts-file-record-size",
+      "vcrRow": "7.143",
+      "changedIn": 2002
+    },
+    {
       "id": "float-edited-picture-wide-bounds",
       "vcrRow": "7.119",
       "changedIn": 2014
