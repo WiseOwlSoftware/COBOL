@@ -24,7 +24,9 @@ import tokenize
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "spec"))
 import csharp_lexer  # noqa: E402
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 from standard_streams import ensure_utf8  # noqa: E402
 
 SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh"}
@@ -40,7 +42,7 @@ PATTERNS = (
 NOTE_ID = re.compile(r"\bPB(\d{2,5})\b")
 PAST = "past tense of the code"
 #: the standards' own text: a comment that quotes it keeps its words verbatim, so its past tense is never history
-SPECS = ("specs/ANSI_COBOL_1985.md", "specs/ISO_COBOL_2002.md", "specs/ISO_COBOL_2014.md", "specs/ISO_COBOL_2023.md")
+SPECS = tuple(spec_pdf.markdown(edition) for edition in sorted(spec_pdf.EDITIONS))
 QUOTE_WORDS = 5
 COMMENT_MARKER = re.compile(r"^(?:#:?|///?|/\*+|\*/?)$")
 
@@ -52,10 +54,10 @@ def _norm(s: str) -> str:
 @functools.cache
 def spec_text() -> str:
     """Every edition's transcription, normalized for a verbatim search; a missing one stops the scan."""
-    missing = [p for p in SPECS if not (REPO / p).is_file()]
+    missing = [str(p) for p in SPECS if not p.is_file()]
     if missing:
         raise SystemExit("comment_history: no spec transcription at " + ", ".join(missing))
-    return _norm(" ".join((REPO / p).read_text(encoding="utf-8") for p in SPECS))
+    return _norm(" ".join(p.read_text(encoding="utf-8") for p in SPECS))
 
 
 def quotes_the_standard(line: str, m: re.Match) -> bool:
