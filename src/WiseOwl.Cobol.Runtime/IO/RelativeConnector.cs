@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// OPEN/START, advanced exclusively by READ), '46' poisoning after an unsuccessful READ/START (§2023:14.9.30.4 GR21 /
 /// §2023:9.1.13.7 GR6), and the '43' previous-op-was-READ rule for sequential-access REWRITE/DELETE (§2023:14.9.35.4 GR5 /
 /// §2023:14.9.10.4 GR2). Records cross this boundary as their character image (a <see cref="string"/>).
-/// <para>⛔ THE RECORDS LIVE IN THE KEYED STORE ENGINE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1, kb/Work
-/// PB3333): one B+ tree keyed by the relative record number (<see cref="RelativeStore"/>), every statement reading the
+/// <para>⛔ THE RECORDS LIVE IN THE KEYED STORE ENGINE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1):
+/// one B+ tree keyed by the relative record number (<see cref="RelativeStore"/>), every statement reading the
 /// pages it touches and writing the pages it changes, then page 2 — so the file is, after every statement, in the state
 /// its last completed statement left it, whatever happens to the run unit. Nothing is loaded at OPEN and nothing is
 /// persisted at CLOSE; the statuses and their order (docs/CONFORMANCE.md DOC-A.1-104) are this connector's, and only the
@@ -143,10 +143,10 @@ public sealed class RelativeConnector : KeyedConnector
 
     /// <inheritdoc/>
     /// <remarks>§2023:14.9.27.4 GR14 — the file position indicator is 1 on INPUT/I-O, an INCLUSIVE indicator (§2023:14.9.30.4 GR21
-    /// rule b). ⛔ NOTHING IS CAPTURED HERE FOR EXTEND. The extend release number used to be measured
-    /// once, at the OPEN, into a private base — and §2023:14.9.51.4 GR29a says in the same breath that under sharing "the
+    /// rule b). ⛔ NOTHING IS CAPTURED HERE FOR EXTEND. The extend release number is not measured
+    /// once, at the OPEN, into a private base: §2023:14.9.51.4 GR29a says in the same breath that under sharing "the
     /// record numbers are not necessarily consecutive", which can only be true of a number taken from the file AT THE
-    /// RELEASE. Two connectors extending one shared file both captured 2 and the second overwrote the first record.
+    /// RELEASE; a private base would let two connectors extending one shared file both capture 2, the second overwriting the first record.
     /// <see cref="NextSequentialSlot"/> reads the live tree instead; §2023:14.9.27.4 GR15's positioning IS that reading, not a
     /// saved base.</remarks>
     private protected override string? Opened(FileOpenMode mode)
@@ -176,7 +176,7 @@ public sealed class RelativeConnector : KeyedConnector
     /// selects the first existing relative key number greater than it under NEXT and less than it under
     /// PREVIOUS. A null <paramref name="slot"/> is rule e)'s at-end condition; with <paramref name="withValue"/> the
     /// record's frame bytes come with it, from the same walk. Each rule is ONE SEEK of the tree (O(log n) pages, kb/Work
-    /// PB2755: the map it replaced walked every key from the lowest).
+    /// : the map it replaced walked every key from the lowest).
     /// <para>⛔ SELECTION ONLY — IT COMMITS NOTHING. Splitting it out of the read is what lets
     /// <see cref="PeekSequentialRecordId"/> answer GR9's "the record identified for access" BEFORE the position
     /// moves, without a second copy of these rules living in the peek.</para></summary>
@@ -201,7 +201,7 @@ public sealed class RelativeConnector : KeyedConnector
         // "(informative)") and names no organization. Enforcing it here returned '10' from a READ PREVIOUS
         // immediately after OPEN INPUT where rule b) owes the first record. Because the relative block's rule
         // b) is the 2023 rule, this organization needs no at-end carve-out at any edition — but the 2002 and 2014 rule is a
-        // DIFFERENT one, not rule b) read the same (kb/Work PB5742; docs/FILES_DESIGN.md, "READ PREVIOUS is not COBOL-85";
+        // DIFFERENT one, not rule b) read the same (docs/FILES_DESIGN.md, "READ PREVIOUS is not COBOL-85";
         // VERSION_CHANGE_REFERENCE row 7.123): §2002:14.8.29.3 GR18c.2 (§2014:14.9.29.3 GR19c.2) — for an indicator "established
         // by a prior OPEN or START statement", PREVIOUS selects "the first existing record in the physical file whose record
         // number or key value is less than or equal to the file position indicator". OPEN sets the indicator to 1
@@ -311,13 +311,13 @@ public sealed class RelativeConnector : KeyedConnector
     /// invalid key '24' (GR33 b), 2.2.1.9); a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the
     /// file as the previous statement left it; a record holding a character with no byte image → '91'
     /// (<see cref="FileConnector.RecordHasCharacterWithoutByteImage"/>). Open-mode legality per §2023:9.1.13.7 GR8 ('48').
-    /// <para>⛔ THE RULES ARE TESTED IN THE ORDER THE GENERAL RULES STATE THEM (docs/CONFORMANCE.md DOC-A.1-104;
-    /// kb/Work PB2751): the open mode (GR3, '48'), the record size (GR14, '44') and the record's content ('91'),
+    /// <para>⛔ THE RULES ARE TESTED IN THE ORDER THE GENERAL RULES STATE THEM (docs/CONFORMANCE.md DOC-A.1-104):
+    /// the open mode (GR3, '48'), the record size (GR14, '44') and the record's content ('91'),
     /// both through <see cref="KeyedConnector.RecordRulesFailure"/>, and only then the release rules of GR29 and the
-    /// invalid key conditions of GR33. The key rules used to come first, so a too-short record written to an
-    /// occupied slot answered '22' and ran the INVALID KEY phrase where GR14's '44' is a logic error.</para></summary>
+    /// invalid key conditions of GR33. The key rules do not come first: a too-short record written to an
+    /// occupied slot would answer '22' and run the INVALID KEY phrase where GR14's '44' is a logic error.</para></summary>
     /// <param name="extents">The record's EXTENT TABLE when a variable-length group record is written
-    /// (determination D-FRA (v); kb/Work PB1053), stored with it.</param>
+    /// (determination D-FRA (v)), stored with it.</param>
     public string Write(string image, int length = -1, RecordExtents? extents = null)
     {
         // §2023:14.9.51.4 GR29a "If the access mode of the write file connector is sequential…" vs. GR29 b)
@@ -344,7 +344,7 @@ public sealed class RelativeConnector : KeyedConnector
             if (slot is < 1 or > HighestRelativeRecordNumber)
                 // '34' §2023:14.9.51.4 GR29b (from 2014, §2014:14.9.47.3 GR26b; below 2014 the attempt is a write beyond
                 // the externally defined boundaries of the file, the invalid key condition '24' (§2002:14.8.47.3 GR29b),
-                // §1985:VIII.1.3.4 GRL2.3c — kb/Work PB5125
+                // §1985:VIII.1.3.4 GRL2.3c)
                 return Status = DialectBehaviors.IsActive(DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError, Edition)
                     ? FileStatusCode.PermanentBoundary : FileStatusCode.BoundaryViolation;
             if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
@@ -397,12 +397,12 @@ public sealed class RelativeConnector : KeyedConnector
     /// the store past the boundary of the physical file is §2023:9.1.13.5 GR4's "attempt … to write outside the
     /// externally-defined boundaries" — '24', the WRITE's own boundary; a medium that refuses the pages, '30'; one
     /// holding a character with no byte image, '91'.</summary>
-    /// <param name="extents">The replacing record's EXTENT TABLE (D-FRA (v); kb/Work PB1053) — a relative record is
+    /// <param name="extents">The replacing record's EXTENT TABLE (D-FRA (v)) — a relative record is
     /// replaced whole (GR18), so its table is replaced with it.</param>
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null)
     {
         // §2023:14.9.35.4 GR18 — a relative record's size MAY differ from the replaced record's; GR20 still bounds it.
-        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104, kb/Work PB2751): GR3's '49' and GR5's '43', then GR20's size '44'
+        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104): GR3's '49' and GR5's '43', then GR20's size '44'
         // and the content's '91', and only then the record the statement replaces — GR21's '23' for random/dynamic access.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR5 vs. GR21 — the ACCESS MODE alone
@@ -432,7 +432,7 @@ public sealed class RelativeConnector : KeyedConnector
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4 — the ACCESS MODE alone
         // GR4's invalid key for random/dynamic access; for sequential access GR2's "the record that was accessed by
         // that READ statement", which another connector may have deleted since — '23', not a success over nothing
-        // (kb/Work PB2751; the indexed organization's answer, DOC-A.1-104 (4)).
+        // (the indexed organization's answer, DOC-A.1-104 (4)).
         long slot = sequential ? _lastSlot : _pendingKey;
         if (slot < 1) return Status = FileStatusCode.RecordNotFound;
         // GR4's invalid key first ('23', which ignores locks), then the transactions' HOLDINGS (2.2.1.10); under commit

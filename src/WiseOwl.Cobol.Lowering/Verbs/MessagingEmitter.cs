@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.4, §4.5;
-/// kb/Work PB4744). Each statement renders ONE call of <c>AsyncMessaging</c> and stores the outcome back through the ordinary channels:
+/// ⛔ THE COMPILER HALF OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.4, §4.5).
+/// Each statement renders ONE call of <c>AsyncMessaging</c> and stores the outcome back through the ordinary channels:
 /// <list type="bullet">
 /// <item>The message is identifier-1 as a file record is sent: its image, <see cref="RecordAreaImage.Of"/>, and beside it its extent table,
 /// <see cref="RecordAreaImage.Extents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
@@ -65,7 +65,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             _ => RuntimeApi.MessageWaitOf(MessageWaitKind.Forever),
         };
         // GR3: a message longer than identifier-1's capacity is EC-MCS-MESSAGE-LENGTH. An elementary message tag is its 8 positions (DOC-A.1-212, the token image of
-        // kb/Work PB4838); one that holds an OCCURS DYNAMIC table has no allocated maximum (its capacity is the implementor's maximum, §2023:8.5.1.9.1, which
+        // a message tag); one that holds an OCCURS DYNAMIC table has no allocated maximum (its capacity is the implementor's maximum, §2023:8.5.1.9.1, which
         // RecordLayout.MaxRecordSize leaves out as no record holds one), so no message is too long for it.
         bool unbounded = !SlotWindow.CarriedBySlot(n.Into.Item) && DataItem.SelfAndDescendantsOf(n.Into.Item).Any(i => i.IsDynamicTable);
         string capacity = SlotWindow.CarriedBySlot(n.Into.Item) ? n.Into.Item.ByteWidth.ToString()
@@ -83,7 +83,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                 seqIo.EmitImageInto(n.Into, image, storesIntoOwnItem: false);
             else
                 w.Line(PlaceRenderer.Write(n.Into, RuntimeApi.AsyncTagOf(image, $"{m}.Slots")));
-            // "The slots follow" (design section 4.4; kb/Work PB4957): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
+            // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
             // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
             if (HoldsTags(n.Into))
                 w.Line(PlaceRenderer.WriteGroupLeaves(n.Into, RuntimeApi.AsyncResolved(PlaceRenderer.ImagedGroupLeaves(n.Into), $"{m}.Slots")));
@@ -104,8 +104,8 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
     {
         if (from is BoundFieldOperand { Place: var place })
         {
-            // A strongly-typed group holding a message tag sends its transfer image (DataItem.TransferImageCapable): the sender's storage positions, a tag's as its token
-            // (kb/Work PB4838), and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
+            // A strongly-typed group holding a message tag sends its transfer image (DataItem.TransferImageCapable): the sender's storage positions, a tag's as its token,
+            // and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
             string image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
                 ? StorageImage.Of(place, "SEND FROM", transfer: true)
                 : RecordAreaImage.Of(place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image

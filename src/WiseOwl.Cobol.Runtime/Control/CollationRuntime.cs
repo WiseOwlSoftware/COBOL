@@ -29,11 +29,11 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 
 /// <summary>
 /// The INITIALIZATION of the text-processing subsystems — collation engine, CLDR locale loader, locale selection,
-/// key cache, normalization, grapheme segmentation — in one place (kb/Work PB101/PB104–PB106; the "runtime
+/// key cache, normalization, grapheme segmentation — in one place (the "runtime
 /// initialization" of the integration plan). Two levels:
 /// <list type="bullet">
 /// <item><see cref="Initialize"/> — CHEAP, idempotent and safe to race (a concurrent caller waits for the winner's
-/// configuration and returns only once <see cref="IsInitialized"/> is true, kb/Work PB380); every run-unit activation
+/// configuration and returns only once <see cref="IsInitialized"/> is true); every run-unit activation
 /// boundary calls it first (<c>ProgramTable.RunOnThisThread</c> for a COBOL main, <c>ProgramTable.CallFromHost</c> for a
 /// .NET host), INSIDE the boundary, so a setting it cannot read ends the run unit through the abnormal-termination surface
 /// instead of escaping a <see cref="RunUnit"/> constructor that no boundary encloses: reads the
@@ -84,7 +84,7 @@ public static class CollationRuntime
 
     /// <summary>The cheap, idempotent initialization every run-unit activation boundary performs (see the class summary).
     /// ⛔ A setting it cannot read (<see cref="CacheConfig.SizeVariable"/>, <see cref="CacheConfig.EvictionVariable"/>,
-    /// <see cref="WarmupVariable"/>) STOPS THE RUN (<see cref="EnvironmentSetting"/>, kb/Work PB5918) and leaves the latch
+    /// <see cref="WarmupVariable"/>) STOPS THE RUN (<see cref="EnvironmentSetting"/>) and leaves the latch
     /// unpublished, so every later boundary of the process stops the same way rather than running under a default.</summary>
     public static void Initialize()
     {
@@ -132,8 +132,8 @@ public static class CollationRuntime
         }
         // Exactly the two ways a default locale cannot be resolved: it names nothing this system knows, or its site
         // collation data cannot be used (LocaleCollationException, the ONE failure of the resolution path — a malformed
-        // or stale site file used to escape this filter as an InvalidOperationException and kill the first run unit
-        // at start-up; kb/Work PB2773). Anything else is a defect of the runtime and is not hidden here.
+        // or stale site file is reported through this filter, never as an InvalidOperationException that would kill the
+        // first run unit at start-up). Anything else is a defect of the runtime and is not hidden here.
         catch (Exception ex) when (ex is System.Globalization.CultureNotFoundException or LocaleCollationException)
         {
             warning = $"warm-up: {ex.Message}";

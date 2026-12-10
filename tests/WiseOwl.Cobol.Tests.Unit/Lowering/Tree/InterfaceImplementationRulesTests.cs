@@ -12,7 +12,7 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The declaration shapes the program shell owes (kb/Work PB6879, PB6848 R5-2; DESIGN-emit-tree.md section 6, rules D16, D17 and D18): an EXPLICIT interface implementation of a
+/// The declaration shapes the program shell owes (DESIGN-emit-tree.md section 6, rules D16, D17 and D18): an EXPLICIT interface implementation of a
 /// method or a property, including one through a base interface (<c>INonfatalSelector.NonfatalDispatch</c> of <c>ICobolProgram : INonfatalSelector</c>), and a field with an initializer.
 /// The interface members come from the runtime's metadata, so these tests plant each defect, name the rule that refuses it, and hold the rule to C#: the module that passes
 /// the checker prints C# that Roslyn compiles with no diagnostic, and each planted defect that C# refuses is the error code the rule table names.
@@ -59,7 +59,7 @@ public sealed class InterfaceImplementationRulesTests
 
     private static EmitModule Sound() => Module(b => [ProgramClass(b)]);
 
-    /// <summary>⛔ Review R1-1: a unit with no Format-3 selection machinery emits no <c>NonfatalDispatch</c> (zero scaffolding), because <c>ICobolProgram</c> gives its base member a default
+    /// <summary>⛔ A unit with no Format-3 selection machinery emits no <c>NonfatalDispatch</c> (zero scaffolding), because <c>ICobolProgram</c> gives its base member a default
     /// body (<c>int INonfatalSelector.NonfatalDispatch(string) =&gt; NoHandler</c>). That class is legal C# and the checker passes it: a base member a derived interface of the set
     /// implements by default needs no implementation.</summary>
     [Fact]
@@ -79,7 +79,7 @@ public sealed class InterfaceImplementationRulesTests
         Assert.Contains("CS0535", CSharpErrors(CSharpPrinter.Print(module)));
     }
 
-    /// <summary>Review R1-2: an instance field of a record struct has no constructor to run its initializer (C# CS8983), so D18 refuses it; a static one, and a sealed class's instance field, stand.</summary>
+    /// <summary>An instance field of a record struct has no constructor to run its initializer (C# CS8983), so D18 refuses it; a static one, and a sealed class's instance field, stand.</summary>
     [Fact]
     public void AnInstanceInitializerInARecordStruct_IsRefused_AStaticOneIsNot()
     {
@@ -184,7 +184,7 @@ public sealed class InterfaceImplementationRulesTests
         Assert.Contains("WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector", RuntimeInterfaceMembers.Bases(Program.Type)!.Value);
     }
 
-    /// <summary>PB6882 review R1-6: two interfaces that each give a default body for one base member, neither inheriting the other, leave no most specific implementation
+    /// <summary>Two interfaces that each give a default body for one base member, neither inheriting the other, leave no most specific implementation
     /// (CS8705) only when the type does not implement the member itself; a class's own implementation, explicit or public, is the most specific one and C# accepts it. The runtime
     /// declares no such pair, so the rule's decision (<c>AmbiguousDefaults</c>) is driven directly, and C# states the expected answer for both shapes.</summary>
     [Fact]

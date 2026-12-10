@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public readonly record struct CommentEntryPin(string File, int Inclusion, int Line);
 
 /// <summary>
-/// ⛔ THE COMMENT-ENTRY CANDIDATES A PREVIOUS RUN OF THE TEXT STAGES PROVED TO BE PROGRAM TEXT (docs/CONFORMANCE.md D-CE2;
-/// kb/Work PB4281, PB4487). A candidate the logical conversion cannot place is carried as an inert slot
+/// ⛔ THE COMMENT-ENTRY CANDIDATES A PREVIOUS RUN OF THE TEXT STAGES PROVED TO BE PROGRAM TEXT (docs/CONFORMANCE.md D-CE2).
+/// A candidate the logical conversion cannot place is carried as an inert slot
 /// (<see cref="CommentEntryCarrier"/>) through conditional compilation, COPY and REPLACE, and decided afterwards
 /// (<see cref="CommentEntryResolver"/>). A candidate that proves to be a COMMENT-ENTRY is exactly what those stages should
 /// not have read. A candidate that proves to be PROGRAM TEXT — a paragraph of the procedure division named REMARKS —

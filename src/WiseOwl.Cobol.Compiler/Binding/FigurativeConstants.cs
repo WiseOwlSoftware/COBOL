@@ -14,10 +14,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// word map). ISO §2023:8.3.3.6: HIGH-/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are the sequence's extreme
 /// CHARACTERS (GR6/GR7 + §2023:12.3.7.4 GR8/GR9 — character identity, not just comparison weight), natively
 /// U+FFFF/U+0000 (WiseOwl.Cobol.Runtime.NativeCollatingSequence, owner R52); category national/boolean use their OWN sequence, so the alphanumeric
-/// PCS never applies to them (the D-N3 pin). It is also THE OPERAND CLASSIFIER (<see cref="Classify"/>, kb/Work
-/// PB461): the five ALL-strip variants that once lived at the call sites (whitespace-only, whitespace-or-letter,
-/// glued-only, unconditional) each recognized a DIFFERENT subset of the spellings §2023:8.3.3.6.2 admits, so the SET
-/// store, the VALUE initializer and the condition TEST disagreed about the same operand text.
+/// PCS never applies to them (the D-N3 pin). It is also THE OPERAND CLASSIFIER (<see cref="Classify"/>): five ALL-strip variants at the call sites (whitespace-only, whitespace-or-letter,
+/// glued-only, unconditional) would each recognize a DIFFERENT subset of the spellings §2023:8.3.3.6.2 admits, so the SET
+/// store, the VALUE initializer and the condition TEST would disagree about the same operand text.
 /// </summary>
 internal static class FigurativeConstants
 {
@@ -31,8 +30,7 @@ internal static class FigurativeConstants
     /// position only "without the ALL phrase", so the strip must never lose it.</summary>
     public readonly record struct FigurativeOperand(char? Kind, string? AllLiteral, bool BeginsWithAll = false);
 
-    /// <summary>⛔ THE ONE READER of a VALUE-clause / level-88 VALUE operand's figurative form (ISO §2023:8.3.3.6.2;
-    /// kb/Work PB461). §2023:14.9.39.4 GR6 stores a <c>SET condition-name TO TRUE</c> value "<i>according to the rules
+    /// <summary>⛔ THE ONE READER of a VALUE-clause / level-88 VALUE operand's figurative form (ISO §2023:8.3.3.6.2). §2023:14.9.39.4 GR6 stores a <c>SET condition-name TO TRUE</c> value "<i>according to the rules
     /// for the VALUE clause</i>", and §2023:8.8.4.5.3 GR2 compares the condition against that same value, so the store,
     /// the initializer and the test are required to read the operand IDENTICALLY — they did not, and a
     /// <c>SET</c> whose whole purpose is to make a condition true stored the parse text <c>ALL"*"</c> and left
@@ -85,7 +83,7 @@ internal static class FigurativeConstants
     /// a numeric-edited USAGE NATIONAL item (category numeric-edited, class national) is National here, as
     /// §2023:14.9.25.4 Table 17 and §2023:8.3.3.6.4 GR1 require.</para>
     /// <para>⛔ <b>DETERMINATION D-B2 — the figurative SPACE against a BOOLEAN receiving operand is the boolean
-    /// character '0'</b> (CONFORMANCE.md §3; kb/Work PB425). The standard leaves this undefined and the gap is
+    /// character '0'</b> (CONFORMANCE.md §3). The standard leaves this undefined and the gap is
     /// reachable: §2023:14.9.25.4 Table 17 gives SPACE against a Boolean receiving operand the category BOOLEAN, but
     /// §2023:8.3.3.6.4 GR5 defines the space format only as "one or more of the character space in the computer's
     /// runtime coded character set" and names no boolean value, while §2023:8.3.3.4.3 SR2 admits only '0' and '1' in a

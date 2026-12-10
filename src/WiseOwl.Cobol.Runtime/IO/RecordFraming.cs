@@ -5,7 +5,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>One record as it travels with its EXTENT TABLE (determination D-FRA (v); kb/Work PB1053) — between a
+/// <summary>One record as it travels with its EXTENT TABLE (determination D-FRA (v)) — between a
 /// keyed store and its connector, and through the sort store: the record's characters and, when the
 /// variable-length group that sent it had them, where each variable-length component ended. The table is framing
 /// information, never part of the record (§2023:12.4.5.11.4 GR1).
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one per alternate key, as the prime tree of <c>IndexedStore</c> holds it): the §2023:14.9.30.4 GR26 order of its duplicates
 /// under every key, carried with the record. Null for every other frame.</para>
 /// <para><paramref name="Carried"/> is a SORT/MERGE record's TICKET for its managed slots (a message tag, an object
-/// reference or a pointer in a strongly-typed record has no byte form — the managed slots of D-SLOT, DOC-A.1-210; kb/Work PB4772): the
+/// reference or a pointer in a strongly-typed record has no byte form — the managed slots of D-SLOT, DOC-A.1-210): the
 /// index into <c>SortWork</c>'s carried list, which holds the slot values for the statement's life while the frame —
 /// which may spill to a run file — holds only the integer. <see cref="NotCarried"/> for every other frame.</para></summary>
 internal readonly record struct StoredFrame(string Image, RecordExtents? Extents, long[]? Ordinals = null,
@@ -34,8 +34,8 @@ internal readonly record struct FrameHead(int PayloadLength, RecordExtents? Exte
 }
 
 /// <summary>Where <see cref="RecordFraming.ReadFrame"/> takes a frame's bytes from — the ONE frame decoder reads every
-/// medium through this, so the media differ only in how they hold bytes and never in what a frame is (kb/Work
-/// PB2754): a keyed store engine's leaf value, a stream-level file walked by its prefixes, and the sequential
+/// medium through this, so the media differ only in how they hold bytes and never in what a frame is:
+/// a keyed store engine's leaf value, a stream-level file walked by its prefixes, and the sequential
 /// connector's Latin-1 read channel.</summary>
 internal interface IFrameMedium
 {
@@ -46,7 +46,7 @@ internal interface IFrameMedium
     /// <summary>Take the <paramref name="length"/>-byte payload that follows the head and advance past it (a medium
     /// that needs no payload seeks over it); false when the data ends first. ⛔ The decoder calls it only after
     /// <see cref="Holds"/>(<paramref name="length"/>) answered true, so a medium that can answer Holds does not ask
-    /// it again here: on a stream every ask was a file-length query (kb/Work PB2754, review R1-1).</summary>
+    /// it again here: on a stream every ask is a file-length query.</summary>
     bool TakePayload(int length);
 
     /// <summary>Can <paramref name="bytes"/> more bytes still follow the current position? Asked BEFORE storage sized
@@ -60,11 +60,10 @@ internal interface IFrameMedium
 /// followed by that many Latin-1 payload bytes. Explicit length framing carries a record soundly — the legacy's
 /// fixed-format all-0x00/0xFF heuristic could vanish a legitimate all-zero binary record — and the physical format is
 /// implementor-defined by the spec, so only self-consistency matters: producer and consumer both run on this framing.
-/// <para>⛔ THE LICENCE IS §2023:9.1.7.2, NOT §2023:9.1.13.6, and the correction matters. This comment
-/// cited §2023:9.1.13.6's "externally-defined boundaries" until 2026-09-05 — a real sentence about a DIFFERENT
-/// question: it is the I-O status 34 rule for writing past a physical FILE's boundary, not a statement about
-/// record framing (feedback_a_real_clause_can_answer_a_different_question). The clause that actually grants
-/// this is §2023:9.1.7.2: "In record sequential files the length of each record is determined by any information the
+/// <para>⛔ THE LICENCE IS §2023:9.1.7.2, NOT §2023:9.1.13.6. §2023:9.1.13.6's "externally-defined boundaries" answers a
+/// DIFFERENT question: it is the I-O status 34 rule for writing past a physical FILE's boundary, not a statement
+/// about record framing. The clause that grants this is
+/// §2023:9.1.7.2: "In record sequential files the length of each record is determined by any information the
 /// implementor may add to the record on the physical storage medium (such as record length headers)" — this
 /// prefix IS that header. §2023:12.4.5.11.4 GR5 makes the same grant for the variable-length case where no RECORD
 /// DELIMITER clause governs, which for WiseOwl COBOL is EVERY case (the clause is declined whole — COBOL1778,
@@ -90,7 +89,7 @@ internal interface IFrameMedium
 /// writes it and <see cref="ReadFrame"/> reads it, through an <see cref="IFrameMedium"/>. The decoder alone says that a
 /// torn tail ends the data, so the record count, the backward-READ index, the forward READ and the OPEN's framing check
 /// cannot disagree about which records a file holds (<c>FrameDecoderDriftTests</c>).</para>
-/// <para>⛔ A FRAME MAY CARRY ITS RECORD'S EXTENT TABLE (determination D-FRA (v); kb/Work PB1053), on both media and
+/// <para>⛔ A FRAME MAY CARRY ITS RECORD'S EXTENT TABLE (determination D-FRA (v)), on both media and
 /// in the same way. A variable-length group record is sent as its contiguous image (§2023:8.5.1.11.2), and with two or
 /// more variable-length components the characters alone cannot say where each ended, so the frame carries that
 /// beside the payload — the same §2023:9.1.7.2 licence as the length itself. Bit 31 of the length word says a table
@@ -196,19 +195,18 @@ internal static class RecordFraming
     /// <summary>The number of frames that START in [<paramref name="from"/>, <paramref name="to"/>) of a STREAM-LEVEL
     /// framed physical file — a RECORD VARYING record-sequential file, which carries no header. A walk that STORES
     /// NOTHING: only the frame heads are read, each payload is SEEKED over, never materialized, and no offset is kept
-    /// (kb/Work PB3350; docs/rearchitecture/DESIGN-runtime-library.md 2.2.3 — the count used to build a list of every
+    /// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.3: the count does not build a list of every
     /// frame's start only to take its length). Where the frames end is the one decoder's answer
     /// (<see cref="ReadStreamFrame"/>), so the count is exactly the records a forward READ delivers. Where a frame
     /// STARTS, for the backward READ, is <see cref="FrameIndex"/>'s answer, from the same walk.
     /// <para>⛔ IT WALKS THE STREAM IT IS GIVEN, NOT A PATH. Re-opening by path would be a second answer to the presence
     /// question (<see cref="HostFile.Probe"/> is the ONE place the runtime asks the operating environment about a physical
-    /// file, once per OPEN by <c>FileConnector.Open</c>, never by an organization body — <c>HostFileProbeDriftTests</c>,
-    /// kb/Work PB323), and could take a second handle on a file the connector holds under a deny-share mode. The walk
+    /// file, once per OPEN by <c>FileConnector.Open</c>, never by an organization body — <c>HostFileProbeDriftTests</c>), and could take a second handle on a file the connector holds under a deny-share mode. The walk
     /// moves the stream position and leaves it where it stops. <see cref="VaryingRecordCodec.CountRecords"/> hands it an
     /// auxiliary stream, because it runs where the connector's own handle is a writer.</para>
     /// <para><paramref name="from"/> and <paramref name="to"/> bound the walk to the frames that START in
-    /// [<paramref name="from"/>, <paramref name="to"/>): <paramref name="from"/> shall be a frame boundary (kb/Work PB2692
-    /// counts only the frames another run unit appended since the last count).</para></summary>
+    /// [<paramref name="from"/>, <paramref name="to"/>): <paramref name="from"/> shall be a frame boundary (the count of only the frames another run unit
+    /// appended since the last count starts at such a boundary).</para></summary>
     public static long CountFrames(Stream fs, long from = 0, long to = long.MaxValue)
     {
         fs.Seek(from, SeekOrigin.Begin);
@@ -256,8 +254,8 @@ internal static class RecordFraming
     /// <para>⛔ THE WALK READS THE FILE AS IT STOOD WHEN THE MEDIUM WAS MADE: the stream's length is asked ONCE, here,
     /// and every <see cref="Holds"/> and <see cref="Fill"/> is bounded by that snapshot. A stream's length is an
     /// uncached operating-environment query whenever the handle admits other writers, and every bookkeeping handle
-    /// does (<c>HostFile.OpenAuxiliary</c> shares <see cref="FileShare.ReadWrite"/>), so asking it per frame made it
-    /// the dominant cost of an O(file) walk (kb/Work PB2754, review R1-1). Bytes another run unit appends during the
+    /// does (<c>HostFile.OpenAuxiliary</c> shares <see cref="FileShare.ReadWrite"/>), so asking it per frame would make it
+    /// the dominant cost of an O(file) walk. Bytes another run unit appends during the
     /// walk lie past the snapshot and end the data there, as an append that has not completed does; the frame
     /// index and the record count this walk produces are point-in-time answers already.</para></summary>
     internal readonly struct StreamMedium(Stream fs) : IFrameMedium
@@ -364,7 +362,7 @@ internal static class RecordFraming
     /// layout has, so it corresponds to no receiving record (<see cref="RecordExtents.Describes"/>) and the record it
     /// frames reads back by the take step. What an in-place REWRITE leaves in a frame whose table cannot hold the
     /// replacing record's — the frame's size is fixed (§2023:14.9.35.4 GR16), and keeping the replaced record's table
-    /// would describe characters that are no longer there.</summary>
+    /// would describe characters the frame does not hold.</summary>
     public static RecordExtents VoidExtents(int count)
     {
         var fixedAt = new int[count];

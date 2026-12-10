@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// (feedback_two_arm_dispatch; feedback_one_rule_one_place: the extraction IS the fix).
 ///
 /// <para>The procedure-division-header RAISING phrase (§2023:14.2.2 SR7 — program, function and METHOD-ID headers
-/// alike, through the ONE partition <c>RaisingPhrase.Partition</c>, kb/Work PB815) resolves through
+/// alike, through the ONE partition <c>RaisingPhrase.Partition</c>) resolves through
 /// <see cref="ExceptionCatalog.TryGet"/> itself because an unresolved word may legally be a class-name or an
 /// interface-name there (SR8/SR9) — it calls <see cref="Advise"/> directly on the names it accepts. <c>EcNameResolutionDriftTests</c> derives the caller list from the source, so a seventh resolution
 /// site cannot appear un-funneled and un-advised.</para>
@@ -32,8 +32,7 @@ internal static class EcNameResolution
     /// and returns false when it refused.
     /// <para>⛔ <paramref name="level3"/> is the RAISING SITE, not a bool, because the rule it enforces has a
     /// DIFFERENT ordinal in each of the three statements that reach here (EXIT §2023:14.9.14.3 SR3 · GOBACK
-    /// §2023:14.9.18.3 SR2 · RAISE §2023:14.9.29.3 SR1) and this one message prints it — see <see cref="EcRaiseSite"/>
-    ///.</para></summary>
+    /// §2023:14.9.18.3 SR2 · RAISE §2023:14.9.29.3 SR1) and this one message prints it — see <see cref="EcRaiseSite"/>.</para></summary>
     public static bool TryResolve(EditionContext edition, string raw, string where, out EcInfo info,
         EcRaiseSite? level3 = null)
     {
@@ -45,16 +44,15 @@ internal static class EcNameResolution
             edition.Error(unknown.Descriptor, unknown.Message);
             return false;
         }
-        // The EC-LOCALE family (Annex A.4.9 item 1) WAS refused here by name while the locale module was documented
-        // non-support and is LEGAL again since kb/Work PB64 T1 adopted the module: EC-LOCALE-MISSING,
-        // EC-LOCALE-INVALID-PTR and EC-LOCALE-INCOMPATIBLE now have live raise sites (SET LOCALE §2023:14.9.39.4 GR24 / GR21;
+        // The EC-LOCALE family (Annex A.4.9 item 1) is LEGAL here: the locale module is claimed, so EC-LOCALE-MISSING,
+        // EC-LOCALE-INVALID-PTR and EC-LOCALE-INCOMPATIBLE have live raise sites (SET LOCALE §2023:14.9.39.4 GR24 / GR21;
         // the IS LOCALE sequence §2023:8.8.4.2.11), so a program can >>TURN them on, name them in a USE declarative, or match
-        // them in a WHEN phrase — as EC-ORDER-NOT-SUPPORTED has been since PB101 T7. Refusing a name whose condition
+        // them in a WHEN phrase — as it can EC-ORDER-NOT-SUPPORTED. Refusing a name whose condition
         // this compiler raises would make the condition unobservable.
         // ⚠ THE EC-SCREEN FAMILY IS THE SAME SHAPE IN THE OTHER DIRECTION and is a row of the declined-facility
-        // table Advise reads: Annex A.4.2 is still Not claimed, those four names have no raise site
-        // and no reader, and accepting them made a >>TURN or RAISE compile against a facility that does not exist.
-        // When the screen module is ever claimed, delete its row exactly as PB64 T1 deleted this one — one rule.
+        // table Advise reads: Annex A.4.2 is Not claimed, those four names have no raise site
+        // and no reader, and accepting them would make a >>TURN or RAISE compile against a facility that does not exist.
+        // When the screen module is claimed, its row is deleted — one rule.
         if (level3 is { } site && info.Level != 3)
         {
             edition.Error(DiagnosticCatalog.RaisedExceptionNameNotLevel3, $"{where}: exception-name '{info.Name}' is a level-{info.Level} "
@@ -70,7 +68,7 @@ internal static class EcNameResolution
     }
 
     /// <summary>The binder half of a name the FRONT END already resolved (<c>&gt;&gt;TURN</c>: the directive stage
-    /// reports the §2023:7.3.25.3 SR2 diagnostics itself, compiled or omitted — kb/Work PB2740): look the canonical name up
+    /// reports the §2023:7.3.25.3 SR2 diagnostics itself, compiled or omitted): look the canonical name up
     /// again for its row and apply <see cref="Advise"/>, which is policy and not syntax (declined-module postures, the
     /// §2023:15.33 width advisory). A name the stage let through always resolves; one that does not is a broken hand-off,
     /// never a user error, so it throws rather than vanish.</summary>
@@ -105,19 +103,15 @@ internal static class EcNameResolution
     /// EC-FLOW-COMMIT` declarative all compiled CLEAN against a facility that does not exist — a silent promise
     /// the run unit can never keep. A.4.1 makes the module's exception conditions optional WITH the module, so
     /// declining the module declines its names.</para>
-    /// <para>⛔ EC-SCREEN IS A ROW HERE, and that is the whole point of the table shape. The A.4.2 screen
-    /// wave landed its own predicate for the same job an hour before this one merged —
-    /// two mechanisms for "a declined module's exception-names", which is the anti-pattern
-    /// (feedback_one_mechanism_per_job). Folded in as one row, carrying its OWN descriptor: the screen
-    /// module is refused under COBOL1707 (its statement surface's code, so the negative witnesses keep
-    /// naming the construct) while the A.4.14 (VALIDATE, kb/Work PB5577) and A.4.3 families have left the table, implemented. The
-    /// descriptor also carries whether <c>--permissive</c> moves the refusal, so the row is the only place
-    /// a module's posture is written down.
-    /// <para>EC-MCS WAS A ROW HERE UNTIL kb/Work PB4744 implemented the asynchronous messaging facility (Annex A.3 item 4, DESIGN-message-control.md): its names are
-    /// ordinary 2023 names now, raised by SEND and RECEIVE, so its row was DELETED rather than special-cased. Below 2023 a 2023 name is still COBOL0878
-    /// (<see cref="ExceptionNameRule.Window"/>).</para>
-    /// <para>EC-LOCALE-* was in this table until kb/Work PB64 adopted the locale module whole, at which point its
-    /// row was DELETED rather than special-cased — the table's other direction working correctly.</para></para></summary>
+    /// <para>⛔ EC-SCREEN IS A ROW HERE, and that is the whole point of the table shape: ONE mechanism for "a declined
+    /// module's exception-names" (a second predicate for the same job is the anti-pattern). The row carries its OWN
+    /// descriptor: the screen module is refused under COBOL1707 (its statement surface's code, so the negative witnesses
+    /// keep naming the construct). The descriptor also carries whether <c>--permissive</c> moves the refusal, so the row
+    /// is the only place a module's posture is written down.</para>
+    /// <para>A claimed module has no row: the A.4.14 (VALIDATE), A.4.3 and A.4.9 (EC-LOCALE-*) families are implemented,
+    /// and so is the asynchronous messaging facility (Annex A.3 item 4, DESIGN-message-control.md), whose EC-MCS names
+    /// are ordinary 2023 names raised by SEND and RECEIVE. Below 2023 a 2023 name is COBOL0878
+    /// (<see cref="ExceptionNameRule.Window"/>).</para></summary>
     private static readonly DeclinedEcFamily[] DeclinedEcFamilies =
     [
         // Annex A.4.2 item 10 — the EC-SCREEN conditions in the RAISING phrases of EXIT and GOBACK, the
@@ -161,9 +155,9 @@ internal static class EcNameResolution
         // the procedure division header, the USE statement, the WHEN phrase of PERFORM, RAISE, and the TURN
         // directive). Putting it in the resolution
         // funnel is what makes it cover all of them at once — and the header RAISING partition that calls Advise
-        // DIRECTLY (RaisingPhrase.Partition — once two arms, kb/Work PB815) is exactly the arm a per-site check would have missed
-        // (feedback_two_arm_dispatch). This is the shape the EC-LOCALE family had while A.4.9 was declined,
-        // removed when PB64 T1 claimed that module and gave its names real raise sites.
+        // DIRECTLY (RaisingPhrase.Partition) is exactly the arm a per-site check would miss
+        // This is the shape the EC-LOCALE family has while A.4.9 is declined:
+        // claiming that module and giving its names real raise sites removes its row.
         if (DeclinedModuleOf(info.Name) is { } declined)
         {
             // The row's descriptor decides under this compile's options, by the ONE rule EditionContext.Declined

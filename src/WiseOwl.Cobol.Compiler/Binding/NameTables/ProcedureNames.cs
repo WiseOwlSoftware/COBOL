@@ -78,7 +78,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// ⛔ THE ONE §2023:8.4.2.2 procedure-name resolution, one body for every scope: an explicit
     /// <c>IN/OF section-name</c> qualifier resolves against the paragraphs of EVERY section carrying that name (§2023:8.4.2.2.2 format 4;
     /// §1985:IV.4.3.8.1 SRL2.1 tests the whole reference, "a sequence of qualifiers which precludes any ambiguity of reference", so a
-    /// duplicated section-name qualifies a paragraph that lies in one of them: kb/Work PB6498). Unqualified: first a
+    /// duplicated section-name qualifies a paragraph that lies in one of them). Unqualified: first a
     /// paragraph of the CONTAINING section (§2023:8.4.2.2.1 SR6, valid while that section declares it once: §2023:8.4.2.2.3 SR7,
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", tested here at the reference because
     /// an unreferenced duplicate is legal), then the whole source element, where rule 1 decides over paragraphs and sections
@@ -155,7 +155,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// (<c>PAR-1A OF SEC-1</c> would read as one unmatchable word). A <c>procedureName</c> is <c>word</c> or <c>word OF section</c>; a
     /// USE FOR DEBUGGING operand is spelled as a <c>dataReference</c> because the phrase also admits file-, cd- and data-names, so its
     /// procedure-name shapes are its word alone or its word with one qualification and nothing else (a subscript, a reference
-    /// modifier or a property is no procedure-name, kb/Work PB4363); any other context names a procedure when it is one word.</summary>
+    /// modifier or a property is no procedure-name); any other context names a procedure when it is one word.</summary>
     private static (string Head, string? Qualifier)? ProcedureWords(ParserRuleContext written) => written switch
     {
         Core.ProcedureNameContext pn => (ProcedureNameShape.Head(pn), ProcedureNameShape.Qualifier(pn)),

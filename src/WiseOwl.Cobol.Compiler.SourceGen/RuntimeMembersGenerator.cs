@@ -299,8 +299,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     }
 
     /// <summary>
-    /// ⛔ THE NAME OF EACH MEMBER ENTRY OF ONE TYPE IS A FUNCTION OF ITS OWN SIGNATURE, NEVER OF THE ORDER OF ITS OVERLOADS (kb/Work
-    /// PB6850 R1-2). A lowering names an entry by its property, so a name that moved to another member would bind the wrong
+    /// ⛔ THE NAME OF EACH MEMBER ENTRY OF ONE TYPE IS A FUNCTION OF ITS OWN SIGNATURE, NEVER OF THE ORDER OF ITS OVERLOADS (kb/Work PB6850). A lowering names an entry by its property, so a name that moved to another member would bind the wrong
     /// member and still compile. An overloaded member's name adds its parameter types' simple names (and its return type's, for
     /// overloads that share their parameters); when two entries still meet on a name, every one of them takes its parameter and
     /// return types' namespace-qualified names instead; a name that still meets another is a build error, never a number.

@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>What a MOVE does with a STATICALLY overlapping sender and receiver (kb/Work PB1907, PB1910;
+/// <summary>What a MOVE does with a STATICALLY overlapping sender and receiver (kb/Work PB1907;
 /// docs/CONFORMANCE.md §3 D-OVL2).</summary>
 public enum OverlapStoreKind
 {
@@ -44,7 +44,7 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
 
 /// <summary>⛔ <b>ISO §2023:14.6.10 GR1 — "operands … not described by the same data description entry … overlap: the
 /// result is undefined" (Annex A.2 item 36; §2023:4.4 makes a run unit that allows it a conforming one) — WHAT
-/// WISEOWL COBOL DOES, WRITTEN ONCE</b> (kb/Work PB1907, PB1910; docs/CONFORMANCE.md §3 D-OVL1/D-OVL2).
+/// WISEOWL COBOL DOES, WRITTEN ONCE</b> (kb/Work PB1907; docs/CONFORMANCE.md §3 D-OVL1/D-OVL2).
 /// <para>The standard defines no result, so the choice is the implementor's and CLAUDE.md rule 1 settles it: where
 /// GnuCOBOL measurably differs from the plain snapshot (the sender is read in full before the receiver is
 /// written), follow GnuCOBOL. GnuCOBOL 3.2's <c>libcob</c> differs in five families, all because the library writes
@@ -154,7 +154,7 @@ public static class MoveOverlap
 
     /// <summary>An alphanumeric-family sender: a reference-modified slice of category alphanumeric or alphabetic (a numeric
     /// or edited item's slice is alphanumeric, an alphabetic item's stays alphabetic, §2023:8.4.3.3.4 GR6; both carry
-    /// <see cref="PicCategory.Alphanumeric"/>, kb/Work PB5881), an unedited alphanumeric or alphabetic DISPLAY item, or a
+    /// <see cref="PicCategory.Alphanumeric"/>), an unedited alphanumeric or alphabetic DISPLAY item, or a
     /// group.</summary>
     private static bool IsCharacterSender(Place from) =>
         from is RefModPlace { Inner.Item: var inner } r

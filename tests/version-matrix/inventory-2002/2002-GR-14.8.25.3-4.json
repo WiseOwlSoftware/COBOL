@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-14.8.25.3-4",
+ "rule-digest": "659e4097d234",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+ "test-ref": "conformance:cases/14.8.25@2002-MULTIPLY-STATEMENT/pb5642-multiply-composite-counts-float-literal-2002",
+ "notes": "§2002:14.8.25.3 GR4 points to 14.6.6 among others; the composite rule of 14.6.6 holds for MULTIPLY as the witness shows (kb/Work PB5642)."
+}

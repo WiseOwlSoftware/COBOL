@@ -9,8 +9,7 @@ using static WiseOwl.Cobol.Compiler.Binding.FileEntryFormats;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ONE SCREEN OF A FILE CONTROL ENTRY (kb/Work PB699, PB742; moved out of <see cref="FileControlKeyRules"/> by kb/Work
-/// PB6502): the driver that runs the rows <see cref="FileControlKeyRules.RulesFor"/> holds at the edition compiled, and the general
+/// <summary>⛔ THE ONE SCREEN OF A FILE CONTROL ENTRY: the driver that runs the rows <see cref="FileControlKeyRules.RulesFor"/> holds at the edition compiled, and the general
 /// format's required clauses (<see cref="FileEntryFormats.RequiredClauses"/>), over one entry. Called once per file from
 /// <c>FileControlBinder.ResolveFiles</c>; why the rules are the entry's and not a statement's is <see cref="FileControlKeyRules"/>'
 /// opening paragraph.</summary>
@@ -21,16 +20,16 @@ internal static class FileControlKeyScreen
     /// one-report-per-file property the old per-verb memo (<c>_keyedCheckedFiles</c>) existed to provide, now a
     /// consequence of WHERE the screen runs rather than a set the screen has to carry.</summary>
     /// <remarks>A key operand already REFUSED and reported while it was resolved (<see cref="FileKeyOperand.Refused"/>) is one no
-    /// rule here may speak about again: a §2023:8.4.2.2.3 SR1 ambiguity (kb/Work PB978 — two items ARE described), and an operand the
-    /// capture refused for its written SHAPE (a subscript or reference-modifier, COBOL2024 — kb/Work PB481), recorded as written and
+    /// rule here may speak about again: a §2023:8.4.2.2.3 SR1 ambiguity (two items ARE described), and an operand the
+    /// capture refused for its written SHAPE (a subscript or reference-modifier, COBOL2024), recorded as written and
     /// so naming no item. Either has no item, and SR2's "references nothing described" would be a false second verdict about it. The
     /// mark is the operand's own, so of two operands that share a spelling only the refused one is skipped.</remarks>
     public static void Screen(FileModel file, EditionContext edition)
     {
         // ⛔ A SORT-MERGE FILE IS SCREENED, and the rules that speak about it say so in their own ScreenedOn set.
-        // This method used to open with `if (file.IsSortMerge) return;` and a comment observing that an SD whose
-        // SELECT writes ORGANIZATION INDEXED breaks §2023:12.4.5.2 SR8 — a rule the table did not then carry. It does
-        // now, so a global veto here would silence exactly the two rows written for the case.
+        // This method does not open with `if (file.IsSortMerge) return;`: an SD whose
+        // SELECT writes ORGANIZATION INDEXED breaks §2023:12.4.5.2 SR8, a rule the table carries,
+        // so a global veto here would silence exactly the two rows written for the case.
         // The kind is computed ONCE per entry; every row's set is tested against it.
         var kind = KindOf(file);
         var rules = RulesFor(edition.Edition);

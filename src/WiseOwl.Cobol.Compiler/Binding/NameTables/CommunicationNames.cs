@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 internal sealed class CommunicationNames(ElementEntries entries, CommunicationSlice slice)
 {
     /// <summary>The cd-names of this source element (a cd-name is the element's alone, ISO/IEC 1989:2002 8.4.5), keyed by
-    /// name; the first declaration of a spelling stands, the second being refused COBOL4250 at its declaration (kb/Work
-    /// PB5307). The slice keeps the order written (<see cref="CommunicationSlice.Declared"/>).</summary>
+    /// name; the first declaration of a spelling stands, the second being refused COBOL4250 at its declaration. The
+    /// slice keeps the order written (<see cref="CommunicationSlice.Declared"/>).</summary>
     private readonly Dictionary<CobolName, CommunicationDescription> _cds = [];
 
     /// <summary>The cd-name one word names here, or null (<see cref="NameClasses.CommunicationDescription"/>).</summary>

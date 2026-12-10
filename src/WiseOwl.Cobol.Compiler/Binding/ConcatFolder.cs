@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// gate the construct on recognition — concat-operator-2002, COBOL0900 below 2002.)
 /// </summary>
 /// <remarks>
-/// <para><b>The operand model (kb/Work PB1406).</b> §2023:8.8.3.1 writes <c>{literal-1 | concatenation-expression-1}
+/// <para><b>The operand model.</b> §2023:8.8.3.1 writes <c>{literal-1 | concatenation-expression-1}
 /// &amp; literal-2</c>, and an operand is a literal in the §2023:8.8.3.2 SR1 sense — a quoted literal of class
 /// alphanumeric (the X"…" hexadecimal format included, §2023:8.3.3.2), boolean or national, a figurative constant
 /// (SR1: "a figurative constant may be specified as one or both operands"), or one of the two WORDS that stand for
@@ -86,14 +86,12 @@ internal static class ConcatFolder
         _ => PicCategory.Alphanumeric,
     };
 
-    /// <summary>The figurative <c>ALL literal-1</c> (§2023:8.3.3.6 Format 6) from the literal's RAW source text (kb/Work
-    /// PB71): the value through <see cref="CobolLiteral.Decode"/>, the category through the ONE literal-class classifier
+    /// <summary>The figurative <c>ALL literal-1</c> (§2023:8.3.3.6 Format 6) from the literal's RAW source text: the value through <see cref="CobolLiteral.Decode"/>, the category through the ONE literal-class classifier
     /// (<see cref="CobolLiteral.ClassOf"/>) and <see cref="CategoryOf"/>. Every producer of an ALL literal from raw
     /// text (INITIALIZE REPLACING) builds through this, so a national or boolean literal-1 keeps its category
     /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
     /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
-    /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type
-    /// (kb/Work PB2419).</summary>
+    /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type.</summary>
     public static BoundAllLiteral AllLiteral(string rawLiteral) =>
         new(CobolLiteral.Decode(rawLiteral))
         {
@@ -122,13 +120,13 @@ internal static class ConcatFolder
     /// <c>ALL symbolic-character-1</c>, Format 7, which the caller's own arm reads).
     /// <para>§2023:8.3.3.6.3 SR2 — "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a
     /// concatenation expression. The literal shall be neither a figurative constant nor a zero-length literal." — so
-    /// literal-1 is written three ways, and all three resolve HERE (kb/Work PB1627):</para>
+    /// literal-1 is written three ways, and all three resolve HERE:</para>
     /// <list type="bullet">
     /// <item>one quoted literal token — its own class and decoded value;</item>
     /// <item>a §2023:8.8.3 concatenation expression — THE <see cref="Walk"/> every other concatenation takes, so its operands
     /// are every §2023:8.8.3.2 SR1 operand (a figurative constant, a constant-name, a symbolic-character) and its class is
-    /// the pairwise §2023:8.8.3.3 GR1 fold. (A second, quoted-only operand model here used to refuse <c>ALL "A" &amp; SPACE</c>
-    /// and <c>ALL "A" &amp; K</c>, and classed a concatenation by its first operand.)</item>
+    /// the pairwise §2023:8.8.3.3 GR1 fold. (A quoted-only operand model here would refuse <c>ALL "A" &amp; SPACE</c>
+    /// and <c>ALL "A" &amp; K</c>, and class a concatenation by its first operand.)</item>
     /// <item>a constant-name — the <c>ALL cobolWord</c> parse arm, since the parse cannot tell it from a
     /// symbolic-character: §2023:13.10.3 SR2 lets constant-name-1 stand "anywhere that a format specifies a literal of the
     /// class and category of constant-name-1". A constant-name wins over the Format 7 reading, as it does in
@@ -140,7 +138,7 @@ internal static class ConcatFolder
     /// (<c>EditionContext.AddOnce</c>) keeps a figurative read at two sites to one report. Without it the fold is
     /// DIAGNOSTIC-FREE, for routing predicates. The value is always best-effort, so the caller's plumbing continues
     /// after a reported error (the driver halts before emit). The text-plumbed DATA-division paths re-quote it through
-    /// <see cref="Folded.RawText"/> (kb/Work PB71).</summary>
+    /// <see cref="Folded.RawText"/>.</summary>
     public static Folded? FoldAllLiteral(Core.FigurativeConstantContext fig, LiteralEnvironment env, EditionContext? report)
     {
         if (fig.allLiteral() is { } al)
@@ -172,7 +170,7 @@ internal static class ConcatFolder
     /// <summary>⛔ THE ONE spelling of a figurative constant in a diagnostic — <c>ALL "AB"</c>, <c>ALL "A" &amp; K</c>,
     /// <c>ALL K</c>. ANTLR's <c>GetText()</c> joins a rule's tokens with no separator, so a message built from it read
     /// <c>ALL"AB"</c>; the separator the source carries is restored here, once, for every message naming the
-    /// figurative (kb/Work PB1627).</summary>
+    /// figurative.</summary>
     public static string Spelling(Core.FigurativeConstantContext fig)
     {
         if (fig.ALL() is null) return fig.GetText();
@@ -184,8 +182,7 @@ internal static class ConcatFolder
 
     /// <summary>The same spelling for a whole literal operand in a diagnostic: a figurative constant by
     /// <see cref="Spelling(Core.FigurativeConstantContext)"/>, a concatenation expression with its <c>&amp;</c> separated,
-    /// anything else as written. A message that printed <c>lit.GetText()</c> said <c>ALLZERO</c> and <c>"$"&amp;SYM-A</c>
-    /// (kb/Work PB1631).</summary>
+    /// anything else as written. A message that printed <c>lit.GetText()</c> said <c>ALLZERO</c> and <c>"$"&amp;SYM-A</c>.</summary>
     public static string Spelling(Core.LiteralContext lit) =>
         lit.nonNumericLiteral() is { } nn ? Spelling(nn) : lit.GetText();
 
@@ -238,11 +235,10 @@ internal static class ConcatFolder
 
     /// <summary>§2023:8.8.3.2 SR2–SR4 — the value a concatenation results in is at most 8,191 character positions of its
     /// class (alphanumeric / boolean / national) — the bound of the EDITION targeted
-    /// (<see cref="CobolLiteral.MaxPositions"/>: 160 below COBOL-2014, kb/Work PB1615, the number a literal itself is
+    /// (<see cref="CobolLiteral.MaxPositions"/>: 160 below COBOL-2014, the number a literal itself is
     /// held to, so the result of a concatenation and the literal it is equivalent to (§2023:8.8.3.3 GR3) agree): the message,
     /// or null when <paramref name="folded"/> is within bounds. ONE statement of the rule for every concatenation form —
-    /// the <c>&amp;</c> expression and the concatenated ALL literal-1 both reach it through <see cref="Fold"/> (kb/Work
-    /// PB1393: the ALL form had no length check at all).</summary>
+    /// the <c>&amp;</c> expression and the concatenated ALL literal-1 both reach it through <see cref="Fold"/> (the ALL form is checked too).</summary>
     internal static string? ResultLengthViolation(Folded folded, int dialectLevel) =>
         folded.Value.Length <= CobolLiteral.MaxPositions(dialectLevel) ? null
             : $"the concatenated {Name(folded.Category)} value is {folded.Value.Length} character positions — the "

@@ -22,7 +22,7 @@ public readonly record struct Table16Operand(
 {
     /// <summary>⛔ THE ONE MAPPING of these axes to the table's printed headings (<see cref="Table16Category"/>), which
     /// the ONE table reads (<see cref="MoveValidity.Table16Refusal"/>, in the runtime because §2023:9.3.6 match rule 7 asks
-    /// it at run time too — kb/Work PB2076). The alphabetic rider wins over an edit mask (a PIC A item is Table 16's
+    /// it at run time too). The alphabetic rider wins over an edit mask (a PIC A item is Table 16's
     /// Alphabetic row and column whatever else it carries); a group and every class SR1 governs are no heading.</summary>
     public Table16Category Heading => Category switch
     {
@@ -36,7 +36,7 @@ public readonly record struct Table16Operand(
     };
 
     /// <summary>The Table-16 position of a described item — its OWN picture, or a bit / national group's as-if
-    /// picture (§2023:13.18.29.4 GR1b/GR2b; D20/PB79: a national group is Table 16's NATIONAL row, never the GR4 group
+    /// picture (§2023:13.18.29.4 GR1b/GR2b: a national group is Table 16's NATIONAL row, never the GR4 group
     /// exemption); an alphanumeric group is the GR4 conversion-free copy.</summary>
     public static Table16Operand Of(DataItem item) =>
         item.OperandPic is not { } p ? new Table16Operand(PicCategory.Group) : Of(p);
@@ -49,12 +49,12 @@ public readonly record struct Table16Operand(
             p.Category is PicCategory.Numeric && (p.IsFloat || p.Scale > 0));
 
     /// <summary>The Table-16 position of a PLACE — the entry every MOVE/INVOKE crossing must use, because a
-    /// REFERENCE-MODIFIED view carries only PART of the inner item's finer flags (kb/Work PB72 → PB73): §2023:8.4.3.3.4
+    /// REFERENCE-MODIFIED view carries only PART of the inner item's finer flags: §2023:8.4.3.3.4
     /// GR6 gives the unique data item "the same class, category, and usage as that defined for identifier-1"
     /// EXCEPT the exhaustive lettered rewrites — alphanumeric-edited → alphanumeric, national-edited → national,
-    /// numeric / numeric-edited → alphanumeric or national — so a view is NEVER edited and NEVER numeric (PB72:
-    /// <c>MOVE AE-ITEM(1:2) TO a-boolean</c> is alphanumeric → boolean "Yes", measured refused before), but it IS
-    /// still ALPHABETIC over a PIC A item and BOOLEAN over a boolean one (PB73, adjudicated 2026-08-18: GR2's
+    /// numeric / numeric-edited → alphanumeric or national — so a view is NEVER edited and NEVER numeric (
+    /// <c>MOVE AE-ITEM(1:2) TO a-boolean</c> is alphanumeric → boolean "Yes", refused), but it IS
+    /// still ALPHABETIC over a PIC A item and BOOLEAN over a boolean one (kb/Work PB73: GR2's
     /// "as if redefined … alphanumeric" governs the ref-mod OPERATION, not the result — the 85 lineage kept the
     /// two rules apart — so <c>MOVE A-ITEM(1:2) TO a-boolean</c> and <c>MOVE B4(1:1) TO PIC 9</c> are the "No"
     /// cells their unsliced twins are). The CATEGORY routes through the ONE GR6 reader
@@ -110,7 +110,7 @@ public readonly record struct MoveRefusal(MoveRule Rule, string Reason);
 /// asking it in two places is how the two answers drift.
 /// </para>
 /// <para>
-/// ⛔ THEY HAD ALREADY DRIFTED, WHICH IS WHY THIS EXISTS (fix-queue PB53). <c>MoveBinder</c> implemented the
+/// ⛔ THEY HAD ALREADY DRIFTED, WHICH IS WHY THIS EXISTS. <c>MoveBinder</c> implemented the
 /// table; the INVOKE BY CONTENT screen (then <c>OoBinder.OoContentMismatch</c>) fell back to §2023:14.8.2.3.2 STRICT IDENTITY — the BY <b>REFERENCE</b>
 /// rule — for boolean, national and numeric-edited formals. Identity is a much narrower test than Table 16, so
 /// three pairings the standard admits were refused: boolean→national, alphanumeric→boolean and
@@ -144,9 +144,9 @@ public readonly record struct MoveRefusal(MoveRule Rule, string Reason);
 /// digit-only-ALL-to-integer exception) live in ONE place, <c>FigurativeAssociation.GateSr5</c> — an edition-gated
 /// policy, not a flat refusal, so it is not expressible as a <see langword="string"/>? here. It has three askers:
 /// <c>VersionConformancePass.GateMove</c> (every bound MOVE, per receiver), <c>VersionConformancePass.GateInitialize</c>
-/// (INITIALIZE REPLACING's hypothetical MOVE, per category — kb/Work PB879) and
+/// (INITIALIZE REPLACING's hypothetical MOVE, per category) and
 /// <c>ParameterConformance.GateFigurativeEdition</c> (a figurative argument BY CONTENT into the formal parameter
-/// §2023:14.8.2.3.3 rule 2 d) gives the MOVE rules — kb/Work PB3755). SR5's SPACE arm is NOT outside: SPACE into a numeric or numeric-edited item is
+/// §2023:14.8.2.3.3 rule 2 d) gives the MOVE rules). SR5's SPACE arm is NOT outside: SPACE into a numeric or numeric-edited item is
 /// prohibited at every edition, so it is a flat refusal and <see cref="MoveValidity.FigurativeRefusal"/>
 /// answers it beside SR6 and SR7.
 /// </para>
@@ -154,15 +154,14 @@ public readonly record struct MoveRefusal(MoveRule Rule, string Reason);
 public static class MoveTable16
 {
     // ⛔ THE PARTIAL READERS ARE PRIVATE. ShapeRefusal, VariableLengthRefusal and
-    // StrongGroupRefusal answer ONE rule each, and every asker outside this class used to compose them by hand —
-    // which is how INITIALIZE came to ask SR8 and SR10 but never SR9, and the INVOKE BY CONTENT screen Table 16
-    // alone. An asker now reaches them only through Validity / DataItemRefusal, so the next MOVE rule added to
-    // the chain reaches every asker without an edit, and a hand composition is a COMPILE error rather than a
-    // review finding. Table 16 itself is the runtime's MoveValidity.Table16Refusal (kb/Work PB2076: §2023:9.3.6 match
-    // rule 7 asks it at run time too, so the ONE table lives where both phases reach it); it is public for the
+    // StrongGroupRefusal answer ONE rule each, and an asker outside this class that composed them by hand
+    // could ask SR8 and SR10 but never SR9, or Table 16 alone. An asker reaches them only through Validity /
+    // DataItemRefusal, so the next MOVE rule added to the chain reaches every asker without an edit, and a hand
+    // composition is a COMPILE error rather than a review finding. Table 16 itself is the runtime's
+    // MoveValidity.Table16Refusal (§2023:9.3.6 match rule 7 asks it at run time too, so the ONE table lives where both phases reach it); it is public for the
     // askers whose sender has no data item and no shape — MoveTable16AskerDriftTests names them.
 
-    /// <summary>The SENDER's position in the §2023:14.9.25.3 Table 16 category matrix (fix-queue PB72: built in ONE
+    /// <summary>The SENDER's position in the §2023:14.9.25.3 Table 16 category matrix (built in ONE
     /// place, and a FIELD builds through <c>Table16Operand.Of(Place)</c> so a ref-mod view takes §2023:8.4.3.3.4
     /// GR2/GR6's rewrites — category via the one GR6 reader, and the finer alphabetic/edited/noninteger flags
     /// erased, because the unique data item a view creates is plain class-and-category alphanumeric). An
@@ -174,7 +173,7 @@ public static class MoveTable16
     /// §2023:14.9.25.4 GR4 group move, which no rule names as a category, so a rule worded by CATEGORY (the FROM-phrase
     /// function-class rules, §2023:14.9.32.3 SR2 · §2023:14.9.51.3 SR4 · §2023:14.9.35.3 SR9) asks
     /// <see cref="IntrinsicResultType.OperandCategory"/>, which gives an alphanumeric group §2023:8.5.2.1's alphanumeric
-    /// (kb/Work PB3229 review R1-1).</para></summary>
+    ///.</para></summary>
     public static Table16Operand SenderPosition(BoundOperand source) => source switch
     {
         BoundStringLiteral sl => new Table16Operand(sl.Category),
@@ -182,17 +181,17 @@ public static class MoveTable16
         BoundFieldOperand f when f.Place.DenotedItem is not null && f.Place.Item.OperandPic is null =>
             new Table16Operand(PicCategory.Group),   // GR4 — an ALPHANUMERIC group moves without conversion (D20)
         BoundFieldOperand f => Table16Operand.Of(f.Place),
-        // A FOLDED function value (HIGHEST-ALGEBRAIC of PIC ZZ9 folds to 999, kb/Work PB6377) is the function, not a literal: its row is
+        // A FOLDED function value (HIGHEST-ALGEBRAIC of PIC ZZ9 folds to 999) is the function, not a literal: its row is
         // its §2023:15.2 TYPE, asked of the ONE integer classifier exactly as the unfolded call below asks it, never its text's form.
         BoundNumericLiteral { FunctionValue: true } =>
             new Table16Operand(PicCategory.Numeric, IsNonInteger: !IntrinsicResultType.IsIntegerOperand(source)),
         BoundNumericLiteral nl => new Table16Operand(PicCategory.Numeric, IsNonInteger: nl.Text.Contains('.')),
-        // An INTRINSIC sender's Table-16 row is its §2023:15.2 TYPE (kb/Work PB73, adjudicated 2026-08-18): an
+        // An INTRINSIC sender's Table-16 row is its §2023:15.2 TYPE (kb/Work PB73): an
         // INTEGER function ("no digits to the right of the decimal point", §2023:15.2 GR5 — resolved per call by
         // the ONE IntrinsicResultType reader, so MAX over integers is integer) is the Integer row; a NUMERIC
         // function (item 4) is the NONINTEGER row whatever a particular reference's value — §2023:8.4.3.2.3 SR11's
-        // principle for the integer-operand positions applies to the table's split too. The former admission
-        // (IsNonInteger: false for every function) survives under --permissive as a warning, at the caller.
+        // principle for the integer-operand positions applies to the table's split too. --permissive
+        // admits every function as integer (IsNonInteger: false), with a warning at the caller.
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             new Table16Operand(ic.ResultCategory, ic.ResultIsAlphabetic,
                 IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !IntrinsicResultType.IsIntegerOperand(source)),
@@ -218,7 +217,7 @@ public static class MoveTable16
     /// ENTRY DELEGATES TO IT. Every rule here whose antecedent reads "if identifier-1 references
     /// a DATA ITEM described with …" needs nothing but the sending ITEM, and §2023:14.7.6 GR2's CORRESPONDING
     /// filter has only an item — no bound operand exists for a pair until after the pairing decision is made.
-    /// Writing SR8's test a second time over there is precisely the duplication kb/Work PB391 deleted, so the
+    /// Writing SR8's test a second time over there is duplication, so the
     /// two entries are ONE body: the item-keyed rules live in the overload, this one adds only the arms a data
     /// item can never satisfy (a figurative constant is not a data item), and the NEXT item-keyed rule reaches
     /// both askers without an edit.</para></summary>
@@ -228,7 +227,7 @@ public static class MoveTable16
         if (sender is BoundFieldOperand f && ShapeRefusal(f.Place.Item, receiver, cites) is { } itemKeyed)
             return itemKeyed;
 
-        // ⚠ PAGE-COUNTER / LINE-COUNTER ARE NOT SR8's SENDERS, BY DESIGN (kb/Work PB1746, review R1-1). SR8 keys on "a data
+        // ⚠ PAGE-COUNTER / LINE-COUNTER ARE NOT SR8's SENDERS, BY DESIGN. SR8 keys on "a data
         // item described with usage binary-char, -short, -long or -double" — a USAGE clause a program wrote. A report counter
         // is a register (a BoundComputedOperand, never a BoundFieldOperand) whose §2023:8.4.3.15.4 GR1 description names
         // "unsigned integer data items of class and category numeric" and NO usage: the unsigned 32-bit shape
@@ -255,9 +254,9 @@ public static class MoveTable16
     }
 
     /// <summary>Which figurative sender ISO §2023:14.9.25.3's figurative rules tell apart: SPACE (SR5's arm that holds at
-    /// every edition, kb/Work PB3605), ZERO (SR6; boolean zeros in a boolean context, §2023:8.3.3.6.4 GR4), and SR7's
+    /// every edition), ZERO (SR6; boolean zeros in a boolean context, §2023:8.3.3.6.4 GR4), and SR7's
     /// exemption for an ALL literal every one of whose characters is '0' or '1'. The ONE reading of it, which an
-    /// activation argument's description carries too (<c>ActivationDescriptions.OfValue</c>; kb/Work PB3101). An
+    /// activation argument's description carries too (<c>ActivationDescriptions.OfValue</c>). An
     /// operand that is no figurative constant reads as <see cref="FigurativeSender.Other"/>.</summary>
     public static FigurativeSender FigurativeSenderOf(BoundOperand figurative) => figurative switch
     {
@@ -315,7 +314,7 @@ public static class MoveTable16
 
     /// <summary>SR8's antecedent — "a data item described with usage binary-char, binary-short, binary-long, or
     /// binary-double" — the ONE reading of it, which the universal crossing's description carries too
-    /// (<c>ActivationDescriptions</c>, <see cref="ActivationDescription.BinaryWidth"/>; kb/Work PB2076).</summary>
+    /// (<c>ActivationDescriptions</c>, <see cref="ActivationDescription.BinaryWidth"/>).</summary>
     public static bool IsBinaryWidth(DataItem item) =>
         item.Pic is { } p && UsageFamilies.IsFixedWidthBinary(p.Usage);
 
@@ -417,7 +416,7 @@ public static class MoveTable16
     /// strong record accepts only a same-type whole-record source; a strong-type SENDER to a non-strong receiver
     /// is admitted by Table 16), and it is now asked by every asker of the chain: a CORRESPONDING
     /// pair whose receiver is a strongly-typed group (§2023:14.7.6 GR2 needs only ONE side elementary) was admitted
-    /// because the pairing filter never asked SR2 (kb/Work PB878's sibling sweep).</summary>
+    /// because the pairing filter never asked SR2.</summary>
     private static string? StrongGroupRefusal(DataItem? sender, DataItem? receiver) =>
         receiver is not null && StrongTypeModel.IsStrongGroup(receiver)
         && (sender is null || !StrongTypeModel.SameType(sender, receiver))
@@ -463,7 +462,7 @@ public static class MoveTable16
 
     /// <summary>ISO §2023:14.9.25.3 SR1's RECEIVING half — the SAME sentence, which names "identifier-1 OR
     /// identifier-2" and therefore reaches a receiving operand exactly as it reaches a sending one.
-    /// <para>⛔ THIS ARM EXISTS BECAUSE THE OTHER ONE WAS THE ONLY ONE THAT WAS EVER FIXED (kb/Work PB423 —
+    /// <para>⛔ THIS ARM EXISTS BECAUSE THE OTHER ONE WAS THE ONLY ONE THAT WAS EVER FIXED (
     /// <c>feedback_two_arm_dispatch</c>, this repository's most reproducible defect shape). <c>MoveBinder</c>'s
     /// receiver loop asked <c>t.Item.Pic is { Usage: Usage.Index }</c> — one USAGE, hand-written, beside a
     /// sending arm that had already been routed through the class table — so <c>MOVE NULL TO P</c> over a
@@ -491,7 +490,7 @@ public static class MoveTable16
     /// user's alphanumeric item with no diagnostic anywhere. A premise about what "cannot reach" a screen is
     /// self-invalidating: it is written while a feature is staged and never revisited when the feature lands,
     /// so the rule is written out in full instead.</para>
-    /// <para>MESSAGE-TAG is a <see cref="CobolClass"/> member since kb/Work PB4740, so an operand of that class is refused
+    /// <para>MESSAGE-TAG is a <see cref="CobolClass"/> member, so an operand of that class is refused
     /// here like the other three. <c>MoveOperandClassDriftTests</c> asserts that every usage §2023:13.18.60.3 SR4 names — which is
     /// exactly the six producing these four classes — is refused here, so a usage that gains a bound model fails the test
     /// rather than the screen silently narrowing.</para>

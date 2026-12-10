@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⭐ ISO §2023:8.3.3.6.3 SR3 — <i>"If the length of literal-1 is greater than one, it is not permitted to be associated
-/// with a numeric or numeric-edited item"</i> — in ONE place, for every ASSOCIATION a program can write (kb/Work
-/// PB422). §2023:8.3.3.6.4 GR2's NOTE 1 names the associations: "the figurative constant is moved to it, compared with it, or
+/// with a numeric or numeric-edited item"</i> — in ONE place, for every ASSOCIATION a program can write. §2023:8.3.3.6.4 GR2's NOTE 1 names the associations: "the figurative constant is moved to it, compared with it, or
 /// paired with it in a binary operation". The askers are therefore every asker of the MOVE rules, through
 /// <see cref="GateSr5"/> (the written MOVE, every implicit FROM/INTO move, INITIALIZE REPLACING's hypothetical MOVE and a
 /// BY CONTENT argument into a numeric-edited formal) and the ONE relation checkpoint (<c>StatementValidation.CheckRelationalOperands</c>, which IF, EVALUATE
@@ -21,11 +20,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>⛔ THIS IS NOT §2023:14.9.25.3 SR5. SR5's exception — "an ALL "literal" figurative constant (containing only
 /// digits) … to an integer numeric item" — carries no length qualifier, so <c>ALL "57"</c> is inside what SR5
 /// permits; what bars it is THIS rule, which is not a MOVE rule at all and reaches a comparison exactly as it
-/// reaches a move. Until kb/Work PB422 the multi-character case rode SR5's 2023 removal row, which accepted it at
-/// 85/2002/2014 and under a diagnostic naming the wrong rule at 2023, and no comparison was screened at any
+/// reaches a move. The multi-character case is not carried by SR5's 2023 removal row, which would accept it at
+/// 85/2002/2014 and name the wrong rule at 2023, and would screen no comparison at any
 /// edition.</para>
 ///
-/// <para>⚠ THE EDITION EDGE, QUOTED (VCR Table 7 row 7.13; kb/Work PB3965): the association is an OBSOLETE element of
+/// <para>⚠ THE EDITION EDGE, QUOTED (VCR Table 7 row 7.13): the association is an OBSOLETE element of
 /// ANSI X3.23-1985 (§1985:IV.4.2.2.2.3 SRL3.2, "an obsolete feature in Standard COBOL") and §2002:F.1 item 1 deletes
 /// it with the rest of that list — the posture of every other Table-7 row (DATA RECORDS, VALUE OF, ALTER …);
 /// §2002:8.3.1.2.5.2 SR3 and §2014:8.3.1.2.5.2 SR3 print the 2023 rule word for word, so 2002, 2014 and 2023 agree; CCVS-85 carries the
@@ -120,8 +119,7 @@ public static class FigurativeAssociation
     /// numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) WITHOUT the ALL phrase."
     /// The caller has established both facts — the position is numeric-restricted (the VALUE clause of a numeric
     /// subject, §2023:13.18.63.3 SR2; an arithmetic-expression operand, §2023:8.8.1.1) and the operand is ZERO written WITH
-    /// the word ALL — and this reports it through the construct registry. ⚠ THE EDITION EDGE, QUOTED (VCR Table 7 row 7.28,
-    /// kb/Work PB3965): accepted at 85, where ALL before a figurative word is redundant (§1985:IV.4.2.2.2.3 SRL3.3)
+    /// the word ALL — and this reports it through the construct registry. ⚠ THE EDITION EDGE, QUOTED (VCR Table 7 row 7.28): accepted at 85, where ALL before a figurative word is redundant (§1985:IV.4.2.2.2.3 SRL3.3)
     /// and CCVS-85 writes <c>VALUE ALL ZEROS</c> on <c>PIC 999</c> (NC201A); COBOL0902 at 2002 and later (§2002:8.3.1.2.5.2 SR1a: "without the ALL phrase"), a
     /// warning under <c>--permissive</c>. Where it is admitted the operand IS the figurative ZERO: the caller
     /// keeps the value zero either way, because a refused compile reaches no output.</summary>
@@ -130,8 +128,7 @@ public static class FigurativeAssociation
 
     /// <summary>The gate as an ARITHMETIC OPERAND asks it (ISO §2023:8.8.1.1: "the figurative constant ZERO (ZEROS,
     /// ZEROES)"): the ONE wording of the diagnostic, so the expression binder's operand reading and the reference
-    /// resolver's direct position walk (a subscript or reference-modifier bound written <c>ALL ZERO</c>, kb/Work
-    /// PB3960) cannot word it two ways.</summary>
+    /// resolver's direct position walk (a subscript or reference-modifier bound written <c>ALL ZERO</c>) cannot word it two ways.</summary>
     /// <param name="spelling">The operand as written (<c>ALL ZEROS</c>).</param>
     /// <param name="where">The position clause suffix, or empty.</param>
     public static void GateAllZeroAsArithmeticOperand(EditionInfo edition, IDiagnosticSink sink, string spelling,

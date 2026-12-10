@@ -6,8 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ISO §2023:14.9.28.3 SR8 — "The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a
-/// PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase" (kb/Work PB434;
-/// <c>cite.py --check 14.9.28.3</c> → OK 8)). Every row's verdict is computed from that sentence and from
+/// PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase". Every row's verdict is computed from that sentence and from
 /// §2023:14.9.28.4 GR1, "The range includes all statements that are executed as the result of a transfer of control in
 /// the range of the PERFORM statement" — never from an oracle (GnuCOBOL 3.2.0 enforces neither half).
 ///

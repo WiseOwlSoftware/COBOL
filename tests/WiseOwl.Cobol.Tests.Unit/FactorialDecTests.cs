@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// FACTORIAL on the SDIDI lane (kb/Work PB125; ISO §2023:15.36.4 RV1c — the equivalent arithmetic expression
+/// FACTORIAL on the SDIDI lane (ISO §2023:15.36.4 RV1c — the equivalent arithmetic expression
 /// n × (n−1) × … × 1 in standard-decimal arithmetic). Expected values hand-derived: 34! =
 /// 295232799039604140847618609643520000000 — 39 digits with 7 trailing zeros, so every intermediate product
 /// fits decimal128 exactly (the dropped digits are always trailing zeros) and the result is EXACT, where the
@@ -52,8 +52,8 @@ public sealed class FactorialDecTests
     [Fact]
     public void NativeFactorial_PastInt128_RaisesSizeOverflow_NotArgumentError()
     {
-        // The NATIVE half of PB125: 34 CONFORMS to §2023:15.36.3 AR1, so the old EC-ARGUMENT-FUNCTION default 0
-        // was a silent wrong answer — the value exceeds the native Int128 intermediate, which is the SIZE
+        // The NATIVE half: 34 CONFORMS to §2023:15.36.3 AR1, so an EC-ARGUMENT-FUNCTION default 0
+        // would be a silent wrong answer — the value exceeds the native Int128 intermediate, which is the SIZE
         // error class (CONFORMANCE.md items 70/179). 33! stays exact on the carrier.
         Assert.Throws<CobolSizeError>(() => CobolIntrinsics.Factorial(34));
         Assert.Equal(Int128.Parse("8683317618811886495518194401280000000"), CobolIntrinsics.Factorial(33));

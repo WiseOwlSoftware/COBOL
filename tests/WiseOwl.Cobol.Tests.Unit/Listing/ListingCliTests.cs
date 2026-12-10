@@ -148,12 +148,12 @@ public sealed class ListingCliTests
     /// <summary>The line the program's DISPLAY directive transfers UPON CONSOLE.</summary>
     private const string DisplayedLine = "AFTER THE LISTING";
 
-    /// <summary>Section 8 (PB5941, correction): with <c>--listing-output -</c> the one format goes to standard output as the
+    /// <summary>Section 8: with <c>--listing-output -</c> the one format goes to standard output as the
     /// bytes its file would hold, UTF-8 with no byte order mark whatever the console's code page, and the lines of the DISPLAY
     /// directives that go to standard output follow it there. Run as a process under a cp437 console with standard output
     /// redirected (<see cref="OemConsoleCli"/>): the listing goes through <c>Console.Out</c>, which
     /// <c>StandardStreams.EnsureUtf8</c> makes BOM-less UTF-8 when standard output is redirected, and an in-process run cannot
-    /// observe those bytes because <c>EnsureUtf8</c> runs from <c>Main</c> (kb/Work PB5941 reviews R1-1 and R2-1). A writer that
+    /// observe those bytes because <c>EnsureUtf8</c> runs from <c>Main</c>. A writer that
     /// re-encodes through the console's code page sends U+00E9 as the byte 0x82 and U+20AC as <c>?</c>, which the strict decode
     /// or the comparison refuses; writing the listing after the DISPLAY lines puts the displayed line first.</summary>
     [Theory]

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ISO §2023:8.5.4's NINE SHAPES, EACH ASKED OF THE ONE STRUCTURE THAT ANSWERS THEM
-/// (<see cref="DataItem.MinimumLengthIsZero"/>; kb/Work PB896).
+/// (<see cref="DataItem.MinimumLengthIsZero"/>).
 /// <para>The clause's stem is the rule — "A zero-length item is a data item or a literal whose minimum length is
 /// zero and whose length at runtime is zero" — and its enumeration is nine consequences of it, not nine separate
 /// tests. That is why the compiler holds the recurrence rather than the bullets; this file is the other half of

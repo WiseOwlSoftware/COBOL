@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE STORE'S MINTS (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R3's corollary, 2.2.1.7; kb/Work
-/// PB6609): the generation page 2 carried when this store last saw or wrote it, and the three mints no page 2 the store writes
+/// <summary>⛔ THE STORE'S MINTS (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R3's corollary, 2.2.1.7):
+/// the generation page 2 carried when this store last saw or wrote it, and the three mints no page 2 the store writes
 /// ever lowers — the highest generation claimed or seen (<see cref="Stamp"/>), the release ordinals and the transaction ids
 /// this store has drawn. EVERY GENERATION IS CLAIMED BEFORE ANYTHING CARRIES IT: the next claim is one above the generation
 /// last seen and above every claim, so a claim a refused or dead statement took is never issued again.</summary>
@@ -41,7 +41,7 @@ internal sealed class StoreMints
 
     /// <summary>A changing statement's draws over <paramref name="meta"/>: <paramref name="ordinals"/> release ordinals, and
     /// the transaction id a first change under commit control drew (<paramref name="drawnTransaction"/>, 0 for none), whose
-    /// claim makes the transaction mint at least the id + 1 (2.2.1.10, finding R4-2).</summary>
+    /// claim makes the transaction mint at least the id + 1 (2.2.1.10).</summary>
     public void Draw(MetaPage meta, int ordinals, ulong drawnTransaction)
     {
         Release = Math.Max(Release, meta.ReleaseMint) + (ulong)ordinals;

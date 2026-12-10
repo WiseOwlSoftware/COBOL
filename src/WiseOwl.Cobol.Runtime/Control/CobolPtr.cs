@@ -26,7 +26,7 @@ public static class CobolPtr
     public static StorageCell Deref(ManagedPointer? p, long classWidth)
     {
         // ⛔ THESE FOUR END THE REFERENCE WHETHER OR NOT CHECKING IS ON (checking on: the condition, selectable by the statement guard;
-        // checking off: the run unit's termination with no condition raised, kb/Work PB6298), and that is the owner's decided rule rather than an
+        // checking off: the run unit's termination with no condition raised), and that is the owner's decided rule rather than an
         // oversight: checking-off is lenient only where the standard NAMES the outcome, and §2023:13.18.5.4 GR3/GR4
         // name none. This method must return a StorageCell, so "lenient" could only mean fabricating one and
         // letting the program run on garbage — which no other COBOL does (GnuCOBOL and gcobol list both
@@ -34,7 +34,7 @@ public static class CobolPtr
         // JMP0071I-U). The helper is still called FIRST when checking is on, so the last-exception status is set
         // and the statement guard's `catch … when (EcName == …)` can select a USE declarative.
         // An OMITTED formal's area answers IsNull — its presence fact — yet addresses a real cell, so an unchecked
-        // reference reads blank storage (CellPointer.OmittedArgument; kb/Work PB2087).
+        // reference reads blank storage (CellPointer.OmittedArgument).
         if (p is null || p.IsNull && p is not CellPointer)
         {
             throw ExceptionState.DataPtrNullViolation(
@@ -89,7 +89,7 @@ public static class CobolPtr
     [GeneratedCodeCallable]
     public static long OffsetOf(ManagedPointer? p) => p is CellPointer w ? w.Offset : 0;
 
-    /// <summary>The window pointer's component-ordinal base (<see cref="CellPointer.DynBase"/>; kb/Work PB2094) — the
+    /// <summary>The window pointer's component-ordinal base (<see cref="CellPointer.DynBase"/>) — the
     /// ordinal twin of <see cref="OffsetOf"/>, by which a description laid over the area displaces the slots of its
     /// dynamic-length items and dynamic-capacity tables. 0 for the null carrier, for the same reason.</summary>
     [GeneratedCodeCallable]
@@ -108,8 +108,7 @@ public static class CobolPtr
     /// <summary>The widest displacement that could possibly carry an in-range address to another in-range
     /// address, <see cref="MaxAddress"/> − <see cref="MinAddress"/> = 2^64 − 1. Testing the amount against it
     /// FIRST is what lets the sum below be formed in <see cref="Int128"/> without overflowing it in turn —
-    /// the boundary has to be a value this code can SEE, never a wrap it cannot (kb/Work PB459's lesson,
-    /// applied to the pointer carrier by PB465).</summary>
+    /// the boundary has to be a value this code can SEE, never a wrap it cannot.</summary>
     private static readonly Int128 AddressSpan = (Int128)MaxAddress - MinAddress;
 
     /// <summary>Displace a data pointer (ISO §2023:14.9.39.4): GR18 — a NULL operand is <c>EC-DATA-PTR-NULL</c>
@@ -200,7 +199,7 @@ public static class CobolPtr
 
     /// <summary>Map <see cref="SetAmount"/>'s landing onto THIS format's two rules, ONCE for every lane. An
     /// integral amount too large for the widest integer carrier (a huge double, or a trailing-P amount whose
-    /// value is past <see cref="Int128"/>, kb/Work PB2697) is NOT GR19's case — it IS an integer — and no
+    /// value is past <see cref="Int128"/>) is NOT GR19's case — it IS an integer — and no
     /// representable address can result from it, which is GR20's.</summary>
     private static ManagedPointer Displace(ManagedPointer? p, SetAmountLanding landing, Int128 whole, bool down) =>
         landing switch
@@ -223,9 +222,9 @@ public static class CobolPtr
     /// zero or less returns the NULL pointer and NO exception condition exists. GR5: storage NOT AVAILABLE —
     /// a request past the cell model's capacity, or an OutOfMemory landing — returns NULL with
     /// <paramref name="notAvail"/> set for the emitter's checking-gated EC-STORAGE-NOT-AVAIL block (the
-    /// <see cref="Free"/> notAlloc twin; kb/Work PB151 — the old <c>checked((int)size)</c> threw an unhandled
+    /// <see cref="Free"/> notAlloc twin; — the old <c>checked((int)size)</c> threw an unhandled
     /// OverflowException, and the emitter's earlier <c>(long)</c> narrowing could WRAP a 20-digit request
-    /// into a small VALID allocation, the PB22 cast family's unswept sibling — the size now arrives as the
+    /// into a small VALID allocation, the cast family's unswept sibling — the size now arrives as the
     /// full <see cref="Int128"/>). GR6/GR8: <paramref name="fill"/> is the content — <c>'\0'</c> for
     /// INITIALIZED with CHARACTERS, the OPTIONS INITIALIZE clause's specified-fill-character when that
     /// clause is written (GR8), else the space (content undefined; space-filling is the conformant
@@ -321,7 +320,7 @@ public static class CobolPtr
         return p;
     }
 
-    /// <summary>⛔ READ A MANAGED SLOT of a shared storage area (kb/Work PB231 — the pointer third): the value
+    /// <summary>⛔ READ A MANAGED SLOT of a shared storage area (the pointer third): the value
     /// of a class-pointer / class-object member of a BASED, EXTERNAL or ADDRESS-OF-taken record, which lives
     /// in <see cref="StorageCell.SlotAt"/> rather than in the cell's byte image because a managed reference is
     /// not a byte sequence. <paramref name="nullState"/> is the item's COBOL NULL state — the value an

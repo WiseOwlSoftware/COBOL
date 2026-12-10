@@ -23,9 +23,9 @@ public sealed class ParseRecoveryParenGroupTests
 {
     public static TheoryData<string, string> OneFaultSources() => new()
     {
-        // §2023:13.18.20.3 SR1: the entry's data-name is subscripted — the '1' inside the group used to resync as a level-number.
+        // §2023:13.18.20.3 SR1: the entry's data-name is subscripted — the '1' inside the group must not resync as a level-number.
         { "entry-name-subscripted", "       01 G.\n          05 A(1) PIC X(3).\n       PROCEDURE DIVISION.\n           STOP RUN.\n" },
-        // §2023:8.3.5 SR4): a group around a DISPLAY operand delimits nothing — single-token deletion used to drop the '('.
+        // §2023:8.3.5 SR4): a group around a DISPLAY operand delimits nothing — single-token deletion must not drop the '('.
         { "display-operand-group", "       01 W-S PIC X(5).\n       PROCEDURE DIVISION.\n           DISPLAY (W-S).\n           STOP RUN.\n" },
         // §2023:7.3.10.4 GR3 (>>COBOL-WORDS UNDEFINE "PICTURE"): `X(3)` is no picture string — the '3' resynced as a level-number.
         { "picture-withdrawn", "       01 X PICTURE X(3).\n       PROCEDURE DIVISION.\n           STOP RUN.\n" },

@@ -9,7 +9,7 @@ using Xunit.Sdk;
 namespace WiseOwl.Cobol.Tests.Shared.Gate;
 
 /// <summary>
-/// The per-assembly audits of the gate's leg contract (kb/Work PB1719; DESIGN-test-build-ci.md section 3.14.4 arms
+/// The per-assembly audits of the gate's leg contract (DESIGN-test-build-ci.md section 3.14.4 arms
 /// (4) and (5)). Each gated assembly's <c>GateLegDriftTests</c> runs them over ITSELF, so the check travels with the
 /// assembly it audits and needs no other assembly built.
 /// </summary>
@@ -35,7 +35,7 @@ internal static class GateLegAudit
             $"{assembly.GetName().Name} does not compile tests/_shared/Gate/");
     }
 
-    /// <summary>The assembly carries the weights file CI's shards are dealt by (kb/Work PB4329; tests/Directory.Build.props
+    /// <summary>The assembly carries the weights file CI's shards are dealt by (tests/Directory.Build.props
     /// embeds tests/_shared/test-weights.json as <see cref="TestWeights.ResourceName"/>), it parses, and it names this
     /// assembly's classes. Without it a merge-group shard of this assembly refuses every case, and the merge group is
     /// red on a defect a local run, which sets no shard, never meets.</summary>
@@ -108,8 +108,7 @@ internal static class GateLegAudit
     /// <summary>The predicate of arm (5), separate so a drift test can plant offenders and watch it fire.
     /// <paramref name="root"/> is an ABSOLUTE root of either OS's shape — <c>E:\COBOL</c> or <c>/home/runner/COBOL</c>
     /// — and is matched as TEXT, never through the host's path rules: <c>Path.GetFullPath</c> treats a Windows root
-    /// as RELATIVE on Linux and prefixes the working directory, so the audit matched nothing there (kb/Work PB1719,
-    /// CI run 36533008383). Its forms are the root as written, with every <c>\</c> as <c>/</c>, and with every
+    /// as RELATIVE on Linux and prefixes the working directory, so the audit would match nothing there. Its forms are the root as written, with every <c>\</c> as <c>/</c>, and with every
     /// <c>\</c> doubled, as xunit escapes it in a string argument; a POSIX root's three forms coincide.</summary>
     public static List<string> RootCarrying(IEnumerable<(string DisplayName, object[]? Arguments)> cases,
         string root)

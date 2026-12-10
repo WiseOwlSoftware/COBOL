@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// body into a module, so each defect test states only the defect.</summary>
 internal static class EmitTreeSamples
 {
-    /// <summary>A value the tree evaluates for the check's sake: C# admits no value as a statement (B11, kb/Work PB6914), so a test that needs one to stand in a body declares a local of it.</summary>
+    /// <summary>A value the tree evaluates for the check's sake: C# admits no value as a statement (B11), so a test that needs one to stand in a body declares a local of it.</summary>
     public static LocalDecl Use(EmitBuilder b, EmitExpr value)
     {
         EmitType type;
@@ -66,7 +66,7 @@ internal static class EmitTreeSamples
         UnconvertedMembers door => Expanded(door.Recording),
         UnconvertedStatements run => Expanded(run.Recording),
         UnconvertedExpr => [],
-        // a sentence's statements are scopes of nodes (StatementRun.CloseAsNodes, kb/Work PB6939): the operations the recording they replaced held, which the printer replays alike
+        // a sentence's statements are scopes of nodes (StatementRun.CloseAsNodes): the operations the recording they replaced held, which the printer replays alike
         StatementScope scope => Scoped(scope),
         EmitNode n => n.GetType().GetConstructors().MaxBy(c => c.GetParameters().Length)!.GetParameters()   // its stored state: a record's positional properties
             .SelectMany(p => RunsIn(n.GetType().GetProperty(p.Name!)!.GetValue(n))),

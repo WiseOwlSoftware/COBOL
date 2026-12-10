@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// of the alphanumeric extremes.
 ///
 /// <para><b>Why this test exists.</b> "What fills storage that has no VALUE clause" was written in THREE places
-/// and only one was ever fixed. PB151 wired the ALLOCATE arm with a fill decoder PRIVATE to <c>PtrEmitter</c>;
-/// the native-field arm and the Tier-B image arm went on hardcoding <c>' '</c> / <c>'0'</c>, and — because the
-/// private copy also carried its own GR5 map — the landed arm spelled HIGH-VALUES as U+FFFF while every other
-/// HIGH-VALUE in the compiler was U+00FF. One rule, three places, two different answers. Goldens catch the
+/// and fixing one leaves the others: the ALLOCATE arm with a fill decoder PRIVATE to <c>PtrEmitter</c>;
+/// the native-field arm and the Tier-B image arm hardcoding <c>' '</c> / <c>'0'</c>, and — because the
+/// private copy also carries its own GR5 map — that arm spells HIGH-VALUES as U+FFFF while every other
+/// HIGH-VALUE in the compiler is U+00FF. One rule, three places, two different answers. Goldens catch the
 /// behaviour; this catches the SHAPE that produced it, which is what comes back.</para>
 ///
 /// <para>The end-to-end counterpart is <c>pb152_options_initialize_arm_agreement</c>, which asks all three arms
@@ -70,7 +70,7 @@ public sealed class InitialStateBackgroundDriftTests : WiseOwlCobolTestBase
     [InlineData("X\"5A\"", 0x5A)]
     [InlineData("X'5A'", 0x5A)]
     [InlineData("x\"00\"", 0x00)]
-    [InlineData("X\"ff\"", 0xFFFF)]   // kb/Work PB2919: the byte 0xFF is U+FFFF (the storage-byte law), as in every X"hh"
+    [InlineData("X\"ff\"", 0xFFFF)]   // the byte 0xFF is U+FFFF (the storage-byte law), as in every X"hh"
     [InlineData("\"Z\"", -1)]         // format 1 — NOT hexadecimal-alphanumeric, however short
     [InlineData("'Z'", -1)]
     [InlineData("\"AB\"", -1)]

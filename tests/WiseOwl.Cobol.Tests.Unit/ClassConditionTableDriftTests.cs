@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE CLASS CONDITION'S ALTERNATIVES ARE ONE LIST, AND THIS TEST IS WHY "ONE" STAYS TRUE.
-/// ISO §2023:8.8.4.4.2 prints fourteen alternatives in a single brace group. Before kb/Work PB571 + PB590 they were
-/// written down FOUR times — the <c>classConditionName</c> grammar rule, a second grammar rule <c>classCondition</c>
-/// serving <c>evaluateSubject</c> (which offered ALPHANUMERIC, not one of the fourteen, and omitted BOOLEAN,
-/// class-name-1 and alphabet-name-1), and a kind decode in each of two binders — and the lists DISAGREED, so
+/// ISO §2023:8.8.4.4.2 prints fourteen alternatives in a single brace group. They must not be
+/// written down in several places — as the <c>classConditionName</c> grammar rule, a second grammar rule <c>classCondition</c>
+/// serving <c>evaluateSubject</c> (which would offer ALPHANUMERIC, not one of the fourteen, and omit BOOLEAN,
+/// class-name-1 and alphabet-name-1), and a kind decode in each of two binders — and the lists would DISAGREE, so
 /// the same class test meant different things in an IF and as an EVALUATE selection subject.
 /// <para>The alternatives now live in <c>classConditionName</c>; their §2023:8.8.4.4.3 operand rules live in
 /// <c>ClassConditionModel</c>; their truth values live in <c>ClassConditionRenderer.RenderClass</c>. Adding an
@@ -111,7 +111,7 @@ public sealed class ClassConditionTableDriftTests
         string body = renderer[switchAt..renderer.IndexOf("};", switchAt, StringComparison.Ordinal)];
 
         // An arm names its kind either as the character literal or as the model's own constant (the seven
-        // COBOL-2014 arms do the latter, some of them two kinds to one arm with `or` — kb/Work PB225).
+        // COBOL-2014 arms do the latter, some of them two kinds to one arm with `or`).
         var unrendered = rendered.Where(k => !body.Contains($"'{k.Ch}' =>", StringComparison.Ordinal)
             && !Regex.IsMatch(body, $@"ClassConditionModel\.{k.Name}\b(\s+or\s+ClassConditionModel\.\w+)*\s*=>")
             && !Regex.IsMatch(body, $@"ClassConditionModel\.\w+\s+or\s+ClassConditionModel\.{k.Name}\s*=>")).ToList();
@@ -150,7 +150,7 @@ public sealed class ClassConditionTableDriftTests
                 else offenders.Add($"{Path.GetFileName(file)}:{name}");
             }
         }
-        // The exemptions stay honest: a name that no longer has this shape is stale and would silently excuse a
+        // The exemptions stay honest: a name that does not have this shape is stale and would silently excuse a
         // future rule that reuses it (the BooleanExpressionGateSiteDriftTests discipline).
         var stale = Exempt.Keys.Where(k => !stillPresent.Contains(k, StringComparer.Ordinal)).ToList();
         Assert.True(stale.Count == 0,

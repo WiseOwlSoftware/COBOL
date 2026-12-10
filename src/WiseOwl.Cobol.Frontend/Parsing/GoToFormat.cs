@@ -26,12 +26,11 @@ public enum GoToFormat
 /// <summary>
 /// ⛔ THE GO TO FORMAT DECISION, WRITTEN ONCE.
 ///
-/// <para>§2023:14.9.17.2 prints exactly two general formats; the grammar rule <c>goToStatement</c> now carries one
+/// <para>§2023:14.9.17.2 prints exactly two general formats; the grammar rule <c>goToStatement</c> carries one
 /// alternative per printed format plus the edition-gated ANSI-85 arm, so the three cases below are EXHAUSTIVE
-/// and DISJOINT by construction — the parser can no longer deliver a shape that is none of them. Before that
-/// narrowing the rule was the union of all three with every element optional, the format was reconstructed from
-/// optional children at four separate readers, and the complement (two procedure-names with no DEPENDING;
-/// DEPENDING with no procedure-names) fell into whichever reader's `else` arm it reached.</para>
+/// and DISJOINT by construction — the parser cannot deliver a shape that is none of them. A rule that was the union of all three with every
+/// element optional would force each reader to reconstruct the format from optional children, and the complement (two
+/// procedure-names with no DEPENDING; DEPENDING with no procedure-names) would fall into whichever reader's `else` arm it reached.</para>
 ///
 /// <para>Every reader of a GO TO's shape asks THIS classifier — the binder, the edition gate, and the ALTER
 /// single-GO-TO-paragraph test — so a future format is added in one enum and every <c>switch</c> over it that
@@ -46,7 +45,7 @@ public static class GoToFormats
     /// allocates a fresh <c>List</c> on every call. This runs once per GO TO at bind, once more in the edition
     /// pass, and once per single-statement paragraph in the ALTER prepass. Format 2 is keyed on the DEPENDING
     /// keyword, not on its operand: identifier-1 has three alternatives (a data reference, a function-identifier,
-    /// an inline method invocation — kb/Work PB1421), and the keyword is the one child every one of them
+    /// an inline method invocation), and the keyword is the one child every one of them
     /// shares.</para></summary>
     public static GoToFormat Of(CobolParserCore.GoToStatementContext g)
         => g.DEPENDING() is not null ? GoToFormat.Depending

@@ -132,7 +132,7 @@ public sealed class CilIlVerifyTests
         Assert.Contains(IlVerifier.Unexpected(IlVerifier.Verify(planted)), f => f.Text.StartsWith("Shapes::Run:", StringComparison.Ordinal) && f.Text.Contains("StackUnderflow", StringComparison.Ordinal));
     }
 
-    // THE PLANTED DEFECTS BELOW (kb/Work PB6846 review R1-1, R1-2). Each plants ONE defect at the head of the lowered program's
+    // THE PLANTED DEFECTS BELOW (kb/Work PB6846). Each plants ONE defect at the head of the lowered program's
     // dispatcher, in its entry block, and asserts that defect's own finding: ILVerify verifies no block reached only through a
     // block that reported a finding (IlVerifier's summary), so the dispatcher's own tagged sites, all behind its entry block, are
     // not reported in the first run of a planted image, and a second defect behind the first would be invisible too.
@@ -200,7 +200,7 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>An <c>init</c> accessor of a readonly struct called through the address of a readonly static writes the field,
-    /// so the <c>ldsflda</c> is not the address-of class, though the struct carries <c>[IsReadOnly]</c> (review R2-1).</summary>
+    /// so the <c>ldsflda</c> is not the address-of class, though the struct carries <c>[IsReadOnly]</c>.</summary>
     [Fact]
     public void AnInitAccessorCalledThroughTheAddressOfAnInitOnlyField_IsNotTheTaggedClass()
     {
@@ -214,7 +214,7 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>A constructor of a readonly struct called through the address of a readonly static re-initializes the field, so
-    /// the <c>ldsflda</c> is not the address-of class (review R2-1). The struct, its <c>[IsReadOnly]</c> (matched by name, as
+    /// the <c>ldsflda</c> is not the address-of class. The struct, its <c>[IsReadOnly]</c> (matched by name, as
     /// the C# compiler embeds it) and the static are planted in the module.</summary>
     [Fact]
     public void AConstructorCalledThroughTheAddressOfAnInitOnlyField_IsNotTheTaggedClass()
@@ -314,7 +314,7 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>A write through the address of a profile whose other sites are the idiom, in the loop-test block reached only
-    /// through an idiom site's entry block: the first run never reaches the write and the neutralized copy (the profile no longer
+    /// through an idiom site's entry block: the first run never reaches the write and the neutralized copy (the profile is not
     /// readonly) does not call it one, so the verifier reports it as unreached.</summary>
     [Fact]
     public void AWriteBehindATaggedSiteOfTheSameField_IsReported()

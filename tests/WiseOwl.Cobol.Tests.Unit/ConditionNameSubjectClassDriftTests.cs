@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB728 / PB575 — the invariant that keeps ISO §2023:8.8.4.2.1's group sentence TRUE as condition-name codegen
+/// The invariant that keeps ISO §2023:8.8.4.2.1's group sentence TRUE as condition-name codegen
 /// grows: <b>a condition-name test over a GROUP conditional variable renders the same comparison rules as the
 /// identical test over the ELEMENTARY item of that group's class.</b>
 ///
@@ -168,9 +168,9 @@ public sealed class ConditionNameSubjectClassDriftTests
     /// are stated over "the category of the subject of the entry" (SR29) and over the subject's class
     /// (SR4/SR5/SR10, carried into Format 3 by SR24), and §2023:13.18.29.4 GR1b/GR2b give a bit / national GROUP that
     /// category — so a THROUGH range must draw the SAME verdict on the group as on its elementary twin. Every
-    /// guard in <c>BindCondition</c> used to read the raw picture, which a group does not have, so the group leg
-    /// slipped every screen: a boolean THROUGH that SR29 forbids compiled, and the range then reached codegen and
-    /// was answered on the wrong collating sequence (kb/Work PB575 + PB728, landed together).
+    /// guard in <c>BindCondition</c> reads the subject's category, not the raw picture a group does not have; a guard on
+    /// the raw picture would let the group leg slip every screen: a boolean THROUGH that SR29 forbids would compile, and
+    /// the range would reach codegen and be answered on the wrong collating sequence.
     ///
     /// <para>⛔ This asserts AGREEMENT, not a particular diagnostic. Pinning the identity of a decline would make a
     /// green test hold the stage open; if the national THROUGH range's staged decline is later discharged, both

@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <c>item.Storage</c> projection instead.</summary>
 /// <para>⛔ <b>NO KIND NAMES A RECEIVER'S PLACE SHAPE</b>. A kind is the CONVERSION one (sender,
 /// receiver) pair takes; WHERE its result is written (a whole item, a reference-modified slice) is the emitter's
-/// receiving half. A <c>RefModSlice</c> kind used to be answered FIRST, before the sender's category was asked, so
-/// every slice took one arm and a signed numeric sender moved its operational sign into it
+/// receiving half. A <c>RefModSlice</c> kind is not answered FIRST, before the sender's category is asked: that would give
+/// every slice one arm, and a signed numeric sender would move its operational sign into it
 /// (<c>MOVE</c> of a PIC S9(4) 2468 into <c>X5(1:5)</c> stored "246H").</para>
 public enum MoveKind
 {
@@ -46,11 +46,11 @@ public enum MoveKind
 /// because its own exclusion is), paired with the dispatch <see cref="MoveKind"/> classified over that
 /// substituted sender. The pair travels together on <see cref="BoundMove.Stores"/> so a per-(sender, receiver)
 /// rule is written ONCE, at construction, and every consumer — the emitter's renderer, the binder's storage
-/// marking — reads the same answer instead of re-deriving it (kb/Work PB425; feedback_one_rule_one_place).</summary>
+/// marking — reads the same answer instead of re-deriving it (feedback_one_rule_one_place).</summary>
 public readonly record struct MoveStore(BoundOperand Sender, MoveKind Kind, MoveSenderOrigin Origin)
 {
     /// <summary>What the store does when the sender and receiver STATICALLY overlap (<see cref="MoveOverlap"/>, ISO
-    /// §2023:14.6.10 GR1 / Annex A.2 item 36 — undefined, so documented; kb/Work PB1907, PB1910): either it prepares the
+    /// §2023:14.6.10 GR1 / Annex A.2 item 36 — undefined, so documented; kb/Work PB1907): either it prepares the
     /// RECEIVER before the ordinary store reads the sender (<see cref="OverlapStoreKind.LeadingSpaces"/>) or it IS the
     /// whole store, the runtime's in-place conversion (<see cref="OverlapStore.IsInPlace"/>).
     /// <see cref="OverlapStore.None"/> for every MOVE whose operands cannot be proven to overlap. An init-only
@@ -65,8 +65,7 @@ public readonly record struct MoveStore(BoundOperand Sender, MoveKind Kind, Move
 /// substituted zero-length literal both arrive as <c>BoundFigurative 'S'</c> — and the only way to recover it at
 /// emit time is to read <c>BoundMove.Source</c>, which is precisely the scalar read the per-target store exists
 /// to eliminate. It decides which RULE a diagnostic about the stored value names: the pre-2023 residue
-/// §2023:14.9.25.3 SR5 removed, or the substitution the standard still requires on legal source
-///.</summary>
+/// §2023:14.9.25.3 SR5 removed, or the substitution the standard still requires on legal source.</summary>
 public enum MoveSenderOrigin
 {
     /// <summary>The sending operand as written — identifier-1, literal-1, or a figurative constant spelled in
@@ -92,8 +91,8 @@ public static class MoveClassifier
     /// GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
     /// operand is other than a dynamic-length elementary item, literal-1 is treated as if it were the figurative
     /// constant SPACE." GR3: the same sentence for "a boolean zero-length literal" and the figurative constant
-    /// ZERO. Only the EXCLUSION half used to exist (the emitter's dynamic-length store); the substitution itself
-    /// was implemented nowhere, and it COINCIDES with a plain empty sender for most receivers — which is why it
+    /// ZERO. The EXCLUSION half (the emitter's dynamic-length store) is not enough: the substitution itself
+    /// must be implemented too, and it COINCIDES with a plain empty sender for most receivers — which is why it
     /// survived a large corpus and diverged exactly where the substituted figurative's own value is not a space:
     /// <c>MOVE "" TO PIC 9(3)</c> stored 000 where <c>MOVE SPACE</c> stores the space fill, and
     /// <c>MOVE B"" TO PIC X(3)</c> stored spaces where figurative ZERO stores "000" (§2023:8.3.3.6.4 GR4 —
@@ -132,7 +131,7 @@ public static class MoveClassifier
     /// <para>⛔ <b>THE RECEIVER FILTER IS THE RULE'S OWN SET, NOT A LIST OF CATEGORIES</b>. GR2/GR3
     /// substitute "if … the receiving operand is other than a dynamic-length elementary item" — a SET the code can
     /// ask directly (<see cref="SubstitutesForZeroLength"/>, the same predicate <see cref="Sender"/> asks for a
-    /// written literal). The filter used to be NUMERIC and NUMERIC-EDITED receivers only, excused by a doc
+    /// written literal). A filter of NUMERIC and NUMERIC-EDITED receivers only would rest on a doc
     /// comment asserting that for every other category "the two readings are the same store". That argument
     /// held only for an ELEMENTARY ALPHANUMERIC or NATIONAL sender into an unedited receiver, and three measured
     /// counter-examples refute it: a zero-length GROUP sender is a GR4 group move (no editing, alphanumeric
@@ -158,8 +157,8 @@ public static class MoveClassifier
     /// second time safe.</para>
     ///
     /// <para>⛔ <b>AND THE GROUP-SHAPED ITEMS TOO, BECAUSE GR1 CHANGES THE MOVE'S KIND</b>.
-    /// §2023:8.5.4's items 1, 2, 5 and 7 make a GROUP a zero-length item, and this arm used to exclude them on the
-    /// grounds that they "send through §2023:14.9.25.4 GR4's group move" — but that is the defect, not the reason:
+    /// §2023:8.5.4's items 1, 2, 5 and 7 make a GROUP a zero-length item, and this arm does not exclude them on the
+    /// grounds that they "send through §2023:14.9.25.4 GR4's group move", because that ground does not hold:
     /// GR1's substitution replaces identifier-1 with a zero-length LITERAL, and GR4's first sentence — "Any move
     /// in which the sending operand is either a literal or an elementary item and the receiving item is an
     /// elementary item is an elementary move" — then makes the statement an ELEMENTARY move. The KIND changes,
@@ -185,9 +184,9 @@ public static class MoveClassifier
             // ⛔ §2023:8.5.4 GR5 — "A logical record that has been specified using the variable-length or the
             // fixed-or-variable-length format of the RECORD clause in which the number of characters positions is
             // zero" — IS a zero-length item, and the sender of READ / RETURN INTO over such a file is the CURRENT
-            // RECORD (a BoundCurrentRecord, PB339), not a field: the route used to match BoundFieldOperand alone, so
-            // a zero-length record was stored as an empty alphanumeric slice with no SPACE substitution and no
-            // editing (kb/Work PB1409: `READ F INTO PIC XX/XX` left five raw spaces where GR2's SPACE edits to
+            // RECORD (a BoundCurrentRecord), not a field: the route must not match BoundFieldOperand alone, or
+            // a zero-length record would be stored as an empty alphanumeric slice with no SPACE substitution and no
+            // editing (`READ F INTO PIC XX/XX` would leave five raw spaces where GR2's SPACE edits to
             // "  /  "). "Whose minimum length is zero" (§2023:8.5.4's stem) is the file's minimum record size (VaryMin).
             BoundCurrentRecord { Area.DenotedItem: not null } cr
                 when SubstitutesForZeroLength(target)
@@ -218,7 +217,7 @@ public static class MoveClassifier
     /// <summary>⛔ THE ONE §2023:14.9.25.4 GR9 ANTECEDENT OVER A MOVE'S OPERANDS — the sending group's place when "both the
     /// sending operand and the receiving data item are group items and one or both is a variable-length group",
     /// else null. Asked by <c>MoveEmitter.VariableLengthGroupMove</c> (the character-position transfer) and by
-    /// <c>MoveBinder</c> (the §2023:14.6.9.2 element moves that follow it, kb/Work PB1144), so the two halves of one
+    /// <c>MoveBinder</c> (the §2023:14.6.9.2 element moves that follow it), so the two halves of one
     /// move cannot disagree about whether GR9 governs it. Only a data item or a current record can be a group
     /// sender; the identity question is <see cref="Place.DenotedItem"/>'s — null for a
     /// reference-modified view, which §2023:8.4.3.3.4 GR6 makes an ELEMENTARY alphanumeric item.</summary>
@@ -250,7 +249,7 @@ public static class MoveClassifier
     /// STANDARD-DECIMAL or float result, so
     /// <c>MOVE FUNCTION E TO a 31-digit item</c> stored 2718281828000000000000000000000 for
     /// 2718281828459045235360287471352 — the freeze re-rounded a value that can never be zero-length. (The numeric
-    /// intermediate is now described for its value, <c>SendingValueTemp.IntermediatePic</c>, kb/Work PB3268; the
+    /// intermediate is now described for its value, <c>SendingValueTemp.IntermediatePic</c>; the
     /// freeze is still skipped, because a numeric value has nothing for the zero-length test to read.)</para></summary>
     public static bool NeedsLengthFreeze(BoundOperand source, IReadOnlyList<Place> targets)
     {
@@ -297,7 +296,7 @@ public static class MoveClassifier
     /// <para>⛔ ASKED BY ALL THREE ARMS OF THE SUBSTITUTION — the written literal (<see cref="Sender"/>), the
     /// zero-length item (<see cref="ZeroLengthItemRoute"/>) and the freeze that serves it
     /// (<see cref="NeedsLengthFreeze"/>) — because GR1 routes the item INTO GR2/GR3 and the set is theirs. The
-    /// item arms used to carry their own numeric-only copy.</para></summary>
+    /// item arms carry no numeric-only copy of their own.</para></summary>
     private static bool SubstitutesForZeroLength(Place target) =>
         !(target.DenotedItem is not null && target.Item.IsDynamicLength);
 
@@ -317,13 +316,13 @@ public static class MoveClassifier
     public static MoveKind Kind(BoundOperand source, Place target)
     {
         // ⛔ THE RECEIVING HALF OF GR4'S ONE TEST, through THE ONE PREDICATE. A bit / national
-        // group RECEIVER is an elementary boolean / national receiver (§2023:13.18.29.4 GR1b/GR2b — D20/PB79): the
+        // group RECEIVER is an elementary boolean / national receiver (§2023:13.18.29.4 GR1b/GR2b): the
         // Convert path over its as-if picture, stored through PlaceRenderer.Write's as-if arm. A level-66
         // THROUGH alias RECEIVER is a group item (§2023:13.18.45.4 GR2) exactly as it is a group SENDER — this line
-        // used to re-spell the structural test and therefore answered the two sides differently.
+        // does not re-spell the structural test, which would answer the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
-        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver (one that denotes its item, kb/Work PB602)
+        // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver (one that denotes its item)
         // can be sent a number by a fill.
         if (target.DenotedItem is not null && SendsNumber(source, target.Item)) return MoveKind.FillNumber;
         if (ReceivingCategory(target) is PicCategory.Numeric
@@ -364,7 +363,7 @@ public static class MoveClassifier
 
     /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE: a digit-only <c>ALL "literal"</c> into a numeric
     /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
-    /// (<see cref="FillDigit"/>, kb/Work PB5677) into one that is not floating-point. Asked by <see cref="Kind"/>
+    /// (<see cref="FillDigit"/>) into one that is not floating-point. Asked by <see cref="Kind"/>
     /// (<see cref="MoveKind.FillNumber"/>) and by the code generator's rendering of the number, so the bound tree and the
     /// generated code cannot disagree about which store converts.</summary>
     public static bool SendsNumber(BoundOperand source, DataItem receiver) => FillNumberDigits(source, receiver) is not null;
@@ -382,7 +381,7 @@ public static class MoveClassifier
 
     /// <summary>The digit the figurative <paramref name="f"/> fills <paramref name="receiver"/> with, or null when its character
     /// there is no digit: the figurative's character is read from the sequence of the receiver's CLASS (§2023:14.9.25.4 GR7
-    /// Table 17 over §2023:8.5.2.1 Table 2, kb/Work PB442), so a USAGE NATIONAL numeric-edited receiver takes the national
+    /// Table 17 over §2023:8.5.2.1 Table 2), so a USAGE NATIONAL numeric-edited receiver takes the national
     /// sequence's digit and every other numeric receiver the alphanumeric one.</summary>
     public static char? FillDigit(BoundFigurative f, DataItem receiver) =>
         IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)) switch
@@ -402,18 +401,18 @@ public static class MoveClassifier
             ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (ExpressionBinder.FigurativeOperand is the one producer)");
 
     /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
-    /// context (§2023:14.9.25.4 GR7 Table 17; kb/Work PB442), as <see cref="FillDigit"/> reads it.</summary>
+    /// context (§2023:14.9.25.4 GR7 Table 17), as <see cref="FillDigit"/> reads it.</summary>
     public static char FillFor(BoundFigurative f, DataItem receiver) =>
         FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)));
 
-    /// <summary>The same for a store into a place (a reference-modified slice reads its own class, never the inner item's raw picture; kb/Work PB173).</summary>
+    /// <summary>The same for a store into a place (a reference-modified slice reads its own class, never the inner item's raw picture).</summary>
     public static char FillFor(BoundFigurative f, Place receiver) =>
         FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver)));
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader
     /// <see cref="RefModPlace.Category"/> — never numeric), every other place's is its item's operand PICTURE's
-    /// (an as-if PICTURE for a bit / national group, D20/PB79); <see langword="null"/> for a group.</summary>
+    /// (an as-if PICTURE for a bit / national group); <see langword="null"/> for a group.</summary>
     private static PicCategory? ReceivingCategory(Place target) =>
         target is RefModPlace slice ? slice.Category : target.Item.OperandPic?.Category;
 
@@ -462,7 +461,7 @@ public static class MoveClassifier
     /// through <see cref="Kind"/> — because GR4 states ONE rule over both: "Any move in which the sending operand
     /// is either a literal or an elementary item AND the receiving item is an elementary item is an elementary
     /// move." Asking it twice, in two spellings, is how the RENAMES answer below came to be right on one side and
-    /// wrong on the other (kb/Work PB430; feedback_two_arm_dispatch).
+    /// wrong on the other (feedback_two_arm_dispatch).
     ///
     /// <para><b>The test is not purely structural</b>, and two rules say so in opposite directions.
     /// §2023:13.18.45.4 GR2 — "When the THROUGH phrase is specified, data-name-1 defines an alphanumeric group item
@@ -478,6 +477,6 @@ public static class MoveClassifier
     {
         RefModPlace => false,                            // §2023:8.4.3.3.4 GR6 — an elementary alphanumeric result
         RenamesPlace => true,                            // §2023:13.18.45.4 GR2 — an alphanumeric GROUP item
-        _ => p.Item.IsPlainGroup, // a bit / national group acts as elementary (D20/PB79)
+        _ => p.Item.IsPlainGroup, // a bit / national group acts as elementary
     };
 }

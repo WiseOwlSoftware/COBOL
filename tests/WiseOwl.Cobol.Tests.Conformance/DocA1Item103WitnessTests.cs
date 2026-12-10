@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// Annex A.1 item 103 — "I-O status (action taken when a fatal exception condition exists and checking for the
 /// condition is not enabled)" — and the arm no corpus golden can witness, because the golden harness requires exit 0
-/// and this arm ends in abnormal run-unit termination (kb/Work PB322 determination E).
+/// and this arm ends in abnormal run-unit termination.
 ///
 /// <para><b>The determination</b> (docs/CONFORMANCE.md §7, DOC-A.1-103): §2023:9.1.13.1 — "Certain classes of I-O status
 /// values indicate fatal exception conditions. These are: any that begin with the digit 3, 4, or 7, and any that
@@ -194,8 +194,8 @@ public sealed class DocA1Item103WitnessTests
     // (§2023:14.9.40.4 GR12a, §2023:14.9.24.4 GR7a) — "as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER
     // phrases had been executed" for a GIVING file (GR15 a), GR12 a)) — so its fatal status meets the same §2023:9.1.13.1
     // determination as the explicit OPEN's. The verb's rules ("the SORT is terminated") are what the CONTINUED run
-    // unit does with the statement. Before PB2700 the implicit OPEN's hook never asked the question: the SORT ended
-    // and the program carried on silently with nothing sorted. The covered arms (FILE STATUS, USE) are the corpus
+    // unit does with the statement. The implicit OPEN's hook asks the question: otherwise the SORT would end
+    // and the program carry on silently with nothing sorted. The covered arms (FILE STATUS, USE) are the corpus
     // golden 85/pb2700_sort_merge_missing_using_covered.
 
     [Fact]   // §2023:9.1.13.6 GR5 → the USING file's implicit OPEN INPUT is '35'; nothing covers it → the run unit ends.

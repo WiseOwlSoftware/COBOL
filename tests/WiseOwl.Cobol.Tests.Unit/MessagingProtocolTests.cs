@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE 2023 MESSAGE CONTROL PROTOCOL OVER THE IN-MEMORY TRANSPORT (kb/Work PB4741; docs/rearchitecture/DESIGN-message-control.md §7.2 "Protocol", §9 S2a).
+/// ⛔ THE 2023 MESSAGE CONTROL PROTOCOL OVER THE IN-MEMORY TRANSPORT (docs/rearchitecture/DESIGN-message-control.md §7.2 "Protocol", §9 S2a).
 /// Each <see cref="Peer"/> is one run unit: a <see cref="MessagingProtocol"/> whose actions run on its own <see cref="InMemoryTransport"/>, under a scripted
 /// scheduler (<see cref="Peer.Step"/>, <see cref="Pump"/>) that decides when each event is delivered, so every interleaving the design lists is one test.
 /// </summary>
@@ -204,7 +204,7 @@ public sealed class MessagingProtocolTests
         int tokenCount = Array.IndexOf(shortToken, (byte)'T', 0) - 4;                                                    // the token's count precedes its first unit
         shortToken[tokenCount] = 7;
         Assert.Contains("token is 7 positions, not 8", Assert.Throws<InvalidDataException>(() => PeerFrameCodec.Decode(McsFrameKind.Grant, shortToken)).Message);   // the guard's own refusal, not a later flag-byte one
-        // PB5004: a slot whose token the image does not hold is no slot of that message; the decoder refuses it as it refuses the party byte.
+        // A slot whose token the image does not hold is no slot of that message; the decoder refuses it as it refuses the party byte.
         var absent = PeerFrameCodec.Encode(new GrantFrame(1, 1, new MessageBody("TOKEN-01", null, [new MessageSlot("TOKEN-01", MessageTag.Null)])));
         absent[Array.IndexOf(absent, (byte)'T', 0)] = (byte)'X';                                                          // the image's first unit; the slot's token stays
         Assert.Contains("is not in the message image", Assert.Throws<InvalidDataException>(() => PeerFrameCodec.Decode(McsFrameKind.Grant, absent)).Message);
@@ -323,7 +323,7 @@ public sealed class MessagingProtocolTests
     [Fact]
     public void AMessageCarriesOnlyTheSlotsItsImageHolds_SoACutToTheCapacityDropsATagPastIt()
     {
-        // kb/Work PB4957: a slot stands for the positions that hold its token (MessageBody.Carrying). GR3 of §2023:14.9.31.4 cuts a longer message to identifier-1's
+        // A slot stands for the positions that hold its token (MessageBody.Carrying). GR3 of §2023:14.9.31.4 cuts a longer message to identifier-1's
         // positions (Q7), so the tag whose token lay past them is no part of what it received, on the GRANT path and on the REPLY path alike; one the cut keeps stays.
         var first = new MessageTag(Mcs, MessageParty.Requestor, "first", 1);
         var second = new MessageTag(Mcs, MessageParty.Requestor, "second", 2);
@@ -714,7 +714,7 @@ public sealed class MessagingProtocolTests
             server.Results.Skip(1).Select(r => r.ExceptionName));
         server.SendResponse(real, "A");
         Assert.True(server.Last.Successful);
-        server.SendResponse(real, "A");                                  // answered: the message is no longer active
+        server.SendResponse(real, "A");                                  // answered: the message is not active
         Assert.Equal(ExceptionCatalog.McsNoRequester, server.Last.ExceptionName);
     }
 

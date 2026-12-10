@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ THE RUN UNIT'S COMMIT AND ROLLBACK COORDINATION (§2023:14.9.7, §2023:14.9.36, §2023:9.1.18.5; DESIGN-runtime-library.md
-/// 2.2.1.10 and 2.2.2; DESIGN-architecture-review §8.3's FileRegistry row, kb/Work PB6518): the run unit's transactions — the
+/// 2.2.1.10 and 2.2.2; DESIGN-architecture-review §8.3's FileRegistry row): the run unit's transactions — the
 /// keyed stores' and the sequential journals' — found by their holders and committed or rolled back one physical file at a
 /// time, the state a CLOSE under commit control kept once its connector left the registry (<see cref="_retired"/>,
 /// <see cref="_retiredSequential"/>), and the transactions a ROLLBACK is owed (<see cref="_rollbackOwed"/>). It is a subsystem
@@ -19,15 +19,15 @@ namespace WiseOwl.Cobol.Runtime.IO;
 internal sealed class TransactionCoordinator(FileRegistry registry)
 {
     /// <summary>⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT THAT NO CONNECTOR HOLDS ANY MORE (<see cref="KeptFile"/>): the connector
-    /// left the registry (<see cref="FileRegistry.Connectors"/>) (displaced by a re-registration, dropped with its object; kb/Work PB3484) or an ASSIGN USING
-    /// associated it with another physical file (<c>FileRegistry.Associate</c>; kb/Work PB3494), so the handle that is its file lock,
+    /// left the registry (<see cref="FileRegistry.Connectors"/>) (displaced by a re-registration, dropped with its object) or an ASSIGN USING
+    /// associated it with another physical file (<c>FileRegistry.Associate</c>), so the handle that is its file lock,
     /// its attachment to the run unit's store and the transaction in it, and its record locks belong to the file they were kept
     /// on and are found by the name of the file-name that kept them. §2023:12.4.6.3.4 GR5 keeps an APPLY COMMIT clause active after its runtime element is canceled for as long as it
     /// <i>"has not been deactivated by a COMMIT or ROLLBACK statement"</i>, and §2023:14.9.7.4 GR3-GR4 and §2023:9.1.16 give the COMMIT the changes, the
     /// file locks and the record locks of the files those clauses name — so a canceled element's connector is no less
     /// the COMMIT's and the ROLLBACK's for being replaced by its element's next activation. They are found here by
     /// <see cref="TransactionHolders"/> and given back with the rest (<see cref="ReleaseCommitLocks"/>,
-    /// <c>FileRegistry.CloseAll</c>); before kb/Work PB3484 they were dropped with the handle open, which no COMMIT, ROLLBACK or
+    /// <c>FileRegistry.CloseAll</c>); a state dropped with its handle open would be one no COMMIT, ROLLBACK or
     /// run-unit end could ever reach. A connector's OPEN of the same physical file under the same name takes the state over
     /// instead when it can (<see cref="Reclaim"/>).</summary>
     private readonly List<(string Name, KeptFile Kept)> _retired = [];
@@ -35,7 +35,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// <summary>⛔ A COVERED SEQUENTIAL CONNECTOR THAT LEFT THE REGISTRY (displaced, or dropped with its object) still
     /// holding what its CLOSE under commit control kept (<see cref="SequentialConnector.ReleaseKept"/>): its handle is the file
     /// lock until the COMMIT or ROLLBACK and the handle a ROLLBACK writes the file through, so it is kept here, as
-    /// <see cref="_retired"/> keeps a keyed connector's (DESIGN-runtime-library.md 2.2.2.9; kb/Work PB3340).</summary>
+    /// <see cref="_retired"/> keeps a keyed connector's (DESIGN-runtime-library.md 2.2.2.9).</summary>
     private readonly List<SequentialConnector> _retiredSequential = [];
 
     /// <summary>⛔ THE TRANSACTIONS A ROLLBACK IS OWED (one rule, one place, for every storage engine: the keyed store's and the
@@ -99,7 +99,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         else if (c is SequentialConnector { CloseKeepsLocks: true, Modes.IsOpen: false } covered) _retiredSequential.Add(covered);
     }
 
-    /// <summary>⛔ THE ELEMENT'S NEXT ACTIVATION OPENS WHAT ITS PREVIOUS ONE'S CLOSE KEPT (review finding R1-1): the
+    /// <summary>⛔ THE ELEMENT'S NEXT ACTIVATION OPENS WHAT ITS PREVIOUS ONE'S CLOSE KEPT: the
     /// connector a registration displaced is closed and of THIS run unit, and §2023:9.1.13.9 GR1 owes '61' only against a physical
     /// file <i>"currently open by another file connector"</i>; the handle it kept is what is left of its file lock (§2023:9.1.15),
     /// which prevents OTHER run units. So the OPEN of the replacement under the same name, on the same physical file and
@@ -119,7 +119,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// place <see cref="StoreTable"/> stamped on each file's store (<see cref="KeyedStore.OpenOrder"/>), whoever holds the
     /// transaction now, so a state a CLOSE kept and the registry retired (<see cref="_retired"/>: its connector displaced, or
     /// associated with another file and perhaps holding a later file's transaction open) keeps the place of its file. Neither
-    /// the registration order nor the order of the two collections is that order (review finding R1-2 of kb/Work PB3494). A
+    /// the registration order nor the order of the two collections is that order. A
     /// file both a retired state and a registered connector reach has ONE transaction, told by the retired state's name.
     /// <para>⛔ A file is told by its STORE, never by its path: the transaction lives in the run unit's store of
     /// the physical file, and two physical files can stand at one path in a run unit - one removed or renamed away outside it
@@ -177,11 +177,11 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private static bool OnPhysicalFile(string hostPath, string physical) =>
         hostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(hostPath), physical);
 
-    /// <summary>⛔ COMMIT a RELATIVE or INDEXED file's transaction that a creation or a capture journaled (2.2.2.14; kb/Work PB3492):
+    /// <summary>⛔ COMMIT a RELATIVE or INDEXED file's transaction that a creation or a capture journaled (2.2.2.14):
     /// first the run unit's keyed transaction in the file as it stands now, promoted (2.2.1.10) — a transaction that lived in a
     /// file the capture removed or replaced ended with it (a DELETE FILE's removal, <see cref="KeptHandleGiveBack.Removed"/>; an OPEN
     /// OUTPUT's creation, which ends the kept state), and one whose store holds no writable file is REFUSED, never forgotten
-    /// (review finding R1-1: a store left without its handle is not a removed file) — then the journal's own three regions
+    /// (a store left without its handle is not a removed file) — then the journal's own three regions
     /// (2.2.2.6), through a handle of the run unit on the file. The order is what makes the COMMIT atomic: a death between the
     /// two leaves the journal open, and the next entry restores the before file, so the file reads as at the last COMMIT; a
     /// refusal of either is the COMMIT's (item 8's ROLLBACK follows), and a reversed decision is rolled back at once.</summary>
@@ -204,12 +204,12 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>⛔ ROLL BACK a RELATIVE or INDEXED file's transaction that a creation or a capture journaled (§2023:14.9.36.4 GR3, <i>"restored
     /// to the state they were in at the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements
-    /// had previously been executed"</i>; 2.2.2.7, 2.2.2.14; kb/Work PB3492), under the entry mutex. A capture (<c>K</c>): the journal
+    /// had previously been executed"</i>; 2.2.2.7, 2.2.2.14), under the entry mutex. A capture (<c>K</c>): the journal
     /// restores the before file through a handle of the run unit (<see cref="KeyedJournalData"/>), and before its decision the run
     /// unit's store of the file adopts the restored file and rolls back the keyed transaction it holds — the run unit's uncommitted
     /// changes of before the capture (<see cref="AdoptRestoredStores"/>); the transaction in the replaced file goes with it. A
     /// creation (START <c>A</c>): the run unit's keyed transaction in the file rolled back, every handle of the run unit on the
-    /// file given back and the file removed — a connector of the run unit that still has it OPEN included (review finding R1-2):
+    /// file given back and the file removed — a connector of the run unit that still has it OPEN included:
     /// GR3 restores the state that had no file and leaves the open mode as it is, so the connector stays open on no file
     /// (<see cref="KeyedConnector.LeaveTheRemovedFile"/>) and its next WRITE creates the file again, as the sequential
     /// organization's does (2.2.2.7). A journal that never captured (a capture refused
@@ -292,7 +292,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     }
 
     /// <summary>Every keyed connector of the run unit still OPEN on the keyed file at <paramref name="path"/> leaves it before a ROLLBACK
-    /// removes the file a creation made (<see cref="KeyedJournalData"/>; review finding R1-2): it stays open on no file
+    /// removes the file a creation made (<see cref="KeyedJournalData"/>): it stays open on no file
     /// (<see cref="KeyedConnector.LeaveTheRemovedFile"/>), and its physical-file state stops claiming the removed file
     /// (<see cref="PhysicalFileTable.ForgetFile"/>), so the file its next WRITE creates is that state's again.</summary>
     private void LeaveTheRemovedFile(string path)
@@ -349,7 +349,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         {
             foreach (var c in covered) c.FlushForRollback();
             using var mutex = Sequential.HoldEntryMutex(journal.HostPath);
-            // A handle opened for the purpose is closed whatever the rollback did (review finding R1-5): one left open past a
+            // A handle opened for the purpose is closed whatever the rollback did: one left open past a
             // refusal would refuse the owed rollback's own START A removal on Windows, and another run unit's exclusive OPEN.
             using var opened = covered.Count == 0 ? new SequentialJournal.AuxiliaryData(Medium, journal.HostPath) : null;
             if (!journal.Rollback(opened ?? (IJournalData)covered[0])) return StoreStatus.PermanentError;
@@ -359,7 +359,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var c in covered)
         {
             // A creation rolled back removed the file (START A): a connector still open on it is the path's again, so the file
-            // its next WRITE creates is learned as its state's (PhysicalFileTable.ForgetFile; kb/Work PB3492's sibling sweep).
+            // its next WRITE creates is learned as its state's (PhysicalFileTable.ForgetFile).
             if (journal.Start == SequentialJournal.StartState.Absent && c.Modes.IsOpen && c.Physical is { } st) registry.Physical.ForgetFile(st, c.HostPath);
             c.AfterRollback();
         }
@@ -403,7 +403,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// <summary>⛔ COMMIT (§2023:14.9.7.4 GR3: <i>"The execution of the COMMIT statement permanently applies any changes made to
     /// the files specified in all the active APPLY COMMIT clauses and releases all record locks associated with those
     /// files."</i>; DESIGN-runtime-library.md 2.2.1.10). For every physical file with a transaction of this run unit, one at
-    /// a time in the order of the run unit's open stores (per file, by the owner's decision of 2026-10-19, kb/Work PB3454):
+    /// a time in the order of the run unit's open stores (per file):
     /// the promotion that decides it. Then the region's READ locks of every connector under commit control (§2023:9.1.16:
     /// <i>"A COMMIT statement releases all record locks for files subject to commit and rollback"</i>) and the handles kept
     /// by connectors closed under commit control (§2023:9.1.15: <i>"the file lock is removed by the COMMIT statement"</i>).
@@ -425,8 +425,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     }
 
     /// <summary>⛔ A TRANSACTION A ROLLBACK IS OWED IS NEVER COMMITTED (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at
-    /// the execution of the last COMMIT statement"</i>; §2023:14.6.13.1.3 GR8; DESIGN-runtime-library.md 2.2.1.10 and 2.2.2.7;
-    /// review findings R1-4 of kb/Work PB3337 and R1-3 of PB3340), for every storage engine in this one place: once a ROLLBACK of
+    /// the execution of the last COMMIT statement"</i>; §2023:14.6.13.1.3 GR8; DESIGN-runtime-library.md 2.2.1.10 and 2.2.2.7),
+    /// for every storage engine in this one place: once a ROLLBACK of
     /// it was refused, or its COMMIT left it UNACKNOWLEDGED or reversed and not rolled back (<see cref="_rollbackOwed"/>), the only statements the run unit executes
     /// on it are ROLLBACKs. A later COMMIT, the program's or the implicit one of a run unit that then ends normally (§2023:9.1.18.5),
     /// is refused before it touches the medium, and its caller rolls back again: the changes a ROLLBACK was asked to undo — a
@@ -453,7 +453,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// <summary>⛔ ROLLBACK (§2023:14.9.36.4 GR3: <i>"All files and data-items referenced in active APPLY COMMIT clauses are
     /// restored to the state they were in at the execution of the last COMMIT statement or the start of the run unit if no
     /// COMMIT statements had previously been executed."</i>; 2.2.1.10) — the files' half (the data items are the compiler's,
-    /// kb/Work PB3338, and the termination path's rollback restores files only, §2023:14.6.12): for every physical file with a
+    /// and the termination path's rollback restores files only, §2023:14.6.12): for every physical file with a
     /// transaction of this run unit, ONE statement that re-applies the run unit's before-images and drops its holdings,
     /// touching no other run unit's record; then the region's READ locks (§2023:9.1.16: <i>"A ROLLBACK statement releases all
     /// record locks for files subject to commit and rollback"</i>) and the kept handles. A file whose ROLLBACK the medium
@@ -519,7 +519,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var (_, kept) in _retired.ToArray())
         {
             // A retired connector's key can leave the registry (CloseAndDrop) or name another file by now (Associate), so the kept
-            // state gives back its record locks itself, by its own owner name and physical-file state (review finding R1-3).
+            // state gives back its record locks itself, by its own owner name and physical-file state.
             try { kept.Release(); }
             catch (Exception failure) { (failures ??= []).Add(failure); }
         }
@@ -530,8 +530,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// <i>"A COMMIT statement releases all record locks for files subject to commit and rollback"</i>; §2023:9.1.18.5): the record
     /// locks of its OPEN file — the table's, by name, which also covers a lock no host published — and then everything its CLOSE
     /// kept, which <see cref="KeptFile.Release"/> gives back, as it does for every other path that ends a kept state
-    /// (<see cref="KeyedConnector.ReleaseKept"/>, kb/Work PB3578). A connector retired from the registry is ended in
-    /// <see cref="ReleaseAllKept"/> by its kept state alone, because its key may no longer name it.</summary>
+    /// (<see cref="KeyedConnector.ReleaseKept"/>). A connector retired from the registry is ended in
+    /// <see cref="ReleaseAllKept"/> by its kept state alone, because its key may name another file or none.</summary>
     private void ReleaseKeptOf(string name, KeyedConnector k)
     {
         registry.ReleaseAllForConnector(name);

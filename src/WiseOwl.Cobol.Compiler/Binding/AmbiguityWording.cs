@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal readonly record struct AmbiguityWording(DiagnosticDescriptor Code, string What, string Homonyms, string Remedy)
 {
     /// <summary>How a sum counter reference is made unique: a counter is qualified by the entries above it and its report-name
-    /// (§2023:8.4.2.2.3 SR4, kb/Work PB1454).</summary>
+    /// (§2023:8.4.2.2.3 SR4).</summary>
     internal const string SumCounterRemedy =
         "qualify it by report group entry, group or report-name, or give the entries distinct data-names";
 

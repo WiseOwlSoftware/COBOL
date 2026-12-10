@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-// The DISPLAY directive (ISO §2023:7.3.12, kb/Work PB807 + PB1538) — the one directive of the text-manipulation stage that
+// The DISPLAY directive (ISO §2023:7.3.12) — the one directive of the text-manipulation stage that
 // PRODUCES output. Its operands are the compile-time operands every other directive reads (§2023:7.3.12.3 SR2/SR3 point at
 // §2023:7.3.6 and §2023:7.3.7), so they are parsed by the one directive-expression grammar and evaluated by the one shared
 // evaluator; what is specific to DISPLAY — the PARAMETER phrase, the UPON phrase's choice indicators, the image each
@@ -67,8 +67,8 @@ public static partial class ConditionalCompilationProcessor
     /// fold of §2023:8.1.3.2 GR3b with the basic letters raised, the ONE upper-case key of a COBOL word — and not the
     /// host's <c>ToUpperInvariant</c>. A compilation-variable-name is a COBOL word, so every spelling of one name (§2023:8.3.1;
     /// an extended letter and its own lowercase) reads ONE variable, and two names Annex C keeps apart (the Kelvin sign
-    /// and K, kb/Work PB4420) read two. The ONE lookup of the DEFINE and DISPLAY directives, recorded on the compilation's inputs (kb/Work PB985,
-    /// PB1533, PB2990).</summary>
+    /// and K, kb/Work PB4420) read two. The ONE lookup of the DEFINE and DISPLAY directives,
+    /// recorded on the compilation's inputs.</summary>
     private static string? ParameterText(string name, CompilationInputs inputs) =>
         inputs.GetEnvironmentVariable(CobolNames.UpperFold(name));
 

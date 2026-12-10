@@ -4,8 +4,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// What ONE physical line of a source or library text is, as the §2023:6.5 logical conversion decided while it read the
-/// line (docs/rearchitecture/DESIGN-listing.md section 4.4.1; kb/Work PB5923). The conversion is the one place that reads
-/// the indicator area (<see cref="FixedFormLine"/>, kb/Work PB1966) and the program text of a line, so it records its
+/// line (docs/rearchitecture/DESIGN-listing.md section 4.4.1). The conversion is the one place that reads
+/// the indicator area (<see cref="FixedFormLine"/>) and the program text of a line, so it records its
 /// answer here and every later reader (the source listing) reads the RESULT, never the columns a second time
 /// (<see cref="ReferenceFormatMap.KindAt"/>).
 /// <para>One byte per physical line, written for every compilation (the conversion decides it anyway).</para>
@@ -41,7 +41,7 @@ public enum PhysicalLineKind : byte
     /// <c>CommentEntryResolver</c> to decide after COPY (docs/CONFORMANCE.md D-CE2): a reader settles it from the parse.</summary>
     CommentEntryCandidate,
 
-    /// <summary>A line the NIST CCVS column-7 conventions exclude (the <c>--nist</c> dialect only, kb/Work PB1494).</summary>
+    /// <summary>A line the NIST CCVS column-7 conventions exclude (the <c>--nist</c> dialect only).</summary>
     CcvsExcluded,
 
     /// <summary>A line whose indicator area holds a character that is no indicator (COBOL2616), read as program text.</summary>

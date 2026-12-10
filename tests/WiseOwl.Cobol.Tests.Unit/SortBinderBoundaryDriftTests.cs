@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PHRASE SORT AND MERGE BOTH PRINT IS BOUND IN ONE PLACE (kb/Work PB2341; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3, census R0-0046). ISO §2023:14.9.40 (SORT, Format 1) and §2023:14.9.24 (MERGE) print the same KEY, COLLATING SEQUENCE,
+/// ⛔ A PHRASE SORT AND MERGE BOTH PRINT IS BOUND IN ONE PLACE (docs/rearchitecture/DESIGN-architecture-review.md
+/// §8.3). ISO §2023:14.9.40 (SORT, Format 1) and §2023:14.9.24 (MERGE) print the same KEY, COLLATING SEQUENCE,
 /// USING, GIVING and OUTPUT PROCEDURE phrases and state twin syntax rules over the files they name (SORT SR5/SR9/SR10/SR11,
 /// MERGE SR3/SR10/SR11/SR12). <c>SortMergePhraseBinder</c> binds each of them once for both verbs, and <c>SortBinder</c> binds
 /// the four statements and asks it. The types cannot say that a second copy of a shared rule does not grow back inside the

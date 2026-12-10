@@ -3,8 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The DIRECT form of a source element's return to its activator (ISO §2023:14.9.18.4 GR2/GR4, §2023:14.9.14.4 GR3; kb/Work
-/// PB6140): the value a dispatch frame returns, instead of throwing <see cref="ProgramReturn"/> or <see cref="MethodReturn"/>,
+/// The DIRECT form of a source element's return to its activator (ISO §2023:14.9.18.4 GR2/GR4, §2023:14.9.14.4 GR3): the value a dispatch frame returns, instead of throwing <see cref="ProgramReturn"/> or <see cref="MethodReturn"/>,
 /// when every frame between it and the activation entry is a dispatch frame that tests for it.
 /// <para>A dispatch frame knows that from its <c>__direct</c> argument: the activation entry passes <c>true</c> to the
 /// element's top frame, an out-of-line PERFORM or a SORT/MERGE procedure passes its own frame's value on and returns this

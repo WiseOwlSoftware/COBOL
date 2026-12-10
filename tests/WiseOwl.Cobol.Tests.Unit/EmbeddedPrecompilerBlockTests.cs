@@ -27,7 +27,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     /// embedded language, and nothing else. The DELETE row is a word of the SQL text that is also a COBOL verb, which
     /// must not resume the parse as a statement; the MOVE row is the second arm (the block read as the receiving list
     /// until the SQL text's SELECT failed). ⛔ The rows from the IF ... ELSE on are a block that is the only statement of a
-    /// construct's branch (kb/Work PB4341, review R1-1), which the recovery consumed as nothing, so the construct lacked its
+    /// construct's branch which the recovery consumed as nothing, so the construct lacked its
     /// statement (ISO §2023:14.9.19.3 SR1)) and drew a false COBOL0306 at END-IF, a false COBOL2073 at WHEN OTHER (after
     /// <c>WHEN 1</c>, whose prediction read "1 IS EXEC" as a class condition), or lost the blocks after it.</summary>
     [Theory]
@@ -66,8 +66,8 @@ public sealed class EmbeddedPrecompilerBlockTests
     }
 
     /// <summary>⛔ The blocks of both branches of an IF, the block after it and the program's own fault after them are each
-    /// reported, in source order (kb/Work PB4341, review R1-1: the ELSE block, the COMMIT block and the MOVE fault were all
-    /// lost, the one diagnostic left being the first block's). The commonest embedded-SQL shapes, IF SQLCODE = 0 COMMIT
+    /// reported, in source order (none of the ELSE block, the COMMIT block and the MOVE fault is
+    /// lost, so the first block's is not the one diagnostic left). The commonest embedded-SQL shapes, IF SQLCODE = 0 COMMIT
     /// ELSE ROLLBACK and EVALUATE SQLCODE, are this one.</summary>
     [Fact]
     public void TheBlocksOfBothBranches_AndEverythingAfterThem_AreEachReported()
@@ -80,8 +80,7 @@ public sealed class EmbeddedPrecompilerBlockTests
         Assert.Contains("'W-N'", errors[3]);
     }
 
-    /// <summary>⛔ A block read as one token stays one when the §2023:8.9 reservation gate parses the source again (kb/Work
-    /// PB655: at COBOL-85, ALLOCATE is a user word this program declares, so the first pass's tokens are retyped and the
+    /// <summary>⛔ A block read as one token stays one when the §2023:8.9 reservation gate parses the source again (at COBOL-85, ALLOCATE is a user word this program declares, so the first pass's tokens are retyped and the
     /// source is parsed again): the block is reported once, by the pass that describes the source.</summary>
     [Fact]
     public void AReparseOfTheGate_ReportsTheBlockOnce()
@@ -106,7 +105,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     }
 
     /// <summary>⛔ A block left without its END-EXEC is its own fault, COBOL5842 at its EXEC, and the blocks of the source
-    /// that close stay one COBOL5818 each (kb/Work PB4381: the first EXEC that opened no block made the whole source read
+    /// that close stay one COBOL5818 each (the first EXEC that opened no block made the whole source read
     /// as COBOL, and every well-formed block drew COBOL0001 near 'SQL' again). The sentence ends at the separator period
     /// (ISO §2023:8.3.5 SR3), so the unterminated block is taken through the text before it, and the MOVE fault after the
     /// blocks is still reported.</summary>
@@ -149,7 +148,7 @@ public sealed class EmbeddedPrecompilerBlockTests
     }
 
     /// <summary>⛔ A declaration that takes a LIST of user-defined words puts a user-defined word after a declared EXEC with no
-    /// END-EXEC in its sentence, the shape of a block left unterminated (kb/Work PB4381, review R1-1): an index-name EXEC
+    /// END-EXEC in its sentence, the shape of a block left unterminated: an index-name EXEC
     /// (<c>INDEXED BY EXEC IDX</c>) and a symbolic character EXEC (<c>SYMBOLIC CHARACTERS EXEC BEL</c>). EXEC is reserved by no edition (ISO §2023:8.9), so each is legal COBOL, and the
     /// source is accepted: the parse, not a list of declaration positions, tells the word from the block.</summary>
     [Theory]
@@ -198,9 +197,9 @@ public sealed class EmbeddedPrecompilerBlockTests
         Assert.Contains($"{Code}: EXEC SQL:", errors[0]);
     }
 
-    /// <summary>⛔ The period of a qualified SQL name is text of the block, not the end of its sentence (kb/Work PB4341,
-    /// review R1-2): "The COBOL character period, when followed by a space, is a separator" (ISO §2023:8.3.5 SR3), and the
-    /// block's scan ended at ANY period, so <c>T.A</c> or <c>:W-REC.W-X</c> left the block unrecognized, with the PB4341
+    /// <summary>⛔ The period of a qualified SQL name is text of the block, not the end of its sentence:
+    /// "The COBOL character period, when followed by a space, is a separator" (ISO §2023:8.3.5 SR3), and the
+    /// block's scan ended at ANY period, so <c>T.A</c> or <c>:W-REC.W-X</c> left the block unrecognized, with the
     /// symptom (COBOL0001 near 'SQL') and the rest of the program lost. Each block is now one COBOL5818, the MOVE fault
     /// after them is reported, and nothing else: the separator screen skips the block's text (another language, whose
     /// <c>T.A</c> and <c>(A,B)</c> drew COBOL2632 and COBOL2630 as if they were COBOL), as the literal, PICTURE and

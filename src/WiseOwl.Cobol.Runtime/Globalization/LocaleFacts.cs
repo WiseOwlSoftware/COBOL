@@ -118,8 +118,7 @@ public sealed class LocaleFacts
     /// <summary>LC_TIME — the culture's date/time formats (<c>d_fmt</c> = <see cref="DateTimeFormatInfo.ShortDatePattern"/>,
     /// <c>t_fmt</c> = <see cref="DateTimeFormatInfo.LongTimePattern"/>; L10). ⛔ RAW .NET culture data: its separators,
     /// designators and names carry the host ICU's U+200F / U+00A0 bytes, so nothing that builds a COBOL result reads
-    /// it — <see cref="TimeFacts"/> is the LC_TIME snapshot that normalizes each string (DETERMINATION L12, kb/Work
-    /// PB2764; <c>LocaleTextNormalizationDriftTests</c>). Removing this shipped public member is a runtime-major
+    /// it — <see cref="TimeFacts"/> is the LC_TIME snapshot that normalizes each string (DETERMINATION L12; <c>LocaleTextNormalizationDriftTests</c>). Removing this shipped public member is a runtime-major
     /// change (<c>RuntimeAbiPinDriftTests</c>), which is why it is documented here rather than deleted.</summary>
     public DateTimeFormatInfo DateTimeFormat { get; }
 
@@ -131,7 +130,7 @@ public sealed class LocaleFacts
     /// normalized by <see cref="NormalizeLocaleText(string)"/>.</summary>
     public string TimeFormat => NormalizeLocaleText(DateTimeFormat.LongTimePattern);
 
-    /// <summary>⚖ DETERMINATION L12 (docs/CONFORMANCE.md, generalizing L10; kb/Work PB112, PB64 T6, PB2766): THE
+    /// <summary>⚖ DETERMINATION L12 (docs/CONFORMANCE.md, generalizing L10; T6): THE
     /// ONE per-character equivalence of locale-sourced text. A Unicode FORMAT character (category Cf: the ar-* currency
     /// symbols' trailing U+200F, the U+061C/U+200E marks inside sign strings) is REMOVED — the method returns false —
     /// and U+00A0 NO-BREAK SPACE, U+202F NARROW NO-BREAK SPACE and U+2009 THIN SPACE fold to the PLAIN SPACE; every
@@ -162,7 +161,7 @@ public sealed class LocaleFacts
 
     /// <summary>The L12 normalization of locale-sourced text (<see cref="TryFoldLocaleChar"/> over every character):
     /// every LC_TIME string — the patterns above AND the separators, designators, era, names and decimal point
-    /// (<see cref="TimeFacts"/>, kb/Work PB2764) — and every LC_MONETARY string (<see cref="MonetaryFacts"/>). A text
+    /// (<see cref="TimeFacts"/>) — and every LC_MONETARY string (<see cref="MonetaryFacts"/>). A text
     /// the fold leaves unchanged is returned as is (no copy).</summary>
     internal static string NormalizeLocaleText(string text) => Fold(text, trackOrigins: false, out _);
 

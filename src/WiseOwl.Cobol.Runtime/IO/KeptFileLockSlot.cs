@@ -35,7 +35,7 @@ internal sealed class KeptFileLockSlot(RunUnitFileLock? kept = null)
         return true;
     }
 
-    /// <summary>The slot no longer holds <paramref name="ended"/>: a DELETE FILE's removal landed, or the host would not publish
+    /// <summary>After this call the slot does not hold <paramref name="ended"/>: a DELETE FILE's removal landed, or the host would not publish
     /// the column again after it (<see cref="KeptHandleGiveBack"/>). A lock the slot came to hold meanwhile stays.</summary>
     internal void Forget(RunUnitFileLock? ended)
     {

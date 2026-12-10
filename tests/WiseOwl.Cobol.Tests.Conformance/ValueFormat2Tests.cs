@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// odometer fill (GR12), cyclic literal reuse under TO (GR13), no-TO = fill to the maximum (GR14), later-FROM-wins on
 /// overlap (GR15), and the dynamic-capacity computation (GR16) — over the WHOLE population §2023:13.18.63.3 SR18 admits:
 /// the subject's own OCCURS entry, an entry SUBORDINATE to an OCCURS entry, and any number of dimensions.
-/// The geometry rules SR18 / SR20 / SR21 / SR22 / SR23 are each asserted here, in both directions (kb/Work PB505:
-/// one staged COBOL0899 used to answer for all of them at once, refusing the conforming shapes alongside the
-/// violations). The paired glued-multi-literal reject (COBOL1585) closes the Format-1 gluing defect.
+/// The geometry rules SR18 / SR20 / SR21 / SR22 / SR23 are each asserted here, in both directions (one blanket
+/// COBOL0899 stage would refuse the conforming shapes alongside the violations). The paired glued-multi-literal
+/// reject (COBOL1585) covers the Format-1 gluing case.
 /// Per §2023:13.18.63.4 the initial value of occurrences OUTSIDE every FROM..TO range is UNDEFINED — never asserted here.
 /// </summary>
 public sealed class ValueFormat2Tests
@@ -145,10 +145,8 @@ public sealed class ValueFormat2Tests
     /// reference to a subscript, prior to incrementing it, is equal to the maximum number of occurrences … that
     /// subscript is set to 1 and the subscript for the next most inclusive dimension of the table is incremented
     /// by 1." Six literals over a 2×3 table therefore fill (1 1)…(1 3) then (2 1)…(2 3) — 1 2 3 / 4 5 6.
-    /// <para>This case USED to be the compiler's documented gap: the whole multi-dimension population exited
-    /// through one COBOL0899, and the test that stood here pinned that STAGE (kb/Work PB505, the
-    /// [[green_test_can_hold_a_gap_open]] shape — four syntax rules looked covered from the test side because a
-    /// green test asserted the refusal).</para></summary>
+    /// <para>This case must run, not stage: a test pinning a COBOL0899 STAGE for the whole multi-dimension
+    /// population would make four syntax rules look covered because a green test asserted the refusal.</para></summary>
     [Fact]
     public void MultiDimension_OdometerFill()
     {
@@ -173,7 +171,7 @@ public sealed class ValueFormat2Tests
     }
 
     /// <summary>SR18 admits a table VALUE on an entry "subordinate to a data description entry that contains an
-    /// OCCURS clause" — CONFORMING source that the staged refusal used to reject. GR14 fills to the maximum and
+    /// OCCURS clause" — CONFORMING source that a staged refusal would reject. GR14 fills to the maximum and
     /// GR13 reuses the two literals cyclically: AB CD AB.</summary>
     [Fact]
     public void SubordinateToOccurs_IsConforming_Sr18()
@@ -269,8 +267,8 @@ public sealed class ValueFormat2Tests
     /// <summary>A GROUP entry's Format 2 VALUE is a GROUP-LEVEL VALUE per occurrence: §2023:13.18.63.3 SR16 carries
     /// SR13 onto it and §2023:13.18.63.4 GR5 initializes "the group area … without consideration for the individual
     /// elementary or group items contained within this group", so "ABCD" lands positionally as P="AB", Q="CD" in
-    /// BOTH occurrences. It used to be discarded silently at every edition — the group arm read only the Format-1
-    /// carrier.</summary>
+    /// BOTH occurrences. It must not be discarded silently at any edition, as happens when the group arm reads only the
+    /// Format-1 carrier.</summary>
     [Fact]
     public void GroupLevelTableValue_InitializesTheAreaPerOccurrence()
     {
@@ -299,9 +297,9 @@ public sealed class ValueFormat2Tests
     }
 
     /// <summary>A TYPE reference assumes the template's description (ISO §2023:13.18.57.4 GR1), and the VALUE clause is
-    /// in neither that GR's nor §2023:13.18.49.4 GR1's exclusion list — in EITHER of its two formats. The clone used to
-    /// copy only <c>RawValue</c>, so a template member's table VALUE was dropped silently and every occurrence
-    /// came back VALUE-less (kb/Work PB505's sibling sweep).</summary>
+    /// in neither that GR's nor §2023:13.18.49.4 GR1's exclusion list — in EITHER of its two formats. The clone must copy
+    /// more than <c>RawValue</c>: otherwise a template member's table VALUE is dropped silently and every occurrence
+    /// comes back VALUE-less.</summary>
     [Fact]
     public void TypeClone_KeepsItsTableValue()
     {
@@ -339,10 +337,10 @@ public sealed class ValueFormat2Tests
     /// rule — "If the category of the subject of the entry is numeric, all literals in the VALUE clause shall be
     /// numeric and shall be permissible values within the range indicated by the PICTURE clause or the USAGE
     /// clause" — and SR16 carries SRs 10–15 into format 2 as well, so a literal FORMAT 1 rejects, FORMAT 2 shall
-    /// reject, with the same verdict. The two lanes used to disagree completely: the format-1 literal went through
-    /// DataBinder's screen and BuildTableValueSpecs' per-occurrence literals went straight to the emitter, so
-    /// <c>PIC 9(4) COMP VALUE "0012"</c> was COBOL1657 while
-    /// <c>PIC 9(4) COMP OCCURS 2 VALUE "0012" FROM (1) TO (2)</c> compiled CLEAN at strict 2023 and seeded zeros.
+    /// reject, with the same verdict. The two lanes must agree: if the format-1 literal goes through
+    /// DataBinder's screen while BuildTableValueSpecs' per-occurrence literals go straight to the emitter, then
+    /// <c>PIC 9(4) COMP VALUE "0012"</c> is COBOL1657 while
+    /// <c>PIC 9(4) COMP OCCURS 2 VALUE "0012" FROM (1) TO (2)</c> compiles CLEAN at strict 2023 and seeds zeros.
     /// <para>This compares the two lanes' VERDICTS rather than asserting one code, which is the point: a rule added
     /// to the funnel (<c>ValueLiteralScreen.ScreenValueLiteral</c>) reaches both formats by construction, and a future rule
     /// wired into only one of them reds HERE without anyone having to remember to extend a list. Both the strict
@@ -409,10 +407,10 @@ public sealed class ValueFormat2Tests
         if (edition == 85) EditionHarness.AssertHasDiagnostic(diag, "COBOL0900");
     }
 
-    /// <summary>⛔ THE FORMAT 2 VALUE ON THE CHARACTER-IMAGE STORAGE LANE (kb/Work PB208 half 2), in the fast gate;
+    /// <summary>⛔ THE FORMAT 2 VALUE ON THE CHARACTER-IMAGE STORAGE LANE, in the fast gate;
     /// the byte-level pin is <c>conformance:cases/13.18.63-VALUE/pb208_table_value_image_seed</c>. ImageInitializer.ImageInitOf —
-    /// THE seeder for every image-stored backing since the PB164 consolidation — read only <c>item.RawValue</c>,
-    /// which is null for a table VALUE, and its <c>StrRepeat(one, Occurs)</c> then seeded every occurrence with the
+    /// THE seeder for every image-stored backing — must read more than <c>item.RawValue</c>,
+    /// which is null for a table VALUE: <c>StrRepeat(one, Occurs)</c> alone would seed every occurrence with the
     /// VALUE-LESS default, DISCARDING the table VALUE. The REDEFINES alias is what puts B on that lane
     /// (§2023:13.18.63.3 SR12 bars a VALUE in the redefinING entry, never in the redefined one, so this is conforming).
     /// §2023:13.18.63.4 GR12 initializes occurrence 1 to literal-1 and GR13 reuses it for occurrence 2.</summary>
@@ -434,10 +432,10 @@ public sealed class ValueFormat2Tests
     /// an ordinary group, PACKED BOOLEAN POSITIONS for a bit group) — and the two runs must print the same thing,
     /// and the §2023:13.18.63.4-derived thing.
     /// <para>Comparing the LANES rather than asserting one code is the point. There are THREE — the record-struct
-    /// fields, the character image, and the bit carrier — and each has independently dropped the format-2 VALUE:
-    /// the image lane in kb/Work PB208, the bit carrier in PB505 (measured `[0000|0000|0000]` where the same
-    /// declaration without the alias gave `[1010|0101|1010]`). The shapes below are the ones the old staged
-    /// refusal excluded (a subordinate-item VALUE, a two-dimension odometer, a group-level area VALUE) plus that
+    /// fields, the character image, and the bit carrier — and each can independently drop the format-2 VALUE:
+    /// the bit carrier would give `[0000|0000|0000]` where the same declaration without the alias gives
+    /// `[1010|0101|1010]`. The shapes below are the ones a blanket staged
+    /// refusal would exclude (a subordinate-item VALUE, a two-dimension odometer, a group-level area VALUE) plus that
     /// bit-carrier case, and each lane reaches them through its own recursion, so a future shape wired into only
     /// one of them reds HERE. §2023:13.18.63.3 SR12 bars a VALUE in the redefinING entry, never in the redefined one,
     /// so both spellings are conforming.</para></summary>

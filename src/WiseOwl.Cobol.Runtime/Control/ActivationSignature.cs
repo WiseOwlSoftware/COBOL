@@ -5,14 +5,14 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE PAIR-MODE IDENTITY OF TWO ACTIVATION DESCRIPTIONS — ISO §2023:9.3.8.2.3, the prototype signature identity
-/// (kb/Work PB3101; OO_DESIGN D6 item 7): <see cref="SignatureDifference"/>. Unlike the activation relations
+/// (OO_DESIGN D6 item 7): <see cref="SignatureDifference"/>. Unlike the activation relations
 /// (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>), whose two sides
 /// are an argument and a formal, it is SYMMETRIC. The description identities it shares with them (the object-reference
 /// identity, the elementary clause identity, the §2023:8.5.1.12 walk) are <see cref="ActivationClauses"/>'s, one copy each.
 /// </summary>
 public static class ActivationSignature
 {
-    /// <summary>⛔ THE PAIR-MODE IDENTITY OF TWO DESCRIPTIONS (kb/Work PB3101; OO_DESIGN D6 item 7): do
+    /// <summary>⛔ THE PAIR-MODE IDENTITY OF TWO DESCRIPTIONS (OO_DESIGN D6 item 7): do
     /// <paramref name="first"/> and <paramref name="second"/> describe one parameter or returning item the same, as ISO
     /// §2023:9.3.8.2.3 asks of two interfaces' corresponding items? Rule 2 for an object reference (2 c): "described with the
     /// same object-class-name, and the presence or absence of the FACTORY and ONLY phrases is the same in both
@@ -90,8 +90,8 @@ public static class ActivationSignature
                   + "PICTURE, SIGN and USAGE clauses an elementary item is described with, so the two are not described "
                   + "the same (ISO §2023:9.3.8.2.3 rules 3 / 6)";
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
-        // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e), §2023:14.8.3.3; kb/Work
-        // PB4442), for every asker, the prototype signature graph included.
+        // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
+        // for every asker, the prototype signature graph included.
         return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second)
             ? null
             : $"{Both()} are not described with the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, "

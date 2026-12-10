@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// bound — reading it earlier is a null-deref (a TYPE-level ordering fact), never a silent <c>-1</c>
 /// sentinel mis-read. (<c>OverrideOf</c> stays on the SYMBOL: it is an identity fact of the roster, which
 /// <c>OverrideResolver.ResolveOverrides</c> marks — with the ClrName adoption — once every roster is complete, before any
-/// signature is compared or any body binds; kb/Work PB1274.)
+/// signature is compared or any body binds.)
 /// </summary>
 public sealed class OoMethodBinding
 {
@@ -44,7 +44,7 @@ public sealed class OoMethodBinding
     /// <summary>The §2023:9.3.6 description of each formal, with its OPTIONAL and BY VALUE phrases, in <see cref="Formals"/>
     /// order, each null for a formal with no universal crossing form: what the universal dispatch switch's case compares an
     /// argument with (§2023:14.9.23.4 GR7 b), c)). Built by the binder's one description builder (<c>ActivationDescriptions</c>), the
-    /// builder the invoking side's descriptions come from too, at the end of the bind (<c>BackendAnswers</c>; kb/Work PB2403)
+    /// builder the invoking side's descriptions come from too, at the end of the bind (<c>BackendAnswers</c>)
     /// for a method of one of the group's class units that has a case in that switch (not an override, no BY VALUE formal); null for
     /// any other method.</summary>
     public IReadOnlyList<WiseOwl.Cobol.Runtime.ActivationDescription?>? FormalDescriptions { get; set; }

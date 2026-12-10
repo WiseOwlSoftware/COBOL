@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN OPEN'S FENCE AT THE END OF THE KEYED FORMAT IS REFUSED ONLY FOR THE PAGES IT WRITES (kb/Work PB3396;
+/// ⛔ AN OPEN'S FENCE AT THE END OF THE KEYED FORMAT IS REFUSED ONLY FOR THE PAGES IT WRITES (
 /// docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.9). An OPEN I-O of a relative or indexed file retires the file's
 /// adopted state before its first statement (2.2.1.6 R5, R6), and the retirement is a promotion, which has no '24'
 /// (§2023:9.1.13.5 GR4 is a record WRITE's; docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.9). Its reservation is an

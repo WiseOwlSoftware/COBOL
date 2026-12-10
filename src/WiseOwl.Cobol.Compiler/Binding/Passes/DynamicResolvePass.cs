@@ -36,8 +36,7 @@ internal sealed class DynamicResolvePass : IBindPass
     /// implicit-definition rule → COBOL1523. Placement/declaration guards: SR28 FROM ≤ TO (1522); the FILE
     /// SECTION prohibition §2023:8.5.1.9.1 (1526).
     /// <para>⛔ A FORMAT 1 VALUE ON OR UNDER A DYNAMIC ENTRY IS NOT THIS PASS'S BUSINESS — see the note below the
-    /// SR28 guard. It carries no capacity derivation to stage, so there is nothing here to guard (kb/Work
-    /// PB500).</para>
+    /// SR28 guard. It carries no capacity derivation to stage, so there is nothing here to guard.</para>
     /// </summary>
     public void Run(DataBinder binder)
     {
@@ -75,10 +74,10 @@ internal sealed class DynamicResolvePass : IBindPass
             if (DataBinder.InTypeDeclaration(item)) continue;
 
             // ⛔ NO GUARD BELONGS HERE FOR A **FORMAT 1** VALUE ON OR UNDER A DYNAMIC ENTRY, AND THE RULE THAT
-            //    LOOKS LIKE ONE DOES NOT REACH IT (kb/Work PB500 — this is the SECOND arm of the same two-arm
-            //    dispatch the fixed-capacity lane already got right).
+            //    LOOKS LIKE ONE DOES NOT REACH IT (the fixed-capacity lane makes the same two-arm
+            //    dispatch).
             //
-            //    A COBOL1528 refusal stood here, citing §2023:13.18.63.4 GR16 ("If an OCCURS clause with the DYNAMIC
+            //    A COBOL1528 refusal here would cite §2023:13.18.63.4 GR16 ("If an OCCURS clause with the DYNAMIC
             //    phrase is specified in the same entry as the VALUE clause, or in any entry superordinate to it,
             //    the initial capacity of the associated dynamic-capacity table is calculated according to the
             //    following subrules") and reading its subrule (b) ("If no TO phrase is specified in the VALUE
@@ -96,7 +95,7 @@ internal sealed class DynamicResolvePass : IBindPass
             //    have had to close and did not, because there is no hole.
             //
             //    So a Format 1 VALUE here is CONFORMING SOURCE with a fully determined meaning, and refusing it
-            //    was rejecting legal COBOL (§2023:13.18.38.3 has no rule forbidding VALUE on a Format 4 entry):
+            //    would reject legal COBOL (§2023:13.18.38.3 has no rule forbidding VALUE on a Format 4 entry):
             //      • CAPACITY — §2023:14.6.2.3.2 item 6, "For each dynamic-capacity table, except where the table is
             //        defined by an elementary entry with a VALUE clause, the capacity of the table is set to the
             //        minimum capacity specified in the corresponding OCCURS clause", with §2023:13.18.38.4 GR16
@@ -128,8 +127,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // 0x3FFF_FFFF ≈ 1.07e9, fits in 10 digits (§2023:8.5.1.9.1 — "a number of digits sufficient to hold the
             // maximum"). Kept off ByName/Roots — reachable ONLY through a register-name map, which only
             // CapacityRegisterNames.CapacityRegisterNamed reads.
-            // ⛔ MINTED FOR EVERY DYNAMIC TABLE, NAMED ONLY WHEN `CAPACITY IN data-name-3` IS WRITTEN (kb/Work
-            // PB61): the view over the table's current capacity is what FUNCTION LENGTH / BYTE-LENGTH read for a
+            // ⛔ MINTED FOR EVERY DYNAMIC TABLE, NAMED ONLY WHEN `CAPACITY IN data-name-3` IS WRITTEN: the view over the table's current capacity is what FUNCTION LENGTH / BYTE-LENGTH read for a
             // variable-length group (§2023:15.50.4 RV7c / §2023:15.14.4 RV6c — "based on their current capacity"), whether or
             // not the program gave the register a name. An unnamed register has no CobolName and no
             // CapacityRegisters entry, so no COBOL reference can reach it.
@@ -156,7 +154,7 @@ internal sealed class DynamicResolvePass : IBindPass
 
             // SR30 — data-name-3 is implicitly defined at the OCCURS entry, so it must not also be an explicit
             // data-name (a duplicate definition) nor the CAPACITY register of another dynamic table.
-            // ⛔ "ELSEWHERE IN THE SOURCE ELEMENT" IS THIS ELEMENT'S OWN NAMES (kb/Work PB3766 review R2-1): a contained
+            // ⛔ "ELSEWHERE IN THE SOURCE ELEMENT" IS THIS ELEMENT'S OWN NAMES: a contained
             // program inherits its containers' GLOBAL data-names and CAPACITY registers before this pass runs
             // (InheritContainerGlobalData), and those are defined in ANOTHER source element — this element's own
             // declaration of the spelling hides them (§2023:8.4.6.2.1 GR3) — so only the depth-0 names and registers are the
@@ -169,7 +167,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // table is a copy of the same written entry as every table already listed under the name joins them; only
             // a register of a DIFFERENT written entry, or an explicit data-name, is the duplicate SR30 forbids.
             // ⛔ "THE SOURCE ELEMENT" OF A METHOD'S TABLE IS THE METHOD: a method definition is a source
-            // element of its own (§2023:10.5, the census of kb/Work PB2921), so its register is judged against ITS data-names
+            // element of its own (§2023:10.5, the census), so its register is judged against ITS data-names
             // and registers only — never against the object's, which §2023:11.7.4 GR5 makes inaccessible to the method when a
             // word is declared in both, and never against a sibling method's. The name lands in the same scope.
             var method = binder.Oo.RootOwner.GetValueOrDefault(item.Root);   // the method whose data the table is, as ScopeOf finds it
@@ -186,7 +184,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // is announced through the ONE declaration funnel, which holds it to the
             // one-type-per-word rule against a file-name, an index-name, a condition-name, a section- or paragraph-name
             // declared before OR after it — the procedure-division binder declares those later and its declaration is
-            // the one refused. This used to be a hand-written file-name scan beside the data-name test.
+            // the one refused.
             // (A method's word lands in the method's own census — the funnel reads it off the declaration scope.)
             if (method is null) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
             else using (binder.Oo.EnterMethodDeclarations(method)) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);

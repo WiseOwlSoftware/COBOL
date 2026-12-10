@@ -59,7 +59,7 @@ internal enum PageCheck
 internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Entries, ulong Generation, uint Self, uint Next,
     TreeMarks Marks = default)
 {
-    /// <summary>⛔ THE PAGE SIZE, A WIRE VALUE (2.2.1.3 decision 2; kb/Work PB6543): every page offset, every checksum and
+    /// <summary>⛔ THE PAGE SIZE, A WIRE VALUE (2.2.1.3 decision 2): every page offset, every checksum and
     /// every body of every keyed store file ever written is laid out at it, so changing it makes each existing store
     /// fail its checksums ('30') or read as foreign ('39'). It is the host's I/O block and the size the costs of 2.2.1.2
     /// were measured at, and it is written here as the literal it is on disk. It is NOT the §2023:12.4.5.14.3 GR1 input-output

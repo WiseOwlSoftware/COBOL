@@ -5,8 +5,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The statements of the asynchronous messaging facility (ISO/IEC 1989:2023 §2023:14.9.38 SEND and §2023:14.9.31 RECEIVE; DESIGN-message-control.md §4.3;
-// kb/Work PB4743). SEND's two general formats are two nodes because they are two operations: Format 1 starts an exchange with a server and
+// The statements of the asynchronous messaging facility (ISO/IEC 1989:2023 §2023:14.9.38 SEND and §2023:14.9.31 RECEIVE; DESIGN-message-control.md §4.3). SEND's two general formats are two nodes because they are two operations: Format 1 starts an exchange with a server and
 // receives a server tag, Format 2 answers a requestor whose tag this run unit holds. Each node carries its [NOT] ON EXCEPTION phrases as bound
 // statement lists, so the generated StatementChildren walk reaches them.
 

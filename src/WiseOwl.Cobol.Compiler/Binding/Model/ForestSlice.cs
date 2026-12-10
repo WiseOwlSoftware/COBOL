@@ -10,13 +10,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// container offered. It holds no name table: every name of the element (its data-names, condition-names, index-names, type-names,
 /// CAPACITY registers and screen-names) is keyed by <see cref="SymbolTable"/>, the one store of names (docs/rearchitecture/DESIGN-listing.md
 /// section 6.7.1)
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296, step 1 of the <see cref="DataBinder"/>
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 1 of the <see cref="DataBinder"/>
 /// extract, M6). A value slice of <see cref="DataBindState"/>: its one writer is the data binder's declaration walk
 /// (<c>BindEntries</c>, the roots and the declarations) and its inheritance of a container's GLOBAL subtree, plus the one late door
 /// <see cref="AddTemporaryRoot"/> that the procedure binders' compiler temporaries use; everyone else reads the
 /// read-only views below. <c>DataBindStateBoundaryDriftTests</c> pins the writers.
-/// <para>A model-layer value: it names no binder type, so <see cref="DataBindResult"/> hands it to a backend as it is (kb/Work
-/// PB2361). It has no gated read: the CAPACITY registers' <see cref="PassPhase.OccursResolved"/> watermark gate is the symbol
+/// <para>A model-layer value: it names no binder type, so <see cref="DataBindResult"/> hands it to a backend as it is. It has no gated read: the CAPACITY registers' <see cref="PassPhase.OccursResolved"/> watermark gate is the symbol
 /// table's (<c>CapacityRegisterNames.CapacityRegisterNamed</c>).</para>
 /// </summary>
 public sealed class ForestSlice
@@ -55,7 +54,7 @@ public sealed class ForestSlice
 
     /// <summary>THIS source element's own TYPEDEF type declarations, in source order (ISO §2023:13.18.58; data-model D17): each the
     /// template root <see cref="DataItem"/>. A METHOD's declarations are its own source element's
-    /// (<see cref="OoMethodDataScope.TypeDeclarations"/>, kb/Work PB3192), and <c>DataBinder.AllTypeDecls</c> walks both. Their
+    /// (<see cref="OoMethodDataScope.TypeDeclarations"/>), and <c>DataBinder.AllTypeDecls</c> walks both. Their
     /// type-names are the symbol table's (<c>TypeNames.DeclareType</c>, which adds each here; docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1). The template is built by <c>BindEntries</c> but kept OFF <see cref="Roots"/> and the symbol table's data-names (it
     /// allocates no storage; its subordinate names are not globally referenceable, GR1/GR2). A <c>TYPE IS type-name</c> reference
@@ -67,7 +66,7 @@ public sealed class ForestSlice
 
     /// <summary>How many containment levels out <paramref name="item"/> is declared: 0 for an item this source element
     /// declares (or any item of a unit that inherits nothing), n for a GLOBAL item of its n-th container. ⛔ THE NESTING
-    /// DISTANCE OF EVERY INHERITED GLOBAL DECLARATION (kb/Work PB1047 / PB1243) — the tier ISO §2023:8.4.6.2.1 GR3 selects on. Keyed
+    /// DISTANCE OF EVERY INHERITED GLOBAL DECLARATION — the tier ISO §2023:8.4.6.2.1 GR3 selects on. Keyed
     /// by identity, because the SAME container item is inherited into every contained program at a different distance.</summary>
     public int DeclaringDepth(DataItem item) =>
         _inheritedGlobalDepth.Count != 0 && _inheritedGlobalDepth.TryGetValue(item, out int depth) ? depth : 0;

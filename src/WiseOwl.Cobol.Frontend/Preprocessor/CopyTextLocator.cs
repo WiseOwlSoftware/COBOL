@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// determination in docs/CONFORMANCE.md §7): the library places, the text-name's suffixes and case probing, the
 /// OF / IN library, and the read. The seam <see cref="CopyProcessor"/> asks (DESIGN-architecture-review §8.3);
 /// it knows nothing of the COPY statement's syntax or its REPLACING phrase.
-/// <para>Every probe and read goes through the compilation's ambient-input gateway <paramref name="inputs"/> (kb/Work
-/// PB985), so the record names each library text the group incorporated AND each candidate that was not there.</para></summary>
+/// <para>Every probe and read goes through the compilation's ambient-input gateway <paramref name="inputs"/>,
+/// so the record names each library text the group incorporated AND each candidate that was not there.</para></summary>
 internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, CompilationInputs inputs)
 {
     /// <summary>The text of the library text at <paramref name="copybookPath"/> (a path <see cref="FindCopybook"/>
     /// returned), read through <see cref="SourceTextFindings.Read"/>, the one funnel the main source is read by too; null
-    /// when a marked file is not well-formed in its encoding, which that read reports (COBOL5434; A.1 items 25 and 26,
-    /// kb/Work PB1397).</summary>
+    /// when a marked file is not well-formed in its encoding, which that read reports (COBOL5434; A.1 items 25 and
+    /// 26).</summary>
     internal string? ReadLibraryText(string copybookPath, DiagnosticBag? diagnostics)
         => SourceTextFindings.Read(inputs, copybookPath, diagnostics);
 
@@ -64,7 +64,7 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
     /// resource that shall be available to the compiler and shall provide access to the library text", so there is
     /// no fallback to another library. Null when no text is found (the caller reports CBL3620).
     /// <paramref name="libraryAvailable"/> is whether a place holds the library library-name-1 names (false without
-    /// OF/IN): the libraries a compilation has available (<see cref="CopyProcessor.CountLibraries"/>; kb/Work PB5473).</summary>
+    /// OF/IN): the libraries a compilation has available (<see cref="CopyProcessor.CountLibraries"/>).</summary>
     internal string? FindCopybook(string textName, string? libraryName, out bool libraryAvailable)
     {
         libraryAvailable = false;

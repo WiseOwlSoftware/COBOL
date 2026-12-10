@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="Repository.CobolRepositoryAttribute"/> record names (<see cref="ProbeSiblingModule"/>) — the
 /// implementation-defined §2023:14.9.4.4 GR3b "locate the program" mechanism (owner-approved; a host-composed run unit
 /// registers every module itself for AOT/trimming, where the probe never fires).
-/// <para>⛔ ITS COLLABORATORS (kb/Work PB6607; DESIGN-architecture-review §8.3): the registered units, the outermost names and
+/// <para>⛔ ITS COLLABORATORS (DESIGN-architecture-review §8.3): the registered units, the outermost names and
 /// the registered modules are the <see cref="ProgramCatalog"/>'s (<see cref="Register"/> and <see cref="RegisterModule"/> are
 /// its public entries); the sibling-module locate step and the reason a probe failed are the <see cref="SiblingModuleProbe"/>'s;
 /// GR3d's admission of an activation's arguments and their landing are <see cref="ActivationConformance"/>'s; what a code-load
@@ -47,9 +47,9 @@ public sealed class ProgramTable
     /// that identifies an outermost program within a run unit ("Within a run unit, all instances of a given name that
     /// is externalized to the operating environment shall identify the same kind of entity or item"), and
     /// <see cref="RegisterModule"/> refuses a second module carrying one, so the root is unique run-unit-wide. Two
-    /// modules may each declare <c>PROGRAM-ID. WORKER</c> (one of them <c>AS "X"</c>); a declared-name root gave both
-    /// the key <c>WORKER</c>, and the second module's node replaced the first's, so the first's contained programs
-    /// were no longer contained in its caller (EC-PROGRAM-NOT-FOUND). The root is ESCAPED (<c>\</c> → <c>\\</c>,
+    /// modules may each declare <c>PROGRAM-ID. WORKER</c> (one of them <c>AS "X"</c>); a declared-name root would give both
+    /// the key <c>WORKER</c>, and the second module's node would replace the first's, so the first's contained programs
+    /// would not be contained in its caller (EC-PROGRAM-NOT-FOUND). The root is ESCAPED (<c>\</c> → <c>\\</c>,
     /// <c>/</c> → <c>\/</c>) because an AS literal may hold the separator: <c>AS "A/B"</c> must never meet the
     /// containee <c>B</c> of an outermost <c>A</c>. A containee's segment is a COBOL word, which holds neither
     /// character, so the whole path is injective.</summary>
@@ -89,12 +89,12 @@ public sealed class ProgramTable
     /// <param name="externalizedName">The PROGRAM-ID / FUNCTION-ID <c>AS literal-1</c> value (§2023:11.10.4 GR1 /
     /// §2023:11.5.4 GR1) — the name CALL, CANCEL and the program-address-identifier resolve. OMITTED (null) when the
     /// unit wrote no AS phrase, which §2023:8.3.2.2 GRL2.2 makes the declared name itself.</param>
-    /// <param name="returning">The unit's RETURNING item's description (<see cref="BoundaryItem"/>; kb/Work PB1040) —
+    /// <param name="returning">The unit's RETURNING item's description (<see cref="BoundaryItem"/>) —
     /// what the activating CALL's receiver is checked against at §2023:14.9.4.4 GR3d; null for a unit with no RETURNING
     /// item.</param>
-    /// <param name="formals">Each FORMAL's registered description (<see cref="BoundaryItem"/>; kb/Work PB165), in order —
+    /// <param name="formals">Each FORMAL's registered description (<see cref="BoundaryItem"/>), in order —
     /// what an activating element's argument is compared with at a dynamic CALL (§2023:14.8.2), and what it is LANDED through
-    /// at one (§2023:14.2.3 GR9's second regime and GR10, <see cref="BoundaryItem.Land"/>; kb/Work PB2549). The whole description
+    /// at one (§2023:14.2.3 GR9's second regime and GR10, <see cref="BoundaryItem.Land"/>). The whole description
     /// is registered only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (the activated half of GR3d's
     /// enabled-in-both gate); every other unit registers each NUMERIC formal's profile and carrier alone, because the
     /// crossing's conversion is not a check. An entry that states nothing is neither compared nor landed.</param>
@@ -110,7 +110,7 @@ public sealed class ProgramTable
             argMismatchChecking, isFunction, externalizedName, returning, formals);
 
     /// <summary>Register one compiled module into this run unit: the body of every module's one public registration
-    /// member, <c>__CobolModule.EnsureRegistered()</c> (DESIGN-external-repository §11.2; kb/Work PB2097). The emitted
+    /// member, <c>__CobolModule.EnsureRegistered</c> (DESIGN-external-repository §11.2). The emitted
     /// <c>Main</c>, the sibling-module probe and a host composing a run unit all reach a module through it, so there is
     /// one way in:
     /// <list type="number">
@@ -143,14 +143,13 @@ public sealed class ProgramTable
     /// EC or the open file originates in a SEPARATELY-COMPILED CALLed module whose descriptors the main group's
     /// entry wrapper never saw — the entry wrapper only catches <see cref="StopRun"/> (the normal-termination unwind
     /// boundary; the STOP status itself is the run unit's <see cref="RunUnit.ExitStatus"/>, written by the STOP statement
-    /// wherever in the run unit it executes). It never writes the host process's exit code (DOC-A.1-167; kb/Work PB3163)
+    /// wherever in the run unit it executes). It never writes the host process's exit code (DOC-A.1-167)
     /// and never reconfigures the process's console: only <see cref="RunModule"/> does either.
     /// It is NOT a host route: a .NET host activates a program through the program's generated host entry
     /// (DESIGN-external-repository §4.4, the one host surface), and the standalone executable's entry, which IS the
     /// process, is <see cref="RunModule"/>; nothing in the runtime or the generated code calls it, and it stays only
     /// because it is shipped public surface, whose removal raises the runtime major (RuntimeAbiPinDriftTests).
-    /// <para>The whole of it runs on the run unit's own thread (<see cref="ActivationStack.RunOnRunUnitThread"/>,
-    /// kb/Work PB2659), whose stack is sized for COBOL activation frames, so a RECURSIVE program reaches a realistic
+    /// <para>The whole of it runs on the run unit's own thread (<see cref="ActivationStack.RunOnRunUnitThread"/>), whose stack is sized for COBOL activation frames, so a RECURSIVE program reaches a realistic
     /// depth and the activation past the last one the stack can hold is §2023:14.9.4.4 GR3c's EC-PROGRAM-RESOURCES rather
     /// than a process kill. The thread is transparent: the <see cref="StopRun"/> unwind still reaches the entry
     /// wrapper's catch on the calling thread.</para></summary>
@@ -160,7 +159,7 @@ public sealed class ProgramTable
     /// <see cref="RunMain"/>'s boundary with the module's own registration INSIDE it. <paramref name="ensureRegistered"/>
     /// is the module's registration member (<c>__CobolModule.EnsureRegistered</c>), and a registration the run unit
     /// refuses (a module built against another runtime major or call ABI, or one carrying an already-registered
-    /// outermost name; PB2097) is a <see cref="CobolCallException"/> that reaches the same §2023:14.6.12 abnormal-termination
+    /// outermost name) is a <see cref="CobolCallException"/> that reaches the same §2023:14.6.12 abnormal-termination
     /// surface as any other fatal condition, because no statement of the entry runs outside the boundary that owns it.
     /// A .NET host never enters here: it activates a program through the program's generated host entry,
     /// <c>Cobol.&lt;assembly&gt;.&lt;NAME&gt;.Call</c>, whose activation is <see cref="CallProgram"/>'s outermost arm
@@ -169,15 +168,14 @@ public sealed class ProgramTable
     /// host"), so it alone delivers the run unit's termination status to the process exit code, once, when the run unit
     /// has ended (normally, by STOP RUN's unwind, or abnormally): the one write of <c>Environment.ExitCode</c> in the
     /// runtime, clamped to the host's 32-bit range by <see cref="CobolNum.Position32"/>. It is
-    /// also the one runtime entry that configures the process's standard streams (<see cref="IO.StandardStreams.EnsureUtf8"/>,
-    /// kb/Work PB3193), before the run unit begins.</para></summary>
+    /// also the one runtime entry that configures the process's standard streams (<see cref="IO.StandardStreams.EnsureUtf8"/>), before the run unit begins.</para></summary>
     /// <param name="ensureRegistered">The module's registration member.</param>
     /// <param name="mainPath">The main program's path. A module with no main program (a library, DESIGN-external-repository
     /// §2023:7.2) has no <c>Main</c> and never enters here.</param>
     public void RunModule(Action ensureRegistered, string mainPath)
     {
         // The process's console is this entry's too, for the same reason: the standard streams carry
-        // UTF-8 (DOC-A.1-59; kb/Work PB59, PB899), set here and in the CLI's Main, never by a host entry, so a run unit
+        // UTF-8 (DOC-A.1-59), set here and in the CLI's Main, never by a host entry, so a run unit
         // a host embeds writes through the console the host configured and leaves it as it found it.
         IO.StandardStreams.EnsureUtf8();
         try { ActivationStack.RunOnRunUnitThread(() => RunOnThisThread(ensureRegistered, mainPath)); }
@@ -196,8 +194,7 @@ public sealed class ProgramTable
             RegisterEntryModule(ensureRegistered);
             ActivateMain(path);
         }
-        // Every ending but STOP RUN's is abnormal (§2023:14.6.12), and RunUnit.Terminate's file-only ROLLBACK reads it (§2023:9.1.18.5;
-        // kb/Work PB3337): a filter, so it records the ending before the finally and never catches.
+        // Every ending but STOP RUN's is abnormal (§2023:14.6.12), and RunUnit.Terminate's file-only ROLLBACK reads it (§2023:9.1.18.5): a filter, so it records the ending before the finally and never catches.
         catch (Exception e) when (_owner.NoteEnding(e)) { throw; }
         // The §2023:14.6.12 abnormal-termination surface for a FATAL condition that reached the run-unit boundary
         // unhandled — every family, so none escapes as a raw CLR crash: the run-unit fatals of EndsRunUnitAbnormally
@@ -246,7 +243,7 @@ public sealed class ProgramTable
         // it is GR8's "has not been called in this run unit", no action.
         n.MainActive = true;
         // TOP-LEVEL / the run-unit main (§2023:15.65.4 RV5/r10), with the activation's own facts: the
-        // §2023:14.6.13.1.4 #3 selector for a NONFATAL condition raised at a RUNTIME site is the ACTIVATION's (kb/Work PB367b),
+        // §2023:14.6.13.1.4 #3 selector for a NONFATAL condition raised at a RUNTIME site is the ACTIVATION's,
         // and so is its edition answer to a broken intrinsic argument rule. The main program has no
         // activating element, so its two activator facts stand as they are (the root's, zero and false, at a run unit's start).
         // The frame's pop restores them all.
@@ -254,7 +251,7 @@ public sealed class ProgramTable
         modules.PushMain(n.Name, n.Recursive, modules.Running with { Selector = inst, IsCobol85 = inst.IsCobol85 });
         // A GOBACK … RAISING in the MAIN program stages for no activation at all (ModuleStack.ActivatingActivation
         // is −1 for the main frame), so nothing can ever take it — §2023:14.9.18.4 GR3: "A RAISING phrase, if
-        // specified, is ignored" (kb/Work PB892 Arm B).
+        // specified, is ignored" (Arm B).
         try { inst.Activate(); }
         finally
         {
@@ -325,11 +322,11 @@ public sealed class ProgramTable
     /// no program; <c>null</c> for an activator outside every program, a .NET host — the run unit's OUTERMOST activation
     /// boundary (<see cref="CallFromHost"/>).</param>
     /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
-    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6712).</param>
+    /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
-    /// for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6760).</param>
+    /// for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="recursiveCallRule">The citation the CALL site's edition gives an active program without the RECURSIVE attribute,
-    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6760).</param>
+    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     public void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false,
         string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null,
@@ -374,8 +371,8 @@ public sealed class ProgramTable
             CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does
             Activate(name, scopePath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
                 siteSizeTruncationChecking, asFunction, rules);
-            // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own (kb/Work PB1177,
-            // PB3246: the emitted sites ask it after their pickup, CallEmitter.EmitActivationReturned).
+            // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own: the emitted
+            // sites ask it after their pickup, CallEmitter.EmitActivationReturned.
             _owner.SortFiles.AfterActivationReturn();
         }
         catch (Exception e) when (e is StopRun || EndsRunUnitAbnormally(e)) { ending = e; }
@@ -394,7 +391,7 @@ public sealed class ProgramTable
     /// <param name="scopePath">The path whose §2023:8.4.6.3 scope locates <paramref name="name"/>: the activating program's
     /// (<see cref="CallProgram"/>'s <c>callerPath</c>), or null to locate an OUTERMOST unit alone (§2023:8.4.6.3 SR3): for a .NET host,
     /// whose activator is in no program, and for a call through a program-pointer or a function-pointer, whose content is
-    /// the address of an outermost program (§2023:13.18.60.4 GR24, kb/Work PB6608) or of a function, never a name the
+    /// the address of an outermost program (§2023:13.18.60.4 GR24) or of a function, never a name the
     /// activator's own scope re-resolves.</param>
     private void Activate(string name, string? scopePath, CobolArg[] args, CobolArg? returning,
         string notFoundEc, bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction,
@@ -439,7 +436,7 @@ public sealed class ProgramTable
         ICobolProgram? displacedInstance = null;
         if (freshInstance)
         {
-            // kb/Work PB133: the registry slot is how CONTAINED programs reach their container's instance
+            // The registry slot is how CONTAINED programs reach their container's instance
             // (ParentInstance), so a nested activation must RESTORE the instance it displaces — at depth 2
             // the old code left the depth-2 instance in the slot after return, and the still-running depth-1
             // activation's contained callees aliased a DEAD frame's automatic data (§2023:14.6.2.3.2).
@@ -463,8 +460,7 @@ public sealed class ProgramTable
         // §2023:15.65.4 RV7/r8 frame; a RECURSIVE program or a function is a recursive runtime element (§2023:8.6.6: "Functions and
         // methods are always recursive"), which the frame records for §2023:9.1.18.7's "under the control of" (ModuleStack.AnyRecursive).
         // The frame carries the activation's own facts, and its pop restores the activator's:
-        // - the ACTIVATED element's selector for a NONFATAL condition raised at a RUNTIME site (§2023:14.6.13.1.4 #3; kb/Work
-        //   PB367b): the declaratives that qualify are the activated element's (§2023:14.9.49.4 GR3 analyzes "the USE statements
+        // - the ACTIVATED element's selector for a NONFATAL condition raised at a RUNTIME site (§2023:14.6.13.1.4 #3): the declaratives that qualify are the activated element's (§2023:14.9.49.4 GR3 analyzes "the USE statements
         //   in the source element", GR4 a) "the source element that contains the statement that caused the condition"), so the
         //   callee's own selector — the interface default's "no qualifying declarative" when it has none — displaces the
         //   activator's for the duration of the activation;
@@ -472,9 +468,9 @@ public sealed class ProgramTable
         //   terminates, a later-edition one raises EC-ARGUMENT-FUNCTION, whoever activated it;
         // - the activating half of §2023:14.8.4.1 / §2023:14.9.4.4 GR3e, captured before resolution, as the activated element's
         //   ACTIVATOR mask for its ExternalStore.Describe gate, so a nested activation never sees its activator's;
-        // - the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3/GR4; kb/Work PB3338).
+        // - the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3/GR4).
         // The exception-checking PERFORM's WHEN frames need nothing here: this push IS their boundary
-        // (ExceptionEngine.RunTopFrame stops at a frame another activation pushed; kb/Work PB442).
+        // (ExceptionEngine.RunTopFrame stops at a frame another activation pushed).
         _owner.Modules.Push(n.Name, _catalog.OutermostName(n), n.ParentPath is not null, n.Recursive || n.IsFunction,
             new ActivationContext(inst, inst.IsCobol85, activatingExternalMask, activatingApplyCommit));
         var exc = excState;
@@ -490,8 +486,8 @@ public sealed class ProgramTable
         // call is not successful"), so it runs HERE, before the transfer, and its raise stays attributable to
         // this CALL's GR3h. Everything inside inst.Call is GR3g's "control is transferred to the called
         // program", so a CobolCallException escaping it is marked: GR3i then makes every enclosing CALL site
-        // ignore its own ON EXCEPTION phrase and leave the condition to §2023:14.6.13.1 (kb/Work PB233 — before
-        // this, a callee's unhandled failure ran the ACTIVATOR's imperative-statement-1 and was swallowed).
+        // ignore its own ON EXCEPTION phrase and leave the condition to §2023:14.6.13.1, so a callee's unhandled
+        // failure never runs the ACTIVATOR's imperative-statement-1 and is never swallowed there.
         bool transferred = false, returned = false, rangeTerminated = false;
         try
         {
@@ -534,14 +530,14 @@ public sealed class ProgramTable
             {
                 // The fresh instance dies with its activation: the storage it owned (an INITIAL program's items — "An
                 // initial item persists while the program is in active state" — and a RECURSIVE one's LOCAL-STORAGE)
-                // has ended (ISO §2023:8.6.4; kb/Work PB1216), so a pointer taken into it is no longer a valid address.
+                // has ended (ISO §2023:8.6.4), so a pointer taken into it is not a valid address.
                 inst.EndStorage(StorageEnd.ActivationEnded);
-                n.Instance = displacedInstance;   // kb/Work PB133 — see above
+                n.Instance = displacedInstance;   // see above
             }
             if (n.Initial && (returned || rangeTerminated)) EndInitialActivation(n, inst);
         }
 
-        // ⛔ NO BOUNDARY DEFAULT HERE (kb/Work PB892 Arm B). A condition the callee staged with GOBACK / EXIT
+        // ⛔ NO BOUNDARY DEFAULT HERE (Arm B). A condition the callee staged with GOBACK / EXIT
         // PROGRAM … RAISING names THIS activation's activator (ExceptionEngine — the staged slot carries the
         // ModuleStack identity), so only a pickup emitted in the activating element can take it, and an activator
         // that emitted none never has it raised — §2023:14.9.18.4 GR1b for an unchecked activator. A discard here
@@ -571,7 +567,7 @@ public sealed class ProgramTable
     }
 
     /// <summary>The end of an INITIAL program's activation — on return, or when the range of a terminated format 1 SORT
-    /// that activated it ends (§2023:14.9.40.4 GR17; kb/Work PB1177) — whose activation always starts from a fresh instance,
+    /// that activated it ends (§2023:14.9.40.4 GR17) — whose activation always starts from a fresh instance,
     /// so the one that ends must not keep its files open.</summary>
     private void EndInitialActivation(ProgramNode n, ICobolProgram inst)
     {
@@ -611,7 +607,7 @@ public sealed class ProgramTable
     public ProgramPointer EntryOf(string name, out bool notFound)
     {
         // GR1/GR2 name the EXTERNALIZED program-name explicitly, so this matches — and the pointer carries —
-        // ProgramNode.CallName (kb/Work PB303; identical to Name for a program with no AS phrase).
+        // ProgramNode.CallName (identical to Name for a program with no AS phrase).
         string target = ExternalizedNames.Form(name);
         var located = _catalog.Outermost(target, function: false) ?? ProbeSiblingModule(target, wantFunction: false);
         notFound = located is null;
@@ -651,8 +647,7 @@ public sealed class ProgramTable
     /// <para>⛔ GRANULARITY, STATED: the compare is ARITY-ONLY, because a registered unit carries
     /// <c>FormalCount</c>/<c>RequiredCount</c> and nothing finer. Both compile-time compares are richer, because each
     /// has the two bound <c>CalleeSignature</c>s: the COBOL1513 prototype-vs-definition check
-    /// (<c>BinderDriver.CheckPrototypeSignaturePairs</c>, the full <c>PrototypeSignatures.Same</c> comparison since
-    /// kb/Work PB894) and the §2023:14.9.39.3 SR20 compare in <c>SetBinder</c>. This site exists for the one case SR20
+    /// (<c>BinderDriver.CheckPrototypeSignaturePairs</c>, the full <c>PrototypeSignatures.Same</c> comparison) and the §2023:14.9.39.3 SR20 compare in <c>SetBinder</c>. This site exists for the one case SR20
     /// cannot reach — a sender resolved from a run-time NAME (§2023:8.4.3.12.4 GR1a, the identifier-1 form).</para>
     /// <para><c>Math.Max(FormalCount, 0)</c> is LOAD-BEARING, not defensive: <c>ModuleRegistrarEmitter.EmitEntryWrapper</c>
     /// omits the <c>formalCount:</c> argument entirely when the unit has no formals, so a ZERO-formal function
@@ -675,13 +670,13 @@ public sealed class ProgramTable
     /// <para><paramref name="callerPath"/> locates nothing here, for that reason; it stays because the member is shipped
     /// public surface, whose change raises the runtime major (RuntimeAbiPinDriftTests).</para></summary>
     /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
-    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
-    /// for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="recursiveCallRule">The citation the CALL site's edition gives an active program without the RECURSIVE attribute,
-    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// or null for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="pointerNullRule">The citation the CALL site's edition gives a program-pointer holding NULL, or null for
-    /// COBOL-2023's (<see cref="CallSiteRules"/>; kb/Work PB6782).</param>
+    /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     public void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args, CobolArg? returning,
         bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false,
         string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null)
@@ -690,10 +685,10 @@ public sealed class ProgramTable
         // §2023:14.9.4.4 GR3b names TWO DISTINCT conditions and the NULL case is the FIRST of them: "If the data item
         // referenced by identifier-1 contains the predefined address NULL, the EC-PROGRAM-PTR-NULL exception
         // condition is set to exist. If the program cannot be located or identifier-1 references a zero-length
-        // item, the EC-PROGRAM-NOT-FOUND exception condition is set to exist." This site used to raise
-        // EC-PROGRAM-NOT-FOUND for NULL, so a `USE AFTER EXCEPTION CONDITION EC-PROGRAM-PTR-NULL` declarative
-        // could never select. (GR3g's "invalid program address … undefined" governs a NON-null bad address, not
-        // NULL — which is why the old message's appeal to it was misplaced.) Table 13: Fatal.
+        // item, the EC-PROGRAM-NOT-FOUND exception condition is set to exist." This site raises EC-PROGRAM-PTR-NULL for NULL, not
+        // EC-PROGRAM-NOT-FOUND, so a `USE AFTER EXCEPTION CONDITION EC-PROGRAM-PTR-NULL` declarative
+        // can select it. (GR3g's "invalid program address … undefined" governs a NON-null bad address, not
+        // NULL.) Table 13: Fatal.
         if (target.IsNull)
         {
             throw new CobolCallException(
@@ -705,7 +700,7 @@ public sealed class ProgramTable
     }
 
     /// <summary>Activate the function a FUNCTION-POINTER holds — a function-identifier written with
-    /// function-pointer-name-1 (ISO §2023:8.4.3.2; kb/Work PB847), the consumer SET Format 8 was missing. §2023:8.4.3.2.4
+    /// function-pointer-name-1 (ISO §2023:8.4.3.2), the consumer of a SET Format 8 pointer. §2023:8.4.3.2.4
     /// GR6c: "If function-pointer-name-1 is specified, the runtime system attempts to execute the function at the
     /// address pointed to by function-pointer-name-1. If function-pointer-name-1 is NULL, the EC-FUNCTION-PTR-NULL
     /// exception condition is set to exist, no function is activated" (Table 13: Fatal). A non-NULL pointer holds
@@ -750,7 +745,7 @@ public sealed class ProgramTable
         if (n.Length == 0) return;   // §2023:14.9.5.4 GR12
         // GR7: a name not located in the run unit is NO ACTION — so the sibling-module probe must not run
         // (it loads assemblies, fires registrars/static resets, and caches the MISS, suppressing a later
-        // CALL's legitimate probe — kb/Work PB154); and a FUNCTION name is not a program-name (§2023:8.4.6.3).
+        // CALL's legitimate probe); and a FUNCTION name is not a program-name (§2023:8.4.6.3).
         var node = ResolveVisible(n, callerPath, wantFunction: false, probe: false);
         if (node is null) return;
         _reportsNotTerminated = 0;
@@ -801,7 +796,7 @@ public sealed class ProgramTable
         // ACTION, the whole body. The predicate is modeled, never derived from Instance nullness (a returned
         // RECURSIVE activation restores a NULL slot while run-state remains) and never from the registry (a
         // never-called unit's connectors were never registered, so the transient close below would ask for
-        // names the registry cannot hold — NIST IC203A CNCL-TEST-04 measured exactly that; kb/Work PB154).
+        // names the registry cannot hold — NIST IC203A CNCL-TEST-04 measured exactly that).
         if (!n.CalledSinceCancel) return;
         for (int i = n.Children.Count - 1; i >= 0; i--)   // GR4 — contained programs, REVERSE source order
             CancelNode(n.Children[i], refusesEveryActiveProgram);
@@ -816,7 +811,7 @@ public sealed class ProgramTable
         InstanceForClose(n).CloseFiles();
         // §2023:8.6.4: a static item persists to "the execution of a CANCEL statement of a program that directly or
         // indirectly contains the items" — the instance's storage ends HERE (contained programs already did, above),
-        // and a pointer taken into it is no longer a valid address of storage (§2023:8.6.5; §2023:13.18.5.4 GR4; kb/Work PB1216).
+        // and a pointer taken into it is not a valid address of storage (§2023:8.6.5; §2023:13.18.5.4 GR4).
         n.Instance?.EndStorage(StorageEnd.Cancelled);
         n.Instance = null;   // GR3 — the next CALL finds the initial state (GR8: the external store untouched)
         // A RECURSIVE unit's WS is STATIC data on the class (§2023:13.5.4 GR1) — dropping the instance does not
@@ -824,10 +819,10 @@ public sealed class ProgramTable
         // so the next CALL finds the §2023:14.6.2.3.2 initial state (GR3; also case 2 — an INITIAL container's
         // activation cascades here via CancelContained). EXTERNAL data stays untouched (GR8: it lives on
         // the run unit's ExternalStore, never in these statics).
-        // ⛔ OUTSIDE the instance check (kb/Work PB133 wave A): the activation-slot restore leaves the cached
-        // instance correctly NULL once every activation of a recursive unit has returned, so the GR3 reset can
-        // no longer hide behind it — the old dangling depth-1 instance was MASKING this (recursive_ws's CANCEL
-        // then re-call found WS-CTR=03 where §2023:14.9.5.4 GR3 derives 0). On a never-called unit the reset is an
+        // ⛔ OUTSIDE the instance check: the activation-slot restore leaves the cached
+        // instance NULL once every activation of a recursive unit has returned, so the GR3 reset must not hide
+        // behind it — a dangling depth-1 instance would MASK it (recursive_ws's CANCEL
+        // then re-call would find WS-CTR=03 where §2023:14.9.5.4 GR3 derives 0). On a never-called unit the reset is an
         // idempotent no-op, so GR7's no-op posture is preserved.
         n.StaticReset?.Invoke();
         n.CalledSinceCancel = false;   // GR7 — "at present canceled": the next CANCEL is a no-op
@@ -868,7 +863,7 @@ public sealed class ProgramTable
     {
         // §2023:8.4.6.3's FIRST paragraph scopes PROGRAM-names to CALL/CANCEL/program-address/end-marker, and a
         // FUNCTION-ID's name is a function-name, never a program-name — so a program lookup must not see a
-        // registered function (CANCEL of a UDF name re-initialized its statics before — kb/Work PB154) and a
+        // registered function (CANCEL of a UDF name would re-initialize its statics) and a
         // function lookup (the EC-FUNCTION-NOT-FOUND callers) must not see a program. One discriminator per arm.
         string target = ExternalizedNames.Form(name);
         if (target.Length == 0) return null;

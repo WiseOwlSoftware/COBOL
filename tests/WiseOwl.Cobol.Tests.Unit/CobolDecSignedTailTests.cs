@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE DISCARDED TAIL OF AN SDIDI ADDITION IS A SIGNED QUANTITY.
 /// <para><c>CobolDec.AddSigned</c> aligns the operand with the smaller magnitude by shifting it DOWN; C# division
 /// truncates toward zero, so the shifted operand is a little closer to zero than the exact one and the dropped tail
-/// has ITS sign. The tail used to be folded into an unsigned sticky bit that <c>Round34Wide</c> reads as excess in the
-/// RESULT's direction — correct when the tail and the result agree in sign, wrong by a whole unit of the 34th digit
-/// when they do not: <c>1 − 1.0E−50</c> held 1.000…0, and under INTERMEDIATE ROUNDING IS TRUNCATION
+/// has ITS sign. A tail folded into an unsigned sticky bit that <c>Round34Wide</c> reads as excess in the
+/// RESULT's direction would be correct when the tail and the result agree in sign, and wrong by a whole unit of the 34th digit
+/// when they do not: <c>1 − 1.0E−50</c> would hold 1.000…0, and under INTERMEDIATE ROUNDING IS TRUNCATION
 /// (§2023:11.9.11.2 GR3 e: "the nearest value in that format that is nearer to zero than the intermediate value")
 /// the result must be 0.999…9, thirty-four nines.</para>
 /// <para>Every expected value below is the EXACT sum rounded to 34 significant digits in the named mode, computed

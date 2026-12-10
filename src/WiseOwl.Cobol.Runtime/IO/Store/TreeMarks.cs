@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>⛔ A TREE'S HIGH-WATER MARKS (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4, the PAGE layout's bytes
-/// 24..27 of a tree's ROOT page; kb/Work PB3332): the largest prefix <see cref="Deficit"/> g and the largest
+/// 24..27 of a tree's ROOT page): the largest prefix <see cref="Deficit"/> g and the largest
 /// <see cref="Overhang"/> c − 1 of any key the tree was given (<see cref="PrefixShape"/>, under the tree's
 /// <see cref="IKeyOrder"/>), raised by every INSERT and never lowered by a DELETE, so they hold for every key the tree
 /// holds. A partial START key of k positions under an order whose prefixes do not narrow is bounded by its first

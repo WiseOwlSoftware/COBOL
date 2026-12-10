@@ -24,7 +24,7 @@ public static class EditionHarness
     /// (P2.7): returns success plus BOTH channels — the failing errors and the non-failing warnings (permissive
     /// removals, 0903 flags). <paramref name="copybooks"/> (file name → library text), when given, is staged beside
     /// the program and that directory is named as a <c>--copy</c> search path, as a user names theirs (the default
-    /// COBOL library never includes the source file's own directory — DOC-A.1-40, kb/Work PB1355). <paramref name="format"/>
+    /// COBOL library never includes the source file's own directory — DOC-A.1-40). <paramref name="format"/>
     /// is the reference format the text is written in (<see cref="TestSourceFormat"/>: free form unless the test says fixed).
     /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names;
     /// <paramref name="conformanceChecking"/> is its <c>--conformance-checking</c>.</summary>
@@ -40,7 +40,7 @@ public static class EditionHarness
     /// <paramref name="source"/> (and its copybooks) in a fresh directory, compile it at <paramref name="edition"/>,
     /// and hand the staging directory and the WHOLE driver result to <paramref name="observe"/> BEFORE the directory
     /// is removed — so a caller that needs more than the verdict (the architecture review's oracle reads the emitted
-    /// <c>.g.cs</c>, kb/Work PB2116) observes the very compile the tests assert on, not a re-implementation of it.
+    /// <c>.g.cs</c>) observes the very compile the tests assert on, not a re-implementation of it.
     /// </summary>
     internal static T CompileStaged<T>(string source, int edition, bool permissive,
         IReadOnlyDictionary<string, string>? copybooks, bool flagExtensions,
@@ -145,8 +145,7 @@ public static class EditionHarness
     private static readonly System.Text.RegularExpressions.Regex UnpositionedDiagnostic =
         new(@"^\s*(error|warning) COBOL\d{4}:", System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    /// <summary>⛔ EVERY DIAGNOSTIC OF A REFUSED PROGRAM NAMES THE FILE AND LINE THE USER EDITS (kb/Work PB2034; the
-    /// reading of kb/Work PB82, PB1925). A diagnostic is positioned by the cursor a walker sets
+    /// <summary>⛔ EVERY DIAGNOSTIC OF A REFUSED PROGRAM NAMES THE FILE AND LINE THE USER EDITS (the cursor rule). A diagnostic is positioned by the cursor a walker sets
     /// (<c>edition.At(context)</c>); a producer that runs outside every walker — a group-level pass, a post-build
     /// resolver — prints it BARE unless it sets the cursor itself, and nothing else notices: the type that carries
     /// the diagnostic (<c>EditionDiagnostic</c>) cannot hold a location. This is the net that does: asked of every

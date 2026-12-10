@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Characterization;
 
 /// <summary>
-/// ⛔ THIS ASSEMBLY RUNS UNDER THE GATE'S LEG FILTER, AND ITS NAMES ARE PLANNABLE (kb/Work PB1719;
-/// DESIGN-test-build-ci.md section 3.14.4 arms (4) and (5)): it names GateTestFramework as its xunit framework, and no
+/// ⛔ THIS ASSEMBLY RUNS UNDER THE GATE'S LEG FILTER, AND ITS NAMES ARE PLANNABLE
+/// (DESIGN-test-build-ci.md section 3.14.4 arms (4) and (5)): it names GateTestFramework as its xunit framework, and no
 /// discovered case carries the repository root. The Unit assembly's GateLegDriftTests holds the other arms.
 /// </summary>
 public sealed class GateLegDriftTests

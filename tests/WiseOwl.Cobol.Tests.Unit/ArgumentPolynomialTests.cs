@@ -9,8 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The integer-valued test, its cap, the digit bound and the term comparer of the type 6 classifier (kb/Work PB5891;
-/// docs/INTRINSICS_DESIGN.md, the type-6 intake, rules 1, 3 and 4).
+/// The integer-valued test, its cap, the digit bound and the term comparer of the type 6 classifier (docs/INTRINSICS_DESIGN.md, the type-6 intake, rules 1, 3 and 4).
 /// </summary>
 /// <remarks>
 /// Every expected value is derived from the polynomial by hand: x (x + 1) is a product of two consecutive integers, so it is even
@@ -116,7 +115,7 @@ public sealed class ArgumentPolynomialTests
         return new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ArithmeticMode.Native };
     }
 
-    /// <summary>⛔ THE GRID TEST RUNS ONLY WHERE IT IS READ, ONCE PER POLYNOMIAL (kb/Work PB5891 review R1-2): forty additions of 1
+    /// <summary>⛔ THE GRID TEST RUNS ONLY WHERE IT IS READ, ONCE PER POLYNOMIAL: forty additions of 1
     /// above the quotient N * (N + 1) / 2 are Int128-lane intermediates under native arithmetic, which read no fraction digits, so
     /// the classification evaluates the grid for the quotient and for the answer, and for nothing else. A count, never a time.</summary>
     [Fact]
@@ -149,7 +148,7 @@ public sealed class ArgumentPolynomialTests
             TestSegments.FixedTable(new PositionItemRead(new AccessPath([TestSegments.RootField(subscript.ClrName, StorageType.OfField(subscript))]), subscript, PositionReadForm.Subscript), StorageType.OfElement(table))]),
             table));
 
-    /// <summary>kb/Work PB5891 review R1-1: a subscript is part of the place, compared structurally: T (I) twice is one term (each
+    /// <summary>A subscript is part of the place, compared structurally: T (I) twice is one term (each
     /// reference binds its own access path), T (I) and T (J) are two.</summary>
     [Fact]
     public void SameTerm_ASubscriptedElement_IsOneTermOnlyUnderTheSameSubscript()

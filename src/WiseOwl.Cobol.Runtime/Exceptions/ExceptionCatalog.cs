@@ -64,16 +64,14 @@ public static class ExceptionCatalog
     /// exist."</i> (Table 13: both Nonfatal.) Named outright by the rule, like <see cref="IoLinage"/>, and riding a
     /// SUCCESSFUL status ("the WRITE statement is successful"), so §2023:9.1.13.1's correspondence could never reach
     /// them; spelled once here for the raise site (<c>LinageControl.PositionOnLogicalPage</c>), the mask
-    /// (<see cref="IoMaskNames"/>) and the hook's END-OF-PAGE suppression (<see cref="IsEndOfPage"/>) — kb/Work
-    /// PB854.</summary>
+    /// (<see cref="IoMaskNames"/>) and the hook's END-OF-PAGE suppression (<see cref="IsEndOfPage"/>).</summary>
     public const string IoEop = "EC-I-O-EOP";
 
     /// <summary>See <see cref="IoEop"/>.</summary>
     public const string IoEopOverflow = "EC-I-O-EOP-OVERFLOW";
 
     // ⛔ THE NAMES A SIZE ERROR CARRIES: spelled once, here, and raised only through the named factories of
-    // CobolSizeError (its constructor is private), so a raise site names the condition and a mistyped EC name does not compile
-    // (the failure mode of kb/Work PB1147).
+    // CobolSizeError (its constructor is private), so a raise site names the condition and a mistyped EC name does not compile.
     internal const string SizeOverflow = "EC-SIZE-OVERFLOW";
     internal const string SizeUnderflow = "EC-SIZE-UNDERFLOW";
     internal const string SizeTruncation = "EC-SIZE-TRUNCATION";
@@ -81,7 +79,7 @@ public static class ExceptionCatalog
     internal const string SizeExponentiation = "EC-SIZE-EXPONENTIATION";
     internal const string DataIncompatible = "EC-DATA-INCOMPATIBLE";
 
-    // ⛔ THE EC-MCS NAMES THE MESSAGE CONTROL PROTOCOL SPEAKS (docs/rearchitecture/DESIGN-message-control.md design 2.4; kb/Work PB4741). Spelled once, here, so
+    // ⛔ THE EC-MCS NAMES THE MESSAGE CONTROL PROTOCOL SPEAKS (docs/rearchitecture/DESIGN-message-control.md design 2.4). Spelled once, here, so
     // the runtime's frames and results name them by constant: this file is the declaration, which EcRaiseSiteRegistryDriftTests does not count as a raise
     // site. A statement raises them only when slice S4 declares them on EcBinder's NodeKindRaises and retires their DeclinedRaiseSites rows.
     internal const string McsNoServer = "EC-MCS-NO-SERVER";
@@ -122,7 +120,7 @@ public static class ExceptionCatalog
             t[l2] = new EcInfo(l2, 2, null, EcFatality.Hierarchy, l2 is "EC-CONTINUE" or "EC-MCS" or "EC-EXTERNAL" ? 2023 : l2 is "EC-FUNCTION" ? 2014 : 2002);
 
         // Level-3 rows — ISO §2023:14.6.13.1.6 Table 13 in table order. IntroducedIn is the first edition whose own exception-name
-        // list carries the name (§2002:14.5.12.1, §2014:14.6.12.1, §2023:14.6.13.1; kb/Work PB5703): 2002 = the EC model's
+        // list carries the name (§2002:14.5.12.1, §2014:14.6.12.1, §2023:14.6.13.1): 2002 = the EC model's
         // introduction edition; 2014 = the names §2014 lists and §2002 lacks (EC-FUNCTION and its children,
         // the dynamic-capacity-table names EC-BOUND-OVERFLOW/-SET/-TABLE-LIMIT and EC-FLOW-SEARCH, EC-DATA-NOT-FINITE,
         // EC-DATA-OVERFLOW, EC-OO-ARG-OMITTED); 2023 = the names §2014 lacks (EC-BOUND-FUNC-RET-VALUE, EC-FUNCTION-IMP, EC-MCS-*,
@@ -334,8 +332,7 @@ public static class ExceptionCatalog
     /// <para>It lives in the CATALOG rather than in the compiler's <c>TurnState</c> because two folds ask it:
     /// the compile-time one (a statement whose raised name is known at bind) and the run-time one
     /// (<see cref="EcCheckingProfile"/> — §2023:14.9.18.4 GR1b) asks the ACTIVATING element about a name a callee
-    /// chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree
-    ///.</para></summary>
+    /// chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree.</para></summary>
     public static bool DirectiveCovers(string directiveName, string level3)
     {
         if (CobolNames.Same(directiveName, level3)) return true;
@@ -384,7 +381,7 @@ public static class ExceptionCatalog
     /// defines as fatal"). Every 9x the runtime produces itself ('90', '91') is fatal, the loud-failure doctrine; the 9x
     /// values a COBOL-85 program is told for a condition 1985 does not list, and a COBOL-2002 or COBOL-2014 program for a
     /// condition only 2023 lists, are fatal exactly when that condition is (§1985:VII.1.3.5's "any that
-    /// begin with the digit 9 that the implementor defines as critical"; <c>IO.IoStatus1985.IsCritical</c>, kb/Work PB5882),
+    /// begin with the digit 9 that the implementor defines as critical"; <c>IO.IoStatus1985.IsCritical</c>),
     /// so a '5x' or '6x' reported as '93' to '98' stays continuable.</summary>
     [GeneratedCodeCallable]
     public static bool IsFatalIoStatus(string status) =>
@@ -399,8 +396,8 @@ public static class ExceptionCatalog
     /// NOT one of them — no I-O status value corresponds to it; §2023:13.18.34.4 GR6b 2 names it directly — and it
     /// is in the mask for the same reason the others are: a program enables checking for it by name, per file,
     /// through <c>&gt;&gt;TURN</c>. <c>EC-I-O-EOP</c> and <c>EC-I-O-EOP-OVERFLOW</c> (§2023:14.9.51.4 GR27a) are the
-    /// same shape and were ABSENT until kb/Work PB854 — catalogued and never raisable, so a program enabling them
-    /// got a zero mask bit and its declarative never ran. <c>TurnStateTests</c> now asserts that EVERY level-3
+    /// same shape; an EC-I-O name missing here is catalogued and never raisable, so a program enabling it
+    /// would get a zero mask bit and its declarative would never run. <c>TurnStateTests</c> asserts that EVERY level-3
     /// EC-I-O row of the catalog has a bit here, so a name cannot be catalogued without one again.</para></summary>
     public static readonly string[] IoMaskNames =
     [

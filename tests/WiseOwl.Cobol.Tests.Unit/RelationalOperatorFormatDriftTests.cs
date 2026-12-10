@@ -98,7 +98,7 @@ public sealed class RelationalOperatorFormatDriftTests
         Assert.DoesNotMatch(@"NOT\s*\?\s*comparisonOperator", cce);
     }
 
-    /// <summary>The expansion's failure branch, fired once: the pre-PB1034 alternatives add spellings.</summary>
+    /// <summary>The expansion's failure branch, fired once: alternatives that add spellings are reported.</summary>
     [Fact]
     public void TheCheck_ActuallyFails_OnThePb1034Superset()
     {

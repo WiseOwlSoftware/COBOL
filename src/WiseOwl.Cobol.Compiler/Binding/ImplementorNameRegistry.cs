@@ -48,7 +48,7 @@ internal sealed record SpecifiedImplementorName(string Name, ImplementorNamePosi
 /// position to the computer-name gate).</para>
 /// <para><b>What is not here.</b> A position whose content the implementation leaves open (one ASSIGN operand naming the
 /// file, VALUE OF implementor-name-1, RERUN ON implementor-name) specifies no name, so it has no row. This implementation
-/// specifies no language-name (the ENTER statement is not provided, kb/Work PB5308), so the third type of system-name has
+/// specifies no language-name (the ENTER statement is not provided), so the third type of system-name has
 /// no set to be disjoint from.</para>
 /// </summary>
 internal static class ImplementorNameRegistry

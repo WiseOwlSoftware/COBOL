@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WEEK DATE CAN SATISFY EVERY SUBFIELD RULE AND STILL HAVE NO INTEGER DATE FORM (fix-queue PB23).
+/// ⛔ A WEEK DATE CAN SATISFY EVERY SUBFIELD RULE AND STILL HAVE NO INTEGER DATE FORM.
 ///
 /// <para><b>ISO §2023:15.3.1.7</b> constrains a week date's subfields <i>individually</i> — year 1601–9999, week 01–52
 /// (01–53 in a long ISO year), day-of-week 1–7 — while <b>§2023:15.5.2</b> caps the integer date form itself at

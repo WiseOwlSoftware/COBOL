@@ -26,7 +26,7 @@ public sealed class CobolWordsDirectiveTests
     {
         var bag = new DiagnosticBag();
         // The PIPELINE order (Frontend.Preprocess): the conditional-compilation driver runs first and owns the
-        // ONE directive-word edition gate (kb/Work PB725 — one rule, one place, at the point a >>WORD is
+        // ONE directive-word edition gate (one rule, one place, at the point a >>WORD is
         // recognized); this stage then parses the >>COBOL-WORDS lines the driver left in the text. Running the
         // stage alone would test a path the compiler does not have.
         string text = ConditionalCompilationProcessor.Process(
@@ -124,7 +124,7 @@ public sealed class CobolWordsDirectiveTests
     {
         var (_, diags) = Run("IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\n>>COBOL-WORDS RESERVE \"FOO\"\n");
         Assert.True(Has(diags, "COBOL2652"));
-        Assert.False(Has(diags, "COBOL1623"));   // the directive stage no longer writes the rule a second time
+        Assert.False(Has(diags, "COBOL1623"));   // the directive stage does not write the rule a second time
     }
 
     [Fact] // §2023:7.3.22.3 SR2 / §2023:7.3.20.3 SR2 — a PUSH / POP NAMING COBOL-WORDS inherits its placement rule.
@@ -149,7 +149,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains("FOO", map.Reserved);
     }
 
-    // ── kb/Work PB1373: the operand is read as §2023:8.3.5 separators and SR2 literals, the boundary as the group's own words ─
+    // ── the operand is read as §2023:8.3.5 separators and SR2 literals, the boundary as the group's own words ─
 
     [Theory] // §2023:8.3.5 SR2 — a comma or semicolon followed by a space is a separator, usable wherever a space is.
     [InlineData(">>COBOL-WORDS EQUATE \"DISPLAY\", WITH \"SHOW\"\n")]
@@ -347,7 +347,7 @@ public sealed class CobolWordsDirectiveTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB4360 (ISO §2023:7.3.10.4 GR3, GR4): a verb a directive withdrew, written as a verb, is a user-defined
+    /// <summary>ISO §2023:7.3.10.4 GR3, GR4: a verb a directive withdrew, written as a verb, is a user-defined
     /// word and the statement is a syntax error; COBOL5926 beside it names the directive, once, at the directive's line.</summary>
     [Theory]
     [InlineData("UNDEFINE \"DISPLAY\"", "DISPLAY \"X\".", ">>COBOL-WORDS UNDEFINE \"DISPLAY\" withdrew DISPLAY (ISO §2023:7.3.10.4 GR3)")]
@@ -385,7 +385,7 @@ public sealed class CobolWordsDirectiveTests
     private const string WordsTail = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB3119.\n"
         + "       PROCEDURE DIVISION.\n       MAIN.\n           STOP RUN.\n";
 
-    /// <summary>kb/Work PB3119 — a literal slot that names a variable whose DEFINE was REFUSED adds nothing to the one
+    /// <summary>a literal slot that names a variable whose DEFINE was REFUSED adds nothing to the one
     /// report that DEFINE made (§2023:7.3.11.4 GR1 lets the name stand in the slot; the DEFINE already failed). The control is
     /// the same slot over a name nobody wrote, which still says it was never defined.</summary>
     [Fact]
@@ -432,7 +432,7 @@ public sealed class CobolWordsDirectiveTests
         + $"       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 {dataName} PIC X VALUE \"C\".\n"
         + $"       PROCEDURE DIVISION.\n       {paragraph}.\n           STOP RUN.\n";
 
-    /// <summary>kb/Work PB4488 (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1): a synonym of a RESERVED word is that reserved word and
+    /// <summary>ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1: a synonym of a RESERVED word is that reserved word and
     /// no user-defined word, whether or not the lexer has a token to retype it to. The ten §2023:8.9 words the lexer carries
     /// no token for (COPY, REPLACE, LOCALE, NESTED, ANYCASE, SYSTEM-DEFAULT, USER-DEFAULT, EXCEPTION-OBJECT, COMMA, MINUS)
     /// by EQUATE, and COPY and LOCALE by SUBSTITUTE.</summary>
@@ -472,7 +472,7 @@ public sealed class CobolWordsDirectiveTests
         + $"       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 {dataItem} PIC X.\n"
         + $"       PROCEDURE DIVISION.\n       MAIN.\n           {statement}.\n           STOP RUN.\n";
 
-    /// <summary>⛔ kb/Work PB4573 (ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1): the COBOL0901 for a synonym of a reserved word is ONE
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR2, GR4; §2023:8.3.2.1 SR1: the COBOL0901 for a synonym of a reserved word is ONE
     /// sentence whichever stage reports it, naming the word the source WROTE and the reserved word it stands for
     /// (<see cref="ReservedWordSet.UserWordViolationMessage"/>). The funnel's report (a synonym the lexer has no token for:
     /// LOCALE, in a data-name slot) and the parser's two (a synonym the lexer retyped to its original's token, in an operand
@@ -509,7 +509,7 @@ public sealed class CobolWordsDirectiveTests
         + $"       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           {clause}.\n"
         + "       PROCEDURE DIVISION.\n           STOP RUN.\n";
 
-    /// <summary>⛔ kb/Work PB4573 (ISO §2023:7.3.10.4 GR3, GR4): a clause binder that finds the word its clause REQUIRES withdrawn by
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR3, GR4: a clause binder that finds the word its clause REQUIRES withdrawn by
     /// a directive names the directive through the one sentence <see cref="WiseOwl.Cobol.Editions.Diagnostics.WithdrawnWordNote"/> builds, and says what is
     /// left of the clause: under UNDEFINE it "shall not be available" (GR3), under SUBSTITUTE it is written with literal-5
     /// (GR4), which is not "not available" (the DECIMAL-POINT arm said so for both). Whatever word follows IS draws the
@@ -538,7 +538,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain("expected 'WITH PICTURE SYMBOL'", refusal);
     }
 
-    /// <summary>The controls of the sentence above: with no directive withdrawing the word the old sentences stand, and a
+    /// <summary>The controls of the sentence above: with no directive withdrawing the word the ordinary sentences stand, and a
     /// synonym is the word (GR2, GR4), so neither clause is refused for it.</summary>
     [Theory]
     [InlineData("EQUATE \"DISPLAY\" WITH \"SHOW\"", "DECIMAL-POINT IS XYZ", "COBOL0894", "the only form is DECIMAL-POINT IS COMMA")]
@@ -559,7 +559,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Empty(CompileErrors(SpecialNamesProgram(directive, clause)));
     }
 
-    /// <summary>The controls of kb/Work PB4488: SUBSTITUTE de-reserves its literal-4, so the word it replaced is a user word
+    /// <summary>The controls: SUBSTITUTE de-reserves its literal-4, so the word it replaced is a user word
     /// (GR4) and only the synonym is refused, and a synonym of a word §2023:8.9 does not reserve (a §2023:8.10 context-sensitive word,
     /// an intrinsic function name) keeps the status of its original.</summary>
     [Theory]
@@ -571,7 +571,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Empty(CompileErrors(SynonymProgram(directive, dataName)));
     }
 
-    /// <summary>kb/Work PB4488 (ISO §2023:7.3.10.4 GR6; §2023:7.2.2.2; §2023:7.2.1 Steps 1 to 4): a COBOL-WORDS directive does not affect a
+    /// <summary>ISO §2023:7.3.10.4 GR6; §2023:7.2.2.2; §2023:7.2.1 Steps 1 to 4: a COBOL-WORDS directive does not affect a
     /// compiler directing statement, so a synonym of COPY or REPLACE begins no statement of the stage that finds them. The
     /// syntax error stands, now without the guess that a period is missing from a sentence that has one, and COBOL6085
     /// beside it names the directive and the rule, once, at the directive.</summary>
@@ -602,7 +602,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(r.Warnings, w => w.Contains("COBOL6085"));
     }
 
-    /// <summary>⛔ kb/Work PB4573, review r1 R1-2 (ISO §2023:7.3.10.4 GR2, GR4): the withdrawn-word note tests the word the SOURCE wrote.
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR2, GR4: the withdrawn-word note tests the word the SOURCE wrote.
     /// A synonym of a lexer-token word is that word's token with the original's <c>Text</c>, so a listener that read the text
     /// named SHOW a withdrawn DISPLAY (<c>SUBSTITUTE "DISPLAY" BY "SHOW"</c>, then the statement <c>SHOW.</c>): COBOL5926 said
     /// DISPLAY was "a user-defined word in this compilation group" when the source wrote SHOW. The error stands (the lone word
@@ -616,7 +616,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(r.Warnings, w => w.Contains("COBOL5926"));
     }
 
-    /// <summary>⛔ kb/Work PB4573, review r1 R1-1 (ISO §2023:7.3.10.4 GR2): the parser's syntax-error sentence names the word the source
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR2: the parser's syntax-error sentence names the word the source
     /// WROTE, not the original the retype spelled into the token: <c>MAIN SECT.</c> after <c>EQUATE "SECTION" WITH "SECT"</c>
     /// is a legal section header, and the SECT after <c>MOVE 1 TO W-X</c> is an unexpected SECT: no sentence of the compilation
     /// says SECTION was written there.</summary>
@@ -630,7 +630,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("unexpected 'SECTION'"));
     }
 
-    /// <summary>⛔ kb/Work PB4573, review r2 R2-1 (ISO §2023:7.3.10.4 GR2; §2023:8.8.4.7.2): the sign-condition spelling message quotes the
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR2; §2023:8.8.4.7.2: the sign-condition spelling message quotes the
     /// word the source WROTE. After <c>EQUATE "ZEROS" WITH "NIX"</c> the condition <c>W-X IS NIX</c> is refused as a different
     /// reserved word than the keyword ZERO, and the sentence named ZEROS where the source wrote NIX.</summary>
     [Fact]
@@ -644,7 +644,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain("ZEROS is a different", error);
     }
 
-    /// <summary>⛔ kb/Work PB4590 (filed from PB4573's lead R3-1; ISO §2023:7.3.10.4 GR2): the mnemonic-name-suffix sentence of DISPLAY ... UPON and
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR2: the mnemonic-name-suffix sentence of DISPLAY ... UPON and
     /// ACCEPT ... FROM quotes the word the source WROTE: <c>UPON BEEP(1)</c> after <c>EQUATE "BELL" WITH "BEEP"</c> names BEEP,
     /// never the BELL the retype spelled into the token.</summary>
     [Fact]
@@ -723,11 +723,11 @@ public sealed class CobolWordsDirectiveTests
 
     /// <summary>Every word the §2023:4.2.10 register reserves (JSON, XML, COMP-3, ENTRY and the rest): the fourth list SR3 and SR4
     /// speak of. It is the REGISTER's rows, never a literal list, so a word added to a row is asked with no edit here
-    /// (kb/Work PB4239: a fixed list of the three printed ones is what let fifteen words fall through).</summary>
+    /// (a fixed list of the three printed ones would let fifteen words fall through).</summary>
     public static TheoryData<string> ExtensionReservedWords() =>
         new(NonstandardExtensionRegister.Entries.SelectMany(e => e.ReservedWords).Distinct(StringComparer.Ordinal));
 
-    [Theory] // §2023:7.3.10.3 SR3 admits a §2023:4.2.10 reserved word as the existing word (owner decision 2026-10-31, kb/Work PB4239).
+    [Theory] // §2023:7.3.10.3 SR3 admits a §2023:4.2.10 reserved word as the existing word (owner decision).
     [MemberData(nameof(ExtensionReservedWords))]
     public void Sr3_AnExtensionReservedWord_IsAnExistingWord(string word)
     {
@@ -748,7 +748,7 @@ public sealed class CobolWordsDirectiveTests
         }
     }
 
-    [Fact] // kb/Work PB4239 S1: a word of a standard list as the new word keeps the generic sentence (no §2023:4.2.10 claim).
+    [Fact] // a word of a standard list as the new word keeps the generic sentence (no §2023:4.2.10 claim).
     public void Sr4_AStandardWord_KeepsTheGenericSentence()
     {
         var refusal = Assert.Single(CompileErrors(NoOpProgram(">>COBOL-WORDS RESERVE \"DISPLAY\"")), e => e.Contains("COBOL1623"));
@@ -756,7 +756,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain("§2023:4.2.10", refusal);
     }
 
-    [Theory] // kb/Work PB4586: the SR3 / SR4 verdict needs no parse tree, so a statement error beside it does not hide it.
+    [Theory] // the SR3 / SR4 verdict needs no parse tree, so a statement error beside it does not hide it.
     [InlineData("UNDEFINE \"AUTHOR\"", "SR3")]
     [InlineData("EQUATE \"MEMORY\" WITH \"RAM\"", "SR3")]
     [InlineData("RESERVE \"MOVE\"", "SR4")]
@@ -771,7 +771,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains("cw.cob(1,8)", verdict);   // at the directive's own line and column
     }
 
-    [Fact] // kb/Work PB4239 S4: a synonym of an extension word used as a data-name is refused with a sentence naming the cause.
+    [Fact] // a synonym of an extension word used as a data-name is refused with a sentence naming the cause.
     public void ASynonymOfAnExtensionWord_UsedAsADataName_NamesTheReservation()
     {
         var errors = CompileErrors("       >>COBOL-WORDS EQUATE \"JSON\" WITH \"JS\"\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4239S.\n"
@@ -784,7 +784,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain("unexpected 'JSON'", string.Concat(errors));   // never the original, which the source did not write
     }
 
-    [Fact] // kb/Work PB4239 S4 (review R1-1): SUBSTITUTE frees the original (GR4), so the sentence names GR4 and never calls JSON no user-defined word.
+    [Fact] // SUBSTITUTE frees the original (GR4), so the sentence names GR4 and never calls JSON no user-defined word.
     public void ASubstituteSynonymOfAnExtensionWord_UsedAsADataName_NamesGr4AndFreesTheOriginal()
     {
         var errors = CompileErrors("       >>COBOL-WORDS SUBSTITUTE \"JSON\" BY \"JSN\"\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4239R.\n"
@@ -798,7 +798,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("unexpected 'JSON'"));   // JSON is the data-name GR4 makes it
     }
 
-    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1): a SUBSTITUTE synonym of a reservation-gated word §2023:8.9
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1: a SUBSTITUTE synonym of a reservation-gated word §2023:8.9
     /// reserves at the compile edition (RECEIVE, COBOL-2023) is that word, so it is no user-defined word; the original, which
     /// GR4 frees, is one. Only a DECLARATION is written, so the refusal is the funnel's (the parser draws none): it asked the
     /// group's overlay about the synonym's token text, the ORIGINAL's, which SUBSTITUTE had suppressed.</summary>
@@ -813,7 +813,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains("cw.cob(6,", refusal);   // the declaration of RCV, not the original's (line 7)
     }
 
-    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1): <c>--permissive</c> restores the pre-removal reading
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR4, §2023:8.3.2.1 SR1: <c>--permissive</c> restores the pre-removal reading
     /// of a word §2023:8.9 took away, so the gate admits the synonym as a name, and the migration mode's shape is a WARNING for
     /// it as for the word itself (COBOL0901), not silence: the admitted token is an IDENTIFIER with the original's text, and
     /// the funnel must tell the synonym from the freed original (which stays a plain name, with no diagnostic at all).</summary>
@@ -833,7 +833,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(original.Warnings, w => w.Contains("COBOL0901"));
     }
 
-    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR4): the synonym stands wherever the original is "documented as required or
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR4: the synonym stands wherever the original is "documented as required or
     /// optional" - a SPECIAL-NAMES clause the parser recognizes by <c>reservedHere</c> as much as an operand list the
     /// reservation gate reads. <c>CRTX STATUS IS</c> after <c>SUBSTITUTE "CRT" BY "CRTX"</c> is the CRT STATUS clause (declined
     /// as the optional screen module, COBOL1560, as the unsubstituted clause is), not an unknown clause (COBOL1970), and a
@@ -853,10 +853,10 @@ public sealed class CobolWordsDirectiveTests
         Assert.Empty(statement.Errors);   // no item COMMIT is declared: were CMT an operand, the item COMMIT would be undefined
     }
 
-    /// <summary>⛔ kb/Work PB4589 (ISO §2023:7.3.10.4 GR5): a <c>RESERVE</c> of a word the lexer has a keyword token for and no
+    /// <summary>⛔ ISO §2023:7.3.10.4 GR5: a <c>RESERVE</c> of a word the lexer has a keyword token for and no
     /// gate retypes (REMARKS, PACKED, PARSE: §2023:8.9 lists none of them at COBOL-2023) is reserved for the group, and a
     /// declaration of it is COBOL0901 like a RESERVE of any other fresh word. The funnel asks such a token of
-    /// <see cref="ReservedWordSet.KeywordToken"/>, which drops the SUBSTITUTE/UNDEFINE suppressions (the token is no longer
+    /// <see cref="ReservedWordSet.KeywordToken"/>, which drops the SUBSTITUTE/UNDEFINE suppressions (the token is not
     /// the word they freed) and keeps the RESERVE layer; asking the generated table alone let these through.</summary>
     [Theory]
     [InlineData("REMARKS")]
@@ -872,7 +872,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains(errors, e => e.Contains("COBOL0901") && e.Contains($"'{word}'"));
     }
 
-    [Fact] // kb/Work PB4586 control: a directive that holds is not reported because the program beside it fails to parse.
+    [Fact] // control: a directive that holds is not reported because the program beside it fails to parse.
     public void ALegalDirective_BesideAParseError_DrawsNoCategoryVerdict()
     {
         var errors = CompileErrors("       >>COBOL-WORDS UNDEFINE \"JSON\"\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CWPB4586C.\n"
@@ -925,7 +925,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL1501"));
     }
 
-    [Fact] // GR3 — UNDEFINE an intrinsic; FUNCTION MAX(...) is no longer a function: COBOL5776 names the directive.
+    [Fact] // GR3 — UNDEFINE an intrinsic; FUNCTION MAX(...) is not a function: COBOL5776 names the directive.
     public void Intrinsic_Undefine_NoLongerAFunction()
     {
         var errors = CompileErrors(IntrinsicProgram
@@ -949,7 +949,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL5776"));
     }
 
-    [Theory] // Review r1 R1-1: a RESERVED word the directive removed that never named a function
+    [Theory] // a RESERVED word the directive removed that never named a function
     [InlineData("UNDEFINE \"ACCEPT\"")]                  // GR3 — SR3 lets UNDEFINE name any reserved word
     [InlineData("SUBSTITUTE \"ACCEPT\" BY \"MYACCEPT\"")] // GR4 — the same for literal-4
     public void Intrinsic_RemovedReservedWordThatIsNoFunction_KeepsNotAnIntrinsicFunction(string directive)
@@ -962,7 +962,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL5776"));
     }
 
-    [Fact] // GR4 — SUBSTITUTE: the new name resolves; the old intrinsic name is no longer a function.
+    [Fact] // GR4 — SUBSTITUTE: the new name resolves; the old intrinsic name is not a function.
     public void Intrinsic_Substitute_NewResolves_OldRemoved()
     {
         var okErrors = CompileErrors(IntrinsicProgram
@@ -973,7 +973,7 @@ public sealed class CobolWordsDirectiveTests
         var oldErrors = CompileErrors(IntrinsicProgram
             .Replace("{DIRECTIVE}", "       >>COBOL-WORDS SUBSTITUTE \"MAX\" BY \"MYMAX\"\n")
             .Replace("{NAME}", "MAX"));
-        // PB4309: the refusal names the SUBSTITUTE and the spelling that now denotes the function (GR4's literal-5).
+        // the refusal names the SUBSTITUTE and the spelling that now denotes the function (GR4's literal-5).
         Assert.DoesNotContain(oldErrors, e => e.Contains("COBOL1501"));
         var refusal = Assert.Single(oldErrors, e => e.Contains("COBOL5776"));
         Assert.Contains(">>COBOL-WORDS SUBSTITUTE \"MAX\" BY \"MYMAX\"", refusal);

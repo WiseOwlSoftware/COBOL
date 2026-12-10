@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ THE HOST MEDIUM A RUN UNIT'S SEQUENTIAL FILES AND THEIR TRANSACTION JOURNALS ARE WRITTEN THROUGH
-/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12; kb/Work PB3340): the roles of <see cref="HostFile"/> that change a
+/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12): the roles of <see cref="HostFile"/> that change a
 /// file or a name — the connector's own read and write handles, the bookkeeping handle, the journal's transient files, the
 /// lock directory, its holders and its entry mutex, the removal of a file and the sync of a directory — made instance-scoped
 /// on the run unit (<see cref="FileRegistry.Medium"/>), exactly as <c>Store.RunUnitPageMedium</c> is the production

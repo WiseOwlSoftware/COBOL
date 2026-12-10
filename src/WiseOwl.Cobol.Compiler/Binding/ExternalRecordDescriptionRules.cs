@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S AGREEMENT RULE FOR THE DESCRIPTIONS OF ONE EXTERNAL RECORD, ASKED OF THE COMPILATION GROUP (kb/Work
-/// PB5996; COBOL7735). Every edition requires that the source elements of a run unit which describe one external data record
+/// ⛔ THE RUN UNIT'S AGREEMENT RULE FOR THE DESCRIPTIONS OF ONE EXTERNAL RECORD, ASKED OF THE COMPILATION GROUP (COBOL7735). Every edition requires that the source elements of a run unit which describe one external data record
 /// describe it alike: §1985:X.4.5.4 GR2 "each record-name of the associated record description entries must be the same and
 /// the records must define the same number of standard data format characters"; §2002:13.16.20.3 GR4 and §2014:13.18.22.3
 /// GR4 add "the VALUE clause specification, if any, for each record name of the associated record description entries shall
@@ -31,7 +30,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the size of an external file's records, "all record description entries associated with this file connector must be the
 /// same length" (§1985:VII.3.8.4 GR2, asked by <see cref="ExternalFileConnectorRules"/>, COBOL6847), so they are not
 /// compared again here.</para>
-/// <para>⛔ EVERY REPORT IS POSITIONED (kb/Work PB2034): this is a group-level pass, so each report is made at the record
+/// <para>⛔ EVERY REPORT IS POSITIONED: this is a group-level pass, so each report is made at the record
 /// description entry that disagrees.</para>
 /// </summary>
 internal static class ExternalRecordDescriptionRules
@@ -70,7 +69,7 @@ internal static class ExternalRecordDescriptionRules
 
     /// <summary>What the edition's rule compares and <paramref name="backing"/>'s description does not share with
     /// <paramref name="first"/>'s, or null when they agree: the one agreement rule of the run time
-    /// (<see cref="ExternalRecordDescriptor.Disagreement"/>; kb/Work PB6605) over the facts the edition's text names. COBOL-85
+    /// (<see cref="ExternalRecordDescriptor.Disagreement"/>) over the facts the edition's text names. COBOL-85
     /// compares the size alone: its EXTERNAL record writes no VALUE clause (§1985:X.4.5.3 SR3); COBOL-2002 and COBOL-2014 add the
     /// VALUE clause specification (§2002:13.16.20.3 GR4). The size of a variable-length record is not its description's
     /// (<see cref="ExternalRecordDescription.DefinesItsSize"/>, a null <see cref="ExternalRecordDescriptor.ByteCount"/>), so the

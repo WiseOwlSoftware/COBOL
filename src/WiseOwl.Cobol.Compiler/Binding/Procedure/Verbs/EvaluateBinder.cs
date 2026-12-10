@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// <para>It binds the STATEMENT: the WHEN clauses and their bodies, WHEN OTHER, and the edition's rule for when an
 /// object is evaluated. The selection subjects are <see cref="EvaluateSubjectBinder"/>'s (one slot per subject,
 /// evaluated once, §2023:14.9.13.4 GR3) and each WHEN phrase's objects <see cref="WhenPhraseBinder"/>'s (the Table 15
-/// pairing, §2023:14.9.13.3 SR10, through <see cref="EvaluateOperandCombinations"/>; kb/Work PB2338,
+/// pairing, §2023:14.9.13.3 SR10, through <see cref="EvaluateOperandCombinations"/>,
 /// docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
 internal sealed class EvaluateBinder(BinderContext ctx, StatementBinder host)
 {
@@ -32,7 +32,7 @@ internal sealed class EvaluateBinder(BinderContext ctx, StatementBinder host)
     {
         // One slot per selection subject, bound and evaluated before any arm binds (§2023:14.9.13.4 GR3; EvaluateSubjectBinder.Bind).
         var slots = _subjects.Bind(ev);
-        // ⛔ WHEN AN OBJECT IS EVALUATED IS AN EDITION'S RULE (kb/Work PB5183; DialectBehavior.EvaluateObjectsInWhenPhraseOrder).
+        // ⛔ WHEN AN OBJECT IS EVALUATED IS AN EDITION'S RULE (DialectBehavior.EvaluateObjectsInWhenPhraseOrder).
         // From 2002 an object is evaluated when its phrase is analyzed and "no more pairs in that WHEN phrase are evaluated"
         // after a false one (§2023:14.9.13.4 GR4), which the emitted if / else-if chain and its && realize. §1985:VI.6.13.4 GR1
         // instead "operates as if each selection subject and selection object were evaluated" before GR2 compares them, so at
@@ -54,9 +54,9 @@ internal sealed class EvaluateBinder(BinderContext ctx, StatementBinder host)
             whens.Add(new BoundEvaluateWhen(phraseMatches, body));
         }
         // `[ WHEN OTHER imperative-statement-2 ]` — ONE optional phrase, AFTER the `{ … } …` repetition
-        // (§2023:14.9.13.2 + §2023:5.2.7), so the grammar now admits it once and only last. The rule used to live in a
-        // COMMENT on an `other = body` assignment inside this loop, which meant a second WHEN OTHER overwrote
-        // the first and the first's imperative-statement-2 became dead source, never emitted and never
+        // (§2023:14.9.13.2 + §2023:5.2.7), so the grammar admits it once and only last. A comment-only rule on an
+        // `other = body` assignment inside this loop would let a second WHEN OTHER overwrite
+        // the first, and the first's imperative-statement-2 would be dead source, never emitted and never
         // reported; §2023:14.9.13.4 GR5b is written for exactly one such phrase and says nothing about two.
         var other = ev.evaluateWhenOther() is { } o ? host.BindBlocks([o.statementBlock()]) : null;
         return new BoundEvaluate(whens, other);

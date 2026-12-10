@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The §2023:15.65.4 invariants of FUNCTION MODULE-NAME's returned value that no CLI-driven program can falsify (kb/Work
-/// PB63): r1 — "an alphanumeric dynamic length elementary item with no trailing spaces, except that in a COBOL main
+/// The §2023:15.65.4 invariants of FUNCTION MODULE-NAME's returned value that no CLI-driven program can falsify:
+/// r1 — "an alphanumeric dynamic length elementary item with no trailing spaces, except that in a COBOL main
 /// program with the ACTIVATING keyword a single space is returned"; r2 — the "does not fit" antecedent
 /// (EC-BOUND-FUNC-RET-VALUE) is structurally unreachable because there is no fixed width between the module stack
 /// and the expression (CONFORMANCE.md A.1 item 133 — RV-15.65.4-2); r10 — TOP-LEVEL names "the runtime element that
@@ -28,7 +28,7 @@ public sealed class ModuleStackInvariantTests
         // A 300-character element name (r2 — nothing between the stack and the expression can truncate it).
         string longName = new string('Q', 300);
         s.Push(longName, longName, isNested: false, recursive: false);
-        for (int i = 0; i < 60; i++) s.Push("RECURSE", "RECURSE", isNested: false, recursive: false);   // deep recursion (PB36's depth)
+        for (int i = 0; i < 60; i++) s.Push("RECURSE", "RECURSE", isNested: false, recursive: false);   // deep recursion
         foreach (var kind in Enum.GetValues<ModuleNameKeyword>())
         {
             string v = s.Name(kind);
@@ -68,8 +68,8 @@ public sealed class ModuleStackInvariantTests
         foreach (var kind in Enum.GetValues<ModuleNameKeyword>()) Assert.Equal(" ", empty.Name(kind));
     }
 
-    /// <summary>kb/Work PB2742 — every keyword has its own arm; a value outside <see cref="ModuleNameKeyword"/> is a defect of the
-    /// caller and throws, where the int selector once answered it with a single space no one could tell from r3's.</summary>
+    /// <summary>Every keyword has its own arm; a value outside <see cref="ModuleNameKeyword"/> is a defect of the
+    /// caller and throws, where an int selector would answer it with a single space no one could tell from r3's.</summary>
     [Fact]
     public void AValueOutsideTheKeywords_Throws()
     {
@@ -78,7 +78,7 @@ public sealed class ModuleStackInvariantTests
         Assert.Throws<ArgumentOutOfRangeException>(() => s.Name((ModuleNameKeyword)5));
     }
 
-    /// <summary>kb/Work PB3540 —§2023:9.1.18.7's "under the control of a recursive runtime element" is a question to the module
+    /// <summary>§2023:9.1.18.7's "under the control of a recursive runtime element" is a question to the module
     /// stack: a recursive frame (a RECURSIVE program, a function, a method; §2023:8.6.6) is under way from its push to its
     /// pop, whatever kind of frame sits above it, and the count balances however frames interleave.</summary>
     [Fact]

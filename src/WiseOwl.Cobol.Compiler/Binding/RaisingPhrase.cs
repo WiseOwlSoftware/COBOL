@@ -13,8 +13,8 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE PARTITION OF A PROCEDURE-DIVISION-HEADER RAISING PHRASE (ISO §2023:14.2.1 / §2023:14.2.2 SR7–SR9;
-/// kb/Work PB815 + PB814). Every source element whose header can carry the phrase — program, function, program
+/// ⛔ THE ONE PARTITION OF A PROCEDURE-DIVISION-HEADER RAISING PHRASE (ISO §2023:14.2.1 / §2023:14.2.2 SR7–SR9).
+/// Every source element whose header can carry the phrase — program, function, program
 /// and function prototypes (<c>RaisingBinder.EcCollectPdRaising</c>), method definitions and method prototypes
 /// (<c>OoDataBinder.BindMethodData</c>) — calls THIS, and gets back the tuples
 /// (<see cref="RaisingTarget"/>) the consuming rules compare against.
@@ -68,7 +68,7 @@ internal static class RaisingPhrase
             // i.e. the §2023:8.4.6.4 scope of THIS source element, asked through the funnel's non-diagnosing half.
             var found = table?.Names.Lookup(word, word, OoNameWant.Either) ?? default;
             // A parameter-name of the parameterized definition bound as itself (§2023:11.3.4 GR6 / §2023:11.6.4 GR4 admit it
-            // wherever a class-name or interface-name is; kb/Work PB2051): legal here, and each expansion names the
+            // wherever a class-name or interface-name is): legal here, and each expansion names the
             // actual. Its kind is its REPOSITORY specifier's, so FACTORY OF an interface formal is still SR8's refusal.
             // An INTERFACE formal under FACTORY OF falls through to the interface arm's refusal below.
             if (found.IsFormal
@@ -100,7 +100,7 @@ internal static class RaisingPhrase
         return targets;
     }
 
-    // ⛔ EACH CITATION IS THE RULE OF THE EDITION COMPILED AT (kb/Work PB6219, PB4950). The RAISING phrase is a COBOL-2002 clause
+    // ⛔ EACH CITATION IS THE RULE OF THE EDITION COMPILED AT. The RAISING phrase is a COBOL-2002 clause
     // (COBOL-85 refuses it, so the introducing edition's rule stands for it); §2002:14.1.2 numbers it as §2014:14.2.2 and
     // §2023:14.2.2 do: SR7 the exception-name, SR8 the class-name and SR9 the interface-name ("Interface-name-1 shall be the name
     // of an interface specified in the REPOSITORY paragraph", §2002:14.1.2 SR9), so every edition's phrase takes an interface.

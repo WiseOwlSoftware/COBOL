@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB405 + PB414 — the invariant that keeps every transfer of control OUT of a paragraph correct as the
+/// the invariant that keeps every transfer of control OUT of a paragraph correct as the
 /// emitter grows new containers: <b>a statement leaves the paragraph body only through the planted dispatcher
 /// label (<c>__pc = t; goto __xfer;</c>), never through a bare C# <c>break;</c>.</b>
 ///
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// scanner walks the generated source with a real brace-depth counter (string literals and comments removed):
 /// a <c>__pc = …;</c> assignment whose next jump is <c>break;</c> is a dispatcher transfer, and it is legal ONLY
 /// at case-body depth (the fall-through epilogue and the <c>default:</c> arm). Anywhere deeper it is a captured
-/// transfer — the PB405 defect — and this test names it. A new container the emitter learns to lower is covered
+/// transfer, and this test names it. A new container the emitter learns to lower is covered
 /// automatically: nothing in the scanner knows what a PERFORM is.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -195,7 +195,7 @@ public sealed class DispatcherTransferIdiomDriftTests
         return captured;
     }
 
-    /// <summary>The scanner FAILS on the defect it exists to catch — the generated <c>case 0</c> PB405 measured,
+    /// <summary>The scanner FAILS on the defect it exists to catch — the generated <c>case 0</c> of the captured-transfer shape,
     /// verbatim from the note — and passes the same paragraph once the transfer is a <c>goto</c>. Without this a
     /// green run above would prove only that the scanner found nothing, not that it can find anything
     /// (kb/Work feedback: a passing check proves nothing if it never looked at what changed).</summary>
@@ -293,7 +293,7 @@ public sealed class DispatcherTransferIdiomDriftTests
         Assert.DoesNotContain("__xfer: ;", none, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ kb/Work PB3491 — AN EXPLICIT TRANSFER CLEARS <c>__atExit</c> BEFORE IT JUMPS, AND IT CANNOT BE
+    /// <summary>⛔ AN EXPLICIT TRANSFER CLEARS <c>__atExit</c> BEFORE IT JUMPS, AND IT CANNOT BE
     /// FORGOTTEN BY ONE ARM. The dispatcher's return test (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) is the
     /// §2023:14.6.3 GR1 implied return, for control that LEAVES the exit paragraph by completing it; a GO TO whose
     /// target is the paragraph physically after the exit paragraph is an explicit transfer out of the range
@@ -323,7 +323,7 @@ public sealed class DispatcherTransferIdiomDriftTests
         Assert.Equal(new[] { "EmitterState.cs", "StatementEmitter.cs" }, callers);
     }
 
-    /// <summary>The conjunction the PB3491 defect needed, measured over the generated C#: GO TO … DEPENDING's
+    /// <summary>The conjunction a stale <c>__atExit</c> needs, measured over the generated C#: GO TO … DEPENDING's
     /// in-range jump clears <c>__atExit</c> (it is an explicit transfer), as the format-1 GO TO beside it does.</summary>
     [Fact]
     public void GoToDependingLeavesThroughTheExplicitTransfer()

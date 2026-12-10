@@ -178,8 +178,8 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// it (through <see cref="ReportGroupPresentation"/>); a non-detail group never holds it, since §2023:13.18.28.3 SR1 admits the clause only in a detail group.</summary>
     internal bool GroupIndicatePending { get; set; }
 
-    /// <summary>⛔ THE ADDITIONS THIS GROUP'S PROCESSING PERFORMS — ROLLED TOTALS (ISO §2023:13.18.54.4 GR7 a)/b), kb/Work
-    /// PB1294). A SUM clause whose addend is data-name-1, an entry of THIS group, is added into its sum counter "when
+    /// <summary>⛔ THE ADDITIONS THIS GROUP'S PROCESSING PERFORMS — ROLLED TOTALS (ISO §2023:13.18.54.4 GR7 a)/b)).
+    /// A SUM clause whose addend is data-name-1, an entry of THIS group, is added into its sum counter "when
     /// the report group description containing data-name-1 is processed" (a), or "during the processing of the current
     /// report group before any of the report group's lines are printed" (b) — one event, the start of the group's
     /// processing. The counter belongs to ANOTHER engine when the SUM entry is in a different report description
@@ -212,11 +212,11 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// and §2023:13.18.38.4 GR13 evaluates an OCCURS … DEPENDING data-name-1 "just before the processing for the first
     /// LINE clause of the report group". Every such test of the group — a line's, a printable item's, a SUM
     /// entry's — is therefore ONE answer per presentation, recorded here by the generated probe before the page-fit
-    /// test and read by the placement, the compose and the sum reset alike. Only the LINE tests used to be
-    /// snapshotted: a printable item's chain ran inside its compose, AFTER the page advance its own group's fit
-    /// test had caused, so a page heading's USE BEFORE REPORTING declarative could change what the item's already-
-    /// evaluated condition said; and a SUM entry's chain ran again at the end of the group, so the counter could
-    /// be printed yet not reset, or reset yet not printed — two answers where GR3 g) has one.</summary>
+    /// test and read by the placement, the compose and the sum reset alike. A test that is not
+    /// snapshotted would give two answers where GR3 g) has one: a printable item's chain, run inside its compose AFTER the page advance its own group's fit
+    /// test causes, would let a page heading's USE BEFORE REPORTING declarative change what the item's already-
+    /// evaluated condition says; and a SUM entry's chain, run again at the end of the group, would let the counter
+    /// be printed yet not reset, or reset yet not printed.</summary>
     private Action<bool[]>? _presenceProbe;
     private bool[] _presence = [];
 
@@ -239,7 +239,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 /// The per-report Report Writer Control System engine (ISO/IEC 1989:2023 §2023:14.9.16 GENERATE / §2023:14.9.21 INITIATE /
 /// §2023:14.9.46 TERMINATE over the §2023:13.18 report description clauses; REPORT_WRITER_DESIGN): the entries the
 /// emitted code calls — registration, the three statements, SUPPRESS, the counters, the SUM counter images and line
-/// composition — over four owned collaborators (kb/Work PB2316; DESIGN-architecture-review §8.3):
+/// composition — over four owned collaborators (DESIGN-architecture-review §8.3):
 /// <see cref="ReportControlBreaks"/> (the CONTROL hierarchy and its priors), <see cref="PageAdvance"/> (the page model and
 /// the print device), <see cref="ReportGroupPresentation"/> (each group's processing and placement) and
 /// <see cref="SumCounters"/> (the SUM counters and every addition into them). The statements' order of events —
@@ -280,8 +280,8 @@ public sealed class CobolReport
     private readonly int _pageWidth;
 
     /// <summary>The page width of a report that has none: ANSI X3.23-1985 gives a report no page width (§1985:XIII.3.8.2 prints no
-    /// width phrase; §1985:XIII.3.2.4 GR2 leaves the line's record to the implementor; DialectBehavior.ReportPageWidth, kb/Work
-    /// PB6024), so no item ends past it and only the report file's record cuts the line.</summary>
+    /// width phrase; §1985:XIII.3.2.4 GR2 leaves the line's record to the implementor; DialectBehavior.ReportPageWidth),
+    /// so no item ends past it and only the report file's record cuts the line.</summary>
     public const int NoPageWidth = int.MaxValue;
 
     // The four owned collaborators (see the type's summary).
@@ -323,7 +323,7 @@ public sealed class CobolReport
     public void SetCode(Func<string> read) => _presentation.SetCode(read);
 
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot — what a
-    /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2; kb/Work PB1272;
+    /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2;
     /// <see cref="ReportGroupPresentation.IsPresent"/>).</summary>
     [GeneratedCodeCallable]
     public bool IsPresent(int group, int slot) => _presentation.IsPresent(group, slot);
@@ -337,7 +337,7 @@ public sealed class CobolReport
     /// <see cref="ReportGroup.Index"/> is <paramref name="groupIndex"/> — <see cref="ReportGroupPresentation.SuppressPrinting"/>.</summary>
     [GeneratedCodeCallable]
     public void SuppressPrinting(int groupIndex) => _presentation.SuppressPrinting(groupIndex);
-    // ── The floating-point prior-control channel (ISO §2023:13.18.16.4 GR3/GR4; kb/Work PB1234) ────────────────────
+    // ── The floating-point prior-control channel (ISO §2023:13.18.16.4 GR3/GR4) ────────────────────
     // GR3 defines a prior control "having the same data description as the corresponding data item", and GR4 a)
     // stores the priors INTO the control items before the control footings print and restores the new current
     // values afterwards — a same-usage copy each way, which §2023:14.9.25.4 GR6c makes a transfer "without change".
@@ -397,12 +397,12 @@ public sealed class CobolReport
     /// <paramref name="resetLevel"/> is the RESET control level (GR2; −1 = reset at the end of the group it
     /// prints in); <paramref name="presentSlot"/> is the entry's slot in <paramref name="printedIn"/>'s presence
     /// snapshot (§2023:13.18.41.4 GR3g — absent suppresses the end-of-group reset; −1 = unconditional). The counter's
-    /// capacity (GR1's digit count of the entry's PICTURE, past which an addition is the GR3 size error, kb/Work
-    /// PB1130) is enforced by the store each term's addition ends in, through the counter's own profile.
+    /// capacity (GR1's digit count of the entry's PICTURE, past which an addition is the GR3 size error)
+    /// is enforced by the store each term's addition ends in, through the counter's own profile.
     /// The addends arrive through <see cref="AddSumTerm"/>, one call per <c>SUM … [UPON …]</c> group.
     /// <para><paramref name="id"/> is the ENTRY OCCURRENCE's id within its report description (GR1 — the counter's
-    /// identity is the entry, never its data-name, kb/Work PB882; a repeating entry has one counter per occurrence
-    /// in one contiguous block, kb/Work PB1271 — see <see cref="SumCounters.SumOccurrence"/>). The compiler emits the registrations in
+    /// identity is the entry, never its data-name, a repeating entry has one counter per occurrence
+    /// in one contiguous block — see <see cref="SumCounters.SumOccurrence"/>). The compiler emits the registrations in
     /// ordinal order, so the call APPENDS; a gap would mean the emitter and the model disagree about which
     /// entry a counter belongs to, which is exactly the confusion this keying exists to prevent.</para></summary>
     [GeneratedCodeCallable]
@@ -418,7 +418,7 @@ public sealed class CobolReport
     public void AddSumTerm(int id, Func<Int128, Int128> apply, string[]? uponDetails) =>
         _sums.AddTerm(id, apply, uponDetails);
 
-    /// <summary>⛔ A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4, §2023:13.18.54.4 GR6/GR7 a)/b), kb/Work PB1294): register, on the
+    /// <summary>⛔ A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4, §2023:13.18.54.4 GR6/GR7 a)/b)): register, on the
     /// report <paramref name="source"/> group that contains data-name-1, the addition of its value into counter
     /// <paramref name="sumId"/> of THIS report — "adding takes place when the report group description containing
     /// data-name-1 is processed" (a), "during the processing of the current report group before any of the report
@@ -443,7 +443,7 @@ public sealed class CobolReport
         _sums.AddGenerateTrigger(detailName, target._sums, sumId, apply);
 
     /// <summary>A SUM counter's content as its CHARACTER IMAGE under its GR1 <paramref name="profile"/> — the counter is
-    /// a signed USAGE DISPLAY item carried as its image (docs/CONFORMANCE.md A.4.11; kb/Work PB2553), read by the
+    /// a signed USAGE DISPLAY item carried as its image (docs/CONFORMANCE.md A.4.11), read by the
     /// generated compose of the printable item the counter is the source of (ISO §2023:13.18.54.4 GR4), by a rolled total,
     /// and by a procedure division statement that names the counter (GR5 + GR12), each through the ordinary
     /// image-carried numeric read (§2023:14.6.13.2 GR2's checked decode included).</summary>
@@ -451,7 +451,7 @@ public sealed class CobolReport
     public string SumImage(int id, in NumProfile profile) => _sums.Image(id, profile);
 
     /// <summary>The image of one OCCURRENCE of a repeating SUM entry's counter, selected by a procedure division
-    /// subscript (kb/Work PB1271 — see <see cref="SumCounters.SumOccurrence"/>). An out-of-range subscript reads zero once the
+    /// subscript (see <see cref="SumCounters.SumOccurrence"/>). An out-of-range subscript reads zero once the
     /// EC-BOUND-SUBSCRIPT condition has been raised, the counter twin of an ordinary table's scratch occurrence
     /// (<c>CobolTable.At</c>).</summary>
     [GeneratedCodeCallable]
@@ -532,7 +532,7 @@ public sealed class CobolReport
     // ── INITIATE (ISO §2023:14.9.21.4) ──────────────────────────────────────────────────────────────────────────────
 
     /// <summary>INITIATE this report (ISO §2023:14.9.21.4 GR1): sum counters ← 0 and their size error indicators
-    /// unset (GR1a; kb/Work PB1130), LINE-COUNTER ← 0 (GR1b),
+    /// unset (GR1a), LINE-COUNTER ← 0 (GR1b),
     /// PAGE-COUNTER ← 1 (GR1c); the report becomes active (GR4). GR2: an INITIATE of an ACTIVE report raises
     /// EC-REPORT-ACTIVE and has no other effect. GR3: the file is NOT opened here — it must ALREADY be open in the
     /// output or the extend mode, and when it is not, EC-REPORT-FILE-MODE is raised and no action is taken on the
@@ -597,7 +597,7 @@ public sealed class CobolReport
     /// data-name statement for the same report, except that no detail is printed"). <paramref name="detailName"/> is the
     /// detail group the report has when it has exactly one (§1985:XIII.3.20.4 GR11, "as though a GENERATE data-name
     /// statement were being executed"): its SUM ... UPON subtotalling is performed and the detail is
-    /// processed — its USE BEFORE REPORTING procedure runs (§1985:XIII.3.20.4 GR11b, kb/Work PB5337) — but its
+    /// processed — its USE BEFORE REPORTING procedure runs (§1985:XIII.3.20.4 GR11b) — but its
     /// presentation is not. Null for a report with no single named detail.</summary>
     [GeneratedCodeCallable]
     public void GenerateSummary(string? detailName, Func<int, bool>? beforeReporting = null) =>
@@ -675,8 +675,8 @@ public sealed class CobolReport
         // all-absent PRESENT WHEN leaves the GENERATE issued all the same. Consumed only AFTER the
         // presentation, because the page advance of this group's own page-fit test (§2023:13.18.35.4 GR4) is an
         // event b) that precedes its lines and must re-arm the condition they read. §1985:XIII.3.13.4 GR1 keys it to the
-        // first PRESENTATION of the group, so at --std 85 a group that did not present leaves it owed (kb/Work PB5246;
-        // DialectBehavior.GroupIndicateConsumedByIssuedGenerate).
+        // first PRESENTATION of the group, so at --std 85 a group that did not present leaves it owed
+        // (DialectBehavior.GroupIndicateConsumedByIssuedGenerate).
         if (presented || DialectBehaviors.IsActive(DialectBehavior.GroupIndicateConsumedByIssuedGenerate, Edition))
             detail.GroupIndicatePending = false;
     }
@@ -687,8 +687,8 @@ public sealed class CobolReport
     /// LEVEL is processed whether or not a control footing is DECLARED for it, because §2023:13.18.54.4 GR2 resets a
     /// RESET ON counter "at the end of the processing of the control footing for the specified level of control.
     /// If no such control footing is defined, it is assumed to be present and to consist of a 01-level entry
-    /// alone": the reset belongs to the LEVEL, and used to be keyed on a presented CF group, so a
-    /// level with no CF never reset its counters. §2023:13.18.37.4 GR1 — only the footing AT the break level applies
+    /// alone": the reset belongs to the LEVEL, and is not keyed on a presented CF group, which would leave a
+    /// level with no CF never resetting its counters. §2023:13.18.37.4 GR1 — only the footing AT the break level applies
     /// its NEXT GROUP clause ("no effect when it is specified in a control footing that is at a level other than
     /// the highest level at which the control break is detected").</summary>
     private void ProcessControlFootings(int breakLevel)
@@ -746,7 +746,7 @@ public sealed class CobolReport
             // the forced page advance nor the save-location placement.
             // §1985:XIII.3.10.8 GR3 / §1985:XIII.4.7.4 GR1 have no such rule: the control footings TERMINATE produces are body
             // groups, and the first of them meets the saved integer in its fit test (PresentBody, PlaceAfterSavedNextGroup),
-            // so at --std 85 the save location stays (kb/Work PB5245; DialectBehavior.TerminateDiscardsSavedNextGroup).
+            // so at --std 85 the save location stays (DialectBehavior.TerminateDiscardsSavedNextGroup).
             if (_page.NextGroupSave != 0 && DialectBehaviors.IsActive(DialectBehavior.TerminateDiscardsSavedNextGroup, Edition))
             {
                 _page.NextGroupSave = 0;
@@ -757,8 +757,8 @@ public sealed class CobolReport
             // footing is printed, if defined. d) The contents of any control data items are restored to the values
             // they had at the start of execution of the TERMINATE statement." The restore is the LAST action, so
             // the report footing — and the final page footing, which §2023:13.18.57.4 GR6f prints immediately before it
-            // — are composed while the control items still hold their PRIOR values. The restore used to close the
-            // control-footing loop, so an RF / last PF that SOURCEd a control item printed the value the program
+            // — are composed while the control items still hold their PRIOR values. The restore does not close the
+            // control-footing loop: an RF / last PF that SOURCEs a control item would print the value the program
             // had moved in after its last GENERATE.
             string[]? current = null;
             if (_controls.HasPriors)

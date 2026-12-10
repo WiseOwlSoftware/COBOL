@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// label on the transition INTO the rule, so it is counted once, there. Every occurrence recorded stands at a <c>ref</c> node: a
 /// resolve path that reaches a symbol without the table, a double record and a position recorded wrongly are each red, whatever the path.
 /// A slot whose class depends on resolution (a function-name that may be an intrinsic, a RAISING word that may be an exception-name, an
-/// ASSIGN target that may be a device-name; kb/Work PB5925's lead <c>2026-11-18-resolution-dependent-slots</c>) counts only when the word
+/// ASSIGN target that may be a device-name) counts only when the word
 /// identified a symbol: there an occurrence is admitted, never demanded.</item>
 /// <item><b>Pairing.</b> Every store position a statement's written operands occupy (<c>BoundStores.StorePositionsOf</c>) pairs with an
 /// occurrence of that statement, through the place instance the reference's builder linked to it (<c>EntryStore.UnpairedStorePositions</c>

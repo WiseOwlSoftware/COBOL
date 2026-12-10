@@ -50,7 +50,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     /// <summary>
     /// THE spec-derived check: every §2023:7.3.x directive the standard defines has a catalog row, and every row
     /// the catalog claims is a §2023:7.3 directive is one — except the two Annex E.2 item 21 directives the 2023
-    /// text REMOVED, which by construction no longer have a §2023:7.3 clause to be found in and are named here so the
+    /// text REMOVED, which by construction have no §2023:7.3 clause to be found in and are named here so the
     /// exemption is explicit rather than a silently loose comparison.
     /// </summary>
     [Fact]
@@ -125,7 +125,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
 
     /// <summary>
     /// <c>Frontend.LeftDirectives</c> answers WHICH STAGE OWNS THE LINE; the catalog answers WHETHER THE WORD
-    /// MAY APPEAR. They are different questions, but a word left for a downstream stage that no longer has a
+    /// MAY APPEAR. They are different questions, but a word left for a downstream stage that has no
     /// catalog row would sail past the gate — so the subset relation is asserted, not assumed.
     /// </summary>
     [Fact]
@@ -139,7 +139,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     }
 
     /// <summary>
-    /// The behavioural proof, and the one that would have failed before PB725: at <c>--std 85</c> EVERY
+    /// The behavioural proof, and the one that fails if the table is ignored: at <c>--std 85</c> EVERY
     /// recognized directive word is rejected, because COBOL-85 has no compiler directives. A green gate that
     /// never looked at what changed proves nothing (feedback_green_gates_arent_evidence), so this drives the
     /// real text-manipulation stage rather than inspecting the table.
@@ -259,7 +259,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     private static string? MalformedOperandOf(DirectiveOperandSyntax s) => s.Form switch
     {
         // A word the set does not admit — for >>CALL-CONVENTION that is an undefined call-convention-name,
-        // which names no convention WiseOwl COBOL defines (kb/Work PB1383; DOC-A.1-68).
+        // which names no convention WiseOwl COBOL defines (DOC-A.1-68).
         DirectiveOperandForm.Words => "ZZBOGUS",
         _ when s.OperandRequired => "",
         _ => null,
@@ -390,7 +390,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.True(rejected.Count == 0, string.Join("\n", rejected));
     }
 
-    /// <summary>kb/Work PB806 — a row is a directive FAMILY, and a word of it that writes no operand
+    /// <summary>A row is a directive FAMILY, and a word of it that writes no operand
     /// (<see cref="DirectiveOperandSyntax.NoOperandWords"/>) is checked centrally whatever the row's Form says about
     /// its other words. Derived from the rows, so the next multi-word directive that declares an operand-less word is
     /// witnessed with no test edit: the word is a word OF ITS ROW, an operand after it draws COBOL1911 through the
@@ -450,8 +450,8 @@ public sealed class CompilerDirectiveCatalogDriftTests
     }
 
     /// <summary>A malformed <c>&gt;&gt;SOURCE FORMAT</c> is diagnosed AND consumed: the line is a directive line
-    /// by its word, so leaving it in the text (which is what produced <c>COBOL0001: unexpected '&gt;'</c> before
-    /// kb/Work PB725) is not the recovery. The reference format in effect is carried on unchanged, because the
+    /// by its word, so leaving it in the text (which would produce <c>COBOL0001: unexpected '&gt;'</c>)
+    /// is not the recovery. The reference format in effect is carried on unchanged, because the
     /// directive selected none.</summary>
     [Fact]
     public void MalformedSourceFormat_IsDiagnosedAndConsumed()
@@ -474,7 +474,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         var bag = new DiagnosticBag();
         string line = $">>{word} {operand}".TrimEnd();
         // The line is in the false path of an IF directive (ISO §2023:7.2.1). The reference-format stage reads every branch
-        // (§2023:7.2.1 Step 1: SOURCE FORMAT in a false path is processed, kb/Work PB1006) and is fixed form until a directive
+        // (§2023:7.2.1 Step 1: SOURCE FORMAT in a false path is processed) and is fixed form until a directive
         // says otherwise, so its case first switches to free form to make the wrapper's own `>>` lines recognizable.
         if (omittedBranch)
             line = (word == "SOURCE" ? ">>SOURCE FORMAT IS FREE\n" : "") + $">>IF 1 = 2\n{line}\n>>END-IF";

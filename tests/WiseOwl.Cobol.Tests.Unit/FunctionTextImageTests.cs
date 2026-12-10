@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>
 /// ⚠ THIS IS THE TEXT CHANNEL'S FORM: MOVE to a character receiver, STRING, INSPECT, a text comparison and DISPLAY under
 /// `--numeric-display digits`. DISPLAY under the default `decimal` shows the returned value by the description of its temporary
-/// (kb/Work PB3514, `FunctionDeviceTextTests`), as it shows any numeric data item (DOC-A.1-56); a MOVE of a numeric item has
+/// (`FunctionDeviceTextTests`), as it shows any numeric data item (DOC-A.1-56); a MOVE of a numeric item has
 /// §2023:14.9.25.4 GR6's digits there too, so the two channels differ for a function exactly as they differ for an item.
 /// </para>
 /// </summary>
@@ -85,7 +85,7 @@ public sealed class FunctionTextImageTests
         Assert.Equal(expected, new CobolDec(unscaled, -scale).ToFunctionText(deSign: true));
     }
 
-    /// <summary>⛔ kb/Work PB2507 — the image is the LITERAL FORM, so under DECIMAL-POINT IS COMMA its decimal separator is
+    /// <summary>⛔ The image is the LITERAL FORM, so under DECIMAL-POINT IS COMMA its decimal separator is
     /// the comma (§2023:12.3.7.4 GR14 a: "the character written in numeric literals to represent the decimal separator shall
     /// be the comma"), on BOTH value lanes. The default stays the C#-facing period a compile-time fold's canonical text
     /// needs; a value with no fraction digits has no separator to spell.</summary>

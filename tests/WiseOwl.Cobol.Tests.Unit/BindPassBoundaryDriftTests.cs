@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EACH ROW OF THE PER-UNIT RESOLVE PIPELINE IS ONE <see cref="IBindPass"/> CLASS, AND IT DECLARES THE FACT SETS IT
-/// APPENDS TO (kb/Work PB2352, PB2353, PB2354; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
+/// APPENDS TO (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
 /// <para>Steps 2-4 of the <c>DataBinder</c> extract replaced the <c>BindPass</c> lambda rows (<c>d =&gt; d.ExpandTypes()</c>)
 /// with one class per row, each carrying its name, its phase contract, its <see cref="PassViews"/> and the body of the rule
 /// it owns. <c>BindPipelineTests</c> pins the phase order and the views against <see cref="FactSetContract"/>; this class
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// class once, each in a file named for it (the drift that left a pass class unregistered, or a lambda row beside the
 /// classes, is a red test);</item>
 /// <item>no row's name is a method of <c>DataBinder</c>: a pass owns its body, or its concern binder does (<c>ResolveFilesPass</c>
-/// schedules <c>FileControlBinder.ResolveFiles</c>, the last row whose rule code stayed on the binder until kb/Work PB2296 M7),
+/// schedules <c>FileControlBinder.ResolveFiles</c>),
 /// and a method of the row's name left on the binder would be a second way to run the rule;</item>
 /// <item>a pass's own source never appends to a fact set its <see cref="IPassInfo.Views"/> does not declare, and while a
 /// pass runs <see cref="AppendGate"/> refuses an append it did not declare, so the declaration cannot drift from what the

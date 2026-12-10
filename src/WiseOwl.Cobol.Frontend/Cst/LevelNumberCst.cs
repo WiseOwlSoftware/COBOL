@@ -8,9 +8,9 @@ using Core = CobolParserCore;
 
 /// <summary>⛔ THE ONE READER OF A LEVEL-NUMBER'S VALUE. Every grammar arm that spells a level-number (a data
 /// description entry, a report group entry, a screen entry, a constant entry) writes it as <c>levelNumber : INTEGERLIT</c>, and every
-/// stage after <c>LevelNumberPass</c> asks its value here, never by parsing the token text itself: seven readers used to give four
-/// answers for one spelling (0, -1 or null on a failed parse, and one compared the TEXT with "66" and "88", so <c>088</c> was no
-/// condition-name to it while the data binder bound it as one).
+/// stage after <c>LevelNumberPass</c> asks its value here, never by parsing the token text itself: separate readers would give different
+/// answers for one spelling (0, -1 or null on a failed parse, or a comparison of the TEXT with "66" and "88", so <c>088</c> would be no
+/// condition-name to one while the data binder binds it as one).
 /// <para>The answer is the value of the digit run: <c>088</c> is 88. Whether that SPELLING is a level-number is
 /// <c>LevelNumberPass</c>'s question (§2023:8.3.2.2.13 and §2023:13.18.33.3 SR3 allow one or two digits), asked once where every
 /// level-number passes; it reports the three-digit spelling and the binder goes on with the value, so every later stage agrees

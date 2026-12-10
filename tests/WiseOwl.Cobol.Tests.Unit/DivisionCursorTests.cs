@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB2739: "which division is this text in" is ONE rule (<see cref="DivisionCursor"/>), read off text-words wherever
+/// "which division is this text in" is ONE rule (<see cref="DivisionCursor"/>), read off text-words wherever
 /// they begin (ISO §2023:6.3.1: the program-text area has no Area A / Area B line), shared by the fixed-form converter's line
 /// walk and the COPY driver's walk over logical text.
 /// </summary>
@@ -103,7 +103,7 @@ public sealed class DivisionCursorTests
         Assert.True(cursor.InIdentificationDivisionAt(text, text.Length));
     }
 
-    [Theory] // kb/Work PB4281: … but a reader of the text AS WRITTEN knows a replacing action can write or take away the very
+    [Theory] // … but a reader of the text AS WRITTEN knows a replacing action can write or take away the very
              // words it reads (§2023:7.2.4.4 GR2), so a statement that names one makes the division unknown
     [InlineData("COPY BOOK REPLACING ==A== BY ==PROCEDURE DIVISION==.\nREMARKS.")]
     [InlineData("COPY BOOK\n    REPLACING ==A== BY ==PROCEDURE DIVISION==.\nREMARKS.")]
@@ -170,7 +170,7 @@ public sealed class DivisionCursorTests
         Assert.Contains(lines, l => l.Trim() == "DISPLAY \"X\".");
     }
 
-    [Theory] // R1-1: a blank line or a comment line is logically discarded (§2023:6.5 GR2) and the continuation line after it still
+    [Theory] // a blank line or a comment line is logically discarded (§2023:6.5 GR2) and the continuation line after it still
              // joins the latest logical line (§2023:6.5 GR6b), so the cursor must not read that line before the join
     [InlineData("")]
     [InlineData("      ")]
@@ -200,7 +200,7 @@ public sealed class DivisionCursorTests
         Assert.Equal("SECURITY. .", finished[4]);
     }
 
-    [Theory] // kb/Work PB4241, PB4281: §2023:6.5 converts BEFORE conditional compilation, so which branch of a >>IF the text keeps is
+    [Theory] // §2023:6.5 converts BEFORE conditional compilation, so which branch of a >>IF the text keeps is
              // not known to the converter. A division word in a group's branches counts only when every branch (the one no
              // condition selects included, when there is no >>ELSE or >>WHEN OTHER) ends in the same division; otherwise
              // which division the text is in depends on a condition and the cursor says NOT KNOWN (null): the converter
@@ -224,7 +224,7 @@ public sealed class DivisionCursorTests
         Assert.Equal(expected, cursor.InIdentificationDivision);
     }
 
-    [Fact] // kb/Work PB4281: a >>COBOL-WORDS directive may respell DIVISION (or any word the cursor reads), which a reader of the
+    [Fact] // a >>COBOL-WORDS directive may respell DIVISION (or any word the cursor reads), which a reader of the
            // words AS WRITTEN cannot learn: from there on it knows no division, whatever it reads
     public void CobolWordsDirective_MakesTheDivisionUnknown_ForAReaderOfTheWordsAsWritten()
     {
@@ -237,7 +237,7 @@ public sealed class DivisionCursorTests
         Assert.Null(cursor.InIdentificationDivision);   // a spelling it does read cannot make it sure: it cannot tell the others
     }
 
-    [Theory] // kb/Work PB4281 (review finding R1-1): only a directive that names a word the cursor reads (§2023:7.3.10.2: an option keyword
+    [Theory] // only a directive that names a word the cursor reads (§2023:7.3.10.2: an option keyword
              // and its literals) leaves the division unknown, as a REPLACE statement that names one does; the rest changes nothing it reads
     [InlineData("EQUATE \"DISPLAY\" WITH \"SHOW\"", false)]
     [InlineData("RESERVE \"ZQX\"", false)]
@@ -281,7 +281,7 @@ public sealed class DivisionCursorTests
         Assert.Null(cursor.InIdentificationDivision);
     }
 
-    [Theory] // kb/Work PB4281: given the group's word map the cursor reads the finished text as the lexer will (ISO §2023:7.3.10.4 GR2:
+    [Theory] // given the group's word map the cursor reads the finished text as the lexer will (ISO §2023:7.3.10.4 GR2:
              // a synonym is used wherever the word it stands for is; GR4: a substituted word is a user word)
     [InlineData("EQUATE \"DIVISION\" WITH \"DIV\"", true, "PROCEDURE DIV.", false)]
     [InlineData("EQUATE \"IDENTIFICATION\" WITH \"IDENT\"", false, "IDENT DIVISION.", true)]

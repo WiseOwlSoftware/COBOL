@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONLY THE UNITS A DEBUGGING LINE LIVES IN ARE PARSED AGAIN (§1985:VI.7.3, kb/Work PB6814). The "with or without" check
+/// ⛔ ONLY THE UNITS A DEBUGGING LINE LIVES IN ARE PARSED AGAIN (§1985:VI.7.3). The "with or without" check
 /// re-parses the program with its debugging lines read the other way; <see cref="DebuggingLineUnits.Slice"/> hands that parse the
 /// tokens of the source units that hold such a line and no others, and the whole stream (null) wherever a slice could leave
 /// something out. These cases pin the unit set: a unit with no debugging line is never in the slice, and each fall-back arm answers null.

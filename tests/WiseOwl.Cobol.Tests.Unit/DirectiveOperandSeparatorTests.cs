@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be
 /// used anywhere the separator space is used" — read ONCE for every directive operand, by the directive-line parse
 /// (<see cref="CompilerDirectiveLine"/>), and not by each stage's tokenizer. Every stage that splits its
-/// operand on the space used to reject the legal spelling.
+/// operand on the space rejects the legal spelling.
 /// </summary>
 public sealed class DirectiveOperandSeparatorTests
 {

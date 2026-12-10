@@ -55,7 +55,7 @@ public sealed class ConditionalCompilationDefineTests
 
     [Fact] // GR4 — AS PARAMETER sources the value from the operating environment (numeric here). The compilation-
            // variable-name is a COBOL user-defined word (§2023:8.3.2.1 — letters, digits, hyphen and underscore;
-           // ⚠ the lexer does not yet accept the underscore §2023:8.3.2.1 permits — kb/Work PB159 reports it).
+           // ⚠ the lexer does not yet accept the underscore §2023:8.3.2.1 permits).
     public void Parameter_SourcesFromEnvironment()
     {
         Environment.SetEnvironmentVariable("CN-CC-TEST-PARAM", "42");
@@ -76,7 +76,7 @@ public sealed class ConditionalCompilationDefineTests
         Assert.DoesNotContain("KEEP", text);   // undefined → the >>IF DEFINED is false → the line drops
     }
 
-    [Fact] // kb/Work PB1533 — a COBOL word is case-insensitive (§2023:8.3.1), so two spellings of ONE compilation-variable-name
+    [Fact] // A COBOL word is case-insensitive (§2023:8.3.1), so two spellings of ONE compilation-variable-name
            // read ONE environment variable: the implementor-defined method (DOC-A.1-49) names the variable by the
            // name's canonical UPPER-CASE spelling, whatever the spelling in the directive.
     public void Parameter_TwoSpellingsOfOneName_ReadOneVariable()
@@ -150,10 +150,10 @@ public sealed class ConditionalCompilationDefineTests
         finally { Environment.SetEnvironmentVariable(name, null); }
     }
 
-    [Theory] // kb/Work PB1626 — the classification is the SAME at every edition and is not System.Decimal's: a 31-digit value (the
+    [Theory] // The classification is the SAME at every edition and is not System.Decimal's: a 31-digit value (the
              // fixed-point literal capacity, §2023:8.3.3.3.2) is NUMERIC, so it compares against the numeric literal it spells and is
-             // the SAME value as that literal written in a DEFINE (§2023:7.3.11.3 SR2 raises no COBOL1618). Before PB1626 a 29-31
-             // digit value was alphanumeric and ">>IF X > 0" was refused (COBOL1619, 'Alphanumeric' vs 'Numeric').
+             // the SAME value as that literal written in a DEFINE (§2023:7.3.11.3 SR2 raises no COBOL1618). A 29-31
+             // digit value is not alphanumeric, so ">>IF X > 0" is not refused (COBOL1619, 'Alphanumeric' vs 'Numeric').
     [InlineData(2002)]
     [InlineData(2014)]
     [InlineData(2023)]
@@ -175,10 +175,10 @@ public sealed class ConditionalCompilationDefineTests
         finally { Environment.SetEnvironmentVariable(name, null); }
     }
 
-    [Fact] // kb/Work PB1626 — a numeric spelling longer than the fixed-point literal capacity (§2023:8.3.3.3.2: 1 through 31 digits) is
+    [Fact] // A numeric spelling longer than the fixed-point literal capacity (§2023:8.3.3.3.2: 1 through 31 digits) is
            // refused as `>>DEFINE X AS <32 digits>` is: at the DEFINITION, and the name stays undefined (GnuCOBOL reports it at the
-           // use; the diagnostic's position is the only difference). Since kb/Work PB5529 the refusal is LiteralScreen's
-           // COBOL0801, asked of every literal, and no longer the evaluator's COBOL1619.
+           // use; the diagnostic's position is the only difference). The refusal is LiteralScreen's
+           // COBOL0801, asked of every literal, not the evaluator's COBOL1619.
     public void Parameter_ThirtyTwoDigitValue_RefusedAtTheDefinition()
     {
         const string name = "CN-CC-TEST-TOOLONG";
@@ -205,7 +205,7 @@ public sealed class ConditionalCompilationDefineTests
         finally { Environment.SetEnvironmentVariable(name, null); }
     }
 
-    [Fact] // kb/Work PB1367 — §2023:7.3.11.3 SR2 reaches the PARAMETER alternative: without OVERRIDE, a name already defined
+    [Fact] // §2023:7.3.11.3 SR2 reaches the PARAMETER alternative: without OVERRIDE, a name already defined
            // may be redefined only to the SAME value, and "no value from the environment" is not the same value.
     public void Parameter_NoValue_RedefiningADefinedName_WithoutOverride_Rejected1618()
     {
@@ -218,7 +218,7 @@ public sealed class ConditionalCompilationDefineTests
         Assert.DoesNotContain("KEEP", text);
     }
 
-    [Fact] // kb/Work PB1367 — the PARAMETER alternative with a DIFFERENT environment value is the same SR2 violation.
+    [Fact] // The PARAMETER alternative with a DIFFERENT environment value is the same SR2 violation.
     public void Parameter_DifferentValue_RedefiningADefinedName_WithoutOverride_Rejected1618()
     {
         Environment.SetEnvironmentVariable("CN-CC-TEST-PY", "2");
@@ -278,8 +278,8 @@ public sealed class ConditionalCompilationDefineTests
     /// <summary>&gt;&gt;PUSH / &gt;&gt;POP are recognized (consumed), not left as stray tokens.
     /// ⛔ The operand is REQUIRED: §2023:7.3.22.2 and §2023:7.3.20.2 print <c>{ directive-name | ALL }</c> in plain braces
     /// — verified against the printed page, folio 82 — so exactly one alternative shall be written, and
-    /// §2023:7.3.22.4 GR1/GR2 define an effect only for each of the two. This test wrote the BARE forms until
-    /// kb/Work PB794 and passed, which made it a green test pinning an under-rejection
+    /// §2023:7.3.22.4 GR1/GR2 define an effect only for each of the two. This test does not write the BARE forms: a green test on them
+    /// would pin an under-rejection
     /// (feedback_green_test_can_hold_a_gap_open); the bare form's own diagnostic is asserted below.</summary>
     [Fact]
     public void PushPop_Recognized_Consumed()
@@ -299,7 +299,7 @@ public sealed class ConditionalCompilationDefineTests
 
     private const string Undefined = "is not a previously-defined";
 
-    /// <summary>kb/Work PB3119 — a refused <c>&gt;&gt;DEFINE</c> is reported ONCE, at the directive. A later operand that
+    /// <summary>A refused <c>&gt;&gt;DEFINE</c> is reported ONCE, at the directive. A later operand that
     /// names the variable fails silently in every arm that reads a name: a comparison operand (§2023:7.3.8), an arithmetic
     /// operand (§2023:7.3.6.2 SR1b) and a boolean operand (§2023:7.3.7.2 SR1). The control is the same operand over a name nobody
     /// wrote, which still says it was never defined — the cascade is cut, the diagnostic is not.</summary>
@@ -361,7 +361,7 @@ public sealed class ConditionalCompilationDefineTests
         Assert.Contains(Undefined, errors[1]);
     }
 
-    /// <summary>kb/Work PB3429 — a diagnostic that quotes an operand quotes it AS WRITTEN (<c>FOO OF X</c>), never the
+    /// <summary>A diagnostic that quotes an operand quotes it AS WRITTEN (<c>FOO OF X</c>), never the
     /// tokens run together (<c>FOOOFX</c>), in every arm of the evaluator that quotes a multi-token operand.</summary>
     [Theory]
     [InlineData(">>IF FOO OF X + 1 = 2\n>>END-IF\n", "'FOO OF X'")]                       // arithmetic operand

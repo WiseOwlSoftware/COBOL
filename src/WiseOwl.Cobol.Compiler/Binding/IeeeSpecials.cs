@@ -31,20 +31,20 @@ public enum IeeeSpecial
 /// 0xFFF8000000000000 — its sign bit is SET — so GR34's "otherwise the sign is positive" would have to be
 /// written <c>-double.NaN</c> and would then depend on how a constant negation folds; and the CLR has no
 /// signaling-NaN constant at all, because every managed arithmetic path quiets one.</para>
-/// <para>⛔ AND A BIT PATTERN IS NOT ENOUGH ON ITS OWN. This class used to emit an inline
-/// <c>BitConverter.Int32BitsToSingle(unchecked((int)0x7F800001))</c> on the premise that "a reinterpretation
-/// performs no arithmetic, and so cannot quiet the value". The EXPRESSION cannot; the PIPELINE did, twice: the
+/// <para>⛔ AND A BIT PATTERN IS NOT ENOUGH ON ITS OWN. An inline
+/// <c>BitConverter.Int32BitsToSingle(unchecked((int)0x7F800001))</c> rests on the premise that "a reinterpretation
+/// performs no arithmetic, and so cannot quiet the value". The EXPRESSION cannot; the PIPELINE can, twice: the
 /// JIT folds an inline reinterpretation of a constant into a floating constant, which it carries as a
-/// <c>double</c> (the binary32 SNaN came out <c>0x7FC00001</c> in an optimized build), and the binary32 image
-/// lane widened the value through <c>double</c> on its way to the item's bytes. The value now reaches the item
+/// <c>double</c> (the binary32 SNaN comes out <c>0x7FC00001</c> in an optimized build), and a binary32 image
+/// lane would widen the value through <c>double</c> on its way to the item's bytes. The value reaches the item
 /// through <c>CobolFloat.FromBinary32Bits</c> (opaque to the JIT) and <c>CobolNum.FormatImageSingle</c> (no
 /// binary64), and <c>IeeeSpecialsTests</c> asserts the STORED image, not the expression.</para></summary>
 internal static class IeeeSpecials
 {
     /// <summary>⛔ THE TABLE — the interchange-format bits of <paramref name="which"/> for the receiver's carrier,
     /// and the ONLY place they are written (binary32 in the low 32 bits). The emitter spells them through
-    /// <c>RuntimeApi.FloatFromBits</c> — an opaque runtime call, never an inline constant (kb/Work PB961 — see
-    /// <c>CobolFloat.FromBinary32Bits</c> for why a JIT constant quieted the binary32 signaling NaN) — so the
+    /// <c>RuntimeApi.FloatFromBits</c> — an opaque runtime call, never an inline constant (see
+    /// <c>CobolFloat.FromBinary32Bits</c> for why a JIT constant quiets the binary32 signaling NaN) — so the
     /// emitted value is these bits by construction, and a test DECODES them (is it a NaN? is the quiet bit where
     /// GR34/GR35 require? is the sign GR3x's?) instead of string-matching emitted text.
     /// <para>ISO/IEC 60559:2020 Clause 3: a NaN has the biased exponent all ones and a nonzero significand; the

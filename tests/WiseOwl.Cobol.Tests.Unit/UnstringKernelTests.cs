@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// examines ONE receiving area and consumes ONE occurrence of the matched delimiter (GR7, GR9–GR11, GR13), and
 /// <see cref="CobolStringOps.UnstringSkipRun"/> consumes the contiguous repeats of an ALL delimiter (GR7) over the
 /// delimiter and sender the caller hands it — the emitter runs it after the receiving area's INTO store
-/// (docs/CONFORMANCE.md D-UNS2, kb/Work PB1909). Expected values are read from the rules, not from an oracle.
+/// (docs/CONFORMANCE.md D-UNS2). Expected values are read from the rules, not from an oracle.
 /// </summary>
 public sealed class UnstringKernelTests
 {

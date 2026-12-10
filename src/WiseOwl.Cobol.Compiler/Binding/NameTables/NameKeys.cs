@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
 /// THE ONE MAKER OF A <see cref="CobolName"/> FROM TEXT, and the position of a written word, for every type of the store's
-/// namespace (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10), "The keys"; kb/Work PB6291, PB6476). C# has
+/// namespace (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10), "The keys"). C# has
 /// no namespace-private access, so <c>NameTableOwnershipDriftTests</c> rule (2)'s key half keeps <see cref="Key"/> and every
 /// other call that takes a <c>string</c> and gives a <c>CobolName</c> inside <c>WiseOwl.Cobol.Compiler.Binding.NameTables</c>:
 /// code outside it names a word only through what the parser wrote (<see cref="WordOf"/>, a context).

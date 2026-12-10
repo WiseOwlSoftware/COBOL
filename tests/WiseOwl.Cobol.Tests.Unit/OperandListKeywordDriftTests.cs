@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>cobolWord</c> admits, and the construct that keyword begins vanishes. The migration mode admits every word
 /// §2023:8.9 took away from an older edition (<c>ConstructAvailability.Removed</c>), so under <c>--permissive</c>
 /// <c>01 G VALUE N"AB" GROUP-USAGE NATIONAL.</c> lost its §2023:13.18.29 GROUP-USAGE clause to the VALUE list while
-/// the strict compile accepted it. The answer used to be written per word and per list — PROPERTY in two VALUE
-/// loops, DEFAULT in INITIALIZE, five phrase words in DELETE FILE — and left to ALL(*) lookahead luck for the
-/// rest. It is now ONE predicate, <c>{!keywordContinuesHere()}?</c> at the body of every loop that can take a name and end
-/// at a keyword (kb/Work PB6811 moved it off the alternatives of <c>cobolWord</c>), whose follow set is computed from the ATN
+/// the strict compile accepted it. The answer is not written per word and per list (PROPERTY in two VALUE
+/// loops, DEFAULT in INITIALIZE, five phrase words in DELETE FILE) and is not left to ALL(*) lookahead luck. It is
+/// ONE predicate, <c>{!keywordContinuesHere()}?</c> at the body of every loop that can take a name and end
+/// at a keyword (not on the alternatives of <c>cobolWord</c>), whose follow set is computed from the ATN
 /// (CobolParserCoreBase).</para>
 /// <para>These tests are DERIVED: the words from <c>reserved-words.json</c>, the clause-initial tokens from the
 /// parser's own ATN, the predicate's presence from the generated grammar — so the next restored word, the next

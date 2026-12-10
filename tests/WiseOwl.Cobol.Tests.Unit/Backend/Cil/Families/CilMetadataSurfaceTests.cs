@@ -67,7 +67,7 @@ public sealed class CilMetadataSurfaceTests
         });
     }
 
-    /// <summary>The explicit implementation of <c>ICobolProgram.get_IsCobol85</c> (kb/Work PB6019: a program compiled under
+    /// <summary>The explicit implementation of <c>ICobolProgram.get_IsCobol85</c> (a program compiled under
     /// an edition before 2002 says so at the activation boundary) is a MethodImpl row the C# back end writes below COBOL 2002
     /// and not from it; srm and cecil write the same rows, at 85 and at 2002, as the C# back end's image shows them.</summary>
     [Theory]

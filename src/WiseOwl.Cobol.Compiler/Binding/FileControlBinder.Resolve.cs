@@ -12,8 +12,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The post-build half of the file binder (ISO §2023:12.4.5 FILE-CONTROL clauses, §2023:13.18.34 LINAGE; DESIGN-architecture-review §8.3 (1);
-/// kb/Work PB2296 M7): <see cref="ResolveFiles"/>, the <c>FilesResolved</c> pass's body, resolves each file's FILE STATUS, RECORD
+/// The post-build half of the file binder (ISO §2023:12.4.5 FILE-CONTROL clauses, §2023:13.18.34 LINAGE; DESIGN-architecture-review §8.3 (1)): <see cref="ResolveFiles"/>, the <c>FilesResolved</c> pass's body, resolves each file's FILE STATUS, RECORD
 /// KEY, ALTERNATE KEY, RELATIVE KEY, ASSIGN USING and LINAGE operands to data items once the data division is built, and applies
 /// each clause's own syntax rules over the resolved item. The SELECT entry and the FD / SD binding are the other partials.
 /// </summary>
@@ -31,7 +30,8 @@ public sealed partial class FileControlBinder
             if (file.FileStatusOperand is { } sn)
             {
                 file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _);
-                if (!ScreenClauseOperandOccurrence(file.FileStatusItem, file.FileStatusSubscripts, "FILE STATUS", sn, file.FileStatusAt))
+                if (!ScreenClauseOperandOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, file.FileStatusSubscripts,
+                        "FILE STATUS", sn, file.FileStatusAt))
                     file.FileStatusItem = null;
                 ScreenFileStatusItem(file);   // §2023:12.4.5.8.3 — the clause's own syntax rules over the resolved item
             }
@@ -44,11 +44,10 @@ public sealed partial class FileControlBinder
             // constraint on the referenced item, never a disambiguation: a name declared twice in the program is
             // refused unqualified (§2023:8.4.2.2.3 SR1; §1985:IV.4.3.8.1 SR3, whose qualification the RECORD KEY clause
             // allows: §1985:IX.2.7.3 SR1 "Data-name-1 may be qualified"), whether or not one of the two lies in this
-            // file's records. The resolver is the one every file clause operand takes (DataBinder.ResolveClauseOperand,
-            // kb/Work PB489, PB6473), so the file-name qualifier (§2023:8.4.2.2.2 Format 1's file-report-qualifier) works here
+            // file's records. The resolver is the one every file clause operand takes (DataBinder.ResolveClauseOperand), so the file-name qualifier (§2023:8.4.2.2.2 Format 1's file-report-qualifier) works here
             // too, an operand refused at capture stays silent, a report entry's name draws the one
-            // §2023:13.8.6.2.3 refusal (kb/Work PB3768; at COBOL-85 a sum counter is the key's own operand, §1985:XIII.3.9.3
-            // SR10d, kb/Work PB5361), and a name nothing describes is left to SR2's own FileControlKeyRules row
+            // §2023:13.8.6.2.3 refusal (at COBOL-85 a sum counter is the key's own operand, §1985:XIII.3.9.3
+            // SR10d), and a name nothing describes is left to SR2's own FileControlKeyRules row
             // (clauseRuleReportsAbsence), which reports it outside this file's records.
             // An operand refused and reported is marked on its own carrier (`refused`), never collected by name: two key
             // operands may share a spelling and only one of them be refused, and the key screen's rows stay silent about that one
@@ -58,15 +57,16 @@ public sealed partial class FileControlBinder
             // §2023:12.4.5.6.4 GR2), resolved by the same resolution; whether the item lies in the file's records is
             // SR2's question, which FileControlKeyRules asks of the resolved item. A key any of whose
             // operands references nothing describable has no value to build, and that operand's SR2 row reports it.
-            RecordKey? KeyOf(WrittenDataName key, IReadOnlyList<int> subscripts, RecordKeySource? source, string face,
-                             Editions.DiagnosticCursor at, Action<DataItem?, bool> dataName1)
+            RecordKey? KeyOf(WrittenDataName key, IReadOnlyList<int> subscripts, RecordKeySource? source, SubscriptedClauseOperand row,
+                             string face, Editions.DiagnosticCursor at, Action<DataItem?, bool> dataName1)
             {
                 if (source is null)
                 {
                     var item = _host.ResolveClauseOperand(key, face, at, out bool refused, clauseRuleReportsAbsence: true);
-                    // COBOL-2002's key names the occurrence its integer-literal subscripts select (§2002:5.1.3), judged once the
-                    // item is known (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2); a refusal makes it no key, with no cascade.
-                    if (!ScreenClauseOperandOccurrence(item, subscripts, face, key, at))
+                    // Where the row admits it (COBOL-2002), the key names the occurrence its integer-literal subscripts select
+                    // (§2002:5.1.3), judged once the item is known (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2); a refusal
+                    // makes it no key, with no cascade.
+                    if (!ScreenClauseOperandOccurrence(item, row, subscripts, face, key, at))
                     {
                         refused = true;
                         item = null;
@@ -78,7 +78,7 @@ public sealed partial class FileControlBinder
                 {
                     op.Item = _host.ResolveClauseOperand(op.Operand, $"{face} SOURCE", op.At, out bool refused,
                         clauseRuleReportsAbsence: true);
-                    if (!ScreenClauseOperandOccurrence(op.Item, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
+                    if (!ScreenClauseOperandOccurrence(op.Item, row, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
                     {
                         refused = true;
                         op.Item = null;
@@ -90,12 +90,14 @@ public sealed partial class FileControlBinder
                         [.. source.Operands.Select(o => o.Subscripts)]) : null;
             }
             if (file.RecordKeyOperand is { } rk)
-                file.PrimeKey = KeyOf(rk, file.RecordKeySubscripts, file.RecordKeySource, "RECORD KEY", file.RecordKeyAt,
+                file.PrimeKey = KeyOf(rk, file.RecordKeySubscripts, file.RecordKeySource, SubscriptedClauseOperand.RecordKey, "RECORD KEY",
+                    file.RecordKeyAt,
                     (_, refused) => file.RecordKeyRefused = refused);
             foreach (var clause in file.AlternateKeyNames)
             {
                 clause.SuppressWhen = ReadSuppressWhen(clause);
-                if (KeyOf(clause.Operand, clause.Subscripts, clause.Source, "ALTERNATE RECORD KEY", clause.At,
+                if (KeyOf(clause.Operand, clause.Subscripts, clause.Source, SubscriptedClauseOperand.AlternateRecordKey,
+                        "ALTERNATE RECORD KEY", clause.At,
                         (item, refused) => (clause.Item, clause.Refused) = (item, refused)) is { } alt)
                     file.AlternateKeys.Add((alt, clause.Duplicates, KeySuppressionOf(alt, clause.SuppressWhen), clause));
             }
@@ -103,7 +105,8 @@ public sealed partial class FileControlBinder
             if (file.RelativeKeyOperand is { } rl)
             {
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
-                if (!ScreenClauseOperandOccurrence(file.RelativeKeyItem, file.RelativeKeySubscripts, "RELATIVE KEY", rl, file.RelativeKeyAt))
+                if (!ScreenClauseOperandOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, file.RelativeKeySubscripts,
+                        "RELATIVE KEY", rl, file.RelativeKeyAt))
                     file.RelativeKeyItem = null;
                 // A written operand left with no item was reported by its resolution; FileControlKeyScreen.Screen
                 // below marks the clause refused too when one of its own syntax rules refuses the resolved item.
@@ -116,22 +119,29 @@ public sealed partial class FileControlBinder
             }
             ResolveAssignUsing(file);   // §2023:12.4.5.3 GR3 b + §2023:12.4.5.2 SR7
             // ⛔ THE FILE CONTROL ENTRY'S OWN SYNTAX RULES, screened HERE — at the ENTRY, for EVERY declared file,
-            // whatever the procedure division does with it. They used to run from KeyedIoBinder on the first keyed
-            // VERB that named the file, so a program that only OPENed and CLOSEd a file whose keys break them
-            // compiled clean. One table, one screen: FileControlKeyRules.
+            // whatever the procedure division does with it. They are not left to KeyedIoBinder on the first keyed
+            // VERB that names the file, which would let a program that only OPENs and CLOSEs a file whose keys break them
+            // compile clean. One table, one screen: FileControlKeyRules.
             FileControlKeyScreen.Screen(file, Edition);
             // ⛔ The RECORD clause's own size syntax rules (ISO §2023:13.18.43.3 SR3/SR4/SR5/SR9), screened HERE for
             // the same reason and by the same shape: they are rules of the file description ENTRY, and SR3/SR4
             // compare the clause's integers against §2023:13.18.43.4 GR8's byte counts of the record descriptions,
-            // which are settled only once the forest is bound. Until kb/Work PB721 nothing checked them at all
-            // and `RECORD IS VARYING IN SIZE FROM 20 TO 5` compiled clean at every edition.
+            // which are settled only once the forest is bound. Without this screen nothing checks them at all,
+            // and `RECORD IS VARYING IN SIZE FROM 20 TO 5` compiles clean at every edition.
             // RECORD VARYING … DEPENDING ON data-name-1 — the length register WRITE/REWRITE/RELEASE read and
             // READ/RETURN set (§2023:13.18.43.4) — is resolved FIRST, because SR6 (an elementary unsigned integer in the
             // working-storage, local-storage or linkage section) is one of the screen's rows.
             if (file.Varying?.DependingOperand is { } vn)
             {
                 file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _);
-                if (file.VaryingDependingItem is { } depending && !ScreenRecordDependingOccurs(file, depending, vn.Name))
+                // A written subscript selects the occurrence (SubscriptedClauseOperand.RecordDependingOn, kb/Work PB6993); a table
+                // element written without one is SR5's unsubscripted reference.
+                var subscripts = file.Varying.DependingSubscripts;
+                if (file.VaryingDependingItem is { } depending
+                    && !(subscripts.Count > 0
+                        ? ScreenClauseOperandOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, subscripts,
+                            "RECORD DEPENDING ON", vn, file.Varying.DependingAt)
+                        : ScreenRecordDependingOccurs(file, depending, vn.Name)))
                     file.VaryingDependingItem = null;
             }
             RecordClauseRules.Screen(file, Edition);
@@ -143,16 +153,17 @@ public sealed partial class FileControlBinder
         ResolveApplyCommit();   // §2023:12.4.6.3.3 — its identifiers, and SR9's FILE STATUS / LINAGE / RECORD items resolved above
     }
 
-    /// <summary>⛔ THE WRITTEN SUBSCRIPTS OF A RESOLVED FILE-CLAUSE OPERAND, SCREENED: COBOL-2002's data-name-n
-    /// is a user-defined word "including qualification and subscription if needed" (§2002:5.1.3), so the operand names the
-    /// occurrence its literal subscripts select, and the rules of §2002:8.4.1.2.2 SR2/SR3/SR5 and §2002:8.4.1.2.3 GR2 are asked of
-    /// it once, by <see cref="DataBinder.ScreenOperandOccurrence"/>. A refusal makes the clause resolve to no item
-    /// (<paramref name="clear"/>), so the rules judging the item stay silent and the refusal is the one verdict. Only an
-    /// edition that admits the subscript asks (the others refused it at capture and reach the item as before).</summary>
-    private bool ScreenClauseOperandOccurrence(DataItem? item, IReadOnlyList<int> subscripts, string face, WrittenDataName operand,
-        Editions.DiagnosticCursor at)
+    /// <summary>⛔ THE WRITTEN SUBSCRIPTS OF A RESOLVED FILE-CLAUSE OPERAND, SCREENED: a data-name-n is a user-defined word
+    /// "including qualification and subscripting if needed" (§2023:5.2.4), so where the operand's <paramref name="row"/> admits a
+    /// subscript the operand names the occurrence its literal subscripts select, and the subscript rules of the edition
+    /// (§2023:8.4.2.3.3 SR2/SR3/SR5, §2023:8.4.2.3.4 GR2) are asked of it once, by <see cref="DataBinder.ScreenOperandOccurrence"/>.
+    /// A refusal makes the clause resolve to no item, so the rules judging the item stay silent and the refusal is the one
+    /// verdict. Only an edition whose row admits the subscript asks (the others refused it at capture and reach the item as
+    /// before).</summary>
+    private bool ScreenClauseOperandOccurrence(DataItem? item, SubscriptedClauseOperand row, IReadOnlyList<int> subscripts, string face,
+        WrittenDataName operand, Editions.DiagnosticCursor at)
     {
-        if (item is null || !Edition.SubscriptedClauseOperands) return true;
+        if (item is null || !row.AdmitsAt(Edition.Edition)) return true;
         using var _ = Edition.At(at);
         return DataBinder.ScreenOperandOccurrence(item, subscripts, face, operand.Written + WrittenSubscripts(subscripts),
             Edition);
@@ -163,7 +174,7 @@ public sealed partial class FileControlBinder
     /// shall be subscripted except when such reference appears" in seven contexts, none of them this clause — makes an item subject
     /// to an OCCURS clause un-nameable here; COBOL-85 says it as §1985:IV.4.3.8.2.3 SR4. The clause is the sequential one for
     /// the indexed, relative and sort-merge files alike (§1985:IX.3.2.4 GR5, §1985:VIII.3.2.4 GR5, §1985:XI.3.2.4 GR2), so the
-    /// one screen here serves every FD and SD. It used to compile and the length register was then ignored at run time. A refusal
+    /// one screen here serves every FD and SD. Without it the source would compile and the length register would be ignored at run time. A refusal
     /// makes the clause resolve to no item, so SR6's rows stay silent and the refusal is the one verdict.</summary>
     private bool ScreenRecordDependingOccurs(FileModel file, DataItem item, string name)
     {
@@ -217,7 +228,7 @@ public sealed partial class FileControlBinder
         // §2002:12.3.4.7.2 prints no such rule (SR1 "may be qualified", SR2 the two-character item): a COBOL-2002 FILE STATUS names the
         // occurrence its subscripts select, judged by DataBinder.ScreenOperandOccurrence.
         string? fault =
-            RecordLayout.IsSubjectToOccurs(item) && !Edition.SubscriptedClauseOperands
+            RecordLayout.IsSubjectToOccurs(item) && !SubscriptedClauseOperand.FileStatus.AdmitsAt(Edition.Edition)
                 ? Edition.Edition.Cite(
                     "is subject to an OCCURS clause, so naming it is a table element reference, which must be subscripted, and "
                       + $"data-name-1 is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})",
@@ -261,11 +272,11 @@ public sealed partial class FileControlBinder
 
     /// <summary>Read an ALTERNATE RECORD KEY clause's SUPPRESS WHEN literal-1 (ISO §2023:12.4.5.6.2) — null when the
     /// clause has none, or when the operand is no literal at all (reported here, once).
-    /// <para>⛔ ONE READING, THROUGH THE ONE LITERAL-POSITION CHOKEPOINT. The phrase used to be
+    /// <para>⛔ ONE READING, THROUGH THE ONE LITERAL-POSITION CHOKEPOINT. The phrase is NOT
     /// read as <c>CobolLiteral.Decode(literal.GetText())</c>, which returns a figurative constant or an ALL literal
-    /// UNCHANGED as its source spelling: <c>SUPPRESS WHEN SPACES</c> suppressed the six-letter word "SPACES" and
-    /// indexed every blank key, and a constant-name or symbolic-character — both legal literal-1 spellings
-    /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1 with §2023:8.3.3.6.2 Format 7) — did not parse at all. <see cref="DataBinder.RawValueOperandText"/>
+    /// UNCHANGED as its source spelling: <c>SUPPRESS WHEN SPACES</c> would suppress the six-letter word "SPACES" and
+    /// index every blank key, and a constant-name or symbolic-character — both legal literal-1 spellings
+    /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1 with §2023:8.3.3.6.2 Format 7) — would not parse at all. <see cref="DataBinder.RawValueOperandText"/>
     /// is the VALUE clause's and the EDITING phrase's own reader: it screens the literal position, substitutes a
     /// constant-name's and a symbolic-character's literal, and folds a concatenation expression (§2023:8.8.3.3 GR3), so
     /// what reaches <see cref="FigurativeConstants.Classify"/> here is always ONE literal's raw text.</para>
@@ -330,9 +341,9 @@ public sealed partial class FileControlBinder
     /// (ISO §2023:13.18.34.3) — the FD-clause twin of <see cref="ResolveFileCollating"/>, run post-build because an
     /// operand's OCCURS ancestry is unknown until the data forest is indexed.
     /// <para>SR1, <i>"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS
-    /// clauses"</i>, is screened here. It had NO site at all: <c>LINAGE IS T-LINES LINES</c> over a table element
-    /// compiled clean and died at OPEN OUTPUT with a runtime "not resolvable to storage" throw, which is a
-    /// process kill where the standard requires a compile-time rejection (kb/Work PB489/PB524, measured). The
+    /// clauses"</i>, is screened here. Without it, <c>LINAGE IS T-LINES LINES</c> over a table element
+    /// would compile clean and die at OPEN OUTPUT with a runtime "not resolvable to storage" throw, a
+    /// process kill where the standard requires a compile-time rejection. The
     /// WRITTEN subscript form — <c>LINAGE IS T-LINES (2) LINES</c> — is refused earlier, at the capture, because
     /// §2023:13.18.34.2 prints data-name-1 and a subscript is not part of a qualified-data-name.</para>
     /// <para>SR2, <i>"Data-name-1, data-name-2, data-name-3, and data-name-4 shall reference elementary unsigned
@@ -418,11 +429,15 @@ public sealed partial class FileControlBinder
         if (file.AssignUsingOperand is not { } operand) return;
         string dynName = operand.Name;
         // The one clause-operand resolution: an operand refused at capture, a report entry's name
-        // (§2023:13.8.6.2.3, kb/Work PB3768) and §2023:8.4.2.2.3 SR1's ambiguity are each reported once there; a name nothing
+        // (§2023:13.8.6.2.3) and §2023:8.4.2.2.3 SR1's ambiguity are each reported once there; a name nothing
         // describes is left to SR7's own verdict below, which speaks for it in the clause's words.
         var item = _host.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
             clauseRuleReportsAbsence: true);
         if (refused) return;
+        // SR5's table element reference: the occurrence the written subscripts select, or a refusal (kb/Work PB6993).
+        if (!ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.AssignUsing, file.AssignUsingSubscripts, "ASSIGN USING",
+                operand, file.AssignUsingAt))
+            return;
         using var _ = Edition.At(file.AssignUsingAt);
         if (item is null || !ItemCategory.IsAlphanumeric(item, Edition.Edition))
         {

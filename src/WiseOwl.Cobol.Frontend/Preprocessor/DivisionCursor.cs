@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// "specifies the text to be replaced"). What it does not know it says so, and the converter CARRIES the comment-entry candidate it cannot
 /// place (<see cref="CommentEntryCarrier"/>) for <see cref="CommentEntryResolver"/> to decide on the text every
 /// stage has finished with, read by a cursor that is given the group's word map (<paramref name="words"/>) and so reads
-/// the words as the lexer will (docs/CONFORMANCE.md D-CE2; kb/Work PB4281).</para>
+/// the words as the lexer will (docs/CONFORMANCE.md D-CE2).</para>
 /// </summary>
 internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool directiveLines, CobolWordsMap? words = null)
 {
@@ -71,8 +71,8 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
     /// no condition selects included, when there is no <c>&gt;&gt;ELSE</c> or <c>&gt;&gt;WHEN OTHER</c> — ends in the same
     /// division; otherwise which division the text stands in depends on a condition only the conditional-compilation
     /// stage evaluates, and the reader says NOT KNOWN: a comment-entry paragraph after such a group is a candidate the
-    /// converter carries and <see cref="CommentEntryResolver"/> decides on the compiled text (docs/CONFORMANCE.md D-CE2;
-    /// kb/Work PB4241, PB4281).</summary>
+    /// converter carries and <see cref="CommentEntryResolver"/> decides on the compiled text (docs/CONFORMANCE.md
+    /// D-CE2).</summary>
     private sealed class ConditionalGroup(bool? entry, bool branchOpen)
     {
         /// <summary>The division the group began in — where every branch starts.</summary>
@@ -157,7 +157,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
     /// whose value only the conditional-compilation stage knows (§2023:7.3.11.4 GR1) — leaves it knowing no division from here on,
     /// as a REPLACE statement that names one does. A directive that names none changes nothing this cursor reads, so the
     /// division stays known: <c>&gt;&gt;COBOL-WORDS EQUATE "DISPLAY" WITH "SHOW"</c> does not make a procedure division's
-    /// REMARKS paragraph a candidate (kb/Work PB4281, review finding R1-1). The converters meet the directive line in the
+    /// REMARKS paragraph a candidate. The converters meet the directive line in the
     /// text they read; the merged driver, whose blocks end at a directive line, tells the cursor itself.</summary>
     public void NoteCobolWordsDirective(string operand)
     {

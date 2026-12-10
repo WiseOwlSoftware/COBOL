@@ -172,7 +172,7 @@ internal static class ListingBuilder
 
     /// <summary>⛔ THE ONE SPELLING OF A VERSION IN THE LISTING: <paramref name="assembly"/>'s informational version, else its
     /// assembly version. The page heading's compiler and the options section's compiler and runtime rows all read it, so the rows
-    /// of one listing spell their versions alike (kb/Work PB5925 review R1-2).</summary>
+    /// of one listing spell their versions alike.</summary>
     internal static string VersionOf(Assembly assembly) =>
         assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
         ?? assembly.GetName().Version?.ToString()

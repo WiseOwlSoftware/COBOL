@@ -8,14 +8,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN EXTERNALIZED NAME IS FORMED AND MAPPED BY ONE FUNCTION, <see cref="ExternalizedNames"/> (kb/Work PB1539,
-/// DOC-A.1-68). The defect this pins was two copies of one rule disagreeing: the AS literal was registered as
+/// ⛔ AN EXTERNALIZED NAME IS FORMED AND MAPPED BY ONE FUNCTION, <see cref="ExternalizedNames"/>
+/// (DOC-A.1-68). The defect this pins was two copies of one rule disagreeing: the AS literal was registered as
 /// written while every CALL / CANCEL / program-address target was <c>Trim()</c>'d — in the emitted C# AND again in
 /// <c>ProgramTable</c> — so <c>PROGRAM-ID. S AS "trail  "</c> could not be reached even by <c>CALL "trail  "</c>;
 /// and the mapping (case ignored) was written three times (<c>ProgramTable.NameEquals</c>,
 /// <c>BinderDriver.NameEq</c>, the pointer <c>SameTarget</c>s). So: (1) the rule itself is pinned by value, and (2)
 /// no private name-equality helper and no emitted <c>.Trim()</c> of a program-name expression may reappear in the
-/// files that used to carry the copies.
+/// files that call it.
 /// </summary>
 public sealed class ExternalizedNameFormationDriftTests
 {
@@ -90,7 +90,7 @@ public sealed class ExternalizedNameFormationDriftTests
     private static readonly Regex DataItemNameRead = new(@"\b(DynamicName|NamePlace|MethodSource)!|\bdynamic!", RegexOptions.Compiled);
 
     /// <summary>⛔ A NAME HELD IN A DATA ITEM IS WRITTEN IN THE COMPILED PROGRAM'S EDITION SPELLING BEFORE THE RUN TIME
-    /// LOOKS IT UP (kb/Work PB2991, the twin of PB2840's literal arm). The run time maps every name by the 2023 Annex C
+    /// LOOKS IT UP (the twin of the literal arm). The run time maps every name by the 2023 Annex C
     /// table and holds no edition, so below 2023 <c>CALL WS-NAME</c> holding final sigma met no <c>PROGRAM-ID. Z</c> +
     /// sigma although the literal of the same characters did. The one funnel is <c>RuntimeApi.ExternalizedNameInEdition</c>:
     /// every emitter line that reads one of those nodes' name must sit within two lines of it, so a NEW dynamic-name

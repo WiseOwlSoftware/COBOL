@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ WHAT DISPLAY WRITES FOR A NUMERIC FUNCTION'S RETURNED VALUE under <c>--numeric-display decimal</c> (kb/Work PB3514;
-/// ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
+/// ⛔ WHAT DISPLAY WRITES FOR A NUMERIC FUNCTION'S RETURNED VALUE under <c>--numeric-display decimal</c>
+/// (ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
 /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
 /// by the implementor"; §2023:14.9.11.4 GR1; docs/CONFORMANCE.md DOC-A.1-92). A function's temporary is a data item, DISPLAY shows a
 /// data item by its description (<c>CobolNum.DisplayDecimal</c>, DOC-A.1-56), and the standard leaves the description to
@@ -21,8 +21,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 ///         and seven digits;</item>
 ///   <item>for every other exact function, an item its VALUE describes (<c>CobolNum.DeviceFunctionText</c>).</item>
 /// </list>
-/// <para>The same temporary is what FUNCTION LENGTH and FUNCTION BYTE-LENGTH measure (<see cref="Field"/>, <c>FunctionValueField.ByteLength</c>,
-/// kb/Work PB3951): the item is described once and asked two questions, what it shows and how long it is.</para>
+/// <para>The same temporary is what FUNCTION LENGTH and FUNCTION BYTE-LENGTH measure (<see cref="Field"/>, <c>FunctionValueField.ByteLength</c>):
+/// the item is described once and asked two questions, what it shows and how long it is.</para>
 /// A binary64 result keeps the image a floating-point item has, and a call the binder FOLDED into a literal shows as that
 /// literal when GnuCOBOL folds the same call (<see cref="FunctionDeviceForm.Literal"/>: LENGTH, BYTE-LENGTH) and as the value
 /// of the call it replaced otherwise (the ALGEBRAIC family).
@@ -48,7 +48,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     };
 
     /// <summary>⛔ IS THIS OPERAND A NUMERIC OR INTEGER FUNCTION'S RETURNED VALUE, whose temporary <see cref="Field"/> describes?
-    /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>, kb/Work PB4764: GnuCOBOL's 4-byte
+    /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>: GnuCOBOL's 4-byte
     /// binary LENGTH temporary, which the value describes), or the literal the binder FOLDED a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The ONE predicate the LENGTH and
     /// BYTE-LENGTH fold asks (<c>IntrinsicBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
     /// the runtime is the operand the renderer measures.</summary>
@@ -89,14 +89,14 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>The text of a value whose temporary the value alone describes.</summary>
     /// <remarks>INTAKE(EXACT) - the value is read as the renderer carries it, a scaled integer, an SDIDI or the exact wide form
-    /// (kb/Work PB3953: a call's value is rendered with keepWide, and this is where that value SETTLES, into its every digit),
+    /// (a call's value is rendered with keepWide, and this is where that value SETTLES, into its every digit),
     /// never lifted or rounded.</remarks>
     private string ValueText(NumX x)
     {
         if (x.Real) return RuntimeApi.FloatDisplay(x.Expr);
         if (x.Dec) return RuntimeApi.FunctionDeviceTextDec(x.Expr, Comma);
         if (x.Wide) return RuntimeApi.FunctionDeviceTextWide(x.Expr, x.Scale, Comma);
-        // A run-time-scaled exact value (kb/Work PB4575: INTEGER (P + 2.0E0)) settles into the temporary that keeps every digit.
+        // A run-time-scaled exact value (INTEGER (P + 2.0E0)) settles into the temporary that keeps every digit.
         if (x.Exact) return RuntimeApi.FunctionFieldText(RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode), Comma);
         if (x.U) return RuntimeApi.FunctionDeviceTextDec(num.DecOperand(x), Comma);
         return RuntimeApi.FunctionDeviceTextScaled(x.Expr, x.Scale, Comma);
@@ -128,7 +128,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <summary>A binary64 value's temporary. An engine-produced approximation (a nested function's value) orders by the shortest
     /// image that names it, as the operand lift <c>DecFromApproximation</c> reads it; a binary64 the program computed (F + 0, which is no
     /// approximation) orders by its EXACT value, as <c>DecFromBinary64</c> lifts it - the one order MAX, MIN and an odd MEDIAN take on
-    /// COMPUTE, so DISPLAY selects the same argument (kb/Work PB4859 review R2-1).</summary>
+    /// COMPUTE, so DISPLAY selects the same argument.</summary>
     private string FloatField(NumX x) =>
         x.Approximate ? RuntimeApi.FunctionFieldOfFloat(x.Expr) : RuntimeApi.FunctionFieldOfBinary64(x.Expr, num.IntermediateMode);
 
@@ -151,7 +151,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value
     /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Of"/>) and LENGTH measures
-    /// (<c>RuntimeApi.FunctionFieldLength</c>, kb/Work PB3951).</summary>
+    /// (<c>RuntimeApi.FunctionFieldLength</c>).</summary>
     /// <remarks>INTAKE(EXACT) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
     public string Field(BoundOperand a)
     {
@@ -159,7 +159,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         {
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } nested }:
                 return CallField(nested);
-            // ⛔ A PARENTHESIZED ITEM OR LITERAL IS DESCRIBED AS THE ITEM OR LITERAL (kb/Work PB4635 review R2-2). The binder makes (I2) a
+            // ⛔ A PARENTHESIZED ITEM OR LITERAL IS DESCRIBED AS THE ITEM OR LITERAL. The binder makes (I2) a
             // computed operand (an arithmetic expression, §2023:8.8.1.1, whose position rules refuse it where a data item is required), but
             // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), CLAUDE.md rule 1 gives it to GnuCOBOL
             // 3.2.0 (DOC-A.1-92), and its parser makes `(I2)` the identifier I2: ABS((I3)) shows +03 as ABS(I3) does, not the 9-digit
@@ -194,11 +194,11 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                     : RuntimeApi.FunctionFieldOfItem(num.DecOperand(read), place.Item.ProfileName, ItemLength.Positions(place.Item), place.Item.ByteWidth);
             default:
                 // An arithmetic expression (GnuCOBOL evaluates it into a temporary), a register, an index: described by its value, and
-                // an expression past the Int128 carrier holds every digit (kb/Work PB3953: GnuCOBOL's temporary is arbitrary-precision).
-                // So does one in which a wide value met an SDIDI operand (NumX.Exact, kb/Work PB4575), whose scale is the run time's.
+                // an expression past the Int128 carrier holds every digit (GnuCOBOL's temporary is arbitrary-precision).
+                // So does one in which a wide value met an SDIDI operand (NumX.Exact), whose scale is the run time's.
                 NumX value = num.AsNum(a, ReceiverContext.None, keepWide: true);
                 // A binary64 expression (F + 0, NumX.Real) is a binary64 temporary, as ValueField describes a nested function's, so a
-                // MEDIAN's mean reads the same middle kind on DISPLAY as on COMPUTE (kb/Work PB4859 review R1-1).
+                // MEDIAN's mean reads the same middle kind on DISPLAY as on COMPUTE.
                 return value.Real ? FloatField(value)
                     : value.Wide ? RuntimeApi.FunctionFieldOfWide(value.Expr, value.Scale)
                     : value.Exact ? RuntimeApi.FunctionFieldOfExact(value.Expr, num.IntermediateMode)

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <item>Rule 5 — ALL REFERENCES OF identifier-1: the section runs "for every statement that explicitly references identifier-1".
 /// Rule 6 — identifier-1 alone: it runs after a statement that "explicitly references and causes the content of the data item
 /// … to be changed" (<see cref="BoundStores.DirectStoreOf"/> finds the store the statement writes; a store the statement's own ON SIZE ERROR
-/// path skipped changes nothing, so its fire is <see cref="DebugFire.WhenStored"/> and the emitter lands it only on the path that stored, kb/Work PB5296).
+/// path skipped changes nothing, so its fire is <see cref="DebugFire.WhenStored"/> and the emitter lands it only on the path that stored).
 /// A condition-name's conditional variable that SET condition-name TO TRUE stores into is no explicit reference (<see cref="IBoundImplicitOperands"/>).</item>
 /// <item>Rule 5 a / 6 a — WRITE and REWRITE: immediately before the I-O and after the implicit move of FROM
 /// (<see cref="DebugWhen.BeforeIo"/>), for either kind of target and whether or not the item changes.</item>
@@ -60,7 +60,7 @@ internal static class DebugTriggerPlanner
             case BoundActivationSite site: foreach (var l in Leaves(site.Inner)) yield return l; break;
             case BoundReceiverBrackets brackets:
                 // A bracket's steps evaluate an operand of the statement at its receiver's store, as a hoisted step does before it
-                // (a receiver's identification, kb/Work PB5386): leaves of the statement, in the order the hoist would have them.
+                // (a receiver's identification): leaves of the statement, in the order the hoist would have them.
                 foreach (var step in brackets.AllSteps()) foreach (var l in Leaves(step)) yield return l;
                 foreach (var l in Leaves(brackets.Inner)) yield return l;
                 break;
@@ -237,7 +237,7 @@ internal static class DebugTriggerPlanner
     /// PAGE-COUNTER's receiving place carries the report's counter item.</summary>
     private static Hit? Find(Reach reach, BoundDebugTarget target)
     {
-        // A reference is to the data-name it is written with, under any decoration (Place.NamedItem, kb/Work PB5801 review R1-1):
+        // A reference is to the data-name it is written with, under any decoration (Place.NamedItem):
         // a level-66 alias target is referenced by its own name, and the item it renames is not referenced by the alias's.
         if (target.Item is { } item && reach.Places.FirstOrDefault(p => ReferenceEquals(p.NamedItem, item)) is { } place) return new Hit(place);
         return reach.Registers.Any(target.NamesRegister) ? new Hit(null) : null;

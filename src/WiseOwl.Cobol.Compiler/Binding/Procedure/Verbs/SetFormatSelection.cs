@@ -80,7 +80,7 @@ internal enum SetFormat
     /// <summary>Format 16 — dynamic-length-elementary-data-item.</summary>
     F16,
     /// <summary>Format 17 — message-tag. The DATA half of the Annex A.3 item-4 asynchronous messaging facility,
-    /// which this implementation provides (kb/Work PB4740, PB4744; docs/CONFORMANCE.md §2 row 4).</summary>
+    /// which this implementation provides (docs/CONFORMANCE.md §2 row 4).</summary>
     F17,
 }
 
@@ -98,13 +98,13 @@ internal enum SetDirections
     Any = To | UpDown,
 }
 
-/// <summary>⛔ THE ONE PLACE A SET STATEMENT'S GENERAL FORMAT IS CHOSEN (ISO §2023:14.9.39.2; kb/Work PB449 + PB456).
+/// <summary>⛔ THE ONE PLACE A SET STATEMENT'S GENERAL FORMAT IS CHOSEN (ISO §2023:14.9.39.2).
 /// <para>Several of §2023:14.9.39.2's seventeen printed formats share one token shape, so the format is a SEMANTIC
 /// question — and §2023:14.9.39.2 asks it of the whole receiving brace, every one of which is written
 /// <c>{ … } …</c> (one or more operands). Before this, each candidate format peeked at <c>receivers[0]</c> — and
 /// at the SENDER — on its own, so the SAME two operands gave a correct SR23 diagnostic in one order and a
-/// run-time crash in the other, and a statement no printed format admits fell through to Format 1/2 arithmetic
-/// (kb/Work PB449 §1). A scalar "the category of operand zero" was standing in for what the standard makes a
+/// run-time crash in the other, and a statement no printed format admits fell through to Format 1/2 arithmetic.
+/// A scalar "the category of operand zero" would stand in for what the standard makes a
 /// SET-valued question (feedback_model_the_rule_shape_not_one_case).</para>
 /// <para><b>The shape.</b> Classify every receiving operand ONCE (<see cref="KindOf"/>), then pick the single
 /// row of <see cref="Formats"/> whose printed receiving brace admits ALL of them. When no row does, pick the
@@ -282,7 +282,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         // binds as Format 1. Classified here, the receiving list selects Format 5 and the rule the program
         // actually broke is the one it draws: §2023:8.4.3.6.3 SR1, "EXCEPTION-OBJECT shall not be specified as a
         // receiving operand" (COBOL2196, reported by OoBindSetObjectRef — the SAME code the general receiving
-        // chokepoint draws, because it is the same rule; kb/Work PB922).
+        // chokepoint draws, because it is the same rule).
         // ⚠ Its three siblings never reach this classifier: NULL, SELF and SUPER are grammar TOKENS, which a SET
         // receiving list parses as a `nonReceivableIdentifier`, and SetBinder.BindSet refuses every
         // such receiver by its own rule (§2023:8.4.3.7.3 SR1 / §2023:8.4.3.8.3 SR2, the receiving chokepoint's form table)
@@ -314,7 +314,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         };
     }
 
-    /// <summary>What a SET SENDER is, as the sending braces distinguish operands (kb/Work PB1399 + PB1929). A data
+    /// <summary>What a SET SENDER is, as the sending braces distinguish operands. A data
     /// reference is classified like a receiver; a function-identifier or inline invocation by the data item it
     /// references — its returned temporary when it has one (a user function's RETURNING item, an invocation's
     /// result), and class INDEX for an index intrinsic (§2023:15.2 GR6), which has no item but is of class index just
@@ -373,7 +373,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// is admissible in NO Format-1 sending position — while each is named by exactly one other format's
     /// sending brace (<see cref="Row.SendsOnly"/>). Without this the sender reached the arithmetic screen and
     /// the user was told "'U' is not a numeric operand" (§2023:8.8.1.1) about a statement whose broken rule is
-    /// §2023:14.9.39.3 SR8 (kb/Work PB456; the two OO reds that dropped this cluster from train 40).</para>
+    /// §2023:14.9.39.3 SR8 (the two OO reds that dropped this cluster from train 40).</para>
     /// <para>⛔ ONLY over Format 1. Every other row's receiving brace is category-specific, so its own sender
     /// rule is already the one that speaks, and only a receiving list carrying real category evidence is
     /// narrowed: an all-unclassified list still reaches the binder that reports the undefined NAME (R30), never
@@ -398,7 +398,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     }
 
     /// <summary>⛔ THE RECEIVING OPERANDS OF A SET, AS THE PROGRAMMER WROTE THEM — the ONE place a SET
-    /// diagnostic spells its receiver list (kb/Work PB388, the sweep that finished the elision family).
+    /// diagnostic spells its receiver list (the sweep that finished the elision family).
     /// <para>Every receiving brace in §2023:14.9.39.2 is written <c>{ … } …</c>, so every SET diagnostic about a
     /// receiver is about a LIST, and nine call sites had each written their own
     /// <c>string.Join(' ', refs.Select(r =&gt; $"'{r.GetText()}'"))</c>. The duplication was not the harm: the
@@ -411,7 +411,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
 
     /// <summary>COBOL2112 — the residual arm §2023:14.9.39.2 needs and did not have: NO printed general format's
     /// receiving brace admits these operands, so the statement is refused rather than executed as Format 1/2
-    /// arithmetic (kb/Work PB449 — <c>SET WS-N UP BY 4</c> over <c>PIC 9(4)</c> ran, and answered 5).</summary>
+    /// arithmetic (<c>SET WS-N UP BY 4</c> over <c>PIC 9(4)</c> ran, and answered 5).</summary>
     /// <param name="amount">The sending/amount operand AS WRITTEN. ⛔ Never a U+2026 ellipsis: the diagnostic
     /// renderer transliterates it to ASCII, and the user then reads a statement nobody wrote.</param>
     public void ReportNoFormat(IReadOnlyList<Core.DataReferenceContext> receivers,

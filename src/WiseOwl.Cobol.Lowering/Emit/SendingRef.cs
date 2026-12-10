@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// cannot state, because such content is perfectly valid for the SENDER's own data description; it is the MOVE
 /// into a numeric receiver that asks a numeric question of it. That makes it the one rule here whose list is an
 /// opt-IN of a single context rather than an opt-OUT of several (<see cref="SendingRef.MoveToNumeric"/> /
-/// <see cref="SendingRefRules.AlphanumericChecked"/>, kb/Work PB844) — which is why every other reading below is
+/// <see cref="SendingRefRules.AlphanumericChecked"/>) — which is why every other reading below is
 /// written as an EXCLUSION list: a context added to this enum must default to CHECKED for the rules that raise
 /// everywhere, not silently inherit an exemption it was never granted.</para>
 /// </summary>

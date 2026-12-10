@@ -607,7 +607,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 selectors = w.OpenMembers();
             }
             if (decls.Any(d => d.EcEntries is not null)) Member(ec.EmitDispatchSelector(decls, w, asLocal));
-            if (decls.Any(d => d.Eo is not null)) ec.EmitObjDispatchSelector(decls, w, asLocal);   // F4 (EC-OO)
+            if (decls.Any(d => d.Eo is not null)) Member(ec.EmitObjDispatchSelector(decls, w, asLocal));   // F4 (EC-OO)
             if (hasIoChecked) Member(ec.EmitIoCheckEc(decls, w, asLocal));
             if (ctx.Element.UnitHasF3Perform) ec.EmitPerformInterceptor(w, asLocal);   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
             if (selectors is not null) members.AddRange(selectors.Close());

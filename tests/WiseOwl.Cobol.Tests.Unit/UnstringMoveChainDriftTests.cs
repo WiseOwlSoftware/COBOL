@@ -8,12 +8,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB979 — UNSTRING's stores ARE moves. ISO §2023:14.9.48.4 GR11c: the examined characters "shall be treated
+/// UNSTRING's stores ARE moves. ISO §2023:14.9.48.4 GR11c: the examined characters "shall be treated
 /// as an elementary national data item if identifier-1 is of category national, and otherwise as an elementary
 /// alphanumeric data item, and shall be moved into the current receiving area according to the rules for the MOVE
-/// statement"; GR11 d) says the same of the delimiting characters. The defect was a private per-category copy of
-/// the MOVE rules in <c>StringEmitter</c> plus a COMPILE-TIME examination size on the bound node — so ANY LENGTH,
-/// reference-modified and dynamic-length receivers were each wrong or refused. This pins the STRUCTURE, so the next
+/// statement"; GR11 d) says the same of the delimiting characters. A private per-category copy of
+/// the MOVE rules in <c>StringEmitter</c> plus a COMPILE-TIME examination size on the bound node would leave ANY LENGTH,
+/// reference-modified and dynamic-length receivers each wrong or refused. This pins the STRUCTURE, so the next
 /// receiver shape the MOVE statement learns is UNSTRING's automatically:
 /// <list type="bullet">
 /// <item>every receiver carries its stores as bound <see cref="BoundMove"/>s (built by <c>MoveBinder.BindMoveOf</c>),

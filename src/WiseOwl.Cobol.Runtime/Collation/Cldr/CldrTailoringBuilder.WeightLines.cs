@@ -20,7 +20,7 @@ public static partial class CldrTailoringBuilder
         public bool IsInserted { get; init; }
         /// <summary>True when the value just below this slot must stay free of any other slot: this is the primary slot
         /// of the digit zero, and <see cref="CollationTable.NumericLead"/> stands one below the zero's primary (set by the
-        /// builder before numbering, kb/Work PB4264).</summary>
+        /// builder before numbering).</summary>
         public bool ReservesValueBelow { get; set; }
         public LinkedListNode<Slot>? Node { get; set; }
         /// <summary>Assigned by <see cref="Line.Number"/> (this table's scale, before any reordering).</summary>
@@ -168,7 +168,7 @@ public static partial class CldrTailoringBuilder
     /// <summary>The distinct weights of each level of one base table's pool (and the implicit AAAA primaries), ascending
     /// with 0 included — the "roots" the lines are built on. They are a property of the BASE table, which every
     /// build of every locale shares, so they are computed once per table instead of by a scan of its 41,724 elements
-    /// on every build (kb/Work PB107: that scan was a third of a locale's build).</summary>
+    /// on every build (that scan is a third of a locale's build).</summary>
     private sealed record BaseRoots(int[] Primaries, int[] Secondaries, int[] Tertiaries, int[] Quaternaries);
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CollationTable, BaseRoots> s_baseRoots = new();

@@ -93,7 +93,7 @@ public static class CobolFloat
 
     /// <summary>The slow-path text of the scaled→binary conversions: the algebraic value <c>mantissa × 10^(−scale)</c>
     /// as <c>&lt;mantissa&gt;E&lt;−scale&gt;</c> in the invariant culture, written into <paramref name="buffer"/> (the
-    /// caller's <see cref="ScientificTextCapacity"/> stack buffer) so the parse allocates nothing (kb/Work PB2658: it
+    /// caller's <see cref="ScientificTextCapacity"/> stack buffer) so the parse allocates nothing (it
     /// replaced three intermediate strings per conversion; the witness is
     /// <c>tests/WiseOwl.Cobol.Benchmarks/Numeric/ScaledFloatBenchmarks.cs</c>). Only the 128-bit carriers reach it,
     /// which is what bounds the buffer.</summary>
@@ -117,7 +117,7 @@ public static class CobolFloat
     };
 
     /// <summary>⛔ THE ONE WAY GENERATED CODE MATERIALIZES A FLOAT FROM ITS INTERCHANGE BITS (ISO §2023:14.9.39.4 rules
-    /// 33–35 — the SET Format-15 canonical values; kb/Work PB961). An OPAQUE call, deliberately: a
+    /// 33–35 — the SET Format-15 canonical values). An OPAQUE call, deliberately: a
     /// <c>BitConverter.Int32BitsToSingle(&lt;constant&gt;)</c> written inline in the generated C# is a JIT
     /// constant, and RyuJIT carries a floating constant as a <c>double</c> — so an optimized build folded the
     /// binary32 signaling NaN <c>0x7F800001</c> through a binary32 → binary64 conversion and stored the QUIET
@@ -198,7 +198,7 @@ public static class CobolFloat
     }
 
     /// <summary>The checked store of a MOVE algebraic value that is a STANDARD-DECIMAL intermediate into a float
-    /// receiver (ISO §2023:14.9.25.4 GR6d.4a; kb/Work PB271).
+    /// receiver (ISO §2023:14.9.25.4 GR6d.4a).
     /// <para>⛔ THE TEST IS ON THE ALGEBRAIC VALUE, WHICH MEANS IT MUST HOLD THE <see cref="CobolDec"/> — after
     /// <see cref="CobolDec.ToDouble"/> the magnitude is gone. An SDIDI reaches ±9.999…E+6144, twenty decades past
     /// binary64 and 6100 past binary32, so <c>MOVE 1.0E+400 TO F</c> collapsed to ±Infinity at the conversion and
@@ -263,12 +263,12 @@ public static class CobolFloat
     /// same expansion over arbitrary precision (<see cref="CobolBig.TryLandBinary64"/>). No binary64 multiply is left anywhere in the landing.</para>
     /// <para>ROUNDING MODE PROHIBITED is never landed cut: an inexact value raises
     /// <see cref="CobolSizeError.ProhibitedInexact"/> from <c>RoundDiv</c>'s one rounding decision (§2023:14.7.4.3 GR7 —
-    /// the resultant identifier is unchanged; kb/Work PB3990), for the checked, unchecked and intermediate forms alike.
-    /// It is asked of the EXACT ratio (<c>CobolBig.TryLandBinary64</c>, kb/Work PB623), never of a binary64 product, which
+    /// the resultant identifier is unchanged), for the checked, unchecked and intermediate forms alike.
+    /// It is asked of the EXACT ratio (<c>CobolBig.TryLandBinary64</c>), never of a binary64 product, which
     /// cannot answer it: the double nearest 0.1 does NOT fit one fraction digit, yet <c>0.1 * 10.0</c> is exactly 1.0
     /// in binary64.</para></summary>
     /// <returns><c>true</c> with the landed value; <c>false</c> when <paramref name="v"/> is not finite or its
-    /// exact expansion does not fit the carrier — the caller then applies ITS landing form (kb/Work PB77: the
+    /// exact expansion does not fit the carrier — the caller then applies ITS landing form (the
     /// CHECKED landing saturates so the store's capacity check raises the size error; the UNCHECKED one keeps the
     /// LOW-ORDER digits, which have no sentinel to truncate).</returns>
     public static bool TryExactScaled(double v, int scale, CobolRounding mode, out Int128 landed)
@@ -313,14 +313,14 @@ public static class CobolFloat
     /// it silently — NO SIZE ERROR / EC-SIZE is raised for a NaN source).
     /// <para>⛔ A VALUE THE <see cref="Int128"/> CARRIER CANNOT HOLD — ±Infinity included — RAISES
     /// <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3 with no-phrase rule 4); it is NEVER a saturated
-    /// sentinel. The sentinel this landing used to hand the store (<c>Int128.MaxValue</c>, "so the
-    /// capacity check fires") works only for a receiver whose capacity is SMALLER than the carrier. A 16-byte
+    /// sentinel. A sentinel handed to the store (<c>Int128.MaxValue</c>, "so the
+    /// capacity check fires") would work only for a receiver whose capacity is SMALLER than the carrier. A 16-byte
     /// COMP-5 receiver's capacity IS the carrier (<c>CobolNum.InBinaryRange</c>: every <see cref="Int128"/> is in
-    /// range), so the sentinel passed as a legal value: <c>COMPUTE R = FUNCTION VARIANCE(A, 1) ON SIZE ERROR</c>
-    /// into <c>PIC S9(19) COMP-5</c> stored 2^127 - 1 and took NOT ON SIZE ERROR, where the same statement into a
-    /// <c>PIC S9(18)</c> took ON SIZE ERROR. A sentinel is an IN-BAND signal about a value that no longer exists;
+    /// range), so the sentinel would pass as a legal value: <c>COMPUTE R = FUNCTION VARIANCE(A, 1) ON SIZE ERROR</c>
+    /// into <c>PIC S9(19) COMP-5</c> would store 2^127 - 1 and take NOT ON SIZE ERROR, where the same statement into a
+    /// <c>PIC S9(18)</c> takes ON SIZE ERROR. A sentinel is an IN-BAND signal about a value that is gone;
     /// the raise is the out-of-band one, and it is the twin of the SDIDI carrier's
-    /// <c>CobolDec.ToUnscaledChecked</c>, which has always raised here. The statement's size-error
+    /// <c>CobolDec.ToUnscaledChecked</c>, which raises here too. The statement's size-error
     /// catch already maps it to the flag with the condition's name, and the receiver is left unchanged.</para>
     /// <para>The three float→fixed landings are the SDIDI lane's three, one for one: <see cref="ToScaledUnchecked"/>
     /// (a MOVE (§2023:14.6.8.2 GR4: "truncation on either end"), the no-phrase store (§2023:14.6.13.1.3 GR8, DOC-A.1-70),
@@ -345,11 +345,11 @@ public static class CobolFloat
     /// intermediate allows; checked because the implementor defines the intermediate's range to be checked,
     /// DOC-A.1-179) — the twin of the SDIDI lane's <c>CobolDec.ToUnscaledIntermediate</c>, which raises the same
     /// condition for the same fact. NaN → 0.
-    /// <para>⛔ NEVER A SATURATED SENTINEL. This landing used to clamp ±Infinity and every magnitude
+    /// <para>⛔ NEVER A SATURATED SENTINEL. This landing does not clamp ±Infinity or a magnitude
     /// beyond the carrier to <see cref="Int128.MaxValue"/>/<see cref="Int128.MinValue"/> "so a later range test reads
-    /// a huge value". A sentinel is an in-band signal about a value that no longer exists, and an intermediate that
-    /// COMPARES or SELECTS among values loses their order through it: 1E300 and 1E301 both landed as
-    /// <c>Int128.MaxValue</c>, equal. The SDIDI intermediate raised for the same pair, so the lane in force decided
+    /// a huge value". A sentinel is an in-band signal about a value that is gone, and an intermediate that
+    /// COMPARES or SELECTS among values loses their order through it: 1E300 and 1E301 would both land as
+    /// <c>Int128.MaxValue</c>, equal. The SDIDI intermediate raises for the same pair, so the lane in force decided
     /// the answer (the two-arm shape). A consumer that WANTS a membership answer for an out-of-range value (the date
     /// functions' "out of the standard numeric time form") states its own screen before it lands
     /// (<c>CobolDate.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
@@ -477,8 +477,8 @@ public static class CobolFloat
     /// §2023:14.7.5 case 2 — "if the divisor in a divide operation or in a DIVIDE statement is zero" (cite.py-verified),
     /// EC-SIZE-ZERO-DIVIDE by the no-phrase rule 2 — whatever the dividend holds (a zero of either sign is zero);
     /// then overflow, and the underflow of a nonzero dividend's quotient. Before it the floating arm rendered a bare
-    /// <c>/</c>: <c>COMPUTE FR = FL / FZ ON SIZE ERROR</c> took NOT ON SIZE ERROR and stored +Infinity (kb/Work
-    /// PB1147).</summary>
+    /// <c>/</c>: <c>COMPUTE FR = FL / FZ ON SIZE ERROR</c> took NOT ON SIZE ERROR and stored +Infinity.
+    ///</summary>
     [GeneratedCodeCallable]
     public static double DivChecked(double a, double b, SizeChecks taken)
     {

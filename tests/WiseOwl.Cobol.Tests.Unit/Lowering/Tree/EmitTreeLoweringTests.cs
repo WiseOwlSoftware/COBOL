@@ -49,7 +49,7 @@ public sealed class EmitTreeLoweringTests
         Assert.Equal("TREEPROBE", module.Declaration.Name);
         foreach (var unit in module.Units)
         {
-            // a unit that recorded nothing is the empty block (kb/Work PB6939: the module header is the declaration's Namespace and Imports, no unit's text)
+            // a unit that recorded nothing is the empty block (the module header is the declaration's Namespace and Imports, no unit's text)
             if (unit.Body is Block empty)
             {
                 Assert.Empty(empty.Statements);
@@ -129,7 +129,7 @@ public sealed class EmitTreeLoweringTests
                 .Concat([$"^(internal|public) (sealed|static) class {Regex.Escape(type.Name)}( : ICobolProgram)?$", "^\\{$"])
                 .Concat(type.Members.SelectMany(m => m.Comments.Where(c => c.Placement != CommentPlacement.EndOfLine).Select(c => "^// " + Regex.Escape(c.Text) + "$").Concat(m switch
                 {
-                    // a field may carry its initializer and its end-of-line comment (the record's data fields and profiles, kb/Work PB6939)
+                    // a field may carry its initializer and its end-of-line comment (the record's data fields and profiles)
                     FieldDecl f => [$"^(private|internal) (static )?(readonly )?\\S+ {Regex.Escape(f.Name)}( = .+)?;(   // .*)?$"],
                     ConstDecl c => [$"^private const \\S+ {Regex.Escape(c.Name)} = .+;$"],   // the dispatcher's __N (kb/Work PB6906)
                     MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(method.Body, selfType, module)).Append("^\\}$"),
@@ -155,7 +155,7 @@ public sealed class EmitTreeLoweringTests
     }
 
     /// <summary>A tree whose node types cannot be computed (an element of a non-array, a dereference of a non-by-ref, under an operator) and whose constant the dump has
-    /// no spelling for: <c>--emit-tree</c> writes the findings and says the dump refused, and throws nothing (finding R1-3).</summary>
+    /// no spelling for: <c>--emit-tree</c> writes the findings and says the dump refused, and throws nothing.</summary>
     [Fact]
     public void TheTreeFile_OfATreeWhoseTypesCannotBeComputed_WritesItsFindings()
     {

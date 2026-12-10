@@ -9,13 +9,13 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PARENTHESIZED ITEM AT A CHARACTER POSITION OF A STRING FUNCTION RUNS UNDER <c>--permissive</c> AS THE ITEM DOES (kb/Work PB4635,
-/// review R2-3). Strict conformance refuses it: <c>(X9)</c> is "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1), whose operand
+/// ⛔ A PARENTHESIZED ITEM AT A CHARACTER POSITION OF A STRING FUNCTION RUNS UNDER <c>--permissive</c> AS THE ITEM DOES.
+/// Strict conformance refuses it: <c>(X9)</c> is "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1), whose operand
 /// must reference a numeric data item (COBOL0844), and an arithmetic expression is class numeric where TRIM and UPPER-CASE require a
 /// character class (§2023:15.96.3 AR1, §2023:15.97.3 AR1; COBOL1627). <c>--permissive</c> demotes both to warnings and coerces, and the coercion every
 /// other operand that holds characters gets is its own image, so the enclosed item is rendered. The binder wraps the item as a computed
-/// operand to make it an expression; before the string-argument visitor read the item back out of the wrapper, the coercion reached the
-/// visitor's loud arm and the program died at run time with <c>NotImplementedCobolFeatureException</c>.
+/// operand to make it an expression; the string-argument visitor reads the item back out of the wrapper, so the coercion does not reach the
+/// visitor's loud arm (which would end the program at run time with <c>NotImplementedCobolFeatureException</c>).
 /// <para>It is not a conformance golden because the shape is a refusal in every strict edition, so the only mode in which it runs is
 /// <c>--permissive</c> (as <c>FunctionValueLanePermissiveTests</c> is not one). The expected text is the bare spelling's: the same call with the
 /// parentheses removed, compiled in the same program.</para>
@@ -56,7 +56,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
     }
 
     /// <summary>
-    /// ⛔ THE SHAPE RULE OF A CHARACTER-READING POSITION HAS NO <c>--permissive</c> COERCION (kb/Work PB4635, review R3-1; R3-3 for LENGTH).
+    /// ⛔ THE SHAPE RULE OF A CHARACTER-READING POSITION HAS NO <c>--permissive</c> COERCION.
     /// CONCAT's arguments are "data items or literals" (§2023:15.18.3 AR1) and BASECONVERT's argument-1 "a usage display or national data item
     /// or literal" (§2023:15.12.3 AR1); a parenthesized item is an arithmetic expression (§2023:8.8.1.1) and a parenthesized boolean item "a boolean
     /// expression enclosed in parentheses" (§2023:8.8.2), neither of them either. The coercion <c>--permissive</c> offers an operand that holds

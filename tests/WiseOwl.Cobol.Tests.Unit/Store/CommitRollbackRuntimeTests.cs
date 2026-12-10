@@ -13,27 +13,27 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ APPLY COMMIT, COMMIT AND ROLLBACK IN THE RUNTIME, THROUGH THE CONNECTORS (DESIGN-runtime-library.md 2.2.1.10, in
-/// docs/rearchitecture; kb/Work PB3337). Each case is a row of 2.2.1.12's transaction, lock and dead-owner witnesses, run
+/// docs/rearchitecture). Each case is a row of 2.2.1.12's transaction, lock and dead-owner witnesses, run
 /// through real connectors of two or three run units (one <see cref="FileRegistry"/> each) on one physical file, both
 /// organizations where the row is not an alternate key's; the compiler's half (the clause, the statements' emission and the
-/// data items) is kb/Work PB3338's, so the registry calls stand in for the statements. Every expected value is the
+/// data items) is tested elsewhere, so the registry calls stand in for the statements. Every expected value is the
 /// standard's or the design's:
 /// <list type="bullet">
 ///   <item>§2023:14.9.36.4 GR3: <i>"All files and data-items referenced in active APPLY COMMIT clauses are restored to the state
 ///   they were in at the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had
-///   previously been executed."</i> — the run unit's OWN changes (2.2.1.10, finding R1-2): another run unit's records are
+///   previously been executed."</i> — the run unit's OWN changes (2.2.1.10): another run unit's records are
 ///   never touched.</item>
 ///   <item>§2023:14.9.7.4 GR3: <i>"The execution of the COMMIT statement permanently applies any changes made to the files
 ///   specified in all the active APPLY COMMIT clauses and releases all record locks associated with those files."</i></item>
 ///   <item>§2023:9.1.16: <i>"The implementor may specify circumstances other than a locked logical record that result in the
 ///   return of a locked record status."</i> — a record a live transaction changed (deleted ones included) and a unique key
-///   value its change freed answer '51' to every other connector (DOC-A.1-152; findings R2-3, R2-4).</item>
+///   value its change freed answer '51' to every other connector (DOC-A.1-152).</item>
 ///   <item>§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since the previous commit or, if
 ///   none, the beginning of the run unit are rolled back for all files for which there are active APPLY COMMIT
-///   clauses."</i> — by the first writable statement after the death (the dead-owner step, finding R3-1), and an INPUT
+///   clauses."</i> — by the first writable statement after the death (the dead-owner step), and an INPUT
 ///   reader in between reads the file as it stands.</item>
 ///   <item>After EVERY statement of a scenario the HOLDINGS tree's key set equals the union of the UNDO trees' key sets,
-///   walked here through the trees themselves (finding R5-2).</item>
+///   walked here through the trees themselves.</item>
 /// </list>
 /// </summary>
 public abstract class CommitRollbackRuntimeHarness
@@ -41,7 +41,7 @@ public abstract class CommitRollbackRuntimeHarness
     public static TheoryData<FileOrg> Orgs() => [.. KeyedOrgs];
 
     /// <summary>An 8-character record: the key (relative: the record number) in positions 1-4; for an indexed file an
-    /// alternate key WITHOUT DUPLICATES in 5-8 (finding R2-4's unique values).</summary>
+    /// alternate key WITHOUT DUPLICATES in 5-8 ('s unique values).</summary>
     private protected static FileRegistry Open(string host, FileOrg org, bool commit, FileOpenMode mode = FileOpenMode.IO, string name = "F",
         FileSharing sharing = FileSharing.AllOther)
     {
@@ -163,7 +163,7 @@ public abstract class CommitRollbackRuntimeHarness
 /// <summary>The rows of 2.2.1.12 through the first journalled verbs: the transaction, lock and dead-owner witnesses, the
 /// kept state of a CLOSE and the reopen refusals (the other witnesses of <see cref="CommitRollbackRuntimeHarness"/> are
 /// <see cref="CommitRollbackRuntimeFileVerbTests"/> and <see cref="CommitRollbackRuntimeReplacedFileTests"/>, three classes
-/// that run in parallel, kb/Work PB4325).</summary>
+/// that run in parallel).</summary>
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
 {
@@ -235,7 +235,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.12's lock scenarios (findings R2-3, R4-1): A under commit control DELETEs K5 with no READ; B (no commit
+    /// <summary>2.2.1.12's lock scenarios: A under commit control DELETEs K5 with no READ; B (no commit
     /// control) WRITEs K5 → '51' — the deleted identity is held; A WRITEs K8, B's READ → '51', READ IGNORING LOCK → the
     /// record, REWRITE → '51'; the same with B a connector of A's OWN run unit that no APPLY COMMIT names; A's ROLLBACK
     /// restores K5 and B's refused statements then answer by the file ('22' for K5, '23' for K8).</summary>
@@ -283,7 +283,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>Finding R2-4 and R5-2 (indexed): A REWRITEs K1's unique key A001 → X001 → Y001 and WRITEs K8 with W008 then
+    /// <summary>Indexed: A REWRITEs K1's unique key A001 → X001 → Y001 and WRITEs K8 with W008 then
     /// DELETEs K8. B's WRITE with A001 (the value A's change freed) → '51', with Y001 → '22'; X001 and W008 are held too
     /// (freed by A's later changes, in no before-image). After A's COMMIT — or its ROLLBACK — every one of B's WRITEs
     /// answers by the file alone, and the HOLDINGS tree is EMPTY: no holding leaked.</summary>
@@ -319,11 +319,11 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.12's dead owner (finding R3-1): A under commit control DELETEs K5 and REWRITEs K1, and dies (its later
+    /// <summary>2.2.1.12's dead owner: A under commit control DELETEs K5 and REWRITEs K1, and dies (its later
     /// writes never reach the medium; the operating environment frees its liveness byte with its handle). B, live and not under
     /// commit control, then WRITEs K5: its entry rolls A back first, so the WRITE answers '22', and K1 and K5 read back as at A's
     /// last COMMIT; nothing of A is left in the file. (A reader that comes between the death and B's statement is
-    /// <see cref="DeadOwnerReaderTests"/>'s: its OPEN settles, kb/Work PB4097.)</summary>
+    /// <see cref="DeadOwnerReaderTests"/>'s: its OPEN settles.)</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void A_dead_owner_is_rolled_back_by_the_next_writable_statement(FileOrg org)
@@ -354,7 +354,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.12's round-4 row (finding R4-1) through the RETRY phrase (§2023:14.9.51.4 GR16, <i>"for the case where
+    /// <summary>2.2.1.12's round-4 row through the RETRY phrase (§2023:14.9.51.4 GR16, <i>"for the case where
     /// resources needed to write a record are locked by another run unit"</i>): B's WRITE K5 WITH RETRY meets A's holding
     /// while A lives ('51' at the first attempt); A dies during B's wait, outside B's mutex; B's next attempt re-enters,
     /// finds A dead, rolls A back and evaluates the WRITE again: '22', never '00'. B's WRITE K9, an identity nobody holds,
@@ -467,7 +467,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// the COMMIT (or the ROLLBACK) releases it and the same OPEN then succeeds. §2023:9.1.15 (<i>"The file lock is removed by an
     /// explicit or implicit CLOSE statement executed for that file connector, except where the file is subject to an
     /// active APPLY COMMIT clause."</i>) keys the rule on the clause, so a connector that only READ before its CLOSE keeps
-    /// the lock as one that changed a record does (<paramref name="changed"/>; review finding R1-2). A re-OPEN of the closed
+    /// the lock as one that changed a record does (<paramref name="changed"/>). A re-OPEN of the closed
     /// connector itself replaces the kept lock and is never refused by it, and the run unit's end releases the lock its
     /// implicit CLOSE kept (§2023:9.1.18.5, <i>"In both cases all file and record locks are then released"</i>).</summary>
     [Theory]
@@ -516,8 +516,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A TRANSACTION CARRIES OVER A CLOSE AND A RE-OPEN OF ITS CONNECTOR (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR3; review
-    /// finding R1-1): the CLOSE under commit control keeps the connector's attachment to the run unit's store, and the
+    /// <summary>⛔ A TRANSACTION CARRIES OVER A CLOSE AND A RE-OPEN OF ITS CONNECTOR (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR3):
+    /// the CLOSE under commit control keeps the connector's attachment to the run unit's store, and the
     /// re-OPEN carries it on — the run unit reads its own uncommitted record, changes more in the same transaction (its id
     /// unchanged), and the COMMIT makes every change permanent, or the ROLLBACK restores the start, as a later WRITABLE OPEN
     /// reads it (its dead-owner step rolls back any transaction left without a live owner). Both re-OPEN shapes: one that
@@ -576,7 +576,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A RE-OPEN WITH NO TRANSACTION STANDING TAKES THE ACCESS OF ITS OWN MODE (review finding R2-1; §2023:9.1.15 GR3),
+    /// <summary>⛔ A RE-OPEN WITH NO TRANSACTION STANDING TAKES THE ACCESS OF ITS OWN MODE (§2023:9.1.15 GR3),
     /// <i>"The successful opening of a file establishes a file lock for the applicable sharing rules, thereby preventing other
     /// run units from opening that file with incompatible sharing rules"</i>): a connector under commit control that only
     /// READ is CLOSEd — its handle kept — and re-OPENed INPUT under SHARING WITH ALL OTHER; another run unit's OPEN under
@@ -606,7 +606,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             b.OpenStatic("B", other);
             Assert.Equal("00", b.Status("B"));
             // §2023:14.9.6.4 GR9: the CLOSE released no record lock of a file in an APPLY COMMIT clause, so the record a's READ
-            // locked is still a's (kb/Work PB3480; this case used to pin '00' here, the CLOSE's wrong release); the next
+            // locked is still a's (a CLOSE that released it would answer '00' here); the next
             // record, which nobody locked, reads.
             Assert.Equal("51", Read(b, org, 1, out _, name: "B"));
             Assert.Equal("00", Read(b, org, 2, out var image, name: "B"));
@@ -619,7 +619,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ AN INPUT OPENER THAT STILL OWES ITS TRANSACTION'S WRITES IS STILL AN INPUT OPENER (kb/Work PB3482; §2023:9.1.15 GR2),
+    /// <summary>⛔ AN INPUT OPENER THAT STILL OWES ITS TRANSACTION'S WRITES IS STILL AN INPUT OPENER (§2023:9.1.15 GR2),
     /// <i>"The sharing with read only mode restricts concurrent access to a physical file through file connectors other than
     /// this one, to input mode"</i>; Table 19, the cells of the SHARING WITH READ ONLY INPUT and EXTEND / I-O rows against the
     /// existing SHARING WITH ALL OTHER INPUT column are <i>"Normal open"</i>): a connector under commit control changes a record,
@@ -679,8 +679,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ THE OTHER ARM OF THE OWED-WRITES FACT: AN INPUT OPENER WHOSE COLUMN IS TAKEN AFRESH STILL PUBLISHES IT (kb/Work
-    /// PB3499; §2023:9.1.15 GR2; Table 19, the SHARING WITH READ ONLY INPUT row against the existing READ ONLY INPUT column is
+    /// <summary>⛔ THE OTHER ARM OF THE OWED-WRITES FACT: AN INPUT OPENER WHOSE COLUMN IS TAKEN AFRESH STILL PUBLISHES IT (
+    /// §2023:9.1.15 GR2; Table 19, the SHARING WITH READ ONLY INPUT row against the existing READ ONLY INPUT column is
     /// <i>"Normal open"</i>). A connector under commit control and SHARING WITH NO OTHER changes a record and is CLOSEd: its kept
     /// handle excludes every other open and publishes no column, so its re-OPEN INPUT under SHARING WITH READ ONLY takes its
     /// column afresh, after the body, through the writable handle that replaced the kept one (the transaction stands). That
@@ -718,7 +718,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ AN UNSUCCESSFUL RE-OPEN LEAVES WHAT THE CLOSE KEPT AS IT WAS (review lead R2-2; §2023:14.9.27.4 GR25, <i>"If the
+    /// <summary>⛔ AN UNSUCCESSFUL RE-OPEN LEAVES WHAT THE CLOSE KEPT AS IT WAS (§2023:14.9.27.4 GR25, <i>"If the
     /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.7.4 GR4, <i>"For files specified
     /// in active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the file locks are
     /// released."</i>): a connector under commit control and SHARING WITH ALL OTHER changes a record and is CLOSEd; its re-OPEN
@@ -727,8 +727,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// INPUT) on the kept lock's hold and the unsuccessful OPEN put the kept column (all other, non-INPUT) back, so another run
     /// unit's OPEN I-O SHARING WITH READ ONLY — which Table 19 admits beside INPUT and refuses beside I-O — is refused '61'
     /// (§2023:9.1.13.9 GR1) until the ROLLBACK, which restores the record and releases the lock, after which the same OPEN succeeds.
-    /// (Review lead R3-2 of PB3337: with A SHARING WITH NO OTHER its handle refused the other OPEN on every host by itself and
-    /// the case passed with the column restore removed. The kept handle here admits the other OPEN's share mode on a host that
+    /// (With A SHARING WITH NO OTHER its handle refuses the other OPEN on every host by itself and
+    /// the case would pass with the column restore removed. The kept handle here admits the other OPEN's share mode on a host that
     /// carries the column lock instead of mandatory share modes, so there only the restored column refuses it.)</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
@@ -768,13 +768,13 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     }
 
     /// <summary>⛔ A RE-OPEN THAT IS REFUSED ON ITS SECOND ATTEMPT TOO LEAVES WHAT THE CLOSE KEPT AS IT WAS, AND MAKES NO THIRD
-    /// (kb/Work PB3498; §2023:9.1.13.9 GR1), <i>"A file sharing conflict condition exists because an OPEN statement is attempted on a
+    /// (§2023:9.1.13.9 GR1), <i>"A file sharing conflict condition exists because an OPEN statement is attempted on a
     /// physical file and that physical file is already open by another file connector in a manner that conflicts with this
     /// request"</i>; §2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not
     /// affected"</i>; §2023:14.9.7.4 GR4, <i>"For files specified in active APPLY COMMIT clauses that have been closed and not
     /// reopened prior to the COMMIT statement, the file locks are released."</i>): B, under commit control and SHARING WITH READ
     /// ONLY, reads and is CLOSEd (its handle and its Table 19 column kept) beside another run unit's INPUT opener that owes
-    /// writes (kb/Work PB3499; the second attempt is made only beside one); a program
+    /// writes (the second attempt is made only beside one); a program
     /// outside the protocol reads the file with a share mode that refuses writers, so B's OPEN I-O is refused by the host on a
     /// host whose share modes are mandatory, its column held, and made again with the share mode that admits what an INPUT
     /// opener may owe (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>), which the outside reader refuses too: '61'.
@@ -799,7 +799,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         try
         {
             Seed(host, org);
-            // Another run unit's INPUT opener that OWES WRITES (kb/Work PB3499: the second attempt is made only beside one): the
+            // Another run unit's INPUT opener that OWES WRITES (the second attempt is made only beside one): the
             // file lock a CLOSE under commit control kept (SHARING WITH ALL OTHER on I-O), replaced by its INPUT re-OPEN's column.
             Assert.Equal(RunUnitFileLock.Outcome.Held,
                 RunUnitFileLock.Take(RunUnitFileLock.HostOfThisProcess, host, FileSharing.AllOther, FileOpenMode.IO, out owingOpener));
@@ -886,7 +886,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         return outcome;
     }
 
-    /// <summary>⛔ THE TWO-ATTEMPT OPEN OVER A KEPT HANDLE AND ITS RECORD LOCKS (kb/Work PB3501; §2023:9.1.15 GR2), <i>"The sharing with read
+    /// <summary>⛔ THE TWO-ATTEMPT OPEN OVER A KEPT HANDLE AND ITS RECORD LOCKS (§2023:9.1.15 GR2), <i>"The sharing with read
     /// only mode restricts concurrent access to a physical file through file connectors other than this one, to input mode"</i>;
     /// §2023:14.9.6.4 GR9, <i>"Except when the file is specified in an APPLY COMMIT clause, the file lock and any record locks
     /// associated with the file connector referenced by file-name-1 are released by the execution of the CLOSE statement"</i>;
@@ -899,7 +899,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// record lock), REWRITEs another (its transaction) and is CLOSEd, keeping a writable handle, its Table 19 column, the record
     /// lock and the transaction's liveness byte. B's re-OPEN INPUT is refused by the host on its first attempt after the kept
     /// handle was given back and the new one tried; the unsuccessful attempt takes the kept handle again with its record locks
-    /// (<c>KeyedConnector.RetakeKeptHandle</c>, kb/Work PB3483), and the second attempt succeeds and rehomes them again
+    /// (<c>KeyedConnector.RetakeKeptHandle</c>), and the second attempt succeeds and rehomes them again
     /// (<c>KeyedConnector.Attach</c>). Whichever half regressed - the retake not republishing the locks, or the give-back left set
     /// between the attempts - a third run unit would READ the record B locked with '00' where §2023:9.1.16 owes it '51', and the record B changed
     /// with '00' where its transaction's holding owes '51' (DOC-A.1-152). The COMMIT then makes both readable ('00') and the
@@ -966,7 +966,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A RE-OPEN ANOTHER RUN UNIT REFUSES KEEPS THE HANDLE THE CLOSE KEPT (kb/Work PB3483; §2023:9.1.13.9 GR1), <i>"A file
+    /// <summary>⛔ A RE-OPEN ANOTHER RUN UNIT REFUSES KEEPS THE HANDLE THE CLOSE KEPT (§2023:9.1.13.9 GR1), <i>"A file
     /// sharing conflict condition exists because an OPEN statement is attempted on a physical file and that physical file is
     /// already open by another file connector in a manner that conflicts with this request"</i>; §2023:14.9.27.4 GR25, <i>"If the
     /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.7.4 GR4, the file locks of a file
@@ -1022,7 +1022,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A RE-OPEN THAT IS UNSUCCESSFUL AFTER IT SWAPPED HANDLES PUTS THE KEPT HANDLE BACK (kb/Work PB3483; §2023:14.9.27.4
+    /// <summary>⛔ A RE-OPEN THAT IS UNSUCCESSFUL AFTER IT SWAPPED HANDLES PUTS THE KEPT HANDLE BACK (§2023:14.9.27.4
     /// GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.7.4 GR4): A, under
     /// commit control and SHARING WITH ALL OTHER, changes a record and is CLOSEd; its re-OPEN under SHARING WITH NO OTHER takes
     /// a handle the kept one's share mode refuses, so the kept handle is given back and the new one taken — and the medium then
@@ -1076,7 +1076,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ THE HANDLE A CLOSE KEPT IS NOT "ANOTHER FILE CONNECTOR" TO ITS OWN CONNECTOR'S OPEN OUTPUT (kb/Work PB3483;
+    /// <summary>⛔ THE HANDLE A CLOSE KEPT IS NOT "ANOTHER FILE CONNECTOR" TO ITS OWN CONNECTOR'S OPEN OUTPUT (
     /// §2023:9.1.13.9 GR1e, <i>"An attempt is made to open a physical file in the output mode and the physical file is currently
     /// open by another file connector"</i>): a connector under commit control writes, is CLOSEd and opens OUTPUT again — the
     /// file is created anew ('00', §2023:14.9.27.4 GR18) with nothing of the first OPEN left in it. On a host whose share modes
@@ -1106,8 +1106,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     }
 
     /// <summary>The same, when the re-OPEN changes the sharing mode and the CLOSE kept a Table 19 column lock with its handle
-    /// (on Windows a read handle of the connector's own, kb/Work PB3482): the kept lock is replaced by the re-OPEN's (kb/Work
-    /// PB3483), and neither it nor the kept handle is "another file connector" (§2023:9.1.13.9 GR1e) or a holder Table 19 refuses
+    /// (on Windows a read handle of the connector's own): the kept lock is replaced by the re-OPEN's,
+    /// and neither it nor the kept handle is "another file connector" (§2023:9.1.13.9 GR1e) or a holder Table 19 refuses
     /// the re-OPEN beside. An OPEN OUTPUT under SHARING WITH ALL OTHER is asked the OUTPUT question beside the column holder;
     /// a re-OPEN under SHARING WITH NO OTHER takes an exclusive handle, which the column holder gives way to; and a re-OPEN
     /// after a CLOSE under SHARING WITH NO OTHER, whose kept handle excludes every other open (the column holder's included),
@@ -1185,7 +1185,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>The other caller of the retake (kb/Work PB3497; <c>FileConnector.HeldByAnotherHandle</c> over <c>KeyedConnector.KeptGiveBack</c>, the OPEN OUTPUT's probe for a
+    /// <summary>The other caller of the retake (<c>FileConnector.HeldByAnotherHandle</c> over <c>KeyedConnector.KeptGiveBack</c>, the OPEN OUTPUT's probe for a
     /// handle on the file): the kept handle is given back for the instant of the question, another run unit's handle answers
     /// it ('61', §2023:9.1.13.9 GR1e), and the medium refuses the retake's read of the store the give-back left without a file
     /// ('30', §2023:9.1.13.6 GR1). The handle is kept all the same (§2023:14.9.27.4 GR25), so a third run unit meets the record lock the
@@ -1232,7 +1232,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     }
 
     /// <summary>⛔ AN OPEN OUTPUT OVER THE FILE ITS CONNECTOR'S CLOSE KEPT LEAVES THE KEPT STATE UNTIL THE CREATION HAS LANDED
-    /// (kb/Work PB3493; §2023:14.9.27.4 GR18, <i>"the successful execution of the OPEN statement creates the file"</i>; GR25, <i>"If
+    /// (§2023:14.9.27.4 GR18, <i>"the successful execution of the OPEN statement creates the file"</i>; GR25, <i>"If
     /// the execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.7.4 GR4): A, under commit control,
     /// changes record 7 and is CLOSEd; its re-OPEN OUTPUT creates the file in a store of its own, and the medium refuses the
     /// creation at its second page write (<c>refusal</c> "write") or at its first sync ("sync"). The creation is undone, so the
@@ -1285,10 +1285,10 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// <summary>The one refusal that lands the creation is the final sync's, after the truncation (<see cref="PagedFile.Create"/>:
     /// the medium's state is unknown, '30' either way): the previous file is gone all the same, so what the CLOSE kept ends with
     /// it. The OPEN answers '30' and no keyed transaction stands in the file, but the OPEN CAPTURED the file before its creation
-    /// (DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492): the capture's (ALL) holding refuses another run unit's writable OPEN
+    /// (DESIGN-runtime-library.md 2.2.2.14): the capture's (ALL) holding refuses another run unit's writable OPEN
     /// ('61', 2.2.2.8), and the ROLLBACK that item 8 would run (§2023:14.6.13.1.3 GR8) restores the file as at the last COMMIT
-    /// (§2023:14.9.36.4 GR3) — the seeded records, A's uncommitted record 7 rolled back in the restored file. Before kb/Work PB3492 the
-    /// ROLLBACK found nothing to restore and the file stayed the empty store.</summary>
+    /// (§2023:14.9.36.4 GR3) — the seeded records, A's uncommitted record 7 rolled back in the restored file. A ROLLBACK that
+    /// finds nothing to restore would leave the file the empty store.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void A_reopen_output_whose_final_sync_is_refused_is_restored_by_the_rollback(FileOrg org)
@@ -1320,15 +1320,15 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A REFUSED CREATION WHOSE UNDO THE MEDIUM REFUSES TOO LEAVES THE PREVIOUS FILE GONE (review finding R1-1 of
-    /// kb/Work PB3493; 2.2.1.16's OPEN OUTPUT rows): A changes record 7 under commit control and is CLOSEd; its re-OPEN OUTPUT
+    /// <summary>⛔ A REFUSED CREATION WHOSE UNDO THE MEDIUM REFUSES TOO LEAVES THE PREVIOUS FILE GONE (
+    /// 2.2.1.16's OPEN OUTPUT rows): A changes record 7 under commit control and is CLOSEd; its re-OPEN OUTPUT
     /// writes the empty meta at N into the commit slot, and the medium then refuses the creation (page 2's write, or the commit
     /// slot's sync) AND the undo's restore of that slot. §2023:14.9.27.4 GR25's <i>"the file is not affected"</i> is out of reach:
     /// the commit slot holds the empty store, which R6 adopts at every later OPEN. So the OPEN answers '30' (§2023:9.1.13.6 GR1)
     /// and what the CLOSE kept ends with the previous file, as at a refused final sync: no transaction stands (a COMMIT and a
     /// ROLLBACK find none in the file), the kept file lock is gone, and the file reads as the empty store. Before the fix the kept
     /// transaction stood over the old store, and the next COMMIT promoted it beside the creation's slot and answered success over
-    /// a file every later OPEN read as empty. The OPEN captured the file before its creation (2.2.2.14; kb/Work PB3492), so the
+    /// a file every later OPEN read as empty. The OPEN captured the file before its creation (2.2.2.14), so the
     /// capture's (ALL) holding refuses another run unit's writable OPEN ('61') until the COMMIT, which makes the replacement
     /// permanent (§2023:14.9.7.4 GR3) — the ROLLBACK after it finds nothing — and then admits it.</summary>
     [Theory]
@@ -1373,8 +1373,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     }
 
     /// <summary>An OPEN OUTPUT whose creation lands ends what the CLOSE kept with the file it was kept on (§2023:14.9.27.4 GR18): the
-    /// transaction (A's record 7 is not in the new file; it is in the capture's before file, which only a ROLLBACK brings back,
-    /// kb/Work PB3492), its record lock on record 1 and the file lock; the capture's (ALL) holding refuses another run unit's
+    /// transaction (A's record 7 is not in the new file; it is in the capture's before file, which only a ROLLBACK brings back),
+    /// its record lock on record 1 and the file lock; the capture's (ALL) holding refuses another run unit's
     /// writable OPEN ('61', DESIGN-runtime-library.md 2.2.2.8) until the COMMIT; the connector's next WRITE begins a transaction
     /// of the new file, which the COMMIT makes permanent with the replacement, and after it the other run unit's READ of record
     /// 1 finds it absent.</summary>
@@ -1417,7 +1417,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHarness
 {
-    // ── kb/Work PB3492: the verbs that replace or remove a keyed file, and its creation, ride the run unit's journal (2.2.2.14) ──
+    // ── The verbs that replace or remove a keyed file, and its creation, ride the run unit's journal (2.2.2.14) ──
 
     /// <summary>The physical file's records as a fresh run unit reads them, or null when the file is not there.</summary>
     private static string?[]? StateOf(string host, FileOrg org) => File.Exists(host) ? Contents(host, org) : null;
@@ -1479,7 +1479,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         return a.Transactions.Commit() is null;
     }
 
-    /// <summary>⛔ THE KEYED CAPTURE AND CREATION, FAULT-FREE AND REFUSED AT EVERY OPERATION OF THE JOURNAL'S MEDIUM (kb/Work PB3492;
+    /// <summary>⛔ THE KEYED CAPTURE AND CREATION, FAULT-FREE AND REFUSED AT EVERY OPERATION OF THE JOURNAL'S MEDIUM (
     /// MANDATORY-PRACTICES I11): run fault-free, the row's COMMIT makes the replacement, the removal or the creation permanent
     /// (§2023:14.9.7.4 GR3) — the record 7 its run unit changed before the capture is gone with the file it was in. Refused at operation
     /// n of the medium (the journal's header, the before file's write and sync, the directory syncs, the <c>K</c>, the decision,
@@ -1541,7 +1541,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
 
     private static bool Same(string?[]? a, string?[]? b) => a is null ? b is null : b is not null && a.SequenceEqual(b);
 
-    /// <summary>⛔ A DELETE FILE AFTER A CLOSE UNDER COMMIT CONTROL IS NOT REFUSED BY THE CONNECTOR'S OWN KEPT HANDLE (kb/Work PB3492;
+    /// <summary>⛔ A DELETE FILE AFTER A CLOSE UNDER COMMIT CONTROL IS NOT REFUSED BY THE CONNECTOR'S OWN KEPT HANDLE (
     /// the NOTE under §2023:14.9.10.4 GR15, <i>"Such files can still be deleted, however if they are, then in the event of a rollback they
     /// will be restored to the state they were in at the last commit"</i>): it answers '00' under every posture — under ALL OTHER
     /// the host publishes the Table 19 file lock through a handle of its own on Windows, which went with the removal — and the
@@ -1577,8 +1577,8 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ AN UNSUCCESSFUL DELETE FILE LEAVES THE FILE AND THE RUN UNIT'S TRANSACTION ON IT AS THE CLOSE LEFT THEM (kb/Work PB3492,
-    /// review finding R1-1; MANDATORY-PRACTICES I11): A changes record 7 under commit control and CLOSEs the file, and its DELETE FILE
+    /// <summary>⛔ AN UNSUCCESSFUL DELETE FILE LEAVES THE FILE AND THE RUN UNIT'S TRANSACTION ON IT AS THE CLOSE LEFT THEM (
+    /// MANDATORY-PRACTICES I11): A changes record 7 under commit control and CLOSEs the file, and its DELETE FILE
     /// is refused after the kept handle was given back — at the capture's read of the file, or at the removal itself ('30', a
     /// permanent error condition, §2023:9.1.13.6, which the program handles, so item 8's ROLLBACK does not run). The kept handle, the transaction's liveness
     /// byte through it and the Table 19 file lock are taken back, so A's COMMIT answers success and makes record 7 permanent
@@ -1709,7 +1709,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
 
     /// <summary>⛔ A KEYED FILE CREATED SINCE THE LAST COMMIT IS ABSENT AGAIN AFTER THE ROLLBACK (§2023:14.9.36.4 GR3, the state at the start
     /// of the run unit had no file; §2023:14.9.27.4 GR17, GR18; 2.2.2.14) — whether the connector is CLOSEd at the ROLLBACK or still OPEN
-    /// on it (review finding R1-2): the open connector stays in its open mode on no file, so a READ finds no record ('23'), its
+    /// on it: the open connector stays in its open mode on no file, so a READ finds no record ('23'), its
     /// next WRITE creates the file again (the next ROLLBACK removes it again, a COMMIT keeps it with that record), and a run unit
     /// that writes nothing more and ends normally (§2023:9.1.18.5's COMMIT, then the implicit CLOSE) leaves no file — never the empty
     /// file the rolled-back creation made.</summary>
@@ -1767,9 +1767,9 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A KEYED WRITE THAT WOULD CREATE THE FILE AGAIN MEETS A FILE ANOTHER RUN UNIT MADE AT THE PATH MEANWHILE (kb/Work
-    /// PB3635; the sequential twin is <c>SequentialConnector.CreateTheFileAgain</c>): the ROLLBACK released the file lock of a file not
-    /// open at the last COMMIT (§2023:9.1.15) and reversed only this run unit's own changes (§2023:14.9.36.4 GR3), so what the other run unit
+    /// <summary>⛔ A KEYED WRITE THAT WOULD CREATE THE FILE AGAIN MEETS A FILE ANOTHER RUN UNIT MADE AT THE PATH MEANWHILE (
+    /// the sequential twin is <c>SequentialConnector.CreateTheFileAgain</c>): the ROLLBACK releases the file lock of a file not
+    /// open at the last COMMIT (§2023:9.1.15) and reverses only this run unit's own changes (§2023:14.9.36.4 GR3), so what the other run unit
     /// created there is protected from this one (§2023:9.1.17): the WRITE answers '30' (§2023:9.1.13.6 GR1) and the later COMMIT or ROLLBACK
     /// leaves the other's file as its creator wrote it, no journal left.</summary>
     [Theory]
@@ -1805,7 +1805,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
     }
 
     /// <summary>⛔ A KEYED OPEN THAT CREATES THE FILE MEETS A FILE ANOTHER RUN UNIT MADE BETWEEN ITS PRESENCE PROBE AND ITS CREATING
-    /// HANDLE (kb/Work PB3635, review finding R1-1 of the first round; <c>FileConnector.Open</c>, <c>KeyedConnector.LockCreating</c>).
+    /// HANDLE (<c>FileConnector.Open</c>, <c>KeyedConnector.LockCreating</c>).
     /// The covered OPEN has begun its journal with no file at its start when the other run unit's OPEN OUTPUT (which takes no entry
     /// mutex) makes the file: the creating handle is <see cref="FileMode.CreateNew"/>, refuses it, the journal is withdrawn, and the OPEN
     /// is made again over the file that stands. OPEN OUTPUT then REPLACES it after the capture of its records (§2023:14.9.27.4 GR18), so the
@@ -1856,7 +1856,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { TryDelete(host); TryDelete(other); }
     }
 
-    /// <summary>⛔ A DIRECTORY AT THE PATH IS NOT A FILE MADE MEANWHILE (kb/Work PB3635, review finding R2-1). The presence probe answers
+    /// <summary>⛔ A DIRECTORY AT THE PATH IS NOT A FILE MADE MEANWHILE. The presence probe answers
     /// Absent for a directory (<c>HostFile.Probe</c>), so a creating OPEN takes a <see cref="FileMode.CreateNew"/> handle on it: Windows
     /// refuses with an access error and Unix with <c>EEXIST</c>, the host's word for a FILE made meanwhile. Both hosts answer §2023:14.9.27.4
     /// GR3's '37' as before, at once: no OPEN is made again (one journal begun for the one attempt, none left), on every organization.</summary>
@@ -1893,7 +1893,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The same decision where the file a connector's CLOSE kept is not there at the re-OPEN (kb/Work PB3493's sibling arms,
+    /// <summary>The same decision where the file a connector's CLOSE kept is not there at the re-OPEN (the sibling arms,
     /// the absent OPTIONAL file of §2023:14.9.27.4 GR13 on INPUT and of GR17 on I-O): what the CLOSE kept belonged to a file that was
     /// removed outside the run unit, so the OPEN ('05') retires it instead of attaching beside it, and a later OPEN of the file made
     /// anew by another run unit reads THAT file's records, never the removed file's from the kept store. On I-O the OPEN creates
@@ -1956,7 +1956,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
     }
 
     /// <summary>The absent OPTIONAL I-O arm's two refusals over a kept state (§2023:14.9.27.4 GR17 creates the file; GR25, <i>"If the
-    /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>; kb/Work PB3493, review finding R1-5; PB3576):
+    /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>):
     /// the file A's CLOSE under commit control kept is removed outside the run unit, and A's re-OPEN I-O finds it absent. The kept
     /// state belongs to the removed file, not to A, so it RETIRES to the registry before the OPEN reaches either refusal: when the
     /// host refuses the handle that would create the new file (<c>handle</c>: the directory is gone too, §2023:9.1.13.6 GR1's '30'),
@@ -2016,17 +2016,17 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         }
     }
 
-    /// <summary>⛔ THE KEPT STATE IS OF A PHYSICAL FILE, AND A PATH NAMES ONE ONLY WHEN IT IS ASKED (kb/Work PB3533, PB3576; the
-    /// decision of kb/Work PB3493 for a kept file that is not there, DESIGN-runtime-library.md 2.2.1.10): A changes record 7 under
+    /// <summary>⛔ THE KEPT STATE IS OF A PHYSICAL FILE, AND A PATH NAMES ONE ONLY WHEN IT IS ASKED (the
+    /// decision for a kept file that is not there, DESIGN-runtime-library.md 2.2.1.10): A changes record 7 under
     /// commit control and is CLOSEd; outside the run unit the file is removed (or renamed away) and another made at the same path,
     /// holding record 2. A's re-OPEN is an ordinary OPEN of the file the path names: it reads record 2 and finds no record 7 or 1
     /// ('23'), no transaction of A's stands in it, and a change reaches the new file. What the CLOSE kept RETIRES with the file it
-    /// was kept on (the registry keeps it as it keeps the state of a connector associated with another file, kb/Work PB3494), so
+    /// was kept on (the registry keeps it as it keeps the state of a connector associated with another file), so
     /// the COMMIT (§2023:14.9.7.4 GR3, <i>"permanently applies any changes made to the files specified in all the active APPLY COMMIT
     /// clauses"</i>) commits BOTH files' changes: record 8 in the file at the path and record 7 in the renamed one, never abandoned
-    /// to the next writable OPEN's rollback. Before the fix the re-OPEN adopted the kept handle on the removed file and read its
-    /// records ('23' for record 2, '00' for record 7); before kb/Work PB3576 the kept state was ended, and record 7 of the renamed
-    /// file was rolled back unseen.</summary>
+    /// to the next writable OPEN's rollback. A re-OPEN that adopts the kept handle on the removed file reads its
+    /// records ('23' for record 2, '00' for record 7); a kept state that is ended leaves record 7 of the renamed
+    /// file rolled back unseen.</summary>
     [Theory]
     [InlineData(FileOrg.Relative, FileOpenMode.IO, "removed")]
     [InlineData(FileOrg.Relative, FileOpenMode.Input, "renamed")]
@@ -2082,7 +2082,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         }
     }
 
-    /// <summary>The same decision when the re-OPEN of the file made at the path is UNSUCCESSFUL (kb/Work PB3533, PB3576; §2023:14.9.27.4
+    /// <summary>The same decision when the re-OPEN of the file made at the path is UNSUCCESSFUL (§2023:14.9.27.4
     /// GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>, speaks of the file the path
     /// names, and the kept one is not it): the path names a file that is not a keyed file (GR10's fixed file attribute conflict,
     /// '39'), or one another run unit holds under SHARING WITH NO OTHER (§2023:9.1.13.9 GR1, '61'). The kept state has retired all the
@@ -2147,7 +2147,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRuntimeHarness
 {
-    /// <summary>⛔ TWO PHYSICAL FILES AT ONE PATH IN ONE RUN UNIT, EACH WITH ITS OWN STORE AND TRANSACTION (kb/Work PB3533, the
+    /// <summary>⛔ TWO PHYSICAL FILES AT ONE PATH IN ONE RUN UNIT, EACH WITH ITS OWN STORE AND TRANSACTION (the
     /// run-unit tables' sibling of the kept state): connector F, under commit control, holds the file open and changes record 7;
     /// outside the run unit the file is removed and another made at the path, holding record 2; connector G of the same run unit
     /// OPENs the path. G reaches the file the path names now — record 2, no record 1 or 7 — while F goes on reading the removed
@@ -2196,7 +2196,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ THE RUN UNIT'S FILE AND RECORD LOCKS ARE OF A PHYSICAL FILE, NOT OF A PATH (kb/Work PB3576; §2023:9.1.16, <i>"While
+    /// <summary>⛔ THE RUN UNIT'S FILE AND RECORD LOCKS ARE OF A PHYSICAL FILE, NOT OF A PATH (§2023:9.1.16, <i>"While
     /// locked by a given file connector, a record is not accessible to another file connector"</i>; §2023:9.1.13.9 GR1, a file opened by
     /// a connector with SHARING WITH NO OTHER refuses another connector's OPEN): connector F holds the file open and READs record 2
     /// WITH LOCK; outside the run unit the file is removed (or renamed away) and another made at the path, holding a record 2 of its
@@ -2244,7 +2244,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         }
     }
 
-    /// <summary>⛔ DELETE FILE ASKS ABOUT THE PHYSICAL FILE, NOT ITS PATH (kb/Work PB3576; §2023:9.1.13.9 GR2), a DELETE FILE statement
+    /// <summary>⛔ DELETE FILE ASKS ABOUT THE PHYSICAL FILE, NOT ITS PATH (§2023:9.1.13.9 GR2), a DELETE FILE statement
     /// refused when the physical file is <i>"currently open by another file connector"</i>): connector F holds the file open;
     /// outside the run unit the file is removed (or renamed away) and another made at the path; connector G's DELETE FILE deletes
     /// THE FILE AT THE PATH ('00', the file gone), because F is open on a file that is not at the path any more — a control
@@ -2285,7 +2285,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>⛔ A FILE MADE AFTER ANOTHER WAS REMOVED MAY BE GIVEN THE REMOVED FILE'S NUMBER, AND IS STILL THE FILE ITS CONNECTOR
-    /// OPENED (review R1-1 of kb/Work PB3576; §2023:9.1.13.9 GR1a), a file opened by one connector with SHARING WITH NO OTHER refuses
+    /// OPENED (§2023:9.1.13.9 GR1a), a file opened by one connector with SHARING WITH NO OTHER refuses
     /// another connector's OPEN; §2023:9.1.13.9 GR2, DELETE FILE of a file open by another connector is '62'): F OPENs OUTPUT (creating
     /// the file), CLOSEs and DELETEs the file, then OPENs OUTPUT again. A host that gives a freed file number to the next file made
     /// (Linux ext4) gives the new file the number the first file's state still claimed. Connector G of the run unit then meets F's
@@ -2315,8 +2315,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ THE LOCKS A RETIRED KEPT STATE HOLDS ARE THE OLD FILE'S, AND THE COMMIT GIVES THEM BACK WITH IT (kb/Work PB3576,
-    /// PB3578; §2023:9.1.16, <i>"A COMMIT statement releases all record locks for files subject to commit and rollback"</i>): on a host
+    /// <summary>⛔ THE LOCKS A RETIRED KEPT STATE HOLDS ARE THE OLD FILE'S, AND THE COMMIT GIVES THEM BACK WITH IT (
+    /// §2023:9.1.16, <i>"A COMMIT statement releases all record locks for files subject to commit and rollback"</i>): on a host
     /// whose region locks answer unavailable for record bytes, F, under commit control, READs record 2 (the lock is in this run
     /// unit's table alone) and is CLOSEd, which keeps it; outside the run unit the file is renamed away and another made at the
     /// path, holding a record 2 of its own. F's re-OPEN is an ordinary OPEN of the new file: F holds no record lock there, and
@@ -2381,7 +2381,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         reg.OpenShared(name, FileOpenMode.IO, hasSharingOverride: false, FileSharing.AllOther, FileRetryKind.None, 0,
             OpenTapePhrase.None, host, assignDynamic: true, page: null);
 
-    /// <summary>⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT BELONGS TO THE PHYSICAL FILE, NOT TO THE CONNECTOR (kb/Work PB3494;
+    /// <summary>⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT BELONGS TO THE PHYSICAL FILE, NOT TO THE CONNECTOR (
     /// §2023:12.4.5.3 GR3 b, <i>"the file connector referenced by file-name-1 is associated with a physical file identified by the
     /// content of the data item referenced by data-name-1 in the runtime element that executes the OPEN"</i>; §2023:14.9.7.4 GR3 and
     /// GR4; §2023:14.9.36.4 GR3; §2023:9.1.16): A, under commit control, changes record 7 of host 1, READs record 1 and is CLOSEd; a MOVE
@@ -2469,7 +2469,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>The run unit's end ends the state kept on a file its connector was associated away from (§2023:9.1.18.5, <i>"all file
-    /// and record locks are then released"</i>; kb/Work PB3494), and a ROLLBACK the medium refuses at that file keeps its
+    /// and record locks are then released"</i>), and a ROLLBACK the medium refuses at that file keeps its
     /// transaction for the dead-owner step and is told through the file-name (§2023:9.1.13.1): the connector's status is '30' and the
     /// name returned, while the other file's COMMIT is not touched.</summary>
     [Fact]
@@ -2505,7 +2505,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
 
     /// <summary>⛔ A COMMIT TAKES THE RUN UNIT'S FILES IN THE ORDER OF ITS OPEN STORES, a retired state's file at its own place
     /// (DESIGN-runtime-library.md 2.2.1.10, <i>"Files are committed one at a time, in the order of the run unit's open
-    /// stores"</i>; review findings R1-2 and R1-5 of kb/Work PB3494), and a refused COMMIT of a state its connector was
+    /// stores"</i>), and a refused COMMIT of a state its connector was
     /// associated away from is told through the file-name (§2023:9.1.13.1): G opens host 3 and then F host 1, both under commit
     /// control, and each changes record 7; F is CLOSEd and an ASSIGN USING OPEN associates it with host 2. The COMMIT, with host
     /// 1 refusing every write and sync, commits host 3 first and stops at host 1: F's status is '30' and its name returned. The
@@ -2556,8 +2556,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// <summary>⛔ A CLOSE UNDER COMMIT CONTROL KEEPS THE RECORD LOCKS OF ITS FILE UNTIL THE COMMIT OR ROLLBACK (§2023:14.9.6.4 GR9,
     /// <i>"Except when the file is specified in an APPLY COMMIT clause, the file lock and any record locks associated with the
     /// file connector referenced by file-name-1 are released by the execution of the CLOSE statement"</i>; §2023:9.1.16, <i>"A
-    /// COMMIT statement releases all record locks for files subject to commit and rollback"</i>, and the ROLLBACK's the same;
-    /// kb/Work PB3480): a connector READs record 1 under the implicit automatic locking (§2023:12.4.5.9.4 GR4), is CLOSEd, and
+    /// COMMIT statement releases all record locks for files subject to commit and rollback"</i>, and the ROLLBACK's the same):
+    /// a connector READs record 1 under the implicit automatic locking (§2023:12.4.5.9.4 GR4), is CLOSEd, and
     /// another run unit's READ of record 1 answers '51' (§2023:9.1.13.8) while a record nobody locked reads; the same after the
     /// connector's own re-OPEN (<paramref name="reopen"/>), the kept handle adopted (I-O) or given back for another (INPUT) —
     /// the locks are published through the handle's endpoint, which the re-OPEN moves them off before it gives the handle
@@ -2610,7 +2610,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>⛔ AN UNSUCCESSFUL RE-OPEN LEAVES THE KEPT RECORD LOCKS WHERE THE CLOSE KEPT THEM (§2023:14.9.27.4 GR25, <i>"If the
-    /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.6.4 GR9; kb/Work PB3480): an
+    /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.6.4 GR9): an
     /// INDEXED connector under commit control OPENs INPUT, READs record 1 and is CLOSEd; its re-OPEN EXTEND takes a handle of
     /// its own (the kept one is read-only), the record locks move to it (the store mutex held), and the OPEN is refused at its
     /// last step, the read of the prime tree's root that finds the highest key (§2023:14.9.27.4 GR15; §2023:9.1.13.6 GR1: '30') -
@@ -2651,14 +2651,14 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>The same, when the kept handle had to be GIVEN BACK EARLY (review finding R1-2): under an OPEN phrase SHARING WITH NO OTHER the
+    /// <summary>The same, when the kept handle had to be GIVEN BACK EARLY: under an OPEN phrase SHARING WITH NO OTHER the
     /// kept handle (SHARING WITH ALL OTHER) refuses the exclusive one the re-OPEN takes, so it goes first and the record locks published through it leave the host with
     /// it; the OPEN is then refused at its last step, and its own handle goes too. The locks are still this run unit's, in its
     /// table, until the ROLLBACK - a second connector of the same run unit reading record 1 meets '51' (§2023:14.9.27.4 GR25;
     /// §2023:14.9.6.4 GR9), where the first fix released them with the failed OPEN's handle and answered '00'. And they are
-    /// ANOTHER run unit's '51' too: the unsuccessful OPEN takes the kept handle again (kb/Work PB3483, RetakeKeptHandle) and
-    /// publishes them through it again (PhysicalFileTable.Republish), where the merge of PB3483 under PB3480 first left them in
-    /// the table alone and answered B '00'.</summary>
+    /// ANOTHER run unit's '51' too: the unsuccessful OPEN takes the kept handle again (RetakeKeptHandle) and
+    /// publishes them through it again (PhysicalFileTable.Republish), without that they stay in
+    /// the table alone and B is answered '00'.</summary>
     [Fact]
     public void A_refused_reopen_that_gave_the_kept_handle_back_leaves_the_record_locks_standing()
     {
@@ -2707,7 +2707,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A RE-OPEN WHOSE KEPT HANDLE CANNOT BE STORE-ADOPTED AGAIN STILL LEAVES WHAT THE CLOSE KEPT STANDING (kb/Work PB3497;
+    /// <summary>⛔ A RE-OPEN WHOSE KEPT HANDLE CANNOT BE STORE-ADOPTED AGAIN STILL LEAVES WHAT THE CLOSE KEPT STANDING (
     /// §2023:14.9.27.4 GR25, <i>"If the execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.6.4 GR9,
     /// <i>"Except when the file is specified in an APPLY COMMIT clause, the file lock and any record locks associated with the file
     /// connector referenced by file-name-1 are released by the execution of the CLOSE statement"</i>; §2023:9.1.16, <i>"While locked by a
@@ -2717,7 +2717,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// so the kept handle is given back (and with it, the store's last handle: the store has no file) and the new one taken -
     /// and the medium refuses the adoption's first read ('30', §2023:9.1.13.6 GR1). The OPEN's unsuccessful end retakes the kept
     /// handle (<c>KeyedConnector.RetakeKeptHandle</c>), and the medium refuses the retake's read of the store too, so the retake
-    /// cannot adopt the store again - the case the first fix of PB3483 left without the handle, its record locks unpublished and
+    /// cannot adopt the store again - the case with no handle, its record locks unpublished and
     /// its transaction's liveness byte free. The handle is kept all the same: the medium, which answers again, is not what the
     /// CLOSE kept. Another run unit's READ of record 1 answers '51' and so does its READ and its REWRITE of the record the
     /// transaction wrote (the dead-owner step of its writable OPEN found the owner alive and rolled nothing back), its OPEN
@@ -2777,11 +2777,11 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>⛔ A RE-OPEN THAT FAILS AT ANY MEDIUM READ, BEFORE OR AFTER ITS ATTACH CARRIED THE KEPT RECORD LOCKS TO ITS OWN HANDLE, AND WHOSE
-    /// RETAKE OF THE KEPT HANDLE THE MEDIUM REFUSES TOO, LEAVES THEM STANDING (kb/Work PB3631; §2023:14.9.27.4 GR25, <i>"If the
+    /// RETAKE OF THE KEPT HANDLE THE MEDIUM REFUSES TOO, LEAVES THEM STANDING (§2023:14.9.27.4 GR25, <i>"If the
     /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.6.4 GR9; §2023:9.1.16;
     /// §2023:9.1.13.8): the arm of <c>KeyedConnector.RetakeKeptHandle</c> where <c>Attach</c> fails while <c>AbandonOpen</c> holds a
     /// non-empty <c>unpublished</c> list. The OPEN's attach moves the locks to its own endpoint only after the adoption's reads, so a
-    /// read the adoption itself refuses leaves nothing unpublished (PB3497's witnesses), and an INPUT OPEN makes no read after it
+    /// read the adoption itself refuses leaves nothing unpublished, and an INPUT OPEN makes no read after it
     /// unless the dead-owner probe finds a dead run unit's transaction (<c>KeyedConnector.SettleDeadOwnersOfTheOpen</c>), whose
     /// settle through a handle of its own the OPEN's exclusive handle refuses (<paramref name="deadOwner"/>). So the medium here
     /// refuses the <c>k</c>-th read of the re-OPEN and every read after it, for every <c>k</c> from the first to the last a
@@ -2813,16 +2813,16 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             armReached += arm;
         }
         Assert.True(refusedOpens > 0, "no k refused the re-OPEN: the sweep reached nothing");
-        // The arm itself (review finding R1-2): a retake whose store the medium refuses to adopt while the OPEN held record-lock ids off
+        // The arm itself: a retake whose store the medium refuses to adopt while the OPEN held record-lock ids off
         // the host. The dead owner's settle gives the OPEN's handle back after the locks moved to it, so only that sweep reaches it.
-        // A re-OPEN SHARING WITH ALL OTHER leaves the kept handle on the file beside its own (second review, R1-1): the settle goes
+        // A re-OPEN SHARING WITH ALL OTHER leaves the kept handle on the file beside its own: the settle goes
         // beside the kept handle, nothing is given back, and the record locks never leave the table.
         if (reopenAllOther) Assert.Equal(0, armReached);
         if (deadOwner && !reopenAllOther) Assert.True(armReached > 0, "no refused re-OPEN reached RetakeKeptHandle's Attach-fails-with-unpublished-locks arm");
     }
 
-    /// <summary>⛔ A RE-OPEN BESIDE NOTHING BUT ITS OWN CONNECTOR'S KEPT STATE SETTLES A DEAD RUN UNIT'S TRANSACTION AND SUCCEEDS (kb/Work
-    /// PB3631, review finding R1-1; §2023:9.1.18.5, <i>"When a run unit terminates abnormally, all file changes made since the previous
+    /// <summary>⛔ A RE-OPEN BESIDE NOTHING BUT ITS OWN CONNECTOR'S KEPT STATE SETTLES A DEAD RUN UNIT'S TRANSACTION AND SUCCEEDS (
+    /// §2023:9.1.18.5, <i>"When a run unit terminates abnormally, all file changes made since the previous
     /// commit or, if none, the beginning of the run unit are rolled back for all files for which there are active APPLY COMMIT
     /// clauses"</i>; §2023:9.1.13.9, I-O status 61 only for a file already open by ANOTHER file connector in a conflicting manner):
     /// A, under SHARING WITH ALL OTHER, READs record 1 and is CLOSEd; run unit D has WRITten record 7 and died; A's re-OPEN
@@ -2904,7 +2904,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             bool gOpen = false;
             if (reopenStatus == "00")
             {
-                // The success arm (review finding R1-2): the locks the CLOSE kept were published again through the handle that took
+                // The success arm: the locks the CLOSE kept were published again through the handle that took
                 // the kept one's place, so A's second CLOSE under commit control keeps them and another run unit still meets '51'.
                 a.Close("F");
                 Assert.Equal("00", a.Status("F"));
@@ -2947,7 +2947,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { PageMediumObserver.Value = null; TryDelete(host); }
     }
 
-    /// <summary>⛔ THE COMMIT AND THE ROLLBACK REACH A FILE WHOSE RETAKE THE MEDIUM REFUSED, ONCE THE MEDIUM ANSWERS (kb/Work PB3630;
+    /// <summary>⛔ THE COMMIT AND THE ROLLBACK REACH A FILE WHOSE RETAKE THE MEDIUM REFUSED, ONCE THE MEDIUM ANSWERS (
     /// §2023:14.9.36.4 GR3, <i>"All files and data-items referenced in active APPLY COMMIT clauses are restored to the state they were in
     /// at the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been
     /// executed"</i>; §2023:14.9.7.4 GR3, <i>"The execution of the COMMIT statement permanently applies any changes made to the files
@@ -3029,14 +3029,14 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>A second connector's registration with a CLOSEd connector's name (the activation of its element again after
-    /// a CANCEL, kb/Work PB168) DISPLACES the first, and what its CLOSE under commit control kept goes on being the COMMIT's
+    /// a CANCEL) DISPLACES the first, and what its CLOSE under commit control kept goes on being the COMMIT's
     /// and the ROLLBACK's (§2023:12.4.6.3.4 GR5: a canceled runtime element's APPLY COMMIT clause stays active until a COMMIT or
     /// ROLLBACK deactivates it; §2023:14.9.7.4 GR3 and GR4: the COMMIT applies the changes made to the files of the active clauses
-    /// and releases the file locks of those closed and not reopened; kb/Work PB3484): another run unit's OPEN WITH NO OTHER is
+    /// and releases the file locks of those closed and not reopened): another run unit's OPEN WITH NO OTHER is
     /// refused '61' until then (§2023:9.1.13.9 GR1), the changes the displaced connector made are committed or rolled back, and
     /// the same OPEN then succeeds — before the fix the kept handle was dropped with the connector, held its lock for the life
     /// of the process and was never reached by either statement. The connector is displaced CLOSEd, or still OPEN (an
-    /// activation that ended abnormally: its implicit CLOSE, <see cref="FileRegistry.CloseIfOpen"/>, kb/Work PB168).</summary>
+    /// activation that ended abnormally: its implicit CLOSE, <see cref="FileRegistry.CloseIfOpen"/>).</summary>
     [Theory]
     [InlineData(FileOrg.Relative, true, true, true)]
     [InlineData(FileOrg.Relative, true, true, false)]
@@ -3081,7 +3081,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>The element's NEXT activation opens the file again beside the displaced connector's kept state
-    /// (§2023:12.4.6.3.4 GR5; kb/Work PB3484): the replacement attaches to the run unit's store, so the transaction the displaced
+    /// (§2023:12.4.6.3.4 GR5): the replacement attaches to the run unit's store, so the transaction the displaced
     /// connector began is the replacement's too (one transaction per run unit and physical file, 2.2.1.10) - it reads the
     /// uncommitted record, changes another, and one COMMIT or ROLLBACK ends both connectors' share of it (the displaced
     /// one's kept handle is given back with it).</summary>
@@ -3119,7 +3119,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>The replacement's OPEN under SHARING WITH NO OTHER (the I-O default) is not refused by the connector it
-    /// displaced (review finding R1-1): that connector is closed (or abandoned open, and closed at the displacement) and of
+    /// displaced: that connector is closed (or abandoned open, and closed at the displacement) and of
     /// THIS run unit, and §2023:9.1.13.9 GR1 owes '61' only against a physical file <i>"currently open by another file connector"</i>
     /// - the kept handle is what is left of the closed connector's file lock (§2023:9.1.15), which prevents OTHER run units. The
     /// element's next activation takes the transaction over as a re-OPEN of the connector does, another run unit's OPEN stays
@@ -3172,10 +3172,10 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>The same for the instance-file connector an object's deletion drops (§2023:9.1.4, kb/Work PB603:
+    /// <summary>The same for the instance-file connector an object's deletion drops (§2023:9.1.4:
     /// <see cref="FileRegistry.CloseAndDrop"/>, and the GC-requested close <see cref="FileRegistry.CloseAll"/> drains): what the
     /// connector's CLOSE under commit control kept goes on being the next COMMIT's or ROLLBACK's, or the run unit's end's
-    /// (§2023:9.1.18.5, <i>"all file and record locks are then released"</i>; kb/Work PB3484) — another run unit's OPEN WITH NO
+    /// (§2023:9.1.18.5, <i>"all file and record locks are then released"</i>) — another run unit's OPEN WITH NO
     /// OTHER is refused '61' until then and succeeds after, and the object's changes are committed or rolled back.</summary>
     [Theory]
     [InlineData(FileOrg.Relative, "drop", true)]
@@ -3225,7 +3225,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// <summary>A run unit's start (<see cref="FileRegistry.Reset"/>, which runs the implicit CLOSE of whatever an earlier run
     /// unit left, §2023:14.6.11 GR2) and its end (<see cref="FileRegistry.CloseAll"/>) give back what a CLOSE under commit control
     /// kept — the file lock, the handle, the record locks (§2023:9.1.18.5) — so another run unit's OPEN WITH NO OTHER succeeds and
-    /// its READ of the record the first run unit locked answers '00' (kb/Work PB3484; the sibling arms of the displaced and
+    /// its READ of the record the first run unit locked answers '00' (the sibling arms of the displaced and
     /// dropped connectors).</summary>
     [Theory]
     [InlineData(FileOrg.Relative, "reset")]
@@ -3256,7 +3256,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A TRANSACTION A ROLLBACK IS OWED IS NEVER COMMITTED (review finding R1-4; §2023:9.1.18.5, <i>"When a run unit
+    /// <summary>⛔ A TRANSACTION A ROLLBACK IS OWED IS NEVER COMMITTED (§2023:9.1.18.5, <i>"When a run unit
     /// terminates abnormally, all file changes made since the previous commit or, if none, the beginning of the run unit are
     /// rolled back"</i>; 2.2.1.16's refused row "ROLLBACK, at any page", the termination path's rollback the same): an
     /// abnormal ending whose file-only ROLLBACK the medium refuses ('30') leaves the transaction standing, and the implicit
@@ -3332,7 +3332,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>⛔ AN ABANDONED TRANSACTION IS ROLLED BACK BY THE NEXT WRITABLE OPEN WHILE ANOTHER COPY OF ITS OWNER'S HANDLE
-    /// LIVES (kb/Work PB3549; §2023:9.1.18.5, <i>"When a run unit terminates abnormally, all file changes made since the previous
+    /// LIVES (§2023:9.1.18.5, <i>"When a run unit terminates abnormally, all file changes made since the previous
     /// commit or, if none, the beginning of the run unit are rolled back"</i>, and <i>"all file and record locks are then
     /// released"</i>): the kept file's liveness byte is unlocked by its give-back (<c>KeptFile.GiveBack</c>, the endpoint's
     /// disposal), never left to the handle's close. A <c>fork</c> in another thread holds a copy of every descriptor until
@@ -3362,7 +3362,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         }
     }
 
-    /// <summary>The same row UNDER LOAD (kb/Work PB3549's stress harness): round after round, a transaction is abandoned
+    /// <summary>The same row UNDER LOAD (the stress harness): round after round, a transaction is abandoned
     /// while another thread starts child processes without pause — every one a real <c>fork</c> holding a copy of every
     /// descriptor until its <c>exec</c> — and then <see cref="ParallelOpeners"/> run units OPEN the file I-O at once, racing
     /// for its dead-owner step: the first to take the store mutex rolls the transaction back (§2023:9.1.18.5), and every OPEN,
@@ -3485,7 +3485,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         }
     }
 
-    /// <summary>The run unit's own boundary (review lead R1-5): <see cref="RunUnit.Run"/>'s exception filter records how
+    /// <summary>The run unit's own boundary: <see cref="RunUnit.Run"/>'s exception filter records how
     /// the run unit ended (<c>RunUnit.NoteEnding</c>) and its <see cref="RunUnit.Terminate"/> chooses by it — a body that
     /// returns, or ends by STOP RUN, ends NORMALLY and commits (§2023:9.1.18.5's first sentence); one that a runtime failure
     /// ends, ABNORMALLY, and rolls back (§2023:9.1.18.5's second; §2023:14.6.12's file-only ROLLBACK).</summary>
@@ -3531,8 +3531,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         public void CloseFiles() { }
     }
 
-    /// <summary>⛔ THE PROGRAM TABLE'S BOUNDARIES RECORD HOW THE RUN UNIT ENDED (kb/Work PB3481, review lead R1-5 of
-    /// PB3337; §2023:9.1.18.5, <i>"When a run unit terminates abnormally, all file changes made since the previous commit or, if
+    /// <summary>⛔ THE PROGRAM TABLE'S BOUNDARIES RECORD HOW THE RUN UNIT ENDED (
+    /// §2023:9.1.18.5, <i>"When a run unit terminates abnormally, all file changes made since the previous commit or, if
     /// none, the beginning of the run unit are rolled back"</i>; §2023:14.6.12, <i>"If commit and rollback is in effect, a
     /// rollback is executed"</i>). A main program's boundary (<c>ProgramTable.RunMain</c>, whose <c>RunOnThisThread</c> the
     /// standalone <c>Main</c> enters through <c>RunModule</c> too) and a .NET host's (<c>CallFromHost</c>, reached by a CALL
@@ -3644,9 +3644,9 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>The same ceilings for REWRITE WITH LOCK: the exemption of the commit posture is stated once
-    /// (<see cref="PhysicalFileTable.PreflightNewLock"/>), so a REWRITE WITH LOCK of a record the connector had not locked asks
-    /// it as READ WITH LOCK and the grant do. Before PB6547 the REWRITE's ceiling gate carried no exemption, and the 16th such
-    /// REWRITE answered '54' (§2023:12.4.5.9.4 GR7's connector maximum) where the grant at its completion would have locked it.</summary>
+    /// (<see cref="PhysicalFileTable.PreflightNewLock"/>), so a REWRITE WITH LOCK of a record the connector has not locked asks
+    /// it as READ WITH LOCK and the grant do. A ceiling gate with no exemption would answer '54' at the 16th such
+    /// REWRITE (§2023:12.4.5.9.4 GR7's connector maximum) where the grant at its completion locks it.</summary>
     [Fact]
     public void A_transaction_of_rewrites_with_lock_meets_no_lock_ceiling()
     {
@@ -3666,7 +3666,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.12's R4-2 row: a first change under commit control refused at its first page write answers '30';
+    /// <summary>2.2.1.12's row: a first change under commit control refused at its first page write answers '30';
     /// the run unit holds no liveness byte and no transaction afterwards, and another run unit's first change draws an id
     /// with no wait and no refusal.</summary>
     [Fact]
@@ -3695,7 +3695,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.10's COMMIT regions (finding R5-1), told as §2023:14.6.13.1.3 GR8's fatal condition: '30' on the refused
+    /// <summary>2.2.1.10's COMMIT regions, told as §2023:14.6.13.1.3 GR8's fatal condition: '30' on the refused
     /// file. Refused at its SLOT WRITE (region 1): the transaction is intact and the unconditional ROLLBACK restores it.
     /// Its SYNC 2 refused (region 3): the COMMIT reverses under its own mutex hold and reports failure, and every later
     /// OPEN reads the previous COMMIT's file. In no run is a COMMIT reported failed with its transaction committed.</summary>
@@ -3731,7 +3731,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     }
 
     /// <summary>A RETIRED connector's record locks the host could not publish are given back by the COMMIT or the ROLLBACK as a
-    /// registered one's are (review finding R1-3): §2023:9.1.16, <i>"A COMMIT statement releases all record locks for files subject
+    /// registered one's are: §2023:9.1.16, <i>"A COMMIT statement releases all record locks for files subject
     /// to commit and rollback"</i> (and the ROLLBACK's sentence). An object's instance file READs record 1 on a host whose
     /// region locks answer unavailable for record bytes (the lock is recorded in this run unit's table alone), the object is
     /// deleted (<see cref="FileRegistry.CloseAndDrop"/>, its minted key never named again), and another connector of the run
@@ -3770,13 +3770,13 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A KEPT STATE THAT ENDS INSIDE THE CONNECTOR GIVES BACK THE RECORD LOCKS THE HOST COULD NOT PUBLISH TOO (kb/Work
-    /// PB3578; §2023:14.9.27.4 GR18, <i>"the successful execution of the OPEN statement creates the file"</i>; §2023:9.1.16): on a host whose
+    /// <summary>⛔ A KEPT STATE THAT ENDS INSIDE THE CONNECTOR GIVES BACK THE RECORD LOCKS THE HOST COULD NOT PUBLISH TOO (
+    /// §2023:14.9.27.4 GR18, <i>"the successful execution of the OPEN statement creates the file"</i>; §2023:9.1.16): on a host whose
     /// region locks answer unavailable for record bytes, connector F, under commit control, READs record 2 (the lock is in this run
     /// unit's table alone), is CLOSEd (the CLOSE keeps it, §2023:14.9.6.4 GR9: one lock held) and re-OPENed OUTPUT, which creates the file
-    /// anew and ends what the CLOSE kept (PB3493: the transaction ended with the file it was in). Nothing of the old file is held by
-    /// F any more: no lock stays in the table for a connector with nothing left to release it. Before the fix
-    /// <c>KeyedConnector.ReleaseKept</c> released only the locks its endpoint published, so the unpublished one stayed.</summary>
+    /// anew and ends what the CLOSE kept (the transaction ends with the file it was in). Nothing of the old file is held by
+    /// F any more: no lock stays in the table for a connector with nothing left to release it. A
+    /// <c>KeyedConnector.ReleaseKept</c> that releases only the locks its endpoint published would leave the unpublished one.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void An_open_output_over_the_kept_file_gives_back_the_record_locks_the_host_could_not_publish(FileOrg org)
@@ -3810,7 +3810,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// presence byte are carried as ever.</summary>
     private sealed class RecordBytesUnavailableHost(IRegionLockHost inner) : IRegionLockHost
     {
-        /// <summary>How many record bytes were refused: the witness that the host was asked one (review lead R2-1).</summary>
+        /// <summary>How many record bytes were refused: the witness that the host was asked one.</summary>
         public int RecordBytesRefused => _refused;
 
         private int _refused;

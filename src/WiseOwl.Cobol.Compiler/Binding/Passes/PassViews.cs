@@ -5,8 +5,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The views of <see cref="DataBindState"/> one pass declares (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1),
-/// kb/Work PB2352): which append-only fact sets it appends to (<see cref="IAppends{T}"/>), reads as "recorded so far"
+/// The views of <see cref="DataBindState"/> one pass declares (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): which append-only fact sets it appends to (<see cref="IAppends{T}"/>), reads as "recorded so far"
 /// (<see cref="IReadsEarly{T}"/>) and reads whole (<see cref="IReads{T}"/>). <c>BindPipeline.ValidateDag</c> checks the
 /// declaration against the phase order and <see cref="FactSetContract"/>; <see cref="AppendGate"/> refuses, while a
 /// per-unit resolve pass runs, an append the pass did not declare. A pass that touches no fact set declares

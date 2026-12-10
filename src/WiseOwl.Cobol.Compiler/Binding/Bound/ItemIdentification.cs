@@ -16,7 +16,7 @@ internal interface IIdentificationHoist
 }
 
 /// <summary>
-/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4; kb/Work PB1123): the structural half, which the binder asks and every back
+/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4): the structural half, which the binder asks and every back
 /// end drives. <see cref="Freeze"/> walks a <see cref="Place"/> whose address is computed from RUN-TIME values (a subscript, a
 /// reference-modification start or length, a Tier-B window offset, a storage cell) and hands each such fragment to a back end's
 /// <see cref="IIdentificationHoist"/>, returning the place rewritten to read the locals; <see cref="IdentifiesAtRunTime(Place)"/>
@@ -43,8 +43,7 @@ internal static class ItemIdentification
     /// offset — asked of Freeze itself, so the two cannot drift), an occurs-depending length (§2023:14.6.4 step 6, which
     /// reads the DEPENDING ON item and may raise EC-BOUND-ODO), a reference modification's range test, or the guard
     /// of a formal that may be omitted (EC-PROGRAM-ARG-OMITTED).
-    /// <para>⛔ A REFERENCE MODIFICATION IS RANGE-TESTED AT RUN TIME WHATEVER ITS POSITIONS (kb/Work PB3261 review
-    /// R1-1). ISO §2023:8.4.3.3.4 GR5c: "The sum of leftmost-position and length minus the value one shall be less than or
+    /// <para>⛔ A REFERENCE MODIFICATION IS RANGE-TESTED AT RUN TIME WHATEVER ITS POSITIONS. ISO §2023:8.4.3.3.4 GR5c: "The sum of leftmost-position and length minus the value one shall be less than or
     /// equal to the number of positions in the data item referenced by identifier-1", and every read and splice of a
     /// <see cref="RefModPlace"/> tests it when it executes (<c>StrRefMod</c> / <c>StrSpliceInto</c>), raising
     /// EC-BOUND-REF-MOD. Integer-literal positions are no exception: over a DYNAMIC LENGTH or ANY LENGTH identifier-1
@@ -62,14 +61,13 @@ internal static class ItemIdentification
     }
 
     /// <summary>The run-time steps of identification that leave no fragment for <see cref="Freeze(Place,
-    /// IIdentificationHoist)"/> to hoist. ⛔ A LITERAL SUBSCRIPT IS STILL TESTED AT RUN TIME WHERE THE TABLE'S EXTENT IS (kb/Work
-    /// PB370): §2023:13.18.38.4 GR7 — "At the time the subject of entry is referenced or any data item subordinate or
+    /// IIdentificationHoist)"/> to hoist. ⛔ A LITERAL SUBSCRIPT IS STILL TESTED AT RUN TIME WHERE THE TABLE'S EXTENT IS: §2023:13.18.38.4 GR7 — "At the time the subject of entry is referenced or any data item subordinate or
     /// superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall
     /// fall within the bounds from integer-1 through integer-2" — is tested by the table step itself
     /// (<see cref="OdoReferenceCheck"/>), and an OCCURS DYNAMIC element is located against the table's current capacity
     /// (§2023:8.5.1.9.3), so <c>MOVE N (I) TO O (1)</c> over an occurs-depending O raised the receiver's EC-BOUND-ODO before
     /// the sender's EC-BOUND-SUBSCRIPT while Freeze, which leaves a bare literal alone, answered "nothing".
-    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (kb/Work PB6269; DESIGN-architecture-review §8.5 wave 2): a new kind is a
+    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5 wave 2): a new kind is a
     /// compile error here, never a silent "nothing evaluates".</para></summary>
     private static bool EvaluatesBesidesItsAddress(Place place) => place switch
     {
@@ -103,8 +101,7 @@ internal static class ItemIdentification
         // The other decorations (a table(ALL) enumeration, a storage-form view) answer a question about the operand, not
         // its address.
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace => place,
-        // The kinds with no run-time address fragment of their own. ⛔ ONE ARM PER Place KIND, NO DISCARD (kb/Work PB6269;
-        // DESIGN-architecture-review §8.5 wave 2): a new kind that carries a run-time subscript is a compile error here,
+        // The kinds with no run-time address fragment of their own. ⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5): a new kind that carries a run-time subscript is a compile error here,
         // where a discard returned it unfrozen and IdentifiesAtRunTime answered false for it.
         RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
             or ExceptionObjectPlace => place,
@@ -125,8 +122,7 @@ internal static class ItemIdentification
     /// reference through the place is still checked where it was. A cell reached through a dynamic-capacity table's
     /// element (more than a root) keeps its own rendering: its receiving accessor grows the table (§2023:8.5.1.9.3). A cell
     /// rooted at a method LOCAL (<see cref="LocalRootSegment"/>: a cell this hoist already holds, a recreated table's
-    /// element cell) is no member any activation re-seats, so it is the statement's own already and is not hoisted again
-    ///.</summary>
+    /// element cell) is no member any activation re-seats, so it is the statement's own already and is not hoisted again.</summary>
     private static RedefViewPlace FreezeView(RedefViewPlace v, IIdentificationHoist hoist)
     {
         var frozen = v with
@@ -139,7 +135,7 @@ internal static class ItemIdentification
         };
         if (v.Cell is not { Segments: [RootFieldSegment root] }) return frozen;
         // The hoist reads the cell's storage, never through the guard; the local is the back end's own (never a name on a
-        // member root: kb/Work PB4380).
+        // member root).
         var local = hoist.HoistCell(root);
         var anchored = new AccessPath([LocalRootSegment.HoistedFrom(root, local, root.Guard is { } g ? g with { PassesCarrier = true } : null)]);
         return frozen with
@@ -186,14 +182,14 @@ internal static class ItemIdentification
             {
                 FixedTableSegment f => f with { OneBasedIndex = Hoist(f.OneBasedIndex, hoist) },
                 DynTableSegment d => d with { OneBasedIndex = Hoist(d.OneBasedIndex, hoist) },
-                CellTableSegment c => c with { Ordinal = Hoist(c.Ordinal, hoist) },   // kb/Work PB1042
+                CellTableSegment c => c with { Ordinal = Hoist(c.Ordinal, hoist) },
                 _ => s,
             });
         return new AccessPath(segments);
     }
 
     /// <summary>A self-evaluating position (<see cref="Position.IsSelfEvaluating"/>) is the same at any time; everything
-    /// else is a run-time read, hoisted into a statement local (kb/Work PB2151: the constancy test is structural, never
+    /// else is a run-time read, hoisted into a statement local (the constancy test is structural, never
     /// a scan of text).</summary>
     private static Position Hoist(Position position, IIdentificationHoist hoist) =>
         position.IsSelfEvaluating ? position : hoist.Hoist(position);

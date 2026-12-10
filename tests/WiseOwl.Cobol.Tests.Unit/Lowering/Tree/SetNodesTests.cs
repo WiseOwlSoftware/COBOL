@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
 /// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is an arithmetic expression, or whose
 /// receiver is a numeric data item keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
-/// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class SetNodesTests
 {

@@ -76,7 +76,7 @@ public sealed class CollationTableTests
         Assert.Contains(rows, r => r.First == "U+18B00" && r.Base == "0xFB03" && r.Kind == "siniform");
     }
 
-    /// <summary>The owner's requested lookups (2026-08-18): the key ASCII points, 'A'/'a' equal at primary and
+    /// <summary>The owner's requested lookups: the key ASCII points, 'A'/'a' equal at primary and
     /// distinct at tertiary, and an accented letter sharing 'a''s primary while differing at secondary — the accent
     /// being the SECOND element of á's expansion (a real UCA table expands a precomposed letter to base + mark), so the
     /// secondary difference is read from <see cref="CollationTable.GetElements"/> and confirmed through the keys.</summary>

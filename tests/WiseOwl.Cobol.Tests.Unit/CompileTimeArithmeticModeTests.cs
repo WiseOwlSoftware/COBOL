@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1592, PB5575 — the compile-time arithmetic MODE is the edition's: 2002 PRESCRIBES standard arithmetic
+/// The compile-time arithmetic MODE is the edition's: 2002 PRESCRIBES standard arithmetic
 /// (§2002:7.2.5.2 GR1), a 32-digit standard intermediate data item whose every result is TRUNCATED to 32 significant
 /// digits (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the range 10^-999 through 10^1000 - 10^968
 /// (§2002:8.8.1.3.1.1); 2014 says "as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"
@@ -104,7 +104,7 @@ public sealed class CompileTimeArithmeticModeTests
 
     /// <summary>§2002:8.8.1.3.2 / §2002:8.8.1.3.4: each result is cut to 32 digits, so a value one digit past them is lost.
     /// 10^30 x 100 + 9 = 10^32 + 9 has 33 digits, truncated to 10^32; less 10^32 is 0 at 2002 where the
-    /// 34-digit engines keep the 9 (the note's repro, kb/Work PB5575).</summary>
+    /// 34-digit engines keep the 9 (the repro).</summary>
     [Theory]
     [InlineData(2002, "0")]
     [InlineData(2014, "9")]
@@ -207,8 +207,8 @@ public sealed class CompileTimeArithmeticModeTests
     }
 
     /// <summary>A SINGLE numeric literal is a literal, not an arithmetic expression (§2023:7.3.11.4 GR5), so no arithmetic
-    /// mode bounds it: a legal 30-digit fixed-point literal (§2023:8.3.3.3.2 allows 31) keeps its value at 2023 too. It
-    /// used to be refused there as "exceeding the .NET decimal evaluation range" — a mode that never applied to it.</summary>
+    /// mode bounds it: a legal 30-digit fixed-point literal (§2023:8.3.3.3.2 allows 31) keeps its value at 2023 too: the
+    /// "exceeding the .NET decimal evaluation range" refusal belongs to an arithmetic mode that never applies to it.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2023)]

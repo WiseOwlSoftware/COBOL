@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A DYNAMIC-CAPACITY TABLE IS ONLY EVER BUILT BY THE DESCRIPTION THAT READS IT, WHICH IS WHY ISO §2023:14.6.13.2 RULE 6
-/// HAS NO RAISE SITE (kb/Work PB1118; docs/CONFORMANCE.md A.4.4). Rule 6 sets EC-DATA-INCOMPATIBLE "when the internal
+/// HAS NO RAISE SITE (docs/CONFORMANCE.md A.4.4). Rule 6 sets EC-DATA-INCOMPATIBLE "when the internal
 /// format of a dynamic-capacity table, as defined by the implementor, is not correctly formed or does not agree with
 /// the corresponding OCCURS clause". Its dynamic-LENGTH twin, rule 5, is reachable — a LINKAGE formal or a shared
 /// cell-backed member is read through a DYNAMIC LENGTH clause other than the one that stored it, and
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// program's own OCCURS clause (its FROM minimum and TO expected capacity) or RECREATED into it by
 /// <c>FromCurrentImage</c>, which applies the receiving description's minimum (§2023:14.6.9.2). A file record cannot hold
 /// one (§2023:8.5.1.9.1 SR3), and a LINKAGE one sits in a variable-length group formal, which crosses through that same
-/// recreation. ONE storage form does share a table across descriptions — a CELL-BACKED area (kb/Work PB1042: two
+/// recreation. ONE storage form does share a table across descriptions — a CELL-BACKED area (two
 /// programs describing one EXTERNAL record) — and there rule 6 is reachable and is asked on every reference:
 /// <c>StorageCell.DynTableAt</c> takes the REFERENCING description's minimum and element width, carried by the
 /// <c>CellTableSegment</c> every cell table reference is built from. Everywhere else rule 6 is unreachable BY
@@ -61,8 +61,7 @@ public sealed class DynamicCapacityAgreementDriftTests
 
     /// <summary>The emitted recreation of a table from another description's content is the ONE group-image codec's
     /// (<c>GroupImageCodec</c> — the §2023:14.9.25.4 GR9 MOVE and the activation-boundary transfer), which recreates it
-    /// at the RECEIVING description through the carrier's one component store (<c>CobolVarGroup.StoreTableComponent</c>,
-    /// kb/Work PB2746).</summary>
+    /// at the RECEIVING description through the carrier's one component store (<c>CobolVarGroup.StoreTableComponent</c>).</summary>
     [Fact]
     public void ATableIsRecreatedOnlyThroughTheReceivingDescription()
     {

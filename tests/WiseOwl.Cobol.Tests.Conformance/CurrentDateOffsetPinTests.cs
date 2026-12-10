@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>The unit table (<c>CurrentDateOffsetDeterminationTests</c>) pins the formatter position by position.
 /// This pins the whole path a user's program travels: the intrinsic reference binds, the renderer emits the
 /// runtime call, the runtime reads <c>RunUnit.Current.Clock</c>, and the 21 characters land in a PIC X(21)
-/// receiver in a separate process. The determination (owner answered 2026-08-30 — report the TRUE offset) is only
+/// receiver in a separate process. The determination (report the TRUE offset) is only
 /// meaningful at this level: it says what a PROGRAM sees, and positions 18-19 carrying "14" is the observable it
 /// documents.</para>
 ///
@@ -59,8 +59,8 @@ public sealed class CurrentDateOffsetPinTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A PIN THE RUNTIME CANNOT READ STOPS THE RUN: it used to fall back to the real clock with no
-    /// message, so a test that mistyped its pin ran against wall time. The run fails, and its message names the variable and
+    /// <summary>⛔ A PIN THE RUNTIME CANNOT READ STOPS THE RUN: falling back to the real clock with no
+    /// message would let a test that mistyped its pin run against wall time. The run fails, and its message names the variable and
     /// the value.</summary>
     [Fact]
     public void UnparseablePin_StopsTheRun_NamingTheVariable()

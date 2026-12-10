@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A COMPUTED NUMERIC VALUE IS MARKED AS HAVING NO REPRESENTATION OF ITS OWN (kb/Work PB3969; <c>MoveSending.Computed</c>). ISO
+/// ⛔ A COMPUTED NUMERIC VALUE IS MARKED AS HAVING NO REPRESENTATION OF ITS OWN (<c>MoveSending.Computed</c>). ISO
 /// §2023:15.4.1 leaves "the characteristics and representation of the returned value" of a numeric function to the implementor, so
 /// §2023:14.2.3 GR9's first regime has no image to move "without conversion": <c>ActivationConformance.LandArguments</c> lands such a BY
 /// CONTENT argument through the formal's own description, which these facts show end to end through the formal's registered

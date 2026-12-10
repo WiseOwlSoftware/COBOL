@@ -49,10 +49,10 @@ public static class TurnDirectiveProcessor
             string operand = line.Parsed.Operand;
             int at = line.Column;
             var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive
-            // The introduction gate fired at the ONE directive-recognition point (CompilerDirectiveCatalog,
-            // from the turn-directive-2002 row) — this stage ran its own `if (dialectLevel < 2002)` with a
-            // BESPOKE COBOL0875 until kb/Work PB725 reconciled the three mechanisms onto the registry's
-            // COBOL0900. COBOL0875 is RETIRED; never reallocate it. dialectLevel survives here because
+            // The introduction gate fires at the ONE directive-recognition point (CompilerDirectiveCatalog,
+            // from the turn-directive-2002 row) with COBOL0900, so this stage runs no `if (dialectLevel < 2002)` of
+            // its own. The bespoke COBOL0875 is RETIRED; never reallocate it.
+            // dialectLevel is still needed here because
             // ParseTurn passes it to the §2023:8.3.2.1 word-length rule and to the exception-name edition window
             // (§2023:14.6.13.1, ExceptionNameRule.Window), different rules.
             if (ParseTurn(operand, line.Line, dialectLevel, diagnostics, loc) is { } ev)
@@ -63,8 +63,8 @@ public static class TurnDirectiveProcessor
     }
 
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;TURN</c> operand — what ISO §2023:7.2.1 asks of a directive line in an
-    /// OMITTED conditional-compilation branch ("syntactically correct in the initial source text and library text";
-    /// kb/Work PB2003): the same parse the compiled directive gets, reporting what it reports and applying nothing —
+    /// OMITTED conditional-compilation branch ("syntactically correct in the initial source text and library text"):
+    /// the same parse the compiled directive gets, reporting what it reports and applying nothing —
     /// §2023:7.3.25.3 SR2's unknown exception-name and edition-window diagnostics (COBOL0711/0878) included.</summary>
     internal static void CheckOperand(string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc) =>
         ParseTurn(operand, 0, dialectLevel, diagnostics, loc);
@@ -83,7 +83,7 @@ public static class TurnDirectiveProcessor
         // condition, which the pair set above keeps); 2023 SR3 refuses only a repeated exception-name/file-name COMBINATION.
         var edition = EditionInfo.Of(dialectLevel);
         // Below COBOL-2002 the directive itself is the refusal (COBOL0900): what its rules say of a name it carries adds no
-        // second diagnostic there (the repetition rules and the per-name edition window alike; kb/Work PB6175).
+        // second diagnostic there (the repetition rules and the per-name edition window alike).
         bool directiveExists = ConstructRegistry.IsAvailable(edition, Constructs.TurnDirective2002);
         bool nameAloneIsUnique = !DialectBehaviors.IsActive(DialectBehavior.TurnDirectiveRepeatsOnlyNameFileCombination, dialectLevel);
         var seenNames = new HashSet<string>(CobolNames.Comparer);
@@ -133,8 +133,8 @@ public static class TurnDirectiveProcessor
         // ⛔ §2023:7.3.25.3 SR2 — "Exception-name-1 shall be one of the exception names listed in 14.6.13.1" — is a SYNTAX
         // rule of the directive, so it is asked HERE, where a compiled line and an omitted-branch line (§2023:7.2.1,
         // CheckOperand) are parsed alike, through the one rule both this stage and the binder's written-name funnel
-        // share (ExceptionNameRule; kb/Work PB2740). The binder fold used to be its only home, and it reads compiled
-        // events alone. Below COBOL-2002 the directive itself is refused (COBOL0900), so the per-name edition
+        // share (ExceptionNameRule). The binder fold alone would not do: it reads compiled
+        // events only. Below COBOL-2002 the directive itself is refused (COBOL0900), so the per-name edition
         // window has nothing to add there.
         bool ResolveName(string w)
         {

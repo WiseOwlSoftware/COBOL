@@ -71,12 +71,11 @@ public sealed class ReservedWordsDriftTests
         Assert.Equal(entries.Length, entries.Select(e => e.Word).Distinct(StringComparer.Ordinal).Count());
         var high = entries.Where(e => e.Confidence == "high").ToList();
         // Annex E.2 item 25: the 16 words 2023 added, user-defined at 2014 (E.1 compares 2023 with the PREVIOUS
-        // standard only, so the item says nothing about 2002; kb/Work PB656).
+        // standard only, so the item says nothing about 2002).
         Assert.Equal(16, high.Count(e => !e.R2014 && e.R2023));
         // The 1985 RE-reservations among the 16 — the communication trio incl. the END- scope terminator
         // (mechanically derived, DEVLOG 585; the recall-based classification knew only two of them), still reserved
-        // at 2002 by the ISO 2002 §2002:8.9 list like the rest of that facility's vocabulary (obsolete there; kb/Work PB656,
-        // PB4297).
+        // at 2002 by the ISO 2002 §2002:8.9 list like the rest of that facility's vocabulary (obsolete there).
         Assert.Equal(3, high.Count(e => e.R85 && e.R2002 && !e.R2014 && e.R2023));
         Assert.True(high.Count(e => e.R85 && !e.R2023) >= 20, "the removed-post-85 group should be substantial");
         Assert.True(high.Count(e => !e.R85 && !e.R2002 && e.R2014 && e.R2023) >= 5,

@@ -68,12 +68,12 @@ public closed record InitializeAction
 /// <summary>One implicit elementary MOVE (ISO §2023:14.9.20.4 GR4 — "Otherwise, the implicit statement is: MOVE
 /// sending-operand TO receiving-operand"): the <see cref="BoundMove"/> itself, stored under the MOVE rules (§2023:14.9.25
 /// — conversion, editing, JUSTIFIED/padding, truncation).
-/// <para>⛔ THE MOVE IS BOUND, NOT A PAIR THE EMITTER TURNS INTO ONE. This record used to carry
-/// (Target, Source) and <c>InitializeEmitter</c> built <c>new BoundMove(s.Source, [s.Target])</c> at EMIT time —
-/// downstream of <c>MoveBinder.MarkFillImageStorage</c>, whose <c>StoreAsImage</c> fact <c>StorageFormPass</c>
-/// consumes — so <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> over an ordinary <c>PIC 9(3)</c> aborted the
-/// run unit ("without image-backed storage") at every edition where the explicit <c>MOVE SPACE TO N</c> stores
-/// three spaces. The move is now built by <c>MoveBinder.BindMoveOf</c> with <see cref="ImplicitMovePhrase.Initialize"/>,
+/// <para>⛔ THE MOVE IS BOUND, NOT A PAIR THE EMITTER TURNS INTO ONE. This record carries the
+/// bound move, not a (Target, Source) pair for <c>InitializeEmitter</c> to turn into <c>new BoundMove(s.Source, [s.Target])</c>
+/// at EMIT time: that is downstream of <c>MoveBinder.MarkFillImageStorage</c>, whose <c>StoreAsImage</c> fact
+/// <c>StorageFormPass</c> consumes, so <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> over an ordinary
+/// <c>PIC 9(3)</c> would abort the run unit ("without image-backed storage") at every edition where the explicit
+/// <c>MOVE SPACE TO N</c> stores three spaces. The move is built by <c>MoveBinder.BindMoveOf</c> with <see cref="ImplicitMovePhrase.Initialize"/>,
 /// exactly as every FROM / INTO phrase's is.</para></summary>
 public sealed record InitializeStore(BoundMove Move) : InitializeAction
 {
@@ -117,9 +117,8 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 /// data-name-1 lives — GR8a (outside the group) uses "the value of the data item referenced by data-name-1 at the
 /// start of the operation", GR8b (inside, receiving) "the maximum length of the group". A dynamic-capacity table's
 /// count is its CURRENT CAPACITY (GR10). Three counts, one model, one renderer
-/// (<c>PlaceRenderer.OccurrenceCount</c>) — kb/Work PB393; before it, the ODO arm silently initialized to the
-/// maximum in both quadrants and the dynamic arm aborted the run unit.</para></summary>
-/// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>, kb/Work PB4321): the backend names it.</param>
+/// (<c>PlaceRenderer.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
+/// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>): the backend names it.</param>
 public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction
 {
     /// <inheritdoc/>
@@ -188,9 +187,9 @@ public sealed record InitializeSetNull(Place Target) : InitializeAction
 /// object-reference, or program-pointer, the implicit statement is SET receiving-operand TO sending-operand" —
 /// with GR6b supplying identifier-2 as that sending-operand: "the sending-operand is the literal-1 or identifier-2
 /// associated with the category specified in the REPLACING phrase").
-/// <para>⛔ THIS IS THE ARM PB418 STAGED LOUD. GR6a1/GR6a2 and every pointer row of GR6c's fill table give the
+/// <para>⛔ THIS IS THE ARM THAT STAYS LOUD. GR6a1/GR6a2 and every pointer row of GR6c's fill table give the
 /// predefined NULL, which <see cref="InitializeSetNull"/> renders; GR6b does NOT, and writing NULL there would be
-/// a wrong answer rather than a missing one. It was unreachable until kb/Work PB415 gave <c>initializeCategory</c>
+/// a wrong answer rather than a missing one. It is reachable because <c>initializeCategory</c> carries
 /// the standard's thirteen category-names — DATA-POINTER / FUNCTION-POINTER / OBJECT-REFERENCE / PROGRAM-POINTER
 /// among them — and it is reachable now.</para>
 /// <para>The emitter renders exactly what the EXPLICIT SET statement renders for the same operand pair —
@@ -213,13 +212,13 @@ public sealed record InitializeErrorAction(string Feature) : InitializeAction
 
 /// <summary>The INITIALIZE data categories (ISO §2023:14.9.20.2 category-name, per §2023:8.5.2 class/category) — ALL
 /// THIRTEEN of the words the printed general format encloses in its choice-indicator brace, one member each
-/// (kb/Work PB415 landed the eight the grammar could not spell).
+/// (the grammar spells each of them).
 /// <para>NATIONAL-EDITED is its OWN member even though GR6c's fill table gives it the same "Figurative constant
 /// national SPACES" as NATIONAL: GR5c matches a REPLACING/TO VALUE category-name against the receiving operand's
 /// §2023:8.5.2 category, and those are two different categories (§2023:8.5.2.10 vs §2023:8.5.2.11), so folding them would make
 /// `REPLACING NATIONAL DATA BY …` reach a national-edited item the rule does not name.</para>
 /// <para><see cref="MessageTag"/> is spellable as a category-name (§2023:8.9 reserves MESSAGE-TAG from 2023) and classifies a
-/// USAGE MESSAGE-TAG receiver (<see cref="PicCategory.MessageTag"/>, kb/Work PB4740).</para>
+/// USAGE MESSAGE-TAG receiver (<see cref="PicCategory.MessageTag"/>).</para>
 /// <para>⛔ ORDINALS ARE LOAD-BEARING: <see cref="InitializeCategorySet"/> is a bitmask over them, so the member
 /// count must stay under 32. <c>InitializeLaneDriftTests</c> pins that, and pins that every member is reachable
 /// from a grammar category-name.</para></summary>

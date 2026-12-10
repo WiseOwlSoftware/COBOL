@@ -326,7 +326,7 @@ public static class TextListingRenderer
 
     /// <summary>One row of <see cref="Indented"/>: <paramref name="indent"/> spaces and <paramref name="text"/> from <paramref name="start"/>
     /// up to <paramref name="end"/> without its trailing spaces, made in one allocation, or none when the row is the whole text as it
-    /// stands (kb/Work PB5941: the object code prints a row per IL instruction).</summary>
+    /// stands (the object code prints a row per IL instruction).</summary>
     private static string Row(int indent, string text, int start, int end)
     {
         var piece = text.AsSpan(start, end - start).TrimEnd(' ');

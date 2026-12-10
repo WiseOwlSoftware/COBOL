@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Formats 7 (without an ADDRESS phrase), 8, 9 and 17: a data-, function-, program-pointer or message-tag receiver assigned NULL or another item of its category (ISO §2023:14.9.39.3 SR17, SR20, SR21, SR22, SR35), and the implicit SET of INITIALIZE ... REPLACING (§2023:14.9.20.4 GR4): one binder of the SET format families <see cref="SetBinder"/> dispatches to (kb/Work
-/// PB2314; DESIGN-architecture-review §8.3, R0-0019). <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Formats 7 (without an ADDRESS phrase), 8, 9 and 17: a data-, function-, program-pointer or message-tag receiver assigned NULL or another item of its category (ISO §2023:14.9.39.3 SR17, SR20, SR21, SR22, SR35), and the implicit SET of INITIALIZE ... REPLACING (§2023:14.9.20.4 GR4): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>The formats this binder binds from a <c>SET … TO</c> statement: 7 (without an ADDRESS phrase), 8, 9 and 17.</summary>
@@ -60,8 +60,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         return true;
     }
 
-    /// <summary>⛔ THE ONE RESOLUTION OF A CARRIER FORMAT'S SENDER TO THE DATA ITEM IT REFERENCES (Formats 7, 8, 9 —
-    /// kb/Work PB1929). A data reference resolves through the sending chokepoint (an index-name is refused by
+    /// <summary>⛔ THE ONE RESOLUTION OF A CARRIER FORMAT'S SENDER TO THE DATA ITEM IT REFERENCES (Formats 7, 8, 9).
+    /// A data reference resolves through the sending chokepoint (an index-name is refused by
     /// <see cref="SetIndexNameOperand"/> first); a function-identifier or inline method invocation already IS the
     /// data item §2023:8.4.3.2.1 / §2023:8.4.3.4.4 GR1 say it references, so its returned temporary is the answer with no
     /// second bind. A null place with a null <paramref name="refusal"/> is an identifier with NO item of its own — an
@@ -81,7 +81,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         return null;
     }
 
-    /// <summary>The rule that governs a data-pointer SET (Format 7) in the edition in force (kb/Work PB4950): §2023:14.9.39.3 SR17;
+    /// <summary>The rule that governs a data-pointer SET (Format 7) in the edition in force: §2023:14.9.39.3 SR17;
     /// COBOL-85's SET statement (§1985:VI.6.23.2) has no data-pointer format, so there it names that standard's formats.</summary>
     private string DataPointerSetRule(string format2023) => ctx.Edition.Edition.Cite(
         "§1985:VI.6.23.2, whose SET statement has no data-pointer format",
@@ -99,9 +99,9 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         if (senderIsSelfSuper)
         {
             using var atWord = ctx.Edition.At(sender?.Predefined);   // the refusal is about the SELF / SUPER word
-            // ⛔ NAME THE RECEIVERS AND THE WORD THE PROGRAM WROTE (kb/Work PB388's elision sweep). This read
+            // ⛔ NAME THE RECEIVERS AND THE WORD THE PROGRAM WROTE. The statement reads
             // `SET … TO SELF/SUPER`, and the diagnostic renderer transliterates U+2026 to ASCII, so the user
-            // was shown `SET . TO SELF/SUPER` — neither the receivers they wrote nor the sender they wrote.
+            // would be shown `SET . TO SELF/SUPER` — neither the receivers they wrote nor the sender they wrote.
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                 $"SET {SetFormatSelection.Written(targetRefs)} TO {senderText ?? "SELF/SUPER"}: SELF and SUPER "
                 + "are object references, not data pointers "
@@ -126,8 +126,9 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // ⛔ A SENDER THAT IS NOT A REFERENCE IS SR17's BUSINESS, NOT A FEATURE GAP. The
             // format is chosen by the RECEIVERS, so a literal or an expression sender now ARRIVES here with
             // sender null — and identifier-6 "shall be of category data-pointer", which a literal is not.
-            // This used to return BoundUnsupported, unreachably: the caller's re-route declined for exactly
-            // this shape and dropped the statement into the Format-1 arithmetic store instead.
+            // A rejection, not BoundUnsupported, is returned here: the caller's re-route declines for exactly
+            // this shape, so an unsupported result would be unreachable and the statement would fall into the
+            // Format-1 arithmetic store instead.
             if (sender is not { IsIdentifierOperand: true })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -141,11 +142,11 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             if (senderRefusal is not null) return senderRefusal;
             if (sp?.Item.Pic?.Category is not PicCategory.Pointer)
             {
-                // ⛔ NAME THE RECEIVERS. The message opened `SET … TO 'x'` and the diagnostic
-                // renderer transliterates U+2026 to ASCII, so what the user actually read was `SET . TO 'WS-N'`
-                // — a statement nobody wrote. The receivers are in hand. The "ADDRESS OF senders are a later
-                // increment" tail went with it: `SET p TO ADDRESS OF x` has bound through PtrBinder's sender
-                // form since Phase-4b increment 2, so the message named a non-support that no longer exists.
+                // ⛔ NAME THE RECEIVERS. The message must not open `SET … TO 'x'`: the diagnostic
+                // renderer transliterates U+2026 to ASCII, so what the user would read is `SET . TO 'WS-N'`
+                // — a statement nobody wrote. The receivers are in hand.
+                // The message carries no "ADDRESS OF senders are a later increment" tail: `SET p TO ADDRESS OF x` binds through PtrBinder's sender
+                // form, so there is no non-support to name.
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                     $"SET {SetFormatSelection.Written(targetRefs)} TO "
                     + $"'{sender.Text}': a data-pointer sender shall be the predefined address NULL, "
@@ -158,8 +159,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // restricted to the same type" — and its unnumbered continuation ("If identifier-6 references a
             // restricted data-pointer, either identifier-5 shall reference a data-pointer restricted to the same
             // type …") are one rule about each (receiver, sender) pair, asked through PtrBinder's ONE screen, the
-            // same call BindSetAddress makes for its identifier-5 receivers. This route used to check only the
-            // category, so `SET P TO R` stored an unrestricted address into a restricted data-pointer. TO NULL
+            // same call BindSetAddress makes for its identifier-5 receivers. This route checks more than the
+            // category: otherwise `SET P TO R` would store an unrestricted address into a restricted data-pointer. TO NULL
             // (the branch not taken here) is admitted by SR19's own words.
             var senderRestriction = StrongTypeModel.PointerRestriction(sp.Item);
             for (int i = 0; i < targets.Count; i++)
@@ -176,7 +177,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>SET message-tag assignment (ISO §2023:14.9.39.2 Format 17; SR35 — "Data-name-4 and data-name-5 shall be
-    /// message-tag data items"; kb/Work PB4740): <c>SET data-name-4 TO { data-name-5 | NULL }</c> over the
+    /// message-tag data items"): <c>SET data-name-4 TO { data-name-5 | NULL }</c> over the
     /// <c>MessageTag</c> carrier, the Format-9 twin. The sender is NULL or another message-tag item.
     /// <para>⛔ DATA-NAME-4 IS THE RECEIVER IN BOTH RULES (the owner-approved reading, docs/CONFORMANCE.md D-SET17;
     /// DESIGN-message-control.md §0 Q1). The printed format makes data-name-4 the receiver, while §2023:14.9.39.4 GR40 says
@@ -235,15 +236,15 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// <summary>SET function-pointer assignment (ISO §2023:14.9.39.2 Format 8; §2023:14.9.39.3 SR20 — every target AND the
     /// sender shall be category function-pointer, the sender may be the predefined address NULL, and "the
     /// function-prototypes associated with identifier-12 and identifier-13 shall have the same signature"):
-    /// <see cref="BindSetPrototypedPointer"/> over the FunctionPointer carrier. kb/Work PB452 + PB817.</summary>
+    /// <see cref="BindSetPrototypedPointer"/> over the FunctionPointer carrier..</summary>
     private BoundStatement BindSetFunctionPointer(
         IReadOnlyList<Core.DataReferenceContext> targetRefs, SetSender? sender,
         bool toNull, bool senderIsSelfSuper, string? senderText = null) =>
         BindSetPrototypedPointer(PrototypedPointerFormat.FunctionPointer, targetRefs, sender, toNull, senderIsSelfSuper, senderText);
 
     /// <summary>⛔ THE ONE BINDING OF A SET OF A POINTER THAT A PROTOTYPE MAY RESTRICT — Format 9 (program-pointer, SR21/SR22) and
-    /// Format 8 (function-pointer, SR20) of ISO §2023:14.9.39 are one statement over two carriers (kb/Work PB2155, census R0-0053;
-    /// kb/Work PB817: "SR20 and SR22 are ONE rule over TWO carriers; write it once"). Every receiver and the sender shall be of
+    /// Format 8 (function-pointer, SR20) of ISO §2023:14.9.39 are one statement over two carriers (
+    /// "SR20 and SR22 are ONE rule over TWO carriers; write it once"). Every receiver and the sender shall be of
     /// <paramref name="format"/>'s category; the sender is NULL or an identifier of that category, never SELF/SUPER (Format 5's)
     /// nor a literal or an arithmetic expression; and each receiver and the sender are held to the same-signature
     /// rule by <see cref="PointerAssignmentReason"/>, which knows the one asymmetry (SR22 binds only a RESTRICTED program-pointer
@@ -292,8 +293,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             if (sp?.Item.Pic?.Category != format.Carrier)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
-                    // ⛔ NAME THE RECEIVERS (kb/Work PB388's sweep): the renderer transliterates U+2026 to ASCII, so
-                    // `SET … TO 'x'` reached the user as `SET . TO 'x'` — a statement nobody wrote.
+                    // ⛔ NAME THE RECEIVERS: the renderer transliterates U+2026 to ASCII, so
+                    // `SET … TO 'x'` would reach the user as `SET . TO 'x'` — a statement nobody wrote.
                     $"SET {SetFormatSelection.Written(targetRefs)} TO "
                     + $"'{sender.Text}': a {format.Kind} sender shall be NULL, another "
                     + $"USAGE {UsageFamilies.UsageWord(format.Usage)} item, a function-identifier or inline method invocation of category "
@@ -340,7 +341,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// BY CONTENT / BY VALUE argument lane, which §2023:14.8.2.3.3 makes "the same as if a SET statement were performed in
     /// the activating runtime element with the argument as the sending operand and the corresponding formal parameter
     /// as the receiving operand", asks the same relations of the run-time description
-    /// (<c>ActivationClauses.MaySet</c>; kb/Work PB1063), not this member. Null when the SET is valid.
+    /// (<c>ActivationClauses.MaySet</c>), not this member. Null when the SET is valid.
     /// <list type="bullet">
     /// <item>program-pointer — SR22: a RESTRICTED receiver needs a sender "restricted" to a program-prototype of the
     /// same signature (an unrestricted sender is associated with none); an unrestricted receiver takes any
@@ -351,7 +352,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// ⛔ THE DATA-POINTER ARM IS NOT HERE: SR19's three sentences are one rule over the ONE restriction model
     /// (<see cref="StrongTypeModel.PointerRestriction"/>), written once as
     /// <c>PtrBinder.ScreenPointerReceiverRestriction</c>, which the Format-7 routes and
-    /// <see cref="ScreenImplicitSet"/> all ask (kb/Work PB3966: a second copy of it lived here, reachable only by
+    /// <see cref="ScreenImplicitSet"/> all ask (a second copy of it lived here, reachable only by
     /// the order of <see cref="ScreenImplicitSet"/>'s own guards).</summary>
     internal string? PointerAssignmentReason(DataItem receiver, DataItem sender)
     {

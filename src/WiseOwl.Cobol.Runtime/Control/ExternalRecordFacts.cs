@@ -2,8 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>The facts two descriptions of one external data record are compared in (<see cref="ExternalRecordDescriptor.Disagreement"/>;
-/// kb/Work PB6605). Every edition compares the <see cref="Size"/> (§1985:X.4.5.4 GR2); from COBOL-2002 the record name's
+/// <summary>The facts two descriptions of one external data record are compared in (<see cref="ExternalRecordDescriptor.Disagreement"/>). Every edition compares the <see cref="Size"/> (§1985:X.4.5.4 GR2); from COBOL-2002 the record name's
 /// <see cref="ValueClause"/> too (§2002:13.16.20.3 GR4); the run time's check, which is COBOL-2023's (§2023:14.8.4.3), also the
 /// <see cref="StrongType"/> and the <see cref="ConstantRecord"/> presence. A caller names the set its rule compares.</summary>
 [Flags]

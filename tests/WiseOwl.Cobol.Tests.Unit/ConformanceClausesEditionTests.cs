@@ -83,7 +83,7 @@ public sealed class ConformanceClausesEditionTests
         }
     }
 
-    /// <summary>One reason per rule of another chapter a conformance reason cross-references (kb/Work PB6717's second half): the
+    /// <summary>One reason per rule of another chapter a conformance reason cross-references: the
     /// type equivalence, the predefined NULL, the group move, the SET rules, the arithmetic expression, the variable-length
     /// group and the universal INVOKE's ANY LENGTH ban. Each is a violation, and each names the rule as <paramref name="c"/>
     /// numbers it.</summary>

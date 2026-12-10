@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// (§2023:8.8.4.2.9), and an alphanumeric or ordinary group key compares as characters under the GR5 alphanumeric
 /// sequence (§2023:8.8.4.2.7). (A BOOLEAN key is not a legal key — §2023:14.9.40.3 SR6c, SR14 c); §2023:14.9.24.3 SR4c.)
 /// <para><paramref name="LayoutRecord"/> is the place of the key's record when a variable-length member precedes
-/// the key (kb/Work PB1025; docs/CONFORMANCE.md §3 D-KWV): <paramref name="Offset"/> is then the key's offset in
+/// the key (docs/CONFORMANCE.md §3 D-KWV): <paramref name="Offset"/> is then the key's offset in
 /// that record's FIXED run, and the runtime locates it in each record through the record type's layout. Null for
 /// every key whose window is the same in every record.</para></summary>
 public sealed record BoundSortMergeKey(
@@ -33,7 +33,7 @@ public sealed record BoundSortMergeKey(
 /// <summary>The RECORD IS VARYING model of an SD/FD bound for the sort verbs (ISO §2023:13.18.43): the resolved
 /// DEPENDING ON place — RELEASE takes each record's length from it (GR13a), RETURN restores each returned record's
 /// length into it (GR15) — and the min/max record sizes (the EC-SORT-MERGE-RELEASE bounds, §2023:14.9.40.4 GR12b;
-/// §2023:13.18.43.4 GR14b / GR19 b) for the RELEASE statement — tested by CobolSort, kb/Work PB1036).
+/// §2023:13.18.43.4 GR14b / GR19 b) for the RELEASE statement — tested by CobolSort).
 /// <paramref name="Depending"/> is null for a variable-length SD/FD with no DEPENDING phrase (RECORD m TO n —
 /// GR13b/c: each record then releases/writes at its own size; there is no length register to restore).</summary>
 public sealed record SortVaryingInfo(Place? Depending, int Min, int Max);
@@ -56,8 +56,7 @@ public interface IBoundSortVarying : IBoundImplicitOperands
 /// alphanumeric one for keys of class alphabetic/alphanumeric and the national one for keys of class national,
 /// each taken from the statement alphabet first, else the matching program collating sequence, else native.
 /// The sort file's record length is <see cref="FileModel.RecordWidth"/> of <paramref name="File"/> — the ONE
-/// record-area size (ISO §2023:13.18.43.4 GR2), which a Format 1 RECORD CONTAINS integer-1 on the SD sets (kb/Work
-/// PB1276); it is not carried here a second time.</summary>
+/// record-area size (ISO §2023:13.18.43.4 GR2), which a Format 1 RECORD CONTAINS integer-1 on the SD sets; it is not carried here a second time.</summary>
 public sealed record BoundSort(
     FileModel File,
     IReadOnlyList<BoundSortMergeKey> Keys, bool DuplicatesInOrder, SortCollation Collating,
@@ -70,8 +69,7 @@ public sealed record BoundSort(
 /// the typed array directly with a typed comparer). <paramref name="Keys"/> are element-relative member chains; an
 /// empty chain is the table element itself (GR23). <paramref name="Count"/> is the table's CURRENT occurrence count
 /// (GR20 — "determined by the rules in the OCCURS clause": the fixed integer, an OCCURS DEPENDING data-name-1, or a
-/// dynamic-capacity table's current capacity), and only those occurrences are sorted and placed back (GR24; kb/Work
-/// PB1174). <paramref name="Table"/> is carried (not its type name) because the element's storage type is finalized
+/// dynamic-capacity table's current capacity), and only those occurrences are sorted and placed back (GR24). <paramref name="Table"/> is carried (not its type name) because the element's storage type is finalized
 /// by the POST-bind whole-group analysis (StoreAsImage) — the emitter reads <c>Table.Carrier</c> then.
 /// <para><paramref name="Storage"/> is WHERE the table's elements live (<see cref="TableSortStorage"/>): the typed
 /// element array a plain table is, or the byte area a table inside a REDEFINES class shares with the other views
@@ -79,7 +77,7 @@ public sealed record BoundSort(
 /// for both; only how an element is reached differs.</para>
 /// <para><paramref name="Written"/> is data-name-2 as the statement wrote it: the WHOLE table under the enclosing occurrences the
 /// statement names (<c>PlaceBuilder.WholeTable</c>), the operand the statement explicitly references and whose content it changes
-/// (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c; kb/Work PB4855). The sort itself reads <paramref name="Storage"/>, never
+/// (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c). The sort itself reads <paramref name="Storage"/>, never
 /// it.</para></summary>
 public sealed record BoundTableSort(
     TableSortStorage Storage, DataItem Table, AllCount Count,
@@ -112,14 +110,13 @@ public closed record TableSortStorage
 /// §2023:14.9.40.4 GR23) — the items, never their joined access text, so each backend spells the access —
 /// and the key's <see cref="DataItem"/> (category/profile drive the typed compare). For a
 /// <see cref="TableSortStorage.SharedArea"/> table the chain is unused — the key item is addressed through the class's
-/// window law. A null chain is a key with no stored field on the element struct (a REDEFINES-view member, kb/Work
-/// PB599): the statement reads every key of such a table through its window
+/// window law. A null chain is a key with no stored field on the element struct (a REDEFINES-view member): the statement reads every key of such a table through its window
 /// (<see cref="TableSortStorage.TypedArray.KeyWindowOuter"/>).</summary>
 public sealed record BoundTableSortKey(bool Descending, IReadOnlyList<DataItem>? MemberChain, DataItem Key)
 {
     /// <summary>The key data-name as the statement WROTE it — the key item in every current occurrence of the table
     /// (<c>PlaceBuilder.WholeTable</c>): a key the statement names is an operand it explicitly references, and the sort moves its content
-    /// (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c; kb/Work PB4855). Null for a key the statement did not write: the table
+    /// (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c). Null for a key the statement did not write: the table
     /// element itself when data-name-1 is omitted (ISO/IEC 1989:2023 §2023:14.9.40.4 GR23, which is data-name-2, already
     /// <see cref="BoundTableSort.Written"/>) and the keys of the table's own KEY phrase (GR21).</summary>
     public TableAllPlace? Written { get; init; }
@@ -141,10 +138,10 @@ public sealed record BoundMerge(
 /// phase of the active sort (GR2). FROM ≡ <c>MOVE x TO record-name-1</c> then the same RELEASE (GR4). A varying SD
 /// releases at the length the RECORD VARYING DEPENDING ON item holds (§2023:13.18.43.4 GR13); a fixed SD at its ONE record
 /// size, the largest record description's (§2023:13.18.43.4 GR5a) — a shorter record description sends the record area's
-/// image, kb/Work PB322 F). A short USING-file record is filled by §2023:14.9.40.4 GR7, the USING transfer's own rule,
+/// image). A short USING-file record is filled by §2023:14.9.40.4 GR7, the USING transfer's own rule,
 /// and a short RETURNed record for a GIVING file by GR16. <paramref name="RangeFailsStatement"/> is
 /// the compile edition's answer for a record outside the SD's record range with checking off: COBOL-85 makes the
-/// statement unsuccessful (§1985:VII.3.8.4 GR10, the Amendment 2 paragraph; kb/Work PB5124), COBOL-2002 on leave the
+/// statement unsuccessful (§1985:VII.3.8.4 GR10, the Amendment 2 paragraph), COBOL-2002 on leave the
 /// result undefined and release it (docs/CONFORMANCE.md §3 D-SMA (c)).</summary>
 public sealed record BoundRelease(
     FileModel File, Place Record, int RecordWidth, BoundMove? FromMove, SortVaryingInfo? Varying,

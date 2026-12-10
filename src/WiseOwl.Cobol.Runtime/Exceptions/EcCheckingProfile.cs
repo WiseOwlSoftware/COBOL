@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// name at run time, and the rule localises the raise in the ACTIVATING runtime element — "an exception condition
 /// is raised in the activating runtime element if checking for that exception condition is enabled in the
 /// activating runtime element". So the ACTIVATING statement has to carry its own per-condition checking state
-/// into the run, and this is that carrier. (Before kb/Work PB408 the compiler asked the CALLEE's TURN state at
+/// into the run, and this is that carrier. (The compiler never asks the CALLEE's TURN state at
 /// bind time instead, which is a different element's answer.)</para>
 ///
 /// <para><b>The encoding is the directive stream, not the answer set.</b> A profile is the ordered

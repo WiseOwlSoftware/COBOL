@@ -21,7 +21,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 internal static class OptionsBinder
 {
     /// <summary>A program unit's OPTIONS paragraph, written in its identification division, or null. The OO
-    /// definitions carry theirs on the SKELETON (§2023:10.6.1; kb/Work PB135), which <see cref="ConfigurationSlice.OptionsParagraph"/>
+    /// definitions carry theirs on the SKELETON (§2023:10.6.1), which <see cref="ConfigurationSlice.OptionsParagraph"/>
     /// and <c>OoDataBinder.BindMethodData</c> hand to <see cref="BindParagraph"/> directly.</summary>
     public static Core.OptionsParagraphContext? ParagraphOf(Core.ProgramUnitContext program) =>
         program.identificationDivision()?.identificationBody()?.identificationParagraph()
@@ -29,7 +29,7 @@ internal static class OptionsBinder
 
     /// <summary>Read a source element's OPTIONS paragraph into an <see cref="OptionsModel"/>. The OPTIONS
     /// paragraph was introduced by ISO/IEC 1989:2002 (§2002:11.8.1 `OPTIONS. [ arithmetic-clause ] [ entry-convention-clause ] .`, with
-    /// the ARITHMETIC clause; §2023:11.9; the edge quoted from the edition texts, kb/Work PB3965): targeting 85 REJECTS it with an
+    /// the ARITHMETIC clause; §2023:11.9; the edge quoted from the edition texts): targeting 85 REJECTS it with an
     /// edition diagnostic and the implied defaults (native arithmetic, nearest-away-from-zero bare ROUNDED)
     /// apply. The later clauses (DEFAULT ROUNDED, INTERMEDIATE ROUNDING, ENTRY-CONVENTION, FLOAT-BINARY/-DECIMAL,
     /// INITIALIZE; the STANDARD-BINARY/-DECIMAL keywords) carry per-clause edition rows in the pass (P10 Step 12) —
@@ -38,7 +38,7 @@ internal static class OptionsBinder
     /// §2023:11.9.4 GR1: the container's clauses apply "unless overridden by a clause in an OPTIONS paragraph in a
     /// contained source element"), null for an outermost element (the all-defaults model).</param>
     /// <param name="constants">The element's symbol table, whose <c>Identify</c> reads a constant-name: the INITIALIZE
-    /// clause's literal-1 may be written as a constant-name (§2023:13.10.3 SR2; kb/Work PB780), so the caller binds the
+    /// clause's literal-1 may be written as a constant-name (§2023:13.10.3 SR2), so the caller binds the
     /// paragraph only after the element's constant entries are declared.</param>
     public static OptionsModel BindParagraph(Core.OptionsParagraphContext? options, EditionContext? edition, OptionsModel? baseline,
         SymbolTable constants)
@@ -88,8 +88,8 @@ internal static class OptionsBinder
     /// something other than the edition gate.
     ///
     /// <para>⛔ THE CLAUSE HAS NO MODEL FIELD. A clause that passes this screen says COBOL, which is
-    /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; the field that
-    /// used to hold the written name was read by nobody. Should an entry-convention-name ever be defined, its field
+    /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; a field
+    /// holding the written name would be read by nobody. Should an entry-convention-name ever be defined, its field
     /// arrives WITH its consumer (<c>OptionsModelConsumerDriftTests</c>).</para>
     ///
     /// <para>§2023:11.9.7.3 SR1 — "The ENTRY-CONVENTION clause may be specified only in a class definition, a function
@@ -140,11 +140,11 @@ internal static class OptionsBinder
 
     /// <summary>The ARITHMETIC clause's mode — AND the one place WiseOwl COBOL declines STANDARD-BINARY.
     ///
-    /// <para>⛔ THE SCREEN LIVES HERE BECAUSE THIS IS THE SINGLE CONSTRUCTION POINT. It used to live in
+    /// <para>⛔ THE SCREEN LIVES HERE BECAUSE THIS IS THE SINGLE CONSTRUCTION POINT. It does not live in
     /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but NOT a
     /// method's or an interface's OPTIONS paragraph — so <c>METHOD-ID … OPTIONS. ARITHMETIC IS STANDARD-BINARY.</c>
-    /// compiled with NO diagnostic at all at <c>--std 2014</c> (measured 2026-08-31, kb/Work PB197), and the
-    /// INTERFACE-ID arm was hollow the same way. Six grammar productions carry <c>optionsParagraph?</c>
+    /// would compile with NO diagnostic at all at <c>--std 2014</c>, and the
+    /// INTERFACE-ID arm would be hollow the same way. Six grammar productions carry <c>optionsParagraph?</c>
     /// (identificationParagraph · classDefinition · factoryParagraph · objectParagraph · interfaceDefinition ·
     /// methodDefinition) and every one of them reaches THIS method, so screening the clause where it is READ
     /// makes the next options-bearing production automatic instead of adding a seventh place to remember.
@@ -182,15 +182,15 @@ internal static class OptionsBinder
     /// processor and on support for the standard decimal floating-point usages", and FLOAT-DECIMAL-16/-34 are not
     /// provided (A.3 item 19, refused COBOL1564 in <c>PictureAnalyzer.ParseUsage</c>). Every rule the clause
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
-    /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: the two fields this method
-    /// used to fill were read by nobody, which is what an inert clause's model looks like when it
+    /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: a field this method
+    /// filled would be read by nobody, which is what an inert clause's model looks like when it
     /// is honest about it.</summary>
     private static OptionsModel DeclineFloatDecimal(OptionsModel m, Core.FloatDecimalClauseContext clause,
         EditionContext? edition)
     {
         // Below 2014 the clause is not this edition's to decline: the pass's COBOL0900 (options-float-decimal-2014)
         // is the whole answer, and a COBOL2424 warning beside it would name a 2014 facility to a 2002 program
-        // (kb/Work PB916's mechanism, found at this sibling site: StatementBinder.BindDeclinedMcs is the precedent).
+        // (StatementBinder.BindDeclinedMcs is the precedent).
         if (edition is null || !ConstructRegistry.IsAvailable(edition.Edition, Constructs.OptionsFloatDecimal2014))
             return m;
         using var _ = edition.At(clause);
@@ -207,12 +207,12 @@ internal static class OptionsBinder
         var fill = init.optionsInitializeFill();
         using var at = edition?.At(fill);   // the fill's diagnostics carry its position
         // literal-1 written as a constant-name (§2023:13.10.3 SR2: it "may be used anywhere that a format specifies a
-        // literal"; kb/Work PB780): the effect "is as if literal-1 … were written where constant-name-1 is written"
+        // literal"): the effect "is as if literal-1 … were written where constant-name-1 is written"
         // (§2023:13.10.4 GR1), so SR1 below is asked of the entry's literal-1 exactly as of a written one. SR1 asks the
-        // literal's FORM (hexadecimal-alphanumeric), which the entry's value no longer carries (RawText re-quotes it:
+        // literal's FORM (hexadecimal-alphanumeric), which the entry's value does not carry (RawText re-quotes it:
         // X'2A' is "*"), so it is asked of ConstantDef.WrittenLiteral: literal-1 as written, reached through a
         // constant-name the entry is written AS (KY AS KX) or the literal a FROM compilation variable was defined as
-        // — never the entry's Specification, which for AS KX is the word KX (kb/Work PB780 review R1-1). An operand
+        // — never the entry's Specification, which for AS KX is the word KX. An operand
         // of any other shape (a concatenation, an arithmetic expression, a length phrase) has no written literal
         // and is not one hexadecimal-alphanumeric literal: it is refused.
         if (fill.cobolWord() is { } word)
@@ -287,7 +287,7 @@ internal static class OptionsBinder
         if (raw[0] is not ('X' or 'x')) return null;
         if (raw[1] is not ('"' or '\'') || raw[4] != raw[1]) return null;
         // The ONE hexadecimal-alphanumeric decoder maps the byte to its character by the storage-byte law
-        // (X"FF" is U+FFFF, kb/Work PB2919); a private (char)b here was a second copy of that mapping.
+        // (X"FF" is U+FFFF); a private (char)b here was a second copy of that mapping.
         return WiseOwl.Cobol.Frontend.Common.CobolLiteral.DecodeHex(raw) is { Length: 1 } one ? one[0] : null;
     }
 
@@ -295,7 +295,7 @@ internal static class OptionsBinder
     /// <c>LOCAL-STORAGE | SCREEN | WORKING-STORAGE</c> in CHOICE INDICATORS inside braces, so §2023:5.2.6.4 admits "any
     /// single alternative … only once" (in any order): the grammar's <c>optionsInitializeSection+</c> is the
     /// any-order half and each alternative's once-only half is read by the ONE reader,
-    /// <see cref="ChoiceIndicators.AtMostOnce{T}"/> (COBOL2104; kb/Work PB1508 — a bitwise OR folded
+    /// <see cref="ChoiceIndicators.AtMostOnce{T}"/> (COBOL2104; a bitwise OR would fold
     /// <c>WORKING-STORAGE WORKING-STORAGE</c> into one target in silence). The first occurrence of each is bound.</summary>
     private static OptionsSections SectionsOf(Core.OptionsInitializeTargetContext target, EditionContext? edition)
     {
@@ -326,7 +326,7 @@ internal static class OptionsBinder
     /// the declined Annex A.4.2 module and is refused by name; GR1 ("If ALL is specified, LOCAL-STORAGE, SCREEN,
     /// and WORKING-STORAGE apply") names three targets of which TWO are supported, so <c>INITIALIZE ALL SECTION
     /// TO SPACES</c> stays fully legal — refusing it would reject legal source over a section the program does
-    /// not have. Before kb/Work PB260 the SCREEN leg parsed, set this flag, and was read by nothing: a declined
+    /// not have. A SCREEN leg that parsed, set a flag, and was read by nothing would be a declined
     /// facility a program could write and get a clean compile out of.</para></summary>
     private static OptionsSections SectionOf(Core.OptionsInitializeSectionContext s, EditionContext? edition)
     {

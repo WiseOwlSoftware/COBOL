@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ HOW A STORE COMES TO BE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R6, 2.2.1.16; kb/Work PB6609):
+/// <summary>⛔ HOW A STORE COMES TO BE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R6, 2.2.1.16):
 /// the creation of an empty store, with its undo, and the OPEN of an existing one, with its ADOPTION RULE and, through a
 /// writable handle, its fence. Each answers the <see cref="PagedFile"/> it made; <see cref="PagedFile.Create"/> and
 /// <see cref="PagedFile.Open"/> are the store's entries for them.</summary>
@@ -17,8 +17,8 @@ internal static class StoreOpening
     /// after it, the empty store. A REFUSAL is §2023:14.9.27.4 GR25's unsuccessful OPEN, <i>"the file is not affected"</i>: the
     /// pages written so far get their previous bytes back and the file its previous length IN BYTES — a previous file need
     /// not be a whole number of pages (a format-5 whole store, any foreign file) — then one more sync ('30').
-    /// <para>⛔ <paramref name="replaced"/> SAYS WHETHER THE FILE IS STILL THE PREVIOUS ONE, whatever the status (kb/Work PB3493,
-    /// review finding R1-1): false only when nothing was written or every page written got its previous bytes back and the
+    /// <para>⛔ <paramref name="replaced"/> SAYS WHETHER THE FILE IS STILL THE PREVIOUS ONE, whatever the status:
+    /// false only when nothing was written or every page written got its previous bytes back and the
     /// length its previous value (the undo's own sync refused leaves those bytes what every reader reads, the medium's state
     /// unknown as at every refused sync); true when the creation landed ('00', <paramref name="store"/> the created store), when
     /// the final sync after the truncation was refused (nothing left to undo, '30'), and when the medium refused the UNDO too —

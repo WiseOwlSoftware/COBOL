@@ -33,7 +33,7 @@ internal sealed class AbbrevCarry
     /// EVALUATE selection subject a relational partial-expression splices in (null for a boolean-expression subject, or an
     /// address-identifier, which is no value operand). Recorded against every object the subject is inserted before
     /// (<see cref="RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
-    /// inserted and never carries the abbreviation a second time (kb/Work PB6679).</summary>
+    /// inserted and never carries the abbreviation a second time.</summary>
     public Core.ValueOperandContext? SubjectNode;
     public RelationalOperator? Op;
     /// <summary>ISO §2023:14.9.13.3 SR8 — the EVALUATE SELECTION SUBJECT that the leftmost, elided portion of a
@@ -50,7 +50,7 @@ internal sealed class AbbrevCarry
     /// operands of class boolean (§2023:8.8.4.2.1 — "A relation condition involving operands of class boolean is a
     /// boolean relation condition"), so no succeeding relation may be abbreviated after it. It is a property of
     /// the relation's CATEGORY, set where the carry is seeded — never a by-product of which parse path bound the
-    /// relation (kb/Work PB1391: <c>B1 = B2 OR &lt;&gt; B3</c> rides the ordinary comparison arm and was silently
+    /// relation (<c>B1 = B2 OR &lt;&gt; B3</c> rides the ordinary comparison arm and would be silently
     /// expanded). Cleared, like the subject and the operator, when a complete non-relational simple condition
     /// ends the insertion.</summary>
     public bool BooleanRelation;

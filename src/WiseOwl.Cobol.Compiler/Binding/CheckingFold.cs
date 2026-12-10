@@ -80,6 +80,6 @@ internal static class CheckingFold
     /// cref="UnitChecking.ExternalDescribe"/>).</summary>
     private static bool ExternalDescribe(TurnState turn) => ExternalConditions.Names.Any(turn.AnyEnabledFor);
 
-    /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7; kb/Work PB1268).</summary>
+    /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");
 }

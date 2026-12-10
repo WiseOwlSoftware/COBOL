@@ -54,7 +54,7 @@ public sealed class CobolEditFloatRoundingTests
 
     /// <summary>Rule 7: PROHIBITED and a value the three-digit significand cannot hold exactly is the size error
     /// condition; an exact value is stored. The unchecked store raises the same rule-7 condition instead of landing
-    /// the inexact one truncated (kb/Work PB3990: the resultant is unchanged whether or not checking is enabled).</summary>
+    /// the inexact one truncated (the resultant is unchanged whether or not checking is enabled).</summary>
     [Fact]
     public void Prohibited_IsASizeErrorOnlyWhenInexact()
     {

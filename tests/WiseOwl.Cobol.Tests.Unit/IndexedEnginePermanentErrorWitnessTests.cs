@@ -8,8 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE KEYED STORE ENGINE'S '30' AND '24' ON AN INDEXED FILE THROUGH A COMPILED PROGRAM (kb/Work PB3334, review finding
-/// R1-4; the relative twin is the Conformance project's <c>RelativeEnginePermanentErrorWitnessTests</c>). The unit cases
+/// ⛔ THE KEYED STORE ENGINE'S '30' AND '24' ON AN INDEXED FILE THROUGH A COMPILED PROGRAM (the relative twin is the Conformance project's <c>RelativeEnginePermanentErrorWitnessTests</c>). The unit cases
 /// (<see cref="IndexedEngineTests"/>, <see cref="FileBoundaryTests"/>) see only the connector's status; these run the
 /// program, so the emitted transfer of control — the INVALID KEY, NOT INVALID KEY, AT END and NOT AT END phrases, the USE
 /// procedure, the FILE STATUS item and whether the run unit continues — is checked for each status the engine adds to
@@ -68,8 +67,7 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
     }
 
     /// <summary>A file AT ITS BOUNDARY (2.2.1.9): the store's records 0001AAAA and 0002BBBB, its meta pages recording
-    /// every one of the format's 2^32 pages as used. An <c>OPEN I-O</c>'s fence takes only the pages it writes (kb/Work
-    /// PB3396: a retirement is refused only at a page past the format's last, never for the bound of its reservation,
+    /// every one of the format's 2^32 pages as used. An <c>OPEN I-O</c>'s fence takes only the pages it writes (a retirement is refused only at a page past the format's last, never for the bound of its reservation,
     /// 2.2.1.6 R2), and with the FREE tree and the LEDGER empty it writes none, so it completes. The precondition is
     /// measured through the connector on a copy, never assumed: the OPEN I-O answers '00', and then a WRITE of a new
     /// record answers the boundary's '24' and a DELETE '30' — every changing statement needs a page past the boundary —

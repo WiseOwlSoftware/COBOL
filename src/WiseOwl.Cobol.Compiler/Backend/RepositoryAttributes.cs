@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A REPOSITORY ATTRIBUTE IS DECIDED (DESIGN-external-repository §3.9, §6.2, §12; kb/Work PB2100): the
+/// ⛔ THE ONE PLACE A REPOSITORY ATTRIBUTE IS DECIDED (DESIGN-external-repository §3.9, §6.2, §12): the
 /// assembly-level <see cref="CobolRepositoryAttribute"/>, a unit's <see cref="CobolUnitAttribute"/> and, for a module built
 /// with <c>--repository-update on</c>, the SIGNATURE attributes of its record (DESIGN-external-repository §9.1): the formals' and the returning item's
 /// description trees on the host entry's <c>Call</c> parameters and return value, and the rows of the record's own tables

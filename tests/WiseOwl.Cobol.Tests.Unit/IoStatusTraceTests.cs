@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE I-O STATUS TRACE CANNOT CHANGE A RUN (kb/Work PB6883; <see cref="IoStatusTrace"/>): it is an implementor diagnostic
+/// ⛔ THE I-O STATUS TRACE CANNOT CHANGE A RUN (<see cref="IoStatusTrace"/>): it is an implementor diagnostic
 /// written in the middle of I-O statements, so its file must never refuse a handle a file connector of the run unit takes, its
 /// lines must arrive whole however many run units and threads of a process trace at once, and its failure must never be an
 /// <see cref="IOException"/>, which a connector reads as its own host's failure and turns into the I-O status the program is

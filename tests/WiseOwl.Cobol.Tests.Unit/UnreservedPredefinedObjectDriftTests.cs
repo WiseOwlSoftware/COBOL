@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// them (a binder) asks <c>OoBinder.RefuseUnreservedPredefinedObject</c> / <c>UnreservedPredefinedObjectRefusal</c>
 /// before it does; each one that only RECOGNIZES the shape (a reduction, a form table) is listed with the reader that
 /// guards it. A new file that reads the keyword fails this test until it does one or the other, and an exemption whose
-/// file no longer reads the keyword fails it too, so the list cannot rot into a superset.</para>
+/// file does not read the keyword fails it too, so the list cannot rot into a superset.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class UnreservedPredefinedObjectDriftTests

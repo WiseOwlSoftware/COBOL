@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RUN UNIT'S COMMIT AND ROLLBACK COORDINATION IS ONE TYPE, <c>TransactionCoordinator</c>, BESIDE THE OPEN-FILE TABLE
-/// (kb/Work PB6518; DESIGN-architecture-review §8.3's FileRegistry row). It used to be about 450 lines of <c>FileRegistry</c>,
-/// so a CLOSE-under-commit rule was edited in the type that holds the OPEN arbitration and the record locks. The registry keeps
+/// (DESIGN-architecture-review §8.3's FileRegistry row). Kept in <c>FileRegistry</c>,
+/// a CLOSE-under-commit rule would be edited in the type that holds the OPEN arbitration and the record locks. The registry keeps
 /// the table and reaches the transactions only through its <c>Transactions</c> member; none of the coordination's state or
-/// steps is declared in it again.
+/// steps is declared in it.
 /// </summary>
 public sealed class TransactionCoordinatorBoundaryDriftTests
 {

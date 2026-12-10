@@ -53,10 +53,6 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public int DialectLevel => Edition.Year;
 
 
-    /// <summary>Whether a data-name-n clause operand may be written subscripted — delegated to <see cref="Edition"/>
-    /// (<see cref="EditionInfo.SubscriptedClauseOperands"/>; kb/Work PB5602).</summary>
-    public bool SubscriptedClauseOperands => Edition.SubscriptedClauseOperands;
-
     /// <summary>The severity axis (VERSION_TEST_MATRIX_DESIGN §10 #1): strict (default) rejects removed
     /// constructs; permissive accepts them with a warning and the pre-removal semantics (the migration mode).
     /// Introduction gating (a construct NEWER than the edition, 0900) is an error on BOTH axes.</summary>
@@ -94,8 +90,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public int MaxDigits => Edition.MaxDigits;
 
     // ── The diagnostic cursor and the source-line map ──────────────────────────────────────────
-    // A bind-time diagnostic used to be a bare "error CODE: message" — no file, no line, no column — because the
-    // ~160 report sites pass no location and the channel accepted none. The fix is STRUCTURAL: the walkers
+    // A bind-time diagnostic carries a file, a line and a column, though the
+    // ~160 report sites pass no location and the channel accepts none. The mechanism is STRUCTURAL: the walkers
     // (StatementBinder per statement, DataBinder per entry, the parse-tree conformance arms per node) position the
     // cursor with `using var _ = edition.At(ctx)`, and Error/Warning stamp the prefix AUTOMATICALLY — no report
     // site changes and a new one cannot forget. The cursor is in RESULTANT-text space (the ANTLR token line after
@@ -110,8 +106,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The main source file — the identity origin when no <see cref="LineMap"/> is set.</summary>
     public string SourceFile { get; set; } = "<source>";
 
-    /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line (kb/Work
-    /// PB3147); the driver sets it from the frontend (<c>Frontend.Areas</c>), beside <see cref="LineMap"/>, whose map it
+    /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line; the driver sets it from the frontend (<c>Frontend.Areas</c>), beside <see cref="LineMap"/>, whose map it
     /// composes. Null = no source text was read (a unit-test bind without a frontend), so no position has an area.</summary>
     public Frontend.Preprocessor.FixedFormAreas? Areas { get; set; }
 
@@ -121,7 +116,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public IReadOnlyList<Frontend.Preprocessor.CopyNameUse> CopyNames { get; set; } = [];
 
     /// <summary>The compilation's DISPLAY over-punch convention — the CLI's <c>--sign-encoding</c> (kb/Work PB803,
-    /// owner decision 2026-09-09; Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b). NOT a dialect axis: every
+    /// owner decision; Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b). NOT a dialect axis: every
     /// edition leaves the representation to the implementor, so the option is orthogonal to <see cref="Edition"/>
     /// exactly as <see cref="LineMap"/> and <see cref="SourceFile"/> are. It rides here because this is the ONE
     /// per-compilation object <c>CompilerDriver</c> hands to bind, and <c>DataBinder.Edition</c> carries it on to
@@ -131,7 +126,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public SignEncoding SignEncoding { get; set; } = SignEncoding.Ibm;
 
     /// <summary>The form the compilation's DISPLAY statements give a numeric operand — the CLI's
-    /// <c>--numeric-display</c> (kb/Work PB3505, owner decision PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item 56). Not a
+    /// <c>--numeric-display</c> (owner decision PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item 56). Not a
     /// dialect axis, for the reason <see cref="SignEncoding"/> is not: every edition leaves the device conversion to the
     /// implementor. It rides this per-compilation object to the emitter (<c>EmitContext.NumericDisplay</c>), where
     /// <c>AcceptDisplayEmitter</c> chooses which runtime conversion the operand is emitted against. Defaults to
@@ -144,7 +139,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// every published unit (<c>HasSignatures</c>), OFF only the index, the unit identities, the registrar and the host
     /// entries. Not a dialect axis and not semantic (it decides what the build writes, never what a
     /// source means). It rides this per-compilation object to the binder, which writes each published unit's record at the
-    /// end of the bind (<c>RepositoryPublication</c>; kb/Work PB4319) and states it on the bound compilation
+    /// end of the bind (<c>RepositoryPublication</c>) and states it on the bound compilation
     /// (<c>BoundCompilation.PublishesSignatures</c>), the one fact every backend reads. Defaults to on, the documented
     /// default.</summary>
     public bool RepositoryUpdate { get; set; } = true;
@@ -173,19 +168,18 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// but the oracle's asks it.</summary>
     internal bool VerifiesStorePairing { get; init; }
 
-    /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c> (kb/Work
-    /// PB1525): "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
+    /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
     /// <see cref="Edition"/> and to <see cref="Permissive"/> (a user can flag extensions at any edition, strict or
     /// permissive), and read by <see cref="Extension"/> alone. Off by default, so an unflagged compile emits nothing
     /// new.</summary>
     public bool FlagExtensions { get; set; }
 
-    /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>, kb/Work PB2652), asked
+    /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>), asked
     /// by <see cref="AddWarningOnce"/>, the one way a warning is kept. An error is never muted.</summary>
     public WarningSuppression Suppression { get; init; } = WarningSuppression.None;
 
-    /// <summary>⛔ THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION (<c>--conformance-checking on|off</c>; kb/Work PB6127): "This warning
+    /// <summary>⛔ THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION (<c>--conformance-checking on|off</c>): "This warning
     /// mechanism shall provide a suboption for selection or suppression of checking for violations of the set of conformance rules
     /// specified in 14.8.2, Parameters and 14.8.3, Returning items, and in 9.3.8.2.3, Conformance between interfaces." When false the
     /// binder asks none of those rules (<c>ParameterConformance</c>, <c>OoConformance</c>): the activation is bound as for any
@@ -258,7 +252,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
-    /// <summary>⛔ The lane a fused parse-tree walk is reporting into (<see cref="FusedRuleWalk"/>, kb/Work PB6816): while set,
+    /// <summary>⛔ The lane a fused parse-tree walk is reporting into (<see cref="FusedRuleWalk"/>): while set,
     /// every error and warning is held in the lane WITH its cursor instead of reaching the log, so the screens that share one walk can
     /// be replayed (<see cref="Replay"/>) in the order their separate walks reported in. Null outside such a walk.</summary>
     internal DeferredDiagnostics? DeferTo { get; set; }
@@ -318,7 +312,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>Every <see cref="Error(string, string)"/> call, and every <see cref="NoteCauseReportedEarlier"/> answer that found
     /// its report in the ledger, a de-duplicated repeat INCLUDED — so a
-    /// parameterized expansion that re-binds a line and re-finds its error (kb/Work PB759, where the text is
+    /// parameterized expansion that re-binds a line and re-finds its error (where the text is
     /// dropped as the same fact) still counts as "this statement drew an error".</summary>
     public int ErrorsRecorded { get; private set; }
 
@@ -329,10 +323,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     internal int RefusalMark => _refusalsBound;
 
     /// <summary>Whether a refusal node was bound since <paramref name="mark"/>, and the ledger cut back to it — a
-    /// statement answers for its own refusals once, as for its unbuilt operands and its deferrals (kb/Work PB2937,
-    /// review R1-1). A nested statement's refusals were answered by its own funnel — reported, or the shadow of a
-    /// deferral it took — so the statement enclosing it never answers for them again: before this, a compound statement
-    /// (IF, EVALUATE, an inline PERFORM) around a deferred object property drew a false COBOL2362.</summary>
+    /// statement answers for its own refusals once, as for its unbuilt operands and its deferrals. A nested statement's refusals are answered by its own funnel — reported, or the shadow of a
+    /// deferral it took — so the statement enclosing it never answers for them again: otherwise a compound statement
+    /// (IF, EVALUATE, an inline PERFORM) around a deferred object property would draw a false COBOL2362.</summary>
     internal bool TakeRefusalsSince(int mark)
     {
         bool any = _refusalsBound > mark;
@@ -351,7 +344,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         _refusedSpecifiersReported.Add((kind, CobolNames.Fold(word)));
 
     /// <summary>Answer for a refusal whose ONLY cause was reported EARLIER, where the construct it depends on was written (a
-    /// reference to a REPOSITORY word whose specifier was refused, kb/Work PB4822, PB4936): a second report here would be a
+    /// reference to a REPOSITORY word whose specifier was refused): a second report here would be a
     /// cascade of the first, but the statement funnel still wants "this statement drew an error" before it accepts a refusal
     /// node. Returns whether the ledger (<see cref="NoteSpecifierRefusalReported"/>) holds a reported refusal for
     /// <paramref name="kind"/> <paramref name="word"/>; only then does it count as an error recorded, so a caller that
@@ -531,7 +524,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public void Warning(DiagnosticDescriptor descriptor, string message) =>
         AddWarningOnce(Record(DiagnosticSeverity.Warning, descriptor.Code, message) with { Descriptor = descriptor });
 
-    /// <summary>⛔ THE ONE SEAM FOR A NONSTANDARD EXTENSION IN USE (ISO §2023:4.2.10; kb/Work PB1525) — every binder
+    /// <summary>⛔ THE ONE SEAM FOR A NONSTANDARD EXTENSION IN USE (ISO §2023:4.2.10) — every binder
     /// site that ACCEPTS a construct ISO does not define names it through here, with the register row's id
     /// (<see cref="ExtensionIds"/>), at the one place the construct is accepted. Under <see cref="FlagExtensions"/> it
     /// writes the named warning <see cref="DiagnosticCatalog.NonstandardExtensionUsed"/> (COBOL2894), once per
@@ -579,8 +572,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// the site: <see cref="DiagnosticSeverity.Warning"/> ⇒ ACCEPT-INERT (the facility is additive — the program
     /// compiles, runs, and the facility does nothing: COBOL1778, satisfying §2023:4.2.6 ¶3's
     /// mandatory compile-time warning mechanism for their Annex A.3 elements, and COBOL1580, whose A.4.14
-    /// VALIDATE is instead a §2023:4.2.7 element this implementation documents rather than is obliged to warn about
-    /// — kb/Work PB709; the descriptor's <c>Annex</c> datum is what tells the two apart);
+    /// VALIDATE is instead a §2023:4.2.7 element this implementation documents rather than is obliged to warn about; the descriptor's <c>Annex</c> datum is what tells the two apart);
     /// <see cref="DiagnosticSeverity.Error"/> ⇒ REFUSE (an inert
     /// compile would change the ANSWER, so Annex A.4.1's "shall accept the syntax … only when support … is
     /// claimed" applies to an optional element, and §2023:4.2.6 ¶3's "The implementor is not required to produce
@@ -589,13 +581,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <para>⛔ THE BAND SPLITS ON WHETHER AN INERT READING EXISTS, NOT ON WHICH ANNEX LISTS THE ELEMENT, and
     /// that is why there is ONE method and not two: a facility whose absence leaves every program-visible value
     /// unchanged is accepted-and-named, and one whose absence would change the ANSWER is refused-and-named.
-    /// ⚠ This paragraph read "an Annex A.3 processor-dependent facility is accepted-and-warned under §2023:4.2.6,
-    /// while an Annex A.4 optional module that is Not claimed is refused" until 2026-09-09, which described a
-    /// COINCIDENCE in the rows that existed — every refusal happened to be A.4 — as if it were the rule.
+    /// ⚠ The rule is NOT "an Annex A.3 processor-dependent facility is accepted-and-warned under §2023:4.2.6,
+    /// while an Annex A.4 optional module that is Not claimed is refused": that describes a
+    /// COINCIDENCE in the rows that exist — every refusal happens to be A.4 — as if it were the rule.
     /// COBOL1584 refutes it: a national key collating sequence defined by literals or LOCALE is Annex A.3
     /// item 41 and is REFUSED, because an inert compile would order the key by a different sequence than the one
-    /// written (the first refutation, COBOL1954's A.3 item 40, is retired — kb/Work PB1099 provides the
-    /// SOURCE phrase). What the annex still decides is the POSTURE
+    /// written. What the annex still decides is the POSTURE
     /// CLAUSE the message cites — <see cref="DiagnosticDescriptor.Annex"/> → <c>PostureClause</c>.
     /// Both dispositions are "name the facility, then bind to a no-op or refuse"; only the severity differs, so
     /// the severity lives in the descriptor and every declined site — A.3 and A.4, data surface and statement
@@ -606,9 +597,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// but SOME declines do have an INERT reading, and whether this one does is the descriptor's
     /// <see cref="DiagnosticDescriptor.PermissiveInert"/> fact, read in <see cref="Refuses"/> and nowhere else. The
     /// axis is whether an accepted element could change the answer the source states. A decline of a clause the
-    /// facility's statement does not yet act on (the A.4.14 VALIDATE clauses, COBOL1708, while kb/Work PB5577 builds the stages) can be tolerated under
-    /// <c>--permissive</c> and bound to a no-op. (A declined module's exception-name was tolerated too, and RESOLVED as an ordinary
-    /// exception-name, while the EC-VALIDATE family was declined: COBOL1710, retired with PB5577.) A decline that would REBIND the
+    /// facility's statement does not yet act on (the A.4.14 VALIDATE clauses, COBOL1708) can be tolerated under
+    /// <c>--permissive</c> and bound to a no-op. A decline that would REBIND the
     /// source to a different construct cannot: an inert A.4.2 screen ACCEPT is re-read as the device ACCEPT
     /// and moves the wrong data (COBOL1560/1707), an inert FORMAT clause changes which bytes reach the
     /// medium (1705), an inert WRITE FILE writes the wrong record (1706). Those four are
@@ -636,9 +626,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// the element is accepted inert like a <see cref="DiagnosticSeverity.Warning"/> row. <see cref="Declined"/>
     /// reports by it, and a site that must also BIND by the posture (EcNameResolution.Advise: an accepted
     /// exception-name resolves, a refused one does not) reads it here. A local
-    /// <c>descriptor.Severity == …</c> test drops the permissive half: under <c>--permissive</c> the name was
-    /// warned as accepted and then dropped, and the RAISE that wrote it died as COBOL2362, a refusal with no
-    /// rule-naming diagnostic (kb/Work PB374 review R1-1).</summary>
+    /// <c>descriptor.Severity == …</c> test drops the permissive half: under <c>--permissive</c> the name is
+    /// warned as accepted and then dropped, and the RAISE that writes it dies as COBOL2362, a refusal with no
+    /// rule-naming diagnostic.</summary>
     public bool Refuses(DiagnosticDescriptor descriptor) =>
         descriptor.Severity == DiagnosticSeverity.Error && !(descriptor.PermissiveInert && Permissive);
 
@@ -662,15 +652,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     }
 
     /// <summary>⛔ THE ONE HOME OF SR14's RANGE, BOTH ENDS (ISO §2023:13.18.40.3 SR14: "the number of digit positions
-    /// described by character-string-1 shall range from 1 through 31"; kb/Work PB529): fewer than one is
+    /// described by character-string-1 shall range from 1 through 31"): fewer than one is
     /// <see cref="DiagnosticCatalog.DigitCapacityUnder1"/>, 19–31 digits require COBOL-2002+ (COBOL-85's own limit
-    /// is 18, §2023:8.3.3.3.2), more than 31 is invalid at every edition. The lower bound used to be the CALLER's skip
-    /// guard (<c>DigitPositions &gt; 0</c>), which made the exact condition SR14 forbids the condition that skipped
+    /// is 18, §2023:8.3.3.3.2), more than 31 is invalid at every edition. The lower bound is not the CALLER's skip
+    /// guard (<c>DigitPositions &gt; 0</c>): that would make the exact condition SR14 forbids the condition that skips
     /// its check. The composition validator's SR12 a) (COBOL1934) stops most digit-position-less pictures first
     /// (<c>PIC S</c>, <c>PIC V</c>, a lone <c>$</c>), but not <c>PIC LL EDITING L IS ":"</c>: two simple insertion
-    /// character-1 satisfy SR12 a's "at least two occurrences of … character-1" and describe NO digit position, which
-    /// was the live exemption the old guard carried (pinned by <c>pb528_picture_editing_transparency_2023</c> until
-    /// kb/Work PB529). Here is where SR14 itself refuses it.</summary>
+    /// character-1 satisfy SR12 a's "at least two occurrences of … character-1" and describe NO digit position, so a skip guard
+    /// of <c>DigitPositions &gt; 0</c> would exempt it. Here is where SR14 itself refuses it.</summary>
     public void CheckDigitCapacity(int digits, string what)
     {
         if (digits < 1)

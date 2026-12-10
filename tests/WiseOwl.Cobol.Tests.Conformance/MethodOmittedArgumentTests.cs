@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB757 — the OMITTED argument and the OPTIONAL formal on the METHOD arm of the omitted-argument model
+/// The OMITTED argument and the OPTIONAL formal on the METHOD arm of the omitted-argument model
 /// (the method ABI's <c>(ref T, bool omitted)</c> pair — OO_DESIGN D6) and on the user-defined-function
 /// arm. The end-to-end run over both INVOKE spellings, trailing omission, GR1c forwarding across the method/program
 /// boundary in both directions, a universal receiver and a FUNCTION is the golden
@@ -230,7 +230,7 @@ public sealed class MethodOmittedArgumentTests
 
     /// <summary>§2023:9.3.6 match rule 3 b) through a universal receiver: a spelled OMITTED needs an OPTIONAL formal, so a
     /// method whose formal is not OPTIONAL does not MATCH the invocation and is never bound; with no matching method
-    /// in the hierarchy, §2023:9.3.6 6) sets EC-OO-METHOD (§2023:14.9.23.4 GR7b; kb/Work PB1500) — the run unit stops before
+    /// in the hierarchy, §2023:9.3.6 6) sets EC-OO-METHOD (§2023:14.9.23.4 GR7b) — the run unit stops before
     /// the method runs.</summary>
     [Fact]
     public void Universal_OmittedIntoNonOptionalFormal_StopsAtRuntime()
@@ -270,7 +270,7 @@ public sealed class MethodOmittedArgumentTests
             END METHOD REQ.
             END OBJECT.
             END CLASS CMOA6.
-            """, 2023);   // the signature match is 2014's; COBOL-2002 binds by name and raises EC-OO-UNIVERSAL (§2002:14.8.22.2 SR17; kb/Work PB5686)
+            """, 2023);   // the signature match is 2014's; COBOL-2002 binds by name and raises EC-OO-UNIVERSAL (§2002:14.8.22.2 SR17)
         string all = stdout + detail;
         Assert.Contains("BEFORE", all);
         Assert.DoesNotContain("IN REQ", all);

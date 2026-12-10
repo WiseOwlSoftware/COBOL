@@ -10,11 +10,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ EVERY OPERAND WRAPPER THE WALK SERVES MUST HOLD SOMETHING THE WALK CAN BIND.
 ///
 /// <para><b>The defect this exists for.</b> <c>ExpressionBinder.BindOperandExprCore</c> is a breadth-first walk
-/// over an operand wrapper's subtree with an arm per bindable shape, and its fallback used to
-/// <c>return new BoundNumLiteral("0")</c> — so a grammar alternative nobody wrote an arm for did not fail, it
-/// became ZERO. The grammar's <c>valueOperand : arithmeticExpression | nonNumericLiteral</c> names
+/// over an operand wrapper's subtree with an arm per bindable shape, and a fallback that
+/// <c>return new BoundNumLiteral("0")</c> would let a grammar alternative nobody wrote an arm for not fail, but
+/// become ZERO. The grammar's <c>valueOperand : arithmeticExpression | nonNumericLiteral</c> names
 /// <c>nonNumericLiteral</c> DIRECTLY, bypassing the <c>literal</c> wrapper the walk knew, and that alternative
-/// had no arm: <c>IF "ABC" IS POSITIVE</c> compiled clean and evaluated <c>0 &gt; 0</c>.</para>
+/// would have no arm: <c>IF "ABC" IS POSITIVE</c> would compile clean and evaluate <c>0 &gt; 0</c>.</para>
 ///
 /// <para><b>⚠ AND THE GUARD THAT WAS CREDITED WITH PREVENTING IT NEVER LOOKED.</b> The fallback's own comment
 /// said "ArithmeticSendingOperandDriftTests exists to keep the grammar from growing one this walk cannot see".
@@ -39,8 +39,7 @@ public sealed class OperandWalkCoverageTests
     /// <c>BindOperandExpr</c> entry (ConditionBinder's sign condition, via <c>comparisonOperand</c>) and
     /// <c>BindExprCore</c>'s <c>_ =&gt;</c> default arm (the arithmetic operand wrappers: the one
     /// <c>sendingOperand</c>, and the mixed-role <c>arithmeticPhraseOperand</c>, the TO / FROM / BY / INTO operand of
-    /// all four verbs, since its GIVING-form sending operand binds through the wrapper; kb/Work PB1142, PB2114,
-    /// PB2144).</summary>
+    /// all four verbs, since its GIVING-form sending operand binds through the wrapper).</summary>
     private static readonly string[] ServedRules =
     [
         "comparisonOperand", "valueOperand",
@@ -128,8 +127,8 @@ public sealed class OperandWalkCoverageTests
         return memo[rule] = true;
     }
 
-    /// <summary>⛔ THE FACT PB171 WAS HIDING BEHIND. Before the <c>nonNumericLiteralContext</c> arm was added to
-    /// <c>BindOperandExprCore</c>, <c>valueOperand</c>'s second alternative reached NO arm and this fact fails —
+    /// <summary>⛔ THE FACT A MISSING ARM HIDES BEHIND. Without the <c>nonNumericLiteralContext</c> arm of
+    /// <c>BindOperandExprCore</c>, <c>valueOperand</c>'s second alternative reaches NO arm and this fact fails —
     /// which is how the guard was proved to guard (feedback_green_gates_arent_evidence: a coverage test that has
     /// never failed is the exact thing this defect was hiding behind; the arm was deleted once and this test went
     /// red before it was trusted).</summary>

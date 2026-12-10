@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE ONE READING OF A COMPUTE RIGHT SIDE THAT BOTH GENERAL FORMATS PRINT (kb/Work PB51, PB157, PB3830 review R2-1).
+/// ⛔ THE ONE READING OF A COMPUTE RIGHT SIDE THAT BOTH GENERAL FORMATS PRINT (kb/Work PB3830).
 ///
 /// <para><c>computeStatement</c> parses Format 1's <c>arithmeticExpression</c> first and falls to Format 2's
 /// <c>booleanExpression</c> only when that fails (ISO §2023:14.9.8.2). A bare figurative <c>ZERO</c> (<c>ZEROS</c>,
@@ -27,7 +27,7 @@ public static class ComputeFormats
 {
     /// <summary>The operand a parsed boolean right side consists of when it is a sole figurative ZERO (<c>ZERO</c> /
     /// <c>ZEROS</c> / <c>ZEROES</c>, and <c>ALL ZERO</c>, whose ALL is the figurative constant's optional word,
-    /// §2023:8.3.3.6.2, and which the arithmetic operand's edition gate then reads, kb/Work PB157, PB1415), or null for
+    /// §2023:8.3.3.6.2, and which the arithmetic operand's edition gate then reads), or null for
     /// anything else, including <c>ALL B"…"</c> (the ALL literal, §2023:8.3.3.6.3) and any boolean operator.</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFigurativeZero(CobolParserCore.BooleanExpressionContext? b)
     {
@@ -44,8 +44,8 @@ public static class ComputeFormats
     /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
     /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions
     /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). The ONE reading both
-    /// the conditional-phrase selector (through <see cref="IsFormat1"/>) and the binder's re-route ask (kb/Work PB6858,
-    /// PB6868).</summary>
+    /// the conditional-phrase selector (through <see cref="IsFormat1"/>) and the binder's re-route ask.
+    /// </summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFormat1Literal(CobolParserCore.BooleanExpressionContext? b,
         EditionInfo edition) =>
         PrintsBooleanFormat(edition) ? SoleFigurativeZero(b) : SoleNonNumericLiteral(b);
@@ -53,14 +53,14 @@ public static class ComputeFormats
     /// <summary>Whether a parsed boolean right side is written in Format 1 at <paramref name="edition"/>, so it selects no
     /// COMPUTE format and the SIZE ERROR pair may associate with the statement (§2023:14.5.3.3): below the editions that
     /// print Format 2 every such right side is (there is no boolean COMPUTE to select, and a boolean operator in it is
-    /// refused as 1985 lacking it, kb/Work PB6868); from COBOL-2002 only a <see cref="SoleFormat1Literal"/> is.</summary>
+    /// refused as 1985 lacking it); from COBOL-2002 only a <see cref="SoleFormat1Literal"/> is.</summary>
     public static bool IsFormat1(CobolParserCore.BooleanExpressionContext? b, EditionInfo edition) =>
         !PrintsBooleanFormat(edition) || SoleFormat1Literal(b, edition) is not null;
 
     /// <summary>The nonnumeric literal (a quoted or hexadecimal literal, a figurative constant, NULL) a parsed boolean
     /// right side consists of alone, within any enclosing parentheses, or null for any other right side. Below COBOL-2002,
-    /// where the boolean alternative is no Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work
-    /// PB6851): `("5")` is "an arithmetic expression enclosed in parentheses" (§1985:VI.6.2.1 p1), and breaks
+    /// where the boolean alternative is no Format 2, the binder reads it as the arithmetic operand it was written as:
+    /// `("5")` is "an arithmetic expression enclosed in parentheses" (§1985:VI.6.2.1 p1), and breaks
     /// §1985:VI.6.2.1's operand rule exactly as `"5"` does.</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b) =>
         SoleValueOperand(b)?.nonNumericLiteral();
@@ -68,7 +68,7 @@ public static class ComputeFormats
     /// <summary>The value operand (an arithmetic expression or a nonnumeric literal) a parsed boolean right side consists of
     /// alone, within any enclosing parentheses, or null when it writes a boolean operator. The grammar makes the two cases
     /// exhaustive: a right side with one term at every tier and no shift is a <c>booleanFactor</c>, which is a B-NOT, a
-    /// parenthesized expression (read through) or a value operand (kb/Work PB6868 review R1-1).</summary>
+    /// parenthesized expression (read through) or a value operand.</summary>
     public static CobolParserCore.ValueOperandContext? SoleValueOperand(CobolParserCore.BooleanExpressionContext? b)
     {
         for (; ; )

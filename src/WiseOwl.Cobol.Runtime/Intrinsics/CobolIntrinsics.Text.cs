@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// Family F3 — character intrinsics (ISO §15). CHAR and ORD are PCS-relative (the program collating sequence,
 /// §2023:15.15 / §2023:15.70): the parameterless overloads realize the NATIVE sequence (ordinal char codes — the greenfield
 /// <c>CollatingModel</c> normalizes STANDARD-1/STANDARD-2/NATIVE to this identity); the
-/// <see cref="AlphanumericCollation"/> overloads take the program's emitted <c>__COLLATE</c> object (PB59 —
+/// <see cref="AlphanumericCollation"/> overloads take the program's emitted <c>__COLLATE</c> object (
 /// positions + the §2023:15.15.4 RV2 representative array + NextFree; comparison paths read its raw
 /// <c>.Positions</c>), passed ONLY when the binder flagged a non-identity PCS (hazard H5 — the field does not
 /// exist otherwise).
@@ -22,11 +22,11 @@ public static partial class CobolIntrinsics
     /// the argument. That is what puts a rejected CHAR / CHAR-NATIONAL in docs/CONFORMANCE.md row
     /// <c>DOC-A.1-90</c>'s general "spaces" clause rather than in its zero-length class, and it is the length
     /// the four §2023:15.15.3 / §2023:15.16.3 guards hand to <see cref="Exceptions.ExceptionEngine.ArgumentErrorSpaces"/>
-    /// (kb/Work PB470 — before it those guards spelled <c>" "</c> themselves).</summary>
+    /// (the guards pass it rather than spelling <c>" "</c> themselves).</summary>
     private const int CharPositions = 1;
 
-    /// <summary>⛔ THE §2023:15.4 RETURNED-VALUE MAXIMUM, ONE NUMBER (docs/CONFORMANCE.md row <c>DOC-A.1-93</c>; kb/Work
-    /// PB2631). §2023:15.4: "If the length of the returned value exceeds the maximum length specified by the implementor
+    /// <summary>⛔ THE §2023:15.4 RETURNED-VALUE MAXIMUM, ONE NUMBER (docs/CONFORMANCE.md row <c>DOC-A.1-93</c>).
+    /// §2023:15.4: "If the length of the returned value exceeds the maximum length specified by the implementor
     /// for a returned value, an EC-ARGUMENT-FUNCTION exception condition is set to exist." The maximum is the
     /// CARRIER's own ceiling, <see cref="CobolDynString.MaxLength"/> (a returned value IS a .NET
     /// <see cref="string"/>), the determination row <c>DOC-A.1-62</c> already makes for a dynamic-length item: the
@@ -73,11 +73,11 @@ public static partial class CobolIntrinsics
     /// native code unit (GR7 1.3), and the §2023:15.15.3 AR2 domain is the sequence's own
     /// <see cref="AlphanumericCollation.PositionCount"/> ("greater than zero and less than or equal to the
     /// number of positions").</summary>
-    /// <remarks>⛔ THE ONE COLLATION READER (fix-queue PB59 / RV-15.15.4-1/-2, AR-15.15.3-2). The previous body
-    /// carried the pre-PB3 native-ordinal fallback ORD lost (CHAR(255) under an ALSO collapse returned the EC
-    /// default, CHAR(257) two positions low — CHAR and ORD were not inverses), scanned <c>weights[]</c> for the
-    /// LOWEST-coded member of a shared position (CHAR(1) = 'A' where literal-1 'C' is owed), and bounded the
-    /// domain by the 256-entry block (255 refused, 65,536 admitted — inverted on both ends).
+    /// <remarks>⛔ THE ONE COLLATION READER A body that
+    /// dropped the native-ordinal fallback ORD keeps (CHAR(255) under an ALSO collapse would return the EC
+    /// default, CHAR(257) two positions low — CHAR and ORD would not be inverses), scanned <c>weights[]</c> for the
+    /// LOWEST-coded member of a shared position (CHAR(1) = 'A' where literal-1 'C' is owed), or bounded the
+    /// domain by the 256-entry block (255 refused, 65,536 admitted — inverted on both ends) would be wrong.
     /// <see cref="AlphanumericCollation.CharAt"/> and <see cref="AlphanumericCollation.Weight"/> are exact
     /// inverses by construction, which is what makes ORD∘CHAR the identity the golden asserts.</remarks>
     [GeneratedCodeCallable]
@@ -145,7 +145,7 @@ public static partial class CobolIntrinsics
     /// answers through its materialized positions, DESIGN-locale-facility L7): the character's collating position
     /// + 1. ALSO members share one position; a character past a table's positioned block continues the sequence per
     /// §2023:12.3.7.4 GR7 1.3 (the PB3 arithmetic, living in the ONE <see cref="AlphanumericCollation.Weight"/> reader
-    /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/> — fix-queue PB59).</summary>
+    /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/>).</summary>
     [GeneratedCodeCallable]
     public static long Ord(string s, CobolCollation collation) => s.Length == 0
         ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
@@ -181,7 +181,7 @@ public static partial class CobolIntrinsics
     /// argument's, so the checking-off answer is the zero-length class of row DOC-A.1-90 (<see
     /// cref="Exceptions.ExceptionState.ArgumentErrorZeroLength"/>). <paramref name="rule1985"/> and <paramref name="rule"/> are the function's
     /// argument rule in the 1989 amendment and in COBOL-2023, the message citing the activation's edition's
-    /// (<see cref="Exceptions.ExceptionEngine.EditionRule"/>, kb/Work PB6023). The locale-bearing forms (<see cref="CobolLocale"/>)
+    /// (<see cref="Exceptions.ExceptionEngine.EditionRule"/>). The locale-bearing forms (<see cref="CobolLocale"/>)
     /// call it too, so every carrier agrees.</summary>
     internal static string CaseArgumentZeroLength(string function, string rule1985, string rule) =>
         Exceptions.ExceptionState.ArgumentErrorZeroLength(
@@ -194,7 +194,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static long Length(string s) => s.Length;
 
-    /// <summary>FUNCTION BYTE-LENGTH's runtime body (§2023:15.14.4 — kb/Work PB61): the length of the argument's
+    /// <summary>FUNCTION BYTE-LENGTH's runtime body (§2023:15.14.4): the length of the argument's
     /// STORAGE image, which the emitter renders through the ONE byte channel (<c>StorageImage.Of</c> —
     /// char==byte; a national view is its UTF-16BE bytes) for the shapes the compile-time fold cannot size: a
     /// reference-modified view, an ANY LENGTH or DYNAMIC LENGTH item, an OCCURS DEPENDING group's current extent.
@@ -203,7 +203,7 @@ public static partial class CobolIntrinsics
     public static long ByteLength(string storage) => storage.Length;
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1) of a NATIONAL function result: the result's string image holds one UTF-16
-    /// code unit per national position, and a national position is 2 bytes (D-N1) — kb/Work PB1398.</summary>
+    /// code unit per national position, and a national position is 2 bytes (D-N1).</summary>
     [GeneratedCodeCallable]
     public static long ByteLengthNational(string image) => 2L * image.Length;
 
@@ -232,14 +232,14 @@ public static partial class CobolIntrinsics
     /// source base, or a DIGITLESS argument sets EC-ARGUMENT-FUNCTION and returns the §2023:15.3 default (a
     /// zero-length result when checking is off).</summary>
     /// <remarks><para>⛔ ONLY the TRAILING fixed-width image pad is trimmed, and only the SPACE character
-    /// (fix-queue PB59 / AR-15.12.3-2, AR-15.19.3-4's twin): a leading space in a left-justified alphanumeric
-    /// item is CONTENT and reaches the digit screen — the old symmetric <c>Trim()</c> silently blessed
-    /// <c>"  FF"</c> and turned an ALL-SPACES argument into a fabricated <c>"0"</c> (zero digits consumed, the
-    /// accumulator's 0 indistinguishable from the digit 0 — the guard now counts DIGITS, not the value).</para>
-    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS (derived 2026-08-09): §2023:15.12.3 AR2 sanctions "the
+    /// (as in the hexadecimal-source reader below): a leading space in a left-justified alphanumeric
+    /// item is CONTENT and reaches the digit screen — a symmetric <c>Trim()</c> would silently bless
+    /// <c>"  FF"</c> and turn an ALL-SPACES argument into a fabricated <c>"0"</c> (zero digits consumed, the
+    /// accumulator's 0 indistinguishable from the digit 0 — the guard counts DIGITS, not the value).</para>
+    /// <para>⛔ LOWERCASE <c>a</c>–<c>f</c> ARE NOT DIGITS: §2023:15.12.3 AR2 sanctions "the
     /// basic-letters A to F", and §2023:8.1.3.1 Table 1 defines the basic letters as the Latin CAPITAL letters;
-    /// §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not runtime data. The previous
-    /// lowercase arm was an unadjudicated leniency with no vendor precedent (the GPL corpus has no BASECONVERT
+    /// §2023:8.1.3.2 GR3a's case-insensitivity governs the compilation group's TEXT, not runtime data. A
+    /// lowercase arm would be an unadjudicated leniency with no vendor precedent (the GPL corpus has no BASECONVERT
     /// case) — rejected loudly, never silently widened.</para>
     /// <para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>,
     /// CONFORMANCE.md row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
@@ -252,7 +252,7 @@ public static partial class CobolIntrinsics
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 rule 1)");
         // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen
-        // (PB59 / AR-15.12.3-1 leg (b)); reachable only through data-item bases the binder cannot read.
+        // (leg (b)); reachable only through data-item bases the binder cannot read.
         if (fromBase == toBase)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 rule 1)");
@@ -287,7 +287,7 @@ public static partial class CobolIntrinsics
 
     // ── CONVERT (§2023:15.19, 2023) — data-representation conversion ─────────────────────────────────────────────────
     // Source codes: 0 = ANY, 1 = ANUM, 2 = HEX, 3 = NAT.  Dest codes: 1 = ANUM, 3 = NAT, 4 = BYTE.
-    // Char-set model, TWO distinct implementor determinations (fix-queue PB59):
+    // Char-set model, TWO distinct implementor determinations:
     //   (1) The CHARACTER correspondence (Annex A.1 item 33, CONFORMANCE.md §7): both repertoires are UTF-16, one
     //       code unit per character position (item 188's substrate), so the alphanumeric↔national correspondence
     //       is the TOTAL IDENTITY in both directions — see <see cref="Repertoire"/>. No substitution, no
@@ -302,7 +302,7 @@ public static partial class CobolIntrinsics
     //       ⛔ Source ANY = the item's RAW STORAGE byte image, emitted by the compiler's storage channel
     //       (StorageImage.Of — §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
     //       according to the usage"): char==byte, a sub-byte USAGE BIT source arrives PRE-PACKED high-order-
-    //       first (CobolBits.Pack), never a display image (PB59 family 5b). Always paired with HEX (SR8).
+    //       first (CobolBits.Pack), never a display image. Always paired with HEX (SR8).
 
     /// <summary>CONVERT (§2023:15.19.4): re-express <paramref name="arg"/> (in source format <paramref name="src"/>) in
     /// the destination format (<paramref name="dst"/> + <paramref name="dstHex"/>). The character↔character
@@ -313,8 +313,8 @@ public static partial class CobolIntrinsics
     {
         const int ANUM = 1, HEX = 2, NAT = 3, BYTE = 4;
 
-        // §2023:15.19.3 AR1: argument-1 shall not be of zero length — the RUNTIME screen (fix-queue PB59 /
-        // AR-15.19.3-1). The bind-time COBOL1514 catches only the zero-length LITERAL (ISO 8.5.4's shape 8);
+        // §2023:15.19.3 AR1: argument-1 shall not be of zero length — the RUNTIME screen.
+        // The bind-time COBOL1514 catches only the zero-length LITERAL (ISO 8.5.4's shape 8);
         // the other runtime zero-length shapes (a DYNAMIC LENGTH item at length 0, a zero-occurrence ODO group,
         // …) are only visible here. EC-ARGUMENT-FUNCTION + the §2023:15.3 default, the Substitute shape.
         if (arg.Length == 0)
@@ -407,13 +407,13 @@ public static partial class CobolIntrinsics
     /// directions: every character corresponds to the same code unit, no character lacks a correspondent, the
     /// r2/r3 substitution machinery of §2023:15.26.4/§2023:15.66.4 is vacuous, and EC-DATA-CONVERSION is unreachable from
     /// any character pathway — a conforming determination (r1 grants the correspondence to the implementor),
-    /// not a dead branch. The previous body cut NAT→ANUM at 0xFF ('?'+EC above it), contradicting item 188 at
-    /// exactly one expression (fix-queue PB59; the triage measured DISPLAY-OF(N"Š") → '?', ORD 64).</summary>
+    /// not a dead branch. A cut of NAT→ANUM at 0xFF ('?'+EC above it) would contradict item 188 at
+    /// exactly one expression (DISPLAY-OF(N"Š") would give '?', ORD 64).</summary>
     private static string Repertoire(string arg) => arg;
 
     /// <summary>The shared char==byte reduction of the bit/byte pathway: one byte per code unit by the storage-byte
-    /// law (<see cref="StorageByte"/> — the HIGH-VALUE character U+FFFF is the byte 0xFF, owner R52), and for a unit
-    /// with no byte image the documented item-209 disposition (RV-15.19.4-2, decided 2026-08-09; §2023:15.19.4 RV2 carries
+    /// law (<see cref="StorageByte"/> — the HIGH-VALUE character U+FFFF is the byte 0xFF), and for a unit
+    /// with no byte image the documented item-209 disposition (§2023:15.19.4 RV2 carries
     /// no substitution sentence because the spec's model assumes the serialization is total, so where ours is partial
     /// the r1/r3-analogous substitution+EC is the smallest extension of the standard's own machinery): '?' and
     /// EC-DATA-CONVERSION, visible under checking, never silent. ⚠ NOT the item-33 character correspondence (that is
@@ -428,15 +428,13 @@ public static partial class CobolIntrinsics
 
     private static byte[] HexDigitsToBytes(string s)
     {
-        // ⛔ ONLY the TRAILING image pad, only SPACE (fix-queue PB59 / AR-15.19.3-4): a LEADING space is
-        // content, not padding, and falls through HexVal to the non-digit raise below — the old symmetric
-        // Trim() silently converted "  41" as if it were "41". ⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS
-        // IN DATA (corrected 2026-08-09 by RENDERING the §2023:8.3.3.1 page rather than reasoning from the term):
+        // ⛔ ONLY the TRAILING image pad, only SPACE: a LEADING space is
+        // content, not padding, and falls through HexVal to the non-digit raise below — a symmetric
+        // Trim() would silently convert "  41" as if it were "41". ⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS
+        // IN DATA (§2023:8.3.3.1):
         // "The hexadecimal digits are the basic digits '0' through '9' and the basic letters 'A' through
         // 'F'" — §2023:8.1.3.1 Table 1 makes basic letters the CAPITALS, and §2023:8.1.3.2 GR3a's case-folding covers
         // compilation-group TEXT (X"4a" in SOURCE is legal via CobolLiteral's decode), not runtime data.
-        // A first draft of this comment defended the lowercase arm from the term's literal-format usage —
-        // the rendered page refuted it, the same one-rule-two-carriers split BASECONVERT's r2 got.
         string t = s.TrimEnd(' ');
         // A malformed HEX source VIOLATES argument rule SR4 (§2023:15.19.3) — that is a FATAL EC-ARGUMENT-FUNCTION
         // (the §2023:15.3 argument-rule default), NOT the nonfatal EC-DATA-CONVERSION (which is only for an untranslatable
@@ -494,7 +492,7 @@ public static partial class CobolIntrinsics
         int k = froms.Length;
         // ANYCASE (rule 5) folds via LOWER-CASE without the LOCALE argument - the ONE fold every ANYCASE matcher
         // reads (CobolLocale.FoldLower: the module's CHARACTER CLASSIFICATION when it has one, §2023:15.57.4 RV3, else the
-        // implementor's correspondence, r4; kb/Work PB2631). Length-preserving, so positions over the lowered images align.
+        // implementor's correspondence, r4). Length-preserving, so positions over the lowered images align.
         string srcLower = CobolLocale.FoldLower(source, classification);
         var fromsLower = new string[k];
         for (int p = 0; p < k; p++) fromsLower[p] = CobolLocale.FoldLower(froms[p], classification);
@@ -534,7 +532,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>SUBSTITUTE with a table(ALL) among its argument-2 / argument-3 pairs (ISO §2023:15.3 over §2023:15.87.2's
-    /// `{ argument-2 argument-3 } …` repetition — kb/Work PB81): the pairing is a RUN-TIME fact. Each
+    /// `{ argument-2 argument-3 } …` repetition): the pairing is a RUN-TIME fact. Each
     /// <paramref name="parts"/> entry is a written operand (a singleton) or an enumerated table(ALL); the elements are
     /// paired in order — an even-position element is an argument-2, the next its argument-3 — and each pair's mode is
     /// the flag on the part whose FIRST element opens the pair (<paramref name="partFlags"/>, the keywords that preceded
@@ -553,7 +551,7 @@ public static partial class CobolIntrinsics
             // returned value by copying argument-1 THROUGH the argument-2 / argument-3 pairing, so it is the
             // pairing that determines the returned length — and the pairing is exactly what is rejected. (r1
             // states zero length outright, but only for a zero-length argument-1 / argument-2; these three rest
-            // on the row.) The value is unchanged from before kb/Work PB470 — only its authority is now cited.
+            // on the row.)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 "SUBSTITUTE: the enumerated argument-2 / argument-3 list has an odd number of elements — every argument-2 needs its argument-3 (ISO §2023:15.87.2 over §2023:15.3)");
         }
@@ -616,10 +614,10 @@ public static partial class CobolIntrinsics
             positions.Add(i + 1);                                                // 1-based character position
         if (positions.Count == 0) return 0;                                      // rule 3 — no match
         if (skip < 0) skip = 0;
-        // kb/Work R08 + PB254: the comparison stays in the WIDEST domain the argument can arrive on — an
-        // unchecked (int) narrowing let any argument-3 whose LOW 32 BITS fell in 0..Count-1 return a match
-        // position where rule 2 leaves no matches and rule 3 requires zero (2^32 reproduced; 2^31 and 2^32-1
-        // missed it by luck), and the Int128→long narrowing at the INTAKE did the same thing one level up.
+        // The comparison stays in the WIDEST domain the argument can arrive on — an
+        // unchecked (int) narrowing would let any argument-3 whose LOW 32 BITS fall in 0..Count-1 return a match
+        // position where rule 2 leaves no matches and rule 3 requires zero (2^32 shows it; 2^31 and 2^32-1
+        // miss it by luck), and the Int128→long narrowing at the INTAKE would do the same thing one level up.
         if (skip >= positions.Count) return 0;                                   // rule 2 exhausts the matches → 0 (rule 3)
         int s = (int)skip;                                                       // exact — 0 ≤ skip < positions.Count
         return positions[last ? positions.Count - 1 - s : s];                    // rule 1 (first/LAST) + rule 2 (ignore skip)
@@ -636,7 +634,7 @@ public static partial class CobolIntrinsics
         // order that they are specified"; its NOTE: TRIM(a b c) ≡ TRIM(TRIM(a b) c), and TRIM("aabbcc" "c" "b")
         // is "aa"). The former one-pass s.Trim(set) removed interleavings the nesting cannot reach:
         // TRIM("bcab" "c" "b") is "ca" per the rule — the inner fold strips nothing ('c' guards neither edge) —
-        // where the union gave "a" (kb/Work PB117, the §15 close-out's find). The NOTE's own example agrees
+        // where the union gave "a" (the §15 close-out's find). The NOTE's own example agrees
         // under both readings, which is why a NOTE-derived golden would have passed over the defect.
         // ⛔ r3's ANTECEDENT IS SYNTACTIC — "When no argument-2 is specified" (§2023:15.96.3 AR3) — and an EMPTY
         // `chars` array IS exactly that syntactic fact, which is why it may be decided here: IntrinsicRenderer's
@@ -645,9 +643,9 @@ public static partial class CobolIntrinsics
         // Nothing else reaches this branch. r3 a) and b) are ONE fold because the typed-native model stores a
         // national item as UTF-16 code units, one per national character position, so the national space IS
         // U+0020 and a separate constant would be a second mechanism (AR-15.96.3-3).
-        // (kb/Work PB249: the old body decided r3 on an `any` flag computed AFTER every zero-length argument-2
-        // had been filtered out, so r3's default was re-applied where its antecedent is FALSE —
-        // `FUNCTION TRIM(X DYN-ITEM)` over an empty ANY LENGTH / DYNAMIC LENGTH argument-2 silently trimmed
+        // (r3 is not decided on an `any` flag computed AFTER every zero-length argument-2
+        // is filtered out: that would re-apply r3's default where its antecedent is FALSE —
+        // `FUNCTION TRIM(X DYN-ITEM)` over an empty ANY LENGTH / DYNAMIC LENGTH argument-2 would silently trim
         // SPACES, a value the source never asked for.)
         if (chars.Length == 0) return TrimOne(s, mode, ' ');
         string r = s;
@@ -766,11 +764,11 @@ public static partial class CobolIntrinsics
     /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
     /// (§2023:15.4) is <see cref="ReturnedValueMaximum"/>, the carrier ceiling (docs/CONFORMANCE.md row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>
-    /// <remarks>⛔ THE VALUE CARRIER IS Int128, AND THE BIT WALK COVERS IT (fix-queue PB65 / RV-15.13.4-1 D1).
+    /// <remarks>⛔ THE VALUE CARRIER IS Int128, AND THE BIT WALK COVERS IT.
     /// §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a mathematical bit configuration
-    /// (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer — the previous <c>long</c> carrier
-    /// silently zeroed every bit from 2⁶³ up (the intake bridge EC'd the value to the checking-off default 0,
-    /// and the walk itself stopped at bit 62), so <c>BOOLEAN-OF-INTEGER(2⁶³, 70)</c> returned seventy zeros.
+    /// (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer — a <c>long</c> carrier
+    /// would silently zero every bit from 2⁶³ up (the intake bridge would EC the value to the checking-off default 0,
+    /// and the walk itself would stop at bit 62), so <c>BOOLEAN-OF-INTEGER(2⁶³, 70)</c> would return seventy zeros.
     /// Every legal fixed-point argument value rides the Int128 lane exactly (§2023:13.18.40.3 SR14 caps a PICTURE
     /// at 31 digits &lt; 2¹²⁷); bit 127 is the sign bit and a negative value never reaches the walk, so
     /// <c>i &lt; 127</c> covers the whole carrier. This is INTEGER-OF-BOOLEAN's widening (below), mirrored
@@ -824,10 +822,10 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 IntegerOfBoolean(string boolean)
     {
-        // ⛔ THE ACCUMULATOR IS THE EXACT Int128 CARRIER (fix-queue PB65): §2023:15.45.4 RV1b is "the unsigned
-        // binary value represented by the same bit configuration" — a mathematical value, and the previous
-        // signed-long accumulator inherited a 63-bit maximum from its carrier (a 64-one-bit item silently
-        // returned the EC default under the OFF checking default). 126 bits ride Int128 exactly; past that
+        // ⛔ THE ACCUMULATOR IS THE EXACT Int128 CARRIER: §2023:15.45.4 RV1b is "the unsigned
+        // binary value represented by the same bit configuration" — a mathematical value, and a
+        // signed-long accumulator would inherit a 63-bit maximum from its carrier (a 64-one-bit item would silently
+        // return the EC default under the OFF checking default). 126 bits ride Int128 exactly; past that
         // the value exceeds the D1 intermediate — the size-error condition at the escape boundary, LOUD,
         // exactly as the alignment escape behaves.
         Int128 v = 0;

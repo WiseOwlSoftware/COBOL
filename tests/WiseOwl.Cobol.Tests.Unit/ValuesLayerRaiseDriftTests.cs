@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE VALUES LAYER REACHES NO HIGHER LAYER THROUGH AN AMBIENT FACADE BEYOND ITS MEASURED USES (kb/Work PB6247;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (7), "The values layer's raise contract").
+/// ⛔ THE VALUES LAYER REACHES NO HIGHER LAYER THROUGH AN AMBIENT FACADE BEYOND ITS MEASURED USES
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (7), "The values layer's raise contract").
 ///
 /// <para>The runtime's layer order is values ← exceptions ← control (DESIGN-runtime-library §2): a value kernel never names
 /// a higher layer. Today the kernels raise through the static <c>ExceptionState</c> facade and <c>LocaleCollation</c> reads
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ValuesLayerRaiseDriftTests
 {
-    /// <summary>The measured uses at 2026-11-30, per file under <c>src/WiseOwl.Cobol.Runtime/Values</c>, keyed by its relative path
+    /// <summary>The measured uses per file under <c>src/WiseOwl.Cobol.Runtime/Values</c>, keyed by its relative path
     /// without the <c>.cs</c> extension.</summary>
     private static readonly Dictionary<string, int> Measured = new(StringComparer.Ordinal)
     {

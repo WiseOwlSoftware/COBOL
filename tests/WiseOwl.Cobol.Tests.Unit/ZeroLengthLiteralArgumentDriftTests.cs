@@ -13,8 +13,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ SIX §15 CLAUSES SAY "argument-N shall not be a zero-length literal" AND EXACTLY ONE WAS ENFORCED
-/// (fix-queue PB35). The one that was — NATIONAL-OF's — is hand-written inside <c>CheckRepertoireArgs</c>, so
+/// ⛔ SIX §15 CLAUSES SAY "argument-N shall not be a zero-length literal" AND EXACTLY ONE IS ENFORCED
+/// BY NAME. The one that is — NATIONAL-OF's — is hand-written inside <c>CheckRepertoireArgs</c>, so
 /// nothing about it generalized: <c>FUNCTION MAX("" "AB")</c>, <c>MIN</c>, <c>ORD-MAX</c> and <c>ORD-MIN</c> all
 /// compiled clean at every edition, and the queue entry named only MAX/MIN.
 /// <para>The rule now rides the argument SCHEMA (<see cref="ArgRule.NoZeroLengthClause"/>), which is where the
@@ -36,12 +36,11 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
             + "single ArgKind code expresses ('s' spans national). Moving only the zero-length half into the "
             + "schema would split ONE function's argument rules across two mechanisms to unify one rule across "
             + "six — a worse trade. Verified enforced by SpecZeroLengthArguments below.",
-        // ⛔ STANDARD-COMPARE WAS ADJUDICATED OUT HERE AND IS NOT ANY MORE (kb/Work PB101 T7). Its reason read
-        // "documented non-support, Bind = Unsupported, so COBOL1518 fires before any argument screen and the
-        // row would be a dead lookup" — TRUE while support was declined under A.3 item 25, and FALSE the moment
-        // it was claimed. An adjudication is a fact about the compiler, not a permanent exemption: leaving it
-        // would have kept this guard green while `FUNCTION STANDARD-COMPARE("" "AB")` — which §2023:15.85.3 AR4
-        // forbids — compiled clean. The schema now declares the rule on positions 1 and 2.
+        // ⛔ STANDARD-COMPARE IS NOT ADJUDICATED OUT HERE. Declaring it "documented non-support, Bind = Unsupported" would
+        // make COBOL1518 fire before any argument screen and the row a dead lookup, but that holds only while support is
+        // declined under A.3 item 25. An adjudication is a fact about the compiler, not a permanent exemption: leaving
+        // it would keep this guard green while `FUNCTION STANDARD-COMPARE("" "AB")` — which §2023:15.85.3 AR4
+        // forbids — compiled clean. The schema declares the rule on positions 1 and 2.
     };
 
     /// <summary>Every §15 function whose ARGUMENT rules prohibit a zero-length literal, read off the spec.</summary>

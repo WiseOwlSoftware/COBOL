@@ -11,15 +11,15 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR THE SET STATEMENT'S FORMAT-SELECTION TABLE (kb/Work PB449 + PB456).
+/// ⛔ THE DRIFT GUARD FOR THE SET STATEMENT'S FORMAT-SELECTION TABLE.
 ///
 /// <para><b>Why it exists.</b> §2023:14.9.39.2 prints seventeen general formats, several of which share one token
-/// shape, so which format a statement IS has to be decided semantically. That decision used to be spread across
-/// the candidate formats as independent peeks at <c>receivers[0]</c>, and the cost was measurable: the SAME two
-/// operands gave a correct SR23 diagnostic when the pointer was written first and a run-time crash when it was
-/// written second. <see cref="SetFormatSelection"/> replaced the peeks with ONE table, and these facts are what
+/// shape, so which format a statement IS has to be decided semantically. That decision is not spread across
+/// the candidate formats as independent peeks at <c>receivers[0]</c>: with peeks the SAME two
+/// operands give a correct SR23 diagnostic when the pointer is written first and a run-time crash when it is
+/// written second. <see cref="SetFormatSelection"/> is ONE table instead, and these facts are what
 /// keep "one table" true — a new amount- or carrier-taking format must be a row, and a row that overlaps an
-/// existing one within a direction would restore exactly the ambiguity the peeks had.</para>
+/// existing one within a direction would restore exactly the ambiguity independent peeks give.</para>
 ///
 /// <para><b>What is pinned.</b> (1) Within one written direction — <c>TO</c> or <c>UP/DOWN BY</c> — no receiving
 /// kind is admitted by two rows, so selection is deterministic and independent of row order for an exact match.
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
 {
     /// <summary>The kinds no printed receiving brace admits: a resolvable data item that is neither of SR1's two
-    /// alternatives belongs to Format 1's BRACE (SR1 screens its CATEGORY, which is kb/Work PB212's own item),
+    /// alternatives belongs to Format 1's BRACE (SR1 screens its CATEGORY, which is a separate check),
     /// and <see cref="SetOperandKind.Unclassified"/> is the absence of evidence, never a category.</summary>
     private static readonly HashSet<SetOperandKind> NotAFormatOfItsOwn =
         [SetOperandKind.Unclassified];
@@ -112,7 +112,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>kb/Work PB4954 — a row's introducing edition and its 1985 wording say the same thing: a row the 1985
+    /// <summary>A row's introducing edition and its 1985 wording say the same thing: a row the 1985
     /// standard prints (Formats 1 and 2 of §1985:VI.6.23.2) carries 1985 wording, and a row introduced later has none,
     /// so a new row with no form for an edition is absent from that edition's list and cannot print other-edition
     /// wording.</summary>
@@ -148,7 +148,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
 
     [Theory]
     // Every pair of receiving kinds that can be written in one statement, in BOTH orders — the property the
-    // whole mechanism exists for (kb/Work PB449: "compile each mixed list in both orders and assert the two
+    // whole mechanism exists for ("compile each mixed list in both orders and assert the two
     // diagnostics are the same").
     [InlineData((int)SetOperandKind.DataPointer, (int)SetOperandKind.IntegerItem)]
     [InlineData((int)SetOperandKind.ProgramPointer, (int)SetOperandKind.IntegerItem)]
@@ -201,7 +201,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
             SetFormatSelection.Select([SetOperandKind.Unclassified], SetDirections.UpDown, out _));
     }
 
-    /// <summary>kb/Work PB4954 — COBOL2112's list of formats names only the formats the COMPILED edition prints.
+    /// <summary>COBOL2112's list of formats names only the formats the COMPILED edition prints.
     /// <c>SET WS-N UP BY 1</c> over an integer item is admitted by no UP/DOWN format at any edition; the message
     /// lists Format 2 (all), Format 10 (from 2002) and Format 14 (from 2014) as the edition has them.</summary>
     [Theory]
@@ -226,7 +226,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
         foreach (var a in absent) Assert.DoesNotContain(a, message, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB5015 — a statement can SELECT a row its edition does not print, because selection reads
+    /// <summary>A statement can SELECT a row its edition does not print, because selection reads
     /// the operands' kinds: a dynamic-length item declares from 2014 while Format 16 begins at 2023, and a CAPACITY
     /// register declared at 2002 (refused COBOL0900, still bound) selects Format 14, which begins at 2014. The
     /// COBOL2112 that names the selected row labels it with its introducing edition below that edition and prints it

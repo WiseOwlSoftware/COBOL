@@ -71,7 +71,7 @@ internal static class SeedNodes
 
     /// <summary>A number's literal in the item's CARRIER, the conversion stated: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c> (kb/Work R10), and its non-negative source literal of
     /// at most 31 digits (ISO §2023:8.3.3.3.2) converts exactly; a signed item of more than 18 digits carries <c>Int128</c>, which a <c>long</c> literal converts to through <c>Int128</c>'s operator (the
-    /// conversion C# applies where the carrier is the target, stated so the value is of its carrier's type wherever it stands: a lambda's returned element, PB6882 review R1-3's rule B4).</summary>
+    /// conversion C# applies where the carrier is the target, stated so the value is of its carrier's type wherever it stands: a lambda's returned element).</summary>
     public static EmitExpr AsCarrier(EmitBuilder b, EmitExpr literal, PicInfo pic) =>
         pic.IsUnsignedWideBinary ? ToUInt128(b, literal)
         : pic.IsUnsignedLongBinary ? (EmitTypeText.Is(literal.Type, Primitive.Int128) ? FromInt128(b, literal, ULongType) : b.Convert(literal, ULongType, ConversionKind.NumericNarrowUnchecked))

@@ -4,11 +4,11 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// ⛔ THE ONE ON/OFF FOLD of the migration-flagging directives (ISO §2023:7.3.14 FLAG-02, §2023:7.3.15 FLAG-14, §2002:7.2.11
-/// FLAG-85, §2002:7.2.12 FLAG-NATIVE-ARITHMETIC; kb/Work PB2737): whether an option is flagging at a site. The most recent
+/// FLAG-85, §2002:7.2.12 FLAG-NATIVE-ARITHMETIC): whether an option is flagging at a site. The most recent
 /// toggle AFFECTING the option (<see cref="FlagEvent.Affects"/>: its own directive, naming it or selecting <c>ALL</c> — an
 /// <c>ALL … OFF</c> is the GR2 "turns off all flagging options" reset) that precedes the site and is still in effect there
 /// wins; with none, the option is OFF, every option's default (§2023:7.3.14.4 GR5 / §2023:7.3.15.4 GR5). A POP-revoked toggle
-/// is not in effect (§2023:7.3.20.4 GR1/GR3; kb/Work PB941).
+/// is not in effect (§2023:7.3.20.4 GR1/GR3).
 /// <para>Two readers ask it, through the one fold (<see cref="IsOn(DirectiveTimeline{FlagEvent}, int, FlagOption)"/>): the
 /// compiler's <c>FlagConformancePass</c> at a construct's line of the final preprocessed text (<see cref="Build"/>,
 /// <see cref="IsOnAt"/>: the toggles are strictly BEFORE the site, because a directive occupies its own line and applies to the
@@ -28,7 +28,7 @@ public sealed class FlagState
     /// <summary>Build the state from the frontend's directive events (already syntax-checked by
     /// <see cref="FlagDirectiveProcessor"/>). Null/empty ⇒ the OFF default everywhere. A
     /// <see cref="DirectiveTimeline{T}"/> carries the PUSH/POP history: a POP-revoked toggle is skipped
-    /// (§2023:7.3.20.4 GR1/GR3; kb/Work PB941).</summary>
+    /// (§2023:7.3.20.4 GR1/GR3).</summary>
     public static FlagState Build(IReadOnlyList<FlagEvent>? events)
         => events is null || events.Count == 0 ? Empty : new FlagState(DirectiveTimeline<FlagEvent>.Of(events));
 
@@ -66,7 +66,7 @@ public sealed class FlagState
         /// <summary>Whether <paramref name="option"/> is flagging at the directive line being read.</summary>
         public bool IsOn(FlagOption option) => FlagState.IsOn(DirectiveTimeline<FlagEvent>.Of(_live), int.MaxValue, option);
 
-        /// <summary>The PUSH/POP carrier of one directive's toggles (§2023:7.3.22.4 GR1 / §2023:7.3.20.4 GR1; kb/Work PB941) —
+        /// <summary>The PUSH/POP carrier of one directive's toggles (§2023:7.3.22.4 GR1 / §2023:7.3.20.4 GR1) —
         /// FLAG-02 and FLAG-14 are two directives, saved and restored independently. Its state is how many of the directive's
         /// toggles are live; restoring keeps that many and drops the later ones. A toggle of one directive never affects an
         /// option of another, so their interleaving is immaterial to the fold.</summary>

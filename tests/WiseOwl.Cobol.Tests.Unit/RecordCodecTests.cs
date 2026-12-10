@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The record forms of a sequential file (<c>RecordCodec</c>, kb/Work PB2306; <c>DESIGN-architecture-review.md</c> §8.3):
+/// The record forms of a sequential file (<c>RecordCodec</c>; <c>DESIGN-architecture-review.md</c> §8.3):
 /// the form is the file's ORGANIZATION first, so a LINE SEQUENTIAL file is a file of lines whatever its RECORD VARYING
 /// clause says, and every question the connector asks of the medium — the next record, where a record starts, how many
 /// records a range holds — is answered by that one form.

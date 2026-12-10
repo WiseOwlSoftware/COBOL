@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6126 - the §2023:8.8.1.2 GR6a and GR6c refusals name the base and the exponent that broke the rule, on every carrier
+/// The §2023:8.8.1.2 GR6a and GR6c refusals name the base and the exponent that broke the rule, on every carrier
 /// (<c>CobolPower.ScreenRule6</c>): the diagnosis of <c>0 ** -1</c> or <c>(-2) ** 0.5</c> says which operand it was.
 /// </summary>
 public sealed class PowerRule6MessageTests

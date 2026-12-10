@@ -128,7 +128,7 @@ internal static class VariableLengthCompatibility
     /// satisfies §2023:8.5.1.12.3's two collapse conventions BY CONSTRUCTION: a dynamic-length elementary item's
     /// <c>ElementaryImageWidth</c> is 0, and a dynamic-capacity table carries no <c>Occurs</c>, so its atom is ONE
     /// element.</para>
-    /// <para>⛔ USAGE BIT MEMBERS ARE LAID BY THE ONE BIT LAW (<see cref="BitLayout.RunsOf"/>; kb/Work PB2691). §2023:8.5.1.6.3
+    /// <para>⛔ USAGE BIT MEMBERS ARE LAID BY THE ONE BIT LAW (<see cref="BitLayout.RunsOf"/>). §2023:8.5.1.6.3
     /// puts "an elementary bit data item immediately following an elementary bit data item or bit group item of the
     /// same level" at "the next bit position in storage", so the members of a run SHARE bytes and a per-member byte
     /// sum misplaces everything after them; "all other bit data items" are "at the first bit position of the first
@@ -136,8 +136,8 @@ internal static class VariableLengthCompatibility
     /// (<see cref="BitLayout.IsByteGranular"/>) is therefore ONE fixed atom of <see cref="BitLayout.RunCharacters"/>
     /// bytes — the slice the physical-field walk gives the run in the carrier — named by its leader; a byte-granular
     /// run's members each start on a byte boundary, so they take the per-item arms below unchanged and a table among
-    /// them keeps its table atom. A dynamic-capacity table is no run member at all (<see cref="BitLayout.RunsOf"/>,
-    /// kb/Work PB2818): it is out-of-line storage that starts a byte of its own, so its atom has the relative byte
+    /// them keeps its table atom. A dynamic-capacity table is no run member at all (<see cref="BitLayout.RunsOf"/>): it
+    /// is out-of-line storage that starts a byte of its own, so its atom has the relative byte
     /// position §2023:8.5.1.12.2 pairs tables by, and the item after it starts on the next byte boundary.</para></summary>
     private static void Atoms(DataItem g, Sink sink)
     {
@@ -157,8 +157,8 @@ internal static class VariableLengthCompatibility
             if (c.IsDynamicTable)
                 sink.Add(TableAtom(c, GroupAtomKind.DynamicTable, 1, sink), c);
             else if (c.Occurs is { } times && c.IsGroup && DataItem.HasVariableLengthSubordinate(c))
-                // A FIXED-OCCURS or OCCURS DEPENDING table whose element is a variable-length group (kb/Work
-                // PB244): every occurrence holds its own dynamic-length items "at the same relative byte positions"
+                // A FIXED-OCCURS or OCCURS DEPENDING table whose element is a variable-length group: every occurrence
+                // holds its own dynamic-length items "at the same relative byte positions"
                 // (§2023:8.5.1.12.2), so the table is not an atom — it is `times` flattened copies of its element
                 // (an OCCURS DEPENDING table at its MAXIMUM, as the plain one below is: §2023:14.8.2.2 and §2023:8.5.1.12.3
                 // sentence 3 resolved statically), exactly as the emitted carrier flattens them (GroupImageCodec
@@ -213,7 +213,7 @@ internal static class VariableLengthCompatibility
 
     /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 ATOMS as the run time reads them (<see cref="GroupAtom"/>) — what a universal
     /// dispatch carries in an <see cref="ActivationDescription"/> so the ONE walk can decide a pair compiled apart.
-    /// A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>; kb/Work PB2691), so a
+    /// A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>), so a
     /// group holding one has atoms like any other, a dynamic-capacity table of bit items included.
     /// <see langword="null"/> for a non-group.</summary>
     public static GroupAtom[]? GroupAtoms(DataItem g) =>
@@ -237,8 +237,8 @@ internal static class VariableLengthCompatibility
     /// A null operand means "not a plain data item" — a literal, a figurative constant, a function result, or a
     /// reference-modified operand (§2023:8.4.3.3.4 GR6 makes it an ELEMENTARY alphanumeric item) — which is a violation,
     /// not a fall-through, because the rule is stated in terms of the OTHER operand. The MOVE (§2023:14.9.25.3 SR9, via
-    /// <c>MoveTable16</c>) and the relation condition (<c>StatementValidation.CheckRelationalOperands</c>, kb/Work
-    /// PB1467) both ask it, so the two operations cannot read the one sentence differently.</summary>
+    /// <c>MoveTable16</c>) and the relation condition (<c>StatementValidation.CheckRelationalOperands</c>) both ask it,
+    /// so the two operations cannot read the one sentence differently.</summary>
     /// <param name="aRole">/<paramref name="bRole"/> name each operand in the reason ("sending", "receiving",
     /// "first", …); <paramref name="operation"/> completes "a variable-length group …" for this operation.</param>
     public static string? PairRefusal(DataItem? a, DataItem? b, string aRole, string bRole, string operation)
@@ -263,7 +263,7 @@ internal static class VariableLengthCompatibility
         // group"). An elementary counterpart — which §2023:14.8.2.2 SR1 would otherwise admit for a fixed-length
         // group — has no atom sequence to correspond with.
         // ⛔ The CATEGORY question, never the structural IsGroup: a level-66 THROUGH alias is a group item with
-        // no subordinates (§2023:13.18.45.4 GR2 — kb/Work PB907), and its atoms are its span (AliasAtoms).
+        // no subordinates (§2023:13.18.45.4 GR2), and its atoms are its span (AliasAtoms).
         bool oneGroup = ItemCategory.IsGroupItem(one), otherGroup = ItemCategory.IsGroupItem(other);
         if (!oneGroup || !otherGroup)
             return $"'{(oneGroup ? other : one).CobolName}' is not a group: a variable-length group is "
@@ -278,8 +278,8 @@ internal static class VariableLengthCompatibility
     /// <paramref name="other"/>'s table). It is the SAME walk that decides compatibility, so a pair is listed exactly
     /// when the relation matched it. A table beyond the shorter group's last character corresponds only to "a
     /// space-filled fixed-length table" (§2023:8.5.1.12.2's last sentence) — no table of the other group — and is not
-    /// listed. Consumer: the §2023:14.9.25.4 GR9 MOVE, whose §2023:14.6.9.2 element moves are per corresponding pair (kb/Work
-    /// PB1144). Empty when the pair is not compatible or either side is not a group.</summary>
+    /// listed. Consumer: the §2023:14.9.25.4 GR9 MOVE, whose §2023:14.6.9.2 element moves are per corresponding pair.
+    /// Empty when the pair is not compatible or either side is not a group.</summary>
     public static IReadOnlyList<(TableSite One, TableSite Other)> CorrespondingTables(DataItem one, DataItem other)
     {
         if (!ItemCategory.IsGroupItem(one) || !ItemCategory.IsGroupItem(other)) return [];

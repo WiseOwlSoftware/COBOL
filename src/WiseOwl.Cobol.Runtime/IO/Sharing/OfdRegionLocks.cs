@@ -80,7 +80,7 @@ internal static class OfdRegionLocks
     }
 
     /// <summary>The ABI this binding was written for — callers holding a descriptor they did not get from
-    /// <see cref="Open"/> (a connector's own store handle, kb/Work PB2660) ask it before any native call.</summary>
+    /// <see cref="Open"/> (a connector's own store handle) ask it before any native call.</summary>
     internal static bool Available => HostAbi.IsLinux64;
 
     /// <summary>Hold a lock on the one byte at <paramref name="offset"/> through <paramref name="handle"/>'s

@@ -157,7 +157,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Equal([(4242, 77)], byId);
     }
 
-    /// <summary>A survivor that exits during the retry's wait (the transient hold of PB4387): the directory the survivor
+    /// <summary>A survivor that exits during the retry's wait (a transient hold): the directory the survivor
     /// held is restored AFTER it exited, and the retry runs and is observed.</summary>
     [Fact]
     public void ARetryWaitsForTheSurvivorToExit_ThenRestoresTheDirectoryAndRuns()
@@ -211,7 +211,7 @@ public sealed class ProcessObservationDriftTests
             Assert.Contains("HARNESS NON-OBSERVATION", ex.Message, StringComparison.Ordinal);
             Assert.Contains("process 4242", ex.Message, StringComparison.Ordinal);
             Assert.Contains("attempt2: not run", ex.Message, StringComparison.Ordinal);
-            Assert.DoesNotContain("cannot be restored", ex.Message, StringComparison.Ordinal);   // not mistaken for the PB3388 refusal
+            Assert.DoesNotContain("cannot be restored", ex.Message, StringComparison.Ordinal);   // not mistaken for the restore refusal
             Assert.True(File.Exists(Path.Combine(run, "created.txt")));
         }
         finally { ScratchDirectory.Remove(outer); }
@@ -262,9 +262,8 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>⛔ The host is in its kill-on-close job before its first child starts, so a child is born
-    /// in it and nothing the child does first can keep it out. The binding used to assign each child after
-    /// <c>Process.Start</c>, a race a node child won five times in gates; under that shape the host was never in the job
-    /// and this fact was false on every run.</summary>
+    /// in it and nothing the child does first can keep it out. The binding does not assign each child after
+    /// <c>Process.Start</c>: that is a race a fast child can win, and under that shape the host is never in the job.</summary>
     [Fact]
     public void TheHost_IsInItsJobBeforeItStartsAChild()
     {
@@ -368,7 +367,7 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>
-    /// ⛔ THE ONE THAT PINS PB3388. The killed first attempt created <c>created.txt</c> and rewrote <c>data.txt</c>; the
+    /// ⛔ THE ONE THAT PINS THE DIRECTORY RESTORE. The killed first attempt created <c>created.txt</c> and rewrote <c>data.txt</c>; the
     /// retry must find neither and the directory must end as it began. A file over the copy bound that no attempt
     /// touched does not refuse the retry.
     /// </summary>
@@ -470,7 +469,7 @@ public sealed class ProcessObservationDriftTests
     private static readonly ObservationBudget OneSecond = ObservationBudget.For(1_000, children: 0, parallel: 1, "a probe");
 
     /// <summary>The rule as a table: units = 1 + ceil(children / parallel), and the budget is units × unit. The
-    /// 78-process row is the conformance suite's run.py at 8 jobs (39 tests, two processes each, 2026-10-22).</summary>
+    /// 78-process row is the conformance suite's run.py at 8 jobs (39 tests, two processes each).</summary>
     [Theory]
     [InlineData(0, 1, 1)]
     [InlineData(1, 1, 2)]
@@ -507,7 +506,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Equal(0, ObservationBudget.OneProcess.OwnWaitMs);
     }
 
-    /// <summary>A process that waits on its own clock by design (kb/Work PB5154, CCVS CM102M's three 30-second delays) gets
+    /// <summary>A process that waits on its own clock by design (CCVS CM102M's three 30-second delays) gets
     /// its units PLUS the wait, added once and never multiplied by the units, and its report names the wait; the wait
     /// does not count as a unit, and a fractional millisecond rounds up so the stated wait is never shortened.</summary>
     [Theory]
@@ -538,14 +537,13 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>
-    /// ⛔ A process past ONE unit is a non-observation, and its report carries what PB3108 asked for: the budget, the
+    /// ⛔ A process past ONE unit is a non-observation, and its report carries the budget, the
     /// work it covered, the process's own processor time and the host's load across each attempt.
     /// </summary>
     /// <remarks>The child never ends by itself (<see cref="RunsForever"/>), so no scheduling can make it finish within
     /// the budget. The budget's clock starts when the observer's wait does, after <c>Process.Start</c> returns and stdin
-    /// is closed: with the slow 3 s child, a test host starved for 2 s on a host 85-100 % busy saw it exit before the
-    /// wait began, and the wait returned at once with exit 0 (gate run 000003-20261101T003516Z, its observation log:
-    /// <c>RETRY … ping -n 4 … TimedOut</c>, then <c>RECOVERED … exit 0</c>).</remarks>
+    /// is closed: with a slow 3 s child, a test host starved for 2 s on a host 85-100 % busy would see it exit before the
+    /// wait began, and the wait would return at once with exit 0.</remarks>
     [Fact]
     public void AProcessPastOneUnit_IsANonObservationThatNamesItsWorkAndTheHostLoad()
     {
@@ -604,7 +602,7 @@ public sealed class ProcessObservationDriftTests
     }
 
     /// <summary>A start that names no working directory runs its child in this process's current directory, and that
-    /// is the directory the flush probe times, never the temp directory (kb/Work PB5147, review R1-2).</summary>
+    /// is the directory the flush probe times, never the temp directory.</summary>
     [Fact]
     public void TheFlushProbe_OfAStartWithNoWorkingDirectory_TimesTheCurrentDirectory()
     {
@@ -613,7 +611,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Equal(Path.GetTempPath(), HostLoad.RunDirectory(Path.GetTempPath()));
     }
 
-    /// <summary>A non-observation names the command a caller built with <c>ArgumentList</c>: before PB3108 the log read a
+    /// <summary>A non-observation names the command a caller built with <c>ArgumentList</c>, not a
     /// bare <c>python</c> for every script, run.py included.</summary>
     [Fact]
     public void TheCommandLine_IncludesAnArgumentList()

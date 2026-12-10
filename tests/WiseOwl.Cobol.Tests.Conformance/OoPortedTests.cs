@@ -154,8 +154,7 @@ public sealed class OoPortedTests
     /// not trip the legacy subclass-own-data reject (COBOL0113). Greenfield: subclass-own data is fully
     /// supported (no 0113 analog exists), so this port asserts the combination compiles AND runs.
     /// PORTED NOTE: the legacy driver passed an elementary <c>PIC X(3)</c> to the method's 3-character group formal LK,
-    /// which ISO §2023:9.3.6 match rule 3 e) refuses (the argument has a PICTURE clause the group lacks; kb/Work PB2077,
-    /// decision PB3098) — so the driver's T is a 3-character group, which matches and conforms (§2023:14.8.2.2 SR1).</summary>
+    /// which ISO §2023:9.3.6 match rule 3 e) refuses (the argument has a PICTURE clause the group lacks; decision PB3098) — so the driver's T is a 3-character group, which matches and conforms (§2023:14.8.2.2 SR1).</summary>
     [Fact]
     public void Ported_Inherits_SubclassMethodLinkageIndex_Allowed()
     {
@@ -225,12 +224,12 @@ public sealed class OoPortedTests
 
     // ── Ported #3: a SECTION inside a METHOD-ID (legacy Method_WithSection_FailsLoudly) ─────────────────────
 
-    /// <summary>Legacy bug (DEVLOG 455): a SECTION inside a METHOD-ID was not method-scoped — its paragraphs
-    /// fell OUTSIDE the method's dispatch range and were SILENTLY SKIPPED, so the legacy rejected loudly
-    /// (COBOL0116) rather than emit wrong output. Greenfield: a section inside a method is a method-local pc
+    /// <summary>A SECTION inside a METHOD-ID is method-scoped: its paragraphs
+    /// must not fall OUTSIDE the method's dispatch range and be SILENTLY SKIPPED (the legacy rejected loudly
+    /// with COBOL0116 rather than emit wrong output). A section inside a method is a method-local pc
     /// range (StatementBinder — "the legacy COBOL0116 reject is superseded"), so the correct assertion is now
     /// the POSITIVE one: MAIN-SEC's paragraph MAIN falls through into DRIVE-SEC's paragraph and both DISPLAYs run.
-    /// (MAIN sits in a section of its own: §2023:14.4.1 — once one paragraph is in a section all shall be, kb/Work PB1146.)</summary>
+    /// (MAIN sits in a section of its own: §2023:14.4.1 — once one paragraph is in a section all shall be.)</summary>
     [Fact]
     public void Ported_Method_WithSection_FailsLoudly()
     {

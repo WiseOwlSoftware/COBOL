@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4; kb/Work PB1123) — the ONE mechanism that turns a
+/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4) — the ONE mechanism that turns a
 /// <see cref="Place"/> whose address is computed from RUN-TIME values (a subscript, a reference-modification
 /// start/length, a Tier-B window offset) into a place whose address is FROZEN at the moment the statement begins.
 /// <para>§2023:14.6.4 GR7 — "the identifiers within a statement are evaluated in left to right order as the first
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// locals. A caller freezes every operand of the statement in SOURCE order (left to right, §2023:14.6.4), before the first
 /// one is read or stored. A fragment that is a bare integer literal is left alone. A place kind this does not know
 /// how to rewrite — a leaf with no run-time address (a register place, a RENAMES span) or a decoration that answers
-/// a question about the operand's extent — is returned unchanged: the conservative answer is the pre-PB1123 one,
+/// a question about the operand's extent — is returned unchanged: the conservative answer is the unrewritten fragment,
 /// never a wrong one.</para>
 /// </summary>
 internal static class PlaceIdentification
@@ -74,8 +74,7 @@ internal static class PlaceIdentification
     public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
         ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
 
-    /// <summary>⛔ <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> AS NODES, THE ONE NODE FORM OF §2023:14.9.25.4 GR1's ORDER (kb/Work PB6873
-    /// review R1-5): when <paramref name="keepsOrder"/> (the store keeps its statement's own order of identification) and <see cref="SenderFirstApplies"/>, the block of
+    /// <summary>⛔ <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> AS NODES, THE ONE NODE FORM OF §2023:14.9.25.4 GR1's ORDER: when <paramref name="keepsOrder"/> (the store keeps its statement's own order of identification) and <see cref="SenderFirstApplies"/>, the block of
     /// <see cref="SendingValueLocal"/>, of <paramref name="type"/>, holding <paramref name="value"/>, and the store <paramref name="store"/> makes of the local; otherwise the
     /// store of <paramref name="value"/> itself. Null when the store has no tree. Every converted family's store asks it (<c>AlphanumericMove</c>, <c>NumericMove</c>,
     /// <c>GroupMove</c>, <c>SetNodes</c>), so the local's name, its scope and the test are stated once in text and once in nodes.</summary>
@@ -95,7 +94,7 @@ internal static class PlaceIdentification
     /// RESULT IS NOT THEREBY IDENTIFIED: only a function-bearing subscript of its argument was hoisted at bind time
     /// (<c>StatementBinder.SubscriptSegments</c>, <c>ProcedureBindState.PendingPreOps</c>), so a verb that identifies
     /// its operands once evaluates each function result into a local itself (<c>InspectEmitter.EmitBody</c>'s
-    /// <c>Once</c>, kb/Work PB5184).</summary>
+    /// <c>Once</c>).</summary>
     public static BoundOperand? Freeze(BoundOperand? op, Func<string, string> hoist) =>
         op is BoundFieldOperand f ? f with { Place = Freeze(f.Place, hoist) } : op;
 
@@ -121,7 +120,7 @@ internal static class PlaceIdentification
     /// <summary>The statements that identify <paramref name="place"/> again into the <paramref name="locals"/> its freeze declared — one
     /// <c>locals[k] = fragment;</c> per run-time fragment, in <see cref="Freeze(Place, Func{string, string})"/>'s order, each later fragment
     /// reading the locals already re-assigned — for a statement whose rules identify an operand at a point of their own that is no single store
-    /// (an implicit INITIALIZE statement, §2023:14.9.20.4 GR3; kb/Work PB5385). <see cref="IdentifyInto"/> is the store-shaped twin.</summary>
+    /// (an implicit INITIALIZE statement, §2023:14.9.20.4 GR3). <see cref="IdentifyInto"/> is the store-shaped twin.</summary>
     public static IReadOnlyList<string> IdentifyAgain(Place place, IReadOnlyList<string> locals)
     {
         var statements = new List<string>(locals.Count);
@@ -144,8 +143,7 @@ internal static class PlaceIdentification
     public static Place Freeze(Place place, Func<string, string> hoist) => ItemIdentification.Freeze(place, new TextHoist(hoist));
 
     /// <summary>The C# hoist: a position is rendered (<see cref="PositionRenderer"/>) and a cell is read through its root's storage,
-    /// never through the guard; the local is the backend's own (a <see cref="CSharpLocal"/>, never a name on a member root:
-    /// kb/Work PB4380).</summary>
+    /// never through the guard; the local is the backend's own (a <see cref="CSharpLocal"/>, never a name on a member root).</summary>
     private sealed class TextHoist(Func<string, string> hoist) : IIdentificationHoist
     {
         public Position Hoist(Position position) => CSharpLocal.Position(hoist(PositionRenderer.Render(position)));

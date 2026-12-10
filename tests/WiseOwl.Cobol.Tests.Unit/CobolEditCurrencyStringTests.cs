@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The currency STRING in <c>CobolEdit</c> (ISO §2023:12.3.7.4 GR13 / §2023:13.18.40.4 GR14; kb/Work PB60 / AR-15.68.3-3):
+/// The currency STRING in <c>CobolEdit</c> (ISO §2023:12.3.7.4 GR13 / §2023:13.18.40.4 GR14; AR-15.68.3-3):
 /// the mask's currency symbol is the canonical <c>$</c> and <c>currencyString</c> is what it renders as — a
 /// one-character string other than '$', or a multi-character one that widens the item by its extra length. The
 /// core edits the LOGICAL image; the physical image is its expansion, and de-editing collapses it back.

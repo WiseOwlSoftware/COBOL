@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public sealed class OoInterfaceSymbol
 {
     /// <summary>An interface of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (an INTERFACE-ID of this group,
-    /// whose definition the bind session's source map holds, kb/Work PB2401) or <see cref="OoSymbolOrigin.Imported"/> (ISO §16 defines
+    /// whose definition the bind session's source map holds) or <see cref="OoSymbolOrigin.Imported"/> (ISO §16 defines
     /// no standard interface).</summary>
     public OoInterfaceSymbol(string name, string clrName, OoSymbolOrigin origin)
     {
@@ -22,14 +22,12 @@ public sealed class OoInterfaceSymbol
     /// specified, is the name of the interface that is externalized to the operating environment"), from
     /// the INTERFACE-ID <c>AS literal-1</c>; else <see cref="Name"/>. An interface-name is only ever
     /// referenced by a user-defined WORD (§2023:8.4.6.4), so nothing in COBOL resolves against this — it is
-    /// the operating-environment identity this implementation records for the definition (kb/Work
-    /// PB303).</summary>
+    /// the operating-environment identity this implementation records for the definition.</summary>
     public string ExternalizedName { get; init; }
 
     /// <summary>The repository record an IMPORTED interface was decoded from (null for an interface of this group).</summary>
     internal Binding.Model.RepositoryRecord? Record { get; init; }
-    /// <summary>The CLR type name of the interface — the module's ABI, the same for every backend (kb/Work
-    /// PB4265).</summary>
+    /// <summary>The CLR type name of the interface — the module's ABI, the same for every backend.</summary>
     public string ClrName { get; }
     /// <summary>Where this symbol came from (<see cref="OoSymbolOrigin"/>): <see cref="OoSymbolOrigin.Source"/> (its INTERFACE-ID
     /// definition and what made it an expansion are in the bind session's <c>SourceMap</c>) or <see cref="OoSymbolOrigin.Imported"/>;

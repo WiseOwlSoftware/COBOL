@@ -5,13 +5,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB5223 and PB5224 — under <c>--permissive</c> at 2002 and later a section's segment-number is a warned, removed
+/// Under <c>--permissive</c> at 2002 and later a section's segment-number is a warned, removed
 /// construct (COBOL0902) that keeps the meaning COBOL-85 gives it: an independent segment (§1985:XVI.3.2.4 GR3, 50 through
 /// 99) enters in its initial state (§1985:XVI.1.4.3). The rules that make that meaning well-defined are asked in the mode
 /// too: the number's range, §1985:XVI.3.2.3 SR1 "The segment-number must be an integer ranging in value from 0 through 99."
-/// (COBOL6819, PB5223: a larger number used to reach the emitter's byte table and fail the generated C#), and §1985:XVI.3.3.1
+/// (COBOL6819: a larger number must not reach the emitter's byte table and fail the generated C#), and §1985:XVI.3.3.1
 /// "A GO TO statement in a section whose segment-number is greater than or equal to 50 must not be referred to by an ALTER
-/// statement in a section with a different segment-number." (COBOL6877, PB5224: the initial-state reset silently undid the
+/// statement in a section with a different segment-number." (COBOL6877: the initial-state reset must not silently undo the
 /// ALTER). Strict 2002 and later refuse the number (COBOL0902) and ask neither rule. The COBOL-85 cases of both rules are the
 /// conformance-suite diagnostics pb5084-section-segment-number-out-of-range and pb5084-alter-from-another-segment; this class
 /// is their --permissive half, which the suite's diagnostics file cannot express.
@@ -134,8 +134,7 @@ public sealed class SegmentationPermissiveTests
     }
 
     /// <summary>A number outside 0 through 99 is COBOL6819 and classifies no segment (SegmentNumber.HasMeaning), so neither flow
-    /// rule reports a cascade COBOL6877 about it — formerly "independent segment 2147483647", a number never written (branch
-    /// review R1-3 of PB5223). Asked at COBOL-85 (both rules) and under --permissive (the ALTER rule).</summary>
+    /// rule reports a cascade COBOL6877 about it ("independent segment 2147483647" is a number never written). Asked at COBOL-85 (both rules) and under --permissive (the ALTER rule).</summary>
     [Theory]
     [InlineData(85, false)]
     [InlineData(85, true)]

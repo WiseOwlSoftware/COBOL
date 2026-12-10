@@ -121,7 +121,7 @@ public sealed class ReceiverBracketDriftTests
             string line = lines[i].Trim();
             // GuardedStore names the receiver and its ROUNDED mode; ReceiverStore, the bracket funnel it
             // wraps, names the receiver (the one caller outside GuardedStore is the materialized single receiver). The store
-            // closure takes the receiver as its store identifies it (`at`, DebugTriggerEmitter.IdentifiedAtStore, kb/Work PB5385).
+            // closure takes the receiver as its store identifies it (`at`, DebugTriggerEmitter.IdentifiedAtStore).
             if (line.StartsWith("//") || line.StartsWith("///")) continue;
             if (line.Contains("private void GuardedStore(") || line.Contains("private void ReceiverStore(")) continue;
             if (line.Contains("GuardedStore(") && !Regex.IsMatch(line, @"GuardedStore\((ise|true|inSizeError), [A-Za-z.]+, [A-Za-z.]+, at =>"))

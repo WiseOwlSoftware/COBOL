@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// carries the <c>retry-phrase</c> and the <c>WITH LOCK / WITH NO LOCK</c> bracket ALONGSIDE the ADVANCING
 /// phrase, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` is one legal statement. This descriptor
 /// therefore RIDES WITH the record into the ONE governed entry (<see cref="CobolFile.WriteShared"/>); it never
-/// selects a separate ungoverned one. Three separate emitter arms used to, and the two advancing arms dropped
+/// selects a separate ungoverned one. A separate entry would let the advancing arms drop
 /// the lock and RETRY phrases on the floor.</para></summary>
 public enum WriteAdvanceKind : byte
 {

@@ -9,9 +9,8 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// A refused address-identifier argument cites the rule of the edition it was compiled under (kb/Work PB4950; PB6342 review
-/// R1-2): <c>PtrBinder.AddressConformanceReason</c> named COBOL-2023's clauses at every edition. The two regimes of a program-pointer
-/// argument are each pinned at 2002, 2014 and 2023 on the refused goldens of kb/Work PB6342: BY REFERENCE (the class-pointer
+/// A refused address-identifier argument cites the rule of the edition it was compiled under (<c>PtrBinder.AddressConformanceReason</c> names that edition's clauses, never COBOL-2023's at every edition). The two regimes of a program-pointer
+/// argument are each pinned at 2002, 2014 and 2023 on the refused goldens: BY REFERENCE (the class-pointer
 /// paragraph of §2023:14.8.2.3.2 GR4b, unnumbered prose of §2002:14.7.1.2.1 and §2014:14.8.1.2.1) and BY CONTENT (the SET of
 /// §2023:14.8.2.3.3 GR2, whose program-pointer rule is §2023:14.9.39.3 SR22, §2014:14.9.35.2 SR22 and §2002:14.8.35.2 SR21).
 /// </summary>

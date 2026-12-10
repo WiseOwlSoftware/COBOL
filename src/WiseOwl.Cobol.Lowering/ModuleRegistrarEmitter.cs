@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <summary>
-/// ⛔ THE MODULE'S REGISTRATION SURFACE AND ITS RUN-UNIT ENTRY (kb/Work PB6286; DESIGN-architecture-review §8.3, its ProgramEmitter row; deep-dive
+/// ⛔ THE MODULE'S REGISTRATION SURFACE AND ITS RUN-UNIT ENTRY (DESIGN-architecture-review §8.3, its ProgramEmitter row; deep-dive
 /// D2; DESIGN-external-repository §4.5, §11.2): <c>__CobolModule</c>, which registers every program unit of the module into
 /// the current run unit once, and <c>Program.Main</c>, which runs the group's main program, nothing for a library. The
 /// backend asks <see cref="BoundCompilation.MainUnit"/> for its output kind, so the entry and the output kind cannot disagree.
@@ -111,12 +111,12 @@ internal static class ModuleRegistrarEmitter
     /// <summary>One unit's <c>ProgramRegistry.Register(…)</c>.</summary>
     private static EmitStmt RegisterUnit(EmitBuilder b, BoundUnit u, CallEmitter? call, Func<BoundUnit, Registration, UnconvertedStatements> asText)
     {
-        // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d (kb/Work PB133 wave C2b): EVERY unit registers its count facts and
+        // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d: EVERY unit registers its count facts and
         // its ACTIVATED-half checking bit; the required count excludes the trailing OPTIONAL run
         // (§2023:14.8.2.1's omissible tail). A unit with NO formals is the case of zero formals, not of no
-        // facts: it used to register nothing, so `CALL "NOFORMALS" USING A` ran silently under enabled
+        // facts: registering nothing would let `CALL "NOFORMALS" USING A` run silently under enabled
         // EC-PROGRAM-ARG-MISMATCH checking where §2023:14.8.2.1 says the argument count shall equal the
-        // formal count (kb/Work PB1040's sweep). The RETURNING item's fixed character length rides the
+        // formal count. The RETURNING item's fixed character length rides the
         // same registration (§2023:14.8.3.3 via GR3d), when it has one.
         int fc = u.Data.Linkage.Formals.Count;
         int rq = fc;
@@ -127,8 +127,7 @@ internal static class ModuleRegistrarEmitter
         // Each FORMAL's registered description, for §2023:14.8.2's argument comparison at a dynamic
         // CALL — the whole description only by a unit that checks EC-PROGRAM-ARG-MISMATCH itself (GR3d's activated
         // half) — and each NUMERIC formal's carrier and each non-numeric ELEMENTARY formal's record builder from every
-        // unit, for §2023:14.2.3 GR9's second regime and GR10 at a CALL whose activating element did not know it (kb/Work
-        // PB2549, PB2587). Stated only when some formal states anything. The record builder reads only the formal's own
+        // unit, for §2023:14.2.3 GR9's second regime and GR10 at a CALL whose activating element did not know it. Stated only when some formal states anything. The record builder reads only the formal's own
         // description (its PicInfo carries its currency sign and decimal point), so the current unit's emitters render it for every unit.
         var formalItems = u.Data.Linkage.Formals.Select((f, i) => u.Places.Of(f.Item) is { } fp
             ? Call(call).RegisterFormal(b, fp, describe, describe ? u.FormalDescriptions[i] : null)
@@ -136,7 +135,7 @@ internal static class ModuleRegistrarEmitter
         // PROGRAM-ID/FUNCTION-ID … AS literal (§2023:11.10.4 GR1 / §2023:11.5.4 GR1): the unit registers under BOTH
         // names — Name for what MODULE-NAME reports (§2023:15.65.4 RV4), the externalized one for what
         // CALL/CANCEL/ENTRY resolve (§2023:14.9.4.4 GR3b → §2023:8.3.2.2); null when they coincide.
-        // A FUNCTION-ID registers with its discriminator (kb/Work PB154 — §2023:8.4.6.3's first paragraph:
+        // A FUNCTION-ID registers with its discriminator (§2023:8.4.6.3's first paragraph:
         // a function-name is not a program-name, so CALL/CANCEL/SET TO ENTRY must not see it and a
         // FUNCTION reference must not see a program).
         string? extName = string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal) ? null : u.ExternalizedName;
@@ -186,12 +185,12 @@ internal static class ModuleRegistrarEmitter
             body.Add(b.Do(b.Call(RuntimeRefs.ProgramRegistry.Reset, null)));
             if (anyFiles) body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.Init, null)));
             // The run-unit TERMINATION surface is owned by the runtime's RunModule boundary
-            // (ProgramTable.RunModule): the module's OWN registration (EnsureRegistered, which the run unit may refuse,
-            // PB2097 — kb/Work PB2846: it used to run before the boundary, so a version-skew refusal of the main module
-            // escaped as an unhandled .NET exception), the delivery of the run unit's STOP status to the process exit code
+            // (ProgramTable.RunModule): the module's OWN registration (EnsureRegistered, which the run unit may refuse, and which
+            // runs inside the boundary so a version-skew refusal of the main module
+            // does not escape as an unhandled .NET exception), the delivery of the run unit's STOP status to the process exit code
             // (§2023:14.9.42.4 GR5: RunModule alone writes Environment.ExitCode, once, when the run unit has ended; the
             // RunUnit.ExitStatus setter is plain run-unit state and a host entry's activation writes nothing, so a second
-            // process entry must call RunModule, kb/Work PB3163), the §2023:14.6.12 abnormal-termination diagnostic + nonzero exit on a fatal EC, and
+            // process entry must call RunModule), the §2023:14.6.12 abnormal-termination diagnostic + nonzero exit on a fatal EC, and
             // the §2023:14.6.11 implicit CLOSE of ALL run-unit connectors. Runtime-side so each applies to the WHOLE run unit —
             // incl. a separately-compiled CALLed module whose EC/file descriptors this compilation group never
             // saw — not just this group (SSOT §18.16 keeps the wrapper scaffolding-free). The entry wrapper only

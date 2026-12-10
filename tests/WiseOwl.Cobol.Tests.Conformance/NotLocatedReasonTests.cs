@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB2847 — every not-found path tells the user WHY the module was not found, and a probe's reason belongs to
+/// Every not-found path tells the user WHY the module was not found, and a probe's reason belongs to
 /// the lookup that made it. The sibling-module probe (<c>ProgramTable.ProbeSiblingModule</c>, the implementor-defined
 /// part of how the runtime system "attempts to locate" a program, ISO §2023:14.9.4.4 GR3b) finds <c>&lt;name&gt;.dll</c> beside
 /// the run; when that module is present but does not carry the name, the miss is "set to exist" (§2023:8.4.3.13.4 GR4 for a
@@ -126,7 +126,7 @@ public sealed class NotLocatedReasonTests
     }
 
     /// <summary>§2023:8.4.3.12.4 GR4 — the function-address-identifier miss gives the probe's reason too (the dropped-reason
-    /// arm of kb/Work PB2847), and it is the FUNCTION lookup's reason: the file P2847PC.dll exists and carries a program
+    /// arm), and it is the FUNCTION lookup's reason: the file P2847PC.dll exists and carries a program
     /// of that name, not a function.</summary>
     [Fact]
     public void FunctionMiss_NamesTheModulesReason()
@@ -141,12 +141,12 @@ public sealed class NotLocatedReasonTests
             "ADDRESS OF FUNCTION 'P2847PC'", "function", "P2847PC");
     }
 
-    /// <summary>The probe's failure table is keyed by the externalized name AND the kind of unit asked for (kb/Work
-    /// PB2847; §2023:8.4.6.3's first paragraph makes a program-name and a function-name different kinds of name). An
+    /// <summary>The probe's failure table is keyed by the externalized name AND the kind of unit asked for
+    /// (§2023:8.4.6.3's first paragraph makes a program-name and a function-name different kinds of name). An
     /// UNCHECKED program lookup and an UNCHECKED function lookup of the one name each probe the module and record their
     /// own reason (a miss is not raised while its checking is off, §2023:14.6.13.1.4); the CALL that then misses, with the
-    /// program lookup's probe already made and cached, must print the PROGRAM reason — before the fix the function
-    /// lookup's reason, recorded last under the bare name, was printed for it.</summary>
+    /// program lookup's probe already made and cached, must print the PROGRAM reason — not the function
+    /// lookup's reason, which is recorded last under the bare name.</summary>
     [Fact]
     public void AProbeReason_BelongsToTheKindOfLookupThatMadeIt()
     {

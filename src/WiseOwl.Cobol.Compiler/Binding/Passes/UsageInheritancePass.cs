@@ -45,15 +45,14 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// <c>01 G. 05 A ⟨pic⟩ USAGE u.</c> That equivalence is a drift test (<c>UsageInheritanceTests</c>), it
     /// enumerates the <see cref="Usage"/> enum, and it is what makes the NEXT usage automatic.</para>
     ///
-    /// <para><b>Why it is ONE walk over ONE derivation.</b> The pass used to be two — a
-    /// <c>ResolveIndexItems</c> that shed a hand-listed set of synthesized profiles from group headers, and an
-    /// <c>InheritUsageClauses</c> that applied a DIFFERENT hand-listed set (<c>Binary or Packed or Comp5</c>) to
-    /// leaves. Neither list was derived from anything, the two disagreed, and every usage in neither fell
-    /// through in SILENCE: a picture-less leaf under a group-level BINARY-SHORT or FLOAT-LONG became a
-    /// ZERO-LENGTH item (a MOVE into it then NRE'd the emitter), a group-level FLOAT-SHORT left its synthesized
-    /// float profile ON the group so the record struct emitted a scalar <c>float</c> and every member reference
-    /// became a raw Roslyn CS1061, and a PICTURE-bearing leaf under a group-level BINARY-LONG or INDEX kept its
-    /// usage-display width with no diagnostic at all. There is now ONE derivation of an elementary item's
+    /// <para><b>Why it is ONE walk over ONE derivation.</b> Two passes — one shedding a hand-listed
+    /// set of synthesized profiles from group headers, one applying a DIFFERENT hand-listed set
+    /// (<c>Binary or Packed or Comp5</c>) to leaves — would disagree, and every usage in neither would fall
+    /// through in SILENCE: a picture-less leaf under a group-level BINARY-SHORT or FLOAT-LONG would become a
+    /// ZERO-LENGTH item (a MOVE into it then crashes the emitter), a group-level FLOAT-SHORT would leave its synthesized
+    /// float profile ON the group so the record struct emits a scalar <c>float</c> and every member reference
+    /// becomes a raw Roslyn CS1061, and a PICTURE-bearing leaf under a group-level BINARY-LONG or INDEX would keep its
+    /// usage-display width with no diagnostic at all. There is ONE derivation of an elementary item's
     /// effective usage — its own clause, else the nearest enclosing one — and three consumers of it: the group
     /// header's shed, the leaf's representation, and the screens (§2023:13.18.60.3 SR2/SR3/SR5/SR12/SR20 and
     /// §2023:13.16.3 SR8), each of which is the SAME code the written-clause path runs.</para>

@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1357 / PB1358 / PB1353 / PB1356 — the COPY and REPLACE statements as the text-manipulation stage reads
+/// The COPY and REPLACE statements as the text-manipulation stage reads
 /// them: the §2023:7.2.4.4 GR4–GR7 REPLACE state machine (ALSO pushes, LAST pops, OFF cancels), a REPLACE statement
 /// recognized wherever REPLACE is a text-word (§2023:7.2.4.3 SR1), the operand content rules shared word for word by
 /// §2023:7.2.3.3 and §2023:7.2.4.3 (one screen), the §2023:8.3.5 SR6 pseudo-text delimiter separation, and the rules on the text a
@@ -46,7 +46,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         => text.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("SHOW ", StringComparison.Ordinal))
             .Select(l => l[5..].Trim()).ToArray();
 
-    // ── PB1357: §2023:7.2.4.4 GR4–GR7 ─────────────────────────────────────────────────────────────────────────────────
+    // ── §2023:7.2.4.4 GR4–GR7 ─────────────────────────────────────────────────────────────────────────────────
 
     [Fact] // GR7 a) ALSO: current operands first, then the pushed statement's; GR7 c) LAST OFF pops it back.
     public void AlsoStacks_CurrentFirst_AndLastOffPops()
@@ -116,7 +116,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag, "COBOL2449", "REPLACE LAST is followed by OFF");
     }
 
-    // ── PB1358: §2023:7.2.4.3 SR1 / SR2 ───────────────────────────────────────────────────────────────────────────────
+    // ── §2023:7.2.4.3 SR1 / SR2 ───────────────────────────────────────────────────────────────────────────────
 
     [Fact] // SR1: a REPLACE statement after another statement on the same line, and inside a statement.
     public void Replace_IsRecognizedMidLine()
@@ -151,7 +151,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag, "COBOL2449", "REPLACE is glued");
     }
 
-    // ── PB1353: the operand content rules (§2023:7.2.3.3 / §2023:7.2.4.3 — one screen) and §2023:8.3.5 SR6 ──────────────────────
+    // ── the operand content rules (§2023:7.2.3.3 / §2023:7.2.4.3 — one screen) and §2023:8.3.5 SR6 ──────────────────────
 
     [Theory]
     [InlineData(" REPLACE ==,== BY ==AAA==.\n", "§2023:7.2.4.3 SR3")]
@@ -180,7 +180,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag, "COBOL2572", rule);
     }
 
-    /// <summary>kb/Work PB4176 — a literal its line ends inside (§2023:6.3.5 SR1), §2023:6.4.2: open at a line's end only where a
+    /// <summary>A literal its line ends inside (§2023:6.3.5 SR1), §2023:6.4.2: open at a line's end only where a
     /// continuation line continues it), consumed by a COPY or REPLACE statement, is named as not closed (COBOL5563) and is
     /// the statement's ONE diagnostic: not "not an alphanumeric literal" (COBOL2450), and nothing for the next line's
     /// words, which the open literal swallowed.</summary>
@@ -210,7 +210,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag2, "COBOL2572", "§2023:7.2.3.3 SR9");
     }
 
-    /// <summary>kb/Work PB5700 — the longest text-word is the edition's: 322 character positions at 2002 (§2002:7.1.2.2 SR11,
+    /// <summary>The longest text-word is the edition's: 322 character positions at 2002 (§2002:7.1.2.2 SR11,
     /// §2002:7.1.3.2 SR9), 65,535 from 2014; COBOL-85 only "must allow" 322 (§1985:XII.2.3 SR8) and takes the larger limit.</summary>
     [Theory]
     [InlineData(2002, 322, false)]
@@ -246,7 +246,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         }
     }
 
-    /// <summary>kb/Work PB5700 — a text-1 / text-2 identifier's subscript is a single literal or identifier or an identifier plus or
+    /// <summary>A text-1 / text-2 identifier's subscript is a single literal or identifier or an identifier plus or
     /// minus an integer (§2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9): an arithmetic expression is refused, at 2002 and at 2014; a
     /// function-identifier's argument list and a reference modifier hold expressions and are no subscripts.</summary>
     [Theory]
@@ -277,7 +277,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         else Rejects(bag, "COBOL2572", citation);
     }
 
-    /// <summary>kb/Work PB5608 — below COBOL-2014 a text-word is a sequence of contiguous COBOL characters (§1985:III.2;
+    /// <summary>Below COBOL-2014 a text-word is a sequence of contiguous COBOL characters (§1985:III.2;
     /// §2002:7.1.1.4), so a character outside the repertoire is in no text-word an operand may hold; an extended letter of the 2002
     /// repertoire is one. From 2014 a text-word is a sequence from the compile-time coded character set (§2014:7.2.1.4).</summary>
     [Theory]
@@ -313,7 +313,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag, "COBOL2573", which);
     }
 
-    // ── PB1356: the text a replacing action produces ─────────────────────────────────────────────────────────────
+    // ── the text a replacing action produces ─────────────────────────────────────────────────────────────
 
     [Fact] // §2023:7.2.4.4 GR9: REPLACE shall not produce a REPLACE statement or (via a partial-word) a COPY statement.
     public void ReplaceResult_ShallNotHoldCopyOrReplace()
@@ -364,7 +364,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Assert.Contains(missing.Diagnostics, d => d.Code == "CBL3620");
     }
 
-    [Theory] // kb/Work PB5588: the note the compiler writes for a COPY that brought in no text is its own comment, a line no
+    [Theory] // the note the compiler writes for a COPY that brought in no text is its own comment, a line no
              // reader of the text takes for the program's: at COBOL-85 the floating-comment gate (SurvivingFloatingComments) read
              // the plain `*>` it was once spelled with as the 2002 indicator, a second error beside the CBL3620.
     [InlineData(85)]

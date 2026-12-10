@@ -61,7 +61,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
     // ── 1. Completeness: the classification exists at all ────────────────────────────────────────────────────
 
     /// <summary>Every stored field says what it is to the copy, and why. An unclassified field is exactly the
-    /// state PB522 shipped in — present in the model, absent from both copiers, and nowhere visible.</summary>
+    /// failure case — present in the model, absent from both copiers, and nowhere visible.</summary>
     [Fact]
     public void EveryStoredDataItemProperty_DeclaresWhatItIsToTheDescriptionCopy()
     {
@@ -82,7 +82,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
             + "classification is unverifiable (feedback_a_dead_lookup_is_also_unverified).");
     }
 
-    /// <summary>The PB522 anchor, named so a future edit that drops GROUP-USAGE from the copy fails by NAME rather
+    /// <summary>The GROUP-USAGE anchor, named so a future edit that drops GROUP-USAGE from the copy fails by NAME rather
     /// than as one row of a table. ISO §2023:13.18.29 is in neither GR-1 exclusion list.</summary>
     [Fact]
     public void GroupUsage_IsClassifiedAsAClauseThatTravels()
@@ -157,14 +157,14 @@ public sealed class DescriptionCopyCompletenessDriftTests
     }
 
     /// <summary>⛔ Prove the audit's failure branch (feedback_green_gates_arent_evidence). The same audit over a
-    /// copy that drops GROUP-USAGE — the exact PB522 defect — must name it.</summary>
+    /// copy that drops GROUP-USAGE — the classic defect — must name it.</summary>
     [Fact]
     public void TheAudit_ActuallyFails_WhenAClassifiedClauseIsNotCopied()
     {
         var findings = Audit((from, to, scope) =>
         {
             RealCopy(from, to, scope);
-            to.GroupUsage = GroupUsage.None;   // re-introduce PB522: the clause that makes it a bit / national group
+            to.GroupUsage = GroupUsage.None;   // drop the clause that makes it a bit / national group
         });
         Assert.Contains(findings, f => f.StartsWith(nameof(DataItem.GroupUsage), StringComparison.Ordinal));
     }
@@ -178,13 +178,13 @@ public sealed class DescriptionCopyCompletenessDriftTests
                 or DescriptionCopyKind.EntryOnly)
             .Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>⛔ No COPIER spells a data description clause of its own. The defect was not that one list was
-    /// wrong — it was that there were several, so a clause could be present in one and absent from another with
-    /// nothing to contradict it: <c>CloneItem</c> lost GROUP-USAGE, SYNCHRONIZED and ALIGNED, and
-    /// the compiler-temp pair <c>CompilerTemps.Create</c> / <c>CompilerTemps.CloneNode</c> — the third and fourth hand lists —
-    /// lost them again (kb/Work PB888: ISO §2023:8.4.3.2.4 GR1 gives a function result's temporary "the description,
-    /// class, and category" of the RETURNING item, and a GROUP-USAGE NATIONAL result measured 8 national-less
-    /// positions where the working-storage twin measured 4). Each copier's own initializer may carry identity, the
+    /// <summary>⛔ No COPIER spells a data description clause of its own. The failure is not that one list is
+    /// wrong — it is that there are several, so a clause could be present in one and absent from another with
+    /// nothing to contradict it: a hand list in <c>CloneItem</c> or in the compiler-temp pair
+    /// <c>CompilerTemps.Create</c> / <c>CompilerTemps.CloneNode</c> would lose GROUP-USAGE, SYNCHRONIZED and ALIGNED
+    /// (ISO §2023:8.4.3.2.4 GR1 gives a function result's temporary "the description,
+    /// class, and category" of the RETURNING item, and a GROUP-USAGE NATIONAL result would measure 8 national-less
+    /// positions where the working-storage twin measures 4). Each copier's own initializer may carry identity, the
     /// level and the <see cref="DescriptionCopyKind.MemberOnly"/> fields; every actual clause goes through
     /// <c>CopyEntryDescription</c>. The anchor is a member each method is known to assign, so a signature change
     /// or a brace-matching slip that silently extracted nothing cannot read as a clean pass
@@ -240,7 +240,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
             // The repository codec's decoder builds an entry from a PERSISTED record (DescriptionRecord), not from another
             // DataItem: it copies no description, it translates one, and its completeness is the round trip's and the
             // converse drift test's to hold (DESIGN-external-repository §6.3, §17.2; RepositoryCodecTests,
-            // RepositoryRecordConverseDriftTests; kb/Work PB2100).
+            // RepositoryRecordConverseDriftTests).
             if (f.EndsWith("RepositoryCodec.cs", StringComparison.Ordinal))
                 text = text.Replace(MethodBody(text, "private DataItem Item("), "{}");
             findings.AddRange(HandCopies(text).Select(h => $"{Path.GetFileName(f)}: {h}"));
@@ -251,7 +251,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
             + "it (kb/Work PB522, PB888); a hand list is the defect, however complete it looks today.");
     }
 
-    /// <summary>Prove the scan's failure branch (feedback_green_gates_arent_evidence): the exact pre-PB888
+    /// <summary>Prove the scan's failure branch (feedback_green_gates_arent_evidence): the hand-written
     /// <c>CompilerTemps.Create</c> initializer must be reported.</summary>
     [Fact]
     public void TheHandCopyScan_ActuallyFails_OnThePb888Initializer()

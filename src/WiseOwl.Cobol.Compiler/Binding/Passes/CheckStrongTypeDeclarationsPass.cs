@@ -33,9 +33,9 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     /// strong subtree, cloned in from the type template — is NOT flagged HERE (its subject and target share a strong
     /// root), because it is §2023:13.18.44.3 SR14's and <c>Sr12Sr14Violation</c> reports it once, as COBOL1697;
     /// only an EXTERNAL redefinition of a strong item is §2023:13.18.57.3 SR4's.
-    /// <para><b>Why SR4 does not reach the internal case — kb/Work PB183's companion derivation, ANSWERED.</b>
+    /// <para><b>Why SR4 does not reach the internal case — derivation.</b>
     /// SR4 reads "If type-name-1 is described with the STRONG phrase, the subject of the entry shall not be implicitly
-    /// or explicitly redefined in whole or in part", and the question was whether that overturns the internal carve-out.
+    /// or explicitly redefined in whole or in part", and the question is whether that overturns the internal carve-out.
     /// It does not, because SR4's SUBJECT is the entry CARRYING the TYPE clause, and §2023:13.18.57.3 SR2 — "A data
     /// description entry in which a TYPE clause is specified shall not be followed immediately by a subordinate data
     /// description entry or a level 88 entry" — makes a subordinate REDEFINES under a TYPE entry syntactically

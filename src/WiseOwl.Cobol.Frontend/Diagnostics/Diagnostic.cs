@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// <summary>
 /// A compiler diagnostic (error, warning, or informational message): THE ONE RECORD of a diagnostic, for every phase that
 /// reports one — the front end's (<see cref="DiagnosticBag"/>), the binder's (<c>EditionContext</c>, DESIGN-listing.md section
-/// 6.3) and a code-generation backend's (the seam's <c>BackendArtifact.Diagnostics</c>, kb/Work PB4272).
+/// 6.3) and a code-generation backend's (the seam's <c>BackendArtifact.Diagnostics</c>).
 /// </summary>
 /// <param name="Code">The diagnostic's code (<c>COBOL0001</c>; a backend's own identifier, such as Roslyn's <c>CS0103</c>).</param>
 /// <param name="Severity">Error, warning or information.</param>
@@ -50,7 +50,7 @@ public sealed record Diagnostic(
 
     /// <summary>⛔ THE ONE WORD a severity is printed as on a diagnostic line. The source listing, which references no compiler
     /// assembly, prints the same words (<c>TextListingRenderer.SeverityWord</c>), and <c>DiagnosticRecordsTests</c> holds the two
-    /// equal for every severity (listing step 3 review lead R1-2).</summary>
+    /// equal for every severity.</summary>
     public static string SeverityWord(DiagnosticSeverity severity) => severity switch
     {
         DiagnosticSeverity.Error => "error",

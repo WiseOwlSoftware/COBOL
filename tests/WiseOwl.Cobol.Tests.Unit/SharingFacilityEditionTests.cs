@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EACH EDITION'S OWN TEXT DECIDES A SECOND FILE CONNECTOR'S OPEN OF A PHYSICAL FILE THE RUN UNIT HOLDS OPEN (kb/Work PB6161,
-/// the owner's decision of 2026-11-24, which replaced PB670's option (i) at COBOL-85; <see cref="DialectBehavior.FileSharingFacility"/>).
+/// ⛔ EACH EDITION'S OWN TEXT DECIDES A SECOND FILE CONNECTOR'S OPEN OF A PHYSICAL FILE THE RUN UNIT HOLDS OPEN (
+/// the owner's decision for COBOL-85; <see cref="DialectBehavior.FileSharingFacility"/>).
 ///
 /// <para>COBOL-85: the standard has no file sharing facility and keys its status 41 to the PHYSICAL file. <i>"The terms 'file
 /// referenced by file-name' and 'file' mean the physical file regardless of the file-name used in the COBOL program"</i>
@@ -259,7 +259,7 @@ public sealed class SharingFacilityEditionTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The COST side at COBOL-85 (review R1-1 of PB670): with no sibling possible in the run unit and no other run unit
+    /// <summary>The COST side at COBOL-85: with no sibling possible in the run unit and no other run unit
     /// promised its records (§2023:A.4.1), a writer keeps its records in its input-output areas until the CLOSE
     /// (§2023:14.9.51.4 GR12 releases a record to the operating environment), and a sibling's refused OPEN takes none of them.</summary>
     [Fact]

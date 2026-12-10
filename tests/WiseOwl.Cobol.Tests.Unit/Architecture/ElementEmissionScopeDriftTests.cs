@@ -7,10 +7,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE FACTS OF THE SOURCE ELEMENT BEING EMITTED ARE ONE IMMUTABLE VALUE, BUILT BY ONE FACTORY (kb/Work PB6335;
-/// DESIGN-architecture-review §8.3). They were settable properties of the run-unit-lifetime <c>DispatchState</c>, <c>EcState</c>
-/// and <c>CallUnitState</c>, written field by field by four writers with four save/restore mechanisms, and the class half
-/// cleared only some of them, so a fact one writer missed was the element emitted before it. They are
+/// ⛔ THE FACTS OF THE SOURCE ELEMENT BEING EMITTED ARE ONE IMMUTABLE VALUE, BUILT BY ONE FACTORY (DESIGN-architecture-review §8.3).
+/// They are not settable properties of the run-unit-lifetime <c>DispatchState</c>, <c>EcState</c>
+/// and <c>CallUnitState</c>, written field by field by several writers with their own save/restore mechanisms, where a fact one writer misses is
+/// the element emitted before it. They are
 /// <c>ElementEmissionScope</c>'s, made by <c>OfProgram</c>, <c>OfClassHalf</c>, <c>OfClassMembers</c> and <c>OfMethod</c>, a unit's the
 /// root of its <c>EmitContext</c> and a method's pushed over it through <c>EmitContext.EnterElement</c>.
 /// </summary>

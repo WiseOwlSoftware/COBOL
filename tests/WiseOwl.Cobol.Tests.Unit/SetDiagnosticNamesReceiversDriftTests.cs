@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT TEST for the SET diagnostics' RECEIVER NAMING (kb/Work PB388's last half).
+/// ⛔ THE DRIFT TEST for the SET diagnostics' RECEIVER NAMING.
 /// <para>Every receiving brace in ISO §2023:14.9.39.2 is printed <c>{ … } …</c>, so every SET diagnostic about a
 /// receiver is about a LIST — and the binder has that list in hand at the moment it reports. Thirteen message
 /// strings opened <c>SET …</c> anyway, and the diagnostic renderer transliterates U+2026 to ASCII, so what the
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// wrote <c>…</c> instead; the naming now has ONE home, <c>SetFormatSelection.Written</c>, which is what a new
 /// arm reaches for. This file asserts that half: no SET binder may carry a second copy of the naming idiom. The
 /// other half — no message OPENS with an elided statement — is the same rule for every verb, and lives in
-/// <see cref="DiagnosticOpeningElisionDriftTests"/> (kb/Work PB4160, which generalized this file's former
+/// <see cref="DiagnosticOpeningElisionDriftTests"/> (which generalized this file's former
 /// SET-only <c>ElidedEcho</c>). A form REFERENCE — "the receiving operand of <c>SET … TO ENTRY</c> shall be USAGE
 /// PROGRAM-POINTER" — is the general format's own ellipsis and is deliberately untouched.</para>
 /// <para>Proven to FAIL before it was trusted: <see cref="ThePatternThisTestKeysOn_FiresOnTheSecondCopy"/> feeds the

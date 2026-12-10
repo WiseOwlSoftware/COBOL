@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// The REPORTED side of the <c>&gt;&gt;LEAP-SECOND</c> directive at RUN time (ISO/IEC 1989:2023 §2023:7.3.17.4 GR2 / GR3,
 /// Annex A.1 item 111), pinned at the one instant where a reported 60 could arise: the last representable tick before
-/// the 2016-12-31 leap second, 23:59:59.9999999, through the <c>WISEOWL_COBOL_CLOCK</c> seam.
+/// the 31 December 2016 leap second, 23:59:59.9999999, through the <c>WISEOWL_COBOL_CLOCK</c> seam.
 ///
 /// <para>GR3 — "When OFF is specified or implied, a value greater than 59 shall not be reported in the seconds
 /// position of the value returned from" ACCEPT … TIME, CURRENT-DATE, FORMATTED-CURRENT-DATE and WHEN-COMPILED
@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class LeapSecondReportedSecondsPinTests
 {
-    /// <summary>The last tick .NET can represent before the 2016-12-31 23:59:60 UTC leap second.</summary>
+    /// <summary>The last tick .NET can represent before the 31 December 2016 23:59:60 UTC leap second.</summary>
     private const string LastTickBeforeLeapSecond = "2016-12-31T23:59:59.9999999+00:00";
 
     /// <summary>The 2002 run-time sources, derived as the class summary states: TIME, then CURRENT-DATE.</summary>

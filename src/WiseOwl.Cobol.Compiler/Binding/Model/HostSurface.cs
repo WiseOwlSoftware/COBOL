@@ -26,7 +26,7 @@ public enum HostTypeKind
     /// <summary>A data, program or function pointer: the runtime's carrier (<see cref="ManagedPointer"/>,
     /// <see cref="ProgramPointer"/>, <see cref="FunctionPointer"/>).</summary>
     Pointer,
-    /// <summary>A message tag (USAGE MESSAGE-TAG, kb/Work PB4740): the runtime's carrier, <see cref="MessageTag"/>.</summary>
+    /// <summary>A message tag (USAGE MESSAGE-TAG): the runtime's carrier, <see cref="MessageTag"/>.</summary>
     MessageTag,
     /// <summary>An object reference: the referenced class's or interface's public CLR type, <see cref="CobolObject"/>
     /// when universal.</summary>
@@ -41,8 +41,8 @@ public enum HostTypeKind
 public readonly record struct HostType(HostTypeKind Kind, string? CsType);
 
 /// <summary>
-/// ⛔ THE HOST TYPE OF A DESCRIPTION, DECIDED ONCE (DESIGN-external-repository §4.3 "The host type of a description";
-/// kb/Work PB2099). A generated host entry presents every formal, RETURNING item and published record member to a .NET
+/// ⛔ THE HOST TYPE OF A DESCRIPTION, DECIDED ONCE (DESIGN-external-repository §4.3 "The host type of a description").
+/// A generated host entry presents every formal, RETURNING item and published record member to a .NET
 /// host as the type this function names, and lands and decodes it through <c>HostLanding</c> by the same row, so the
 /// emitter, the published record struct and (from slice 4) the repository record's decoder cannot disagree about it.
 /// ISO §2023:14.2.3 GR13: "When either the activating or the activated runtime element is other than a COBOL runtime element,
@@ -59,7 +59,7 @@ public readonly record struct HostType(HostTypeKind Kind, string? CsType);
 /// <para>⛔ <b>KEYED ON THE BOUND DESCRIPTION.</b> The design's §6.3 decodes a repository record into a codec-owned,
 /// throw-away forest of bound <see cref="DataItem"/>s so every derived member answers as on a bound item, so the bound
 /// description is the one input both the emitter (slice 3) and the record decoder (slice 4) hold; there is no second
-/// model to re-key this function onto (DESIGN-external-repository §21 item 3, settled 2026-10-14).</para>
+/// model to re-key this function onto (DESIGN-external-repository §21 item 3, settled).</para>
 /// <para>The type describes ONE occurrence: an OCCURS member's host property is an array of this type, which the
 /// published record struct writes.</para>
 /// </summary>

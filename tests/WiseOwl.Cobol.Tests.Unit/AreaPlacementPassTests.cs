@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// COBOL-85's areas A and B (kb/Work PB3147; <c>AreaPlacementPass</c>). ANSI X3.23-1985 begins an area-A item — a
+/// COBOL-85's areas A and B (<c>AreaPlacementPass</c>). ANSI X3.23-1985 begins an area-A item — a
 /// division, section or paragraph header, a level indicator, level-number 01 or 77, DECLARATIVES, END DECLARATIVES,
 /// an end marker — on its line in area A (positions 8–11), and every other line's text in area B; ISO/IEC 1989:2002
 /// removed the areas (ISO §2023:6.3.1). Each case is compiled at --std 85, where the placement is refused, and at --std 2002,
@@ -154,7 +154,7 @@ public sealed class AreaPlacementPassTests
         Assert.True(r.Success, string.Join("\n", r.Errors));
     }
 
-    // ── kb/Work PB3168: X3.23-1985 "Area A of a continuation line must be blank" ─────────────────────────────
+    // ── X3.23-1985 "Area A of a continuation line must be blank" ─────────────────────────────
 
     /// <summary>A fixed-form CONTINUATION line: a hyphen in position 7, then <paramref name="programText"/> from position 8.</summary>
     private static string C(string programText) => "      -" + programText;
@@ -223,10 +223,10 @@ public sealed class AreaPlacementPassTests
     /// <summary>⛔ THE PARSE KNOWS AREA A. "Each Data Division entry begins with a level indicator or a
     /// level-number ... The last clause is always terminated by a separator period" (§1985:IV.7.4), and an entry continued
     /// on a later line goes on in area B (§1985:IV.7.3.3), so an integer that begins its line in area A is the next entry's
-    /// level-number. A literal list (VALUE, a condition-name's VALUE THRU) whose period is forgotten before it used to read
-    /// the level-number and the next entry's name as two more operands: COBOL3735 at the 01 and four cascades. At --std 85 it
-    /// is now the ONE report, at the place the period is missing; from COBOL-2002 on there are no areas (§2023:6.3.1), the
-    /// parse has no such fact, and the source is refused as it was.</summary>
+    /// level-number. A literal list (VALUE, a condition-name's VALUE THRU) whose period is forgotten before it must not read
+    /// the level-number and the next entry's name as two more operands (COBOL3735 at the 01 and cascades). At --std 85 it
+    /// is the ONE report, at the place the period is missing; from COBOL-2002 on there are no areas (§2023:6.3.1), the
+    /// parse has no such fact, and the source is refused with no area fact.</summary>
     [Theory]
     [InlineData("01  A PIC X VALUE \"A\"", "01  B PIC X.")]
     [InlineData("01  A PIC 9 VALUE 1.  88 A-OK VALUE 1 THRU 5", "01  B PIC X.")]
@@ -251,7 +251,7 @@ public sealed class AreaPlacementPassTests
         Assert.False(Check(2002, source).Success);
     }
 
-    /// <summary>⛔ THE MISSING PERIOD DOES NOT HIDE THE FOREIGN RUN IT ENDS (kb/Work PB4301, PB6811 review R1-1). The entry
+    /// <summary>⛔ THE MISSING PERIOD DOES NOT HIDE THE FOREIGN RUN IT ENDS. The entry
     /// before the virtual period parses whole with its run in the error production, but the missing period keeps the unit
     /// from ClosedFormatPass, so the run is refused by name beside it (§1985:VI.5.3.2 lists the clauses of the data description
     /// entry, and BAR is none whichever way the period goes), at 85 as at 2023 where the parse dies at the level-number. A run

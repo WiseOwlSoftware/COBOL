@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FILE OF FIXED-LENGTH RECORDS CARRIES A VARIABLE-LENGTH RECORD IN ITS FIXED FORM, ASKED AT THE PLACES A PROGRAM'S
-/// RECORD AREA ENTERS A CONNECTOR AND LEAVES IT (kb/Work PB1562, docs/CONFORMANCE.md §3 D-FRA (vi)).
+/// RECORD AREA ENTERS A CONNECTOR AND LEAVES IT (docs/CONFORMANCE.md §3 D-FRA (vi)).
 /// </summary>
 /// <remarks>
 /// <para>An explicit RECORD CONTAINS integer-1 (§2023:13.18.43.4 GR6) keeps the file FIXED, and §2023:9.1.6 makes its record type and

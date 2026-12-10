@@ -17,12 +17,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The repertoires are UTF-16 (CONFORMANCE.md §7 item 188) and the alphanumeric↔national correspondence is the
 /// total identity (item 33), so the DEVICE boundary must carry the repertoire or every wide character silently
 /// becomes mojibake at the OS code page — a data loss no rule authorizes. The standard display device therefore
-/// writes UTF-8 to a byte stream (CONFORMANCE.md §7 item 59; the PB59 landing), and <c>ProcessObserver</c> in the test
+/// writes UTF-8 to a byte stream (CONFORMANCE.md §7 item 59), and <c>ProcessObserver</c> in the test
 /// harness decodes every capture the same way. The ACCEPT device is the same boundary in the other direction (item 1:
 /// the device delivers characters of the UTF-16 repertoire), so a redirected standard input is DECODED as UTF-8, as it
 /// already was on a host whose console default is UTF-8. On Windows the default was the console's OEM code page, and
-/// a piped <c>é</c> (the bytes C3 A9) reached the program as the two characters <c>├⌐</c> under cp437 (kb/Work
-/// PB3193, measured).
+/// a piped <c>é</c> (the bytes C3 A9) would reach the program as the two characters <c>├⌐</c> under cp437
 /// </para>
 /// <para>
 /// ⛔ A CONSOLE CODE PAGE IS NEVER CHANGED. A Windows console is shared with the parent shell, so
@@ -40,16 +39,16 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// output, as before.
 /// </para>
 /// <para>
-/// ⛔ ONLY A PROCESS ENTRY CALLS IT (kb/Work PB3193; docs/CONFORMANCE.md DOC-A.1-59, DOC-A.1-167). The console
+/// ⛔ ONLY A PROCESS ENTRY CALLS IT (docs/CONFORMANCE.md DOC-A.1-59, DOC-A.1-167). The console
 /// (<see cref="Console.Out"/>, <see cref="Console.Error"/>, <see cref="Console.In"/>, <see cref="Console.OutputEncoding"/>)
 /// belongs to the PROCESS, and the entries that are the process own it: the CLI, and
 /// <see cref="ProgramTable.RunModule"/> ("A standalone <c>cobol</c> executable IS its own host", DOC-A.1-167). A host
 /// that embeds a run unit (through a program's generated host entry, <c>Cobol.&lt;assembly&gt;.&lt;NAME&gt;.Call</c>, DESIGN-external-repository §4.4, or <c>RunUnit.Run</c>; a CALL into a module) owns its
 /// console, and the run unit writes to it as the host configured it: under a host, the standard display device IS the
-/// host's <see cref="Console.Out"/> (DOC-A.1-59). Before PB3193 every <c>RunMain</c> called this, so a host that had
-/// given its console another encoding found it switched to UTF-8 by the first run unit it ran, and a host with no
-/// console found its own writers replaced by the fallback's. That is the console twin of the exit-code defect PB3163
-/// fixed the same way. ISO §2023:14.6.1 makes a run unit "an independent entity that may be executed without communicating
+/// host's <see cref="Console.Out"/> (DOC-A.1-59). Were it called from every <c>RunMain</c>, a host that had
+/// given its console another encoding would find it switched to UTF-8 by the first run unit it ran, and a host with no
+/// console would find its own writers replaced by the fallback's. That is the console twin of the exit-code rule.
+/// ISO §2023:14.6.1 makes a run unit "an independent entity that may be executed without communicating
 /// with, or being coordinated with, any other run unit" (except through messages, files and switches), and a run unit
 /// that rewrote a process-wide cell would coordinate with its host through it. <c>ProcessStateOwnerDriftTests</c>
 /// holds the callers to the two process entries.
@@ -149,7 +148,7 @@ public static class StandardStreams
         RouteToServerLog(utf8);
     }
 
-    /// <summary>⛔ A MESSAGE SERVER A REQUESTOR STARTED WRITES TO ITS LOG (docs/rearchitecture/DESIGN-message-control.md §5.4.5; kb/Work PB4745): when the process was started with
+    /// <summary>⛔ A MESSAGE SERVER A REQUESTOR STARTED WRITES TO ITS LOG (docs/rearchitecture/DESIGN-message-control.md §5.4.5): when the process was started with
     /// <c>WISEOWL_COBOL_MCS_LOG</c>, standard output and standard error are the file it names, appended, in the encoding above. The requestor that started the process is not
     /// its console, and a server outlives it. It is the process entry's to do, with the rest of the console (see the class remarks), and a log that cannot be opened is said
     /// on standard error and leaves the console as it was.</summary>

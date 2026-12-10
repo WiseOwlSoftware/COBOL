@@ -150,7 +150,7 @@ public sealed class ListingSectionsOfACompilationTests : IDisposable
         Assert.True(result.Listing.Statistics.Diagnostics.Single(d => d.Severity == ListingSeverity.Error).Count > 0);
     }
 
-    /// <summary>Sections 6.5 and 6.8 (kb/Work PB5925 review R1-1): a syntax error makes the parse recover, and the recovery may
+    /// <summary>Sections 6.5 and 6.8: a syntax error makes the parse recover, and the recovery may
     /// skip source, so the program map and the statistics hold only what it kept. The header says the parse recovered, in the
     /// model and in the JSON, and the program map's and the statistics' pages each say so.</summary>
     [Fact]

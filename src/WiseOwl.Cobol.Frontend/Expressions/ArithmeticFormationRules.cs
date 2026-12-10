@@ -15,8 +15,8 @@ using Core = CobolParserCore;
 /// is an invalid pair. Most cells are excluded STRUCTURALLY by the expression tiers, and this screen owns exactly
 /// the cells the tiers still admit.
 ///
-/// <para><b>Which cells those are was MEASURED, not deduced</b> (2026-09-02, one probe program per cell, parsed
-/// through the real compiler — kb/Work PB158). Of Table 3's thirteen invalid cells, ten are already hard parse
+/// <para><b>Which cells those are was MEASURED, not deduced</b> (one probe program per cell, parsed
+/// through the real compiler). Of Table 3's thirteen invalid cells, ten are already hard parse
 /// errors: (ident,ident) <c>A B</c>, (binop,binop) <c>A + * B</c>, (binop,')') <c>(A + )</c>, (unary,binop)
 /// <c>- * A</c>, (unary,')') <c>( - )</c>, ('(',binop) <c>( * A )</c>, ('(',')') <c>( )</c>, (')' ,ident)
 /// <c>(A) B</c>, (')' ,unary) and (')','(') <c>(A) (B)</c>. Two more — (ident,'(') and its (')' ,'(') sibling —
@@ -25,8 +25,7 @@ using Core = CobolParserCore;
 /// dead code. What remains is ONE cell: <b>(unary, unary)</b>. Table 4's counterparts are <b>(B-NOT, B-NOT)</b>,
 /// admitted by <c>booleanFactor</c>'s self-recursion, and the <b>boolean-shift-operator row</b> — whose only
 /// permissible second symbol is an identifier or literal (rule 5's integer operand), admitted wider by
-/// <c>booleanShiftSuffix</c>'s <c>arithmeticExpression</c> count (<see cref="ShiftCountNotSoleOperand"/>,
-/// kb/Work PB1370 / PB1413).</para>
+/// <c>booleanShiftSuffix</c>'s <c>arithmeticExpression</c> count (<see cref="ShiftCountNotSoleOperand"/>).</para>
 ///
 /// <para><b>Why a screen and not a grammar tier.</b> §2023:8.8.4.11.3's Table 5 excludes its identical cell
 /// structurally, because <c>unaryLogicalExpression</c> was written non-self-recursive, and converging Table 3 on
@@ -101,8 +100,8 @@ public static class ArithmeticFormationRules
     public static IToken? StackedNot(Core.BooleanFactorContext bf) =>
         bf.B_NOT() is not null && bf.booleanFactor()?.B_NOT() is { } second ? second.Symbol : null;
 
-    /// <summary>The §2023:8.8.2 Table 4 shift-operator row, with rule 2's ending and rule 5's operand (kb/Work PB1370,
-    /// PB1413). Table 4 permits exactly ONE symbol after B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC —
+    /// <summary>The §2023:8.8.2 Table 4 shift-operator row, with rule 2's ending and rule 5's operand.
+    /// Table 4 permits exactly ONE symbol after B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC —
     /// "Identifier or literal" — and rule 5 makes it "an integer operand"; rule 2 then requires the expression to
     /// END there (or continue with a boolean operator / ')'). The grammar parses the count as a whole
     /// <c>arithmeticExpression</c>, so a parenthesized count <c>(1)</c> (the invalid (shift, '(') cell), a signed

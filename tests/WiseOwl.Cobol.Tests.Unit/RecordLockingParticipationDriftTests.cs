@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// GR3: <i>"If a physical file is open in the sharing with no other mode, the LOCK MODE clause has no effect"</i>.
 /// <para><c>FileConnector.SharedPhysical</c> is the participation fact: the §2023:9.1.16 lock identity the release-ordinal
 /// mint of a sequential <c>OPEN EXTEND</c> numbers (a whole-file count of the records already there) and the
-/// read-write host access a locking writer needs. <c>FileRegistry.OpenCore</c> used to make ANY SHARING or RETRY
-/// phrase a participant by registering a lock-less posture on the spot, and <c>SharedOpenAttempt</c> read the mere
-/// presence of a registered posture, so a SELECT with a SHARING clause alone and an OPEN carrying a SHARING or RETRY
-/// phrase paid the count and asked for the access for locks the standard says are never set. Participation is now
+/// read-write host access a locking writer needs. <c>FileRegistry.OpenCore</c> does not make ANY SHARING or RETRY
+/// phrase a participant by registering a lock-less posture on the spot, and <c>SharedOpenAttempt</c> does not read the mere
+/// presence of a registered posture: a SELECT with a SHARING clause alone and an OPEN carrying a SHARING or RETRY
+/// phrase would pay the count and ask for the access for locks the standard says are never set. Participation is
 /// derived at each OPEN from the ONE predicate <c>FileRegistry.RecordLocksSetUnder</c>, which is also what
 /// <c>LocksEffective</c> asks at every I-O statement, so the two cannot disagree.</para>
 /// </summary>
@@ -207,8 +207,8 @@ public sealed class RecordLockingParticipationDriftTests
         }
     }
 
-    /// <summary>The unsuccessful OPENs, each through the phrase spellings that used to register a posture before the
-    /// open was admitted: an absent non-optional file is '35' (§2023:9.1.13.6), a sibling's NO OTHER open is '61'
+    /// <summary>The unsuccessful OPENs, each through the phrase spellings that must not register a posture before the
+    /// open is admitted: an absent non-optional file is '35' (§2023:9.1.13.6), a sibling's NO OTHER open is '61'
     /// (§2023:9.1.13.9 GR1) — also after a RETRY phrase exhausts (§2023:14.7.9.3) — and a second OPEN of an open connector
     /// is '41' (§2023:14.9.27.4 GR2) that leaves the participation of the OPEN in force. None of them leaves the
     /// connector a participant it was not.</summary>
@@ -265,7 +265,7 @@ public sealed class RecordLockingParticipationDriftTests
     /// <summary>The posture is derived at EVERY open, so an OPEN's phrase leaves nothing behind for the next one: a
     /// connector opened EXTEND under a LOCK MODE clause and SHARING WITH READ ONLY participates; closed and reopened
     /// with SHARING WITH NO OTHER in the phrase (GR3), it does not; and a clause-less connector that carried a
-    /// SHARING phrase on one open is a plain, lock-less open the next time (it used to stay registered for the
+    /// SHARING phrase on one open is a plain, lock-less open the next time (it does not stay registered for the
     /// life of the run unit).</summary>
     [Fact]
     public void ParticipationIsDerivedAtEachOpen_AndAPhraseLeavesNothingBehind()

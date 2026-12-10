@@ -18,20 +18,19 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// that one clause.</para>
 ///
 /// <para>⛔ WHAT THIS PINS, AND WHY IT IS A DRIFT TEST RATHER THAN ONE GOLDEN. The EVALUATE gate
-/// used to read <c>lo is BoundStringLiteral{…} &amp;&amp; hi is BoundStringLiteral</c>, so the exception could be
+/// must not read <c>lo is BoundStringLiteral{…} &amp;&amp; hi is BoundStringLiteral</c>: the exception would be
 /// raised ONLY where a reader of the source can already see the inversion and NEVER in the run-time case rule 2's
 /// own "in the collating sequence in effect at runtime" is written for: <c>EVALUATE X WHEN WS-M THRU WS-A</c> set
 /// nothing while <c>EVALUATE X WHEN "M" THRU "A"</c> over the identical values set EC-RANGE-INVALID — and the
-/// level-88 VALUE range, the OTHER clause §2023:14.7.8's first sentence governs, already asked the CLASS. Rule 2's
+/// level-88 VALUE range, the OTHER clause §2023:14.7.8's first sentence governs, asks the CLASS. Rule 2's
 /// "literals" is not an operand-form restriction: §2023:14.7.8 introduces the phrase as "a range of values, literal-1
 /// through literal-2" and EVALUATE's range-expression has no literal-1/literal-2 at all, while §2023:14.9.13.3 SR3 —
 /// a rule about THIS phrase — says "the literals <b>or identifiers</b> specified in the THROUGH phrase are of
 /// class alphabetic, alphanumeric, or national".</para>
 ///
 /// <para>⛔ EACH CASE IS ITS OWN PROCESS, AND THAT IS THE POINT. <c>FUNCTION EXCEPTION-STATUS</c> is STICKY, so a
-/// single program can witness only its FIRST raising arm; writing the arms into one source is how the original
-/// probe reported "both raise" from the literal arm's own carry-over and produced no evidence at all about the
-/// identifier arm (<c>feedback_probe_the_shape_the_subject_hides</c>). <see cref="WiseOwlCobolCompiler"/> compiles and
+/// single program can witness only its FIRST raising arm; writing the arms into one source would report
+/// "both raise" from the literal arm's own carry-over and produce no evidence at all about the identifier arm. <see cref="WiseOwlCobolCompiler"/> compiles and
 /// runs each row in a fresh process, so every arm is measured against a clean status.</para>
 /// </summary>
 public sealed class ThroughRangeExceptionTests
@@ -89,8 +88,8 @@ public sealed class ThroughRangeExceptionTests
         """;
 
     /// <summary>A TWO-character subject, so a figurative end sized to it (§2023:8.3.3.6.4 GR2) differs observably from
-    /// the one-character seed — the width at which the carrier used to answer the opposite of the relation pair
-    /// it lowers to.</summary>
+    /// the one-character seed — the width at which a carrier that ignored the figurative size would answer the opposite
+    /// of the relation pair it lowers to.</summary>
     private const string LowValData = """
         01 W-SUBJ PIC X(2) VALUE LOW-VALUES.
         """;
@@ -145,15 +144,14 @@ public sealed class ThroughRangeExceptionTests
     [InlineData("PBR10", "", NumData, "W-LO THRU W-HI", "OUT\nEC[                               ]")]
     // ARITHMETIC-EXPRESSION ends (§2023:14.9.13.2's arithmetic-expression-3/-4, numeric by §2023:8.8.1.1): 2 THRU 10
     // contains 5 — and it must still be compared ALGEBRAICALLY, which is what fails the moment a range's class
-    // is read from an operand that answers "no category" (kb/Work PB401: it answered ALPHANUMERIC, and "005" is
-    // not >= "2").
+    // is read from an operand that answers "no category" (reading it as ALPHANUMERIC makes "005" not >= "2").
     [InlineData("PBR11", "", NumData, "W-A + 1 THRU W-B + 2", "IN\nEC[                               ]")]
     [InlineData("PBR12", "", NumData, "1 THRU 9", "IN\nEC[                               ]")]
     [InlineData("PBR13", "", NumData, "9 THRU 1", "OUT\nEC[                               ]")]
     // ── a FIGURATIVE end is a SEED sized to the tested item (§2023:8.3.3.6.4 GR2), not a one-character value ──
     // PIC X(2) LOW-VALUES against LOW-VALUE THRU "AA": GR2 makes the start "\0\0", which the subject EQUALS, so
     // the range is well-ordered AND contains it. Sized as ONE character the start would be "\0" padded with a
-    // SPACE — "\0 " — which the subject sorts BELOW, flipping the answer (kb/Work PB401's sibling).
+    // SPACE — "\0 " — which the subject sorts BELOW, flipping the answer.
     [InlineData("PBR14", "", LowValData, "LOW-VALUE THRU \"AA\"", "IN\nEC[                               ]")]
     // The same sizing decides an INVERSION: "MM" THRU SPACE is "MM" THRU "  ", which is inverted.
     [InlineData("PBR15", "", Wide2Data, "\"MM\" THRU SPACE", "OUT\nEC[EC-RANGE-INVALID               ]")]
@@ -184,7 +182,7 @@ public sealed class ThroughRangeExceptionTests
     /// <summary>⛔ <c>&gt;&gt;TURN</c> IS CONSULTED PER STATEMENT, not once per compilation unit (ISO §2023:7.3.25 —
     /// the directive's effect runs from its point in the source). The EC gate reads the WHEN item's own line, so
     /// an EVALUATE written before the directive raises nothing and one written after it raises — measured in ONE
-    /// program, which the sticky status permits only in this order (kb/Work PB401's sibling sweep).</summary>
+    /// program, which the sticky status permits only in this order.</summary>
     [Fact]
     public void TurnIsHonouredPerStatement_NotOncePerUnit()
     {

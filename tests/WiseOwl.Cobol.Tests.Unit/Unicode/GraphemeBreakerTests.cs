@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 
 /// <summary>
-/// The grapheme cluster segmentation (Runtime/Unicode/Segmentation/, kb/Work PB104): the derived property table
+/// The grapheme cluster segmentation (Runtime/Unicode/Segmentation/): the derived property table
 /// loads and matches its manifest and the pinned data; the UAX #29 rules hold on hand-picked cases (combining marks,
 /// Hangul jamo, CR LF, emoji modifier and ZWJ sequences, regional-indicator pairs, Prepend, Indic conjuncts,
 /// unpaired surrogates); EVERY line of the Unicode <c>GraphemeBreakTest.txt</c> of the same version passes; the

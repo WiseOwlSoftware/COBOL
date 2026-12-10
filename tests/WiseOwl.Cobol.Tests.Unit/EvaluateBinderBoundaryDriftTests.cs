@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVALUATE IS BOUND BY THREE TYPES, ONE CONCERN EACH (kb/Work PB2338; docs/rearchitecture/DESIGN-architecture-review.md
-/// §8.3, census R0-0043): <c>EvaluateBinder</c> binds the STATEMENT (the WHEN clauses, their bodies, WHEN OTHER and the
+/// ⛔ EVALUATE IS BOUND BY THREE TYPES, ONE CONCERN EACH (docs/rearchitecture/DESIGN-architecture-review.md
+/// §8.3): <c>EvaluateBinder</c> binds the STATEMENT (the WHEN clauses, their bodies, WHEN OTHER and the
 /// edition's object-evaluation rule), <c>EvaluateSubjectBinder</c> the selection SUBJECTS (one slot each, evaluated once,
 /// ISO §2023:14.9.13.4 GR3) and <c>WhenPhraseBinder</c> one WHEN phrase's selection OBJECTS (the Table 15 pairing of
 /// §2023:14.9.13.3 SR10, through <c>EvaluateOperandCombinations</c>). <c>EvaluateOperands</c> holds the one bare-operand

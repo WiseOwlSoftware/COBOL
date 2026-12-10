@@ -11,7 +11,7 @@ using static WiseOwl.Cobol.Tests.Unit.Store.TransactionTrees;
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
-/// ⛔ A DEAD APPLY COMMIT OWNER'S UNCOMMITTED CHANGES ARE NOT IN THE FILE FOR ANY READER (kb/Work PB4097; DESIGN-runtime-library.md
+/// ⛔ A DEAD APPLY COMMIT OWNER'S UNCOMMITTED CHANGES ARE NOT IN THE FILE FOR ANY READER (DESIGN-runtime-library.md
 /// 2.2.1.10 "The dead owner's rollback is every reader's too"). §2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file
 /// changes made since the previous commit or, if none, the beginning of the run unit are rolled back for all files for which there
 /// are active APPLY COMMIT clauses."</i> — and only then <i>"In both cases all file and record locks are then released"</i>; so no
@@ -182,7 +182,7 @@ public sealed class DeadOwnerReaderTests : CommitRollbackRuntimeHarness
         }
     }
 
-    /// <summary>The same refusal at a STATEMENT's entry (review round 1, R1-4): the reader is open (SHARING WITH ALL OTHER) when the
+    /// <summary>The same refusal at a STATEMENT's entry: the reader is open (SHARING WITH ALL OTHER) when the
     /// owner dies and the file becomes read-only to this process, so the reader's next READ finds the dead transaction and cannot
     /// settle it. The entry's host failure is a permanent error ('30', §2023:9.1.13.6 GR1; <c>KeyedConnector.Enter</c>), in effect for the
     /// file's later statements (§2023:9.1.13.1); the dead change is never returned, the IGNORING LOCK read (§2023:14.9.30.4 GR12) included.</summary>

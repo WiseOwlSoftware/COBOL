@@ -71,7 +71,7 @@ public sealed class ConditionNameAssociationLetterTests
 
     /// <summary>A STRONGLY-TYPED group instance is not an alphanumeric group (§2023:3.11) either. SR24 letter g) is the
     /// type DECLARATION's, so the instance is barred by the rule that is about it — §2023:13.18.57.3 SR2, COBOL1537, an
-    /// 88 immediately after a TYPE-clause entry — and by no SR24 letter. It used to draw a second, wrong refusal under
+    /// 88 immediately after a TYPE-clause entry — and by no SR24 letter. It draws no second, wrong refusal under
     /// letter c) for the COMP member its TYPE brings.</summary>
     [Fact]
     public void StronglyTypedGroupInstance_IsRefusedByTheTypeClauseRule_AndByNoSr24Letter()

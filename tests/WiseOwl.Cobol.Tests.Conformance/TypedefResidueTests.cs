@@ -5,17 +5,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The TYPEDEF residue rules (Phase 6, data-model D17, increment 4; P10 Step 16 reworked the EXTERNAL leg):
+/// The TYPEDEF residue rules (data-model D17):
 /// COBOL1558 — the EXTERNAL type-declaration conformance rules (§2023:13.18.22.4 GR2 level-1 reference; SR5
-/// strong-external pairing — the former COBOL1534 stage is LIFTED, the accepted form is the
+/// strong-external pairing — the accepted form is the
 /// <c>typedef_external</c> golden); COBOL1535 — a strong group with a boolean/object/pointer element compared
-/// with an ordering operator (a RENAMES inside a TYPEDEF is cloned into each reference, §2023:13.18.58.4 GR1, kb/Work PB1304 —
-/// its staged refusal was this code's other meaning) (§2023:8.8.4.2.3 SR4 — the complete spec rule: equality/inequality only — asked of the CLASS, so a
+/// with an ordering operator (a RENAMES inside a TYPEDEF is cloned into each reference, §2023:13.18.58.4 GR1)
+/// (§2023:8.8.4.2.3 SR4 — the complete spec rule: equality/inequality only — asked of the CLASS, so a
 /// program-pointer leaf is refused as a data-pointer one is). An ordering over same-type strong groups with a SIGNED
-/// numeric leaf is LEGAL and compiles (§2023:8.8.4.2.12 element by element — kb/Work PB1469 retired the COBOL0899
-/// stage; the values are run-verified by the <c>strong_group_element_order</c> golden). A type whose OCCURS has an INDEXED BY
-/// phrase referenced ≥2× is LEGAL and works — each clone declares its own index cells (kb/Work PB919; the former
-/// COBOL1531 stage is retired). The positive companions (INDEXED-type references — also the
+/// numeric leaf is LEGAL and compiles (§2023:8.8.4.2.12 element by element; the values are run-verified by the
+/// <c>strong_group_element_order</c> golden). A type whose OCCURS has an INDEXED BY phrase referenced ≥2× is LEGAL and
+/// works — each clone declares its own index cells. The positive companions (INDEXED-type references — also the
 /// <c>typedef_indexed</c> golden — and a strong boolean-group EQUALITY compare) must NOT trip a guard.
 /// </summary>
 public sealed class TypedefResidueTests
@@ -67,7 +66,7 @@ public sealed class TypedefResidueTests
     }
 
     /// <summary>§2023:13.18.58.4 GR1 — a level-66 RENAMES inside a TYPEDEF is "part of the type declaration of that type", so a
-    /// TYPE reference compiles and owns its own alias (the staged COBOL1535 refusal is gone, kb/Work PB1304; the
+    /// TYPE reference compiles and owns its own alias (no COBOL1535 refusal; the
     /// values are run-verified by the <c>pb1304_typedef_renames</c> golden).</summary>
     [Fact]
     public void RenamesInsideTypedef_IsPartOfTheType_AndCompiles()
@@ -149,8 +148,8 @@ public sealed class TypedefResidueTests
 
     /// <summary>§2023:8.8.4.2.3 SR4 names the CLASS pointer, which §2023:8.5.2.1 Table 2 makes of THREE categories —
     /// data-pointer, program-pointer and function-pointer. A PROGRAM-POINTER leaf makes a strong group
-    /// equality-only exactly as a data-pointer leaf does (kb/Work PB1469: the screen listed categories and let this
-    /// ordering compile, and the run unit aborted on it); the EQUALITY compare of the same groups stays legal.</summary>
+    /// equality-only exactly as a data-pointer leaf does (a screen that lists categories would let this
+    /// ordering compile, and the run unit would abort on it); the EQUALITY compare of the same groups stays legal.</summary>
     [Fact]
     public void StrongProgramPointerGroupOrderingCompare_Rejected1535()
     {
@@ -178,10 +177,10 @@ public sealed class TypedefResidueTests
         Assert.True(okEq, "an EQUALITY compare of program-pointer strong groups is legal: " + string.Join("; ", diagEq));
     }
 
-    /// <summary>kb/Work PB919 — a type whose OCCURS carries an INDEXED BY phrase, referenced twice, yields two tables
+    /// <summary>A type whose OCCURS carries an INDEXED BY phrase, referenced twice, yields two tables
     /// whose indexes are both named IX (§2023:13.18.58.4 GR1 — the subordinate entries are part of the type); each owns
     /// its cell and is referenced through its table (§2023:8.4.2.2.3 SR6), while a bare IX is §2023:8.4.2.2.3 SR1's
-    /// ambiguity. This was the COBOL1531 stage while the two shared one spelling-keyed cell.</summary>
+    /// ambiguity.</summary>
     [Fact]
     public void IndexedTypeReferencedTwice_EachCloneOwnsItsIndex()
     {

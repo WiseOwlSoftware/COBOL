@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ ONE VARIABLE-LENGTH GROUP'S CARRIER IN THE SHAPE OF ANOTHER (ISO §2023:8.5.1.12; kb/Work PB480, PB2690, PB6531): the
+/// ⛔ ONE VARIABLE-LENGTH GROUP'S CARRIER IN THE SHAPE OF ANOTHER (ISO §2023:8.5.1.12): the
 /// conversion between two compatible layouts — <see cref="Reshape"/> (a MOVE's sender, an argument's view) and its BY
 /// REFERENCE write-back <see cref="Overlay"/>, and the four fixed-length-group crossings over them (<see cref="FromImage"/>,
 /// <see cref="ToImage"/>, <see cref="OverlayImage"/>, <see cref="OverlaidImage"/>). The carrier itself is
@@ -93,7 +93,7 @@ public static class VarGroupConversion
     ///   numbered elements are moved according to the rules of the MOVE statement"; a fixed table's occurrences are
     ///   its characters cut at its element width, each a fixed-length element's carrier.</item>
     /// <item>⛔ a carrier of STORAGE (one stating <see cref="VarComponent.Created"/>: a BY REFERENCE argument, which only the activation
-    ///   boundary builds so, kb/Work PB2690) is not a MOVE's sender but the storage a formal VIEWS (§2023:14.2.3 GR8: the formal
+    ///   boundary builds so) is not a MOVE's sender but the storage a formal VIEWS (§2023:14.2.3 GR8: the formal
     ///   "occupies the same storage area as the argument"), so a fixed table opposite its INITIALIZED dynamic-capacity table
     ///   shows each occurrence past the capacity as the table would hold it once a store there created it (§2023:8.5.1.9.3) —
     ///   §2023:8.5.1.9.5's "INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT" — where a MOVE's remaining elements are "space
@@ -276,8 +276,7 @@ public static class VarGroupConversion
     /// created") and the view's element is stored over it, exactly as an occurrence the argument had is overlaid: the
     /// element the table creates (<paramref name="create"/>, §2023:8.5.1.9.5's INITIALIZED default), or, without the phrase,
     /// <see cref="SpaceFilled"/>. So a table nested in the created element grows only as far as the callee referenced it,
-    /// never to the formal's fixed count (kb/Work PB2690 branch review round 1 of wave 1078 A, the created-occurrence arm
-    /// of finding R1-1). <paramref name="table"/> is the view's table's receiving-reference record, per occurrence.</summary>
+    /// never to the formal's fixed count. <paramref name="table"/> is the view's table's receiving-reference record, per occurrence.</summary>
     private static CobolVarGroup[] OverlaidOccurrences(CobolVarGroup[] was, CobolVarGroup[] seen, bool resize,
         GroupAtom[] wasShape, GroupAtom[] seenShape, Func<int, CobolVarGroup>? create, TableReferences table)
     {
@@ -307,8 +306,8 @@ public static class VarGroupConversion
         return new CobolVarGroup(new string(' ', geometry.FixedChars(0, shape.Length)), empty);
     }
 
-    /// <summary>⛔ ONE TABLE OF THE FORMAL'S RECEIVING REFERENCES, OCCURRENCE BY OCCURRENCE (kb/Work PB2690;
-    /// <see cref="ReceivingReferences"/>). A FIXED table's occurrences are positions of the formal's storage, each
+    /// <summary>⛔ ONE TABLE OF THE FORMAL'S RECEIVING REFERENCES, OCCURRENCE BY OCCURRENCE
+    /// (<see cref="ReceivingReferences"/>). A FIXED table's occurrences are positions of the formal's storage, each
     /// <c>ElementChars</c> wide from the table's own record (<see cref="OfFixed"/>); a DYNAMIC-CAPACITY table's are scopes of
     /// their own (an element cell, whose positions start again at zero), read by the table's component ordinal
     /// <c>Component</c> in the formal and the occurrence number (<see cref="OfDynamic"/>; <see cref="ReceivingReferences.Element"/>).

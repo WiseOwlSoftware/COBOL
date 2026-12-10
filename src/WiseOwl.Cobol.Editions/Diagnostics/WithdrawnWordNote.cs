@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 /// <summary>⛔ THE ONE WORDING of a word a <c>&gt;&gt;COBOL-WORDS</c> UNDEFINE or SUBSTITUTE withdrew
-/// (<see cref="CobolWordsMap.RemovedBy"/>; kb/Work PB4573, PB6422). Every diagnostic that names a withdrawn word (the
+/// (<see cref="CobolWordsMap.RemovedBy"/>). Every diagnostic that names a withdrawn word (the
 /// syntax-error note of <c>CobolErrorListener</c>, the DECIMAL-POINT and CURRENCY SIGN binders) composes its cause here, so
 /// the cause reads alike; the operation (<see cref="CobolWordsOp"/>) stays a data carrier and holds no message prose.
 /// It lives beside <see cref="DiagnosticCatalog"/> and not in it: the catalog is the descriptor rows

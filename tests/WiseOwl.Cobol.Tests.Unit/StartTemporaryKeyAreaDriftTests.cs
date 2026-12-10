@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ START's GR17 a) TEMPORARY KEY AREA IS CUT OUT OF THE RECORD AREA, NEVER BUILT OUT OF data-name-1
-/// (kb/Work PB355).
+/// ⛔ START's GR17 a) TEMPORARY KEY AREA IS CUT OUT OF THE RECORD AREA, NEVER BUILT OUT OF data-name-1.
+///
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,11 +20,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// data-name-1".
 /// </para>
 /// <para>
-/// The two readings agree for every temporary area no longer than data-name-1, which is why the defect survived
-/// the whole generic-key corpus: a generic key's own content IS the record area's content at those positions
+/// The two readings agree for every temporary area no longer than data-name-1, which is why the generic-key
+/// corpus cannot tell them apart: a generic key's own content IS the record area's content at those positions
 /// (§2023:13.18.33.4 GR3 makes the FD's level-1 entries "implicit redefinitions of the same area"). They part company
-/// the moment <c>WITH LENGTH</c> counts PAST the operand into the rest of the key — where the shipped emitter
-/// sent data-name-1's own storage image and the connector then PADDED it with spaces, searching for characters
+/// the moment <c>WITH LENGTH</c> counts PAST the operand into the rest of the key — where an emitter that
+/// sends data-name-1's own storage image has the connector PAD it with spaces, searching for characters
 /// nobody wrote instead of the ones the record area holds.
 /// </para>
 /// <para>
@@ -57,8 +57,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
     /// <c>PadLeft</c> anywhere in the body is the defect's signature: GR17 a) moves what the area HOLDS, and the
     /// only padding the model admits is <see cref="string"/>-level fill of the AREA itself, which
     /// <c>Fit</c>/<c>KeyOf</c> already own — reached through <c>AreaKey</c>, the ONE record-area key reader the
-    /// random READ and DELETE share (it fits the area, except where a key's position varies with the record —
-    /// kb/Work PB1025).</summary>
+    /// random READ and DELETE share (it fits the area, except where a key's position varies with the record).</summary>
     internal static bool StartCutsTheTemporaryAreaOutOfTheRecordArea(string source)
     {
         string body = StartKeyPhraseBody(source);
@@ -72,13 +71,13 @@ public sealed class StartTemporaryKeyAreaDriftTests
     /// rendering — the name is the contract the three key-valued verbs share (<c>ReadKeyed</c> and the keyed
     /// <c>Delete</c> spell it the same way).</summary>
     internal static bool StartTakesTheRecordAreaImage(string source) =>
-        // Matched up to the comparand only: the LENGTH parameter's type is PB357's (StartKeyLength), not this file's.
+        // Matched up to the comparand only: the LENGTH parameter's type belongs to StartKeyLength, not this file.
         source.Contains("public string Start(int keyIndex, string op, string keyedRecordImage, ",
             StringComparison.Ordinal);
 
     /// <summary>True when the emitter hands <c>FileStartIndexed</c> the RECORD AREA (through
-    /// <c>ReleasedRecordEmitter.RecordAreaSendImage</c>, the ONE whole-area image the keyed READ and DELETE take too, kb/Work
-    /// PB5217) rather than a rendering of the START operand.</summary>
+    /// <c>ReleasedRecordEmitter.RecordAreaSendImage</c>, the ONE whole-area image the keyed READ and DELETE take too)
+    /// rather than a rendering of the START operand.</summary>
     internal static bool EmitStartSendsTheRecordArea(string source)
     {
         int call = source.IndexOf("RuntimeApi.FileStartIndexed(", StringComparison.Ordinal);
@@ -134,7 +133,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
     [Fact]
     public void TheTemporaryAreaChecks_ActuallyFail_OnThePb355Shape()
     {
-        // The PB355 defect, verbatim in shape: the operand's own content, space-padded to the count.
+        // The defect, verbatim in shape: the operand's own content, space-padded to the count.
         const string defectiveConnector = """
                 public string Start(int keyIndex, string op, string operand, int compareLength)
                 {

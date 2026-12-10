@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The drift guard for the conformance suite's two runners (DESIGN-conformance-suite.md §5, §9; kb/Work PB3176): the
+/// The drift guard for the conformance suite's two runners (DESIGN-conformance-suite.md §5, §9): the
 /// in-process runner (<see cref="ConformanceSuiteRunner"/>) and <c>conformance-suite/harness/run.py</c> driving the
 /// <c>cobol</c> command through the WiseOwl adapter give EVERY test of the per-edition suites the same verdict, and
 /// run exactly the same tests; and the two output normalizations, <see cref="CutRunner.Normalize"/> and
@@ -23,17 +23,16 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the profile its own way; a difference between them would make WiseOwl's own gate green on a suite a user's
 /// <c>run.py</c> run reports red. These tests run both on the same generated suites and name every test whose verdict
 /// differs, with both reasons.</para>
-/// <para><b>The verdict comparison is a REPLAY</b> (<see cref="RunnerReplay"/>; kb/Work PB6829): <c>run.py</c> judges the
+/// <para><b>The verdict comparison is a REPLAY</b> (<see cref="RunnerReplay"/>): <c>run.py</c> judges the
 /// in-process runner's RECORDED observations (each compile's output and exit code, each program's output and output file)
 /// through the real adapter's templates, so the comparison needs no second program run and no second compile but the 85
-/// compiles the real command makes with its default listing (<see cref="RunnerReplay.CommandCompiles"/>) (it used to
-/// start a <c>cobol</c> process per compile and a <c>dotnet</c> process per run, 44 to 59 % of every gate's test time, red
-/// in none of 23 test-red gates). What the replay cannot see, it holds elsewhere: that <c>run.py</c> BUILDS the same command
+/// compiles the real command makes with its default listing (<see cref="RunnerReplay.CommandCompiles"/>) (it does not
+/// start a <c>cobol</c> process per compile and a <c>dotnet</c> process per run). What the replay cannot see, it holds elsewhere: that <c>run.py</c> BUILDS the same command
 /// line, environment, input and files the in-process runner compiled with (<see cref="RunnerReplay.InputDifferences"/>, for
 /// every test), and that the real two-process path agrees on a sample that rotates with the commit
 /// (<see cref="RotatingRealRuns"/>, every test of every stratum within its period of first-parent commits).</para>
 /// <para><b>The verdict comparison is PARTITIONED</b> (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>;
-/// <see cref="TestPartitioning"/>; kb/Work PB4325): the in-process judgement of each test (a compile and a program run,
+/// <see cref="TestPartitioning"/>): the in-process judgement of each test (a compile and a program run,
 /// made once per host, <see cref="JudgedSuite"/>) is the cost that remains, and the partitions share it across the host's
 /// threads. The class below holds the whole-population assertions that no partition can make.</para>
 /// </remarks>
@@ -125,10 +124,9 @@ public sealed class ConformanceSuiteRunnerDriftTests
 /// reasons. The same replay holds that <c>run.py</c> builds the in-process runner's compile options, environment, input and files.
 /// </summary>
 /// <remarks>
-/// <para>⛔ THIS FAMILY IS PARTITIONED (<see cref="TestPartitioning"/>; kb/Work PB4325, step 2 of PB4323). It was one
-/// <c>[Fact]</c> that ran <c>run.py</c> over every edition's suite, one observation per edition and the editions in
-/// series: 109 to 232 s on the local gate host, 352 s on Windows CI, the longest case of every run, which made CI's
-/// "rest" shard 2.2 times (Linux) to 1.4 times (Windows) longer than its other cases need. <see cref="Partitions"/>
+/// <para>⛔ THIS FAMILY IS PARTITIONED (<see cref="TestPartitioning"/>), because a single
+/// <c>[Fact]</c> running <c>run.py</c> over every edition's suite, one observation per edition and the editions in
+/// series, would be the longest case of every run and make CI's "rest" shard longer than its other cases need. <see cref="Partitions"/>
 /// classes run in parallel, each holding its even share of the rows (<see cref="TestPartitionAudit"/> refuses a lost
 /// row); a partition replays <c>run.py</c> once per edition its share names, the edition's tests given by <c>--test</c>.
 /// What a partition spends is the in-process judgement of its share (<see cref="JudgedSuite"/>, once per test and host,
@@ -251,9 +249,9 @@ internal static class RunPyHarness
     /// run.py over the tests <paramref name="ids"/> of ONE edition's suite, within the budget of the work it does:
     /// one harness unit for run.py itself and one per round of its at most
     /// <see cref="ProcessesPerTest"/> processes per test. One observation per edition and partition, so a retry re-runs
-    /// one partition's share of one edition and no observation covers the whole suite. Until PB3108 one run.py process
-    /// ran every edition under one program's 120 s, and went RED on load alone at least eight times between 2026-10-18
-    /// and 2026-10-22 (its 78 processes take 30 s on a quiet host). Returns what run.py reported, by test id.
+    /// one partition's share of one edition and no observation covers the whole suite. One run.py process
+    /// per edition keeps each observation inside its own budget (a whole-suite run.py process would run every edition under
+    /// one program's 120 s and go RED on load alone; its 78 processes take 30 s on a quiet host). Returns what run.py reported, by test id.
     /// </summary>
     internal static Dictionary<string, SuiteResult> Run(string cli, string suites, string edition,
         IReadOnlyList<string> ids, string results)

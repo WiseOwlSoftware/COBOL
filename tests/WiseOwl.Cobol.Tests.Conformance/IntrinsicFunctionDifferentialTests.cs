@@ -177,7 +177,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         // §2023:15.3: with EC-ARGUMENT-FUNCTION checking disabled "the implementor defines the result" — this
         // implementation returns 0 (NaN → 0 in FromDouble; the legacy-compatible default the goldens encode). That is the
         // 2023 rule, so the program is compiled for 2023: at COBOL-85 the same breach terminates the run unit (§1989:A.2.2 p3,
-        // §1993:p.B-46; kb/Work PB6019, goldens pb6019_argument_breach_85 / pb6019_argument_breach_text_85).
+        // §1993:p.B-46, goldens pb6019_argument_breach_85 / pb6019_argument_breach_text_85).
         AssertSpec(Program("01 R PIC S9(4)V9(2) SIGN LEADING SEPARATE.", """
                 COMPUTE R = FUNCTION SQRT(0 - 4).
                 DISPLAY R.
@@ -279,7 +279,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     public void IntegerDateForm_Epoch_PinnedToSpec() =>
         // §2023:15.5.2: integer date 1 = Monday 1601-01-01; INTEGER-OF-DATE(99991231) = 3,067,671. Invalid calendar
         // dates → the EC-ARGUMENT default 0 (§2023:15.3), the 2023 rule, so compiled for 2023 (at COBOL-85 the invalid date
-        // terminates the run unit, kb/Work PB6019).
+        // terminates the run unit).
         AssertSpec(Program("01 R PIC 9(8).", """
                 COMPUTE R = FUNCTION INTEGER-OF-DATE(16010101).
                 DISPLAY R.
@@ -372,14 +372,12 @@ public sealed class IntrinsicFunctionDifferentialTests
     {
         // A REFERENCE-MODIFIED argument is a conforming reference (§2023:15.14.3 AR1 admits "a data item of any class or
         // category", and §2023:8.4.3.3.4 GR5 makes a ref-mod "a unique data item that is a subset"): BYTE-LENGTH of the
-        // two-character window is 2 (kb/Work PB61, AR-15.14.3-1). This test used to pin it as the function family's
-        // staged LOUD residue (the §1.4 loud-failure doctrine), and pinning it GREEN held a gap open
-        // (feedback_green_test_can_hold_a_gap_open). No function-argument shape is a staged residue now - the last, the
-        // ALIGNED OCCURS DEPENDING table of a GROUP-USAGE BIT group, closed at kb/Work PB3156 (golden
-        // 2002/pb3156_aligned_odo_bit_table_extent) - and the doctrine's own pin is any genuine deferral compiling and
-        // announcing itself, BoundDeferralDriftTests.GenuineDeferral_StillCompiles_AndAnnounces. A new staged residue of
-        // an intrinsic function is pinned in the commit that stages it and unpinned in the one that closes it. (The
-        // kb/Work PB244 shapes - a table of runtime-length elements summed per occurrence or as the group's current
+        // two-character window is 2 (AR-15.14.3-1). No function-argument shape is a staged residue (the §1.4
+        // loud-failure doctrine; feedback_green_test_can_hold_a_gap_open) - the ALIGNED OCCURS DEPENDING table of a
+        // GROUP-USAGE BIT group is covered by golden 2002/pb3156_aligned_odo_bit_table_extent - and the doctrine's own pin
+        // is any genuine deferral compiling and announcing itself,
+        // BoundDeferralDriftTests.GenuineDeferral_StillCompiles_AndAnnounces. (The
+        // shapes of a table of runtime-length elements summed per occurrence or as the group's current
         // image - are the positive twins below.)
         var (ok, output, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(
             Program("01 WS-X PIC X(5) VALUE \"ABCDE\".\n01 T PIC 9(4).",
@@ -388,7 +386,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         Assert.Contains("0002", output);
     }
 
-    /// <summary>kb/Work PB244 - the cell-backed twin of
+    /// <summary>The cell-backed twin of
     /// <see cref="LengthOfAnOdoTableOfVariableLengthElements_SumsTheCurrentOccurrences"/>: an EXTERNAL group's OCCURS
     /// DEPENDING table of variable-length elements is the length of the group's current image too (§2023:15.50.4 RV7;
     /// A.1 item 57), here 2 + 1 for N = 2 - the cell composes the element's own dynamic slots.</summary>
@@ -402,7 +400,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         Assert.Contains("0003", output);
     }
 
-    /// <summary>kb/Work PB244 - an OCCURS DEPENDING table whose ELEMENTS are variable-length groups: each of the
+    /// <summary>An OCCURS DEPENDING table whose ELEMENTS are variable-length groups: each of the
     /// first N occurrences is its own variable-length group (ISO §2023:8.5.1.12.1), and §2023:15.50.4 RV7 sums their current
     /// lengths - here 2 + 1 for N = 2, the length of the group's current image (A.1 item 57).</summary>
     [Fact]
@@ -415,7 +413,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         Assert.Contains("0003", output);
     }
 
-    /// <summary>kb/Work PB244 — the positive twin of <see cref="ByteLengthOfARefModArgument_IsTheWindowLength"/>: a
+    /// <summary>The positive twin of <see cref="ByteLengthOfARefModArgument_IsTheWindowLength"/>: a
     /// dynamic-length item inside a FIXED-OCCURS table element is its own dynamic-length member per occurrence
     /// (ISO §2023:8.5.1.12.1), so §2023:15.50.4 RV7 sums each occurrence's current length: here 2 + 1.</summary>
     [Fact]
@@ -433,14 +431,13 @@ public sealed class IntrinsicFunctionDifferentialTests
     {
         // ⛔ THIS FACT HAS BEEN INVERTED TWICE. DA2 (DEVLOG 1104) turned "a NUMERIC-result intrinsic moved to an
         // alphanumeric receiver FAILS LOUD" (hazard H3, a staged-out channel) into "renders its value", arguing that
-        // a function-identifier is an identifier and §2023:14.9.25.4 GR6 defines the numeric→alphanumeric move. It did
-        // not weigh §2023:14.9.25.3 SR10 / Table 16, whose numeric ROW splits on Integer vs Noninteger, nor §2023:15.2 items 4
+        // a function-identifier is an identifier and §2023:14.9.25.4 GR6 defines the numeric→alphanumeric move. The rule must weigh
+                // §2023:14.9.25.3 SR10 / Table 16, whose numeric ROW splits on Integer vs Noninteger, nor §2023:15.2 items 4
         // and 5 (an INTEGER function has "no digits to the right of the decimal point"; a NUMERIC function is not so
         // described) nor §2023:8.4.3.2.3 SR11 ("a numeric function shall not be specified where an integer operand is
-        // required, even though a particular reference … might yield an integer value"). kb/Work PB73 (adjudicated
-        // 2026-08-18): a NUMERIC function is the Noninteger sender — refused into an alphanumeric receiver on the
+        // required, even though a particular reference … might yield an integer value"). A NUMERIC function is the Noninteger sender — refused into an alphanumeric receiver on the
         // strict axis (COBOL0819) — and the DA2 admission (the CONFORMANCE.md item-92 text form) is exactly what
-        // --permissive keeps, with a warning. An INTEGER function (LENGTH, ORD, …) was and is legal there.
+        // --permissive keeps, with a warning. An INTEGER function (LENGTH, ORD, …) is legal there.
         var (ok, _, detail) = WiseOwlCobol.CompileAndRun(
             Program("01 T PIC X(8).", "    MOVE FUNCTION NUMVAL(\"1\") TO T.\n    DISPLAY T."));
         Assert.False(ok, "a NUMERIC-typed function is Table 16's Noninteger sender (ISO §2023:14.9.25.3 SR10, §2023:15.2 item 4)");
@@ -475,10 +472,10 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Concat_AdmitsNumericLiterals_2023()
     {
-        // PB59 / RV-15.18.4-1 — §2023:15.18.3 AR1 lists class NUMERIC: a numeric literal concatenates as its own
-        // characters (§2023:15.18.4 RV1); it used to compile clean and abort at run time. A FOLDED nested LENGTH is no
+        // RV-15.18.4-1 — §2023:15.18.3 AR1 lists class NUMERIC: a numeric literal concatenates as its own
+        // characters (§2023:15.18.4 RV1); it must not compile clean and abort at run time. A FOLDED nested LENGTH is no
         // such literal: an integer function, barred from this unsigned-integer position by §2023:8.4.3.2.3 SR12
-        // (kb/Work PB4830; conformance-suite pb4830-concat-folded-length-unsigned-position).
+        // (conformance-suite pb4830-concat-folded-length-unsigned-position).
         AssertSpec(Program(
             "01 A PIC X(3) VALUE \"AB\".\n           01 R PIC X(8).",
             "    MOVE FUNCTION CONCAT(A, 12) TO R.\n    DISPLAY R.", "IFCATN"),
@@ -490,17 +487,17 @@ public sealed class IntrinsicFunctionDifferentialTests
     [InlineData("\"255\", 10, 16", "FF")]     //           base 10 → base 16
     [InlineData("\"1010\", 2, 16", "A")]      //           base 2  → base 16 (10 = A)
     [InlineData("\"0\", 10, 2", "0")]         //           zero — one digit CONSUMED (the digitless guard keys on the count, never the accumulator)
-    [InlineData("\"FF  \", 16, 10", "255")]   // PB59 — the TRAILING fixed-width image pad is not content (TrimEnd(' '))
-    [InlineData("255, 10, 16", "FF")]         // PB59 / RV-15.12.4-1 — an UNQUOTED numeric literal argument-1 (§2023:15.12.3 AR1
-                                              //   admits "an unsigned integer … literal" below base 11; used to abort at run time)
+    [InlineData("\"FF  \", 16, 10", "255")]   // The TRAILING fixed-width image pad is not content (TrimEnd(' '))
+    [InlineData("255, 10, 16", "FF")]         // RV-15.12.4-1 — an UNQUOTED numeric literal argument-1 (§2023:15.12.3 AR1
+                                              //   admits "an unsigned integer … literal" below base 11)
     public void BaseConvert_ReExpressesInTargetBase_2023(string args, string expected)
         => AssertSpec(Program("01 R PIC X(10).",
             $"    MOVE FUNCTION BASECONVERT({args}) TO R.\n    DISPLAY R.", "IFBASE"), expected, 2023);
 
     [Theory]
-    [InlineData("\"     \", 16, 10")]         // PB59 / AR-15.12.3-2 — DIGITLESS: the old value-keyed guard fabricated "0"
-    [InlineData("\"  FF\", 16, 10")]          // PB59 / §2023:15.12.3 r2 — a LEADING space is content, not padding
-    [InlineData("\"ff\", 16, 10")]            // PB59 / §2023:15.12.3 AR2 + §2023:8.1.3.1 Table 1 — lowercase is not a basic letter
+    [InlineData("\"     \", 16, 10")]         // AR-15.12.3-2 — DIGITLESS: a value-keyed guard would fabricate "0"
+    [InlineData("\"  FF\", 16, 10")]          // §2023:15.12.3 AR2 — a LEADING space is content, not padding
+    [InlineData("\"ff\", 16, 10")]            // §2023:15.12.3 AR2 + §2023:8.1.3.1 Table 1 — lowercase is not a basic letter
     public void BaseConvert_InvalidDigits_EcArgumentDefault_2023(string args)
         // Checking OFF: EC-ARGUMENT-FUNCTION is set and the §2023:15.3 default (zero-length) stands — the receiver
         // keeps only its space fill, so the display line is empty after Normalize's trailing trim.
@@ -520,14 +517,14 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void BaseConvert_EqualDataItemBases_EcArgumentDefault_2023()
         // §2023:15.12.3 AR1 — the bases shall have "unequal values": DATA-ITEM bases are the runtime twin of the
-        // compile-time equal-literals screen (PB59 / AR-15.12.3-1 leg b — two equal LITERALS are COBOL1642
+        // compile-time equal-literals screen (AR-15.12.3-1 leg b — two equal LITERALS are COBOL1642
         // at bind, negative pb59-baseconvert-equal-bases). Checking off: EC + the §2023:15.3 zero-length default.
         => AssertSpec(Program("01 B2 PIC 99 VALUE 16.\n           01 B3 PIC 99 VALUE 16.\n           01 R PIC X(6).",
             "    MOVE FUNCTION BASECONVERT(\"FF\", B2, B3) TO R.\n    DISPLAY \"R=\" R.", "IFBASEQ"), "R=", 2023);
 
     [Fact]
     public void Convert_HexSource_TrailingPadTrimmed_2023()
-        // PB59 — the trailing fixed-width image pad is not content; the digits convert (the previously
+        // The trailing fixed-width image pad is not content; the digits convert (the previously
         // unpinned padded-but-valid case: every prior golden's HEX item was exactly filled).
         => AssertSpec(Program("01 H PIC X(4) VALUE \"41  \".\n           01 R PIC X(8).",
             "    MOVE FUNCTION CONVERT(H HEX ANUM) TO R.\n    DISPLAY \"R=\" R.", "IFCONVP"), "R=A", 2023);
@@ -535,7 +532,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Convert_HexSource_LeadingSpaceIsContent_FatalWhenChecked_2023()
     {
-        // PB59 / AR-15.19.3-4 — a leading space is CONTENT (§2023:15.19.3 AR4: not a hexadecimal digit), fatal
+        // AR-15.19.3-4 — a leading space is CONTENT (§2023:15.19.3 AR4: not a hexadecimal digit), fatal
         // EC-ARGUMENT-FUNCTION under enabled checking. (Checking off keeps the documented zero-fill result.)
         var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program(
             "01 H PIC X(4) VALUE \"  41\".\n           01 R PIC X(8).",
@@ -547,7 +544,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Convert_AllSpaceHexSource_FatalWhenChecked_2023()
     {
-        // PB59 — an all-space HEX source has NO digits (§2023:15.19.3 AR4; NOT r1 — the ITEM is not zero length).
+        // An all-space HEX source has NO digits (§2023:15.19.3 AR4; NOT r1 — the ITEM is not zero length).
         var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program(
             "01 H PIC X(4) VALUE SPACES.\n           01 R PIC X(8).",
             ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION CONVERT(H HEX ANUM) TO R.\n    DISPLAY R."));
@@ -741,7 +738,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         Assert.Contains(code, detail);
     }
 
-    // The §2023:15.19.2 positional format + the §2023:15.19.3 AR4/r5/r6/r7 argument screens (PB59 family 5a). The format
+    // The §2023:15.19.2 positional format + the §2023:15.19.3 AR4/r5/r6/r7 argument screens (family 5a). The format
     // is ( argument-1 source-format destination-format ) BY POSITION, so an operand after the format words is
     // malformed; the source-format keys what argument-1's STORAGE must hold, and the static half of each rule
     // is its REPRESENTATION (r5's NOTE: "distinct from simply requiring the string to be of class
@@ -778,8 +775,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     public void Convert_AnyOverNational_ResolvesToNatStorage_2023()
         // §2023:15.19.3 AR7 — ANY takes the operand's RAW storage bits. A national item's storage is UTF-16BE
         // (D-N1), delivered by the compiler's storage channel (StorageImage.Of → NationalImage.Bytes
-        // — PB59 family 5b; the former bind-time ANY→NAT remap that used to produce this same value is
-        // DELETED, so this test now pins the real channel). N"A" = U+0041 ⇒ "0041" (not "41").
+        // — family 5b; no bind-time ANY→NAT remap produces this value, so this test pins the real channel). N"A" = U+0041 ⇒ "0041" (not "41").
         => AssertSpec(Program("01 N PIC N VALUE N\"A\".\n           01 R PIC X(8).",
             "    MOVE FUNCTION CONVERT(N ANY ANUM HEX) TO R.\n    DISPLAY R.", "IFCONVANY"), "0041", 2023);
 
@@ -819,7 +815,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     {
         // The 8-bit BYTE serialization (a SEPARATE §2023:8.1.2 determination — see the CobolIntrinsics.Text char-set
         // model) substitutes '?' + EC-DATA-CONVERSION for a code unit above 0xFF. This is the DOCUMENTED
-        // item-209 disposition (RV-15.19.4-2, decided 2026-08-09): §2023:15.19.4 RV2 has no substitution sentence
+        // item-209 disposition (RV-15.19.4-2): §2023:15.19.4 RV2 has no substitution sentence
         // because the spec's model assumes a total serialization; where ours is partial, the r1/r3-analogous
         // substitution+EC is the smallest extension of the standard's own machinery — visible, never silent.
         var src = """
@@ -909,11 +905,10 @@ public sealed class IntrinsicFunctionDifferentialTests
     public void ModuleName_StackFromNestedProgram_2023()
     {
         // ⛔ §2023:15.65.4 RV9 — STACK LISTS RUNTIME ELEMENTS, so a CONTAINED program yields its outermost name TWICE.
-        // This test used to assert the opposite ("STACK collapses same-unit frames to ONE runtime element …, not
-        // the OUTERM;OUTERM duplicate a per-CALL-frame walk gives") and that collapse was REMOVED by owner
-        // decision 2026-08-05 (fix-queue PB36), because it could not represent RECURSION: three nested
-        // activations of one RECURSIVE program reported a SINGLE entry, while ACTIVATING in the same frame
-        // correctly named the program — STACK and ACTIVATING contradicting each other on plain COBOL.
+        // STACK does not collapse same-unit frames to ONE runtime element: that collapse cannot represent
+        // RECURSION, since three nested activations of one RECURSIVE program would report a SINGLE entry, while
+        // ACTIVATING in the same frame correctly names the program — STACK and ACTIVATING would contradict each
+        // other on plain COBOL.
         //
         // The duplicate is r9's own composition, not a defect: r9 builds the list from the other keywords, and
         // its first entry is CURRENT (r7 — OUTERMOST granularity) while every entry after it is the ACTIVATING
@@ -1023,10 +1018,9 @@ public sealed class IntrinsicFunctionDifferentialTests
     public void Length_SuperIsRefusedByName()
     {
         // §2023:15.3 type 11 — "An object reference shall be specified; the predefined object reference SUPER shall not be
-        // specified". The refusal USED to be structural (SUPER was no identifier of the expression tier, so
-        // LENGTH(SUPER) was a COBOL0001 parse error — kb/Work PB124 wave 5c, AR-15.3-11). Since kb/Work PB1425 SELF
-        // and [object-class-name-1 OF] SUPER ARE identifiers there (§2023:8.4.3.1.2 Format 6, §2023:8.4.3.1.3 SR1), so
-        // LENGTH(SELF) in a method is the legal type-11 argument it always was, and SUPER is refused BY THE RULE that
+        // specified". The refusal is not structural (AR-15.3-11): SELF
+        // and [object-class-name-1 OF] SUPER ARE identifiers of the expression tier (§2023:8.4.3.1.2 Format 6,
+        // §2023:8.4.3.1.3 SR1), so LENGTH(SELF) in a method is the legal type-11 argument, and SUPER is refused BY THE RULE that
         // forbids it as any operand but an invocation's or a property's object — §2023:8.4.3.8.3 SR3, COBOL2900, the
         // same verdict §2023:15.3 type 11 asks for. Pinning the code, not a parse error, is what keeps the refusal a
         // rule's rather than ANTLR's recovery choice.
@@ -1035,14 +1029,13 @@ public sealed class IntrinsicFunctionDifferentialTests
         Assert.False(ok, "LENGTH(SUPER) must not compile (§2023:15.3 type 11)");
         Assert.Contains("COBOL2900", detail);
 
-        // The surface Format 4 newly makes REACHABLE, and the reason the bare form above is refused at all:
+        // The surface Format 4 makes REACHABLE, and the reason the bare form above is refused at all:
         // §2023:8.4.3.8.3 SR3 — "SUPER may be specified only as the object in an object-property identifier or as
         // the object used to invoke a method with the INVOKE statement or an inline invocation of a method."
         // A COMPLETE `SUPER :: "M"` is that permitted use and is an identifier (§2023:8.4.3.1.2 Format 4), so it is
-        // no longer the parser's business to refuse it — and it must still be GOVERNED. Outside a method
-        // definition there is no current object for SUPER to name, and the compiler says so by name. This is
-        // the assertion the old test could not make, because the form did not parse at all; without it the
-        // whole receiver surface PB428 opened would be pinned by nothing here.
+        // not the parser's business to refuse it — and it must still be GOVERNED. Outside a method
+        // definition there is no current object for SUPER to name, and the compiler says so by name. Without this
+        // assertion the whole receiver surface would be pinned by nothing here.
         var (okInline, _, detailInline) = new WiseOwlCobolCompiler(2023).CompileAndRun(
             Program("01 R PIC 9(4).", "    COMPUTE R = FUNCTION LENGTH(SUPER :: \"M\").\n    DISPLAY R."));
         Assert.False(okInline, "SUPER outside a method definition must not compile (§2023:8.4.3.8)");
@@ -1054,9 +1047,8 @@ public sealed class IntrinsicFunctionDifferentialTests
     {
         // §2023:15.2 GR2: "Boolean functions … have an implicit usage bit." §2023:15.18.3 AR2 requires every CONCAT
         // argument to be usage display or every one usage national — usage bit satisfies neither family, and
-        // §2023:15.18.1's result table enumerates only display and national boolean rows. The old StaticUsageOf
-        // reported a boolean FUNCTION as usage display, so this bound clean (kb/Work PB124 wave 5c,
-        // GR-15.2-2). A PIC 1 display boolean ITEM stays a legal display argument.
+        // §2023:15.18.1's result table enumerates only display and national boolean rows. A StaticUsageOf
+                // reporting a boolean FUNCTION as usage display would let this bind clean (GR-15.2-2). A PIC 1 display boolean ITEM stays a legal display argument.
         var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(
             Program("01 RS PIC X(10).",
                 "    MOVE FUNCTION CONCAT(\"x\" FUNCTION BOOLEAN-OF-INTEGER(5 8)) TO RS.\n    DISPLAY RS."));
@@ -1193,15 +1185,12 @@ public sealed class IntrinsicFunctionDifferentialTests
 
     [Fact]
     public void IntegerArgument_NumericEdited_IsRejected() =>
-        // ⛔ THIS TEST ASSERTED THE OPPOSITE, AND IT WAS THE OLD READING'S ONLY "spec-derived" WITNESS.
-        // It read `AssertSpec(… FUNCTION ORD(FUNCTION CHAR(WS-ED)) …, "034")` over a PIC Z9 and was cited, with a
-        // corpus golden, as evidence that a numeric-edited item de-edits into an INTEGER argument. Its own
-        // comment cited §2023:14.9.25.4 GR5 — a MOVE rule — for a §2023:15.3 type-6 argument position, which is the
-        // misapplication in one line. Owner decision 2026-08-02: exclude it. §2023:8.8.1.1 admits "an identifier
+        // ⛔ A NUMERIC-EDITED ITEM DOES NOT DE-EDIT INTO AN INTEGER ARGUMENT. §2023:14.9.25.4 GR5 is a MOVE rule, not a
+                // rule for a §2023:15.3 type-6 argument position. §2023:8.8.1.1 admits "an identifier
         // referencing a NUMERIC data item"; §2023:8.5.2.13 calls this a "numeric-edited data item" and §2023:8.5.2.1
         // Table 2 puts that category in class ALPHANUMERIC/NATIONAL, never numeric; §2023:15.3 type 6's only other
         // alternative is "an integer data item", which it also is not. ⚠ A golden and a test agreeing is not
-        // independent evidence when both were written from the same premise.
+                // independent evidence when both are written from the same premise.
         // The rejection fixture is `pb1-integer-arg-numeric-edited`; this pins the same verdict at the unit seam.
         AssertRejected(Program("01 WS-ED PIC Z9.\n01 R PIC 9(3).",
             "    MOVE 34 TO WS-ED.\n    COMPUTE R = FUNCTION ORD(FUNCTION CHAR(WS-ED)).\n    DISPLAY R."),

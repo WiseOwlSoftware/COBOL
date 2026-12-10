@@ -7,12 +7,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY WHOLE-GROUP PARSE IS THE ONE PASS, AND ONLY THE §2023:8.9 GATE LOOP RUNS IT (kb/Work PB655, PB6253; ISO
+/// ⛔ EVERY WHOLE-GROUP PARSE IS THE ONE PASS, AND ONLY THE §2023:8.9 GATE LOOP RUNS IT (ISO
 /// §2023:8.3.2.1 SR1). A reservation-gated word is not a <c>cobolWord</c> alternative, so a front end that calls
 /// <c>compilationUnit()</c> WITHOUT <c>ReservationGateRewriter.ParseToFixpoint</c> can never read a word §2023:8.9 leaves
 /// free at its edition as a name: a program naming a table <c>COL</c> at COBOL-85 dies with "no viable alternative". And
 /// which words a round frees depends on the offenders its error recovery reports, so a second copy of the pass under
-/// another error strategy reads the same text two ways (a recorded skeleton's re-parse once did, kb/Work PB6253). So the
+/// another error strategy reads the same text two ways (a recorded skeleton's re-parse would). So the
 /// whole-group parse is written once, <c>CobolTokenStream.ParsePass</c>, and its one caller is the gate loop: a new front
 /// end that parses a compilation group gets the loop and the pass by calling the loop.
 /// </summary>

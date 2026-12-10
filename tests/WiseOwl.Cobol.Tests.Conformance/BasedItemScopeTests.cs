@@ -22,9 +22,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// method-local NON-based item that legally shadows an object-level BASED one accepted for rebasing. A lookup
 /// that is merely INCOMPLETE fails one way; one that answers a DIFFERENT question fails both.</para>
 ///
-/// <para>The positive programs here COMPILE now: BASED data and ADDRESS OF targets in a class
-/// definition's data divisions used to draw a whole-unit <c>COBOL0899</c>, and PB467 sequenced this resolver
-/// fix first so that these verdicts would be the visible behaviour of the landing that lifted it. The positive
+/// <para>The positive programs here COMPILE: BASED data and ADDRESS OF targets in a class
+/// definition's data divisions draw no whole-unit <c>COBOL0899</c>, so these verdicts are the visible behaviour of
+/// the resolver. The positive
 /// cases therefore assert the whole compilation, not only the absence of the SR18 diagnostic.</para>
 /// </summary>
 public sealed class BasedItemScopeTests
@@ -64,7 +64,7 @@ public sealed class BasedItemScopeTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Cls("PB467CA", Based, "01 FILLER-X PIC X.", Rebase), 2002);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0869");
-        Assert.True(ok, string.Join("\n", errors));   // kb/Work PB956 — the class compiles, no 0899
+        Assert.True(ok, string.Join("\n", errors));   // the class compiles, no 0899
     }
 
     /// <summary>THE SAME DECLARATION, MOVED into the method's LOCAL-STORAGE. §2023:13.16.3 SR16 admits BASED there
@@ -76,7 +76,7 @@ public sealed class BasedItemScopeTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Cls("PB467CB", "01 FILLER-Y PIC X.", Based, Rebase), 2002);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0869");
-        Assert.True(ok, string.Join("\n", errors));   // kb/Work PB956 — the class compiles, no 0899
+        Assert.True(ok, string.Join("\n", errors));   // the class compiles, no 0899
     }
 
     /// <summary>A method-local NON-based item legally shadowing an object-level BASED one of the same spelling.
@@ -108,7 +108,7 @@ public sealed class BasedItemScopeTests
         var (ok, errors, _) = EditionHarness.CompileFull(
             Cls("PB467CE", "01 FILLER-W PIC X.", Based, "    ALLOCATE MB RETURNING P1."), 2002);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0869");
-        Assert.True(ok, string.Join("\n", errors));   // kb/Work PB956 — the class compiles, no 0899
+        Assert.True(ok, string.Join("\n", errors));   // the class compiles, no 0899
     }
 
     /// <summary>ALLOCATE of the method-local non-based shadow violates §2023:14.9.3.3 SR1, the other arm.</summary>

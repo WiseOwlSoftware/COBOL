@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB679 — a short record is extended with the RECORD AREA's own space wherever a connector pads one to a
+/// A short record is extended with the RECORD AREA's own space wherever a connector pads one to a
 /// span, and on a NATIONAL record area that space is the two bytes 0x00 0x20 (ISO §2023:14.9.30.4 GR15: "If the
 /// record-area associated with file-name-1 is specified implicitly or explicitly as national, a trailing space is
 /// defined to be the national space character"). The byte-level <c>PadRight(' ')</c> an indexed key slice used

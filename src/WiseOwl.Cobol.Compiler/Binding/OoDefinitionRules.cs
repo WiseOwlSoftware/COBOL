@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 internal enum OoDataSection { File, WorkingStorage, LocalStorage, Linkage, Report, Screen, Communication }
 
 /// <summary>
-/// ⛔ THE ONE HOME OF THE OO DATA-DIVISION PLACEMENT RULES (kb/Work PB1251; the DATA-division twin of
+/// ⛔ THE ONE HOME OF THE OO DATA-DIVISION PLACEMENT RULES (the DATA-division twin of
 /// <see cref="OoEnvironmentRules"/>). Which sections of a data division each kind of class-body definition may
 /// carry is one table, keyed by (definition kind × section), judged once per parsed definition — before this, only
 /// the METHOD arm existed (an ad-hoc block in <c>OoDataBinder.BindMethodData</c>) and a LINKAGE or LOCAL-STORAGE
@@ -36,8 +36,8 @@ internal enum OoDataSection { File, WorkingStorage, LocalStorage, Linkage, Repor
 /// their own in the grammar, so they carry no row. Every (kind × section) cell has a verdict — admitted, or the
 /// clause that refuses it — and <c>OoDefinitionRulesDriftTests</c> holds the table total.
 /// <para>The same walk answers the one CLAUSE rule whose subject is the definition kind rather than the section:
-/// §2023:13.18.27.3 SR4 bars the GLOBAL clause in all three data-bearing kinds (<see cref="GlobalClauseSites"/>; kb/Work
-/// PB1045).</para>
+/// §2023:13.18.27.3 SR4 bars the GLOBAL clause in all three data-bearing kinds (<see
+/// cref="GlobalClauseSites"/>).</para>
 /// </summary>
 internal static class OoDefinitionRules
 {
@@ -146,7 +146,7 @@ internal static class OoDefinitionRules
     /// <summary>§2023:13.18.27.3 SR4 — "The GLOBAL clause shall not be specified in a factory definition, an instance
     /// definition, or a method definition." Every data-bearing kind of <see cref="DataBearingKinds"/> is one of the
     /// three, and every entry SR1 lets carry the clause lives in a data division, so this one walk over the written
-    /// data division answers SR4 for all of them — constant entries included (kb/Work PB1045: the former class arm
+    /// data division answers SR4 for all of them — constant entries included (the former class arm
     /// asked the bound files, reports and level-1 roots only, and the method arm only its data description entries).
     /// A method PROTOTYPE is a method definition (§2023:10.6.1 NOTE), so an interface's prototypes are asked too.
     /// Syntactic by design: the rule is about where the clause is WRITTEN, which the parse tree answers before any

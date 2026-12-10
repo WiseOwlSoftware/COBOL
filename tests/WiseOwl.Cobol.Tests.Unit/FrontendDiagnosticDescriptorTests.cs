@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The frontend's diagnostic descriptors (<see cref="DiagnosticDescriptors"/>) are the ONE text of each parser hint and COPY
-/// error: <c>CobolErrorStrategy</c> and <see cref="DiagnosticBag"/>'s descriptor report compose the message through <see cref="DiagnosticDescriptor.Format"/>, and no site types the sentence again (kb/Work
-/// PB2624: seventeen hint rows declared a severity no path reported and kept a second, hand-copied message).
+/// error: <c>CobolErrorStrategy</c> and <see cref="DiagnosticBag"/>'s descriptor report compose the message through <see cref="DiagnosticDescriptor.Format"/>, and no site types the sentence again: a hint row declares only a severity some path reports.
 /// </summary>
 public sealed partial class FrontendDiagnosticDescriptorTests
 {
@@ -42,7 +41,7 @@ public sealed partial class FrontendDiagnosticDescriptorTests
     }
 
     /// <summary>The hint with two arguments (the unowned scope terminator, ISO §2023:14.5.3.2) composes the sentence
-    /// <c>CobolErrorStrategy</c> used to type by hand.</summary>
+    /// <c>CobolErrorStrategy</c> does not type by hand.</summary>
     [Fact]
     public void ScopeTerminatorHint_ComposesFromItsTemplate()
         => Assert.Equal("END-IF appears without a matching IF statement.",

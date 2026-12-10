@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>
 /// The ONE LC_MONETARY model (ISO/IEC 1989:2023 §2023:8.2.2's field table + §2023:8.2.1's ISO/IEC 9945:2009 clause-7
-/// incorporation; DESIGN-locale-facility §4.6/§8; kb/Work PB64 T6): the resolved snapshot of one locale's
+/// incorporation; DESIGN-locale-facility §4.6/§8; T6): the resolved snapshot of one locale's
 /// monetary fields, shared by BOTH consumers — <c>CobolLocaleEdit</c> (PICTURE format 2, §2023:13.18.40.5 rules 9/12)
 /// and the NUMVAL-C / TEST-NUMVAL-C LOCALE scan (§2023:15.68.3 rule 5b) — so editing and recognition read one table
 /// and cannot drift. Built from <see cref="LocaleFacts"/> (the ONE place a <see cref="CultureInfo"/> is read),
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// multi-character in CLDR data — and every string is normalized by <see cref="LocaleFacts.NormalizeLocaleText"/>
 /// (DETERMINATION L12: strip Unicode Cf, map U+00A0/U+202F/U+2009 to the plain space). Unlike LC_TIME patterns
 /// these strings consume CHARACTER POSITIONS of a fixed-width integer-1 item, so a host-varying byte changes the
-/// §2023:13.18.40.5 GR14b truncation arithmetic and EC-LOCALE-SIZE itself — PB112's disease in monetary data
+/// §2023:13.18.40.5 GR14b truncation arithmetic and EC-LOCALE-SIZE itself — the same host-varying-byte failure, in monetary data
 /// (measured: fr-FR's mon_thousands_sep moved U+00A0 → U+202F at ICU 72; every ar-* currency_symbol carries a
 /// trailing U+200F). U+2212 is NOT mapped — a genuinely different character, not a spacing artifact.</para>
 /// <para>⚖ Documented .NET-mapping determinations (CONFORMANCE.md): <c>int_curr_symbol</c> is

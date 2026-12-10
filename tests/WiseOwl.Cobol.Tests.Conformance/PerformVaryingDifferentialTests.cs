@@ -11,11 +11,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ALL "literal" repeats to a GROUP receiver's width (§2023:8.3.3.6.4 GR2), and an out-of-range subscript continues
 /// benignly with checking off (§2023:8.4.2.3.4 GR2 — CobolTable.At). Pinned to the committed golden (NIST-85 green
 /// across the VARYING series).
-/// <para>⛔ THESE TESTS DO NOT MEASURE THE RESET/AUGMENT ORDERING, and this comment used to claim they did.
+/// <para>⛔ THESE TESTS DO NOT MEASURE THE RESET/AUGMENT ORDERING.
 /// Every FROM operand below is a LITERAL, and GR13 e) 2's order — reset the inner induction variable, THEN
 /// augment the one to its left — is invisible unless an AFTER level's FROM READS the level to its left. The
-/// claim stood over a body of <c>AssertMatchesGolden</c> differentials for as long as the emitter implemented the
-/// opposite order. The ordering is measured by the spec-derived golden
+/// order is invisible to a body of <c>AssertMatchesGolden</c> differentials over literal operands. The ordering is measured by the spec-derived golden
 /// <c>conformance:cases/14.9.28-PERFORM/pb436_varying_after_from_outer</c>, which writes <c>AFTER B FROM A</c> in both the inline
 /// and out-of-line spellings, at two and three levels, with index-name levels, and pins the TEST AFTER arm
 /// (GR13 c) 4, the opposite order) beside it.</para>
@@ -72,7 +71,7 @@ public sealed class PerformVaryingDifferentialTests
     /// BY phrase that is omitted, the augment value is 1"); three 1..2 levels run the body 2×2×2 = 8 times. The
     /// former legacy binder crashes (IndexOutOfRange) on omitted BY with multiple AFTER levels, so it cannot oracle this.
     /// Run at 2002, the edition that introduced the omission: COBOL-85 writes BY in every VARYING and AFTER phrase, and
-    /// --std 85 refuses its omission COBOL0900 (perform-varying-by-omitted-2002; kb/Work PB2282, VCR row 7.42).</summary>
+    /// --std 85 refuses its omission COBOL0900 (perform-varying-by-omitted-2002; VCR row 7.42).</summary>
     [Fact]
     public void Varying_ThreeLevels_OmittedBy()
     {

@@ -6,12 +6,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// THE ONE DIRECTIVE-LINE PASS over the text the post-COPY directive stages read: the text is split into
-/// lines ONCE, each line is parsed as a compiler-directive line ONCE (<see cref="CompilerDirectiveLine.TryParse(string, out CompilerDirectiveLine)"/>,
-/// kb/Work PB794), and each stage (<see cref="DirectiveSiteProcessor"/>, <see cref="TurnDirectiveProcessor"/>,
-/// <see cref="PropagateDirectiveProcessor"/>, <see cref="RefModZeroLengthDirectiveProcessor"/>, <see cref="FlagDirectiveProcessor"/>,
-/// <see cref="CobolWordsDirectiveProcessor"/>, <see cref="LeapSecondDirectiveProcessor"/>) is a handler that takes the
-/// directives of its own word from here, owning only that word's syntax, gating and events, and <see cref="Consume"/>s each
-/// line it owns.
+/// lines ONCE, each line is parsed as a compiler-directive line ONCE
+/// (<see cref="CompilerDirectiveLine.TryParse(string, out CompilerDirectiveLine)"/>), and each stage
+/// (<see cref="DirectiveSiteProcessor"/>, <see cref="TurnDirectiveProcessor"/>,
+/// <see cref="PropagateDirectiveProcessor"/>, <see cref="RefModZeroLengthDirectiveProcessor"/>,
+/// <see cref="FlagDirectiveProcessor"/>, <see cref="CobolWordsDirectiveProcessor"/>,
+/// <see cref="LeapSecondDirectiveProcessor"/>) is a handler that takes the directives of its own word from here, owning
+/// only that word's syntax, gating and events, and <see cref="Consume"/>s each line it owns.
 /// <para>⛔ A consumed line is BLANKED, never deleted (hazard H3: every stage's event lines are the parser's token lines, so
 /// the line count of the text is fixed from the end of COPY onward). That is this type's invariant, held by construction —
 /// no stage holds the text, so no stage can change its line count — rather than a guard after each stage. A consumed line

@@ -28,7 +28,7 @@ public static class LocaleCollationResolver
     /// 14651:2011 (§2014:15.79.2 AR5; its SPECIAL-NAMES NOTE writes 'ISO_14651_2010_TABLE1', the same name with the separator)
     /// and 'ISO 14651_2020_TABLE1' (<see cref="DefaultOrderingTableName"/>). One derived table (<see cref="CollationTable.Root"/>,
     /// the CLDR/UCA data ISO/IEC 14651's Common Template Table is kept synchronized with) is the default table of every
-    /// edition (owner decision Q4, 2026-08-18; kb/Work PB5720): the clause's literal-9 content is the implementor's
+    /// edition (owner decision Q4): the clause's literal-9 content is the implementor's
     /// (§2002:12.2.6.3 GR17, §2014:12.3.6.3 GR17, §2023:12.3.7.4 GR17), so every edition's name resolves.</summary>
     public static readonly IReadOnlyList<string> DefaultOrderingTableNames =
         ["ISO14651_2002_TABLE1", "ISO14651_2010_TABLE1", DefaultOrderingTableName];
@@ -102,8 +102,7 @@ public static class LocaleCollationResolver
         {
             // A locale whose resolution failed is not available, WHICHEVER source would otherwise make it known: its own
             // CLDR file can be sound while the site's .tailor layered over it is stale or malformed, and answering
-            // available then would compare in the root order this failed resolution carries, silently (kb/Work PB2773,
-            // train 1055 review).
+            // available then would compare in the root order this failed resolution carries, silently.
             var rootOrder = new CldrCollationSelection(CldrLocaleTag.Parse(tag), null, null, null, "standard", []);
             return new ResolvedLocaleCollation(tag, CollationTable.Root, CollationOptions.Default, rootOrder, null,
                 [failure.Message], []) { Failure = failure, IsAvailable = false };
@@ -120,7 +119,7 @@ public static class LocaleCollationResolver
         || LocaleTag.PredefinedCulture(baseTag) is not null;
 
     /// <summary>The generation of the locale caches: <see cref="ClearLocaleCache"/> moves it, so a resolution held across
-    /// uses (a named <c>IS LOCALE</c> sequence's) is resolved again once it is no longer current.</summary>
+    /// uses (a named <c>IS LOCALE</c> sequence's) is resolved again once it is not the current one.</summary>
     public static int LocaleGeneration => Volatile.Read(ref s_generation);
 
     /// <summary>Forget every resolved locale (a test that writes a tailoring or CLDR file at run time). Tables already

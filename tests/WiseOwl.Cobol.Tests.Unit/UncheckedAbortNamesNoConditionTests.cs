@@ -94,7 +94,7 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
     /// why each is not an unchecked abort. A new site makes this test red: it goes through <c>ExceptionEngine.FatalIfEnabled</c> (a
     /// checking-gated condition whose unchecked arm is the shared abort path, <c>UncheckedAbort</c>), or it is listed here with the
     /// rule that makes the condition exist without a checking gate. A site that raises a condition when its checking is off is
-    /// the defect of kb/Work PB6298, wherever it is.</summary>
+    /// a defect, wherever it is.</summary>
     private static readonly Dictionary<string, (int Count, string Why)> AllowedRaiseSites = new()
     {
         ["Exceptions/ExceptionState.cs"] = (1, "ExceptionEngine.FatalIfEnabled: the one raise, taken only when the checking flag is on"),
@@ -104,8 +104,8 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         ["IO/CobolFile.cs"] = (1, "the I-O condition of a fatal file status nothing covers (§2023:9.1.13.1), Dispatched = true"),
     };
 
-    /// <summary>The same census over the code GENERATOR (kb/Work PB6298 review R1-1): an emitted <c>throw new CobolFatalException(…)</c> is
-    /// a raise site of the compiled program, and a RAISE of a fatal name with checking off once emitted one that named the condition.
+    /// <summary>The same census over the code GENERATOR: an emitted <c>throw new CobolFatalException(…)</c> is
+    /// a raise site of the compiled program, and a RAISE of a fatal name with checking off must not emit one that names the condition.
     /// Each listed site is either pre-marked <c>Dispatched</c> (the selection already ran, so no guard selects it again) or behind its
     /// own gate.</summary>
     private static readonly Dictionary<string, (int Count, string Why)> AllowedEmittedRaiseSites = new()
@@ -124,8 +124,8 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
     private static readonly Regex EmittedConstruction = new(@"\bnew\s+(global::)?([\w.]+\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
 
     /// <summary>The runtime census also counts a TARGET-TYPED construction with a condition name, <c>new("EC-…", …)</c>: a member
-    /// typed <see cref="CobolFatalException"/> built one that way and escaped the census until kb/Work PB6353's sweep
-    /// (<c>RunUnit.InitializationFailure</c>). The generator is not given this arm: its <c>new("EC-…")</c> are bound declarations.</summary>
+    /// typed <see cref="CobolFatalException"/> built one that way would escape the census, as
+    /// <c>RunUnit.InitializationFailure</c> does. The generator is not given this arm: its <c>new("EC-…")</c> are bound declarations.</summary>
     private static readonly Regex RuntimeConstruction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(|\bnew\s*\(\s*""EC-",
         RegexOptions.Compiled);
 
@@ -195,7 +195,7 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         Assert.True(gate >= 0 && Regex.IsMatch(body[gate], @"^if \(+__en && "),   // the conjunction's first operand, however the printer parenthesizes it
             $"the named raise of __IoCheckEc is not behind __en (§2023:14.6.13.1.1):\n  {(gate >= 0 ? body[gate] : "(no if)")}\n  {body[raise]}");
         // the USE tiers' selection stores into __sel; the successful-completion branch's own call (int __w = __EcDispatch(…)) always
-        // precedes both, so only the __sel store anchors the order (PB6908 review R2-1)
+        // precedes both, so only the __sel store anchors the order
         int selection = Array.FindIndex(body, l => Regex.IsMatch(l, @"^__sel = (this\.)?__EcDispatch\("));
         Assert.True(selection >= 0 && selection < gate, "the named raise of __IoCheckEc comes after the USE selection (__sel = __EcDispatch), so no guard selects it again:\n"
             + string.Join("\n", body));

@@ -96,7 +96,7 @@ public sealed record TextDisplayTransfer(int? Inclusion, int Line, string Text);
 public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int ResultantLine);
 
 /// <summary>
-/// ⛔ THE TEXT STAGES' TRACE for the source listing (DESIGN-listing.md section 4.4; kb/Work PB5923, PB5925): what the text
+/// ⛔ THE TEXT STAGES' TRACE for the source listing (DESIGN-listing.md section 4.4; kb/Work PB5925): what the text
 /// stages did, recorded at the one place each acts, so the listing never re-derives a fact from text. One trace per run of
 /// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions (step 1) and, where the stages
 /// act on them (step 4a), the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
@@ -106,7 +106,7 @@ public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int R
 /// work). ⛔ EVERY RECORDING CALL IS ASKED ONLY WHEN <see cref="Records"/> IS TRUE, so a call's arguments (an origin the
 /// caller computes, a switch) are never evaluated for a compilation without a listing; <see cref="None"/>'s recording methods
 /// THROW, so a call site that forgets the question fails every compilation that reaches it without a listing, the
-/// no-work drift test (<c>ListingOffDoesNoWorkDriftTests</c>) first (kb/Work PB5923 review R1-3).</para>
+/// no-work drift test (<c>ListingOffDoesNoWorkDriftTests</c>) first.</para>
 /// <para>The inclusions are recorded in the merged driver's OUTPUT frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
 /// one, <c>ConditionalCompilationProcessor.Run.RenderCopybook</c> places its library text) and carried through REPLACE to
 /// the resultant frame by the one line map REPLACE answers (<c>ReplaceStatementProcessor.ReplaceLineMap</c>), so a copybook copied

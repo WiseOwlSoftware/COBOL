@@ -36,7 +36,7 @@ internal sealed record Replayed(Dictionary<string, SuiteResult> Theirs, IReadOnl
     IReadOnlyDictionary<string, string> Inherited);
 
 /// <summary>
-/// ⛔ <c>run.py</c> JUDGES WHAT THE IN-PROCESS RUNNER OBSERVED (kb/Work PB6829; DESIGN-conformance-suite.md §5). The two runners agree
+/// ⛔ <c>run.py</c> JUDGES WHAT THE IN-PROCESS RUNNER OBSERVED (DESIGN-conformance-suite.md §5). The two runners agree
 /// when each reaches the same verdict from the same observations, and when they make the same observations. The first needs no
 /// compiler and no program: <see cref="Run"/> drives <c>run.py</c> through the REPLAY adapter, the real WiseOwl adapter with its
 /// operations answered by <c>Replay/replay_hook.py</c> from the recording of what the in-process runner saw (<see cref="SuiteObservation"/>),
@@ -98,7 +98,7 @@ internal static class RunnerReplay
             File.Exists(inherited) ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(inherited))! : []);
     }
 
-    /// <summary>⛔ THE COMPILES THE COMMAND MAKES ITSELF (kb/Work PB6829 review R1-2): a compile the in-process runner made without the
+    /// <summary>⛔ THE COMPILES THE COMMAND MAKES ITSELF: a compile the in-process runner made without the
     /// source listing the command writes by default at an edition that requires one (§1985:IV.7.1; <c>ConformanceSuiteRunner.Options</c>
     /// omits it because a listing reads the compile clock and so is never cached). Its recorded answer is not the command's (the listing
     /// path never ran), so the hook declines it and <c>run.py</c>'s own compile command makes it: every such test's listing path is
@@ -198,13 +198,13 @@ internal static class RunnerReplay
         return differences;
     }
 
-    /// <summary>⛔ THE WHOLE ENVIRONMENT, BOTH WAYS, NO LIST (kb/Work PB6829 review R1-1). Each runner starts from the environment it
+    /// <summary>⛔ THE WHOLE ENVIRONMENT, BOTH WAYS, NO LIST. Each runner starts from the environment it
     /// inherits and changes it: <c>run.py</c> by the adapter's <c>environment</c> (and anything else it does), the in-process runner by
     /// <see cref="CutRunner.ProgramPins"/> for a program's run and by nothing for a compile, which runs inside the test host. Every
     /// variable either side sets, changes or removes is compared, with its value, so an extra variable in the adapter, a pin dropped,
     /// a value changed or a variable removed is a difference whatever its name. The two inherited environments are not compared with
     /// each other, and that is the principled exclusion: they differ only by how this test starts <c>run.py</c>
-    /// (<see cref="PythonInstrument"/> sets PYTHONIOENCODING, the child budget its ledger variable, kb/Work PB6807), which is the test's
+    /// (<see cref="PythonInstrument"/> sets PYTHONIOENCODING, the child budget its ledger variable), which is the test's
     /// doing, not a runner's, and a user's <c>run.py</c> inherits the user's environment as the in-process runner inherits the host's;
     /// reading the host's own environment here would also race the tests that set a variable in it for a moment.
     /// <para>ONE named difference is accepted, for a compile only: <c>run.py</c> gives every operation the adapter's one environment

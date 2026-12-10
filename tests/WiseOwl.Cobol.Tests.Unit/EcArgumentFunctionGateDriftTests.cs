@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EC-ARGUMENT-FUNCTION AMBIENT GATE MUST NOT DEPEND ON WHICH STATEMENT ENCLOSES THE FUNCTION REFERENCE
-/// (fix-queue PB26). <b>ISO §2023:15.3 AR14</b> attaches the condition to the reference — "If the evaluation of an
+///. <b>ISO §2023:15.3 AR14</b> attaches the condition to the reference — "If the evaluation of an
 /// argument results in an incorrect value for that argument or for the returned value according to the rules
 /// specified in the function definition … the EC-ARGUMENT-FUNCTION exception condition is set to exist" — with no
 /// statement-kind qualification anywhere in it.
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class EcArgumentFunctionGateDriftTests
 {
-    /// <summary>The exact PB26 shape: STRING holds its sending operands in
+    /// <summary>The exact shape: STRING holds its sending operands in
     /// <c>IReadOnlyList&lt;BoundStringSending&gt;</c>, so the operand sits TWO hops away — through a list, then
     /// through a helper record. The value is injected rather than bound so the test needs no binder, no Place and
     /// no source text; what is under test is the WALK, not the binding.</summary>
@@ -74,7 +74,7 @@ public sealed class EcArgumentFunctionGateDriftTests
         Assert.DoesNotContain(innerOperand, outer.OwnValueParts().ToList());
     }
 
-    /// <summary>A LIST OF A CONTAINER ROOT'S NODES is walked through, element by element, at every depth (kb/Work PB6233): VALIDATE holds stage
+    /// <summary>A LIST OF A CONTAINER ROOT'S NODES is walked through, element by element, at every depth: VALIDATE holds stage
     /// one's test in a <c>ValidateElement</c> inside a <c>ValidateLoop</c>'s body, two container hops below the statement, which the walk did not
     /// enter while <c>ValidateStep</c> was a root the generator did not know.</summary>
     [Fact]
@@ -92,7 +92,7 @@ public sealed class EcArgumentFunctionGateDriftTests
         Assert.Contains(test, stmt.OwnValueParts().ToList());
     }
 
-    /// <summary>⛔ AN INITIALIZE'S IMPLICIT MOVE IS NO STATEMENT CHILD, BY DECISION (kb/Work PB6233; BoundVisitorGenerator.IsStatementBearing): the
+    /// <summary>⛔ AN INITIALIZE'S IMPLICIT MOVE IS NO STATEMENT CHILD, BY DECISION (BoundVisitorGenerator.IsStatementBearing): the
     /// <c>BoundMove</c> an <c>InitializeStore</c> holds is the meaning of the one statement (§2023:14.9.20.4 GR4), and a walker recursing into it
     /// would gate each expanded receiver as a written MOVE, though the statement's validity is asked of its REPLACING phrase (§2023:14.9.20.3 SR4).</summary>
     [Fact]
@@ -122,7 +122,7 @@ public sealed class EcArgumentFunctionGateDriftTests
     /// <summary>⛔ EVERY <c>[BoundNode]</c> ROOT IS EITHER A VALUE THE CONSUMER INTERPRETS OR A CONTAINER THE WALK
     /// GOES THROUGH — and getting that wrong is not hypothetical: the first cut of <c>OwnValueParts</c> treated
     /// <c>BoundPerformControl</c> as a VALUE, yielded the container and stopped, and left
-    /// <c>PERFORM UNTIL FUNCTION LOG10(0)</c> silent — the very defect PB26 set out to remove, one level in.
+    /// <c>PERFORM UNTIL FUNCTION LOG10(0)</c> silent — the very defect the gate removes, one level in.
     /// <para>This pins the PARTITION so a NEW root forces a decision instead of silently defaulting. If it fails,
     /// do not edit the expected set until you have answered: does <c>StatementRaiseDeclarations.PartHasIntrinsic</c> (through <c>BoundValueWalk</c>) interpret the
     /// new root (then it is TERMINAL and needs an arm there), or does it merely hold values (then it is a
@@ -147,7 +147,7 @@ public sealed class EcArgumentFunctionGateDriftTests
             "BoundPerformControl",  // CONTAINER — holds a PERFORM's UNTIL condition / TIMES count
             "BoundSetTarget",       // CONTAINER — holds a SET's target
             "BoundStatement",       // the walk's subject, never a part
-            "InitializeAction",     // CONTAINER — an INITIALIZE expansion step; its implicit MOVE is no statement child (kb/Work PB6233)
+            "InitializeAction",     // CONTAINER — an INITIALIZE expansion step; its implicit MOVE is no statement child
             "ValidateStep",         // CONTAINER — a VALIDATE expansion step, holding stage one's test
         ];
         Assert.Equal(expected, roots);

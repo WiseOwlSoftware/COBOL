@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ A BYTE BECOMES A CHARACTER, AND A CHARACTER BECOMES A BYTE, IN EXACTLY ONE PLACE EACH, AND HIGH-VALUE IS
 /// ANSWERED BY EXACTLY ONE MEMBER
-/// (kb/Work PB1759; owner decisions R51/R52; design FILES_DESIGN D29). The storage-byte law — byte 0xFF is
+/// (owner decisions R51/R52; design FILES_DESIGN D29). The storage-byte law — byte 0xFF is
 /// the character U+FFFF, every other byte b is U+00bb — lives in <c>WiseOwl.Cobol.Runtime.StorageByte</c>, and the native
 /// HIGH-VALUE in <c>NativeCollatingSequence</c>. A new <c>(char)(byte)…</c> cast in the compiler or runtime images a
 /// byte outside the law (a binary 0xFF would become U+00FF and <c>IF REC = HIGH-VALUES</c> would turn false after

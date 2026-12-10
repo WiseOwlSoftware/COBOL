@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// THE renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description (kb/Work PB101;
-/// DESIGN-locale-facility §4.4): the ONE place that knows which runtime arm an <see cref="AlphabetDef"/> of either class
+/// THE renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description (DESIGN-locale-facility §4.4): the ONE place that knows which runtime arm an <see cref="AlphabetDef"/> of either class
 /// becomes — an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
 /// for a literal-phrase table (positions + the §2023:15.15.4 RV2 representative array + NextFree + the §2023:12.3.7.4 GR8/GR9
 /// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. The program emitter renders the PROGRAM COLLATING
@@ -36,8 +35,8 @@ internal static class CollationEmit
     /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record — §2023:14.7.8 GR2's
     /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity.
     /// <para>⚠ ITS IN-PROCESS TWIN IS <c>CollatingTable.Collation(national)</c>, which constructs the SAME carrier
-    /// as an object rather than as a node, for the compile-time orderings a syntax rule needs (§2023:13.18.63.3 SR27 —
-    /// kb/Work PB555). The constructor's argument list is therefore stated in two places and only two; a change
+    /// as an object rather than as a node, for the compile-time orderings a syntax rule needs (§2023:13.18.63.3 SR27).
+    /// The constructor's argument list is therefore stated in two places and only two; a change
     /// to <c>LiteralPhraseCollation</c>'s signature moves <see cref="RuntimeRefs"/> here, so both fail to compile.</para></summary>
     public static EmitExpr Node(EmitBuilder b, CollatingTable? table, LocaleCollatingSpec? locale, bool national)
     {

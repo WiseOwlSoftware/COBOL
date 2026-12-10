@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A GROUP'S CHARACTERS IN STANDARD DATA FORMAT (§1985:IV.4.3.4; kb/Work PB5378): <see cref="CobolStandardData.Image"/> composes
+/// ⛔ A GROUP'S CHARACTERS IN STANDARD DATA FORMAT (§1985:IV.4.3.4): <see cref="CobolStandardData.Image"/> composes
 /// them from the storage image and the layout the compiler states. A binary or packed decimal item is its digits, every other
 /// part its storage characters, a table repeats its element, and an OCCURS DEPENDING table past the storage the image holds adds
 /// nothing. The expected strings are the standard's: the digits of the value, never the bytes.

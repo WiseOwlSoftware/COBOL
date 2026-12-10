@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB2723 — <b>THE §2023:14.9.49.4 GR3 SELECTION TIERS ARE DECIDED ONCE AND RENDERED ONCE.</b> §2023:14.9.28.4 GR17
+/// <b>THE §2023:14.9.49.4 GR3 SELECTION TIERS ARE DECIDED ONCE AND RENDERED ONCE.</b> §2023:14.9.28.4 GR17
 /// makes a Format-3 PERFORM's WHEN match the USE rule ("The rules for determining a match are specified in General rules 3a
 /// to 3g of the USE statement"), and the code generator wrote the tier tests twice: <c>EcEmitter.EmitDispatchSelector</c> for
 /// USE Format 3 and <c>ControlFlowEmitter.ClassifyOperand</c> for the WHEN operands, the second kept equal to the first by a
@@ -41,9 +41,9 @@ public sealed class ExceptionSelectionTierDriftTests
     }
 
     /// <summary>The GR3 b) open-mode tier selects on ONE mode expression for both selectors, the USE Format-1 switch and the
-    /// WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND arms (§2023:14.9.28.4 GR17). The WHEN arms once tested "the attempted OR
-    /// the opened mode" by their own expression and so ran the first-written phrase, where the USE switch runs the procedure
-    /// of the mode the file is open in (kb/Work PB2723 review R1-1, D-USE-OPEN-MODE-BOTH). Only <c>RuntimeApi</c> (the
+    /// WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND arms (§2023:14.9.28.4 GR17). The WHEN arms must not test "the attempted OR
+    /// the opened mode" by their own expression, which would run the first-written phrase where the USE switch runs the procedure
+    /// of the mode the file is open in (D-USE-OPEN-MODE-BOTH). Only <c>RuntimeApi</c> (the
     /// renderer of the runtime call) and <c>ExceptionSelectionEmitter</c> name the mode selector.</summary>
     [Fact]
     public void OpenModeSelection_IsRenderedOnlyByExceptionSelectionEmitter()

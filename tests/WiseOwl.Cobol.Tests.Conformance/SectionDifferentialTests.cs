@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// count (§2023:14.9.28.4 GR7 — body modifications of the count item must not change the iteration count; zero/negative
 /// counts run zero times). Pinned to the committed golden (NIST-85 green across the whole PERFORM/GO TO series).
 /// Every program that has a section opens with one too (MAIN-SECT): ISO §2023:14.4.1 — "If one paragraph is in a
-/// section, all paragraphs shall be in sections" (kb/Work PB1146, COBOL2797).
+/// section, all paragraphs shall be in sections" (COBOL2797).
 /// </summary>
 public sealed class SectionDifferentialTests
 {

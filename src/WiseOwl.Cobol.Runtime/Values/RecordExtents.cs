@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE EXTENT TABLE OF ONE VARIABLE-LENGTH RECORD — where each of its variable-length components ended when the
-/// record was sent (docs/CONFORMANCE.md §3 determination D-FRA (v); kb/Work PB1053).
+/// record was sent (docs/CONFORMANCE.md §3 determination D-FRA (v)).
 /// <para>A WRITE / REWRITE / RELEASE sends a variable-length group record as its contiguous image (ISO
 /// §2023:8.5.1.11.2), and that image carries no marker of where a dynamic member ends: with two or more variable-length
 /// components no split of the characters alone can recover the record the program wrote (<c>"AA" "KEY" "CCCC"</c>
@@ -45,8 +45,8 @@ public sealed class RecordExtents
     /// (see the constructor).</summary>
     public CobolContiguousLayout? Layout { get; }
 
-    /// <summary>⛔ THE MEDIUM IMAGE of the record this table was built over (<see cref="CobolContiguousLayout.MediumImage"/>;
-    /// kb/Work PB1094): <paramref name="image"/> — the contiguous <c>CurrentImage()</c> — with each component a
+    /// <summary>⛔ THE MEDIUM IMAGE of the record this table was built over (<see cref="CobolContiguousLayout.MediumImage"/>):
+    /// <paramref name="image"/> — the contiguous <c>CurrentImage</c> — with each component a
     /// DYNAMIC LENGTH STRUCTURE lays out framed by its length field and delimiter (ISO §2023:12.3.7.4 GR18, GR19), which is
     /// what a WRITE / REWRITE / RELEASE hands the file or sort store. A table with no layout, or whose layout has no
     /// structured component, answers the image itself.</summary>

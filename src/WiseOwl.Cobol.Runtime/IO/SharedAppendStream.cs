@@ -34,8 +34,8 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
 
     /// <summary>The offset at which the first write since the last <see cref="NextRelease"/> landed, or -1 when
     /// nothing has been written since: the physical place of the record a connector has just released, which
-    /// another run unit's appends may have moved past any count this run unit kept (kb/Work PB2692,
-    /// <c>SequentialConnector.ReleaseRecord</c>).</summary>
+    /// another run unit's appends may have moved past any count this run unit kept
+    /// (<c>SequentialConnector.ReleaseRecord</c>).</summary>
     internal long ReleaseStart { get; private set; } = -1;
 
     /// <summary>Begin measuring the next release's <see cref="ReleaseStart"/>.</summary>

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:7.2.3.4 GR9c), which §2023:13.10.3 SR9 asks when a constant-name is duplicated: "the specification
 /// of arithmetic-expression-1, literal-1, data-name-1, data-name-2, or compilation-variable-name-1 shall be the same
 /// as specified in the other constant-name". Each case pins one clause of the matching rule, and the "different"
-/// cases pin the PB1230 defect itself: specifications that FOLD to the same value are still different specifications.
+/// cases pin the point itself: specifications that FOLD to the same value are still different specifications.
 /// </summary>
 public sealed class TextWordSequenceTests
 {
@@ -28,7 +28,7 @@ public sealed class TextWordSequenceTests
     public void SameSpecification(string a, string b) => Assert.True(TextWordSequence.Matches(a, b, directiveLines: true));
 
     [Theory]
-    // kb/Work PB1230 — the forms SR9 must tell apart although they denote one value.
+    // the forms SR9 must tell apart although they denote one value.
     [InlineData("5", "2 + 3")]
     [InlineData("LENGTH OF W", "7")]
     [InlineData("5", "+5")]

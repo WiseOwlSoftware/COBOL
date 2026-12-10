@@ -8,7 +8,7 @@ using Microsoft.Diagnostics.Runtime;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ WHERE A HUNG CHILD WAITS (kb/Work PB6964). <see cref="ProcessObserver"/> kills a child that outlives its budget, and
+/// ⛔ WHERE A HUNG CHILD WAITS. <see cref="ProcessObserver"/> kills a child that outlives its budget, and
 /// until this existed it recorded only how much processor time the child had used, how busy the host was and what the
 /// child had written, so a file-I/O program that sat 120 s at 1.6-3.3 s of processor time on a half-busy host ended every
 /// sighting at "re-gate" with no sign of what it waited on. <see cref="Capture"/> is called BEFORE the kill and writes

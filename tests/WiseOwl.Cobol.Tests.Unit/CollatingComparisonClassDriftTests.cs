@@ -10,22 +10,22 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ TWO QUESTIONS, TWO CLASSIFIERS — the guard that keeps them from being folded onto one again.
 ///
-/// <para><b>What happened.</b> <c>CollatingSelection.Of(PicCategory?)</c> answers a ONE-OPERAND question: what
+/// <para><b>The failure guarded.</b> <c>CollatingSelection.Of(PicCategory?)</c> answers a ONE-OPERAND question: what
 /// class is this SORT/MERGE KEY, and which of §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5's two separately-determined
-/// sequences does it take? A key of class numeric takes NEITHER. kb/Work PB678 (<c>6b47703e</c>) then routed the
-/// RELATION-CONDITION renderer's collating argument through that same classifier — but a relation asks a
+/// sequences does it take? A key of class numeric takes NEITHER. Routing the
+/// RELATION-CONDITION renderer's collating argument through that same classifier would be wrong: a relation asks a
 /// TWO-OPERAND question, and §2023:8.8.4.2.5 makes a numeric integer operand compared with an ALPHANUMERIC operand an
 /// ALPHANUMERIC comparison, which §2023:8.8.4.2.7 collates under the alphanumeric program collating sequence. Asking
-/// only the numeric side returned "no sequence", so <c>IF NINE-DU-9V0-1 &lt; SPACE</c> silently ignored
-/// <c>PROGRAM COLLATING SEQUENCE</c> and NIST NC215A's SEQ-TEST-GF-6/-7 went PASS → FAIL*.</para>
+/// only the numeric side returns "no sequence", so <c>IF NINE-DU-9V0-1 &lt; SPACE</c> would silently ignore
+/// <c>PROGRAM COLLATING SEQUENCE</c> and NIST NC215A's SEQ-TEST-GF-6/-7 would go PASS → FAIL*.</para>
 ///
 /// <para><b>What this pins.</b> (1) the comparison-class matrix, as literal data rather than re-derived code, so a
 /// future edit to any arm is deliberate; (2) the exact pair where the two classifiers MUST disagree — the fold
-/// that caused PB741 cannot come back without turning this red; (3) that the reference categories §2023:8.8.4.2.14/.15
+/// of one onto the other cannot come back without turning this red; (3) that the reference categories §2023:8.8.4.2.14/.15
 /// /.16 govern are answered by identity BEFORE any category is classified, which is why the comparison-class rule
 /// has no arm for them; (4) the end-to-end answer, over the NC215A shape, that a numeric-DISPLAY operand compared
 /// with a figurative constant and with the equivalent alphanumeric literal give the SAME answer under a declared
-/// program collating sequence — the internal inconsistency PB741 exposed (measured FALSE vs TRUE before the fix).
+/// program collating sequence — the internal inconsistency a fold would expose (FALSE vs TRUE).
 /// </para>
 /// </summary>
 public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
@@ -90,7 +90,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>⛔ THE PB741 ASSERTION. The two classifiers answer the same category differently, on purpose: a
+    /// <summary>⛔ THE TWO-CLASSIFIER ASSERTION. The two classifiers answer the same category differently, on purpose: a
     /// numeric SORT KEY takes no sequence (§2023:14.9.40.4 GR5 names one for class alphabetic/alphanumeric and one for
     /// class national, and none for class numeric), while a numeric operand COMPARED with an alphanumeric one is an
     /// alphanumeric comparison that §2023:8.8.4.2.7 collates. Folding the second onto the first is the regression.</summary>
@@ -133,13 +133,13 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     }
 
     // ⛔ THE CATEGORY READER MAY NOT REGROW — and the invariant that says so LIVES IN semgrep, not here.
-    // `NoNewCategoryRead_GoesThroughPic_WhereAGroupCanReachIt` used to scan ConditionRenderer.cs for raw
-    // `Item.Pic?.Category` reads, permitting four group-proof categories (object reference, pointer,
-    // program-pointer, numeric) plus ONE named exemption: `IsNationalOperand`'s field arm, the class-condition
-    // classification test, whose national blind spot this file documented as a hole owned by the §2023:8.8.4.4
-    // mechanism. kb/Work PB728's landing CLOSED that hole and routed the four group-proof tests through
-    // `OperandPic` as well, so ConditionRenderer.cs now contains ZERO raw picture category reads — and the rule
-    // became ABSOLUTE. An absolute source-text rule is a semgrep invariant in this project (one mechanism per
+    // A source-text scan of ConditionRenderer.cs for raw
+    // `Item.Pic?.Category` reads needs no exemption for the four group-proof categories (object reference, pointer,
+    // program-pointer, numeric) or for `IsNationalOperand`'s field arm, the class-condition
+    // classification test, whose national case belongs to the §2023:8.8.4.4
+    // mechanism: all of them go through
+    // `OperandPic`, so ConditionRenderer.cs contains ZERO raw picture category reads — and the rule
+    // is ABSOLUTE. An absolute source-text rule is a semgrep invariant in this project (one mechanism per
     // job): `wiseowl-cobol-condition-category-from-raw-picture` in scripts/semgrep/invariants.yml, scoped to that
     // file, with a deliberate violation in scripts/semgrep/testdata/Violations.cs and verified by
     // scripts/semgrep/verify.py on every gate. A second text scanner here would be the weaker copy of it — this
@@ -155,7 +155,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     /// §2023:8.3.3.6.4 GR1 makes SPACE/QUOTE alphanumeric character values, §2023:8.8.4.2.5 makes the comparison alphanumeric
     /// (the one-digit integer moved to a one-position alphanumeric item — "9"), and §2023:8.8.4.2.7 collates it under AL.
     /// <para>The figurative legs and their literal twins MUST agree: they are the same §2023:8.8.4.2.5 comparison
-    /// written two ways. Before the fix FIG/QUO/SIG answered N while LIT/SLI answered Y.</para>
+    /// written two ways. FIG/QUO/SIG answer Y like LIT/SLI, never N.</para>
     /// <para>SIG/SLI additionally pin §2023:14.9.25.4 GR6a through §2023:8.8.4.2.5's move: "If the sending operand is
     /// described as being signed numeric, the operational sign is not moved" — so PIC S9 compares "9".</para></summary>
     [Fact]
@@ -193,7 +193,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     /// <c>OperandPic</c> (§2023:13.18.29.4 GR2b) and has <c>Pic</c> null, so reading <c>Pic</c> handed it the
     /// ALPHANUMERIC weight table: under <c>ALPHABET AL IS "A" ALSO "B"</c> the national 'A' and 'B' share one
     /// position, and the group answered TRUE where its elementary twin — correctly under the NATIONAL sequence,
-    /// where they are positions 0 and 1 — answered FALSE (measured, kb/Work PB741 sweep).</summary>
+    /// where they are positions 0 and 1 — answered FALSE (measured).</summary>
     [Fact]
     public void ANationalGroupConditionalVariable_ReadsTheNationalSequence_LikeItsElementaryTwin()
     {
@@ -228,16 +228,16 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
         Assert.Equal("GRP=N\r\nELM=N", stdout);
     }
 
-    /// <summary>⛔ THE PB649 ASSERTION — one comparison-class decision per relation, made from BOTH operands and
+    /// <summary>⛔ THE PAIR-CLASS ASSERTION — one comparison-class decision per relation, made from BOTH operands and
     /// consumed by BOTH legs. §2023:8.8.4.2.6 makes ONE class-national operand enough: "The alphanumeric operand is
     /// treated as though it were converted and moved in accordance with the rules of the MOVE statement from an
     /// alphanumeric elementary data item to a temporary elementary data item of class national", after which
     /// §2023:8.8.4.2.9's national sequence governs and the alphanumeric program collating sequence does not apply.
     /// §2023:8.3.3.6.3 SR2 gives <c>ALL literal-1</c> its literal's class, so the FIG and ITEM lines below are the
     /// same comparison written two ways and MUST agree.
-    /// <para>They did not: the figurative branch derived the class from the non-figurative anchor alone and fed
-    /// that answer back as the figurative's own category, so the pair rule saw one operand twice and
-    /// <c>ALL N"AB" &lt; XA</c> took the ALPHANUMERIC program collating sequence — measured 0 against the
+    /// <para>Not so if the figurative branch derives the class from the non-figurative anchor alone and feeds
+    /// that answer back as the figurative's own category: the pair rule sees one operand twice and
+    /// <c>ALL N"AB" &lt; XA</c> takes the ALPHANUMERIC program collating sequence — 0 against the
     /// national item's 1. AN is the CONTROL: an alphanumeric pair still reads the PCS, where "AB" collates AFTER
     /// "AC" because AL lists Z first (§2023:12.3.7.4 GR7k.2), successive ascending positions in the order
     /// written).</para></summary>
@@ -269,7 +269,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The collating argument of EVERY relation leg comes from the ONE pair reader. A leg that called
-    /// <c>ctx.CollateArgFor</c> on a category it derived itself is exactly PB649's shape, and a behavioural probe
+    /// <c>ctx.CollateArgFor</c> on a category it derived itself is exactly the failing shape, and a behavioural probe
     /// cannot see it — the wrong answer only shows up for the operand pairing that happens to differ. So the
     /// SOURCE is read: in <c>ConditionRenderer</c>, every <c>CollateArgFor</c> call site is either the pair
     /// <c>ConditionRenderer.RelationCategories</c> produced or the THROUGH-range / level-88 reader, whose two

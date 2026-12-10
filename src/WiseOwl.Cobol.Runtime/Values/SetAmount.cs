@@ -28,15 +28,15 @@ public enum SetAmountLanding
 ///
 /// <para><b>Why this type exists.</b> §2023:14.9.39.4 states the SAME test four times, once per amount-taking format,
 /// with the same three consequents (the condition is set to exist · the SET is unsuccessful · the receiving
-/// operand is unchanged) and only the exception-condition NAME differing. kb/Work PB459 wrote the test once for
-/// the three INDEX formats inside <see cref="CobolIndex"/>; the data-pointer format (GR19) kept its own copy in
-/// <see cref="CobolPtr"/>, and that copy had a MAGNITUDE guard folded into it — so <c>SET P UP BY</c> an integral
-/// 1.0E19 set EC-SIZE-ADDRESS, a condition whose antecedent is false, and aborted the run unit on legal COBOL.
-/// The test is therefore hoisted out of both: the integrality DECISION lives here and is
+/// operand is unchanged) and only the exception-condition NAME differing. One test serves the three INDEX formats
+/// (<see cref="CobolIndex"/>) and the data-pointer format (GR19, <see cref="CobolPtr"/>): a per-format copy with a
+/// MAGNITUDE guard folded into it would make <c>SET P UP BY</c> an integral
+/// 1.0E19 set EC-SIZE-ADDRESS, a condition whose antecedent is false, and abort the run unit on legal COBOL.
+/// The test is therefore shared: the integrality DECISION lives here and is
 /// carrier-neutral, and each format maps the outcome to its own condition next to its own range rule.</para>
 ///
 /// <para><b>It raises nothing.</b> A raise needs the format's exception-condition name, and naming one here
-/// would put the format's rule back inside the shared test — the very shape PB465 is about. Both entry points
+/// would put the format's rule back inside the shared test — the very shape this type exists to avoid. Both entry points
 /// are pure functions of their argument.</para>
 ///
 /// <para><b>Outside SET.</b> §2023:14.9.41.4 GR14 asks the same integrality question of a START statement's WITH LENGTH
@@ -49,7 +49,7 @@ public static class SetAmount
     /// <summary>The first <see cref="double"/> magnitude <see cref="Int128"/> cannot hold: 2^127
     /// (<c>Int128.MaxValue</c> is 2^127 − 1 and the nearest double to it IS 2^127, while
     /// <c>Int128.MinValue</c> is exactly −2^127 and converts). A conversion outside this interval is UNDEFINED
-    /// in C#, so the boundary is tested on the double BEFORE any cast — the shape kb/Work PB459 established.</summary>
+    /// in C#, so the boundary is tested on the double BEFORE any cast — the same rule as the shared test.</summary>
     private static readonly double TwoPow127 = Math.ScaleB(1.0, 127);
 
     /// <summary>Land an amount that arrived as an EXACT scaled fixed-point value: <paramref name="scaled"/> is
@@ -82,7 +82,7 @@ public static class SetAmount
     }
 
     /// <summary>The STANDARD-DECIMAL lane: an amount that arrived as an SDIDI value (<see cref="CobolDec"/>, value =
-    /// Sig × 10^Exp — every arithmetic expression under a standard arithmetic mode, kb/Work PB5619). The integrality test
+    /// Sig × 10^Exp — every arithmetic expression under a standard arithmetic mode). The integrality test
     /// runs on the SDIDI's OWN exponent, so a fraction 1E-20 below an integer is still seen
     /// (§2002:14.8.35.3 GR16: "If arithmetic-expression-3 does not evaluate to an integer, the EC-SIZE-ADDRESS exception");
     /// landing it first at a fixed working scale truncated that fraction away and overflowed the carrier on

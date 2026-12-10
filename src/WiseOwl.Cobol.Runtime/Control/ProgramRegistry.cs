@@ -58,7 +58,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     public bool ControlTransferred { get; set; }
 
     /// <summary>ISO §2023:14.9.4.4 GR3d — a §2023:14.8.2 conformance violation detected while the ACTIVATED element adopts
-    /// its formal parameters (<c>CobolArgAdapt.Unreadable</c>; kb/Work PB615). Adoption runs inside
+    /// its formal parameters (<c>CobolArgAdapt.Unreadable</c>). Adoption runs inside
     /// <c>ICobolProgram.Call</c> but before any of the element's statements, and GR3d makes such a violation "the
     /// program call is not successful" — an activation-attempt failure, GR3h's, not a condition propagated from
     /// the called program. The activation boundary CONSUMES this mark (clears it instead of setting
@@ -108,7 +108,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
 
 /// <summary>
 /// ⛔ THE GENERATED CODE'S ABI OVER THE AMBIENT RUN UNIT'S <see cref="ProgramTable"/> — not a host API
-/// (DESIGN-external-repository §4.3 "ONE host surface", §2023:4.4; kb/Work PB2099). Generated code calls it: the entry wrapper
+/// (DESIGN-external-repository §4.3 "ONE host surface", §2023:4.4). Generated code calls it: the entry wrapper
 /// <c>Reset()</c>/<c>RunModule(...)</c>, a module's <c>__CobolModule.EnsureRegistered()</c> <c>RegisterModule(...)</c>
 /// and its private registrar <c>Register(...)</c>, a CALL or CANCEL statement and a generated host entry
 /// <c>CallProgram</c>/<c>Cancel</c>. It is public because generated code in OTHER assemblies must be able to call it, and
@@ -122,7 +122,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
 public static class ProgramRegistry
 {
     /// <summary>Run-unit start — the emitted driver's first statement: begin a NEW run unit and make it the ambient
-    /// one (<see cref="RunUnit.Begin"/>; kb/Work PB1069). Every piece of run-unit state is fresh because the run
+    /// one (<see cref="RunUnit.Begin"/>). Every piece of run-unit state is fresh because the run
     /// unit is a new object, not because a list of members was cleared.</summary>
     [GeneratedCodeCallable]
     public static void Reset() => RunUnit.Begin();
@@ -176,8 +176,7 @@ public static class ProgramRegistry
     public static ProgramPointer EntryOf(string name, out bool notFound)
         => RunUnit.Current.Programs.EntryOf(name, out notFound);
 
-    /// <summary>A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER evaluated as a CALL ARGUMENT (ISO §2023:14.9.4.3 SR3; kb/Work
-    /// PB239) — <see cref="EntryOf"/>, with §2023:8.4.3.13.4 GR4's miss delivered the way §2023:14.9.4.4 GR3a requires of an
+    /// <summary>A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER evaluated as a CALL ARGUMENT (ISO §2023:14.9.4.3 SR3) — <see cref="EntryOf"/>, with §2023:8.4.3.13.4 GR4's miss delivered the way §2023:14.9.4.4 GR3a requires of an
     /// argument: "identifier-2 … [is] evaluated … at the beginning of the execution of the CALL statement. If an
     /// exception condition exists, no program is called and execution proceeds as specified in General rule 3h."
     /// With EC-PROGRAM-NOT-FOUND checking enabled (<paramref name="checkNotFound"/>, the CALL statement's own
@@ -197,7 +196,7 @@ public static class ProgramRegistry
     }
 
     /// <summary>A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER evaluated as an ordinary OPERAND — a relation-condition
-    /// operand (§2023:8.8.4.2.2 Format 3) or an INVOKE argument (§2023:14.9.23.3 SR9/SR19); kb/Work PB1021. §2023:8.4.3.13.4 GR4:
+    /// operand (§2023:8.8.4.2.2 Format 3) or an INVOKE argument (§2023:14.9.23.3 SR9/SR19). §2023:8.4.3.13.4 GR4:
     /// "If the runtime system cannot locate the program, the EC-PROGRAM-NOT-FOUND exception condition is set to
     /// exist and the value of the address-identifier is the predefined address NULL." EC-PROGRAM-NOT-FOUND is a
     /// FATAL condition (Table 13), so with its checking enabled (<paramref name="checkNotFound"/>, the carrying

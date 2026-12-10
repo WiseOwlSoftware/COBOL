@@ -62,7 +62,7 @@ public interface IDirectiveStateCarrier
 }
 
 /// <summary>
-/// THE compiler-directive state stack (ISO/IEC 1989:2023 §2023:7.3.20 POP, §2023:7.3.22 PUSH; kb/Work PB941) — one
+/// THE compiler-directive state stack (ISO/IEC 1989:2023 §2023:7.3.20 POP, §2023:7.3.22 PUSH) — one
 /// mechanism for every directive whose state the standard lets a PUSH save, never per-directive save code.
 ///
 /// <list type="bullet">
@@ -197,8 +197,8 @@ public sealed class DirectiveEventLog<T>
 /// over the other through <see cref="DirectiveStateStack"/> — never patched. That is what lets a later phase add
 /// the PUSH/POP ops only it can see (<see cref="WithStackOps"/>): §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL
 /// around an exception-checking PERFORM's handlers are placed by the PARSE TREE, after every frontend stage has
-/// run, and they pair with the explicit ops on the same stacks (kb/Work PB1004; the conditional-compilation
-/// driver, which runs before any parse, receives the same ops by re-running — kb/Work PB1066).</para>
+/// run, and they pair with the explicit ops on the same stacks (the conditional-compilation
+/// driver, which runs before any parse, receives the same ops by re-running).</para>
 /// </summary>
 public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
 {
@@ -281,10 +281,10 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
     /// recent event written strictly BEFORE the site (a directive occupies its own line and applies to the text that
     /// follows it — the <c>&gt;&gt;TURN</c> GR5 discipline) and still in effect there (<see cref="InEffectAt"/>, a
     /// POP-revoked event is gone). False when no such event exists — the directive is UNSPECIFIED at the site, and
-    /// each caller applies its own default. The REF-MOD-ZERO-LENGTH and PROPAGATE states are this fold (kb/Work
-    /// PB1119), so neither re-spells the line test or the revocation test. <paramref name="where"/> narrows the fold to
+    /// each caller applies its own default. The REF-MOD-ZERO-LENGTH and PROPAGATE states are this fold,
+    /// so neither re-spells the line test or the revocation test. <paramref name="where"/> narrows the fold to
     /// the events of ONE instance of a multi-instance directive — the compilation-variable table's per-name fold
-    /// (<see cref="CompilationVariableTimeline.DefinitionAt"/>, kb/Work PB1368).</summary>
+    /// (<see cref="CompilationVariableTimeline.DefinitionAt"/>).</summary>
     public bool TryLastInEffectBefore(int siteLine, Func<T, int> lineOf, out T ev, Func<T, bool>? where = null)
     {
         ev = default!;

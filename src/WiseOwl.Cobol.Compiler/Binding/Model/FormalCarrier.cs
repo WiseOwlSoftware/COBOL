@@ -3,8 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE CARRIER OF A CARRIER-RESIDENT FORMAL PARAMETER, AS A FACT (<see cref="DataItem.ResidentCarrier"/>; kb/Work
-/// PB4320, PB4380). ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies the same
+/// ⛔ THE CARRIER OF A CARRIER-RESIDENT FORMAL PARAMETER, AS A FACT (<see cref="DataItem.ResidentCarrier"/>). ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies the same
 /// storage area as the argument", so such a formal has no storage of its own and every access reaches the argument through
 /// a <c>ManagedPointer&lt;T&gt;</c> carrier. Where that carrier lives is the one thing the two arms differ in: a PROGRAM's
 /// carrier is a member of its class, which a GLOBAL bridge and the activation entry also name; a METHOD's is a local of
@@ -20,12 +19,11 @@ public closed record FormalCarrier
     /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/> (kb/Work PB6869).</summary>
     public abstract RootSegment Root(OmittedFormalGuard? guard, DataItem item);
 
-    /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER: Uid-keyed, never positional (kb/Work
-    /// PB1009), for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
+    /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER: Uid-keyed, never positional, for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
     /// (<c>OoFormal.AreaPointerClrName</c>) alike.</summary>
     public static string AreaPointerName(DataItem item) => $"__lnk{item.Uid}";
 
-    /// <summary>⛔ THE ONE AREA-FORMAL RULE (ISO §2023:14.2.3 GR8; kb/Work PB2087, PB3213): a formal that is not carrier-resident
+    /// <summary>⛔ THE ONE AREA-FORMAL RULE (ISO §2023:14.2.3 GR8): a formal that is not carrier-resident
     /// is an AREA formal when its class was claimed onto a cell whose implicit data-address pointer IS
     /// <see cref="AreaPointerName"/> (<c>PtrBindBasedAndAddressablesPass</c>), so the binder and the emitter cannot disagree
     /// about which formals are areas, in either arm.</summary>
