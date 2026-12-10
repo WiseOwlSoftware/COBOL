@@ -47,8 +47,8 @@ internal static class RepositoryPrototypeBinder
             // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is the
             // reference's target.
             if (table.Prototypes.NamesContainingDefinition(word, function: false)) continue;
-            // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition
-            //, supplies the details; c) the external repository entry that publishes the externalized name. None
+            // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition,
+            // supplies the details; c) the external repository entry that publishes the externalized name. None
             // is REPO-1 (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760.
             using var _ = data.Edition.At(spec.At);
             if (repository.ResolveProgram(spec.ExternalizedName, position) is { } details)

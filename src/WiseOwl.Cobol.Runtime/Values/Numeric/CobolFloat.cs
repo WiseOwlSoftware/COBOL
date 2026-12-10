@@ -429,8 +429,8 @@ public static class CobolFloat
     /// SIZE ERROR phrase or EC-SIZE checking takes. <paramref name="what"/> names the operation for the message.
     /// Shared by the float-family returned values (FUNCTION EXP, the list bodies) and the checked native
     /// operations below, so an intrinsic and an operator cannot answer the same range question differently.
-    /// <para><paramref name="taken"/> is the set of conditions whose checking is enabled where the operation runs
-    ///: a range condition NOT in it is the not-enabled disposition (§2023:14.6.13.1.1 NOTE 3; DOC-A.1-70),
+    /// <para><paramref name="taken"/> is the set of conditions whose checking is enabled where the operation runs:
+    /// a range condition NOT in it is the not-enabled disposition (§2023:14.6.13.1.1 NOTE 3; DOC-A.1-70),
     /// the unchecked kernel's value — the IEEE result — and execution continues. The float-family returned values pass
     /// <see cref="SizeChecks.Range"/>: their range error is raised wherever checking stands, as it always was.</para></summary>
     public static double InBinary64Range(double r, bool nonzero, string what, SizeChecks taken)

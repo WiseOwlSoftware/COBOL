@@ -48,9 +48,9 @@ from spec_headings import GENERAL_FORMAT_NAMED, GENERAL_FORMAT_TITLE, INTRODUCES
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import verify_publishable  # noqa: E402  (THE flag of a documented correction, kb/Work PB4972)
-import cite  # noqa: E402  (THE reconstruction of a printed page the scan lacks, kb/Work PB4952)
+import cite  # noqa: E402  (THE reconstruction of a printed page the scan lacks)
 
 PAGE_ANCHOR = re.compile(r'^<a id="page-(\d+)"></a>\s*$')
 #: A clause heading, read through its bold and a level-2 box's sides (spec_pdf.BOX_SIDE).
@@ -88,7 +88,8 @@ FURNITURE_LINES: dict[int, str] = {
     # The 1985 scan's folios (`V-10`, `XIII-4`, `A-2`: a part numeral or an appendix letter and the page) and its
     # running heads: a module's name over its pages (`Nucleus - DIVIDE`, `Sequential I-O - OPEN`), and the composite
     # skeleton's division heads, verb-format heads and page titles (PDF pages 197-226: `Data Division - File
-    # Description Entry`, `Verb Formats (WRITE)`, `GENERAL FORMAT FOR DATA DIVISION`). Shapes only (PB4812 rule 2).
+    # Description Entry`, `Verb Formats (WRITE)`, `GENERAL FORMAT FOR DATA DIVISION`). Shapes only (figure-style rule
+    # 2).
     1985: r"""[A-Z]{1,5}-\d{1,3}
         |(?:Nucleus|Sequential\ I-O|Relative\ I-O|Indexed\ I-O|Inter-Program\ Communication|Sort-Merge
            |Source\ Text\ Manipulation|Report\ Writer|Communication|Debug|Segmentation|Intrinsic\ Function|Concepts
@@ -420,8 +421,8 @@ CLAUSE_LINE = re.compile(rf"^\s*#*\s*[*{spec_pdf.BOX_SIDE}]*((?:\d+|[A-Z])(?:\.\
 
 
 def drawn_figures(lines: list[str], furniture: re.Pattern) -> list[Drawn]:
-    """Every `<pre>` block of a transcription assembled page by page (`## Page N`, kb/Work PB4816), in order;
-    `furniture` is the edition's `page_furniture`. A block inside a reconstruction (cite.RECONSTRUCTED, kb/Work PB4952)
+    """Every `<pre>` block of a transcription assembled page by page (`## Page N`), in order;
+    `furniture` is the edition's `page_furniture`. A block inside a reconstruction (cite.RECONSTRUCTED)
     is none: its printed page is missing from the scan, so there is no drawing to regenerate it from."""
     inside = cite.reconstructed(lines)
     out, page, clause, label, heading, lead, start = [], None, None, None, "", "", None
@@ -452,7 +453,7 @@ def drawn_figures(lines: list[str], furniture: re.Pattern) -> list[Drawn]:
 
 
 def unprinted_here(lines: list[str], blocks: list[Drawn]) -> set[int]:
-    """The `start` lines of the blocks that stand inside a SOURCE span (cite.sourced, kb/Work PB6100): the printed page
+    """The `start` lines of the blocks that stand inside a SOURCE span (cite.sourced): the printed page
     is transcribed from another scan, and the PDF page its `## Page N` heading names holds a different folio, so the
     scan tool can never locate the block's ink in OUR PDF. They stay drawn figures (a catalog reads them), and the
     raster scan alone leaves them out."""
@@ -635,7 +636,7 @@ def figure_ordinals(drawn: list[Drawn]) -> list[int]:
 
 
 def moved_under_verdict(d: Drawn, figure: int, verdict: Verdict) -> str | None:
-    """Why `verdict` no longer names the block `d` (figure `figure` of its page), or None when it does: the ONE identity
+    """Why `verdict` does not name the block `d` (figure `figure` of its page), or None when it does: the ONE identity
     check, run by `decide` with the PDF and by `--identity` without it."""
     if tuple(d.rows) in (verdict.drawn,) + ((verdict.lines,) if verdict.lines else ()):
         return None
@@ -646,7 +647,7 @@ def moved_under_verdict(d: Drawn, figure: int, verdict: Verdict) -> str | None:
 
 
 def identity_check(edition: int, lines: list[str]) -> int:
-    """`--identity` (a scanned edition; kb/Work PB5052): every verdict names the block of the transcription its page and
+    """`--identity` (a scanned edition): every verdict names the block of the transcription its page and
     ordinal say, and no verdict names a missing figure. It reads the Markdown and the verdict files only, never the PDF,
     so the gate runs it where the licensed scan is absent: `--check` (which measures the page) is the nightly's."""
     every = drawn_figures(lines, page_furniture(edition))
@@ -671,7 +672,7 @@ def decide(d: Drawn, figure: int, body: list[str] | None, bad: list, diff: dict 
     - (the decided figure, "verdict"): a refuter's verdict decides it, or (None, NOT_A_FORMAT) the refuter found it no
       general format, and it stays as drawn;
     - (the regeneration, "agree"): a general format whose every word was read and whose two drawings carry the same
-      words and the same four things (and boxes), so writing it changes the notation only (PB4812 rule 1: a general
+      words and the same four things (and boxes), so writing it changes the notation only (a general
       format is drawn from the measured page);
     - (None, "unclassified"): a block that is not where a general format is printed (`Drawn.general_format`). Two
       drawings of a COBOL example can agree on every word while the regeneration loses the example's indentation, so
@@ -712,7 +713,7 @@ def raster_sweep(edition: int, doc, lines: list[str], R, pages: tuple | None, cl
         if want is None:
             if why != NOT_A_FORMAT:
                 # WHY it waits, so a `--check` that fails on it names the block and the disagreement (a count alone
-                # sent the 2002/2014 integration, kb/Work PB5332, to a ten-minute bisection to find one figure).
+                # leaves the reader bisecting the integration to find one figure).
                 reason = ("not where a format is printed" if why == "unclassified" else
                           "not located on the page" if body is None else
                           f"unread words {bad[:3]}" if bad else
@@ -788,12 +789,12 @@ def self_test() -> int:
           "</pre>", "## GENERAL FORMAT FOR COBOL VERBS", "<pre>", "<u>ACCEPT</u> x", "</pre>"]
     furniture = page_furniture(1985)
     got = drawn_figures(md, furniture)
-    # kb/Work PB4952: a format inside a reconstruction has no printed drawing, so it is no drawn block.
+    # A format inside a reconstruction has no printed drawing, so it is no drawn block.
     reconstructed_md = md + ["> ⚠ **RECONSTRUCTED — not printed in our copy (folio XIII-55).** Planted.", "",
                              "### 3.20.2 General Format", "", "<pre>", "<u>TYPE</u> IS DETAIL", "</pre>", "",
                              "> ⚠ **END RECONSTRUCTED (folio XIII-55).** Planted."]
     check("a <pre> block inside a reconstruction is no drawn block", drawn_figures(reconstructed_md, furniture) == got)
-    # kb/Work PB6100: a format on a page transcribed from another scan (a SOURCE span) stays a drawn block, but the
+    # A format on a page transcribed from another scan (a SOURCE span) stays a drawn block, but the
     # raster scan leaves it out; the block after the span's last folio is still scanned.
     sourced_md = md + ["## Page 308", "> ⚠ **SOURCE — folio XIII-55, not in our copy.** Planted.", "",
                        "### 3.20.2 General Format", "", "<pre>", "<u>TYPE</u> IS DETAIL", "</pre>", "", "XIII-55", "",
@@ -809,7 +810,7 @@ def self_test() -> int:
             Drawn(307, 35, 37, ["identifier IS ZERO"], "4.1 TABLE DEFINITION", None, True),
             Drawn(307, 39, 41, ["<u>ACCEPT</u> x"], "4.1 TABLE DEFINITION", None, True)]
     check("drawn_figures, each block's general-format context", got == want, str(got))
-    # Review lead R1-2: the composite skeleton's furniture, set in `<pre>` under a GENERAL FORMAT
+    # The composite skeleton's furniture, set in `<pre>` under a GENERAL FORMAT
     # heading (PDF pages 202, 211, 218, 225 and 313), is no general format; a block with a format line in it still is.
     skeleton = ["## Page 202", "## GENERAL FORMAT FOR FILE DESCRIPTION ENTRY", "<pre>", "Data Division - File Description Entry",
                 "</pre>", "<pre>", "<u>GENERAL FORMAT FOR FILE DESCRIPTION ENTRY</u>", "</pre>", "<pre>", "<u>FD</u> file-name",
@@ -856,7 +857,7 @@ def self_test() -> int:
           decide(before[1], 1, house, [], none, fd) == (["<u>FD</u> <u>file-name</u>"], "verdict"))
     check("the identity check names a shifted block and passes the verdict's own", moved_under_verdict(after[1], 1, fd) is not None
           and moved_under_verdict(before[1], 1, fd) is None)
-    # kb/Work PB5052: `--identity` reads no PDF, so the gate holds every verdict to the transcription.
+    # `--identity` reads no PDF, so the gate holds every verdict to the transcription.
     drawn_page = ["## Page 200", "<pre>", "Data Division", "<u>GENERAL FORMAT FOR DATA DIVISION</u>", "</pre>"]
     drawn_rows = tuple(drawn_figures(drawn_page, furniture)[0].rows)
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
@@ -1087,8 +1088,8 @@ def main() -> int:
         if len(problems) > args.limit:
             print(f"  … and {len(problems) - args.limit} more")
 
-    # NAME EVERY DRIFTED FIGURE, with the change `--apply` would make. A count alone sent the reader of a red
-    # check hunting for which figure moved and how (kb/Work PB3530: the one drifted figure was found by hand),
+    # NAME EVERY DRIFTED FIGURE, with the change `--apply` would make. A count alone leaves the reader of a red
+    # check hunting for which figure moved and how,
     # and the diff is the evidence a reviewer needs to tell a renderer regression from a stale transcription.
     if (args.report or args.check) and edits:
         print(f"\ndrifted from the generated form ({len(edits)}):")

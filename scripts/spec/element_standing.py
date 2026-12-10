@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE STANDING of each catalog rule: `status` (DESIGN-spec-conformance-review.md §10.2, kb/Work PB4993).
+"""THE STANDING of each catalog rule: `status` (DESIGN-spec-conformance-review.md §10.2).
 
     python scripts/spec/element_standing.py --self-test
 
@@ -18,8 +18,8 @@ naming its `standing` and its locator, one entry per list item: its number `n`, 
 the rules (each a whole word or phrase, matched as the text spells it), the `sections` of the transcription that
 specify it, and, where one section needs a term that would name something else in the entry's other sections, that
 section's own extra terms (`section-terms`). The item's NAME is the list's own text and is never copied (`listed`). The
-marking is decided PER SECTION, never by the kind of element (the owner's decision in kb/Work PB4993, after review
-w20261927a R1-1), because several whole elements own no section of their own:
+marking is decided PER SECTION, never by the kind of element (the owner's decision),
+because several whole elements own no section of their own:
 
 - an OWN section, one whose heading names one of the entry's terms (THE ALTER STATEMENT, SECTION XV: DEBUG MODULE,
   FLAG-02 directive, VALIDATE statement), marks every rule of the section, its general formats included;
@@ -32,7 +32,7 @@ w20261927a R1-1), because several whole elements own no section of their own:
   even where it carries the element's syntax, since what a later edition does to the format is the format's own
   change record (CHANGED).
 
-OWN or SHARED is DERIVED from the heading, never held in the data, so the two cannot disagree (review R2-1).
+OWN or SHARED is DERIVED from the heading, never held in the data, so the two cannot disagree.
 
 THE DRIFT CHECKS (`findings`) hold the data to the text, per list: the entries are exactly the list's items; every
 section is a locator of the text; a format the data names (`section-formats`) is a numbered format of its section's

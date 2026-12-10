@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """differential_fuzz.py — a local model writes COBOL programs; WiseOwl and GnuCOBOL both compile and run each one; only
-the disagreements survive to a triage report (kb/Work PB3463; the experiment record is
-docs/rearchitecture/evidence/fleet-optimization/2026-10-20-differential-fuzz.md).
+the disagreements survive to a triage report (the experiment records are the differential-fuzz
+files under docs/rearchitecture/evidence/fleet-optimization/).
 
     python scripts/differential_fuzz.py --model qwen3-coder:30b --count 40 [--jobs 3] [--clauses 14.9,15] [--out DIR]
     python scripts/differential_fuzz.py --model qwen3-coder:30b --hours 8 --jobs 4           # an overnight run
@@ -9,25 +9,24 @@ docs/rearchitecture/evidence/fleet-optimization/2026-10-20-differential-fuzz.md)
     python scripts/differential_fuzz.py --report DIR                                         # re-render DIR/report.md
     python scripts/differential_fuzz.py --self-test
 
-THE RUN CADENCE (the owner's standing rule, 2026-10-22 ~12:15 PDT: "We fix all compiler bugs diagnosed by each fuzz test
-and get the fixes into main before the next fuzz"). One run, then its triage (every survivor read against the standard;
+THE RUN CADENCE (every compiler bug a fuzz test diagnoses is fixed and in main before the next fuzz). One run, then its triage (every survivor read against the standard;
 each confirmed compiler defect a `kb/Work/` note tagged `fuzz`), then every one of those defects fixed and landed on main,
 then the judge (`--cobol`) rebuilt from that main, and only then the next run. The harness holds the third step: a run
 (`--model`) REFUSES to start while any `kb/Work/` note tagged `fuzz` that is not `process_only` is still open (any status
 the register does not call terminal, `work.TERMINAL_STATUSES`), and names those notes; `--force-open-notes` starts it
 anyway and names them. A bake-off, `--report` and `--self-test` are not runs and are never refused.
 
-THE MORNING'S TRIAGE is ONE tool in the tree, scripts/fuzz_triage.py (kb/Work PB3972; docs/rearchitecture/DESIGN-differential-fuzz.md):
+THE MORNING'S TRIAGE is ONE tool in the tree, scripts/fuzz_triage.py (docs/rearchitecture/DESIGN-differential-fuzz.md):
 it takes this run directory and the judge as arguments, slices the survivors, renders the adjudicators' briefs, and files an
 upheld GnuCOBOL-side verdict as an `upstream` note. The Workflow that runs the agents is
 .claude/workflows/fuzz-triage.js.
 
-WHAT THE MODEL IS FOR, AND WHAT IT IS NOT. The owner's rule (2026-10-03, kept by every local-model experiment since): the
+WHAT THE MODEL IS FOR, AND WHAT IT IS NOT. The rule of every local-model experiment: the
 ISO spec decides (CLAUDE.md rule 1); a local model produces LEADS, and nothing it writes enters `kb/Work/`, a golden or the
 conformance suite without a Claude or human check against the standard. Here the model needs no judgment at all: it only
 has to write plausible standard COBOL. Two compilers judge the program, and GnuCOBOL 3.2 is a NET, never authority — an
-OUTPUT_DIFFERS row says the compilers disagree, not which one is right. The 2026-10-09 one-shot sank on a
-test program that used four constructs the standard does not have; here such a program is one BOTH compilers refuse
+OUTPUT_DIFFERS row says the compilers disagree, not which one is right. A one-shot model-written test
+program can use constructs the standard does not have; here such a program is one BOTH compilers refuse
 (BOTH_REJECT), counted against the model and dropped. A program only GnuCOBOL refuses is KEPT (THEY_REJECT): WiseOwl is the
 compiler built to the standard, so its acceptance is a reading GnuCOBOL's refusal cannot override. The
 model's commonest invention is an intrinsic function the standard does not have (TRANSLATE, NATIONAL, SUBSTRING), so the
@@ -46,15 +45,15 @@ both compilers before it was written here. A correction quotes the refused sourc
 refusal round's first diagnostics are recorded on the row (`repair_rounds`), and a round whose first diagnostics repeat
 the previous round's ends the corrections (`stopped_early`): the same error twice is a program the model cannot fix.
 A clause of an optional module the conformance claim declines (docs/CONFORMANCE.md §5: the screen section, VALIDATE;
-the FORMAT and SELECT WHEN clauses were seeds' exceptions until kb/Work PB5578 claimed their module) is not a seed (`declined_seed_titles`): WiseOwl refuses it by name, so its
-programs could only be refused or explained. MEASURED (2026-10-22, the PB3523 bake-offs, 40 programs an arm): the prompt
+the FORMAT and SELECT WHEN clauses are seeds only while their module is claimed) is not a seed (`declined_seed_titles`): WiseOwl refuses it by name, so its
+programs could only be refused or explained. MEASURED (bake-offs of 40 programs an arm): the prompt
 did not move first-attempt validity beyond the run-to-run noise (on one seed walk, 10 of 40 for the old prompt and 10, 9
 and 8 for the new); the early stop
 saved 12 % of the generations; the declined seeds were 10 % of the second night's programs and 14 % of its BOTH_REJECT.
 What remains is the model writing constructs it does not know (the report writer, OO, SORT and MERGE files, SET's rarer
 formats), which a prompt has not been shown to fix.
 
-A DEGENERATE REPLY IS CUT, NOT PAID FOR (kb/Work PB3537; the mechanism, its measured threshold and its witness are in
+A DEGENERATE REPLY IS CUT, NOT PAID FOR (the mechanism, its measured threshold and its witness are in
 scripts/fuzz_ollama.py). The reply is streamed, and one that falls into an enumeration loop (a hundred and fifty lines that differ
 only by a counter: data items WS-ARG1 … WS-ARG309) is closed and recorded as a degenerate reply, never run to the 6,000-token cap.
 It yields no program (what precedes the cut is the front of one the model did not finish), the model is asked for a shorter
@@ -63,7 +62,7 @@ of the report and a column of the bake-off table count them per model, with Olla
 count names the shape. `--model-option MODEL:repeat_penalty=1.1` (and `repeat_last_n`) sets Ollama's repetition options for one
 model.
 
-A PAUSE LOSES NO PROGRAM (kb/Work PB3561; scripts/fuzz_ollama.py has the protocol, scripts/fuzz_night.ps1 the wrapper). The run
+A PAUSE LOSES NO PROGRAM (scripts/fuzz_ollama.py has the protocol, scripts/fuzz_night.ps1 the wrapper). The run
 prints its PAUSE file, `<run dir>/PAUSE` (create it, empty, to pause the run by hand; it holds until you remove it, while the
 wrapper's `lease:` PAUSE expires after five minutes unrewritten). While it exists no generation starts; a generation that fails
 while it exists is asked again after it is gone, as often as pauses end it; a runner failure outside a pause is asked again once;
@@ -97,10 +96,10 @@ THE VERDICT CLASSES, per program (one JSON line each in `results.jsonl`, appende
   OUTPUT_LATITUDE  both ran, the outputs differ ONLY in the display form of numeric items — GnuCOBOL's leading separate sign
                    and inserted decimal point against WiseOwl's digit image with an over-punched sign — and the program
                    declares no picture that prints a point and no SIGN SEPARATE item (display_fold_allowed: the text alone
-                   cannot tell the latitude from a dropped point). ONLY A ROW RECORDED BEFORE kb/Work PB3505 can be one: until
-                   then WiseOwl's DISPLAY of a numeric item was the digit image (the settled PB803 sign convention, and the
-                   point PB3467 asked about); PB3467's answer made GnuCOBOL's form WiseOwl's default (`--numeric-display
-                   decimal`), so in a run made now the same difference is a defect and stays OUTPUT_DIFFERS. A row records the
+                   cannot tell the latitude from a dropped point). ONLY A ROW RECORDED WITH THE DIGIT-IMAGE FORM can be one:
+                   that form is WiseOwl's DISPLAY of a numeric item under the settled PB803 sign convention and the PB3467
+                   point decision, which made GnuCOBOL's form WiseOwl's default (`--numeric-display decimal`), so in a
+                   run made with the default the same difference is a defect and stays OUTPUT_DIFFERS. A row records the
                    form its WiseOwl compile used (`numeric_display`); a row recorded without it is a digit-image row.
                    501 of the first night's 1,141 output rows. Recorded under its own heading, never a survivor.
   WE_CRASH         WiseOwl's compiler crashed (the adapter's crash exit codes), or an unhandled exception at run time.
@@ -150,16 +149,16 @@ import toolchain  # noqa: E402  (THE target framework: kb/Work PB5971)
 import config as suite_config  # noqa: E402
 import run as suite_run  # noqa: E402
 from spec_headings import GENERAL_FORMAT_NOUN  # noqa: E402  — THE one spelling of the heading
-import api_key  # noqa: E402  (THE reader of an API key file and its accounts, kb/Work PB4916)
-import conformance_source  # noqa: E402  (the ONE reader of the conformance claim, kb/Work PB5395)
-import fuzz_claude  # noqa: E402  (the Claude program writer, kb/Work PB4504)
+import api_key  # noqa: E402  (THE reader of an API key file and its accounts)
+import conformance_source  # noqa: E402  (the ONE reader of the conformance claim)
+import fuzz_claude  # noqa: E402  (the Claude program writer)
 from fuzz_ollama import (ABORTED, DEGENERATE, DEGENERATE_FORMS, DEGENERATE_LINES, DEGENERATE_REASONS, MODEL_ERRORS,  # noqa: E402
                          NUM_CTX, NUM_PREDICT, OllamaError, PauseGate, lossless, ollama_chat, parse_model_options,
                          read_pauses, unload)  # — the model's side: the streaming chat, the degenerate-reply watch, the PAUSE file
 from fuzz_undefined import CITATIONS as UNDEFINED_CITATIONS, undefined_results  # noqa: E402  — the programs whose result is undefined
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec, on sys.path above: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec, on sys.path above: the one edition table)
 SPEC = spec_pdf.markdown(2023)
 EDITION = "2014"            # the latest edition GnuCOBOL 3.2 has a dialect for; pinned on both compilers
 SOURCE_FORMAT = "free"
@@ -174,10 +173,10 @@ CODE_FENCE = re.compile(r"```[^\n]*\n(.*?)(?:```|\Z)", re.DOTALL)   # a truncate
 #: heading's spelling is THE one in spec_headings.py, composed, never re-typed.
 STRUCTURAL = re.compile(r"^(General|" + GENERAL_FORMAT_NOUN + r"|Syntax rules?|General rules?|Format \d+.*|Arguments?(?: rules?)?"
                         r"|Returned values?(?: rules?)?)\s*$", re.IGNORECASE)
-#: The spellings are the spec's own, counted over its headings under 15 and 14.9 (2026-10-20): "Argument rules" 45,
+#: The spellings are the spec's own, counted over its headings under 15 and 14.9: "Argument rules" 45,
 #: "Returned value rules" 49, "Returned value rule" 43, "Argument rule" 37, "Arguments rules" 2, "Returned values rules" 1,
-#: "Returned Value rule" 1, "Syntax rule" 2. The first version folded "Arguments" and "Returned value(s)" only, so
-#: "15.66.3 Argument rules" became a seed of its own with no function name in it, and every model guessed the function.
+#: "Returned Value rule" 1, "Syntax rule" 2. Folding "Arguments" and "Returned value(s)" only would make
+#: "15.66.3 Argument rules" a seed of its own with no function name in it, and every model guessed the function.
 #: WiseOwl's diagnostic codes: COBOL and CBL (the front end), CIL (a back end refusing a program it does not compile yet, kb/Work PB6834)
 DIAG_CODE = re.compile(r"\b((?:COBOL|CBL|CIL)\d{4})\b")
 
@@ -199,8 +198,8 @@ def added_in_2023(text: str) -> tuple[set[str], set[str]]:
     [intrinsic] function has been added" (TRIM "has been enhanced" and EXCEPTION-FILE, whose optional ARGUMENT "has been
     added", existed in 2014 and stay), and every sentence "The X statement has been added" in any item (DELETE FILE's own
     item describes it; item 35 on the I-O statuses says it was added). The seeds are the 2023 text while both compilers run
-    `EDITION` 2014, so these names leave the prompt's function list and the seed list (review R1-6: the prompt told the model
-    CONCAT was a function and WiseOwl refused it under --std 2014, COBOL1502). Read from the spec, never typed:
+    `EDITION` 2014, so these names leave the prompt's function list and the seed list (a prompt that lists CONCAT as a function
+    has WiseOwl refuse it under --std 2014, COBOL1502). Read from the spec, never typed:
     VERSION_CHANGE_REFERENCE.md rows 19 and 58 to 73 are the same seven functions and DELETE FILE."""
     functions: set[str] = set()
     statements: set[str] = set()
@@ -222,8 +221,8 @@ def added_in_2023(text: str) -> tuple[set[str], set[str]]:
     return functions, statements
 
 #: The intrinsic functions whose value depends on the clock, the compilation, the locale or a random sequence: two compilers
-#: cannot agree on their output, so the prompt forbids them AND their clauses are not seeds (the second bake-off of
-#: 2026-10-20 spent 3 to 4 programs in 20 on WHEN-COMPILED and LOCALE-TIME, every one an OUTPUT_DIFFERS that means nothing).
+#: cannot agree on their output, so the prompt forbids them AND their clauses are not seeds (a seed on WHEN-COMPILED or
+#: LOCALE-TIME yields an OUTPUT_DIFFERS that means nothing).
 #: One definition; the self-test holds every name to the spec's function list.
 NONDETERMINISTIC_FUNCTIONS = ("CURRENT-DATE", "FORMATTED-CURRENT-DATE", "WHEN-COMPILED", "RANDOM", "SECONDS-PAST-MIDNIGHT",
                               "LOCALE-COMPARE", "LOCALE-DATE", "LOCALE-TIME", "LOCALE-TIME-FROM-SECONDS")
@@ -232,8 +231,8 @@ NONDETERMINISTIC_FUNCTIONS = ("CURRENT-DATE", "FORMATTED-CURRENT-DATE", "WHEN-CO
 def spec_functions(text: str) -> list[str]:
     """The intrinsic functions of the EDITION the compilers run: one per `15.n NAME function` clause heading of the
     transcription (the same headings 15.6 "Summary of functions" lists), less the ones Annex E.3.3 says 2023 added
-    (`added_in_2023`). Read from the spec, never typed here: the 2026-10-20 bake-off's models invented FUNCTION TRANSLATE,
-    NATIONAL, SUBSTRING and YEAR, and both compilers refused each of them (WiseOwl citing 15.6)."""
+    (`added_in_2023`). Read from the spec, never typed here: a model invents FUNCTION TRANSLATE,
+    NATIONAL, SUBSTRING and YEAR, and both compilers refuse each of them (WiseOwl citing 15.6)."""
     added, _statements = added_in_2023(text)
     return [m.group(1) for line in text.splitlines() if (m := FUNCTION_HEADING.match(line)) and m.group(1) not in added]
 
@@ -245,7 +244,7 @@ RESERVED_ITEM = re.compile(r"^- ([A-Z][A-Z0-9-]*)\s*$")
 def reserved_words(text: str) -> set[str]:
     """The reserved words of §2023:8.9 ("The following is the list of reserved words:", one `- WORD` item per line), which
     §2023:8.3.2.4.1 says "shall not be used as system-names or user-defined words". The prompt names only the ones the
-    2026-10-21 run misused (`MISUSED_RESERVED_WORDS`); this list is what the self-test holds those names to."""
+    models misuse most (`MISUSED_RESERVED_WORDS`); this list is what the self-test holds those names to."""
     words: set[str] = set()
     inside = False
     for line in text.splitlines():
@@ -269,8 +268,8 @@ FOREWORD_FUNCTIONS = "The following intrinsic functions were added or enhanced:"
 def edition_changes(text: str) -> list[str]:
     """The 2023 edition's general enhancements as the Foreword names them ("Line Sequential file organization", "Infinite
     loop for the PERFORM statement using the UNTIL EXIT phrase", "An Enhanced INSPECT statement to inspect backwards" …):
-    under `EDITION` 2014 each is an error to both compilers, and kb/Work PB3523 names LINE SEQUENTIAL among the 2023
-    syntax the model wrote. Read from the spec, never typed: the items between FOREWORD_CHANGES and FOREWORD_FUNCTIONS,
+    under `EDITION` 2014 each is an error to both compilers, and LINE SEQUENTIAL is among the 2023
+    syntax a model writes. Read from the spec, never typed: the items between FOREWORD_CHANGES and FOREWORD_FUNCTIONS,
     less the sub-list's own heading item."""
     items: list[str] = []
     inside = False
@@ -306,15 +305,14 @@ def declined_seed_titles(spec_text: str, conformance: conformance_source.Conform
     """The seed titles that are a WHOLE clause or statement of a declined optional module: the Annex A.4
     items of each module `declined_modules` names. WiseOwl refuses such a construct by name (the screen section's
     COBOL1560, VALIDATE's, COMMIT's …), so a program seeded there ends BOTH_REJECT or as a WE_REJECT the conformance
-    claim already explains, never a lead. In the second night's run (fuzz-20261021-211424) these seeds wrote 450 of the
-    4,931 programs, 330 of its 2,326 BOTH_REJECT rows and 35 such WE_REJECT rows, at 1,613 of its 14,479 generations; the
-    first fourteen seeds of the 2026-10-22 bake-off held four of them (BLINK, BLANK, UNDERLINE, REQUIRED). Matched by TITLE,
+    claim already explains, never a lead. Such seeds (BLINK, BLANK, UNDERLINE, REQUIRED among them) write a tenth of the
+    programs and a seventh of the BOTH_REJECT rows. Matched by TITLE,
     because the transcription's numbers in these lists are not all right (A.4.14 item 9 prints "VALIDATE statement
     (13.18.64)", the VARYING clause's number). A module that becomes claimed returns its seeds with no change here.
 
     A title that a module the claim does NOT decline also lists stays a seed, whole or as one of its formats: A.4.14
     VALIDATE (declined) and A.4.11 Report Writer (claimed in part, its RW nucleus with PRESENT WHEN and VARYING) both list
-    the PRESENT WHEN clause (13.18.41) and the VARYING clause (13.18.64), and WiseOwl implements both (review R1-1)."""
+    the PRESENT WHEN clause (13.18.41) and the VARYING clause (13.18.64), and WiseOwl implements both."""
     declined = declined_modules(conformance)
     refused: set[str] = set()
     kept: set[str] = set()
@@ -361,12 +359,12 @@ def added_reserved_words(text: str) -> list[str]:
 
 
 #: Not a seed (built per spec text in `clauses`): a clause of one of the forbidden functions (its programs cannot agree
-#: between two compilers), a function or statement 2023 added (the compilers run 2014: review R1-6), and 15.6 "Summary of
-#: functions", a table (it was a seed of the second bake-off of 2026-10-20).
+#: between two compilers), a function or statement 2023 added (the compilers run 2014), and 15.6 "Summary of
+#: functions", a table.
 
-#: The seed FAMILIES (kb/Work PB3523 item 1): a clause's family is the first entry whose prefix it is under, and a clause
-#: under none is a statement's. Each family has its own worked example in the system prompt, because the night of
-#: 2026-10-21 failed by family: data description clauses (§2023:13.18: 61 % refused by both compilers), statements (§2023:14.9: 58 %)
+#: The seed FAMILIES: a clause's family is the first entry whose prefix it is under, and a clause
+#: under none is a statement's. Each family has its own worked example in the system prompt, because failures fall
+#: by family: data description clauses (§2023:13.18: 61 % refused by both compilers), statements (§2023:14.9: 58 %)
 #: and references and expressions (§2023:8.4: 53 %), each with a shape one statement example did not show.
 FAMILIES: tuple[tuple[str, str], ...] = (("15", "function"), ("14", "statement"), ("13", "data"), ("8.5", "data"),
                                          ("8.8", "expression"), ("8.4", "expression"))
@@ -383,7 +381,7 @@ def family_of(number: str) -> str:
 #: condition-names and SET TO TRUE, REDEFINES, USAGE PACKED-DECIMAL and BINARY, SIGN SEPARATE, JUSTIFIED, BLANK WHEN ZERO
 #: and a table inside a group (data); intrinsic functions as operands of COMPUTE and DISPLAY (function); qualification,
 #: reference modification, abbreviated combined relations, class, sign and condition-name conditions, EVALUATE ALSO
-#: (expression). Each was compiled and run by both compilers with identical output (AGREE) on 2026-10-22, with WiseOwl
+#: (expression). Each was compiled and run by both compilers with identical output (AGREE), with WiseOwl
 #: built from this tree and GnuCOBOL 3.2 under `-std=cobol2014`, before it was written here. Free format, no
 #: indentation, PROGRAM-ID FUZZ, as the rules require; the self-test holds every one to those rules.
 EXAMPLES: dict[str, str] = {
@@ -563,7 +561,7 @@ STOP RUN.
 """,
 }
 
-#: The reserved words the 2026-10-21 run misused, commonest first: the ones it wrote as data names, functions or
+#: The reserved words the model misuses, commonest first: the ones it writes as data names, functions or
 #: mnemonic-names (WiseOwl's COBOL0901 "is a reserved word in COBOL-2014", 294 programs both compilers refused: SCREEN 74,
 #: NULL 41, ADDRESS 34, DESTINATION 22, OBJECT 21, CONDITION 18, BOOLEAN 13, VALIDATE-STATUS 13, DEFAULT 10, then LENGTH,
 #: RETURNING and COLUMN), then the ones its first refusal most often stopped at as an unexpected word (COBOL0001 at CLASS 23,
@@ -573,7 +571,7 @@ STOP RUN.
 MISUSED_RESERVED_WORDS = ("SCREEN", "NULL", "ADDRESS", "DESTINATION", "OBJECT", "CONDITION", "BOOLEAN", "VALIDATE-STATUS",
                           "DEFAULT", "LENGTH", "RETURNING", "COLUMN", "TYPE", "CLASS", "STATUS", "FUNCTION")
 
-#: The standing rules (kb/Work PB3523 item 1), each written against what the second night's refusals show the model lacked:
+#: The standing rules, each written against what the refusals show the model lacks:
 #: the division skeleton (GnuCOBOL "PROCEDURE DIVISION header missing" 83, WiseOwl "unexpected 'SPECIAL-NAMES'" 35 and
 #: "unexpected 'WORKING-STORAGE'" 34), the general format as the whole of a statement's or clause's syntax (COBOL0307, an
 #: invented phrase, 315; COBOL1941, an invented data-description clause, 133), the naming rule and the misused reserved
@@ -648,7 +646,7 @@ def clauses(text: str, prefixes: tuple[str, ...]) -> list[tuple[str, str, str]]:
     one statement, function or clause with its formats and rules together. A bare heading with no body is not a seed. A seed
     nested under a clause of its own (13.18.40.5 "Editing rules" under the PICTURE clause, 15.3.1.6 "Week date formats") is
     titled with its ancestors below the second level ("PICTURE clause > Editing rules"), so the model is told whose rules
-    they are: the 2026-10-20 bake-off's models guessed the function behind a bare "Argument rules" seed."""
+    they are: a model guesses the function behind a bare "Argument rules" seed."""
     out: list[list[Any]] = []        # [number, title, [body lines]]
     cur: list[Any] | None = None
     titles: dict[str, str] = {}      # every heading's number -> title, for the ancestor chain
@@ -705,7 +703,7 @@ def order_seeds(seeds: list[tuple[str, str, str]], seed: int, in_order: bool) ->
     return out
 
 
-#: Characters of clause text a prompt carries (kb/Work PB3523 item 6); measured in `self_test` against NUM_CTX.
+#: Characters of clause text a prompt carries; measured in `self_test` against NUM_CTX.
 CLAUSE_BUDGET = 6000
 #: A part of a seed's body starts at a sub-clause title `clauses` folded in (STRUCTURAL) other than a "Format n" one: the
 #: spec writes "Format 1 (serial):" inside General formats and "FORMAT 1" inside the rules as lines of their own, so a
@@ -741,7 +739,7 @@ def seed_parts(body: str) -> list[tuple[str, str]]:
 
 
 def seed_text(number: str, title: str, body: str, budget: int = CLAUSE_BUDGET) -> str:
-    """The clause as the prompt carries it (kb/Work PB3523 items 1 and 6). Within `budget` characters it is the whole
+    """The clause as the prompt carries it. Within `budget` characters it is the whole
     clause, cleaned. Over it, the cut keeps the clause's STRUCTURE rather than its first `budget` characters, in this
     order of claim: the general formats, then the syntax (or argument) rules, then the general introduction, then the
     general rules, each whole while it fits and cut once it does not (what the model gets wrong is the syntax, not the
@@ -752,7 +750,7 @@ def seed_text(number: str, title: str, body: str, budget: int = CLAUSE_BUDGET) -
     The general formats it sends ARE the printed page's: `scripts/spec/sweep_figures.py` generates the general formats in
     specs/ISO_COBOL_2023.md from the PDF (`render_figure.py`); the ones it leaves are §2023:12.3.6.2's, which carries the Addendum's
     correction C3, and §2023:13.18.35.2 Format 1, re-drawn by hand from the rendered page. So the OCR's lossy
-    diagrams never reach the model, and no PDF is read here (review R1-3)."""
+    diagrams never reach the model, and no PDF is read here."""
     head = f"Clause {number} {title}\n\n"
     whole = clean_spec_text(body)
     if len(whole) <= budget:
@@ -945,14 +943,14 @@ _PUNCH = {**{c: ("+", str(i)) for i, c in enumerate("{ABCDEFGHI")}, **{c: ("-", 
 
 
 #: a PICTURE character-string (the sentence's period stripped; the keyword is not the tail of a data name such as WS-PIC,
-#: review R2-1) and the SIGN clause's SEPARATE phrase (the words SIGN IS are optional, ISO 13.18.52.2; review R2-2)
+#) and the SIGN clause's SEPARATE phrase (the words SIGN IS are optional, ISO 13.18.52.2)
 _PICTURE = re.compile(r"(?<![\w-])PIC(?:TURE)?\s+(?:IS\s+)?(\S+)", re.IGNORECASE)
 _SIGN_SEPARATE = re.compile(r"(?<![\w-])(?:SIGN\s+(?:IS\s+)?)?(?:LEADING|TRAILING)\s+SEPARATE\b", re.IGNORECASE)
 #: the picture symbols that print a point or a sign: an edited item's output can carry them legitimately
 _EDITING_SIGN_OR_POINT = re.compile(r"[.+-]|CR|DB", re.IGNORECASE)
 
 
-#: The display form WiseOwl's DEFAULT compile gives a numeric item (`--numeric-display`, kb/Work PB3505, owner decision PB3467):
+#: The display form WiseOwl's DEFAULT compile gives a numeric item (`--numeric-display`, owner decision PB3467):
 #: GnuCOBOL's own, so a run compiled now has no display-form latitude against GnuCOBOL and display_fold_applies() is false.
 #: A row recorded before the option existed has no `numeric_display` and is read as the form WiseOwl then had, `digits`.
 NUMERIC_DISPLAY = "decimal"
@@ -967,7 +965,7 @@ def display_fold_applies(numeric_display: str, source: str) -> bool:
 
 def row_display_fold(rec: dict[str, Any], out: Path) -> bool:
     """The fold of a recorded row: nil for a row compiled with the decimal form; for a digit-image row (every row recorded
-    before kb/Work PB3505) the recorded `display_fold`, or, for a row recorded before that field, the program's source under
+    without the decimal form) the recorded `display_fold`, or, for a row recorded without that field, the program's source under
     `out`; a source that is gone allows no fold."""
     if rec.get("numeric_display", NUMERIC_DISPLAY_BEFORE_PB3505) != NUMERIC_DISPLAY_BEFORE_PB3505:
         return False
@@ -980,12 +978,12 @@ def row_display_fold(rec: dict[str, Any], out: Path) -> bool:
 
 def display_fold_allowed(source: str) -> bool:
     """Whether display_image() may fold this program's outputs. The text of an output cannot tell a scaled item's digit
-    image (`PIC 9(5)V99`: `0001250` against `00012.50`, the form WiseOwl showed before kb/Work PB3505) from an EDITED item
+    image (`PIC 9(5)V99`: `0001250` against `00012.50`, the digit-image form) from an EDITED item
     whose point one compiler dropped (`PIC ZZ9.99`: a wrong answer), nor an over-punched sign from a SIGN SEPARATE item
     printed without its sign.
     So the fold is allowed only when no picture in the program carries a point or an editing sign (`.`, `+`, `-`, `CR`, `DB`)
     and no item declares SIGN SEPARATE: in that program a point or a separate sign in GnuCOBOL's output can only be its
-    display form (branch review R1-1). A program with such a picture keeps every difference as OUTPUT_DIFFERS for the
+    display form. A program with such a picture keeps every difference as OUTPUT_DIFFERS for the
     triage to read."""
     if _SIGN_SEPARATE.search(source):
         return False
@@ -994,7 +992,7 @@ def display_fold_allowed(source: str) -> bool:
 
 def row_undefined(rec: dict[str, Any], out: Path) -> list[str]:
     """The undefined results of a recorded row's program (fuzz_undefined): the recorded `undefined`, or, for a row recorded
-    before kb/Work PB3862, those of its source under `out`; a source that is gone proves nothing."""
+    without it, those of its source under `out`; a source that is gone proves nothing."""
     found = rec.get("undefined")
     if found is None:
         src = out / rec.get("source", "")
@@ -1007,7 +1005,7 @@ def display_image(text: str) -> str:
     """Both compilers' display forms of a numeric item folded to one image, sign then digits with no decimal point:
     GnuCOBOL's `+00012.50` and WiseOwl's `000125{` both become `+0001250`, `00012.50` and `0001250` both `0001250`. Two
     outputs equal under this fold differ only in the display form of a digit-image WiseOwl compile (PB803 settled the sign,
-    PB3467 the point) WHEN display_fold_applies() holds for the row; the fold is used to CLASSIFY the row, never to judge it."""
+    PB3467 the point) WHEN display_fold_applies() holds for the row; the fold only CLASSIFIES the row, never judges it."""
     def punch(m: re.Match[str]) -> str:
         sign, digit = _PUNCH[m.group(2)]
         return sign + m.group(1) + digit
@@ -1049,9 +1047,9 @@ class Settings:
     #: The most the Claude writer may spend in this run, in US dollars: no new program starts once fuzz_claude.spent()
     #: reaches it (None: no ceiling; the Ollama writer spends nothing).
     max_usd: float | None = None
-    #: With writer "files": the directory of a collected batch's replies (scripts/fuzz_batch.py, kb/Work PB4506).
+    #: With writer "files": the directory of a collected batch's replies (scripts/fuzz_batch.py).
     replies: str | None = None
-    #: The account NAME the Claude writer's API key bills (`--api-account`, kb/Work PB4916), which run.json records; None:
+    #: The account NAME the Claude writer's API key bills (`--api-account`), which run.json records; None:
     #: no key file (the CLI's own sign-in pays) or the file's one unlabeled key. Never the key.
     api_account: str | None = None
     #: Pair mode (kb/Work PB6847, scripts/fuzz_pair.py): the judge that replaces GnuCOBOL, an object with `load(out, work, settings)`
@@ -1089,7 +1087,7 @@ def first_messages(system_prompts: dict[str, str], number: str, title: str, body
 
 def plan_entries(prefixes: tuple[str, ...], seed: int, in_order: bool, variations: int, count: int) -> dict[str, list[str]]:
     """{program id: [clause number, title, sha256 of its first request]} for programs 0 .. count-1: the plan a batch records
-    (scripts/fuzz_batch.py) and the judge rebuilds and compares before it judges a reply as program i (review R1-1)."""
+    (scripts/fuzz_batch.py) and the judge rebuilds and compares before it judges a reply as program i."""
     seeds, _declined, system_prompts = prompt_plan(prefixes, seed, in_order)
     out: dict[str, list[str]] = {}
     for i in range(count):
@@ -1123,7 +1121,7 @@ def writer_reply(s: Any, model_options: dict[str, Any], messages: list[dict[str,
             raise RuntimeError(f"the batch holds no reply for {name} (its request errored, was canceled or expired)")
         reply = json.loads(path.read_text(encoding="utf-8"))
         if reply.get("stop_reason") == "refusal":
-            # A refused reply is no program, whatever text preceded the refusal (review R1-2).
+            # A refused reply is no program, whatever text preceded the refusal.
             raise RuntimeError(f"the batch's reply for {name} was a refusal (stop_reason refusal)")
         return str(reply.get("text") or ""), 0.0, "length" if reply.get("stop_reason") == "max_tokens" else "stop", 0
     return ollama_chat(s.model, messages, s.temperature, options=model_options)
@@ -1179,7 +1177,7 @@ class Fuzz:
         entry = {"id": name, "source": rec["source"], "files": [], "source-format": SOURCE_FORMAT}
         rec["model_seconds"] = 0.0
         rec["repairs"] = 0
-        # Every round both compilers refused, with each one's first diagnostic (kb/Work PB3523 item 3): the record that
+        # Every round both compilers refused, with each one's first diagnostic: the record that
         # measures whether a correction fixed anything.
         rounds: list[dict[str, Any]] = []
         rec["repair_rounds"] = rounds
@@ -1188,7 +1186,7 @@ class Fuzz:
         # The first reply, then up to `repairs` corrections. A program GnuCOBOL refuses is compiled by WiseOwl before anything
         # else happens: one WiseOwl compiles is a THEY_REJECT lead (GnuCOBOL 3.2 lacks the construct, or we under-reject; the
         # spec decides at triage) and is NOT sent back — a correction would replace the very construct under test, which is
-        # how the 2026-10-20 bake-off lost two fifths of its refusals. One both compilers refuse is the model's slip and goes
+        # otherwise two fifths of the refusals would be lost. One both compilers refuse is the model's slip and goes
         # back with both compilers' first diagnostics (WiseOwl's cite the standard). The verdict is the last program's;
         # every earlier one is kept as <name>.r<k>.cob for diagnosis.
         this_generation: list[str] = []         # why THIS generation was asked again (the row's lists cover every one)
@@ -1205,7 +1203,7 @@ class Fuzz:
             this_generation.clear()
             if attempt and self.spent_out():
                 # The run reached --max-usd while this program was in flight: no further correction is asked, so the
-                # ceiling bounds the run to the generations already started (review R1-4). The verdict is the last program's.
+                # ceiling bounds the run to the generations already started. The verdict is the last program's.
                 rec["stopped_at_ceiling"] = True
                 if program is None:
                     rec.update(verdict="NO_PROGRAM", reason="the run's --max-usd was reached before the writer produced a program")
@@ -1248,7 +1246,7 @@ class Fuzz:
             we = observe_fresh(self.we, entry, name)
             if we.compiled is not False or we.crashed:
                 # WiseOwl compiled it (THEY_REJECT), or CRASHED on it (WE_CRASH: a compiler crash is a lead whatever GnuCOBOL
-                # said, and a correction would have replaced the program that crashed it: review R1-1).
+                # said, and a correction would have replaced the program that crashed it).
                 break
             rounds.append(refusal_round(attempt, they.diagnostics, we.diagnostics))
             if attempt == self.s.repairs:
@@ -1256,7 +1254,7 @@ class Fuzz:
             if len(rounds) >= 2 and refusal_key(rounds[-1]) == refusal_key(rounds[-2]):
                 # The correction drew the same first diagnostics from both compilers as the round before it: the model
                 # cannot fix this program, and a further round would cost a generation and two compiles for nothing
-                # (kb/Work PB3523 item 4). A program whose errors change keeps the whole budget.
+                # A program whose errors change keeps the whole budget.
                 rec["stopped_early"] = True
                 break
             messages += [{"role": "assistant", "content": reply},
@@ -1290,7 +1288,7 @@ class Fuzz:
     def record(self, rec: dict[str, Any]) -> None:
         with self.lock:
             if self.s.writer == "claude":
-                rec["spent_usd"] = round(fuzz_claude.spent(), 4)    # the run's spend when this row closed (review R1-1)
+                rec["spent_usd"] = round(fuzz_claude.spent(), 4)    # the run's spend when this row closed
             with self.results_path.open("a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             self.done += 1
@@ -1349,7 +1347,7 @@ def cut_off_reason(done: str, thinking_chars: int, content_chars: int, writer: s
         return (f"the model spent all {NUM_PREDICT} output tokens thinking ({thinking_chars} characters; think=false was not "
                 "honoured) and wrote no content")
     if writer in ("claude", "files"):
-        return "the reply was cut off at the Claude model's output-token limit (stop_reason max_tokens)"   # review R1-6
+        return "the reply was cut off at the Claude model's output-token limit (stop_reason max_tokens)"
     return f"the reply was cut off at {NUM_PREDICT} tokens"
 
 
@@ -1370,8 +1368,7 @@ def retry_request(done: str) -> str:
 #: "/tmp/cob1_0.c:105:28:", WiseOwl's "fz00609.cob(24,4):", a tool's "cobc:") and then "error" or "fatal error", or cobc's
 #: "internal compiler error". Not the word anywhere in the line: GnuCOBOL 3.2 follows an error with the source lines around
 #: it ("   13 > VALIDATE WS-ALPHA ON SIZE ERROR …") and a "fz00345.cob: in paragraph 'TEST-SIZE-ERROR':" header, and a
-#: substring match recorded those as the error (review R1-2: 3 of the bake-off's 344 rounds, 19 of the second night's 5,518
-#: first errors), so the early stop compared source text, not the message.
+#: substring match would record those as the error, so the early stop would compare source text, not the message.
 ERROR_LINE = re.compile(r"^(?:\S*?(?::\d+(?::\d+)?:|\(\d+(?:,\d+)?\):)|\S+:)?\s*(?:fatal )?error\b|\binternal compiler error\b",
                         re.IGNORECASE)
 
@@ -1406,7 +1403,7 @@ def diagnostic_line(diag_line: str) -> int | None:
 
 
 def with_source(diag_lines: list[str], program: str) -> str:
-    """The diagnostic lines, each followed by the source line it names, quoted (kb/Work PB3523 item 2): a model given only
+    """The diagnostic lines, each followed by the source line it names, quoted: a model given only
     "line 18: 'WS-TABLE' not indexed" rewrites whatever it guesses line 18 was; given the line itself it changes that line."""
     source = program.splitlines()
     out = []
@@ -1444,7 +1441,7 @@ def gnucobol_family(message: str) -> str:
 
 
 def refusal_round(attempt: int, they_diag: str, we_diag: str) -> dict[str, Any]:
-    """One round both compilers refused, as the row records it (`repair_rounds`, kb/Work PB3523 item 3): WiseOwl's first
+    """One round both compilers refused, as the row records it (`repair_rounds`): WiseOwl's first
     error's code and message, and GnuCOBOL's first error."""
     ours = first_error(we_diag)
     code = DIAG_CODE.search(ours)
@@ -1452,7 +1449,7 @@ def refusal_round(attempt: int, they_diag: str, we_diag: str) -> dict[str, Any]:
 
 
 def refusal_key(rnd: dict[str, Any]) -> tuple[str, str]:
-    """What makes two refusal rounds THE SAME error (kb/Work PB3523 item 4): WiseOwl's first code (its message when it
+    """What makes two refusal rounds THE SAME error: WiseOwl's first code (its message when it
     printed none) and GnuCOBOL's first message family. Both must repeat: a WiseOwl code as broad as COBOL0001 ("unexpected
     token") repeats across different slips, and GnuCOBOL's family tells them apart."""
     return rnd["code"] or rnd["message"], gnucobol_family(rnd["gnucobol"])
@@ -1472,7 +1469,7 @@ def recorded_observation(d: dict[str, Any]) -> Observation:
 
 def rederived(rec: dict[str, Any], out: Path) -> dict[str, Any]:
     """The row's verdict derived again by today's classify() from what the run recorded, so `--report` renders a run under the
-    classes the harness has NOW (kb/Work PB3490: the first night's rows were re-read under BOTH_HANG and OUTPUT_LATITUDE
+    classes the harness has NOW (a night's rows are re-read under BOTH_HANG and OUTPUT_LATITUDE
     without a second night). A row that recorded no observations (NO_PROGRAM, a model RUNNER_ERROR) or an output the record
     cut keeps its verdict; a recorded compiler crash keeps its class whichever way the record's fields read. The display
     fold is row_display_fold()'s: a row compiled with the decimal form has none, a digit-image row follows
@@ -1631,7 +1628,7 @@ def bake_off(models: list[str], base: Settings) -> None:
 
 
 def first_attempt_usable(rows: list[dict[str, Any]]) -> int:
-    """The judged programs usable without a correction round (kb/Work PB3523 item 5: the prompt's own validity, before the
+    """The judged programs usable without a correction round (the prompt's own validity, before the
     repair loop lifts it)."""
     return sum(1 for r in rows if r["verdict"] != "RUNNER_ERROR" and r["verdict"] not in MODEL_FAILURE_CLASSES and not r.get("repairs"))
 
@@ -1694,7 +1691,7 @@ def self_test() -> int:
           [c[0] for c in got] == ["15.66", "15.67"] and "Argument rules" in got[0][2] and "Returned value rules" in got[0][2]
           and got[1][1] == "NUMVAL function", [(c[0], c[1]) for c in got])
     real_seeds = clauses(SPEC.read_text(encoding="utf-8"), DEFAULT_CLAUSES)
-    # The detector is INDEPENDENT of STRUCTURAL (review R1-2: a test that filters with the pattern under test cannot fail):
+    # The detector is INDEPENDENT of STRUCTURAL (a test that filters with the pattern under test cannot fail):
     # a structural title starts with one of these words, whatever follows and however it is spelled or hyphenated.
     structural_word = re.compile(r"^(?:general|syntax|arguments?|returned|format \d|summary)", re.IGNORECASE)
     stray = sorted({f"{n} {title}" for n, title, _b in real_seeds if n.count(".") >= 2 and structural_word.match(title.rsplit(" > ", 1)[-1])})
@@ -2039,7 +2036,7 @@ def self_test() -> int:
         (out3 / "programs" / "fz00031.cob").write_text(
             "PROGRAM-ID. FUZZ." + chr(10) + "WORKING-STORAGE SECTION." + chr(10) + "01 WS-X PIC 9(3)." + chr(10)
             + "PROCEDURE DIVISION." + chr(10) + "DISPLAY WS-X." + chr(10), encoding="utf-8", newline="\n")
-        old_row = {**rows[1], "id": "fz00031", "source": "programs/fz00031.cob"}       # recorded before kb/Work PB3862: no `undefined`
+        old_row = {**rows[1], "id": "fz00031", "source": "programs/fz00031.cob"}       # recorded without `undefined`
         kept_row = {**rows[1], "id": "fz00032", "source": "programs/gone.cob",
                     "undefined": ["SUBSCRIPT_RANGE: T (4) is outside 1 to 3, the OCCURS of T"]}
         none_row = {**rows[1], "id": "fz00033", "source": "programs/gone.cob", "undefined": []}
@@ -2162,12 +2159,12 @@ def self_test() -> int:
         return row, calls, asked, options_seen
 
     gnu_refuses = lambda k: Observation(False, 1, f"fz00000.cob:4: error: 'WS-X{k}' is not defined", [])  # noqa: E731
-    # R1-1: a WiseOwl crash on a program GnuCOBOL refused ends the rounds as WE_CRASH; it is never sent back for a correction.
+    # a WiseOwl crash on a program GnuCOBOL refused ends the rounds as WE_CRASH; it is never sent back for a correction.
     rec_crash, calls, _asked, _options = stubbed_one({"they": gnu_refuses, "we": lambda k: Observation(False, -1, "crash", [], crashed=True)})
     check("run: a WiseOwl crash on a program GnuCOBOL refused is WE_CRASH after ONE round (review R1-1: it was sent back and lost), and no refusal round is recorded",
           rec_crash["verdict"] == "WE_CRASH" and calls == ["model", "they", "we"] and rec_crash["repairs"] == 0
           and rec_crash["repair_rounds"] == [], (rec_crash.get("verdict"), calls))
-    # --max-usd (kb/Work PB4504 review R1-4, R2-2): a run past its ceiling asks no further correction; the program in flight
+    # --max-usd: a run past its ceiling asks no further correction; the program in flight
     # keeps the verdict of the last compile and the row says why it stopped.
     we_refuses = lambda k: Observation(False, 1, f"fz00000.cob(4,1): error COBOL1639: 'WS-Y{k}' is not defined", ["COBOL1639"])  # noqa: E731
     rec_ceiling, calls, _asked, _options = stubbed_one({"they": gnu_refuses, "we": we_refuses}, spent_out=lambda: True)
@@ -2269,7 +2266,7 @@ def self_test() -> int:
         for nid, status, tags, process_only, kind in (("PB9001", "open", "[work, defect, fuzz]", "false", "defect"), ("PB9002", "landed", "[work, defect, fuzz]", "false", "defect"),
                                                       ("PB9003", "open", "[work, analysis, fuzz]", "true", "defect"), ("PB9004", "open", "[work, defect]", "false", "defect"),
                                                       ("PB9005", "owner", "[work, defect, fuzz]", "false", "defect"), ("PB9006", "retired", "[fuzz]", "false", "defect"),
-                                                      ("PB9007", "open", "[work, upstream, fuzz]", "true", "upstream")):   # kb/Work PB3838: a record of a GnuCOBOL defect holds no run
+                                                      ("PB9007", "open", "[work, upstream, fuzz]", "true", "upstream")):   # a record of a GnuCOBOL defect holds no run
             (reg / f"{nid}.md").write_text(f'---\ntitle: "{nid} — a fixture note"\nid: {nid}\nkind: {kind}\nstatus: {status}\n'
                                            f"process_only: {process_only}\ntags: {tags}\n---\n\n# {nid}\n", encoding="utf-8", newline="\n")
         check("cadence: an open note tagged fuzz that is a compiler defect holds the next run, whatever its non-terminal status; a landed or retired one, a process-only one (an upstream record of a GnuCOBOL defect, kb/Work PB3838, included) and an untagged one do not",
@@ -2362,7 +2359,7 @@ def self_test() -> int:
           and writer_errors["files-count"].startswith("2|")
           and "takes the plan from the batch's record: no --count, --seed" in writer_errors["files-count"]
           and writer_errors["files"].startswith("2|") and "compiler not found" in writer_errors["files"], writer_errors)
-    # review R2-1: the judge runs the plan the guard checked. A batch submitted with other variations than this tree's
+    # the judge runs the plan the guard checked. A batch submitted with other variations than this tree's
     # default is judged with the batch's, so the Settings the run gets build the same plan batch_plan_problems verified.
     other = Settings.__dataclass_fields__["variations"].default + 1
     (files_run / "batch.json").write_text(json.dumps({
@@ -2394,7 +2391,7 @@ def self_test() -> int:
           "the plan the guard checked (review R2-1)",
           bool(ran) and ran[0].variations == other and ran[0].count == 4 and built == plan_entries(tuple(DEFAULT_CLAUSES), 20261020, False, other, 4),
           [(r.variations, r.count) for r in ran])
-    # kb/Work PB4916: --api-account names which key of a labeled key file bills the Claude writer, and the run records the
+    # --api-account names which key of a labeled key file bills the Claude writer, and the run records the
     # account's NAME (Settings.api_account, so run.json), never the key. Planted file, invented labels, a fake run.
     keys = files_run / "keys.txt"
     keys.write_text("account1 (planted)\nsk-planted-fuzz-one\n\naccount2 (planted)\nsk-planted-fuzz-two\n", encoding="utf-8", newline="\n")
@@ -2456,9 +2453,9 @@ EXIT_OPEN_NOTES = 3
 
 
 def open_fuzz_notes(work_dir: Path) -> list[dict[str, Any]]:
-    """The notes that hold the next run (the owner's rule in the module docstring, kb/Work PB3523): tagged `fuzz`, not
+    """The notes that hold the next run (the owner's rule in the module docstring): tagged `fuzz`, not
     `process_only` (a compiler defect, not a note about the harness), and open: any status the register does not call
-    terminal (`work.TERMINAL_STATUSES`, the register's one vocabulary for DONE, kb/Work PB3196), so a note waiting on the
+    terminal (`work.TERMINAL_STATUSES`, the register's one vocabulary for DONE), so a note waiting on the
     owner or blocked still holds the run."""
     import work  # scripts/spec, on sys.path above
     return [it for it in work.load(work_dir) if "fuzz" in (it.get("tags") or []) and it.get("process_only") is not True
@@ -2546,9 +2543,9 @@ def main(argv: list[str]) -> int:
         if a.bake_off or a.model_option or a.max_usd is not None or a.api_key_file or a.api_account or a.hours is not None:
             ap.error("--writer files judges replies already written: no --bake-off, --model-option, --max-usd, --api-key-file, "
                      "--api-account or --hours")
-        # THE PLAN IS THE BATCH'S (review R1-1, R2-1): reply i is program i only under the plan the batch was submitted with,
+        # THE PLAN IS THE BATCH'S: reply i is program i only under the plan the batch was submitted with,
         # so a files run takes --count, --clauses, --seed, --in-order and the variations from batch.json (beside the replies),
-        # refuses them on its command line (review R2-3: an explicit value would be silently overridden), and refuses to
+        # refuses them on its command line (an explicit value would be silently overridden), and refuses to
         # start if this tree builds any program's clause, title or first request differently from the SAME values the run's
         # Settings get.
         given = [f"--{k.replace('_', '-')}" for k in ("count", "clauses", "seed", "in_order") if getattr(a, k) != ap.get_default(k)]

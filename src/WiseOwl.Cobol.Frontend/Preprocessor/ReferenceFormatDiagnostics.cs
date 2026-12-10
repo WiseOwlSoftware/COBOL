@@ -165,8 +165,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                     At(origin.File, origin.Line, indicatorColumn), default);
     }
 
-    /// <summary>A fixed-form CONTINUATION line (a hyphen in the indicator area) whose text begins in area A
-    ///: X3.23-1985 continues an entry in area B and requires "Area A of a continuation line [to] be
+    /// <summary>A fixed-form CONTINUATION line (a hyphen in the indicator area) whose text begins in area A:
+    /// X3.23-1985 continues an entry in area B and requires "Area A of a continuation line [to] be
     /// blank"; ISO/IEC 1989:2002 removed the areas (§2023:6.3.1), so it is the <c>fixed-form-text-in-area-a-2002</c> row's
     /// text-in-area-A rule applied to the one line the area pass cannot place by a token — a continued literal's tail
     /// is no token's start. Every such line is reported, at the first character of its text.</summary>
@@ -288,8 +288,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             + $"{LogicalLineConverter.FreeFormMaxPositions} (a tab counts the positions it advances over, DOC-A.1-157)",
             At(file, line, LogicalLineConverter.FreeFormMaxPositions), default);
 
-    /// <summary>§2023:6.3.3 / §2023:6.2.2 — COBOL2616: the indicator area holds a character that is not a fixed indicator
-    ///. Every such line is reported; it is then read as a source line.</summary>
+    /// <summary>§2023:6.3.3 / §2023:6.2.2 — COBOL2616: the indicator area holds a character that is not a fixed indicator.
+    /// Every such line is reported; it is then read as a source line.</summary>
     public void OnInvalidIndicator(string file, int line, Rune indicator)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FixedIndicatorInvalid.Code,
             $"the indicator area (column 7) holds '{indicator}', which is not a fixed indicator: "

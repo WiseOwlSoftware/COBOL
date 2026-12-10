@@ -19,7 +19,7 @@ says whether the live repository still matches it.
 `check` — one line, `ruleset: <STATE> — <detail>`, and the exit code (`--json` adds the state and the differences):
     0 ACTIVE   the committed ruleset is live on main, the merge queue exists, the repository settings match and the
                classic protection is gone. The ONLY state in which a landing may open or queue a pull request
-               (scripts/orchestrator/enqueue.py refuses otherwise, exit 8 — the operator's review 2026-10-11: a PR
+               (scripts/orchestrator/enqueue.py refuses otherwise, exit 8 — a PR
                opened before the queue exists runs only the cheap jobs, its `ci-gate` passes on them, and auto-merge
                would land it with no whole-population run). ACTIVE also prints the queue's depth.
     1 DRIFT    a ruleset of this name exists but differs (each difference named), or the classic protection is still
@@ -58,7 +58,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 COMMITTED = HERE / "ruleset-main.json"
 BRANCH = "main"
 #: GitHub accepts exactly these (merge_commit_title, merge_commit_message) pairs — its `invalid_merge_commit_setting_combo`,
-#: met at the first apply 2026-10-11 16:27, which asked for MERGE_MESSAGE+PR_BODY and got HTTP 422 (kb/Work PB3024). The
+#: met when a pair such as MERGE_MESSAGE+PR_BODY is sent, which gets HTTP 422. The
 #: committed settings are checked against them before any call, so an invalid pair never reaches GitHub.
 VALID_MERGE_COMMIT_PAIRS = {("PR_TITLE", "PR_BODY"), ("PR_TITLE", "BLANK"), ("MERGE_MESSAGE", "PR_TITLE")}
 TIMEOUT_S = 120   # a hang guard on one gh call: a call that never answers is SKIPPED (not observed), never a verdict

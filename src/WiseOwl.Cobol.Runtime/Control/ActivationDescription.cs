@@ -34,8 +34,8 @@ public enum ActivationShape
     /// row.</summary>
     Literal,
     /// <summary>A BY CONTENT / BY VALUE argument that is an arithmetic expression: a numeric COMPUTE sender that is no MOVE
-    /// sender, with no character image, so a group formal's §2023:14.9.25.4 GR4 character copy has nothing to copy
-    ///. A numeric FUNCTION's value is not one (<see cref="Literal"/>, kb/Work PB3613).</summary>
+    /// sender, with no character image, so a group formal's §2023:14.9.25.4 GR4 character copy has nothing to copy.
+    /// A numeric FUNCTION's value is not one (<see cref="Literal"/>, kb/Work PB3613).</summary>
     Expression,
     /// <summary>The predefined NULL written as an argument (§2023:8.4.3.10.3 SR1a): an identifier whose category is the
     /// formal's class, so only a formal of class pointer or object reference takes it, by a SET (§2023:14.8.2.3.3).</summary>

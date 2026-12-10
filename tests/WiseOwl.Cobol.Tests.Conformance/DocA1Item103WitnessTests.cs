@@ -290,8 +290,8 @@ public sealed class DocA1Item103WitnessTests
                 RELEASE SW-REC.
             """, "EC-I-O-PERMANENT-ERROR", "SORT GIVING implicit OPEN", "BEFORE");
 
-    [Fact]   // CONTROL: with checking ENABLED for the condition, §2023:14.6.13.1.3 GR2 gives the status to the SORT's own rules
-             //: the SORT is terminated and the run unit continues — the "not enabled" half of the question.
+    [Fact]   // CONTROL: with checking ENABLED for the condition, §2023:14.6.13.1.3 GR2 gives the status to the SORT's own rules:
+             // the SORT is terminated and the run unit continues — the "not enabled" half of the question.
     public void SortUsingFileMissing_CheckingEnabled_FollowsTheVerbRule()
         => AssertContinues("""
             >>TURN EC-I-O CHECKING ON

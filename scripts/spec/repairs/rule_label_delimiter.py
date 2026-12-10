@@ -14,7 +14,7 @@ the ordinal is what decides:
     printed `N)`  ->  the transcription is wrong; rewritten `N\\)`                        (107 lines, this script)
     printed `N.`  ->  the label is right, the INDENTATION is lost (a third-level item printed at the third level
                       but transcribed at column 0). 152 lines. LEFT ALONE: indenting them turns each nested list
-                      into a fold of its parent rule in the catalog, which is the PB55 "THE RULE IS THE UNIT" wave
+                      into a fold of its parent rule in the catalog, which is the "THE RULE IS THE UNIT" wave
                       the owner scheduled for after the defect burn-down (extract_rule_catalog.py, INDENTED_ORDINAL).
 
 A line the PDF match cannot decide is REPORTED and never guessed at. The Addendum's own numbered lists are the
@@ -40,7 +40,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[2]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/spec, for the edition table
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC_MD = spec_pdf.markdown(2023)
 
 HEADING = re.compile(r"^#{2,6}\s+([0-9]+(?:\.[0-9]+)*|[A-Z](?:\.[0-9]+)+)(?:\s+(.*?))?\s*$")

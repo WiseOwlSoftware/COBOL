@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The scratch-repository world of the lanes' classification (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5397; kb/Work PB4395, PB5428): the changed paths of a rename, the directories the watch covers, the `check` of a classification against a tracked tree, and `code_readers`, the static twin of the tooling lane's watch, on planted trees: a csproj Exec, compiler tests naming scripts and directories through TestRepo, literal listings, import closures and a case file's closure. Each case builds the repository as it stood at that point of the old self-test, from `fixtures.world`."""
+"""The scratch-repository world of the lanes' classification (DESIGN-orchestrator-loop.md section 16.2): the changed paths of a rename, the directories the watch covers, the `check` of a classification against a tracked tree, and `code_readers`, the static twin of the tooling lane's watch, on planted trees: a csproj Exec, compiler tests naming scripts and directories through TestRepo, literal listings, import closures and a case file's closure. Each case builds the repository as it stood at that point of the old self-test, from `fixtures.world`."""
 import sys
 
 import fixtures

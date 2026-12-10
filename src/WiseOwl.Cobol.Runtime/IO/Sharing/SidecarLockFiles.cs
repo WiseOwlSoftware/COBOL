@@ -103,8 +103,8 @@ internal static class SidecarLockFiles
 
     /// <summary>Create, lock, verify and name this holder's file. <paramref name="finalName"/> maps the publication's
     /// unique id to the file's published name. A lost race (a vanished directory or pending file) publishes again, paced
-    /// by <see cref="RetryPauseCeiling"/> because a directory mid-<c>rmdir</c> refuses creation for milliseconds
-    ///. Throws what a file operation throws for a directory the process may not write; the caller
+    /// by <see cref="RetryPauseCeiling"/> because a directory mid-<c>rmdir</c> refuses creation for milliseconds.
+    /// Throws what a file operation throws for a directory the process may not write; the caller
     /// maps it.
     /// <para>⛔ <b>THE RESULT TELLS THE TWO WAYS TO FAIL APART</b>, because a caller answers them
     /// differently and a bare null covered both. <see cref="RegionLockResult.Ok"/>: published, in

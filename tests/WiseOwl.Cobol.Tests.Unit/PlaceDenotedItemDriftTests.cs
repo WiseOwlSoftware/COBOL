@@ -11,8 +11,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY <c>Place</c> KIND HAS AN ADJUDICATED ANSWER TO "WHICH DATA ITEM DOES THIS REFERENCE DENOTE?"
-///.
+/// ⛔ EVERY <c>Place</c> KIND HAS AN ADJUDICATED ANSWER TO "WHICH DATA ITEM DOES THIS REFERENCE DENOTE?".
+///
 /// <para><see cref="Place.Item"/> answers what ISO §2023:13.18.45.4 GR1 calls the data ATTRIBUTES and the STORAGE
 /// AREA; <see cref="Place.DenotedItem"/> answers the other half of that same sentence — which data item the
 /// reference IS. A screen that asks the first where the rule asks the second gets the wrong answer for every

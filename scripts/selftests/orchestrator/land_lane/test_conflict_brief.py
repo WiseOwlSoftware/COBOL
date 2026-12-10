@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: THE CONFLICT BRIEF: main and the branch both edit a file since their merge base (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
-section 16.2, kb/Work PB5434). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
+section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_conflict_brief.py"""
 from __future__ import annotations

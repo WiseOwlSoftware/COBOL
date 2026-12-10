@@ -84,7 +84,7 @@
  },
  "adjudication": {
   "verdict": "CONFORMS",
-  "reason": "Refuter's probe reads a VARYING file through a fixed FD: conflicting fixed file attributes (§1985:II.1). §1985:VII.4.3.4 GR8 leaves OPEN's validation to the implementor; PB802 validates no record type. The READ rule for a correctly described file conforms (refuter's p1a).",
+  "reason": "Refuter's probe reads a VARYING file through a fixed FD: conflicting fixed file attributes (§1985:II.2.1). §1985:VII.4.3.4 GR8 leaves OPEN's validation to the implementor; PB802 validates no record type. The READ rule for a correctly described file conforms (refuter's p1a).",
   "ref": "kb/Work/PB6937/2026-12-09-1985-grants-the-latitude.md"
  }
 }

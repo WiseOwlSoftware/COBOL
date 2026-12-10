@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Cases of scripts/comment_history.py (kb/Work PB6973): what a comment may not say, the comment-only proof of each file
+kind (an edit to code or to a string is caught, an edit to a comment is not), and the mechanical strip (a pointer list
+goes, its sentence keeps its punctuation and the marker keeps its space).
+Run: python scripts/self_tests.py --only scripts/selftests/comment_history/test_comment_history.py"""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+import scratch_repo
+import selftest_cases
+from standard_streams import ensure_utf8
+
+ch = selftest_cases.subject(__file__)   # scripts/comment_history.py
+
+
+def _same(name: str, old: str, new: str) -> bool:
+    p = pathlib.Path(name)
+    return ch.code_only(p, old) == ch.code_only(p, new)
+
+
+def case_010_the_marks(expect):
+    tmp = pathlib.Path(scratch_repo.scratch_dir("comment-history-")) / "x.py"
+    tmp.write_text('def f():\n    """Done 2026-11-30, wave 20262384; it used to fail (R1-3)."""\n    return 1  # fine\n',
+                   encoding="utf-8", newline="\n")
+    kinds = sorted({what for _, what, _ in ch.violations(tmp)})
+    expect.equal("a date, a wave number, a review round id and the past tense of the code are marks",
+                 kinds, ["date", "past tense of the code", "review round id", "wave/run number"])
+
+
+def case_020_python_proof(expect):
+    old = 'def f():\n    """Doc."""\n    x = "a#b"  # note\n    return x\n'
+    expect.equal("a comment and a docstring may change", _same("a.py", old, old.replace("# note", "# other")
+                                                                .replace('"""Doc."""', '"""Other."""')), True)
+    expect.equal("a string may not", _same("a.py", old, old.replace('"a#b"', '"a#c"')), False)
+
+
+def case_030_csharp_proof(expect):
+    old = 'class C {\n  // note\n  string s = "// not a comment";\n}\n'
+    expect.equal("a // comment may change", _same("a.cs", old, old.replace("// note", "// other")), True)
+    expect.equal("a string that looks like a comment may not", _same("a.cs", old, old.replace("not a comment", "x")), False)
+
+
+def case_040_powershell_proof_reads_here_strings_as_code(expect):
+    old = "# note\n$h = @'\n# data, not a comment\n'@\nWrite-Output $h\n"
+    expect.equal("a comment may change", _same("a.ps1", old, old.replace("# note", "# other")), True)
+    expect.equal("a here-string line that starts with # is code", _same("a.ps1", old, old.replace("# data", "# other")),
+                 False)
+
+
+def case_050_shell_proof_reads_heredocs_as_code(expect):
+    old = "#!/bin/sh\n# note\ncat <<EOF\n# data\nEOF\necho ok\n"
+    expect.equal("a whole-line comment may change", _same("a.sh", old, old.replace("# note", "# other")), True)
+    expect.equal("a heredoc line that starts with # is code", _same("a.sh", old, old.replace("# data", "# other")), False)
+
+
+def case_060_no_proof_no_edit(expect):
+    try:
+        ch.code_only(pathlib.Path("a.js"), "// x\n")
+        refused = False
+    except ValueError:
+        refused = True
+    expect.equal("a file kind with no independent reading is refused, never read by the scanner's own heuristic",
+                 refused, True)
+
+
+def case_070_strip(expect):
+    root = pathlib.Path(scratch_repo.scratch_dir("comment-history-"))
+    p = root / "s.py"
+    p.write_text("x = 1  # the value (kb/Work PB11, R1-2).\n# (PB22) leads a line\n"
+                 "# a sentence ends here\n# (PB33). next\n", encoding="utf-8", newline="\n")
+    old_repo = ch.REPO
+    ch.REPO = root
+    try:
+        ch.strip([str(p)])
+    finally:
+        ch.REPO = old_repo
+    expect.equal("the list goes with its space; a marker keeps its space; stranded punctuation joins the line above",
+                 p.read_text(encoding="utf-8"),
+                 "x = 1  # the value.\n# leads a line\n# a sentence ends here.\n# next\n")
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))

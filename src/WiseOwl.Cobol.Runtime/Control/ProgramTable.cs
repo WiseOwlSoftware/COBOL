@@ -63,8 +63,8 @@ public sealed class ProgramTable
     public static string ContainedPath(string containerPath, string name) => containerPath + "/" + name;
 
     /// <summary>⛔ THE run-unit ROOT of a CLASS's keys — the root of its factory and object file connectors, of its
-    /// EXTERNAL describers and of its SORT stores — formed here ONCE, the class sibling of <see cref="OutermostPath"/>
-    ///. It is rooted at the class's EXTERNALIZED name (CLASS-ID <c>AS literal-1</c>, §2023:11.3.4 GR1), never
+    /// EXTERNAL describers and of its SORT stores — formed here ONCE, the class sibling of <see cref="OutermostPath"/>.
+    /// It is rooted at the class's EXTERNALIZED name (CLASS-ID <c>AS literal-1</c>, §2023:11.3.4 GR1), never
     /// its declared one: §2023:8.3.2.2 GRL2.2 makes the externalized name the one that identifies a class within a run unit, so
     /// two separately compiled modules that each DECLARE <c>CLASS-ID. ACCT</c> (one of them <c>AS "LEDGER-ACCT"</c>) must
     /// not share a file connector or an EXTERNAL describer, and two that SHARE an externalized name are one class. The

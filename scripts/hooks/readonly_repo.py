@@ -2,12 +2,12 @@
 """PreToolUse hook for READ-ONLY agent roles (.claude/agents/cobol-refuter.md, cobol-adjudicator.md) — BLOCK any
 Write/Edit/NotebookEdit whose target lies inside a git working tree (the main checkout or any worktree).
 
-Owner decision 2026-09-25 (tooling recommendations 4 + 9): "the repo is read-only to you" was a sentence in every
+Owner decision: "the repo is read-only to you" is a sentence in every
 refuter/adjudicator brief, and a sentence is forgotten; this makes it structural. The roles still need Write for their
 checkpoint files (`<out>/<stage>-<slug>.jsonl`, reports) — those live in the agent's own scratch directory (MANDATORY-PRACTICES P16), which is not a git tree, so
 they pass. Anything unparseable passes (a hook must never wedge an agent), but a git that does not ANSWER in time
-REFUSES the write: it used to pass it, so under a loaded host a read-only role could write inside a
-tree; dispatch_guard.py's former practices check (retired, kb/Work PB5112) failed open the same way. A refusal wedges nothing: the write is re-issued.
+REFUSES the write: passing it would let a read-only role write inside a tree under a loaded host. A refusal wedges
+nothing: the write is re-issued.
 """
 import json
 import os

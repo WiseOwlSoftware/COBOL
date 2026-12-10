@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""script_layering.py — THE PIPELINE SCRIPTS' IMPORT DAG (kb/Work PB3726, PB3728; docs/rearchitecture/DESIGN-orchestrator-loop.md
+"""script_layering.py — THE PIPELINE SCRIPTS' IMPORT DAG (docs/rearchitecture/DESIGN-orchestrator-loop.md
 section 16.10).
 
     python scripts/script_layering.py --check       # every declared module's imports against the DAG below
@@ -11,7 +11,7 @@ kept only if the modules stay layered: a report reader that imports the planner,
 CLI built on it, is the tangle coming back. This audit holds the layering by structure, not by a list of forbidden
 pairs: the DAG below is the one declaration, read from each module's own syntax tree (every `import` and `from ...
 import`, at module level, inside a function, or under `if TYPE_CHECKING:`), and the self-test runs `--check` over the
-tree (scripts/self_tests.py runs it in every gate of a change that touches tooling, and in CI; kb/Work PB4395).
+tree (scripts/self_tests.py runs it in every gate of a change that touches tooling, and in CI).
 
 THE RULES (--check):
   1. DECLARED   a declared module may import another declared module only where the DAG lets it: a module of an
@@ -48,7 +48,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     # scripts/: the gate
     # (the audits' list first: the verdict's `audit_reasons` and the host both read it; the run store reads the host's lock)
-    # (the reuse and generated modules never import each other; the legs are built over the generations; kb/Work PB5411)
+    # (the reuse and generated modules never import each other; the legs are built over the generations)
     (("gate_audits",), ("gate_verdict", "gate_host"), ("gate_runs",), ("gate_reuse", "gate_generated"), ("gate_legs",), ("gate",)),
     # scripts/: the lanes' classification, the static reads and the watch built on it, the CLI last
     (("lane_classification",), ("source_reads", "inert_watch"), ("inert_lane",)),
@@ -56,7 +56,7 @@ LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     (("lane_classification",), ("gate_host",), ("gate",)),
     # the real host waits on its test hosts under the hang watchdog, and the driver words its record
     (("gate_watchdog",), ("gate_host",), ("gate_legs",), ("gate",)),
-    # the real host measures a tree without the paths that are never work (`coord.NEVER_WORK`, kb/Work PB5433)
+    # the real host measures a tree without the paths that are never work (`coord.NEVER_WORK`)
     (("coord",), ("gate_host",)),
     # scripts/orchestrator/: the branch survey, its CLI last
     (("coord",), ("reports",), ("branch_classify",), ("review_coverage",), ("branch_lifecycle",), ("branch_survey",),
@@ -265,7 +265,7 @@ def self_test() -> int:
              "gate_verdict": ("scripts/gate_verdict.py", "X3"), "gate": ("scripts/gate.py", None)}
     splits = {"plan_wave": ("X1", ("reports", "inflight")), "prune_worktrees": ("X2", ("branch_classify", "branch_survey")),
               "gate": ("X3", ("gate_verdict",))}
-    import scratch_repo  # (scripts/: THE way a self-test makes its scratch, removed on every way out, kb/Work PB3194)
+    import scratch_repo  # (scripts/: THE way a self-test makes its scratch, removed on every way out)
     root = scratch_repo.scratch_dir("script-layering-")
 
     def plant(files: Mapping[str, str]) -> tuple[list[str], dict[str, int]]:
@@ -329,7 +329,7 @@ def self_test() -> int:
            cycle(allowed_edges(LINES)) is None and {m for l in LINES for t in l for m in t} <= set(NODES))
     rc = run_check(REPO)
     _, counts = check(REPO)
-    # kb/Work PB4395: until then ScriptLayeringDriftTests, a compiler test, ran --check and held this floor. A net over
+    # until then ScriptLayeringDriftTests, a compiler test, ran --check and held this floor. A net over
     # nothing is no net: the planner's split put at least its six modules on disk.
     expect(f"--check over this tree, and it checked at least the planner split's six modules ({counts['checked']})",
            rc == 0 and counts["checked"] >= 6, str(counts))

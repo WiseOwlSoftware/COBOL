@@ -59,8 +59,8 @@ public enum CobolPassMode
 /// 5 — an ANY LENGTH sender "matches" whatever length the receiver has), and a variable-length group, whose
 /// description is its <see cref="Atoms"/>. A native numeric cell states its storage width too (the BYTE-LENGTH of the
 /// item, <c>DataItem.ImageWidth</c>), so §2023:14.8.2.3.2 rule 1's "same length" is one comparison across every fixed-length
-/// item. A RETURNING item always states it; an ARGUMENT states it only at a CALL site that checks EC-PROGRAM-ARG-MISMATCH
-///: that is the one place the activated unit's registered formal descriptions are compared with it.</param>
+/// item. A RETURNING item always states it; an ARGUMENT states it only at a CALL site that checks EC-PROGRAM-ARG-MISMATCH:
+/// that is the one place the activated unit's registered formal descriptions are compared with it.</param>
 /// <param name="Description">⛔ The item's §2023:14.8.2 / §2023:14.8.3 DESCRIPTION (<see cref="ActivationDescription"/>, kb/Work
 /// PB165) — the same description a universal INVOKE carries, built by the compiler's one builder — stated only at a CALL
 /// site that checks EC-PROGRAM-ARG-MISMATCH and whose activated program it cannot know at compile time, so that

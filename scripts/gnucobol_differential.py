@@ -4,7 +4,7 @@
 Plan §11 A4 / PHASE-14 Step 13 — the EXTERNAL DIFFERENTIAL CORPUS.
 
 ⚖ LICENSING: the corpus is GPL-3.0 and lives ONLY in the git-ignored `tests/external/gnucobol/`; this repo is
-BSL 1.1. This script is ours. The line (owner decision 2026-07-19): their COBOL test SOURCE and their EXPECTED
+BSL 1.1. This script is ours. The line (owner decision): their COBOL test SOURCE and their EXPECTED
 OUTPUT/diagnostic text are the substantial expressive content and are NEVER committed or reproduced. Short
 factual group TITLES and KEYWORDS are citable identification — the nominative use any article describing the
 suite would make — so this report carries them alongside our own verdicts, codes, and counts.
@@ -69,11 +69,11 @@ def compile_once(exe: str, src: str, std: str, out_dll: str, cwd: str | None = N
 
     `cwd` is the case directory: GnuCOBOL's testsuite runs `cobc` inside the test directory its AT_DATA files were
     written to, so that is where a case's copybooks sit, and the working directory is the first place of the
-    default COBOL library (docs/CONFORMANCE.md DOC-A.1-40) — the source file's own directory is not one (kb/Work
-    PB1355). Without it the compiler runs in the source's directory. `copy` is the case's `-I` directories
+    default COBOL library (docs/CONFORMANCE.md DOC-A.1-40) — the source file's own directory is not one.
+    Without it the compiler runs in the source's directory. `copy` is the case's `-I` directories
     (`copy_dirs`), each passed as `--copy`.
     """
-    # kb/Work PB1362: the compiler's default reference format is now FIXED (ISO 7.3.24.3 2)); the committed
+    # the compiler's default reference format is now FIXED (ISO 7.3.24.3 2)); the committed
     # differential baseline was measured under reference-format DETECTION, so the run keeps selecting it
     # (`--source-format auto`) until the harness mirrors each case's own cobc format flags.
     try:
@@ -135,9 +135,9 @@ def evidence_control(exe: str) -> list[str]:
 def run_case(args):
     exe, group, workroot = args
     gid = group['id']
-    # ⛔ THE POPULATION PREDICATE IS NOT SPELLED HERE. It used to be — "has a COBOL member AND a
-    # compile check", re-derived inline — while every reachability sweep spelled "the corpus" as a `*.cob`
-    # glob that found TWO files. One definition now, in gnucobol_extract, shared with corpus_sweep.py.
+    # ⛔ THE POPULATION PREDICATE IS NOT SPELLED HERE: "has a COBOL member AND a compile check" re-derived inline would
+    # drift from a sweep that spells "the corpus" as a `*.cob` glob (which finds TWO files). One definition, in
+    # gnucobol_extract, shared with corpus_sweep.py.
     sel = gx.primary_source(group)
     if sel is None:
         return None
@@ -146,7 +146,7 @@ def run_case(args):
     d = os.path.join(workroot, re.sub(r'[^A-Za-z0-9_.-]', '_', gid))
     os.makedirs(d, exist_ok=True)
     # Each AT_DATA file lands at ITS OWN relative path under the case directory (`SUB/copy.inc` in SUB/), exactly
-    # where GnuCOBOL's testsuite writes it: flattening it to its basename used to hide every OF/IN library.
+    # where GnuCOBOL's testsuite writes it: flattening it to its basename would hide every OF/IN library.
     if not gx.materialize(group, d):
         return None
 
@@ -176,11 +176,11 @@ def run_case(args):
     if runner_error:
         return _rec('RUNNER_ERROR', [], runner_error)
 
-    # ⛔ AND NEITHER IS AN EVIDENCE-FREE EXIT STATUS. Observed 2026-08-02: `run_fundamental.at :: "Numeric
-    # operations (6)"` was scored WE_REJECT_THEY_ACCEPT — the 0-tolerance direction — with `ourCodes: []`, an
-    # EMPTY `ourFirstError`, and a case that compiles clean when run directly. A "rejection" with no diagnostic
+    # ⛔ AND NEITHER IS AN EVIDENCE-FREE EXIT STATUS. A case such as `run_fundamental.at :: "Numeric
+    # operations (6)"` that scores WE_REJECT_THEY_ACCEPT — the 0-tolerance direction — with `ourCodes: []` and an
+    # EMPTY `ourFirstError` is a case that compiles clean when run directly. A "rejection" with no diagnostic
     # is not a rejection; it is a LOST RESULT, and scoring it as one manufactures a regression in the one
-    # direction the gate treats as unforgivable. Same root cause as A12b/A12c: a missing observation was being
+    # direction the gate treats as unforgivable. A missing observation must not be
     # read as a negative observation. The premise is checked at startup by evidence_control(), so this rule
     # cannot quietly become wrong if the compiler ever stops printing a reason for a rejection.
     if not has_evidence(rc, diag, artifact):
@@ -380,7 +380,7 @@ def main() -> int:
           f'- gnucobol_extract.differential_cases')
 
     # The cases' work directory goes when the run ends, whatever the way out: every result it holds is in `results`
-    # by then, and one directory per run was left in the temp directory until kb/Work PB3194.
+    # by then, and the directory is removed, not left in the temp directory.
     work = scratch_dir('gcdiff_')
     payload = [(a.exe, g, str(work)) for g in groups]
     results = []

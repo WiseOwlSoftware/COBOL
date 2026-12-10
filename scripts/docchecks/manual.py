@@ -162,7 +162,7 @@ def obsolete_85_findings(page: str, constructs: dict[str, dict]) -> list[str]:
     """§1985:I.1.5.2.3 "Documentation associated with an implementation must identify all obsolete language elements in the
     implementation": the table under OBSOLETE_85_HEADING names, in code spans, exactly the construct rows whose
     `obsoleteIn` is 85 (the warning COBOL0903 at `--std 85`), so a row marked obsolete at 85 without a line (or a line for a row
-    that no longer warns) is a finding, and the next obsolete element of the standard's list is documented the day its row is added."""
+    that does not warn) is a finding, and the next obsolete element of the standard's list is documented the day its row is added."""
     start = page.find(OBSOLETE_85_HEADING)
     if start < 0:
         return [f"{EDITIONS_PAGE} has no '{OBSOLETE_85_HEADING}' section"]

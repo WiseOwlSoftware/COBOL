@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// second walk, a local <c>Offset</c> that summed the earlier siblings' bytes, beside the one its comment said it used, so the
 /// next layout rule would have had to be written into both. The tiler (<c>RenamesWindowTiler</c>) now reads the record's offsets
 /// from the one walk, and no other source re-derives an offset by summing the siblings before an item. The standard-data-format
-/// layout (<c>ItemLength.StandardLayout</c>) kept a third, a running offset advanced by each storage child's <c>OccupiedBytes</c>
-///; it reads the walk rooted at the group (<c>RecordLayout.OffsetsInGroupWithEveryIndexOne</c>).
+/// layout (<c>ItemLength.StandardLayout</c>) kept a third, a running offset advanced by each storage child's <c>OccupiedBytes</c>;
+/// it reads the walk rooted at the group (<c>RecordLayout.OffsetsInGroupWithEveryIndexOne</c>).
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class RecordOffsetWalkDriftTests

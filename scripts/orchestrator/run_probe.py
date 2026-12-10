@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """run_probe.py — THE ONE WAY an agent runs a COBOL probe program: in a NEW directory, outside every git tree, deleting
-nothing (kb/Work PB5764; MANDATORY-PRACTICES P17).
+nothing (MANDATORY-PRACTICES P17).
 
     python scripts/orchestrator/run_probe.py --root <absolute run root> --std <85|2002|2014|2023>
         (--exe <cobol.exe> | --tree <checkout> [--configuration Debug|Release])
@@ -15,8 +15,8 @@ nothing (kb/Work PB5764; MANDATORY-PRACTICES P17).
                 exist is refused, never replaced by another.
 --with          a file the program needs (a library text it copies, a data file it reads): copied in beside the
                 program by its own name, or, written `<place>=<file>`, at `<place>`, a relative path under the run
-                directory (`LIB-19/TXT-20=E:/x/TXT-20.cpy` for `COPY TXT-20 OF LIB-19`, §1985:XII.2.3 SR1; kb/Work
-                PB6016). A place that is absolute or climbs out with `..` is refused, and so are two inputs at one
+                directory (`LIB-19/TXT-20=E:/x/TXT-20.cpy` for `COPY TXT-20 OF LIB-19`, §1985:XII.2.3 SR1).
+                A place that is absolute or climbs out with `..` is refused, and so are two inputs at one
                 place.
 --stdin         the file the program reads as its standard input (a test's declared `stdin`, DESIGN-conformance-suite.md section 3.1);
                 without it the standard input is closed (end of file at the first read).
@@ -34,13 +34,13 @@ compiler's (or, with --run, the program's) own status, so a MATCH of a program t
 that status: read the EXPECT line. It prints the run directory, the command, the exit status, standard output and
 standard error, and keeps stdout.txt and stderr.txt in the run directory.
 
-⛔ WHY (owner 2026-11-15, kb/Work PB5764). A probe must run where no earlier run left a file (a file the program wrote
+⛔ WHY. A probe must run where no earlier run left a file (a file the program wrote
 last time changes what its OPEN or READ does now), so every agent that probed wrote its own reset, and they converged on
 `rd=$R/$id; rm -rf "$rd"; mkdir -p "$rd"`: a recursive delete of a path built from variables, which is the filesystem
 root when a variable is empty, and which the harness raised to the owner as a warning each time. A new numbered
 directory per run needs no reset, so nothing here deletes anything. The compiler writes its outputs (`.dll`, `.g.cs`,
 the runtime config) and the program its data files beside the source, so a run inside a git tree leaves them there
-(47 untracked files under conformance-suite/cases on 2026-11-15): the root is refused inside one.
+(untracked files under conformance-suite/cases): the root is refused inside one.
 
 Its cases: scripts/selftests/orchestrator/run_probe/ (`python scripts/self_tests.py --only <case file>`).
 """
@@ -61,7 +61,7 @@ sys.path.insert(0, str(SUITE / "harness"))  # the suite runner's adapter reader 
 import config as suite_config  # noqa: E402
 import run as suite_run  # noqa: E402
 import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
-from process_job import ProcessJob  # noqa: E402  (the one way to hold, and kill, a whole process tree; PB5098)
+from process_job import ProcessJob  # noqa: E402  (the one way to hold, and kill, a whole process tree)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: The suite's WiseOwl adapter: its `environment` (the USER and SYSTEM locales pinned, the message-control directory in

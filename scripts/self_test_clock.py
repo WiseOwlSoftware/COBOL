@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — its arms start child processes and compare their clocks with this process's own, which the runner would move
 """self_test_clock.py — THE CLOCK A SCRIPT SELF-TEST IS PROVEN AGAINST, so a fixture dated near its authoring day fails
-the day it is written, not the day the wall clock overtakes it (kb/Work PB4358; docs/rearchitecture/DESIGN-test-build-ci.md
+the day it is written, not the day the wall clock overtakes it (docs/rearchitecture/DESIGN-test-build-ci.md
 §3.14.10, "The clock proof").
 
     python scripts/self_test_clock.py --self-test
 
-⛔ WHY. PB4353's self-test planted merge-group runs dated the day before it was written and read them through a real
-24-hour window. It passed on its branch, in its merge group and on main, then went RED for every pull request at
-2026-11-01T09:00Z. No gate ran a self-test against any clock but today's, and the PASS store (scripts/self_tests.py
-`PassStore`) keyed a recorded PASS on file content only, so the local gates kept reusing a pre-expiry PASS while CI,
-which never reuses, ran it fresh and went RED: local and CI disagreed for a second reason (the CI invariant).
+⛔ WHY. A self-test that plants merge-group runs dated the day before it is written and reads them through a real
+24-hour window passes on its branch, in its merge group and on main, then goes RED for every pull request once the window
+has passed. Without the proof no gate runs a self-test against any clock but today's, and a PASS store
+(scripts/self_tests.py `PassStore`) that keyed a recorded PASS on file content only would let the local gates keep
+reusing a pre-expiry PASS while CI, which never reuses, ran it fresh and went RED: local and CI would disagree for a
+second reason (the CI invariant).
 
 THE RULE (one rule, `Clock.of`): a Python self-test whose code can read the wall clock is run a SECOND time with the
 clock moved forward by CLOCK_SHIFT_DAYS in every Python process it starts, and its PASS counts only when both runs pass.
@@ -55,8 +56,8 @@ new PASS keeps the reused proof's `until`, so a proof is never stretched past CL
 run actually ran. The decision is made AFTER the first run, from that run's own inputs, so a file that starts reading the
 clock in this change is in the new key and the shifted run happens.
   KEY RESIDUE  named, and accepted: (1) a module with no time import, no clock read and no date literal that does
-             arithmetic or comparison on time values handed to it (`def ok(today, expires): return today < expires`,
-             review R1-2), or defines a window as a plain number (`RETAIN_DAYS = 90`) for an unchanged module that
+             arithmetic or comparison on time values handed to it (`def ok(today, expires): return today < expires`),
+             or defines a window as a plain number (`RETAIN_DAYS = 90`) for an unchanged module that
              compares it with the clock: only dataflow analysis could see it, and a list of time-sounding names would be a
              hand-kept heuristic; (2) a date in a data file in a form DATED_RE does not match; (3) the NAMES in a directory
              listing. An edit to one of those reuses a proof it may have changed; scripts/self_tests.py's self-test pins
@@ -226,9 +227,9 @@ MECHANISM = ("scripts/self_test_clock.py", "scripts/self_test_inputs.py")
 
 
 def dated_literal(tree: ast.AST) -> bool:
-    """True when a string or bytes LITERAL of the module's code carries a date (DATED_RE: `EXPIRES = '2027-01-15'`, a
+    """True when a string or bytes LITERAL of the module's code carries a date (DATED_RE: `EXPIRES = '<an ISO date>'`, a
     JSON fixture spelled in a string, an f-string's text). A comment and a docstring are not code, as `reads_wall_clock`
-    reads them: the provenance dates this repository's prose carries (`owner 2026-11-10`) change no comparison there."""
+    reads them: the provenance dates this repository's prose carries (`owner <date>`) change no comparison there."""
     docstrings = {id(node.body[0].value) for node in ast.walk(tree)
                   if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body
                   and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant)
@@ -243,7 +244,7 @@ def _handles_time(source: str) -> bool:
     """True when Python `source` shows a syntactic sign that it can change what the shifted run answers (`keys_proof`):
     it imports a TIME_MODULE in any form (`import time`, `import datetime as dt`, `from datetime import timedelta`), it
     reaches the wall clock (`reads_wall_clock`: a `now`/`today` on a receiver it was handed), it holds a date literal
-    in its code (`dated_literal`, review R1-1: a constants module that imports nothing), or it names the shift
+    in its code (`dated_literal`: a constants module that imports nothing), or it names the shift
     variable. A file that does not parse is a fixture the run read, judged as data (a date anywhere in it). A module
     that only computes with time values it is HANDED shows no sign and is not found (module docstring, KEY RESIDUE)."""
     if SHIFT_ENV in source:
@@ -462,7 +463,7 @@ def self_test() -> int:
         "     isinstance(n, dt.date), type(n).__name__],\n"
         "  'untouched': [type(f).__name__ for f in (time.monotonic, time.perf_counter, time.sleep)]}))\n")
     # daylight saving: a fixed instant in daylight time under a POSIX zone with a daylight rule, shifted into standard time
-    # (2026-10-20 + 400 days is 2027-11-24), must still read the same instant from every clock, however today's date
+    # (the fixed instant plus 400 days), must still read the same instant from every clock, however today's date
     # falls against the host zone's own transitions
     dst_probe = (
         "import calendar, datetime as dt, json, sys, time, warnings\n"

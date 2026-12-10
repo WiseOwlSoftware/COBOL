@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The REAL host's reads, which the planted `FakeHost` replaces everywhere else (DESIGN-orchestrator-loop.md section 16.2, kb/Work
-PB5433): a module split that drops an import its real host needs is invisible to every case that plants the host, and the first
+"""The REAL host's reads, which the planted `FakeHost` replaces everywhere else (DESIGN-orchestrator-loop.md section 16.2): a module split that drops an import its real host needs is invisible to every case that plants the host, and the first
 gate run after it ends NOT RUN [driver] on a NameError. Each case asks one real read that touches the names a split moves."""
 import sys
 
@@ -29,7 +28,7 @@ def case_01_real_host_names_its_lock_and_default_audits(expect):
 
 
 def case_02_real_host_captures_in_the_test_hosts_working_directory(expect):
-    """kb/Work PB4333 R2-1: the capture compiles where the Conformance test host runs, the directory of its BUILT
+    """The capture compiles where the Conformance test host runs, the directory of its BUILT
     assembly (measured: `<project>/bin/Debug/net11.0`), never the project directory, which the fake host cannot see."""
     host = Host(gate_mod.REPO)
     try:
@@ -43,7 +42,7 @@ def case_02_real_host_captures_in_the_test_hosts_working_directory(expect):
 
 
 def case_03_real_host_starts_every_test_process_on_the_built_assembly(expect):
-    """kb/Work PB6824: the gate's fixed overhead. The real host's listing and every test host start on the BUILT dll (vstest,
+    """the gate's fixed overhead. The real host's listing and every test host start on the BUILT dll (vstest,
     no MSBuild evaluation of the project at each of an assembly's up to three starts), and the build is the solution filter
     that drops the Benchmarks project. Counts and command shapes, never wall time."""
     import json

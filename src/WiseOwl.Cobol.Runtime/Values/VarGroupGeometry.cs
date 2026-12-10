@@ -107,8 +107,8 @@ internal sealed class VarGroupGeometry
               : v.Components[Ordinal[i]].Content
             : FixedSlice(v, i, i + 1);
 
-    /// <summary>Table atom <paramref name="i"/>'s occurrences, each a carrier in the shape of the table's element
-    ///: a nested component's carried occurrence carriers; otherwise the table's characters
+    /// <summary>Table atom <paramref name="i"/>'s occurrences, each a carrier in the shape of the table's element:
+    /// a nested component's carried occurrence carriers; otherwise the table's characters
     /// (<see cref="Content"/>) cut at one element's width, each the carrier of a fixed-length element. Null when the
     /// sender did not carry the component.</summary>
     public CobolVarGroup[]? Occurrences(CobolVarGroup v, int i)

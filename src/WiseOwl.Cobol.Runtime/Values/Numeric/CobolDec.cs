@@ -755,8 +755,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// result the SDIDI rounded holds its 34 significant digits. It is the precision a NESTED native quotient gives an SDIDI operand whose
     /// precision the compiler cannot know (<see cref="CobolDecWithPrecision.Own"/>), and the compiler computes the same for
     /// a floating-point literal. Counting the value's SIGNIFICANT fraction digits instead dropped a trailing zero, so
-    /// `2.50E0` and `NUMVAL ("2.50")` had 1 where `2.50` has 2, and a quotient over them was truncated one place sooner
-    ///. A significand the SDIDI has rounded has at most 34 digits, so the precision ends at most 33 places past the
+    /// `2.50E0` and `NUMVAL ("2.50")` had 1 where `2.50` has 2, and a quotient over them was truncated one place sooner.
+    /// A significand the SDIDI has rounded has at most 34 digits, so the precision ends at most 33 places past the
     /// leading digit: it is bounded by the significand, never by the expression's depth.</summary>
     public static int FractionDigits(CobolDec value) => value.Exp < 0 ? -value.Exp : 0;
 
@@ -1067,8 +1067,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     }
 
     /// <summary>The pre-scale <see cref="Div"/> gives the numerator so the integer quotient has 34–36 significant
-    /// digits, and that quotient's exponent — the one plan <see cref="Div"/> and <see cref="DivTruncatedToOdd"/> share
-    ///, the second of which used to derive both again.</summary>
+    /// digits, and that quotient's exponent — the one plan <see cref="Div"/> and <see cref="DivTruncatedToOdd"/> share,
+    /// the second of which used to derive both again.</summary>
     private static (int ScaleUp, int Exp) QuotientPlan(CobolDec a, CobolDec b, UInt128 num, UInt128 den)
     {
         int scaleUp = Math.Max(0, 34 + DecUnscaled.DigitCount(den) - DecUnscaled.DigitCount(num) + 1);
@@ -1291,8 +1291,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable, CorrectlyRounded]
     public double ToDouble() => CobolFloat.ScaledToDouble(Sig, -Exp);
 
-    /// <summary>The CORRECTLY-ROUNDED binary32 of this value in one rounding — <see cref="CobolFloat.ScaledToSingle"/>
-    ///, never <see cref="ToDouble"/> narrowed.</summary>
+    /// <summary>The CORRECTLY-ROUNDED binary32 of this value in one rounding — <see cref="CobolFloat.ScaledToSingle"/>,
+    /// never <see cref="ToDouble"/> narrowed.</summary>
     public float ToSingle() => CobolFloat.ScaledToSingle(Sig, -Exp);
 
     /// <summary>The text image of an SDIDI intermediate used as an intrinsic function's returned value in a

@@ -73,7 +73,7 @@ run("synthesize", "--unit", "resume", "--out", str(out))
 h = json.loads(out.read_text(encoding="utf-8"))
 check("with no checkpoint and no milestones it still synthesizes", ("no checkpoint" in h["summary"], h["next_unit"]), (True, "resume"))
 
-# kb/Work PB3250: a worktree removed between the listing and its measurement is left out; the checkpoint is still written.
+# A worktree removed between the listing and its measurement is left out; the checkpoint is still written.
 # The subject runs git itself, in this process, so the caller's repository-selection variables are dropped first.
 isolate()
 sys.path.insert(0, str(HERE))
@@ -114,7 +114,7 @@ unreadable = {t["branch"]: t for t in checkpoint.worktrees(REPO)}
 check("an unreadable worktree stays, uncommitted unknown", (sorted(unreadable), unreadable.get("broken", {}).get("uncommitted", "absent")),
       (["broken", "clean", "committed", "dirty"], None))
 
-# kb/Work PB3715: the synthesized handoff never loses a worktree git could not measure (None is falsy: an unknown state is not a
+# The synthesized handoff never loses a worktree git could not measure (None is falsy: an unknown state is not a
 # clean one). End to end, then every arm of the state table through the one predicate.
 h = checkpoint.synthesize(COORD, REPO, "wave")
 check("an unmeasured worktree is in branches_pending, the clean one is not",

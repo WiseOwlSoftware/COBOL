@@ -20,8 +20,8 @@ public enum DirectiveStackKind { Push, Pop }
 public readonly record struct DirectiveStackOp(int Line, DirectiveStackKind Kind, string? Row)
 {
     /// <summary>Read a parsed directive line as a PUSH/POP op. False when the line is not a PUSH or POP, and also
-    /// when its operand is malformed — <c>COBOL1911</c> has already said so at the one recognition point
-    ///, and a malformed directive changes no state.</summary>
+    /// when its operand is malformed — <c>COBOL1911</c> has already said so at the one recognition point,
+    /// and a malformed directive changes no state.</summary>
     public static bool TryParse(CompilerDirectiveLine directive, int line, out DirectiveStackOp op)
     {
         op = default;

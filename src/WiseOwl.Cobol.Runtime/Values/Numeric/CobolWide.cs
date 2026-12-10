@@ -163,8 +163,8 @@ public readonly struct CobolWide
         }
     }
 
-    /// <summary>⛔ THE EXACT QUOTIENT OF THIS VALUE (at <paramref name="scale"/>) BY A COUNT, ROUNDED ONCE TO THE SDIDI
-    ///: the single division of FUNCTION MEAN's <c>Σ / n</c> (ISO §2023:15.60.4 RV1, kb/Work PB3860) over an exact
+    /// <summary>⛔ THE EXACT QUOTIENT OF THIS VALUE (at <paramref name="scale"/>) BY A COUNT, ROUNDED ONCE TO THE SDIDI:
+    /// the single division of FUNCTION MEAN's <c>Σ / n</c> (ISO §2023:15.60.4 RV1, kb/Work PB3860) over an exact
     /// wide sum, where <see cref="ToDec"/> then <see cref="CobolDec.Div"/> would round twice —
     /// <see cref="QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>.</summary>
     internal CobolDec QuotientDec(int scale, int count, CobolRounding mode) =>

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """agent_evidence.py — THE reader of a dispatched group's START EVIDENCE: the transcript of the agent working it.
 
-WHY. The dispatch ledger records a group when its wave is planned, not when an agent takes it. On 2026-11-29 the agents
-of wave 20262203 (groups A-F) died at their first model calls ("API Error: Connection refused"), their worktrees were
-removed with no commit, and for about two hours the loop's PROGRESS and STALL lines called each group `running` from
-the ledger record and a scratch directory alone; account 1 waited an hour on a report that could never come. A group's
+WHY. The dispatch ledger records a group when its wave is planned, not when an agent takes it. If the agents
+of a wave die at their first model calls ("API Error: Connection refused") and their worktrees are
+removed with no commit, the loop's PROGRESS and STALL lines would call each group `running` from
+the ledger record and a scratch directory alone, and an account would wait on a report that can never come. A group's
 state comes from evidence that an agent holds it, and that evidence is the agent's transcript.
 
 WHERE IT IS. Claude Code keeps a session's transcripts under `<config dir>/projects/<main checkout key>/<session>/`
@@ -46,11 +46,10 @@ FIRST_LINE_MAX = 256 * 1024   # a prompt is at most a few tens of KB; a line lon
 ENDED = ("result", "failed")  # the journal events that end an agent (it returned, or it died)
 #: An agent that ended this long ago with no newer agent of its group has left the group: a rolling wave starts a group's
 #: next agent (its retry, its reviewer, its review finisher, the next review round) the moment the last one returns
-#: (kb/Work PB6495; the review lane's wave rule, PB6578 review R1-1).
+#: (the review lane's wave rule).
 ENDED_GRACE_MIN = 10
-#: A running agent with no act this long holds its group no longer: every agent acts at least once per foreground wait
-#: (580 s, MANDATORY-PRACTICES step 13), so this is three missed waits, a wave whose Workflow died with its journal open
-#: (kb/Work PB6578 review R1-1).
+#: A running agent with no act this long does not hold its group: every agent acts at least once per foreground wait
+#: (580 s, MANDATORY-PRACTICES step 13), so this is three missed waits, a wave whose Workflow died with its journal open.
 HOLD_IDLE_MIN = 30
 
 
@@ -73,8 +72,7 @@ class AgentRun:
 
 def holds_group(run: AgentRun | None, now: float) -> bool:
     """Does `run`, a group's NEWEST agent (group_agents), hold its group at `now`: it has not ended and acted within
-    HOLD_IDLE_MIN, or it ended within ENDED_GRACE_MIN, when its wave may yet start the group's next agent (kb/Work
-    PB6578 review R1-1: the review lane leaves a rolling wave's findings to the wave while the wave holds the group)."""
+    HOLD_IDLE_MIN, or it ended within ENDED_GRACE_MIN, when its wave may yet start the group's next agent (the review lane leaves a rolling wave's findings to the wave while the wave holds the group)."""
     if run is None:
         return False
     return (now - run.last_act) / 60 <= (ENDED_GRACE_MIN if run.ended else HOLD_IDLE_MIN)

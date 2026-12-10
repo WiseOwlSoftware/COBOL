@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The conformance document's regular shape on planted documents (DESIGN-orchestrator-loop.md section 16.8 step B1, kb/Work
-PB5429): a regular document is GREEN and renders to itself, and each way out of shape — an unkeyed entry, a key used twice,
+"""The conformance document's regular shape on planted documents (DESIGN-orchestrator-loop.md section 16.8 step B1):
+a regular document is GREEN and renders to itself, and each way out of shape — an unkeyed entry, a key used twice,
 entries out of natural key order, text after a section's entries outside a row body and the epilogue, a heading the reader
 does not list, a section with entries that lost them — is a finding of its own, naming the line."""
 import sys

@@ -4,9 +4,8 @@
 ⛔ WHY THIS IS A MODULE AND NOT A COPIED GLOB. There are two citation audits and they own DIFFERENT rules —
 `audit_doc_citations.py` checks a QUOTED FRAGMENT against the clause it is filed under, `audit_code_citations.py`
 checks the CLAUSE NUMBER against the construct the comment is about — but they must look at the SAME files, or a
-citation is covered by one rule and not the other purely by where it happens to live. `audit_doc_citations.py`
-already learned this once the hard way: it scanned only `docs/` until PB3's fabricated "GR7 k3" turned up in
-THIRTEEN places across five source files (DEVLOG 13557/13606). One glob, one place.
+citation is covered by one rule and not the other purely by where it happens to live. An audit that scans only
+`docs/` misses a fabricated "GR7 k3" repeated across five source files. One glob, one place.
 """
 from __future__ import annotations
 
@@ -66,10 +65,10 @@ def code_files() -> list[pathlib.Path]:
     `audit_code_citations.py`'s DIAGNOSTIC-STRING checks run over.
 
     ⛔ IT IS A NARROWER POPULATION THAN `prose_files()`, ON PURPOSE, AND THE SCOPE IS THE WHOLE CHECK. A
-    citation in a COMMENT sits beside the derivation that justifies it, and this repository once wrote
-    a rule block's clause both ways (`§14.9.39 GR29` and `§14.9.39.4 GR29`; RESOLVE refuses the first, kb/Work
-    PB5318). A citation inside a MESSAGE STRING is all the user gets: it is read alone, in a terminal, by someone looking
-    the rule up. Measured 2026-09-21: "a rule kind with no ordinal" is 2683 sites tree-wide (`SR 1` with a
+    citation in a COMMENT sits beside the derivation that justifies it, and a rule block's clause can be written
+    both ways (`§14.9.39 GR29` and `§14.9.39.4 GR29`; RESOLVE refuses the first). A citation inside a MESSAGE STRING
+    is all the user gets: it is read alone, in a terminal, by someone looking
+    the rule up. "a rule kind with no ordinal" is 2683 sites tree-wide (`SR 1` with a
     space, `SR-14.9.28.3-2` row ids, "the 1561-1563 SR band") and 5 inside message strings. The narrow
     population is the decidable one."""
     return [p for p in sorted(REPO.joinpath("src").rglob("*.cs")) if _keep(p)]
@@ -106,8 +105,8 @@ def tooling(rel: str) -> bool:
 def tooling_files() -> list[pathlib.Path]:
     """The scripts, tools, workflows and skills, their string literals included: a citation a script PRINTS reaches a
     published page (`gen_ledger.py`'s conformance ledger) or an agent's brief, so the BARE, PHANTOM and CITATION
-    checks read them (kb/Work PB4911: after the one-time rewrite of kb/Work PB4887 left the tooling's literals, about
-    330 bare citations stood there unrefused). The checks that need a comment convention or a quote do not run here."""
+    checks read them (a bare citation in the tooling's literals would otherwise stand unrefused). The checks that need a
+    comment convention or a quote do not run here."""
     return sorted(p for p in repository_files() if tooling(p.relative_to(REPO).as_posix()) and _keep(p))
 
 

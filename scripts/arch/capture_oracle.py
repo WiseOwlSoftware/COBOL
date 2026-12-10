@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""capture_oracle.py — capture the architecture review's behavior-neutrality oracle (kb/Work PB2116;
-docs/rearchitecture/DESIGN-architecture-review.md §4 items 1 and 2).
+"""capture_oracle.py — capture the architecture review's behavior-neutrality oracle
+(docs/rearchitecture/DESIGN-architecture-review.md §4 items 1 and 2).
 
 For every compile the file-driven suites perform — the conformance corpus (positive goldens at their edition, every
 negative fixture at each edition its `*> reject-at:` header names), the NIST CCVS golden run and its INV-1 continuity
@@ -11,7 +11,7 @@ code, severity, line, column and message). The population and the compiles are t
 option builders the theories call, and `ArchOracleDriftTests` holds every row source enrolled. This script only builds
 and runs `tests/WiseOwl.Cobol.ArchOracle` (the process that hosts that code outside xunit) and writes the manifest.
 
-THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4.2, §4 item 3). The same population and the
+THE PARSE KIND (--parse; DESIGN-architecture-review.md §4.2, §4 item 3). The same population and the
 same compiles, observed instead at the front end's one preparation of every reading (CobolTokenStream, through
 IReadingObserver): each case's token streams (type, channel, offsets, line, column, text, the last lexer's errors and its
 final mode) and the shape of every parse tree its compile built. The oracle of every grammar and lexer wave. Its capture
@@ -88,7 +88,7 @@ def commit_state() -> tuple[str, bool]:
 
 
 def host_dll(configuration: str) -> Path:
-    """The built host at this tree's one target framework (never a glob over `bin/<configuration>/*`: kb/Work PB6951)."""
+    """The built host at this tree's one target framework (never a glob over `bin/<configuration>/*`)."""
     dll = HOST_PROJECT.parent / "bin" / configuration / toolchain.target_framework(REPO / "Directory.Build.props") / "WiseOwl.Cobol.ArchOracle.dll"
     if not dll.is_file():
         sys.exit(f"capture_oracle: expected a built WiseOwl.Cobol.ArchOracle.dll at {dll}, found none "

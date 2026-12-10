@@ -33,8 +33,8 @@ internal sealed class EvaluateEmitter(EmitContext ctx, ConditionRenderer cond, I
         }
         if (ev.Other is { } other)
         {
-            // ⛔ THE "ONLY WHEN OTHER" ARM IS NOW UNREACHABLE FROM SOURCE, AND IT IS NOT WHERE THE BUG WAS
-            //. §2023:14.9.13.2's outer `{ … } …` group is unbracketed, so an EVALUATE has at least
+            // ⛔ THE "ONLY WHEN OTHER" ARM IS NOW UNREACHABLE FROM SOURCE, AND IT IS NOT WHERE THE BUG WAS.
+            // §2023:14.9.13.2's outer `{ … } …` group is unbracketed, so an EVALUATE has at least
             // one WHEN phrase with its imperative-statement-1 and the grammar enforces it — `Whens` cannot be
             // empty for any statement the parser produces. The arm stays because emitting `else` with no `if`
             // would be invalid C#, and it is CORRECT rather than merely tolerated: the loss this shape used to

@@ -3,29 +3,29 @@
 #
 #   From any shell, at the tree's root:  bash scripts/linux-gate.sh [--legs unit,repo-drift,characterization,conformance,guard] [--nice]
 #   On a host that is not Linux (Git Bash, PowerShell's bash) it runs ITSELF under WSL, in the same tree with the same
-#   arguments, and its verdict is that run's (run_on_linux, kb/Work PB2999).
+#   arguments, and its verdict is that run's (run_on_linux).
 #   python scripts/self_tests.py runs `bash scripts/linux-gate.sh --self-test` (the host hand-off, with stand-ins).
 #
-#   THE LINUX HALF LEFT THE PER-CHANGE GATE (owner 2026-10-31, kb/Work PB4327; PIPELINE-REVIEW.md section 7). The local
-#   gate (scripts/build-local.ps1 -> gate.py) runs nothing on Linux: its Linux half re-ran on WSL the leg
-#   Windows had just run, cost 167 s a gate, and no compiler test was red on Linux alone in October's 31 incidents.
+#   THE LINUX HALF IS NOT IN THE PER-CHANGE GATE (PIPELINE-REVIEW.md section 7). The local
+#   gate (scripts/build-local.ps1 -> gate.py) runs nothing on Linux: a Linux half would re-run on WSL the leg
+#   Windows has just run, at 167 s a gate, and no compiler test was red on Linux alone in the 31 incidents measured.
 #   Every merge group runs the whole Linux population and all the Linux self-tests, so a Linux-only red is found in the
-#   queue. This script is what is left of it: the tool that REPRODUCES a Linux CI red on this box, run by hand (and by a
+#   queue. This script is the tool that REPRODUCES a Linux CI red on this box, run by hand (and by a
 #   host-I-O group at its own gate, MANDATORY-PRACTICES I8). It has no mode but its legs.
 #
-# ⛔ WHY IT EXISTS. The implementer and lander gates ran on Windows only, so CI's Linux jobs were the
-# first Linux run a change ever got (and, since PB4327, are again). On 2026-09-28 train 71b's first push went RED in `Greenfield unit +
-# characterization (Linux)`: group F's new GateLegDriftTests.Arm5 planted the Windows root `E:\COBOL-wt\battery87`,
-# which `Path.GetFullPath` treats as RELATIVE on Linux. The unit leg reproduces exactly that one red; the CI round
-# trip cost ~30 min and a dropped cluster. MANDATORY-PRACTICES I8 names this script as the
+# ⛔ WHY IT EXISTS. The local gate runs on Windows only, so CI's Linux jobs are the
+# first Linux run a change gets: a test that goes RED in `Greenfield unit +
+# characterization (Linux)` when it plants the Windows root `E:\COBOL-wt\battery87`,
+# which `Path.GetFullPath` treats as RELATIVE on Linux. The unit leg reproduces exactly that red; a CI round
+# trip costs ~30 min and a dropped cluster. MANDATORY-PRACTICES I8 names this script as the
 # reproduction tool, and scripts/test_linux_gate.py keeps its legs equal to what CI's
 # Linux jobs run: every test project they `dotnet test`, and every repository script they `bash` (the `guard` leg,
-# CI's guard job, added 2026-10-04 by kb/Work PB1955 after that job's red reached CI unseen; the nightly's since PB4329).
+# CI's guard job and the nightly's).
 #
 # HOW: a LINUX CLONE OF THE COMMIT, never the Windows tree. The tree's committed HEAD is cloned (`--shared`: it
 # borrows the Windows repository's object store read-only, so it copies nothing) into ~/linux-gate/<tree>.<pid>/<tree>
 # on the Linux filesystem, built there with the Linux SDK, and tested there — the shape of CI's ubuntu jobs. The gate
-# removes that directory when it ends, on every exit path, and reaps what killed gates left (kb/Work PB3194, below).
+# removes that directory when it ends, on every exit path, and reaps what killed gates left (below).
 # Two earlier designs failed, each measured:
 #  1. Running the Windows-built binaries: the Conformance tests find their goldens through [CallerFilePath], which a
 #     Windows build bakes in as `E:\…` paths, relative on Linux — 363 false reds.
@@ -33,13 +33,13 @@
 #     (whose `.git` file names an `E:/` gitdir): the variables reached EVERY test process, and a test that builds its
 #     own scratch repository (gate_slot.py's self-test: git init, commit, worktree add) wrote into the REAL
 #     repository instead — `core.worktree` landed in the shared E:\COBOL\.git\config and broke git for every
-#     checkout until the owner removed it (2026-09-29, wave 72). So NOTHING here is exported: the only git calls on
+#     checkout. So NOTHING here is exported: the only git calls on
 #     the Windows repository are this script's own READS (`wgit`: HEAD, the git directory, the uncommitted-change
 #     count, the tripwire), by the tree's own git and without optional locks, and the tests run in a
 #     clone that is an ordinary Linux repository.
 # The clone builds COMMITTED HEAD: commit before running it. Uncommitted tracked changes are counted and reported.
 #
-# THE INERT WATCH (kb/Work PB2878; DESIGN-test-build-ci.md §3.18). A change no test reads (scripts/inert_lane.py classify,
+# THE INERT WATCH (DESIGN-test-build-ci.md §3.18). A change no test reads (scripts/inert_lane.py classify,
 # THE one classification: CI's `changes` job and the Windows gate use it) skips the test legs in CI and the gate; this
 # script classifies nothing and runs the legs it is asked to. But the classification is sound only while that "no test
 # reads" is TRUE, so every run watches every inert path with inotify while the test legs run (`inert_lane.py watch`): a
@@ -52,21 +52,21 @@
 # non-observations, copied in as the gate ends) and build logs in the tree, one `leg <name>: GREEN|RED|NOT RUN`
 # line each, and ONE verdict:
 #   === LINUX GATE: GREEN (legs …) ===   |   === LINUX GATE: RED (…) ===   |   === LINUX GATE: NOT RUN [<cause>] (…) ===
-#   === LINUX GATE: BUSY — … ===  (exit 3: another gate of this tree is running; this run touched nothing, kb/Work PB3310)
+#   === LINUX GATE: BUSY — … ===  (exit 3: another gate of this tree is running; this run touched nothing)
 # Exit 0 only on GREEN. A NOT RUN names its cause by tag, one row of gate_verdict.NOT_RUN_CAUSES, which classifies it
-# ONCE (ENVIRONMENT or BRANCH: kb/Work PB3526); the driver's self-test holds every NOT RUN line here to a known tag.
+# ONCE (ENVIRONMENT or BRANCH); the driver's self-test holds every NOT RUN line here to a known tag.
 set -u
 
-# ⛔ THE GATE PUTS ITSELF ON ITS HOST (kb/Work PB2999; owner 2026-10-11: "Why not simply require it to invoke using the
-# proper host rather than an after the fact check that the correct host was invoked"). Started from Git Bash — the Bash
-# tool every session has, and the bare command the gate skill gives — this script ran on WINDOWS: it cloned into the
-# Windows home, built with the Windows SDK and printed `LINUX GATE: RED (... build ...)`, a verdict about no Linux leg at
+# ⛔ THE GATE PUTS ITSELF ON ITS HOST: it does not check after the fact that the correct host was invoked.
+# Started from Git Bash — the Bash
+# tool every session has, and the bare command the gate skill gives — this script would run on WINDOWS: it would clone into the
+# Windows home, build with the Windows SDK and print `LINUX GATE: RED (... build ...)`, a verdict about no Linux leg at
 # all. So on a host that is not Linux it runs itself under WSL (`-d Ubuntu`, the distribution scripts/wsl/ provisions),
 # in this tree with these arguments, and exits with that run's status; the one refusal left is a host with no WSL.
 # MSYS_NO_PATHCONV: Git Bash rewrites an argument that looks like a POSIX path before a Windows program sees it
-# (`/mnt/e/...` became `C:/Program Files/Git/mnt/e/...`, DEVLOG), and the hand-off passes the arguments verbatim.
+# (`/mnt/e/...` becomes `C:/Program Files/Git/mnt/e/...`), and the hand-off passes the arguments verbatim.
 # `--exec`, not `--`: after `--`, wsl.exe hands the command line to the distribution's default shell, which parses it
-# again — measured 2026-10-11, `-- bash -lc '... "$@"' linux-gate --legs unit --nice` reached bash as `[/bin/bash][]`,
+# again — `-- bash -lc '... "$@"' linux-gate --legs unit --nice` reaches bash as `[/bin/bash][]`,
 # every argument lost; `--exec` gives bash the arguments as they are: `[linux-gate][--legs][unit][--nice]`.
 run_on_linux() {  # the script's own arguments
   local host here
@@ -82,8 +82,8 @@ run_on_linux() {  # the script's own arguments
 }
 
 # Every --legs name ($legs) is one of the selectable legs, into `wanted`, checked before anything is cloned or built: an
-# unknown name used to reach the leg dispatch, where `selftests` (which always runs) wrote "unknown leg" over the real
-# leg's result file and was reported twice (2026-10-11, PB2999's first live run).
+# unknown name would reach the leg dispatch, where `selftests` (which always runs) would write "unknown leg" over the real
+# leg's result file.
 check_legs() {
   local leg
   IFS=',' read -r -a wanted <<< "$legs"
@@ -97,9 +97,9 @@ check_legs() {
   done
 }
 
-# PY: THE ONE INTERPRETER the gate scripts run (scripts/python-resolve.sh; kb/Work PB1637, PB3197), or the gate is NOT
-# RUN. This script took `command -v python3 || command -v python`, which accepts any name on PATH: a python3 below the
-# floor the scripts are written for (3.12) was taken, and the legs then failed on their syntax instead of refusing. The
+# PY: THE ONE INTERPRETER the gate scripts run (scripts/python-resolve.sh), or the gate is NOT
+# RUN. A bare `command -v python3 || command -v python` accepts any name on PATH: a python3 below the
+# floor the scripts are written for (3.12) would be taken, and the legs would then fail on their syntax instead of refusing. The
 # resolver runs in a subshell, so a host with none ends on this gate's verdict line (exit 2, as every NOT RUN does).
 resolve_py() {
   if ! PY="$(. "$(dirname "$0")/python-resolve.sh" && printf '%s' "$PY")"; then
@@ -108,14 +108,13 @@ resolve_py() {
   fi
 }
 
-# ⛔ A GATE LEAVES NOTHING BEHIND ON THE LINUX FILESYSTEM. Every gate cloned into ~/linux-gate/<tree>
-# (a gigabyte and tens of thousands of inodes once built, measured below) plus a <tree>.guard-tmp beside it, and removed them only when the SAME tree
-# was gated again. Worktrees come and go, so the clones accumulated: 345 of them filled the WSL disk on 2026-10-15
-# (`No space left on device` mid-leg read as 2,919 conformance failures, then the distro remounted read-only), 430
-# exhausted every inode on 2026-10-19 and 394 again on 2026-10-22, each time ending every Linux gate on the host until
-# someone deleted clones by hand. So ONE mechanism owns the gate's footprint:
+# ⛔ A GATE LEAVES NOTHING BEHIND ON THE LINUX FILESYSTEM. A gate clones into ~/linux-gate/<tree>
+# (a gigabyte and tens of thousands of inodes once built, measured below) plus a <tree>.guard-tmp beside it. Worktrees come and go, so
+# clones removed only when the SAME tree is gated again accumulate until they fill the WSL disk (`No space left on device` mid-leg
+# reads as thousands of conformance failures, then the distro remounts read-only) or exhaust every inode, ending every Linux gate on the host until
+# someone deletes clones by hand. So ONE mechanism owns the gate's footprint:
 #  - each gate works in its OWN directory, GATES_ROOT/<tree>.<pid>, holding the clone (<tree>), the guard leg's
-#    scratch (guard-tmp, beside the clone, never inside it: kb/Work PB2989), each test leg's harness observation log
+#    scratch (guard-tmp, beside the clone, never inside it), each test leg's harness observation log
 #    (test_leg) and an `owner` file naming the gate's process (pid and start time, so a reused pid is not mistaken
 #    for it);
 #  - the gate removes that directory when it ends, on EVERY exit path: its verdict (GREEN, RED, NOT RUN after the
@@ -123,15 +122,15 @@ resolve_py() {
 #    gate keeps is what it wrote to the tree's TestResults/linux-gate (every log, trx and the guard's forensics,
 #    guard_leg) and the observation logs, which remove_gate copies there first;
 #  - a gate killed outright (SIGKILL, or WSL ending the session) runs no trap, so every gate first reaps
-#    (reap_gates): a directory whose owner is no longer running is removed at once, and one with no owner file (the
-#    layout before this mechanism, from a branch not yet merged with it) when it is this tree's or older than
+#    (reap_gates): a directory whose owner is not running is removed at once, and one with no owner file (the
+#    layout of an older gate) when it is this tree's or older than
 #    LEGACY_MAX_AGE_S;
 #  - then it measures the filesystem (check_disk) and refuses, NOT RUN [disk], below MIN_FREE_INODES free inodes or
 #    MIN_FREE_KB free space: a full disk is said before any leg, never discovered as a red inside one.
 # The bounds are GATES_HELD times what ONE gate holds at its peak, GATE_INODES and GATE_KB: the gate builds TWO clones
-# (the test legs' and the audit clone's, kb/Work PB2878). Measured 2026-10-24 (a hand `linux-gate.sh --nice`, sampled
+# (the test legs' and the audit clone's). Measured (a hand `linux-gate.sh --nice`, sampled
 # every 20 s): 1,714,628 KB and 101,682 inodes at the peak. GATES_HELD is the gates a host holds at once: since
-# kb/Work PB4327 they are hand runs (and a host-I-O group's), never one per local gate, so 3 (kb/Work PB2514's cap).
+# they are hand runs (and a host-I-O group's), never one per local gate, so 3.
 GATES_ROOT="$HOME/linux-gate"
 LEGACY_MAX_AGE_S=$((3 * 3600))
 GATES_HELD=3
@@ -227,9 +226,9 @@ busy_line() {
 }
 # begin_gate <root> <tree>: make this gate's own directory (gate, snap, gtmp) and arm its removal on every exit path.
 # ⛔ ONE GATE PER TREE AT A TIME. Two runs on one tree share its results directory
-# (TestResults/linux-gate, which the planner reads as the tree's newest run) and, before PB3194, shared and deleted each
-# other's clone: on 2026-10-16 the second `enqueue.py land` of a branch deleted the first's clone mid-test, and its
-# `dotnet test` hung 6 h 40 min in the deleted directory holding a gate slot. Each run now has its own clone (the pid in
+# (TestResults/linux-gate, which the planner reads as the tree's newest run) and, if they shared a clone, each would delete the
+# other's clone mid-test: a second `enqueue.py land` of a branch would delete the first's clone, and its
+# `dotnet test` would hang in the deleted directory holding a gate slot. Each run has its own clone (the pid in
 # the directory name), and a second run on a tree whose gate is RUNNING answers `=== LINUX GATE: BUSY ...` (exit 3) before
 # it touches anything: BUSY is neither a pass nor a red (gate_verdict.BUSY is the same word). The check and the registration (the owner file) are one step under
 # an flock on a dotfile (reap_gates' glob skips it), so two gates started together cannot both pass.
@@ -296,7 +295,7 @@ on_signal() {
   exit "$1"
 }
 
-# THE CLONE'S origin/main IS THE TREE'S (kb/Work PB3825, branch review R1-1). A `--shared` clone of the tree's repository has
+# THE CLONE'S origin/main IS THE TREE'S. A `--shared` clone of the tree's repository has
 # the SOURCE repository's local `main` branch as its refs/remotes/origin/main, and nothing advances a local `main`; the tree's
 # own origin/main (what the Windows half and the landing read) is usually ahead. A tool that reads origin/main inside the clone
 # (a script's self-test that runs git over origin/main on the real tree) would measure a different main than the Windows
@@ -371,8 +370,8 @@ if [ "${1:-}" = "--self-test" ]; then
     echo "  n/a   a gate stopped by a signal mid-way ends its legs' process trees and removes its clone" \
          "(on $(uname -s); it runs on Linux, the gate's only host)"
   else
-  # SYNCHRONIZED, NEVER TIMED (the owner's rule: no wall-clock limit in a test; review R1-1 of PB3194 found a 20 s
-  # watchdog that failed a slow correct gate and 5 s polls that passed without testing). The leg's GRANDCHILD (a
+  # SYNCHRONIZED, NEVER TIMED (no wall-clock limit in a test: a 20 s
+  # watchdog fails a slow correct gate and 5 s polls pass without testing). The leg's GRANDCHILD (a
   # process under the background job, which only on_signal's /proc walk finds) starts a child of its own, BLOCKS TERM
   # and the probe signal, and only then says READY through a fifo: the gate blocks on that before it signals itself.
   # The grandchild and its child hold the write end of a second fifo, HELD, which the arm reads to its end: end of file
@@ -381,10 +380,10 @@ if [ "${1:-}" = "--self-test" ]; then
   # reached ends too, and says so. The grandchild takes the first of the two signals with sigwait and records TERM when
   # TERM is that one or is still pending beside it, PROBE otherwise: a blocked signal is queued, never lost, so what it
   # records is whether a TERM was ever sent to it, whatever the order its signals come in or the load the host is under.
-  # ⛔ It is NOT a bash trap: the grandchild was `bash -c` with a TERM trap, and under load bash did not run it before the
-  # probe's trap ended the shell, although on_signal had sent the TERM. Measured 2026-10-24: 2 of 256 runs of this arm,
+  # ⛔ It is NOT a bash trap: a grandchild that is `bash -c` with a TERM trap does not, under load, run it before the
+  # probe's trap ended the shell, although on_signal had sent the TERM. Measured: 2 of 256 runs of this arm,
   # 32 at a time, recorded PROBE while on_signal's own record showed `kill -TERM` sent to the leg, the grandchild and
-  # its child with status 0 (the Linux gate's selftests leg at 30edab0ea ran this arm beside the build, and so failed).
+  # its child with status 0 (the Linux gate's selftests leg runs this arm beside the build).
   # The grandchild is Python, the one interpreter (resolve_py: NOT RUN [interpreter] without one, as the gate itself).
   # A stop that does not end its jobs keeps on_signal's wait, and so this arm, from returning: the self-test runner
   # reports it HANG (scripts/self_tests.py, a non-observation), never a pass.
@@ -476,7 +475,7 @@ busy.1 ended.2 "
   got="$( df() { return 1; }; check_disk /x; echo "started" )"
   check "a filesystem df cannot measure is NOT RUN [disk], never assumed roomy" "$got" \
         "=== LINUX GATE: NOT RUN [disk] (cannot measure the free space of the filesystem holding /x: df -Pk gave no number) ==="
-  # THE CLONE'S origin/main IS THE TREE'S (kb/Work PB3825 R1-1): the source's local `main` is one commit behind the tree's
+  # THE CLONE'S origin/main IS THE TREE'S: the source's local `main` is one commit behind the tree's
   # origin/main, as it is whenever nothing has advanced it; the clone inherits the stale one until pin_origin sets it.
   pin="$st_root/pin"; mkdir -p "$pin" && git init -q -b main "$pin/src" \
     && git -C "$pin/src" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one \
@@ -522,7 +521,7 @@ if ! command -v dotnet >/dev/null 2>&1; then
   echo "=== LINUX GATE: NOT RUN [sdk] (no .NET SDK in this Linux environment — run scripts/wsl/setup-wsl.sh once) ==="; exit 2
 fi
 resolve_py
-# tooling_check.py's self-test parses every agent and skill frontmatter with PyYAML (kb/Work PB3097, branch review R3-1):
+# tooling_check.py's self-test parses every agent and skill frontmatter with PyYAML:
 # an interpreter without it is NOT RUN with the setup command, never a RED self-test leg.
 if ! "$PY" -c 'import yaml' >/dev/null 2>&1; then
   echo "=== LINUX GATE: NOT RUN [interpreter] ($PY, $(command -v "$PY"), has no PyYAML — run scripts/wsl/setup-wsl.sh once) ==="; exit 2
@@ -547,7 +546,7 @@ echo "linux-gate: toolchain (toolchain.env) $(printf '%s\n' "$toolchain_report" 
 tree="$(pwd)"
 
 # THIS SCRIPT'S OWN READS OF THE TREE (never exported) go through `wgit`: the TREE'S OWN git, and never one that
-# writes. kb/Work PB2880 measured the alternative: Linux git reading a Windows tree through /mnt took 34 s for the one
+# writes. measured the alternative: Linux git reading a Windows tree through /mnt took 34 s for the one
 # `status` below (every run, at ~0.5 of one core: the gate's first serial valley). The index's stat data is Windows
 # git's, so Linux git re-read and re-hashed every tracked file across the 9P boundary, and then WROTE the refreshed
 # index back into the real worktree (an "optional lock"), which Windows git rewrote again on its next command. So:
@@ -576,7 +575,7 @@ if [ -z "$head" ] || [ -z "$common" ]; then
   echo "=== LINUX GATE: NOT RUN [tree] (cannot read this tree's HEAD and git directory: $tree) ==="; exit 2
 fi
 dirty="$(wgit status --porcelain --untracked-files=no 2>/dev/null | tr -d '\r' | grep -v ' STATUS.md$' | wc -l)"
-# TRIPWIRE (group G's, kb/Work PB1719): nothing below may write to the REAL repository. The clone makes that true by
+# TRIPWIRE (group G's): nothing below may write to the REAL repository. The clone makes that true by
 # construction; this snapshot makes any future breach LOUD instead of silent. (Not the worktree list: other agents add
 # and remove worktrees of the shared repository while this runs.)
 repo_state() { printf '%s|%s' "$(wgit rev-parse HEAD 2>/dev/null)" "$(wgit config --get core.worktree 2>/dev/null)"; }
@@ -589,11 +588,11 @@ repo_written() {   # 0 (and the RED line) when something wrote to the REAL repos
        "after: $state_after). Undo it, then find what escaped the clone."
 }
 
-# THE GATE READS THIS DIRECTORY (test_population.py TRX_WRITERS, kb/Work PB3155, PB4328): a class red in a trx file here runs
+# THE GATE READS THIS DIRECTORY (test_population.py TRX_WRITERS): a class red in a trx file here runs
 # first at this worktree's next gate, so a re-gate after a hand run's Linux red shows it first. It holds only the
 # newest run: emptied first.
 out="$tree/TestResults/linux-gate"
-# This gate's footprint (kb/Work PB3194, above): reap what ended gates left, refuse on a full filesystem, then work in
+# This gate's footprint(above): reap what ended gates left, refuse on a full filesystem, then work in
 # this gate's own directory, removed on every exit path. begin_gate answers BUSY before the results directory below is
 # emptied: a second run on the tree never deletes the first's logs.
 mkdir -p "$GATES_ROOT"
@@ -612,7 +611,7 @@ corpus_red=""
 echo "linux-gate: Linux clone of HEAD ${head:0:9} at $snap"
 # The GPL GnuCOBOL corpus is git-ignored, so a clone never has it; `scripts/corpus_sweep.py --self-test` (the population
 # invariant, run with the self-tests) is RED without it by design. Copy the tree's (no network), then apply THE one corpus rule the Windows gate and the battery apply
-# (scripts/external_corpus.py, kb/Work PB2611): fetch when still absent, and a failed fetch is a named red.
+# (scripts/external_corpus.py): fetch when still absent, and a failed fetch is a named red.
 if [ -d tests/external/gnucobol ]; then
   mkdir -p "$snap/tests/external" && cp -r tests/external/gnucobol "$snap/tests/external/"
 fi
@@ -623,14 +622,14 @@ fi
 [ "$dirty" -gt 0 ] && echo "linux-gate: NOTE — $dirty uncommitted tracked change(s) are NOT tested (the clone is HEAD)"
 
 bad="$corpus_red"; ran=""
-# PB2879 (owner 2026-10-09): the legs ran one after another and used about 10 % of a 32-CPU WSL VM (351 s alone). The
-# clone is now built ONCE (`dotnet build WiseOwl.Cobol.sln`) and every leg runs in PARALLEL against that build, each to its
+# The legs run in PARALLEL: one after another they used about 10 % of a 32-CPU WSL VM (351 s alone). The
+# clone is built ONCE (`dotnet build WiseOwl.Cobol.sln`) and every leg runs against that build, each to its
 # own log. A background leg cannot set this shell's variables, so each writes its report lines to <leg>.result and
 # GREEN|RED|NOT RUN to <leg>.status; after `wait` they are printed in a fixed order and folded into the verdict.
 # `selftests` needs no build, so it starts beside the build. Every script self-test runs on Linux through the ONE runner
 # CI runs: `selftests` is `"$PY" scripts/self_tests.py`, `selftests-built` its `--built` half, which
-# reads the built test assemblies. They are path-sensitive: a drive-letter path that Linux reads as relative turned CI
-# red on 2026-10-07 after a green Windows run.
+# reads the built test assemblies. They are path-sensitive: a drive-letter path that Linux reads as relative can turn CI
+# red after a green Windows run.
 leg_status() { printf '%s\n' "$2" > "$out/$1.status"; }   # <leg> <GREEN|RED|NOT RUN>
 selftests_leg() {  # <leg name> <clone> [runner arguments…]
   local name="$1" dir="$2"; shift 2
@@ -650,15 +649,15 @@ selftests_leg() {  # <leg name> <clone> [runner arguments…]
   fi
 }
 guard_leg() {
-  # CI's `guard` job, the nightly's since kb/Work PB4329 (kb/Work PB1955, PB1957 row 40): the NIST suite through the
+  # CI's `guard` job, and the nightly's: the NIST suite through the
   # `cobol` CLI from bash, the manifest audit, the baseline check and the guard's own self-tests — the one CI Linux
-  # job that runs a SCRIPT rather than `dotnet test`, so it was the one no local gate ran. Train 1013's CI red on PB322's TERMINATES rows was invisible to
-  # every local leg. Its scratch is private to this clone (guard-fast.sh's own mktemp directory and every
-  # group's lie under TMPDIR, and implementers run this gate concurrently; kb/Work PB2922). It runs in the AUDIT clone
-  #, whose build its own `dotnet build` of the CLI finds up to date.
+  # job that runs a SCRIPT rather than `dotnet test`, so it needs its own leg: its red is invisible to
+  # every other leg. Its scratch is private to this clone (guard-fast.sh's own mktemp directory and every
+  # group's lie under TMPDIR, and implementers run this gate concurrently). It runs in the AUDIT clone,
+  # whose build its own `dotnet build` of the CLI finds up to date.
   # ⛔ The scratch lies BESIDE the clone, never inside it: `selftests-built` runs at the same time and
   # keys its inputs by every untracked file of the clone (scripts/self_test_inputs.py), so a guard temp file listed by
-  # `git ls-files -o` and deleted before `git hash-object` read it made that leg NOT RUN (train 1056b, 2026-10-11).
+  # `git ls-files -o` and deleted before `git hash-object` reads it makes that leg NOT RUN.
   # Its forensics (the evidence of every non-MATCH) go to the tree's TestResults, the one place a gate's results outlive
   # the clone; guard-fast.sh then removes its own scratch whatever the verdict.
   local start rc secs summary
@@ -689,14 +688,14 @@ test_leg() {  # <leg> <project> — `dotnet test --no-build` against the ONE bui
   # never a temp file every gate on the host appends to. It is written in the gate's directory on the
   # LINUX filesystem and copied to TestResults/linux-gate as the gate ends (remove_gate), never written there directly:
   # that directory is a Windows drive mounted over 9P, where an append beside a reader of the same file is not reliable.
-  # Measured 2026-10-24 under WSL on /mnt/e: one process appending (open, seek to the end, write, close) while another
+  # Measured under WSL on /mnt/e: one process appending (open, seek to the end, write, close) while another
   # re-read the file lost 8 to 14 of 800 lines per run, and the reader's read failed with ENODATA ("No data available");
   # the same run on the Linux filesystem lost none and failed none. HarnessLogTests reads the log beside its writers,
-  # and on /mnt/e its read failed (the landing at 30edab0ea, kb/Work PB3194).
-  # A FRESH Python bytecode cache per leg, as CI's watched steps get from `inert_lane.py watch` (kb/Work PB4395 review
-  # R2-1): the watch here runs beside the legs, never above them, so without it a script a test runs was served from the
-  # __pycache__ an earlier import left (the build's), unopened and unseen: measured 2026-11-01, this watch missed
-  # scripts/standard_streams.py, which CI's watch reported.
+  # and on /mnt/e its read fails.
+  # A FRESH Python bytecode cache per leg, as CI's watched steps get from `inert_lane.py watch`: the watch here runs
+  # beside the legs, never above them, so without it a script a test runs would be served from the
+  # __pycache__ an earlier import left (the build's), unopened and unseen, and this watch would miss
+  # scripts/standard_streams.py, which CI's watch reports.
   ( cd "$snap" && export WISEOWL_COBOL_HARNESS_LOG="$gate/$leg.observations.log" \
       && export PYTHONPYCACHEPREFIX="$gate/$leg.pycache" \
       && "${nice_prefix[@]}" "$PY" "$snap/scripts/test_population.py" scrubbed dotnet test "$proj" \
@@ -761,7 +760,7 @@ wait $!   # in the background, so a signal reaches on_signal during the build (b
 brc=$?
 echo "linux-gate: ONE build of WiseOwl.Cobol.sln in $(( $(date +%s) - start ))s (rc=$brc); the test legs run in parallel against it"
 # THE ONE BUILD IS FINAL. The legs run the CLI, which is safe only while nothing builds this clone again
-# (the guard's own `dotnet build` of the CLI now runs in the audit clone, kb/Work PB2878). A fresh clone's second build once recompiled the frontend
+# (the guard's own `dotnet build` of the CLI now runs in the audit clone). A fresh clone's second build once recompiled the frontend
 # and everything above it (the generated parser joined Compile after the SDK hashed it), replacing the `cobol` apphost
 # while the conformance leg ran it: "No such file or directory", "Text file busy". The fix is the build's own
 # (WiseOwl.Cobol.Frontend.csproj, AntlrGenerationDriftTests); this fingerprint of the CLI's output names a recurrence as

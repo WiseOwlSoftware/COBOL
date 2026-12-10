@@ -754,8 +754,8 @@ public sealed class ReservedWordPositionConformanceTests
     }
 
     /// <summary>The header half of <see cref="AWordReservedAtEveryEdition_WrittenAsAProcedureName_IsNamedByCobol0901"/>: a
-    /// section DEFINED under a word reserved at every edition is that word used as a procedure-name, at the header
-    ///: <c>DISPLAY SECTION.</c> parsed as a DISPLAY of the word SECTION. A bare <c>READ.</c> is no such
+    /// section DEFINED under a word reserved at every edition is that word used as a procedure-name, at the header:
+    /// <c>DISPLAY SECTION.</c> parsed as a DISPLAY of the word SECTION. A bare <c>READ.</c> is no such
     /// header: it is also an incomplete READ statement, and keeps that report
     /// (<see cref="ABareVerbSentence_IsAnIncompleteStatement_NeverNamedCobol0901"/>).</summary>
     [Theory]

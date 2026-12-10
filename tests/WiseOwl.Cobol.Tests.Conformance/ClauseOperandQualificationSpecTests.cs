@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A FILE CLAUSE'S data-name OPERAND IS A QUALIFIED-DATA-NAME, RESOLVED BY ISO/IEC 1989:2023 §2023:8.4.2.2
-///.
+/// ⛔ A FILE CLAUSE'S data-name OPERAND IS A QUALIFIED-DATA-NAME, RESOLVED BY ISO/IEC 1989:2023 §2023:8.4.2.2.
+///
 /// <para>Every clause below prints <i>data-name-n</i> in its general format — LINAGE (§2023:13.18.34.2), FILE STATUS
 /// (§2023:12.4.5.8), RELATIVE KEY (§2023:12.4.5.13), RECORD … DEPENDING ON (§2023:13.18.43.2) — so each names a
 /// qualified-data-name (§2023:8.4.2.2.2 Format 1) and §2023:8.4.2.2.1's uniqueness requirement is in force over it:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (kb/Work PB5433, PB4328; docs/rearchitecture/DESIGN-orchestrator-loop.md
+"""gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (docs/rearchitecture/DESIGN-orchestrator-loop.md
 section 16.5): GREEN, RED, BUSY, HUNG and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
 driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
 from __future__ import annotations
@@ -42,15 +42,14 @@ PREFLIGHT_PREFIX = "preflight-"
 
 #: A gate started while ANOTHER gate holds this worktree's gate lock: nothing about the change was measured and nothing
 #: is wrong with it, so it is neither RED nor a NOT RUN that needs a fix — it is BUSY, with its own exit code, and a
-#: caller waits for the lock or yields (enqueue.py read it as RED on 2026-10-22 12:30 and stopped PB3511's landing for
-#: a finisher with nothing to fix: kb/Work PB3527).
+#: caller waits for the lock or yields (a landing that read it as RED would stop for a finisher with nothing to fix).
 BUSY = "BUSY"
 
 
 EXIT_BUSY = 3
 
 
-#: A gate whose test host the hang watchdog found HUNG (kb/Work PB6487; scripts/gate_watchdog.py) and whose every other red
+#: A gate whose test host the hang watchdog found HUNG (scripts/gate_watchdog.py) and whose every other red
 #: is that host's own (its population unmeasured): `HUNG — <host> HUNG: <the tests its stacks name> …`, exit 1. It is no
 #: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
 #: touched. The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
@@ -60,8 +59,8 @@ HUNG = "HUNG"
 
 
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
-#: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). One cause, `host-exhausted`
-#:, is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
+#: NOT_RUN_CAUSES, which classifies it ONCE. One cause, `host-exhausted`,
+#: is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
 #: what it could not judge it did not measure, so it is a NOT RUN of those cases, never GREEN (nothing unjudged counts as
 #: passed) and never RED (no defect is claimed); a gate with a test red beside them is RED and names them apart. The landing's merge of main into
 #: the branch (git_merge.merge: a clean merge, then the merge commit) is
@@ -95,7 +94,7 @@ class NotRunCause:
         return f"{NOT_RUN} [{self.tag}]"
 
 
-#: THE ONE CLASSIFICATION of every NOT RUN cause (above; kb/Work PB3526). enqueue.py reads it through read_verdict and
+#: THE ONE CLASSIFICATION of every NOT RUN cause (above). enqueue.py reads it through read_verdict and
 #: never re-derives it.
 NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("settings", ENVIRONMENT, "the shared gate settings in the coordination directory are malformed (at the "
@@ -154,7 +153,7 @@ UNCLASSIFIED = NOT_RUN_CAUSES["unclassified"]
 _NOT_RUN_TAG = re.compile(r"^NOT RUN \[([a-z-]+)\]")
 
 
-#: A passing verdict: GREEN, or the `LEG 1 ONLY (...): GREEN` a gate before PB4328 wrote into a record still on disk.
+#: A passing verdict: GREEN, or the `LEG 1 ONLY (...): GREEN` that a record on disk may still carry.
 GREEN_VERDICT = re.compile(r"^(?:LEG 1 ONLY \([^)]*\): )?GREEN\b")
 
 
@@ -238,7 +237,7 @@ class Outcome:
     exit_code: int = 2
     reasons: list[str] = field(default_factory=list)
     slot: str | None = None
-    gate_class: str | None = None  # the class the slot was queued under (gate_slot.GATE_CLASSES, kb/Work PB4888)
+    gate_class: str | None = None  # the class the slot was queued under (gate_slot.GATE_CLASSES)
     #: The test classes this gate ran first (`Legs.first`): red at the previous run or in the merge queue.
     first: list[str] = field(default_factory=list)
     runs: list[HostRun] = field(default_factory=list)
@@ -254,14 +253,14 @@ class Outcome:
     base: str | None = None
     reused_from: str | None = None
     reused_detail: str | None = None  # the measuring gate's own verdict detail, carried along a chain of reuses
-    #: The change's lane (scripts/lane_classification.py, kb/Work PB2878): `inert` (no test reads it: the audits, then the
+    #: The change's lane (scripts/lane_classification.py): `inert` (no test reads it: the audits, then the
     #: verdict) or `full`; None until the lane is decided.
     lane: str | None = None
-    #: Whether the change touches tooling (`Lane.tooling`, kb/Work PB4326): the script self-tests ran, or were left to
+    #: Whether the change touches tooling (`Lane.tooling`): the script self-tests ran, or were left to
     #: CI's merge group; None until the lane is decided.
     tooling: bool | None = None
-    #: The RED reasons of the audits, set by the audit work BESIDE the critical path before it stops the hosts (kb/Work
-    #: PB4326); empty while they run or when none is red.
+    #: The RED reasons of the audits, set by the audit work BESIDE the critical path before it stops the hosts;
+    #: empty while they run or when none is red.
     audit_reds: list[str] = field(default_factory=list)
     head_tree: str | None = None
     #: The toolchain the gate ran under: toolchain.env's versions of the tools it runs, which this
@@ -275,14 +274,14 @@ class Outcome:
     #: EACH TARGET'S KEY at the measured tree, by assembly (kb/Work PB5218; `Host.target_keys`): what the store and an
     #: earlier run's passes are matched on. Set by a full-lane gate; empty in another lane or when git cannot say.
     keys: dict[str, str] = field(default_factory=dict)
-    #: EACH TARGET'S KEY at the tree measured at the END (`tree_end`), by assembly (kb/Work PB4333; `PassCarry.end_keys`):
+    #: EACH TARGET'S KEY at the tree measured at the END (`tree_end`), by assembly (`PassCarry.end_keys`):
     #: equal to `keys` when the tree did not move. A pass is KEYED TO ITS TARGET'S INPUTS, never to the whole tree: a target
     #: whose key at the end equals its key at the start had no declared input change while it ran, so its pass stands
     #: even when an input of no target (a plan file committed mid-gate) moved the tree. A target missing here (its key
     #: could not be resolved at the end) records nothing.
     keys_end: dict[str, str] = field(default_factory=dict)
-    #: THE PROGRAM DIFFERENTIAL (kb/Work PB4333; scripts/gate_differential.py): the harness key, whether a pass set stood
-    #: there, how many Conformance cases it carried, how many it could carry (`digested`, kb/Work PB6938) and how many ran
+    #: THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py): the harness key, whether a pass set stood
+    #: there, how many Conformance cases it carried, how many it could carry (`digested`) and how many ran
     #: by which rule, and how many it recorded; empty when it was not prepared (Conformance up to date, or no suite) and
     #: the whole population ran.
     differential: dict = field(default_factory=dict)
@@ -293,15 +292,15 @@ class Outcome:
     #: EACH GENERATED TARGET this gate brought up to date (kb/Work PB5231; `Host.generate`), by name: its key, its output
     #: digest, its output directory, whether it ran and why (`buildgraph.Generation.record`).
     generated: dict[str, dict] = field(default_factory=dict)
-    #: THE HOST'S RESOURCES (kb/Work PB5697; scripts/host_resources.py): the resources the run's host-resource signatures
+    #: THE HOST'S RESOURCES (scripts/host_resources.py): the resources the run's host-resource signatures
     #: name (empty: the host did not run out), and per assembly the cases the gate could not judge (`*` for a whole
     #: host that could not run); and the peak commit of the slot-held tree, in bytes (None: not measured).
     exhausted: list[str] = field(default_factory=list)
     unjudged: dict[str, list[str]] = field(default_factory=dict)
     peak_commit_bytes: int | None = None
-    #: THE HUNG HOSTS (kb/Work PB6487; `Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
+    #: THE HUNG HOSTS (`Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
     hung: list[dict] = field(default_factory=list)
-    #: THE PREFLIGHT (kb/Work PB5872; `Legs.preflight`): per assembly the declared classes it ran and how many cases, its
+    #: THE PREFLIGHT (`Legs.preflight`): per assembly the declared classes it ran and how many cases, its
     #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).
     preflight: dict = field(default_factory=dict)

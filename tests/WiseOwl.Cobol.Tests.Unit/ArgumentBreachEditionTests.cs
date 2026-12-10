@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE ANSWER TO AN INTRINSIC ARGUMENT THAT BREAKS ITS FUNCTION'S ARGUMENT RULES, DECIDED BY THE ACTIVATION'S EDITION
-///.
+/// ⛔ ONE ANSWER TO AN INTRINSIC ARGUMENT THAT BREAKS ITS FUNCTION'S ARGUMENT RULES, DECIDED BY THE ACTIVATION'S EDITION.
+///
 ///
 /// <para><b>The rule.</b> At COBOL-85 a function reference whose arguments "do not have values that comply with the specified
 /// constraints" has an undefined returned value (§1989:A.2.2 p3), and the Correction Amendment's clarification "allows an

@@ -70,8 +70,8 @@ public readonly record struct EditionInfo
     /// ONE predicate, asked by every clause that admits the subscript (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md).</summary>
     public bool SubscriptedClauseOperands => Year == 2002;
 
-    /// <summary>⛔ THE LONGEST TEXT-WORD A COPY LIBRARY TEXT, A COPY REPLACING PSEUDO-TEXT OR A REPLACE PSEUDO-TEXT MAY HOLD
-    ///: 322 character positions at COBOL-2002 (§2002:7.1.2.2 SR11 "shall be from 1 through 322 character
+    /// <summary>⛔ THE LONGEST TEXT-WORD A COPY LIBRARY TEXT, A COPY REPLACING PSEUDO-TEXT OR A REPLACE PSEUDO-TEXT MAY HOLD:
+    /// 322 character positions at COBOL-2002 (§2002:7.1.2.2 SR11 "shall be from 1 through 322 character
     /// positions"; §2002:7.1.3.2 SR9), 65,535 from 2014 (§2014:7.2.2.2 SR11; §2023:7.2.3.3 SR9). COBOL-85 only says "The implementor
     /// must allow a length from 1 through 322 characters" (§1985:XII.2.3 SR8), a floor that leaves the ceiling to the implementor,
     /// and WiseOwl COBOL allows the later editions' 65,535 there (inventory row 1985-SR-XII.2.3-8).</summary>
@@ -168,8 +168,8 @@ public readonly record struct EditionInfo
     /// writes <c>(NOT (a = b))</c> (§1985:VI.6.3.3) and <c>(- argument-2)</c> (§1989:p.A-34).</summary>
     public bool UnaryOperatorMayTouchParenthesis => Year >= 2002;
 
-    /// <summary>Whether the relational operators and the logical connectives of a condition each need a separator space on both sides
-    ///: at COBOL-85 "A space must precede and follow each reserved word comprising the relational operator"
+    /// <summary>Whether the relational operators and the logical connectives of a condition each need a separator space on both sides:
+    /// at COBOL-85 "A space must precede and follow each reserved word comprising the relational operator"
     /// (§1985:VI.6.3.1.1) and "The logical operators must be preceded by a space and followed by a space" (§1985:VI.6.3.2); no later
     /// edition states either sentence, so there a parenthesis or an operand's edge may touch them.</summary>
     public bool ConditionOperatorsNeedSeparatorSpaces => Year < 2002;

@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A DECLARED GROUP AND A CELL-BACKED GROUP HAND <c>CobolContiguousLayout.Of</c> THE SAME LAYOUT CODE FOR A DYNAMIC-CAPACITY TABLE
-///. <c>RecordLayout.LayoutCodeOf</c> is the one reader: the bare unit code of the table's elements
+/// ⛔ A DECLARED GROUP AND A CELL-BACKED GROUP HAND <c>CobolContiguousLayout.Of</c> THE SAME LAYOUT CODE FOR A DYNAMIC-CAPACITY TABLE.
+/// <c>RecordLayout.LayoutCodeOf</c> is the one reader: the bare unit code of the table's elements
 /// (<c>CobolDynStructure.PlainCode</c>: 0 for one image character a position, 32 for a national element, two bytes). The declared
 /// lane (<c>GroupImageCodec.ContiguousLayout</c>) once passed 0 for a table, so the same national table padded with the
 /// one-unit space in one lane and the national space pair in the other. This pins the code the declared lane emits.
