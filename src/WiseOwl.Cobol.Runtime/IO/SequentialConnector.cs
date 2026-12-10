@@ -130,8 +130,11 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <para>The count is <see cref="CountRecords"/> — the ONE measurement of how many records the
     /// physical file holds, shared with the §2023:14.9.51.4 GR19 EXTEND ordinal base, never a second walk. A medium
     /// that cannot be positioned (a non-seekable stream: a FIFO, a pipe) does not apply the phrase at all —
-    /// §1985:VII.4.3.4 GR10 ignores it, so the file reads forward (<see cref="_reversedInapplicable"/>). LINE
-    /// SEQUENTIAL is screened by COBOL2210 at bind time, so it never reaches here.</para></summary>
+    /// §1985:VII.4.3.4 GR10 ignores it, so the file reads forward (<see cref="_reversedInapplicable"/>), and so does a
+    /// line-delimited medium, whose form positions no record by its ordinal (<see cref="RecordCodec.PositionsByOrdinal"/>): a
+    /// COBOL-85 sequential file whose RECORD DELIMITER IS LINE-SEQUENTIAL clause chose the line delimiter as its
+    /// length-determination method (kb/Work PB6965). A file whose ORGANIZATION clause writes LINE SEQUENTIAL is screened by
+    /// COBOL2210 at bind time.</para></summary>
     internal void PositionReversed()
     {
         if (_reversedInapplicable) return;   // §1985:VII.4.3.4 GR10 — the phrase is ignored; the file reads forward
@@ -154,7 +157,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     private long _reversedRecordCount;
 
     /// <summary>True when this OPEN carried REVERSED on a medium that cannot deliver its records in reversed order —
-    /// the opened stream cannot be positioned (a FIFO, a pipe, a terminal). §1985:VII.4.3.4 GR10: "The NO REWIND and
+    /// the opened stream cannot be positioned (a FIFO, a pipe, a terminal), or the record form positions no record by its
+    /// ordinal (a line-delimited file, <see cref="RecordCodec.PositionsByOrdinal"/>). §1985:VII.4.3.4 GR10: "The NO REWIND and
     /// REVERSED phrases will be ignored if they do not apply to the storage medium on which the file resides."
     /// (§1985:p.XVII-94 item 14 makes the phrase dependent on a device "having the capability of making records
     /// available in the reversed order".) Decided inside the OPEN body, from the one handle the OPEN opened, and
@@ -883,7 +887,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
                     if (ReversedRequested)
                     {
                         // §1985:VII.4.3.4 GR10: a medium that cannot be positioned ignores the phrase (see _reversedInapplicable).
-                        if (_reader.BaseStream.CanSeek) _reversedRecordCount = CountRecords(0, long.MaxValue, indexWholeFile: true);
+                        if (_reader.BaseStream.CanSeek && _codec.PositionsByOrdinal) _reversedRecordCount = CountRecords(0, long.MaxValue, indexWholeFile: true);
                         else _reversedInapplicable = true;
                     }
                     break;
