@@ -38,8 +38,10 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            against that script's code each time the inputs are derived: it must name a tracked PowerShell or bash
            script the code mentions, and every simple command that mentions it (a logical line split at pipes,
            separators, groupings and command substitutions, `_segments`) must be a TEXT_COMMANDS command (awk, grep,
-           sed, cat, echo, Get-Content, Select-String …) holding it as an operand, with no `system(`, `getline` or sed
-           `e` that could run a command. A sourced, executed, assigned or invoked mention fails the derivation (the
+           sed, cat, echo, Get-Content, Select-String …) holding it as an operand, on a logical line whose every command
+           is one (so nothing its output flows into runs it: `cat x.sh | bash`, `eval "$(cat x.sh)"`), with no
+           `system(`, `getline`, awk `print |`, sed `e` or redirection into a script (READER_RUNS_RE) that could run
+           it. A sourced, executed, assigned or invoked mention fails the derivation (the
            runner records no PASS), so the rule can only narrow a key where the code proves nothing is run. An
            undeclared mention stays followed: a missed re-run is a silent wrong GREEN, a wide key only a slow gate;
   GIT      a `git` child a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
@@ -120,9 +122,16 @@ TOKEN_RE = re.compile(r"[\w.\-/\\]+")
 #: A variable reference (`$ROOT`, `${X:-`, `$env`, `$PSScriptRoot`): dropped before tokens are taken, so
 #: `"$ROOT/scripts/x.sh"` mentions `scripts/x.sh` rather than the unresolvable `ROOT/scripts/x.sh`.
 VAR_RE = re.compile(r"\$\{?[A-Za-z_]\w*(?::?[-=+?])?")
-#: The target of an assignment (`arch=x64`, `x+=1`, `--flag=value`), and a bash declaration of variables.
+#: The target of an assignment (`arch=x64`, `x+=1`, `--flag=value`).
 ASSIGNED_RE = re.compile(r"\b[A-Za-z_]\w*(?=\+?=[^=])")
-DECLARATION_RE = re.compile(r"\s*(?:local|declare|typeset|readonly|export)\s")
+#: A bash declaration keyword where a simple command starts (a line's start, after `;`, `&`, `|`, a grouping, a
+#: backtick, or `then`/`do`/`else`); DECLARATION_WORD_RE is one word of its operands, a quoted string kept whole, so a
+#: declaration ends at the next unquoted separator.
+DECLARATION_RE = re.compile(r"(?:^|(?<=[;&|({`]))\s*(?:(?:then|do|else)\s+)?(?:local|declare|typeset|readonly|export)"
+                            r"(?=\s|$)")
+DECLARATION_WORD_RE = re.compile(r"""\s+((?:[^\s'";&|(){}`]|'[^']*'|"[^"]*")+)""")
+#: A declared name or an option of a declaration (`local -a os arch`): a word, never a path.
+DECLARED_NAME_RE = re.compile(r"-[A-Za-z]+|[A-Za-z_]\w*")
 #: The commands a SELF-TEST-TEXT script may stand as an operand of: each reads a file as data, or prints its name as
 #: words, and runs none.
 TEXT_COMMANDS = frozenset({"awk", "gawk", "grep", "egrep", "fgrep", "sed", "cat", "head", "tail", "wc", "diff", "cmp",
@@ -130,10 +139,13 @@ TEXT_COMMANDS = frozenset({"awk", "gawk", "grep", "egrep", "fgrep", "sed", "cat"
                            "sls", "Get-FileHash", "Write-Host", "Write-Output"})
 #: Words that precede a command without being one (`if grep -q …`).
 SHELL_PREFIXES = frozenset({"if", "then", "else", "elif", "do", "while", "until", "!", "time"})
-#: What lets a reader run a command after all — awk's `system(` or a `getline` from a command, a lone `e` in a sed
-#: command (its execute command or flag; `-e` matches too, refused rather than parsed): a segment holding one is never
-#: a text read.
-READER_RUNS_RE = re.compile(r"system\s*\(|getline|\bsed\b[^|;]*\be\b")
+#: Words that stand where a command would and run nothing (`fi`, `[ -s x ]`, `:`): a TEXT line may hold them.
+SHELL_NEUTRAL = frozenset({"", "fi", "done", "esac", "[", "[[", "]", "]]", "test", "true", "false", ":"})
+#: What lets a reader run a command after all — awk's `system(`, a `getline` from a command or a `print`/`printf` into
+#: a pipe, a lone `e` in a sed command (its execute command or flag; `-e` matches too, refused rather than parsed), or
+#: output written to a PowerShell or bash script that may be run later: a line holding one is never a text read.
+READER_RUNS_RE = re.compile(r"system\s*\(|getline|\bprintf?\b[^;}]*\||\bsed\b[^|;]*\be\b|"
+                            r">>?\s*\S*\.(?:sh|ps1|psm1)\b")
 #: The environment the tracer reads: where its records go, and the repository whose reads it records.
 TRACE_ENV = "COBOL_SELF_TEST_TRACE"
 TRACE_ROOT_ENV = "COBOL_SELF_TEST_TRACE_ROOT"
@@ -484,12 +496,22 @@ def _code(line: str) -> str:
 
 def _without_names(code: str) -> str:
     """A code line without the variable NAMES it holds, which are words and never paths: its variable references
-    (VAR_RE), the target of an assignment (`arch=x64`, `--flag=`), and every word of a bash declaration
-    (`local os arch ext`) but its assigned values."""
+    (VAR_RE), the target of an assignment (`arch=x64`, `--flag=`), and the keyword, options and bare names of each
+    bash declaration (`local -a os arch ext`). An assigned value and every command after the declaration's separator
+    keep their mentions: `local f="$ROOT/scripts/x.sh"; bash y.sh` mentions both scripts."""
     code = VAR_RE.sub(" ", code)
-    if DECLARATION_RE.match(code):
-        code = " ".join(re.findall(r"=(\S*)", code))
-    return ASSIGNED_RE.sub(" ", code)
+    kept, at = [], 0
+    for m in DECLARATION_RE.finditer(code):
+        if m.start() < at:
+            continue
+        kept.append(code[at:m.start()] + " ")
+        at = m.end()
+        while word := DECLARATION_WORD_RE.match(code, at):
+            if not DECLARED_NAME_RE.fullmatch(word.group(1)):
+                kept.append(word.group(0))
+            at = word.end()
+    kept.append(code[at:])
+    return ASSIGNED_RE.sub(" ", "".join(kept))
 
 
 def _script_tokens(text: str) -> set[str]:
@@ -520,8 +542,8 @@ def _logical_lines(text: str) -> list[tuple[int, str]]:
 
 
 def _segments(line: str) -> list[str]:
-    """The simple commands of one logical line: split at `|`, `;`, `&&`, `||`, `&`, parentheses and braces outside
-    quotes, and at a command substitution (`$(`, a backtick) anywhere but inside single quotes — so the command a
+    """The simple commands of one logical line: split at `|`, `;`, `&&`, `||`, `&` (never the `&` of a redirection),
+    parentheses and braces outside quotes, and at a command substitution (`$(`, a backtick) anywhere but inside single quotes — so the command a
     double-quoted `"$(bash x.sh)"` runs is a segment of its own."""
     segs, cur, quote, i = [], [], None, 0
     while i < len(line):
@@ -542,6 +564,8 @@ def _segments(line: str) -> list[str]:
         elif c in "'\"":
             quote = c
             cur.append(c)
+        elif c == "&" and (line[i - 1:i] == ">" or line[i + 1:i + 2] == ">"):
+            cur.append(c)   # a redirection (`2>&1`, `&>`), not a separator
         elif c in "|;&(){}":
             segs.append("".join(cur))
             cur = []
@@ -615,8 +639,10 @@ class Deriver:
     def text_only(self, rel: str) -> set[str]:
         """The scripts PowerShell or bash script `rel` declares it reads as text and never runs (`# SELF-TEST-TEXT:` on
         a header line), each CHECKED against its code (module docstring, READ AS TEXT): a ValueError unless the declaration
-        names a tracked PowerShell or bash script that `rel` mentions, and every simple command of `rel` that mentions
-        it is a TEXT_COMMANDS command holding it as an operand. A declaration the code does not bear out fails the
+        names a tracked PowerShell or bash script that `rel` mentions, every simple command of `rel` that mentions it is
+        a TEXT_COMMANDS command holding it as an operand, and every other command of that logical line is one too (or
+        SHELL_NEUTRAL), with no reader on it that runs a command or writes a script (READER_RUNS_RE): so
+        `cat x.sh | bash`, `eval "$(cat x.sh)"` and `source <(cat x.sh)` are refused with `bash x.sh`. A declaration the code does not bear out fails the
         derivation: a mention that may RUN the script is never a text read."""
         if rel in self._text_only:
             return self._text_only[rel]
@@ -636,18 +662,24 @@ class Deriver:
             raise ValueError(f"{rel}: `SELF-TEST-TEXT` names {', '.join(sorted(stale))}, which its code never mentions")
         here = posixpath.dirname(rel)
         for n, line in _logical_lines(text) if declared else ():
-            for seg in _segments(line):
+            segments = _segments(line)
+            commands = [_command_word(seg) for seg in segments]
+            runs = next((seg for seg, command in zip(segments, commands)
+                         if command not in TEXT_COMMANDS and command not in SHELL_NEUTRAL), None)
+            if runs is None and READER_RUNS_RE.search(line):
+                runs = line
+            for seg, command in zip(segments, commands):
                 words = seg.split()
-                command = _command_word(seg)
                 at = next(i for i, w in enumerate(words) if w.strip("'\"") == command) if command else len(words)
                 for i, word in enumerate(words):
                     hit = {f for t in TOKEN_RE.findall(VAR_RE.sub(" ", word))
                            for f in self.resolve(t, here)[0]} & declared
-                    if hit and (i <= at or command not in TEXT_COMMANDS or READER_RUNS_RE.search(seg)):
+                    if hit and (i <= at or command not in TEXT_COMMANDS or runs is not None):
                         raise ValueError(
                             f"{rel}:{n}: `SELF-TEST-TEXT` declares {', '.join(sorted(hit))} read as text, but this "
-                            f"line may run it (`{seg.strip()[:80]}`): only an operand of a command in TEXT_COMMANDS "
-                            f"(scripts/self_test_inputs.py) is a text read")
+                            f"line may run it (`{(runs or seg).strip()[:80]}`): only an operand of a command in "
+                            f"TEXT_COMMANDS on a line whose every command is one, with no reader that runs or writes a "
+                            f"script (READER_RUNS_RE, scripts/self_test_inputs.py), is a text read")
         self._text_only[rel] = declared
         return declared
 
@@ -1218,7 +1250,21 @@ def self_test() -> int:
             "scripts/t/both_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ngrep x scripts/t/b.sh\n"
                                    ". scripts/t/c.sh\n",
             "scripts/t/c.sh": ". scripts/t/b.sh\n",
-            "scripts/t/names.sh": "#!/bin/bash\nlocal os fixtures ext\nfixtures=x64\necho \"${fixtures/a/b}\"\n",
+            "scripts/t/names.sh": "#!/bin/bash\nlocal -a os fixtures ext\nfixtures=x64\necho \"${fixtures/a/b}\"\n"
+                                  "if x; then declare fixtures; fi\n",
+            # a declaration drops only its names: what follows its separator, and its values, still mention
+            "scripts/t/decl_then_run.sh": "#!/bin/bash\nlocal x=1; bash scripts/t/b.sh\n",
+            "scripts/t/decl_subst.sh": "#!/bin/bash\nlocal out=\"$(bash scripts/t/b.sh)\"\n",
+            "scripts/t/decl_and_source.sh": "#!/bin/bash\nexport A=1 && . scripts/t/b.sh\n",
+            "scripts/t/decl_value.sh": "#!/bin/bash\nlocal os f=\"$ROOT/scripts/t/b.sh\"\nbash \"$f\"\n",
+            # a text reader whose output something runs
+            "scripts/t/pipe_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ncat scripts/t/b.sh | bash\n",
+            "scripts/t/eval_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\neval \"$(cat scripts/t/b.sh)\"\n",
+            "scripts/t/procsub_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\nsource <(cat scripts/t/b.sh)\n",
+            "scripts/t/awkpipe_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\n"
+                                      "awk '{ print | \"bash\" }' scripts/t/b.sh\n",
+            "scripts/t/copy_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ncat scripts/t/b.sh > \"$d/y.sh\"\n"
+                                   "bash \"$d/y.sh\"\n",
             "scripts/t/sourced_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ngrep x scripts/t/b.sh\n"
                                      ". \"$ROOT/scripts/t/b.sh\"\n",
             "scripts/t/subst_a.sh": "#!/bin/bash\n# SELF-TEST-TEXT: scripts/t/b.sh\ngrep x \"$(bash scripts/t/b.sh)\"\n",
@@ -1260,7 +1306,19 @@ def self_test() -> int:
               deriver.static("scripts/t/names.sh"), ({"scripts/t/names.sh"}, set()))
         check("arm: READ AS TEXT - a script read here but run through another script it runs is followed",
               deriver.static("scripts/t/both_a.sh")[1], {"scripts/t/fixtures"})
+        for planted_test in ("scripts/t/decl_then_run.sh", "scripts/t/decl_subst.sh", "scripts/t/decl_and_source.sh",
+                             "scripts/t/decl_value.sh"):
+            check(f"arm: a declaration drops only its names - the command after its separator, or its value, still "
+                  f"mentions what it runs ({planted_test})", deriver.static(planted_test),
+                  ({"scripts/t/b.sh", planted_test}, {"scripts/t/fixtures"}))
         for name, planted_test, says in (("sourced", "scripts/t/sourced_a.sh", "sourced_a.sh:4"),
+                                         ("read into a pipe that runs it", "scripts/t/pipe_a.sh", "pipe_a.sh:3"),
+                                         ("read into an eval", "scripts/t/eval_a.sh", "eval_a.sh:3"),
+                                         ("read into a sourced process substitution", "scripts/t/procsub_a.sh",
+                                          "procsub_a.sh:3"),
+                                         ("read by an awk that prints into a command", "scripts/t/awkpipe_a.sh",
+                                          "awkpipe_a.sh:3"),
+                                         ("copied into a script", "scripts/t/copy_a.sh", "copy_a.sh:3"),
                                          ("run in a command substitution inside quotes", "scripts/t/subst_a.sh",
                                           "subst_a.sh:3"),
                                          ("assigned", "scripts/t/assign_a.sh", "assign_a.sh:3"),
