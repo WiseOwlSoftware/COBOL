@@ -18,10 +18,10 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
   1. PLAN  no train in flight and no hold: the READY branches (`train.ready_branches`, less every branch a live train
            carries, `train.live_trains`: a train the operator built by hand is respected), of THIS account only
            (owner.py, kb/Work PB6759: a READY branch another account owns, or whose owner cannot be read, is never a
-           member, and each one is said, once per step, with its owner or the remedy). A train is built when they
-           are at least N (`measured_params.train_n`), or a gate slot is free now (`gate_slot.GateSlots.state`: no
-           slot is the bottleneck, so waiting for more buys nothing), or the oldest READY report has waited
-           `model_rules.json` `train.max_wait_min`. Otherwise it waits, said each tick.
+           member, and each one is said, once per step, with its owner or the remedy). A train is built
+           when `train.train_due` says so: N of them (`measured_params.train_n`), or two or more, or ONE that has waited
+           `model_rules.json` `train.lone_wait_min` (`train.docs_lone_wait_min` when its diff is docs and kb only).
+           Otherwise it waits, said each tick.
   2. BUILD `train.select_train` and `train.build` (the branch `train-<id>`, its worktree, the gate's audits run on it first with each member an audit red names marked SPLIT and dropped, kb/Work PB6401, its `.pending` report) and the
            train's record (`train.record_built`).
   3. GATE  ONE gate of the train's worktree: `pwsh scripts/build-local.ps1 -Priority BelowNormal` started DETACHED
@@ -127,7 +127,7 @@ class Effects:
     """What the cycle reads and does outside its own state; `real_effects` is the loop's, a self-test plants each."""
     ready: Callable[[], list[train.Ready]]                       # the READY branches no live train carries, oldest first
     size: Callable[[], tuple[int, str]]                          # N in force and why
-    slot_free: Callable[[], tuple[bool, str]]                    # a gate slot is free now, and why (or why not)
+    docs_only: Callable[[train.Ready], bool]                     # the branch's diff is docs and kb only (train.branch_docs_only)
     build: Callable[[list[train.Ready], str], dict[str, Any]]    # -> {branch, worktree, head, base, members, dropped}
     launch: Callable[[str, pathlib.Path], int]                   # (worktree, log) -> the gate launcher's pid
     outcome: Callable[[dict[str, Any], float], tuple[str, str]]  # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail)
@@ -205,20 +205,13 @@ def plan(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
     ready = fx.ready()
     if not ready:
         return
-    n, why_n = fx.size()
+    n, _ = fx.size()
     chosen, _ = train.select_train(ready, n)
-    free, why_free = fx.slot_free()
     oldest_min = (t - min(r.report.path.stat().st_mtime for r in ready)) / 60
-    max_wait = float(coord.rules()["train"]["max_wait_min"])
-    if len(ready) >= n:
-        why = f"{len(ready)} READY branch(es) fill N={n} ({why_n})"
-    elif free:
-        why = f"{len(ready)} READY branch(es) and a gate slot is free ({why_free})"
-    elif oldest_min >= max_wait:
-        why = f"the oldest READY report has waited {oldest_min:.0f} min (train.max_wait_min {max_wait:.0f})"
-    else:
-        say(f"train lane: {len(ready)} READY branch(es) wait for N={n} or a free gate slot ({why_free}; the oldest "
-            f"{oldest_min:.0f} of {max_wait:.0f} min)")
+    why = train.train_due(ready, n, oldest_min, coord.rules()["train"], fx.docs_only)
+    if why is None:
+        say(f"train lane: {len(ready)} READY branch(es) wait for a second branch or the lone-branch bound "
+            f"(the oldest {oldest_min:.0f} min; train_due)")
         return
     tid = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(t))
     built = build_train(cdir, fx, say, chosen, tid)
@@ -469,12 +462,6 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
             say(line)
         return got
 
-    def slot_free() -> tuple[bool, str]:
-        import gate_slot  # noqa: PLC0415
-        st = gate_slot.GateSlots.for_repo(repo).state()
-        free = len(st.held) < st.cap and not st.waiting
-        return free, f"{len(st.held)} of {st.cap} gate slot(s) held, {len(st.waiting)} waiting"
-
     def build(members: list[train.Ready], tid: str) -> dict[str, Any]:
         wt = repo / ".claude" / "worktrees" / f"{train.TRAIN_PREFIX}{tid}"
         wave = max(m.report.wave for m in members)
@@ -497,7 +484,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     return Effects(
         ready=ready,
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
-        slot_free=slot_free, build=build, launch=launch_detached_gate, outcome=gate_outcome,
+        docs_only=train.branch_docs_only, build=build, launch=launch_detached_gate, outcome=gate_outcome,
         release=lambda tid: train.release_train(tid, rdir).name,
         shelve=lambda tid, why: train.shelve(train.pending_report(tid, rdir), why),
         mark_red=mark_red,
