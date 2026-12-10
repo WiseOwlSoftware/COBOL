@@ -36,7 +36,7 @@ public sealed class ReportValueWalkDriftTests
     /// <summary>⛔ THE REFERENCES THE WALK DOES NOT FOLLOW, each with why. The walk follows containment (a report holds its groups,
     /// a group its lines, a line its fields, an occurrence its source). These properties name another part of the description, or
     /// another report's, so following them would re-enter a parent (the cycle) or read another report's operands as this one's.
-    /// The list is closed: a name here that no longer is a property fails <see cref="NamedReferencesAreProperties"/>.</summary>
+    /// The list is closed: a name here that is not a property fails <see cref="NamedReferencesAreProperties"/>.</summary>
     private static readonly Dictionary<string, string> NamedReferences = new()
     {
         ["ReportEntryFamily.Report"] = "the report that holds the family: a back reference up the containment",
@@ -260,7 +260,7 @@ public sealed class ReportValueWalkDriftTests
 
     /// <summary>§2023:15.3 AR14, one report operand position per row, each reached from the statement that evaluates it: a
     /// function reference in a PRESENT WHEN, SOURCE, SUM, VARYING or CODE operand, or in the steps that compute one, declares
-    /// EC-ARGUMENT-FUNCTION on its GENERATE or TERMINATE. Each row was silent before kb/Work PB6349.</summary>
+    /// EC-ARGUMENT-FUNCTION on its GENERATE or TERMINATE. Each row draws it.</summary>
     public static TheoryData<string, Func<BoundStatement>> Positions => new()
     {
         { "GENERATE: line PRESENT WHEN", () => new BoundGenerate(ReportOfLine(Make<ReportLineModel>(("PresentWhen", new List<BoundCondition> { Relation() }))), null, null) },

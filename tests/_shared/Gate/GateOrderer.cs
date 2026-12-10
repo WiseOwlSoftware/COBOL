@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 
 namespace WiseOwl.Cobol.Tests.Shared.Gate;
 
-/// <summary>THE ORDER OF A RUN (kb/Work PB4328; DESIGN-test-build-ci.md section 3.14.3): the test collections whose
+/// <summary>THE ORDER OF A RUN (DESIGN-test-build-ci.md section 3.14.3): the test collections whose
 /// classes the gate names FIRST (the file <see cref="FirstVariable"/> names: the classes red at the worktree's previous
 /// gate or in the merge-queue run that bounced it, written by <c>scripts/gate_legs.py</c> <c>Legs.first</c>), then every
 /// collection longest first by the committed weights (a collection weighs the sum of its classes' weights, a class the

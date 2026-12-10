@@ -22,9 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class DiagnosticRegistryDriftTests
 {
     /// <summary>Codes DELIBERATELY shared by multiple descriptors: the split families. Any other shared code is a
-    /// collision — COBOL1535 was once listed here, its second descriptor (the staged RENAMES-in-TYPEDEF stage) having
-    /// been a collision nobody had registered; the stage was implemented and the descriptor deleted (kb/Work PB1304,
-    /// PB608), so the code now has one meaning like every other.</summary>
+    /// collision — COBOL1535 has one descriptor, like every other code outside the split families.</summary>
     private static readonly string[] SharedCodes = ["COBOL0899", "COBOL1533"];
 
     [Fact]
@@ -70,7 +68,7 @@ public sealed class DiagnosticRegistryDriftTests
     /// qualified call, its second read the call shapes the semgrep rule
     /// <c>wiseowl-cobol-raw-diagnostic-code-literal</c> reads and so could not see
     /// <c>BoundRejected.Report(ctx.Edition, "COBOLnnnn", …)</c>, a code tuple, a constructor argument or a parameter
-    /// (review round 1 of PB4463, R1-2: 43 codes at 50 sites), so a new shape is caught here whatever it is.</para></summary>
+    /// (43 codes at 50 sites), so a new shape is caught here whatever it is.</para></summary>
     [Fact]
     public void NoSourceLine_WritesACodeLiteral()
     {

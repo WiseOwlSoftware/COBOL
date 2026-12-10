@@ -10,11 +10,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN INT128 LANDING AT A WORKING SCALE MUST NEVER SATURATE SILENTLY (fix-queue PB13; since kb/Work PB3839 the
+/// ⛔ AN INT128 LANDING AT A WORKING SCALE MUST NEVER SATURATE SILENTLY (the
 /// one remaining working-scale landing is an SDIDI intermediate's, <c>ReceiverContext.WorkingScale</c> at
 /// <c>SdidiLandingScaleFloor</c>: the float family lands at the receiver's own scale, <c>FloatLanding</c>).
 /// <para>
-/// The landing that PB13 found (<c>CobolIntrinsics.FromDouble</c> at a float working scale) put a value at a WORKING scale and saturated at <c>Int128.MaxValue</c>.
+/// A landing (<c>CobolIntrinsics.FromDouble</c> at a float working scale) puts a value at a WORKING scale and saturates at <c>Int128.MaxValue</c>.
 /// The store then rescales working→receiver scale, which DIVIDES the saturation sentinel back down — so the
 /// receiver's digit-capacity check, the one thing that would have raised the size error, never sees it. With the
 /// old flat <c>ws = max(Scale, 9)</c>, <c>COMPUTE R = FUNCTION EXP(70)</c> into a <c>PIC 9(31)</c> stored
@@ -63,7 +63,7 @@ public sealed class FloatQuantizeHeadroomDriftTests
 
     /// <summary>
     /// INVARIANT 2 — and the one that makes the cap SUFFICIENT: a value that does NOT fit always trips the
-    /// receiver's capacity check, so the saturation can no longer be silent. The sentinel descales to
+    /// receiver's capacity check, so the saturation cannot be silent. The sentinel descales to
     /// 1.7014×10^(38−ws), which must exceed the receiver's maximum 10^intDigits − 1.
     /// </summary>
     [Theory]
@@ -93,7 +93,7 @@ public sealed class FloatQuantizeHeadroomDriftTests
     /// ⛔ THE BLAST RADIUS IS MEASURED, NOT ASSERTED. The cap BINDS only past <c>38 − floor</c> integer digits (32 for the
     /// SDIDI landing's floor of 6, <see cref="ReceiverContext.SdidiLandingScaleFloor"/>); below that the floor still wins and
     /// the working scale is byte-identical to the uncapped <c>max(Scale, floor)</c>.
-    /// That is why landing PB13 moved no ordinary-picture behaviour — and this test is what keeps that true, so a
+    /// That is why the cap moves no ordinary-picture behaviour — and this test is what keeps that true, so a
     /// future change to the rule cannot quietly re-scale every money field in the corpus.
     /// </summary>
     [Theory]
@@ -121,14 +121,13 @@ public sealed class FloatQuantizeHeadroomDriftTests
     /// <summary>
     /// ⛔ SOURCE-FORM GUARD: every working-scale site must consume the ONE rule. No runtime test can see this
     /// mistake — a site that hand-rolls <c>Math.Max(rcv.Scale, N)</c> produces correct output for every ordinary
-    /// picture and is wrong only past the headroom, which is precisely how PB13 survived PB5.
+    /// picture and is wrong only past the headroom, which is precisely how it goes unnoticed.
     /// <para>
-    /// ⚠ THE FLOOR IS PART OF THE PATTERN, NOT PART OF THE SITE. The first version of this guard matched only
-    /// <c>, 9)</c> — the float family's floor — and passed while three NUMVAL-family sites carried the identical
-    /// defect at floor 6. It caught the float sites on its very first run and MISSED those, so the alternation is
-    /// on <c>\d+</c> deliberately. (It did earn its keep immediately: it found the NUMVAL-F site, whose runtime
-    /// still clamped at <c>long.MaxValue</c> — PB5's own defect, in the sibling PB5 never swept; that site has since been
-    /// deleted by kb/Work PB3839, which made NUMVAL-F the SDIDI value its siblings are.)
+    /// ⚠ THE FLOOR IS PART OF THE PATTERN, NOT PART OF THE SITE. A guard that matched only
+    /// <c>, 9)</c> — the float family's floor — would pass while NUMVAL-family sites carry the identical
+    /// defect at floor 6: it would catch the float sites and MISS those, so the alternation is
+    /// on <c>\d+</c> deliberately. (A NUMVAL-F site whose runtime
+    /// clamps at <c>long.MaxValue</c> carries the same defect.)
     /// </para>
     /// </summary>
     [Theory]
@@ -139,7 +138,7 @@ public sealed class FloatQuantizeHeadroomDriftTests
         string src = File.ReadAllText(TestRepo.Src(proj, dir, file));
         if (file == "NumericRenderer.cs")
             Assert.Contains("WorkingScale(", src, StringComparison.Ordinal);   // the SDIDI landing's one working-scale site
-        // The pre-PB13 hand-rolled form, at ANY floor and in any spelling that reads a receiver's scale.
+        // The hand-rolled form, at ANY floor and in any spelling that reads a receiver's scale.
         var offender = Regex.Match(src, @"Math\.Max\(\s*[\w\.]*[Rr]eceiver?\w*\.Scale\s*,\s*\d+\s*\)");
         Assert.False(offender.Success,
             $"{file} still computes a working scale by hand: '{offender.Value}'. The capacity cap lives on "

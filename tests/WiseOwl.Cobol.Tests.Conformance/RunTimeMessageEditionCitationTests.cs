@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>⛔ A RUN-TIME MESSAGE CITES THE RULE OF THE EDITION THE PROGRAM WAS COMPILED UNDER (kb/Work PB6712, PB6760, PB4950's decision).
+/// <summary>⛔ A RUN-TIME MESSAGE CITES THE RULE OF THE EDITION THE PROGRAM WAS COMPILED UNDER.
 /// The activation boundary has no edition of its own, so a CALL site that can fail hands it its citations (<c>notFoundRule</c>,
 /// <c>resourcesRule</c>, <c>recursiveCallRule</c>; the runtime's <c>CallSiteRules</c>). For a program not found COBOL-85 cites
 /// §1985:X.5.2.4 GR3, "the program specified by the CALL statement cannot be made available for execution at that time"; COBOL-2002
@@ -70,8 +70,8 @@ public sealed class RunTimeMessageEditionCitationTests
         END PROGRAM PB6760A.
         """;
 
-    /// <summary>The CALL of an active program without the RECURSIVE attribute cites, at each edition, that edition's rule (kb/Work
-    /// PB6760): §1985:X.5.2.4 GR15, "a called program must not execute a CALL statement that directly or indirectly calls the calling
+    /// <summary>The CALL of an active program without the RECURSIVE attribute cites, at each edition, that edition's rule:
+    /// §1985:X.5.2.4 GR15, "a called program must not execute a CALL statement that directly or indirectly calls the calling
     /// program"; §2002:14.8.4.3 GR3e and §2014:14.9.4.3 GR3e, "If the program being called is in the active state and that program
     /// does not have the recursive attribute, the EC-PROGRAM-RECURSIVE-CALL exception condition is set to exist"; §2023:14.9.4.4 GR3f,
     /// the same rule relettered.</summary>
@@ -88,7 +88,7 @@ public sealed class RunTimeMessageEditionCitationTests
         if (edition != 2023) Assert.DoesNotContain("§2023", stderr, StringComparison.Ordinal);
     }
 
-    /// <summary>A RECURSIVE program that CALLs itself with no end, past the stack an activation needs (kb/Work PB2659's resource).</summary>
+    /// <summary>A RECURSIVE program that CALLs itself with no end, past the stack an activation needs.</summary>
     private const string ResourcesSource = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. PB6760R RECURSIVE.
@@ -185,7 +185,7 @@ public sealed class RunTimeMessageEditionCitationTests
     /// <summary>A critical I-O status that no FILE STATUS clause and no USE procedure covers ends the run unit, and the message cites,
     /// at COBOL-85, the I-O status paragraph of the file's own module: "If the value of the I-O status for an input-output operation
     /// indicates such an error condition, the implementor determines what action is taken" (§1985:VII.1.3.5 p3 sequential,
-    /// §1985:VIII.1.3.4 p3 relative, §1985:IX.1.3.4 p3 indexed; kb/Work PB6712); from COBOL-2002 on, §2023:9.1.13.1.</summary>
+    /// §1985:VIII.1.3.4 p3 relative, §1985:IX.1.3.4 p3 indexed); from COBOL-2002 on, §2023:9.1.13.1.</summary>
     [Theory]
     [InlineData(85, "SEQUENTIAL", "applies (§1985:VII.1.3.5 p3)")]
     [InlineData(85, "RELATIVE", "applies (§1985:VIII.1.3.4 p3)")]

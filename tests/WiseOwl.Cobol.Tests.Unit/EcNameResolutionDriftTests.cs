@@ -33,12 +33,12 @@ public sealed class EcNameResolutionDriftTests
     {
         [Path.Combine("Binding", "TurnState.cs")] =
             (1, "NameMatches — level-2 coverage of names the front end's >>TURN stage ALREADY resolved (SR2, kb/Work PB2740)", false),
-        // kb/Work PB815/PB814: the PD-header arm (EcBinder) and the METHOD-ID arm (OoDataBinder) were two
-        // verbatim copies of this partition; both now call RaisingPhrase.Partition, so ONE adjudicated site.
+        // the PD-header arm (EcBinder) and the METHOD-ID arm (OoDataBinder) both call RaisingPhrase.Partition,
+        // not two copies of this partition, so ONE adjudicated site.
         [Path.Combine("Binding", "RaisingPhrase.cs")] =
             (1, "the ONE procedure-division-header RAISING partition (§2023:14.2.2 SR7–SR9); an unresolved word may "
                 + "be a class-name or an interface-name", true),
-        // The GR3 selection tier of a USE or WHEN operand is the bound operand's (BoundExceptionSelector, kb/Work PB2723),
+        // The GR3 selection tier of a USE or WHEN operand is the bound operand's (BoundExceptionSelector),
         // so neither selector looks a level up at emit time any more.
         ["EcEmitter.cs"] =
             (1, "EmitConditionSet's Table 13 fatality lookup of a level-3 name the EMITTER spells (never a written "
@@ -72,7 +72,7 @@ public sealed class EcNameResolutionDriftTests
 
         // Population: the funnel exists and the scan saw it — a rename must fail loudly, not vacuously. The funnel
         // reaches the catalog through ExceptionNameRule (the §2023:7.3.25.3 SR2 home both it and the front end's >>TURN
-        // stage ask, kb/Work PB2740), so it carries no direct ExceptionCatalog.TryGet of its own, and it is the
+        // stage ask), so it carries no direct ExceptionCatalog.TryGet of its own, and it is the
         // compiler's ONLY caller of the rule (TryResolve and AdviseResolved).
         Assert.True(rule.Count == 1 && rule.GetValueOrDefault(Path.Combine("Binding", "EcNameResolution.cs")) == 2,
             "the compiler's ExceptionNameRule.TryGet callers are not exactly EcNameResolution.cs (TryResolve + "

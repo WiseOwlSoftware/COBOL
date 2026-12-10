@@ -23,7 +23,7 @@ internal static class FileRegistryStaticOpenExtensions
 {
     /// <summary>OPEN with the connector's own static association and no LINAGE page. A connector
     /// <see cref="FileHarness.Register"/> declared is first checked against the mode (EXTEND needs sequential access,
-    /// §2023:14.9.27.3 SR2; kb/Work PB3479), so a test that skips <see cref="FileHarness.Open"/> still cannot open a
+    /// §2023:14.9.27.3 SR2), so a test that skips <see cref="FileHarness.Open"/> still cannot open a
     /// declaration no program makes.</summary>
     public static void OpenStatic(this FileRegistry reg, string name, FileOpenMode mode)
     {

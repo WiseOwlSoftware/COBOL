@@ -16,13 +16,13 @@ using Core = CobolParserCore;
 /// <list type="bullet">
 /// <item><b>§2023:10.6.2 SR4 a)–f)</b> — the BODY of a prototype (<see cref="ScreenBody"/>, COBOL2272). Called by
 /// <c>BinderDriver.MakeUnit</c> for a PROGRAM-ID or FUNCTION-ID prototype and by <c>OoClassTable</c> for an
-/// interface's method prototypes. Before PB894 only the method arm had any of it — two of the six restrictions,
-/// the data division checked against three of its five non-linkage sections — and a FUNCTION prototype carrying
-/// WORKING-STORAGE or procedure statements compiled clean and the statements silently vanished (a prototype emits
-/// no body).</item>
+/// interface's method prototypes. Every prototype kind gets all of them, not only the method arm's two of the six
+/// restrictions, and not the data division checked against only three of its five non-linkage sections — so a FUNCTION
+/// prototype carrying WORKING-STORAGE or procedure statements is refused instead of compiling clean while its
+/// statements silently vanish (a prototype emits no body).</item>
 /// <item><b>§2023:10.6.1's source-unit formats</b> are NOT here any more: every unit kind — the two prototype kinds and
 /// the program and function definitions — is screened by the ONE table in <see cref="SourceUnitShape"/>
-/// (COBOL2274; kb/Work PB1507).</item>
+/// (COBOL2274).</item>
 /// <item><b>§2023:10.6.2 SR1</b> — prototypes precede every other source unit of the compilation group
 /// (<see cref="ScreenOrder"/>, COBOL2273).</item>
 /// </list>

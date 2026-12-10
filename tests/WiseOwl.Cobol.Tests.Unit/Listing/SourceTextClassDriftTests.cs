@@ -12,8 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// The source listing's classes of the text cannot drift from the compiler that reads it (DESIGN-listing.md section 7.2; kb/Work
-/// PB5949):
+/// The source listing's classes of the text cannot drift from the compiler that reads it (DESIGN-listing.md section 7.2):
 /// <list type="bullet">
 /// <item>EVERY TOKEN KIND HAS A CLASS. Every token type of the parser's vocabulary (the lexer's, and the types a rewriter mints:
 /// <c>ZERO_ARITH</c>, <c>EMBEDDED_BLOCK</c>) is either a type <see cref="SourceTextClassifier.FixedClassOf"/> classes, or a WORD

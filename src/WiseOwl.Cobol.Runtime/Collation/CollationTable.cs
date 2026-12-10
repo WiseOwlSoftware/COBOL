@@ -440,8 +440,7 @@ public sealed class CollationTable
     /// whatever stands just below the zero's new primary. The CLDR builder keeps the value free by construction (the
     /// reserved top of each root gap and <c>Slot.ReservesValueBelow</c>); this check, at the one derivation step, is
     /// what a weight it did not place cannot get past. It reads the PRODUCED table's reachable mappings, so a mapping
-    /// the plan replaced is not counted, and names the entry of the file like every other problem of it (kb/Work
-    /// PB2773).</summary>
+    /// the plan replaced is not counted, and names the entry of the file like every other problem of it.</summary>
     private void RefuseNumericLeadCarrier(TailoringPlan plan)
     {
         int lead = NumericLead.Primary;

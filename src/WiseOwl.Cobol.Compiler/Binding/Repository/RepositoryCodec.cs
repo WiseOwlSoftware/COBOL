@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
 /// ⛔ THE ONE TRANSLATION BETWEEN A BOUND UNIT AND ITS REPOSITORY RECORD (ISO §2023:8.13; docs/rearchitecture/
-/// DESIGN-external-repository.md §6.1, §6.3, §6.4; kb/Work PB2100). <see cref="Of(BoundUnit, DataBinder)"/> writes a program's, a
+/// DESIGN-external-repository.md §6.1, §6.3, §6.4). <see cref="Of(BoundUnit, DataBinder)"/> writes a program's, a
 /// function's or a prototype's record from the bound unit — its formals and returning item as description TREES, every type
 /// declaration, dynamic-length structure and referenced prototype those descriptions name as rows of the record's own tables
 /// (§2023:6.2 rule 4) — and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder)"/> a class's or an
@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// <see cref="DataItem.RestrictedPrototype"/> with a <see cref="PrototypeOrigin"/> of its own for every referenced
 /// prototype and stamps each decoded pointer with the identity of that signature
 /// (<see cref="PrototypeSignatures.StampContentRestrictions"/>), so a decoded pointer shares what it may contain with a
-/// group pointer exactly when their prototypes' signatures are the same — never by name (§2023:6.4; kb/Work PB4491).</para>
+/// group pointer exactly when their prototypes' signatures are the same — never by name (§2023:6.4).</para>
 /// <para><b>Data-names are recorded and never compared</b> (ISO §2023:13.7.3 SR2: "The description of the formal parameters and
 /// the returning item that appear in the linkage section of a function prototype or a program prototype shall match the
 /// description of the formal parameters and the returning item in the corresponding function definition or program
@@ -508,7 +508,7 @@ internal sealed class RepositoryRecordException(string message) : Exception(mess
 
 /// <summary>What the importing group calls a class or interface identity in its object-reference descriptions: the class table's
 /// key (<see cref="OoClassSymbol.Name"/>), for an imported class its full CLR name (<see cref="ObjectRefDescriptor.ClrName"/>), and
-/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>, kb/Work PB5580): like the CLR name a fact of the class
+/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>): like the CLR name a fact of the class
 /// table and not of the description, so the decoder takes it from here, never from the record's description.</summary>
 internal readonly record struct IdentityName(string Name, string? ClrName, bool Carried = false);
 

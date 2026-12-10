@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1154 / PB3353 — the file-I/O statements an exception-checking PERFORM may carry, on their ABNORMAL paths as
-/// fully as on their success path (owner 2026-10-17: SORT and file I-O tests cover both). The compile-time bans
+/// The file-I/O statements an exception-checking PERFORM may carry, on their ABNORMAL paths as
+/// fully as on their success path (the requirement of kb/Work PB3353: SORT and file I-O tests cover both). The compile-time bans
 /// (COBOL1605-1617: a multi-operand CLOSE / DELETE FILE / OPEN, a file SORT, a MERGE in imperative-statement-1) are
 /// pinned by <c>PerformFormat3Tests</c> and, for their positions, <c>ExceptionPerformBanPositionTests</c>; this class
 /// pins the LEGAL single-operand statement beside each ban, because the ban exists to make the WHEN phrase's answer to
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// §2023:14.9.10.4 GR20: "no action takes place if the mass storage file does not exist").</para>
 /// <para>The statuses this class does not reach — lock contention '61' / '62' under RETRY, '37', '39', an OPTIONAL
 /// file's '05', AT END, INVALID KEY, and the SORT / MERGE statements around the PERFORM — are in the sibling
-/// <c>PerformFormat3IoConflictAndSortTests</c> (branch review round 1, kb/Work PB1154).</para>
+/// <c>PerformFormat3IoConflictAndSortTests</c> (branch review round 1).</para>
 /// </summary>
 public sealed class PerformFormat3IoStatementTests
 {

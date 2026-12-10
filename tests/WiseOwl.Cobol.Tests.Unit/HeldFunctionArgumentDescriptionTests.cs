@@ -45,7 +45,7 @@ public sealed class HeldFunctionArgumentDescriptionTests : WiseOwlCobolTestBase
         ("plus", "WS-A * WS-B + WS-S", false),
         ("lit", "21", false),
         ("litneg", "-21.50", true),
-        // kb/Work PB4162: a table(ALL) argument is held as a table of its elements, and a nested call naming one is held as the call it is
+        // A table(ALL) argument is held as a table of its elements, and a nested call naming one is held as the call it is
         ("all", "WS-TA (ALL)", false),
         ("allmax", "FUNCTION MAX(WS-TA (ALL), 5)", false),
         ("allmax2", "FUNCTION MAX(FUNCTION MAX(WS-TA (ALL), 5), 6)", false),
@@ -128,7 +128,7 @@ public sealed class HeldFunctionArgumentDescriptionTests : WiseOwlCobolTestBase
         return (source.ToString(), labels);
     }
 
-    /// <summary>⛔ A FATAL EXCEPTION OF AN EARLIER ARGUMENT IS RAISED BEFORE A LATER ARGUMENT'S ACTIVATION (kb/Work PB4124, review
+    /// <summary>⛔ A FATAL EXCEPTION OF AN EARLIER ARGUMENT IS RAISED BEFORE A LATER ARGUMENT'S ACTIVATION (review
     /// round 1). ISO §2023:8.4.3.2.4 GR2 evaluates the arguments left to right; DATE-OF-INTEGER (0) raises EC-ARGUMENT-FUNCTION
     /// (§2023:14.6.13.1.3), which is fatal (§2023:14.6.13.1.6), so the user-defined function in argument-2 must never run. The nested call
     /// is described by its fixed digits, which no argument decides, so it is held AS A VALUE at its place and not read after
@@ -177,8 +177,7 @@ public sealed class HeldFunctionArgumentDescriptionTests : WiseOwlCobolTestBase
         Assert.Equal("START", stdout);   // neither the activation ("UDF RAN") nor the DISPLAY after it ran
     }
 
-    /// <summary>⛔ A table(ALL) THAT RANGES OVER NOTHING ENDS THE REFERENCE AT ITS PLACE IN THE LIST, BEFORE A LATER ACTIVATION (kb/Work
-    /// PB4162). §2023:15.3 AR14 leaves the reference undefined when "the evaluation of an ALL subscript" yields no argument, and WiseOwl COBOL
+    /// <summary>⛔ A table(ALL) THAT RANGES OVER NOTHING ENDS THE REFERENCE AT ITS PLACE IN THE LIST, BEFORE A LATER ACTIVATION. §2023:15.3 AR14 leaves the reference undefined when "the evaluation of an ALL subscript" yields no argument, and WiseOwl COBOL
     /// defines that as a fatal EC-ARGUMENT-FUNCTION, checking or not (<c>CobolTable.RequireOccurrences</c>). The held form of the argument
     /// is that evaluation (§2023:8.4.3.2.4 GR2), so the user-defined function in argument-2 must never run. Both range kinds that can be
     /// empty: an OCCURS DEPENDING table whose object is 0, and a dynamic-capacity table at capacity 0.</summary>

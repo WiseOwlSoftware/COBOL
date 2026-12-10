@@ -4,14 +4,14 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>kb/Work PB919 — ISO §2023:8.4.2.2.3 SR1 ("For each non unique user-defined name that is explicitly referenced,
+/// <summary>ISO §2023:8.4.2.2.3 SR1 ("For each non unique user-defined name that is explicitly referenced,
 /// uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity of reference") and
 /// SR6 ("The qualification of an index-name may include the name of the table with which the index-name is
-/// associated, as well as any name by which that table may be qualified") for INDEX-NAMES. Before: two tables'
-/// <c>INDEXED BY IX</c> shared one cell, a bare <c>IX</c> compiled clean, and <c>IX OF EA</c> was "not defined".
+/// associated, as well as any name by which that table may be qualified") for INDEX-NAMES. Two tables'
+/// <c>INDEXED BY IX</c> do not share one cell, a bare <c>IX</c> is refused, and <c>IX OF EA</c> is defined.
 /// The run-verified positive is the <c>pb919_index_name_qualified</c> golden; the ambiguous negative is
 /// <c>negative/pb919-index-name-ambiguous</c>. A qualified index-name is a COBOL-2002 relaxation (2002 Annex F.2 item
-/// 108, kb/Work PB4305), so every case that writes one compiles at <see cref="Qualified"/>; the bare-reference SR1
+/// 108), so every case that writes one compiles at <see cref="Qualified"/>; the bare-reference SR1
 /// refusals stay at COBOL-85.</summary>
 public sealed class IndexNameUniquenessTests
 {
@@ -185,9 +185,9 @@ public sealed class IndexNameUniquenessTests
 
     /// <summary>Every ask of one written ambiguous index-name reference gets the same answer under
     /// <c>--permissive</c>: the first declaration (§2023:8.4.2.2.3 SR1's disposition). SET classifies its operand and then
-    /// binds it, and the resolver reports a written reference once; before the wave 1074 fix the SECOND ask answered
-    /// "failed", so the SET receiver became the inert occurrence number <c>1</c> and the generated C# failed Roslyn
-    /// (CS0131, wave 1073 review R1-1). Here <c>IX</c> resolves to <c>L1</c>'s index: SET IX TO 2 and UP BY 1 make it
+    /// binds it, and the resolver reports a written reference once; were the SECOND ask to answer
+        /// "failed", the SET receiver would become the inert occurrence number <c>1</c> and the generated C# would fail Roslyn
+        /// (CS0131). Here <c>IX</c> resolves to <c>L1</c>'s index: SET IX TO 2 and UP BY 1 make it
     /// 3, and <c>T1(IX OF T1)</c> reads <c>L1</c>'s third element.</summary>
     [Fact]
     public void Permissive_AmbiguousIndexName_SetResolvesToTheFirstDeclarationAtEveryAsk()

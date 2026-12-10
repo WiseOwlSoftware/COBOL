@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <para><b>What it converts.</b> Every operand that is an alphanumeric or numeric literal, a call the binder folded to a literal (under the decimal form, the folded-literal arm of <see cref="FunctionDeviceText"/>), an <c>ALL literal</c> (its literal once), a figurative constant (a single occurrence, in its
 /// alphanumeric representation, §2023:14.9.11.4 GR3), or an elementary data item held in its own carrier (not stored as its image, not a REDEFINES view, not reference-modified):
 /// an alphanumeric, numeric-edited or national item is its characters; a boolean item its checked characters (<c>CobolBool.Sending</c>, §2023:14.6.13.2 GR1); a fixed-point numeric
-/// item DISPLAY's GR1 device form (<c>CobolNum.DisplayDecimal</c> under <c>--numeric-display decimal</c>, <c>CobolNum.FormatDisplay</c> under <c>digits</c>; kb/Work PB3505); a
+/// item DISPLAY's GR1 device form (<c>CobolNum.DisplayDecimal</c> under <c>--numeric-display decimal</c>, <c>CobolNum.FormatDisplay</c> under <c>digits</c>); a
 /// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 GR3); a fixed-length group held as a record struct, its characters (kb/Work PB6895);
 /// and the LINAGE-COUNTER register of a file keyed by its name, as an unsigned integer item's characters (kb/Work PB6895).</para>
 /// <para><b>What it refuses, and keeps as text.</b> The statement is built whole or not at all: one operand of another shape keeps the whole statement on
@@ -104,9 +104,9 @@ internal static class DisplayNodes
         return PlaceTree.TryBuild(() => transferOnly ? places.GroupImage(group, transfer: true) : places.SendingGroupValue(group), out var characters) ? characters : null;
     }
 
-    /// <summary>A folded call's returned value under the decimal form: <c>CobolNum.DeviceFunctionText(unscaled, scale, comma)</c>, the temporary its value describes (DOC-A.1-92,
-    /// kb/Work PB3514), its scaled value <see cref="NumericMove.Literal"/>'s (a <c>long</c> widened to <c>Int128</c> explicitly, B2); null for a literal past <c>Int128</c> (the
-    /// unsigned-wide lane, kb/Work PB6895).</summary>
+    /// <summary>A folded call's returned value under the decimal form: <c>CobolNum.DeviceFunctionText(unscaled, scale, comma)</c>, the temporary its value describes (DOC-A.1-92),
+    /// its scaled value <see cref="NumericMove.Literal"/>'s (a <c>long</c> widened to <c>Int128</c> explicitly, B2); null for a literal past <c>Int128</c> (the
+    /// unsigned-wide lane).</summary>
     private static EmitExpr? FoldedFunction(EmitBuilder b, BoundNumericLiteral literal, bool comma)
     {
         if (NumericMove.Literal(b, literal.Text) is not { } value) return null;

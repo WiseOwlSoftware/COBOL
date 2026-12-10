@@ -10,10 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A WORD THAT STANDS FOR A LITERAL IS RESOLVED IN ONE PLACE. A constant-name ("as if literal-1 …
 /// were written where constant-name-1 is written", ISO §2023:13.10.4 GR1) and a symbolic-character ("defines a figurative
 /// constant", §2023:12.3.7.4 GR11a) both stand where a format specifies a literal, and every procedure-division position
-/// asks <c>ExpressionBinder.LiteralAliasOf</c> for them. The chain used to be written separately in six binders, and the
-/// positions that lacked a half refused conforming source: CALL Format 2's BY CONTENT and BY VALUE literal-2 and INVOKE
-/// had no symbolic-character arm (COBOL1639 "not defined"), and BY CONTENT of an alphanumeric constant-name drew the
-/// arithmetic refusal COBOL0844. So no procedure binder reads the constant table or the symbolic-character table
+/// asks <c>ExpressionBinder.LiteralAliasOf</c> for them. The chain is written once, not separately in six binders: a position that lacks a half refuses conforming source (CALL Format 2's
+/// BY CONTENT and BY VALUE literal-2 and INVOKE without a symbolic-character arm draw COBOL1639 "not defined", and BY CONTENT of an
+/// alphanumeric constant-name draws the arithmetic refusal COBOL0844). So no procedure binder reads the constant table or the symbolic-character table
 /// itself; the next literal position calls the one resolution and gets both kinds.
 /// </summary>
 public sealed class LiteralAliasResolutionDriftTests
@@ -39,7 +38,7 @@ public sealed class LiteralAliasResolutionDriftTests
 
         string src = File.ReadAllText(home);
         // The resolution reads each table once per spelling of the word: the data-reference overload and the bare-word
-        // overload (a `literal | cobolWord` position, kb/Work PB780). The one other read is FigurativeOperand's Format 7
+        // overload (a `literal | cobolWord` position). The one other read is FigurativeOperand's Format 7
         // `ALL symbolic-character-1`, whose operand is a cobolWord the grammar already placed in a figurative constant.
         // The data-reference overload reads the constant through DataBinder.ConstantOfIdentifierPosition, which counts it with the data items
         // of its spelling: a bare reference to a name a constant-name and a data item share is not unique.

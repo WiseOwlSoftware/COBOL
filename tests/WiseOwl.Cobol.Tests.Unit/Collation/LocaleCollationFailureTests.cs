@@ -69,8 +69,8 @@ public sealed class LocaleCollationFailureTests
     /// <summary>⛔ THE PARSER'S ONE CONTRACT IS <see cref="FormatException"/>: every malformed value a site
     /// file can hold — an escape past U+10FFFF or naming a surrogate, a hexadecimal escape too long for any code point, a
     /// starred range across the surrogates, a lone surrogate in a JSON string, a JSON property of the wrong kind — is the
-    /// resolution failure naming the file. Each used to escape <c>CldrLocaleLoader.ReadFile</c>'s closed catch as an
-    /// ArgumentOutOfRangeException, ArgumentException, OverflowException or InvalidOperationException and crash the compile
+    /// resolution failure naming the file. None escapes <c>CldrLocaleLoader.ReadFile</c>'s closed catch as an
+    /// ArgumentOutOfRangeException, ArgumentException, OverflowException or InvalidOperationException, crashing the compile
     /// of a legal ORDER TABLE program.</summary>
     [Theory]
     [InlineData("qaa.xml", "&a<\\UFFFFFFFF", "not a Unicode scalar value")]
@@ -107,7 +107,7 @@ public sealed class LocaleCollationFailureTests
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("qab", out _));
         Assert.Throws<LocaleCollationException>(() => CollationTable.Root.WithTailoring(TailoringRules.Load(file)));
 
-        var status = CollationRuntime.Warmup("qab");                         // used to throw InvalidOperationException
+        var status = CollationRuntime.Warmup("qab");                         // does not throw InvalidOperationException
         Assert.False(status.DefaultLocaleResolved);
         Assert.Contains("UCA 16.0.0", status.Warning);
     }
@@ -129,7 +129,7 @@ public sealed class LocaleCollationFailureTests
 
     /// <summary>A locale with a SOUND collation file of its own and a stale site <c>.tailor</c> over it: the file made
     /// the tag known before the tailoring was ever read, so the locale answered available and every comparison under it
-    /// ran in the root order the failed resolution carries, silently (train 1055 review, kb/Work PB2773).</summary>
+    /// ran in the root order the failed resolution carries, silently.</summary>
     [Fact]
     public void ASoundCollationFile_UnderAStaleSiteTailoring_IsNotAvailable()
     {
@@ -201,7 +201,7 @@ public sealed class LocaleCollationFailureTests
 
     /// <summary>A rule that places the digit zero after a letter (or after a tailored character) must not put
     /// <see cref="CollationTable.NumericLead"/> (the zero's primary - 1) on a character: the builder leaves the value
-    /// below the zero's inserted primary slot unused (<c>Slot.ReservesValueBelow</c>, kb/Work PB4264). Under numeric
+    /// below the zero's inserted primary slot unused (<c>Slot.ReservesValueBelow</c>). Under numeric
     /// ordering a number then sorts as the digit zero does, after every word of the letter it follows, never inside
     /// them.</summary>
     [Theory]
@@ -222,7 +222,7 @@ public sealed class LocaleCollationFailureTests
             Assert.True(collator.Compare("ab", "0") < 0);
             Assert.True(collator.Compare("0", "b") < 0);
         }
-        Assert.True(numeric.Compare("ab", "1") < 0);                      // the PB4264 harm: '1' sorted inside the a-words
+        Assert.True(numeric.Compare("ab", "1") < 0);                      // the harm: '1' sorted inside the a-words
         Assert.True(numeric.Compare("1", "b") < 0);
         Assert.True(numeric.Compare("a", "1") < 0);
     }

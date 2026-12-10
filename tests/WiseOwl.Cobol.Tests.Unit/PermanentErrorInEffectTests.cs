@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1541 — ISO §2023:9.1.13.1: a permanent error "remains in effect for all subsequent input-output operations
+/// ISO §2023:9.1.13.1: a permanent error "remains in effect for all subsequent input-output operations
 /// on the file unless an implementor-defined technique is invoked to correct the permanent error condition"
 /// (Annex A.1 item 105; the technique this processor provides is CLOSE — docs/CONFORMANCE.md DOC-A.1-105).
 /// <para>The rule is one mechanism with one entry per VERB FAMILY (the shared READ/START/REWRITE-DELETE

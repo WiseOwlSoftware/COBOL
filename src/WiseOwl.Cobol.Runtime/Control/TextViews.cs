@@ -15,7 +15,7 @@ internal sealed record DynamicView(ManagedPointer<string> Base, int Limit);
 
 /// <summary>
 /// The ONE builder of the character views a BY REFERENCE formal reads its argument through (ISO §2023:14.2.3 GR8: the
-/// formal "operates as if" it occupies the argument's storage area; kb/Work PB4768; docs/INTERPROGRAM_DESIGN.md).
+/// formal "operates as if" it occupies the argument's storage area; docs/INTERPROGRAM_DESIGN.md).
 /// A view over a view never collapses on its own: a formal passed on BY REFERENCE through N activations would be a
 /// chain of N closures, each access costing N delegate calls and a deep recursion exhausting the .NET stack outside
 /// the activation-stack check (§2023:14.9.4.4 GR3 c) and h)). Every view here is built over the UNDERLYING storage and

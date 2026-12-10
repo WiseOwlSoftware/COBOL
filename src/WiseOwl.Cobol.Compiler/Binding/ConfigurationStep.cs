@@ -22,7 +22,7 @@ internal sealed record ClassConfiguration(ConfigurationSlice Slice, SymbolTable 
 
 /// <summary>
 /// Where a unit's configuration slice comes from — a closed union with one arm per kind of unit the standard gives a
-/// configuration (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296 M5). The arms are nested
+/// configuration (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)). The arms are nested
 /// sealed records of an abstract record whose only constructor is private, so no other arm can exist;
 /// <see cref="ConfigurationStep.Produce"/> switches over them.
 /// </summary>
@@ -48,8 +48,7 @@ internal closed record ConfigurationSource
 }
 
 /// <summary>
-/// ⛔ THE ONE PRODUCER OF A UNIT'S CONFIGURATION SLICE (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work
-/// PB2296 M5). Every unit, outermost or contained or a class half, gets its slice here, before its first data phase (the
+/// ⛔ THE ONE PRODUCER OF A UNIT'S CONFIGURATION SLICE (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)). Every unit, outermost or contained or a class half, gets its slice here, before its first data phase (the
 /// unit's first literal and PICTURE already read it), from the arm its kind names (<see cref="ConfigurationSource"/>): the
 /// container's whole configuration-derived state and OPTIONS baseline, the OPTIONS paragraph an OO definition carries on its
 /// skeleton, the class definition's configuration for a half. What the unit's OWN CONFIGURATION SECTION and OPTIONS
@@ -94,13 +93,13 @@ internal static class ConfigurationStep
     /// forbids the containee a configuration section of its own, so a contained program CANNOT restate DECIMAL-POINT IS
     /// COMMA, CURRENCY SIGN, a CLASS, an ALPHABET, the PROGRAM COLLATING SEQUENCE or a switch and is entitled to inherit every
     /// one of them. The container itself inherited from ITS container first (units bind container-first), so one level carries
-    /// the whole ancestry. ONE method, the WHOLE configuration-derived state (feedback_model_the_rule_shape_not_one_case):
-    /// before kb/Work PB60 only the REPOSITORY sets were inherited, and inside a contained program of a DECIMAL-POINT IS COMMA
-    /// unit NUMVAL("123,45") valued 0 while NUMVAL("123.45") valued 123.45 — the exact inversion of §2023:15.67.3 AR5, with no
+    /// the whole ancestry. ONE method, the WHOLE configuration-derived state:
+    /// inheriting only the REPOSITORY sets would leave, inside a contained program of a DECIMAL-POINT IS COMMA
+    /// unit, NUMVAL("123,45") valuing 0 while NUMVAL("123.45") values 123.45 — the exact inversion of §2023:15.67.3 AR5, with no
     /// diagnostic (AR-15.67.3-5). The SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11 a; §2023:8.4.6.1 lists
     /// symbolic-character among the names a configuration section declares for "any source element contained within that
     /// source element") carry their containment distance (<see cref="ConfigurationNames.InheritedSymbolicDepths"/>), so a nearer
-    /// declaration of the spelling hides them (<c>InheritStep.DropShadowed</c>; kb/Work PB3154 review R1-1). The names a
+    /// declaration of the spelling hides them (<c>InheritStep.DropShadowed</c>). The names a
     /// configuration section declares are the symbol table's, inherited beside this call (<see cref="SymbolTable.InheritConfigurationNames"/>).
     /// §2023:11.9.4 GR1's OPTIONS inheritance rides the same call: the container's model is the baseline the unit's own OPTIONS
     /// paragraph overrides clause by clause.

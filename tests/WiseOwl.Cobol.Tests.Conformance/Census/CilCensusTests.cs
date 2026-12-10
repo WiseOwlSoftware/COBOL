@@ -47,7 +47,7 @@ public sealed class CilCensusTests
 
     private static JsonObject Census(ArchOracle.OracleCase c, CensusOptions options) => CilCensus.Observe(c, options);
 
-    /// <summary>kb/Work PB6953: a compile the driver called a success that wrote no image is no writer <c>Success</c>. A check-only compile (the continuity sweep's) names no output and is
+    /// <summary>A compile the driver called a success that wrote no image is no writer <c>Success</c>. A check-only compile (the continuity sweep's) names no output and is
     /// <c>CheckOnly</c>; one that names an output and wrote none is <c>NoImage</c>; neither has an image, and a failed compile keeps the driver's own outcome.</summary>
     [Fact]
     public void ACompileThatWroteNoImage_IsNoWriterSuccess()
@@ -158,7 +158,7 @@ public sealed class CilCensusTests
             Assert.Equal(0, image["verify"]!["findings"]!.GetValue<int>());
             Assert.NotEqual(0, image["surface"]!.GetValue<int>());
             Assert.NotEqual(0, image["visible_points"]!.GetValue<int>());
-            // Every image has hidden points, so the twin (which decodes them, kb/Work PB6877) compares something on both IL sides.
+            // Every image has hidden points, so the twin (which decodes them) compares something on both IL sides.
             Assert.NotEqual(0, image["hidden_points"]!.GetValue<int>());
             // The run is the program's own: DISPLAY writes "HELLO", then A's four digit positions zero-padded (the decimal device form of an unsigned 9(4) holding 5) and a line end;
             // STOP RUN of a main program is a normal termination, exit status 0.
@@ -176,7 +176,7 @@ public sealed class CilCensusTests
                 Assert.Contains(column[key]!["status"]!.GetValue<string>(), (string[])["equal", "differs"]);
             Assert.Equal("equal", column["d5_surface"]!["status"]!.GetValue<string>());
             Assert.Equal("equal", column["d5_visible_points"]!["status"]!.GetValue<string>());
-            // The hidden points are not compared with the Roslyn image (kb/Work PB6877: the two images place different numbers of them, each its own branch layout); the
+            // The hidden points are not compared with the Roslyn image (the two images place different numbers of them, each its own branch layout); the
             // two CIL writers agree through the twin, below.
             Assert.Null(column["d5_hidden_points"]);
             // The skeleton is StatementSkeleton.Compare's (kb/Work PB6862): the three statements' ranges, and both images' hidden points counted.

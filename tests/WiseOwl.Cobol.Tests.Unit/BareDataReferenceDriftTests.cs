@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHAT A BARE DATA REFERENCE DENOTES IS CLASSIFIED ONCE (kb/Work PB6313; DESIGN-architecture-review §8.3).
+/// ⛔ WHAT A BARE DATA REFERENCE DENOTES IS CLASSIFIED ONCE (DESIGN-architecture-review §8.3).
 /// <para>The operand path (<c>ExpressionBinder.FieldOperand</c>) and the expression path (<c>ExpressionBinder.RefExpr</c>) each
 /// spelled the same chain of special forms (a keyword-omitted function, LINAGE-COUNTER, the report writer's registers, an
 /// index-name, a literal alias, then name resolution), so a form added to one chain bound in a MOVE operand and fell to

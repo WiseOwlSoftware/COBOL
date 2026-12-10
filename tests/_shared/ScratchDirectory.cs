@@ -6,7 +6,7 @@ using System.Runtime.Loader;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE ONE WAY A TEST MAKES AND REMOVES A SCRATCH DIRECTORY (kb/Work PB3194, review R1-2): <see cref="Create"/>,
+/// ⛔ THE ONE WAY A TEST MAKES AND REMOVES A SCRATCH DIRECTORY: <see cref="Create"/>,
 /// <see cref="Remove"/>, and <see cref="LoadAssembly"/> for a compiled program a test runs
 /// in its own process.
 ///
@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// said nothing, and three things made it fail: a test that loaded the program it compiled into the test host
 /// (<c>AssemblyLoadContext.Default.LoadFromAssemblyPath</c>, <c>Assembly.LoadFrom</c>), which maps the file until the
 /// process ends, so Windows refuses its delete; a read-only entry; and a test host the gate ends at its first red, which
-/// runs no cleanup at all. 16,096 <c>WiseOwlCobol_Tests_*</c> directories had piled up in one host's temp directory by
-/// 2026-10-23, nearly every one holding the one program a witness test had loaded. It is the C# twin of the Python
+/// runs no cleanup at all. <c>WiseOwlCobol_Tests_*</c> directories pile up in a host's temp directory, nearly every one
+/// holding the one program a witness test loaded. It is the C# twin of the Python
 /// self-tests' <c>rmtree(ignore_errors=True)</c> that <c>scripts/scratch_repo.py</c>'s <c>remove_tree</c> and
 /// <c>scratch_dir</c> replaced, and this class follows the same rules.</para>
 ///

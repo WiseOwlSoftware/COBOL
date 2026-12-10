@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB860 — the I-O status a file connector answers when ANOTHER RUN UNIT holds the physical file
+/// <summary>the I-O status a file connector answers when ANOTHER RUN UNIT holds the physical file
 /// in a manner that excludes this request. The standard has a value for exactly this:
 /// <list type="bullet">
 /// <item>§2023:9.1.13.9 GR1 — <i>"I-O status = 61. A file sharing conflict condition exists because an OPEN statement
@@ -159,7 +159,7 @@ public sealed class SharingRefusalStatusTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>kb/Work PB1163 — §2023:14.7.9.3 GR3, <i>"If the FOREVER phrase is specified, the mass storage control
+    /// <summary>§2023:14.7.9.3 GR3, <i>"If the FOREVER phrase is specified, the mass storage control
     /// system shall attempt to gain access to a locked resource until the input-output operation has been
     /// completed"</i>, end to end against a real handle of ANOTHER run unit that is released while the statement
     /// waits. DELETE FILE and OPEN both complete: '00', and the file deleted (or opened). Before the fix both gave up

@@ -38,11 +38,11 @@ internal enum DeclarationKind
     /// <summary>The data-name of a SUM entry, which names its sum counter (ISO §2023:13.18.54.4 GR5).</summary>
     ReportSumCounter,
     /// <summary>A report-name: a report description entry of this source element, or the GLOBAL report of a containing one
-    /// (§2023:13.18.27.4 GR1; kb/Work PB5973).</summary>
+    /// (§2023:13.18.27.4 GR1).</summary>
     ReportName,
     /// <summary>An ordinary data item: a data description entry's data-name. Never an answer of
     /// <see cref="Declarations.OtherThanData"/>; it is the class of a nearer declaration that hides another one
-    /// (§1985:X.1.3.8.2 GR3a; <c>NameSet.NearestInNameSet</c>, kb/Work PB5975).</summary>
+    /// (§1985:X.1.3.8.2 GR3a; <c>NameSet.NearestInNameSet</c>).</summary>
     DataItem,
     /// <summary>The named CAPACITY register of an OCCURS DYNAMIC table (ISO §2023:13.18.38.3 SR30). Like <see cref="DataItem"/>, the
     /// class of a hiding declaration only: the register has its own one lookup (<c>ReferenceResolver.CapacityRegisterFor</c>).</summary>
@@ -95,8 +95,9 @@ internal readonly record struct DeclarationFact(
     /// <summary>What a declaration of a class of §1985:X.1.3.8.2 GR1's name set is, as a noun phrase: the one wording of
     /// <see cref="DeclaredAs"/> ("is declared as …, not as a data item"), of the condition-only position's refusal of a
     /// condition-name a nearer declaration of the class hides (<c>NameResolution.HiddenConditionText</c>, ISO §2023:8.4.6.2.1 GR3a)
-    /// and of a report verb's refusal of a report-name one hides (<see cref="Placed"/>, kb/Work PB5976). ⛔ The clause it names is the one of the edition the program is compiled at (<see cref="EditionInfo.Cite"/>, kb/Work
-    /// PB5978): COBOL-85 has its own index-name, file control, communication description and report description clauses, and no
+    /// and of a report verb's refusal of a report-name one hides (<see cref="Placed"/>). ⛔ The clause it names is the
+    /// one of the edition the program is compiled at (<see cref="EditionInfo.Cite"/>): COBOL-85 has its own index-name,
+    /// file control, communication description and report description clauses, and no
     /// constant entry at all (ISO/IEC 1989:2002 introduced it).</summary>
     public string ClassPhrase(EditionInfo edition) => Kind switch
     {

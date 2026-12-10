@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ EVERY CLOSED CLAUSE LIST DECIDES "EACH ELEMENT AT MOST ONCE" EXPLICITLY (kb/Work PB917; ISO §2023:5.2.6.2, §2023:5.2.7).
+/// ⛔ EVERY CLOSED CLAUSE LIST DECIDES "EACH ELEMENT AT MOST ONCE" EXPLICITLY (ISO §2023:5.2.6.2, §2023:5.2.7).
 /// A closed general format that prints each clause in its own bracket with no ellipsis allows each clause once; the
 /// grammar writes the list as <c>clause*</c> (the order licence) and <c>ClosedFormatPass</c> counts the elements from
 /// <see cref="ClauseCardinalities.ByClauseContext"/>. Two obligations keep that table total, both read from the
@@ -29,8 +29,8 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
 {
     /// <summary>The closed formats whose figure was read and does NOT print every element once: I-O-CONTROL
     /// repeats most of its elements; SOURCE-COMPUTER holds a single element. (The configuration section and the
-    /// identification division list paragraphs, each bracketed once, and are rows — kb/Work PB1508; SPECIAL-NAMES
-    /// prints four once-only clauses and, at 85, a fixed sequence, and is a row — kb/Work PB5171.)</summary>
+    /// identification division list paragraphs, each bracketed once, and are rows; SPECIAL-NAMES
+    /// prints four once-only clauses and, at 85, a fixed sequence, and is a row.)</summary>
     private static readonly IReadOnlySet<Type> ReviewedExemptions = new HashSet<Type>
     {
         typeof(Core.IoControlClauseContext),
@@ -92,11 +92,11 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>⛔ A FIXED SEQUENCE RANKS EXACTLY THE FIGURE'S ELEMENTS (kb/Work PB1508, PB5171; ISO §2023:5.2.1): every
+    /// <summary>⛔ A FIXED SEQUENCE RANKS EXACTLY THE FIGURE'S ELEMENTS (ISO §2023:5.2.1): every
     /// alternative of the list outside <see cref="ClauseFigure.NotInFigure"/>, once-only and repeatable alike. A row
     /// whose figure binds the order (<see cref="ClauseFigure.Sequence"/>) is read by <c>ClosedFormatPass</c> as a rank per
     /// element; an alternative the sequence does not name would be written anywhere unchecked, and one it names that
-    /// the grammar no longer offers is a dead rank. Both are read from the GENERATED parser, so a clause added to the
+    /// the grammar does not offer is a dead rank. Both are read from the GENERATED parser, so a clause added to the
     /// OPTIONS paragraph or the CONFIGURATION SECTION cannot arrive unranked.</summary>
     [Fact]
     public void EveryFixedSequence_RanksExactlyTheOnceOnlyAlternatives()
@@ -196,8 +196,8 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ THE SPECIAL-NAMES PARAGRAPH IS SCREENED AGAINST ITS EDITION'S FIGURE. Below 2002 the
     /// COBOL-85 figure (§1985:VI.4.5.2) ranks every clause in its printed sequence (§1985:IV.2.1), the switch entries,
     /// ALPHABET, SYMBOLIC CHARACTERS and CLASS repeatable and CURRENCY SIGN and DECIMAL-POINT once; from 2002 the ISO
-    /// §2023:12.3.7.2 figure counts CRT STATUS, CURSOR, DECIMAL-POINT and ORDER TABLE once and leaves the order to kb/Work
-    /// PB1578. Pinned through <see cref="ClauseList.At"/>, the method <c>ClosedFormatPass</c> asks.</summary>
+    /// §2023:12.3.7.2 figure counts CRT STATUS, CURSOR, DECIMAL-POINT and ORDER TABLE once and leaves the order open;
+    /// pinned through <see cref="ClauseList.At"/>, the method <c>ClosedFormatPass</c> asks.</summary>
     [Fact]
     public void TheSpecialNamesRow_ScreensTheCobol85FigureBelow2002()
     {
@@ -218,7 +218,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         {
             var figure = row.At(year);
             Assert.Same(row.Figure, figure);
-            Assert.Null(figure.Sequence);   // kb/Work PB1578 decides the order from 2002
+            Assert.Null(figure.Sequence);   // no fixed sequence from 2002
             var onceOnly = AlternativesOf(typeof(Core.SpecialNameEntryContext))
                 .Where(t => !figure.Repeatable.Contains(t) && !figure.NotInFigure.Contains(t)).ToHashSet();
             Assert.Equal(
@@ -234,7 +234,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ A CHOICE-INDICATOR FIGURE IS ORDER-FREE (ISO §2023:5.2.6.4: "The alternatives may be specified in any order").
     /// A figure flagged <see cref="ClauseFigure.ChoiceIndicators"/> is reported through the one choice-indicator reader
     /// (COBOL2104), whose message grants that licence, so it can never also carry a fixed
-    /// <see cref="ClauseFigure.Sequence"/> (kb/Work PB3133, review R1-1).</summary>
+    /// <see cref="ClauseFigure.Sequence"/>.</summary>
     [Fact]
     public void EveryChoiceIndicatorFigure_IsOrderFree()
     {

@@ -92,7 +92,7 @@ public sealed class EmitFamiliesDriftTests
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
-    /// <summary>Analyzer WOCA0006 (PB6857, W1-11, PB6954) reads <c>Tree/ConvertedFamilySources.txt</c>: one entry per line after the leading # comment lines, for every source a Converted
+    /// <summary>Analyzer WOCA0006 reads <c>Tree/ConvertedFamilySources.txt</c>: one entry per line after the leading # comment lines, for every source a Converted
     /// or Lowered family owns (<see cref="EmitFamilies.Sources"/>, the one source of truth), a whole file as its repository-root-relative path and one member of a shared file as
     /// <c>path#Type.Member</c> (<see cref="FamilySource.TableEntry"/>). The file's lines equal that set, ordinal and sorted, so a stale or missing entry is red.</summary>
     [Fact]
@@ -131,7 +131,7 @@ public sealed class EmitFamiliesDriftTests
         Assert.Equal(whole + "#MoveEmitter.Emit", new FamilySource("Verbs/MoveEmitter.cs", "MoveEmitter.Emit").TableEntry);
     }
 
-    /// <summary>⛔ THE TEXT BRIDGE HAS A DELETION DATE (kb/Work PB6863, review R1-2): EmitHole (a node inside text) and EmitBuilder.Text (text inside a
+    /// <summary>⛔ THE TEXT BRIDGE HAS A DELETION DATE: EmitHole (a node inside text) and EmitBuilder.Text (text inside a
     /// node) exist so a family can convert while its callers still compose text. When the last family leaves <see cref="EmitFamilyStatus.Unconverted"/> nothing composes text, and
     /// this test fails until both are deleted.</summary>
     [Fact]

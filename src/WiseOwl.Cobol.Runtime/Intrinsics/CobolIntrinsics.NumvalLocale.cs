@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// NUMVAL-C / TEST-NUMVAL-C — the LOCALE arm (ISO/IEC 1989:2023 §2023:15.68.3 AR5, imported whole into
-/// TEST-NUMVAL-C by §2023:15.94.3 AR1; DESIGN-locale-facility §4.6; kb/Work PB64 T6). ⛔ §2023:15.68.3 AR4 opens "If the
+/// TEST-NUMVAL-C by §2023:15.94.3 AR1; DESIGN-locale-facility §4.6 T6). ⛔ §2023:15.68.3 AR4 opens "If the
 /// LOCALE keyword is not specified", so NOTHING of the r4 arm is inherited here: the two fixed formats, CR/DB as
 /// sign indicators, the period/comma roles and their DECIMAL-POINT IS COMMA swap, and the invariant ANYCASE fold
 /// are all r4-only — the admissible language is generated from the locale's LC_MONETARY snapshot
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// admitted at every token adjacency (a superset of the three <c>sep_by_space</c> values — the field ISO 1989
 /// never names; §2023:8.2.1's ISO 9945 import) plus leading/trailing (r5b.7). The only OBLIGATION is one digit
 /// (r5b.7). Grouping separators stand between digits, never right of <c>mon_decimal_point</c> (§2023:8.2.2 /
-/// §2023:15.68.4 RV2), and where <c>mon_grouping</c> puts them (r5b.6 names the field — kb/Work PB835): none at all, or
+/// §2023:15.68.4 RV2), and where <c>mon_grouping</c> puts them (r5b.6 names the field): none at all, or
 /// every one (⚖ DETERMINATION, <see cref="MonetaryFacts.GroupingAdmits"/>). ⚖ Documented determinations: the
 /// fraction-digit count is not constrained by <c>frac_digits</c> — §2023:15.68.1 names "the grouping separator and
 /// the decimal separator permitted" and r5b.5 is a permission;
@@ -203,7 +203,7 @@ public static partial class CobolIntrinsics
                 {
                     // NUM ::= digits [sep digits]… [dec [digits]] | dec digits — a separator is digit-flanked, left
                     // of the decimal (§2023:15.68.4 RV2), AND stands where mon_grouping puts one (r5b.6 "in accordance
-                    // with locale fields mon_thousands_sep and mon_grouping" — kb/Work PB835): the integer runs
+                    // with locale fields mon_thousands_sep and mon_grouping"): the integer runs
                     // are checked as a PREFIX at every character, so the first character no grouped completion
                     // admits is the §2023:15.94.4 RV1b) position, and as a WHOLE where the integer part ends (a valid
                     // but incomplete grouping ends at the next character, or at LENGTH + 1 — r1 c).

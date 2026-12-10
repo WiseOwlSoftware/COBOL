@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// The OVER-PUNCH CONVENTION a compiled program uses for the operational sign of a USAGE DISPLAY item whose sign
 /// is NOT written <c>SEPARATE CHARACTER</c> — the compile option <c>--sign-encoding</c>, and this implementation's
 /// answer to Annex A.1 items <b>177</b> (representation when the picture contains 'S' and no SIGN clause applies)
-/// and <b>178</b> (what constitutes a valid sign when SEPARATE CHARACTER is absent). kb/Work PB803, owner decision
-/// 2026-09-09: <i>"Keep both behind an option with the default being IBM and Micro Focus compatibility."</i>
+/// and <b>178</b> (what constitutes a valid sign when SEPARATE CHARACTER is absent). kb/Work PB803, owner decision:
+/// <i>"Keep both behind an option with the default being IBM and Micro Focus compatibility."</i>
 /// <para>ISO/IEC 1989:2023 §2023:13.18.52.4 GR4 — "Neither the representation nor the position of that operational sign
 /// is specified by the symbol 'S'. The implementor shall specify the position and representation of the operational
 /// sign." — and GR5 b) — "The implementor defines what constitutes valid signs for data items." SEPARATE CHARACTER
@@ -42,7 +42,7 @@ public enum SignEncoding
 public readonly record struct SignPunchTable(string Positive, string Negative);
 
 /// <summary>
-/// ⛔ THE ONE PLACE EITHER OVER-PUNCH TABLE IS WRITTEN (kb/Work PB803). The encode (<see cref="Punch"/>), the decode
+/// ⛔ THE ONE PLACE EITHER OVER-PUNCH TABLE IS WRITTEN. The encode (<see cref="Punch"/>), the decode
 /// (<see cref="TryUnpunch"/>) and the NUMERIC class condition's valid-sign set (<see cref="IsSignCharacter"/>) are all
 /// derived from <see cref="Table"/>, so they cannot disagree — which the previous shape could not promise: the tables
 /// lived in <c>CobolNum</c> while the class test's valid set was a separate hand-written character-range pattern in
@@ -123,7 +123,7 @@ public static class ZonedSign
         return spellings;
     }
 
-    /// <summary>⛔ THE ONE MAPPING between an option's TEXT and a convention (kb/Work PB803) — used by the CLI's
+    /// <summary>⛔ THE ONE MAPPING between an option's TEXT and a convention — used by the CLI's
     /// <c>--sign-encoding</c> validator, by its resolver, and by the conformance corpus's per-golden
     /// <c>*&gt; options:</c> header, so those three can never disagree about what <c>ascii</c> means.
     /// Case-insensitive; a numeric spelling is REFUSED (<c>Enum.TryParse</c> alone would accept <c>"1"</c>, which

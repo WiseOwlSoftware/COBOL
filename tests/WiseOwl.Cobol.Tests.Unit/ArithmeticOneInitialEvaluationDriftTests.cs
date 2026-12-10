@@ -32,7 +32,7 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
     /// <summary>Six arithmetic stores, one <c>FUNCTION RANDOM</c> reference each, across every receiver
     /// category and phrase combination that reaches <c>StoreArith</c> with a float value: plain numeric and
     /// numeric-EDITED under ON SIZE ERROR + PROHIBITED, a non-PROHIBITED mode under ON SIZE ERROR, PROHIBITED with no
-    /// phrase at all (rule 7 keeps the receiver there too, kb/Work PB3990: the one rule-7 catch), a bare no-phrase
+    /// phrase at all (rule 7 keeps the receiver there too: the one rule-7 catch), a bare no-phrase
     /// store, and a FLOAT receiver (no scaled store at all).</summary>
     private const string Program = """
         IDENTIFICATION DIVISION.
@@ -94,11 +94,11 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
     }
 
     /// <summary>
-    /// INVARIANT 2 — NO SEPARATE EXACTNESS TEST IS WRITTEN BESIDE THE LANDING (kb/Work PB3990, replacing PB654's gate).
+    /// INVARIANT 2 — NO SEPARATE EXACTNESS TEST IS WRITTEN BESIDE THE LANDING.
     /// §2023:14.7.4.3 GR7 is answered by the landing's own rounding decision on every receiver category, checked or not
     /// (<c>CobolSizeError.ProhibitedInexact</c>), so the value is read once by construction. A test written beside the
     /// store is a second read of the intermediate (invariant 1's defect) and a second rule that can disagree with the
-    /// landing: PB654's gate covered the checked statement only, and the unchecked one stored the value cut.
+    /// landing: a gate that covers the checked statement only leaves the unchecked one storing the value cut.
     /// </summary>
     [Fact]
     public void NoProhibitedGate_IsWrittenBesideTheLanding()
@@ -149,8 +149,7 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
         """;
 
     /// <summary>
-    /// INVARIANT 4 — A REPORT PRINTABLE ITEM'S PROHIBITED IMPLICIT COMPUTE IS KEPT BY THE SAME ONE RULE-7 CATCH (kb/Work
-    /// PB3990 review finding R1-1). The compose is emitted outside every statement's EC-SIZE checking, and every landing
+    /// INVARIANT 4 — A REPORT PRINTABLE ITEM'S PROHIBITED IMPLICIT COMPUTE IS KEPT BY THE SAME ONE RULE-7 CATCH. The compose is emitted outside every statement's EC-SIZE checking, and every landing
     /// raises <c>CobolSizeError.ProhibitedInexact</c>, so each PROHIBITED PLACEMENT — three in <see cref="ReportProgram"/>
     /// — forms its image inside <c>ArithmeticEmitter.EmitProhibitedInexactKeep</c>, over a local that starts as the
     /// printable item's unchanged content (spaces, §2023:13.8.6.2.3). Uncaught, the raise ended the run unit; the other modes

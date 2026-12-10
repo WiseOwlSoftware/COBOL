@@ -5,27 +5,27 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE X3.23-1985 AGREEMENT RULES OF AN EXTERNAL FILE CONNECTOR'S FILE DESCRIPTION ENTRIES (kb/Work PB5300), one ROW per clause, read by the one loop
+/// ⛔ THE X3.23-1985 AGREEMENT RULES OF AN EXTERNAL FILE CONNECTOR'S FILE DESCRIPTION ENTRIES, one ROW per clause, read by the one loop
 /// that compares the entries of the run unit (<see cref="ExternalFileConnectorRules"/>), beside <see cref="FileEntryIdentity"/>, which is the same table for
 /// the file control entry. Each 1985 file description clause that a connector shares says that the clauses of the entries associated with it agree, and what
 /// "agree" means is the clause's own: LABEL RECORDS "must have the same specification" (§1985:VII.3.6.3 GR4; the relative file description imports it,
 /// §1985:VIII.3.2.4), BLOCK CONTAINS "the same value for integer-1 and integer-2" (§1985:VII.3.3.3 GR5), CODE-SET "the same character set" (§1985:VII.3.4.4 GR3),
 /// LINAGE "the same corresponding values for integer-1, integer-2, integer-3, and integer-4" (§1985:VII.3.7.4 GR11b), RECORD "the same values for integer-1 or integer-2 and
-/// integer-3" (§1985:VII.3.8.4 GR2; kb/Work PB5387), VALUE OF "consistent", the implementor specifying "the consistency
+/// integer-3" (§1985:VII.3.8.4 GR2), VALUE OF "consistent", the implementor specifying "the consistency
 /// rules" (§1985:VII.3.9.4 GR2).
 /// <para>Most rules speak of the CLAUSES the entries write ("all LABEL RECORDS clauses in the run unit which are associated with this file connector"), so an
 /// entry that writes none has nothing to disagree with and is skipped (the RECORD-LENGTH row is the one exception: an entry that writes no RECORD clause is compared, with the others that write none, by the
 /// sizes of its record descriptions, the clause's own second sentence). Two rules speak of EVERY entry instead, and a row says so by its <see cref="Rule.AbsentCite"/>:
-/// LINAGE, whose entries "must have: a. A LINAGE clause, if any file description entry has a LINAGE clause" (§1985:VII.3.7.4 GR11; kb/Work PB5638), and REPORT,
+/// LINAGE, whose entries "must have: a. A LINAGE clause, if any file description entry has a LINAGE clause" (§1985:VII.3.7.4 GR11), and REPORT,
 /// "every file description entry in the run unit which is associated with that file connector must describe it as a report file" (§1985:XIII.3.3.4 GR3). The later
 /// editions state none of these rules for their descendants of the clauses (their text names the FORMAT clause alone, §2023:13.18.24.4 GR12, a clause this compiler
 /// declines), so the rows are asked at COBOL-85 only.</para>
 /// <para>A LINAGE data-name operand is the external data item it names (GR11c: "The same corresponding external data items referenced by data-name-1, data-name-2,
-/// data-name-3, and data-name-4"), by the one identity the run time compares (<see cref="ExternalDataItemIdentity"/>); it used to be undecided at compile time, so two
-/// programs of one source that paged one external file by two different external counters compiled clean (kb/Work PB5638's sweep).</para>
+/// data-name-3, and data-name-4"), by the one identity the run time compares (<see cref="ExternalDataItemIdentity"/>); it is decided at compile time, so two
+/// programs of one source that page one external file by two different external counters are refused, not compiled clean.</para>
 /// <para>The implementor's consistency rule for VALUE OF (the clause's implementor-names name label fields this implementation never reads, docs/CONFORMANCE.md
 /// §3.7): two entries are consistent when every implementor-name they both write is given the same literal-1 VALUE (its class and value,
-/// never its spelling: FileControlBinder.ValueOfLiteralValue, kb/Work PB5362); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
+/// never its spelling: FileControlBinder.ValueOfLiteralValue); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
 /// </summary>
 internal static class FileDescriptionIdentity
 {

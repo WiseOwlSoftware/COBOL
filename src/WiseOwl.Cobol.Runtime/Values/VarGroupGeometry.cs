@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// Where each atom of a §2023:8.5.1.12 layout lies in a <see cref="CobolVarGroup"/> carrier, and the correspondence of two
-/// compatible layouts (kb/Work PB6531: the geometry the conversion, <see cref="VarGroupConversion"/>, and the comparison,
+/// compatible layouts (the geometry the conversion, <see cref="VarGroupConversion"/>, and the comparison,
 /// <see cref="VarGroupComparison"/>, both read). A component's ordinal in <see cref="CobolVarGroup.Components"/>, every other
 /// atom's character offset in <see cref="CobolVarGroup.Fixed"/> (components contribute nothing to the fixed run). The
 /// dependency runs one way: conversion and comparison read this, this reads <see cref="GroupCompatibility"/>, which reads
@@ -36,8 +36,7 @@ internal sealed class VarGroupGeometry
     }
 
     /// <summary>The pair plans already worked out, keyed by the two atom arrays' REFERENCES (weakly: a plan lives as long as
-    /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>, kb/Work
-    /// PB2690), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
+    /// both arrays do). The compiler states each distinct array once, as a static field (<c>GroupAtomTable</c>), so a statement or a boundary that runs again meets the same two references and skips the §2023:8.5.1.12 walk.</summary>
     private static readonly ConditionalWeakTable<GroupAtom[], ConditionalWeakTable<GroupAtom[], List<(int First, int Second)>>>
         s_pairPlans = new();
 

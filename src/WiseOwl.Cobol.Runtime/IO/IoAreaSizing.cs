@@ -4,8 +4,8 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE SIZE OF A CONNECTOR'S INPUT-OUTPUT AREAS (ISO §2023:12.4.5.14; Annex A.1 item 164, docs/CONFORMANCE.md DOC-A.1-164;
-/// kb/Work PB6520): the one area size, the implementor's default count, the largest RESERVE integer-1 and the one buffer a
+/// ⛔ THE SIZE OF A CONNECTOR'S INPUT-OUTPUT AREAS (ISO §2023:12.4.5.14; Annex A.1 item 164, docs/CONFORMANCE.md DOC-A.1-164):
+/// the one area size, the implementor's default count, the largest RESERVE integer-1 and the one buffer a
 /// connector keeps between its record area and the medium. The connectors size their buffers here; the host layer
 /// (<see cref="HostFile"/>) opens the handles they pass through.
 /// </summary>

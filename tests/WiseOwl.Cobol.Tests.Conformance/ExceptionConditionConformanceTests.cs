@@ -85,7 +85,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, $"S=[{new string(' ', 31)}]");
 
-    // ── kb/Work PB2505: the RAISE that raises nothing is ADVISED (COBOL3803, Warning — legal source stays legal).
+    // ── the RAISE that raises nothing is ADVISED (COBOL3803, Warning — legal source stays legal).
     //    The advisory reads the same compile-time enablement EcEmitter.EmitRaise does, so it fires exactly where the
     //    generated code is the "checking not enabled" comment, and nowhere a RAISE really raises. ─────────────────
 
@@ -783,7 +783,7 @@ public sealed class ExceptionConditionConformanceTests
 
     // ── §2023:14.9.4.4 GR3h's three-way partition and GR3i's "the phrase is ignored" ──────────────
     // GR3h routes a FAILED ACTIVATION three ways, and each arm below pins one of them. The three facts the arms
-    // turn on are exactly the three the emitted catch used to conflate: WHICH phrase is written (only ON
+    // turn on are three the emitted catch must keep apart: WHICH phrase is written (only ON
     // EXCEPTION diverts), WHICH family the condition belongs to (only EC-PROGRAM/EC-EXTERNAL reach
     // imperative-statement-1), and WHETHER control had already been transferred (GR3i).
 
@@ -791,9 +791,8 @@ public sealed class ExceptionConditionConformanceTests
              // specified in the CALL statement", and §2023:14.6.13.1.3 #1 says the same from the other side — only
              // "a conditional phrase without the NOT phrase" processes a fatal condition. So a CALL carrying
              // ONLY NOT ON EXCEPTION is governed by item 2 or item 3 exactly as a phrase-free CALL is; checking
-             // is off here, so item 3 → §2023:14.6.13.1.3 #8, this implementation's abnormal termination. Before
-             // PB233 the mere presence of the NOT phrase emitted an unconditional catch and the program ran to
-             // completion with the failed activation discarded.
+             // is off here, so item 3 → §2023:14.6.13.1.3 #8, this implementation's abnormal termination. The mere presence of the NOT phrase
+             // emits no unconditional catch that would let the program run to completion with the failed activation discarded.
     public void CallNotOnExceptionOnly_ActivationFails_TerminatesLikeAPhraselessCall()
         => AssertFatal("""
             IDENTIFICATION DIVISION.
@@ -812,8 +811,8 @@ public sealed class ExceptionConditionConformanceTests
              // EXCEPTION phrase is not specified" — the applicable exception processing statements run. "If
              // control is returned from these statements, control is then transferred to the end of the CALL
              // statement", so the NOT ON EXCEPTION phrase does NOT run: GR3i gives imperative-statement-2 only
-             // a program that "was successfully called". Before PB233 the NOT phrase captured the failure and
-             // the declarative never ran at all.
+             // a program that "was successfully called". The NOT phrase does not capture the failure, so
+             // the declarative runs.
     public void CallNotOnExceptionOnly_Enabled_RunsTheDeclarativeAndSkipsTheNotPhrase()
         => AssertSpec(Prog("ECT233B", ">>TURN EC-PROGRAM CHECKING ON", "", "", """
             EC-H SECTION. USE AFTER EXCEPTION CONDITION EC-PROGRAM-NOT-FOUND.
@@ -831,9 +830,9 @@ public sealed class ExceptionConditionConformanceTests
     [Fact]   // §2023:14.9.4.4 GR3i: "If the program was successfully called, after control is returned from the
              // called program the ON EXCEPTION phrase, if specified, is ignored." ECT233CM IS successfully
              // called — it displays before it fails — so the outer CALL's phrase is not a party to its inner
-             // CALL's failure, which (no phrase, checking off) takes GR3h item 3 → §2023:14.6.13.1.3 #8. Before
-             // PB233 the outer catch spanned the whole activation, so ANY unhandled failure inside a callee
-             // ran the ACTIVATOR's imperative-statement-1 and the run unit continued as if nothing was wrong.
+             // CALL's failure, which (no phrase, checking off) takes GR3h item 3 → §2023:14.6.13.1.3 #8. The
+             // outer catch does not span the whole activation: were it to, ANY unhandled failure inside a callee
+             // would run the ACTIVATOR's imperative-statement-1 and the run unit would continue as if nothing was wrong.
     public void CallOnException_IsIgnoredWhenTheFailureIsTheCalleesOwn()
         => AssertFatal("""
             IDENTIFICATION DIVISION.
@@ -862,7 +861,7 @@ public sealed class ExceptionConditionConformanceTests
     [Fact]   // §2023:14.9.4.4 GR3h item 1's FAMILY restriction: imperative-statement-1 takes "any of the EC-PROGRAM
              // or EC-EXTERNAL exception conditions" and nothing else. EC-FUNCTION-NOT-FOUND (§2023:8.4.3.2.4 GR6b —
              // a user-defined-function locate miss) is neither, so with checking off it takes GR3h item 3 →
-             // §2023:14.6.13.1.3 #8. The unfiltered catch used to route it into the phrase.
+             // §2023:14.6.13.1.3 #8. An unfiltered catch would route it into the phrase.
     public void CallOnException_IsNotEnteredByFunctionNotFound()
         => AssertFatal("""
             IDENTIFICATION DIVISION.
@@ -911,9 +910,9 @@ public sealed class ExceptionConditionConformanceTests
 
     [Fact]   // §2023:14.9.4.4 GR3h item 2's SECOND disjunct — "or if the exception condition is not one of the
              // EC-PROGRAM exception conditions, any applicable exception processing statements are executed" —
-             // and the general §2023:14.6.13.1.3 #5 that stands behind it. EC-FUNCTION-NOT-FOUND had NO handling arm
-             // of any kind before PB233: the CALL emitter's enabled-name filter selected only the
-             // EC-PROGRAM/EC-EXTERNAL families, so an enabled EC-FUNCTION-NOT-FOUND could reach no declarative.
+             // and the general §2023:14.6.13.1.3 #5 that stands behind it. EC-FUNCTION-NOT-FOUND has a handling arm
+             // (without it the CALL emitter's enabled-name filter would select only the
+             // EC-PROGRAM/EC-EXTERNAL families, and an enabled EC-FUNCTION-NOT-FOUND could reach no declarative).
              // RESUME AT NEXT STATEMENT suppresses the fatal default, exactly as it does for an EC-PROGRAM name.
     public void FunctionNotFound_Enabled_RunsTheDeclarative()
         => AssertSpec("""
@@ -959,15 +958,15 @@ public sealed class ExceptionConditionConformanceTests
              // specified, is ignored."
              //
              // ⚠ SEPARATELY COMPILED, which exercises the arm where the activator is in another ASSEMBLY — but
-             // it is NOT "the only way this rule is reachable", as this comment used to claim. §2023:7.3.25.4 GR6/GR8
+             // it is NOT "the only way this rule is reachable". §2023:7.3.25.4 GR6/GR8
              // scope a directive to the statements "that follow in the compilation group", so two elements of ONE
-             // file can sit in different checking states; the PB408 tests below measure exactly that, in both
-             // directions, and it was the axis this test holds fixed (feedback_reachability_is_measured_not_deduced).
+             // file can sit in different checking states; the tests below that name checking states measure exactly that, in both
+             // directions; it is the axis this test holds fixed (feedback_reachability_is_measured_not_deduced).
              //
-             // Two defects were fixed on this path. ProgramTable's boundary default (removed by PB892) used to throw for a
-             // staged FATAL condition citing §2023:14.6.13.1.3 #8 — a misapplication, since #8's latitude governs what
+             // ProgramTable's boundary default must not throw for a staged FATAL condition citing
+             // §2023:14.6.13.1.3 #8 — a misapplication, since #8's latitude governs what
              // may happen once a fatal condition EXISTS and GR1b stops it existing in an unchecked activator at
-             // all. The staging side then made the same mistake one element further in.
+             // all. The staging side must not make the same mistake one element further in.
     public void GobackRaising_IntoUncheckedActivator_IsNotRaisedThere()
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunWith("""
@@ -998,7 +997,7 @@ public sealed class ExceptionConditionConformanceTests
              //
              // The nonconforming crossing still cannot proceed (a PIC 9(4) returning item delivered into a PIC 9(6)
              // one: §2023:9.3.6 match rule 7 BINDS the method — a MOVE could deliver it — and §2023:14.8.3.3's same-PICTURE
-             // rule is then GR7c's, which only a universal receiver defers to run time; kb/Work PB1500 — an ARGUMENT
+             // rule is then GR7c's, which only a universal receiver defers to run time; an ARGUMENT
              // mismatch resolves no method at all and is EC-OO-METHOD), so it stops as a CobolImplementorFatalException
              // — §2023:14.6.13.1.1 NOTE 3 latitude, carrying NO exception-name. The assertion that the message does
              // NOT contain the EC name is the whole point of the test: attributing it would be the bug.
@@ -1162,12 +1161,10 @@ public sealed class ExceptionConditionConformanceTests
              // condition is set to exist in the activating runtime element." The callee's PD header DOES specify
              // EC-USER-Q, so no substitution applies and the activator's matching declarative selects.
              //
-             // ⚠ THE FIXTURE MOVED, TWICE OVER NON-CONFORMING BEFORE kb/Work PB408. (a) The GOBACK sat in an
-             // ordinary paragraph, which §2023:14.9.18.3 SR5 forbids for the LAST phrase ("The LAST phrase may be
-             // specified only in a declarative procedure or WHEN phrase of a PERFORM statement") — it is now in
-             // the callee's own declarative. (b) The PD header carried no RAISING phrase, which is GR1b3a's
-             // SUBSTITUTION case, not this one; that half is now its own test below. The old fixture asserted the
-             // substituted answer never happened, so a GREEN test held the gap open.
+             // ⚠ THE FIXTURE IS CONFORMING TWICE OVER. (a) The GOBACK sits in the callee's own declarative, since an
+             // ordinary paragraph is what §2023:14.9.18.3 SR5 forbids for the LAST phrase ("The LAST phrase may be
+             // specified only in a declarative procedure or WHEN phrase of a PERFORM statement"). (b) The PD header
+             // carries a RAISING phrase: without one the case is GR1b3a's SUBSTITUTION, which has its own test below.
     public void GobackRaisingLastException_PropagatesTheLastStatus()
         => AssertSpec("""
             >>TURN EC-USER CHECKING ON
@@ -1203,9 +1200,9 @@ public sealed class ExceptionConditionConformanceTests
     // ── §2023:14.9.18.4 GR1b: THE ENABLEMENT TEST IS THE ACTIVATOR'S ───────────────────────
     // GR1 b) names ONE runtime element twice: "an exception condition is raised in the activating runtime
     // element if checking for that exception condition is enabled in the activating runtime element". The
-    // compiler used to fold the CALLEE's own >>TURN state into the RAISING phrase at bind time and act on that,
-    // so the answer was a different element's. Each pair below flips the axis the old tests held fixed — they
-    // all had checking enabled in BOTH elements, the one configuration in which the locus is invisible.
+    // compiler must not fold the CALLEE's own >>TURN state into the RAISING phrase at bind time and act on that:
+    // the answer would be a different element's. Each pair below flips the axis that enabling checking in
+    // BOTH elements holds fixed, the one configuration in which the locus is invisible.
     //
     // The two elements sit in ONE compilation group: §2023:7.3.25.4 GR6 enables checking "for the procedure division
     // statements and procedure division headers that follow in the compilation group" and GR8 disables it the
@@ -1556,7 +1553,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, 2023), "COBOL0710");
 
-    /// <summary>PB596: the level-3 requirement is stated once per statement under its own clause, and the
+    /// <summary>The level-3 requirement is stated once per statement under its own clause, and the
     /// shared resolver prints the clause of the statement the user wrote, never RAISE's at an EXIT or GOBACK
     /// (§2023:14.9.29.3 SR1 · §2023:14.9.18.3 SR2 · §2023:14.9.14.3 SR3). The EC-USER-not-in-header leg (COBOL0717) exists only
     /// for GOBACK and EXIT and cites the same ordinals.</summary>
@@ -1785,7 +1782,7 @@ public sealed class ExceptionConditionConformanceTests
     [InlineData(2002)]   // violates SR8 once, and its own repeat of TF is the legal in-statement repetition. The
     [InlineData(2014)]   // register therefore remembers the LAST construct that registered a key, not the first
     [InlineData(2023)]   // — with a first-seen ordinal BOTH writes in the second statement compare against
-                         // statement 0 and the rule is reported twice (kb/Work PB703, which shares the register).
+                         // statement 0 and the rule is reported twice (the register is shared).
     public void UseF1_SameFileRepeatedInTheSecondStatement_DiagnosedOnce(int edition)
     {
         var (ok, diagnostics) = EditionHarness.Compile($"""
@@ -1856,7 +1853,7 @@ public sealed class ExceptionConditionConformanceTests
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """, 85), "COBOL0900");   // the ONE introduction band (kb/Work PB725 retired the bespoke 0875)
+            """, 85), "COBOL0900");   // the ONE introduction band (no bespoke 0875)
 
     [Fact]
     public void Raise_At85_DiagnosedWithEdition()
@@ -2108,11 +2105,11 @@ public sealed class ExceptionConditionConformanceTests
              // §2023:7.3.25.4 GR7 keys the operands on the directive governing THE SOURCE STATEMENT — "all information
              // necessary to identify a source statement … is made available to the run unit" — and that statement
              // is the CALLEE's GOBACK, so WITH LOCATION stays on the callee's directive here and the activator's
-             // is a plain CHECKING ON. The activator's ON is what kb/Work PB408 added: §2023:14.9.18.4 GR1b raises the
+             // is a plain CHECKING ON. The activator's ON is needed: §2023:14.9.18.4 GR1b raises the
              // condition in the ACTIVATING element only if checking is enabled THERE, and §2023:14.6.13.1.1 sets the
              // run unit's last exception status only for a condition that was RAISED — so with the activator
-             // enabling nothing (as this fixture used to have it) there is no status for EXCEPTION-STATEMENT to
-             // report, and the old expectation was reading a status the callee wrote for a raise that the
+             // enabling nothing there is no status for EXCEPTION-STATEMENT to
+             // report: reading a status the callee wrote would read a raise that the
              // standard puts in the other element.
     public void GobackRaising_WithLocation_RecordsStatementAndLocation()
     {
@@ -2143,9 +2140,9 @@ public sealed class ExceptionConditionConformanceTests
     [Fact]   // The complement, and the one that makes the pair EVIDENCE rather than a single reading: with the
              // activator enabling NOTHING, §2023:14.9.18.4 GR1b raises nothing in it, so §2023:14.6.13.1.1's run-unit last
              // exception status — "set to indicate the last level-3 exception condition that was RAISED in the run
-             // unit" — has nothing to record and both functions answer their no-information values. Before
-             // kb/Work PB408 the RETURNING element wrote the status on its way out, so an activator that had
-             // turned the condition OFF could still read it back (§2023:15.32.3 RV1's spaces / §2023:15.30.3 RV1's one space).
+             // unit" — has nothing to record and both functions answer their no-information values. The
+             // RETURNING element does not write the status on its way out: an activator that has
+             // turned the condition OFF could otherwise read it back (§2023:15.32.3 RV1's spaces / §2023:15.30.3 RV1's one space).
     public void GobackRaising_IntoUncheckedActivator_LeavesNoLastExceptionStatus()
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunWith("""
@@ -2171,7 +2168,7 @@ public sealed class ExceptionConditionConformanceTests
         Assert.Equal($"T=[{new string(' ', 31)}]", lines[1]);
     }
 
-    // ── kb/Work PB892 Arm B — a staged RAISING condition names the ACTIVATION it was staged for ─────────────────
+    // ── a staged RAISING condition names the ACTIVATION it was staged for ─────────────────
     // The class module is compiled ALONE so the element that INVOKEs it can be EC-free: within one compilation
     // group a RAISING phrase makes every element EC-active (every activation site then emits a pickup), so the
     // defect — an activator that emits NO pickup leaving the staged condition for SOMEONE ELSE's pickup — is only
@@ -2228,8 +2225,8 @@ public sealed class ExceptionConditionConformanceTests
              // that exception condition is enabled in the activating runtime element". The activator of RAISE1 is the
              // EC-FREE main, which enables nothing — so EC-USER-BZ is raised NOWHERE. P892X is a DIFFERENT activation
              // (and not RAISE1's activator); its INVOKE of QUIET, which raises nothing, must not run its declarative.
-             // Before PB892 Arm B the staged slot was anonymous and run-unit-wide: the main's INVOKE left it standing
-             // and P892X's pickup took it, printing DECL-IN-X after IN-QUIET.
+             // The staged slot is not anonymous and run-unit-wide: otherwise the main's INVOKE would leave it standing
+             // and P892X's pickup would take it, printing DECL-IN-X after IN-QUIET.
     public void GobackRaising_StagedForAnUncheckedActivator_IsNotTakenByALaterActivation()
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunWith("""

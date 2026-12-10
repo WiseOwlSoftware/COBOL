@@ -20,7 +20,7 @@ using WiseOwl.Cobol.Runtime;
 public sealed partial class SpecialNamesBinder
 {
     /// <summary>Bind the OBJECT-COMPUTER <c>CHARACTER CLASSIFICATION {IS locale-phrase-1 [locale-phrase-2] | {FOR ALPHANUMERIC
-    /// IS locale-phrase-1 | FOR NATIONAL IS locale-phrase-2}…}</c> clause (ISO §2023:12.3.6.2; kb/Work PB64 T5): each phrase is
+    /// IS locale-phrase-1 | FOR NATIONAL IS locale-phrase-2}…}</c> clause (ISO §2023:12.3.6.2): each phrase is
     /// LOCALE (the current locale at activation), SYSTEM-DEFAULT, USER-DEFAULT, or a locale-name of the SPECIAL-NAMES
     /// paragraph (§2023:12.3.6.3 SR3 — undeclared → COBOL1664, the ONE undeclared-locale-name diagnostic); the two-phrase IS
     /// form gives the alphanumeric then the national classification (GR5 a–j); a class named twice in the FOR form is
@@ -56,7 +56,7 @@ public sealed partial class SpecialNamesBinder
 
     private LocalePhrase? ClassificationPhrase(Antlr4.Runtime.ParserRuleContext at, string word, bool national)
     {
-        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4; kb/Work PB250): a §2023:8.9/§2023:8.10 word the lexer does not
+        // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4): a §2023:8.9/§2023:8.10 word the lexer does not
         // tokenize is reached ONLY through the map; a raw text test here is inert to the directive both ways.
         if (_host.CobolWords.Is(word, "LOCALE")) return new LocalePhrase(Runtime.Globalization.LocalePhraseKind.Current, null);
         if (_host.CobolWords.Is(word, "SYSTEM-DEFAULT")) return new LocalePhrase(Runtime.Globalization.LocalePhraseKind.SystemDefault, null);
@@ -71,7 +71,7 @@ public sealed partial class SpecialNamesBinder
     /// §2023:12.3.7.2; DESIGN-locale-facility §4.1, T1): declare the locale-name with its external identification. §2023:12.3.7.3
     /// SR10 — literal-4 "shall be alphanumeric or national"; SR11 — "shall not be a symbolic-character figurative
     /// constant" nor a zero-length literal (the grammar admits any literal, so both are checked here); a locale-name
-    /// declared twice is COBOL4250, asked by the declaration funnel (§2023:8.4.2.1; kb/Work PB3216). §2023:12.3.7.4
+    /// declared twice is COBOL4250, asked by the declaration funnel (§2023:8.4.2.1). §2023:12.3.7.4
     /// GR5 — the implementor specifies the allowable content: DETERMINATION L1, a locale tag, POSIX spellings normalized
     /// (<see cref="LocaleSymbol.Tag"/>); availability is NOT checked here (§2023:8.1.5 — run time; L1 item 4).</summary>
     private void LocaleBind(Core.LocaleClauseContext loc)
@@ -80,7 +80,7 @@ public sealed partial class SpecialNamesBinder
         string name = words[0].GetText();
         _host.Words.DeclareUserWord(name, UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel
         string external;
-        // literal-4 is written as a literal, or as a constant-name standing for one (§2023:13.10.3 SR2; kb/Work PB1942). The
+        // literal-4 is written as a literal, or as a constant-name standing for one (§2023:13.10.3 SR2). The
         // word branch is ALSO external-locale-name-1, a system-name: ⚠ DETERMINATION — a word this unit declares as a
         // constant-name takes the constant reading (the program's own declaration of the word), any other word is
         // external-locale-name-1.
@@ -95,8 +95,8 @@ public sealed partial class SpecialNamesBinder
             if (!TryClauseTextLiteral(written4, $"LOCALE {name} IS {spelling}", "literal-4", out external)) return;
         }
         else external = words[1].GetText();
-        // A second LOCALE of one name was refused by the declaration funnel (DeclareUserWord, ISO §2023:8.4.2.1; kb/Work
-        // PB3216); the first stands, as every registry keeps it.
+        // A second LOCALE of one name is refused by the declaration funnel (DeclareUserWord, ISO §2023:8.4.2.1);
+        // the first stands, as every registry keeps it.
         _host.Symbols.Configuration.Declare(words[0].Start, new LocaleSymbol(name, external, fromLiteral));
     }
 

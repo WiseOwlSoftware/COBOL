@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// "undefined" for every activator, so the program below stores into LR before the host reads it.</para>
 /// <para>Expected output, derived from the determination: the first call passes every argument, so each formal shows
 /// the host's value — LA and the group LG (AB12) as given, LN 007, LB nonzero, LP the NULL the host passed, the
-/// national LK the spaces the host passed (read through ADDRESS OF, the AREA arm of kb/Work PB2671), LF zero — and the
+/// national LK the spaces the host passed (read through ADDRESS OF, the AREA arm), LF zero — and the
 /// host reads back the program's stores (LA ZZZZ, LG GG13 after MOVE "GG" and ADD 1) and the RETURNING value RRRR. The
 /// second call passes <c>null</c> for every OPTIONAL formal, so each is OMITTED. A linkage VALUE clause is not applied
 /// (§2023:13.18.63.4 GR3), cite.py OK: "In the linkage section, VALUE clauses take effect only during the execution of an

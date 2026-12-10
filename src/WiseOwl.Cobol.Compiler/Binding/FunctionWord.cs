@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ A FUNCTION-NAME WORD AS THE <c>&gt;&gt;COBOL-WORDS</c> DIRECTIVE LEFT IT, RESOLVED EXACTLY ONCE (ISO §2023:7.3.10.4
-/// GR2/GR3/GR4; kb/Work PB1372). The binder classifies a name by what the directive made of it — a synonym denotes its
+/// GR2/GR3/GR4). The binder classifies a name by what the directive made of it — a synonym denotes its
 /// canonical intrinsic, a de-reserved word denotes none — and the lexer ALREADY applied the directive to every token it
 /// could reach (<see cref="CobolWordsRewriter.Plan"/>: a synonym of a keyword token arrives respelled canonically, a
 /// de-reserved keyword arrives as an <c>IDENTIFIER</c>). Resolving the text of a token a second time reads a
@@ -19,11 +19,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// knows which tokens were resolved already), <see cref="OfWrittenWord"/> for a word that is source text no lexer
 /// token carries (a SUBSCRIPT-mode capture, or a USER-DEFINED word asked whether it collides with a function name:
 /// an extended letter never folds to a basic one, so the user word's Annex C fold and its basic letters give one
-/// answer, kb/Work PB4420).
+/// answer).
 /// </summary>
 /// <param name="Written">The word's text as the parser saw it (a respelled synonym of a keyword token reads canonically).</param>
 /// <param name="Canonical">The canonical word the directive makes of it, or null when the directive REMOVED it (UNDEFINE
-/// literal-3 / SUBSTITUTE literal-4): it is no longer an intrinsic-function-name.</param>
+/// literal-3 / SUBSTITUTE literal-4): it is not an intrinsic-function-name.</param>
 internal readonly record struct FunctionWord(string Written, string? Canonical)
 {
     /// <summary>True when the directive removed the word: it names no intrinsic function in this group.</summary>

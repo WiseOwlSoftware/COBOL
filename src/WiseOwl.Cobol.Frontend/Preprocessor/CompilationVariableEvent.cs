@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ONE change to the compilation-variable table that a <c>&gt;&gt;DEFINE</c> directive made (ISO §2023:7.3.11; kb/Work
-/// PB1368): on resultant line <paramref name="Line"/>, <paramref name="Name"/> came to reference
+/// ONE change to the compilation-variable table that a <c>&gt;&gt;DEFINE</c> directive made (ISO §2023:7.3.11):
+/// on resultant line <paramref name="Line"/>, <paramref name="Name"/> came to reference
 /// <paramref name="Value"/> — or, when <paramref name="Value"/> is null, ceased to be defined (§2023:7.3.11.4 GR2, the OFF
 /// phrase; GR4, a PARAMETER the operating environment supplies no value for).
 /// </summary>
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// the name, which a directive literal slot screens with its own literal rules (§2023:7.3.10.3 SR2's "shall not be
 /// specified in hexadecimal-alphanumeric format" is a rule about the WRITTEN literal, not its value).</param>
 /// <param name="Refused">True when the directive was REFUSED (malformed, a compiler-directive word, or an operand
-/// that did not evaluate; reported at the directive, kb/Work PB3119): the table did not change, so
+/// that did not evaluate; reported at the directive): the table did not change, so
 /// <see cref="CompilationVariableTimeline.DefinitionAt"/> passes over the event, and
 /// <see cref="CompilationVariableTimeline.StandingAt"/> reads it so a later use of the name fails silently
 /// instead of reporting the name undefined. <paramref name="Value"/> and <paramref name="Written"/> are then empty.</param>
@@ -51,7 +51,7 @@ public static class CompilationVariableTimeline
     /// <summary>What a use of <paramref name="name"/> at <paramref name="siteLine"/> stands on: its
     /// <see cref="DefinitionAt">definition</see> when it has one; else the REFUSAL when the last directive in effect
     /// that wrote the name was refused (the use then fails silently, the refusal having been reported at its
-    /// directive — kb/Work PB3119); else null, a name nobody defined, or whose last directive was OFF.</summary>
+    /// directive); else null, a name nobody defined, or whose last directive was OFF.</summary>
     public static CompilationVariableEvent? StandingAt(
         this DirectiveTimeline<CompilationVariableEvent> timeline, string name, int siteLine) =>
         timeline.DefinitionAt(name, siteLine)

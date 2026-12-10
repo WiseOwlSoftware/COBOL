@@ -4,8 +4,8 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE DESCRIPTION IDENTITIES AND STATEMENT VALIDITIES THE FOUR ACTIVATION RELATIONS SHARE, one copy each (kb/Work
-/// PB6606): the ISO §2023:9.3.6 match (<see cref="ActivationMatch"/>), the §2023:9.3.8.2.3 pair-mode identity
+/// ⛔ THE DESCRIPTION IDENTITIES AND STATEMENT VALIDITIES THE FOUR ACTIVATION RELATIONS SHARE, one copy each:
+/// the ISO §2023:9.3.6 match (<see cref="ActivationMatch"/>), the §2023:9.3.8.2.3 pair-mode identity
 /// (<see cref="ActivationSignature"/>), the §2023:14.8.2 argument conformance (<see cref="ArgumentConformance"/>) and the
 /// §2023:14.8.3 returning conformance (<see cref="ReturningConformance"/>) each compose these over a pair of
 /// <see cref="ActivationDescription"/>s, so a rule two of them read — the clause identity at the formal's length, the
@@ -17,7 +17,7 @@ internal static class ActivationClauses
     /// <summary>Which clauses two elementary descriptions differ in, for a refusal's reader: the
     /// <see cref="ActivationDescription.ClausePhrases"/> one side is described with and the other is not, spelled as
     /// their entries spell them — never the <see cref="ActivationDescription.Clauses"/> identity key, whose segments
-    /// are a type declaration's layout or a PICTURE identity's packed fields (kb/Work PB2077 review). Opposite an ANY
+    /// are a type declaration's layout or a PICTURE identity's packed fields. Opposite an ANY
     /// LENGTH formal, whose "length is considered to match the length of the corresponding argument" (§2023:14.8.2.3.2
     /// "Additionally" d)), the PICTURE and ANY LENGTH phrases are named only when no other clause differs, so the
     /// refusal names the clause that differs (JUSTIFIED, USAGE, …) and not the one length the rule relaxes — unless
@@ -132,7 +132,7 @@ internal static class ActivationClauses
     /// FACTORY phrases — through the ONE table both phases ask (<see cref="ObjectReferenceSet.Refusal"/>), over the class
     /// facts each description carries (<see cref="ActivationDescription.ObjectClasses"/>,
     /// <see cref="ActivationDescription.ObjectInterfaces"/>). A method returning an object of an UNRELATED class is
-    /// therefore not a match, and the search ends in EC-OO-METHOD (§2023:9.3.6 6)) — kb/Work PB2463.</item>
+    /// therefore not a match, and the search ends in EC-OO-METHOD (§2023:9.3.6 6)).</item>
     /// <item>index — Format 1 SR2: "Identifier-2 shall reference a data item of class index".</item>
     /// <item>data-pointer — Format 7 SR17 / SR19: a data-pointer, and a restricted one on either side needs the other
     /// "restricted to the same type".</item>
@@ -146,7 +146,7 @@ internal static class ActivationClauses
     /// prototype (§2023:13.18.60.4 GR25 / GR26), so two differently named prototypes of one signature share one restriction
     /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks; for a
     /// data-pointer its TYPE identity. This is the SET relation's alone; the identity rules ask the TO phrase by name
-    /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>; kb/Work PB4107).</summary>
+    /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>).</summary>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
     {
         if (!string.Equals(SetClass(sending), setClass, StringComparison.Ordinal)) return false;
@@ -167,8 +167,8 @@ internal static class ActivationClauses
     /// 4 c), 5 c) and 6: the restrictions are equal. Every prototype a restricted pointer names has a compile-time
     /// signature — the group's, or the external repository entry's (ISO §2023:12.3.8.4 GR10c / GR11 c), read from the
     /// assembly that publishes it, DESIGN-external-repository §8.2) — so a program- or function-pointer's restriction is
-    /// always its signature class and a pair is the same exactly when the classes are (kb/Work PB2103 deleted the
-    /// "no compile-time signature" arm PB3162 added). The identity rules — §2023:14.8.2.3.2's "of the same type"
+    /// always its signature class and a pair is the same exactly when the classes are (there is no
+    /// "no compile-time signature" arm). The identity rules — §2023:14.8.2.3.2's "of the same type"
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
     /// phrase by the prototype it names and never ask a signature.</summary>
     private static bool SamePointerRestriction(string a, string b) => string.Equals(a, b, StringComparison.Ordinal);
@@ -239,7 +239,7 @@ internal static class ActivationClauses
     /// in 8.5.1.12" — the ONE §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk"/>, the walk the compiler's bind-time
     /// screen asks) over the atoms both descriptions carry. A variable-length group is compatible only with a GROUP
     /// (§2023:8.5.1.12.1: "unless the other operand is a compatible group"). A fixed-length partner is converted over the two
-    /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>, kb/Work PB2690), so the walk is the whole
+    /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>), so the walk is the whole
     /// compatibility question; <paramref name="widths"/>, when not null, receives the pair-relative character lengths
     /// (<paramref name="a"/>'s first) that §2023:14.8.2.2 SR1 compares opposite a fixed group; <paramref name="c"/> is the
     /// edition's table the reason cites. Null when compatible.</summary>

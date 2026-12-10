@@ -8,8 +8,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Benchmarks.Collation;
 
 /// <summary>
-/// The performance profile of the WiseOwl COBOL collation engine (<c>src/WiseOwl.Cobol.Runtime/Collation/</c>, kb/Work
-/// PB101).
+/// The performance profile of the WiseOwl COBOL collation engine (<c>src/WiseOwl.Cobol.Runtime/Collation/</c>).
 /// </summary>
 /// <remarks>
 /// <para>

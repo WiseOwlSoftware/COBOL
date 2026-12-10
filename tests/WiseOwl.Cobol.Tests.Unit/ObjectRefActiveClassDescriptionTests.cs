@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1497 (+ PB1112's override leg) — the ACTIVE-CLASS object-reference DESCRIPTION is owner-less.
+/// The ACTIVE-CLASS object-reference DESCRIPTION is owner-less.
 /// ISO §2023:9.3.8.2.3 GR2d) (cite.py --check 9.3.8.2.3 "If the parameter in interface-2 is described with the
 /// ACTIVE-CLASS phrase, the corresponding parameter in interface-1 is described with the ACTIVE-CLASS phrase" → OK
 /// 9.3.8.2.3 2)) asks only for the phrase on both sides and the same FACTORY presence; the class the entry is written
@@ -18,7 +18,7 @@ public sealed class ObjectRefActiveClassDescriptionTests
 {
     /// <summary>Two object-reference items are the same description when the ONE pair-mode relation says so
     /// (<see cref="OoConformance.SignatureDifference"/> over the descriptions <c>ActivationDescriptions.Of</c> builds;
-    /// kb/Work PB3101 deleted the descriptor-level copy of this question).</summary>
+    /// there is no descriptor-level copy of this question).</summary>
     private static bool Same(ObjectRefDescriptor a, ObjectRefDescriptor b) =>
         OoConformance.SignatureDifference(Item(a), Item(b), "item", "corresponding item") is null;
 

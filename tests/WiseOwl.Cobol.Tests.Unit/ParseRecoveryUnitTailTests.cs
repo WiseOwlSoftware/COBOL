@@ -8,14 +8,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FAULT'S TAIL STAYS WITH THE UNIT THE FAULT IS IN, UP TO ITS PERIOD OR WHERE THE STRUCTURE AROUND IT RESUMES
-/// (kb/Work PB4173, PB4134; the recovery of <c>PB3843</c> generalized, <see cref="ParseRecoveryTailTests"/>).
-/// <para>PB4173: an operand REFUSED inside its phrase (<c>OCCURS "A" TIMES</c>, <c>RECORD CONTAINS "A" CHARACTERS</c>,
-/// <c>PERFORM "A" TIMES … END-PERFORM</c>) returns the rule that failed, and the phrase's remaining words were met by
+/// (the recovery of <see cref="ParseRecoveryTailTests"/> generalized).
+/// <para>An operand REFUSED inside its phrase (<c>OCCURS "A" TIMES</c>, <c>RECORD CONTAINS "A" CHARACTERS</c>,
+/// <c>PERFORM "A" TIMES … END-PERFORM</c>) returns the rule that failed, and the phrase's remaining words would be met by
 /// the enclosing list as a clause or a statement of their own: a false COBOL1941, COBOL1970 or COBOL0306 for each. The
-/// recovery now discards the rest of the entry or sentence, as it does for a construct closed early.</para>
-/// <para>PB4134: the discard stops at the unit's period, but a unit may lack it, and then the period it ran to belonged
+/// recovery discards the rest of the entry or sentence, as it does for a construct closed early.</para>
+/// <para>The discard stops at the unit's period, but a unit may lack it, and then the period it runs to belongs
 /// to the structure around the unit (<c>END PROGRAM A.</c>, <c>IDENTIFICATION DIVISION.</c>, <c>END DECLARATIVES.</c>, a
-/// section header, <c>PROCEDURE DIVISION.</c> after a data entry): a true second fault in the eaten tokens was lost. The
+/// section header, <c>PROCEDURE DIVISION.</c> after a data entry): a true second fault in the eaten tokens would be lost. The
 /// discard also stops where the parse of some rule around the unit, completed, takes the next two tokens.</para>
 /// </summary>
 public sealed class ParseRecoveryUnitTailTests
@@ -160,9 +160,9 @@ public sealed class ParseRecoveryUnitTailTests
         Assert.Contains("'W-N'", errors[1]);
     }
 
-    /// <summary>⛔ THE NEXT ENTRY OF THE SAME LIST IS PARSED AFRESH WHERE THE FAULTED ENTRY LACKS ITS PERIOD (kb/Work
-    /// PB4214). <c>01 X PIC X OCCURS "A" TIMES</c> has no period, so the discard of its tail ran to the period of the entry
-    /// after it and ate that entry whole: its own fault (<c>VALUE IS.</c>, no operand) was lost, two diagnostics where
+    /// <summary>⛔ THE NEXT ENTRY OF THE SAME LIST IS PARSED AFRESH WHERE THE FAULTED ENTRY LACKS ITS PERIOD.
+    /// <c>01 X PIC X OCCURS "A" TIMES</c> has no period, so a discard of its tail to the period of the entry
+    /// after it would eat that entry whole and lose its own fault (<c>VALUE IS.</c>, no operand): two diagnostics where
     /// three are due (the refused operand, the empty VALUE, the later MOVE). The discard stops at the next entry's level-number
     /// when the level-number and the two tokens after it are what the entry list takes (<c>UnitTailDiscard.BeginsTheNextUnit</c>):
     /// a named entry, FILLER, an entry with no name, a level-88 condition, whatever clause follows.</summary>

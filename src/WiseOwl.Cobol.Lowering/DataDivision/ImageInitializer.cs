@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>THE COMPILE-TIME INITIAL-IMAGE COMPOSER (DESIGN §14.4; DESIGN-architecture-review §8.3, kb/Work PB2337): the C#
+/// <summary>THE COMPILE-TIME INITIAL-IMAGE COMPOSER (DESIGN §14.4; DESIGN-architecture-review §8.3): the C#
 /// string expression a BYTE-ADDRESSED shared area starts at (a Tier-B REDEFINES backing, an EXTERNAL run-unit cell, a
 /// BASED/ADDRESS-OF cell, an OO backing) and the seeds of such a cell's variable-length half. It is the compile-time twin
 /// of the run-time image <see cref="GroupImageCodec"/> emits, member for member, so a backing starts at the bytes its group
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// member of its own. Wired by <see cref="DataEmitter"/>.</summary>
 internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
 {
-    /// <summary>The C# string-expression for an item's INITIAL character image (used to seed a Tier-B backing from
+    /// <summary>The C# string-expression for an item's INITIAL character image (it seeds a Tier-B backing from
     /// the canonical's VALUE): a group concatenates its leaves' images; an elementary item formats its VALUE (numeric
     /// → <c>CobolNum.FormatDisplay</c>; alphanumeric/edited → the stored string; figurative/default per width). A
     /// fixed-OCCURS entry's image repeats <c>Occurs</c> times — every occurrence takes the VALUE (ISO §2023:13.18.63.4 GR9;
@@ -26,9 +26,9 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// image instead — the §2023:13.18.63.4 GR4a shape, where "a PLAIN external item's VALUE takes effect only during
     /// INITIALIZE", so its run-unit cell must seed blank/zero rather than VALUE-composed. It is the SAME
     /// composition either way, which is the point: a byte-form leaf's default is the ZERO ENCODING of its pinned
-    /// form (radix-2 / BCD / IEEE / INDEX bytes), never a run of ASCII '0' characters. The EXTERNAL path used to
-    /// hand-roll that default in the BINDER (<c>CallInitialImage</c>, a second seeder with a char-fill model that
-    /// predated the byte forms); one seeder, one flag (kb/Work PB164 — one-mechanism-per-job).</para></summary>
+    /// form (radix-2 / BCD / IEEE / INDEX bytes), never a run of ASCII '0' characters. The EXTERNAL path asks this
+    /// seeder instead of hand-rolling that default in the BINDER (a second seeder with a char-fill model would not know
+    /// the byte forms); one seeder, one flag (one-mechanism-per-job).</para></summary>
     /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
     /// from the record root, most inclusive first (the twin of <see cref="FieldInitializer.FieldInit"/>'s, so the
     /// two lanes key a Format 2 (table) VALUE the same way).</param>
@@ -72,7 +72,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     }
 
     /// <summary>A FRESH cell holding <paramref name="root"/>'s initial storage: its image (<see cref="AreaImage"/>) and its
-    /// dynamic-length half (<see cref="CellDynSeeds"/>, kb/Work PB1026). An ADDRESS-OF-taken record's cell, declared and
+    /// dynamic-length half (<see cref="CellDynSeeds"/>). An ADDRESS-OF-taken record's cell, declared and
     /// re-made per activation (<c>OoEmitter</c>), a formal's fresh area and an EXTERNAL record's cell (<c>DataEmitter</c>).</summary>
     public EmitExpr NewCell(DataItem root, int width, bool useValues = true, int? firstOrdinal = null)
     {
@@ -82,7 +82,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     }
 
     /// <summary>The live cell <paramref name="cell"/> (the name of the unit's static cell field) re-seeded IN PLACE with the same
-    /// two halves <see cref="NewCell"/> makes (a static ADDRESS-OF cell's <c>__ResetStatics</c> line, kb/Work PB234), so a pointer taken
+    /// two halves <see cref="NewCell"/> makes (a static ADDRESS-OF cell's <c>__ResetStatics</c> line), so a pointer taken
     /// before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).</summary>
     public EmitExpr ReseedCell(string cell, DataItem root, int width)
     {
@@ -115,14 +115,14 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
 
     /// <param name="subs">The subscript tuple of THIS occurrence — the twin of
     /// <see cref="ValueInitializer.InitializerFor"/>'s parameter of the same name, so the image lane and the
-    /// native-field lane compose one occurrence from the same literal text (kb/Work PB208/PB505).</param>
+    /// native-field lane compose one occurrence from the same literal text.</param>
     /// <param name="over">The enclosing group's VALUE area over this item, when one governs it
     /// (<see cref="BackingSeedOver"/>); null everywhere else.</param>
     private EmitExpr ImageInitOfOne(DataItem item, bool useValues, Subscripts subs, SeedRecipe recipe, GroupArea? over = null)
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);
-        // ⛔ A POINTER-CLASS LEAF CONTRIBUTES RESERVED BYTES AND NO IMAGE (kb/Work PB231 — the pointer third).
+        // ⛔ A POINTER-CLASS LEAF CONTRIBUTES RESERVED BYTES AND NO IMAGE (the pointer third).
         // Its value is a managed reference held in the area's MANAGED SLOT (Place.SlotWindow / StorageCell.SlotAt),
         // whose unwritten state IS null — §2023:14.9.3.4 GR9's "data items of class object or class pointer in the
         // allocated storage are initialized to null" and §2023:13.18.63.4's "data items of class message-tag, class
@@ -199,7 +199,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
                 cell = b.Call(RuntimeRefs.StorageCell.SeedDynTable, cell, SeedNodes.Int(b, seed.Ordinal), CellTable(seed.Component, useValues, seed.Subs));
             else
             {
-                // The slot of a NATIONAL item holds its UTF-16BE image (StorageCell.DynAt; kb/Work PB3441), so the seed is that.
+                // The slot of a NATIONAL item holds its UTF-16BE image (StorageCell.DynAt), so the seed is that.
                 var initial = vals.InitializerFrom(seed.Component, seed.Component.RawValue);
                 cell = b.Call(RuntimeRefs.StorageCell.SeedDyn, cell, SeedNodes.Int(b, seed.Ordinal), seed.Component.ImageUnit > 1 ? SeedNodes.NatBytes(b, initial) : initial);
             }
@@ -248,7 +248,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// which applies the storage coding on top.</summary>
     private EmitExpr CarrierInitOfOne(EmitBuilder b, DataItem item, bool useValues, Subscripts subs, SeedRecipe recipe, GroupArea? over)
     {
-        // ⛔ AN ENCLOSING GROUP'S AREA GOVERNS THIS ITEM (kb/Work PB5851, BackingSeedOver): its positions are the
+        // ⛔ AN ENCLOSING GROUP'S AREA GOVERNS THIS ITEM (BackingSeedOver): its positions are the
         // item's storage "without consideration for the individual elementary or group items" (§2023:13.18.63.4 GR5),
         // so neither the item's own description nor its members' are consulted. A boolean leaf stores its positions
         // through its usage (BooleanImageOf); a national leaf's characters become bytes in ImageInitOfOne, as every
@@ -264,21 +264,20 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // so it REPLACES the member-wise composition below rather than being composed alongside it. The one
             // area rule is GroupValueSlicer.AreaOf, shared with the record-struct lane.
             //
-            // ⚠ THIS ARM WAS MISSING, and it was a live silent wrong answer on LEGAL source (kb/Work PB184's
-            // sibling sweep). ImageInitOf is THE seeder for every character-image backing since the PB164
-            // consolidation — Tier-B REDEFINES backings (RecordStructEmitter / PhysicalModel), EXTERNAL run-unit
+            // ⚠ THIS ARM IS REQUIRED: without it the VALUE is a silent wrong answer on LEGAL source.
+            // ImageInitOf is THE seeder for every character-image backing —
+            // Tier-B REDEFINES backings (RecordStructEmitter / PhysicalModel), EXTERNAL run-unit
             // cells (DataEmitter.ExternalCellSeed), BASED/ADDRESS-OF cells (ProgramEmitter / PtrEmitter) and the
-            // OO backings — and it walked straight past the group's own RawValue into the members. Measured on
-            // 99bc08c8: `01 G VALUE "ABCD". 05 A PIC X(2). 05 B PIC X(2). 01 R REDEFINES G PIC X(4).` left A, B
-            // and R all SPACES, while the identical group WITHOUT the REDEFINES initialized "AB"/"CD" — the
+            // OO backings — and without this arm it would walk straight past the group's own RawValue into the members.
+            // Given `01 G VALUE "ABCD". 05 A PIC X(2). 05 B PIC X(2). 01 R REDEFINES G PIC X(4).`, A, B
+            // and R would all be SPACES, while the identical group WITHOUT the REDEFINES initializes "AB"/"CD" — the
             // whole VALUE lost to nothing but the presence of an alias. §2023:13.18.63.3 SR12 bars a VALUE in the
             // redefinING entry, never in the redefined one, so that program is conforming.
-            // (The seventh instance of the two-arm-dispatch shape: the slicer's arm was written, the codec's
-            // was not, and only the slicer's lane was ever tested.)
+            // (The slicer's arm and the codec's arm are two arms of one dispatch, so each lane needs its own test.)
             //
-            // ⛔ The UNIT is not restated here. It used to be an exclusion keyed on GROUP-USAGE BIT — a
-            // predicate NARROWER than the fact it protects — and then, once the exclusion moved into the area
-            // rule, a refusal. Neither is here now: GroupValueSlicer.AreaOf answers with the area AND its unit,
+            // ⛔ The UNIT is not restated here: an exclusion keyed on GROUP-USAGE BIT would be a
+            // predicate NARROWER than the fact it protects, and a refusal would reject legal source.
+            // GroupValueSlicer.AreaOf answers with the area AND its unit,
             // so this lane cannot disagree with the record-struct lane about what a bit group's area is.
             //
             if (useValues && recipe is SeedRecipe.InitialState && GroupValueSlicer.AreaOf(item, ctx, subs) is { } area)
@@ -327,7 +326,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         // ⛔ THE VALUE IS THE ONE RECIPE'S: ValueInitializer.ElementaryValueSeed answers the item's initial
         // content in its carrier units — the numeric arm in the item's pinned byte form, the image this lane stores — and
         // this lane applies only its storage transform: a boolean's positions packed by its usage (BooleanImageOf; a USAGE
-        // BIT VALUE ZERO is one zero byte, never four '0' characters, kb/Work PB584), a national leaf's characters as byte
+        // BIT VALUE ZERO is one zero byte, never four '0' characters), a national leaf's characters as byte
         // pairs (ImageInitOfOne).
         if (useValues && effRaw is { } raw && vals.ElementaryValueSeed(b, item, pic, raw, numericAsImage: true) is { } seed)
             return pic.Category is PicCategory.Boolean ? BooleanImageOf(b, seed, pic) : seed;
@@ -337,19 +336,18 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         if (pic.Category is PicCategory.Numeric && pic.IsFloat)
             return vals.NoValueSeed(b, item, pic, recipe) ?? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, "0", pic.IsSingle), item, pic.IsSingle);
         // ⛔ THE TIER-B IMAGE ARM'S NO-VALUE SEED — §2023:14.6.2.3.2 action 1's BACKGROUND on the image axis.
-        // This was the arm PB151 could not reach: the ALLOCATE fix landed with its fill decoder
-        // PRIVATE to PtrEmitter, so this fall-through went on hardcoding ' ' / '0' with no way to consult the
-        // OPTIONS model. It now asks the SAME choke point the native-field arm asks (InitialStateBackground),
-        // one call apart, and a drift test asserts the two agree for every category × usage. The baselines below
-        // are unchanged and remain what a no-clause program gets.
-        // ⛔ ONLY AN ITEM WITH NO VALUE TAKES THE BACKGROUND (kb/Work PB6261's sweep): `useValues && effRaw is not null` reaches
+        // This arm asks the SAME choke point the native-field arm asks (InitialStateBackground),
+        // so it consults the OPTIONS model instead of hardcoding ' ' / '0'. The two are one call apart,
+        // and a drift test asserts they agree for every category × usage. The baselines below
+        // are what a no-clause program gets.
+        // ⛔ ONLY AN ITEM WITH NO VALUE TAKES THE BACKGROUND: `useValues && effRaw is not null` reaches
         // here for a NUMERIC member whose VALUE is a figurative (`PIC 9(4) VALUE ZERO`), which the numeric arm above
         // leaves to its baseline zero — and which InitializerFrom's image arm seeds as zero, never as the fill.
         if (!(useValues && effRaw is not null) && vals.NoValueSeed(b, item, pic, recipe) is { } bg) return bg;
         return pic.Category is PicCategory.Numeric && !pic.IsFloat
             ? SeedNodes.FormatImage(ctx, b, b.Constant(SeedNodes.LongType, 0L), item)
             // Boolean initial state — zeros (§2023:13.18.63). A USAGE BIT item's zeros are PACKED, so the seed is
-            // ceil(n/8) zero BYTES rather than n zero characters (D19/PB43); the all-zero bit pattern makes the
+            // ceil(n/8) zero BYTES rather than n zero characters (D19); the all-zero bit pattern makes the
             // packed form '\0' repeated, which is what the AsImage side would produce for the same value.
             : pic.Category is PicCategory.Boolean
                 ? pic.Usage is Usage.Bit
@@ -360,7 +358,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
 
     /// <summary>A boolean item's IMAGE from its boolean CARRIER — the one place the USAGE decides how the
     /// positions are stored (ISO §2023:13.18.60.4 GR5: a usage-bit item's positions are PACKED, high-order first,
-    /// into <c>ceil(n/8)</c> characters through <c>CobolBits.Pack</c>, D19/PB43; a usage-display boolean item's
+    /// into <c>ceil(n/8)</c> characters through <c>CobolBits.Pack</c>, D19; a usage-display boolean item's
     /// positions ARE its characters). Separating it from the carrier is what keeps the VALUE rules
     /// (<see cref="ValueInitializer.BooleanCarrierOf"/>) out of the storage question — the two were entangled,
     /// and a figurative VALUE therefore reached the image as carrier characters.</summary>
@@ -371,15 +369,15 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// group's (<see cref="BackingSeedOver"/>) — is its content: the area's positions in the group's storage unit.
     /// <list type="bullet">
     ///   <item>A BIT group's area is m BOOLEAN POSITIONS (§2023:13.18.29.4 GR1b); its image is those positions PACKED —
-    ///     ceil(m/8) characters through CobolBits.Pack, the ONE bit-order law (D19/PB43). The count is asked of
+    ///     ceil(m/8) characters through CobolBits.Pack, the ONE bit-order law (D19). The count is asked of
     ///     ExtentBits rather than of the area's own width: the two are equal by AreaOf's contract, and asking the
     ///     LAYOUT keeps the image the group's full width (Pack zero-fills the rest).</item>
     ///   <item>A NATIONAL group's area is national character positions (§2023:13.18.29.4 GR2b), and every backing this
     ///     codec seeds is byte-addressed, where a national position occupies two bytes (D-N1, UTF-16BE): the area is
     ///     stored through <c>NatBytes</c>, exactly as each national LEAF's characters are in
     ///     <see cref="ImageInitOfOne"/>. Without it `01 NH GROUP-USAGE NATIONAL VALUE N"KL". 05 NHA PIC N.
-    ///     05 NHB PIC N. 01 NHR REDEFINES NH PIC X(4).` stored the two characters as two bytes and read back
-    ///     NH as U+4B4C U+2020 (kb/Work PB5851's sweep).</item>
+    ///     05 NHB PIC N. 01 NHR REDEFINES NH PIC X(4).` stores the two characters as two bytes and reads back
+    ///     NH as U+4B4C U+2020.</item>
     ///   <item>Every other group's area is character positions, which are its bytes: §2023:13.18.63.3 SR14 makes every
     ///     item subordinate to an alphanumeric group carrying a VALUE usage DISPLAY.</item>
     /// </list></summary>
@@ -401,19 +399,19 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// a fixed-OCCURS member repeats that for every occurrence (§2023:13.18.63.4 GR9).</summary>
     private EmitExpr InitialBitCarrierOf(EmitBuilder b, DataItem m, bool useValues, Subscripts subs = default)
     {
-        // ⛔ THE BIT CARRIER IS THE THIRD STORAGE LANE, AND IT DROPPED THE FORMAT 2 (table) VALUE TOO
-        // (kb/Work PB505 — the same shape kb/Work PB208 found on the character-image lane). It read `m.RawValue`,
-        // which is NULL for a table VALUE, and then repeated ONE occurrence carrier `Occurs` times, so every
-        // occurrence of a USAGE BIT table inside a bit group came back all-zero. MEASURED before the fix on
+        // ⛔ THE BIT CARRIER IS THE THIRD STORAGE LANE, AND IT CARRIES THE FORMAT 2 (table) VALUE TOO
+        // (as the character-image lane does). It must not read `m.RawValue`,
+        // which is NULL for a table VALUE, and repeat ONE occurrence carrier `Occurs` times: every
+        // occurrence of a USAGE BIT table inside a bit group would come back all-zero. Given
         // `01 BG GROUP-USAGE BIT. 05 B PIC 1(4) OCCURS 3 VALUES ARE B"1010" B"0101" FROM (1). 01 BV REDEFINES
-        // BG PIC X(2).`: [0000|0000|0000], where the SAME declaration without the alias — the record-struct
-        // lane — gave [1010|0101|1010]. §2023:13.18.63.4 GR12/GR13 govern this lane exactly as they govern the other
-        // two, so it asks DataItem.ValueAt with the occurrence tuple like they do.
+        // BG PIC X(2).`: the result is [1010|0101|1010], as the SAME declaration without the alias — the record-struct
+        // lane — gives, not [0000|0000|0000]. §2023:13.18.63.4 GR12/GR13 govern this lane exactly as they govern the
+        // other two, so it asks DataItem.ValueAt with the occurrence tuple like they do.
         if (m.Occurs is not { } occ || occ <= 0) return OneBitCarrierOf(b, m, useValues, subs);
-        // ⛔ THE OCCURRENCES SIT ONE STRIDE APART (§2023:13.18.1.4 GR2, kb/Work PB3156) — the compile-time twin of
+        // ⛔ THE OCCURRENCES SIT ONE STRIDE APART (§2023:13.18.1.4 GR2) — the compile-time twin of
         // BitImageCodec.BitCarrierOf: every occurrence is padded to its stride and the last one's padding cut off again, which is
         // BitLayout.TableBits. A table whose layout does not depend on where in a byte it begins (no ALIGNED subject
-        // or member, nothing that starts a byte, kb/Work PB3167) has stride = width and needs neither.
+        // or member, nothing that starts a byte) has stride = width and needs neither.
         int filler = BitLayout.TrailingFillerBits(m);
         if (filler == 0)
             return OccurrenceRunEmit.Image(b, OccurrenceRunsOf(m, useValues, subs, occ), o => OneBitCarrierOf(b, m, useValues, subs.With(o)));
@@ -432,13 +430,13 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         // it is displaced; WidthBits is asked ONLY here, because for a group it is a whole ExtentBits walk.
         if (m.Pic is not { } pic) return SeedNodes.Text(b, new string('0', BitLayout.WidthBits(m)));
         if (!useValues || m.ValueAt(subs) is not { } raw) return SeedNodes.Text(b, new string('0', pic.Length));
-        // ⛔ THE VALUE RULES ARE ASKED OF THE ONE READER, NOT RESTATED HERE. This arm used to be
+        // ⛔ THE VALUE RULES ARE ASKED OF THE ONE READER, NOT RESTATED HERE. A restatement as
         // `FigurativeInitializer(raw, pic) ?? StrStoreBoolean(Decode(raw), …)` — the FIGURATIVE arm and the
-        // PLAIN-LITERAL arm, with §2023:8.3.3.6.4 GR2's Format-6 `ALL literal-1` arm missing, which the record-struct
-        // lane (ValueInitializer.InitializerFor) has always had. MEASURED at f2bbf098b on
+        // PLAIN-LITERAL arm, without §2023:8.3.3.6.4 GR2's Format-6 `ALL literal-1` arm, would lack an arm the
+        // record-struct lane (ValueInitializer.InitializerFor) has. Given
         // `01 BG GROUP-USAGE BIT. 05 K1 PIC 1(4) VALUE ALL B"1". 05 K2 PIC 1(4) VALUE ZERO. 01 BV REDEFINES BG
-        // PIC X(1).`: K1 read back [0000] through the alias and [1111] without it — the two-arm shape, one arm
-        // short, in the lane nothing but an alias reaches.
+        // PIC X(1).`: K1 must read back [1111] through the alias as it does without it —
+        // the lane only an alias reaches would otherwise lack that arm.
         return vals.BooleanCarrierOf(b, raw, pic);
     }
 }

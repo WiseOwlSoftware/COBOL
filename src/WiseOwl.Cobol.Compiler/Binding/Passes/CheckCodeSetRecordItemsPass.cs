@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.13.3 SR3 a)/b) CODE-SET record screen — §2023:13.18.52.3 SR3's twin. Placed HERE, immediately after InheritSignClauses, and the placement IS the fix: SR3 asks whether a record item is "described with the SIGN IS SEPARATE clause" and "described as usage display", and BOTH facts can arrive by GROUP INHERITANCE — §2023:13.18.52.4 GR1 for the sign, §2023:13.18.60.4 GR1 for the usage — so the screen must run no earlier than the last pass that can supply one. Run from BindFileSection, where it used to live, it read the entry-bind default trailing over-punch and REFUSED a legal record whose group carried SIGN IS SEPARATE. Nothing later is needed: it reads declared shape only, and ExpandTypes (the first pass) has already composed the leaves of a record described with TYPE or SAME AS.
+/// The §2023:13.18.13.3 SR3 a)/b) CODE-SET record screen — §2023:13.18.52.3 SR3's twin. Placed HERE, immediately after InheritSignClauses, and the placement IS the fix: SR3 asks whether a record item is "described with the SIGN IS SEPARATE clause" and "described as usage display", and BOTH facts can arrive by GROUP INHERITANCE — §2023:13.18.52.4 GR1 for the sign, §2023:13.18.60.4 GR1 for the usage — so the screen must run no earlier than the last pass that can supply one. Run from BindFileSection it would read the entry-bind default trailing over-punch and REFUSE a legal record whose group carried SIGN IS SEPARATE. Nothing later is needed: it reads declared shape only, and ExpandTypes (the first pass) has already composed the leaves of a record described with TYPE or SAME AS.
 /// </para>
 /// <para>
 /// The CODE-SET clause's record-description screen — <b>ISO §2023:13.18.13.3 SR3 a) and b)</b>: <i>"if alphabet-name-1
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 ///
 /// <para><b>Why a declared PASS and not <c>BindCodeSetClause</c>.</b> The screen asks what a
 /// record item IS DESCRIBED WITH, and two of the three facts it reads are settled by LATER passes than the
-/// file-section entry walk that used to run it:</para>
+/// file-section entry walk, so that walk cannot run it:</para>
 /// <list type="bullet">
 /// <item>the SIGN, because <b>§2023:13.18.52.4 GR1</b> — <i>"The SIGN clause specifies the position and the mode of
 /// representation of the operational sign for the numeric item to which it applies, or for each numeric item

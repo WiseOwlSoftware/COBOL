@@ -85,8 +85,7 @@ public sealed class MoveEditionDifferentialTests
 
     [Fact]
     // From COBOL-2002 on, GR6d3b: "if the receiving item is not an integer, the number of digits includes both those to
-    // the right and the left of the decimal point" — ALL "5" → PIC 9V9 is 5.5 (DISPLAY shows 5.5; legacy-confirmed,
-    // kb/Work PB426).
+    // the right and the left of the decimal point" — ALL "5" → PIC 9V9 is 5.5 (DISPLAY shows 5.5; legacy-confirmed).
     public void AllDigitToNonInteger_FillsFractionDigits_From2002_Gr6d3b()
     {
         var (ok, stdout, detail) = RunAt(Program("MVEDA2B", "01 W-FRAC PIC 9V9.",
@@ -98,8 +97,8 @@ public sealed class MoveEditionDifferentialTests
     [Fact]
     // §2023:8.3.3.6.4 GR2 repetition with right truncation — ALL "57" → PIC 9(3) stores 575. A multi-character ALL
     // associated with a numeric item is §2023:8.3.3.6.3 SR3's, removed by ISO 2002 (the gate below); at 85 it is the
-    // '85 OBSOLETE element and admitted with exactly this repeat-truncate value (kb/Work PB422's determination,
-    // VCR Table 7 row 7.13 — a derived edge; the golden twin is 85/pb422_all_multichar_numeric_85).
+    // '85 OBSOLETE element and admitted with exactly this repeat-truncate value
+    // (VCR Table 7 row 7.13 — a derived edge; the golden twin is 85/pb422_all_multichar_numeric_85).
     public void AllDigitMultiCharacter_RepeatTruncate_At85_Sr3ObsoleteElement()
         => AssertSpec(Program("MVEDA3", "01 W-INT PIC 9(3).",
             "    MOVE ALL \"57\" TO W-INT.\n    DISPLAY \"R[\" W-INT \"]\"."), "R[575]");
@@ -121,8 +120,8 @@ public sealed class MoveEditionDifferentialTests
     // Annex E.2 item 1 bullet 1: MOVE of a non-digit ALL literal to a numeric item was permitted through 2014.
     // Pre-removal semantics (legacy-adjudicated, provisional): the receiver's character image is filled with the
     // literal's characters at its fixed width (§2023:8.3.3.6.4 GR2; §2023:14.6.8 fixed-width alignment) and the item is then
-    // NOT NUMERIC (§2023:8.8.4.4 — its content is not digits). (SPACE witnessed this until kb/Work PB3605: SPACE into a
-    // numeric item was never permitted, so it has no pre-removal semantics.)
+    // NOT NUMERIC (§2023:8.8.4.4 — its content is not digits). (SPACE is not a witness: SPACE into a
+    // numeric item is never permitted, so it has no pre-removal semantics.)
     public void NonDigitAllToNumeric_ImageFill_NotNumeric_At85_E2Item1()
         => AssertSpec(Program("MVEDB1", "01 W-INT PIC 9(3).", """
                 MOVE ALL "X" TO W-INT.
@@ -268,7 +267,7 @@ public sealed class MoveEditionDifferentialTests
     [InlineData(85, "PIC ZZ9", false)]
     [InlineData(2014, "PIC ZZ9", true)]
     [InlineData(2023, "PIC S9V9 COMP", false)]
-    // kb/Work PB3605: SR5's SPACE arm holds at EVERY edition — "The figurative constant SPACE shall not be moved to a
+    // SR5's SPACE arm holds at EVERY edition — "The figurative constant SPACE shall not be moved to a
     // numeric or numeric-edited item" is syntax rule 5 of ISO/IEC 1989:2002 clause 14.8.24.2 and of the 2009 committee
     // draft, and the 2023 SR5 keeps SPACE on its list ("In all other cases, the move of an alphanumeric figurative
     // constant (SPACE, …) to either a numeric item or a numeric-edited item is prohibited"). So it is no removal
@@ -332,7 +331,7 @@ public sealed class MoveEditionDifferentialTests
     [InlineData(2023)]
     // §2023:8.3.3.6.3 SR3: an ALL literal LONGER THAN ONE character shall not be associated with a numeric or
     // numeric-edited item. It is NOT an SR5 row (SR5's digit-only exception has no length qualifier), so the
-    // diagnostic names SR3 and its own edge — removed 2002, not 2023 (kb/Work PB422; VCR Table 7 row 7.13).
+    // diagnostic names SR3 and its own edge — removed 2002, not 2023 (VCR Table 7 row 7.13).
     public void MultiCharacterDigitAll_Error0902_From2002_Sr3(int edition)
     {
         var source = Program("MVEDD6", "01 W-INT PIC 9(3).", "    MOVE ALL \"57\" TO W-INT.");

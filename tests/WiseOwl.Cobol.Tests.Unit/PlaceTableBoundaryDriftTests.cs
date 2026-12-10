@@ -8,14 +8,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE CODE GENERATOR READS FINISHED PLACES AND BUILDS NONE BY ITEM (DESIGN-architecture-review §8.3 (4),
-/// DESIGN-backend-abstraction §1.3 L6, kb/Work PB2375). Before PB2375 the emitters asked the reference resolver for a
-/// <c>Place</c> at emit time (24 <c>ResolveItem</c> calls, so the backend input carried the binder). Now
+/// DESIGN-backend-abstraction §1.3 L6). The emitters do not ask the reference resolver for a
+/// <c>Place</c> at emit time (that would make the backend input carry the binder).
 /// <c>PlaceTablePass</c> builds every place the emitters need, once, in the bound tree (<c>BoundUnit.Places</c>), and
 /// the emitters read them (<c>PlaceTable.Of</c> / <c>RecordArea</c>).
 /// <para>The one remainder is the three windows of the Format-2 table SORT of a table in shared storage
 /// (<c>SortEmitter</c>: two <c>PlaceTable.Window</c> calls and one <c>PlaceTable.CurrentOccurrenceCount</c>), whose
-/// occurrence positions are the statement's run-time locals and so are not known when binding finishes (kb/Work PB599,
-/// PB1175). This test pins that remainder at exactly those sites, so it can shrink (SortBinder building the windows
+/// occurrence positions are the statement's run-time locals and so are not known when binding finishes. This test pins that remainder at exactly those sites, so it can shrink (SortBinder building the windows
 /// over its own <c>StatementLocal</c> positions) but never grow back.</para>
 /// <para><b>Why a source scan.</b> The architecture-edge ratchet cannot see this: the C# back end to <c>Binding.Model</c>
 /// is an allowed pair, and <c>PlaceBuilder</c>, <c>PlaceTable.Window</c> and an <c>IPlaceFacts</c> (the
@@ -28,7 +27,7 @@ public sealed class PlaceTableBoundaryDriftTests
 {
     private static readonly string CodeGenRoot = TestRepo.Src("WiseOwl.Cobol.Lowering");
 
-    /// <summary>The names by which a place is built from an item: the builder, its fact interface, the resolver that used to
+    /// <summary>The names by which a place is built from an item: the builder, its fact interface, the resolver that does not
     /// own it, and the by-item entries.</summary>
     private static readonly Regex Builds = new(
         @"\b(PlaceBuilder|IPlaceFacts|ReferenceResolver|ResolveItem\w*|PlaceForItem|PlaceForRenames)\b",

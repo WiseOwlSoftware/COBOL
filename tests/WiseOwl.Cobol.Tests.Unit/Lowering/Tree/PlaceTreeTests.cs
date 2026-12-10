@@ -77,7 +77,7 @@ public sealed class PlaceTreeTests
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
 
-    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1; kb/Work PB6947): the module declares no BASE, so an IL printer could not
+    /// <summary>⛔ A REFERENCE TO THE STANDARD CLASS BASE IS THE RUNTIME'S TYPE, NEVER A TYPE OF THE MODULE (§2023:16.1): the module declares no BASE, so an IL printer could not
     /// resolve a <see cref="ModuleType"/> of that name. A group's own class that shadows the name stays a module type, and so does every other class.</summary>
     [Fact]
     public void AReferenceToTheStandardClassBase_IsTheRuntimesType()
@@ -126,7 +126,7 @@ public sealed class PlaceTreeTests
         Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
     }
 
-    /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872, PB6886): the unit's own class, or for a GLOBAL item of a containing program
+    /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872): the unit's own class, or for a GLOBAL item of a containing program
     /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class and the tree names by its declaring type; a profile no class of
     /// the chain declares is refused by name and the caller keeps its text.</summary>
     [Fact]
@@ -158,7 +158,7 @@ public sealed class PlaceTreeTests
         }
     }
 
-    /// <summary>The path of a cell-backed area's dynamic-capacity table element's backing (kb/Work PB1042): a method local that is the area's cell, the table component, the element's
+    /// <summary>The path of a cell-backed area's dynamic-capacity table element's backing: a method local that is the area's cell, the table component, the element's
     /// cell, then the cell's character backing. Each step is a segment kind a cell reaches and an elementary member does not.</summary>
     [Fact]
     public void ACellsTableElementBacking_PrintsAsTheTextDoes()

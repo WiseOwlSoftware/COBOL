@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DECIMAL DEVICE FORM OF A NUMERIC ITEM (kb/Work PB3505, owner decision PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item
+/// ⛔ THE DECIMAL DEVICE FORM OF A NUMERIC ITEM (owner decision PB3467; ISO §2023:14.9.11.4 GR1, Annex A.1 item
 /// 56 — docs/CONFORMANCE.md DOC-A.1-56). Every expected string is the form the owner chose, GnuCOBOL 3.2.0's
 /// default configuration, as its <c>cobc -x -std=default</c> printed it for the same declaration (the survey is in the
 /// DOC-A.1-56 determination), never read back from <c>CobolNum.DisplayDecimal</c>. One composition serves the native
@@ -140,9 +140,9 @@ public sealed class NumericDisplayDecimalTests
         Assert.Equal("+1234", CobolNum.DisplayDecimal("1234", ascii, false));
     }
 
-    // ── ACCEPT reads the form back (kb/Work PB3513; ISO §2023:14.9.1.4 GR1; DOC-A.1-1) ─────────────────────────────────────
+    // ── ACCEPT reads the form back (ISO §2023:14.9.1.4 GR1; DOC-A.1-1) ─────────────────────────────────────
     // Every expected value is GnuCOBOL 3.2.0's own result for the same declaration and the same typed text
-    // (cobc -x -std=default, measured 2026-10-23 over 1,300 receiver and text pairs; the survey is in DOC-A.1-1), as
+    // (cobc -x -std=default, measured over 1,300 receiver and text pairs; the survey is in DOC-A.1-1), as
     // an UNSCALED value: the PICTURE's digits with the scale implied. A character-form item is handed its own
     // window (its digit count plus a SIGN SEPARATE position), whatever its usage: ParseDeviceDecimal is handed that window.
 
@@ -212,9 +212,9 @@ public sealed class NumericDisplayDecimalTests
         Reads(1, "123", Zoned(3, -2));                  // PIC 9(3)PP given 123: its digits are the hundreds, so 100 holds 1
     }
 
-    /// <summary>kb/Work PB3573: the characters ahead of the last dropped high-order integer digit are skipped unexamined,
+    /// <summary>The characters ahead of the last dropped high-order integer digit are skipped unexamined,
     /// a non-digit among them included (GnuCOBOL 3.2.0's cob_move_alphanum_to_display advances over characters until the
-    /// surplus digits are consumed, measured 2026-10-25), so `Y123` into PIC 9(2)V99 holds 23.00. A non-digit AFTER the
+    /// surplus digits are consumed, measured), so `Y123` into PIC 9(2)V99 holds 23.00. A non-digit AFTER the
     /// last dropped digit is invalid as ever. A character item converts into itself, so its first stage holds its own
     /// integer positions; a binary or packed item converts through a 38-digit intermediate, so its surplus is dropped
     /// by the second stage and a non-digit ahead of it is skipped only past 38 integer digits.</summary>

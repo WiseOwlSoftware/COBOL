@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN IMPLICIT REDEFINITION IS NOT A REDEFINES CLAUSE (kb/Work PB836).
+/// ⛔ AN IMPLICIT REDEFINITION IS NOT A REDEFINES CLAUSE.
 ///
 /// <para><b>The rules.</b> ISO §2023:13.18.33.4 GR3 — "Multiple level 1 entries subordinate to a FD or SD entry represent
 /// implicit redefinitions of the same area" — and §2023:12.4.6.4.4 GR2, a record-area SAME clause being "equivalent to an
@@ -81,12 +81,12 @@ public sealed class ImplicitRecordRedefinitionTests
         Assert.DoesNotContain(ed.Diagnostics, x => x.Contains("§2023:13.18.44", StringComparison.Ordinal));
     }
 
-    /// <summary>⛔ AN OUT-OF-LINE RECORD IS NEVER LINKED (kb/Work PB981 — determination D-FRA, docs/CONFORMANCE.md
+    /// <summary>⛔ AN OUT-OF-LINE RECORD IS NEVER LINKED (determination D-FRA, docs/CONFORMANCE.md
     /// §3). A level-1 <c>USAGE POINTER</c> record is legal (§2023:13.18.60.3 SR14 admits a pointer "only for an
     /// elementary data item at level 1"), and so are a dynamic-length record and a variable-length group; §2023:13.18.33.4
     /// GR3 makes each an implicit redefinition of the FD's area. None of them has a window over the character area,
-    /// so the binder does NOT link it into the area's class (which staged every one of them loud as COBOL0899,
-    /// and before PB836 drew the REDEFINES-clause rules SR12/SR17). It shares the area at the transfer boundary
+    /// so the binder does NOT link it into the area's class (which would stage every one of them loud as COBOL0899
+    /// and draw the REDEFINES-clause rules SR12/SR17). It shares the area at the transfer boundary
     /// instead: <see cref="FileModel.OutOfLineRecords"/> is what a READ reaches, and the character-window record is
     /// the <see cref="FileModel.AreaRecord"/>. One row per out-of-line shape, so a new shape added to
     /// <see cref="RecordLayout.IsOutOfLineRecord"/> without its binder half fails here. (A dynamic-capacity table is

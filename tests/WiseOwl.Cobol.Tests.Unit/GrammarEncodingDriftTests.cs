@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ ANTLR IS TOLD HOW TO READ A GRAMMAR FILE: UTF-8, ALWAYS. ANTLR reads a <c>.g4</c> in the JVM's
 /// default charset: UTF-8 on a Java 18+ developer machine and on Linux, Cp1252 on Windows CI's JVM. A raw non-ASCII
-/// character in a lexer set (PB1402's first landing wrote four Unicode noncharacters that way) was one character on
+/// character in a lexer set (four Unicode noncharacters, for one) is one character on
 /// the first two and three Latin characters on the third, where the set repeated characters (<c>warning(180)</c>, an
 /// error under warnings-as-errors), and no local gate leg could see it. The fix is that the encoding is declared, not
-/// that the grammar avoids non-ASCII text (owner 2026-10-04: use UTF-8 everywhere; no escape is needed to dodge the
+/// that the grammar avoids non-ASCII text (UTF-8 everywhere; no escape is needed to dodge the
 /// JVM default): (1) the ANTLR invocation passes <c>-encoding UTF-8</c>, so no grammar's meaning depends on the JVM
 /// default; (2) every grammar file is valid UTF-8 without a byte-order mark, which is what that flag promises ANTLR.
 /// </summary>

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A PERMANENT ERROR IN EFFECT OUTRANKS THE RECORD LOCK A REWRITE OR A DELETE WOULD HAVE MET, AND THE RULE IS WRITTEN IN
-/// ONE PLACE (kb/Work PB3416, the REWRITE and DELETE arms of PB3336 review R1-2). ISO §2023:9.1.13.1: the permanent error
+/// ONE PLACE (the REWRITE and DELETE arms). ISO §2023:9.1.13.1: the permanent error
 /// condition <i>"remains in effect for all subsequent input-output operations on the file unless an implementor-defined
 /// technique is invoked to correct the permanent error condition"</i>; this processor's technique is CLOSE
 /// (docs/CONFORMANCE.md DOC-A.1-105), which also says the replayed statement <i>"does not touch the physical file, it
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// not '51' (§2023:14.9.35.4 GR11, §2023:14.9.10.4 GR6, §2023:9.1.13.8 GR1), waits out no RETRY phrase, rewrites or deletes nothing
 /// and releases nobody's lock; once the CLOSE has ended the condition, the same statement is '51' again.
 /// <para>The cells are the three organizations, the holder in the same run unit and in another one (a second
-/// <see cref="FileRegistry"/>, whose record locks reach the first through the host's region locks, kb/Work PB2660, on
+/// <see cref="FileRegistry"/>, whose record locks reach the first through the host's region locks, on
 /// both region hosts), and each verb the organization has (§2023:14.9.10.3 SR1: DELETE RECORD is not for a sequential file). The
 /// producer is <see cref="FileRegistry.ReadExceedsRecordMaximum"/>, the '34' of §2023:9.1.13.6 item 4 b), which starts the
 /// condition on an OPEN connector exactly as a host failure's '30' does.</para>
@@ -167,7 +167,7 @@ public sealed class PermanentErrorOutranksRecordLockTests
     }
 
     /// <summary>⛔ GR5's '43' IS TESTED BEFORE GR11's '51' (§2023:14.9.35.4 5) and 11); §2023:14.9.10.4 2) and 6); DOC-A.1-104 (2): among
-    /// unsuccessful values the first general rule that fails supplies the status; kb/Work PB3416 review R1-1). A
+    /// unsuccessful values the first general rule that fails supplies the status). A
     /// sequential-ACCESS REWRITE or DELETE RECORD names the record the immediately previous statement's READ made current; once
     /// an unsuccessful statement of its own (the '51') has intervened it names none, so it is the '43' of a statement with no
     /// successful READ before it — not the '51' of a lock on a record it has no right to name, and no RETRY phrase waits for a
@@ -247,9 +247,9 @@ public sealed class PermanentErrorOutranksRecordLockTests
     }
 
     /// <summary>⛔ THE HOST IS ASKED NOTHING. Another run unit's record locks are a question put to the host — the presence
-    /// byte, then the record's byte (<c>PhysicalFileTable.AnotherRunUnitHoldsLocks</c>, <c>HolderOf</c>; kb/Work PB2660) —
+    /// byte, then the record's byte (<c>PhysicalFileTable.AnotherRunUnitHoldsLocks</c>, <c>HolderOf</c>) —
     /// and a statement the permanent error has settled owes it none (§2023:9.1.13.1; DOC-A.1-105: it <i>"does not touch the
-    /// physical file"</i>). The record lock governance used to ask the presence byte before the REWRITE or DELETE replayed
+    /// physical file"</i>). The record lock governance does not ask the presence byte before the REWRITE or DELETE replays
     /// the condition. A host that counts <c>HeldByAnother</c> shows it: a healthy statement asks (the
     /// control), the same statement under the condition asks nothing and answers the status that began it, for every
     /// governed READ, REWRITE and DELETE on every organization.</summary>

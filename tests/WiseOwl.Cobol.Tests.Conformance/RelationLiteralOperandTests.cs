@@ -11,8 +11,8 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ISO §2023:8.8.4.2.1 — "A relation condition shall contain at least one reference to an operand that is not a literal"
-/// (kb/Work PB1470). The sentence is neither a general format nor a syntax rule, so §2023:4.2.2's warning mechanism
+/// ISO §2023:8.8.4.2.1 — "A relation condition shall contain at least one reference to an operand that is not a literal".
+/// The sentence is neither a general format nor a syntax rule, so §2023:4.2.2's warning mechanism
 /// indicates it: COBOL3146, a WARNING at every edition (docs/CONFORMANCE.md D-RELLITERAL), the relation compiling and
 /// evaluating as written (<c>conformance:cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs</c> pins the values).
 /// <para>The EXPECTED verdict is computed here from the rule over each operand kind's one property — is it a literal as
@@ -141,7 +141,7 @@ public sealed class RelationLiteralOperandTests
         Assert.True(ok, string.Join(" | ", errors));
         // Each edition's own sentence: 1985's is "at least one reference to a variable" (COBOL7609), 2002's the "operand
         // that is not a literal" (COBOL3146) at that edition's clause. The 1985 text is ANSI X3.23-1985, not an ISO standard, so its
-        // citation is printed bare (kb/Work PB6013).
+        // citation is printed bare.
         var (code, cite) = edition switch
         {
             85 => ("COBOL7609", "§1985:VI.6.3.1.1"),
@@ -155,7 +155,7 @@ public sealed class RelationLiteralOperandTests
 
     /// <summary>⛔ AT --std 85 THE RULE IS §1985:VI.6.3.1.1 — "The relation condition must contain at least one reference to
     /// a variable" — and §1985:VI.6.3.1.5 for the sign condition: "Arithmetic-expression-1 must contain at least one
-    /// reference to a variable" (kb/Work PB5826). An arithmetic expression of literals references no variable, so
+    /// reference to a variable". An arithmetic expression of literals references no variable, so
     /// <c>IF 2 * 2 = 4</c> is outside the 1985 text though it passes the 2002 "operand that is not a literal" sentence, and
     /// a sign condition of literals is outside it too, a sentence the 2002 and 2023 sign-condition texts do not have.
     /// Expected values come from those sentences: the count of COBOL7609 / COBOL7610 warnings at 85, and none at 2002.</summary>

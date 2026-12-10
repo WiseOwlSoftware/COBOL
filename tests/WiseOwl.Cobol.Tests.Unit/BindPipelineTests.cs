@@ -33,7 +33,7 @@ public sealed class BindPipelineTests
         Assert.Equal("VersionConformancePass", chain[^1].Name);
     }
 
-    /// <summary>The REDEFINES link is made before the first pass that measures an item (kb/Work PB5932 review R1-2): the layout
+    /// <summary>The REDEFINES link is made before the first pass that measures an item: the layout
     /// reads a redefiner's overlay off <c>DataItem.RedefinesTarget</c> (<c>BitLayout</c>'s walk), and both the size limit and the
     /// REDEFINES entry rules (SR8's size screen) measure. The link shares a phase with both, so the DAG alone does not order
     /// them; this does.</summary>
@@ -60,7 +60,7 @@ public sealed class BindPipelineTests
         Assert.Equal(BindPipeline.Build(program: null!)[^1].Produces, BindPipeline.GroupTail()[0].Requires);
     }
 
-    /// <summary>The static routing listed ahead of the pointer pass it reads is a startup error (kb/Work PB6666's scenario): it would
+    /// <summary>The static routing listed ahead of the pointer pass it reads is a startup error: it would
     /// see no BASED bridge or addressable cell and register the root as a plain static field.</summary>
     [Fact]
     public void ValidateDag_StaticRoutingBeforeTheStorageClaims_Throws()
@@ -125,7 +125,7 @@ public sealed class BindPipelineTests
 
     /// <summary>A pass appending to a fact set in a phase the set does not admit is rejected: the Tier-B REDEFINES leaves
     /// are image-forced at RedefinesClassified or later, never while the types are still being expanded
-    /// (<see cref="FactSetContract"/>; kb/Work PB2352).</summary>
+    /// (<see cref="FactSetContract"/>).</summary>
     [Fact]
     public void ValidateDag_AppendInAPhaseTheSetDoesNotAdmit_Throws()
     {

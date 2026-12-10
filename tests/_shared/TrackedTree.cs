@@ -6,16 +6,16 @@ using System.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⭐ THE COMMITTED TREE — the files git tracks, as repo-root-relative paths with <c>/</c> separators (kb/Work PB735,
-/// PB927). Every byte-level sweep of the repository (<c>NulByteDriftTests</c>; the conflict-marker check is an audit, <c>scripts/conflict_markers.py</c>, kb/Work PB2878) draws
-/// its population from here, and from git only: the alternative, walking the filesystem with a hand-written exclusion
+/// ⭐ THE COMMITTED TREE — the files git tracks, as repo-root-relative paths with <c>/</c> separators. Every byte-level
+/// sweep of the repository (<c>NulByteDriftTests</c>; the conflict-marker check is an audit,
+/// <c>scripts/conflict_markers.py</c>) draws its population from here, and from git only: the alternative, walking the filesystem with a hand-written exclusion
 /// list, needs that list because gitignored corpora (<c>tests/external/gnucobol/</c>) carry marker-shaped lines and
 /// binary bytes as TEST DATA, whereas <c>git ls-files</c> excludes them structurally.
 /// <para>
 /// ⛔ A sweep reads the tree ONLY through a declared <see cref="TreeScope"/>: <c>scripts/spec/drift_rules.py</c>
 /// reads the same declaration from the test's source, so <c>drift_rules.py &lt;file&gt;</c> names the sweep for every file
-/// it reads. A sweep that filtered the whole list in code was invisible to it, and one such sweep stopped PB3523's
-/// landing on Linux after the Windows gate (which then ran a selection) had left it out.
+/// it reads. A sweep that filtered the whole list in code is invisible to it, and such a sweep can pass the Windows gate (which runs a
+/// selection) yet fail on Linux.
 /// </para>
 /// <para>
 /// It RAISES when git cannot be run: an empty list from a missing <c>git</c> would read as "the tree is clean"

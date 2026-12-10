@@ -294,8 +294,8 @@ public static class GroupCompatibility
     }
 
     /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 LAYOUT as the carrier reads it — flat <c>(kind, chars, elementChars)</c>
-    /// triples in CHARACTER positions, the kinds being <see cref="GroupLayoutKind"/>'s (kb/Work
-    /// PB965, PB6531): consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
+    /// triples in CHARACTER positions, the kinds being <see cref="GroupLayoutKind"/>'s:
+    ///consecutive fixed material merged into one run, a fixed table its whole width, an OCCURS DEPENDING table
     /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing. Derived from the atoms, so the
     /// layout and the compatibility walk read one description of the group.</summary>
     public static int[] Layout(GroupAtom[] atoms)
@@ -348,7 +348,7 @@ public static class GroupCompatibility
     public static GroupAtom[] FixedRun(int positions) =>
         s_fixedRuns.GetOrAdd(positions, static n => [new GroupAtom(GroupAtomKind.Fixed, n, n)]);
 
-    /// <summary>⛔ ONE ARRAY PER WIDTH (kb/Work PB2690, performance): the memoized pair plans and geometries
+    /// <summary>⛔ ONE ARRAY PER WIDTH (performance): the memoized pair plans and geometries
     /// (<c>VarGroupGeometry.Correspondence</c>, <c>VarGroupGeometry.Of</c>) are keyed by the atom array's REFERENCE, so a boundary that
     /// built a fresh <see cref="FixedRun"/> on every call missed both caches and added an entry each time. The keys here
     /// are the distinct widths of the fixed groups a program describes (a group's image length is a property of its

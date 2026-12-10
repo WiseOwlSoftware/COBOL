@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ <c>--repository-check</c>: ISO §2023:8.13's "mechanism that allows the user to specify whether to flag differences in
 /// prototypes and definitions in the compilation group from the information in the external repository"
-/// (DESIGN-external-repository §9.2; kb/Work PB2103). Every outermost program or function — definition or prototype — of
+/// (DESIGN-external-repository §9.2). Every outermost program or function — definition or prototype — of
 /// the group is compared by the ONE signature comparison (<see cref="PrototypeSignatures.FirstDifference"/>, over the
 /// decoded record) against
 /// <list type="number">

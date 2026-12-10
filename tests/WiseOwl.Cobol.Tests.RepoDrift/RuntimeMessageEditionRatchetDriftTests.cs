@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>⛔ EVERY RUN-TIME MESSAGE THAT CITES ONLY THE 2023 STANDARD IS READ, AND ITS READING SAYS WHY A COBOL-85 RUN NEVER PRINTS
-/// IT (kb/Work PB6712, PB4950's decision: "a diagnostic cite the rule of the edition the program was compiled under"). The conformance
+/// IT (PB4950's decision: "a diagnostic cite the rule of the edition the program was compiled under"). The conformance
 /// suite's <c>EditionCitationNet</c> reads the rendered text of compile-time diagnostics, so it never sees a message the run time
 /// builds, and a run-time message cited §2023 at <c>--std 85</c> (the CALL of a program not found) without any test noticing. A
 /// message that can be printed at COBOL-85 takes its rule one of two ways: from the executing element's edition

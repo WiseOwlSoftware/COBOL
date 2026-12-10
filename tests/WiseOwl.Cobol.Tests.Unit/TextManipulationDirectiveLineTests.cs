@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1352 — a compiler directive line inside the text that COPY REPLACING and REPLACE act on. §2023:7.3.4 GR1: "A
+/// A compiler directive line inside the text that COPY REPLACING and REPLACE act on. §2023:7.3.4 GR1: "A
 /// compiler directive line is not affected by the replacing action of a COPY statement or a REPLACE statement";
 /// §2023:7.2.3.4 GR9c.5 / §2023:7.2.4.4 GR8c.5: "Each occurrence of a compiler directive line is treated as a single
 /// space". Library text is replaced before its own <c>&gt;&gt;DEFINE</c> / <c>&gt;&gt;IF</c> lines are processed,

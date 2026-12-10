@@ -8,12 +8,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHAT A REFERENCE RESOLUTION MAY DO IS FIXED WHEN ITS RESOLVER IS CONSTRUCTED (kb/Work PB3230;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (4)). The probe mode, the statement site and the
-/// one-report-per-reference sets used to be ambient mutable state every part of the subsystem read: a <c>Probing</c> flag
-/// each speculative entry saved, set and restored, five delegate hooks the statement binder installed on the funnel and
-/// three of its parts after construction, and report sets spread over the funnel, its qualification part and the
-/// condition binder. These tests pin the shape that replaced them, by reflection over the built types, so a new
+/// ⛔ WHAT A REFERENCE RESOLUTION MAY DO IS FIXED WHEN ITS RESOLVER IS CONSTRUCTED (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (4)). The probe mode, the statement site and the
+/// one-report-per-reference sets are fixed at construction, never ambient mutable state: there is no <c>Probing</c> flag
+/// each speculative entry saves, sets and restores, no delegate hooks the statement binder installs on the funnel and
+/// three of its parts after construction, and no report sets spread over the funnel, its qualification part and the
+/// condition binder. These tests pin that shape, by reflection over the built types, so a new
 /// settable hook, a writable mode flag or a private report set fails here rather than in review.
 /// </summary>
 public sealed class ResolutionModeDriftTests

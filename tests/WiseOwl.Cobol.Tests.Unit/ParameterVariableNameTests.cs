@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB2990 — the PARAMETER phrase of <c>&gt;&gt;DEFINE</c> (§2023:7.3.11.4 GR4, DOC-A.1-49) and of
+/// The PARAMETER phrase of <c>&gt;&gt;DEFINE</c> (§2023:7.3.11.4 GR4, DOC-A.1-49) and of
 /// <c>&gt;&gt;DISPLAY</c> (§2023:7.3.12.4 GR3, DOC-A.1-55) names its environment variable by the compilation-variable-name's
 /// canonical upper-case spelling, which is <see cref="CobolNames.UpperFold"/> — the Annex C fold of §2023:8.1.3.2 GR3b with
 /// the basic letters raised — and not the host's <c>ToUpperInvariant</c>. A compilation-variable-name is a COBOL word, so

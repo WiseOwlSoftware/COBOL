@@ -29,7 +29,7 @@ internal sealed class MethodTier
     /// <summary>The method's own OCCURS DYNAMIC <c>CAPACITY IN data-name-3</c> registers, each name to the method's dynamic tables
     /// that declare it: the register is "treated as though implicitly defined at the same level as the entry
     /// containing the OCCURS clause" (§2023:13.18.38.3 SR30), so it is a name of the method, method-private, shadowing an
-    /// object-level name of the spelling. A list per name, as the element's (a TYPE / SAME AS copy reproduces it, kb/Work PB2988).</summary>
+    /// object-level name of the spelling. A list per name, as the element's (a TYPE / SAME AS copy reproduces it).</summary>
     public Dictionary<CobolName, List<DataItem>> CapacityRegisters { get; } = [];
 
     /// <summary>The method's own INDEX-NAME declarations (§2023:11.7.4 GR5: index-names are method-private, so two methods each
@@ -37,7 +37,7 @@ internal sealed class MethodTier
     public IndexNameTable IndexNames { get; } = new();
 
     /// <summary>The method's own constant-names (§2023:8.4.6.2.2: local names), and the other words its data division defines
-    /// before any entry binds (<see cref="ConstantTier.OtherWords"/>; kb/Work PB3164, PB3192).</summary>
+    /// before any entry binds (<see cref="ConstantTier.OtherWords"/>).</summary>
     public ConstantTier Constants { get; } = new();
 
     /// <summary>Whether one of the method's tables declares <paramref name="word"/>.</summary>

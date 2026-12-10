@@ -353,10 +353,9 @@ public sealed class ReportWriterConformanceTests
             """ + ReadBack5), "D1\nD2\nCF 05");
 
     // ── PRESENT WHEN (§2023:13.18.41 Format 1; P10 Step 13 — a COBOL-2002 clause) ────────────────────────────────
-    // These two used to compile at --std 2002 through their own AssertSpec2002 helper, to say "PRESENT WHEN is
-    // 2002 surface". They now share the class's 2023 compiler, because the READ-BACK the whole class observes
+    // These two share the class's 2023 compiler, because the READ-BACK the whole class observes
     // through is a 2023 organization (see the WiseOwl.Cobol field): a program carrying it is not expressible at 2002
-    // at all, so the helper's name was the only thing asserting the edition. 2002-and-later coverage of PRESENT
+    // at all, so an edition-named helper would be the only thing asserting the edition. 2002-and-later coverage of PRESENT
     // WHEN itself is the construct catalogue (construct × edition) matrix's job, not this net's.
 
     [Fact]   // §2023:13.18.41.4 GR3g / §2023:13.18.54.4 GR10: a SUM entry absent under its PRESENT WHEN is neither
@@ -749,7 +748,7 @@ public sealed class ReportWriterConformanceTests
         Assert.Contains("LINE-COUNTER", detail);
     }
 
-    [Theory]   // kb/Work PB5524: a SUM ... UPON name that two reports share is ONE refusal. §1985:IV.4.3.8.1 SRL2.1 makes the
+    [Theory]   // A SUM ... UPON name that two reports share is ONE refusal. §1985:IV.4.3.8.1 SRL2.1 makes the
                // name nonunique (COBOL1920); binding the ambiguity's first candidate (the OTHER report's DET) added a cascading
                // COBOL2046. The golden's `expect` is an any-diagnostic substring check, so only this test pins "exactly one".
     [InlineData(85)]
@@ -857,7 +856,7 @@ public sealed class ReportWriterConformanceTests
                            10  COLUMN 1 PIC 9(3) SOURCE WS-AMT.
         """;
 
-    [Theory]   // kb/Work PB5542: GENERATE of a name two reports share stops at the one COBOL1920; the first candidate here is a
+    [Theory]   // GENERATE of a name two reports share stops at the one COBOL1920; the first candidate here is a
                // CONTROL FOOTING, so continuing on it cascaded the not-a-DETAIL refusal after the ambiguity.
     [InlineData(85)]
     [InlineData(2023)]
@@ -870,7 +869,7 @@ public sealed class ReportWriterConformanceTests
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(detail, "COBOL[0-9]{4}"));
     }
 
-    [Theory]   // kb/Work PB5542: two USE BEFORE REPORTING statements naming the shared DET are two ambiguous references, each
+    [Theory]   // Two USE BEFORE REPORTING statements naming the shared DET are two ambiguous references, each
                // ONE COBOL1920; recording the first candidate made the second an SR9 duplicate, a cascade COBOL1920 does not own.
     [InlineData(85)]
     [InlineData(2023)]

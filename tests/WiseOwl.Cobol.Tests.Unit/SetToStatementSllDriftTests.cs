@@ -15,12 +15,12 @@ using Core = CobolParserCore;
 /// ⛔ EVERY <c>SET … TO</c> SENDER IS PREDICTED BY SLL, SO A LEGAL PROGRAM IS PARSED ONCE.
 ///
 /// <para><b>Why it exists.</b> <c>CobolTokenStream.ParsePass</c> parses with SLL prediction and <c>BailErrorStrategy</c> first and
-/// re-parses the WHOLE file under full LL when that pass bails. The grammar used to split the one shape
-/// <c>SET receivers TO sender</c> of ISO §2023:14.9.39.2 across three <c>setStatement</c> alternatives by the sender's form,
-/// and all three could consume <c>NULL</c>: after <c>SET X TO NULL</c> SLL held them at shared ATN states, ANTLR's
-/// conflict heuristic took the lowest (the arithmetic one, which needs <c>AS</c> or <c>::</c> after NULL), and the
-/// parse died at the next token. 75 of the corpus's legal programs took the LL pass for that alone, and decision
-/// <c>setStatement</c> reported 125 context sensitivities on it. <c>setToStatement</c> is now the one rule, and its
+/// re-parses the WHOLE file under full LL when that pass bails. The grammar does not split the one shape
+/// <c>SET receivers TO sender</c> of ISO §2023:14.9.39.2 across several <c>setStatement</c> alternatives by the sender's form:
+/// each could consume <c>NULL</c>, so after <c>SET X TO NULL</c> SLL would hold them at shared ATN states, ANTLR's
+/// conflict heuristic would take the lowest (the arithmetic one, which needs <c>AS</c> or <c>::</c> after NULL), and the
+/// parse would die at the next token, sending every such legal program through the LL pass with context
+/// sensitivities reported on the decision. <c>setToStatement</c> is the one rule, and its
 /// sender decides its arm at the left edge, NULL first (<c>PrintedFormatAlternativeDriftTests</c> holds the arm
 /// order).</para>
 ///

@@ -8,9 +8,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ NO HARNESS STARTS A COLD <c>cobol</c> PROCESS PER PROGRAM (kb/Work PB6808; DESIGN-test-build-ci.md §3.20). A cold compile of a 40-line
-/// program costs 1.8 s of CPU after ReadyToRun (the JIT of Roslyn, ANTLR and the compiler), a second compile in the same process 0.45 s, and the
-/// runner-drift family, which started one cold process per compile, was 59 % of the measured test time. A harness that compiles many programs
+/// ⛔ NO HARNESS STARTS A COLD <c>cobol</c> PROCESS PER PROGRAM (DESIGN-test-build-ci.md §3.20). A cold compile of a 40-line
+/// program costs 1.8 s of CPU after ReadyToRun (the JIT of Roslyn, ANTLR and the compiler), a second compile in the same process 0.45 s, so a
+/// harness family that starts one cold process per compile spends most of its time there. A harness that compiles many programs
 /// sends them to a warm worker (<c>cobol serve</c>, <c>conformance-suite/harness/run.py</c>'s <c>compile-server</c>), whose requests are isolated
 /// from one another and whose death ends one request only. These tests hold the three places the rule lives: the adapter declares the worker, the
 /// harness routes the served operations to it by default, and no other test source starts the command without being named here.

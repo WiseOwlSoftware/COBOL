@@ -26,8 +26,7 @@ public static class FlagDirectiveProcessor
     /// <summary>Process <paramref name="lines"/>: edition-gate each directive word, collect the FLAG-02/FLAG-14
     /// toggle events, syntax-check each operand, and blank the directive lines. Line-count preserving.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles —
-    /// FLAG-02 and FLAG-14 are two directives, saved and restored independently (§2023:7.3.20 / §2023:7.3.22; kb/Work
-    /// PB941).</para>
+    /// FLAG-02 and FLAG-14 are two directives, saved and restored independently (§2023:7.3.20 / §2023:7.3.22).</para>
     public static DirectiveTimeline<FlagEvent> Process(
         DirectiveLines lines, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null)
@@ -36,7 +35,7 @@ public static class FlagDirectiveProcessor
         var events = new DirectiveEventLog<FlagEvent>();
         // The ONE compiler-directive line parse, done once by DirectiveLines: the indicator's optional
         // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>FLAG-14
-        // ALL ON *> why` used to be rejected as a malformed option list.
+        // ALL ON *> why` is a well-formed option list.
         foreach (var line in lines.All)
         {
             if (FlagDirectiveLine.OfWord(line.Parsed.Word) is not { } directive) continue;
@@ -47,7 +46,7 @@ public static class FlagDirectiveProcessor
 
             // The directive-WORD edition gate already fired at the ONE directive-recognition point
             // (CompilerDirectiveCatalog, from the flag-14-directive-2023 and flag-02-directive-2014 rows'
-            // directiveWords — kb/Work PB725): >>FLAG-14 is a 2023 introduction (COBOL0900 below 2023);
+            // directiveWords): >>FLAG-14 is a 2023 introduction (COBOL0900 below 2023);
             // >>FLAG-02 is a 2014 introduction that is OBSOLETE at 2023 (COBOL0900 below 2014, then the
             // COBOL0903 obsolete WARNING at 2023 — §2023:7.3.14.1 NOTE / §2023:4.2.13: obsolete elements are still
             // SUPPORTED and merely flagged, never rejected/removed). This stage collects the options.
@@ -64,7 +63,7 @@ public static class FlagDirectiveProcessor
 
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> operand — what ISO §2023:7.2.1
     /// asks of a directive line in an OMITTED conditional-compilation branch ("syntactically correct in the initial source
-    /// text and library text"; kb/Work PB2003): the same parse and the same COBOL1622 the compiled directive gets,
+    /// text and library text"): the same parse and the same COBOL1622 the compiled directive gets,
     /// and nothing applied. <paramref name="word"/> is the directive word (<c>FLAG-02</c> / <c>FLAG-14</c>).</summary>
     internal static void CheckOperand(string word, string operand, DiagnosticBag diagnostics, SourceLocation loc)
     {

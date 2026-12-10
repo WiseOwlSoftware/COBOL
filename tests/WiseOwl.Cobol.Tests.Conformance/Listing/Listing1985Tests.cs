@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 
 /// <summary>
-/// ⛔ THE 1985 STANDARD MINIMUM OF THE SOURCE LISTING (kb/Work PB5923; DESIGN-listing.md sections 2.1 and 10 item 1). Each
+/// ⛔ THE 1985 STANDARD MINIMUM OF THE SOURCE LISTING (DESIGN-listing.md sections 2.1 and 10 item 1). Each
 /// case compiles a small program at <c>--std 85</c> with a listing and asserts on the model and on the rendered text. Every
 /// expected value comes from a rule and from the input files the test wrote, never from a captured listing:
 /// <list type="bullet">
@@ -180,7 +180,7 @@ public sealed class Listing1985Tests : IDisposable
         var head = listing.Lines.Single(l => l.Inclusion is null && l.FileLine == 3);
         Assert.Equal((ListingReplacement.DateCompiled, replacement, written), (head.Replacement, head.Replaced, head.Text));
         Assert.Equal(ListingReplacement.DateCompiledEntry, listing.Lines.Single(l => l.Inclusion is null && l.FileLine == 4).Replacement);
-        // kb/Work PB6404: the statistics count that line as not listed, the one line of this program the source section does not
+        // The statistics count that line as not listed, the one line of this program the source section does not
         // print (at --std 85 no directive exists, so no other line is suppressed).
         Assert.Equal(1, listing.Statistics!.Lines.Unlisted);
         string text = File.ReadAllText(Path.Combine(_dir, "outer85.lst"));

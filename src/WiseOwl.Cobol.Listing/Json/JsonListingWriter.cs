@@ -17,7 +17,7 @@ public static class JsonListingWriter
     private const string SchemaVersionProperty = "schemaVersion";
 
     /// <summary>Write the JSON text of <paramref name="document"/>, in UTF-8 and ending in a line feed, to <paramref name="output"/>
-    /// as it serializes (kb/Work PB5941: the text is never held whole).</summary>
+    /// as it serializes (the text is never held whole).</summary>
     /// <exception cref="JsonException">An enum member of the document holds a value that is no member (such as
     /// <see cref="ListingJson.UnknownEnumValue"/>, read from a later minor), which has no name to write.</exception>
     public static void Write(ListingDocument document, Stream output)

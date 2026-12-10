@@ -33,8 +33,8 @@ public sealed class PhysicalLinesDriftTests
         yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Parsing", "SeparatorRule.cs");
         yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolLexer.g4");
         // The WiseOwl.Cobol.Editions assembly reads the lines too: CompilerDirectiveLine.TryParse and the directive
-        // catalogue take line text the line-entry stage produced (kb/Work PB4310 — the file carried a dead tab rule
-        // and a live CR trim here, outside this population).
+        // catalogue take line text the line-entry stage produced (a dead tab rule or a live CR trim in such a file
+        // would lie outside this population).
         foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Editions"), "*.cs", SearchOption.AllDirectories))
             if (!IsBuildOutput(f)) yield return f;
     }
@@ -126,7 +126,7 @@ public sealed class PhysicalLinesDriftTests
     /// <summary>The two definitions of a character position, the front end's and the listing's, which references no project.</summary>
     private static readonly string[] PositionDefinitions = ["CharacterPositions.cs", "ListingPositions.cs"];
 
-    [Fact] // kb/Work PB6227: no front-end or listing site re-derives a character position; each asks CharacterPositions or ListingPositions.
+    [Fact] // No front-end or listing site re-derives a character position; each asks CharacterPositions or ListingPositions.
     public void NoListingSite_ReDerivesACharacterPosition()
     {
         var files = new[] { TestRepo.Src("WiseOwl.Cobol.Frontend"), TestRepo.Src("WiseOwl.Cobol.Listing"),
@@ -143,7 +143,7 @@ public sealed class PhysicalLinesDriftTests
             + string.Join("\n  ", offenders));
     }
 
-    [Fact] // kb/Work PB6227: ListingPositions answers as CharacterPositions does, on every text of up to four of {X, space, high, low}.
+    [Fact] // ListingPositions answers as CharacterPositions does, on every text of up to four of {X, space, high, low}.
     public void TheListingPositions_AreTheFrontEndsPositions()
     {
         char[] alphabet = ['X', ' ', '\uD801', '\uDC00'];

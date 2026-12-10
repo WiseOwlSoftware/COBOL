@@ -14,15 +14,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ WHICH USAGE EACH OPTIONAL USAGE-CLAUSE PHRASE MAY FOLLOW IS WRITTEN ONCE, IN <c>UsagePhraseRules</c>, AND IT IS
-/// THE PRINTED FIGURE'S (ISO §2023:13.18.60.2; kb/Work PB174, PB3517).
+/// THE PRINTED FIGURE'S (ISO §2023:13.18.60.2).
 ///
 /// <para><b>Why this test exists.</b> The grammar parses the clause's four optional phrases — <c>SIGNED</c> /
 /// <c>UNSIGNED</c>, <c>WITH NO SIGN</c>, the endianness-phrase and the encoding-phrase — after EVERY usage word
 /// (<c>usageClause : (USAGE IS?)? usageKeyword binarySign? noSignPhrase? floatFormatPhrase*</c>), and the binder
 /// narrows. The narrowing was once three hand-written arms in <c>DataBinder.BindEntry</c>, and the fourth was
 /// never written: <c>PIC 9(2) USAGE COMP UNSIGNED</c>, <c>USAGE DISPLAY SIGNED</c> and <c>PIC S9(3) PACKED-DECIMAL
-/// UNSIGNED</c> compiled clean, the word ignored (kb/Work PB3517, found by the differential fuzz). Earlier, five of
-/// the figure's optional tails had been dropped from the grammar silently. Each failure was a phrase
+/// UNSIGNED</c> would compile clean, the word ignored. Five of
+/// the figure's optional tails could be dropped from the grammar silently. Each failure is a phrase
 /// or a usage added without anyone asking what the printed line says.</para>
 ///
 /// <para><b>What makes it a drift test.</b> Five checks, each against an inventory the test reads rather than one
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="PictureAnalyzer.ParseUsage"/>; (4) the four refusal descriptors are read only by the table, and the
 /// clause's phrase children only by <c>DataBinder.ScreenUsagePhrases</c> and the edition gate, so the rule cannot
 /// grow a second copy; (5) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
-/// probed, so a host whose reader never asks the table (the REPORT SECTION's, until branch review R1-1 of PB3517)
+/// probed, so a host whose reader never asks the table (the REPORT SECTION's)
 /// fails. A new phrase, usage word or host fails here until its row is decided.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -78,7 +78,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         ["BINARY"] = [],
         ["PACKED_DECIMAL"] = [UsagePhrase.NoSign],
         ["INDEX"] = [],
-        // USAGE MESSAGE-TAG: the printed line is the bare word; the usage binds since kb/Work PB4740.
+        // USAGE MESSAGE-TAG: the printed line is the bare word; the usage binds.
         ["MESSAGE_TAG"] = [],
         ["NATIONAL"] = [],
         ["BIT"] = [],
@@ -281,8 +281,8 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         return hosts;
     }
 
-    /// <summary>⛔ EVERY PLACE THE GRAMMAR ACCEPTS A USAGE CLAUSE SCREENS ITS PHRASES (kb/Work PB3517, branch review
-    /// R1-1). The one table is only as good as the set of readers that ask it: a report group description entry
+    /// <summary>⛔ EVERY PLACE THE GRAMMAR ACCEPTS A USAGE CLAUSE SCREENS ITS PHRASES.
+    /// The one table is only as good as the set of readers that ask it: a report group description entry
     /// parses the same <c>usageClause</c>, and its reader once took the usage word alone, so <c>USAGE DISPLAY
     /// UNSIGNED</c> and <c>USAGE DISPLAY WITH NO SIGN</c> in a REPORT SECTION compiled clean and printed exactly what
     /// the phrase-free entry printed — while <see cref="TheRule_IsWrittenOnlyInTheTable"/>, which finds readers of
@@ -330,9 +330,9 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>kb/Work PB3517's repro, verbatim in substance: three entries, each writing SIGNED / UNSIGNED on a
-    /// usage whose line prints no such phrase, draw ONE COBOL4733 EACH and nothing else of the family. Before the
-    /// fix the program compiled clean and printed <c>07 AB -005</c>.</summary>
+    /// <summary>Three entries, each writing SIGNED / UNSIGNED on a
+    /// usage whose line prints no such phrase, draw ONE COBOL4733 EACH and nothing else of the family. Without the screen the
+    /// program would compile clean and print <c>07 AB -005</c>.</summary>
     [Fact]
     public void SignPhraseOnNonBinaryUsages_DrawsOneRefusalPerEntry_PinnedToSpec()
     {

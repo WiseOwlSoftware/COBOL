@@ -17,17 +17,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// sized by the RECORD clause (§2023:13.18.43.4 GR16), and designated an alphanumeric group move when the file
 /// description entry carries a RECORD IS VARYING clause — and the compiler builds that phrase from THREE arms:
 /// the sequential READ, the keyed READ, and the sort/merge RETURN.
-/// <para>All three used to build the implicit MOVE themselves, and all three were wrong the same way for years:
-/// each sent the whole space-padded record area, which is observationally identical to the current record for a
-/// LEFT-justified receiver and destroys the data for a JUSTIFIED one. A per-arm fix would have
-/// left the next arm free to re-derive it a fourth time. So the builder is singular, and this is the test that
+/// <para>No arm builds the implicit MOVE itself; one that did would send the whole
+/// space-padded record area, which is observationally identical to the current record for a
+/// LEFT-justified receiver and destroys the data for a JUSTIFIED one. A per-arm fix would
+/// leave the next arm free to re-derive it a fourth time. So the builder is singular, and this is the test that
 /// keeps it singular.</para>
-/// <para>⛔ <b>THE BUILDER MOVED, AND THIS TEST MOVED WITH IT.</b> It used to name
-/// <c>SequentialIoEmitter.IntoSender</c> and the three EMITTERS. The implicit move of an INTO phrase is now
+/// <para>⛔ <b>THE BUILDER IS A BINDER'S.</b> The implicit move of an INTO phrase is
 /// BOUND, not synthesized at emission — an operand is a bind-time object, and building it downstream of the
 /// binder is what kept the §2023:14.9.25.3 MOVE syntax rules and the <c>DataBindState.ImageForcedItems</c> storage facts off it —
-/// so the one builder is <c>MoveBinder.BindIntoPhrase</c> and the three arms are the three BINDERS. The
-/// invariant is unchanged; only its address is.</para>
+/// so the one builder is <c>MoveBinder.BindIntoPhrase</c> and the three arms are the three BINDERS.</para>
 /// <para><b>What this can and cannot see.</b> It counts CONSTRUCTIONS of the operand across the compiler's
 /// comment-stripped sources and asserts there is exactly one, in the file that owns the rule; and it asserts
 /// each of the three INTO binders reaches that method. It cannot see an arm that calls the builder and then

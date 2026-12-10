@@ -29,7 +29,7 @@ public static class ArgumentConformance
     /// proved (rule 4, an ACTIVE-CLASS formal, depends on the invocation and is <see cref="ActiveClassFormalViolation"/>'s);
     /// what remains is the group rules of §2023:14.8.2.2 and the class-pointer paragraph's "of the same type", which 3 e)'s
     /// clause identity does not prove — two pointers restricted alike under two type-names have the same USAGE clause
-    /// (<see cref="RestrictedPointerTypeViolation"/>, kb/Work PB4107). GR7 c)'s own ANY LENGTH ban is not a relation of a pair:
+    /// (<see cref="RestrictedPointerTypeViolation"/>). GR7 c)'s own ANY LENGTH ban is not a relation of a pair:
     /// it bans the bound METHOD's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
     /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
     /// such a method (<c>OoEmitter.EmitCobolInvokeCase</c>) and the typed lane, which it does not govern, never meets it.</summary>
@@ -71,7 +71,7 @@ public static class ArgumentConformance
             // Compatibility is the whole rule for two variable-length groups (§2023:3.11: a variable-length group is no
             // "alphanumeric group item"). Opposite a FIXED alphanumeric group, rule 1 binds that side too, measured in
             // the lengths §2023:8.5.1.12.3 gives the PAIR ("the dynamic-capacity table is considered to be the same length
-            // as the corresponding table") — the tally the one walk keeps (kb/Work PB965's rule, PB3101).
+            // as the corresponding table") — the tally the one walk keeps.
             var widths = new GroupCharTally();
             if (ActivationClauses.VariableLengthViolation(argument, formal, "argument", "formal parameter", c, widths) is { } vlWhy)
                 return vlWhy;
@@ -106,8 +106,8 @@ public static class ArgumentConformance
                 : $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — a "
                   + $"strongly-typed group item conforms only to a strongly-typed group item of its type (ISO {c.GroupItems})";
 
-    /// <summary>⛔ ISO §2023:14.8.2 FOR ONE ARGUMENT OF A CALL whose activated program is located by name at run time (kb/Work
-    /// PB165): a dynamic Format-1 CALL, or a program-prototype whose details §2023:12.3.8.4 GR10c takes from the external
+    /// <summary>⛔ ISO §2023:14.8.2 FOR ONE ARGUMENT OF A CALL whose activated program is located by name at run time:
+    /// a dynamic Format-1 CALL, or a program-prototype whose details §2023:12.3.8.4 GR10c takes from the external
     /// repository, so no formal was known when the activating element was compiled. §2023:14.9.4.4 GR3d: "the rules for
     /// conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply. If a violation of these rules is
     /// detected, the EC-PROGRAM-ARG-MISMATCH exception condition is set to exist". Null when the pair conforms, else the
@@ -202,7 +202,7 @@ public static class ArgumentConformance
         // "Additionally" d): an ANY LENGTH formal's "length is considered to match the length of the corresponding
         // argument" — the LENGTH and nothing else, so the argument is compared as if it were described with ANY LENGTH
         // and every other clause of rule 2 (JUSTIFIED, SIGN, BLANK WHEN ZERO, USAGE, …) is still compared: the reading
-        // match rule 3 e) gives the same pair (SameClausesAtFormalLength; kb/Work PB3127). An ANY LENGTH formal is
+        // match rule 3 e) gives the same pair (SameClausesAtFormalLength). An ANY LENGTH formal is
         // reached by a function and by a contained program the NESTED phrase activates (§2023:13.18.2.3 SR2).
         return string.Equals(argument.Category, formal.Category, StringComparison.Ordinal)
                && ActivationClauses.SameClausesAtFormalLength(argument, formal)
@@ -229,7 +229,7 @@ public static class ArgumentConformance
                 + $"formal parameter ({formal}) is neither (ISO {c.ByContent}; {c.NullOperand})";
         // §2023:14.8.2.2's strongly-typed sentence governs BY CONTENT as it governs BY REFERENCE: a strongly-typed group argument
         // reaches only a formal of its type, whatever a MOVE of the pair would allow (MOVE's SR2 keys only the RECEIVING
-        // side, so a strongly-typed group argument into a PIC X formal used to conform here; kb/Work PB3101).
+        // side, so a strongly-typed group argument into a PIC X formal would conform here).
         if (StrongTypeViolation(argument, formal, c) is { } strongWhy) return strongWhy;
         // §2023:14.8.2.2 SR2: "If the argument is passed by content, the conformance rules are the same as for a MOVE
         // statement with the argument as the sending operand and the corresponding formal parameter as the receiving
@@ -261,8 +261,7 @@ public static class ArgumentConformance
     /// <summary>The MOVE question of §2023:14.8.2.2 SR2 / §2023:14.8.2.3.3 rule 2 d) with the argument as the sending operand:
     /// <see cref="ActivationClauses.MoveViolation"/> for an argument with storage or a value of a known category, and for a
     /// figurative constant or an ALL literal, whose category the receiving context chooses (§2023:8.3.3.6.4 GR1), a MOVE valid
-    /// under ANY of the three categories it can take — every bind-time lane asks this too (<c>ParameterConformance</c>;
-    /// kb/Work PB3101).</summary>
+    /// under ANY of the three categories it can take — every bind-time lane asks this too (<c>ParameterConformance</c>).</summary>
     private static string? ContentMoveViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses c)
     {
@@ -298,8 +297,8 @@ public static class ArgumentConformance
     /// <see cref="ActivationDescription.PointerType"/>s and their USAGE clauses' TO phrases
     /// (<see cref="ActivationDescription.Clauses"/>, compared by what they name). It is not the SET relation: two pointers
     /// restricted to two prototypes of one signature, or alike but under two type-names, are refused here and admitted by a
-    /// SET or a BY CONTENT pass (<see cref="ActivationClauses.MaySet"/>), as an object reference of a subclass is (kb/Work
-    /// PB3758 / PB4107; docs/CONFORMANCE.md D-RP1). An untyped restricted pointer (the unique item an address-identifier
+    /// SET or a BY CONTENT pass (<see cref="ActivationClauses.MaySet"/>), as an object reference of a subclass is (docs/CONFORMANCE.md D-RP1).
+    /// An untyped restricted pointer (the unique item an address-identifier
     /// creates, a FUNCTION-POINTER TO entry, which no TYPEDEF rule governs) is of the type its USAGE clause states, so
     /// opposite it only the USAGE clauses are compared. Null when the pair conforms.</summary>
     private static string? RestrictedPointerTypeViolation(ActivationDescription argument, ActivationDescription formal,
@@ -328,7 +327,7 @@ public static class ArgumentConformance
     }
 
     /// <summary>⛔ ISO §2023:14.8.2.3.2 rule 4 — the conformance of an ACTIVE-CLASS FORMAL parameter, which depends on HOW THE
-    /// METHOD WAS INVOKED, for a method invoked through a UNIVERSAL object reference (kb/Work PB2985; the formal half of
+    /// METHOD WAS INVOKED, for a method invoked through a UNIVERSAL object reference (the formal half of
     /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, one invocation read twice). "If the formal parameter
     /// is described with the ACTIVE-CLASS phrase, one of the following conditions shall be true": a) "the method to be
     /// activated shall be invoked with the predefined object references SELF or SUPER, or with an object reference described

@@ -6,12 +6,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB804 — the NIST differential grades EVERY file a CCVS program writes, not the one string it used to read
+/// The NIST differential grades EVERY file a CCVS program writes, not one string
 /// (<see cref="NistOutputs"/>). These tests are the harness's own evidence that the grading can FAIL
 /// (<c>feedback_green_gates_arent_evidence</c>): every way a written file can be wrong — different bytes, a different
-/// length, a file with no golden, a golden the program no longer writes — is made red here, and the whole path is
-/// falsified on a real program: RW104A, whose second report file <c>xxxxx049.txt</c> hid the PB792 defect behind a
-/// byte-identical <c>rw104a.txt</c> while the battery was green.
+/// length, a file with no golden, a golden the program does not write — is made red here, and the whole path is
+/// falsified on a real program: RW104A, whose second report file <c>xxxxx049.txt</c> can differ behind a
+/// byte-identical <c>rw104a.txt</c>.
 /// </summary>
 public sealed class NistWrittenFilesTests
 {
@@ -195,10 +195,10 @@ public sealed class NistWrittenFilesTests
         finally { ScratchDirectory.Remove(root); }
     }
 
-    /// <summary>The falsification PB804 asks for, on the real program: RW104A writes its report-writer output to
+    /// <summary>The falsification on the real program: RW104A writes its report-writer output to
     /// <c>xxxxx049.txt</c> besides the print file. The control proves the run is graded and clean; then one byte of
-    /// that second file is perturbed, and the grading must go red naming it — the change the battery was GREEN over
-    /// when PB792 lost the <c>COLUMN 20</c> of a detail line.</summary>
+    /// that second file is perturbed, and the grading must go red naming it — the change a lost <c>COLUMN 20</c> of a detail line
+    /// would make.</summary>
     [Fact]
     public void Rw104a_SecondReportFile_IsGraded_AndOneBytePerturbationIsRed()
     {
@@ -255,8 +255,7 @@ public sealed class NistWrittenFilesTests
         Assert.Equal(["(stdout)"], written.Keys);
     }
 
-    /// <summary>The abnormal path is graded as fully as the success path (the owner's PB3353 requirement; review
-    /// round 1 of kb/Work PB804): a program a TERMINATES row declares to end its run unit on a fatal I-O status still
+    /// <summary>The abnormal path is graded as fully as the success path (the requirement of kb/Work PB3353): a program a TERMINATES row declares to end its run unit on a fatal I-O status still
     /// leaves files, and they are graded. ST146A OPENs OUTPUT SQ-FS1 (<c>xxxxx014.txt</c>), WRITEs 1000 records and
     /// CLOSEs it; its SORT output procedure OPENs OUTPUT SQ-FS2 (<c>xxxxx015.txt</c>); the X-card dump READs the
     /// closed SQ-FS1 (status 47) and ends the run unit. The control is the real run; then one byte of SQ-FS1's
@@ -290,7 +289,7 @@ public sealed class NistWrittenFilesTests
     [Fact]
     public void EveryGoldenDirectory_BelongsToAGreenProgram()
     {
-        // A TERMINATES row is a green row too: the files its run leaves at the abnormal end are graded (PB804, review round 1).
+        // A TERMINATES row is a green row too: the files its run leaves at the abnormal end are graded.
         var runs = CorpusManifest.Green().Select(r => r.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var strays = Directory.EnumerateDirectories(NistOutputs.GoldenRoot)
             .Select(d => Path.GetFileName(d)!).Where(n => !runs.Contains(n)).Order().ToList();

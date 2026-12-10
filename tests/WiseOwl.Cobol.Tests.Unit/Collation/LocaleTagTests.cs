@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The ONE canonical spelling of a locale tag (<see cref="LocaleTag"/>, kb/Work PB2763; DESIGN-locale-facility L1 item
+/// The ONE canonical spelling of a locale tag (<see cref="LocaleTag"/>; DESIGN-locale-facility L1 item
 /// 5): the rules that were written in seven places — the root's names, <c>_</c> for <c>-</c>, the subtag case, the base
 /// tag against the <c>-u-</c> extension — and every reader that now asks it.
 /// </summary>
@@ -49,7 +49,7 @@ public sealed class LocaleTagTests
 
     /// <summary>RFC 5646 §2.1: every subtag is one to eight letters or digits. A spelling that is not names no locale,
     /// even when its language subtag has a <c>.tailor</c> (es.tailor is embedded): L1 makes an <c>@modifier</c> that is
-    /// no CLDR collation type unavailable, and the language fallback of the tailoring lookup used to make
+    /// no CLDR collation type unavailable, and the language fallback of the tailoring lookup must not make
     /// <c>es_ES@foo</c> Spanish.</summary>
     [Fact]
     public void AnIllFormedTag_NamesNoLocale()

@@ -5,17 +5,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The ISO Annex A §2023:A.4.9 locale-module disposition — FULLY CLAIMED since kb/Work PB64 T6 (owner decision Q1,
-/// 2026-08-18; DESIGN-locale-facility §12): the FOUR locale FUNCTIONS (LOCALE-COMPARE §2023:15.51 / LOCALE-DATE §2023:15.52
+/// The ISO Annex A §2023:A.4.9 locale-module disposition — FULLY CLAIMED (DESIGN-locale-facility §12): the FOUR locale FUNCTIONS (LOCALE-COMPARE §2023:15.51 / LOCALE-DATE §2023:15.52
 /// / LOCALE-TIME §2023:15.53 / LOCALE-TIME-FROM-SECONDS §2023:15.54 — T4; the facts below assert they COMPILE and bind
-/// their locale-name), the LOCALE phrase of LOWER-CASE §2023:15.57 / UPPER-CASE §2023:15.97 (T5), STANDARD-COMPARE (PB101
-/// T7), and the LOCALE keyword of NUMVAL-C §2023:15.68 / TEST-NUMVAL-C §2023:15.94 (T6 — the LAST increment; the by-name
-/// COBOL1518 refusal and its diagnostic are GONE with the claim). Every phrase resolves its locale-name
+/// their locale-name), the LOCALE phrase of LOWER-CASE §2023:15.57 / UPPER-CASE §2023:15.97 (T5), STANDARD-COMPARE,
+/// and the LOCALE keyword of NUMVAL-C §2023:15.68 / TEST-NUMVAL-C §2023:15.94 (no by-name
+/// COBOL1518 refusal exists, since the claim is made). Every phrase resolves its locale-name
 /// through the ONE SPECIAL-NAMES path: a declared name binds, an undeclared one is COBOL1664, a bare LOCALE
 /// is the current-locale form (§2023:15.68.3 AR5a). The same functions WITHOUT a LOCALE phrase stay fully supported
 /// (the zero-regression proof).
 /// <para>⚠ STANDARD-COMPARE §2023:15.85 is A.4.9 item 11 but travels on §2023:A.3 item 25 (an ISO/IEC 14651:2020
-/// dependency), claimed at PB101 T7 — see its own fact.</para>
+/// dependency), claimed — see its own fact.</para>
 /// </summary>
 public sealed class LocaleDispositionTests
 {
@@ -33,11 +32,10 @@ public sealed class LocaleDispositionTests
 
     // (AssertA49 — the documented-non-support assertion — is deleted with the module's claim at T6: zero callers.)
 
-    // ── The four locale functions (§2023:15.51/52/53/54) are LIVE since kb/Work PB64 T4: each COMPILES CLEAN at 2023, with
-    //    and without its locale-name-1 (a SPECIAL-NAMES LOCALE clause's name). ⚠ The former probes wrote INTEGER
-    //    literals for LOCALE-DATE/-TIME (`LOCALE-TIME(120000)`), which §2023:15.52.3 AR1 / §2023:15.53.3 AR1 forbid (class
-    //    alphanumeric or national, 8 / 6 positions) — they were refused by name before any argument was screened,
-    //    so the mistake never showed; they are STRING arguments now, and the integer form is a class error.
+    // ── The four locale functions (§2023:15.51/52/53/54) are LIVE: each COMPILES CLEAN at 2023, with
+    //    and without its locale-name-1 (a SPECIAL-NAMES LOCALE clause's name). ⚠ The arguments of LOCALE-DATE/-TIME
+    //    are STRING literals: an INTEGER literal (`LOCALE-TIME(120000)`) is forbidden by §2023:15.52.3 AR1 / §2023:15.53.3 AR1 (class
+    //    alphanumeric or national, 8 / 6 positions) and is a class error.
     [Theory]
     [InlineData("FUNCTION LOCALE-COMPARE(\"A\" \"B\")", "01 WS-R PIC X.")]
     [InlineData("FUNCTION LOCALE-COMPARE(\"A\" \"B\" FR)", "01 WS-R PIC X.")]
@@ -82,12 +80,12 @@ public sealed class LocaleDispositionTests
     }
 
     /// <summary>
-    /// ⛔ STANDARD-COMPARE IS THE ONE A.4.9-LISTED FUNCTION THAT IS **SUPPORTED** (kb/Work PB101 T7, owner
+    /// ⛔ STANDARD-COMPARE IS THE ONE A.4.9-LISTED FUNCTION THAT IS **SUPPORTED** (owner
     /// decision Q4). It is A.4.9 item 11 but ordering-table-dependent, not locale-dependent, and its route is
     /// §2023:A.3 item 25 — "The implementor need not accept the syntax … when support for ISO/IEC 14651:2020 is not
-    /// provided" — which WiseOwl COBOL now DOES provide, over the derived CLDR/UCA collation engine. This test used
-    /// to assert the COBOL1518 rejection and its §2023:A.3 citation; it asserts the claim instead, in both the
-    /// default-table form and the ORDER TABLE form, because a suite that only ever pinned the refusal would go
+    /// provided" — which WiseOwl COBOL now DOES provide, over the derived CLDR/UCA collation engine. This test
+    /// asserts the claim, in both the
+    /// default-table form and the ORDER TABLE form, because a suite that only pinned a refusal would go
     /// green on a compiler that silently stopped binding the function at all.
     /// </summary>
     [Fact]
@@ -123,9 +121,9 @@ public sealed class LocaleDispositionTests
 
     // ── The LOCALE keyword phrase of the otherwise-supported functions: §2023:15.57/97 LIVE (T5); §2023:15.68/94 LIVE (T6) ──
 
-    // The LOCALE phrase of LOWER-CASE / UPPER-CASE is LIVE since kb/Work PB64 T5 (items 6 / 13): with a declared
+    // The LOCALE phrase of LOWER-CASE / UPPER-CASE is LIVE (items 6 / 13): with a declared
     // locale-name it compiles clean; with an undeclared one it is the ONE undeclared-locale-name diagnostic
-    // (COBOL1664), never the by-name refusal any more.
+    // (COBOL1664), never the by-name refusal.
     [Theory]
     [InlineData("LOWER-CASE")]
     [InlineData("UPPER-CASE")]
@@ -154,9 +152,9 @@ public sealed class LocaleDispositionTests
         EditionHarness.AssertHasDiagnostic(errors2, "COBOL1664");
         Assert.DoesNotContain(errors2, e => e.Contains("COBOL1518"));
     }
-    // The LOCALE keyword of NUMVAL-C / TEST-NUMVAL-C is LIVE since kb/Work PB64 T6 (item 12; §2023:15.94.3 AR1 imports
+    // The LOCALE keyword of NUMVAL-C / TEST-NUMVAL-C is LIVE (item 12; §2023:15.94.3 AR1 imports
     // §2023:15.68.3 whole): a DECLARED locale-name binds and compiles clean; an UNDECLARED one is the ONE
-    // undeclared-locale-name diagnostic (COBOL1664, §2023:15.68.3 AR5a), never the by-name refusal any more.
+    // undeclared-locale-name diagnostic (COBOL1664, §2023:15.68.3 AR5a), never the by-name refusal.
     [Theory]
     [InlineData("NUMVAL-C", "\"12.34\"", "01 WS-R PIC 9(4)V99.")]
     [InlineData("TEST-NUMVAL-C", "\"12\"", "01 WS-R PIC 9(2).")]

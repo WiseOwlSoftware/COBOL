@@ -254,7 +254,7 @@ public sealed class JsonListingWriterTests
         Assert.Throws<JsonException>(() => JsonListingWriter.Read(json.ToJsonString()));
     }
 
-    /// <summary>The policy's other half (review R1-2): an enum value added in a later minor is read, as
+    /// <summary>The policy's other half: an enum value added in a later minor is read, as
     /// <see cref="ListingJson.UnknownEnumValue"/>, which no member has; the same name in a document of this reader's minor is
     /// invalid and refused; and the read document cannot be written again, since the value's name is not known.</summary>
     [Fact]
@@ -300,7 +300,7 @@ public sealed class JsonListingWriterTests
         Assert.All(enums, t => Assert.False(Enum.IsDefined(t, ListingJson.UnknownEnumValue), t.Name));
     }
 
-    /// <summary>⛔ THE READER REFUSES EXACTLY WHAT THE SCHEMA CALLS INCOMPLETE (review R1-1): every property of the written
+    /// <summary>⛔ THE READER REFUSES EXACTLY WHAT THE SCHEMA CALLS INCOMPLETE: every property of the written
     /// document, at every depth, is removed in turn; the reading is refused when the committed schema lists it as
     /// <c>required</c> there and accepted when it does not. The schema's <c>required</c> lists and the reader both come from
     /// <see cref="ListingJson.IsRequired"/>, and this holds them together from the outside.</summary>

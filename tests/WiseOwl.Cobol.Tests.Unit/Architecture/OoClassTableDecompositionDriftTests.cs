@@ -7,18 +7,18 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE CLASS TABLE HOLDS THE GROUP'S LISTS; EACH CONCERN BUILT OVER IT IS A TYPE OF ITS OWN (kb/Work PB6234;
-/// DESIGN-architecture-review §8.3 (13)). <see cref="OoClassTable"/> held five concerns with state of their own. Step 1 took the
-/// override resolution out: the OVERRIDE / FINAL marking (§2023:11.7.3), the §2023:13.18.42.3 SR4 property-name screen and the
-/// C# method-slot naming are <see cref="OverrideResolver"/>'s, a static type over the built table that holds no state, and the
-/// table neither declares nor forwards to any of them. The second step built took the object-reference class facts out:
-/// the §2023:11.8.4 GR2 implements closure and the one derivation of an operand that the SET table and the run-time
-/// descriptions read are <see cref="ObjectReferenceFacts"/>'s, static as well. The group-tier step took the per-source-element working
-/// state out: the entry store, the memoized §2023:8.4.6.4 REPOSITORY scopes and the §2023:8.3.2.2 censuses of every source element,
-/// programs included, are <c>Binding.SourceElementScopes</c>'s, which the bind session makes before the table, so a
+/// ⛔ THE CLASS TABLE HOLDS THE GROUP'S LISTS; EACH CONCERN BUILT OVER IT IS A TYPE OF ITS OWN (DESIGN-architecture-review §8.3 (13)).
+/// <see cref="OoClassTable"/> holds no concern with state of its own. The
+/// override resolution (the OVERRIDE / FINAL marking (§2023:11.7.3), the §2023:13.18.42.3 SR4 property-name screen and the
+/// C# method-slot naming) is <see cref="OverrideResolver"/>'s, a static type over the built table that holds no state, and the
+/// table neither declares nor forwards to any of them. The object-reference class facts
+/// (the §2023:11.8.4 GR2 implements closure and the one derivation of an operand that the SET table and the run-time
+/// descriptions read) are <see cref="ObjectReferenceFacts"/>'s, static as well. The per-source-element working
+/// state (the entry store, the memoized §2023:8.4.6.4 REPOSITORY scopes and the §2023:8.3.2.2 censuses of every source element,
+/// programs included) is <c>Binding.SourceElementScopes</c>'s, which the bind session makes before the table, so a
 /// program reaches them without the OO table; and the §2023:12.3.8.3 SR6 / SR9 / SR16 specifier answers are
-/// <see cref="RepositorySpecifierAnswers"/>'s, constructed over the table and that tier. The last step took the pass-1 build and its
-/// structural screens out: <see cref="OoClassTableBuilder"/>, static, makes the table and appends to its lists through the table's
+/// <see cref="RepositorySpecifierAnswers"/>'s, constructed over the table and that tier. The pass-1 build and its
+/// structural screens are <see cref="OoClassTableBuilder"/>'s: it is static, makes the table and appends to its lists through the table's
 /// own adders.
 /// </summary>
 public sealed class OoClassTableDecompositionDriftTests

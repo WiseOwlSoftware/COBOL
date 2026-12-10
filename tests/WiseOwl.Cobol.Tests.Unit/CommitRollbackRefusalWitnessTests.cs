@@ -15,14 +15,13 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A COMMIT OR ROLLBACK THE MEDIUM REFUSES, AND §2023:14.6.13.1.3 ITEM 8, THROUGH A COMPILED PROGRAM (kb/Work PB3338, review
-/// findings w1154a R1-1 and R1-3; the owner's standing rule, MANDATORY-PRACTICES I11: the exception paths of file I/O are
+/// ⛔ A COMMIT OR ROLLBACK THE MEDIUM REFUSES, AND §2023:14.6.13.1.3 ITEM 8, THROUGH A COMPILED PROGRAM (the owner's standing rule, MANDATORY-PRACTICES I11: the exception paths of file I/O are
 /// tested as fully as its success paths). <see cref="Store.TransactionControlTests"/> drives the run unit's half with a
 /// hand-written clause; these compile the program, so the EMITTED half is checked: <c>TransactionEmitter.EmitStatement</c>'s
 /// own-file arm (the FILE STATUS store, the file's exception processing, item 8's ROLLBACK, in that order) and its
 /// foreign-file arm (another element's file), and the item 8 lines <c>SequentialIoEmitter.EmitUseHook</c> writes around
 /// every input-output statement's exception processing on a file under commit control (<c>Item8Applies</c>, the one
-/// rule; kb/Work PB3542). Each runs in both keyed organizations, with every combination
+/// rule). Each runs in both keyed organizations, with every combination
 /// of a USE procedure and a FILE STATUS clause, and with EC-I-O checking enabled with no declarative and with a
 /// declarative for the condition. The foreign-file arm also runs the executing element's format 1 declaratives, which
 /// §2023:14.9.49.4 GR4 and GR6 a)-d) select by the file's I-O status and open mode with or without checking:
@@ -491,9 +490,9 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
 
     public static TheoryData<FileOrg> Orgs() => [.. FileHarness.KeyedOrgs];
 
-    // ── The SEQUENTIAL operand (kb/Work PB3340; review finding w1154a R1-4) ────────────────────────────────────────────
+    // ── The SEQUENTIAL operand ────────────────────────────────────────────
 
-    /// <summary>A SEQUENTIAL operand puts the file under commit control (§2023:9.1.18.2; kb/Work PB3340), and with it its FILE STATUS
+    /// <summary>A SEQUENTIAL operand puts the file under commit control (§2023:9.1.18.2), and with it its FILE STATUS
     /// item (§2023:12.4.6.3.3 SR9: <i>"the file status data items ... are automatically subject to the APPLY COMMIT clause"</i>), so
     /// the ROLLBACK restores the item to its value at the last COMMIT (§2023:14.9.36.4 GR3: <i>"It also includes the file status data
     /// items"</i>): the AT END's '10' gives way to the '00' the COMMIT saved after the OPEN, and W to 'CHGD'.</summary>

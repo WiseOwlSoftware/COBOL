@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class SearchAllFormat2RuleCoverageDriftTests
 {
-    /// <summary>The three codes PB445 allocated, and nothing else: the Format-2 rules divide by the OPERAND a
+    /// <summary>The three codes the Format-2 rules allocate, and nothing else: the Format-2 rules divide by the OPERAND a
     /// violation is about, which is what a user has to change. A WHEN whose SHAPE is not Format 2 at all is the
     /// existing COBOL1757 and is deliberately NOT in this set — it is a general-format verdict, not a
     /// syntax-rule one, so it claims no SR number.</summary>
@@ -118,7 +118,7 @@ public sealed class SearchAllFormat2RuleCoverageDriftTests
         Assert.Contains("List<OccursKey> Keys", odo);
         // §2023:14.9.37.3 SR11 is a rule about the ORDER of the KEY phrase and §2023:13.18.38.4 GR3 makes that order the
         // order of significance, so a mixed `ASCENDING KEY IS A B DESCENDING KEY IS C` phrase loses which key
-        // precedes which the moment it is split per direction word. The split shape is what PB445 replaced.
+        // precedes which the moment it is split per direction word. That per-direction split shape is not used.
         Assert.DoesNotContain("AscendingKeyNames", odo);
         Assert.DoesNotContain("DescendingKeyNames", odo);
     }

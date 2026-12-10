@@ -11,8 +11,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN INSPECT EVALUATES A FUNCTION-IDENTIFIER ONCE, HOWEVER ITS COUNTERS OVERLAP WHAT THE STATEMENT READS (kb/Work
-/// PB4115). A function-identifier "references a temporary data item whose value is determined when the function is
+/// ⛔ AN INSPECT EVALUATES A FUNCTION-IDENTIFIER ONCE, HOWEVER ITS COUNTERS OVERLAP WHAT THE STATEMENT READS. A function-identifier "references a temporary data item whose value is determined when the function is
 /// referenced at runtime" (ISO §2023:8.4.3.2.4 GR1), and INSPECT references each identifier once (§2023:14.9.22.4 GR6), so
 /// no counter can occupy that item and the D-INS1 re-run of the tallying cycle (docs/CONFORMANCE.md) re-reads only
 /// DATA ITEMS. The golden <c>conformance:cases/14.9.22-INSPECT/pb4115_inspect_function_evaluated_once</c> pins the

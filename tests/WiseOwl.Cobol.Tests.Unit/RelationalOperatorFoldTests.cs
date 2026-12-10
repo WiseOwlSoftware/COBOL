@@ -9,10 +9,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WRITTEN RELATIONAL OPERATOR IS FOLDED ONCE, OVER THE TOKEN TYPES OF <c>comparisonOperator</c>. Until
-/// PB6334 the procedure division (<c>ConditionBinder.MapOperator</c>) and the <c>&gt;&gt;IF</c> evaluator
-/// (<c>CompileTimeExpressionEvaluator.MapOperator</c>) each re-parsed <c>GetText()</c> by substring, in two layers, with two
-/// negation tables; <see cref="RelationalOperators.Of"/> is now the one fold every consumer asks. The expected relation of
+/// ⛔ A WRITTEN RELATIONAL OPERATOR IS FOLDED ONCE, OVER THE TOKEN TYPES OF <c>comparisonOperator</c>. The procedure division (<c>ConditionBinder.MapOperator</c>) and the <c>&gt;&gt;IF</c> evaluator
+/// (<c>CompileTimeExpressionEvaluator.MapOperator</c>) do not each re-parse <c>GetText()</c> by substring with their own
+/// negation tables; <see cref="RelationalOperators.Of"/> is the one fold every consumer asks. The expected relation of
 /// each spelling is the standard's: ISO §2023:8.8.4.2.2's printed alternatives, the abbreviations of §2023:8.7.5.2 SR3-SR11
 /// (<c>&gt;</c> GREATER THAN, <c>NOT &gt;</c> NOT GREATER THAN, <c>&lt;</c> LESS THAN, <c>NOT &lt;</c> NOT LESS THAN,
 /// <c>=</c> EQUAL TO, <c>NOT =</c> NOT EQUAL, <c>&gt;=</c> GREATER THAN OR EQUAL TO, <c>&lt;=</c> LESS THAN OR EQUAL TO,

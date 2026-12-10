@@ -70,8 +70,8 @@ public sealed class CobolStringPadTests
     public void SpliceInto_DefaultPad_ByteIdentical(string dst, int leftmost, int length, string slice, string expected)
         => Assert.Equal(expected, CobolString.SpliceInto(dst, leftmost, length, slice));
 
-    /// <summary>An out-of-range write terminates the run unit whether or not checking is on (kb/Work PB1707
-    /// part 2, R60; the condition is raised only when checking is on, kb/Work PB6298): it never leaves the destination untouched and never clamps. A start before position 1 and a
+    /// <summary>An out-of-range write terminates the run unit whether or not checking is on
+    /// (R60; the condition is raised only when checking is on): it never leaves the destination untouched and never clamps. A start before position 1 and a
     /// negative specified length are both §2023:8.4.3.3.4 GR5 violations.</summary>
     [Theory]
     [InlineData("ABC", 0, 2)]
@@ -98,8 +98,8 @@ public sealed class CobolStringPadTests
 
     /// <summary>A FIGURATIVE seed (<c>repeat: true</c>) is repeated character by character over every position of
     /// the slice — ISO §2023:8.3.3.6.4 GR2 against the reference-modified data item (§2023:8.4.3.3.4 GR5), and the same
-    /// answer <see cref="CobolString.FigToWidth"/> gives for a fixed receiver of the slice's length (kb/Work PB1655:
-    /// `MOVE ALL "*" TO T(7:3)` over "---------" used to leave "------*  ").</summary>
+    /// answer <see cref="CobolString.FigToWidth"/> gives for a fixed receiver of the slice's length
+    /// (`MOVE ALL "*" TO T(7:3)` over "---------" gives "------***", never "------*  ").</summary>
     [Theory]
     [InlineData("---------", 7, 3, "*", "------***")]
     [InlineData("---------", 2, 5, "AB", "-ABABA---")]                             // truncated from the right

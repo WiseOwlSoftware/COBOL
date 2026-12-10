@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// A line presented while an earlier write's line is still OPEN is presented at the SAME vertical position as that
-/// line - an overprint from column 1, never a continuation of its text (kb/Work PB1840; ISO/IEC 1989:2023
+/// line - an overprint from column 1, never a continuation of its text (ISO/IEC 1989:2023
 /// §2023:14.9.51.4 GR25 c), e), f), g), h)). An AFTER write presents after its advance (GR25 f)), so its line is open
 /// when the next statement runs; a BEFORE write presents before its advance (GR25 e)), so no advance lies between
 /// the two lines and the second lands on the first's vertical position, exactly as GR25 c)'s zero advance puts
@@ -81,7 +81,7 @@ public sealed class OpenLineOverprintTests
     /// <summary>Compile and run, then assert the exact bytes of the print file and the stdout (the statuses).
     /// A <c>\r\n</c> in <paramref name="bytes"/> is a LINE END and is mapped to the host newline for a LINE
     /// SEQUENTIAL file or a file with a LINAGE clause, and to a line feed for any other record sequential print
-    /// stream (docs/CONFORMANCE.md DOC-A.1-146 (c'), kb/Work PB1664); a lone <c>\r</c> and <c>\f</c> are controls.</summary>
+    /// stream (docs/CONFORMANCE.md DOC-A.1-146 (c')); a lone <c>\r</c> and <c>\f</c> are controls.</summary>
     private static void Assert2(WiseOwlCobolCompiler compiler, string id, string source, string bytes, string stdout)
     {
         var (ok, output, detail, produced) = compiler.CompileRunAndReadFile(source, id + ".prt");
@@ -99,7 +99,7 @@ public sealed class OpenLineOverprintTests
     [Theory]
     // A record sequential print stream (line end LF). GR25 f) then e): AAAA is presented after the advance, so its
     // line is open; BBBB is presented before ITS advance, onto that same line. The plain WRITE is an AFTER
-    // ADVANCING 1 LINE (GR25, kb/Work PB1027), so it advances once more: a blank line follows a BEFORE write.
+    // ADVANCING 1 LINE (GR25), so it advances once more: a blank line follows a BEFORE write.
     [InlineData("OLRS1", "AFTER ADVANCING 1 LINE", "BEFORE ADVANCING 1 LINE", "\r\nAAAA\rBBBB\r\n\r\nCCCC\r\n")]
     // GR25 g)/h) change only the advance, not the presentation's place: BBBB overprints AAAA, and the form feed
     // follows it. The plain write after the page advance is one more AFTER 1.
@@ -132,7 +132,7 @@ public sealed class OpenLineOverprintTests
 
     [Fact]
     // A plain WRITE is an explicit AFTER ADVANCING 1 LINE (GR25), so it leaves its line open exactly as an AFTER
-    // write does and the BEFORE write that follows overprints it (the shape kb/Work PB1027 created).
+    // write does and the BEFORE write that follows overprints it (the shape of this case).
     public void RecordSequential_PlainWriteThenBefore_IsAnOverprint()
         => Assert2(Cn85, "OLRS7", Source("OLRS7", "", "", "", "", $"""
                 {W("AAAA", "AFTER ADVANCING 1 LINE")}
@@ -190,7 +190,7 @@ public sealed class OpenLineOverprintTests
     // GR14/GR15: a WRITE whose length is outside the RECORD IS VARYING bounds is unsuccessful ('44') and "the write
     // operation does not take place". AAAA's line stays open; the refused BEFORE write wrote no return and no
     // frame; the next BEFORE write (VL = 3, the record BBB) overprints once. Each record that reached the medium
-    // is framed (kb/Work PB2509, DOC-A.1-151 (a)): a record sequential print stream of VARYING records keeps
+    // is framed (DOC-A.1-151 (a)): a record sequential print stream of VARYING records keeps
     // its length prefix, so the prefix stands between the overprint return and the record.
     public void RecordSequential_RefusedBeforeWrite_LeavesTheOpenLineUntouched()
         => Assert2(Cn85, "OLEX1", Source("OLEX1", "", "RECORD IS VARYING IN SIZE FROM 2 TO 4 CHARACTERS DEPENDING ON VL",
@@ -275,7 +275,7 @@ public sealed class OpenLineOverprintTests
         Assert.Equal("BEFORE", output.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n'));
     }
 
-    // ── A blank presentation overprints nothing: the device stands at the start of its line (review R1-1) ───
+    // ── A blank presentation overprints nothing: the device stands at the start of its line ───
 
     [Theory]
     // A print line of spaces has no characters, so it is a presented line (CLOSE or the next travel ends it) with

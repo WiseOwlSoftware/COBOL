@@ -16,7 +16,7 @@ using WiseOwl.Cobol.Runtime;
 /// The per-statement exception-name fold (CONDITIONS_EXCEPTIONS_DESIGN D10): the checked wrapper every bound statement
 /// exits through (<see cref="EcWrap"/>), which filters the names <see cref="StatementRaiseDeclarations"/> declares for
 /// the statement by the >>TURN state in force, the activator stamps and the statement's location. One of the types the
-/// EC binding is split into (DESIGN-architecture-review §8.3, kb/Work PB2312).
+/// EC binding is split into (DESIGN-architecture-review §8.3).
 /// </summary>
 internal sealed class EcNameSetBinder(BinderContext ctx)
 {
@@ -28,7 +28,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
     /// zero-scaffolding gate: such a site emits byte-identical text.
     /// <para>BOTH container shapes are traversed, and both must be: a bind-time desugar hoists its activation
     /// into a <see cref="BoundSequence"/>, and <see cref="BoundImplicitSeries.Rewrap"/> keeps a multi-operand
-    /// statement's SERIES outermost with that sequence as its FIRST member (kb/Work PB419), so a
+    /// statement's SERIES outermost with that sequence as its FIRST member, so a
     /// sequence-only recursion would miss a function-identifier written in an operand of a multi-operand
     /// CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE — the activation would carry an empty profile
     /// and the condition it stages would never be raised here. <see cref="StatementRaiseDeclarations.DeclaredRaisableNames"/> traverses the
@@ -64,13 +64,13 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // inherits the stamp by implementing IProfiledStatement, never by remembering to set a property.
         if (bound is IProfiledStatement or BoundSequence or BoundImplicitSeries or BoundActivationSite or BoundReceiverBrackets)   // the shapes a profile lands on
             bound = StampActivators(bound, ctx.EcState.Turn.ProfileAt(line));
-        // ⛔ ONE ENUMERATION (kb/Work PB3102, CONDITIONS_EXCEPTIONS_DESIGN D13): the exception-names this statement
+        // ⛔ ONE ENUMERATION (CONDITIONS_EXCEPTIONS_DESIGN D13): the exception-names this statement
         // can raise come from DeclaredRaisableNames — the statement-shape rows, the operand rows and the ambient rows —
         // and this is the ONE place they are filtered by the TurnState at the statement's line (§2023:7.3.25.4 GR6). Nothing
         // else computes a statement's names, so a name added to a table is checkable by construction.
         var scope = new StatementRaiseDeclarations.EcRaiseScope(OmittedArgumentBinder.ElementKindOf(ctx.SourceElement), ctx.Data.State.Configuration.Classification is not null,
             ctx.Edition.Edition.Year);
-        // ⛔ THE NAME THE EDITION'S TEXT RAISES (kb/Work PB6107): a table names a condition by its 2014/2023 spelling; at 2002 the
+        // ⛔ THE NAME THE EDITION'S TEXT RAISES: a table names a condition by its 2014/2023 spelling; at 2002 the
         // function's locate miss and the omitted-argument reference are EC-PROGRAM-NOT-FOUND and EC-PROGRAM-ARG-OMITTED
         // (ExceptionNameRule.NameInEdition), which is what a 2002 program can write in a TURN directive or a USE statement.
         var enabled = StatementRaiseDeclarations.DeclaredRaisableNames(bound, scope)
@@ -99,7 +99,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // NEXT STATEMENT as "the next implicit … statement, if any" — the §2023:14.9.33.4 GR2a) escape ("unless
         // general rules associated with the applicable statement specify otherwise"). The checked wrapper IS the
         // statement site the `-2` action falls out of, so one wrapper around the whole series would put the
-        // landing past the LAST operand: measured as a silent wrong answer on INITIALIZE (kb/Work PB419).
+        // landing past the LAST operand: measured as a silent wrong answer on INITIALIZE.
         // Each member gets the SAME EcStatementInfo — one written statement, one >>TURN scope, one Table-12 name
         // and one §2023:15.30.3 RV2 location — because they are one statement's implicit expansion, not seven.
         return bound is BoundImplicitSeries ser
@@ -107,13 +107,13 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             : new BoundEcChecked(bound, info);
     }
 
-    /// <summary>The §2023:15.30.3 RV2b location string (kb/Work PB63): part 1 the element name — "as specified in the
+    /// <summary>The §2023:15.30.3 RV2b location string: part 1 the element name — "as specified in the
     /// FUNCTION-ID, METHOD-ID, or PROGRAM-ID paragraph of the function, method, or program containing the
     /// statement", so a statement inside a METHOD names the method, not its class; part 2 the procedure field —
     /// (a) no paragraph-name and no section-name: empty ("; ; "), (b) a paragraph-name, plus " OF section" when
     /// the paragraph is within a section, (c) a section-name and no paragraph-name: the section-name alone
     /// (the paragraph-name-OMITTED paragraph carries the empty name, never a placeholder — ProcedureTableBuilder);
-    /// part 3 the implementor-defined line identifier (docs/CONFORMANCE.md §4 determination; kb/Work PB82) — the
+    /// part 3 the implementor-defined line identifier (docs/CONFORMANCE.md §4 determination) — the
     /// line of the statement's first token IN THE FILE THAT PHYSICALLY HOLDS IT: a bare number for the main
     /// source, <c>copybook-name(line)</c> for a statement inside COPY-incorporated text — <paramref name="line"/>
     /// is the RESULTANT (token) line, mapped here through the preprocessing chain's origin table.</summary>

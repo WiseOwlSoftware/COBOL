@@ -20,7 +20,7 @@ public enum CorrVerb { Move, Add, Subtract }
 /// group anchored by a <c>ref var</c> local (its table subscripts evaluate exactly once — the backend renders the
 /// group place), or <paramref name="ViewOffset"/> is a Tier-B REDEFINES view group's computed window offset (a typed
 /// position) pinned by a <c>long</c> local. <paramref name="Local"/> is that local by its identity
-/// (<see cref="MethodLocal"/>, kb/Work PB4321), which the backend names where it declares it.</summary>
+/// (<see cref="MethodLocal"/>), which the backend names where it declares it.</summary>
 public sealed record CorrespondingHoist(MethodLocal Local, Place? RefGroup, Position? ViewOffset);
 
 /// <summary>One corresponding pair (§2023:14.7.6): the resolved sending and receiving <see cref="Place"/>s of an
@@ -30,7 +30,7 @@ public sealed record CorrespondingPair(Place Source, Place Target)
     /// <summary>MOVE CORRESPONDING only: the pair's implied MOVE (§2023:14.9.25.4 GR11 — "the same as if the user had
     /// referred to each pair of corresponding identifiers in separate MOVE statements"), BOUND through
     /// <c>MoveBinder.BindMoveOf</c> so it carries the storage facts and classification the written MOVE of the same
-    /// two items does (kb/Work PB880 — it used to be built by the emitter). Null for ADD / SUBTRACT, whose implied
+    /// two items does (the binder builds it, not the emitter). Null for ADD / SUBTRACT, whose implied
     /// statements are arithmetic. A child statement, so the generated <c>StatementChildren</c> walk reaches it.</summary>
     public BoundMove? Move { get; init; }
 }

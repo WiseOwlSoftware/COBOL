@@ -6,15 +6,14 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ONE STORAGE-IMAGE CODEC FOR A CLASS-POINTER ITEM — data-pointer, program-pointer and function-pointer
-/// (kb/Work PB970 arm 2; <c>docs/CONFORMANCE.md</c> §7 DOC-A.1-216). A pointer's VALUE is a managed reference
+/// (arm 2; <c>docs/CONFORMANCE.md</c> §7 DOC-A.1-216). A pointer's VALUE is a managed reference
 /// (<see cref="ManagedPointer"/> / <see cref="ProgramPointer"/> / <see cref="FunctionPointer"/>) and its STORAGE
 /// is 8 character positions; this is the one place that says what those 8 positions hold, for every consumer
 /// that must see the bytes rather than the reference — today the CALL boundary's BY CONTENT record (ISO §2023:14.2.3
 /// GR9 — "That argument is moved to this allocated record without conversion"; <c>CobolArgAdapt</c>) and the byte
 /// view of a pointer MEMBER of a shared storage area (a BASED, EXTERNAL or ADDRESS-OF cell, or an ALLOCATEd one):
 /// <c>CobolPtr.SlotWrite</c> keeps the member's positions equal to its slot's image, the cell seeds and ALLOCATE
-/// start them at <see cref="NullImage"/>, and the one-way group image of a record struct renders it (kb/Work
-/// PB1071). The slot holds the VALUE, the positions hold this image of it, and this codec is the only author.
+/// start them at <see cref="NullImage"/>, and the one-way group image of a record struct renders it. The slot holds the VALUE, the positions hold this image of it, and this codec is the only author.
 /// <para>THE DETERMINATION (CLAUDE.md rule 1's ISO → GnuCOBOL → IBM/Micro Focus precedence; the standard leaves
 /// size and representation to the implementor, §2023:13.18.60.4 GR23/GR24/GR26): GnuCOBOL stores a pointer as the
 /// machine address — an unsigned integer in the byte order of the platform's native binary integers, so a
@@ -34,20 +33,20 @@ namespace WiseOwl.Cobol.Runtime;
 /// category is ever an image of another.</item>
 /// </list>
 /// ⛔ A token a FILE carries outlives its process, and every process counts its bases from the start: without the epoch E a file written
-/// by an earlier job would decode to THIS run unit's k-th reference (kb/Work PB4838 review R1-1). The epoch makes two processes' bases
+/// by an earlier job would decode to THIS run unit's k-th reference. The epoch makes two processes' bases
 /// disjoint but for a chance of about n/2^30 per token (n the bases the reading process imaged), so a token of another process is a
 /// <see cref="ForeignAddress"/> in practice, never a live reference. A pointer's image is therefore stable for the run unit and not
 /// across runs, as a machine address is not under address-space randomization.
-/// The token is stable for the run unit and never reused, and it DECODES BACK (owner decision 2026-11-06, kb/Work PB4838:
+/// The token is stable for the run unit and never reused, and it DECODES BACK:
 /// a FILE carries the 8-position token of a pointer leaf and READ, RETURN and SORT GIVING restore the same reference within
-/// the run unit). The inverse is <see cref="DataPointerOf"/> / <see cref="ProgramPointerOf"/> / <see cref="FunctionPointerOf"/>, answered from the run unit's
+/// the run unit. The inverse is <see cref="DataPointerOf"/> / <see cref="ProgramPointerOf"/> / <see cref="FunctionPointerOf"/>, answered from the run unit's
 /// <see cref="SlotImageTable"/>, which records every base this run unit imaged. A token that table does not hold — one a file
 /// brought in from another run unit, or from a program that wrote it with other bases — is NOT read as NULL: it is a
 /// <see cref="ForeignAddress"/> (a program- or function-pointer carries the reserved name <see cref="ForeignName"/>) that
 /// keeps its eight positions, so it images back unchanged, and a reference through it raises <c>EC-BOUND-PTR</c>
 /// (§2023:13.18.5.4 GR4, "not a valid address of storage" — <c>CobolPtr.Deref</c>) or finds no program to CALL. The round trip is exact for every
 /// displacement: inside ±2^31 (the domain in which two areas' images never meet) the token is base + displacement, and a pointer displaced
-/// further, which addresses none of its cell's storage, gets a base of its own (<see cref="FarBase"/>, kb/Work PB4925).
+/// further, which addresses none of its cell's storage, gets a base of its own (<see cref="FarBase"/>).
 /// Passing a pointer's BYTES to a non-pointer item stays a one-way copy (§2023:14.8.2.3.2 forbids the BY REFERENCE pairing; §2023:14.8.2.3.3
 /// admits BY CONTENT into a same-length item); the decoders exist for the one consumer that must restore a reference from those
 /// bytes, the file record codec.
@@ -79,9 +78,9 @@ public static class PointerImage
     /// <summary>The bases one storage cell has been given, one per LIFE of the cell (<see cref="StorageCell.Generation"/>): a
     /// pointer taken before the cell's storage ended and one taken after it image apart, so the pointer a token decodes to
     /// carries the life the image was taken in and a dereference of a freed cell still trips (§2023:13.18.5.4 GR4).
-    /// <para>⛔ BOUNDED (kb/Work PB5928 review R1-2): a static cell re-seeded at every CANCEL lives as many lives as a batch makes CALLs, so the bases of
+    /// <para>⛔ BOUNDED: a static cell re-seeded at every CANCEL lives as many lives as a batch makes CALLs, so the bases of
     /// ENDED lives are dropped the first time the cell is imaged in its current life, and both lookups are hashed. A pointer into an ended life is not a
-    /// valid address of storage (§2023:13.18.5.4 GR4), and the run unit's table drops that life's entry too, so its token no longer decodes to it; a
+    /// valid address of storage (§2023:13.18.5.4 GR4), and the run unit's table drops that life's entry too, so its token does not decode to it; a
     /// dangling pointer imaged again after the drop takes a fresh base, which the next life's drop removes in turn.</para>
     /// Every member runs under <see cref="s_lock"/>.</summary>
     private sealed class CellLives
@@ -126,7 +125,7 @@ public static class PointerImage
     /// <summary>The next base, (E + k) &lt;&lt; 32; the caller holds <see cref="s_lock"/>.</summary>
     private static long NextBase() => ++s_nextBase << BaseShift;
 
-    /// <summary>The life and far bases <paramref name="cell"/> holds (kb/Work PB5928 review R1-2).</summary>
+    /// <summary>The life and far bases <paramref name="cell"/> holds.</summary>
     internal static (int Bases, int Far) BasesHeldFor(StorageCell cell)
     {
         lock (s_lock) return s_cellBases.TryGetValue(cell, out var lives) ? lives.Count : (0, 0);
@@ -176,7 +175,7 @@ public static class PointerImage
         null or { IsNull: true } => NullImage,
         ForeignAddress f => f.Image,
         CellPointer c when InDomain(c.Offset) => Render(unchecked(CellBase(c) + c.Offset)),
-        CellPointer far => Render(FarBase(far)),   // kb/Work PB4925: base + displacement would name another area's window
+        CellPointer far => Render(FarBase(far)),   // base + displacement would name another area's window
         { } other => Render(AreaBase(other)),   // an address with no area geometry: its own identity token
     };
 

@@ -16,8 +16,8 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     Action<DeclaredConstant> bindDeclared)
 {
     /// <summary>One inherited GLOBAL constant: its folded definition and the containment distance of the container that declared
-    /// it (1 = the direct container), the tier <see cref="DropShadowedConstants"/> weighs against a same-spelled name's (kb/Work
-    /// PB1047).</summary>
+    /// it (1 = the direct container), the tier <see cref="DropShadowedConstants"/> weighs against a same-spelled
+    /// name's.</summary>
     private readonly record struct InheritedConstant(ConstantDef Definition, int Depth);
 
     /// <summary>This binder's own source element's constants (<see cref="ConstantTier"/>).</summary>
@@ -25,7 +25,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>The GLOBAL constant-names of every containing program, nearest container first (§2023:13.18.27.4 GR1: "A
     /// constant-name, data-name, file-name, report-name, or screen-name described using a GLOBAL clause is a global name"; GR2: a
-    /// contained program "may reference that name without describing it again"; kb/Work PB1009). A constant occupies no
+    /// contained program "may reference that name without describing it again"). A constant occupies no
     /// storage, so it needs no bridge: the container's folded definition is read here, after the unit's own constants (a
     /// local constant entry of the spelling hides the inherited one, §2023:8.4.6), and it leaves this table when a name
     /// declared NEARER hides it (<see cref="DropShadowedConstants"/>; §2023:8.4.6.2.1 GR3a). Written before the unit's first
@@ -40,13 +40,13 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     private ConstantTier? ReferencingMethodConstants =>
         currentMethod() is { } method ? tiers.Of(method).Constants : null;
 
-    /// <summary>⛔ THE ONE ANSWER TO "WHICH ELEMENT'S CONSTANT DOES <paramref name="name"/> NAME HERE?" (kb/Work PB3164;
+    /// <summary>⛔ THE ONE ANSWER TO "WHICH ELEMENT'S CONSTANT DOES <paramref name="name"/> NAME HERE?" (
     /// §2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
     /// data division of the containing object definition, the use of that word in this method refers to the declaration in
     /// this method"). Inside a method: the method's own table when it declares a constant entry of that name; null when its
     /// data division defines the word as something else (that item is the one the word names), or when its statements reach
     /// another name of the spelling (<c>OoDataBinder.ActiveMethodDeclares</c>: among them a method table's named CAPACITY
-    /// register, which no data description entry names, §2023:13.18.38.3 SR30; kb/Work PB3154 review R1-1, R2-1); else the
+    /// register, which no data description entry names, §2023:13.18.38.3 SR30); else the
     /// containing definition's. Elsewhere, the binder's own table.</summary>
     private ConstantTier? ConstantNamesFor(CobolName name)
     {
@@ -71,7 +71,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     private ConstantDef? BoundConstantOf(ConstantTier names, CobolName name) =>
         names.Bound.TryGetValue(name, out var def) ? def : InheritedConstantOf(names, name);
 
-    /// <summary>⛔ THE ONE CONSTANT RESOLUTION (§2023:13.10.4 GR1/GR3 substitution; kb/Work PB1231), <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s
+    /// <summary>⛔ THE ONE CONSTANT RESOLUTION (§2023:13.10.4 GR1/GR3 substitution), <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s
     /// constant arm: the defined constant named <paramref name="name"/>, or null. A constant entry of this unit that is DECLARED
     /// but not yet bound (it stands later in the source than the reference, or in a section the binder walks later) is bound
     /// HERE, on demand, through <see cref="ConstantEntryBinder.BindDeclaredConstant"/>; so a reference may precede the entry it
@@ -113,7 +113,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     /// <summary>Does the word <paramref name="written"/> name a constant entry, here, that yielded no value? Its own entry was reported
     /// (a cycle, a bad operand), so a reader recovers without a second "not a constant-name" error. It binds the entry on demand, as
     /// a reference would, so it takes the written word like <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
-    /// (kb/Work PB5932's dated file <c>2026-11-19-review-leads-slices-2-and-3</c>): only a single word is a name.</summary>
+    /// (only a single word is a name).</summary>
     internal bool IsFailedConstant(Antlr4.Runtime.ParserRuleContext written) => NameKeys.WordOf(written) is { } key && IsFailedConstant(key);
 
     /// <summary><see cref="IsFailedConstant(Antlr4.Runtime.ParserRuleContext)"/> for a word inside a token (a PICTURE repetition's
@@ -131,7 +131,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>The containment distance of the container whose GLOBAL constant <paramref name="name"/> names here (1 = the
     /// direct container), 0 when the name is not an inherited constant: this element's own declaration hides it (ISO
-    /// §2023:8.4.6.2.1 GR3; kb/Work PB4432: the depth <see cref="NameSet.NearestInNameSet"/> ranks it at).</summary>
+    /// §2023:8.4.6.2.1 GR3: the depth <see cref="NameSet.NearestInNameSet"/> ranks it at).</summary>
     internal int InheritedConstantDepthOf(string name) =>
         NameKeys.Key(name) is var key && !_ownConstants.Declared.ContainsKey(key) && _inheritedConstants.TryGetValue(key, out var inherited)
             ? inherited.Depth : 0;
@@ -153,7 +153,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     /// <summary>Declares a constant entry that writes a name: its entry is made at its level-number (where the data map places it), and
     /// a <paramref name="named"/> one (not FILLER) joins the table of its own source element (<see cref="DeclaredConstant.Method"/>)
     /// under its constant-name. A local declaration SHADOWS a container's GLOBAL constant of the same name from here on
-    /// (§2023:8.4.6; kb/Work PB1009), whether or not its own bind succeeds.</summary>
+    /// (§2023:8.4.6), whether or not its own bind succeeds.</summary>
     internal void Declare(DeclaredConstant constant, bool named)
     {
         entries.Enter(NameClass.Constant, constant.Name, NameKeys.PositionOf(constant.Level.Start), constant);
@@ -165,7 +165,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     }
 
     /// <summary>Declares a word the data division of <paramref name="method"/> defines as something other than a constant-name
-    /// (§2023:11.7.4 GR5; kb/Work PB3164): it hides the containing definition's word of the spelling inside the method.</summary>
+    /// (§2023:11.7.4 GR5): it hides the containing definition's word of the spelling inside the method.</summary>
     internal void DeclareMethodWord(OoMethodDataScope method, string word) => tiers.Of(method).Constants.OtherWords.Add(NameKeys.Key(word));
 
     /// <summary>A bound constant entry's value joins its element's table under its constant-name, unless the element has
@@ -200,8 +200,8 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     }
 
     /// <summary>Drops each inherited constant that a declaration in a source element NEARER than its container hides
-    /// (<paramref name="declaredNearerThan"/>: the name and the container's distance; §2023:8.4.6.2.1 GR3a); kb/Work PB1009,
-    /// PB1047), so it leaves the table before any procedure reference can substitute it. <see cref="InheritStep"/> only.</summary>
+    /// (<paramref name="declaredNearerThan"/>: the name and the container's distance; §2023:8.4.6.2.1 GR3a)), so it
+    /// leaves the table before any procedure reference can substitute it. <see cref="InheritStep"/> only.</summary>
     internal void DropShadowedConstants(Func<string, int, bool> declaredNearerThan)
     {
         foreach (var (name, constant) in _inheritedConstants.ToList())

@@ -40,7 +40,7 @@ internal static class IlVerifier
 
     /// <summary>The two classes of finding that are the C# compiler's own idiom, so the Roslyn image of the same program
     /// carries them too (<c>CilIlVerifyTests.TheCSharpImage_CarriesOnlyTheTaggedClasses</c> proves it). A finding is tagged only
-    /// when it falls on a site <see cref="IlIdioms"/> located by its exact shape (kb/Work PB6846 review R1-1, R1-2):
+    /// when it falls on a site <see cref="IlIdioms"/> located by its exact shape:
     /// <list type="bullet">
     /// <item><see cref="AddressOfInitOnly"/>: <c>ldsflda</c> of a <c>readonly</c> static field outside its static constructor,
     /// how an <c>in</c> argument (a readonly address of a static profile) is passed. ECMA-335 III.4.12 leaves it unverifiable;

@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SET DIAGNOSTIC QUOTES ITS SENDING OPERAND AS THE PROGRAMMER WROTE IT (kb/Work PB4209, the SET sibling of PB3961).
+/// ⛔ A SET DIAGNOSTIC QUOTES ITS SENDING OPERAND AS THE PROGRAMMER WROTE IT.
 /// <para><c>ZeroTokenRewriter</c> gives a bare ZERO in an arithmetic slot the text <c>0</c> on purpose (readers of an
 /// arithmetic operand parse that text), and <c>GetText()</c> concatenates tokens with no separators. A SET
 /// message that built its sender from <c>amount.GetText()</c> therefore printed <c>SET 'N' TO '0'</c> for

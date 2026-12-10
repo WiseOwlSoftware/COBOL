@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// alternatives and unreadable at three. So the grammar writes <c>(a | b | c)*</c> and the ONLY-ONCE half is
 /// read here, once, by every format that has such a group.</para>
 ///
-/// <para><b>Why it is a type and not an <c>if</c> at the verb</b> (kb/Work PB407, CLAUDE.md rule 5). The GOBACK
+/// <para><b>Why it is a type and not an <c>if</c> at the verb</b> (CLAUDE.md rule 5). The GOBACK
 /// tail was written <c>(raisingPhrase | statusPhrase)?</c> — an ordered at-most-ONE stack — so four legal
 /// spellings were refused as syntax errors. Relaxing that one rule to <c>*</c> and writing "if both, error" at
 /// the GOBACK binder would make the NEXT figure with choice indicators need its own second copy. §2023:14.9.18.2 is
@@ -63,8 +63,7 @@ internal static class ChoiceIndicators
     /// <summary>⛔ THE ONE DIAGNOSTIC OF §2023:5.2.6.4's "only once" half (COBOL2104), for a reader that has already
     /// COUNTED the alternative: <see cref="AtMostOnce{T}"/> counts a parsed array and calls this, and
     /// <c>ClosedFormatPass</c> calls it for a <c>ClauseCardinalities</c> row whose figure encloses its clauses in
-    /// choice indicators (<c>ClauseList.ChoiceIndicators</c>: the OBJECT-COMPUTER paragraph, §2023:12.3.6.2; kb/Work
-    /// PB3133, ISO review R1-1) — two ways to count, one rule and one code. A repeated bracket WITHOUT choice
+    /// choice indicators (<c>ClauseList.ChoiceIndicators</c>: the OBJECT-COMPUTER paragraph, §2023:12.3.6.2) — two ways to count, one rule and one code. A repeated bracket WITHOUT choice
     /// indicators (§2023:5.2.6.2, §2023:5.2.7) is <c>UnrepeatedElements</c>' COBOL2423.</summary>
     /// <param name="edition">The one diagnostic sink.</param>
     /// <param name="count">How many times the alternative was written; nothing is reported at 1 or fewer.</param>
@@ -92,8 +91,8 @@ internal static class ChoiceIndicators
     /// as the alternative to a positional <c>IS x-1 [x-2]</c> form: the PROGRAM COLLATING SEQUENCE and CHARACTER
     /// CLASSIFICATION clauses (§2023:12.3.6.2), the file control entry's file-level COLLATING SEQUENCE clause
     /// (§2023:12.4.5.7.2 Format 1), the SORT/MERGE COLLATING SEQUENCE phrase (§2023:14.9.40.2 / §2023:14.9.24.2) and the CODE-SET
-    /// clause (§2023:13.18.13.2). Each used to walk its FOR phrases itself: four reported a repeat under their own
-    /// messages (two of them the bare string COBOL0898) and the file clause let the LAST repeat win in silence.
+    /// clause (§2023:13.18.13.2). Each walking its FOR phrases itself would report a repeat under its own
+    /// message (some a bare string) and let the LAST repeat win in silence.
     /// A repeat is §2023:5.2.6.4's violation, read by <see cref="AtMostOnce{T}"/>; the FIRST phrase of each class is
     /// returned, so binding continues on the first as written.</summary>
     /// <param name="edition">The one diagnostic sink.</param>

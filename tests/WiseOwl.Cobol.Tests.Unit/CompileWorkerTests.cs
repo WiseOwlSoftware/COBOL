@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <c>cobol serve</c>, the warm compile worker (kb/Work PB6808; DESIGN-test-build-ci.md §3.20): each request is answered as a COLD
+/// <c>cobol serve</c>, the warm compile worker (DESIGN-test-build-ci.md §3.20): each request is answered as a COLD
 /// <c>cobol</c> process would answer it (exit status, both streams, the file written), under the request's OWN working directory and
 /// environment, with nothing of one request visible to the next, and a request the worker cannot serve is refused, never run.
 /// The worker is driven as a child process (a request is an input line, an answer an output line), because the working directory and

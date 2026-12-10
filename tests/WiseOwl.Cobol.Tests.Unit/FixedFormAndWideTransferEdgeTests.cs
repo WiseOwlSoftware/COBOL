@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The EDGES of the two review-finding fixes that <see cref="FixedFormRecordTests"/> and
-/// <see cref="WideTransferKernelTests"/> do not reach (the test-gap review of kb/Work PB1562 / PB1143): a layout with
+/// <see cref="WideTransferKernelTests"/> do not reach: a layout with
 /// fixed material before the first and after the last dynamic member and a multi-character unit; the sticky-only tail of
 /// a product (round digit zero, a nonzero digit further down) in every mode and sign; negative quotients and ties; and
 /// the three ways a quotient or a product leaves the carrier. Every expected value is exact decimal arithmetic.

@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// METHOD, handing the whole <c>GobackStatementContext</c> to a second binder that re-decided which phrases
 /// existed — and read only <c>dataReference()</c> and <c>raisingPhrase()</c>. The COBOL-2023 status phrase was
 /// discarded in silence, so ISO §2023:14.9.18.3 SR6/SR7/SR8 and the 2023 introduction gate never ran in a method
-/// (kb/Work PB411: <c>GOBACK WITH ERROR STATUS ""</c> inside a method compiled and ran clean at --std 2023).
+/// (<c>GOBACK WITH ERROR STATUS ""</c> inside a method must not compile clean at --std 2023).
 /// <para>The repair was structural: <c>CallBinder.DecodeGobackPhrases</c> reads the rule ONCE, before the
 /// §2023:14.9.18.4 GR2/GR4 fork, and the method arm now takes the decoded <c>GobackPhrases</c> instead of the parse
 /// node. These three facts are what keep that true when the grammar gains its next phrase.</para>

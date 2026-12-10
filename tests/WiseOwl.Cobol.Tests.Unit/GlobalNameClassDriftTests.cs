@@ -41,7 +41,7 @@ public sealed class GlobalNameClassDriftTests
         ["DataNames._dataNames"] = "DataNames.DeclareDataName(item, name, null)",          // data-names and RENAMES (§2023:8.4.6.2.2)
         ["ConditionNames._conditionNames"] = "ConditionNames.DeclareConditionName(cond, null)",      // condition-names (§2023:8.4.6.2.2)
         ["IndexNames._indexNames"] = "Indexes.Inherit(index, depth)",       // index-names (§2023:8.4.6.2.3)
-        ["CapacityRegisterNames._capacityRegisters"] = "CapacityRegisters.DeclareCapacityRegister(",   // CAPACITY registers (§2023:13.18.38.3 SR30, PB1674)
+        ["CapacityRegisterNames._capacityRegisters"] = "CapacityRegisters.DeclareCapacityRegister(",   // CAPACITY registers (§2023:13.18.38.3 SR30)
     };
 
     /// <summary>Name indexes that are NOT names a GLOBAL data description entry hands to a contained program.</summary>
@@ -67,8 +67,7 @@ public sealed class GlobalNameClassDriftTests
         yield return (typeof(DataBinder), "");
         yield return (typeof(DataBindState), $"{nameof(DataBindState)}.");
         yield return (typeof(SymbolTable), $"{nameof(SymbolTable)}.");   // the one store of names: the constant entries since step 6b slice 3
-        // The class tables the store composes, each its own type since the decomposition's steps 8 to 12 (kb/Work PB6480 to
-        // PB6484).
+        // The class tables the store composes, each its own type (the decomposition's steps 8 to 12).
         foreach (var table in new[] { typeof(ConfigurationNames), typeof(CommunicationNames), typeof(PropertyNames), typeof(DebugRegisterNames),
                      typeof(ProcedureNames), typeof(PrototypeNames), typeof(FileNames), typeof(ReportNames), typeof(ConstantNames),
                      typeof(TypeNames), typeof(IndexNames), typeof(CapacityRegisterNames), typeof(DataNames), typeof(ConditionNames) })
@@ -79,11 +78,11 @@ public sealed class GlobalNameClassDriftTests
     }
 
     /// <summary>The store's registry of one source element's constant entries (listing step 6b slice 3 moved it there from
-    /// <c>ConstantEntryBinder</c>, kb/Work PB5932; a type of its own since step 4 of the decomposition, kb/Work PB6275).</summary>
+    /// <c>ConstantEntryBinder</c>, kb/Work PB5932; a type of its own since step 4 of the decomposition).</summary>
     private static readonly Type ConstantScope = typeof(ConstantTier);
 
     /// <summary>The store's index-name namespace of one scope (listing step 6b, kb/Work PB5932; a type of its own since the
-    /// decomposition's step 11, kb/Work PB6483): a registry type that is itself a name index.</summary>
+    /// decomposition's step 11): a registry type that is itself a name index.</summary>
     private static readonly Type IndexNameTable = typeof(IndexNameTable);
 
     private static IEnumerable<string> NameIndexFields(Type owner)
@@ -92,7 +91,7 @@ public sealed class GlobalNameClassDriftTests
         {
             // A registry type that is itself a name index: the index-names, and an element's constant entries (a
             // constant-name is a user-defined word its element declares, so it hides a same-spelled word of a
-            // containing element; kb/Work PB3164, PB3153 review round 3).
+            // containing element).
             if (f.FieldType == IndexNameTable || f.FieldType == ConstantScope)
             {
                 yield return MemberName(f);
@@ -171,7 +170,7 @@ public sealed class GlobalNameClassDriftTests
         return m.Value;
     }
 
-    /// <summary>⛔ THE SAME LIST DECIDES SHADOWING (kb/Work PB3154 review R2-1, PB5975). An inherited constant-name,
+    /// <summary>⛔ THE SAME LIST DECIDES SHADOWING. An inherited constant-name,
     /// symbolic-character, file-name, report-name or sum counter is hidden by a NEARER declaration of its spelling in ANY name class
     /// (§1985:X.1.3.8: a reference "even when it is a different type of user-defined word, is to the object which that program
     /// describes"), and <c>DeclaredNearerThan</c> asks the one resolver over every class. The shadowing once asked <c>ByName</c>,
@@ -188,7 +187,7 @@ public sealed class GlobalNameClassDriftTests
                 $"NameSet.NearestInNameSet no longer reads the name index '{index}' (expected '{ask}').");
         // The REPORT SECTION sum counters are a name index too, kept off ByName, and they hold a container's GLOBAL
         // report's counters beside this element's own: asked by spelling alone, a FARTHER container's counter hid a
-        // NEARER container's constant (kb/Work PB3154 review R3-1). The resolver places each counter by its report.
+        // NEARER container's constant. The resolver places each counter by its report.
         Assert.True(resolver.Contains("Reports.SumCountersOf(key)", StringComparison.Ordinal)
                     && resolver.Contains("Reports.Depth(counterReport)", StringComparison.Ordinal),
             "NameSet.NearestInNameSet no longer places a sum counter by its report's depth (ReportScope.Depth).");
@@ -215,8 +214,8 @@ public sealed class GlobalNameClassDriftTests
         ["ScreenEntry", "AlphabetName", "TypeName", "TypeDeclarationMember", "TypeDeclarationCondition"];
 
     /// <summary>⛔ ONE RESOLVER, AND EVERY CLASS IN IT. §1985:X.1.3.8.2 GR1-GR3 are one algorithm over one set of
-    /// names; PB5973 implemented them as per-class paths that each asked some other classes' "declared nearer" predicates, so every
-    /// class pair had to be remembered by hand (an own index-name did not hide a container's GLOBAL data item in an OCCURS
+    /// names; per-class paths that each ask some other classes' "declared nearer" predicates make every
+    /// class pair something to remember by hand (an own index-name did not hide a container's GLOBAL data item in an OCCURS
     /// DEPENDING ON operand: the program ran on the container's item). The classes are <c>NameSetClass</c>, each named after the
     /// <see cref="DeclarationKind"/> it answers as; this holds the two lists to each other and the resolver to an arm per class, so a
     /// class added to either is ranked against every other class at once.</summary>
@@ -237,7 +236,7 @@ public sealed class GlobalNameClassDriftTests
         }
     }
 
-    /// <summary>A METHOD's name table the store holds (<c>MethodTier</c>, listing step 6b, kb/Work PB5932, PB6275) → the text
+    /// <summary>A METHOD's name table the store holds (<c>MethodTier</c>, listing step 6b) → the text
     /// <c>MethodTier.Declares</c> asks it by.</summary>
     private static readonly Dictionary<string, string> AskedByMethodNames = new()
     {
@@ -249,17 +248,16 @@ public sealed class GlobalNameClassDriftTests
         ["Constants"] = "Constants.Declared.ContainsKey(",           // its constant entries, the method's constant tier
     };
 
-    /// <summary>The method's words the BINDER keeps (kb/Work PB2402: binder working state, never on the model scope) → the
+    /// <summary>The method's words the BINDER keeps (binder working state, never on the model scope) → the
     /// text <c>MethodTier.Declares</c> asks them by: besides the tables, the words its data division defines before any entry
     /// binds, which its constant tier holds.</summary>
     private static readonly string[] AskedByMethodConstants = ["Constants.OtherWords.Contains("];
 
-    /// <summary>⛔ THE METHOD TIER ASKS EVERY NAME INDEX OF THE METHOD (the kb/Work PB3165 merge-queue bounce). A method
+    /// <summary>⛔ THE METHOD TIER ASKS EVERY NAME INDEX OF THE METHOD. A method
     /// is a source element of its own (§2023:10.5), its names the NEAREST tier a reference in it can reach, so a method's
     /// declaration of a spelling in ANY name class hides the class's constant-name or symbolic-character of it
-    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3a). When PB3165 moved a method's CAPACITY registers out of the binder's index into
-    /// the method's own register index (since listing step 6b <c>SymbolTable.MethodNames</c>), the binder's hand-written method predicate kept asking the
-    /// old index, and <c>conformance-suite/cases/_unassigned/pb3154_half_capacity_register_hides_symbolic.cob</c> displayed the
+    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3a). A method's CAPACITY registers live in the method's own register index (<c>SymbolTable.MethodNames</c>), not the binder's, so a hand-written method predicate asking
+    /// the binder's index would miss them, and <c>conformance-suite/cases/_unassigned/pb3154_half_capacity_register_hides_symbolic.cob</c> would display the
     /// figurative <c>CCC</c> for the method's own register. Every table of a method is the symbol table's
     /// (<c>MethodTier</c>, found by REFLECTION, so a table added there must be asked by <c>MethodTier.Declares</c> too), the
     /// model scope holds none (listing step 6b's closing slice moved its data-names and condition-names), and THE question,
@@ -284,14 +282,13 @@ public sealed class GlobalNameClassDriftTests
             tiers, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ EVERY SYMBOL-TABLE LOOKUP WITH A METHOD TIER ASKS THE METHOD'S WHOLE DECLARATION (kb/Work PB3165 branch
-    /// review R2-1). ISO §2023:11.7.4 GR5 is about the WORD: a method's declaration of a spelling in any name class makes
+    /// <summary>⛔ EVERY SYMBOL-TABLE LOOKUP WITH A METHOD TIER ASKS THE METHOD'S WHOLE DECLARATION. ISO §2023:11.7.4 GR5 is about the WORD: a method's declaration of a spelling in any name class makes
     /// the object's declaration of it, of any class, "inaccessible to this method" (§2023:8.4.6.1 "even when it is a
     /// different type of user-defined word"). <c>CapacityCandidates</c> asked the method's whole declaration,
     /// but <c>IndexCandidates</c>, <c>TryResolve</c> and <c>TryResolveCondition</c> each asked only their own class's
     /// method index and then fell through to the object's: a method CAPACITY register spelled like an object
     /// index-name was refused as an index in COMPUTE, and a method condition-name let <c>MOVE X</c> read the object's
-    /// data-name <c>X</c>. Since kb/Work PB6275 the precedence is ONE lookup, <c>TieredNames&lt;T&gt;.Find</c> (the method's table,
+    /// data-name <c>X</c>. The precedence is ONE lookup, <c>TieredNames&lt;T&gt;.Find</c> (the method's table,
     /// then <c>MethodTiers.Declares</c>, then the element's): it asks the hide, every <see cref="SymbolTable"/> member, in every file
     /// of the table, that opens a method tier (<c>if (scope.Method is { } m)</c>) goes through it, no member of those files asks
     /// <c>MethodTiers.Declares</c> itself, and the six tiered lookups each build one. The
@@ -301,7 +298,7 @@ public sealed class GlobalNameClassDriftTests
     public void EverySymbolTableMethodTier_AsksTheMethodsWholeDeclaration()
     {
         // Every file of the one store (the lookups moved into its partial files class by class, listing step 6b, kb/Work PB5932, and
-        // into its class tables, the decomposition's steps 10 and 11, kb/Work PB6482, PB6483).
+        // into its class tables, the decomposition's steps 10 and 11).
         var tiered = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables"), "*.cs")
             .SelectMany(f => Regex.Matches(File.ReadAllText(f),
                 @"^    (?:public|internal|private) [^\r\n]*?\b(?<name>\w+)(?:<\w+>)?\((?<rest>.*?)(?=^    (?:public|internal|private) |\z)",
@@ -324,14 +321,13 @@ public sealed class GlobalNameClassDriftTests
         Assert.Contains("return tiers.Declares(method, key) ? (NameTier.Hidden, null) : (NameTier.Element, null);", tiered1, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ A REPORT SECTION ENTRY TAKES PART IN §2023:8.4.6.2.1 GR3) IN THE ONE NARROWING, NEVER IN A CALLER (kb/Work
-    /// PB4196). A report entry is a data-name of the source element that declares its report (§2023:8.4.2.2.3 SR1), so "if the
+    /// <summary>⛔ A REPORT SECTION ENTRY TAKES PART IN §2023:8.4.6.2.1 GR3) IN THE ONE NARROWING, NEVER IN A CALLER. A report entry is a data-name of the source element that declares its report (§2023:8.4.2.2.3 SR1), so "if the
     /// name is declared in source element B, the item in source element B is the referenced item" ranks it with the data
     /// items: a contained program's report entry <c>PV</c> hides its container's GLOBAL <c>PV</c>. The lookup took a lone
     /// GLOBAL data item without asking, so <c>MOVE PV TO W</c> and <c>FILE STATUS IS PV</c> used another program's data.
     /// <c>SymbolTable.NearestDeclaringData</c> and <c>NearestDeclaringConditions</c> are the narrowings every data-name and
     /// condition-name set goes through (each asks the one resolver of every OTHER class's nearer declaration,
-    /// <c>NameSet.NearestInNameSet</c>, kb/Work PB4219, PB5975), so no lookup outside <c>SymbolTable</c> may call the bare
+    /// <c>NameSet.NearestInNameSet</c>), so no lookup outside <c>SymbolTable</c> may call the bare
     /// <c>NearestDeclaring</c> (it would skip the entries), and the other-class predicates (<c>NearerNameOfAnotherClassHides</c>
     /// for index-names and capacity registers, <c>DeclaredNearerThan</c> for constants) ask the same resolver. The behavioural
     /// half is the <c>pb4196-*</c> cases of <c>conformance-suite/cases/13.8.6.2.3-Report-Items</c>.</summary>
@@ -380,7 +376,7 @@ public sealed class GlobalNameClassDriftTests
         foreach (var ask in new[] { "IndexCandidates(key, qualifiers, scope)", "ConditionNames.TryResolveCondition(key, scope,", "NameReach.Visible", "referencedIn is null ? NameReach.Qualifier : NameReach.Visible" })
             Assert.True(nameSet.Contains(ask, StringComparison.Ordinal),
                 $"NameSet.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
-        // ... and the REVERSE arm (kb/Work PB4432 review R1-1) names the hider from the same resolver. The CAPACITY register has its
+        // ... and the REVERSE arm names the hider from the same resolver. The CAPACITY register has its
         // own one lookup (CapacityRegisterReferenceDriftTests), so the condition lookup asks CapacityRegisterFor of it.
         AssertBodyAsks(declarations, @"public DeclarationFact\? ConditionNameHiddenByNearerNonDataName\(", "NearestInNameSet(", Nested);
         string conditionBinder = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ConditionBinder.cs"));

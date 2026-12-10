@@ -10,14 +10,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY <c>Place</c> KIND STATES HOW ITS IDENTIFICATION READS AN OCCURS DEPENDING ON OBJECT (kb/Work PB5119 review
-/// R1-1).
+/// ⛔ EVERY <c>Place</c> KIND STATES HOW ITS IDENTIFICATION READS AN OCCURS DEPENDING ON OBJECT.
 /// <para>ISO §2023:14.6.4 makes "length evaluation for an occurs-depending group item" step 6 of item identification, and a
 /// format 3 INSPECT identifies identifier-1 "only once before executing the format 1 statement" (§2023:14.9.22.4 GR19).
-/// The first fix pinned the DEPENDING ON object only when identifier-1 was a plain <c>OdoGroupPlace</c>, so
-/// <c>INSPECT G (2:) TALLYING N FOR ALL "A" REPLACING CHARACTERS BY "Z"</c> (G occurs-depending on N) still wrote the image
-/// back at the length re-read after the counter changed N, and space-filled a position. The defect's SHAPE is a place
-/// kind the pin did not name. <c>OdoDependence.Roles</c> now classifies EVERY kind and <c>OdoDependence.Rebind</c>
+/// Pinning the DEPENDING ON object only when identifier-1 is a plain <c>OdoGroupPlace</c> would leave
+/// <c>INSPECT G (2:) TALLYING N FOR ALL "A" REPLACING CHARACTERS BY "Z"</c> (G occurs-depending on N) writing the image
+/// back at the length re-read after the counter changed N, and space-filling a position. The defect's SHAPE is a place
+/// kind the pin does not name. <c>OdoDependence.Roles</c> classifies EVERY kind and <c>OdoDependence.Rebind</c>
 /// is the one walk; this test asserts the roster against the assembly, so a new kind is a failing test rather than an
 /// operand form the pin silently skips.</para>
 /// </summary>

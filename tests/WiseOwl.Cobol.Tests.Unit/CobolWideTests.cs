@@ -31,7 +31,7 @@ public sealed class CobolWideTests
         CobolWide cd = CobolWide.Mul(W(Pow20), W(Pow20 + 2));
         Assert.Equal(1, Read(CobolWide.Sub(ab, cd)));
         Assert.Equal(-1, Read(CobolWide.Sub(cd, ab)));
-        // The SDIDI the nested product used to take rounds each to 34 digits and the cancellation keeps only the error.
+        // The SDIDI path of the nested product rounds each to 34 digits and the cancellation keeps only the error.
         CobolDec oldAb = ab.ToDec(0);
         CobolDec oldCd = cd.ToDec(0);
         CobolDec oldDiff = CobolDec.Sub(oldAb, oldCd, CobolRounding.NearestAwayFromZero);
@@ -140,7 +140,7 @@ public sealed class CobolWideTests
     public void Prohibited_RaisesOnAnInexactTransfer_WhetherOrNotChecked()
     {
         // §2023:14.7.4.3 GR7 keeps the resultant whether or not checking is enabled: the unchecked
-        // transfer used to land 0.1 as 0.
+        // transfer does not land 0.1 as 0.
         CobolWide tenth = W(1);                                                      // 1 at scale 1 = 0.1
         foreach (bool checkedTransfer in new[] { true, false })
         {
@@ -169,7 +169,7 @@ public sealed class CobolWideTests
         return v < 0 ? CobolWide.Negate(w) : w;
     }
 
-    /// <summary>⛔ THE NESTED QUOTIENT ON THE WIDE FORM IS THE TRUNCATED QUOTIENT (kb/Work PB3538 review finding R1-1):
+    /// <summary>⛔ THE NESTED QUOTIENT ON THE WIDE FORM IS THE TRUNCATED QUOTIENT:
     /// <c>trunc(a / 10^aScale ÷ b / 10^bScale)</c> at the result scale, against the BigInteger oracle — dividends and
     /// divisors past 128 bits, both signs, a divisor scaled up (a dividend at a scale above the result's) and a divisor
     /// above 2^255, whose partial remainder carries out of the 256-bit word.</summary>

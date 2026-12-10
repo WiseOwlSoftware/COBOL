@@ -16,8 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>The compiler builds operands from its class table (<c>ObjectReferenceFacts.SetOperand</c>) for every SET, BY CONTENT
 /// argument and RETURNING item it binds; the run time builds them from the <see cref="ActivationDescription"/>s that
 /// cross a universal invocation or a CALL located at run time, which carry the same facts
-/// (<see cref="ActivationDescription.ObjectClasses"/>, <see cref="ActivationDescription.ObjectInterfaces"/>; kb/Work
-/// PB2463).</para></summary>
+/// (<see cref="ActivationDescription.ObjectClasses"/>, <see cref="ActivationDescription.ObjectInterfaces"/>).</para></summary>
 /// <param name="Kind">The §2023:13.18.60.2 alternative written.</param>
 /// <param name="Name">The interface-name or object-class-name written; for ACTIVE-CLASS the containing class, null in
 /// an interface method prototype (which has none); null for a universal description.</param>
@@ -43,7 +42,7 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
 
 /// <summary>
 /// ⛔ THE ONE SENDER-INTO-RECEIVER TABLE FOR OBJECT REFERENCES — ISO §2023:14.9.39.3 SR8 / SR10 / SR12 / SR14 (SET Format 5),
-/// in ONE place for both phases (kb/Work PB2463, the twin of <see cref="MoveValidity"/> for §2023:14.9.25.3). The receiver's
+/// in ONE place for both phases (the twin of <see cref="MoveValidity"/> for §2023:14.9.25.3). The receiver's
 /// description selects the rule; the sender's description answers it.
 /// <list type="bullet">
 ///   <item><b>universal receiver</b> — SR8: "Identifier-3 shall be any item of class object that is permitted as a
@@ -92,7 +91,7 @@ public static class ObjectReferenceSet
     /// <param name="recv">The receiving operand.</param>
     /// <param name="setRules">The SET statement's syntax-rules clause the reason cites, as the edition in force numbers it
     /// (<c>§2023:14.9.39.3</c>, <c>§2014:14.9.35.2</c>, <c>§2002:14.8.35.2</c>; the rules SR8 to SR14 and their items are numbered alike
-    /// in all three, kb/Work PB5659): the compiler passes its edition's, the run time, which has no edition, <see cref="Rules2023"/>.</param>
+    /// in all three): the compiler passes its edition's, the run time, which has no edition, <see cref="Rules2023"/>.</param>
     /// <param name="activeClassSenderAdmitted">False for the interface-conformance reading (see the class summary).</param>
     public static string? Refusal(ObjectReferenceOperand send, ObjectReferenceOperand recv, string setRules,
         bool activeClassSenderAdmitted = true)
@@ -230,7 +229,7 @@ public static class ObjectReferenceSet
     private const string OwnerlessActiveClassSender =
         "an ACTIVE-CLASS sender written in an interface method prototype has no containing class to relate to the receiver's";
 
-    /// <summary>How a FACTORY-axis refusal names one side's phrase (kb/Work PB1498, §2023:9.3.8.2.3 GR5c.3), probe
+    /// <summary>How a FACTORY-axis refusal names one side's phrase (§2023:9.3.8.2.3 GR5c.3), probe
     /// O5B: the three FACTORY arms once spliced "not " before "specified" for the receiver only).</summary>
     private static string FactoryPresence(bool factory) => factory ? "specified" : "not specified";
 }

@@ -10,14 +10,14 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB3102 — <b>EC-OO-RESOURCE is declared by the statement that raises it.</b> ISO §2023:16.2.1.2 GR2: "If resources
+/// <b>EC-OO-RESOURCE is declared by the statement that raises it.</b> ISO §2023:16.2.1.2 GR2: "If resources
 /// needed to create a new object are not available, the returned object reference is set to NULL, and the
 /// EC-OO-RESOURCE exception condition is set to exist and is propagated back to the runtime element that invoked the
 /// New method." The runtime raise site (<c>BASE__FACTORY.__New</c> → <c>ExceptionState.OoResourceError</c>) fires only
 /// while <c>ExceptionState.OoResourceChecking</c> is true, and the one thing that sets that flag is the INVOKE statement's
-/// checking guard — which the binder wrapped only for the EC-OO-NULL / -METHOD / -UNIVERSAL names, so
-/// <c>&gt;&gt;TURN EC-OO-RESOURCE CHECKING ON</c> reached nothing (the PB452 / PB1453 shape; PB1524 landed the raise site and
-/// the unit test that injects the failure, but no statement ever turned the flag on). A golden cannot exhaust memory
+/// checking guard — which the binder wraps for the EC-OO-RESOURCE name as well as the EC-OO-NULL / -METHOD / -UNIVERSAL names, so
+/// <c>&gt;&gt;TURN EC-OO-RESOURCE CHECKING ON</c> reaches the raise site (a guard that omitted the name would leave
+/// the flag off for every statement). A golden cannot exhaust memory
 /// (<see cref="StandardClassBaseNewResourceTests"/> injects the failure at the creation seam), so this reads the emitted
 /// C#: the guard around an INVOKE … "NEW" sets the flag exactly when the name is enabled at the statement.
 /// </summary>

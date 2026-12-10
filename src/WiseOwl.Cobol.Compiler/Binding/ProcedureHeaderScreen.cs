@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ⛔ THE ONE SCREEN OF A PROCEDURE DIVISION HEADER'S FORMAL PARAMETERS AND RETURNING ITEM — the rules
 /// of ISO §2023:14.2.2 SR1 / SR5 / SR6 and the §2023:14.2.1 using-phrase format, asked once for every source element that has
 /// such a header: <c>LinkageBinder.CallBindLinkage</c> (program and function) and <c>OoDataBinder.BindMethodData</c>
-/// (method) each used to carry a private, DIFFERENT subset — the program arm checked REDEFINES / BASED on USING items
-/// only, the method arm neither, and neither recorded which names it had already seen, so
-/// <c>USING A A</c> reached the backend as a duplicate member (CS0102) and a REDEFINES / BASED formal reached it as a
+/// (method) do not each carry a private, DIFFERENT subset. Were the program arm to check REDEFINES / BASED on USING items
+/// only, the method arm neither, and neither to record which names it has seen, then
+/// <c>USING A A</c> would reach the backend as a duplicate member (CS0102) and a REDEFINES / BASED formal would reach it as a
 /// missing one (CS0103). The <c>RaisingPhrase.Partition</c> precedent: the header's phrase rules live in ONE place, and
 /// each binder is a caller.
 /// <list type="bullet">
@@ -35,7 +35,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     private void Refuse(string requirement, string rule, string? rule1985 = null) =>
         edition.Error(DiagnosticCatalog.ProcedureHeaderParameter,
             // The procedure division header's syntax rules are numbered alike at 2002 (§2002:14.1.2), 2014 (§2014:14.2.2) and 2023
-            // (§2023:14.2.2), SR1 to SR13 (kb/Work PB5922; each re-read 2026-11-24).
+            // (§2023:14.2.2), SR1 to SR13.
             $"{where}: {requirement} ({edition.Edition.CiteRule(rule1985 ?? $"§2002:14.1.2 {rule}", $"§2023:14.2.2 {rule}",
                 $"§2002:14.1.2 {rule}", $"§2014:14.2.2 {rule}")})");
 

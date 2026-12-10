@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE REPOSITORY SCHEMA HAS ONE WRITER AND ONE READER, AND A READER THAT LOADS NOTHING CAN DECODE IT
-/// (DESIGN-external-repository §6, §6.2, §7.4, §15.1, §17.2, §17.3; kb/Work PB2100). Three facts a change to the schema could
+/// (DESIGN-external-repository §6, §6.2, §7.4, §15.1, §17.2, §17.3). Three facts a change to the schema could
 /// break silently:
 /// <list type="bullet">
 /// <item>every attribute of <c>WiseOwl.Cobol.Runtime.Repository</c> is applied <c>sealed</c> and not inherited, and every
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>RepositoryAttributes</c> (the compiler's value layer; the C# back end only spells what it decides) and read by its reader (<c>RepositoryReader</c>, or <see cref="RepositoryIndex"/> for the
 /// assembly record) — a property only one half names is a fact one side drops (DESIGN-external-repository §6.2 "the ONE place
 /// an attribute is decided … and the reader (the ONE decoder) are their two halves"); each constructor parameter initializes
-/// the get-only property of its name, by which both halves place it (<see cref="SchemaConstructor"/>, kb/Work PB6295), and the
+/// the get-only property of its name, by which both halves place it (<see cref="SchemaConstructor"/>), and the
 /// index, which reads the assembly record by position, returns each of its constructor arguments through that property;</item>
 /// <item>repository metadata is read only through the two halves of §7.4: no source file but <c>RepositoryIndex.cs</c> and
 /// <c>RepositoryReader.cs</c> names <c>PEReader</c> or <c>MetadataReader</c> (read as Roslyn tokens, so a comment is not a
@@ -192,7 +192,7 @@ public sealed class RepositorySchemaDriftTests
         Assert.Equal(halves, readers.Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>⛔ THE LOCATED BUILD IS THE READ BUILD (kb/Work PB6296; DESIGN-external-repository §7.4, §7.5). The provider opens
+    /// <summary>⛔ THE LOCATED BUILD IS THE READ BUILD (DESIGN-external-repository §7.4, §7.5). The provider opens
     /// a located entry a second time to decode its signatures (the locator keeps no handle), so that read compares the reopened
     /// module version id with the located one and locates the file again on a difference; the hit's origin is the build that was
     /// read (<c>Loaded.Entry</c>), never the entry the search first met.</summary>
@@ -206,8 +206,8 @@ public sealed class RepositorySchemaDriftTests
         Assert.Equal(1, provider.Split("RepositoryIndex.Open(entry.Path)").Length - 1);
     }
 
-    /// <summary>⛔ WHETHER AN ENTRY IS USABLE BY THIS BUILD IS JUDGED IN ONE PLACE (kb/Work PB6297; DESIGN-external-repository §6.6,
-    /// §15.4): <c>RepositoryCompatibility</c>. The schema test used to be written in the locator, the compiler's reader and the
+    /// <summary>⛔ WHETHER AN ENTRY IS USABLE BY THIS BUILD IS JUDGED IN ONE PLACE (DESIGN-external-repository §6.6,
+    /// §15.4): <c>RepositoryCompatibility</c>. The schema test is not written in the locator, the compiler's reader or the
     /// previous-build check, each with its own sentence, and the runtime and call-ABI test beside two of them; no other source
     /// file compares a schema version with <see cref="CobolRepositoryAttribute.CurrentSchemaVersion"/> or asks
     /// <c>RuntimeAbi.Skew</c> of an entry. The one other caller of <c>RuntimeAbi.Skew</c> judges a MODULE that registers itself

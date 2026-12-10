@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1626 — <see cref="DefineParameterValue"/>, the ONE rule for what an operating-environment value is as the
+/// <see cref="DefineParameterValue"/>, the ONE rule for what an operating-environment value is as the
 /// value of a <c>&gt;&gt;DEFINE … PARAMETER</c> compilation variable (DOC-A.1-49), and <see cref="NumericLiteral.IsFixedPointLiteralForm"/>,
 /// the ONE spelling test of a fixed-point numeric literal (ISO §2023:8.3.3.3.2) it asks. The expected forms are GnuCOBOL 3.2's
 /// (<c>cobc/ppparse.y</c>), where §2023:7.3.11.4 GR4 leaves the form to the implementor, narrowed by §2023:8.3.3.3.2 where that clause is

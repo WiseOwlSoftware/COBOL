@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// order .NET exposes) on a Latin/Greek/Cyrillic corpus.
 /// </summary>
 [Collection("process-globals")]   // reads the process-global locale configuration (the site tailoring directory variable a
-                                  // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes; kb/Work PB126)
+                                  // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes)
 public sealed class CollationEngineTests
 {
     private static readonly Collator Root = CollationEngine.Root;
@@ -38,7 +38,7 @@ public sealed class CollationEngineTests
 
     // ---- the root order (CLDR default: tertiary, non-ignorable) --------------------------------------------------
 
-    /// <summary>The owner's requested cases (2026-08-18), each with the design's answer stated: ASCII order; the
+    /// <summary>The owner's requested cases, each with the design's answer stated: ASCII order; the
     /// case question ("Z" vs "a" — letters outrank case, so "a" &lt; "Z"; the native code-unit order would say the
     /// opposite); case at tertiary; accents at secondary ("a" vs "á", "e" vs "é"); multi-character strings; equality,
     /// less-than, greater-than through <see cref="CollationEngine.Compare(string?,string?)"/>.</summary>
@@ -208,7 +208,7 @@ public sealed class CollationEngineTests
         Same(Root.With(strength: CollationStrength.Primary), "A", "\U0001D400");
     }
 
-    /// <summary>kb/Work PB2763: STANDARD-COMPARE's ordering table and level are resolved once, not per call. The same
+    /// <summary>STANDARD-COMPARE's ordering table and level are resolved once, not per call. The same
     /// literal answers the same table instance, each (table, level) the same collator, the root table's level 4 is
     /// <see cref="CollationEngine.Standard"/> itself, and <see cref="LocaleCollationResolver.ClearLocaleCache"/> forgets the
     /// literal's resolution with the locales.</summary>

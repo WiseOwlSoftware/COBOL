@@ -3,7 +3,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB6706: <see cref="StreamPump"/> runs its read loop off the thread pool and reports what the loop threw.
+/// <summary><see cref="StreamPump"/> runs its read loop off the thread pool and reports what the loop threw.
 /// The starvation witness and the drift rule read the tracked tree and live in RepoDrift (<c>StreamPumpDriftTests</c>).</summary>
 public sealed class StreamPumpTests
 {

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ <b>THE ONE MATERIALIZATION OF A SENDING VALUE</b> — kb/Work PB394.
+/// ⛔ <b>THE ONE MATERIALIZATION OF A SENDING VALUE</b>.
 ///
 /// <para><b>The rule, in two verbs.</b> ISO §2023:14.9.25.4 GR1 (MOVE): "If identifier-1 is reference-modified,
 /// subscripted, or is a function-identifier, the reference modifier, subscript, or function-identifier is
@@ -42,10 +42,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///   <item><b>A function-identifier</b> — §2023:15.4: "The evaluation of a function produces a returned value in a
 ///     temporary elementary data item", and §2023:15.4.1: "When native arithmetic is in effect, the characteristics
 ///     and representation of the returned value are defined by the implementor". A NUMERIC result lands in an
-///     item DESCRIBED FOR ITS VALUE AND ITS RECEIVERS (<see cref="IntermediatePic"/>, kb/Work PB3268) — a binary64
+///     item DESCRIBED FOR ITS VALUE AND ITS RECEIVERS (<see cref="IntermediatePic"/>) — a binary64
 ///     for the float family, the widest receiver's fixed-point description otherwise — and never in the fixed
 ///     S9(21)V9(9) of <see cref="FunctionValuePic"/>, the nominal returned-value item whose extremes
-///     IN-ARITHMETIC-RANGE reads: that cut a receiver's fraction digits past 9 off a value `MOVE FUNCTION PI TO Q1`
+///     IN-ARITHMETIC-RANGE reads: that would cut a receiver's fraction digits past 9 off a value `MOVE FUNCTION PI TO Q1`
 ///     keeps. An alphanumeric / national / boolean result has a
 ///     run-time length and lands in a run-time-length item.</item>
 /// </list>
@@ -82,7 +82,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 {
     /// <summary>The §2023:15.4 temporary's description for a NUMERIC function-identifier value (a function-bearing
     /// subscript's temporary is a different item — <c>StatementBinder.SegmentTempPic</c>, the saturated integer
-    /// POSITION, kb/Work PB1890). §2023:15.4.1: "When native arithmetic is in effect, the
+    /// POSITION). §2023:15.4.1: "When native arithmetic is in effect, the
     /// characteristics and representation of the returned value are defined by the implementor."
     /// <para>21 integer digits × 9 fraction digits — 30 total, so the item takes the <c>Int128</c> wide tier
     /// (<c>PicInfo.IsWide</c>, &gt;18 digits) and no function value a program can consume overflows it; the
@@ -93,10 +93,10 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// TEMPORARY <c>FUNCTION LENGTH</c> MEASURES NOR THE INTERMEDIATE THAT CARRIES A VALUE TO ITS RECEIVERS. The temporary
     /// whose size LENGTH answers is the one DISPLAY shows, <c>FunctionValueField</c>, whose description follows the function
     /// and its value, so no one item's extremes exist and the class condition reads this nominal one. The
-    /// intermediate is described for the value and its receivers (<see cref="IntermediatePic"/>, kb/Work PB3268), because a
+    /// intermediate is described for the value and its receivers (<see cref="IntermediatePic"/>), because a
     /// receiver of more than 9 fraction digits is owed the digits a single-receiver MOVE stores.</para>
-    /// <para>⛔ ITS USAGE DISPLAY IS THE IMPLEMENTOR'S REPRESENTATION, NEVER A §2023:15.2 DESCRIPTION (kb/Work PB3691;
-    /// docs/CONFORMANCE.md D-FNUSE). §2023:15.4.1 leaves "the characteristics and representation of the returned value" to
+    /// <para>⛔ ITS USAGE DISPLAY IS THE IMPLEMENTOR'S REPRESENTATION, NEVER A §2023:15.2 DESCRIPTION
+    /// (docs/CONFORMANCE.md D-FNUSE). §2023:15.4.1 leaves "the characteristics and representation of the returned value" to
     /// the implementor and §2023:15.2 4), 5) and 6) state no usage for a numeric, integer or index function's item; the
     /// representation here only gives that nominal item its digit capacity (DOC-A.1-92). The question
     /// "described … as usage display or national" that §2023:8.8.4.2.5, §2023:14.9.43.3 SR1 and §2023:14.9.22.3 SR2 ask is asked of the
@@ -161,23 +161,23 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     ///   <item>any function whose every receiver is a floating-point item of ONE binary format
     ///     (<see cref="SharedFloatFormatPic"/>) — an item of that format, so the store into it is the one conversion each
     ///     receiver's single-receiver MOVE makes; a binary32 set never takes a binary64, which would round an exact value
-    ///     twice (review R2-1);</item>
+    ///     twice;</item>
     ///   <item>any function whose every receiver is a numeric or numeric-edited item and at least one floating-point — a
     ///     floating-point numeric-edited item, a binary32 beside a binary64, a floating-point item beside a fixed-point
     ///     one (<see cref="FloatingPointNumericSet"/>) — the 36-digit decimal floating-point
-    ///     <see cref="WidestFloatEditedPic"/> (kb/Work PB370; PB3268 review R1-1, R1-2): no binary format converts once
+    ///     <see cref="WidestFloatEditedPic"/>: no binary format converts once
     ///     for every such receiver, and no fixed-point window holds a floating-point receiver's range.
-    ///     ⛔ AN INTEGER FUNCTION IS ASKED ALL THREE OF THESE BEFORE ITS SCALE-0 ITEM (kb/Work PB3268, review R1-1):
+    ///     ⛔ AN INTEGER FUNCTION IS ASKED ALL THREE OF THESE BEFORE ITS SCALE-0 ITEM:
     ///     §2023:15.2 GR5 fixes the value's type, never its magnitude, so INTEGER of a COMP-2 holding 1.5E50
     ///     (<c>FloorReal</c>, a binary64) or INTEGER(1.5E40) into COMP-2 receivers is a 41- or 51-digit integer no
-    ///     38-digit fixed item holds, and the integer item stored 9.99906754673275E+37 (or 0) where `MOVE … TO C3`
+    ///     38-digit fixed item holds, and the integer item would store 9.99906754673275E+37 (or 0) where `MOVE … TO C3`
     ///     stores the value whole;</item>
     ///   <item>any other INTEGER function — <see cref="IntegerIntermediatePic"/>, the carrier's whole width at scale 0;</item>
     ///   <item>otherwise a fixed-point item described by the receivers (<see cref="ShapedPic"/>, the 36-digit decimal
     ///     item when every receiver is fixed-point and their digits pass the carrier), or, when no
     ///     receiver is known (an EVALUATE subject, an argument frozen for §2023:8.4.3.2.4 GR2's order),
     ///     <see cref="ValueOperandPicOf"/> — the item an arithmetic expression's own extent describes
-    ///     (<see cref="ExpressionExtent"/>, kb/Work PB3974), else <see cref="ValueOperandPic"/>.</item>
+    ///     (<see cref="ExpressionExtent"/>), else <see cref="ValueOperandPic"/>.</item>
     /// </list></summary>
     private PicInfo IntermediatePic(BoundOperand c, ValueUse use)
     {
@@ -193,24 +193,22 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     }
 
     /// <summary>⛔ THE INTERMEDIATE OF A VALUE NO RECEIVER BOUNDS, DESCRIBED FOR THE VALUE (an EVALUATE subject, a frozen
-    /// function argument; kb/Work PB3974). A computed operand that is an ARITHMETIC EXPRESSION whose value
+    /// function argument). A computed operand that is an ARITHMETIC EXPRESSION whose value
     /// <see cref="ExpressionExtent"/> bounds is held in the fixed-point item that bound describes, so the intermediate
     /// compares and passes on the very number the un-hoisted expression yields (§2023:14.9.13.4 GR3c) assigns the subject "a
     /// numeric value according to the rules for evaluating an arithmetic expression" and GR4 a) 6. compares THAT):
-    /// `EVALUATE BIG * BIG WHEN BIG * BIG` over PIC 9(18) took WHEN OTHER through <see cref="ValueOperandPic"/>, which
+    /// `EVALUATE BIG * BIG WHEN BIG * BIG` over PIC 9(18) would take WHEN OTHER through <see cref="ValueOperandPic"/>, which
     /// keeps 21 of the product's 36 integer digits.
     /// <para>⛔ THE BOUND IS AN UPPER BOUND, NEVER THE VALUE, SO AN EXTENT PAST THE <c>Int128</c> CARRIER'S
-    /// <see cref="PicInfo.ScaledCarrierDigits"/> IS STILL HELD (review R1-1 of the first landing): the expression is
+    /// <see cref="PicInfo.ScaledCarrierDigits"/> IS STILL HELD: the expression is
     /// frozen because a later part of the statement may change an operand (GR3 "evaluated at the beginning"; §2023:8.4.3.2.4
-    /// GR2 for a frozen function argument), and leaving it un-hoisted re-read the changed operand, where the
-    /// S9(21)V9(17) item it replaced held every value that fits. When the bound's integer and fraction digits together
-    /// pass the carrier, the item is a SUPERSET OF THAT ITEM ON BOTH AXES (review R1-1 of the first landing, then its
-    /// round 1): the integer digits keep priority up to the bound (the order <see cref="ShapedPic"/> and
-    /// <c>ReceiverContext.WorkingScale</c> keep) but never below the 17 fraction digits the old item held, and the
+    /// GR2 for a frozen function argument), and leaving it un-hoisted would re-read the changed operand, where the
+    /// S9(21)V9(17) item holds every value that fits. When the bound's integer and fraction digits together
+    /// pass the carrier, the item is a SUPERSET OF THAT ITEM ON BOTH AXES: the integer digits keep priority up to the bound (the order <see cref="ShapedPic"/> and
+    /// <c>ReceiverContext.WorkingScale</c> keep) but never below the 17 fraction digits that item holds, and the
     /// fraction takes what the integer part leaves — so <c>PIC 9V9(19)</c> times <c>PIC 9V9(19)</c> (bound 2 + 38) is
-    /// S9(2)V9(36) and holds 12 whole, where cutting the integer part to keep all 38 fraction digits held 2. A value
-    /// that really has more digits than the carrier holds is cut, as every fixed-point intermediate is (the limit
-    /// kb/Work PB3268 records; the lead is a wide intermediate item).</para>
+    /// S9(2)V9(36) and holds 12 whole, where cutting the integer part to keep all 38 fraction digits would hold 2. A value
+    /// that really has more digits than the carrier holds is cut, as every fixed-point intermediate is.</para>
     /// Any other value (an expression with a quotient, a power or a function in it, a function value itself) keeps
     /// <see cref="ValueOperandPic"/>, the widest scaled item with the returned-value item's 21 integer digits.</summary>
     private static PicInfo ValueOperandPicOf(BoundOperand c)
@@ -223,9 +221,9 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         int scale = extent.Scale;
         if (integer + scale > PicInfo.ScaledCarrierDigits)
         {
-            // Integer digits keep priority (ShapedPic's order), but never at the cost of the fraction digits the
-            // ValueOperandPic hold this replaced kept (its Scale, 17 — read off the item, never a constant naming
-            // another item: FunctionValuePic's 9 cut a 30 + 24 bound to S9(29)V9(9), review R2-1): the item is a
+            // Integer digits keep priority (ShapedPic's order), but never at the cost of the fraction digits
+            // ValueOperandPic keeps (its Scale, 17 — read off the item, never a constant naming
+            // another item: FunctionValuePic's 9 would cut a 30 + 24 bound to S9(29)V9(9)): the item is a
             // superset of ValueOperandPic on BOTH axes.
             integer = Math.Min(integer, PicInfo.ScaledCarrierDigits - Math.Min(scale, ValueOperandPic.Scale));
             scale = Math.Min(scale, PicInfo.ScaledCarrierDigits - integer);
@@ -241,8 +239,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     /// <summary>True when <paramref name="c"/> is a function whose binary64 returned value is an implementor-defined
     /// APPROXIMATION (<see cref="FunctionValueLane.ReturnsApproximation"/>: §2023:15.4.1 last paragraph; the renderer flags it
-    /// <c>NumX.Approximate</c>), so the intermediate that holds it says so (<see cref="DataItem.HoldsApproximation"/>, kb/Work
-    /// PB1606). A value derived from a float ITEM's content (ABS, MAX, FRACTION-PART ... of it, kb/Work PB4622) is not: its
+    /// <c>NumX.Approximate</c>), so the intermediate that holds it says so (<see cref="DataItem.HoldsApproximation"/>).
+    /// A value derived from a float ITEM's content (ABS, MAX, FRACTION-PART ... of it) is not: its
     /// intermediate is read as the item it is, by its exact binary value.</summary>
     private bool ReturnsApproximationValue(BoundOperand c) =>
         c is BoundComputedOperand { Expr: BoundIntrinsicCall call } && FunctionValueLane.ReturnsApproximation(call, call.Arithmetic);
@@ -252,7 +250,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     private const string WidestFloatEditedPicture = "+9.9(35)E+9999";
 
     /// <summary>⛔ THE DECIMAL INTERMEDIATE OF A VALUE THAT IS NOT A BINARY64, FOR RECEIVERS NO FIXED-POINT WINDOW
-    /// SERVES (kb/Work PB370, merged into PB3268's one description): the widest floating-point numeric-edited item,
+    /// SERVES: the widest floating-point numeric-edited item,
     /// <see cref="WidestFloatEditedPicture"/>, analyzed through the one PICTURE analyzer. It holds any decimal value of
     /// at most 36 significant digits wherever its point falls, and a receiver that takes it TRUNCATES it — an edited
     /// receiver to its own significand (§2023:14.6.8.4 GR2), a fixed-point one to its own digit positions (§2023:14.6.8.2 GR4) — and
@@ -270,7 +268,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <summary>⛔ THE EDITION AN IMPLEMENTOR-PROVIDED INTERMEDIATE IS ANALYZED AT: the newest, whatever the program's. Its PICTURE is
     /// the implementor's, not the program's (§2023:14.9.25.4 GR1: "an intermediate result item provided by the implementor"), so the
     /// bounds a PICTURE written in the source answers to — COBOL-2002's 31 significand digits and three exponent digits
-    /// (§2002:13.16.38.2 SR6, §2002:13.16.38.3 GR12; kb/Work PB5712) — do not bind it, and its 36 digits and four exponent digits
+    /// (§2002:13.16.38.2 SR6, §2002:13.16.38.3 GR12) — do not bind it, and its 36 digits and four exponent digits
     /// are held by every edition. The context is fresh, the way <c>FlagConformancePass</c>'s discarding context is: the analysis of
     /// a fixed picture records no diagnostic.</summary>
     private static EditionContext ImplementorItemEdition() => new(EditionInfo.Latest.Year);
@@ -285,12 +283,12 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <see cref="WidestFloatEditedPic"/> serves once <see cref="SharedFloatFormatPic"/> has answered the sets of ONE
     /// binary format. A floating-point receiver keeps its significant digits at ANY magnitude, so no fixed-point split of
     /// the 38-digit carrier is exact for it: <c>MOVE FUNCTION NUMVAL ("1234567890123456.5") TO S C</c> (S PIC S9(3)V99,
-    /// C FLOAT-LONG) cut C to 567890123456.5 through a 12-integer-digit window, and <c>MOVE FUNCTION NUMVAL
-    /// ("0.000000000000000000001234") TO H F</c> (FLOAT-SHORT, FLOAT-LONG) stored 0 in both through the S9(21)V9(17)
-    /// value-operand item (kb/Work PB3268 review R1-1, R1-2). The decimal floating-point item holds every value the exact
+    /// C FLOAT-LONG) would cut C to 567890123456.5 through a 12-integer-digit window, and <c>MOVE FUNCTION NUMVAL
+    /// ("0.000000000000000000001234") TO H F</c> (FLOAT-SHORT, FLOAT-LONG) would store 0 in both through the S9(21)V9(17)
+    /// value-operand item. The decimal floating-point item holds every value the exact
     /// lanes produce (an SDIDI's 34 digits, NUMVAL's 31) whole, so each receiver's store from it is the one conversion its
     /// single-receiver MOVE makes; an exact value of 37 or 38 significant digits, which only the <c>Int128</c> scaled
-    /// lane carries, is cut to 36 — the carrier limit kb/Work PB3268 records.</summary>
+    /// lane carries, is cut to 36 — the carrier limit.</summary>
     private static bool FloatingPointNumericSet(IReadOnlyList<Place>? receivers) =>
         receivers is { Count: > 0 }
         && receivers.All(r => r.DenotedItem is not null
@@ -304,15 +302,15 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     /// <summary>The floating-point intermediate for a value whose EVERY receiver is a floating-point item of ONE binary
     /// format: <see cref="Binary32IntermediatePic"/> when all are binary32, <see cref="Binary64ReturnedValuePic"/> when all
-    /// are binary64; otherwise null. ⛔ THE FORMAT IS THE RECEIVERS' OWN, NEVER "ANY FLOAT" (kb/Work PB3268, review R2-1):
+    /// are binary64; otherwise null. ⛔ THE FORMAT IS THE RECEIVERS' OWN, NEVER "ANY FLOAT":
     /// an exact value held on a binary64 and then narrowed to a binary32 receiver is rounded TWICE — a value a hair off a
     /// binary32 midpoint lands ON it in binary64 and the narrowing ties to even, the double rounding ISO §2023:14.6.8.3 GR2
-    /// ("in a manner consistent with the specifications of ISO/IEC 60559:2020") and kb/Work PB1110 forbid. A binary32
+    /// ("in a manner consistent with the specifications of ISO/IEC 60559:2020") forbids. A binary32
     /// receiver BESIDE a binary64 one has no one float format that converts once for both, so this returns null and
     /// <see cref="IntermediatePic"/> asks <see cref="FloatingPointNumericSet"/> next, BEFORE its INTEGER and
-    /// <see cref="ShapedPic"/> arms: that set takes the 36-digit decimal floating-point <see cref="WidestFloatEditedPic"/>
-    /// (kb/Work PB3268 review R1-2), and each binary receiver rounds the exact decimal value once, as its
-    /// single-receiver MOVE does. No fixed-point item serves it: the S9(21)V9(17) value-operand item stored 1.234E-21
+    /// <see cref="ShapedPic"/> arms: that set takes the 36-digit decimal floating-point <see cref="WidestFloatEditedPic"/>,
+    /// and each binary receiver rounds the exact decimal value once, as its
+    /// single-receiver MOVE does. No fixed-point item serves it: the S9(21)V9(17) value-operand item would store 1.234E-21
     /// as 0.</summary>
     private static PicInfo? SharedFloatFormatPic(IReadOnlyList<Place>? receivers)
     {
@@ -331,7 +329,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// point") for every use but text: the whole <c>Int128</c> carrier at scale 0. The nominal returned-value item's 30 digits
     /// (<see cref="IntegerFunctionValuePic"/>) are IN-ARITHMETIC-RANGE's extremes, not a bound on the value: INTEGER
     /// of a PIC S9(31) item, or SUM over PIC 9(31) elements, is a 31-digit integer that `MOVE … TO R3` stores whole into a
-    /// PIC S9(31) receiver, so the intermediate of `MOVE … TO R1 R2` dropped its leading digit (kb/Work PB3268: §2023:14.9.25.4
+    /// PIC S9(31) receiver, so the intermediate of `MOVE … TO R1 R2` would drop its leading digit (§2023:14.9.25.4
     /// GR1's temp is "an intermediate result item provided by the implementor", and it must hand each receiver the value
     /// the single-receiver MOVE does).</summary>
     private static readonly PicInfo IntegerIntermediatePic =
@@ -344,7 +342,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// item the carrier holds with <see cref="FunctionValuePic"/>'s 21 integer digits, so `EVALUATE FUNCTION
     /// NUMVAL("1.23456789012") WHEN 1 WHEN 1.23456789012` compares the exact value the un-hoisted
     /// `IF FUNCTION NUMVAL("1.23456789012") = 1.23456789012` does. An arithmetic expression whose extent is known is
-    /// NOT held here but in the item its own digits describe (<see cref="ValueOperandPicOf"/>, kb/Work PB3974); this
+    /// NOT held here but in the item its own digits describe (<see cref="ValueOperandPicOf"/>); this
     /// item is for a value whose width no bound states.</summary>
     private static readonly PicInfo ValueOperandPic =
         new(PicCategory.Numeric, Usage.Display, Length: PicInfo.ScaledCarrierDigits, Digits: PicInfo.ScaledCarrierDigits,
@@ -364,9 +362,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <see cref="WidestFloatEditedPic"/> instead.
     /// <para>A floating-point receiver (a floating-point item or numeric-edited item, <see cref="IsFloatingPoint"/>)
     /// reaches here only BESIDE a character, boolean or reference-modified receiver (under --permissive): every set of
-    /// numeric receivers with a floating-point one among them took its own binary format or the 36-digit decimal
-    /// floating-point item first (<see cref="SharedFloatFormatPic"/>, <see cref="FloatingPointNumericSet"/>, kb/Work
-    /// PB3268 review R1-1, R1-2). Beside the text receiver's 21 integer digits it takes the fraction digits the
+    /// numeric receivers with a floating-point one among them takes its own binary format or the 36-digit decimal
+    /// floating-point item first (<see cref="SharedFloatFormatPic"/>, <see cref="FloatingPointNumericSet"/>). Beside the text receiver's 21 integer digits it takes the fraction digits the
     /// carrier has left.</para></summary>
     private PicInfo ShapedPic(IReadOnlyList<Place> receivers)
     {
@@ -391,7 +388,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         bool allFixedPoint = !anyFloat && !anyText;
         if (anyText) { scale = Math.Max(scale, ReturnedFractionDigits); integer = Math.Max(integer, ReturnedIntegerDigits); }
         // Every receiver fixed-point, and their digit positions together past the carrier: no fixed-point window is
-        // exact for all of them, and the 36-digit decimal intermediate is (kb/Work PB370's beyond-the-carrier set;
+        // exact for all of them, and the 36-digit decimal intermediate is (the beyond-the-carrier set;
         // an INTEGER function never reaches here, IntermediatePic gives it the carrier at scale 0).
         if (sized && allFixedPoint && integer + scale > PicInfo.ScaledCarrierDigits) return WidestFloatEditedPic();
         // No receiver had a description to size by (an index or object receiver is not a numeric MOVE receiver, so this
@@ -471,9 +468,9 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // facts and DynMaxSize carries only the second (§2023:8.5.1.10.1), so a fixed-length clone keeps the real
         // default rather than being stamped with a bound no rule gives it.
         temp.IsDynamicLength = model.DynLimit > 0;
-        if (model.FunctionValue) temp.FunctionValueSeparator = ctx.Data.State.Configuration.DecimalSeparator;   // PB2507: the unit's spelling of the literal form
-        temp.FunctionDeviceDigits = model.DeviceDigits;   // PB4124: DATE-OF-INTEGER's fixed digits, kept by a held argument
-        temp.HoldsApproximation = model.Approximation;   // PB1606: every read of it is the returned value's read
+        if (model.FunctionValue) temp.FunctionValueSeparator = ctx.Data.State.Configuration.DecimalSeparator;   // the unit's spelling of the literal form
+        temp.FunctionDeviceDigits = model.DeviceDigits;   // DATE-OF-INTEGER's fixed digits, kept by a held argument
+        temp.HoldsApproximation = model.Approximation;   // every read of it is the returned value's read
         if (temp.IsDynamicLength) temp.DynMaxSize = model.DynLimit;
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
         // The store is a plain BoundMove, NOT a re-entry into MoveBinder.BindMoveOf: the statement's own syntax
@@ -481,7 +478,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // compatibility screen) are about the operands the PROGRAMMER wrote and have already been applied to
         // them; re-running them against the implementor's intermediate would report the same source twice and —
         // for a strongly-typed sender, whose clone is a DIFFERENT strongly-typed item (it carries the type-name,
-        // kb/Work PB888, but is not the sender's declaration) — report a violation that no rule
+        // but is not the sender's declaration) — report a violation that no rule
         // states. The move itself is an identity copy by construction (the temp's description IS the sender's).
         // ⛔ AN INDEX DATA ITEM IS STORED BY SET, NEVER BY MOVE. A USAGE INDEX item is class index, not
         // category numeric (§2023:13.16.3 SR10): §2023:14.9.39.4 GR2b is what stores a value into one, and a MOVE into it is not that
@@ -496,7 +493,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// pre-op it registered (the identity copy, and the occurs-depending control-value copy before it when there is
     /// one), in their own order, to <paramref name="at"/> — the position the frozen operand's evaluation owns, ahead
     /// of the pre-ops a LATER operand of the statement registered (§2023:14.6.4's left-to-right order). A later function
-    /// argument (<c>ArgumentOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1, kb/Work PB370)
+    /// argument (<c>ArgumentOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1)
     /// are the two such later operands. <see langword="null"/>, or a position at the end, leaves the steps where they
     /// were registered; a freeze that answers <see langword="null"/> moves nothing.</summary>
     private Place? Positioned(int? at, Func<Place?> register)
@@ -511,12 +508,12 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     /// <summary>The identity copy of <paramref name="op"/> into its own clone <paramref name="place"/>: a MOVE for
     /// every item MOVE can store, and the SET that names the copy for the classes MOVE does not store.
-    /// <para>⛔ A CLASS-POINTER OR OBJECT-REFERENCE ITEM IS STORED BY SET, NEVER BY MOVE — the PB1661 index rule's
-    /// siblings (kb/Work PB1060's sweep). A pointer, program-pointer, function-pointer or object reference is not a
+    /// <para>⛔ A CLASS-POINTER OR OBJECT-REFERENCE ITEM IS STORED BY SET, NEVER BY MOVE — the index rule's
+    /// sibling. A pointer, program-pointer, function-pointer or object reference is not a
     /// MOVE operand (§2023:14.9.25.3 SR1: "The class of identifier-1 or identifier-2 shall not be index, message-tag,
     /// object, or pointer"); §2023:14.9.39 Format 7 (data-pointer), Format 8
     /// (function-pointer), Format 9 (program-pointer) and Format 5 (object-reference) are what store a value into
-    /// one. A MOVE into the clone stored NOTHING, so
+    /// one. A MOVE into the clone would store NOTHING, so
     /// `SET P TO ADDRESS OF B` / `EVALUATE P WHEN Q … WHEN P …` — a subject read by two arms, hence materialized
     /// (§2023:14.9.13.4 GR3) — compared a null clone and took WHEN OTHER: a wrong answer on conforming source.</para></summary>
     private static BoundStatement IdentityStore(BoundOperand op, DataItem model, Place place) =>
@@ -536,7 +533,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         };
 
     /// <summary>
-    /// ⛔ <b>THE TRUTH-VALUE ARM — the condition→boolean bridge</b> (kb/Work PB842 / PB912). ISO §2023:14.9.13.4 GR3's
+    /// ⛔ <b>THE TRUTH-VALUE ARM — the condition→boolean bridge</b>. ISO §2023:14.9.13.4 GR3's
     /// stem assigns EVERY selection subject its value "at the beginning of the execution of the EVALUATE
     /// statement", and GR3 e) says what a condition subject is assigned: "Any selection subject specified by
     /// condition-1 is assigned a truth value according to the rules for evaluating conditional expressions".
@@ -615,8 +612,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// is a description-clause fact (the temp's description IS identifier-1's, §2023:14.9.25.4 GR1), nothing re-resolves
     /// a name after <c>OdoResolvePass</c>, and the RESOLVED item is the only thing the extent is read from.</para>
     ///
-    /// <para><b>Measured</b> (kb/Work PB394's own repro): a 3-of-5 <c>OCCURS 1 TO 5 DEPENDING ON N</c> group into
-    /// <c>N, Z</c> where <c>N</c> is the first receiver gave <c>Z=[1    ]</c> — the second receiver saw a
+    /// <para><b>Case:</b> a 3-of-5 <c>OCCURS 1 TO 5 DEPENDING ON N</c> group into
+    /// <c>N, Z</c> where <c>N</c> is the first receiver gives <c>Z=[1    ]</c> unfrozen — the second receiver sees a
     /// ONE-occurrence group — and gives <c>Z=[125  ]</c> once the extent is frozen.</para>
     ///
     /// <para>Returns <see langword="false"/> when data-name-1 cannot be resolved to a place of its own (it is
@@ -641,7 +638,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         return true;
     }
 
-    /// <summary>⛔ THE HELD FORM OF A table(ALL) FUNCTION ARGUMENT (ISO §2023:8.4.3.2.4 GR2, §2023:15.3; kb/Work PB4162): copy the elements
+    /// <summary>⛔ THE HELD FORM OF A table(ALL) FUNCTION ARGUMENT (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): copy the elements
     /// <paramref name="all"/> enumerates into a compiler-temporary table of the element's own description, as a PRE-op placed at
     /// <paramref name="at"/> (<see cref="Positioned"/>), and answer the enumeration over that table. §2023:15.3 makes <c>T (ALL)</c> "as if each
     /// table element associated with that subscript position were specified" - a sequence of arguments, each evaluated where it
@@ -713,7 +710,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// character image is DOC-A.1-92's literal form (<see cref="DataItem.FunctionValueSeparator"/>);
     /// <paramref name="Approximation"/> marks the binary64 intermediate of a float-family value
     /// (<see cref="DataItem.HoldsApproximation"/>); <paramref name="DeviceDigits"/> the fixed digits of a <c>FixedDigits</c> function's
-    /// item (<see cref="DataItem.FunctionDeviceDigits"/>, kb/Work PB4124).</summary>
+    /// item (<see cref="DataItem.FunctionDeviceDigits"/>).</summary>
     private readonly record struct TempModel(DataItem Item, int DynLimit, bool FunctionValue = false, bool Approximation = false, int? DeviceDigits = null);
 
     /// <summary>⛔ THE ONE description derivation — every <see cref="BoundOperand"/> leaf is named, so a leaf
@@ -769,9 +766,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // sender's, and §2023:14.9.25.4 GR1 requires the sender's. Measured on this tree with a 3-of-5 occurs-depending
         // group into a JUSTIFIED PIC X(5) receiver: the current-extent answer is "  125" (§2023:13.18.38.4 GR8a)'s
         // extent, right-aligned by §2023:13.18.34) and a maximum-extent intermediate gives "125  ".
-        // <para>So THIS shape is left UN-MATERIALIZED — its sending operand is still re-read per receiver, the
-        // pre-existing state — and is recorded as the residual on row GR-14.9.25.4-1 rather than papered over.
-        // The OCCURS DEPENDING shape, which used to share this arm, no longer does: its control value IS
+        // <para>So THIS shape is left UN-MATERIALIZED — its sending operand is re-read per receiver — and is recorded as the residual on row GR-14.9.25.4-1 rather than papered over.
+        // The OCCURS DEPENDING shape does not share this arm: its control value IS
         // representable, and <see cref="FreezeOdoExtent"/> freezes it.</para>
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
             return null;
@@ -811,11 +807,11 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // value: the temporary is FLAGGED (FunctionValueSeparator) so its text image is that form, and an INTEGER
         // function (§2023:15.2 GR5, "no digits to the right of the decimal point", resolved per call by the ONE
         // IntrinsicResultType reader) is described at scale 0, so the literal form carries no fraction digits — the
-        // form the function itself renders. It used to be the 30-digit image of FunctionValuePic, left-justified:
-        // `MOVE FUNCTION INTEGER(N) TO A B` stored 0000 in both where `MOVE FUNCTION INTEGER(N) TO A` stores 3.
+        // form the function itself renders. The 30-digit image of FunctionValuePic, left-justified, would make
+        // `MOVE FUNCTION INTEGER(N) TO A B` store 0000 in both where `MOVE FUNCTION INTEGER(N) TO A` stores 3.
         // ⛔ AND A BINARY64 INTERMEDIATE OF AN APPROXIMATION IS READ AS ONE: the cell is a float item to
         // the renderer, which reads a float item by its exact value, so `MOVE FUNCTION PI TO W1 W2` (floating-point
-        // edited) showed the binary expansion where `MOVE FUNCTION PI TO W3` shows the shortest round-trip decimal.
+        // edited) would show the binary expansion where `MOVE FUNCTION PI TO W3` shows the shortest round-trip decimal.
         if (cat is PicCategory.Numeric)
         {
             var pic = IntermediatePic(c, use);
@@ -845,8 +841,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// DISPLAY otherwise. ⛔ A boolean function's returned value "is a boolean item of usage bit" (ISO §2023:15.13.4 RV1), and
     /// §2023:15.2 GR2 gives every boolean function "an implicit usage bit" - so the temporary that stands for it has that usage,
     /// or a MOVE of it into a group (§2023:14.9.25.4 GR4's move "without conversion of data from one form of internal
-    /// representation to another") copies its '0'/'1' TEXT, a DISPLAY representation the function never had (kb/Work
-    /// PB3562: `MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G8` stored 00110001, not 11111111).</summary>
+    /// representation to another") copies its '0'/'1' TEXT, a DISPLAY representation the function never had
+    /// (`MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G8` must store 11111111, not 00110001).</summary>
     private static Usage CharacterUsage(PicCategory category) => category switch
     {
         PicCategory.National => Usage.National,
@@ -889,10 +885,9 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     /// <summary>The usage the §2023:8.4.3.3.4 GR6 unique data item inherits ("the same class, category, and usage as
     /// that defined for identifier-1"), through THE ONE §2023:8.5.2.1 usage reader.
-    /// <para>⛔ NOT <c>inner.Pic?.Usage ?? Usage.Display</c>, which is what this was (kb/Work PB411's sibling
-    /// sweep). §2023:8.4.3.3.3 SR5 permits reference modification of "a data item of class alphanumeric, boolean, or
+    /// <para>⛔ NOT <c>inner.Pic?.Usage ?? Usage.Display</c>. §2023:8.4.3.3.3 SR5 permits reference modification of "a data item of class alphanumeric, boolean, or
     /// national", so identifier-1 may be a GROUP-USAGE NATIONAL group — whose <c>Pic</c> is null and whose usage
-    /// is NATIONAL (§2023:13.18.29.4 GR2b) — and the raw <c>Pic</c> read gave its intermediate usage DISPLAY beside
+    /// is NATIONAL (§2023:13.18.29.4 GR2b) — and the raw <c>Pic</c> read would give its intermediate usage DISPLAY beside
     /// the category NATIONAL <see cref="RefModPlace.Category"/> already answers: one item, two usages. The
     /// reader settles it once. DISPLAY remains the fallback for the shapes §2023:8.5.2.1 states no usage for (a
     /// strongly-typed or variable-length group), where GR6 still owes the intermediate one.</para></summary>

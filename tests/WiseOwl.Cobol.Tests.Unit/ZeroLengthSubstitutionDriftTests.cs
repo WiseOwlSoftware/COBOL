@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// dynamic-length elementary item — so one statement can legitimately store two different senders, and the
 /// answer travels on <c>BoundMove.Stores</c>, one <c>MoveStore(Sender, Kind)</c> per target.
 ///
-/// <para><b>What kept it broken for so long is exactly what this measures.</b> Before PB425 the substitution
-/// existed nowhere and it COINCIDED with the required answer at every receiver whose fill is a space, so the
+/// <para><b>What would keep it broken is exactly what this measures.</b> Without a per-target store the substitution
+/// exists nowhere and it COINCIDES with the required answer at every receiver whose fill is a space, so the
 /// corpus never contradicted it. The shape that makes the NEXT case automatic is the per-target store; the way
 /// to lose it again is for a renderer to reach past <c>Stores</c> for <c>m.Source</c>, which is scalar and is
 /// deliberately the WRITTEN operand the syntax screens read. That is a one-word slip in a five-arm switch, and

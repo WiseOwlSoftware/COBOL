@@ -14,7 +14,7 @@ internal enum ConstantBindState { Declared, Evaluating, Postponed, Finished }
 
 /// <summary>One constant entry of this unit or of one of its methods, collected before anything binds
 /// (<see cref="ConstantEntryBinder.DeclareDataEntries"/>). <paramref name="entry"/> is the host entry (the diagnostic anchor); the
-/// level-number, the optional name and the body are the three parts both hosts spell (§2023:13.10.2; kb/Work PB1226).
+/// level-number, the optional name and the body are the three parts both hosts spell (§2023:13.10.2).
 /// <paramref name="method"/> is the source element that declares it, whose table its value joins: the method whose name
 /// scope it is, or null for the binder's own element.</summary>
 internal sealed class DeclaredConstant(

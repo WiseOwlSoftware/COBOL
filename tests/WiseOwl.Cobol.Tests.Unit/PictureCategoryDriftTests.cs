@@ -261,7 +261,7 @@ public sealed class PictureCategoryDriftTests
     }
 
     /// <summary>⛔ ISO §2023:13.18.40.4 GR14 'es' with a floating string AND a fixed occurrence of ONE character-1
-    /// (<c>PIC LL9L</c>; kb/Work PB3220, review round 1). The oracle is GR14's own arithmetic, written out per
+    /// (<c>PIC LL9L</c>). The oracle is GR14's own arithmetic, written out per
     /// occurrence and independent of the renderer the walk above compares against: the floating string is one
     /// literal plus one character per repetition, each fixed occurrence is the literal, every other symbol is one
     /// position. The digit positions are rule 6's: the floating string's occurrences after the first, plus the 9s.</summary>

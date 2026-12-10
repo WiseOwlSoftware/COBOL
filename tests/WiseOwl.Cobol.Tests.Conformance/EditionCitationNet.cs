@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC AT <c>--std 85</c> CITES THE 1985 RULE (kb/Work PB4950, the owner's decision of 2026-11-07: "a
+/// ⛔ A DIAGNOSTIC AT <c>--std 85</c> CITES THE 1985 RULE (kb/Work PB4950: "a
 /// diagnostic cite the rule of the edition the program was compiled under"). Asked of the RENDERED text of every
 /// diagnostic, error or warning, of every refusal the wiseowl manifest runs at 85: a diagnostic that cites a rule of a
 /// later edition (<c>§2002:</c>, <c>§2014:</c>, <c>§2023:</c> or the prose <c>ISO/IEC 1989:2002</c>) and no 1985 rule
@@ -22,8 +22,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <item>its descriptor records that the rule has no 1985 counterpart (<see cref="DiagnosticDescriptor.No1985Rule"/>,
 /// the reason written in the catalog).</item>
 /// </list>
-/// <para>There is no allowance list: the sweep of kb/Work PB4950 emptied the ratchet the net was laid with (298 codes, 1638
-/// lines on 2026-11-17), so a later-edition-only citation under ANY code, in any refusal, fails.</para>
+/// <para>There is no allowance list: so a later-edition-only citation under ANY code, in any refusal, fails.</para>
 /// A 1985 citation is <c>§1985:</c> (the 1985 standard) or <c>§1989:</c> (its 1989 intrinsic-function amendment).
 /// </summary>
 public static class EditionCitationNet
@@ -49,7 +48,7 @@ public static class EditionCitationNet
         .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The 1985 clauses of each code whose every descriptor records the 1985 rule its message cites at 85
-    /// (<see cref="DiagnosticDescriptor.Rule1985"/>, several joined by <c> / </c>; kb/Work PB5993): asked at the clause, so a family
+    /// (<see cref="DiagnosticDescriptor.Rule1985"/>, several joined by <c> / </c>): asked at the clause, so a family
     /// descriptor whose message names another rule of a clause it records is not mis-recorded.</summary>
     public static IReadOnlyDictionary<string, string[]> Rules1985 { get; } = DiagnosticCatalog.All
         .GroupBy(d => d.Code, StringComparer.Ordinal)
@@ -66,8 +65,8 @@ public static class EditionCitationNet
             && Rules1985.TryGetValue(code, out var rules) && !rules.Any(r => d.Contains(r, StringComparison.Ordinal)))];
 
     /// <summary>The lines whose code's every descriptor records that 1985 has no such rule (<see cref="Exempt"/>) and that cite a
-    /// 1985 rule all the same: the catalog says one thing and the message another (kb/Work PB5993, group q's audit: COBOL2159 at
-    /// 85 cited §1985:X.4.5.3 SR2 under a descriptor that said the 1985 text has no rule of it). The fix is the descriptor's
+    /// 1985 rule all the same: the catalog says one thing and the message another (e.g. COBOL2159 at
+    /// 85 citing §1985:X.4.5.3 SR2 under a descriptor that says the 1985 text has no rule of it). The fix is the descriptor's
     /// <see cref="DiagnosticDescriptor.Rule1985"/>, never a message that drops its 1985 rule.</summary>
     public static IReadOnlyList<string> Contradicted(IEnumerable<string> diagnostics) =>
         [.. diagnostics.Where(d => Cobol85Citation.IsMatch(d) && CodeOf(d) is { } code && Exempt.Contains(code))];
@@ -91,7 +90,7 @@ public static class EditionCitationNet
     private static readonly Regex After2014Citation = new(@"§(2023):|ISO/IEC 1989:(2023)\b", RegexOptions.Compiled);
 
     /// <summary>Whether a rendered diagnostic compiled at <paramref name="edition"/> (2002 or 2014) cites a later edition's rule and
-    /// none of its own edition's (kb/Work PB5922, the 2002 and 2014 directions of PB4950's decision): its own citation is
+    /// none of its own edition's (the 2002 and 2014 directions of the PB4950 rule): its own citation is
     /// <c>§2002:</c> or <c>§2014:</c>; an edition gate names the edition it targets ("(targeting COBOL-2002)").</summary>
     public static bool CitesOnlyALaterEditionAt(string diagnostic, string edition) => edition switch
     {
@@ -132,7 +131,7 @@ public static class EditionCitationNet
         [.. diagnostics.Where(d => CitesOnlyALaterEditionAt(d, edition))
             .Where(d => CodeOf(d) is not { } code || !OpenSweep.TryGetValue(edition, out var open) || !open.Contains(code))];
 
-    /// <summary>Assert the rule for one refusal: at <c>--std 85</c> its diagnostics cite the 1985 rule (kb/Work PB4950), at
+    /// <summary>Assert the rule for one refusal: at <c>--std 85</c> its diagnostics cite the 1985 rule, at
     /// <c>--std 2002</c> and <c>--std 2014</c> their own edition's; nothing is asked at 2023.</summary>
     public static void AssertCitesTheEditionInForce(IEnumerable<string> diagnostics, string edition, string subject)
     {

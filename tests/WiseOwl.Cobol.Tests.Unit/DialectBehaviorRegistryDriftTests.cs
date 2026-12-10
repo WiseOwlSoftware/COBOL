@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The drift guard that bolts the BEHAVIOUR register (<see cref="DialectBehaviors"/>, the runtime's table of
 /// named per-edition behaviour changes) to the ledger that owns the obligation
 /// (<c>docs/VERSION_CHANGE_REFERENCE.md</c> Table 1, whose gating action for such a row is
-/// <c>gate-behavior-by-dialect</c>) — kb/Work PB344, PB4453.
+/// <c>gate-behavior-by-dialect</c>).
 ///
 /// <para>⛔ WHY A SECOND ANCHOR KIND EXISTS. A VCR row's <c>&lt;!-- gate:id --&gt;</c> anchor resolves to a
 /// <c>tests/version-matrix/constructs/</c> row, and that register answers "does this edition HAVE this
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// indistinguishable from "nobody has done the work" — while the compiler shipped the 2023 rule to
 /// <c>--std 85/2002/2014</c>. The <c>&lt;!-- behavior:id --&gt;</c> anchor resolves HERE instead.</para>
 ///
-/// <para>⛔ THE TWO HALVES (kb/Work PB4453: no compiler test opens a Markdown file). THIS CLASS holds the registry's own shape
+/// <para>⛔ THE TWO HALVES (no compiler test opens a Markdown file). THIS CLASS holds the registry's own shape
 /// and holds <c>tests/doc-facts/compiler-facts.json</c>'s <c>dialectBehaviors</c> equal to it; the VCR's anchors are held to
 /// that file in both directions by <c>scripts/docchecks/facts.py</c> (<c>behavior_findings</c>): a member with no row, a row
 /// whose anchor names no member, or a landed gate still marked todo fails the DOC AUDITS gate audit.</para>

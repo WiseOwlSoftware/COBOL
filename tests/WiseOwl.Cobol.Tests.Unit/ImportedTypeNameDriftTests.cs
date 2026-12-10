@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A COBOL WORD THAT SPELLS A TYPE THE GENERATED CODE NAMES BY SIMPLE NAME IS NEVER GIVEN THAT SPELLING AS A C# NAME
-/// (<see cref="CsNames.ImportedTypeNames"/>; kb/Work PB3270). The generated file imports <c>System</c> and the runtime's
+/// (<see cref="CsNames.ImportedTypeNames"/>). The generated file imports <c>System</c> and the runtime's
 /// namespaces and writes <c>CobolString.Store(…)</c>, <c>HostLanding.LandText(…)</c> and <c>Int128</c> unqualified, so a
 /// field, member, parameter or host class spelled the same shadows the type and the module draws CS0236 / CS0120 /
 /// CS1061 on legal COBOL. Every <see cref="CsNameScope"/> is therefore seeded with the imported type names, DERIVED
@@ -102,7 +102,7 @@ public sealed class ImportedTypeNameDriftTests
             STOP RUN.
         """;
 
-    /// <summary>The using directives a generated file holds are the module's imports (<see cref="WiseOwl.Cobol.Lowering.Tree.ModuleDecl.Imports"/>, kb/Work PB6939),
+    /// <summary>The using directives a generated file holds are the module's imports (<see cref="WiseOwl.Cobol.Lowering.Tree.ModuleDecl.Imports"/>),
     /// which the C# printer alone spells: no other string the compiler holds writes one, and the namespaces a program that reaches every conditional import
     /// imports are exactly <see cref="CsNames.ImportedNamespaces"/>.</summary>
     [Fact]

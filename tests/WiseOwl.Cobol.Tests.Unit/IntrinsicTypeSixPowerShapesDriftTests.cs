@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </remarks>
 public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
 {
-    /// <summary>The verdict of every <c>BoundExpr</c> node type at a type 6 position, and why (kb/Work PB5891: the classifier builds the
+    /// <summary>The verdict of every <c>BoundExpr</c> node type at a type 6 position, and why (the classifier builds the
     /// expression's value as a polynomial; docs/INTRINSICS_DESIGN.md, the type-6 intake). Integer atom: a term that takes integer values
     /// only. Real atom: a term that must cancel. Operation: a polynomial operation whose intermediate must be exact. Refused: not shown.</summary>
     private static readonly Dictionary<string, string> NodeVerdicts = new()
@@ -58,7 +58,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         Assert.True(stale.Count == 0, "NodeVerdicts names a node type that no longer exists:\n  " + string.Join("\n  ", stale));
     }
 
-    /// <summary>The three outcomes of the screen (kb/Work PB5889): PROVEN (accepted, no run-time check), REFUTED (COBOL1627, naming a
+    /// <summary>The three outcomes of the screen: PROVEN (accepted, no run-time check), REFUTED (COBOL1627, naming a
     /// value of the operands at which the expression is not an integer) and CHECKED (accepted, the value tested at run time).</summary>
     private enum Screen { Proven, Refuted, Checked }
 
@@ -66,8 +66,8 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
 
     /// <summary>(expression over N PIC 9, M PIC S9, K PIC 9V9, U PIC 9, A PIC X, F COMP-2, T PIC 9V9 OCCURS 2, TN PIC 99 OCCURS 2,
     /// I and J PIC 9, PZ PIC 9P; the screen's outcome; why). The data names are fixed by
-    /// <see cref="Shapes_AreRefusedOrAdmittedAsRecorded"/>. A row with "PB5886" is an integer argument the screen before kb/Work
-    /// PB5886 admitted unchecked; since kb/Work PB5889 each such row is refused only with a counterexample, otherwise checked.</summary>
+    /// <see cref="Shapes_AreRefusedOrAdmittedAsRecorded"/>. A row whose reason carries a note id is an integer argument a bare screen would admit unchecked;
+    /// each such row is refused only with a counterexample, otherwise checked.</summary>
     private static readonly (string Expression, Screen Outcome, string Why)[] Shapes =
     [
         // kb/Work PB5889: the forms the ruling names.
@@ -96,7 +96,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         ("2 ** U", Proven, "a literal base to an unsigned integer item"),
         ("N ** 2", Proven, "a non-negative integer literal exponent"),
         ("(K * 10) ** 2", Proven, "a base shown integral by its literal factor"),
-        // Quotients (PB5886: an integer term only as a literal fold with an integral value).
+        // Quotients (an integer term only as a literal fold with an integral value).
         ("N / 2", Refuted, "N = 3 gives 1.5"),
         ("N / 2 * 2", Proven, "PB5886 round 2: a quotient by 2 is the product by 0.5, so N's net factor is 1"),
         ("N / 3 * 3", Checked, "the arithmetic truncates N / 3, and the exact value is N: neither proven nor refuted"),
@@ -108,7 +108,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         ("N - FUNCTION MAX (N)", Proven, "PB5886 round 2: MAX of integer arguments is an integer function (its type table)"),
         ("FUNCTION SUM (N U) / 2 * 2", Proven, "SUM of integer arguments is an integer function, under the net factor 1"),
         ("FUNCTION ABS (M) + 1", Proven, "ABS of an integer argument is an integer function"),
-        // PB5886 round 2, R2-1: a function's type takes its argument's type from the SAME classifier as the screen.
+        // A function's type takes its argument's type from the SAME classifier as the screen.
         ("FUNCTION MAX (N / 2 * 2)", Proven, "N / 2 * 2 is an integer argument, so MAX of it is an integer function"),
         ("FUNCTION MAX (K * 10) - 12", Proven, "K * 10 is an integer argument, so MAX of it is an integer function"),
         ("FUNCTION MAX (FUNCTION MIN (N / 2 * 2), 1)", Proven, "two functions deep: MIN of an integer argument, then MAX of integers"),
@@ -118,7 +118,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         ("1 / 3 * 3", Checked, "a literal quotient the arithmetic does not keep exactly (PB4758); its exact value is 1"),
         ("4 / 2 + N", Proven, "a literal quotient that is the integer 2"),
         ("1.5 + 0.5 + N", Proven, "literal terms that sum to an integer"),
-        // Function terms (PB5886: judged by the function's type).
+        // Function terms (judged by the function's type).
         ("FUNCTION ORD (A) + 1", Proven, "an integer function is an integer term"),
         ("FUNCTION ORD (A) * FUNCTION MOD (N 3)", Proven, "a product of integer functions"),
         ("FUNCTION ORD (A) * 0.5 * 2", Proven, "an integer function under the net factor 1"),
@@ -138,7 +138,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         ("K + 1", Refuted, "K has digits right of the decimal point"),
         ("N * K", Refuted, "a product of two items, K not shown integral"),
         ("N * U * 2", Proven, "a product of integer items"),
-        // kb/Work PB5891: the value is a polynomial, integer-valued exactly when it is an integer on the grid of its degrees.
+        // The value is a polynomial, integer-valued exactly when it is an integer on the grid of its degrees.
         ("N * (N + 1) / 2", Proven, "PB5891: a product of two consecutive integers is even"),
         ("N * (N + 1) * (N + 2) / 6", Proven, "PB5891: a product of three consecutive integers is a multiple of 6, so the quotient is exact"),
         ("N * (N - 1) / 2 + 65", Proven, "PB5891: N (N - 1) / 2 is an integer"),
@@ -198,7 +198,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         var refusedLines = compiled.Errors
             .Select(e => Regex.Match(e, @"\((\d+),\d+\): error COBOL1627"))
             .Where(m => m.Success).Select(m => int.Parse(m.Groups[1].Value)).ToHashSet();
-        // R1-3: an admitted row counts only when its statement compiled without any other diagnostic (a parse error would admit it falsely).
+        // An admitted row counts only when its statement compiled without any other diagnostic (a parse error would admit it falsely).
         var otherErrors = compiled.Errors.Where(e => !e.Contains("error COBOL1627", StringComparison.Ordinal)).ToList();
         Assert.True(otherErrors.Count == 0, "the shape table's source drew a diagnostic other than COBOL1627:\n  " + string.Join("\n  ", otherErrors));
         // A REFUTED row is a COBOL1627 on its line; a CHECKED one is a statement whose emitted C# (mapped back by its #line directive)

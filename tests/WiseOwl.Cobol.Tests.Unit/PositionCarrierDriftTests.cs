@@ -9,13 +9,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO POSITION TRAVELS BETWEEN THE BINDER AND THE CODE GENERATOR AS C# TEXT (kb/Work PB2151, D10's second half;
+/// ⛔ NO POSITION TRAVELS BETWEEN THE BINDER AND THE CODE GENERATOR AS C# TEXT (D10's second half;
 /// docs/rearchitecture/DESIGN-binder-bound-tree.md §3.9). A subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>),
 /// a reference-modifier position (§2023:8.4.3.3.3 SR4) and every offset or ordinal the place model computes from them is
-/// a typed <see cref="Position"/>, built by the binder and rendered by <c>Lowering.Roslyn.PositionRenderer</c> alone. Before
-/// PB2151 the binder rendered each position to a string and spliced it into seven string carriers that codegen
-/// re-read as text — byte offsets computed as string arithmetic, constancy decided by a character scan, and a
-/// position parsed twice through a second grammar entry. These facts keep it from coming back:
+/// a typed <see cref="Position"/>, built by the binder and rendered by <c>Lowering.Roslyn.PositionRenderer</c> alone. The binder does not
+/// render each position to a string and splice it into string carriers that codegen re-reads as text (byte offsets
+/// computed as string arithmetic, constancy decided by a character scan, a position parsed twice through a second
+/// grammar entry). These facts keep it so:
 /// <list type="bullet">
 /// <item>every <c>string</c> property of a place-model record (<see cref="Place"/>, <see cref="AccessSegment"/>,
 /// <see cref="WindowCoding"/>) and of a <see cref="Position"/> node is ADJUDICATED below as a C# member name, never an

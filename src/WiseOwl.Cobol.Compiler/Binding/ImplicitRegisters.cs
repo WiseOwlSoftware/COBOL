@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The registers the standard (or the 1985 debug module) describes IMPLICITLY, so no DATA DIVISION entry declares them
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296 M6): the X3.23-1985 <c>DEBUG-ITEM</c> family
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): the X3.23-1985 <c>DEBUG-ITEM</c> family
 /// and the predefined object reference <c>EXCEPTION-OBJECT</c>. A value slice of <see cref="DataBindState"/>, kept OFF
 /// the symbol table's data-names and <see cref="ForestSlice.Roots"/> like the CAPACITY register: it is not storage this
 /// program declares or emits; the resolver builds a <see cref="DebugRegisterPlace"/> or an <see cref="ExceptionObjectPlace"/>
@@ -28,7 +28,7 @@ public sealed class ImplicitRegisters
 
     /// <summary>The implicit description of the predefined object reference <c>EXCEPTION-OBJECT</c> (ISO §2023:8.4.3.6.3 SR2 —
     /// "EXCEPTION-OBJECT is implicitly described as class object and category object reference, as an external data item, and as
-    /// a universal object reference"; kb/Work PB922), synthesized on first reference and shared thereafter: §2023:8.4.3.6.4 GR2 gives
+    /// a universal object reference"), synthesized on first reference and shared thereafter: §2023:8.4.3.6.4 GR2 gives
     /// the run unit ONE instance of it. It is a DESCRIPTION carrier only, so every class/category screen (§2023:14.9.25.3 SR1's
     /// "shall not be … object", a relation condition's operand class, an argument's class) reads it as the object-reference item
     /// SR2 says it is.</summary>

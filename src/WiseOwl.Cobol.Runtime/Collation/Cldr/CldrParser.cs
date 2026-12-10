@@ -75,8 +75,8 @@ public static class CldrParser
         if (root.ValueKind != JsonValueKind.Object) throw new FormatException($"{source}: the JSON root must be an object");
         // ⛔ A property of the wrong JSON kind, or a string escaping a lone surrogate, is a malformed file, raised as the
         // parser's one contract, a FormatException naming the property: JsonElement.GetString throws
-        // InvalidOperationException for both, which the one locale-data boundary (CldrLocaleLoader.ReadFile, kb/Work
-        // PB2773) does not catch. An explicit null is absent.
+        // InvalidOperationException for both, which the one locale-data boundary (CldrLocaleLoader.ReadFile)
+        // does not catch. An explicit null is absent.
         string? Text(JsonElement v, string name)
         {
             if (v.ValueKind == JsonValueKind.Null) return null;
@@ -287,7 +287,7 @@ public static class CldrParser
     /// <summary>The code point at <c>s[i]</c>: a BMP character or a well-formed surrogate pair. ⛔ A lone surrogate is a
     /// malformed file, raised through <paramref name="error"/> as the parser's one contract, a
     /// <see cref="FormatException"/>: <see cref="char.ConvertToUtf32(string, int)"/> would throw an
-    /// ArgumentException that the one locale-data boundary (<c>CldrLocaleLoader.ReadFile</c>, kb/Work PB2773) does not
+    /// ArgumentException that the one locale-data boundary (<c>CldrLocaleLoader.ReadFile</c>) does not
     /// turn into a <see cref="LocaleCollationException"/>.</summary>
     private static int CodePointAt(string s, int i, Func<string, FormatException> error)
     {
@@ -623,7 +623,7 @@ public static class CldrParser
                 {
                     if (cp < lo) throw Error($"range out of order in a starred relation: {lo:X4}-{cp:X4}");
                     // Each item becomes a one-character relation string, so a range may not span the surrogates,
-                    // which are no character (kb/Work PB6426: ConvertFromUtf32 would throw outside the parser's contract).
+                    // which are no character (ConvertFromUtf32 would throw outside the parser's contract).
                     if (lo <= 0xDFFF && cp >= 0xD800) throw Error($"a starred range spans the surrogates: {lo:X4}-{cp:X4}");
                     for (int x = lo; x <= cp; x++) items.Add(x);
                     pending = null;

@@ -12,13 +12,13 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ A TEST'S HOST FILE PATH AND ITS BEST-EFFORT DELETE LIVE IN <c>FileHarness</c> AND NOWHERE ELSE.
 ///
-/// <para><b>What happened.</b> PB3459 and PB3471 made <c>tests/_shared/FileHarness.cs</c> the one place that registers,
-/// seeds and reads a test's file, and left the two smallest helpers of that job behind: <c>Tmp</c> (a fresh path in the
-/// temp directory) and <c>TryDelete</c> (delete it, ignoring the host's refusal). Seventeen Unit classes kept their own
-/// copies, differing only in the tag prefix and in which of the two refusals (<see cref="IOException"/>,
-/// <see cref="UnauthorizedAccessException"/>) the delete swallowed, and a dozen more test sites built the same
-/// <c>Path.Combine(Path.GetTempPath(), $"...{Guid.NewGuid():N}.dat")</c> inline. A change to either took one edit per
-/// copy and the copies had already drifted (two different catch sets, and a guard on the file name in one).</para>
+/// <para><b>The rule.</b> <c>tests/_shared/FileHarness.cs</c> is the one place that registers,
+/// seeds and reads a test's file, and it owns the two smallest helpers of that job: <c>Tmp</c> (a fresh path in the
+/// temp directory) and <c>TryDelete</c> (delete it, ignoring the host's refusal). A class that keeps its own copy
+/// differs from the others only in the tag prefix and in which of the two refusals (<see cref="IOException"/>,
+/// <see cref="UnauthorizedAccessException"/>) the delete swallows, and a test site that builds the same
+/// <c>Path.Combine(Path.GetTempPath(), $"...{Guid.NewGuid():N}.dat")</c> inline repeats it. A change to either would
+/// take one edit per copy and the copies drift (two different catch sets, and a guard on the file name in one).</para>
 ///
 /// <para><b>The rules, over every C# file of the gated test assemblies (<c>tests/_shared</c> is not scanned: it is the
 /// home).</b>

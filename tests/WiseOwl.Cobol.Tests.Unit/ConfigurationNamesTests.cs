@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The symbol table's configuration-section names tell the source element that declared a name from the ones it came down
-/// through (ISO §2023:8.4.6.1; §2023:8.4.6.2.1 3; kb/Work PB3347; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
+/// through (ISO §2023:8.4.6.1; §2023:8.4.6.2.1 3; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
 /// slice 4"): a switch condition-name declared in the SAME element as a level-88 of the spelling competes with it under
 /// §2023:8.4.2.2.1, one declared in a nearer element hides it, one a tier farther out yields to it. The expected depths are
 /// the containment distances §2023:8.4.6.2.1 GR3 counts: 0 for the element's own declaration, n for the n-th container's.

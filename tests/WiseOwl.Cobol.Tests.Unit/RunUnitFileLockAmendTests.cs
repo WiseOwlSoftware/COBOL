@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A KEPT FILE LOCK IS REPLACED BY A RE-OPEN'S, NEVER GIVEN BACK FIRST. ISO §2023:14.9.7.4 GR4: <i>"For
 /// files specified in active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the
 /// file locks are released."</i>, and §2023:14.9.27.4 GR25: <i>"If the execution of the OPEN statement is unsuccessful, the file is
-/// not affected"</i>. The connector's own re-OPEN establishes a lock the kept one would refuse as another holder's, so the
-/// kept lock used to be released first and taken again when the OPEN was unsuccessful — two instants in which another run
-/// unit's OPEN against the kept column was admitted (§2023:9.1.15, <i>"preventing other run units from opening that file with
+/// not affected"</i>. The connector's own re-OPEN establishes a lock the kept one would refuse as another holder's, so releasing the
+/// kept lock first and taking it again when the OPEN is unsuccessful would leave two instants in which another run
+/// unit's OPEN against the kept column is admitted (§2023:9.1.15, <i>"preventing other run units from opening that file with
 /// incompatible sharing rules"</i>). <see cref="RunUnitFileLock.Amend"/> publishes the new column on the same hold before it
 /// gives the old one back, and <see cref="RunUnitFileLock.Revert"/> publishes the old one before it gives the new one back.
 /// <para>The witness is a host that, at the entry of EVERY establishment it is asked for, sends a racing run unit in with a
@@ -94,7 +94,7 @@ public sealed class RunUnitFileLockAmendTests
             var host = HostNamed(hostName);
             Assert.Equal(RunUnitFileLock.Outcome.Held, RunUnitFileLock.Take(host, file, FileSharing.AllOther, FileOpenMode.Input, out var kept));
             Assert.Equal(RunUnitFileLock.Outcome.Refused, Ask(host, file, Racer.Sharing, Racer.Mode));
-            kept!.Dispose();   // what the re-OPEN used to do first
+            kept!.Dispose();   // giving the kept lock back first
             Assert.Equal(RunUnitFileLock.Outcome.Held, Ask(host, file, Racer.Sharing, Racer.Mode));
         }
         finally { Clean(dir); }

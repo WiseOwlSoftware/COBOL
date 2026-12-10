@@ -51,9 +51,8 @@ public closed record StorageForm
         public override int ImageWidth => Width;
     }
 
-    // TierCWindow DELETED (the Step D arm-1 dissolution): it was quarantined with a zero-assignment parity
-    // obligation — the zero-fan-out trap the design §2.3 names — and its job dissolved into TierBWindow when
-    // every numeric leaf kind's byte form was pinned (NumericByteForm; PB164 waves 1–2 + R40).
+    // There is no TierCWindow: a window kind carrying a zero-assignment parity obligation is the zero-fan-out trap the
+        // design §2.3 names, and every numeric leaf kind's byte form is pinned (NumericByteForm), so TierBWindow serves them.
 
     /// <summary>An out-of-line OCCURS DYNAMIC table (<c>CobolDynTable&lt;T&gt;</c>, D9). <paramref name="Element"/> is
     /// the per-occurrence element's form — image-PROMOTED by the same rule as any leaf, so a numeric element a
@@ -77,7 +76,7 @@ public closed record StorageForm
 
     /// <summary>A .NET object reference. Carries the WHOLE §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
     /// name) rather than a class name, so the storage form and <c>PicInfo.Carrier</c> derive the emitted type
-    /// from ONE place — <c>ObjectRefDescriptor.ClrTypeName</c> (kb/Work PB389; before it, the derivation was
+    /// from ONE place — <c>ObjectRefDescriptor.ClrTypeName</c> (before it, the derivation was
     /// written twice and the FACTORY singleton type could not be spelled at all). Zero character positions.</summary>
     public sealed record ObjectRef(ObjectRefDescriptor Desc) : StorageForm
     {
@@ -98,15 +97,15 @@ public closed record StorageForm
         public override int ImageWidth => 0;
     }
 
-    /// <summary>A function pointer (<c>FunctionPointer</c> — the address of a function, ISO §2023:13.18.60.4 GR26;
-    /// kb/Work PB452/PB817). Zero character positions, exactly like its ProgramPointerRef twin (GR26 leaves the
+    /// <summary>A function pointer (<c>FunctionPointer</c> — the address of a function, ISO §2023:13.18.60.4 GR26).
+    /// Zero character positions, exactly like its ProgramPointerRef twin (GR26 leaves the
     /// representation implementor-defined — this implementation's is the managed identity carrier).</summary>
     public sealed record FunctionPointerRef : StorageForm
     {
         public override int ImageWidth => 0;
     }
 
-    /// <summary>A message tag (<c>MessageTag</c> — ISO §2023:13.18.60.4 GR9; kb/Work PB4740). Zero character positions, like
+    /// <summary>A message tag (<c>MessageTag</c> — ISO §2023:13.18.60.4 GR9). Zero character positions, like
     /// its function-pointer sibling (GR9 leaves the representation implementor-defined, DOC-A.1-212: the managed slot).</summary>
     public sealed record MessageTagRef : StorageForm
     {

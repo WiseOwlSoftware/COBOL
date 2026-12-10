@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S RULES FOR AN EXTERNAL FILE CONNECTOR'S FILE CONTROL ENTRIES, ASKED OF THE COMPILATION GROUP (kb/Work
-/// PB5069). Every edition says that the entries of the run unit that describe one external file connector agree, and that
+/// ⛔ THE RUN UNIT'S RULES FOR AN EXTERNAL FILE CONNECTOR'S FILE CONTROL ENTRIES, ASKED OF THE COMPILATION GROUP. Every edition says that the entries of the run unit that describe one external file connector agree, and that
 /// the data items some of their clauses name are external data items:
 /// <list type="bullet">
 /// <item><b>Agreement</b> (COBOL6847, every edition): §1985:VII.2.3.4 GR1, §1985:VIII.2.3.4 GR1 and §1985:IX.2.3.4 GR1 ("all
@@ -60,8 +59,8 @@ internal static class ExternalFileConnectorRules
     /// <summary>⛔ THE ONE ENUMERATION OF THE GROUP'S EXTERNAL FILE CONNECTORS, each with the file control entries that describe it, in
     /// source order. The describers are the programs' files AND the classes' OBJECT and FACTORY files: an external file
     /// connector "may be referenced from any runtime element that describes that file connector" (§2023:9.1.5 GR1), and §2023:12.4.5.3 GR1 binds "all file control entries in the run unit that reference
-    /// this file connector", whichever source element holds them. <see cref="Check"/> used to read the programs' files alone, so a class
-    /// OBJECT that described a program's external file with another organization compiled clean while two programs were refused.</summary>
+    /// this file connector", whichever source element holds them. <see cref="Check"/> reads the classes' files too: reading the programs' files alone would let a class
+    /// OBJECT that described a program's external file with another organization compile clean while two programs were refused.</summary>
     private static IEnumerable<IGrouping<string, FileModel>> Connectors(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes) =>
         units.SelectMany(u => u.Data.Files.Declared)
             .Concat(classes.SelectMany(c => c.Data.Files.Declared.Concat(c.FactoryData.Files.Declared)))
@@ -80,7 +79,7 @@ internal static class ExternalFileConnectorRules
             // ⛔ AN OPERAND REFUSED WHERE ITS CLAUSE IS WRITTEN IS NOT JUDGED AGAIN HERE: a FILE STATUS, RELATIVE KEY
             // or LINAGE operand that names no item was reported by its resolution, and "shall be an external data item" about it
             // would be a second verdict about the same operand; the agreement rules below compare the describers whose operand
-            // was NOT refused, for the same reason, and only those: the others' agreement is a fault of their own (review R1-1).
+            // was NOT refused, for the same reason, and only those: the others' agreement is a fault of their own.
             foreach (var f in conns)
             {
                 if (is2023 && f.FileStatusOperand is not null && f.FileStatusItem is { } status
@@ -94,7 +93,7 @@ internal static class ExternalFileConnectorRules
                 if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity() is null)
                     NotExternal(edition, externalName, p.At, "PADDING CHARACTER", pad.Name,
                         DiagnosticSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
-                // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c, kb/Work PB5982), an error as the PADDING screen above is. The
+                // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c), an error as the PADDING screen above is. The
                 // 2002 and 2014 texts carry it (§2002:13.3.4.3 GR2c.2, §2014:13.4.4.3 GR2c.2) and neither is screened here: 2002 is frozen
                 // and 2014 waits for the other editions.
                 if ((is2023 || edition.DialectLevel < 2002) && f.Linage is { } lin)
@@ -139,7 +138,7 @@ internal static class ExternalFileConnectorRules
 
             // Every other specification: the entry identity's segments, each entry against EVERY earlier describer, by each
             // segment's own agreement (FileEntrySegment.Agrees). Pairwise, because the RECORD DELIMITER item's agreement is not
-            // transitive (an omitted clause agrees with STANDARD-1 and with BINARY-SEQUENTIAL, which disagree; kb/Work PB5844),
+            // transitive (an omitted clause agrees with STANDARD-1 and with BINARY-SEQUENTIAL, which disagree),
             // so agreeing with the first describer proves nothing about the second; the run time compares pairwise too.
             var seen = new List<IReadOnlyList<FileEntrySegment>>();
             foreach (var f in conns)
@@ -166,7 +165,7 @@ internal static class ExternalFileConnectorRules
     /// associated file connector is an external file connector, all file description entries in the run unit that are associated with that file
     /// connector shall specify the same FORMAT clause." An entry that writes none disagrees with one that writes it; the clauses agree when
     /// they select the same kinds of data item (BIT, CHARACTER and NUMERIC in any order, §2023:5.2.6.4). Reported at the first entry that
-    /// differs from the first describer's, as the entry identity's segments are (COBOL6847; kb/Work PB5578).</summary>
+    /// differs from the first describer's, as the entry identity's segments are (COBOL6847).</summary>
     private static void CheckFormat(EditionContext edition, string externalName, List<FileModel> conns)
     {
         var first = conns[0];
@@ -185,7 +184,7 @@ internal static class ExternalFileConnectorRules
             kinds is null ? "none" : "FORMAT " + string.Join(" ", kinds.Value.ToString().Split(", ").Select(k => k.ToUpperInvariant()));
     }
 
-    /// <summary>The X3.23-1985 agreement rules of the file DESCRIPTION entries (<see cref="FileDescriptionIdentity"/>, kb/Work PB5300), asked in the same pass
+    /// <summary>The X3.23-1985 agreement rules of the file DESCRIPTION entries (<see cref="FileDescriptionIdentity"/>), asked in the same pass
     /// as the file control entries' and reported the same way (COBOL6847), at the clause the entry writes. Each rule compares the clauses the entries WRITE:
     /// an entry is compared with the first entry of the run unit that writes the clause. A rule whose entries must all write the clause once one does
     /// (<see cref="FileDescriptionIdentity.Rule.AbsentCite"/>: LINAGE, REPORT) also reports, at its file description entry, every entry that writes none
@@ -244,7 +243,7 @@ internal static class ExternalFileConnectorRules
         Func<FileModel, Editions.DiagnosticCursor> at, DiagnosticDescriptor code, DiagnosticSeverity severity, string message,
         string cite, string externalName)
     {
-        // The identities are values compared part by part (record equality of ExternalDataItemIdentity, kb/Work PB5888 R1-1).
+        // The identities are values compared part by part (record equality of ExternalDataItemIdentity).
         if (conns.Count == 0) return;   // every describer's operand was refused where it is written: nothing left to agree
         var ids = conns.Select(identity).ToList();
         if (!ids.Any(id => id is null) && ids.Distinct().Count() <= 1) return;

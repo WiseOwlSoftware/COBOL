@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// <summary>
 /// ⛔ THE BOUNDARY OF A RELATIVE OR INDEXED FILE IS THE FORMAT'S 2^32 PAGES AND THE HOST'S MAXIMUM FILE SIZE, AND A
 /// STATEMENT THAT MEETS IT LEAVES THE FILE UNCHANGED (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.3 decision 6,
-/// 2.2.1.9; kb/Work PB3331). §2023:9.1.13.5 GR4: <i>"I-O status = 24. An attempt is made to write outside the
+/// 2.2.1.9). §2023:9.1.13.5 GR4: <i>"I-O status = 24. An attempt is made to write outside the
 /// externally-defined boundaries of a physical relative or indexed file. The implementor specifies the manner in which
 /// these boundaries are defined."</i> The page layer answers <see cref="StoreStatus.Boundary"/> — never an escaping
 /// exception, never '30' — from the changing statement's reservation (the format) and from a write the host refuses
@@ -204,7 +204,7 @@ public sealed class PagedFileBoundaryTests
     /// statements spend the FREE pages until the next one's reservation would grow the file (the boundary, nothing
     /// written), a DELETE then frees pages, and the CLOSE retires them. The CLOSE completes — a retirement is refused
     /// only for a page it WRITES past the format's last, and the pages the statements released and freed are the ones
-    /// its own reservation takes (the bound-sized reservation refused it here before kb/Work PB3396) — and the store
+    /// its own reservation takes (a bound-sized reservation would refuse it here) — and the store
     /// reopens as the statements left it, still at the format's last page. A CLOSE that cannot write its pages is not
     /// reachable through statements (each leaves its retirement the pages it released: measured over this sweep and over
     /// single-record stores at every headroom of 0 to 30, where the CLOSE never answered '30'); the refusal of a

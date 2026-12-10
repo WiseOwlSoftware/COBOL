@@ -103,7 +103,7 @@ public readonly record struct PcRange
     /// and back extends it beyond any span of the text), but GR10 attaches its own consequence to that dynamic range —
     /// the EC-SORT-MERGE-ACTIVE exception condition, raised at run time — and a paragraph reached from
     /// both inside and outside the procedure is not "in" it for the syntax rules. No reachability walk replaces this
-    /// method (kb/Work PB812's determination). A rule that IS about execution (§2023:14.9.28.3 SR8's "under") builds its
+    /// method. A rule that IS about execution (§2023:14.9.28.3 SR8's "under") builds its
     /// closure in <c>ProcedureReach.Closure</c>, seeded from <see cref="SpannedPcs"/>.</para></summary>
     public bool Spans(int pc) => pc >= SpanLow && pc <= SpanHigh;
 

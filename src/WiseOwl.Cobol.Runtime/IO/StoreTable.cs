@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⭐ THE RUN UNIT'S OPEN STORES, ONE PER PHYSICAL FILE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7, "Within a
-/// run unit"; kb/Work PB143, PB3335; ISO §2023:14.9.10.4 GR5 — "the identified record has been logically removed from THE
+/// run unit"; ISO §2023:14.9.10.4 GR5 — "the identified record has been logically removed from THE
 /// PHYSICAL FILE and can no longer be accessed"). Every connector of the run unit over one physical file attaches to the
 /// ONE keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the ledger and
 /// the trees), keyed by resolved host path — the same key the <see cref="PhysicalFileTable"/> arbitrates sharing and locks
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// an attachment through a handle on ANOTHER file at the same path — the first one removed or renamed away and another made there
 /// outside the run unit, which Linux permits under an open handle — gets a store of its own: the path's entry becomes the new
 /// file's, and the old store stays its connectors' alone (they reach it through their own reference, and their
-/// <see cref="Detach"/> no longer touches the path's entry). Attaching to the live store would have read the removed file's
+/// <see cref="Detach"/> leaves the path's entry alone). Attaching to the live store would read the removed file's
 /// records through the new file's connector.</para>
 /// </summary>
 internal sealed class StoreTable
@@ -34,7 +34,7 @@ internal sealed class StoreTable
         public PhysicalFileIdentity? Identity;
     }
 
-    private readonly Dictionary<string, Entry> _byHost = new(HostFile.PhysicalFileComparer);   // kb/Work PB2748
+    private readonly Dictionary<string, Entry> _byHost = new(HostFile.PhysicalFileComparer);
 
     /// <summary>The last <see cref="KeyedStore.OpenOrder"/> stamped: every store that becomes the run unit's for its physical
     /// file takes the next one, so the stamps are the order of the run unit's open stores.</summary>
@@ -47,7 +47,7 @@ internal sealed class StoreTable
 
     /// <summary>Make <paramref name="store"/> the run unit's for <paramref name="host"/>, the physical file of
     /// <paramref name="identity"/>, stamped with its place in the order of the open stores. An entry it displaces was of a file the
-    /// path no longer names (<see cref="NamesAnotherFile"/>).</summary>
+    /// path does not name (<see cref="NamesAnotherFile"/>).</summary>
     private T Enter<T>(string host, PhysicalFileIdentity? identity, T store) where T : KeyedStore
     {
         store.OpenOrder = NextOrder();
@@ -89,7 +89,7 @@ internal sealed class StoreTable
     /// silent emptying of records another connector is reading (the analogous impossible state in
     /// <see cref="Attach{T}"/> is answered the same way).</para>
     /// <para>At COBOL-85, where Table 19 is not asked, the precondition holds by 1985's own rule: an OPEN of a physical file
-    /// another connector of the run unit holds open answers '41' (§1985:VII.1.3.5, kb/Work PB6161) before any body runs.</para></summary>
+    /// another connector of the run unit holds open answers '41' (§1985:VII.1.3.5) before any body runs.</para></summary>
     public T AttachCreated<T>(string host, PhysicalFileIdentity? identity, T created) where T : KeyedStore
     {
         if (_byHost.TryGetValue(host, out var e) && !NamesAnotherFile(e, identity))
@@ -101,7 +101,7 @@ internal sealed class StoreTable
     }
 
     /// <summary>Detach one connector from <paramref name="store"/>, its store for <paramref name="host"/>; the LAST detach drops
-    /// the entry, so a later OPEN opens the file again. A store the path's entry no longer holds (its file was replaced at the
+    /// the entry, so a later OPEN opens the file again. A store the path's entry does not hold (its file was replaced at the
     /// path, <see cref="Attach{T}"/>) is its connectors' alone, and unbalanced detaches are ignored (a failed OPEN never
     /// attached).</summary>
     public void Detach(string host, KeyedStore store)

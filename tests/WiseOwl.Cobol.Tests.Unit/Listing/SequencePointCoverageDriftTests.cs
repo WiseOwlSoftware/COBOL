@@ -108,7 +108,7 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
     /// phrase as the very next word, as the corresponding format of each writes it (MOVE's format 2, ADD's and SUBTRACT's format 3), whose
     /// items "are selected to be moved" (ISO §2023:14.9.25.4 GR11), "added" (ISO §2023:14.9.2.4 GR5) or "subtracted" (ISO
     /// §2023:14.9.44.4 GR5) pair by pair, so a pair of groups with no corresponding items has no code. Never a statement that only names a data item whose name holds CORR (the NIST programs' CORRECT-A), and
-    /// never an IF, EVALUATE or PERFORM whose nested statement is one (kb/Work PB5925 review R1-2).</summary>
+    /// never an IF, EVALUATE or PERFORM whose nested statement is one.</summary>
     internal static bool Corresponding(ParserRuleContext statement, string verb)
     {
         if (verb is not ("MOVE" or "ADD" or "SUBTRACT")) return false;
@@ -159,7 +159,7 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
         return points;
     }
 
-    /// <summary>The CORRESPONDING exemption is the statement's own phrase (kb/Work PB5925 review R1-2): a MOVE to an item named CORRECT-X
+    /// <summary>The CORRESPONDING exemption is the statement's own phrase: a MOVE to an item named CORRECT-X
     /// and an IF that holds a MOVE CORRESPONDING are asked about; the MOVE CORR in the IF, and an ADD CORRESPONDING, are exempt.</summary>
     [Fact]
     public void TheCorrespondingExemption_IsTheStatementsOwnPhrase()

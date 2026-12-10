@@ -18,18 +18,18 @@ using Core = CobolParserCore;
 //  organizations here; OPEN/CLOSE flow through the existing nodes (the CobolFile facade dispatches by connector).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
-/// <summary>P7 Step 10h: a real collaborator over <see cref="BinderContext"/> — the SeqIo↔KeyedIo cycle
+/// <summary>A real collaborator over <see cref="BinderContext"/> — the SeqIo↔KeyedIo cycle
 /// mirrors the emitter side (SequentialIoBinder holds THIS binder for the org reroutes; the WRITE/REWRITE
-/// FROM/INTO phrases bind through <c>host.Move</c>, the ONE home of every MOVE - kb/Work PB348). The nine bound
-/// types stayed in <c>Binding/Bound/BoundKeyedIo.cs</c>. This binder is edition-AGNOSTIC and holds ZERO
+/// FROM/INTO phrases bind through <c>host.Move</c>, the ONE home of every MOVE). The nine bound
+/// types live in <c>Binding/Bound/BoundKeyedIo.cs</c>. This binder is edition-AGNOSTIC and holds ZERO
 /// <c>Check</c> calls: every I/O phrase gate fires on RECOGNITION in the VersionConformancePass PARSE arm, so a
 /// statement this binder refuses — an undeclared file, an unresolvable key operand, an SD — still names the
-/// edition of the phrase it wrote (kb/Work PB353; the Kind/Mode/Length/AdvancingOnLock members no longer carry a
+/// edition of the phrase it wrote (the Kind/Mode/Length/AdvancingOnLock members carry no
 /// gate at all).
-/// <para>⛔ IT SCREENS STATEMENTS, NOT ENTRIES. A <c>KeyedValidateFile</c> here used to check the FILE CONTROL
+/// <para>⛔ IT SCREENS STATEMENTS, NOT ENTRIES. A <c>KeyedValidateFile</c> here would check the FILE CONTROL
 /// ENTRY's own syntax rules on the first keyed verb that named the file, behind a <c>_keyedCheckedFiles</c> memo
-/// that existed only to make that once-per-file — so an entry whose keys break those rules compiled clean when
-/// no keyed verb named it. Those rules moved WHOLE to <see cref="FileControlKeyRules"/>, which
+/// that exists only to make that once-per-file — so an entry whose keys break those rules would compile clean when
+/// no keyed verb names it. Those rules are <see cref="FileControlKeyRules"/>'s, which
 /// <c>FileControlBinder.ResolveFiles</c> runs over every declared file. Nothing about a key clause belongs here; a rule
 /// belongs here only if the standard states it about a STATEMENT.</para></summary>
 internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, FileLockBinder fileLock)
@@ -42,16 +42,16 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// is always Format 2 and forbids NEXT/PREVIOUS/AT END (SR6). The KEY phrase is printed in Format 2 only, so it
     /// is refused beside a sequential-read phrase and on a SEQUENTIAL file, where SR8's implied NEXT makes the READ
     /// sequential (GR19) — the same reading the <c>kind</c> switch below binds
-    /// (<c>StatementValidation.CheckReadKeyFormat</c>, kb/Work PB3569). The INVALID KEY / NOT INVALID KEY bracket is
-    /// Format 2 only too, so it is screened on a READ that binds sequential (PB3569's sibling arm).</summary>
+    /// (<c>StatementValidation.CheckReadKeyFormat</c>). The INVALID KEY / NOT INVALID KEY bracket is
+    /// Format 2 only too, so it is screened on a READ that binds sequential (the sibling arm).</summary>
     public BoundStatement BindRead(Core.ReadStatementContext r, FileModel file)
     {
         // Bracket 1 of §2023:14.9.30.2 — [ADVANCING ON LOCK | IGNORING LOCK | retry-phrase].
         var contention = r.readLockContentionPhrase();
-        // READ ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.30.4 GR4b; kb/Work PB348) - the
+        // READ ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.30.4 GR4b) - the
         // SAME call the sequential arm makes, so the two organizations cannot disagree about which rules the
         // phrase carries (feedback_two_arm_dispatch).
-        // identifier-1 is identified after the record has been read (§2023:14.9.30.4 GR4b; kb/Work PB5386): ResolveReceivingAtStore.
+        // identifier-1 is identified after the record has been read (§2023:14.9.30.4 GR4b): ResolveReceivingAtStore.
         BoundMove? into = r.readInto()?.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } recv
             && ctx.Refs.Places.RecordArea(file) is { } readArea
             ? host.Move.BindIntoPhrase(file, readArea, recv, IntoPhraseRules.Read)
@@ -99,7 +99,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // sequential-organization arm (SequentialIoBinder.BindRead): an error under strict, a warning under
         // --permissive with the bind UNCHANGED (the CCVS-85 corpus misplaces the phrase), the INVALID arm dead in
         // the status-first branches. A KEY phrase beside a sequential read is CheckReadKeyFormat's refusal below,
-        // which names the KEY phrase, so it is not screened a second time here (kb/Work PB3569 review lead R1-2).
+        // which names the KEY phrase, so it is not screened a second time here.
         if (kind != ReadKind.Random && r.readKey() is null
             && ConditionalPhrases.FirstOf(r.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey) is { } misplaced)
             ctx.Validation.ScreenForbiddenPhrase(true, ConditionalPhrases.KindOf(misplaced).Words, "READ",
@@ -147,18 +147,18 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                 }
                 else if (host.Expr.ResolveSending(keyRef).PlaceOrReported(ctx.Edition) is not { } keyPlace)
                     return BoundRejected.Reported(ctx.Edition);   // the resolver's diagnostic, never SR11's
-                // ⛔ SR11 IS AN IDENTITY OVER DATA ITEMS, SO IT ASKS DenotedItem — START's SR5/SR6 twin (kb/Work
-                // PB602), fixed there and not here until kb/Work PB481's key sweep. A reference-modified operand
+                // ⛔ SR11 IS AN IDENTITY OVER DATA ITEMS, SO IT ASKS DenotedItem — START's SR5/SR6 twin. A
+                // reference-modified operand
                 // denotes §2023:8.4.3.3.4 GR5's "unique data item that is a subset of the data item referenced by
-                // identifier-1", which no RECORD KEY clause names; asked of Item it inherited the key's answer and
-                // `READ IXF KEY IS IX-KEY(1:3)` compiled clean and read on the whole key.
+                // identifier-1", which no RECORD KEY clause names; asked of Item it would inherit the key's answer and
+                // `READ IXF KEY IS IX-KEY(1:3)` would compile clean and read on the whole key.
                 else if (keyPlace.DenotedItem is not { } keyItem
                     || keyPlace.ConstantOccurrence() is not { } keyOccurrence
                     || Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence) is not { } ki)
                 {
                     // A key clause of the file was refused where it is written, so the set SR11 names is not the program's: an
                     // operand that could be the very key refused is not asked SR11, and one that cannot (outside
-                    // the file's records, review R1-1) is. The bind continues with the default key of reference, as SR10's refusal
+                    // the file's records) is. The bind continues with the default key of reference, as SR10's refusal
                     // above; the clause's error fails the compile.
                     if (file.CouldBeRefusedRecordKey(keyPlace.DenotedItem)) keyIndex = -1;
                     else return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY IS {WrittenSource.Of(keyRef)} on '{file.CobolName}': the "
@@ -203,7 +203,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                 + $"{file.Organization.ToString().ToLowerInvariant()} file '{file.CobolName}': "
                 // COBOL-85 has one WRITE format per I-O module, and the relative (§1985:VIII.4.9.2) and indexed (§1985:IX.4.9.2)
                 // ones print "WRITE record-name-1 [FROM identifier-1]" and the INVALID KEY phrases, no print-control phrase; 2002
-                // on, SR3 sends such a file to Format 2 (kb/Work PB4950 review R3-2).
+                // on, SR3 sends such a file to Format 2.
                 + ctx.Edition.Edition.Cite(
                     $"the {file.Organization.ToString().ToLowerInvariant()} I-O module's WRITE statement is \"WRITE record-name-1 [FROM "
                     + "identifier-1]\" with the INVALID KEY phrases, and no print-control phrase ("
@@ -223,9 +223,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         BoundRecordLock lock_, RetrySpec? retry, Func<BoundMove?> bindFrom)
     {
         // §2023:14.9.35.3 SR2, arm (b) — "… or a file with relative organization and sequential access mode". Arm (a),
-        // sequential ORGANIZATION, never reaches here and is screened at SequentialIoBinder.BindRewrite, which
-        // dropped the phrase entirely; the rule has two arms and only this one was even commented (kb/Work
-        // PB144). Gated through the ONE severity seam: error under strict, warning + unchanged bind under
+        // sequential ORGANIZATION, never reaches here and is screened at SequentialIoBinder.BindRewrite; the rule has two
+        // arms and this one is the one handled here. Gated through the ONE severity seam: error under strict, warning + unchanged bind under
         // --permissive, where the phrase stays dead in the status-first branches.
         KeyedInvalidKey? invalid = null;
         if (ConditionalPhrases.FirstOf(rw.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey) is { } ik)
@@ -251,7 +250,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     public BoundStatement BindDelete(Core.DeleteStatementContext del)
     {
         string name = del.fileName().GetText();
-        // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639).
+        // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
         if (!ctx.Validation.ResolveFile(del.fileName(), "DELETE", out var file)) return BoundRejected.Reported(ctx.Edition);
         // §2023:13.4.6.3 SR3: an SD file (its SELECT may even carry ORGANIZATION RELATIVE/INDEXED) previously bound
         // and ran against an unregistered connector — the fail-open status read '00'.
@@ -305,7 +304,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         foreach (var fn in df.fileName())
         {
             string name = fn.GetText();
-            // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639). GR12's as-if
+            // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639). GR12's as-if
             // duplication means each name is its own statement, so a bad one drops its own element and the
             // others still bind.
             if (!ctx.Validation.ResolveFile(fn, "DELETE FILE", out var file)) continue;
@@ -335,12 +334,12 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     public BoundStatement BindStart(Core.StartStatementContext st)
     {
         string name = st.fileName().GetText();
-        // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639).
+        // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
         if (!ctx.Validation.ResolveFile(st.fileName(), "START", out var file)) return BoundRejected.Reported(ctx.Edition);
         // §2023:9.1.19 / §2023:13.4.6.3 SR3: "The only statements that may reference a sort file are the RELEASE, RETURN,
-        // and SORT statements." START was the ONE keyed verb that skipped this screen (BindDelete,
-        // BindDeleteFile, BindClose and SequentialIoBinder.UnsupportedOrg all call it — the PB140 consolidation),
-        // so an SD whose SELECT carried ORGANIZATION INDEXED accepted a START and ran against an unregistered
+        // and SORT statements." START takes this screen too, as BindDelete,
+        // BindDeleteFile, BindClose and SequentialIoBinder.UnsupportedOrg do:
+        // without it an SD whose SELECT carries ORGANIZATION INDEXED would accept a START and run against an unregistered
         // connector.
         if (ctx.Validation.ScreenSortMergeFile(file, "START") is not null)
             return BoundRejected.Reported(ctx.Edition);   // the screen REPORTED; a loud runtime stage on top would re-answer it
@@ -364,18 +363,18 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // ── The organization-INDEPENDENT syntax rules, ALL of them, before any arm bails ────────────────────
         // ⛔ EVERY RULE A STATEMENT VIOLATES GETS REPORTED. SR3, SR4 and SR8 constrain the KEY
         // phrase whatever the organization is, so they are screened here, above SR2's sequential rejection and
-        // above the operand-resolution bail — each of which used to swallow the rules below it. Measured before
-        // the reorder: `START SQF KEY IS = SQ-REC WITH LENGTH 2` on a sequential file violates SR8 AND SR2 and
-        // reported NEITHER.
+        // above the operand-resolution bail — each of which would swallow the rules below it:
+        // `START SQF KEY IS = SQ-REC WITH LENGTH 2` on a sequential file violates SR8 AND SR2 and
+        // would report NEITHER.
         var kp = st.startKeyPhrase();
         RelationalOperator op = kp?.comparisonOperator() is { } oc ? RelationalOperators.Of(oc) : RelationalOperator.Equal;   // GR8/GR15 — EQUAL
         // §2023:14.9.41.3 SR3 has TWO halves: relational-operator "is a relational operator specified in the
         // general-relation format of 8.8.4.2, Simple relation conditions, with the exception of the relational
         // operators 'IS NOT EQUAL TO' or 'IS NOT='". The MEMBERSHIP half is the grammar's: comparisonOperator IS
-        // the printed general-relation operator set, so `NOT >=` and its spellings never reach this binder (kb/Work
-        // PB333 screened them here; kb/Work PB1034 moved the screen to the one rule every condition shares). Only
+        // the printed general-relation operator set, so `NOT >=` and its spellings never reach this binder (the one rule
+        // every condition shares screens them). Only
         // the EXCLUSION half is START's own. COBOL-85 states it as the KEY phrase's general format, whose operator list has no
-        // NOT EQUAL (§1985:VIII.4.7.2 relative, §1985:IX.4.7.2 indexed; kb/Work PB6712).
+        // NOT EQUAL (§1985:VIII.4.7.2 relative, §1985:IX.4.7.2 indexed).
         if (op == RelationalOperator.NotEqual)
         {
             ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the relational operator shall not be "
@@ -419,8 +418,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return keyAnswer.Refusal(ctx.Edition);   // the resolver's answer
 
         // §2023:14.9.41.3 SR4 — "Data-name-1 or record-key-name-1 shall not be subject to any OCCURS clauses." ANSWERED BY THE
-        // SHAPE SCREEN ABOVE, both organization arms at once (kb/Work PB354 gave it a named check; kb/Work PB5883 review R1-3
-        // removed that check as unreachable): an item subject to an OCCURS clause is a table element, so a reference to it is
+        // SHAPE SCREEN ABOVE, both organization arms at once (a check of its own would be unreachable):
+        // an item subject to an OCCURS clause is a table element, so a reference to it is
         // either subscripted, refused by ScreenKeyOperandShape quoting SR4, or not, refused by the resolver (§2023:8.4.2.3.3 SR5,
         // COBOL2270) before an operand exists. COBOL-2002 prints no such rule (§2002:14.8.37.2 SR4 says only "may be qualified"):
         // its operand names a table element by its subscripts (§2002:5.1.3), which the key identity below compares.
@@ -462,7 +461,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + $"item '{file.RelativeKeyItem?.CobolName ?? "(none)"}' ({EditionInfo.Designated(StartRule(file, "SR5", "SR4"))})");
             bool operandImplied = operand is null;
             operand ??= file.RelativeKeyItem is { } rk ? ctx.Refs.Places.ResolveOccurrence(rk, file.RelativeKeySubscripts) : null;
-            // ⛔ GR8's SUBSTITUTION HAS NO OPERAND, SO THE STATEMENT HAS NO MEANING (kb/Work PB236, row
+            // ⛔ GR8's SUBSTITUTION HAS NO OPERAND, SO THE STATEMENT HAS NO MEANING (row
             // GR-14.9.41.4-8). §2023:14.9.41.4 GR8: "If the KEY phrase is omitted, the START statement behaves as
             // though KEY IS EQUAL TO data-name-1 had been specified, where data-name-1 is the name of the key
             // specified in the RELATIVE KEY clause associated with file-name-1." A relative file in ACCESS
@@ -471,8 +470,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             // legal and semantically empty: there is no data-name-1 to substitute. §2023:4.2.2 ¶4 leaves flagging a
             // general rule to the implementor ("An implementation may, but is not required to, flag violations
             // of such rules"), and the alternative to flagging is emitting code that cannot work — so this
-            // rejects, in the SAME COBOL0862 channel this method already uses for SR1/SR3/SR5/SR6/SR8, and
-            // no longer as a silent compile followed by a run-time abort.
+            // rejects, in the SAME COBOL0862 channel this method uses for SR1/SR3/SR5/SR6/SR8, and
+            // not as a silent compile followed by a run-time abort.
             if (operand is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the KEY phrase is omitted, so "
@@ -493,8 +492,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         {
             // §2023:14.9.41.3 SR6 — the operand is EITHER a) a prime or alternate record key of the file, OR b) a
             // generic key: leftmost-coincident within a record OF THE FILE (b1), of the same class, category and
-            // usage as that key (b2), and no longer than it (b3). The two arms are separate rules with separate
-            // homes in RecordLayout, so b2 could finally be written down (kb/Work PB354 part 4).
+            // usage as that key (b2), and not longer than it (b3). The two arms are separate rules with separate
+            // homes in RecordLayout, so b2 can be written down.
             // ⛔ BOTH ARMS ARE IDENTITIES OVER DATA ITEMS, so they ask DenotedItem, not Item —
             // a) names "a prime or alternate record key OF THE FILE", b) "a data item … within a record of the
             // file". A reference-modified operand denotes §2023:8.4.3.3.4 GR5's "unique data item", which no record
@@ -507,7 +506,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             {
                 // The file's keys are not the program's when one of its key clauses was refused: an operand that
                 // could be the refused key (or a generic key of it) is not asked SR6; one outside the file's records cannot, and is
-                // (review R1-1).
+                // asked.
                 if (file.CouldBeRefusedRecordKey(operand.DenotedItem)) return BoundRejected.OnRefusedClause(ctx.Edition);
                 string written = WrittenSource.Of(kp?.dataReference(), operand.Item.CobolName ?? "data-name-1");
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': '{written}' is neither a "
@@ -541,7 +540,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// file-name qualifier, which <see cref="FileNames.RecordKeyNamesOf"/> reads; the files asked are the
     /// VISIBLE set (<c>FileNames.VisibleFiles</c>, a container's GLOBAL file included — §2023:8.4.6.2.4 gives a GLOBAL file's
     /// record-key-names its scope).
-    /// <para>⛔ EVERY READING IS COUNTED, NONE IS "ASKED FIRST" (kb/Work PB1099 review R1-2). The KEY phrase admits
+    /// <para>⛔ EVERY READING IS COUNTED, NONE IS "ASKED FIRST". The KEY phrase admits
     /// data-name-1 or record-key-name-1, §2023:8.3.2.2 lets one word be a data-name and a record-key-name, and two files
     /// (or two clauses of one file) may declare the same record-key-name. The record-key-names of every visible file
     /// and EVERY data item the written qualifiers reach (<c>SymbolTable.IdentifyDataName</c> over the
@@ -549,9 +548,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// ambiguity verdict: more than one is §2023:8.4.2.2.3 SR1's error, never the statement's own file's record-key-name
     /// chosen in silence. A <c>--permissive</c> verdict naming a data item answers
     /// <see cref="RecordKeyNameUse.None"/>, so the operand is read as data-name-1.</para>
-    /// <para>⛔ THE DATA-NAME READINGS ARE COUNTED, NOT PROBED (kb/Work PB1099 review R2-1). A probe answers only a
-    /// UNIQUE data item, so it dropped the data-name readings out of the count exactly when there were more of
-    /// them: one same-spelled data item made the record-key-name ambiguous, and a second one made it compile clean
+    /// <para>⛔ THE DATA-NAME READINGS ARE COUNTED, NOT PROBED. A probe answers only a
+    /// UNIQUE data item, so it would drop the data-name readings out of the count exactly when there are more of
+    /// them: one same-spelled data item would make the record-key-name ambiguous, and a second one would make it compile clean
     /// and bind silently to the record key (§2023:8.4.2.2.1 SR1, "No other name has the identical
     /// spelling").</para></summary>
     private (RecordKeyNameUse Use, int KeyIndex) RecordKeyNameOf(FileModel file, Core.DataReferenceContext dref,
@@ -588,9 +587,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// START: §1985:VIII.4.7.3 SR2, §1985:IX.4.7.3 SR2, §2002:14.8.37.2 SR4, §2014:14.9.37.2 SR4, §2023:14.9.41.3 SR4), so a
     /// subscripted table element, a reference-modified slice and a special register are refused here, by the same screen the
     /// file-control key clauses ask (<see cref="DataBinder.ScreenDataNameShape"/>). COBOL-2002 alone admits the subscript
-    /// (<see cref="SubscriptedClauseOperand.KeyPhrase"/>; §2002:5.1.3, kb/Work PB5602), so its integer-literal subscript passes and
-    /// the key identity compares the occurrence it selects. Until this screen, READ asked no shape question of data-name-1 at all:
-    /// <c>READ IXF KEY IS IX-T (1)</c>, a table element over the prime key's positions in another record, compiled and read by
+    /// (<see cref="SubscriptedClauseOperand.KeyPhrase"/>; §2002:5.1.3), so its integer-literal subscript passes and
+    /// the key identity compares the occurrence it selects. Without this screen READ would ask no shape question of data-name-1 at all:
+    /// <c>READ IXF KEY IS IX-T (1)</c>, a table element over the prime key's positions in another record, would compile and read by
     /// the prime key.</summary>
     private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule) =>
         DataBinder.ScreenDataNameShape(dref, face, ctx.Edition, subscriptRule, SubscriptedClauseOperand.KeyPhrase);

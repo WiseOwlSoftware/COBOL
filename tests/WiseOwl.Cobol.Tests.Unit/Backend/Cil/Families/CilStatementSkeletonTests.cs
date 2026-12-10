@@ -120,7 +120,7 @@ public sealed class CilStatementSkeletonTests
         Assert.Equal(4, report.Ranges);
     }
 
-    /// <summary>ROSLYN'S LAYOUT (kb/Work PB6862 review R1-1; a MOVE then an inline PERFORM UNTIL compiled with <c>--backend
+    /// <summary>ROSLYN'S LAYOUT (kb/Work PB6862; a MOVE then an inline PERFORM UNTIL compiled with <c>--backend
     /// csharp</c>): the entry <c>br</c> carries no point and lies in the statement before the loop, and the condition after the
     /// body starts with the loop's own visible point. That condition is the loop's range already, so it is not moved, and the
     /// image equals the top-tested loop's. Moving it would put the condition under statement 1 and leave statement 2 empty.</summary>
@@ -212,7 +212,7 @@ public sealed class CilStatementSkeletonTests
 
     private static string BaselineFile(string witness) => Path.Combine(BaselineDirectory, witness + ".txt");
 
-    /// <summary>Every baseline names an enrolled witness (kb/Work PB6862 review R1-3): a baseline whose witness was renamed or
+    /// <summary>Every baseline names an enrolled witness: a baseline whose witness was renamed or
     /// removed from <see cref="CilWitnesses"/> is never read again, so it is an orphan and fails here by name.</summary>
     [Fact]
     public void EveryBaseline_NamesAnEnrolledWitness()

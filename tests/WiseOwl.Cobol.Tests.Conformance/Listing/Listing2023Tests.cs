@@ -142,8 +142,8 @@ public sealed class Listing2023Tests : IDisposable
     /// §2023:14.9.28.4 GR14's implicit POP ALL stands before END PERFORM, so it has acted when a COPY after END-PERFORM is met, and
     /// §2023:7.2.3.4 GR5 ("the LISTING directive that is in effect for the COPY statement itself is considered to be in effect")
     /// puts back ON at the end of the library text. A directive in the library text is the next one the driver meets; the
-    /// implicit op keyed to it acted there, after the state at the COPY had been taken, and the lines after the COPY were hidden
-    /// (kb/Work PB5925 review R1-1). Every line but the handler's is listed, the library text's included.
+    /// implicit op keyed to it must not act there, after the state at the COPY has been taken, or the lines after the COPY would be hidden.
+    /// Every line but the handler's is listed, the library text's included.
     /// </summary>
     [Fact]
     public void ACopyAfterEndPerform_IsGovernedByTheStateTheImplicitPopRestored()
@@ -177,7 +177,7 @@ public sealed class Listing2023Tests : IDisposable
     /// The implicit POP ALL of an END PERFORM written in library text acts where it stands, inside the library text
     /// (§2023:14.9.28.4 GR14: "Immediately preceding the END PERFORM phrase"), so the END-PERFORM line is listed; and at the end of
     /// the library text §2023:7.2.3.4 GR5 puts back the LISTING state "in effect for the COPY statement itself", which is the
-    /// handler's OFF: the COPY line and the lines after it are not listed (kb/Work PB5925 review R1-1, the end of library text).
+    /// handler's OFF: the COPY line and the lines after it are not listed.
     /// </summary>
     [Fact]
     public void AnEndPerformInLibraryText_PopsThere_AndGr5RestoresTheStateAtTheCopy()

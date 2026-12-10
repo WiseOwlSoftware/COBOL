@@ -76,7 +76,7 @@ public sealed class ExceptionCheckingFlagsDriftTests
         Assert.False(engine.ArgumentFunctionChecking);
     }
 
-    /// <summary>kb/Work PB2745 — the AMBIENT STATEMENT CONTEXT has the flags' scope because it is part of the same value:
+    /// <summary>the AMBIENT STATEMENT CONTEXT has the flags' scope because it is part of the same value:
     /// a checking baseline (an activation, a USE procedure, a PERFORMed range) starts with no context, so a raise there
     /// answers §2023:15.32.3 RV1's spaces rather than the activating statement's name, and the restore brings the activating
     /// statement's context back. ISO §2023:15.32.3 RV2 (cite.py OK): "the name of the statement that caused the exception

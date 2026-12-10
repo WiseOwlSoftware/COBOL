@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps) : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
-    /// not a property: a derived answer, which no generated walk reads (the value walk reads <see cref="Steps"/>, kb/Work PB6233).</summary>
+    /// not a property: a derived answer, which no generated walk reads (the value walk reads <see cref="Steps"/>).</summary>
     public IEnumerable<ValidateElement> Elements() => Steps.SelectMany(s => s.Elements());
 
     /// <summary>The places of the expansion that the program did not write in the statement: every element below <see cref="Written"/>, and every
@@ -47,7 +47,7 @@ public closed record ValidateStep
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
 /// checked for compatibility with the PICTURE, SIGN, and USAGE clauses, as applicable"), true when the content is valid for the item's description;
 /// null for an element every content suits (an alphanumeric item, a group). Only an element with a stage to take part in is bound.
-/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17; kb/Work PB5577) carries stage two. Stage one establishes its default value
+/// <para>An element whose entry wrote a DESTINATION clause (§2002:13.16.17) carries stage two. Stage one establishes its default value
 /// in the statement's default temporary: <see cref="DefaultFromClause"/> moves the DEFAULT clause's literal or identifier there (§2002:13.16.16.3
 /// GR2), <see cref="DefaultInitialize"/> gives it the implicit INITIALIZE value (GR3), and neither is present for DEFAULT NONE, whose default is
 /// never moved (GR4). <see cref="DefaultApplies"/> is GR1's circumstance, read per occurrence: the

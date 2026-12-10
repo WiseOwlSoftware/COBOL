@@ -99,7 +99,7 @@ public sealed class MessageControlTests : IDisposable
     [Fact]
     public void ADefinitionFileWithComments_IsUsable()
     {
-        // kb/Work PB6553: the store reads mcs.json through the one reader the message control peer reads it with (McsDefinitionsFile), which skips comments,
+        // The store reads mcs.json through the one reader the message control peer reads it with (McsDefinitionsFile), which skips comments,
         // so a commented file is not 91 here while the peer uses its servers (ServerDefinitionsTests.AFileWithComments_IsRead).
         var session = Session("// the definitions\n" + Definitions);
         Assert.Equal("00", InputStatus(session.AcceptMessageCount(InputArea("Q1"))));
@@ -437,7 +437,7 @@ public sealed class MessageControlTests : IDisposable
         Assert.Equal("ED", session.Receive(Cd("C"), CommunicationFormat.Input, InputArea("Q1"), false, "..", noDataPhrase: true).Into);
     }
 
-    /// <summary>kb/Work PB5339, §1985:XIV.3.1.4 GR1: ACCEPT MESSAGE COUNT counts "the number of complete messages that exist in the queue structure", and a message a run unit has begun
+    /// <summary>§1985:XIV.3.1.4 GR1: ACCEPT MESSAGE COUNT counts "the number of complete messages that exist in the queue structure", and a message a run unit has begun
     /// to receive still exists in it until the last portion is returned, to every run unit's count, the run unit that holds the remainder and another one alike.</summary>
     [Fact]
     public void AMessagePartlyReceived_IsCountedByEveryRunUnitUntilItsLastPortion()
@@ -570,7 +570,7 @@ public sealed class MessageControlTests : IDisposable
         Assert.Equal("SEED", after.Receive(Cd("C"), CommunicationFormat.Input, InputArea("Q1"), false, "....", noDataPhrase: true).Into);
     }
 
-    /// <summary>⛔ A HOST THAT CANNOT TELL A FREE LIVENESS BYTE FROM A HELD ONE IS STATUS 92, NOT A HANG (kb/Work PB5364; DESIGN-communication-facility.md §6 "The store"): the lock-file host answers
+    /// <summary>⛔ A HOST THAT CANNOT TELL A FREE LIVENESS BYTE FROM A HELD ONE IS STATUS 92, NOT A HANG (DESIGN-communication-facility.md §6 "The store"): the lock-file host answers
     /// a non-waiting hold <see cref="RegionLockResult.Held"/> for every byte of a lock directory this user may enter but not list, so no run unit id can ever be drawn. The session's draw is
     /// bounded, the session then holds no liveness byte, and every statement answers 92 before it reads anything; the files are left as they were. The endpoint counts the draws and fails
     /// the case past a bound far above the session's, so an unbounded draw is a red here and never a hang of the run.</summary>

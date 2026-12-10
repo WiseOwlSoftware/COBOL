@@ -198,7 +198,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
             STOP RUN.
         """;
 
-    /// <summary>⛔ TWO INDEPENDENT OCCURRENCES ARE TWO CONSTRUCTS (kb/Work PB6883 review R2-2): the arithmetic subscripts of a MOVE's
+    /// <summary>⛔ TWO INDEPENDENT OCCURRENCES ARE TWO CONSTRUCTS: the arithmetic subscripts of a MOVE's
     /// sending and receiving operands are two sites, each refused where it stands, as on main; only a format phrase written twice is one.</summary>
     [Fact]
     public void TwoSubscriptsOfOneMoveAt85_AreTwoRefusals()
@@ -209,7 +209,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
         Assert.NotEqual(errors[0], errors[1]);   // two positions
     }
 
-    /// <summary>⛔ THE RULE IS THE ARM'S, NOT THE PHRASE'S (kb/Work PB6883 review R1-4, R2-2): every gate of the parse arm reports a
+    /// <summary>⛔ THE RULE IS THE ARM'S, NOT THE PHRASE'S: every gate of the parse arm reports a
     /// construct once among the format phrases of one statement or entry, so a data description clause written twice in one entry (its clauses come in any
     /// order) draws one COBOL0900 at 85, with the text that names the edition, and two entries that each write it draw one each.</summary>
     [Theory]

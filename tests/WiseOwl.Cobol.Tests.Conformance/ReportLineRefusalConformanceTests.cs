@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A REPORT LINE THE FILE REFUSES IS NOT AN I-O STATEMENT'S EXCEPTION (kb/Work PB1603; docs/CONFORMANCE.md
+/// ⛔ A REPORT LINE THE FILE REFUSES IS NOT AN I-O STATEMENT'S EXCEPTION (docs/CONFORMANCE.md
 /// DOC-A.1-159, DOC-A.1-103). GENERATE, INITIATE and TERMINATE write the report file's lines, and a line the medium
 /// refuses — a character with no byte image in the file coded character set ('91', or '71' on a LINE SEQUENTIAL
 /// file; owner decision kb/Work R47) or a medium the host reports full ('34') — "does not take place"
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// EC-I-O condition is raised and no USE procedure of the file runs, and the run continues
 /// (the choice after a fatal status is the implementor's, §2023:9.1.13.1: "The implementor may either continue or
 /// terminate the execution of the run unit"). Where the standard leaves the choice, GnuCOBOL 3.2.0 answers
-/// (CLAUDE.md rule 1) and it agrees: measured 2026-10-18 on a report file ASSIGNed to <c>/dev/full</c>, whose
+/// (CLAUDE.md rule 1) and it agrees: measured on a report file ASSIGNed to <c>/dev/full</c>, whose
 /// plain WRITE answers FILE STATUS '34' at the 68th record, the report's FILE STATUS stays '00' through 300
 /// GENERATEs, TERMINATE and CLOSE, and its USE AFTER EXCEPTION procedure never runs.</para>
 /// <para>The tests cover the refusal both ways it arises ('91'/'71' on every host, '34' on the host that has a full

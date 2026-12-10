@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// national", r3 "argument-3 shall be an integer data item or integer literal" — a float argument-3 therefore
 /// moved the whole call: the two string operands became <c>(double)CobolNum.FromAlphanumeric(…)</c>, the
 /// LAST/ANYCASE phrases were dropped, and the emitted call named a <c>FindStringReal</c> body that does not
-/// exist. Measured before the fix, under <c>--permissive</c> (the lane PB248's §2023:15.3 type-6 screen leaves the
+/// exist. Measured under <c>--permissive</c> (the lane the §2023:15.3 type-6 screen leaves the
 /// float form reachable in): <c>error CS0117: 'CobolIntrinsics' does not contain a definition for
 /// 'FindStringReal'</c> — and the same for <c>OrdReal</c>, <c>TestNumvalReal</c> and
 /// <c>IntegerOfBooleanReal</c>. A Roslyn error on the generated C# is an internal failure escaping at the wrong
@@ -195,7 +195,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     }
 
     /// <summary>Compile one <c>--permissive</c> program that references <paramref name="reference"/> in the
-    /// numeric channel with a <c>FLOAT-LONG</c> operand. <c>--permissive</c> is deliberate: PB248's §2023:15.3 type-6
+    /// numeric channel with a <c>FLOAT-LONG</c> operand. <c>--permissive</c> is deliberate: the §2023:15.3 type-6
     /// screen REJECTS a floating-point item at an integer position under strict conformance (COBOL1627), so
     /// strict alone cannot reach the renderer at all and a strict-only probe would be green for the wrong
     /// reason.</summary>

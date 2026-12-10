@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TRANSACTION'S HOLDER THAT CANNOT BE PUBLISHED IS REFUSED FOR THE CAUSE IT HAD (kb/Work PB3675; docs/rearchitecture/DESIGN-runtime-library.md
+/// ⛔ A TRANSACTION'S HOLDER THAT CANNOT BE PUBLISHED IS REFUSED FOR THE CAUSE IT HAD (docs/rearchitecture/DESIGN-runtime-library.md
 /// 2.2.2.5 R1 and 2.2.2.12): <see cref="IHostMedium.PublishHolder"/> answers the publication's <see cref="RegionLockResult"/>
 /// (<c>Unavailable</c>: the host takes no lock here; <c>Held</c>: every try lost its race, which says nothing about the host),
 /// and <see cref="SequentialJournal.Begin"/> refuses with a message that names the cause that happened. The statement answers

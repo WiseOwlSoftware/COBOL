@@ -34,8 +34,8 @@ public sealed class AcceptDifferentialTests
             if (!result.Success)
                 return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
 
-            // The ONE child-process observer (tests/_shared/ProcessObserver.cs). This method used to carry
-            // its own copy of the 30s-timeout-returns-empty-output shape; a timeout here surfaced as an
+            // The ONE child-process observer (tests/_shared/ProcessObserver.cs). A private copy of a
+            // 30s-timeout-returns-empty-output shape would surface a timeout as an
             // ACCEPT test seeing no input echoed back, which reads exactly like a semantic defect. See §11 A12.
             var psi = new ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = dir };
             if (clock is not null) psi.Environment["WISEOWL_COBOL_CLOCK"] = clock;
@@ -97,7 +97,7 @@ public sealed class AcceptDifferentialTests
     // §2023:14.9.1.2 Format 1 `ACCEPT identifier-1 [ FROM mnemonic-name-1 ]`: the FROM operand is the WORD SPECIAL-NAMES
     // declares (§2023:8.3.2.2.16), associated here with SYSIN — this implementation's input device (§2023:14.9.1.3 SR2) — so
     // the transfer reads standard input exactly as the FROM-less form does (§2023:14.9.1.4 GR4a: stored aligned to the
-    // left, the tail space-filled). The positive half of kb/Work PB2499, whose negatives (negative/pb2499-accept-mnemonic-*) refuse a
+    // left, the tail space-filled). The positive half of the mnemonic-accept rule, whose negatives (negative/pb2499-accept-mnemonic-*) refuse a
     // subscript, reference modification or qualifier on the same word: the grammar slot became a word, and this
     // pins that the word itself still binds and runs.
     [Fact]
@@ -219,7 +219,7 @@ public sealed class AcceptDifferentialTests
             numericDisplay: WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Digits);
 
     // The decimal form, receiver by receiver (DOC-A.1-1): every item reads its own size in leftmost characters whatever its usage
-    // (GR4b, kb/Work PB5856); the sign is a leading + or -; the fraction keeps its scale's digits (truncated); a surplus of HIGH-order
+    // (GR4b); the sign is a leading + or -; the fraction keeps its scale's digits (truncated); a surplus of HIGH-order
     // integer digits is lost (§2023:14.6.8.2 GR4, "zero fill or truncation on either end"): S9(5)V99 COMP-3 reads "1234567" and
     // keeps 34567, S9(4) COMP-5 reads "1234". SIGN LEADING SEPARATE has six positions, so "+12.567" reads "+12.56".
     [Fact]
@@ -293,9 +293,9 @@ public sealed class AcceptDifferentialTests
             expected: "+02763.47232|\n+9999.00000|",
             stdin: "999999999\n999999999\n");
 
-    // kb/Work PB3573: a text wider than the item's integer positions loses its HIGH-order digits (§2023:14.6.8.2 GR4), and the
+    // A text wider than the item's integer positions loses its HIGH-order digits (§2023:14.6.8.2 GR4), and the
     // characters ahead of the last digit dropped are skipped unexamined, a non-digit among them included, as GnuCOBOL 3.2.0
-    // does (the results below are its own, measured 2026-10-25): "Y123" into PIC 9(2)V99 holds 23.00 where "1Y23" is not a
+    // does (the results below are its own): "Y123" into PIC 9(2)V99 holds 23.00 where "1Y23" is not a
     // number; a binary or packed item takes the same five-character window (GR4b), so a leading non-digit is invalid
     // there ("X1234" is zero) and a surplus of digits keeps the low-order ones ("91234" is 234).
     [Fact]
@@ -403,8 +403,8 @@ public sealed class AcceptDifferentialTests
 
     // §2023:14.9.1.4 GR7-GR10, the date siblings of GR11's image: DATE is six digits YYMMDD, DATE YYYYMMDD eight,
     // DAY five (YYDDD, the day of the year "in the range 001 through 366"), DAY YYYYDDD seven — each position
-    // zero-padded. Exact-width alphanumeric receivers show each conceptual image whole. 2005-01-05 pins the
-    // leading zeros (year 05, month 01, day 05, day-of-year 005); 2004-12-31 (a leap year) the upper endpoints
+    // zero-padded. Exact-width alphanumeric receivers show each conceptual image whole. 5 January 2005 pins the
+    // leading zeros (year 05, month 01, day 05, day-of-year 005); 31 December 2004 (a leap year) the upper endpoints
     // (month 12, day 31, day-of-year 366). The YYYY phrases are 2002+ (GR8, GR10).
     [Theory]
     [InlineData("2005-01-05T09:00:00", "050105]20050105]05005]2005005]")]
@@ -428,7 +428,7 @@ public sealed class AcceptDifferentialTests
             dialect: 2002);
 
     // §2023:14.9.1.4 GR6 + GR9: into an ALPHANUMERIC receiver the MOVE rules apply alphanumerically — the conceptual
-    // DAY image "26161" (YYDDD; 2026-06-10 is day 161) left-justifies and truncates on the RIGHT into X(4).
+    // DAY image "26161" (YYDDD; 10 June 2026 is day 161) left-justifies and truncates on the RIGHT into X(4).
     [Fact]
     public void Day_AlphanumericReceiver_TruncatesRight()
         => AssertOutputs(
@@ -440,7 +440,7 @@ public sealed class AcceptDifferentialTests
             clock: "2026-06-10T14:30:45.67");
 
     // §2023:14.9.1.4 GR12: DAY-OF-WEEK is a 1-digit integer where 1 IS MONDAY … 7 is Sunday (NOT the .NET Sunday=0
-    // convention): 2026-06-08 is a Monday, 2026-06-14 a Sunday.
+    // convention): 8 June 2026 is a Monday, 14 June 2026 a Sunday.
     [Theory]
     [InlineData("2026-06-08T09:00:00", "1")]
     [InlineData("2026-06-14T09:00:00", "7")]
@@ -472,8 +472,8 @@ public sealed class AcceptDifferentialTests
 
     // §2023:14.9.1.4 GR2: one transfer is EXACTLY one 80-character record — an input line longer than 80
     // characters is CONSECUTIVE records, each padded to the card image, so line characters 81+ land at
-    // position 81 and their record PADS to 80 before the next line contributes. (The old whole-line append
-    // put the next line flush at position 91 — the GR2 deviation kb/Work PB139 measured.)
+    // position 81 and their record PADS to 80 before the next line contributes. (A whole-line append
+    // would put the next line flush at position 91 — a GR2 deviation.)
     [Fact]
     public void Device_LongLine_SplitsAtRecordBoundary()
         => AssertOutputs(
@@ -500,8 +500,7 @@ public sealed class AcceptDifferentialTests
             expected: "ABCDE]XY]",
             stdin: "ABCDE" + new string('Z', 85) + "\nXY\n");
 
-    // §2023:14.9.1.4 GR1 + GR2 for a FLOATING-POINT receiver (kb/Work PB887 — this aborted the run unit with a
-    // NotImplementedCobolFeatureException, although §2023:14.9.1.3 SR1 excludes only index / message-tag / object /
+    // §2023:14.9.1.4 GR1 + GR2 for a FLOATING-POINT receiver (a floating-point receiver is legal: §2023:14.9.1.3 SR1 excludes only index / message-tag / object /
     // pointer). The determination, CONFORMANCE.md §7 DOC-A.1-1 / DOC-A.1-5: ONE 80-character record, read as the
     // inverse of the DISPLAY image (the §2023:15.69 NUMVAL-F argument format, spaces ignored); a record that does not
     // conform converts to zero with no exception. Expected values are that rule applied, then DISPLAYed by
@@ -547,7 +546,7 @@ public sealed class AcceptDifferentialTests
             stdin: "1E-05\n",
             dialect: 2023);
 
-    // A BINARY32 receiver takes the device record in ONE rounding (kb/Work PB1110; §2023:14.6.8.3 GR2: "in a manner
+    // A BINARY32 receiver takes the device record in ONE rounding (§2023:14.6.8.3 GR2: "in a manner
     // consistent with the specifications of ISO/IEC 60559:2020" — cite.py-checked), never through binary64. The
     // binary32 neighbours of 1 are 1 and 1 + 2**-23 = 1.00000011920928955078125, midpoint 1 + 2**-24 =
     // 1.000000059604644775390625. "1.0000000596046448" lies ABOVE the midpoint by 2.5E-17 (under half a binary64
@@ -578,9 +577,9 @@ public sealed class AcceptDifferentialTests
             dialect: 2023);
 
     // §2023:14.9.1.4 GR6 — the temporal transfer is "according to the rules for the MOVE statement", so EVERY receiver
-    // category behaves as the MOVE from the GR7–GR12 conceptual unsigned integer would (kb/Work PB887: the transfer
-    // is now that bound MOVE, rendered by the MOVE emitter, where the emitter used to carry its own copy of the
-    // rules). Clock 2026-06-10 14:30:45.67 (a Wednesday, day 161). Each value is §2023:14.9.25.4 applied:
+    // category behaves as the MOVE from the GR7–GR12 conceptual unsigned integer would (the transfer
+    // is that bound MOVE, rendered by the MOVE emitter, which carries no copy of the
+    // rules). Clock 10 June 2026 14:30:45.67 (a Wednesday, day 161). Each value is §2023:14.9.25.4 applied:
     // numeric-edited 9999/99/99 inserts (GR6 edited) → 2026/06/10; ZZZ,ZZ9.99 takes DAY YYYYDDD 2026161 with
     // HIGH-order truncation to six integer digits → " 26,161.00"; alphanumeric-edited XX/XX/XX takes DATE
     // "260610" by simple insertion → 26/06/10; a JUSTIFIED RIGHT alphanumeric right-aligns DAY → "     26161";
@@ -681,7 +680,7 @@ public sealed class AcceptDifferentialTests
             expected: "[   26161]161]",
             clock: "2026-06-10T14:30:45.67");
 
-    // kb/Work PB180 — a BINARY member of a REDEFINES class (a Tier-B byte-form window) accepts by the
+    // A BINARY member of a REDEFINES class (a Tier-B byte-form window) accepts by the
     // SAME §2023:14.9.1.4 GR1 conversion every numeric receiver takes: four typed device characters decode to
     // the VALUE 1234 and re-encode as the window's TWO radix-2 bytes (04 D2 — pinned via FUNCTION ORD on
     // the redefined X view, §2023:15.70). The old image arm spliced the raw characters ("1234" → bytes 31 32 =
@@ -706,7 +705,7 @@ public sealed class AcceptDifferentialTests
             stdin: "1234",
             dialect: 2023);
 
-    // kb/Work PB173 — the OMITTED-LENGTH ref-mod width over a GROUP-USAGE BIT receiver, the THIRD arm of the
+    // The OMITTED-LENGTH ref-mod width over a GROUP-USAGE BIT receiver, the THIRD arm of the
     // pad family (PlaceRenderer.Write's boolean pad and MoveEmitter.SliceStore's fill were the first two).
     // §2023:8.4.3.3.4 GR5c: "If length is not specified, the unique data item extends from and includes the position
     // identified by leftmost-position up to and including the rightmost position of the data item referenced by
@@ -741,7 +740,7 @@ public sealed class AcceptDifferentialTests
             stdin: "101010\n101010\n10101010\n",
             dialect: 2023);
 
-    // kb/Work PB3128 — the same omitted-length width over a SIGN SEPARATE numeric receiver. §2023:8.4.3.3.4 GR5c runs
+    // The same omitted-length width over a SIGN SEPARATE numeric receiver. §2023:8.4.3.3.4 GR5c runs
     // the slice "up to and including the rightmost position of the data item referenced by identifier-1", and GR2
     // operates on a numeric display item as if it were alphanumeric, so its positions are its CHARACTER positions,
     // the separate sign's included: S PIC S9(4) SIGN LEADING SEPARATE holds "-0012", five positions, and S(2:) is the
@@ -761,7 +760,7 @@ public sealed class AcceptDifferentialTests
             expected: "-0099]-0099]",
             stdin: "0099\n0099\n");
 
-    // kb/Work PB3128 review R1-1 — the USAGE NATIONAL twin. GR3 operates on a national numeric item as if it were
+    // The USAGE NATIONAL twin. GR3 operates on a national numeric item as if it were
     // national "of the same size", and GR4 gives "the sign position ... an ordinal number within that data item", so
     // S PIC S9(4) USAGE NATIONAL SIGN LEADING SEPARATE has five national positions and S(2:) is its four digit
     // positions, exactly S2(2:4). The position count read the PICTURE length (4) for every national item, so (2:)
@@ -782,7 +781,7 @@ public sealed class AcceptDifferentialTests
             stdin: "0099\n0099\n",
             dialect: 2002);
 
-    // kb/Work PB3128 — the omitted-length width over an identifier-1 whose length is a RUN-TIME value. A
+    // The omitted-length width over an identifier-1 whose length is a RUN-TIME value. A
     // reference-modified DYNAMIC LENGTH item "is treated as a fixed-length data item whose length is the
     // dynamic-length elementary item's current length" (§2023:8.5.1.10.4), and an ANY LENGTH formal is n repetitions of
     // its symbol, "where n is the length of the corresponding argument" (§2023:13.18.2.4 GR1b). So D(3:) over the
@@ -860,7 +859,7 @@ public sealed class AcceptDifferentialTests
     // §2023:14.9.1.4 GR10 + the version-gating rule: DAY with the phrase YYYYDDD "behaves as if it had been
     // described as an unsigned elementary integer data item of usage display SEVEN digits in length",
     // character positions 1-4 "four numeric characters of the year in the Gregorian calendar" and 5-7
-    // "three numeric characters of the day of the year in the range 001 through 366". 2026-06-10 is day
+    // "three numeric characters of the day of the year in the range 001 through 366". 10 June 2026 is day
     // 161 (31+28+31+30+31+10 — 2026 is not a leap year), so the conceptual value is 2026161 and an
     // exact-width 9(7) receiver shows precisely that seven-digit format. The YYYYDDD phrase is an ISO 2002
     // introduction (the 1985 Format 2 lists only bare DATE / DAY / DAY-OF-WEEK / TIME), so --std 85 rejects
@@ -881,14 +880,14 @@ public sealed class AcceptDifferentialTests
         AssertOutputs(source, expected: "2026161", clock: "2026-06-10T14:30:45.67", dialect: 2002);
     }
 
-    // kb/Work PB1013 — §2023:14.9.1.4 GR3/GR4 size the device transfer by "the size of the receiving data item", and an
+    // §2023:14.9.1.4 GR3/GR4 size the device transfer by "the size of the receiving data item", and an
     // ANY LENGTH receiver's size is its ARGUMENT's: §2023:13.18.2.4 GR1b treats it "as though there were n repetitions
     // of the picture symbol … where n is the length of the corresponding argument". So a PIC X ANY LENGTH bound to a
     // 6-character argument takes the record's leftmost SIX characters (GR4b ignores the rest), a PIC N one bound to
     // N(4) takes four, a PIC 1 one bound to 1(5) takes five (each '1' boolean one, every other character boolean
     // zero — the documented GR1 conversion), and a short record is stored aligned left, space-filled (GR4a with the
-    // GR2 card image). The transfer used to be sized by the declared PICTURE — one symbol (§2023:13.18.2.3 SR1) — so every
-    // one of these stored ONE character. One record is consumed per ACCEPT.
+    // GR2 card image). The transfer is not sized by the declared PICTURE — one symbol (§2023:13.18.2.3 SR1), which would store
+    // ONE character for every one of these. One record is consumed per ACCEPT.
     [Fact]
     public void Device_AnyLengthReceiver_TransfersTheArgumentsSize()
         => AssertOutputs("""
@@ -983,9 +982,9 @@ public sealed class AcceptDifferentialTests
             stdin: "HIJKLMNOP\n",
             dialect: 2002);
 
-    // ⛔ kb/Work PB1653 — a NATIONAL GROUP receiver is the ELEMENTARY national item of its as-if PICTURE N(m)
+    // ⛔ A NATIONAL GROUP receiver is the ELEMENTARY national item of its as-if PICTURE N(m)
     // (§2023:13.18.29.4 GR2b), so the device transfer of §2023:14.9.1.4 (GR3 and GR4) is m characters, one per national position. The
-    // device window used to be poured through the group's 2m-byte STORAGE image (FromImage), so "HELLO" read back
+    // device window is not poured through the group's 2m-byte STORAGE image (FromImage), which would read "HELLO" back
     // as five unrelated CJK characters. The same statement runs over the plain group and over a REDEFINES view of
     // alphanumeric storage (a Tier-B window), because the transfer is the group's VALUE channel in both shapes.
     [Fact]

@@ -47,7 +47,7 @@ public sealed class ReadKeyFormatTests
         string message = Single0864(diagnostics);
         Assert.Contains("the file's access mode is SEQUENTIAL", message);
         // ONE reading of SR8 + GR19, the binder's and the INVALID KEY screen's: the implied NEXT makes it sequential.
-        // The citation is the rule of the edition in force (kb/Work PB4950): §1985:IX.4.5.4 GR2 and IX.4.5.3 SR4 at COBOL-85.
+        // The citation is the rule of the edition in force: §1985:IX.4.5.4 GR2 and IX.4.5.3 SR4 at COBOL-85.
         Assert.Contains(edition == 85
             ? "so the NEXT phrase is implied (§1985:IX.4.5.4 GR2) and the READ is a sequential read (§1985:IX.4.5.3 SR4)"
             : "so the NEXT phrase is implied (ISO §2023:14.9.30.3 SR8) and the READ is a sequential read (ISO §2023:14.9.30.4 GR19)", message);
@@ -67,7 +67,7 @@ public sealed class ReadKeyFormatTests
     [InlineData(2023, "ACCESS MODE IS SEQUENTIAL")]
     public void AReadInvalidKeyOnASequentialAccessFile_IsRefusedByTheSameReadingAsAKeyPhrase(int edition, string accessClause)
     {
-        // The sibling arm (review lead R1-2): INVALID KEY is Format 2 only too, and the sequential-organization READ
+        // The sibling arm: INVALID KEY is Format 2 only too, and the sequential-organization READ
         // already refuses it by SR8 + GR19 (COBOL1720); a keyed file whose access mode is sequential is the same READ.
         string source = Program("PBRK05", accessClause, "READ F1 INVALID KEY DISPLAY \"I\" END-READ");
         var (ok, diagnostics) = EditionHarness.Compile(source, edition);

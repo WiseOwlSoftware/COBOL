@@ -3,14 +3,13 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ WHAT THE RUN UNIT KNOWS ABOUT THE CROSS-RUN-UNIT MUTEX OF ONE KEYED STORE (kb/Work PB2660; ISO §2023:9.1.15, <i>"Multiple
+/// ⛔ WHAT THE RUN UNIT KNOWS ABOUT THE CROSS-RUN-UNIT MUTEX OF ONE KEYED STORE (ISO §2023:9.1.15, <i>"Multiple
 /// paths of access may exist in the same runtime element, contained elements, separate runtime elements within the same run
 /// unit, or runtime elements in different run units"</i>): how many of its statements are inside it, and through which endpoint
 /// it is held. One per <see cref="KeyedStore"/> (<see cref="KeyedStore.Statement"/>), so every connector of the run unit on the
 /// physical file shares it: a run unit is one thread of control, so a nested entry re-enters rather than deadlocking against
 /// itself. This type owns the count and the hold and nothing else; what a coherent entry reads and settles once it holds the
-/// mutex is the connector's statement entry (<c>KeyedConnector.Enter</c>; DESIGN-runtime-library.md 2.2.1.7; kb/Work PB6431,
-/// PB6432).
+/// mutex is the connector's statement entry (<c>KeyedConnector.Enter</c>; DESIGN-runtime-library.md 2.2.1.7).
 /// </summary>
 internal sealed class StoreStatementMutex
 {

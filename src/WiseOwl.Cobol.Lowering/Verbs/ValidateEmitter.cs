@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// the five stages of §2023:14.9.50.4 GR4 as passes over the ONE element list the binder expanded (<see cref="BoundValidate.Steps"/>): "Each stage is
 /// executed for all the elements of the operand before each next stage", so a stage is a pass over every element and never a pass per element.
 /// Each stage's TEST is a bound condition the one condition renderer renders; the emitter owns only the internal indicator (GR5) and the order.
-/// <para>Stage two (input distribution, kb/Work PB5577 S2) moves each DESTINATION clause's sending value, the item or the default stage one
+/// <para>Stage two (input distribution) moves each DESTINATION clause's sending value, the item or the default stage one
 /// established in its temporary, and runs whether or not any exception checking is enabled: it changes the receivers.</para>
 /// <para>Stage one (format validation) and stage five (error indication, EC-VALIDATE-FORMAT) are built. The internal indicator of an element is one C#
 /// local assigned the initial valid value at the start of the statement and set to <see cref="InvalidOnFormat"/> only from valid (GR5: "An indicator is

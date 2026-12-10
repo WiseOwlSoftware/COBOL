@@ -342,12 +342,12 @@ public sealed class PerformFormat3BehaviorTests
              // WHEN/OTHER do NOT re-catch it), so the fatal EC-SIZE-OVERFLOW raised in the handler terminates. If
              // GR21 were violated, WHEN OTHER would print "OTHER" and RESUME instead.
              //
-             // ⚠ The handler-local >>TURN is load-bearing, not decoration. This test used to rely on the enclosing
-             // `>>TURN EC-ALL CHECKING ON` reaching into the handler — which §2023:14.9.28.4 GR14 forbids: an "implicit
+             // ⚠ The handler-local >>TURN is load-bearing, not decoration. The enclosing
+             // `>>TURN EC-ALL CHECKING ON` cannot reach into the handler — §2023:14.9.28.4 GR14 forbids it: an "implicit
              // PUSH ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1", so no checking
-             // is enabled inside a handler and §2023:14.6.13.1.1 means the ADD raises nothing at all. The old form
-             // asserted pre-GR14 behaviour and passed only because handler bodies wrongly inherited the enclosing
-             // state. An explicit RAISE cannot substitute — §2023:14.9.29.3 SR4: "Within an exception-checking PERFORM
+             // is enabled inside a handler and §2023:14.6.13.1.1 means the ADD raises nothing at all. A test relying
+             // on the enclosing directive would assert pre-GR14 behaviour and pass only if handler bodies wrongly
+             // inherited the enclosing state. An explicit RAISE cannot substitute — §2023:14.9.29.3 SR4: "Within an exception-checking PERFORM
              // statement, the RAISE statement shall not be specified in any imperative statement other than
              // imperative-statement-1" (COBOL1611). Re-enabling INSIDE the handler is the legal way to raise
              // there, and it doubles as the proof that a handler-local directive still wins over the GR14 floor.

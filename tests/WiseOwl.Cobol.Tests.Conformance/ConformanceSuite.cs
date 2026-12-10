@@ -15,7 +15,7 @@ internal sealed record SuiteProfile(
 
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE AS WISEOWL COBOL'S OWN PIPELINE READS IT (DESIGN-conformance-suite.md §5 "In WiseOwl's own
-/// pipeline", §13 S1c; kb/Work PB3176): the generator's <c>wiseowl</c> manifest, the WiseOwl adapter's diagnostic
+/// pipeline", §13 S1c): the generator's <c>wiseowl</c> manifest, the WiseOwl adapter's diagnostic
 /// pattern and the WiseOwl profile (the manifest itself is <see cref="SuiteManifest"/>, which the Unit tests read
 /// too). <see cref="ConformanceSuiteRunner"/> executes them in-process.
 /// </summary>

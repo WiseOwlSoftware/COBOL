@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB297 — WHICH OPERAND sizes a figurative constant in a relation condition, at every edition.
+/// WHICH OPERAND sizes a figurative constant in a relation condition, at every edition.
 ///
 /// <para>ISO §2023:8.3.3.6.4 GR2 repeats a figurative "until the size of the resultant string is greater than or equal
 /// to the number of character positions in the associated data item, literal, or intermediate result", and its

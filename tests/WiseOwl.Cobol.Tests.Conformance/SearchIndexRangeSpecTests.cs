@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// less than the value that corresponds to the first element of the table" — unconditional, and binding on the
 /// unsuccessful exit as much as on the probes, because GR1 b) 1. makes the AT END phrase part of this statement's
 /// execution and a subscript written there reads through the search index.</para>
-/// <para>⛔ BOTH ARMS ARE PINNED, and that is the point. ONE advance-then-test loop served both formats until
-/// PB447; it was correct for Format 1 and silently parked a five-occurrence SEARCH ALL index at 6, so
-/// <c>K(KX)</c> under AT END read storage outside the table. A class that pinned only the Format-2 bound would
+/// <para>⛔ BOTH ARMS ARE PINNED, and that is the point. ONE advance-then-test loop for both formats is correct for
+/// Format 1 but would silently park a five-occurrence SEARCH ALL index at 6, so
+/// <c>K(KX)</c> under AT END would read storage outside the table. A class that pinned only the Format-2 bound would
 /// invite "fixing" Format 1 to match it — GR4's overshoot is REQUIRED, not tolerated.</para>
 /// <para>The Format-2 assertions are RANGE assertions, never equality: GR9 ends "the final setting of the search
 /// index is undefined" for an unsuccessful search, so which in-range occurrence is left is not a promise this
@@ -80,7 +80,7 @@ public sealed class SearchIndexRangeSpecTests
         return d;
     }
 
-    [Theory]   // GR9's range bound on the unsuccessful exit of Format 2. Measured before PB447: KX = 6 of 5.
+    [Theory]   // GR9's range bound on the unsuccessful exit of Format 2. A loop shared with Format 1 gives KX = 6 of 5.
     [MemberData(nameof(AllEditions))]
     public void SearchAll_Unsuccessful_LeavesTheIndexInsideTheTable(int edition)
     {
@@ -100,8 +100,8 @@ public sealed class SearchIndexRangeSpecTests
 
     [Theory]   // The harm the bound exists to prevent: the AT END phrase is part of the SEARCH statement's own
     [MemberData(nameof(AllEditions))]   // execution (GR1 b) 1.), so a subscript written there reads through the
-    // search index. With the index parked at 6 this DISPLAY printed 0 from outside the table's storage, and no
-    // diagnostic appeared because bound checking is off by default — the silent wrong answer PB447 charges.
+    // search index. With the index parked at 6 this DISPLAY would print 0 from outside the table's storage, and no
+    // diagnostic would appear because bound checking is off by default — a silent wrong answer.
     public void SearchAll_Unsuccessful_SubscriptInsideAtEnd_ReadsARealElement(int edition)
     {
         var lines = Run(Program("PB447B", """
@@ -184,7 +184,7 @@ public sealed class SearchIndexRangeSpecTests
 
     [Theory]   // ⛔ THE OTHER ARM. GR4 requires the overshoot Format 2 forbids: the new index value is formed
     [MemberData(nameof(AllEditions))]   // before the rule judges it, so an unsuccessful serial search over five
-    // occurrences ends at 6. Pinned so the PB447 bound cannot be "swept" onto the format that is licensed for it.
+    // occurrences ends at 6. Pinned so the Format 2 bound cannot be "swept" onto the format that is licensed for it.
     public void Serial_Unsuccessful_LeavesTheIndexOnePastTheTable(int edition)
     {
         var lines = Run(Program("PB447G", """

@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE EDITION WINDOW OF A CATALOGUED ELEMENT IS ONE TYPE, AND ITS VERDICT AND SEVERITY ARE ONE METHOD.
 /// <para>The construct registry, the intrinsic-function catalog, the exception-name catalog and the file description clause
-/// table each carry an element's editions. Each used to compare those columns with the edition itself, and the intrinsic arm
-/// decided its own severity: a function given a <c>RemovedIn</c> would have been an error under <c>--permissive</c>, where every
-/// removed construct is a warning. <see cref="EditionWindow"/> is now the only reader of the columns: this class holds its
+/// table each carry an element's editions. Each must not compare those columns with the edition itself, nor may the intrinsic arm
+/// decide its own severity: a function given a <c>RemovedIn</c> would be an error under <c>--permissive</c>, where every
+/// removed construct is a warning. <see cref="EditionWindow"/> is the only reader of the columns: this class holds its
 /// verdicts to <see cref="EditionSeverityPolicy"/> and refuses a source line that compares a window column again.</para>
 /// </summary>
 [Trait("Sweep", "tree")]

@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// true for exactly the ByteForm-pinned set and false for ByteForm-less usages, and the binary forms' image
 /// width is StorageWidth (the V59 ONE-WIDTH invariant). ⚠ What this CANNOT catch: a consumer hand-rolling
 /// its own usage union instead of reading the predicate (the drift that excluded COMP-5 for a year, and the
-/// carrier-name list the PB164 review fleet caught surviving in PhysicalModel) — that class is caught only
-/// by consumers DERIVING from the predicate, which the PB164 conversions made structural, and by the
+/// carrier-name list surviving in PhysicalModel) — that class is caught only
+/// by consumers DERIVING from the predicate, which is structural, and by the
 /// end-to-end goldens (<c>pb164_comp5_group_image</c>) that run the codec over the widened shapes.</summary>
 public class ImagePredicateDriftTests
 {
@@ -65,7 +65,7 @@ public class ImagePredicateDriftTests
     }
 
     [Theory]
-    // The IEEE interchange widths (kb/Work PB164 wave 2 — §2023:13.18.60.4 GR13–GR15, big-endian).
+    // The IEEE interchange widths (§2023:13.18.60.4 GR13–GR15, big-endian).
     [InlineData(Usage.Float, NumericByteForm.Ieee32, 4)]
     [InlineData(Usage.FloatShort, NumericByteForm.Ieee32, 4)]
     [InlineData(Usage.FloatBinary32, NumericByteForm.Ieee32, 4)]

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SEQUENTIAL CONNECTOR AND THE TRANSACTION JOURNAL REACH THE HOST ONLY THROUGH THE RUN UNIT'S <c>IHostMedium</c>
-/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12; kb/Work PB3340). The journal's write-ahead rules are promises about
+/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12). The journal's write-ahead rules are promises about
 /// what a death, a refused write or sync and a power loss leave at EVERY operation, and the fault-injecting test medium
 /// (<see cref="FaultHostMedium"/>) can only hold them to it where every operation goes through it: one handle opened past the
 /// medium, one removal or directory sync made directly, and that operation is never refused, never the point of a death and

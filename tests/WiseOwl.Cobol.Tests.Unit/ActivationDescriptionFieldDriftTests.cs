@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY FACT AN ACTIVATION DESCRIPTION CARRIES IS ASKED BY A RELATION (kb/Work PB480 / PB1576). A UNIVERSAL INVOKE
+/// ⛔ EVERY FACT AN ACTIVATION DESCRIPTION CARRIES IS ASKED BY A RELATION. A UNIVERSAL INVOKE
 /// carries each operand's <see cref="ActivationDescription"/> to the generated dispatch switch, which asks the standard's
 /// two relations of it (ISO §2023:9.3.6 MATCH, <see cref="ActivationMatch"/>; §2023:14.8.2 / §2023:14.8.3 CONFORMANCE, <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/>) and converts
 /// a group it admitted in another shape (<see cref="UniversalGroupCarrier"/>). A field that is built and carried but

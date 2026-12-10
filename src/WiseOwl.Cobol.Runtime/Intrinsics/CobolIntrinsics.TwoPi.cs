@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The exact reduction of an exact argument to a QUADRANT and a residue about the nearest multiple of π/2, for SIN /
-/// COS / TAN (kb/Work PB999, PB1041; the periodic arm of the exact-intake bodies in <c>CobolIntrinsics.Float.cs</c>).
+/// COS / TAN (the periodic arm of the exact-intake bodies in <c>CobolIntrinsics.Float.cs</c>).
 /// </summary>
 /// <remarks>
 /// <para>ISO §2023:15.82.4 RV1 / §2023:15.20.4 RV1 / §2023:15.89.4 RV1 return "the approximation of the sine [cosine / tangent] of
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="ReductionPlaces"/> = 162 places as <see cref="ReductionLimbs"/> base-10^18 limbs and multiplied by
 /// Sig's three limbs schoolbook — every partial product is below 10^36 and every column sum below 10^37, inside
 /// Int128 — keeping only the fractional limbs. Truncating g costs under Sig·10^−162 &lt; 2·10^−124 turns, which is
-/// the reduction's whole error. (An EXACT WIDE argument, kb/Work PB4075, is up to five limbs of 10^18 and reads three
+/// the reduction's whole error. (An EXACT WIDE argument, is up to five limbs of 10^18 and reads three
 /// limbs of g per significand limb, 15 limbs = 270 places: the error stays under 10^77·10^−270, and the SIN of a
 /// 39-digit product is the sine of that product.) Four times that fraction is the quadrant (its integer part) and the residue (its
 /// fraction, centred on (−½, ½]); the residue's two leading nonzero limbs become a double-double (FMA products)

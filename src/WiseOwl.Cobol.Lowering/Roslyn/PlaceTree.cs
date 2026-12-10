@@ -144,7 +144,7 @@ internal sealed class PlaceTree
             _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
     };
 
-    /// <summary>A root guarded by a *-ARG-OMITTED condition (kb/Work PB971; §2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's
+    /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's
     /// storage passed through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's
     /// <c>ref</c> result is the place; a carrier-resident formal's root IS its carrier, which the guard passes through as a value (<see cref="OmittedFormalGuard.PassesCarrier"/>) and
     /// the step to the carrier's value then reads. The text's own form, <c>PlaceRenderer.GuardedRoot</c>.</summary>
@@ -347,7 +347,7 @@ internal sealed class PlaceTree
     // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The tree of <paramref name="p"/>: a <c>long</c>, or an <see cref="Occurrence"/> where the position is a numeric item read through its profile or an integer past
-    /// <c>long</c> (kept an occurrence so the diagnostic carries its exact value, kb/Work PB2938).</summary>
+    /// <c>long</c> (kept an occurrence so the diagnostic carries its exact value).</summary>
     public EmitExpr PositionOf(Position p) => p switch
     {
         PositionConstant c => LongConstant(c.Value),

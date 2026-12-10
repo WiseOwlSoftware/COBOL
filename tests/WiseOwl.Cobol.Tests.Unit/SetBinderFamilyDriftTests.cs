@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ SetBinder SELECTS THE SET FORMAT AND EACH FORMAT FAMILY'S BINDER BINDS IT (kb/Work PB2314; docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3, R0-0019: "one binder per SET format family").
+/// ⛔ SetBinder SELECTS THE SET FORMAT AND EACH FORMAT FAMILY'S BINDER BINDS IT (docs/rearchitecture/
+/// DESIGN-architecture-review.md §8.3: "one binder per SET format family").
 /// <para>SetBinder was 1,540 lines and 40 members, every format of ISO §2023:14.9.39.2 in one type. It now holds the format
 /// dispatch alone (<c>BindSet</c>, the TO NULL and TO value arms that <see cref="SetFormatSelection"/> decides, and the guard
 /// that refuses a non-receivable operand before any format is chosen), and the members of each family live in that family's

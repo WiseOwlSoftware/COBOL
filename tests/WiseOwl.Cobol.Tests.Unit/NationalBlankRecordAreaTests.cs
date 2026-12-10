@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1880 item 5 (the PB679 sibling of <see cref="IndexedNationalKeyPadTests"/>): the BLANK RECORD AREA an
+/// Sibling of <see cref="IndexedNationalKeyPadTests"/>: the BLANK RECORD AREA an
 /// unsuccessful READ hands back, for the RELATIVE and the record SEQUENTIAL connectors. ISO §2023:14.9.30.4 GR18 makes the
 /// content of the record area undefined after an unsuccessful READ, so this is WiseOwl COBOL's determination
 /// (docs/FILES_DESIGN.md D30: "the blank area an unsuccessful READ returns (<c>BlankRecordArea</c>)" is padded

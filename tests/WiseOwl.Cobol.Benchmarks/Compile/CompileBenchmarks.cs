@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Benchmarks.Compile;
 
 /// <summary>
-/// COMPILE THROUGHPUT (kb/Work PB2117, the instrument kb/Work A6 asked for): the warm, in-process cost of compiling
+/// COMPILE THROUGHPUT (the instrument kb/Work A6 asked for): the warm, in-process cost of compiling
 /// the largest programs in the NIST corpus and its most copybook-heavy one, through <see cref="CompilerDriver"/>, the
 /// entry point the CLI and every test harness call. Each program is compiled exactly as the NIST harness compiles it
 /// (CCVS X-card preprocessing, COBOL 85; <c>NistDifferentialTests</c>), so the input is real, not synthetic.
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Benchmarks.Compile;
 /// <c>scripts/arch/perf_baseline.py</c> as a whole process.
 /// </para>
 /// <para>
-/// THE LISTING'S COST (DESIGN-listing.md section 9; kb/Work PB5923): <see cref="ListingMode"/> compiles each program with no
+/// THE LISTING'S COST (DESIGN-listing.md section 9): <see cref="ListingMode"/> compiles each program with no
 /// listing (<see cref="ListingMode.None"/>, the path every caller that asks for none takes), with the paginated text
 /// listing (<see cref="ListingMode.Text"/>, written beside the assembly) and with the text and the JSON listing
 /// (<see cref="ListingMode.TextAndJson"/>, step 2), and every section in every format (<see cref="ListingMode.All"/>, step 6:

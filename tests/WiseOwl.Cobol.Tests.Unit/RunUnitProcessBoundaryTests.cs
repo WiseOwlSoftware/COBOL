@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>Why <c>Host=ReFS</c> (tier 0h):</b> this class is the process-boundary member of the family whose other two,
 /// <see cref="RunUnitFileLockDriftTests"/> and <c>SidecarColumnLockHostDriftTests</c>, carry the same trait: the lock files a
 /// holder publishes beside the physical file are removed by a holder's CLOSE, end or kill, and removal differs between this
-/// host's ReFS and CI's NTFS (the PB2917 unlink race); only a REAL holder's end, in another process, reaches that removal
+/// host's ReFS and CI's NTFS (the unlink race); only a REAL holder's end, in another process, reaches that removal
 /// the way a compiled program does.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
@@ -212,8 +212,8 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     private ProcessStartInfo Dotnet(string dll) => new("dotnet", $"\"{dll}\"") { WorkingDirectory = _work };
 
     /// <summary>Start a holder and take its first line, <paramref name="expectedHeld"/>: a start the loaded host does not let
-    /// print within the harness unit is retried once, serialized, by the observer's rule (<see cref="LiveProcess.StartExpecting"/>,
-    /// kb/Work PB6076: the gate's hosts at full load once kept a holder silent for the whole unit, where it answers in under
+    /// print within the harness unit is retried once, serialized, by the observer's rule (<see cref="LiveProcess.StartExpecting"/>:
+    /// a host at full load can keep a holder silent for the whole unit, where it answers in under
     /// half a second alone).</summary>
     private LiveProcess StartHolder(string dll, string expectedHeld = "HELD 00") => StartExpecting(dll, expectedHeld);
 

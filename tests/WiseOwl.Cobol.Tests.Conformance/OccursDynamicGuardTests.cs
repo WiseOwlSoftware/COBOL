@@ -37,13 +37,12 @@ public sealed class OccursDynamicGuardTests
     }
 
     /// <summary>⛔ THE TWO SIDES OF A REDEFINES OVER/BY A DYNAMIC-CAPACITY TABLE ARE DIFFERENT RULES, and this
-    /// test used to conflate them under one citation and one code (kb/Work PB177 arm C follow-up).
+    /// test keeps them under separate citations and codes.
     /// <para>The OBJECT side is named by a SYNTAX RULE: §2023:13.18.44.3 SR5 SENTENCE 1, "The data description entry
     /// for data-name-2 shall not contain an OCCURS clause" — and OCCURS DYNAMIC is Format 4 OF the OCCURS clause
-    /// (§2023:13.18.38), so the dynamic-capacity object is as squarely named as a fixed one. COBOL1701. (This
-    /// method's old doc-comment cited "§2023:13.18.44.3 SR5 — a dynamic-capacity table is out-of-line storage that can
-    /// neither be the subject nor the object of a REDEFINES", which is the right clause NUMBER attached to a
-    /// storage-model sentence the rule does not contain.)</para></summary>
+    /// (§2023:13.18.38), so the dynamic-capacity object is as squarely named as a fixed one. COBOL1701. (§2023:13.18.44.3 SR5 contains no
+    /// storage-model sentence such as "a dynamic-capacity table is out-of-line storage that can
+    /// neither be the subject nor the object of a REDEFINES"; the rule is the OCCURS-clause sentence.)</para></summary>
     [Fact]
     public void RedefinesOverDynamicTable_ObjectSide_Rejected1701()
     {
@@ -172,13 +171,13 @@ public sealed class OccursDynamicGuardTests
         EditionHarness.AssertHasDiagnostic(diag, "COBOL1526");
     }
 
-    /// <summary>kb/Work PB2988 review R1-1: the <c>--permissive</c> disposition of an ambiguous CAPACITY register
+    /// <summary>The <c>--permissive</c> disposition of an ambiguous CAPACITY register
     /// reference (§2023:8.4.2.2.3 SR1, warned, resolved to the first declared register) judges the register it picks like
     /// a unique reference's. When the first declared copy's table is subordinate to a table, §2023:13.18.38.3 SR30 puts
     /// the register inside that table, §2023:8.4.2.3.3 SR3 requires the subscript that §2023:13.18.38.3 SR31 ("Data-name-3 shall
     /// not be subscripted") forbids, and the reference is COBOL2126; when it is not, the reference resolves to it and
-    /// runs. Before: the ambiguity arm handed back the place computed for the unique case, null under a table, and
-    /// the user got the internal error COBOL2362 instead of the rule.</summary>
+    /// runs. The ambiguity arm must not hand back the place computed for the unique case (null under a table), or
+    /// the user would get the internal error COBOL2362 instead of the rule.</summary>
     [Theory]
     [InlineData("R11CAP1", "01 ST TYPEDEF.\n   05 R OCCURS 2.\n      10 D PIC X OCCURS DYNAMIC CAPACITY IN DC.\n01 A TYPE ST.\n01 B TYPE ST.")]
     [InlineData("R11CAP2", "01 ST TYPEDEF.\n   05 D PIC X OCCURS DYNAMIC CAPACITY IN DC.\n01 G.\n   05 B TYPE ST OCCURS 2.\n01 A TYPE ST.")]

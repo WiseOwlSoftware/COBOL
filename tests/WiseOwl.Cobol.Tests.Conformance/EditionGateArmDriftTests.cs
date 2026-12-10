@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// property the classification is FOR: it takes every gated construct's own <c>constructs/</c> program,
 /// breaks every PROCEDURE-DIVISION reference to a declared name so the bind must bail, and requires the edition
 /// diagnostic to survive. The exempt rows are exactly the ones whose gate legitimately depends on a fact the
-/// broken program no longer supplies.</para>
+/// broken program does not supply.</para>
 /// <para>⛔ WHY THIS IS A GATE AND NOT A GREEN TICK (feedback_green_gates_arent_evidence). The behavioural half
 /// asserts its own POPULATION — a mutation that stopped biting, or a catalogue whose sources lost their
 /// operands, would otherwise turn the whole theory into a green that measured nothing. It also asserts that the
@@ -45,8 +45,8 @@ public sealed class EditionGateArmDriftTests
     // Every construct id the BOUND arm Checks, with the resolved fact that keeps it there. An id here is a claim
     // that no parse rule identifies the construct — adding one is an adjudication, not a formality, and the two
     // tests below read the SAME table so a wrong entry cannot pass the static half and hide from the behavioural
-    // one. The five ids that used to be here (Invoke2002, ReadPrevious2002, RecordLockPhrase2002,
-    // StartFirstLast2002, StartWithLength2002) are gone because none of them had an answer to fill in.
+    // one. No entry exists for Invoke2002, ReadPrevious2002, RecordLockPhrase2002, StartFirstLast2002 or
+    // StartWithLength2002: none of them has an answer to fill in.
     private static readonly Dictionary<string, string> BoundArmResolvedFact = new(StringComparer.Ordinal)
     {
         ["SetObjectReference2002"] =
@@ -105,7 +105,7 @@ public sealed class EditionGateArmDriftTests
         ["UsageFloatExtended2002"] = UsageFact("USAGE FLOAT-EXTENDED"),
         ["UsageFloatBinary322014"] = UsageFact("USAGE FLOAT-BINARY-32"),
         ["UsageFloatBinary642014"] = UsageFact("USAGE FLOAT-BINARY-64"),
-        // (The MOVE figurative-constant category rows, ISO §2023:14.9.25.3 SR5, are NOT here since kb/Work PB3755: they are
+        // (The MOVE figurative-constant category rows, ISO §2023:14.9.25.3 SR5, are NOT here: they are
         // read by FigurativeAssociation.GateSr5, ONE body for the written MOVE, INITIALIZE REPLACING and a BY CONTENT
         // argument, none of which this pass alone reaches; Sr5EditionRowAskerDriftTests pins that.)
         ["PicExternalFloat2002"] =
@@ -151,8 +151,8 @@ public sealed class EditionGateArmDriftTests
 
     /// <summary>The pass source split into (bound arm, parse arm) — the ParseArm nested class is the parse arm,
     /// everything else is the bound arm, joined by the one gate the bound arm asks of the model,
-    /// <c>PicInfo.ConstructId</c> (the picture shape's construct id, which the binder's report SUM screen asks too;
-    /// kb/Work PB2421). Brace-matched rather than line-numbered so the split cannot rot.</summary>
+    /// <c>PicInfo.ConstructId</c> (the picture shape's construct id, which the binder's report SUM screen asks too).
+    /// Brace-matched rather than line-numbered so the split cannot rot.</summary>
     private static (string Bound, string Parse) Arms()
     {
         string src = File.ReadAllText(TestRepo.Src(Path.Combine(
@@ -219,8 +219,8 @@ public sealed class EditionGateArmDriftTests
     }
 
     /// <summary>One construct id fires from ONE arm, unless the two occurrences are adjudicated as different
-    /// constructs. The pass documents this invariant; until kb/Work PB353 it was broken by
-    /// RecordLockPhrase2002, whose three printed spellings were split two-parse / one-bound.</summary>
+    /// constructs. The pass documents this invariant: a construct whose printed spellings split
+    /// two-parse / one-bound breaks it.</summary>
     [Fact]
     public void NoConstruct_FiresFromBothArms_ExceptByAdjudication()
     {
@@ -245,7 +245,7 @@ public sealed class EditionGateArmDriftTests
     /// <summary>An introduction gate whose construct sits in the PROCEDURE DIVISION, paired with the highest
     /// edition that must still reject it, for every catalogue row whose program can be broken at all. Rows whose
     /// gate is adjudicated bound-arm are EXCLUDED rather than asserted-and-skipped: their gate legitimately
-    /// depends on a resolved fact the broken program no longer supplies, and a theory row that asserts nothing
+    /// depends on a resolved fact the broken program does not supply, and a theory row that asserts nothing
     /// is a green that measured nothing.</summary>
     public static IEnumerable<object[]> BreakableGatedRows()
     {
@@ -263,7 +263,7 @@ public sealed class EditionGateArmDriftTests
     /// PROCEDURE-DIVISION reference to a declared name broken so the binder cannot resolve it, still names its
     /// edition at the edition below its introduction — because that is the difference between four per-edition
     /// compilers and one compiler with a hole. The exempt rows are the bound-arm ones whose gate depends on a
-    /// resolved fact the broken program genuinely no longer supplies.</summary>
+    /// resolved fact the broken program genuinely does not supply.</summary>
     [Theory]
     [MemberData(nameof(BreakableGatedRows))]
     public void GatedConstruct_NamesItsEdition_EvenWhenItsOperandsDoNotResolve(string constructId, int edition)
@@ -326,7 +326,7 @@ public sealed class EditionGateArmDriftTests
             $"only {rows.Count} catalogue rows could be broken — the mutation has stopped reaching the binder, or "
             + "the catalogue's sources have lost their declared-name operands. Re-derive BreakOperands before "
             + "trusting a green run.");
-        // The five gates kb/Work PB353 moved are IN the population, not merely adjacent to it.
+        // The five gates of the one-arm invariant are IN the population, not merely adjacent to it.
         foreach (string id in new[] { "start-first-last-2002", "start-with-length-2002", "read-previous-2002",
                                       "record-lock-phrase-2002", "invoke-2002" })
         {

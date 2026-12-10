@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ THE CATALOGUE GENERATOR NAMES AN ENTRY FROM ITS OWN SIGNATURE, NEVER FROM ITS PLACE AMONG ITS OVERLOADS (kb/Work PB6850 R1-2;
+/// ⛔ THE CATALOGUE GENERATOR NAMES AN ENTRY FROM ITS OWN SIGNATURE, NEVER FROM ITS PLACE AMONG ITS OVERLOADS (
 /// <see cref="RuntimeMembersGenerator"/>). The generator runs here over a planted runtime whose overloads meet on a name (two
 /// parameter types of one simple name in two namespaces; a method whose own name is another overload's disambiguated one), then
 /// over the same runtime with one more overload: every name the first run gave still names the same member.

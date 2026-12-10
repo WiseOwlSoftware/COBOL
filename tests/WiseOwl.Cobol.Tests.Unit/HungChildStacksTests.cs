@@ -10,8 +10,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A HUNG CHILD'S STACKS ARE CAPTURED BEFORE THE KILL (kb/Work PB6964). The observer's timeout arm used to record the
-/// child's processor time and the host's load and then kill it, so a child blocked in a wait ended every sighting with no
+/// ⛔ A HUNG CHILD'S STACKS ARE CAPTURED BEFORE THE KILL. The observer's timeout arm must not record only the
+/// child's processor time and the host's load and then kill it: a child blocked in a wait would end every sighting with no
 /// sign of the wait. <see cref="HungChildStacks"/> writes every managed thread's stack of the child and its descendants
 /// to a file beside the observation log; these tests plant a child that blocks on a lock the test holds, and assert the
 /// captured stack names the member that waits, that a capture that fails says so, and that the observer's timeout carries

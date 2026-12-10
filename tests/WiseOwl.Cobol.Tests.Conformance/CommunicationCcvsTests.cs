@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// defines those names to the MCS. Every program compiles at COBOL-85. CM102M, CM103M, CM105M and CM201M run: CCVS's own checks are the oracle, so a program reporting a failure, or none of its
 /// tests, is a failure here. CM102M waits 90 s on its own clock, which its budget states. CM101M, CM104M and CM202M measure wall-clock delays of 15 and 30 seconds and wait on an operator's terminal, so they are compiled only: the report's records of
 /// CM101M's and CM104M's status legs are ones these goldens witness (conformance-suite/wiseowl/cases/_unassigned/pb4677_mcs_*). CM303M and CM401M test the federal flagging layer, which is outside
-/// the ISO suite (PB4614 decision 11), and compile clean.
+/// the ISO suite (the federal flagging layer), and compile clean.
 /// </summary>
 public sealed class CommunicationCcvsTests(ITestOutputHelper output)
 {
@@ -58,8 +58,8 @@ public sealed class CommunicationCcvsTests(ITestOutputHelper output)
         string dir = Run("CM102M", budget: ObservationBudget.OneProcessWaiting(TimeSpan.FromSeconds(3 * 30),
             "CM102M, which waits three 30-second delays on its own clock"));
         // ⛔ THE RUN VOLUME'S BARRIER TIMES ON EVERY RUN, NOT ONLY ON A TIMEOUT: CM102M's work beside its 90 s wait is 544 durable device
-        // writes (one per SEND). Each SEND flushed its device until PB5147, and on GitHub's Windows runners that work varied from 3 s to 31 s in runs that passed
-        // (and 88 s in the two that timed out) while Linux's stayed under 1 s; the device's barrier is now a write-through write. This line puts the volume's
+        // writes (one per SEND). The device's barrier is a write-through write, because a flush per SEND varies widely on Windows runners (3 s to 31 s and more)
+        // while Linux's stays under 1 s. This line puts the volume's
         // flush time and its write-through append time beside the test's duration in every run's results, so a runner's barrier cost is read, not guessed.
         output.WriteLine(HostLoad.DurableFlushLine(dir));
         try

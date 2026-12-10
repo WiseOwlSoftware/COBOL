@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// concatenates tokens with no separators (<c>LINAGE-COUNTEROFLPF</c>, <c>FUNCTIONSQRT(4)</c>), which is unreadable
 /// in a diagnostic about the spelling itself. It lives in the FRONTEND because a frontend rule
 /// (<c>ArithmeticFormationRules</c>, run by the compile-time directive evaluator before any compiler pass exists)
-/// quotes source too, and every binder of the compiler quotes source back at the programmer through it (kb/Work PB399,
-/// PB983, PB5979), so there is one definition. <c>MessageOperandTextDriftTests</c> refuses a message built from <c>GetText()</c>.</summary>
+/// quotes source too, and every binder of the compiler quotes source back at the programmer through it,
+/// so there is one definition. <c>MessageOperandTextDriftTests</c> refuses a message built from <c>GetText</c>.</summary>
 public static partial class WrittenSource
 {
     [System.Text.RegularExpressions.GeneratedRegex(@"\s*[\r\n]\s*")]
@@ -33,7 +33,7 @@ public static partial class WrittenSource
     }
 
     /// <summary><see cref="Of(Antlr4.Runtime.ParserRuleContext)"/> of an optional node: <paramref name="absent"/> when the program wrote none
-    /// (<c>x?.GetText() ?? "identifier-1"</c> in a message, kb/Work PB5979).</summary>
+    /// (<c>x?.GetText ?? "identifier-1"</c> in a message).</summary>
     public static string Of(Antlr4.Runtime.ParserRuleContext? ctx, string absent) => ctx is null ? absent : Of(ctx);
 
     /// <summary>The source extent of <paramref name="token"/> as written, or its text where it has none (a synthesized

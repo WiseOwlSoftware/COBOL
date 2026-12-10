@@ -43,7 +43,7 @@ public sealed class TextListingRendererTests
         Assert.Equal([' ', '1', '9', '+'], new[] { 0, 1, 9, 10 }.Select(TextListingRenderer.DepthMark));
     }
 
-    /// <summary>A release build's version: a 40-character commit as build metadata (kb/Work PB5923 review R1-1).</summary>
+    /// <summary>A release build's version: a 40-character commit as build metadata.</summary>
     private const string ReleaseVersion = "30.0.0+dda08fc9681234567890abcdef1234567890ab";
 
     private static readonly DateTimeOffset Instant = new(2026, 11, 18, 9, 30, 15, TimeSpan.FromHours(-8));

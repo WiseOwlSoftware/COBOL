@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <see cref="DataItem.RestrictedPrototype"/>, it gives the pointer its two restrictions: the TO phrase's
 /// identity, the externalized name (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), and what it may contain,
 /// the identity of the signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>, ISO §2023:13.18.60.4 GR25 /
-/// GR26; kb/Work PB4491). <paramref name="Origin"/> is null for a prototype the compilation group declares, and the record
+/// GR26). <paramref name="Origin"/> is null for a prototype the compilation group declares, and the record
 /// it was decoded from otherwise.</summary>
 internal sealed record RestrictedPrototype(bool Function, string ExternalizedName, CalleeSignature Signature, PrototypeOrigin? Origin = null)
 {

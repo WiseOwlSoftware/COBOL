@@ -40,7 +40,7 @@ public static partial class CobolNum
         _ => throw NoByteImage(item),
     };
 
-    /// <summary>⛔ THE 1985 AND 2002 NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (kb/Work PB5852;
+    /// <summary>⛔ THE 1985 AND 2002 NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (
     /// DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the
     /// receiving item, the sign of the sending operand is placed in the receiving item." The sign is the OPERAND's,
     /// not the stored value's, so a sender whose digits all truncate away leaves a NEGATIVE zero, which only a zoned
@@ -116,7 +116,7 @@ public static partial class CobolNum
     /// as the unsigned big-endian magnitude bytes at <see cref="NumProfile.StorageLength"/>.
     /// Without these overloads the group codec's emitted <c>FormatImage(field, …)</c> failed to COMPILE for
     /// such a leaf (UInt128→Int128 is an explicit conversion).
-    /// <para>⛔ THE UNSIGNED VALUE MUST NOT ENTER THE SIGNED LANE (kb/Work PB164 — the Step D review's
+    /// <para>⛔ THE UNSIGNED VALUE MUST NOT ENTER THE SIGNED LANE (the Step D review's
     /// sweep-note #409). It was written as <c>FormatImage(unchecked((Int128)unscaled), item)</c> on the theory
     /// that the reinterpretation is bit-identical. It is not, because
     /// <see cref="FormatBinaryImage"/> applies §2023:14.9.25.4 GR6d.2.b — "when an unsigned numeric item is the
@@ -142,13 +142,13 @@ public static partial class CobolNum
     public static ulong StoreImage(string image, in NumProfile item, ulong current) =>
         unchecked((ulong)ParseImage(image, item));
 
-    /// <summary>The unsigned READ of <see cref="ParseImage"/> (the Step D arm-1 dissolution, kb/Work PB164): a
+    /// <summary>The unsigned READ of <see cref="ParseImage"/> (the Step D arm-1 dissolution): a
     /// UInt128-carried BinaryCapacity item read through a byte-form WINDOW must decode to its unsigned container
     /// value — the signed lane's Int128 result reinterprets bit-identically, exactly as the unsigned StoreImage
     /// lanes above do (the two's-complement bytes of the reinterpreted value ARE the unsigned magnitude bytes).
     /// Without it, a wide unsigned COMP-5 window decoded SIGNED — a silent wrong answer above Int128.MaxValue's
     /// bit pattern. A ulong-carried item needs no twin: the signed lane already returns its full width as a
-    /// non-negative Int128 (the ulong twin had no emitter and was deleted, kb/Work PB2181).</summary>
+    /// non-negative Int128 (the ulong twin had no emitter and was deleted).</summary>
     [GeneratedCodeCallable]
     public static UInt128 ParseImageU128(string image, in NumProfile item) =>
         unchecked((UInt128)ParseImage(image, item));
@@ -158,7 +158,7 @@ public static partial class CobolNum
     public static UInt128 StoreImage(string image, in NumProfile item, UInt128 current) =>
         unchecked((UInt128)ParseImage(image, item));
 
-    /// <summary>The FLOAT carrier lanes (kb/Work PB164 wave 2): a <c>float</c>/<c>double</c>-carried item's
+    /// <summary>The FLOAT carrier lanes: a <c>float</c>/<c>double</c>-carried item's
     /// image is its IEEE 754 interchange encoding, 4 bytes for <see cref="NumericByteForm.Ieee32"/> / 8 for
     /// <see cref="NumericByteForm.Ieee64"/> — bit reinterpretation, never a numeric conversion, packed one
     /// byte per char exactly like the binary lane. The byte order follows the profile's effective FLOAT-BINARY
@@ -210,7 +210,7 @@ public static partial class CobolNum
     /// <summary>The RAW interchange-format bits of a float carrier's image (binary32 in the low 32 bits for
     /// <see cref="NumericByteForm.Ieee32"/>) — the decode <see cref="ParseImageFloat"/> performs, stopped BEFORE
     /// any numeric conversion. It exists because a binary32 → binary64 widening QUIETS a signaling NaN, so a
-    /// question about WHICH NaN an image holds (ISO §2023:8.8.4.4.4 GR3 j)/k), kb/Work PB225) must be asked of these
+    /// question about WHICH NaN an image holds (ISO §2023:8.8.4.4.4 GR3 j)/k)) must be asked of these
     /// bits and never of the decoded <c>double</c>.</summary>
     public static ulong ImageFloatBits(string image, in NumProfile item)
     {
@@ -331,7 +331,7 @@ public static partial class CobolNum
     public static string DeSignImage(string image, in NumProfile item, int digits)
     {
         if (IsNumericImage(image, item)) return FormatUnsignedDisplay(ParseImage(image, item), digits);
-        var layout = new ZonedLayout(item.SignKind);   // kb/Work PB6556: only a separate sign character is dropped as it stands
+        var layout = new ZonedLayout(item.SignKind);   // only a separate sign character is dropped as it stands
         return layout.AlwaysSeparate && image.Length > 0 ? image.Remove(layout.SignIndex(image.Length), 1) : image;
     }
 
@@ -367,7 +367,7 @@ public static partial class CobolNum
     /// the only test left is the range one: "if a PICTURE clause is specified, the numeric value is within the
     /// range of values implied by the PICTURE clause". That range is the item's own capacity discipline
     /// (<see cref="NumProfile.Truncation"/> — the SAME discipline, the one <see cref="Fits"/> every store's checked
-    /// commit asks, never a second opinion; kb/Work PB2644): 10^Digits for <see cref="NumericTruncation.DigitCount"/>/<see cref="NumericTruncation.PackedDecimal"/>,
+    /// commit asks, never a second opinion): 10^Digits for <see cref="NumericTruncation.DigitCount"/>/<see cref="NumericTruncation.PackedDecimal"/>,
     /// and for <see cref="NumericTruncation.BinaryCapacity"/> the CONTAINER range — a COMP-5 / BINARY-* item's
     /// value range is its storage, so testing it against a picture would condemn values the item legitimately
     /// holds.</item>
@@ -399,7 +399,7 @@ public static partial class CobolNum
         if (item.SignKind is NumericSign.BinaryMinus)
             return !string.IsNullOrEmpty(image) && CobolClass.IsNumeric(image[0] == '-' ? image[1..] : image);
         // The position and kind of the sign are the layout's; an over-punch's valid-sign set is the item's own
-        // §2023:13.18.52.4 GR5b convention (kb/Work PB803), never a fixed one.
+        // §2023:13.18.52.4 GR5b convention, never a fixed one.
         var layout = new ZonedLayout(item.SignKind);
         return CobolClass.IsNumericZoned(image, layout.AlwaysSeparate ? 2 : 1, layout.Leading, item.SignEncoding);
     }

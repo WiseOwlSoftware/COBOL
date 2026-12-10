@@ -16,8 +16,8 @@ internal static class CutRunner
     /// Canonicalize a compiled program's console output for comparison: the host's newline (CR LF on Windows, LF on
     /// Linux) becomes LF, each line loses its trailing spaces, and the trailing line ends go. Every other character
     /// is what the program printed and stays — a lone CR, a form feed, NEL, LS and PS are not line ends, so a program
-    /// that printed one where the expected output holds a line end differs (kb/Work PB5460; <c>ReplaceLineEndings</c>,
-    /// which this used to call, reads all of them as line ends). The committed differential goldens
+    /// that printed one where the expected output holds a line end differs (<c>ReplaceLineEndings</c> is not used: it
+    /// reads all of them as line ends). The committed differential goldens
     /// (<c>tests/differential/**/*.out</c>) and the conformance suite's expected outputs are compared on this basis;
     /// <c>conformance-suite/harness/run.py</c>'s <c>normalize()</c> is the same rule, both held to
     /// <c>conformance-suite/harness/normalization-fixture.json</c> (ConformanceSuiteRunnerDriftTests). WiseOwl COBOL
@@ -49,7 +49,7 @@ internal static class CutRunner
 
     /// <summary>EVERY change <see cref="RunExit"/> makes to the environment it inherits for a program run in <paramref name="workDir"/>
     /// (a null value removes the variable): the <see cref="PinnedEnvironment"/> and the MCS directory. The runner-drift replay holds
-    /// <c>run.py</c>'s changes to its own inherited environment to exactly these (<see cref="RunnerReplay"/>, kb/Work PB6829).</summary>
+    /// <c>run.py</c>'s changes to its own inherited environment to exactly these (<see cref="RunnerReplay"/>).</summary>
     internal static IReadOnlyDictionary<string, string?> ProgramPins(string workDir) =>
         new Dictionary<string, string?>(PinnedEnvironment) { [McsDirectoryVariable] = workDir };
 
@@ -57,7 +57,7 @@ internal static class CutRunner
     /// <paramref name="stdinFile"/> (when given) is piped to the program's stdin — ACCEPT device input (ISO
     /// §2023:14.9.1 F1); stdin is always redirected and closed so an over-reading ACCEPT sees EOF, never the console.
     /// <paramref name="budget"/> is the run's work (<see cref="ObservationBudget"/>); null is one process, and a program that
-    /// waits on its own clock by design states the wait (<see cref="ObservationBudget.OneProcessWaiting"/>, kb/Work PB5154).</summary>
+    /// waits on its own clock by design states the wait (<see cref="ObservationBudget.OneProcessWaiting"/>).</summary>
     public static (bool ok, string stdout, string detail) Run(string dllPath, string workDir, string? stdinFile = null,
         IReadOnlyDictionary<string, string?>? env = null, ObservationBudget? budget = null)
     {
@@ -69,12 +69,11 @@ internal static class CutRunner
     /// "passed to the operating system" — ISO §2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10), not just success. The exit-code
     /// tests assert the value; the golden harness only needs the <c>ok</c> bool.
     ///
-    /// <para>⛔ A run that does not COMPLETE no longer returns anything (plan §11 A12). It used to return
-    /// <c>-1</c> plus whatever partial stdout had been captured — often the empty string — which the callers
-    /// then compared against a golden, so a contention timeout was reported as a value mismatch. It now raises
-    /// <c>HarnessNonObservationException</c> via <see cref="ProcessObserver.ObserveOrThrow"/>, which retries
-    /// once serially first. No caller had to change: the fix is in the dispatch, and all ~730 call sites
-    /// inherit it.</para>
+    /// <para>⛔ A run that does not COMPLETE returns nothing (plan §11 A12). Returning <c>-1</c> plus the partial
+    /// stdout captured so far would let callers compare it against a golden and report a contention timeout as a
+    /// value mismatch. It raises <c>HarnessNonObservationException</c> via
+    /// <see cref="ProcessObserver.ObserveOrThrow"/>, which retries once serially first; every caller inherits
+    /// this from the dispatch.</para>
     /// <para>⛔ THE RETRY STARTS FROM THE FIRST ATTEMPT'S DIRECTORY STATE: <paramref name="workDir"/>
     /// is handed to the observer as the run directory, which restores it before the retry — a program killed at the
     /// budget has already created and rewritten files there, and IX216A's OPEN EXTEND of an absent OPTIONAL file
@@ -90,7 +89,7 @@ internal static class CutRunner
         // runs; a golden that needs a locale SETs it (SET LOCALE … TO locale-name) or names it (IS LOCALE name),
         // and a test that wants another default passes it in `env` (which overrides the pin). A NULL value REMOVES
         // the variable, so a test can reach the run unit's fallback when it is unset (docs/CONFORMANCE.md
-        // DOC-A.1-118; kb/Work PB2671).
+        // DOC-A.1-118).
         // The asynchronous messaging facility's MCS directory is the test's own working directory (DESIGN-message-control.md §7.1; the WiseOwl adapter sets the same):
         // no two tests share a message control system.
         foreach (var (variable, value) in ProgramPins(workDir))
@@ -114,7 +113,7 @@ internal static class CutRunner
 /// <param name="dialectLevel">The targeted ISO edition (default 85 — the edition the committed differential goldens
 /// were recorded at; spec-pinned tests of post-85 features pass their own, e.g. 2023 for the wide tier).</param>
 /// <param name="format">The reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row
-/// passes <see cref="InitialReferenceFormat.Fixed"/>, kb/Work PB6037).</param>
+/// passes <see cref="InitialReferenceFormat.Fixed"/>).</param>
 public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReferenceFormat format = TestSourceFormat.Inline)
 {
     public (bool ok, string stdout, string detail) CompileAndRun(string source,
@@ -143,9 +142,8 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReference
     /// <para>⛔ THIS IS THE ONLY WAY TO ASSERT A PHYSICAL FILE LAYOUT. <see cref="CompileAndRun"/> deletes the
     /// run directory in its <c>finally</c>, so every test written through it can observe a program only through
     /// stdout — and a rule about WHERE ON THE MEDIUM a record lands (ISO §2023:13.18.34.4 GR4/GR5 margins, §2023:14.9.51.4
-    /// GR25 g)'s reposition-not-form-feed) is invisible there. kb/Work PB523 is the defect that proves it: the
-    /// LINAGE margins were evaluated and discarded for the whole life of the connector while every LINAGE test
-    /// stayed green, because they all read LINAGE-COUNTER and never the file.</para></summary>
+    /// GR25 g)'s reposition-not-form-feed) is invisible there. A LINAGE margin that is evaluated and
+    /// discarded leaves every test that reads LINAGE-COUNTER green, because none of them reads the file.</para></summary>
     /// <returns><c>bytes</c> is null when the program did not create the file.</returns>
     public (bool ok, string stdout, string detail, byte[]? bytes) CompileRunAndReadFile(string source, string fileName)
     {

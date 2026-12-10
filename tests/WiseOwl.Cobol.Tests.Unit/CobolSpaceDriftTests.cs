@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// blank line is one that contains only space characters between margin C and margin R". .NET's Unicode
 /// <c>White_Space</c> set (<c>char.IsWhiteSpace</c>, a parameterless <c>Trim</c> / <c>TrimStart</c> / <c>TrimEnd</c>,
 /// <c>Split()</c>, <c>string.IsNullOrWhiteSpace</c>) adds U+00A0, U+2000–U+200A, U+3000 and more, so a stage that uses it
-/// reads two directive operands where the programmer wrote one and discards a line that holds program text. PB1543 put
-/// the one predicate at the COPY / REPLACE sites and left the directive-operand and blank-line stages on the other
+/// reads two directive operands where the programmer wrote one and discards a line that holds program text.
+/// The one predicate serves the COPY / REPLACE, directive-operand and blank-line stages, not the other
 /// set; this is the guard that stops the next stage from growing a second separator set. Source-form guards, because no
 /// behavioral test can see a stage that happens to be fed only ASCII.
 /// </summary>

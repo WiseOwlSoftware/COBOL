@@ -104,13 +104,13 @@ public static class RuntimeConfig
             "an invariant-culture date-time, optionally with a UTC offset (\"2026-06-10T14:30:45.67\", \"…+02:30\"); unset or empty = the system clock; any other value that does not parse stops the run (kb/Work PB5839)",
             typeof(SystemClock), "IO/Clock.cs"),
 
-        // ── the COBOL-85 debug facility (Control/RunUnit.cs — the object-time switch, §1985:XV.1.3.4; kb/Work PB4997) ──
+        // ── the COBOL-85 debug facility (Control/RunUnit.cs — the object-time switch, §1985:XV.1.3.4) ──
         new(RunUnit.DebugSwitchVariable, "debug",
             "the object-time debug switch of a program compiled WITH DEBUGGING MODE at --std 85 (docs/CONFORMANCE.md D-DEBUG-SWITCH-85): off inhibits every effect of its USE FOR DEBUGGING sections with no recompilation",
             "ON | OFF (case-insensitive); unset or empty = on; any other value stops the run; read at the switch's first use in the run unit, unless a host has set RunUnit.DebugMode",
             typeof(RunUnit), "Control/RunUnit.cs"),
 
-        // ── the communication facility (Mcs/ and Communication/MessageStore.cs — ISO/IEC 1989:2002 Annex A; kb/Work PB4677) ──
+        // ── the communication facility (Mcs/ and Communication/MessageStore.cs — ISO/IEC 1989:2002 Annex A) ──
         new(Mcs.McsDirectory.Variable, "communication",
             "the message control system's directory, which holds the user's definitions (mcs.json) and the MCS's state (docs/CONFORMANCE.md section 3.3)",
             "a directory path; unset = the current directory",
@@ -124,7 +124,7 @@ public static class RuntimeConfig
             "an absolute directory that exists and leaves room for the longest socket entry; unset, relative, missing or too long = /tmp",
             typeof(Mcs.McsSocketDirectory), "Mcs/McsSocketDirectory.cs"),
 
-        // ── the 2023 asynchronous messaging facility (Messaging/MessagingSettings.cs — DESIGN-message-control.md section 5.5; kb/Work PB4742) ──
+        // ── the 2023 asynchronous messaging facility (Messaging/MessagingSettings.cs — DESIGN-message-control.md section 5.5) ──
         new(Messaging.MessagingSettings.ServerVariable, "messaging",
             "the server name this run unit serves (ISO/IEC 1989:2023 SEND and RECEIVE, the message control system): the run unit publishes a listener under that name when it begins, and RECEIVE FROM NULL takes the requests sent to it",
             "a server name, compared without regard to case and with trailing spaces removed; unset or blank = this run unit serves no name",
@@ -145,13 +145,13 @@ public static class RuntimeConfig
             "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
             typeof(FileRegistry), "IO/FileRegistry.cs"),
 
-        // ── the I-O status trace (IO/IoStatusTrace.cs — what a run unit does after a critical I-O status; kb/Work PB6883) ──
+        // ── the I-O status trace (IO/IoStatusTrace.cs — what a run unit does after a critical I-O status) ──
         new(IoStatusTrace.Variable, "files",
             "the I-O STATUS TRACE: the file the run unit appends one tab-separated line to for each I-O status a file connector is told (the status the program is told, whether it is critical, the USE-procedure depth) and for each USE procedure's end, STOP RUN's start and the run unit's end — the conformance suite's reading of whether a program goes on past a critical status, which §1985:IX.1.3.4 (Annex C item 43) leaves to the implementor",
             "a file path (created or appended to); unset or empty = no trace; a path that cannot be written stops the run",
             typeof(IoStatusTrace), "IO/IoStatusTrace.cs"),
 
-        // ── sort-merge store (IO/SortMemory.cs — the bounded memory and temporary runs, kb/Work PB3339) ──
+        // ── sort-merge store (IO/SortMemory.cs — the bounded memory and temporary runs) ──
         new(SortMemory.MemoryVariable, "files",
             "the most memory one SORT or MERGE statement keeps its records in (docs/CONFORMANCE.md §3 D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",
             "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 64K; unset or blank = 128M; any other value stops the run (kb/Work PB5918); read once per run unit, at its first SORT or MERGE",

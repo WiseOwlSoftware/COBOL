@@ -17,7 +17,7 @@ internal sealed class BindSession
 
     /// <summary>The group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4, §2023:7.3.25.3 SR5):
     /// where each &gt;&gt;TURN / &gt;&gt;PUSH / &gt;&gt;POP was written, in the final line frame. Every unit's
-    /// EC bind state receives it, so the ONE lexical-containment predicate (kb/Work PB595 / owner decision D20)
+    /// EC bind state receives it, so the ONE lexical-containment predicate
     /// can decide all three bans. Empty when the source carries none of the three.</summary>
     public IReadOnlyList<Frontend.Preprocessor.DirectiveSite> DirectiveSites { get; init; } = [];
     public required OoClassTable OoClasses { get; init; }
@@ -30,8 +30,7 @@ internal sealed class BindSession
     /// <see cref="Elements"/>, seeded into every binder; <c>BinderDriver.Bind</c> asks SR16 once every roster is complete.</summary>
     public required RepositorySpecifierAnswers RepositoryAnswers { get; init; }
 
-    /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (kb/Work PB5482;
-    /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
+    /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (<see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
     public CopyNameCensus CopyNames { get; init; } = CopyNameCensus.None;
     public required EditionContext Edition { get; init; }
 
@@ -40,7 +39,7 @@ internal sealed class BindSession
     /// Place. Defaults to <see cref="OnOffDirectiveState.Empty"/> (the OFF default, no directive).</summary>
     public OnOffDirectiveState RefModZeroLength { get; init; } = OnOffDirectiveState.Empty;
 
-    /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21; kb/Work PB1119) — folded
+    /// <summary>The group's compile-time <c>&gt;&gt;PROPAGATE</c> resolution (ISO §2023:7.3.21) — folded
     /// once per source element (<c>BinderDriver</c>: a program unit's <see cref="UnitChecking.AutomaticPropagation"/>,
     /// a method's <c>OoMethodSymbol.Checking</c>; both written by <c>CheckingFold</c>). Defaults to the §2023:7.3.21.4 GR4 OFF.</summary>
     public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
@@ -51,19 +50,19 @@ internal sealed class BindSession
     /// function-name synonyms through it. Defaults to <see cref="CobolWordsMap.Empty"/> (no directive).</summary>
     public Editions.CobolWordsMap CobolWords { get; init; } = Editions.CobolWordsMap.Empty;
 
-    /// <summary>The post-lex token decisions the tree was parsed under (kb/Work PB655 — the §2023:8.9 words the token-level
+    /// <summary>The post-lex token decisions the tree was parsed under (the §2023:8.9 words the token-level
     /// gate freed, plus the <c>&gt;&gt;COBOL-WORDS</c> map), handed to every fragment re-parse so it reads each word as
     /// the tree does. From <c>CompilationUnitContext.TokenRetypes</c>.</summary>
     public Frontend.Parsing.TokenRetypes Retypes { get; init; } = Frontend.Parsing.TokenRetypes.None;
 
-    /// <summary>The group's <c>&gt;&gt;LEAP-SECOND</c> resolution (ISO §2023:7.3.17; kb/Work PB65, PB1378): folded per
+    /// <summary>The group's <c>&gt;&gt;LEAP-SECOND</c> resolution (ISO §2023:7.3.17): folded per
     /// compilation unit at its first line — ON means a formatted-time argument's seconds subfield may be 60
     /// (§2023:15.3.3.3) and standard numeric time form is bounded at 86,401 (GR4). Every unit's
     /// <see cref="DataBinder.LeapSecond"/> carries the answer to the intrinsic renderer. Defaults to the §2023:7.3.17.4
     /// GR1 OFF.</summary>
     public OnOffDirectiveState LeapSecond { get; init; } = OnOffDirectiveState.Empty;
 
-    /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1; kb/Work PB1368) — what
+    /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1) — what
     /// a constant entry's FROM phrase reads, as of the entry's own line. Every unit's
     /// <see cref="DataBinder.CompilationVariables"/> carries it. Empty when the group defines no variable.</summary>
     public Frontend.Preprocessor.DirectiveTimeline<Frontend.Preprocessor.CompilationVariableEvent> CompilationVariables { get; init; } =
@@ -129,8 +128,7 @@ internal sealed class BindSession
         UnitStaticWs = element.StaticWs,
     };
 
-    /// <summary>The data binder and reference resolver of each source element of the group (<see cref="ElementBinders"/>;
-    /// kb/Work PB2361): the binder-side half the bound model does not carry.</summary>
+    /// <summary>The data binder and reference resolver of each source element of the group (<see cref="ElementBinders"/>): the binder-side half the bound model does not carry.</summary>
     public ElementBinders Binders { get; } = new();
 
     private int _uidBand;

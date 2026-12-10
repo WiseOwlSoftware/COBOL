@@ -7,14 +7,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ ONE SENDER, MANY RECEIVERS, ONE EVALUATION — the drift net under kb/Work PB394's mechanism.
+/// ⛔ ONE SENDER, MANY RECEIVERS, ONE EVALUATION — the drift net under this one mechanism.
 ///
 /// <para>ISO §2023:14.9.25.4 GR1 (MOVE) makes the sending value an intermediate result item evaluated "only once,
 /// immediately before data is moved to the first of the receiving operands"; §2023:14.9.13.4 GR3 (EVALUATE) assigns
 /// each selection subject its value "at the beginning of the execution of the EVALUATE statement"; §2023:14.7.7 GR4
 /// gives the arithmetic family its ONE initial evaluation; §2023:14.9.39.4 GR12/GR14/GR16/GR18 store one identified
-/// address into each SET receiver "in the order specified". Five clauses, one shape — and before PB394, MOVE and
-/// EVALUATE were the two that did not implement it, each re-running the source EXPRESSION at every use.</para>
+/// address into each SET receiver "in the order specified". Five clauses, one shape — and MOVE and
+/// EVALUATE implement it too, not re-running the source EXPRESSION at every use.</para>
 ///
 /// <para>A value-varying sender is what MEASURES the cardinality, and <c>FUNCTION RANDOM</c> is the one the
 /// standard makes reproducible: §2023:15.75.3 AR3 — "If a subsequent reference specifies argument-1, a new sequence of
@@ -30,8 +30,8 @@ public sealed class SendingValueOnceDriftTests
     /// [0, 1), so two receivers of one evaluation are equal and two evaluations are (with probability 1 for this
     /// generator) not.</summary>
     [Theory]
-    // MOVE (§2023:14.9.25.4 GR1) — the half PB394 measured wrong: MoveEmitter re-rendered BoundMove.Source in its
-    // per-target loop, so the second receiver took a second RANDOM value.
+    // MOVE (§2023:14.9.25.4 GR1) — MoveEmitter does not re-render BoundMove.Source in its
+    // per-target loop, which would give the second receiver a second RANDOM value.
     [InlineData("SVO01", "MOVE FUNCTION RANDOM TO W-A, W-B")]
     // ADD … GIVING / SUBTRACT … GIVING / MULTIPLY … GIVING (§2023:14.7.7 GR4 + NOTE 3 — the one initial evaluation).
     [InlineData("SVO02", "ADD FUNCTION RANDOM 0 GIVING W-A, W-B")]
@@ -131,7 +131,7 @@ public sealed class SendingValueOnceDriftTests
         Assert.Equal("BRANCH=SAME\nCOUNT=ONE", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
     }
 
-    /// <summary>kb/Work PB1007 — §2023:14.9.25.4 GR1's equivalence is only an equivalence if the intermediate MOVES AS the
+    /// <summary>§2023:14.9.25.4 GR1's equivalence is only an equivalence if the intermediate MOVES AS the
     /// sender: `MOVE a TO temp / MOVE temp TO b` must store what `MOVE a TO b` stores, for EVERY receiver category.
     /// The §2023:15.4 temporary of an INTEGER function held the value exactly but moved as its 30-digit implementor
     /// description, so each character receiver of a two-receiver MOVE took leading zeros where the one-receiver MOVE
@@ -186,11 +186,11 @@ public sealed class SendingValueOnceDriftTests
         Assert.Equal("SAME", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
     }
 
-    /// <summary>kb/Work PB1007 — the SAME §2023:15.4 temporary crosses an INVOKE: §2023:14.8.2.3.3 2) d) makes a BY CONTENT
+    /// <summary>The SAME §2023:15.4 temporary crosses an INVOKE: §2023:14.8.2.3.3 2) d) makes a BY CONTENT
     /// argument for a non-numeric formal conform "as for a MOVE statement", and the argument's value reaches the
     /// formal through the materialized temporary. So the formal must hold what `MOVE FUNCTION f TO x` stores into an
-    /// item of the formal's description — per formal category. The INVOKE used to refuse every numeric-typed function
-    /// here (COBOL0828, the expression arm) because the temporary did not move as the function.</summary>
+    /// item of the formal's description — per formal category. The INVOKE does not refuse a numeric-typed function
+    /// here (COBOL0828, the expression arm): the temporary moves as the function.</summary>
     [Theory]
     [InlineData("SVI01", "FUNCTION INTEGER(W-N)", "PIC X(6)")]
     [InlineData("SVI02", "FUNCTION INTEGER-PART(-12.5)", "PIC X(6) JUSTIFIED RIGHT")]
@@ -252,9 +252,9 @@ public sealed class SendingValueOnceDriftTests
     /// length is decided at run time: §2023:15.4's temporary for a character-category function is carried by a
     /// dynamic-length item, "treated as a fixed-length data item whose length is the dynamic-length elementary
     /// item's current length" (§2023:8.5.1.10.4). <c>FUNCTION TRIM</c> is the shortest sender with that property.
-    /// <para>This test is the net under the residue named on GR-14.9.25.4-1: an earlier revision of kb/Work
-    /// PB394 froze an OCCURS DEPENDING group sender at its MAXIMUM extent, and a JUSTIFIED receiver is exactly
-    /// where that showed up.</para></summary>
+    /// <para>This test is the net under the residue named on GR-14.9.25.4-1: an OCCURS DEPENDING group sender must not
+    /// be frozen at its MAXIMUM extent, and a JUSTIFIED receiver is exactly
+    /// where that shows up.</para></summary>
     [Fact]
     public void RunTimeLengthSender_KeepsItsLength_UnderAJustifiedReceiver()
     {
@@ -342,7 +342,7 @@ public sealed class SendingValueOnceDriftTests
     /// itself a receiving operand, because only then does the extent CHANGE between the two stores: with N = 3
     /// the sender is §2023:13.18.38.4 GR8a)'s three positions "125", the first store leaves N = 1 (a group sender
     /// makes this GR4's alphanumeric-to-alphanumeric move into a one-character receiving area), and the second
-    /// store still owes three positions. Re-reading the length gives "1" (kb/Work PB394's residue).</summary>
+    /// store still owes three positions. Re-reading the length gives "1".</summary>
     [Fact]
     public void OdoGroupSender_LengthIsFrozen_WhenTheControlItemIsAReceiver()
     {

@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SERVER'S ACTIVATION OVER A STARVED THREAD POOL (kb/Work PB6793; docs/rearchitecture/DESIGN-message-control.md §5.4.5 and §5.5). The activation's waits (the notify
+/// ⛔ A SERVER'S ACTIVATION OVER A STARVED THREAD POOL (docs/rearchitecture/DESIGN-message-control.md §5.4.5 and §5.5). The activation's waits (the notify
 /// socket's accept and the command's end on the calling thread, its pipes on threads of their own) take no pool thread, so a run unit's blocking work that holds every pool thread delays the start by nothing; and a
 /// requestor killed during the wait ends the wait, and the launched command is killed (DESIGN-message-control.md §5.4.5).
 /// The started command is one small C# program, compiled once per class with Roslyn and run as <c>dotnet server.dll &lt;mode&gt;</c> (python's socket module has no AF_UNIX on
@@ -115,7 +115,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
 
         /// <summary>The identity of the process <paramref name="id"/>, or null when no process holds the id
         /// (<see cref="ArgumentException"/>) or it ended while its start time was read (<see cref="InvalidOperationException"/>).
-        /// The killer thread reads it: an exception there is unhandled and ends the test host (PB6828 review R2-1).</summary>
+        /// The killer thread reads it: an exception there is unhandled and ends the test host.</summary>
         internal static ProcessIdentity? TryOf(int id)
         {
             try { return Of(id); }
@@ -202,7 +202,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         Assert.True(ended.Succeeded, ended.Detail);
     }
 
-    /// <summary>PB6828, the structural witness of the order: the command's end is read FIRST and the backlog SECOND, so a connection made before the end is seen is the notification.
+    /// <summary>The structural witness of the order: the command's end is read FIRST and the backlog SECOND, so a connection made before the end is seen is the notification.
     /// The witness forces the losing order: the server connects inside the first look at its end, which reports ended, so the connection exists from the instant the end is read and
     /// was absent from any backlog read before it. A wait that reads the backlog first and the end second (the order design 5.4.5 forbids) finds an empty backlog, then the end, and
     /// answers no notification: it fails here every time, and the wait as designed passes every time.</summary>
@@ -292,7 +292,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         catch (IOException) { return null; }
     }
 
-    /// <summary>PB6828 review R2-1: the killer thread's read of an identity never throws. No process holds the id <see cref="int.MaxValue"/> (Windows ids are multiples of
+    /// <summary>The killer thread's read of an identity never throws. No process holds the id <see cref="int.MaxValue"/> (Windows ids are multiples of
     /// four, Linux's are below pid_max), so <see cref="ProcessIdentity.TryOf"/> is null where <see cref="ProcessIdentity.Of"/> throws.</summary>
     [Fact]
     public void AnIdentityNoProcessHoldsIsNoneAndNeverThrows()
@@ -301,7 +301,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         Assert.Null(ProcessIdentity.TryOf(int.MaxValue));
     }
 
-    /// <summary>PB6802: an identity names its process only while that process runs. A process recorded with another start time (its id since given to a process started later)
+    /// <summary>An identity names its process only while that process runs. A process recorded with another start time (its id since given to a process started later)
     /// is not opened, so nothing is killed through it; the same id with its own start time is opened.</summary>
     [Fact]
     public void AProcessIdentityWhoseStartTimeDiffersNamesNoProcess()

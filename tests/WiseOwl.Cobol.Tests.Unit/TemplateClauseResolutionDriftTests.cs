@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A POST-BUILD CLAUSE RESOLVER WALKS THE TYPE DECLARATIONS TOO, AND THE LIST IS CLOSED.
 /// A type declaration has no storage (ISO §2023:13.18.58.4 GR2) but its clauses are source, and a clause that names another
 /// entry of the declaration — a RENAMES operand, an OCCURS KEY data-name, a DEPENDING ON counter, a CAPACITY phrase's
-/// FROM / TO — has an answer without any use. Every resolver but REDEFINES used to walk <c>AllItems()</c>, the
-/// storage roots, so an unused template's <c>RENAMES NOSUCH</c> or <c>KEY IS NOSUCH</c> compiled clean while the same
+/// FROM / TO — has an answer without any use. A resolver that walks <c>AllItems()</c>, the
+/// storage roots, as every resolver but REDEFINES could, lets an unused template's <c>RENAMES NOSUCH</c> or <c>KEY IS NOSUCH</c> compile clean while the same
 /// clause in a record was refused. <c>DataBinder.ClauseResolutionForest()</c> is the one forest that includes the
 /// templates; this pins that the resolvers of those clauses ask it and not the roots, so the next resolver added to
 /// the list is a one-line addition here, and one that forgets the templates is a red test, not a silent hole.

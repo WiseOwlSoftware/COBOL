@@ -8,9 +8,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ THE NIST RUN ENVIRONMENT IS DATA, WRITTEN ONCE: <c>tests/nist/run-environment.tsv</c>, which this
 /// reads for <see cref="NistRunner"/> and <c>scripts/guard-run-group.sh</c> (<c>guard_run_environment</c>) reads for
-/// the CLI leg. The two legs used to write the environment in two languages: the shell exported <c>COBOL_SWITCH_1</c>
-/// alone, while every program the C# leg ran also had its default locales pinned and its own MCS directory, so a program
-/// that depended on the host's locale got a verdict on one leg only. <see cref="NistRunEnvironmentTests"/> holds the file
+/// the CLI leg. Writing the environment in two languages would let the legs differ (a shell exporting <c>COBOL_SWITCH_1</c>
+/// alone while every program the C# leg runs has its default locales pinned and its own MCS directory), so a program
+/// that depends on the host's locale would get a verdict on one leg only. <see cref="NistRunEnvironmentTests"/> holds the file
 /// to every variable <see cref="CutRunner.RunExit"/> sets, and <c>scripts/guard-verify.sh --self-test</c> shows a
 /// program the shell runs sees each one.
 /// <para>The format: one <c>NAME&lt;TAB&gt;VALUE</c> line per variable, NAME upper case, digits and underscore, VALUE

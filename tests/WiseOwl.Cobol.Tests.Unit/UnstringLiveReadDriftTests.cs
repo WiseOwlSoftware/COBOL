@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// Characterization emit snapshots did not move. This class reads the EMITTED C#, over every arm of the predicate
 /// (same record, REDEFINES, LINKAGE) and over the operands that are never live (a literal, a function result), so a
 /// new arm that forgets the re-read fails here even if no golden crosses it. (3) An ALL delimiter's run of repeats
-/// (GR7) is consumed by a kernel call AFTER the receiving area's INTO store (kb/Work PB1909, D-UNS2), preceded by a
+/// (GR7) is consumed by a kernel call AFTER the receiving area's INTO store (D-UNS2), preceded by a
 /// re-read of the sender and of the matched ALL delimiter under the same predicate, and rendered only where an ALL
 /// phrase was written.</para>
 /// </summary>

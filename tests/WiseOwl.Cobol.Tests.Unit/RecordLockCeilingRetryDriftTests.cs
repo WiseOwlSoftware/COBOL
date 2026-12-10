@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// conditions by §2023:9.1.13.8's own heading (<c>cite.py --check 9.1.13.8 "this file connector holds the maximum number of
 /// locks"</c> → OK §2023:9.1.13.8 GR4), §2023:14.7.9.3 GR4 engages on every such condition (<c>cite.py --check 14.7.9.3 "unsuccessful
 /// on the first attempt because of a file sharing conflict condition or a record operation conflict condition"</c> → OK
-/// §2023:14.7.9.3 GR4), and <c>FileRegistry.RetryLoop</c> is the one place that discipline is written. The ceiling used to be
-/// asked straight from <c>PhysicalFileTable.PreflightNewLock</c> at three call sites, WRITE's with
-/// <c>_ = retryKind; _ = retryAmount;</c> beside it, so the rule lived at the call sites rather than in the loop. The
-/// answer was the same either way (a ceiling is this connector's and this run unit's own count, which no re-attempt
+/// §2023:14.7.9.3 GR4), and <c>FileRegistry.RetryLoop</c> is the one place that discipline is written. The ceiling is not
+/// asked straight from <c>PhysicalFileTable.PreflightNewLock</c> at call sites (WRITE's with
+/// <c>_ = retryKind; _ = retryAmount;</c> beside it), which would put the rule at the call sites rather than in the loop. The
+/// answer would be the same either way (a ceiling is this connector's and this run unit's own count, which no re-attempt
 /// inside the executing statement lowers, and <c>ExhaustionStatus</c> returns a non-'51' conflict unchanged), which is
 /// why only the placement is pinned: <c>FileRegistry.cs</c> calls <c>PreflightNewLock</c> exactly once, inside
 /// <c>RecordLockCeiling</c>, which wraps it in <c>RetryLoop</c>, and discards no <c>retryKind</c> or

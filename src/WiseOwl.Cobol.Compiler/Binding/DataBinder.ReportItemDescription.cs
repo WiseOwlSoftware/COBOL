@@ -71,11 +71,11 @@ public sealed partial class DataBinder
                 picText = pic.GetText();
                 // §2023:13.15.4 GR2 imports the PICTURE clause, and §2023:13.10.3 SR2 lets an integer constant-name specify
                 // repetition in a picture character-string: expanded before the analyzer reads it, exactly as BindEntry
-                // does for a data description entry (kb/Work PB1226's sibling sweep).
+                // does for a data description entry.
                 if (Symbols.Constants.UnitHasConstants) picText = IntegerOperands.ExpandPicConstants(pic.Symbol, where);
                 editing = BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
                 // PICTURE format 2 in a REPORT GROUP entry (§2023:13.15.4 GR2 imports the PICTURE clause's own rules, so
-                // format 2 is LEGAL here; kb/Work PB113 — this arm used to ignore the phrase and analyze the picture as
+                // format 2 is LEGAL here — an arm that ignores the phrase and analyzes the picture as
                 // format 1: a silent wrong answer). ⛔ Do NOT pair it with a SIGN check: §2023:13.15.3 carries no twin of
                 // §2023:13.16.3 SR19 — the pair is legal here.
                 locale = PictureLocaleOf(pc, where);
@@ -92,8 +92,7 @@ public sealed partial class DataBinder
                 var resolved = PictureAnalyzer.ParseUsage(usageText, Edition, where);
                 ReportSection.ScreenReportUsage(resolved, at.ReportName, entryName, usageText);
                 // §2023:13.15.4 GR2 makes the report entry's USAGE clause "the same clause" as a data description entry's,
-                // so its optional phrases are screened by the ONE reader against the same §2023:13.18.60.2 table (kb/Work
-                // PB3517, branch review R1-1: `USAGE DISPLAY UNSIGNED` / `WITH NO SIGN` here compiled clean, the
+                // so its optional phrases are screened by the ONE reader against the same §2023:13.18.60.2 table (else `USAGE DISPLAY UNSIGNED` / `WITH NO SIGN` here would compile clean, the
                 // phrase ignored). Nothing is carried: SR7 above admits only DISPLAY and NATIONAL, whose lines print
                 // none of the four phrases, so an admitted phrase can only follow a usage SR7 has already refused.
                 ScreenUsagePhrases(usage, resolved, usageText, where);
@@ -105,8 +104,8 @@ public sealed partial class DataBinder
             else if (clause.blankWhenZeroClause() is not null)
                 blankWhenZero = true;
             // Format 4 (report-section), ISO §2023:13.18.63.2 — `{literal-1}…`, an operand LIST; the same ONE literal-position
-            // reader as Format 1 per operand, so a non-literal operand is reported here too (kb/Work PB732: an undefined
-            // word used to be written into the report as its own spelling, exit 0) and the operands are never glued.
+            // reader as Format 1 per operand, so a non-literal operand is reported here too (an undefined
+            // word is never written into the report as its own spelling) and the operands are never glued.
             //
             else if (clause.valueClause() is { } value && ExtractValueOperandList(value, where) is { } raws)
                 valueRaws.AddRange(raws);
@@ -131,8 +130,8 @@ public sealed partial class DataBinder
     /// item subordinate to the group to which it applies", and GR2/GR3 give a subordinate entry's own clause
     /// precedence. A report group description entry that is a group is a subject §2023:13.18.52.3 SR1's third bullet
     /// admits and §2023:13.15.3 does not restrict, so its clause is inherited exactly as a data division group's is
-    /// (kb/Work PB493: this walk handed down the USAGE and dropped the SIGN, so
-    /// <c>01 DET TYPE DE SIGN LEADING SEPARATE. 02 COLUMN 1 PIC S9(3) SOURCE WN.</c> printed the trailing
+    /// (this walk hands down the USAGE and the SIGN; dropping the SIGN,
+    /// <c>01 DET TYPE DE SIGN LEADING SEPARATE. 02 COLUMN 1 PIC S9(3) SOURCE WN.</c> would print the trailing
     /// over-punch <c>00N</c> for -5 where GR6 a) and b) require <c>-005</c>).</item>
     /// </list></summary>
     private ReportItemDescription? EnclosingReportItem(ReportEntryLocation at)
@@ -164,10 +163,9 @@ public sealed partial class DataBinder
             // §2023:13.18.60.4 GR1 inheritance from a data-division group, and §2023:13.18.60.3 SR7 admits only DISPLAY or
             // NATIONAL here anyway, so GR4's boolean context cannot arise.
             // ⛔ THE SINGULAR "the literal": SR14 fixes `length` from THE literal, so the implied PICTURE exists only
-            // for a clause that supplies exactly ONE operand. A multi-operand format-4 VALUE clause (§2023:13.18.63.2,
-            // kb/Work PB506) implies none — the standard names no rule for which of several literals fixes the ONE
+            // for a clause that supplies exactly ONE operand. A multi-operand format-4 VALUE clause (§2023:13.18.63.2) implies none — the standard names no rule for which of several literals fixes the ONE
             // description all the repetitions share, and taking the first would silently truncate every longer one
-            // (DETERMINATION, kb/Work PB504 × PB506).
+            // (DETERMINATION).
             : d.ValueRaws is [{ } value] && Sr9ImpliedFor(value, itemUsage) is { } implied
                 ? ImpliedReportPicture(implied, itemUsage, d.UsageText is not null, d.OwnSign, itemWhere)
                 : null;

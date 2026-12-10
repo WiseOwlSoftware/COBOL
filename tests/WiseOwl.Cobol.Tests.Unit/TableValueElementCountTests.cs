@@ -7,13 +7,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A Format 2 (table) VALUE phrase's ELEMENT COUNT and its §2023:13.18.63.4 GR12 odometer walk must agree.
-/// The count used to be absent, and a 64,000,000-element cap was the fill's only bound, so a
-/// phrase that violated §2023:13.18.63.3 SR23 ran to the cap before being rejected (about 30 s for a 26-line program).
+/// Without the count a 64,000,000-element cap is the fill's only bound, so a
+/// phrase that violated §2023:13.18.63.3 SR23 would run to the cap before being rejected (about 30 s for a 26-line program).
 /// The count is a mixed-radix distance and the walk (<see cref="TableValueOdometer.Step"/>) is a carry chain: two
 /// statements of one order, so this class proves them equal over every tuple pair of a small table, and pins the
 /// three ways a phrase names no run (a subscript out of range, TO before FROM, and unequal subscripts above a
 /// dimension with no ceiling).
-/// <para>Since kb/Work PB1722 the plan is its PHRASES (<see cref="TableValueOdometer.Resolve"/>), never an element
+/// <para>The plan is its PHRASES (<see cref="TableValueOdometer.Resolve"/>), never an element
 /// map, and the step walk is this class's ORACLE: the element-by-element fill is rebuilt here from it, and
 /// <see cref="TableValuePlan.LiteralAt"/>, <see cref="TableValuePlan.RankForm"/> and <see cref="TableValueRuns.Of"/>
 /// are each checked against it over every element of a 3 x 4 x 2 table.</para>
@@ -62,7 +62,7 @@ public sealed class TableValueElementCountTests
     /// <summary>§2023:13.18.63.3 SR23 — "the values of subscript-1 and subscript-2 corresponding to all levels higher
     /// than that of the OCCURS clause, if applicable, shall be equal": an unbounded OUTER dimension may be spanned
     /// (nothing is above it), an unbounded INNER one may not be carried out of, and with two nested unbounded
-    /// dimensions the rule binds the inner one too — the case the COBOL1946 screen used to miss.</summary>
+    /// dimensions the rule binds the inner one too — the case the COBOL1946 screen must catch.</summary>
     [Fact]
     public void UnboundedDimension_CountsOnlyWhereSr23Holds()
     {
@@ -108,8 +108,8 @@ public sealed class TableValueElementCountTests
         Assert.Empty(TableValueOdometer.Resolve(inner, [Spec(["A"], [1, 1], [2, 3])]));
     }
 
-    // ── kb/Work PB1722: the plan is its PHRASES, and every reader is checked against the element-by-element ──
-    //    odometer fill it replaced (built here from Step, the GR12 carry chain, as the oracle).
+    // ── The plan is its PHRASES, and every reader is checked against the element-by-element ──
+    //    odometer fill (built here from Step, the GR12 carry chain, as the oracle).
 
     private static readonly TableValueDim[] Cube = [Fixed(3), Fixed(4), Fixed(2)];
 

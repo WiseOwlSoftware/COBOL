@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ WHICH RUNTIME BODY SERVES A FUNCTION ON EACH EXACT CARRIER IS ONE TABLE: A ROW PER FUNCTION, A COLUMN PER CARRIER (kb/Work
-/// PB6267). <see cref="IntrinsicRenderer"/> reads a function's row and builds only each body's argument list; it never spells a
+/// ⛔ WHICH RUNTIME BODY SERVES A FUNCTION ON EACH EXACT CARRIER IS ONE TABLE: A ROW PER FUNCTION, A COLUMN PER CARRIER.
+/// <see cref="IntrinsicRenderer"/> reads a function's row and builds only each body's argument list; it never spells a
 /// function's body in a switch of its own. Keyed on the catalog function name, each body named through its
 /// <c>nameof</c>-anchored <see cref="RuntimeApi.IntrinsicBody"/> constant, so a renamed or deleted body fails the
 /// build and the reachability census sees each one a program can reach. The table lives in the backend, never in
@@ -37,17 +37,16 @@ internal static class IntrinsicCarrierBodies
         /// <summary>The SDIDI body under EVERY arithmetic mode, unless the mode's own column below replaces it.</summary>
         public SdidiBody? Sdidi { get; init; }
 
-        /// <summary>The SDIDI body under NATIVE arithmetic where it differs from <see cref="Sdidi"/> (the exact-value bodies,
-        /// kb/Work PB4111, PB4568).</summary>
+        /// <summary>The SDIDI body under NATIVE arithmetic where it differs from <see cref="Sdidi"/> (the exact-value bodies).</summary>
         public SdidiBody? NativeSdidi { get; init; }
 
         /// <summary>The SDIDI body under a STANDARD arithmetic mode where it differs from <see cref="Sdidi"/>.</summary>
         public SdidiBody? StandardSdidi { get; init; }
 
-        /// <summary>The body over a run-time-scaled exact argument (<c>NumX.Exact</c>, kb/Work PB4575 review R1-2).</summary>
+        /// <summary>The body over a run-time-scaled exact argument (<c>NumX.Exact</c>).</summary>
         public ExactBody? Exact { get; init; }
 
-        /// <summary>The body over the exact wide intermediate (<c>NumX.Wide</c>, kb/Work PB3953).</summary>
+        /// <summary>The body over the exact wide intermediate (<c>NumX.Wide</c>).</summary>
         public WideBody? Wide { get; init; }
 
         /// <summary>The body of a native cross-aligning list whose alignment may leave the Int128 carrier:
@@ -156,8 +155,7 @@ internal static class IntrinsicCarrierBodies
         Sum,
         /// <summary>RANGE: the list, at the common scale, one digit more for the difference.</summary>
         Difference,
-        /// <summary>MEAN (§2023:15.60.4 RV1): the one value that is not wide, the exact sum divided once on the SDIDI (kb/Work PB4075,
-        /// PB3860), its work the sum's.</summary>
+        /// <summary>MEAN (§2023:15.60.4 RV1): the one value that is not wide, the exact sum divided once on the SDIDI, its work the sum's.</summary>
         Mean,
         /// <summary>MEDIAN, MIDRANGE: the list, one place further than the common scale, two digits more for the exact halving.</summary>
         Halved,
@@ -166,11 +164,10 @@ internal static class IntrinsicCarrierBodies
     /// <summary>⛔ THE ROWS. The SDIDI column's reasons are stated on the bodies' renderer
     /// (<c>IntrinsicRenderer.RenderDec</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
     /// <remarks>
-    /// <para>SQRT and FACTORIAL have a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2, kb/Work PB116; §2023:15.36.4 RV1c, kb/Work
-    /// PB125): RenderDec is also consulted under native arithmetic when a float-typed argument is present, and a native body would
+    /// <para>SQRT and FACTORIAL have a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2; §2023:15.36.4 RV1c): RenderDec is also consulted under native arithmetic when a float-typed argument is present, and a native body would
     /// flip native float SQRT onto the SDIDI lane, a behavior change §2023:15.4.1's approximation licence does not ask for.</para>
-    /// <para>ANNUITY's argument-2 rides the SDIDI (<see cref="SdidiIntake.ArithmeticDecPair"/>, <see cref="SdidiIntake.ModeExactThenDec"/>;
-    /// kb/Work PB637): §2023:15.9.3 AR3's "positive integer" is a sign rule, so the argument is total and never lands on a native integer
+    /// <para>ANNUITY's argument-2 rides the SDIDI (<see cref="SdidiIntake.ArithmeticDecPair"/>, <see cref="SdidiIntake.ModeExactThenDec"/>):
+    /// §2023:15.9.3 AR3's "positive integer" is a sign rule, so the argument is total and never lands on a native integer
     /// carrier. <c>IntrinsicCarrierAgreementDriftTests.IntegerArgumentsThatRideTheSdidi_TakeNoNativeIntake</c> pins it.</para>
     /// </remarks>
     internal static readonly FrozenDictionary<string, Row> Rows = new Dictionary<string, Row>(StringComparer.Ordinal)

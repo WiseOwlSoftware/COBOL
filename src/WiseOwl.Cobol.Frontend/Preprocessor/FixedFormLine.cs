@@ -7,7 +7,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE ONE READER OF A FIXED-FORM LINE'S COLUMNS (kb/Work PB1966; docs/CONFORMANCE.md DOC-A.1-157). Positions 1–6 are
+/// ⛔ THE ONE READER OF A FIXED-FORM LINE'S COLUMNS (docs/CONFORMANCE.md DOC-A.1-157). Positions 1–6 are
 /// the sequence number area, position 7 the indicator area and positions 8–72 the program-text area; margin R follows
 /// position 72 and anything beyond it is ignored (Annex A item 158). Every one of those is a CHARACTER POSITION
 /// (<see cref="CharacterPositions"/>), so this type turns each into an index of the line once and no other site spells

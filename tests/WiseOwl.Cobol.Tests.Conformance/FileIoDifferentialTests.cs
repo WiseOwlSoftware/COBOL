@@ -171,7 +171,7 @@ public sealed class FileIoDifferentialTests
     public void WriteAfterAdvancing_LineSequentialReadBack()
         // A printer-style WRITE … AFTER ADVANCING stream read back line-by-line (LINE SEQUENTIAL): the advancing
         // newline structure (a leading blank line per AFTER) is observable as the read records.
-        // kb/Work PB688: ORGANIZATION LINE SEQUENTIAL is a COBOL-2023 introduction (ISO §2023:12.4.5.10.3 GR2),
+        // ORGANIZATION LINE SEQUENTIAL is a COBOL-2023 introduction (ISO §2023:12.4.5.10.3 GR2),
         // so this case compiles at 2023 rather than the class default 85; the golden carries an explicit NAME
         // because the default one hashes the EDITION into the file name.
         => DifferentialGolden.Assert(Program("ASSIGN TO \"FIO-RT6\" ORGANIZATION IS LINE SEQUENTIAL", "01 F-REC PIC X(5).", "",
@@ -191,11 +191,10 @@ public sealed class FileIoDifferentialTests
             goldenName: "write_after_advancing_line_sequential_read_back");
 
     /// <summary>§2023:14.9.51.4 GR25d — WRITE {BEFORE|AFTER} ADVANCING mnemonic-name: the positioning is IMPLEMENTOR-DEFINED
-    /// for the associated feature; the feature-name CSP's rule (docs/CONFORMANCE.md §7 item 190, kb/Work PB862 —
+    /// for the associated feature; the feature-name CSP's rule (docs/CONFORMANCE.md §7 item 190 —
     /// the rule the SQ207M golden encodes) is a ZERO-line advance, which is ADVANCING 0's overprint written as a
-    /// carriage return (owner decision kb/Work R54, PB1667) — a BEFORE-mnemonic write returns to the start of its
-    /// line, so the NEXT write overprints it. (The entry used to name PRT-CHAN, which was never a feature-name: any
-    /// word was accepted.)
+    /// carriage return (owner decision kb/Work R54) — a BEFORE-mnemonic write returns to the start of its
+    /// line, so the NEXT write overprints it. (The entry names a real feature-name; an unknown word is not accepted.)
     /// SPEC-PINNED (not legacy-differential) because the record is ALWAYS released (§2023:14.9.51.4 GR12 — the WRITE
     /// transfers the record regardless of positioning): the legacy DROPS an AFTER-mnemonic write entirely, a
     /// non-conformance its goldens fossilize (SQ207M is swept-only pending re-baseline). The last WRITE also
@@ -203,7 +202,7 @@ public sealed class FileIoDifferentialTests
     [Fact]
     public void WriteAdvancingMnemonic_ZeroLineAdvance_RecordAlwaysReleased()
     {
-        // kb/Work PB688: the read-back SELECT is ORGANIZATION LINE SEQUENTIAL, a COBOL-2023 introduction
+        // The read-back SELECT is ORGANIZATION LINE SEQUENTIAL, a COBOL-2023 introduction
         // (ISO §2023:12.4.5.10.3 GR2) — the positioning rule under test is edition-invariant, the OBSERVATION is not.
         var (cok, cout, cdetail) = WiseOwlCobol2023.CompileAndRun("""
             IDENTIFICATION DIVISION.
@@ -245,9 +244,9 @@ public sealed class FileIoDifferentialTests
             """);
         Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
         // Two lines and no third: the last WRITE is BEFORE ADVANCING 1 LINE, whose own advance terminates the line,
-        // and nothing in §2023:14.9.51.4 adds a terminator at CLOSE. This expectation used to carry a third, empty record
-        // ("\nL=") - the spurious CLOSE-time line terminator kb/Work PB864 removed (its sibling
-        // LinageConformanceTests.Bytes_OverflowWithBeforePhrase_PresentsThenRepositions pinned the same defect).
+        // and nothing in §2023:14.9.51.4 adds a terminator at CLOSE. A third, empty record
+        // ("\nL=") would be a spurious CLOSE-time line terminator (see
+        // LinageConformanceTests.Bytes_OverflowWithBeforePhrase_PresentsThenRepositions).
         // The first record is "AAAA    " CR "BBBB": BEFORE ADVANCING CSP presents the whole record AAAA
         // and then writes the zero advance's carriage return (§2023:14.9.51.4 GR25c) — an overprint; docs/CONFORMANCE.md
         // "ADVANCING 0"), and a lone CR is DATA to a line sequential read, so the DISPLAY shows it.
@@ -256,7 +255,7 @@ public sealed class FileIoDifferentialTests
         // DDDD is a BEFORE write presented while CCCC's line is open (§2023:14.9.51.4 GR25e): no advance lies
         // between the two lines), so it is at the SAME vertical position - an overprint from column 1, a
         // carriage return the read-back shows as data too. The console comparison keeps a lone CR
-        // (CutRunner.Normalize, kb/Work PB5460); it used to fold it into a line break, which hid both CRs here.
+        // (CutRunner.Normalize); folding it into a line break would hide both CRs here.
         Assert.Equal("L=AAAA    \rBBBB\nL=CCCC    \rDDDD", cout);
     }
 

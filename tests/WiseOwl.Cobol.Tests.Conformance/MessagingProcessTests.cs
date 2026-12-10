@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY ACROSS REAL RUN UNITS (kb/Work PB4744; docs/rearchitecture/DESIGN-message-control.md §7.2 "Across processes", §2023:14.9.38 SEND,
+/// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY ACROSS REAL RUN UNITS (docs/rearchitecture/DESIGN-message-control.md §7.2 "Across processes", §2023:14.9.38 SEND,
 /// §2023:14.9.31 RECEIVE, §2023:14.6.11 GR7): a server run unit (<c>WISEOWL_COBOL_MCS_SERVER</c>) and a requestor are two compiled programs in two .NET processes sharing one MCS
 /// directory, ordered by the protocol and by lines each prints and each reads, so nothing sleeps. A <c>Process.Kill</c> is the kill. Every expected value is derived from the
 /// rule it cites; the exchange's byte-level and interleaving cases are <c>MessagingProtocolTests</c> and <c>MessagingPeerTests</c> (Unit).
@@ -176,7 +176,7 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void AServerEndingWithoutReplyingToAnAreaWithNoAllocatedMaximum_AnswersSpacesOfTheSizeTheAreaTook()
     {
-        // §2023:14.6.11 GR7 names the temporary's size, "the size of the receiving data item in the associated RECEIVE statement" (review R3-2 of PB4744). The server's
+        // §2023:14.6.11 GR7 names the temporary's size, "the size of the receiving data item in the associated RECEIVE statement". The server's
         // area holds an OCCURS DYNAMIC table FROM 3, so its RECEIVE recreates the table to the message's one occurrence raised to the minimum of 3 (§2023:14.6.9.2): the
         // area is 3 + 3 = 6 positions after a 4-position message, and the implicit SEND answers 6 spaces - neither the message's 4 nor an empty reply.
         const string server = """
@@ -395,7 +395,7 @@ public sealed class MessagingProcessTests : IDisposable
     public void AVariableLengthGroupHoldingAMessageTag_CarriesItsTagBesideItsCurrentImage()
     {
         // §2023:14.9.38.3 SR3 and §2023:14.9.31.3 SR2 list neither OCCURS DYNAMIC nor the message tag, so a variable-length group that holds a tag is a legal message area:
-        // the message is its current-extent image (§2023:14.9.38.4 GR4), 3 + 8 (the tag's token positions, which the receiver resolves against the slot, kb/Work PB4957) + 2 elements, and the tag arrives beside it as a slot.
+        // the message is its current-extent image (§2023:14.9.38.4 GR4), 3 + 8 (the tag's token positions, which the receiver resolves against the slot) + 2 elements, and the tag arrives beside it as a slot.
         string client = $"""
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4744C6.
@@ -455,7 +455,7 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void AnElementaryMessageTag_IsAnEightPositionMessage_WhoseTagTravelsAsItsSlot()
     {
-        // An elementary message tag has 8 character positions (DOC-A.1-212; kb/Work PB4838 gave them the tag's token), so §2023:14.9.38.4 GR1's "shall not be zero" holds
+        // An elementary message tag has 8 character positions (DOC-A.1-212), with the tag's token in them, so §2023:14.9.38.4 GR1's "shall not be zero" holds
         // and the message is 8 positions long (§2023:14.9.31.4 GR3); its content, the tag, travels beside the token as the message's one slot, as a tag inside a group does,
         // because the token names a tag of the sending run unit. The receiving tag is set; a tag of 8 positions receives a message of 8.
         const string client = """
@@ -512,9 +512,9 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void ADynamicTableWhoseElementsHoldMessageTags_CarriesEachTagBesideItsElement()
     {
-        // Review R3-1 of PB4744: §2023:14.9.38.3 SR3 and §2023:14.9.31.3 SR2 list neither OCCURS DYNAMIC nor the message tag, so a tag in an ELEMENT of a dynamic-capacity
+        // §2023:14.9.38.3 SR3 and §2023:14.9.31.3 SR2 list neither OCCURS DYNAMIC nor the message tag, so a tag in an ELEMENT of a dynamic-capacity
         // table is a legal message area too. The message is the current-extent image, 3 + 2 elements of (8 + 1) = 21 positions; each element is recreated by its own
-        // FromImage (a tag's token positions name the sender's tag, which the slot beside the image resolves, kb/Work PB4957): element 1's NULL, element 2's set.
+        // FromImage (a tag's token positions name the sender's tag, which the slot beside the image resolves): element 1's NULL, element 2's set.
         const string type = """
        01 TD IS TYPEDEF STRONG.
           05 DA PIC X(3).
@@ -585,7 +585,7 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void AReceivedTagIsTheContentOfItsOwnPositions_SoATagTheMessageCarriedElsewhereOrPastTheCapacityIsNotIt()
     {
-        // kb/Work PB4957. §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message sent by that SEND statement" - position for position, so a
+        // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message sent by that SEND statement" - position for position, so a
         // receiving tag takes what the message holds at ITS positions: the sender's tag token there names the tag the message carries beside it (DOC-A.1-212), and eight
         // X"00" positions are NULL. GR3 cuts a message longer than identifier-1 to identifier-1's positions, so a tag that lay past them is no part of what it received.
         // The sender's L1 is [8 X"00", tag] and L2 is [tag, 8 X"00"], 16 positions each. An elementary tag (8 positions) receiving L1 gets NULL and receiving L2 the tag,
@@ -680,8 +680,8 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void AReceivingGroupInAStorageCell_TakesEachTagFromItsOwnPositions_NotFromTheSlotItHeldBefore()
     {
-        // kb/Work PB4957, the storage-cell arm of the same rule (§2023:14.9.31.4 GR1b): a by-reference formal is a storage cell whose tags live in its managed slots beside
-        // the bytes, so the image written through the group's window must still decide each tag: R1 held the requestor's tag before the RECEIVE, and the
+        // The storage-cell arm of the same rule (§2023:14.9.31.4 GR1b): a by-reference formal is a storage cell whose tags live in its managed slots beside
+        // the bytes, so the image written through the group's window must still decide each tag: R1 holds the requestor's tag before the RECEIVE, and the
         // message holds eight X"00" there, so it is NULL after it; R2's positions hold the sender's token, so it is the tag the message carried beside it.
         const string client = """
        IDENTIFICATION DIVISION.
@@ -798,7 +798,7 @@ public sealed class MessagingProcessTests : IDisposable
         Assert.Equal("DECL LTZ\nPOLL OK\nEND", stdout);
     }
 
-    // ---------------------------------------------------------------- activation (kb/Work PB4745; DESIGN-message-control.md §5.4.5, §7.2 "Across processes")
+    // ---------------------------------------------------------------- activation (DESIGN-message-control.md §5.4.5, §7.2 "Across processes")
 
     /// <summary>Writes the MCS directory's <c>mcs.json</c>: one server <paramref name="name"/> whose <c>start</c> runs <paramref name="module"/>'s assembly with <c>dotnet</c>, and
     /// <paramref name="extra"/> (a JSON object's members, comma first) beside it.</summary>

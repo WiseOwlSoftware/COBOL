@@ -242,7 +242,7 @@ internal sealed class FaultHostMedium : IHostMedium
 
     /// <summary>When set, a holder's publication is counted and then ANSWERED with this result, publishing nothing: the host that
     /// takes no lock here (<see cref="RegionLockResult.Unavailable"/>) or the publication every try of which lost its race
-    /// (<see cref="RegionLockResult.Held"/>, kb/Work PB3675), the two causes <see cref="PublishHolder"/> tells apart.</summary>
+    /// (<see cref="RegionLockResult.Held"/>), the two causes <see cref="PublishHolder"/> tells apart.</summary>
     internal RegionLockResult? PublicationAnswer { get; init; }
 
     public HostFile.LockFileState ProbeHolder(string path)

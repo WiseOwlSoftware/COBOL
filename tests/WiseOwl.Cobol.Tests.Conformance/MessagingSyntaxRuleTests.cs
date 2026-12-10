@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE SYNTAX RULES OF SEND AND RECEIVE ARE ASKED OF EVERY OPERAND, ARM BY ARM (kb/Work PB4743; docs/rearchitecture/DESIGN-message-control.md §4.3).
+/// ⛔ THE SYNTAX RULES OF SEND AND RECEIVE ARE ASKED OF EVERY OPERAND, ARM BY ARM (docs/rearchitecture/DESIGN-message-control.md §4.3).
 /// <para>ISO §2023:14.9.38.3 SR3 and §2023:14.9.31.3 SR2 list the clauses identifier-1 and its subordinates shall not contain: ANY LENGTH, BASED, DYNAMIC-LENGTH,
 /// OBJECT-REFERENCE, POINTER, FUNCTION-POINTER, PROGRAM-POINTER, and an OCCURS DEPENDING ON whose object is not within identifier-1 (RECEIVE's list adds
 /// CONSTANT RECORD). <c>MessagingBinder.ForbiddenClause</c> is one switch over them, so a conformance case per arm would be eleven programs that differ in
@@ -180,7 +180,7 @@ public sealed class MessagingSyntaxRuleTests
         else EditionHarness.AssertNoDiagnostic(diagnostics, OperandClass);
     }
 
-    /// <summary>⛔ A CONSTANT-NAME AFTER TO IS literal-1 (§2023:13.10.3 SR2, §2023:13.10.4 GR1; review R1-1): the statement binds the constant's literal, never the
+    /// <summary>⛔ A CONSTANT-NAME AFTER TO IS literal-1 (§2023:13.10.3 SR2, §2023:13.10.4 GR1): the statement binds the constant's literal, never the
     /// constant's NAME as a message-server-name-1, and SR1 is asked of the literal it stands for.</summary>
     [Fact]
     public void ATo_ConstantName_IsLiteral1_NotAServerName()
@@ -196,7 +196,7 @@ public sealed class MessagingSyntaxRuleTests
         EditionHarness.AssertHasDiagnostic(both, "COBOL5488");
     }
 
-    /// <summary>⛔ SEND's identifier-1 IS ANY IDENTIFIER (§2023:8.4.3.1.2 Format 1: a function-identifier; review R1-2), so a function value is a legal FROM
+    /// <summary>⛔ SEND's identifier-1 IS ANY IDENTIFIER (§2023:8.4.3.1.2 Format 1: a function-identifier), so a function value is a legal FROM
     /// operand and draws no syntax error.</summary>
     [Fact]
     public void SendFrom_AFunctionIdentifier_IsLegal()
@@ -208,7 +208,7 @@ public sealed class MessagingSyntaxRuleTests
         EditionHarness.AssertNoDiagnostic(diagnostics, MessageArea);
     }
 
-    /// <summary>⛔ A REFERENCE-MODIFIED identifier-1 is asked its base item's own data description entry (§2023:8.4.3.3.4 GR5, GR6; review R1-4), so a slice of
+    /// <summary>⛔ A REFERENCE-MODIFIED identifier-1 is asked its base item's own data description entry (§2023:8.4.3.3.4 GR5, GR6), so a slice of
     /// a BASED or DYNAMIC LENGTH item is refused as the whole item is.</summary>
     [Theory]
     [InlineData("01 MSG-AREA BASED PIC X(8).", "BASED")]

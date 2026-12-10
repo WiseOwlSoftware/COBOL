@@ -11,22 +11,21 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PB390 INVARIANT, the half PB236 left standing: a syntax rule the binder has ALREADY DECIDED is
+/// ⛔ THE DECIDED-RULE INVARIANT: a syntax rule the binder has ALREADY DECIDED is
 /// reported as an ERROR naming the rule — never compiled into the program as a run-time refusal, and never
-/// announced as a gap in WiseOwl COBOL. PB236 separated the carrier's three jobs at the ADD/CORRESPONDING and
-/// file-name sites; the procedure-name family (PERFORM, GO TO, GO TO … DEPENDING, ALTER, RESUME AT,
-/// SORT/MERGE INPUT and OUTPUT PROCEDURE), the SET Format-3 and Format-4 operand rules, and §2023:14.9.25.3 SR12's
-/// "shall not be reference-modified" half were still shipping their verdicts as <c>BoundUnsupported</c>.
-/// <para>What that cost, measured on this tree before the fix: <c>PERFORM NO-SUCH-PARAGRAPH</c> COMPILED,
-/// produced an assembly, and aborted the run unit with an unhandled .NET exception reading "a COBOL feature
+/// announced as a gap in WiseOwl COBOL. This covers the procedure-name family (PERFORM, GO TO, GO TO … DEPENDING,
+/// ALTER, RESUME AT, SORT/MERGE INPUT and OUTPUT PROCEDURE), the SET Format-3 and Format-4 operand rules, and
+/// §2023:14.9.25.3 SR12's "shall not be reference-modified" half: none ships its verdict as <c>BoundUnsupported</c>.
+/// <para>What a shipped verdict costs: <c>PERFORM NO-SUCH-PARAGRAPH</c> would COMPILE,
+/// produce an assembly, and abort the run unit with an unhandled .NET exception reading "a COBOL feature
 /// that is not yet implemented was reached at run time" — the diagnosis sent to the wrong party, at the wrong
 /// time, and on an unexecuted path not sent at all. ISO §2023:4.2.2 ¶2: "An implementation shall provide a warning
 /// mechanism that optionally may be invoked by the user at compile time to indicate violations of the general
 /// formats and the explicit syntax rules of standard COBOL."</para>
-/// <para>⛔ WHY THE 1756 ASSERTION IS IN EVERY ROW. The failure this guards is not "no diagnostic" — PB236's
+/// <para>⛔ WHY THE 1756 ASSERTION IS IN EVERY ROW. The failure this guards is not "no diagnostic" — an
 /// announce would give one — but the WRONG KIND of diagnostic: a WARNING that says the compiler is
 /// incomplete, on a program that still compiles and still ships. A row that only asserted "something was
-/// reported" would pass in exactly the state this note opened in (feedback_green_gates_arent_evidence).</para>
+/// reported" would pass in exactly the state this test guards against (feedback_green_gates_arent_evidence).</para>
 /// <para>⛔ AND WHY THE LEGAL HALF IS HERE. Every rule below is a REFUSAL, and a compiler that refused these
 /// constructs outright would pass all of them. The <see cref="LegalControl"/> rows are the ones that must
 /// still COMPILE: an INVERTED <c>PERFORM P2 THRU P1</c> range (§2023:14.9.28.4 GR6 — "there is no necessary
@@ -127,7 +126,7 @@ MAIN.
 
     /// <summary>ALTER is ANSI X3.23-1985 only (deleted by ISO/IEC 1989:2002), so its two procedure-name
     /// operands are exercised at the 85 edition. Both arms: the paragraph to be altered, and the new
-    /// destination — the second used to be the silent one.</summary>
+    /// destination — the second is the one that could stay silent.</summary>
     [Theory]
     [InlineData("PB390D13", "    ALTER NO-SUCH-PARA TO PROCEED TO P2.", "ALTER 'NO-SUCH-PARA'")]
     [InlineData("PB390D14", "    ALTER P1 TO PROCEED TO NO-SUCH-PARA.", "ALTER TO PROCEED TO 'NO-SUCH-PARA'")]
@@ -151,12 +150,11 @@ P2.
         Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
     }
 
-    /// <summary>SEARCH's identifier-1 rules (ISO §2023:14.9.37.3 SR1–SR3, ALL FORMATS; kb/Work PB443) — the same
+    /// <summary>SEARCH's identifier-1 rules (ISO §2023:14.9.37.3 SR1–SR3, ALL FORMATS) — the same
     /// invariant on a statement that needs tables in its data division, so it gets its own program the way ALTER
-    /// and RESUME AT do. Every one of these was a <c>BoundUnsupported</c> or nothing at all: SR2's first sentence
-    /// was DECIDED and shipped as a run-time "not implemented" abort under a message miscited as SR1, and SR1,
-    /// SR2's second sentence and SR3 drew no reaction of any kind because the binder read only identifier-1's
-    /// BASE WORD and never saw a modifier or a subscript.</summary>
+    /// and RESUME AT do. Every one of these is a refusal: SR2's first sentence is DECIDED and must not ship as a
+    /// run-time "not implemented" abort under a message miscited as SR1, and SR1, SR2's second sentence and SR3 must
+    /// not draw no reaction because the binder read only identifier-1's BASE WORD and never saw a modifier or a subscript.</summary>
     [Theory]
     [InlineData("PB443D01", "    SEARCH E1(1:3) AT END CONTINUE WHEN K1 (IX1) = 3 CONTINUE END-SEARCH.", "SR1")]
     [InlineData("PB443D02", "    SEARCH E1(IX1) AT END CONTINUE WHEN K1 (IX1) = 3 CONTINUE END-SEARCH.", "SR2")]
@@ -186,7 +184,7 @@ P2.
     // superordinate occurrence in the WHEN phrases ("the subscript that is used to determine the occurrence of
     // each superordinate table to search is specified by the user in the WHEN phrases"), and the CCVS suite
     // writes exactly this — NC233A's `SEARCH ALL GRP2-ENTRY … WHEN SEC (IDX-1, IDX-2)` over a table nested in
-    // `GRP-ENTRY OCCURS 10`. A lower bound failed SIX NIST programs; this row is why it stays out.
+    // `GRP-ENTRY OCCURS 10`. A lower bound would fail SIX NIST programs; this row is why it stays out.
     [InlineData("PB443L05", "    SEARCH INNER AT END CONTINUE WHEN NK (OX IX3) = 3 CONTINUE END-SEARCH.")]
     [InlineData("PB443L06", "    SEARCH ALL E1 AT END CONTINUE WHEN K1 (IX1) = 3 CONTINUE END-SEARCH.")]
     public void SearchIdentifier1_LegalControl(string id, string body)

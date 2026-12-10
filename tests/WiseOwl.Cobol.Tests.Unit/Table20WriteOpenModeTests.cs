@@ -15,10 +15,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative and conformance:cases/14.9.27-OPEN/l1_table20_indexed, and these four facts reach
 /// the arm they cannot.
 ///
-/// They are the regression net for kb/Work PB325: both keyed connectors opened their WRITE with
-/// <c>_access == KeyedAccess.Sequential || Mode == FileOpenMode.Extend</c>, and that second disjunct routed a
+/// They are the regression net for the WRITE open-mode screen of both keyed connectors: a WRITE gated on
+/// <c>_access == KeyedAccess.Sequential || Mode == FileOpenMode.Extend</c> would route a
 /// random- or dynamic-access connector into the sequential-release branch, whose own screen accepts extend —
-/// so the WRITE succeeded and appended a record. Removing it makes the runtime answer item 8 b) on its own,
+/// so the WRITE would succeed and append a record. Without that disjunct the runtime answers item 8 b) on its own,
 /// without depending on a bind-time screen holding (see <see cref="KeyedConnector"/>).
 ///
 /// Pinned over a PRIVATE <see cref="FileRegistry"/> instance (no shared static state, so these parallelize).
@@ -78,7 +78,7 @@ public sealed class Table20WriteOpenModeTests
     }
 
     // Table 20, Random × WRITE × Extend — blank; §2023:9.1.13.7 8 b) → '48'. The record must NOT be released:
-    // before PB325 the sequential branch appended it at the highest RRN + 1 and reported '00'.
+    // the sequential branch must not append it at the highest RRN + 1 and report '00'.
     [Theory]
     [InlineData(RandomAccess)]
     [InlineData(DynamicAccess)]
@@ -179,7 +179,7 @@ public sealed class Table20WriteOpenModeTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    // Item 8 a)'s other half, for symmetry with the arm PB325 changed: Table 20's Sequential × WRITE × I-O is
+    // Item 8 a)'s other half, for symmetry with the arm above: Table 20's Sequential × WRITE × I-O is
     // BLANK, so a sequential-access connector open I-O gets '48' — the access mode picks item 8's arm, and this
     // is the arm no random/dynamic connector may ever fall into.
     [Fact]

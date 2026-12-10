@@ -11,8 +11,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY ACTIVATION WHOSE FORMALS ARE KNOWN AT BIND ASKS THE ONE ARGUMENT HALF OF ISO §2023:14.8.2 (kb/Work PB1418 /
-/// PB1115, CLAUDE.md rule 5).
+/// ⛔ EVERY ACTIVATION WHOSE FORMALS ARE KNOWN AT BIND ASKS THE ONE ARGUMENT HALF OF ISO §2023:14.8.2 (CLAUDE.md rule 5).
 /// <para>§2023:14.9.4.3 SR25 imports §2023:14.8.2, Parameters into a Format-2 CALL and §2023:8.4.3.2.3 SR13 imports the SAME rules
 /// into a function-identifier; §2023:14.8.2.3.2 rule 2 lists "a function" beside the NESTED and prototyped program. The
 /// CALL binder carried the regime privately and the user-defined-function binder re-implemented CALL's argument
@@ -23,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>ParameterConformance.CheckArgument</c>), the BY VALUE class answer (<c>ValueArgumentClass</c>) and the
 /// bit-alignment proof (<c>ScreenBitAlignment</c>) are DEFINED in <c>ParameterConformance</c> alone, both
 /// <c>CallBinder</c> and <c>UdfBinder</c> call them, and INVOKE (<c>OoBinder</c>) asks the same BY CONTENT entry; every
-/// lane asks <c>ArgumentConformance</c> / <c>ReturningConformance</c>, the one copy the run-time CALL lane asks too (kb/Work PB3101).</para>
+/// lane asks <c>ArgumentConformance</c> / <c>ReturningConformance</c>, the one copy the run-time CALL lane asks too.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ActivationConformanceDriftTests
@@ -58,7 +57,7 @@ public sealed class ActivationConformanceDriftTests
             + "(§2023:14.9.4.3 SR22 / §2023:8.4.3.2.3 SR10) — the two screens would classify arguments differently.");
     }
 
-    /// <summary>⛔ INVOKE IS THE THIRD CALLER OF THE OPERAND SCREENS (kb/Work PB1137). §2023:14.9.23.3 states CALL's storage
+    /// <summary>⛔ INVOKE IS THE THIRD CALLER OF THE OPERAND SCREENS. §2023:14.9.23.3 states CALL's storage
     /// section rule (SR9/SR11 for SR3/SR7) and bit-alignment rule (SR12 for SR6/SR8) in the same words, and §2023:14.9.23.4
     /// GR6 a) builds the keyword-less mode on SR9 exactly as §2023:14.9.4.4 GR9a builds it on SR3 — yet INVOKE's argument
     /// binder re-implemented a slice of CALL's screens and missed half of them: a report's PAGE-COUNTER crossed
@@ -95,7 +94,7 @@ public sealed class ActivationConformanceDriftTests
             + "CALL and function activations would drift apart again (kb/Work PB1418):\n" + string.Join("\n", offenders));
     }
 
-    /// <summary>⛔ A BY CONTENT / BY VALUE ARGUMENT IS ASKED THE ONE RUN-TIME RELATION TOO (kb/Work PB3101). The BY CONTENT
+    /// <summary>⛔ A BY CONTENT / BY VALUE ARGUMENT IS ASKED THE ONE RUN-TIME RELATION TOO. The BY CONTENT
     /// comparator family (<c>OoConformance.ContentMismatch</c>, <c>ContentValueMismatch</c> and the two literal arms)
     /// re-derived §2023:14.8.2.3.3 from <c>DataItem</c> fields while the run-time CALL lane asked
     /// <c>ArgumentConformance.CallArgumentViolation</c>, and the two disagreed: a group argument into a numeric formal was
@@ -129,8 +128,7 @@ public sealed class ActivationConformanceDriftTests
             + "ParameterConformance.ContentConformanceReason (kb/Work PB1418, PB3101): " + string.Join(", ", offenders));
     }
 
-    /// <summary>⛔ A BY REFERENCE ARGUMENT AND A RETURNING ITEM ARE ASKED THE ONE RUN-TIME RELATION AT BIND TIME (kb/Work
-    /// PB3101, PB3127). The pair-mode comparator <c>OoConformance.DescriptionMismatch</c> re-derived §2023:14.8.2.3.2 rule 2 and
+    /// <summary>⛔ A BY REFERENCE ARGUMENT AND A RETURNING ITEM ARE ASKED THE ONE RUN-TIME RELATION AT BIND TIME. The pair-mode comparator <c>OoConformance.DescriptionMismatch</c> re-derived §2023:14.8.2.3.2 rule 2 and
     /// §2023:14.8.3 from <c>DataItem</c> fields while the run-time CALL lane asked the run-time relations over the
     /// <c>ActivationDescription</c>s, and the two disagreed where the standard does not: a reference-modified argument BY
     /// REFERENCE into a prototyped CALL's or a function's elementary formal ran (it has no PICTURE clause, docs/CONFORMANCE.md
@@ -147,7 +145,7 @@ public sealed class ActivationConformanceDriftTests
             Assert.True(code.Contains(call, System.StringComparison.Ordinal),
                 $"ParameterConformance no longer asks {call.TrimEnd('(')} — the bind-time activation lane would answer a "
                 + "pair the run-time CALL lane answers differently (kb/Work PB3101).");
-        // The pair-mode question is SignatureDifference now (the comparator is deleted, kb/Work PB3101): only MoveBinder's
+        // The pair-mode question is SignatureDifference now (the comparator is deleted): only MoveBinder's
         // identity-conversion test, itself a pair question, may ask it among the verb binders.
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) != "MoveBinder.cs")
@@ -159,7 +157,7 @@ public sealed class ActivationConformanceDriftTests
             + "relations CallArgumentViolation / CallReturningViolation (kb/Work PB3101): " + string.Join(", ", offenders));
     }
 
-    /// <summary>⛔ THE RETURNING-ITEM HALF OF §2023:14.8.3 IS ONE ENTRY TOO (kb/Work PB1164). §2023:14.8.3.3 rule 1 makes two
+    /// <summary>⛔ THE RETURNING-ITEM HALF OF §2023:14.8.3 IS ONE ENTRY TOO. §2023:14.8.3.3 rule 1 makes two
     /// object references conform "as if a SET statement were performed" from the activated returning item into the
     /// activating one, while the Format-2 CALL asked §2023:9.3.8.2.3's IDENTITY comparison and refused every legal
     /// widening (a subclass-typed sender into a class-typed or universal receiver) that INVOKE — which had been
@@ -177,11 +175,11 @@ public sealed class ActivationConformanceDriftTests
             + "checked by a private copy of §2023:14.8.3.3 that the other activating statement does not share.");
     }
 
-    /// <summary>⛔ ISO §2023:14.9.4.4 GR8 AND ITS INVOKE TWIN §2023:14.9.23.4 GR4 ARE ONE PARSE-TREE REDUCTION (kb/Work PB613). "An
+    /// <summary>⛔ ISO §2023:14.9.4.4 GR8 AND ITS INVOKE TWIN §2023:14.9.23.4 GR4 ARE ONE PARSE-TREE REDUCTION. "An
     /// argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather
     /// than an arithmetic or boolean expression" was written twice: <c>CallBinder.Gr8Classify</c> and an inline block in
     /// <c>OoBinder.OoBindInvocationArg</c>, which alone folded a sole numeric literal. The CALL copy once recovered only the
-    /// arithmetic leg of an operator-free boolean node (PB238), and CALL's keyword-less boolean arm passed the identifier
+    /// arithmetic leg of an operator-free boolean node, and CALL's keyword-less boolean arm passed the identifier
     /// it recovered BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes BY REFERENCE. So <c>ActivationArguments.Reduce</c> is
     /// the one reduction, both activating binders ask it, and no other verb binder unwraps a boolean node to an argument
     /// operand itself.</summary>
@@ -194,7 +192,7 @@ public sealed class ActivationConformanceDriftTests
                 + "of §2023:14.9.4.4 GR8 the other activating statement does not share (kb/Work PB613).");
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
             // The condition binder family owns the unwrapping: the boolean part writes it, the dispatch's bare-operand reader
-            // (ConditionBinder.BareOperandOf) asks it (kb/Work PB2313 split the one file that held both).
+            // (ConditionBinder.BareOperandOf) asks it.
             .Where(f => Path.GetFileName(f) is not ("BooleanExpressionBinder.cs" or "ConditionBinder.cs"))
             .Where(f => Regex.IsMatch(CodeOf(f), @"\bUnwrapBareBool\s*\(|\bGr8Classify\b"))
             .Select(Path.GetFileName)
@@ -204,7 +202,7 @@ public sealed class ActivationConformanceDriftTests
             + "(kb/Work PB613): " + string.Join(", ", offenders));
     }
 
-    /// <summary>⛔ PAIR MODE ASKS THE ONE DESCRIPTION RELATION THROUGH ONE ENTRY (kb/Work PB3101; OO_DESIGN D6
+    /// <summary>⛔ PAIR MODE ASKS THE ONE DESCRIPTION RELATION THROUGH ONE ENTRY (OO_DESIGN D6
     /// item 7). ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 state the identity of two corresponding items once, and §2023:11.7.3 SR9
     /// (OVERRIDE), §2023:9.3.11 (IMPLEMENTS), interface conformance and §2023:8.4.3.9.3 SR7 (a property's accessors) import it. The
     /// compiler answered them with a <c>DataItem</c> comparator (<c>OoConformance.DescriptionMismatch</c>) while the §2023:9.3.6

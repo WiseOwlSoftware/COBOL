@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The §2023:15.21.3 RV1 / §2023:15.99.3 RV1 21-character layout, position by position — and the ONE owner determination
-/// that layout forces (owner answered 2026-08-30: <b>report the TRUE offset</b>).
+/// that layout forces (<b>report the TRUE offset</b>).
 ///
 /// <para><b>The determination, and why the standard leaves no conforming alternative.</b> §2023:15.21.3 RV1 fixes the
 /// UTC-offset hours in positions 18–19 at "00 through 13" when position 17 is '+' and "00 through 12" when it is
@@ -42,9 +42,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// determination; <see cref="WhenCompiled_AndCurrentDate_AgreeOnPositions17To21_UnderOneClock"/> proves the
 /// sharing rather than assuming it — the compile-time bake and the run-time read are two independent seams.</para>
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: the same-clock test sets-and-restores IntrinsicBinder.
+[Collection("process-globals")]   // the same-clock test sets-and-restores IntrinsicBinder.
                                   // CompileClock, a PROCESS-global static WhenCompiledStampTests also mutates —
-                                  // measured, not anticipated: without this the two raced on the first full run.
+                                  // without this collection the two race.
 public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
 {
     /// <summary>A clock pinned to one instant — the in-process form of the <c>WISEOWL_COBOL_CLOCK</c> seam

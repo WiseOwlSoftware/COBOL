@@ -27,7 +27,7 @@ internal static class CompilationUnitStart
         var first = NextWord(trimmed, 0, out int after);
         if (first.IsEmpty) return false;
         if (CobolKeywords.Same(first, "IDENTIFICATION") || CobolKeywords.Same(first, "ID"))   // keywords: the basic letters alone
-            return CobolKeywords.Same(NextWord(trimmed, after, out _), "DIVISION");   // any run of separator spaces between the words (§2023:8.3.2.1; kb/Work PB6439)
+            return CobolKeywords.Same(NextWord(trimmed, after, out _), "DIVISION");   // any run of separator spaces between the words (§2023:8.3.2.1)
         foreach (string name in UnitParagraphNames)
             if (CobolKeywords.Same(first, name)) return true;   // a whole word, never a prefix: PROGRAM-IDX is a user's name
         return false;

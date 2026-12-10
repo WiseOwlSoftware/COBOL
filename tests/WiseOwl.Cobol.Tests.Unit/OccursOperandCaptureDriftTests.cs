@@ -98,7 +98,7 @@ public sealed class OccursOperandCaptureDriftTests
     /// site, and a <c>new FieldValueSource("SPACE")</c> stood in for the clause the programmer never wrote, which
     /// printed <c>000</c> under <c>PIC 999</c>. Every VALUE operand is the programmer's own literal; a
     /// compiler-spelled one is the fabrication coming back. And the clause-presence screen runs over the flat
-    /// entry array BEFORE the walk, so a subtree replay cannot multiply it (kb/Work PB884's shape).</summary>
+    /// entry array BEFORE the walk, so a subtree replay cannot multiply it.</summary>
     [Fact]
     public void TheReportBinder_NeverFabricatesAnOperand()
     {
@@ -106,8 +106,8 @@ public sealed class OccursOperandCaptureDriftTests
         // Population: the VALUE-operand construction this guard polices is still in this file.
         Assert.Contains("new FieldValueSource(r)", src, StringComparison.Ordinal);
         Assert.DoesNotMatch(new Regex(@"new\s+FieldValueSource\(\s*""", RegexOptions.None), src);
-        // The screens run over each run of WRITTEN entries between the RD's constant entries (ReportEntryRuns, §2023:13.8.2;
-        // kb/Work PB1954), so each written entry is screened once; the walk is one call per RD (BindReportSectionEntries
+        // The screens run over each run of WRITTEN entries between the RD's constant entries (ReportEntryRuns, §2023:13.8.2),
+        // so each written entry is screened once; the walk is one call per RD (BindReportSectionEntries
         // binds the same runs), after every screen and so before the first run and every replay inside it.
         int screen = src.IndexOf("ScreenReportEntryClausePresence(run, model);", StringComparison.Ordinal);
         int walk = src.IndexOf("BindReportSectionEntries(entries, runs, model);", StringComparison.Ordinal);

@@ -5,12 +5,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1616 — a literal in a COMPILER-DIRECTIVE operand obeys its own §2023:8.3.3 syntax rules and the edition gates of
+/// A literal in a COMPILER-DIRECTIVE operand obeys its own §2023:8.3.3 syntax rules and the edition gates of
 /// its format, exactly as the same literal written in the program text does. The
-/// directive operand is lexed apart from the unit, so the unit-tree screen never reached it: the evaluator asked the
-/// rules itself, under COBOL1619, along the one path it evaluated — an omitted branch, an operand a failed
-/// DEFINE left undefined and every edition gate of a literal FORMAT escaped. The conditional-compilation stage's three
-/// fragment funnels now hand every parsed fragment to <c>LiteralScreen</c>, the body the unit walk uses, so the codes
+/// directive operand is lexed apart from the unit, so the unit-tree screen does not reach it: the conditional-compilation stage's three
+/// fragment funnels hand every parsed fragment to <c>LiteralScreen</c>, the body the unit walk uses, so the codes
 /// are the unit lane's: COBOL0814 (length), COBOL1635 (grouping), COBOL2630 (repertoire), COBOL0900 (format).
 /// Each case below is one DIRECTIVE POSITION a literal can be written in, paired with its legal twin so the rule is
 /// pinned from both sides. Sources are built programmatically: an 8,192-position literal never belongs in a checked-in file.
@@ -114,7 +112,7 @@ public sealed class DirectiveLiteralScreenTests
     }
 
     /// <summary>The edition gate of the literal's FORMAT (§2023:8.3.3.1: the zero-length literal is a COBOL-2014 introduction,
-    /// VCR row 7.30, kb/Work PB895) reaches a directive operand in a COMPILED branch — and only there, as the directive's
+    /// VCR row 7.30) reaches a directive operand in a COMPILED branch — and only there, as the directive's
     /// own gate and the boolean-operator gate do: an omitted branch is not compiled.</summary>
     [Theory]
     [InlineData(2002, ">>DEFINE ZL AS \"\"", false)]

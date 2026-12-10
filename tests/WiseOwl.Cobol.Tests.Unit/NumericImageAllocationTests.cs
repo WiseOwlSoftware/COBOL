@@ -6,12 +6,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE NUMERIC IMAGE CODEC WRITES ONE STRING AND READS NONE (kb/Work PB2656, the R2 performance review of the
-/// MOVEHOT hot path). Every <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/> arm, the DISPLAY formatters
+/// ⛔ THE NUMERIC IMAGE CODEC WRITES ONE STRING AND READS NONE (the MOVEHOT hot path).
+/// Every <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/> arm, the DISPLAY formatters
 /// and <see cref="CobolNum.FormatStandardData"/> allocate exactly the image string; <see cref="CobolNum.ParseDisplay"/>
-/// and <see cref="CobolNum.ImageIsNegative"/> allocate nothing. Before the change a signed zoned image under the
-/// default IBM convention cost five allocations (ToString, PadLeft, two substrings, the concatenation), and every
-/// zoned decode copied the image to a char array. The guard is structural (bytes counted on this thread), never a
+/// and <see cref="CobolNum.ImageIsNegative"/> allocate nothing. A signed zoned image under the
+/// default IBM convention would cost five allocations (ToString, PadLeft, two substrings, the concatenation), and every
+/// zoned decode would copy the image to a char array. The guard is structural (bytes counted on this thread), never a
 /// wall-clock limit.
 /// <para>The image vectors are computed from the pinned representation: the over-punch characters are the IBM
 /// table <c>{ABCDEFGHI</c> / <c>}JKLMNOPQR</c> and the ASCII table <c>0123456789</c> / <c>pqrstuvwxy</c>

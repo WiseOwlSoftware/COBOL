@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// START … WITH LENGTH count go through, over the whole SIGN of the scale. A positive scale is a fraction (the
 /// divisibility test is the integrality test); a NEGATIVE scale is a trailing-P amount whose VALUE is the stored
 /// digits × 10^|scale| (ISO §2023:13.18.40.4 GR14: "The symbol 'P' specifies the location of an assumed decimal point when
-/// that point is not within the number that appears in the data item"). kb/Work PB2697: the negative half used to
-/// hand back the stored digits, so <c>SET IX UP BY N</c> with <c>N PIC 9PP VALUE 100</c> moved the index by 1.
+/// that point is not within the number that appears in the data item"). The negative half returns the full value, not the stored digits:
+/// <c>SET IX UP BY N</c> with <c>N PIC 9PP VALUE 100</c> moves the index by 100, not by 1.
 /// </summary>
 public sealed class SetAmountTests
 {
@@ -51,7 +51,7 @@ public sealed class SetAmountTests
         Assert.Equal(Int128.Parse("100000000000000000000000000000000000000"), whole);
     }
 
-    /// <summary>kb/Work PB5619: the STANDARD-DECIMAL lane lands on the SDIDI's OWN exponent. Each row is (significand,
+    /// <summary>The STANDARD-DECIMAL lane lands on the SDIDI's OWN exponent. Each row is (significand,
     /// exponent, the value as an integer): an integer at any exponent lands as itself, and a trailing zero run does not
     /// make a fraction one.</summary>
     [Theory]

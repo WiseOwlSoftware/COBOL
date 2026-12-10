@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// value depends on the collating sequence it is ordered in, and it names no status.
 /// <para>⛔ A REFERENCE IS RESOLVED, NEVER MATCHED BY SPELLING. "A data item specified in a FILE STATUS
 /// clause" is a data item, not a word: the operand is the data item or the level-88 condition-name the binder resolved
-/// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>, kb/Work PB6388), and is the
+/// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>), and is the
 /// reference exactly when that item IS (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
 /// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>:
@@ -97,8 +97,8 @@ internal sealed partial class FlagConformancePass
 
     /// <summary>Walk the tiers of one condition (or partial expression) in source order, reading each simple condition. A
     /// relation whose subject is omitted reads the subject the condition binder inserted before its object
-    /// (<see cref="ResolvedOperands.InsertedSubjectOf"/>: §2023:8.8.4.12.4 GR1's abbreviation, §2023:14.9.13.3 SR8's splice;
-    /// kb/Work PB6679), so the abbreviation is carried once, by the binder. A parenthesised condition is NOT entered: it is a
+    /// (<see cref="ResolvedOperands.InsertedSubjectOf"/>: §2023:8.8.4.12.4 GR1's abbreviation, §2023:14.9.13.3 SR8's splice),
+    /// so the abbreviation is carried once, by the binder. A parenthesised condition is NOT entered: it is a
     /// <c>ConditionContext</c> of its own and <see cref="VisitCondition"/> reaches it.</summary>
     private void ScanConditionTree(IParseTree node)
     {

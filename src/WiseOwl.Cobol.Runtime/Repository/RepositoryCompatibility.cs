@@ -5,8 +5,8 @@ using System.ComponentModel;
 namespace WiseOwl.Cobol.Runtime.Repository;
 
 /// <summary>
-/// ⛔ THE ONE JUDGMENT OF WHETHER A REPOSITORY ENTRY IS USABLE BY THIS BUILD (DESIGN-external-repository §6.6, §15.4; kb/Work
-/// PB6297), over the facts its assembly record carries: the repository schema it follows (<see cref="SchemaSkew"/>), then the
+/// ⛔ THE ONE JUDGMENT OF WHETHER A REPOSITORY ENTRY IS USABLE BY THIS BUILD (DESIGN-external-repository §6.6, §15.4),
+///over the facts its assembly record carries: the repository schema it follows (<see cref="SchemaSkew"/>), then the
 /// runtime major and the call ABI it was compiled for (<see cref="RuntimeAbi.Skew"/>). Each answer is the one sentence every
 /// reader gives the user, so the locator, the compiler's reader, the previous-build check and the provider word one fact one way
 /// and a change to the rule (§6.6: the reader implements one schema version) is made here once.

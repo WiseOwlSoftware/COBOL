@@ -67,10 +67,10 @@ public sealed class SpecPinnedNistTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>ST127A at <c>--std 2002</c> — the FREE, EXTERNALLY-AUTHORED witness for kb/Work PB704, and the
+    /// <summary>ST127A at <c>--std 2002</c> — the FREE, EXTERNALLY-AUTHORED witness for the phrase, and the
     /// one the NIST leg structurally cannot give. <c>ST127A.cob:257</c> writes <c>WITH DUPLICATES IN ORDER</c>
-    /// (ISO §2023:14.9.40.2), the only occurrence of the phrase anywhere in the tree, and it passed for two trains
-    /// only because the NIST leg runs at <c>--std 85</c>, where §2023:8.9 does not yet reserve ORDER: the leg is
+    /// (ISO §2023:14.9.40.2), the only occurrence of the phrase anywhere in the tree, and the NIST leg passes it
+    /// only because that leg runs at <c>--std 85</c>, where §2023:8.9 does not yet reserve ORDER: the leg is
     /// evidence about COBOL-85 and about nothing else (feedback_measure_the_selectors_complement). While the
     /// phrase's own word rode <c>cobolWord</c>, the §2023:8.9 funnel — which screens IDENTIFIER occurrences
     /// POSITION-BLIND — refused it as a user-defined word from 2002 on, so a real CCVS program was rejected at
@@ -98,8 +98,8 @@ public sealed class SpecPinnedNistTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>NC201A PFM-TEST-F4-23 at <c>--std 85</c> (kb/Work PB5101; before it, PB436 recorded the check as a CCVS
-    /// defect and the golden carried the FAIL).
+    /// <summary>NC201A PFM-TEST-F4-23 at <c>--std 85</c> (the golden carries the check's pass, not a
+    /// FAIL attributed to a CCVS defect).
     /// <para>The CCVS check, titled "ORDER OF INITIALISATION OF VARYING IDENTIFIERS" and referenced to the 1985
     /// text as <c>VI-114 6.20.4 GR10(d)1</c>, executes
     /// <c>PERFORM PFM-F4-23-PROC VARYING PFM-A1 FROM 1 BY 1 UNTIL PFM-A1 &gt; 3 AFTER PFM-B1 FROM PFM-A1 BY 1

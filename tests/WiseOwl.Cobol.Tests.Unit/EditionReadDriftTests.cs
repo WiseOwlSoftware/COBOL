@@ -13,12 +13,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY PLACE THE FRONT END READS THE COMPILE EDITION IS ONE THE PB2291 VERDICT RECORDED (kb/Work PB2291;
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.4; DESIGN.md §1.1, the D7 rule).
+/// ⛔ EVERY PLACE THE FRONT END READS THE COMPILE EDITION IS ONE THE RECORDED VERDICTS NAME
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.4; DESIGN.md §1.1, the D7 rule).
 ///
 /// <para><b>The rule D7 states.</b> The grammar parses the SUPERSET of all editions and the ONE edition gate is the
 /// post-bind <c>VersionConformancePass</c>. The front end nevertheless reads the edition in two ways that no post-bind
-/// gate can replace — and, until PB2291, in one way it should not. A read either decides <b>word status</b> (ISO §2023:8.9:
+/// gate can replace — and in no way it should not. A read either decides <b>word status</b> (ISO §2023:8.9:
 /// whether a word is RESERVED at this edition, so a legal earlier-edition program that uses LOCATION, RETRY or LOCALE as
 /// a name keeps its reading; and the Annex C spelling a word has there) or it is a <b>construct gate</b> (a construct
 /// whose words have no other reading below its introducing edition, refused at parse time instead of being named by
@@ -54,16 +54,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// public abstract), which is exactly the code the read arm takes as the stage's members
 /// (<see cref="TheRule_SeesTheStagesDerivedTypes"/>). The rule's population is <c>src/</c>: a test double deriving
 /// from the lexer is not product code.
-/// Both computed sets are compared, per file, with the inventory PB2291's verdict recorded below. A new read under
+/// Both computed sets are compared, per file, with the inventory of verdicts recorded below. A new read under
 /// ANY name — a sixth <c>{isXXXX()}?</c> spelling, a new <c>reservedHere</c> site, a new member, a lexer field primed
 /// from the edition, a new listener call — fails here until it is adjudicated and recorded, with its verdict.</para>
 ///
-/// <para><b>Why the construct-gate verdict is kept with no site.</b> PB2291 found three (<see cref="Verdict.ConstructGate"/>):
+/// <para><b>Why the construct-gate verdict is kept with no site.</b> Three reads would be construct gates (<see cref="Verdict.ConstructGate"/>):
 /// the §2023:13.16.2 validation clauses, the VALUE clause's §2023:13.18.63 format-5 phrase and the §2023:12.4.6.3 APPLY
-/// COMMIT clause. Below its introducing edition each was refused with a generic parse error where D7 wants the
-/// conformance pass to name the edition (COBOL0900). kb/Work PB5007 moved the first two (the declined-row form,
+/// COMMIT clause. Below its introducing edition each would be refused with a generic parse error where D7 wants the
+/// conformance pass to name the edition (COBOL0900). The first two are moved (the declined-row form,
 /// <c>validation-clauses-2002</c>; their word status is the token-level reservation gate's, <c>ReservationGateRewriter</c>)
-/// and kb/Work PB5025 the third (the {is2023()}? before <c>applyCommitClause</c> deleted; VersionConformancePass names
+/// and the third too (no <c>{is2023()}?</c> before <c>applyCommitClause</c>; VersionConformancePass names
 /// COBOL-2023 on recognition through <c>apply-commit-clause-2023</c>). None remains, and
 /// <see cref="ConstructGates_AreNone"/> keeps it so: a new edition read whose verdict is a construct gate is a D7 defect
 /// to fix, never a row to add.</para>
@@ -71,7 +71,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class EditionReadDriftTests
 {
-    /// <summary>PB2291's two outcomes for a site.</summary>
+    /// <summary>The two outcomes for a site.</summary>
     private enum Verdict
     {
         /// <summary>ISO §2023:8.9 word status: whether a word is reserved at the edition (or, in the lexer, its Annex C
@@ -143,8 +143,8 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | specialNameEntry | reservedHere"] = (2, Verdict.WordStatus),
         // The generated user-word slot (single-sourced from cobol-words.json): a keyword that continues the
         // enclosing format is not a user word here, and a declared reservation-gated word is recorded.
-        // The list-end predicate, ONE per loop that can take a user word and end at a keyword (kb/Work PB6811 moved it from the 67
-        // keyword alternatives of the generated cobolWord to the loops' bodies): a keyword that continues the enclosing format is
+        // The list-end predicate, ONE per loop that can take a user word and end at a keyword (it lives in the loops' bodies, not in the 67
+        // keyword alternatives of the generated cobolWord): a keyword that continues the enclosing format is
         // not a user word here (OperandListKeywordDriftTests derives the loops from the ATN).
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | indexNameList | keywordContinuesHere"] = (1, Verdict.WordStatus),
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | occursKeyClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
@@ -179,19 +179,18 @@ public sealed class EditionReadDriftTests
         // word the optional name is skipped for the construct the word heads.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | computerName | gatedWordFreeHere"] = (1, Verdict.WordStatus),
         // A paragraph or section header names a word §2023:8.9 reserves here only where its period or SECTION follows it;
-        // elsewhere the word is its keyword (a stray END-DISPLAY beginning a sentence, kb/Work PB4132 review R1-1).
+        // elsewhere the word is its keyword (a stray END-DISPLAY beginning a sentence).
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | paragraphName | procedureHeaderHere"] = (1, Verdict.WordStatus),
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | sectionName | procedureHeaderHere"] = (1, Verdict.WordStatus),
         // The lexer: the Annex C spelling of a word at the edition, and whether a '(' after a word the edition
         // reserves can open a subscript.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4 | LPAREN | OnDefaultLParen"] = (1, Verdict.WordStatus),
         // The error strategy names a syntax error on a reserved word §2023:8.9 reserves here (a reservation-gated word, or a
-        // verb a statement begins with, kb/Work PB4208), written where a user-defined word stands, as that word's §2023:8.9
+        // verb a statement begins with), written where a user-defined word stands, as that word's §2023:8.9
         // violation (COBOL0901), ranked with its other diagnoses of the token and not when the word begins the statement
         // that follows an incomplete one. Every recovery of such a word reads the same
         // decision: the resynchronization after the report consumes the word as the operand it stood for, never resuming
-        // at it; the single-token deletion, asking it before its report, deletes it (review R3-1 of the
-        // PB4133 branch); and the single-token substitution reads it as the name.
+        // at it; the single-token deletion, asking it before its report, deletes it; and the single-token substitution reads it as the name.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.ReservedWordUse | ReservedUserWordViolation"] = (1, Verdict.WordStatus),
         // ... and a reserved word written where a data entry's NAME is due (`01 MOVE PIC X.`, ISO §2023:13.16.3 SR4) is that same §2023:8.9
         // violation, never the closed format's "not a clause" residue: whether the word is reserved at the edition decides only
@@ -202,7 +201,7 @@ public sealed class EditionReadDriftTests
         // a candidate for that report (COBOL0901). It refuses nothing the error had not refused and gates no construct.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.Report | ReservedProcedureName"] = (1, Verdict.WordStatus),
         // ... and a syntax error inside an entry that wrote no name, where the keyword after the level-number began a clause and the
-        // entry reads whole with that word as its name (`01 CLASS PIC X.`, kb/Work PB382): whether the word is reserved at the edition
+        // entry reads whole with that word as its name (`01 CLASS PIC X.`): whether the word is reserved at the edition
         // decides only whether it is a candidate for that report (COBOL0901). It refuses nothing the error had not refused.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.Report | ReservedEntryName"] = (1, Verdict.WordStatus),
         // ... and the sentence that is a reservation-gated verb alone (`FREE.`) is reported at its period and skipped whole where a
@@ -211,30 +210,30 @@ public sealed class EditionReadDriftTests
         // report stands and that the sentences after it keep theirs. It refuses nothing the parse had not refused.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | CobolErrorStrategy.SkipsBareVerbSentences | HeaderReadingRefused"] = (1, Verdict.DiagnosisOnly),
         // The error strategy's COBOL5506 sentence names the keywords EXPECTED at a refused token, leaving out each one a
-        // general format of the compile edition cannot print (kb/Work PB4174, PrintsKeyword): a word the §2023:8.9 table proves
+        // general format of the compile edition cannot print (PrintsKeyword): a word the §2023:8.9 table proves
         // a LATER edition introduced, or a §2023:8.10 context-sensitive word first listed at a LATER edition
         // (ContextSensitiveWordEntry.Introduced). Every other word is named: one reserved at the edition, one a later
         // edition dropped (WORDS at 2023; COBOL and PHYSICAL, which 2023 formats underline though its §2023:8.9 omits them), one in
         // neither table, and the words a format spells where §2023:8.9 leaves them free (IsKeywordWhereFree). It refuses nothing
         // itself and gates no construct.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | ParseErrorDiagnoses.KindNotAdmitted | PrintsKeyword"] = (1, Verdict.DiagnosisOnly),
-        // ⛔ THE ERROR STRATEGY'S DIAGNOSES READ THE EDITION ONE WAY (kb/Work PB4950 review R1-2): EditionOf, through EditionInForce, so a syntax
+        // ⛔ THE ERROR STRATEGY'S DIAGNOSES READ THE EDITION ONE WAY (kb/Work PB4950): EditionOf, through EditionInForce, so a syntax
         // diagnostic cites the rule of the edition in force (CiteAt, a closed format's refusal, the MOVE CORRESPONDING position, the
         // empty block, the GO TO complement, the COBOL0313 extension-word sentence). A recognizer that is no COBOL parser is an
         // internal error, never a later-edition default. Wording only: it refuses nothing and gates no construct.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | ParseErrorDiagnoses.EditionOf | EditionInForce"] = (1, Verdict.DiagnosisOnly),
         // The COBOL5506 sentence names a user-defined word where an operand is due only where the compile edition has one to write
-        // (kb/Work PB4435, PrintsConstantName): where every word the position takes stands for a literal (§2023:13.10.3 SR2), the
+        // (PrintsConstantName): where every word the position takes stands for a literal (§2023:13.10.3 SR2), the
         // word is a constant-name, and the constant entry is COBOL-2002's, so a COBOL-85 sentence names the literal alone.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs | ParseErrorDiagnoses.KindNotAdmitted | PrintsConstantName"] = (1, Verdict.DiagnosisOnly),
         // The listener: the gate's second witness notes a syntax error's offending reservation-gated word.
         ["src/WiseOwl.Cobol.Frontend/Parsing/ReservationGateRewriter.cs | OffenderWitness.SyntaxError | NoteGatedOffender"] = (1, Verdict.WordStatus),
-        // The one re-lex loop (CobolTokenStream.UntilLexStable, kb/Work PB2735) decides whether a re-parse lexes differently
+        // The one re-lex loop (CobolTokenStream.UntilLexStable) decides whether a re-parse lexes differently
         // because a word the program declared is reserved at the edition; the whole group's parse and a recorded skeleton's
-        // re-parse (FragmentParse.ParseUnit, kb/Work PB2104) both run it.
+        // re-parse (FragmentParse.ParseUnit) both run it.
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs | CobolTokenStream.UntilLexStable | LexesDifferentlyFrom"] = (1, Verdict.WordStatus),
         // The carriers: the one token-stream preparation primes each lexer and hands each parser the edition
-        // (CobolTokenStream, kb/Work PB2735), and its callers pass the edition on: the driver's whole-group parser and the
+        // (CobolTokenStream), and its callers pass the edition on: the driver's whole-group parser and the
         // fragment parser's three entries (a directive expression parses at the newest edition's word status; a parameterized
         // definition's expansion and a published skeleton at the edition they were written under).
         ["src/WiseOwl.Cobol.Frontend/Parsing/CobolTokenStream.cs | CobolTokenStream.Lexer | PrimeLexer"] = (1, Verdict.Carrier),
@@ -309,13 +308,13 @@ public sealed class EditionReadDriftTests
         Assert.Contains("NextToken", model.LexerReads.Keys);
     }
 
-    /// <summary>No recorded site is a construct gate: PB2291 found three, and kb/Work PB5007 and PB5025 moved them to
+    /// <summary>No recorded site is a construct gate: the construct-gate reads belong to
     /// VersionConformancePass. A new one is a D7 defect to fix, never a row to add (CLAUDE.md rule 4).</summary>
     [Fact]
     public void ConstructGates_AreNone()
         => Assert.DoesNotContain(RecordedSites, kv => kv.Value.Verdict == Verdict.ConstructGate);
 
-    /// <summary>Edition STATE named directly is a site too, not only a call of a read (review finding w1092e R1-1): a
+    /// <summary>Edition STATE named directly is a site too, not only a call of a read: a
     /// grammar predicate spelling <c>{Edition.Has(2014)}?</c>, a lexer action naming a primed field, and a parser
     /// partial or <c>@members</c> member that reads <c>Edition</c> are each found; and a C# use of an outside-callable
     /// read is found whether it is called or read as a property. Applied to synthetic text, so the rule's reach is
@@ -346,7 +345,7 @@ public sealed class EditionReadDriftTests
                 .Select(u => u.Name));
     }
 
-    /// <summary>A NESTED type of a stage is the stage (review finding w1092e R2-1): C# lets a nested type of
+    /// <summary>A NESTED type of a stage is the stage: C# lets a nested type of
     /// <c>CobolParserCore</c> read the protected <c>Edition</c> getter and call the protected reads through a parser
     /// instance, so its members are reads when they reach edition state — directly or through another read — and a
     /// use of a stage's read is skipped as a site only when it sits inside THAT stage, never because of the file it
@@ -373,7 +372,7 @@ public sealed class EditionReadDriftTests
         Assert.Equal(["Listener"], uses.Select(u => u.Node.Ancestors().OfType<ClassDeclarationSyntax>().First().Identifier.Text));
     }
 
-    /// <summary>A type DERIVED from a stage is the stage (review finding w1096b R1-1, first raised as w1092e R3-1): C#
+    /// <summary>A type DERIVED from a stage is the stage: C#
     /// lets a subclass of <c>CobolParserCore</c> read the protected <c>Edition</c> getter and call the protected reads
     /// through <c>this</c>, and a subclass of <c>CobolLexer</c> call the lexer's, so the derivation is computed from
     /// the base lists (transitively), the derived members that reach edition state or a stage read are reads, a
@@ -502,7 +501,7 @@ public sealed class EditionReadDriftTests
                     primed.UnionWith(info.Identifiers.Where(lexerFields.Contains));
             var lexerReads = Fixpoint(lexerMembers, ids => ids.Overlaps(primed), exclude: setters);
 
-            // The stages' DERIVED types (review finding w1096b R1-1): a type deriving from a stage reads its protected
+            // The stages' DERIVED types: a type deriving from a stage reads its protected
             // state and calls its protected reads through `this`, so its members are reads just as a nested type's
             // are. The derivation is computed from the base lists of src/, to a fixpoint (a file can only derive from
             // a stage it names, so only those files are parsed).
@@ -764,7 +763,7 @@ public sealed class EditionReadDriftTests
             Directory.GetFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories).Where(IsSourcePath).Order(StringComparer.Ordinal);
 
         /// <summary>The members of every declaration of <paramref name="type"/> in <paramref name="code"/>, the
-        /// members of its NESTED types included (review finding w1092e R2-1): a nested type reads its container's
+        /// members of its NESTED types included: a nested type reads its container's
         /// protected and private state through an instance, so it is the stage as much as a direct member is.</summary>
         private static IEnumerable<MemberDeclarationSyntax> ClassBodies(string code, string type) =>
             CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>()

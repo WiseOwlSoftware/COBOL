@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE OVER-PUNCH TABLES (kb/Work PB803). ISO §2023:13.18.52.4 GR4 leaves the REPRESENTATION of a fused operational
 /// sign to the implementor and GR5 b) leaves the VALID SIGN SET to the implementor — Annex A.1 items 177 and 178 —
-/// and the owner's 2026-09-09 decision is both surveyed conventions behind one option, defaulting to IBM / Micro
+/// and the owner's decision is both surveyed conventions behind one option, defaulting to IBM / Micro
 /// Focus compatibility. <see cref="ZonedSign"/> is the ONE place either table is written; these facts are what keep
 /// "one place" true and what a THIRD convention inherits for free.
 /// <para>Every fact below iterates <see cref="System.Enum.GetValues{TEnum}"/>, never a hand-listed pair, so a
@@ -161,7 +161,7 @@ public sealed class ZonedSignTableDriftTests
         foreach (string s in ZonedSign.OptionSpellings) Assert.True(ZonedSign.TryParseOption(s, out _));
     }
 
-    /// <summary>⛔ NO OTHER RUNTIME FILE SPELLS AN OVER-PUNCH TABLE (kb/Work PB6248). The overlapping MOVE kept its own copy
+    /// <summary>⛔ NO OTHER RUNTIME FILE SPELLS AN OVER-PUNCH TABLE. The overlapping MOVE kept its own copy
     /// of the IBM table and wrote the ASCII one as arithmetic, which this class could not see: a third convention would have
     /// been read and punched there as ASCII. Every table's punched characters (a positive table that is the plain digits
     /// punches nothing) are looked for, as a string literal's content, in every runtime source file but ZonedSign's.</summary>

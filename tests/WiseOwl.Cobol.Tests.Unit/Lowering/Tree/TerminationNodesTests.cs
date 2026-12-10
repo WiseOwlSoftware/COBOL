@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// staging and valueless status under <c>__asCalled</c>, and the return) and EXIT PROGRAM are recorded statement nodes of the termination family with no hole and no text; the
 /// return to the activator is <c>return ElementReturn.Returned</c> where the frame's <c>__direct</c> parameter says every frame above tests for it, the thrown
 /// <c>ProgramReturn</c> otherwise. A status VALUE keeps the text <c>CallEmitter</c> writes (kb/Work PB6896), so one program shows both arms. The Roslyn IL of
-/// every program of the oracle is unchanged by the conversion (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// every program of the oracle is unchanged by the conversion (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class TerminationNodesTests
 {

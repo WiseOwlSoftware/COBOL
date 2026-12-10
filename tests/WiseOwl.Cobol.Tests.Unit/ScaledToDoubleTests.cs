@@ -85,7 +85,7 @@ public sealed class ScaledToDoubleTests
         Assert.True(examined >= 600, $"only {examined} pairs examined");
     }
 
-    /// <summary>⛔ kb/Work PB2641: <c>-Int128.MinValue</c> is <c>Int128.MinValue</c> (the unary minus is unchecked), so a
+    /// <summary>⛔ <c>-Int128.MinValue</c> is <c>Int128.MinValue</c> (the unary minus is unchecked), so a
     /// negated-ternary magnitude test took the "exact small value" path for -2^127 and <c>(long)unscaled</c> kept the
     /// low 64 bits — 0. -2^127 is a legal signed 16-byte COMP-5 value (<c>LOWEST-ALGEBRAIC</c> of one), so the
     /// conversion owes the oracle's answer at EVERY scale, the exact-path scales (±22) and the parse path alike.
@@ -106,7 +106,7 @@ public sealed class ScaledToDoubleTests
         Assert.True(actual < 0, $"scale {scale}: {actual:R}");
     }
 
-    /// <summary>kb/Work PB2658: the slow path formats <c>&lt;unscaled&gt;E&lt;−scale&gt;</c> into a fixed stack buffer. The
+    /// <summary>The slow path formats <c>&lt;unscaled&gt;E&lt;−scale&gt;</c> into a fixed stack buffer. The
     /// LONGEST text each carrier can produce, a 40-character signed minimum or 39-digit unsigned maximum beside an
     /// 11-character exponent, must fit and parse to the oracle's value (here ±0 or ±Infinity at the int extremes).</summary>
     [Theory]

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// I-O-CONTROL resolution (FILE STATUS items, ASSIGN, collating sequences, keys, LINAGE, APPLY COMMIT).
 /// <para>The rule code lives with the concern it belongs to, not with the pass: the file-control rules are
 /// <see cref="FileControlBinder.ResolveFiles"/> and its helpers (the <c>FileControlBinder</c> concern of
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), kb/Work PB2356), so this row only schedules it.</para>
+/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)), so this row only schedules it.</para>
 /// </summary>
 internal sealed class ResolveFilesPass : IBindPass
 {

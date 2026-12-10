@@ -22,10 +22,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// that record <i>"is made available in the record area associated with file-name-1"</i>. The physical file, at
 /// the READ. The standard has no rule about buffering because the read-ahead is entirely ours.</para>
 ///
-/// <para><b>What PB753 was.</b> The sequential connector reads through a <see cref="StreamReader"/> over a
-/// buffered <see cref="FileStream"/> — two buffers. A sibling connector's REWRITE reached the file and reported
-/// '00', and the reader went on serving its snapshot: measured over 300 four-byte records, <c>R-3=OLD</c> while
-/// the file on disk held <c>NEW</c>, with '00' from every statement. The invalidation rule was already written
+/// <para><b>What goes wrong without it.</b> The sequential connector reads through a <see cref="StreamReader"/> over a
+/// buffered <see cref="FileStream"/> — two buffers. A sibling connector's REWRITE reaches the file and reports
+/// '00', and a reader that goes on serving its snapshot answers <c>R-3=OLD</c> over 300 four-byte records while
+/// the file on disk holds <c>NEW</c>, with '00' from every statement. The invalidation rule is written
 /// down in <c>SeekToRecord</c>'s doc comment — <i>"the reader buffers ahead of the base stream, so seeking the
 /// stream alone would keep serving stale characters"</i> — for the connector's OWN seek and never for a
 /// sibling's write: one rule, one arm.</para>
@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="StreamReader"/>'s 1024 characters just as stale.</para>
 ///
 /// <para>The matrix is deliberately not the reported case: every sequential framing, a buffer-crossing AND a
-/// sub-buffer record count, reader-first AND writer-first, the clause-less pair kb/Work PB740 admitted, plus the
+/// sub-buffer record count, reader-first AND writer-first, the clause-less pair, plus the
 /// controls that must stay green — the sibling APPEND, the lone I-O connector rewriting its own records, and the
 /// keyed organizations, which were already right because their medium is the ONE shared store.</para>
 /// </summary>
@@ -59,7 +59,7 @@ public sealed class SharedReadCoherenceDriftTests
         /// <summary>Neither clause. <c>FileConnector.SharedPhysical</c> is NULL for such a connector (it sets no
         /// record locks — §2023:12.4.5.9.4 GR1b.2), which is exactly why the release generation had to be reachable
         /// through <c>FileConnector.Physical</c> instead: the read-coherence rule is a rule about the medium, not
-        /// about record locking (kb/Work PB740 widened the reach, PB753 covers it).</summary>
+        /// about record locking.</summary>
         NoClause,
     }
 
@@ -73,7 +73,7 @@ public sealed class SharedReadCoherenceDriftTests
     }
 
     /// <summary>The shapes in which a SIBLING connector is open on the same physical file at the same time as the
-    /// reader. Only a connector that declared SHARING WITH ALL OTHER can be: since kb/Work PB322 a connector with
+    /// reader. Only a connector that declared SHARING WITH ALL OTHER can be: a connector with
     /// no SHARING clause is SHARING WITH READ ONLY when it opens INPUT and SHARING WITH NO OTHER in every other
     /// mode (<c>FileRegistry.ImplementorDefaultSharing</c>), and Table 19 refuses a rewriting or appending
     /// sibling next to either — so the clause-less spellings are measured only where no sibling exists
@@ -283,8 +283,8 @@ public sealed class SharedReadCoherenceDriftTests
 
     // ── CONTROLS: the arms that were already right and shall stay right ───────────────────────────────────────
 
-    /// <summary>The APPEND control, measured on the PB739 tree and recorded in the note so a later reader does
-    /// not widen this defect to a shape that was checked and is correct: a record a sibling adds after the
+    /// <summary>The APPEND control, measured so a later reader does
+    /// not widen the defect to a shape that is checked and correct: a record a sibling adds after the
     /// reader has consumed everything IS delivered — a reader can only have buffered what existed. Re-measured
     /// here because the invalidation now fires on an append too (§2023:14.9.51.4 GR12 is a release), and firing
     /// must not cost the record.</summary>
@@ -363,7 +363,7 @@ public sealed class SharedReadCoherenceDriftTests
     /// <c>IndexedConnector</c> do not read the host file per operation — they attach to the ONE
     /// <c>StoreTable</c> store for the path, so a sibling's REWRITE is visible to every
     /// attached connector the instant it happens. That is a release generation, already built, for the other two
-    /// organizations; the sequential connector's shared medium is the file system, and PB753 gave it the same
+    /// organizations; the sequential connector's shared medium is the file system, and the invalidation rule gives it the same
     /// property. Measured, not assumed.</summary>
     [Theory]
     [InlineData(true)]
@@ -449,11 +449,11 @@ public sealed class SharedReadCoherenceDriftTests
     }
 
     /// <summary>⛔ THE ONE WALK, AND THE CHECK AT ITS HEAD. Every character this connector ever reads comes out of its
-    /// record form (<c>RecordCodec</c>, kb/Work PB2306), through <c>FillChars</c> or <c>ReadPhysicalLine</c>, and the
+    /// record form (<c>RecordCodec</c>), through <c>FillChars</c> or <c>ReadPhysicalLine</c>, and the
     /// form reads only the reader it is HANDED by <c>ReadPhysicalRecord</c>, which the connector calls from
     /// <c>NextFrame</c> alone, whose first statement is <c>EnsureReaderCoherent()</c>. That is what makes the
     /// invalidation a property of the connector rather than a courtesy at a call site — a fourth framing, or a second
-    /// reader loop, cannot be added without either passing the check or failing here (kb/Work PB753, and
+    /// reader loop, cannot be added without either passing the check or failing here (see
     /// <c>feedback_two_arm_dispatch</c>: the rule already existed in <c>SeekToRecord</c> for ONE arm).</summary>
     [Fact]
     public void EveryPhysicalReadGoesThroughTheOneWalkAndItsCoherenceCheck()
@@ -560,12 +560,12 @@ public sealed class SharedReadCoherenceDriftTests
     /// 4096-byte buffered, a sibling's REWRITE was STILL invisible, because <see cref="FileStream.Seek"/> reuses its
     /// read buffer when the target offset falls inside it. The one buffer the connector keeps is
     /// sized in ONE place, <c>IoAreaSizing.InputOutputAreaBuffer</c>, from the RESERVE clause's count (ISO §2023:12.4.5.14.3
-    /// GR1, kb/Work PB643): the sequential reader and writer and the keyed connectors' areas all ask it, so a role
+    /// GR1): the sequential reader and writer and the keyed connectors' areas all ask it, so a role
     /// that spelled its own size would be a connector whose RESERVE clause does nothing again. The keyed store handle
     /// is unbuffered too, and both keyed organizations' areas are the keyed store engine's page cache floor, one page
-    /// per area (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.13; kb/Work PB3333, PB3334), sized by the same call
+    /// per area (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.13), sized by the same call
     /// in the one place the keyed lifecycle attaches a connector to its store (<c>KeyedConnector.Attach</c>). The whole
-    /// store's own transfer buffer went with the whole store (<c>IndexedConnector.WholeStore.cs</c>, kb/Work PB3334).</summary>
+    /// store's own transfer buffer went with the whole store (<c>IndexedConnector.WholeStore.cs</c>).</summary>
     [Fact]
     public void TheConnectorKeepsOneBuffer_ItsInputOutputAreas_SizedInOnePlace()
     {
@@ -575,7 +575,7 @@ public sealed class SharedReadCoherenceDriftTests
         Assert.DoesNotContain("AdmitsAnotherWriter", read, StringComparison.Ordinal);
         string write = Statement(support, "public static Stream OpenConnectorWriteStream(");
         // ONE unbuffered open, which both arms of the one decision (HostFile.WriteStreamOf) take — the plain arm AND the
-        // repositioning arm — and the decision opens nothing of its own (kb/Work PB3340: a medium hands it its own handles).
+        // repositioning arm — and the decision opens nothing of its own (a medium hands it its own handles).
         Assert.Equal(1, write.Split("bufferSize: 1").Length - 1);
         string decision = Statement(support, "internal static Stream WriteStreamOf(");
         Assert.DoesNotContain("new FileStream(", decision, StringComparison.Ordinal);
@@ -621,7 +621,7 @@ public sealed class SharedReadCoherenceDriftTests
     }
 
     /// <summary>The read-coherence rule is a rule about the MEDIUM, so its state reaches EVERY connector —
-    /// including the clause-less pair kb/Work PB740 admitted, for which <c>SharedPhysical</c> (the §2023:9.1.16
+    /// including the clause-less pair, for which <c>SharedPhysical</c> (the §2023:9.1.16
     /// record-locking view) is null. One writer sets both, so they cannot fall out of step.</summary>
     [Fact]
     public void ThePhysicalStateReachesEveryConnectorAndTheLockingViewIsDerived()
@@ -634,7 +634,7 @@ public sealed class SharedReadCoherenceDriftTests
         Assert.True(writes.Count == 1,
             $"The physical-file association must have exactly one writer; found {writes.Count}.\n  "
             + string.Join("\n  ", writes));
-        Assert.Contains("RecordLocksSetUnder(posture, sharing)", writes[0], StringComparison.Ordinal);   // kb/Work PB3372
+        Assert.Contains("RecordLocksSetUnder(posture, sharing)", writes[0], StringComparison.Ordinal);
         // The state itself is UNCONDITIONAL — a clause-less connector on a shared physical file still has to
         // see a sibling's release. If this ever becomes a ternary again the reach is lost.
         Assert.DoesNotContain("? st : null", writes[0], StringComparison.Ordinal);

@@ -9,12 +9,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// and a record with no character window (<see cref="Model.RecordLayout.IsOutOfLineRecord"/>, determination D-FRA) is linked into none.
 /// </summary>
 /// <remarks>
-/// <para><b>Why after ExpandTypes</b> (kb/Work PB5761). Whether a record has a character window is a fact of its COMPOSED description:
+/// <para><b>Why after ExpandTypes</b>. Whether a record has a character window is a fact of its COMPOSED description:
 /// a record written <c>01 RP TYPE PTR-T.</c> or <c>01 RP SAME AS P.</c> is a pointer "as though the data description identified by
 /// type-name-1 had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), and the composition runs in
-/// <see cref="ExpandTypesPass"/>. The links used to be made while the FD, the I-O-CONTROL paragraph and the CD bound, where a
-/// TYPE-declared pointer record had no PICTURE category yet: it was linked into the area's class and staged COBOL0899, while the
-/// same record written <c>USAGE POINTER</c> compiled. It runs before every pass that reads a redefinition or measures an item.</para>
+/// <see cref="ExpandTypesPass"/>. The links are not made while the FD, the I-O-CONTROL paragraph and the CD bind: there a
+/// TYPE-declared pointer record has no PICTURE category yet, so it would be linked into the area's class and staged COBOL0899, while the
+/// same record written <c>USAGE POINTER</c> compiles. It runs before every pass that reads a redefinition or measures an item.</para>
 /// </remarks>
 internal sealed class LinkImplicitRecordAreasPass : IBindPass
 {

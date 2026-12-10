@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>The defect this exists for.</b> Every general format that writes an operand as <c>identifier-n |
 /// literal-n</c> in a SENDING role admits the same four grammar shapes: a literal, a data reference, a
 /// function-identifier (ISO §2023:8.4.3.1.2 Format 1)
-/// and an inline method invocation (§2023:8.4.3.1.2 Format 4). The grammar used to
-/// write that set out NINE times — the four arithmetic operands, MOVE's, the WRITE / REWRITE / RELEASE FROM
-/// phrases, INITIALIZE's REPLACING item and INSPECT's operand. Each copy was added separately (fix-queue PB45 and PB10 widened each one for the function-identifier, PB428 for Format 4), and
-/// each copy had its own binder dispatch over its own generated accessors, so one shape was bound in five places.
-/// They are one rule now, bound once (<c>MoveBinder.SendingOperand</c>).</para>
+/// and an inline method invocation (§2023:8.4.3.1.2 Format 4). The grammar writes that set out ONCE, not
+/// as NINE copies — the four arithmetic operands, MOVE's, the WRITE / REWRITE / RELEASE FROM
+/// phrases, INITIALIZE's REPLACING item and INSPECT's operand. Each copy would need widening separately for the function-identifier and for Format 4, and
+/// each copy would have its own binder dispatch over its own generated accessors, so one shape would be bound in five places.
+/// They are one rule, bound once (<c>MoveBinder.SendingOperand</c>).</para>
 ///
 /// <para><b>The property, stated exactly:</b> no rule other than <c>sendingOperand</c> offers exactly those four
 /// shapes as its sibling alternatives — at its top level or inside any parenthesized group. A position that needs
@@ -114,7 +114,7 @@ public sealed class SendingOperandDriftTests
     {
         var rules = GrammarRules();
         var found = Copies(rules.Select(kv => (kv.Key, kv.Value)));
-        // An exemption that no longer names a copy exempts nothing, and would hide the next one under its name.
+        // An exemption that names no copy exempts nothing, and would hide the next one under its name.
         foreach (string exempt in Exempt)
             Assert.True(found.Contains(exempt), $"Exempt names '{exempt}', which no longer writes the set out: drop it");
         var copies = found.Except(Exempt).ToList();

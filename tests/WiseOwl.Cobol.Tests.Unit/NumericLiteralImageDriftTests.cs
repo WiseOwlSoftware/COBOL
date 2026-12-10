@@ -56,7 +56,7 @@ public sealed class NumericLiteralImageDriftTests
         Assert.Contains("Visit(BoundNumericLiteral n) => EmitText.CsLiteral(deSign ? DeSign(n.Image) : n.Image)", text);
     }
 
-    /// <summary>kb/Work PB2508: the image of a literal whose VALUE is zero shows '+' for a written '-' (GnuCOBOL 3.2.0
+    /// <summary>The image of a literal whose VALUE is zero shows '+' for a written '-' (GnuCOBOL 3.2.0
     /// default and cobol2014, DOC-A.1-56), in either separator; the value text and every non-zero literal are untouched.</summary>
     [Theory]
     [InlineData("-0", '.', "+0")]

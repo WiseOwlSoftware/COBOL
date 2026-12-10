@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
 
-/// <summary>A USE statement's trigger scope (ISO §2023:14.9.49; kb/Work PB2345, docs/rearchitecture/DESIGN-architecture-review.md
+/// <summary>A USE statement's trigger scope (ISO §2023:14.9.49; docs/rearchitecture/DESIGN-architecture-review.md
 /// §8.3): Format 1's files or open mode with GLOBAL, Format 2's report group, Format 3's exception-name/file entries and
 /// Format 4's class or interface, each operand screened by the rules that bar a repeat across the USE statements of one
 /// procedure division (§2023:14.9.49.3 SR7, SR8, SR9, SR14). One instance per procedure division:
@@ -25,7 +25,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
     // the construct-vs-operand boundary those rules draw; the USE STATEMENT is the construct here, the Format-2
     // COLLATING SEQUENCE CLAUSE is the construct for its second consumer). ⛔ PER PROCEDURE DIVISION: a
     // ProcedureTableBuilder is built per bound unit, and a CLASS unit's one builder collects EVERY method's
-    // procedure division (kb/Work PB1010 — a method definition takes Format 1, §2023:14.2.2 SR10), so
+    // procedure division (a method definition takes Format 1, §2023:14.2.2 SR10), so
     // CollectMethodDeclaratives re-makes these four for each method's declaratives: a file named in one
     // method's USE is not "more than one USE statement within the same procedure division" as another's.
     // SR8 and SR14 key the FILE a file-name identified (a FileModel is equal only to itself), never its spelling, and SR14's
@@ -75,9 +75,9 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             string cname = use.cobolWord().GetText();
             // SR16 and SR17 are ONE rule with two operand kinds, and both scope the name to the REPOSITORY
             // paragraph — never to the compilation group, which is what OoClassTable holds. Both halves go
-            // through the §2023:8.4.6.4 funnel; before kb/Work PB365 this site called `OoClasses.Find` directly, so a
-            // program with NO REPOSITORY compiled clean (SR16 unenforced) and the interface alternative had no
-            // resolution path at all and died on SR16's diagnostic (SR17 unimplemented).
+            // through the §2023:8.4.6.4 funnel; a direct `OoClasses.Find` would let a program with NO REPOSITORY compile
+            // clean (SR16 unenforced) and would give the interface alternative no resolution path at all, so it would
+            // die on SR16's diagnostic (SR17 unimplemented).
             var r = Compiler.Oo.OoNameResolution.Resolve(ctx.Data.OoClasses!.Names, ctx.Edition, use, use.cobolWord(),
                 Compiler.Oo.OoNameWant.Either,
                 $"declarative section '{sectionName}': USE AFTER EXCEPTION OBJECT",
@@ -85,7 +85,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
                 EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:14.8.45.2 SR16/SR17", "§2023:14.9.49.3 SR16/SR17", y2014: "§2014:14.9.45.2 SR16/SR17")));
             if (!r.Ok) return null;
             // The bound operand carries the RESOLVED SYMBOL, never a C# type name: how many emitted types one
-            // COBOL name selects is GR14's question and the emitter's answer (kb/Work PB366 — a class is TWO).
+            // COBOL name selects is GR14's question and the emitter's answer (a class is TWO).
             return new DeclScope([], null, global, null, Eo: r.Interface is { } ifc
                 ? new BoundEoInterface(ifc)          // SR17 / GR14 b) — the IMPLEMENTS test
                 : new BoundEoClass(r.Class!));       // SR16 / GR14 a) — class-or-subclass, factory or instance
@@ -95,8 +95,8 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             // Format 2: USE [GLOBAL] BEFORE REPORTING identifier-1 — identifier-1 references a report group
             // (SR9), optionally qualified by its report-name (§2023:8.4.2.2.2 Format 1's file-report-qualifier).
             // Resolution is the ONE funnel's: it collects EVERY candidate and diagnoses an ambiguous reference
-            // (§2023:8.4.2.2.1 / §2023:8.4.2.2.3 SR1) where this arm used to `return` inside the loop on the first match
-            // and therefore could never observe a second.
+            // (§2023:8.4.2.2.1 / §2023:8.4.2.2.3 SR1); a `return` inside the loop on the first match could never observe a
+            // second.
             var (head, _) = ReportGroupResolution.Parts(use.reportGroupReference());
             var match = ReportGroupResolution.Resolve(ctx.Data, use.reportGroupReference(),
                 $"declarative section '{sectionName}': USE BEFORE REPORTING", out _, out var group, NameReach.Visible);
@@ -176,9 +176,9 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         // use-after-exception-condition-2002: the pass owns the edition gate (Exec Step E).
         ctx.EcState.F3 = true;
         var pairs = new List<BoundExceptionSelector>();
-        // Each entry resolves through the one resolver a PERFORM Format-3 WHEN operand shares (§2023:14.9.28.4 GR17; kb/Work
-        // PB6139). ⚠ Its name funnel gates the introduction edition at EVERY level where this site's former copy guarded
-        // Level == 3 — a LEVEL-2 name of a 2023-only family (EC-MCS) in a USE entry slipped the old gate at 2002/2014.
+        // Each entry resolves through the one resolver a PERFORM Format-3 WHEN operand shares (§2023:14.9.28.4 GR17).
+        // ⚠ Its name funnel gates the introduction edition at EVERY level, so a LEVEL-2 name of a 2023-only family (EC-MCS) in a
+        // USE entry is gated at 2002/2014 too; a guard on Level == 3 alone would let it through.
         foreach (var entry in entries)
             ExceptionSelectionOperands.Resolve(ctx, entry, $"declarative section '{sectionName}'",
                 refuseFilePairing: (_, info) =>
@@ -222,11 +222,10 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         }
     }
 
-    // ⛔ NO HANDLER-END HEURISTIC LIVES HERE (kb/Work PB367 — the shape-derived `DeclHandlerEndPc` /
-    // `DeclIsTrivialExit` / `DeclTerminatesRunUnit` trio is DELETED, not disabled). It walked the section's
-    // paragraphs backwards and, whenever ANY later paragraph terminated the run unit, ended the bounded USE
+    // ⛔ NO HANDLER-END HEURISTIC LIVES HERE. A shape-derived end for the USE dispatch would walk the section's
+    // paragraphs backwards and, whenever ANY later paragraph terminated the run unit, end the bounded USE
     // dispatch at the last trivial EXIT/CONTINUE paragraph before it — so a user declarative written in that
-    // ordinary shape (a common exit point, then a paragraph that STOPs the run) executed only in part, on every
+    // ordinary shape (a common exit point, then a paragraph that STOPs the run) would execute only in part, on every
     // invocation path (§2023:14.9.49.4 GR7/GR12/GR13 and the Format-2 BEFORE REPORTING hook alike). The standard
     // leaves no room for it: §2023:14.9.49.3 SR1 makes the use procedure the WHOLE remainder of the section, §2023:14.4.2
     // ends the section only at the next section header or END DECLARATIVES, §2023:14.6.3 GR1 puts the implied

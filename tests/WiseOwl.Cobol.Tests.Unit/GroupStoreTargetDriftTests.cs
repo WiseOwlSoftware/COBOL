@@ -7,13 +7,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1411 — EVERY GROUP-LEVEL STORE IS CALLED ON <c>PlaceRenderer.GroupTarget</c>, the one receiver that
+/// EVERY GROUP-LEVEL STORE IS CALLED ON <c>PlaceRenderer.GroupTarget</c>, the one receiver that
 /// reaches an element of a dynamic-capacity table through <c>RefReceiving</c>. ISO §2023:8.5.1.9.3: a receiving
 /// reference past the current capacity creates the element and raises the capacity; the sending accessor
 /// <c>RefSending</c> hands back benign scratch instead, so a store through it is silently discarded. Only
-/// <c>WriteGroupImage</c> used to carry the dynamic-table arm; the variable-length group writer
-/// (<c>FromVarImage</c>), the contiguous-record writer and the bit / national writers each spelled their target as
-/// <c>Read(group)</c> — the two-arm dispatch with one arm fixed. This pins the structure: a generated group store
+/// <c>WriteGroupImage</c> carries the dynamic-table arm; the variable-length group writer
+/// (<c>FromVarImage</c>), the contiguous-record writer and the bit / national writers must spell their target as
+/// <c>GroupTarget(group)</c>, not <c>Read(group)</c> — the two-arm dispatch with one arm fixed. This pins the structure: a generated group store
 /// (<c>.FromImage(</c> / <c>.FromVarImage(</c> / <c>.FromContiguousImage(</c> / <c>.FromBits(</c> /
 /// <c>.FromNat(</c>) rendered by <c>PlaceRenderer</c> whose receiver is not <c>GroupTarget(…)</c> is a new copy
 /// of the defect.
@@ -44,7 +44,7 @@ public sealed class GroupStoreTargetDriftTests
         }
         // The scan must be able to fail: if the writers stop matching the pattern, it would pass vacuously. Every
         // kind of generated group store has exactly one spelling in PlaceRenderer (the bit and national writers
-        // share theirs between the plain and the GR8a current-extent arms, kb/Work PB1653), so each kind must be
+        // share theirs between the plain and the GR8a current-extent arms), so each kind must be
         // found; a count would have to be edited whenever a spelling is shared or split.
         Assert.True(kinds.SetEquals(["Image", "VarImage", "ContiguousImage", "Bits", "Nat"]),
             $"expected every group store kind in PlaceRenderer.cs, found {string.Join(", ", kinds.Order())}");

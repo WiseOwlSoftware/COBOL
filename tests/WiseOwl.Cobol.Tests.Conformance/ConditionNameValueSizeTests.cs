@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB598 — WHICH SUBJECT the §2023:13.18.63.3 SR4 / SR5 / SR10 SIZE sentences bound, at every edition.
+/// WHICH SUBJECT the §2023:13.18.63.3 SR4 / SR5 / SR10 SIZE sentences bound, at every edition.
 ///
 /// <para>Each of those three rules is a sentence PAIR (SR4 alphanumeric, SR5 national, SR10 boolean): sentence 1
 /// is a CLASS rule over "the item" / "the subject of the entry", and sentences 2–3 are a SIZE rule that names
@@ -66,7 +66,7 @@ public sealed class ConditionNameValueSizeTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1740");
         Assert.Equal(2, errors.Count(e => e.Contains("COBOL1740")));   // XC "cd", and XR "aa" THRU "zz" (its two ends are one report)
         // Each report cites the 1985 rule that reaches the entry, never §2023:13.18.63.3 SR4, which bounds only an
-        // elementary or group item (ValueSubject.CharacterSizeRule; review R1-2 of the w20262006b finisher).
+        // elementary or group item (ValueSubject.CharacterSizeRule).
         Assert.All(errors.Where(e => e.Contains("COBOL1740")), e =>
         {
             Assert.Contains("§1985:VI.5.15.3 SR3", e);

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 /// ⛔ SEEDING (docs/rearchitecture/DESIGN-communication-facility.md §6 "Seeding"): the first statement of a run unit compares the SHA-256 of its <c>mcs.json</c> with the
 /// <c>Meta</c> row's, and a store that is new, or whose hash differs, is seeded in that statement. Every defined endpoint gets its <c>Endpoints</c> row; an endpoint the
 /// store already held keeps its enabled state and its messages, and takes its definition's key, capacity, <c>deliverTo</c> and source; an endpoint new to the store takes
-/// its definition's enabled state and its <c>messages</c>; an endpoint the definitions no longer name is deleted with its messages and counts. The queue counts are then
+/// its definition's enabled state and its <c>messages</c>; an endpoint the definitions do not name is deleted with its messages and counts. The queue counts are then
 /// recounted from the messages, the one pass in the MCS that reads more than a statement's own rows, made only when the definitions changed.
 /// </summary>
 internal static class McsSeeding

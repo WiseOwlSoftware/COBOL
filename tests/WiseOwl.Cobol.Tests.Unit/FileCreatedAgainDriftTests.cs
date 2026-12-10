@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY CREATION DECIDED ON AN ABSENT PRESENCE PROBE TAKES A HANDLE OPENED <c>FileMode.CreateNew</c>, IN EVERY ORGANIZATION (kb/Work
-/// PB3635; DESIGN-runtime-library.md 2.2.2.14). Two creations are decided that way: the WRITE that creates the file again after its run
+/// ⛔ EVERY CREATION DECIDED ON AN ABSENT PRESENCE PROBE TAKES A HANDLE OPENED <c>FileMode.CreateNew</c>, IN EVERY ORGANIZATION (DESIGN-runtime-library.md 2.2.2.14).
+/// Two creations are decided that way: the WRITE that creates the file again after its run
 /// unit's ROLLBACK removed it, and the OPEN that creates it (OUTPUT of an absent file, I-O or EXTEND of an absent OPTIONAL one,
 /// §2023:14.9.27.4 GR17, GR18). A file another run unit made at the path since the ROLLBACK is that run unit's (§2023:9.1.17), so the WRITE answers
 /// '30' (§2023:9.1.13.6 GR1) rather than appending to it, replacing it or journaling it as its own creation; a file made between an OPEN's
@@ -82,7 +82,7 @@ public sealed class FileCreatedAgainDriftTests
         string entered = BodyOf(file, "private string OpenOnceEntered(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)");
         Assert.Contains("catch (IOException e) when (HostFile.IsAlreadyExists(e, HostPath))", entered, StringComparison.Ordinal);
         Assert.Contains("OpenAgain.FileMadeMeanwhile", entered, StringComparison.Ordinal);
-        // A directory at the path (the probe answers Absent for one) is Unix's EEXIST too, and is '37' as on Windows (review R2-1): it
+        // A directory at the path (the probe answers Absent for one) is Unix's EEXIST too, and is '37' as on Windows: it
         // is classified before it can read as a file made meanwhile.
         Assert.Contains("catch (IOException e) when (HostFile.IsDirectoryInTheWay(e, HostPath)) { s = FileStatusCode.PermissionDenied; }",
             entered, StringComparison.Ordinal);

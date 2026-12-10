@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// one recorded statement node of family <see cref="EmitFamily.Display"/>, with no hole and no text of its own: the display device's write (§2023:14.9.11.4 GR8, §2023:14.9.11.3 SR2; WITH NO ADVANCING,
 /// GR9) of the operands' characters concatenated (GR1, GR6), each operand in DISPLAY's GR1 device form. A DISPLAY with an operand of another shape (a numeric function's returned value,
 /// an occurs-depending group) keeps the text its emitter writes (kb/Work PB6895), so the same program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
-/// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class DisplayNodesTests
 {

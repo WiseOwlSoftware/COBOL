@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB3441 — a NATIONAL variable-length component rides a group's image as the UTF-16BE bytes it occupies (two image
+/// A NATIONAL variable-length component rides a group's image as the UTF-16BE bytes it occupies (two image
 /// characters a position, <c>NationalImage.Bytes</c>), so the runtime's two image-side rules that were stated in characters
 /// are stated in positions of the component's own unit: the layout code that carries the unit
 /// (<see cref="CobolDynStructure.PlainCode"/>), the space a fixed-length file pads a member with and trims from it

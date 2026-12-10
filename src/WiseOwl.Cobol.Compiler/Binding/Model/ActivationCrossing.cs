@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>⛔ THE FOUR CROSSING FORMS of one operand's storage at an activation boundary, and
 /// the ONE vocabulary both sides of it speak: the ACTIVATING element builds its argument carrier in this shape
 /// (<c>CallEmitter.RefCarrier</c>) and the ACTIVATED element declares and adopts its formal's carrier in
-/// the same one (<c>ProgramEmitter</c>'s formal loop). They used to be two independent formulations of one
-/// rule — a caller chain of three predicates and a callee <c>bool isNum</c> — and the callee's had no arm for a
-/// managed-reference item at all, so a <c>USAGE POINTER</c> formal was declared as a space-filled
-/// <c>ManagedPointer&lt;string&gt;</c> and the generated C# did not compile.
+/// the same one (<c>ProgramEmitter</c>'s formal loop). Two independent formulations of one
+/// rule (a caller chain of predicates and a callee <c>bool isNum</c>) would leave the callee no arm for a
+/// managed-reference item, so a <c>USAGE POINTER</c> formal would be declared as a space-filled
+/// <c>ManagedPointer&lt;string&gt;</c> and the generated C# would not compile.
 /// <para>The four are exhaustive over what storage a COBOL item can BE in this model: a native scalar field, a
 /// fixed-width character image, the §2023:8.5.1.12 variable-length component carrier, and a managed slot holding a
 /// reference that has no byte image (<c>SlotWindow.CarriedBySlot</c>). <c>LinkageCarrierDriftTests</c> derives
@@ -19,20 +19,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal enum CallCrossing
 {
     /// <summary>The item's own native carrier cell — a fixed-point or floating-point numeric leaf
-    /// (<c>ManagedPointer&lt;long|ulong|Int128|UInt128|double|float&gt;</c>; kb/Work R12 + PB238).</summary>
+    /// (<c>ManagedPointer&lt;long|ulong|Int128|UInt128|double|float&gt;</c>; kb/Work R12).</summary>
     Native,
 
     /// <summary>The fixed-width CHARACTER IMAGE (<c>ManagedPointer&lt;string&gt;</c>) — alphanumeric, national,
     /// boolean, numeric-edited, a zoned-image numeric leaf, a Tier-B window, and any fixed-length group.</summary>
     Text,
 
-    /// <summary>The §2023:8.5.1.12 variable-length group carrier (<c>ManagedPointer&lt;CobolVarGroup&gt;</c>;
-    /// kb/Work PB204).</summary>
+    /// <summary>The §2023:8.5.1.12 variable-length group carrier (<c>ManagedPointer&lt;CobolVarGroup&gt;</c>).</summary>
     VarGroup,
 
     /// <summary>A MANAGED SLOT — class pointer (data / program / function) or class object-reference, whose
     /// value is a managed reference with no byte image (<c>ManagedPointer&lt;ManagedPointer|ProgramPointer|
-    /// FunctionPointer|«class»?&gt;</c>; kb/Work PB663 + PB231).</summary>
+    /// FunctionPointer|«class»?&gt;</c>).</summary>
     Managed,
 }
 
@@ -51,7 +50,7 @@ internal enum CrossingStorage
 }
 
 /// <summary>The form in which a data item CROSSES an activation boundary (an INVOKE, a CALL, a host entry) — a pure
-/// function of its description, read by the binder and the backend alike (kb/Work PB2403: it left the OO class table,
+/// function of its description, read by the binder and the backend alike (it lives in the model, not the OO class table,
 /// which the backend may not name).</summary>
 public static class ActivationCrossing
 {
@@ -60,9 +59,9 @@ public static class ActivationCrossing
     /// typed. The §2023:14.8.2 strict-conformance bind rules guarantee both sides agree on the crossing form's
     /// WIDTH/description — which is what keeps the marshaling free of cross-class numeric profiles.
     /// (THE one definition: the binder's storage-form harmonize and the emitter's signature and marshaling
-    /// renders both consult it; model data since kb/Work PB2403, so the backend reads it without the class table.)
+    /// renders both consult it; model data, so the backend reads it without the class table.)
     /// A leaf crosses as characters exactly when it is string-carried — the ONE carrier decision
-    /// (<see cref="DataItem.IsStringCarrier"/>, kb/Work PB3255) — and a group adds its image crossing.</summary>
+    /// (<see cref="DataItem.IsStringCarrier"/>) — and a group adds its image crossing.</summary>
     public static bool StringCarried(DataItem item) => item.IsGroup || item.IsStringCarrier;
 
     /// <summary>⛔ THE LEAF-VECTOR CROSSING FORM: a strongly-typed group with NO boundary character
@@ -107,8 +106,7 @@ public static class ActivationCrossing
     /// <summary>The crossing form of an operand PLACE: its item's (<see cref="Of(DataItem, CrossingStorage)"/>) unless the
     /// place is a view or a slice. The test is asked of the place's CODING, never of its shape: a cell-backed
     /// area (BASED, EXTERNAL, or one whose ADDRESS OF is taken) renders every member as a <see cref="RedefViewPlace"/>, and a
-    /// managed member's view (<see cref="SlotWindow"/>) or a variable-length group's (<see cref="VarGroupWindow"/>; kb/Work
-    /// PB1026) IS that item's storage, so it crosses as the item does. Any other view is its backing's characters. A
+    /// managed member's view (<see cref="SlotWindow"/>) or a variable-length group's (<see cref="VarGroupWindow"/>) IS that item's storage, so it crosses as the item does. Any other view is its backing's characters. A
     /// reference-modified slice is a character run over its base, never a slot or a component carrier: §2023:13.18.44.3 SR12 /
     /// SR14 bar a redefinition of a pointer or object item and §2023:8.4.3.3.3 SR1 admits reference modification only for
     /// character-class and display/national numeric operands, so a nonconforming shape keeps the character arm's loud.

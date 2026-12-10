@@ -8,12 +8,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ TWO RELATIONS OVER RESTRICTED CLASS POINTERS, EACH WHERE THE STANDARD ASKS IT (kb/Work PB4107, overturning the
-/// one-verdict reading of PB3162 / PB3686).
+/// ⛔ TWO RELATIONS OVER RESTRICTED CLASS POINTERS, EACH WHERE THE STANDARD ASKS IT.
 /// <list type="bullet">
 /// <item>The SET relation — §2023:14.9.39.3 SR19 ("restricted to the same type"), SR20 / SR22 ("the same signature") — over
 /// what each pointer may CONTAIN (<see cref="ActivationDescription.ContentRestriction"/>: a prototype pointer's signature
-/// class; every prototype has one, the external repository entry's for §2023:12.3.8.4 GR10c, kb/Work PB2103): a SET of the
+/// class; every prototype has one, the external repository entry's for §2023:12.3.8.4 GR10c): a SET of the
 /// pair (<see cref="ActivationMatch.ReturningMatches"/>, §2023:9.3.6 rule 6) and a BY CONTENT argument (§2023:14.8.2.3.3).</item>
 /// <item>The identity rules — "both shall be restricted and of the same type" (§2023:14.8.2.3.2, read through §2023:8.5.3.1: the
 /// TYPE clause's declaration, <see cref="ActivationDescription.PointerType"/>, and its USAGE clause) for a BY REFERENCE argument, and
@@ -58,7 +57,7 @@ public sealed class PointerRestrictionRelationsTests
         // One prototype NAME whose signature two compilations saw differently (a callee rebuilt between them): one type
         // declaration is one type in both (the real builder's PointerType is the same text on each side,
         // TheTypeOfATypedRestrictedPointer_IsTheSameText_WhateverItsPrototypesSignature), and the SET refuses the pair —
-        // there is no "unknown signature" that conforms to every other (kb/Work PB2103 deleted it).
+        // there is no "unknown signature" that conforms to every other.
         { "TO x1", "SIG t", "ta", "TO x1", "SIG s", "ta", false, true },
     };
 
@@ -92,8 +91,7 @@ public sealed class PointerRestrictionRelationsTests
         END PROGRAM H4107X.
         """;
 
-    /// <summary>⛔ The run-time "of the same type" compares two compilations' §2023:8.5.3.1 keys (kb/Work PB4107, branch review
-    /// R1-1): a key built from a prototype's signature class differs between two compilations that saw P4107X with two
+    /// <summary>⛔ The run-time "of the same type" compares two compilations' §2023:8.5.3.1 keys: a key built from a prototype's signature class differs between two compilations that saw P4107X with two
     /// signatures (a callee rebuilt between them), and would refuse one type declaration against itself. The key reads the
     /// TO phrase by the prototype it names, so both compilations spell the pointer's type and the strong group's type with
     /// one string, while what the pointer may CONTAIN differs as the SET relation needs it to.</summary>
