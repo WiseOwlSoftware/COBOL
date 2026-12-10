@@ -383,6 +383,11 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// <summary><paramref name="entry"/> bound to <paramref name="item"/>: how an entry bound ahead of its walk finds its item.</summary>
     internal void Placed(Core.DataDescriptionEntryContext entry, DataItem item) => _entryItems[entry] = item;
 
+    /// <summary>The item <paramref name="entry"/> bound to, or null for an entry that described none: how a later pass reads the
+    /// description an entry stands for, its TYPE clause expanded (§2023:13.18.57.4 GR1; the FLAG-14 data-description detectors,
+    /// kb/Work PB6715), instead of re-deriving it from the clauses written on the entry.</summary>
+    internal DataItem? ItemOf(Core.DataDescriptionEntryContext entry) => _entryItems.GetValueOrDefault(entry);
+
     /// <summary><paramref name="item"/>'s OCCURS clause, whose bounds bind once the item exists and is linked
     /// (<see cref="DataBinder.BindTableBounds"/>).</summary>
     internal void DeferTableBounds(DataItem item, Core.OccursClauseContext occurs) => _pendingTableBounds[item] = occurs;

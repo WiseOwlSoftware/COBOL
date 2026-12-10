@@ -88,23 +88,23 @@ public static class EmitTreeChecker
         {
             shape.Walk(unit.Body, "unit " + unit.Name);
             new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null, ooTypes).CheckBody(unit.Body);
-            CheckFragments(shape, types, findings, "unit " + unit.Name);
+            CheckFragments(shape, types, ooTypes, findings, "unit " + unit.Name);
         }
         foreach (var (qualified, type) in types)
             foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method, ooTypes).CheckBody(method.Body);
-        CheckFragments(shape, types, findings, "module " + module.Declaration.Name);
+        CheckFragments(shape, types, ooTypes, findings, "module " + module.Declaration.Name);
         return [.. findings];
     }
 
     /// <summary>⛔ The converted fragments the recordings met so far hold (<see cref="RecordedOperation.Node"/> and <see cref="RecordedOperation.Holes"/>; kb/Work PB6863): each
     /// is walked for its origins and checked as a fragment (<see cref="EmitBodyChecker.ForFragment"/>); a recording a fragment holds is queued and checked in its turn.</summary>
-    private static void CheckFragments(ShapeWalker shape, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    private static void CheckFragments(ShapeWalker shape, Dictionary<string, TypeDecl> types, IReadOnlySet<string> ooTypes, List<EmitTreeFinding> findings, string where)
     {
         while (shape.TakeFragment() is { } fragment)
         {
             shape.WalkFragment(fragment, where);
-            EmitBodyChecker.ForFragment(types, findings, where + " (fragment)").CheckFragment(fragment);
+            EmitBodyChecker.ForFragment(types, findings, where + " (fragment)", ooTypes).CheckFragment(fragment);
         }
     }
 

@@ -31,14 +31,14 @@ or rewrites, and the old version's lines it removes or rewrites; a pure insertio
 side of where it lands, so two insertions at one place (two members appended to one class) touch one unit, as git
 would conflict on them.
 
-Two CLAIMS meet on a file when either claims the whole file, or a name of one MATCHES a name of the other (`match`):
-one's dotted segments occur as a contiguous run inside the other's (`collision` matches `collision`,
-`inflight.collision` and nothing else; `DataBinder` matches every `DataBinder.*` member; `Report.finished` matches
+Two CLAIMS meet on a file when a name of one MATCHES a name of the other (`match`; a file either claims whole meets
+nothing, inflight.hold): one's dotted segments occur as a contiguous run inside the other's (`hold` matches `hold`,
+`inflight.hold` and nothing else; `DataBinder` matches every `DataBinder.*` member; `Report.finished` matches
 `Report.finished`), and a
 section number (`§8.7`, read from a note as `8.7`) matches a Markdown section whose heading starts with it (`8.7 The wave
 plan's shape`, `8.7.1 ...`). Parameter lists are dropped: overloads are one unit.
 
-Callers: `plan_wave.py` (the in-flight units of each worktree and unlanded branch, the meeting rule `collision`) and
+Callers: `plan_wave.py` (the in-flight units of each worktree and unlanded branch, the meeting rule `hold`) and
 `.claude/skills/workstream/check_practices.py` (the shared-MEMBER refusal).
 
 Usage:
@@ -868,8 +868,8 @@ def self_test() -> int:
     expect("hunks: counts default to one", hunks("@@ -3 +3,2 @@\n@@ -9,0 +11 @@"), [(3, 1, 3, 2), (9, 0, 11, 1)])
 
     expect("match: a bare member, a qualified one, a type and its member, a module-qualified function",
-           [match("collision", "collision"), match("Report.finished", "finished"), match("DataBinder", "DataBinder.Bind"),
-            match("inflight.collision", "collision"), match("collision", "collision_set"),
+           [match("hold", "hold"), match("Report.finished", "finished"), match("DataBinder", "DataBinder.Bind"),
+            match("inflight.hold", "hold"), match("hold", "hold_set"),
             match("DataBinder.Bind", "DataBinder.Text"), match("Bind(int)", "DataBinder.Bind")],
            [True, True, True, True, False, False, True])
     expect("match: a section number and its subsections, never a longer number",

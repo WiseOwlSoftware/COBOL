@@ -62,9 +62,14 @@ internal readonly record struct OpenTapePhraseRule(
     /// <summary>COBOL-85's REVERSED — NARROWER than its sibling on BOTH axes (VERSION_CHANGE_REFERENCE row
     /// 7.12): RECORD sequential organization only, because the phrase's whole effect is the backward retrieval
     /// §2023:14.9.30.4 GR21c defines over a record number and §2023:14.9.30.3 SR7 denies to LINE SEQUENTIAL; and the
-    /// INPUT group only, because the other three modes have no READ for a retrieval direction to govern.</summary>
+    /// INPUT group only, because the other three modes have no READ for a retrieval direction to govern. A file made line
+    /// sequential by its RECORD DELIMITER IS LINE-SEQUENTIAL clause (<see cref="FileModel.LineSequentialByDelimiter"/>) is
+    /// admitted: the phrase is COBOL-85's alone, and at COBOL-85 the implementor-name chooses only "the method used for
+    /// determining the length of a variable length record" (§1985:VII.2.8.4 GR3), which "will not be reflected in the record
+    /// area or the record size" (GR1), so the file is a sequential file, which §1985:VII.4.3.3 SR1 admits; whether its medium can
+    /// deliver the records in reversed order is the run time's question (§1985:VII.4.3.4 GR10, kb/Work PB6965).</summary>
     private static readonly OpenTapePhraseRule Reversed = new(
-        "REVERSED", f => f.Organization is FileOrganization.Sequential, "record sequential",
+        "REVERSED", f => f.Organization is FileOrganization.Sequential || f.LineSequentialByDelimiter, "record sequential",
         "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
         + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL); "
         + "VERSION_CHANGE_REFERENCE row 7.12",
