@@ -23,6 +23,9 @@ THE MECHANISM.
     end, or this process dying) kills whatever is still in it. Nested jobs are supported (Windows 8+), so a tree inside
     gate_slot's own job works.
   * POSIX: the root leads a new session (`start_new_session`); `kill` is `killpg(SIGKILL)` and `alive` probes the group.
+  * Windows: no process of the tree is execution-speed throttled (EcoQoS): the root opts out before it resumes, and
+    every later member when the sweep (`_Unthrottler`) finds it in the job (kb/Work PB6992). `unthrottle_tree` does the
+    same for the calling process and everything it starts (the gate).
   * Both: `kill` returns only once EVERY member is gone, so the caller may then delete the files the tree held
     (`ProcessJob.kill`); a member that outlives the bound fails it loudly, naming the pid.
 Callers give the child FILES, never pipes, for its output: a pipe an orphan still holds blocks its reader, a file never
@@ -107,6 +110,20 @@ if IS_WINDOWS:
     _ntdll.NtResumeProcess.argtypes = [wintypes.HANDLE]
     _ntdll.NtResumeProcess.restype = ctypes.c_long
 
+    class _POWER_THROTTLING_STATE(ctypes.Structure):
+        _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+
+    _ProcessPowerThrottling = 4
+    _POWER_THROTTLING_VERSION = 1
+    _THROTTLE_EXECUTION_SPEED = 0x1
+    _PROCESS_SET_INFORMATION = 0x0200
+    _JOB_OBJECT_LIMIT_BREAKAWAY_OK = 0x00000800
+    _ERROR_INVALID_PARAMETER = 87   # OpenProcess of a pid that no longer names a process
+    _k32.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+    _k32.SetProcessInformation.restype = wintypes.BOOL
+    _k32.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
+    _k32.GetProcessInformation.restype = wintypes.BOOL
+
     def _check(ok) -> None:
         if not ok:
             raise ctypes.WinError(ctypes.get_last_error())
@@ -153,6 +170,140 @@ def bound_peak_bytes() -> int | None:
     return int(info.PeakJobMemoryUsed)
 
 
+def _set_unthrottled(handle) -> None:
+    """Windows: opt the process `handle` names out of EXECUTION_SPEED power throttling (EcoQoS); OSError when refused."""
+    state = _POWER_THROTTLING_STATE(_POWER_THROTTLING_VERSION, _THROTTLE_EXECUTION_SPEED, 0)
+    _check(_k32.SetProcessInformation(handle, _ProcessPowerThrottling, ctypes.byref(state), ctypes.sizeof(state)))
+
+
+def unthrottle(pid: int) -> bool:
+    """Windows: opt process `pid` out of execution-speed throttling (`_set_unthrottled`). False when `pid` names no
+    process any more (it exited); OSError when a live process refuses. POSIX: nothing to do, True."""
+    if not IS_WINDOWS:
+        return True
+    handle = _k32.OpenProcess(_PROCESS_SET_INFORMATION, False, pid)
+    if not handle:
+        if ctypes.get_last_error() == _ERROR_INVALID_PARAMETER:
+            return False
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        _set_unthrottled(handle)
+    finally:
+        _k32.CloseHandle(handle)
+    return True
+
+
+def throttled(pid: int) -> bool:
+    """Windows: whether process `pid` may be execution-speed throttled, i.e. has NOT opted out (`unthrottle`). POSIX:
+    False (no such throttling)."""
+    if not IS_WINDOWS:
+        return False
+    handle = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    _check(handle)
+    try:
+        state = _POWER_THROTTLING_STATE(_POWER_THROTTLING_VERSION, 0, 0)
+        _check(_k32.GetProcessInformation(handle, _ProcessPowerThrottling, ctypes.byref(state), ctypes.sizeof(state)))
+    finally:
+        _k32.CloseHandle(handle)
+    return not (state.ControlMask & _THROTTLE_EXECUTION_SPEED) or bool(state.StateMask & _THROTTLE_EXECUTION_SPEED)
+
+
+def _job_pids(job) -> list[int]:
+    ids = _PROCESS_ID_LIST()
+    _check(_k32.QueryInformationJobObject(job, _JobObjectBasicProcessIdList, ctypes.byref(ids), ctypes.sizeof(ids),
+                                          None))
+    return [int(ids.ProcessIdList[i]) for i in range(ids.NumberOfProcessIdsInList)]
+
+
+class _Unthrottler:
+    """⛔ NO PROCESS OF A WATCHED TREE IS EXECUTION-SPEED THROTTLED (kb/Work PB6992). Windows 11 applies EcoQoS to the
+    processes of a session it judges background, and the opt-out is per process: a child does not inherit it. Measured
+    on the 32-processor host at 8 % load: a busy BelowNormal child used 0.07 CPU-s a second, 0.99 opted out; at Normal
+    0.45 against 0.99; a grandchild of an opted-out child, 0.0. So one thread sweeps the process list of every watched
+    Job object (`watch`) every `SWEEP_S` and opts out each member it has not yet; a member that exited first needs
+    nothing, and one that refuses is said on standard error, once per pid, never swallowed."""
+
+    SWEEP_S = 0.2
+
+    def __init__(self):
+        import threading  # noqa: PLC0415
+        self._lock = threading.Lock()
+        self._jobs: dict[int, set[int]] = {}   # job handle -> the members already opted out
+        self._said: set[int] = set()
+        self._thread = threading.Thread(target=self._run, name="process-job-unthrottle", daemon=True)
+        self._started = False
+
+    def watch(self, job) -> None:
+        with self._lock:
+            self._jobs.setdefault(job, set())
+            if not self._started:
+                self._started = True
+                self._thread.start()
+        self.sweep()
+
+    def unwatch(self, job) -> None:
+        """Stop sweeping `job` BEFORE its handle is closed, so the sweep never reads a closed or reused handle."""
+        with self._lock:
+            self._jobs.pop(job, None)
+
+    def sweep(self) -> None:
+        with self._lock:
+            for job, done in self._jobs.items():
+                try:
+                    listed = set(_job_pids(job))
+                except OSError as e:
+                    self._say(-job, f"process_job: the members of job {job} could not be listed to opt them out of "
+                                    f"power throttling ({e}); they may run throttled")
+                    continue
+                done &= listed
+                for pid in sorted(listed - done):
+                    try:
+                        if unthrottle(pid):
+                            done.add(pid)
+                    except OSError as e:
+                        self._say(pid, f"process_job: pid {pid} refused the opt-out of power throttling ({e}); "
+                                       "it may run throttled")
+                        done.add(pid)
+
+    def _say(self, key: int, text: str) -> None:
+        if key not in self._said:
+            self._said.add(key)
+            print(text, file=sys.stderr, flush=True)
+
+    def _run(self) -> None:
+        while True:
+            time.sleep(self.SWEEP_S)
+            self.sweep()
+
+
+_UNTHROTTLER = _Unthrottler() if IS_WINDOWS else None
+_TREE_JOB = None  # the membership job `unthrottle_tree` put this process in, kept for the life of the process
+
+
+def unthrottle_tree() -> None:
+    """Windows: opt THIS process, and every process it starts from now on, its descendants' descendants and orphans
+    included, out of execution-speed throttling (`_Unthrottler`): the process joins a Job object that limits nothing
+    (no kill on close; a child may break away, as `detached.py`'s do), whose members the sweep opts out. The gate calls
+    it first. Idempotent. A refusal raises OSError: the caller says it. POSIX: nothing."""
+    global _TREE_JOB
+    if not IS_WINDOWS or _TREE_JOB is not None:
+        return
+    _set_unthrottled(_k32.GetCurrentProcess())
+    job = _k32.CreateJobObjectW(None, None)
+    _check(job)
+    info = _EXTENDED_LIMIT()
+    info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_BREAKAWAY_OK
+    try:
+        _check(_k32.SetInformationJobObject(job, _JobObjectExtendedLimitInformation, ctypes.byref(info),
+                                            ctypes.sizeof(info)))
+        _check(_k32.AssignProcessToJobObject(job, _k32.GetCurrentProcess()))
+    except OSError:
+        _k32.CloseHandle(job)
+        raise
+    _TREE_JOB = job
+    _UNTHROTTLER.watch(job)
+
+
 class ProcessJob:
     """One root process and everything it starts, stopped as one (module docstring). Use it as a context manager: the
     block's end kills whatever of the tree is still alive, so nothing it started outlives its caller's step."""
@@ -171,15 +322,19 @@ class ProcessJob:
         except BaseException:
             _k32.CloseHandle(job)
             raise
-        handle = _k32.OpenProcess(_PROCESS_TERMINATE | _PROCESS_SET_QUOTA | _PROCESS_SUSPEND_RESUME, False, p.pid)
+        handle = _k32.OpenProcess(_PROCESS_TERMINATE | _PROCESS_SET_QUOTA | _PROCESS_SUSPEND_RESUME
+                                  | _PROCESS_SET_INFORMATION, False, p.pid)
         try:
             _check(handle)
             _check(_k32.AssignProcessToJobObject(job, handle))
+            _set_unthrottled(handle)   # before it runs a single instruction; its descendants by the sweep (_Unthrottler)
+            _UNTHROTTLER.watch(job)
             if _ntdll.NtResumeProcess(handle) != 0:
                 raise OSError(f"process_job: NtResumeProcess failed for pid {p.pid}")
         except BaseException:
             p.kill()
             p.wait()
+            _UNTHROTTLER.unwatch(job)
             _k32.CloseHandle(job)
             raise
         finally:
@@ -220,10 +375,7 @@ class ProcessJob:
             return sorted(members)
         if self._job is None:
             return []
-        ids = _PROCESS_ID_LIST()
-        _check(_k32.QueryInformationJobObject(self._job, _JobObjectBasicProcessIdList, ctypes.byref(ids),
-                                              ctypes.sizeof(ids), None))
-        return [int(ids.ProcessIdList[i]) for i in range(ids.NumberOfProcessIdsInList)]
+        return _job_pids(self._job)
 
     def cpu_seconds(self) -> float | None:
         """The CPU seconds (user and kernel) the WHOLE tree has used since it started, every member's, the exited ones'
@@ -345,6 +497,7 @@ class ProcessJob:
         """Kill what is left and release the job."""
         self.kill()
         if IS_WINDOWS and self._job is not None:
+            _UNTHROTTLER.unwatch(self._job)
             _k32.CloseHandle(self._job)
             self._job = None
 
@@ -496,6 +649,39 @@ def _self_test() -> int:
             os.remove(os.path.join(d, "go"))
             check("cpu_seconds counts a grandchild's CPU in its tree", spent >= 0.5, True)
             check("cpu_seconds of a sleeping tree is far below a busy one's", slept is not None and slept < spent, True)
+
+    if IS_WINDOWS:
+        # THE OPT-OUT OF POWER THROTTLING (kb/Work PB6992): the root before it resumes, a grandchild by the sweep. The
+        # control is a child started outside every watched job, which reports throttling allowed: the query
+        # discriminates. The waits are hang bounds, never a judgement on speed.
+        def settled(pid: int) -> bool:
+            bound = time.monotonic() + 30
+            while throttled(pid) and time.monotonic() < bound:
+                time.sleep(0.05)
+            return not throttled(pid)
+
+        sleeper = [sys.executable, "-c", "import time; time.sleep(600)"]
+        control = subprocess.Popen(sleeper, stdin=subprocess.DEVNULL)
+        try:
+            check("control: a child outside every watched job may be throttled", throttled(control.pid), True)
+        finally:
+            control.kill()
+            control.wait()
+        with tempfile.TemporaryDirectory(prefix="process-job-throttle-") as d:
+            hold, pidfile = orphan_tree(d, "throttle")
+            with open(os.path.join(d, "o.txt"), "w", encoding="utf-8", newline="\n") as out, \
+                    ProcessJob.start(hold, stdout=out, stderr=out, stdin=subprocess.DEVNULL) as job:
+                check("a started root is not execution-speed throttled", throttled(job.pid), False)
+                check("the sweep opts the root's grandchild out too", settled(read_pid(pidfile, job)), True)
+        unthrottle_tree()
+        unthrottle_tree()
+        check("unthrottle_tree opts this process out, idempotently", throttled(os.getpid()), False)
+        child = subprocess.Popen(sleeper, stdin=subprocess.DEVNULL)
+        try:
+            check("unthrottle_tree opts out a child started by plain subprocess", settled(child.pid), True)
+        finally:
+            child.kill()
+            child.wait()
 
     check("no job bound yet: bound_peak_bytes is None", bound_peak_bytes(), None)
     if IS_WINDOWS:
