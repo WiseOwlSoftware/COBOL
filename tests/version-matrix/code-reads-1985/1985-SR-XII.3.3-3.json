@@ -2,50 +2,84 @@
  "rule-id": "1985-SR-XII.3.3-3",
  "rule-digest": "642763c20adc",
  "read": {
-  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
-  "slice": "1985-241",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-002",
   "sources": {
-   "reader": "9db4f7c5d7dbf72cbfa3267006cfee1667d681ae12b6baa6dc9435216c71154b",
-   "refuter": "598865e6a2fcfa17a6c309c2a98c4298fe124dce14875e03b821d751dcc6daad"
+   "reader": "0aa808fb2c4b6ddef3c535fa03dfb78f1b372c416365f63e33c58a2168890160",
+   "refuter": "559558b6739d16235e0b35f786ab30059910d3d3be0584a19c4e7ca94b445770"
   },
   "imported": {
-   "reader": "f56027180acf7444fd90d00bdb4098bea8037980536d067359159fa6efb3d592",
-   "refuter": "c179ed482651abfa7701d507ca3d01605a333ae50383c305ffeed813c67e01f2"
+   "reader": "cd457673768240d968e2f773f9eb3c455d08f365acc4c9d8e1e74889baf112c0",
+   "refuter": "b14242eb7c62353c50e84672f29b177df2d50bad6a20d7595335f9fc49f78e7a"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XII.3.3-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a format 1 REPLACE statement whose pseudo-text-1 holds no text word (empty, spaces only, or only comment lines) must be refused; a pseudo-text-1 holding one or more text words is accepted (the comma/semicolon-only case is the sibling SR7, refused by the same test).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#IsSpaceForMatching",
-  "edition-consulted": [],
-  "edition-search": "Read ScreenOperandPair (the PseudoText1 test from.MatchWords.Count == 0 is unconditional), the REPLACE arm that builds OperandScreen(ReplaceOperandRules, ..., edition), and TextWord.IsSpaceForMatching (kind-only). The edition the screen carries is read only by the character, partial-word (ConstructRegistry ReplacingPartialWord2002), word-operand and length checks, none of which decides SR3; the ALSO/LAST and REPLACE-placement gates on the statement are other rules.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb1353-replace-operand-content is a 2023-numbered witness; empty, comment-only and comma-only pseudo-text-1 at --std 85 were probed here",
+  "requirement": "At COBOL-85 pseudo-text-1 of a REPLACE statement must hold at least one text word, so ====, == == (spaces only) and pseudo-text-1 holding only a comment line are refused, while one or more text words of any kind (word, literal, separator such as a parenthesis, words on a debugging line) are accepted.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#Content; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#IsSpaceForMatching",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+    "switches": "the empty-pseudo-text-1 check (MatchWords.Count == 0) is the same at every edition; edition.Cite in OperandScreen.Content names §1985:XII.3.3 SR3 (no elements) or SR7 (only comma/semicolon) at 85 vs §2023:7.2.4.3 SR3",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#TextWordCharacters",
+    "switches": "TextWordsAreCobolCharacters (below 2014): a character outside the COBOL repertoire forms no text-word",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#PeekFrom",
+    "switches": "HasCompilerDirectives: a '>>' line is not a directive line at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: 2023 SR3 folds the comma/semicolon case (1985 SR7) into the same sentence; the check is one",
+  "witnesses-cover": "part: pb1353-replace-operand-content covers ==,== (the SR7 half); the empty, spaces-only and comment-only forms are not exercised",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_empty.cob",
-    "printed": "error COBOL2572: REPLACE statement: pseudo-text-1 holds no text-word to match (exit 65)",
-    "expected": "refused: pseudo-text-1 must contain one or more text words"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3a.cob",
+    "printed": "sr3a.cob(8,20): error COBOL2572: REPLACE statement: pseudo-text-1 holds no text-word to match — §1985:XII.3.3 SR3",
+    "expected": "==== refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_comment.cob",
-    "printed": "error COBOL2572: pseudo-text-1 holds no text-word to match (exit 65)",
-    "expected": "refused: a comment line is no text word (§1985 text-word definition excludes comment lines)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3b.cob",
+    "printed": "error COBOL2572 ... §1985:XII.3.3 SR3",
+    "expected": "== (spaces) == refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_comma.cob",
-    "printed": "error COBOL2572 (exit 65)",
-    "expected": "refused under sibling SR7: must not consist entirely of a separator comma"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3c.cob",
+    "printed": "error COBOL2572 ... §1985:XII.3.3 SR3",
+    "expected": "pseudo-text-1 holding only a comment line refused (a comment line is not a text word, §1985:XII.3.4 GR7)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3d.cob",
+    "printed": "error COBOL2572 ... §1985:XII.3.3 SR7: Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon",
+    "expected": "==;== refused (SR7)"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_legal.cob",
-    "printed": "BBBB / AAAA, EXPECT MATCH",
-    "expected": "one-word and multi-word pseudo-text-1 accepted; the multi-word one matches nothing so DISPLAY WS-A stands"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3e.cob",
+    "printed": "AAA LIT BBB AAA BBB (EXIT 0, MATCH)",
+    "expected": "one word, a literal, three words across a line, ', XX4 ;' and a lone '(' are each valid pseudo-text-1 and match"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3f.cob",
+    "printed": "AAA (EXIT 0, MATCH; COBOL0903 obsolete debugging-line warning)",
+    "expected": "a text word on a debugging line inside pseudo-text-1 counts (§1985:XII.3.4 GR8), a form 2023 no longer has"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-002/src/sr3g.cob",
+    "printed": "error COBOL0900: the LEADING / TRAILING partial-word phrases ... requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "the 2002 partial-word phrase refused at 85"
    }
   ],
   "citations": [
@@ -56,13 +90,17 @@
    {
     "cite": "§1985:XII.3.3 SR7",
     "check": "OK  §1985:XII.3.3 SR7  (║3.3 Syntax Rules║)  the text is in SR7"
+   },
+   {
+    "cite": "§1985:XII.3.4 GR8",
+    "check": "OK  §1985:XII.3.4 GR8  (║3.4 General Rules║)  the text is in GR8"
    }
   ],
-  "notes": "One edition-blind test implements the rule for both COPY and REPLACE. At --std 85 the message cites §2023:7.2.4.3 SR3 (whose wording folds 1985 SR3 and SR7 together) rather than §1985:XII.3.3 SR3; a message-text matter only.",
+  "notes": "ScreenOperandPair refuses a whole-word pseudo-text-1 whose MatchWords (elements less separator comma/semicolon) is empty and cites the 1985 SR3 or SR7 by whether any element was present. Comment lines never become elements, so a comment-only operand is caught. Classes a, e and f do not apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "same refusal (COBOL2572)",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -72,8 +110,10 @@
   "rule-id": "1985-SR-XII.3.3-3",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "Attacked the 1985 text-word definition (III, Text Word, item 3 excludes comment lines and the word COPY) and REPLACE GR8 (debugging lines in pseudo-text take part in matching as if the D were absent). rep_copy.cob REPLACE ==COPY== BY ==WS-A==: refused at 85 (COBOL2451/COBOL2449, exit 65), so the COPY-only pseudo-text-1 is not admitted, though the refusal comes through the COPY scanner, not COBOL2572. rep_debug.cob, whose pseudo-text-1 is only a D line holding WS-A, without WITH DEBUGGING MODE: accepted, matched, and printed BBBB, as GR8 requires. rep_paren.cob REPLACE ==(== BY ==(==: a parenthesis is always a text word, accepted, printed Q. cite.py: OK  §1985:XII.3.3 SR3  (║3.3 Syntax Rules║)  the text is in SR3; OK  §1985:XII.3.4 GR8  (║3.4 General Rules║)  the text is in GR8.",
-  "edition-sites-missed": [],
+  "evidence": "s2 ==.== (a separator period is a text word) accepted; s3 ==;== and s4 ==, ;== refused COBOL2572 citing SR7; s9 ==(== and ==)== accepted (AA); s1 a literal containing '==' inside pseudo-text-1 matched (A==B AAA); t4 a nonnumeric literal continued across lines in pseudo-text-1 (SR5) matched (OK); u1 class c: ==*>== at 85 is one text word, accepted and matched (A=AAA) while 2023 refuses. cite.py: OK §1985:XII.3.3 SR3; OK §1985:XII.3.3 SR7; OK §1985:XII.3.3 SR5; OK §1985:III.2.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ReadsComments: ReferenceFormatDiagnostics.FixedFormReadsFloatingComments (ConstructRegistry FloatingCommentIndicator2002) decides whether *> in fixed form is a comment or an ordinary text word inside pseudo-text and library text"
+  ],
   "corrected": ""
  }
 }

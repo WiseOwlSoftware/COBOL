@@ -2,89 +2,116 @@
  "rule-id": "1985-GR-XII.3.4-1",
  "rule-digest": "387594520a98",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-035",
+  "pin": "448b2cbd5b8df4527e80585cf4e886296f7006c3",
+  "slice": "c0a2-003",
   "sources": {
-   "reader": "bd7eed66aebdc546ae845b67f23f0ee080e2d60df4ccadf33495768b8aca753e",
-   "refuter": "6bd50bc9f68399c732b68e4db6a56e29eec3f3c5a38de9d729df0ee82c561943"
+   "reader": "9a2c86ada0f789b6d4bbd6943daf8f6b04a5f2b3ea26075d68743cc7750467a3",
+   "refuter": "b241ad69c324c5a572ccb9e4d38eef9df70e913ee1e6ee9840e9d40a1447267c"
   },
   "imported": {
-   "reader": "6facb3d37b52d6eef80677099dedded09f268ec80e7eb4c4027de45590f7cad4",
-   "refuter": "ca96a5445cf83adbfbf8ca185a19f588459afec77bc5205c7fc0e5a250a6e719"
+   "reader": "bea2ac8afa64e73602b8db5193e50de3e79730876985cda5281c89766bb7d084",
+   "refuter": "760b67eb28e90db5b2aec24e7097a6e4b8b483edb4953751348ac630b4361f3e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XII.3.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a format 1 REPLACE statement must replace every matched occurrence of each pseudo-text-1 (one or more text words, matched over text words across lines and separators) in the source program text within its scope by the corresponding pseudo-text-2 (zero or more text words, so an empty one deletes); the scope ends at the next REPLACE or at the end of the separately compiled program.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#MatchesForReplacing; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner",
+  "requirement": "At COBOL-85 each occurrence of pseudo-text-1 (matched by the GR6 text-word comparison: commas/semicolons/spaces as one space, case-insensitive outside literals, comment lines ignored) within the statement's scope (to the end of the separately compiled program) is replaced by pseudo-text-2, empty pseudo-text-2 included, without rescanning replaced text; only format 1 with pseudo-text operands exists (no ALSO, no LEADING/TRAILING).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#MatchesForReplacing; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements",
-    "switches": "EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram (Year < 2002): a REPLACE's scope ends at the separately compiled program's end at 85, at the compilation group's from 2002",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+    "switches": "EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram (Year<2002): a REPLACE's scope ends at END PROGRAM of a separately compiled program at 85, the compilation group from 2002",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements",
-    "switches": "ConstructRegistry ReplaceAnywhere2002 (REPLACE must follow a separator period at 85) and ReplaceAlsoLast2002 (ALSO / LAST refused at 85)",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+    "switches": "ConstructRegistry.Check Constructs.ReplaceAnywhere2002 (REPLACE must follow a separator period at 85) and Constructs.ReplaceAlsoLast2002 (ALSO/LAST refused at 85)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements",
-    "switches": "EditionInfo.ReplacedTextIsLaidOutInFixedForm (Year < 2002): introduced lines take the replaced line's indicator and the continued-literal-on-debugging-line check applies",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword",
+    "switches": "TextWordScanner.TryNext(..., edition.HasCompilerDirectives): no compiler directive lines are recognized as such at 85",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#OperandScreen",
-    "switches": "ConstructRegistry gate of the LEADING / TRAILING partial-word phrases (2002 constructs)",
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+    "switches": "edition.ReplacedTextIsLaidOutInFixedForm (85 lays replaced text out in fixed-form lines; continued-literal-on-debugging-line rule) and TextWordScanner.Scan(text, edition.HasCompilerDirectives)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#MatchesForReplacing",
-    "switches": "nothing: the text-word comparison is edition-independent",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ForbiddenIn",
+    "switches": "edition.HasCompilerDirectives: the comment and directive arms of the result rule only from 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#OperandScreen.PartialWord",
+    "switches": "ConstructRegistry.Check Constructs.ReplacingPartialWord2002: LEADING/TRAILING refused at 85",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep edition|Edition|ConstructRegistry|CobolVersion in CopyProcessor.cs and TextWord.cs; EditionInfo.cs properties ReplaceScopeEndsWithSeparatelyCompiledProgram / ReplacedTextIsLaidOutInFixedForm",
-  "behaviour-differs-by-edition": "yes: at 85 the replacement stops at END PROGRAM of the separately compiled program (rep4: REP4B keeps its MSG-X); at 2023 it runs on through the compilation group (rep4 at --std 2023 replaces MSG-X in REP4B's VALUE and is refused). The matching and substitution are the same code.",
-  "witnesses-cover": "part: pb1350_text_words_85 covers single-word and literal operands; it does not exercise multi-word pseudo-text-1 spanning lines, empty pseudo-text-2, several operand pairs, figurative constants/ALL literals, or the 85 scope end",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 the scope ends with the separately compiled program (from 2002 the compilation group), ALSO/LAST and LEADING/TRAILING are refused, and replaced text is laid out in fixed-form lines; the matching itself is the same code",
+  "witnesses-cover": "part: the witness covers text-word separation, literal case and a period inside pseudo-text; multi-word matches across a comment line, case folding of COBOL words, empty pseudo-text-2, no-rescan, ODO/reference modification, an ALL literal, the largest numeric literal and the 85 scope end are not exercised",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep1.cob",
-    "printed": "[BBBB] [YYYY] [019] [007] [W-A]; MATCH",
-    "expected": "W-A -> W-B; the 4-word MOVE ALL \"X\" TO (split over two lines) -> ALL \"Y\"; ADD 1 TO W-C (also across a line break) -> ADD 5; ZERO -> 7 (VALUE ZERO too, so 7+5+5+2=19); DELETEME -> nothing; the literal \"[W-A]\" untouched"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep2.cob",
-    "printed": "COBOL2572 pseudo-text-1 holds no text-word (====); COBOL0900 REPLACE ALSO requires COBOL-2002",
-    "expected": "§1985:XII.3.3 SR3 refusal of an empty pseudo-text-1; ALSO is no 1985 phrase"
-   },
-   {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep3.cob",
-    "printed": "[BBBB] [BBBB] [3]; MATCH",
-    "expected": "W-B(2:3) and W-B (2:3) are the same text words, both replaced by W-B(1:4); a word replaced by an ODO object name"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1a.cob",
+    "printed": "XYZ (REC(1:the-count) -> REC(1:CNT); OCCURS 1 TO MAX-N -> 5 DEPENDING ON CNT; ZAP-ME deleted by ====)",
+    "expected": "XYZ"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1a.cob",
+    "printed": "XYZ |4 (ADD ONE , TO CNT across a comment line -> ADD 1 TO CNT); ABABA (ALL \"AB\"); BB (AA -> \"BB\", not rescanned to \"CC\"); AAthe-countCC (literals not matched by words; \"BB\" -> \"CC\")",
+    "expected": "the same, per GR6b/e and GR7"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1a.cob",
+    "printed": "-999999999999999999 (BIG-LIT -> an 18-digit negative literal in VALUE)",
+    "expected": "-999999999999999999"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-035/src/rep4.cob",
-    "printed": "85: REPLACED / KEPT (MATCH); 2023: COBOL1941 '\"REPLACED\"' is not a clause (the replacement ran into REP4B)",
-    "expected": "§1985:XII.3.4 GR3: in effect until the end of the separately compiled program"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1b.cob",
+    "printed": "error COBOL0900: REPLACE ALSO / REPLACE LAST OFF requires COBOL-2002",
+    "expected": "refused: §1985:XII.3.2 has no ALSO"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1c.cob",
+    "printed": "error COBOL0900: the LEADING / TRAILING partial-word phrases ... requires COBOL-2002",
+    "expected": "refused: no partial-word form in 1985"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1d.cob",
+    "printed": "error COBOL1641: a REPLACE statement operand is not pseudo-text",
+    "expected": "refused: §1985:XII.3.2 operands are pseudo-text"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a2/out/work-c0a2-003/src/gr1e.cob",
+    "printed": "--std 85: FIRST-PROG / SECOND-PROG (the REPLACE ends at END PROGRAM of the first separately compiled program); --std 2023: the replacement reaches the second program's data entry (COBOL1941), the compilation-group scope",
+    "expected": "85: FIRST-PROG then SECOND-PROG (§1985:XII.3.4 GR3)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XII.3.4 GR1",
-    "check": "OK  §1985:XII.3.4 GR1  the text is in GR1"
+    "check": "OK  §1985:XII.3.4 GR1  (║3.4 General Rules║)  the text is in GR1"
    },
    {
-    "cite": "§1985:XII.3.3 SR3",
-    "check": "OK  §1985:XII.3.3 SR3  the text is in SR3"
+    "cite": "§1985:XII.3.4 GR6",
+    "check": "OK  §1985:XII.3.4 GR6  (║3.4 General Rules║)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:XII.3.4 GR3",
+    "check": "OK  §1985:XII.3.4 GR3  (║3.4 General Rules║)  the text is in GR3"
    }
   ],
-  "notes": "ApplyReplaceStatements finds each REPLACE and keeps an active operand set; ApplyReplacements substitutes every whole-word-sequence match with pseudo-text-2 (empty deletes), comparing text words with TextWord.MatchesForReplacing. Every probe printed the replaced program's expected output, and the 85 arms (scope end, fixed-form layout, ALSO/LAST and anywhere gates) behave per the 1985 text.",
+  "notes": "ApplyReplaceStatements finds each REPLACE over text-words, parses it with the shared operand reader and applies the active operands through ReplacingMatcher.ApplyReplacements, which compares with TextWord.MatchesForReplacing and resumes after the match (no rescan). Every probe printed what the 1985 rules give, and each 85 arm (scope end, phrase gates) was exercised.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -97,9 +124,11 @@
  "refuter": {
   "rule-id": "1985-GR-XII.3.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Probes under refute-1985-035/src at --std 85 via run_case.py, all MATCH: x1 (lowercase pseudo-text ==w-a== matches W-A, W-A-X untouched (whole text words), first pseudo-text-1 ==TAG A-B== wins over ==TAG== (GR6c), ==DISPLAY DUP== BY ==DISPLAY DUP DUP== not rescanned (GR6e), 'DISPLAY, W-Q' matched as 'DISPLAY W-Q' (GR6b separator comma), a comment line inside the matched source text ignored (GR7)); x2 (=='abc'== literal matches \"abc\" and NOT \"ABC\": III-3 NOTE 2 lowercase equivalence excludes nonnumeric literals; a match spanning a normal and a debugging line under WITH DEBUGGING MODE, and a word on a debugging line, replaced (GR8)); x3 (COPY text replaced by a later REPLACE (GR4); a continued nonnumeric literal in pseudo-text-1 matches a source literal continued at a different column (SR5)); x4 (literal containing == inside pseudo-text, a literal with doubled quote, semicolon separator, pseudo-text-1 ending in a separator period); x5 (a second REPLACE's own pseudo-text is not replaced by the first, and supersedes it). cite.py: OK §1985:XII.3.4 GR1, GR6b, GR6e, GR7, GR8. Side observation (GR10, not this rule): pseudo-text-2 ==DISPLAY \"DOT\". END-P.== put a paragraph-name in area B and was refused COBOL3734 at 85; that is the layout question of GR10/GR11, outside GR1.",
-  "edition-sites-missed": [],
+  "classes": "a,c,d",
+  "evidence": "'OK  §1985:XII.3.4 GR1 ... Each matched occurrence of pseudo-text-1 in the source program is replaced'. Refuter probes at --std 85: rgr1g printed 'ABCD ' then SHORT: ==AB== did not match inside AB-CD, and a 40-character nonnumeric literal continued across a hyphen line matched a one-line pseudo-text-1 literal. rgr1h printed OUTER, INNER: the scope runs into a contained program. rgr1f: a source debugging line between AAA and BBB took part in matching and blocked ==AAA BBB==. That is right at 85: 'OK  §1985:VI.7.3 ... After all COPY and REPLACE statements have been processed, a debugging line will be considered to have all the characteristics of a comment line'. rgr9d: at 85, *> is an ordinary text word and ==*>== BY ==DISPLAY== matched (HELLO). At --std 2023 the same source is refused because *> starts a comment there (COBOL2449).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#FixedFormReadsFloatingComments: ConstructRegistry FloatingCommentIndicator2002, which decides whether *> is a comment or text words (seen through LogicalLineBuilder#ReadsComments) before REPLACE matching; at 85 the arm differs from latest and is correct"
+  ],
   "corrected": ""
  }
 }
