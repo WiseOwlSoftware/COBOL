@@ -81,5 +81,10 @@
   "edition-sites-missed": [],
   "corrected": "Not CONFORMS (wrong-answer and rejects-legal-source, cause b). SR4's zero-text-word form made of a separator space is placed as nothing (r41 printed XYZ for AC), and a pseudo-text-2 whose text word sits between separator spaces loses them, so a legal COPY is refused (r43, COBOL2633). Repro: LIBG.cpy '           DISPLAY AB(1)C.' with COPY LIBG REPLACING ==(1)== BY == ==. at --std 85 prints XYZ; expected AC. Site: src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand."
  },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "PB6963: ReplacingOperandReader.PseudoTextContent places the separator space of pseudo-text-2 (== == one space, ==== none), so AB(1)C with ==(1)== BY == == prints AC and BY == \"-\" == prints A-C; golden pb6963-pseudo-text-2-separator-space at 85 and the 2002-2023 copy",
+  "ref": "conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space.cob"
+ },
  "work": "PB6963"
 }
