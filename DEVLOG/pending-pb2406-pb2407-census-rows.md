@@ -9,3 +9,10 @@ new record and deleted all six rows at zero uses: Lowering → Compiler.Binding.
 Compiler.Binding.Procedure (PB2406); Lowering, Backend.CSharp, Frontend.Preprocessor and Compiler.Backend →
 Frontend.Pipeline (PB2407). Both notes flip from half to landed, each with an addendum carrying the evidence.
 `work.py check`: 5981 items well-formed.
+
+The same census measured four other tolerated rows above their recorded `uses` (Binding.Bound → Procedure.Verbs 31/28,
+Lowering.Emit → Binding 26/25, Lowering.Roslyn → Binding 10/9, Lowering.Verbs → Binding 48/46). An instrumented
+measure at both census commits found every new pair already listed with its remover (the class splits of PR #2617 and
+PB6902's ObjectComputerEmit → AlphabetDef), so only the census counts lagged; this change sets them to the measure and
+files kb/Work PB6991 for the hole: nothing re-measures a row's `uses` when a landing admits a pair into it.
+

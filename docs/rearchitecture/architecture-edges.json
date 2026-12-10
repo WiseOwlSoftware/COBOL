@@ -1068,7 +1068,7 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding.Bound",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
-      "uses": 28,
+      "uses": 31,
       "walkUses": 31,
       "removedBy": [
         "PB2347"
@@ -1665,7 +1665,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 46,
+      "uses": 48,
       "walkUses": 42,
       "removedBy": [
         "PB2399",
@@ -2075,7 +2075,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 9,
+      "uses": 10,
       "walkUses": 10,
       "removedBy": [
         "PB2395",
@@ -2243,7 +2243,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Emit",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 25,
+      "uses": 26,
       "walkUses": 21,
       "removedBy": [
         "PB2395",
