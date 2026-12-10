@@ -1,4 +1,4 @@
-## Docs carry no history; one table of the owner's rules with its drift check
+## Entry 4639 — 2026-12-10 15:07 PST — Docs carry no history; one table of the owner's rules with its drift check
 
 CLAUDE.md rule 6 says every doc except the DEVLOG describes the current compiler. The docs did not: a count of the history marks
 the code-comment scanner finds (dates, wave and run ids, review round ids, the past tense of the code, ids of defect and analysis
@@ -45,3 +45,4 @@ gone); four citation designators in `docs/` are written in the canonical form (`
 does not hold), stranded punctuation and empty parentheses left by pointer removal (found and fixed: ` ()`, a cell that opened with a
 space, a `:**` at a line start), references to a deleted section or heading (grepped in `scripts/`, `tests/`, `src/` and `.claude/`), and
 reworded quotations of the standard (a 7-word run of the standards' text present before and missing after is listed by a shingle check).
+
