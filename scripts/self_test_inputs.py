@@ -40,8 +40,8 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            separators, groupings and command substitutions, `_segments`) must be a TEXT_COMMANDS command (awk, grep,
            sed, cat, echo, Get-Content, Select-String …) holding it as an operand, with no `system(`, `getline` or sed
            `e` that could run a command. A sourced, executed, assigned or invoked mention fails the derivation (the
-           runner records no PASS), so the rule can only narrow a key where the code proves nothing is run. An undeclared mention stays
-           followed: a missed re-run is a silent wrong GREEN, a wide key only a slow gate;
+           runner records no PASS), so the rule can only narrow a key where the code proves nothing is run. An
+           undeclared mention stays followed: a missed re-run is a silent wrong GREEN, a wide key only a slow gate;
   GIT      a `git` child a traced process runs inside the repository reads what `git_reads` says, by the DECLARED
            GRAMMAR of its subcommand (GIT_GRAMMAR: its options, which of them take a value, what its arguments are):
            nothing for git's configuration (`config`'s read modes, `remote get-url <name>`) or a location query
@@ -653,7 +653,8 @@ class Deriver:
 
     def closure(self, test: str) -> set[str]:
         """Every tracked file `static` reaches, a static directory's files included: what a script self-test may RUN
-        that no Python tracer sees (the clock proof uses it to find the clock reads of the scripts it runs)."""
+        that no Python tracer sees, with the scripts it reads as text (the clock proof uses it to find the clock reads of
+        the scripts it runs)."""
         files, dirs = self.static(test)
         return files.union(*(self.tree.under(d) for d in dirs))
 
