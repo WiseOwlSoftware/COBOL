@@ -164,7 +164,7 @@ public sealed class DiagnosticPositionTests : IDisposable
 
     /// <summary>kb/Work PB6715: the FLAG-14 data-description detectors read the description a TYPE clause stands for, "as though
     /// the data description identified by type-name-1 had been coded in place of the TYPE clause" (§2023:13.18.57.4 GR1). An item
-    /// typed by a numeric-edited typedef with VALUE ZERO is flagged VALUE-ZERO (§2023:7.3.15.4 GR4 l) like its written twin, and
+    /// typed by a numeric-edited typedef with VALUE ZERO is flagged VALUE-ZERO (§2023:7.3.15.4 GR4l) like its written twin, and
     /// neither it nor an item typed by PIC X(3) has "no specified length", so neither is flagged VALUE-FIG-CON-LENGTH (GR4 k).</summary>
     [Fact]
     public void FlagFourteen_ReadsTheDescriptionATypeClauseStandsFor()
