@@ -64,6 +64,19 @@
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
+  <!-- kb/Work PB6986 (DESIGN-test-build-ci §3.12): no build's bits depend on the DIRECTORY it was built in. Without the
+       map, the compiler would write the checkout's absolute path into every assembly (the PDB path in the debug directory)
+       and into every PDB (the document paths, whose hash the deterministic MVID folds in); the runtime's MVID would
+       differ per worktree, every emitted program records the MVID of the runtime it was compiled against, and so
+       one program compiled in two worktrees would be two byte strings: the program differential (DESIGN-test-build-ci §3.14.13) would carry no
+       suite program across worktrees. The map makes the checkout's root `/_/` in every path the compiler writes.
+       CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath holds it. The cost: a stack trace and an IDE's
+       navigation show `/_/src/...`, never the checkout's path, in every configuration (a map in some configurations only
+       would give those builds per-worktree bits again); a test that opens a recorded path maps it back with
+       TypeReferenceWalk.SourceOf, the one place. -->
+  <PropertyGroup>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
   <!-- kb/Work PB2528 (owner decision 2026-10-07; DESIGN-test-build-ci §3.16): the platforms the WiseOwl COBOL runtime
        is precompiled ReadyToRun for. src/WiseOwl.Cobol.Runtime builds one image per entry and every project that
        references it carries them at ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll; the CLI's publish (what the

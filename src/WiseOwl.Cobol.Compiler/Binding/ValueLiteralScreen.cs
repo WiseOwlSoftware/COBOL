@@ -266,7 +266,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    A numeric literal (either form) seeding a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 subject shall be
             //    "a permissible value within the range indicated by ... the USAGE clause" (§2023:13.18.63.3 SR2) — the
             //    receiver's binary form (kb/Work PB99: a value beyond it became an overflowing C# double literal, CS0594).
-            case PicCategory.Numeric when isNumeric && pic.IsFloat && !WiseOwl.Cobol.Frontend.Common.NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
+            //    A literal whose form SR2/SR3/SR4 refused is not judged again for its value.
+            case PicCategory.Numeric when isNumeric && pic.IsFloat
+                && SpecialNamesBinder.FloatingFormIssue(raw, Edition.Edition.Year) is NumericLiteral.FloatingLiteralIssue.None
+                && !NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
                 Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
                     + $"item's {(pic.IsSingle ? "binary32 (FLOAT-SHORT / FLOAT-BINARY-32)" : "binary64 (FLOAT-LONG / FLOAT-BINARY-64)")} "
                     + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO §2023:13.18.63.3 SR2; "

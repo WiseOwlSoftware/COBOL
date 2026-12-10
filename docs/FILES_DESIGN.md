@@ -771,10 +771,15 @@ phrase rather than a shared predicate: REVERSED admits RECORD sequential organiz
 *number* for GR21 c) to compare) and the INPUT group only (COBOL2211 — the phrase's whole effect is a
 retrieval direction), where §2023:14.9.27.3 SR5/SR6 give NO REWIND both sequential kinds (§2023:9.1.7.2) and both INPUT
 and OUTPUT. The LINE SEQUENTIAL cell is reachable at COBOL-85 only, by a file made line sequential with RECORD
-DELIMITER IS LINE-SEQUENTIAL (kb/Work PB5844; the LINE SEQUENTIAL phrase arrived in 2023 and REVERSED left in 2002):
-a line sequential file has no backward walk, so the phrase is refused there too
-(`RecordDelimiterClauseTests.LineSequentialByDelimiter_At85_RefusesReversed`); the negative golden witnesses the
-other half of the same rule with a RELATIVE file.
+DELIMITER IS LINE-SEQUENTIAL (kb/Work PB5844; the LINE SEQUENTIAL phrase arrived in 2023 and REVERSED left in 2002),
+and there the file is a sequential file whose delimiter is only the method of determining a record's length
+(§1985:VII.2.8.4 GR1 and GR3), so §1985:VII.4.3.3 SR1 admits the phrase (kb/Work PB6965). The line-delimited medium
+positions no record by its ordinal (`RecordCodec.PositionsByOrdinal` is false for `LineRecordCodec`), so the OPEN
+INPUT ignores REVERSED as §1985:VII.4.3.4 GR10 provides for a phrase that does not apply to the medium, and the
+READs deliver the records in the order written (determination `docs/conformance/3/D-REVERSED-LINE-DELIMITED-85.md`;
+`RecordDelimiterClauseTests.LineSequentialByDelimiter_At85_AdmitsReversed`, golden
+`pb6965-reversed-line-delimited-85`). COBOL2210 stays the refusal of a file whose ORGANIZATION clause writes LINE
+SEQUENTIAL; the negative golden witnesses the other half of the same rule with a RELATIVE file.
 
 ### D12. The OPEN statement's REPEATED GROUP is the bound tree's shape: one `BoundOpenFile` per file-name, carrying its OWN group's mode and phrases. The statement node holds no phrase state.
 
