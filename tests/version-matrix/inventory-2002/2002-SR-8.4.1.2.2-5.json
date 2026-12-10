@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.4.1.2.2-5",
+ "rule-digest": "32df74607cf0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenSubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenTableSubjectRightmostAll",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb681-table-element-not-subscripted; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-unsubscripted-table-element; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5641_table_sort_nested_subject_all; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort",
+ "notes": "§2002:8.4.1.2.2 SR5: a table element reference is subscripted except as a SEARCH subject, in REDEFINES, in OCCURS KEY IS, in a table SORT (whose rightmost subscript may be ALL) and in a screen FROM/TO/USING. At --std 2002 (wave 20262435 A re-probe) an unsubscripted DISPLAY E is refused COBOL2270, while SORT E(2, ALL), SORT F over a one-level table and SEARCH ROW are accepted and run (CBADEF XYZ, FOUND); a nested table SORT that omits ALL is refused COBOL7369 (kb/Work PB5641)."
+}
