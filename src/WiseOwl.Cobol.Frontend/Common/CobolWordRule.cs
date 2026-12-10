@@ -66,7 +66,9 @@ public static class CobolWordRule
     {
         foreach (char c in word)
             if (c >= 0x80)
-                return node is not null ? Parsing.WrittenSource.Of(node) : word;
+                return node is { Start: { StartIndex: >= 0 } start, Stop: { } stop } && stop.StopIndex >= start.StartIndex && start.InputStream is { } input
+                    ? input.GetText(Interval.Of(start.StartIndex, stop.StopIndex))
+                    : word;
         return word;
     }
 
@@ -75,7 +77,9 @@ public static class CobolWordRule
     {
         foreach (char c in word)
             if (c >= 0x80)
-                return Parsing.WrittenSource.Of(token);
+                return token is { StartIndex: >= 0 } && token.StopIndex >= token.StartIndex && token.InputStream is { } input
+                    ? input.GetText(Interval.Of(token.StartIndex, token.StopIndex))
+                    : word;
         return word;
     }
 
