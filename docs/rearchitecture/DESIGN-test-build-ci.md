@@ -1401,7 +1401,7 @@ to the processes of a session it judges background, which an agent's or the loop
 the 32-processor host at 8 % load, a busy child used 0.07 CPU-s a second at BelowNormal and 0.45 at Normal, against 0.99
 opted out; a running `audit_code_citations.py` 0.18 against 0.99. The opt-out is per process and a child does not inherit
 it (a grandchild of an opted-out child: 0.0). So `process_job` opts out the root of every ProcessJob before it resumes, and
-one sweep thread (`_Unthrottler`) opts out every later member of each held job as it appears; the gate, first thing,
+one sweep thread (`_Unthrottler`) opts out every later member of each held job, and every descendant of one by parent link (a process started with `CREATE_BREAKAWAY_FROM_JOB` leaves the job, not its parent: measured, the `java.exe` that `gen-grammar-diagrams.ps1` starts under a test host), as it appears; the gate, first thing,
 calls `process_job.unthrottle_tree`, which puts the gate process in a Job object that limits nothing (no kill on close,
 breakaway allowed) so the sweep reaches everything the gate starts, the build, the audits, the hosts and their orphans. A
 refusal is said on standard error, once per process, and changes nothing else: the opt-out decides how fast, never what a

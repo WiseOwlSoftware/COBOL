@@ -123,6 +123,12 @@ if IS_WINDOWS:
     _k32.SetProcessInformation.restype = wintypes.BOOL
     _k32.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
     _k32.GetProcessInformation.restype = wintypes.BOOL
+    _k32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    _k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    _k32.Process32FirstW.argtypes = [wintypes.HANDLE, wintypes.LPVOID]
+    _k32.Process32FirstW.restype = wintypes.BOOL
+    _k32.Process32NextW.argtypes = [wintypes.HANDLE, wintypes.LPVOID]
+    _k32.Process32NextW.restype = wintypes.BOOL
 
     def _check(ok) -> None:
         if not ok:
@@ -208,6 +214,43 @@ def throttled(pid: int) -> bool:
     return not (state.ControlMask & _THROTTLE_EXECUTION_SPEED) or bool(state.StateMask & _THROTTLE_EXECUTION_SPEED)
 
 
+class _PROCESSENTRY32W(ctypes.Structure if IS_WINDOWS else object):
+    _fields_ = ([("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
+                 ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                 ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD),
+                 ("szExeFile", ctypes.c_wchar * 260)] if IS_WINDOWS else [])
+
+
+def _children() -> dict[int, list[int]]:
+    """Windows: every running process's children by parent pid (one Toolhelp snapshot)."""
+    snap = _k32.CreateToolhelp32Snapshot(0x2, 0)   # TH32CS_SNAPPROCESS
+    if snap in (None, wintypes.HANDLE(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        entry = _PROCESSENTRY32W()
+        entry.dwSize = ctypes.sizeof(entry)
+        kids: dict[int, list[int]] = {}
+        ok = _k32.Process32FirstW(snap, ctypes.byref(entry))
+        while ok:
+            kids.setdefault(int(entry.th32ParentProcessID), []).append(int(entry.th32ProcessID))
+            ok = _k32.Process32NextW(snap, ctypes.byref(entry))
+        return kids
+    finally:
+        _k32.CloseHandle(snap)
+
+
+def _descendants(roots: set[int], kids: dict[int, list[int]]) -> set[int]:
+    """`roots` and every process below them in `kids` (a parent's pid, a child's: a child that left its parent's job is
+    still its child)."""
+    seen, todo = set(roots), list(roots)
+    while todo:
+        for child in kids.get(todo.pop(), ()):
+            if child not in seen:
+                seen.add(child)
+                todo.append(child)
+    return seen
+
+
 def _job_pids(job) -> list[int]:
     ids = _PROCESS_ID_LIST()
     _check(_k32.QueryInformationJobObject(job, _JobObjectBasicProcessIdList, ctypes.byref(ids), ctypes.sizeof(ids),
@@ -250,7 +293,9 @@ class _Unthrottler:
         with self._lock:
             for job, done in self._jobs.items():
                 try:
-                    listed = set(_job_pids(job))
+                    # the job's members and their descendants: a process started with CREATE_BREAKAWAY_FROM_JOB (measured:
+                    # the java.exe of gen-grammar-diagrams.ps1 under a test host) leaves every job, not its parent
+                    listed = _descendants(set(_job_pids(job)), _children())
                 except OSError as e:
                     self._say(-job, f"process_job: the members of job {job} could not be listed to opt them out of "
                                     f"power throttling ({e}); they may run throttled")
@@ -679,6 +724,9 @@ def _self_test() -> int:
         child = subprocess.Popen(sleeper, stdin=subprocess.DEVNULL)
         try:
             check("unthrottle_tree opts out a child started by plain subprocess", settled(child.pid), True)
+            # A child that broke away from every job is still its parent's: the sweep walks parent links too.
+            check("the sweep's walk finds a child by its parent, outside the job's list",
+                  child.pid in _descendants({os.getpid()}, _children()), True)
         finally:
             child.kill()
             child.wait()
