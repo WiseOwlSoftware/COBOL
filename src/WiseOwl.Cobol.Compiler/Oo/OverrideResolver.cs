@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// The override resolution of a compilation group's BUILT class table (kb/Work PB6234 step 1; DESIGN-architecture-review
+/// The override resolution of a compilation group's BUILT class table (DESIGN-architecture-review
 /// §8.3 (13)): the OVERRIDE / FINAL marking of each class half over the superclass's matching roster (§2023:11.7.3), the
 /// §2023:13.18.42.3 SR4 property-name screen, and the naming of each C# method slot. One job, run once by
 /// <c>BinderDriver.Bind</c> after every class's data has bound and before any body binds; it holds no state, and
@@ -25,8 +25,8 @@ internal static class OverrideResolver
     /// overrides one, and a FINAL one (§2023:13.18.42.4 GR3) refuses it. Which entries carry the clause is a fact of the
     /// BOUND data, not of the entry's own text (a SAME AS entry is "as though the data description identified by
     /// data-name-1 had been coded in place", §2023:13.18.49.4 GR1), so the roster is complete only after data binding.
-    /// Until kb/Work PB1274 this ran inside <see cref="OoClassTableBuilder.Build"/>, before any clause accessor existed: the OVERRIDE of
-    /// one was refused (0838), a FINAL one could be redefined, and §2023:13.18.42.3 SR4 depended on SOURCE ORDER.
+    /// It runs here and not inside <see cref="OoClassTableBuilder.Build"/>, where no clause accessor exists yet: there the OVERRIDE of
+    /// one would be refused (0838), a FINAL one could be redefined, and §2023:13.18.42.3 SR4 would depend on SOURCE ORDER.
     /// <para>The rules, both rosters (instance + factory) alike — per-interface, never cross-roster (D11): an EXPLICIT
     /// OVERRIDE marks the override (0839 when the overridden method is FINAL — §2023:11.7.3 SR3 "The method in the
     /// superclass shall not be defined with the FINAL clause"); a name match WITHOUT the attribute is the §2023:11.7.3
@@ -42,8 +42,8 @@ internal static class OverrideResolver
     {
         foreach (var sym in table.ClassDefinitions)
         {
-            // A superclass written as a parameter-name is the actual's, known only in an expansion (§2023:9.3.8.2.4;
-            // kb/Work PB2937): the comparison with its methods is each expansion's, so the skeleton is not asked it.
+            // A superclass written as a parameter-name is the actual's, known only in an expansion (§2023:9.3.8.2.4):
+            // the comparison with its methods is each expansion's, so the skeleton is not asked it.
             if (sym.FormalBaseName is not null) continue;
             MarkRoster(sym, factory: false, sources, edition);
             MarkRoster(sym, factory: true, sources, edition);
@@ -79,7 +79,7 @@ internal static class OverrideResolver
 
     /// <summary>Mark each method of one half of <paramref name="sym"/> (its <paramref name="factory"/> or instance interface,
     /// §2023:11.4) that overrides a method of the same half of a superclass, found over the superclasses' matching halves in
-    /// <see cref="OoClassSymbol.Lineage"/> order (<see cref="MethodRoster.FindInherited"/>, §2023:9.3.6; kb/Work PB5580).</summary>
+    /// <see cref="OoClassSymbol.Lineage"/> order (<see cref="MethodRoster.FindInherited"/>, §2023:9.3.6).</summary>
     private static void MarkRoster(OoClassSymbol sym, bool factory, SourceMap sources, EditionContext edition)
     {
         string kind = factory ? "factory " : "";

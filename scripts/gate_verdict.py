@@ -227,6 +227,7 @@ class HostRun:
     wall_s: float
     finished_s: float  # since the hosts started
     hung: dict | None = None
+    cpu_s: float | None = None   # the CPU seconds its whole tree used: wall time says nothing of a box the hosts share
 
 
 @dataclass

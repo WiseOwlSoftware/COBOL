@@ -35,7 +35,7 @@ internal sealed class ProgramEmitter
     // collaborator emitters receive explicitly. The per-unit/per-statement mutation discipline is documented
     // on each; NameAllocator is ONE per run unit so unique-name sequences span units (Step 9a).
     private readonly NameAllocator _names = new();
-    private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names (kb/Work PB2690)
+    private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
     private OoEmitter _oo = null!;
@@ -45,11 +45,11 @@ internal sealed class ProgramEmitter
     /// of the compilation unit that contains this function"), captured once per <c>Lowerer.Lower</c> through the
     /// injectable <see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
-    /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
+    /// second sentence). Per-compilation, NOT per-process: a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
     private readonly Lazy<string> _whenCompiledStamp;
 
-    /// <param name="inputs">The compilation's ambient-input record (kb/Work PB985). The WHEN-COMPILED capture reads
+    /// <param name="inputs">The compilation's ambient-input record. The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
     /// reads the clock, so its output is a function of its inputs alone.</param>
     internal ProgramEmitter(WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
@@ -86,8 +86,8 @@ internal sealed class ProgramEmitter
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
     /// sink is clean, so codegen never runs on an errored tree (exit criterion 9). Reads the compilation
     /// READ-ONLY — the storage-form decision and the file-connector qualification already ran inside Bind; the
-    /// OO class table and interface-data forests arrive ON the compilation (P6 Step 2), so emission no longer
-    /// touches the bind host's session state.</summary>
+    /// OO class table and interface-data forests arrive ON the compilation (P6 Step 2), so emission does not
+    /// touch the bind host's session state.</summary>
     /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
     /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>; DESIGN-external-repository
     /// §2023:4.5).</param>
@@ -103,7 +103,7 @@ internal sealed class ProgramEmitter
         bool anyFiles = comp.AnyFiles;
 
         var w = new CodeWriter();
-        // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2; kb/Work PB2097, PB6939): a declaration of the program shell, which the C# printer
+        // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2): a declaration of the program shell, which the C# printer
         // writes as the file's header (the generated-code banner, the nullable and warning pragmas, the line mapping DESIGN-listing.md section 6.9 needs, the assembly
         // attribute, the namespace and its using directives) and the IL printer as the assembly's attributes. Every emitted type lives in Cobol.<S>, and every name outside
         // it is global::-rooted: the using directives sit INSIDE the namespace and name their namespaces from global::, so a simple name such as CobolNum finds the
@@ -113,8 +113,8 @@ internal sealed class ProgramEmitter
         var header = new EmitBuilder();
         using (header.Family(EmitFamily.ProgramShell))
         {
-            // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name generated from a COBOL word may spell
-            // (kb/Work PB3270); ImportedTypeNameDriftTests reads this list.
+            // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name generated from a COBOL word may spell;
+            // ImportedTypeNameDriftTests reads this list.
             var imports = ImmutableArray.CreateBuilder<ImportDecl>();
             ImportDecl Import(string name) => header.Stamp(new ImportDecl(name));
             imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier (numeric design D1)
@@ -124,7 +124,7 @@ internal sealed class ProgramEmitter
             // class-less EC-free program keeps the zero-scaffolding invariant (SSOT §18.16: the test greps the namespace).
             if (_ecState.Active || classes.Count > 0) imports.Add(Import(CsNames.RuntimeExceptionsNamespace));
             // A CHARACTER CLASSIFICATION clause anywhere in the compilation group (a program, or a CLASS-ID whose methods carry it as an activation local): the
-            // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6; kb/Work PB64 T5 / PB111). Zero-scaffolding otherwise.
+            // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6). Zero-scaffolding otherwise.
             if (UnitsOf(comp).Any(u => u.Data.Configuration.Classification is not null)
                 || classes.Any(c => c.Data.Configuration.Classification is not null || c.FactoryData.Configuration.Classification is not null))
                 imports.Add(Import(CsNames.RuntimeGlobalizationNamespace));
@@ -170,10 +170,10 @@ internal sealed class ProgramEmitter
             .Concat(comp.Interfaces.Select(i => i.ClrName))
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
             .ToList();
-        // A record's object-reference field names them too (kb/Work PB6939), by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
+        // A record's object-reference field names them too, by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
         // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
-        // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
-        // runtime's type (CarrierTypes, kb/Work PB6947), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
+        // assembly and reserve no name here (an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
+        // runtime's type (CarrierTypes), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
         // A class-only module's are the same: its classes' methods name them too (the exception-object selector's type patterns, kb/Work PB6909).
         var ooTypes = textTypes
             .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
@@ -194,7 +194,7 @@ internal sealed class ProgramEmitter
                 w.StartUnit($"program {unit.ClassName}", unit.ClassName);
                 w.Declare(_programClasses.EmitProgramClass(unit, w));
             }
-        // The .NET host surface (DESIGN-external-repository §4.3; kb/Work PB2099): one public class per outermost unit, named
+        // The .NET host surface (DESIGN-external-repository §4.3): one public class per outermost unit, named
         // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
@@ -206,7 +206,7 @@ internal sealed class ProgramEmitter
         w.StartUnit("module trailer");
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
-        _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
+        _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once
         return w.ToModule(assemblySimpleName, ooTypes);
     }
 

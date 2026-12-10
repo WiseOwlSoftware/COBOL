@@ -365,7 +365,7 @@ def collision_set(primary: str, declared: list[Claim]) -> Claim:
 
 
 def hold(mine: Claim, theirs: Claim) -> str | None:
-    """THE ONE MEETING RULE OF TWO CLAIMS (the owner's rule, kb/Work PB4452, PB6517: "the merge process should handle
+    """THE ONE MEETING RULE OF TWO CLAIMS (the owner's rule: "the merge process should handle
     multiple independent changes to the same file. Only if the changes overlap will work be needed"), or None: the label
     (`file#member`) of the first shared file (by name) on which a member of `mine` matches a member of `theirs`
     (source_units.meet: `hold` meets `inflight.hold`, a type meets its members, a section its subsections). A shared
@@ -486,7 +486,7 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
 
 
 def waits(claim: Claim, running: Mapping[str, InFlight], note: str = "") -> list[tuple[str, str]] | None:
-    """THE ONE PRODUCER OF A COLLISION WAIT (the owner's rule, kb/Work PB4452, PB6517, restated 2026-12-09: a shared FILE
+    """THE ONE PRODUCER OF A COLLISION WAIT (the owner's rule: a shared FILE
     never holds work, only a shared MEMBER does): the (owner, `file#member`) hits of every ACTIVE in-flight owner that
     holds `claim` (`hold`), or None when it waits for nothing. `claim` is ONE note's own claim (the planner decides each
     note before it groups any, plan_wave.plan_main), or a finisher's unit, the branch it continues being one work. An
@@ -501,7 +501,7 @@ def waits(claim: Claim, running: Mapping[str, InFlight], note: str = "") -> list
 def lands_through(x: InFlight, carrier: Callable[[str], str | None] | None,
                   replay: Callable[[str], Any] | None) -> str | None:
     """The branch whose landing takes `x`'s work to main: its carrier when a finished branch contains it, or the branch
-    that replays EVERY commit of it (branch_replays, kb/Work PB3170, PB6955)."""
+    that replays EVERY commit of it (branch_replays)."""
     if not x.branch:
         return x.branch
     if carrier and (by := carrier(x.branch)):
@@ -513,7 +513,7 @@ def lands_through(x: InFlight, carrier: Callable[[str], str | None] | None,
 def landing_view(busy: Mapping[str, InFlight], carrier: Callable[[str], str | None] | None,
                  replay: Callable[[str], Any] | None) -> dict[str, InFlight]:
     """The in-flight work as the planner reads it, ONE view for every decision (a note's wait, a group's meetings): each
-    owner is the owner its work LANDS THROUGH (`lands_through`; kb/Work PB4352, PB6955), so a chain link a train merged
+    owner is the owner its work LANDS THROUGH (`lands_through`), so a chain link a train merged
     reads as the link, never as running work of its own that held the link's overflow every wave."""
     by_branch = {x.branch: x for x in busy.values() if x.branch}
     return {o: by_branch.get(t, x) if (t := lands_through(x, carrier, replay)) != x.branch else x

@@ -10,8 +10,8 @@ using static WiseOwl.Cobol.Tests.Shared.FileHarness;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SEQUENTIAL FILE UNDER APPLY COMMIT THROUGH THE RUN UNIT'S REGISTRY (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2;
-/// kb/Work PB3340): the rows of 2.2.2.12, each run as a program of the run unit's statements — OPEN, WRITE, READ, REWRITE, CLOSE,
+/// ⛔ A SEQUENTIAL FILE UNDER APPLY COMMIT THROUGH THE RUN UNIT'S REGISTRY (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2):
+/// the rows of 2.2.2.12, each run as a program of the run unit's statements — OPEN, WRITE, READ, REWRITE, CLOSE,
 /// DELETE FILE, COMMIT, ROLLBACK — over a record sequential and a line sequential file, fault-free and with every operation of
 /// the fault-injecting <see cref="FaultHostMedium"/> REFUSED (the statement's '30', fatal: §2023:14.6.13.1.3 GR8's ROLLBACK
 /// follows and the program ends), made the point of a DEATH and of a POWER LOSS; then "the next entry" (another run unit's
@@ -215,7 +215,7 @@ public abstract class SequentialCommitControlHarness
 }
 
 /// <summary>The rest of 2.2.2.12's rows: the last two fault sweeps (a COMMIT then more, a writer whose file a ROLLBACK removed) and
-/// the cases that are no sweep, which cost under a second each (the other sweeps are the two classes below, kb/Work PB4325).</summary>
+/// the cases that are no sweep, which cost under a second each (the other sweeps are the two classes below).</summary>
 [Trait("Host", "ReFS")]
 public sealed class SequentialCommitControlTests : SequentialCommitControlHarness
 {
@@ -243,7 +243,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             OkCommit(u);
         });
 
-    /// <summary>⛔ A KEPT HANDLE ON A FILE REMOVED OUTSIDE THE RUN UNIT IS NOT THE NEXT OPEN'S (kb/Work PB6584; the keyed twin is
+    /// <summary>⛔ A KEPT HANDLE ON A FILE REMOVED OUTSIDE THE RUN UNIT IS NOT THE NEXT OPEN'S (the keyed twin is
     /// <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>): the CLOSE under commit control kept its handle, the file is removed outside
     /// the run unit and nothing is made in its place, so the re-OPEN OUTPUT is an ordinary OPEN of the absent file: it creates the file at
     /// the path (§2023:14.9.27.4 GR18) and the records it writes are the path's, never the unlinked file's. On a host that keeps a file
@@ -277,7 +277,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The same under SHARING WITH ALL OTHER (kb/Work PB3492 review finding R1-2's sibling sweep): the Table 19 column the
+    /// <summary>The same under SHARING WITH ALL OTHER: the Table 19 column the
     /// OPEN published — on Windows a handle on the file of its own — leaves the file with it at the ROLLBACK's removal and is
     /// published again when the WRITE creates the file, so another run unit's NO OTHER OPEN is refused ('61') again.</summary>
     [Fact]
@@ -304,7 +304,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     /// <summary>⛔ A FILE ANOTHER RUN UNIT MAKES AT THE PATH AFTER A ROLLBACK REMOVED THIS CONNECTOR'S IS NOT THIS WRITE'S TO USE
-    /// (kb/Work PB3635; the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The ROLLBACK released the file lock of a file not
+    /// (the keyed twin is <c>KeyedConnector.CreateTheFileAgain</c>). The ROLLBACK released the file lock of a file not
     /// open at the last COMMIT (§2023:9.1.15) and reversed only this run unit's own changes (§2023:14.9.36.4 GR3), so what another run unit
     /// then creates there is protected from this one (§2023:9.1.17): the WRITE that would create the file again answers '30' (§2023:9.1.13.6
     /// item 1), never appends to the other's file, and the later ROLLBACK or COMMIT leaves that file as its creator wrote it.</summary>
@@ -388,8 +388,8 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         };
     }
 
-    /// <summary>⛔ THE SEQUENTIAL WRITE'S CREATING HANDLE REFUSES A FILE ANOTHER RUN UNIT MADE AFTER THE PRESENCE PROBE (kb/Work PB3635,
-    /// review finding R1-2 of the first round): the probe under the entry mutex found no file, and the other run unit's OPEN OUTPUT
+    /// <summary>⛔ THE SEQUENTIAL WRITE'S CREATING HANDLE REFUSES A FILE ANOTHER RUN UNIT MADE AFTER THE PRESENCE PROBE:
+    /// the probe under the entry mutex found no file, and the other run unit's OPEN OUTPUT
     /// (which takes none) made one before this WRITE's handle opened. The handle is opened <see cref="FileMode.CreateNew"/>, so the
     /// WRITE answers '30' (§2023:9.1.13.6 GR1), the other run unit's file is as it wrote it (§2023:9.1.17), and the journal the WRITE began
     /// is withdrawn (2.2.2.14), with no <c>txn-</c> file left.</summary>
@@ -419,7 +419,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     /// <summary>⛔ AN OPEN THAT CREATES THE FILE TAKES A HANDLE THAT REFUSES A FILE MADE SINCE ITS PRESENCE PROBE, AND IS MADE AGAIN OVER
-    /// THE FILE THAT STANDS (kb/Work PB3635, review finding R1-1 of the first round; <c>FileConnector.Open</c>). Another run unit's OPEN
+    /// THE FILE THAT STANDS (<c>FileConnector.Open</c>). Another run unit's OPEN
     /// OUTPUT takes no entry mutex, so a file can appear between the probe and the handle. The OPEN of the absent OPTIONAL file
     /// (§2023:14.9.27.4 GR17) then meets an existing one: it is the OPEN of an existing file — '00', not '05' — and neither truncates the
     /// other run unit's records (I-O) nor adopts them as its own creation (EXTEND), which a covered run unit's ROLLBACK would remove
@@ -521,7 +521,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A DIRECTORY AT THE PATH IS NOT A FILE MADE MEANWHILE (kb/Work PB3635, review finding R2-1): the presence probe answers
+    /// <summary>⛔ A DIRECTORY AT THE PATH IS NOT A FILE MADE MEANWHILE: the presence probe answers
     /// Absent for a directory, the creating handle (<see cref="FileMode.CreateNew"/>) is refused with an access error on Windows and
     /// with <c>EEXIST</c> on Unix, and both hosts answer §2023:14.9.27.4 GR3's '37' on the one attempt, covered or not, leaving no journal.</summary>
     [Theory]
@@ -605,8 +605,8 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ AN UNSUCCESSFUL DELETE FILE AFTER A CLOSE UNDER COMMIT CONTROL TAKES BACK WHAT IT GAVE BACK (kb/Work PB3492, review
-    /// finding R1-1, the sequential arm; MANDATORY-PRACTICES I11): the kept handle goes for the host's probe and the Table 19 file
+    /// <summary>⛔ AN UNSUCCESSFUL DELETE FILE AFTER A CLOSE UNDER COMMIT CONTROL TAKES BACK WHAT IT GAVE BACK (the sequential arm;
+    /// MANDATORY-PRACTICES I11): the kept handle goes for the host's probe and the Table 19 file
     /// lock for the removal, and a DELETE FILE refused at the capture's write of the before file ('30', §2023:9.1.13.6) or at the
     /// removal takes both back, so another run unit's NO OTHER OPEN is still '61' (§2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4: the file lock
     /// stands until the COMMIT), and the COMMIT keeps the record the transaction wrote (§2023:14.9.7.4 GR3).</summary>
@@ -954,7 +954,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     {
         // §2023:9.1.18.5: "When a run unit terminates abnormally, all file changes made since the previous commit or, if none, the
         // beginning of the run unit are rolled back ...", and only then "all file and record locks are then released": no
-        // reader may meet the dead transaction's REWRITE (kb/Work PB4097; the reader's OPEN settles through its own handle).
+        // reader may meet the dead transaction's REWRITE (the reader's OPEN settles through its own handle).
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
         try
@@ -994,7 +994,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     {
         // The owner lives while the reader is open (SHARING WITH ALL OTHER on both): the READ is refused '51' (§2023:9.1.13.8 GR1).
         // Killed, its REWRITE is rolled back before the reader's next READ - the plain one and the IGNORING LOCK one alike
-        // (§2023:14.9.30.4 GR12 ignores a live owner's lock, not a rollback §2023:9.1.18.5 owes; kb/Work PB4097).
+        // (§2023:14.9.30.4 GR12 ignores a live owner's lock, not a rollback §2023:9.1.18.5 owes).
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
         try
@@ -1026,7 +1026,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     [Fact]
     public void A_reader_that_cannot_write_the_file_is_refused_not_shown_the_dead_change()
     {
-        // kb/Work PB4097 (review round 1, R1-3): the settle of a dead run unit's REWRITE is a write the reader's OPEN cannot make
+        // The settle of a dead run unit's REWRITE is a write the reader's OPEN cannot make
         // when the file is read-only to this process: the authority it lacks, '37' (§2023:14.9.27.4 GR3; §2023:9.1.13.6 GR6b), as a keyed
         // reader is refused (DeadOwnerReaderTests), never the dead change and never a '30' the host's other refusals share.
         string dir = ScratchDirectory.Create("scc-");
@@ -1062,7 +1062,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     [InlineData(true)]
     public void A_reader_whose_settle_of_a_killed_run_units_change_the_host_refuses_answers_30(bool ignoringLock)
     {
-        // kb/Work PB4097 (review round 1, R1-1): the reader is open (SHARING WITH ALL OTHER) when the owner dies and the file
+        // The reader is open (SHARING WITH ALL OTHER) when the owner dies and the file
         // becomes read-only to this process, so its next READ cannot make the rollback §2023:9.1.18.5 owes. The entry step's host
         // failure is a permanent error ('30', §2023:9.1.13.6 GR1, §2023:9.1.13.1: it stays in effect for the file's later statements), the
         // statement of every organization (KeyedConnector.Enter), never an exception out of the run unit and never the dead
@@ -1134,8 +1134,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         OnEntryMutex = onEntryMutex,
     };
 
-    /// <summary>⛔ A TRANSACTION WHOSE ROLLBACK THE MEDIUM REFUSED IS NEVER COMMITTED (review finding R1-3 of kb/Work PB3340;
-    /// §2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement"</i>; design 2.2.2.7,
+    /// <summary>⛔ A TRANSACTION WHOSE ROLLBACK THE MEDIUM REFUSED IS NEVER COMMITTED (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement"</i>; design 2.2.2.7,
     /// the keyed rule of 2.2.1.10 (5) in its one place, <c>TransactionCoordinator.CommitHolder</c>): C1C2 replaced by an OPEN OUTPUT (the
     /// capture), X1 written, CLOSE, and a ROLLBACK whose restore the medium refuses at the copy of the before file into F, which
     /// its truncation has already emptied ('30'; the program does not test it). The run unit's normal termination (its implicit
@@ -1177,9 +1176,9 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A REFUSED ROLLBACK CLOSES THE HANDLE IT OPENED FOR THE PURPOSE (review finding R1-5 of kb/Work PB3340; design
+    /// <summary>⛔ A REFUSED ROLLBACK CLOSES THE HANDLE IT OPENED FOR THE PURPOSE (design
     /// 2.2.2.7): C1C2 extended by X1 (START P, L = 4) and CLOSEd; a ROLLBACK refused at the truncation to L leaves the transaction
-    /// owed, and the clause then deactivated (kb/Work PB3541's owed case) leaves no covered connector on the file, so the next
+    /// owed, and the clause then deactivated leaves no covered connector on the file, so the next
     /// ROLLBACK reaches F through a handle of the medium opened for it — refused at the truncation again, it closes that handle
     /// (a Windows handle opened without delete sharing, left to the finalizer, refused the owed rollback's own START A removal
     /// and another run unit's exclusive OPEN); the third ROLLBACK restores C1C2.</summary>
@@ -1214,12 +1213,11 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A DEAD TRANSACTION WHOSE FILE IS SHORTER THAN ITS COMMITTED LENGTH IS SETTLED (review finding R1-4 of kb/Work
-    /// PB3340; design 2.2.2.7, §2023:9.1.18.5 for the terminations the runtime cannot see): L counts what the operating environment
+    /// <summary>⛔ A DEAD TRANSACTION WHOSE FILE IS SHORTER THAN ITS COMMITTED LENGTH IS SETTLED (design 2.2.2.7, §2023:9.1.18.5 for the terminations the runtime cannot see): L counts what the operating environment
     /// was handed, another connector's released and never synced appends included, and a power loss takes those; the external
     /// truncation below stands for it (F loses the bytes past C1, the killed run unit's X1 with them). None of the transaction's
-    /// appends survived, so the next writable OPEN settles it leaving F as it stands — the settle used to refuse a truncation
-    /// that would extend F, and every later writable OPEN answered '30' until an administrator removed the lock directory.</summary>
+    /// appends survived, so the next writable OPEN settles it leaving F as it stands — the settle does not refuse a truncation
+    /// that would extend F, which would leave every later writable OPEN answering '30' until an administrator removed the lock directory.</summary>
     [Fact]
     public void A_dead_transaction_whose_file_is_shorter_than_its_committed_length_is_settled()
     {
@@ -1247,8 +1245,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ AN UNCOVERED WRITER'S RECORD IS NEVER CUT BY A TRANSACTION THAT BEGINS DURING ITS WRITE (review finding R1-1 of
-    /// kb/Work PB3340; design 2.2.2.3, <c>SequentialConnector.UncoveredChangeGuard</c>; §2023:14.9.51.4 GR19, <i>"the added records
+    /// <summary>⛔ AN UNCOVERED WRITER'S RECORD IS NEVER CUT BY A TRANSACTION THAT BEGINS DURING ITS WRITE (design 2.2.2.3, <c>SequentialConnector.UncoveredChangeGuard</c>; §2023:14.9.51.4 GR19, <i>"the added records
     /// follow the records present in the physical file when it was opened"</i>, and GR12's release): run unit B, no APPLY COMMIT,
     /// and run unit A, APPLY COMMIT ON F, both OPEN EXTEND under SHARING WITH ALL OTHER. A's first WRITE is run at the instant
     /// B's WRITE releases its record to the medium (the fault-injecting medium's <c>BeforeOperation</c> seam), and B waits until
@@ -1320,7 +1317,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     /// <summary>⛔ A TRANSACTION'S HOLDER THAT CANNOT BE PUBLISHED REFUSES THE COVERED STATEMENT '30' FOR EITHER CAUSE, WITH THE FILE
-    /// UNAFFECTED (kb/Work PB3675; design 2.2.2.5 R1; §2023:9.1.13.6 GR1 and, for an OPEN, §2023:14.9.27.4 GR25's <i>"the file is not
+    /// UNAFFECTED (design 2.2.2.5 R1; §2023:9.1.13.6 GR1 and, for an OPEN, §2023:14.9.27.4 GR25's <i>"the file is not
     /// affected"</i>): the publication answers <c>Unavailable</c> (the host takes no lock here) or <c>Held</c> (every try lost its
     /// race), the journal's <c>Begin</c> refuses before the first byte of F changes or F is created, and nothing of the journal is
     /// left behind. The statements are the three that begin a transaction on a sequential file: OPEN OUTPUT of an existing file (a

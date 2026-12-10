@@ -1909,22 +1909,43 @@ and a path is classed by structure; the one class that rests on what reads a pat
 reason and is refused for anything compiled into the host or building it.
 
 *The capture* (`WiseOwl.Cobol.ArchOracle digests [--only IDS]`, through `Host.oracle_digests`): the oracle's compiles
-(`ArchOracle.Population`, the suites' own option builders), with the compiled-program cache off, in the test host's scrubbed
-environment, handed the suite the Conformance host is handed. The whole population is 21,574 compiles: 76 to 86 s on the
-32-core box beside other gates, 180 to 210 s beside this gate's own hosts. That is about what running the carried family
-costs, so a capture of every compile on every gate would buy little (measured: a capture of 202.5 s ahead of every host and a
-Conformance host of 387.7 s for the 9,923 cases left, against 514 to 620 s for the whole population). Two rules make it pay:
+(`ArchOracle.Population`, the suites' own option builders) in the test host's scrubbed environment, from the test host's working
+directory, handed the suite the Conformance host is handed. THE CAPTURE AND THE HOST COMPILE EACH PROGRAM ONCE:
+the capture's compile goes through the compiled-program store the host compiles through (`ArchOracle.OracleCase.Digest`, not
+`Observe`, which compiles for real and also hashes the emit tree and the IL), so a program either one compiled is a hit for the
+other, and the digests of a hit are those of the compile it replays: a hit hands back the inputs the first compile recorded
+(`CompilationInputs.Replayed`, the files it read, the probes it made and the variables it consulted, verified by the lookup), and
+its restored C#, assembly and runtime configuration are the bytes the first compile wrote, so a case's digest is the same
+whether its program was compiled or restored (`ArchOracleDriftTests.AnObservation_IsTheSame_WhetherTheStoreIsColdOrWarm`). A
+capture with the store off would compile the carried families twice on every gate, once for the digests and once in the host:
+about 20,000 compiles twice. A program the store may not hold (it read the compile
+clock, or the repository) is compiled by whoever asks. The whole population is 21,574 compiles: 76 to 86 s on the 32-core
+box beside other gates, 180 to 210 s beside this gate's own hosts. Two rules make it pay:
 - *The capture store* (`CaptureStore`, `<store>/conformance-captures/<compiler key>.tsv`). The COMPILER KEY is the harness key
   and every `program`-class entry. A compile reads only the compiler, the harness and the case's own inputs (its source and
   declared files are staged into a scratch directory that is its copy library), so a row stored at this compiler key for a
   case with the same own inputs is the compile this tree would make, and it is reused. Only the rest are compiled
   (`--only`): a landing that changes no compiler source compiles only its new and changed cases; one that changes the
   compiler compiles every case once, and its pass stores them for the next gate at that compiler.
-- *A deferred plan* (`Legs.run_hosts`). When a pass set stands at the harness key, Unit, RepoDrift and
-  Characterization start at once, and the Conformance host's plan is a callable its own thread runs: the capture, the
-  selection, and the ONLY file of the cases left (the retry channel of kb/Work PB5099: one `Carry`, one plan, one population
-  check; `NO_HOST` when every case is carried). When no set stands, the capture runs BESIDE the hosts, the whole population
-  runs, and the pass the gate records writes the set and the capture.
+- *A deferred plan* (`Legs.run_hosts`), in every gate. Unit, RepoDrift and Characterization start at once, and the
+  Conformance host's plan is a callable its own thread runs: the capture, the selection, and the ONLY file of the cases left
+  (the retry channel of kb/Work PB5099: one `Carry`, one plan, one population check; `NO_HOST` when every case is carried).
+  When no pass set stands at the harness key the selection carries nothing, the whole population runs on the store the
+  capture filled, and the pass the gate records writes the set and the capture. The capture runs ahead of the Conformance
+  host, never beside it: beside it, the two would compete for the cores while the host compiled the same programs again.
+- *The gate measures its own CPU*: the verdict's `runs` carry each host's `cpu_s`, the CPU seconds of its whole process tree
+  (the job's accounting), and `differential.capture_cpu_s` the capture's, because wall time on a box three gates share says
+  nothing of what a change costs.
+
+*Measured* (CPU seconds of the process trees from the job's accounting, the carried families alone, the 20,789 cases of the
+two theories, on a quiet box). The capture with the store off 361 s and the host over an empty store 1,423 s, 1,784
+together; the capture over an empty store 472 s (it writes the entries: 19,814 of them) and the host after it 1,067 s
+(20,361 of its compiles are hits), 1,539 together: 245 s less CPU, and the wall of the two legs 229 s (82 + 147) against the
+host's 325 s alone with the capture beside it. The 1,067 s the host still spends is not compiling: each accepted program is
+run as a process of its own (`dotnet <dll>`, 85 ms of CPU for a suite program, measured over 40 runs, unchanged by
+`DOTNET_gcConcurrent=0` and `DOTNET_TieredPGO=0`), 7,886 of them, about 670 s: the cost a CARRIED case saves, which the
+capture store and the pass set do not touch. A whole gate (nothing carried, the store holding the accept programs of an
+earlier capture): Conformance 2,929 s of CPU, Unit 2,109 s, RepoDrift 426 s, the capture 130 s.
 
 *Measured* (the 32-core box with other fleets' gates beside every run, so a figure is a reading, not a bench):
 the whole population had a test phase of 575 s, Conformance 574.5 s and Unit 288.1 s; a
