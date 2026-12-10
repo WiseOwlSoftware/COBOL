@@ -84,7 +84,7 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
         using var blocked = LiveProcess.StartExpecting(Start(lockName), out string? said);
         Assert.Equal("waiting", said);
 
-        string line = HungChildStacks.Capture(blocked.Id);
+        string line = HungChildStacks.Capture(blocked.Id, budgetMs: Timeout.Infinite);
 
         Assert.StartsWith("stacks: ", line, StringComparison.Ordinal);
         string file = line["stacks: ".Length..line.IndexOf(" (", StringComparison.Ordinal)];

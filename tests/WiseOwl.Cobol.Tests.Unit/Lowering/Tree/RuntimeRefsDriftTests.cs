@@ -280,8 +280,13 @@ public sealed class RuntimeRefsDriftTests
         if (actual.Length != parameters.Length || (method is MethodInfo && method.GetGenericArguments().Length != arity)) return false;
         for (int i = 0; i < actual.Length; i++)
             if (Text(Shape(actual[i])) != Text(parameters[i])) return false;
-        return returns is null || (method is MethodInfo m && Text(Shape(m.ReturnType, m.ReturnParameter.IsIn ? EmitRefKind.In : EmitRefKind.Ref)) == Text(returns));
+        return returns is null || (method is MethodInfo m && Text(Shape(m.ReturnType, ReturnsReadOnly(m) ? EmitRefKind.In : EmitRefKind.Ref)) == Text(returns));
     }
+
+    /// <summary>A <c>ref readonly</c> return: the signature carries <c>modreq(InAttribute)</c> on the return type (the encoding the generator reads), which reflection reports as a
+    /// required custom modifier of the return parameter and not as its <see cref="ParameterInfo.IsIn"/>.</summary>
+    private static bool ReturnsReadOnly(MethodInfo method) =>
+        method.ReturnParameter.IsIn || method.ReturnParameter.GetRequiredCustomModifiers().Any(t => t.FullName == "System.Runtime.InteropServices.InAttribute");
 
     private static EmitType Shape(ParameterInfo parameter) =>
         parameter.ParameterType.IsByRef ? Shape(parameter.ParameterType, parameter.IsOut ? EmitRefKind.Out : parameter.IsIn ? EmitRefKind.In : EmitRefKind.Ref) : Shape(parameter.ParameterType);

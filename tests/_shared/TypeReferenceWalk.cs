@@ -58,7 +58,7 @@ internal readonly record struct MemberKey(string Type, string Member)
 /// </para>
 /// <para>
 /// <b>Two images.</b> What the walk reads is the C# compiler's output, and the optimizer changes it: a Release build
-/// stack-schedules a local it reads only in sequence and drops its slot (<c>OoEmitter.EmitPointerBackings</c>'
+/// stack-schedules a local it reads only in sequence and drops its slot (<c>OoEmitter.PointerBackings</c>'
 /// <c>var lifetime</c>, a <c>CellLifetime</c> compared twice, has a slot in Debug and none in Release), and never
 /// builds the <c>ValueTuple</c> a tuple <c>switch</c> names, where Debug does (<c>FunctionDeviceText.CallField</c>).
 /// No choice of what to read makes the two images agree: without the local slots Debug still names

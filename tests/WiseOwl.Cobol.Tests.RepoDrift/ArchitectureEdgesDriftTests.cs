@@ -294,7 +294,7 @@ public sealed class ArchitectureEdgesDriftTests
 
     /// <summary>TWO IMAGES, ONE FILE (TypeReferenceWalk's remarks, "Two images"; DESIGN-architecture-review §8.1): the
     /// local gate builds Debug and CI's Windows unit job Release, and pull request #930's merge group failed on a pair
-    /// only Debug's local slot carried. One source in the <c>OoEmitter.EmitPointerBackings</c> shape (an enum local
+    /// only Debug's local slot carried. One source in the <c>OoEmitter.PointerBackings</c> shape (an enum local
     /// compared twice, never stored) is compiled at both optimization levels; the control proves the plant (Debug's
     /// local signature names the enum, Release's does not). The walk names each image, the optimized image's pairs are
     /// the unoptimized one's less the erased one, and over a file measured on the unoptimized image the strict check
