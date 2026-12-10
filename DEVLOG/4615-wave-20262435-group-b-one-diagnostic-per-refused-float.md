@@ -1,4 +1,6 @@
-## Wave 20262435 group B: one diagnostic per refused float literal, edition-true intrinsic citations, the 2014 algebraic range rule, FLAG-14 through TYPE, 1985 REVERSED of a line file, two re-verdicts
+## Entry 4615 — 2026-12-10 04:24 PST — Wave 20262435 group B: one diagnostic per refused float literal, edition-true intrinsic citations, the 2014 algebraic range rule, FLAG-14 through TYPE, 1985 REVERSED of a line file, two re-verdicts; An undefined-name diagnostic prints the word as written at 2002 (PB6176, part)
+
+### Wave 20262435 group B: one diagnostic per refused float literal, edition-true intrinsic citations, the 2014 algebraic range rule, FLAG-14 through TYPE, 1985 REVERSED of a line file, two re-verdicts
 
 Nine notes of group B, each re-probed on this branch's build before any edit.
 
@@ -30,3 +32,12 @@ Preflight found three red classes. Each is fixed in this change.
 - `RecordDelimiterClauseTests` pinned the old refusal. It is now `LineSequentialByDelimiter_At85_AdmitsReversed`. `docs/FILES_DESIGN.md` and `DOC-A.1-150` are corrected to match.
 - `binder-member-readers.json` now lists `FlagConformancePass` as a reader of `DataBinder.Demand`. This is a decision: FLAG-14 needs the entry-to-item map, and that map is published nowhere else. The file also lists the new `SpecialNamesBinder.FloatingFormIssue` with its two readers.
 - The two-arm Cite baseline was lowered from 680 to 679, because PB6632 removed one two-arm call.
+
+### An undefined-name diagnostic prints the word as written at 2002 (PB6176, part)
+
+Re-probe: `--std 2002`, `01 A<U+10A0>B` and `DISPLAY Z<U+10A0>B` gave COBOL1639 with the written word in the first quote and the private-use stand-in (`CobolNames.EditionSpelling`'s `Reserved` character) in "gives the name '...'".
+
+Fix: `NameResolution.ReportUnidentified` prints the head and qualifiers from their tokens (`WrittenSource.Of`), and `DataBinder.Spelled` reads each child through `CobolWordRule.WrittenText`. The comparison keys are untouched. Test: `UndefinedNameWrittenTextTests` (2002, 2014, 2023), 3 passed. The design text in `DESIGN-frontend-grammar.md` names what still shows the stand-in: a data-division clause operand (`WrittenDataName`), the listing's data map and cross-reference. PB6176 stays open for those.
+
+This wave also replays the nine commits of w20262435b (PB6599, PB6632, PB6584, PB6585, PB6399, PB6715, PB6965, PB5642, PB5760) onto main; two conflicts (`IntrinsicBinder`, `IntrinsicCitations`) were resolved by keeping main's `BoundFailure.Refused` and the branch's per-edition citations. Not started: PB5578, PB6038, PB6070 and the PB5922/PB6118/PB6488 citation sweep.
+
