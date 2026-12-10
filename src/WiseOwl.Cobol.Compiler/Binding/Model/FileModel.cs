@@ -985,6 +985,21 @@ public sealed class FileModel
         Records.Count > 0 && !Records.Any(RecordLayout.IsVariableLengthRecord)
         && (Varying is { } v ? v.VaryingClause && VaryMax > Records.Max(RecordLayout.MaxRecordSize) : RecordContains > Records.Max(RecordLayout.MaxRecordSize));
 
+    /// <summary>⛔ THE LARGEST RECORD A LINE SEQUENTIAL READ DELIVERS WHOLE (kb/Work PB6070): the bound <see cref="RecordMax"/> gives
+    /// the connector's truncation rule (§2023:14.9.30.4 GR15 — a record longer than "the maximum size specified by the record
+    /// description entries" is "truncated on the right to the maximum size", the READ '06'), widened to integer-3 of a Format 2
+    /// clause that exceeds every description. GR15's descriptions' maximum is read as the record sizes the RECORD clause gives
+    /// them when one is written (the PB5785 ruling, kb/Work/PB5785/2026-11-15-the-expected-result.md, made on the 1985 text of the
+    /// same sentence, §1985:VII.4.4.4 GR13; kb/Work PB6070 applies it to 2023): §2023:13.18.43.4 GR7 makes integer-3
+    /// "the maximum number of bytes in any record of the file" and GR2 makes the clause the size of the records in the record
+    /// area, so a line of up to integer-3 bytes is one record of the file and not an over-length one; SR4 lets the descriptions
+    /// be narrower than the clause (<see cref="RecordClauseExceedsDescriptions"/>), and the record the READ delivers is then
+    /// wider than the area (<c>RecordArea.CurrentRecord</c>, which INTO sends — GR16, and whose positions past the area a REWRITE
+    /// writes back — <c>RecordArea.WithAreaTail</c>). Equals <see cref="RecordMax"/> for every
+    /// other file, Format 3 included (GR18: the descriptions size its records completely).</summary>
+    public int RecordReadBound =>
+        RecordClauseExceedsDescriptions && Varying is { VaryingClause: true } ? Math.Max(RecordMax, VaryMax) : RecordMax;
+
     /// <summary>⛔ THE ONE READER of WHICH §2023:13.18.43.2 GENERAL FORMAT this file description entry's RECORD clause
     /// was written in, and of the integers it states — the projection every §2023:13.18.43.3 syntax rule is stated
     /// over (<see cref="RecordClauseFacts"/>). Null when the entry writes no RECORD clause, which is the one case

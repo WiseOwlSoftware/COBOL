@@ -221,6 +221,18 @@
    "inputs": "d23041dbfb0a",
    "verdict": "none"
   },
+  "pb6070_line_sequential_varying_max_above_descriptions": {
+   "inputs": "e86b72bad4cb",
+   "verdict": "none"
+  },
+  "pb6070_rewrite_line_sequential_past_description": {
+   "inputs": "37321b58573f",
+   "verdict": "resume"
+  },
+  "pb6070_rewrite_record_relative_past_description": {
+   "inputs": "f9ba30394b73",
+   "verdict": "resume"
+  },
   "pb6074_same_record_area_redefines_in_second_record": {
    "inputs": "086469e586aa",
    "verdict": "none"

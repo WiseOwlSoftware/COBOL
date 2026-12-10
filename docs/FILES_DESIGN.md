@@ -178,9 +178,15 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   variable-length (`FileModel.ImpliesVariableFormat`; `RecordSizeVaries` is the one question every registration
   and `SortMergePhraseBinder.SortVaryingOf` ask). `MaxRecordSize` counts a dynamic-length item at its maximum size (GR8 b) —
   the only variable-length member a record can hold, since COBOL1526 refuses a dynamic-capacity table under any
-  FD / SD record (§2023:8.5.1.9.1 SR3; kb/Work PB1604); `FileModel.RecordMax` reaches the connector as `RecordMax`, the
+  FD / SD record (§2023:8.5.1.9.1 SR3; kb/Work PB1604); `FileModel.RecordReadBound` reaches the connector as `RecordMax`, the
   §2023:14.9.30.4 GR14/GR15 truncation bound, separately from the area width the image is padded to — an unlimited
-  dynamic-length record must not size every READ's area buffer.
+  dynamic-length record must not size every READ's area buffer. It is `FileModel.RecordMax` (the descriptions' maximum)
+  except for a Format 2 RECORD clause whose integer-3 exceeds every description (kb/Work PB6070): GR2 and GR7 of
+  §2023:13.18.43.4 make integer-3 the size of a record of the file, so a line sequential READ delivers a line of up to
+  integer-3 bytes whole. Its positions past the record area's width are covered by no description and so by no
+  storage of the program: the connector keeps them as the current record's tail (`RecordArea.CurrentRecord`), and a
+  REWRITE whose DEPENDING length reaches past the image it sends writes them back as they were read
+  (`RecordArea.WithAreaTail`), never as spaces.
 - **SD records.** `SortMergePhraseBinder.SortRecordOf` admits a variable-length record whose extent composes.
 - **A key that FOLLOWS a variable-length member** (kb/Work PB1025; CONFORMANCE.md §3 D-KWV) — a SORT/MERGE key or an
   indexed RECORD KEY / ALTERNATE RECORD KEY — has no fixed position in the contiguous image, so it is located PER

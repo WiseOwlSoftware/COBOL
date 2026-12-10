@@ -126,11 +126,15 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     ? DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry that either contains an "
                             + "OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (§1985:XI.4.1.3 SR4e)",
-                        DataBinder.NotSubjectToOccurs + " (ISO §2023:14.9.24.3 SR4b)")
+                        "none of the data items identified by key data-names \"may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (ISO §2002:14.8.23.2 SR4f)",
+                        "\"Key data-names shall not be subscripted\" (ISO §2014:14.9.23.2 SR4b)",
+                        "\"Key data names shall not be subject to any OCCURS clauses\" (ISO §2023:14.9.24.3 SR4b)")
                     : DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry which either contains an "
                             + "OCCURS clause or is subordinate to an entry which contains an OCCURS clause\" (§1985:XI.4.4.3 SR4e)",
-                        DataBinder.NotSubjectToOccurs + " (ISO §2023:14.9.40.3 SR6b)")))
+                        "none of the data items identified by key data-names \"may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (ISO §2002:14.8.36.2 SR6f)",
+                        "\"Key data items shall not be subscripted\" (ISO §2014:14.9.36.2 SR6b)",
+                        "\"Key data names shall not be subject to any OCCURS clauses\" (ISO §2023:14.9.40.3 SR6b)")))
                 return false;
             // ⛔ WHICH ITEMS MAY BE A KEY is the ONE admissibility predicate's: §2023:14.9.40.3 SR6b
             // c) d) f) / §2023:14.9.24.3 SR4, asked of the NAMED item before any occurrence is resolved — the resolver's own

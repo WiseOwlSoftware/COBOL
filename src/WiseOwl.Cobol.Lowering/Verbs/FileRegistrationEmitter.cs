@@ -73,10 +73,11 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
             // A variable-length file registers its record-size bounds (ISO §2023:13.18.43.4 GR9/GR10) — the connector
             // length-frames its records and enforces the GR14 '44' boundary checks.
             // A variable-length record (D-FRA) implies Format 2 (§2023:13.18.43.4 GR5) and reaches past
-            // the character area, so the connector learns the record descriptions' own maximum (GR14/GR15's
-            // truncation bound) separately from the area width it pads to.
+            // the character area, and so does a Format 2 clause whose integer-3 exceeds every description,
+            // so the connector learns the file's largest record (FileModel.RecordReadBound, GR14/GR15's truncation bound)
+            // separately from the area width it pads to.
             string vary = file.RecordSizeVaries ? $", {file.VaryMin}, {file.VaryMax}" : "";
-            int recordMax = file.RecordMax > file.RecordWidth ? file.RecordMax : 0;
+            int recordMax = file.RecordReadBound > file.RecordWidth ? file.RecordReadBound : 0;
             w.Line($"{RuntimeApi.FileRegister(FileKeyExpr(file), CsLiteral(file.AssignTarget), $"{file.RecordWidth}", lineSeq ? "true" : "false", file.Optional ? "true" : "false", ctx.Data.DialectLevel, vary, CsLiteral(file.SelectName), recordMax, file.WrittenWithAdvancing)};");
             EmitAreaRegistrations(w, file);
             EmitRecordFormatRegistration(w, file);
