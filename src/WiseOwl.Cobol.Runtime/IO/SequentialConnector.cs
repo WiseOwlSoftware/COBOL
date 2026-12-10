@@ -1564,8 +1564,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
             else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
-            // The bound is the maximum size the RECORD DESCRIPTIONS specify (GR15's own words), which is the
-            // record area's width except for a variable-length record (MaxRecordSize — kb/Work PB981).
+            // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
+            // area's width, except for a variable-length record (kb/Work PB981) and for a Format 2 RECORD clause whose
+            // integer-3 exceeds every description, which sizes the file's records (kb/Work PB6070, RecordArea.RecordMax).
             bool truncated = line.Length > Area.MaxRecordSize;
             if (truncated)
             {
@@ -1717,6 +1718,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // A file with a FORMAT clause is never opened I-O (§2023:14.9.27.3 SR9: "The I-O phrase shall not be specified if the FORMAT clause is specified"), but a file whose
         // SELECT WHEN clauses and CODE-SET clause make it translate by record plan is: its record crosses the medium translated here too, as at WRITE
         // (§2023:13.18.13.4 GR4, GR6 b; §2023:13.18.51.4 GR1 names REWRITE).
+        // The record area past the program's storage keeps the record the READ delivered (kb/Work PB6070, RecordArea.WithAreaTail).
+        image = Area.WithAreaTail(image, length, extents);
         if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
         // §2023:13.18.43.4 GR13 — the number of bytes in the record: data-name-1's content (a), else the bytes in the
         // record (b/c), which the compiler passes for a fixed-length file. −1 is the image's own length.

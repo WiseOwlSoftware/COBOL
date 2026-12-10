@@ -34,11 +34,16 @@ internal sealed class RecordArea
     /// <summary>True when the FD declares RECORD IS VARYING (the store then length-frames records).</summary>
     public bool IsVarying => VaryMin >= 0;
 
-    /// <summary>The maximum size specified by the record description entries, when it EXCEEDS the record area's
-    /// character width — ISO §2023:14.9.30.4 GR14/GR15's truncation bound ("the record is truncated on the right to
-    /// the maximum size"). Zero (the default) means <see cref="Width"/>, which is the bound for every file
-    /// whose records all have a character window; only a variable-length record (D-FRA, kb/Work PB981) reaches
-    /// past it. Set once, at registration.</summary>
+    /// <summary>The maximum size of a record of the file, when it EXCEEDS the record area's character width —
+    /// ISO §2023:14.9.30.4 GR14/GR15's truncation bound ("the record is truncated on the right to the maximum size").
+    /// Zero (the default) means <see cref="Width"/>, which is the bound for every file whose records all have a
+    /// character window. Two files reach past it, both registered from <c>FileModel.RecordReadBound</c>: a file with a
+    /// variable-length record (D-FRA, kb/Work PB981), whose descriptions' maximum exceeds the character width, and a
+    /// file whose Format 2 RECORD clause's integer-3 exceeds every record description (kb/Work PB6070: GR15's
+    /// "maximum size specified by the record description entries" is read as the record sizes the RECORD clause
+    /// gives them, §2023:13.18.43.4 GR2 and GR7, the PB5785 ruling, kb/Work/PB5785/2026-11-15-the-expected-result.md);
+    /// such a record's positions past <see cref="Width"/> are kept by <see cref="WithAreaTail"/>. Set once, at
+    /// registration.</summary>
     public int RecordMax { get; internal set; }
 
     /// <summary>GR14/GR15's "maximum size specified by the record description entries".</summary>
@@ -201,6 +206,21 @@ internal sealed class RecordArea
     public (string Image, RecordExtents? Extents) FixedForm(string image, RecordExtents? extents) =>
         !IsVarying && extents?.Layout is { } layout && layout.ToFixedForm(image, extents) is var form
         && !ReferenceEquals(form, image) ? (form, null) : (image, extents);
+
+    /// <summary>⛔ THE RECORD AREA PAST THE PROGRAM'S STORAGE (kb/Work PB6070, review R1-1): the record a REWRITE replaces,
+    /// at the length the statement names, with its positions past the sent <paramref name="image"/> taken from
+    /// <see cref="CurrentRecord"/>. §2023:13.18.43.4 GR2 makes the RECORD clause the size of the records in the record area,
+    /// and §2023:13.18.43.3 SR4 lets every record description be narrower than integer-3, so a record the READ delivered whole up to
+    /// integer-3 (<see cref="RecordMax"/>) occupies positions of the record area that no record description, and so no
+    /// storage of the program, covers: the connector holds them as the current record's tail, and a REWRITE of a
+    /// DEPENDING length past the description writes them back as they were read, never as the space fill
+    /// <see cref="FitRecord"/> gives positions the record area does not hold. Only past the area's own
+    /// <see cref="Width"/> (positions inside it are the program's, and the image carries them) and only for a record
+    /// sent with no extent table (an out-of-line record's table describes the image it was sent as).</summary>
+    public string WithAreaTail(string image, int length, RecordExtents? extents) =>
+        extents is null && length > image.Length && image.Length >= Width && CurrentRecord.Length > image.Length
+            ? image + CurrentRecord[image.Length..Math.Min(length, CurrentRecord.Length)]
+            : image;
 
     /// <summary>The stored image of a record being written: a varying record keeps exactly its declared length
     /// (ISO §2023:13.18.43.4 GR13 — truncate/pad the area image to it); a fixed record fills the record width. Returns

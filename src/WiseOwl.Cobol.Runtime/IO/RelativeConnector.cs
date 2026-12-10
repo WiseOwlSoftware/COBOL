@@ -406,6 +406,7 @@ public sealed class RelativeConnector : KeyedConnector
         // and the content's '91', and only then the record the statement replaces — GR21's '23' for random/dynamic access.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR5 vs. GR21 — the ACCESS MODE alone
+        image = Area.WithAreaTail(image, length, extents);   // the record area past the program's storage (kb/Work PB6070)
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
         long slot = sequential ? _lastSlot : _pendingKey;

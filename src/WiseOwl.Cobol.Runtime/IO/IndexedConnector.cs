@@ -747,6 +747,7 @@ public sealed class IndexedConnector : KeyedConnector
         // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104; kb/Work PB2751): GR3's '49' and GR5's '43' are stated before GR20's '44'.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR22 vs. GR23 — the ACCESS MODE alone
+        image = Area.WithAreaTail(image, length, extents);   // the record area past the program's storage (kb/Work PB6070)
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
         var framed = RecordArea.Framed(stored, image, extents);
