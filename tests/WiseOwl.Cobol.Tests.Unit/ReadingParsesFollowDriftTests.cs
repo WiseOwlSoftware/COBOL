@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR THE PARSER'S SPECULATIVE READINGS (kb/Work PB3248, branch review R2-1; PB845).
+/// ⛔ THE DRIFT GUARD FOR THE PARSER'S SPECULATIVE READINGS.
 ///
 /// <para><c>CobolParserCoreBase.ReadingParses</c> calls a reading COMPLETE when it parses and stops at the period or at
 /// a token in the rule's context-free FOLLOW set, read off the generated ATN. Two facts of the grammar carry its two
@@ -22,13 +22,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// neighbours a statement really ends at (the next verb, a scope terminator, ELSE) must. A prefix that stops at one of those
 /// tokens is not an operand's evidence in itself: <c>MOVE W-X TO</c> then <c>ADD 1 FROM W-Y.</c> stops at FROM, which no
 /// reading of the sentence needs, so the ADD is a statement with a stray word of its own
-/// (<c>SentenceReadsWithOneOperandFor</c>, kb/Work PB4285 item 3), where <c>MOVE FREE W-X TO W-Y.</c> stops at the MOVE's own TO.</para>
+/// (<c>SentenceReadsWithOneOperandFor</c>), where <c>MOVE FREE W-X TO W-Y.</c> stops at the MOVE's own TO.</para>
 /// </summary>
 public sealed class ReadingParsesFollowDriftTests
 {
     /// <summary>Every rule an <c>entryNameHere</c> predicate in the grammar is asked to read (the data description entry's
-    /// <c>dataDescriptionBody</c>, the report group description entry's <c>reportGroupBody</c>, kb/Work PB4889, the screen
-    /// description entry's <c>screenDescriptionBody</c>, kb/Work PB4890) is followed
+    /// <c>dataDescriptionBody</c>, the report group description entry's <c>reportGroupBody</c>, the screen
+    /// description entry's <c>screenDescriptionBody</c>) is followed
     /// by the period alone. The rules are read off the grammar files, so the next entry that asks the predicate is held
     /// here without an edit.</summary>
     [Fact]

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB5835: at --std 85 a relation between numeric operands compares ALGEBRAIC VALUES, never binary64 images.
+/// At --std 85 a relation between numeric operands compares ALGEBRAIC VALUES, never binary64 images.
 /// §1985:VI.6.3.1.1.1 says "a comparison is made with respect to the algebraic value of the operands"
 /// (cite.py --check → OK); the native-arithmetic comparison rule is a 2002 text (§2002:8.8.4.1.1.3), so a float
 /// operand at 85 lifts to its exact value. FUNCTION SQRT (4) is exactly 2, so it is LESS than 2.00000000000000001 and

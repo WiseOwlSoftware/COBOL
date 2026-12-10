@@ -5,9 +5,9 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE RECORDS OF ONE EXECUTING SORT/MERGE STATEMENT, IN BOUNDED MEMORY — an external merge sort (kb/Work PB3339;
+/// ⛔ THE RECORDS OF ONE EXECUTING SORT/MERGE STATEMENT, IN BOUNDED MEMORY — an external merge sort (
 /// DESIGN §8.2 "The sort-merge store is an EXTERNAL MERGE SORT", DESIGN-runtime-library §2.2; docs/CONFORMANCE.md
-/// §3 D-SWK). The owner's ruling on the keyed stores (2026-10-17, "Reading the entire file into memory as a design
+/// §3 D-SWK). The owner's ruling on the keyed stores ("Reading the entire file into memory as a design
 /// requirement is a fatal flaw") is the rule here too: this class never holds more than <see cref="SortMemory.LimitBytes"/>
 /// of records (by <see cref="ResidentBytes"/>' estimate), or one record when a single record is larger.
 /// <list type="bullet">
@@ -51,8 +51,8 @@ internal sealed class SortWork : IDisposable
     /// record's characters and stays resident, one small array per such record, for the statement's life.</summary>
     private readonly List<object?[]> _carried = [];
 
-    /// <summary>⛔ THE ONE OWNER of every temporary file this statement has created and not yet closed (kb/Work PB3339
-    /// review R1-1). <see cref="NewRun"/> registers a file BEFORE anything is written to it and <see cref="Close"/> is
+    /// <summary>⛔ THE ONE OWNER of every temporary file this statement has created and not yet closed.
+    /// <see cref="NewRun"/> registers a file BEFORE anything is written to it and <see cref="Close"/> is
     /// the only way one is closed early, so a work-file failure at ANY point — a run being written, a cascade's output,
     /// a merge whose inputs have already left <see cref="_runs"/> or <see cref="_streams"/> — leaves every open file
     /// here for <see cref="Dispose"/> (the statement's <c>finally</c>). The run lists and the cursors only REFER to

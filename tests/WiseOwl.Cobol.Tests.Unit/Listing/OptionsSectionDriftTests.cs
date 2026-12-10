@@ -34,7 +34,7 @@ public sealed class OptionsSectionDriftTests
 
     /// <summary>The row names of <see cref="CompilerDriver.Options"/>: each settable property, except that the edition is two command-line
     /// options, <c>--std</c> and <c>--permissive</c>, each a row named by its path (<see cref="EditionInfo.Year"/>,
-    /// <see cref="EditionInfo.Permissive"/>; kb/Work PB2619).</summary>
+    /// <see cref="EditionInfo.Permissive"/>).</summary>
     private static IEnumerable<string> OptionRowNames() =>
         Settable(typeof(CompilerDriver.Options)).SelectMany(p => p.PropertyType == typeof(EditionInfo)
             ? [OptionsSectionBuilder.EditionYear, OptionsSectionBuilder.EditionPermissive]

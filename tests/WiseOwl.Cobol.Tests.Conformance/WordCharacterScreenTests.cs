@@ -18,8 +18,8 @@ public sealed class WordCharacterScreenTests
     private const string Katakana = "・";
 
     /// <summary>The tail that makes a statement fail to parse with a syntax error: a MOVE with no sending operand, whose TO
-    /// stands where the operand is due (<see cref="ParseError"/>, kb/Work PB4301). Not <c>MOVE MOVE</c>: a reserved verb
-    /// written as an operand is the named §2023:8.3.2.1 SR1 refusal (COBOL0901, kb/Work PB4208), after which the word is read as a
+    /// stands where the operand is due (<see cref="ParseError"/>). Not <c>MOVE MOVE</c>: a reserved verb
+    /// written as an operand is the named §2023:8.3.2.1 SR1 refusal (COBOL0901), after which the word is read as a
     /// user-defined word and the parse goes on. Every fixture here spells its unparseable statement with this one
     /// constant, so the tail cannot drift between them.</summary>
     private const string NoSender = "MOVE TO";
@@ -70,7 +70,7 @@ public sealed class WordCharacterScreenTests
 
     /// <summary>The COBOL-85 gate for a surviving <c>*&gt;</c> reports after the lex and parse, yet its error is
     /// one the binder will not run beside, so the screen above runs for the compilation like for any prior error: the
-    /// underscore of <c>W_A</c> (§2023:8.3.2.1) is named beside the floating comment's COBOL0900 (review R1-1).</summary>
+    /// underscore of <c>W_A</c> (§2023:8.3.2.1) is named beside the floating comment's COBOL0900.</summary>
     [Fact]
     public void ASurvivingFloatingComment_DoesNotHideTheScreen()
     {
@@ -165,7 +165,7 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>A fixed-form debugging line without WITH DEBUGGING MODE is a COMMENT (the rewriter moves its tokens to the
-    /// ABSENT_DEBUG_LINE channel; kb/Work PB1705), so its words are not the program's: with an unrelated parse error below
+    /// ABSENT_DEBUG_LINE channel), so its words are not the program's: with an unrelated parse error below
     /// it, the failed-parse screen names no character of the comment line, at the edition that gates the underscore and at the
     /// one that gates the euro sign.</summary>
     [Theory]
@@ -288,8 +288,8 @@ public sealed class WordCharacterScreenTests
 
     /// <summary>Two diagnoses of ONE word at ONE position read in the order the screen makes them, whichever arm reports them:
     /// <c>CAFÉ€</c> at COBOL-85 draws the introduction gate for É (COBOL0900) and then the word-character
-    /// error for € (COBOL2773), both at the word's position. The frontend arm (a failed parse's token stream) used to print
-    /// them reversed, the second cause meeting the first it had just inserted; the binder arm (a parsed source's tree) never did.</summary>
+    /// error for € (COBOL2773), both at the word's position. The frontend arm (a failed parse's token stream) must not print
+    /// them reversed by inserting the second cause ahead of the first; the binder arm (a parsed source's tree) reports them in order.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -384,8 +384,8 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>⛔ A WORD THAT STARTS OR ENDS ON AN UNDERSCORE IS A WORD, ILL-FORMED. ISO §2023:8.3.2.1: "The hyphen
-    /// or underscore shall not appear as the first or last character in such words." The lexer used to split <c>_NAME</c> and
-    /// <c>NAME_</c> at the underscore, so the user read "unexpected '_'" and the rule was never named. The word is now one
+    /// or underscore shall not appear as the first or last character in such words." The lexer does not split <c>_NAME</c> and
+    /// <c>NAME_</c> at the underscore (the user would read "unexpected '_'" and the rule would never be named): the word is one
     /// IDENTIFIER and the screen names it, in either position, at every edition, from both word sources (the lexer's stream when
     /// the parse fails; the tree when it parses), beside the COBOL-85 underscore gate that applies to it too.</summary>
     [Theory]

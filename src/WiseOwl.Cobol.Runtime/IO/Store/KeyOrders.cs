@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>The KEY ORDERS of docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4: <see cref="Ordinal"/> (the bytes;
 /// also the NUMERIC order of a relative record number and of the page-number keys of the FREE and LEDGER trees, stored
 /// big-endian so that byte order IS numeric order), <c>WeightedKeyOrder</c> (decode, then the key's collating
-/// sequence; the connectors' layer, because it decodes channel bytes through <c>FileCharacterSet</c>, kb/Work PB6543) and <see cref="CompositeKeyOrder"/> (a key order, then the trailing big-endian ordinal of an alternate
+/// sequence; the connectors' layer, because it decodes channel bytes through <c>FileCharacterSet</c>) and <see cref="CompositeKeyOrder"/> (a key order, then the trailing big-endian ordinal of an alternate
 /// tree's entry), and the key codecs of the numeric keys.</summary>
 internal static class KeyOrders
 {

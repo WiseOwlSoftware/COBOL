@@ -23,7 +23,7 @@ public sealed class CobolLiteralTests
     [InlineData("42", "42")]               // not a string literal → returned unchanged
     public void Decode_BothDelimiters(string raw, string expected) => Assert.Equal(expected, CobolLiteral.Decode(raw));
 
-    /// <summary>The delimiter question the COBOL-2002 introduction gate asks (kb/Work PB5160; §2023:8.3.5 SR5): the OPENING
+    /// <summary>The delimiter question the COBOL-2002 introduction gate asks (§2023:8.3.5 SR5): the OPENING
     /// delimiter after any prefix decides, so an apostrophe inside a quotation-mark literal does not count, every prefixed
     /// format is asked, and an unterminated literal is still asked.</summary>
     [Theory]
@@ -54,7 +54,7 @@ public sealed class CobolLiteralTests
     public void IsStringLiteral_BothDelimiters(string raw, bool expected) =>
         Assert.Equal(expected, CobolLiteral.IsStringLiteral(raw));
 
-    /// <summary>kb/Work PB3245 — a literal token its line ended inside: an opening delimiter (after any of the five prefixes,
+    /// <summary>a literal token its line ended inside: an opening delimiter (after any of the five prefixes,
     /// §2023:8.3.3.2.2 / §2023:8.3.3.4.2 / §2023:8.3.3.5.2) that the text never closes, read left to right with a doubled delimiter as one
     /// embedded delimiter (§2023:8.3.3.2.3 SR3). The closed literal, the zero-length one, text that is no single literal and text
     /// with no opening delimiter are not unterminated.</summary>
@@ -81,7 +81,7 @@ public sealed class CobolLiteralTests
         Assert.Equal(expected, CobolLiteral.IsUnterminated(raw));
 
     /// <summary>An unterminated literal is no well-formed literal: the codec's other questions decline it, so the §2023:8.3.3
-    /// rules (<see cref="CobolLiteral.SyntaxViolation"/>) and the format gates never judge its content (kb/Work PB3245 —
+    /// rules (<see cref="CobolLiteral.SyntaxViolation"/>) and the format gates never judge its content (
     /// COBOL5563 is its one report).</summary>
     [Theory]
     [InlineData("\"HELLO")]
@@ -95,7 +95,7 @@ public sealed class CobolLiteralTests
         Assert.Equal(raw, CobolLiteral.Decode(raw));
     }
 
-    /// <summary>kb/Work PB1615 — the literal LENGTH bound is the edition's: 8,191 positions from COBOL-2014 (§2023:8.3.3.2.3 SR1,
+    /// <summary>the literal LENGTH bound is the edition's: 8,191 positions from COBOL-2014 (§2023:8.3.3.2.3 SR1,
     /// §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1), 160 below it (derived, VCR row 7.43). The boundary from both sides, per class and
     /// delimiter, with the measure the rule uses: the literal's VALUE in positions of its class (a doubled embedded
     /// delimiter is one position; a prefix letter and the delimiters are none; a <c>BX</c> digit is four).</summary>

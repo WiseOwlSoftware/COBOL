@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CHARACTER POSITION IS ONE CHARACTER, NOT ONE UTF-16 CODE UNIT (kb/Work PB1966; docs/CONFORMANCE.md DOC-A.1-157;
+/// ⛔ A CHARACTER POSITION IS ONE CHARACTER, NOT ONE UTF-16 CODE UNIT (docs/CONFORMANCE.md DOC-A.1-157;
 /// ISO/IEC 1989:2023 §2023:6.1 GR1a "Reference format is described in terms of character positions on a line", c) "The
 /// implementor shall specify the meaning of lines and character positions"). Every expectation here is a position
 /// COMPUTED from the rule — the characters written, one position each — never read off a run. A supplementary-plane
@@ -131,7 +131,7 @@ public sealed class CharacterPositionsTests
         return (m.Text.Split('\n'), bag);
     }
 
-    [Fact] // kb/Work PB1966's repro: a word of 40 wide characters in positions 11-50 and text ending exactly at position 72
+    [Fact] // A word of 40 wide characters in positions 11-50 and text ending exactly at position 72
     public void FixedForm_TextEndingAtPosition72_IsReadWhole_AfterWideCharacters()
     {
         string head = "000100 01  " + Wides(40) + " ";
@@ -184,7 +184,7 @@ public sealed class CharacterPositionsTests
         Assert.Equal(Wides(8) + new string(' ', 8) + "X", PhysicalLines.Read(Wides(8) + "\tX").Lines[0].Text);
     }
 
-    [Fact] // kb/Work PB2983: the column map names CHARACTER POSITIONS of the physical line (the tab is one position,
+    [Fact] // The column map names CHARACTER POSITIONS of the physical line (the tab is one position,
     // its fill is several expanded characters; a wide character is one position, its two UTF-16 units are two indexes)
     public void TheColumnMap_IsInCharacterPositions()
     {

@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>§2023:12.4.5.9.4 GR7 — <i>"Any I-O statement that attempts to obtain a record lock that would exceed either limit is
 /// unsuccessful"</i> — judges the lock a statement REQUESTS, and that lock is the statement's effect on success
 /// (§2023:14.9.51.4 GR11; §2023:14.9.35.4 GR12), so docs/CONFORMANCE.md DOC-A.1-104 (2) puts it after the statement's own rules:
-/// a record that breaks GR14's / GR20's size rule is '44' however many locks the connector holds. The registry used to
-/// ask the ceiling BEFORE calling the organization, and four of the eight places that change the file therefore
-/// answered '54' for a record they would have refused. The mechanism is <see cref="FileConnector.CommitGate"/>,
+/// a record that breaks GR14's / GR20's size rule is '44' however many locks the connector holds. The registry asks
+/// the ceiling AFTER calling the organization: asked before it, four of the eight places that change the file would
+/// answer '54' for a record they must refuse. The mechanism is <see cref="FileConnector.CommitGate"/>,
 /// asked by each organization's WRITE and REWRITE through <c>RefusedAtCommit()</c> at the instant before it first
 /// changes anything; this matrix reaches every one of those places (the sequential record, line and print arms, the
 /// relative and indexed WRITE and REWRITE) with a gate that always refuses, so it needs no 15 or 255 locks to stand

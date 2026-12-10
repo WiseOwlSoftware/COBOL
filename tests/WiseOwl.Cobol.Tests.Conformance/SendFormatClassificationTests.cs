@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// message-server-name-1 (SR2). <c>MessagingBinder.ClassifySend</c> reads them in one place. The conformance
 /// cases (<c>conformance-suite/wiseowl/cases/14.9.38-SEND/pb4090-*</c>) pin the refusals through the harness; this
 /// class pins the part a golden cannot — the ABSENCE of a diagnostic — and the MESSAGE-TAG arm, whose item binds since
-/// kb/Work PB4740 (USAGE MESSAGE-TAG is a bound category, so a message-tag data item can sit in an accepted program).</para>
+/// USAGE MESSAGE-TAG is a bound category, so a message-tag data item can sit in an accepted program.</para>
 /// </summary>
 public sealed class SendFormatClassificationTests
 {

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 using Core = CobolParserCore;
 
 /// <summary>⛔ THE ONE "is this arithmetic expression a single unparenthesized primary?" DESCENT, for BOTH
-/// assemblies (kb/Work PB172, completed by PB224).
+/// assemblies.
 ///
 /// <para>The reduction is load-bearing in three different rules at once: §2023:8.8.4.7.3 SR2's "a single data item …
 /// and that name shall not be enclosed in parentheses", §2023:8.8.1.1's sole-vs-compound operand boundary, and the
@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// rules mean by "single".</para>
 ///
 /// <para>⚠ IT REPLACED SIX COPIES OF ITSELF, and the last two were in DIFFERENT ASSEMBLIES, which is why the
-/// first collapse (PB172, four copies inside <c>ConditionBinder</c>) could not finish the job: a compiler-side
+/// first collapse (four copies inside <c>ConditionBinder</c>) could not finish the job: a compiler-side
 /// helper is unreachable from <c>CompileTimeExpressionEvaluator</c>, which lives one layer down in
 /// <c>WiseOwl.Cobol.Frontend</c>. The descent operates on PARSE TREES and on nothing else, so the frontend is where
 /// it belongs and both layers can read it. The fifth copy was <c>IntrinsicBinder.SoleDataReference</c>, an
@@ -83,7 +83,7 @@ public static class SoleOperand
         Primary(expr)?.functionCall();
 
     /// <summary>The sole primary of <paramref name="expr"/> when it is an OO identifier — an INLINE METHOD INVOCATION
-    /// (§2023:8.4.3.1.2 Format 4; kb/Work PB428), an object-view (Format 5) or SELF / SUPER (Format 6; kb/Work PB1425) — else
+    /// (§2023:8.4.3.1.2 Format 4), an object-view (Format 5) or SELF / SUPER (Format 6) — else
     /// null. The construct is an IDENTIFIER that <c>arithmeticExpression</c> subsumes, and a caller that reads the parse node
     /// instead of the meaning applies an expression rule to an identifier. Every consumer binds the answer through the ONE
     /// door, <c>OoBinder.OoBindOoIdentifier</c>; a consumer whose rule treats SELF by name (SET Format 5, the INVOKE
@@ -114,7 +114,7 @@ public static class SoleOperand
     /// a declared data item — a function-identifier (§2023:8.4.3.1.2 Format 1's <c>FUNCTION</c> form), an inline method
     /// invocation (Format 4), an object-view (Format 5) or SELF / SUPER (Format 6) — else null. It is
     /// <see cref="DataRef"/>'s twin for the positions whose general format prints identifier beside arithmetic-expression
-    /// and whose operand is an identifier whenever it is written as one (the SOURCE clause, kb/Work PB5240): §2023:15.2
+    /// and whose operand is an identifier whenever it is written as one (the SOURCE clause): §2023:15.2
     /// lets a function "be used anywhere a sending data item of that class and category may be specified".</summary>
     public static Antlr4.Runtime.ParserRuleContext? TemporaryIdentifier(Core.ArithmeticExpressionContext? expr) =>
         Primary(expr) is { } p
@@ -153,8 +153,8 @@ public static class SoleOperand
     /// <summary>The same question asked of a unary-tier operand directly — the VALUE clause's
     /// <c>valueClauseOperand : unaryExpression</c> slot, whose every format writes <i>literal-n</i> (§2023:13.18.63.2), so
     /// its operand is a literal only when it IS one: unsigned, or ONE sign abutting a bare numeric literal
-    /// (<c>-5</c>). <c>--5</c>, <c>+-5</c> and <c>- 5</c> answer null (kb/Work PB1445: the VALUE reader used to strip
-    /// any number of signs, and <c>VALUE --5</c> reached the C# backend as a decrement operator).</summary>
+    /// (<c>-5</c>). <c>--5</c>, <c>+-5</c> and <c>- 5</c> answer null (stripping
+    /// any number of signs would let <c>VALUE --5</c> reach the C# backend as a decrement operator).</summary>
     public static string? NumericLiteral(Core.UnaryExpressionContext? u)
     {
         if (u is null) return null;

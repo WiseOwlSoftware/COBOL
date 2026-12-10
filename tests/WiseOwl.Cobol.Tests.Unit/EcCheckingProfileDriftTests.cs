@@ -11,12 +11,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ §2023:14.9.18.4 GR1b's ENABLEMENT QUESTION IS ASKED IN THE ACTIVATING RUNTIME ELEMENT, AND ONLY THERE
-/// (kb/Work PB408).
+/// ⛔ §2023:14.9.18.4 GR1b's ENABLEMENT QUESTION IS ASKED IN THE ACTIVATING RUNTIME ELEMENT, AND ONLY THERE.
+///
 ///
 /// <para><b>The rule.</b> "If the RAISING phrase is specified, an exception condition is raised in the activating
 /// runtime element if checking for that exception condition is enabled in the activating runtime element" — one
-/// element, named twice. The compiler used to fold the <b>callee's</b> own <c>&gt;&gt;TURN</c> state into
+/// element, named twice. The compiler must not fold the <b>callee's</b> own <c>&gt;&gt;TURN</c> state into
 /// <c>BoundRaising.Enabled</c> at bind time and branch on it, so a declarative in an activator that had enabled
 /// the condition never ran when the callee had it off, and one in an activator that had disabled it ran when the
 /// callee had it on. §2023:7.3.25.4 GR6/GR8 scope a directive to the statements "that follow in the compilation

@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// One source element's I-O-CONTROL APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338): what §2023:12.4.6.3.4 GR1 makes
+/// One source element's I-O-CONTROL APPLY COMMIT clause (ISO §2023:12.4.6.3): what §2023:12.4.6.3.4 GR1 makes
 /// "subject to the commit and rollback facility" when the runtime element is activated (GR5).
 /// <para><see cref="Files"/> are the file-name-1 operands (SR1, SR2); each is also flagged
 /// <see cref="FileModel.SubjectToApplyCommit"/>, the antecedent of the claimed clauses' syntax rules.
@@ -18,7 +18,7 @@ public sealed class ApplyCommitModel
 {
     /// <summary>⛔ The file-name-1 operands, in written order, each once — THE FILES THE CLAUSE PUTS UNDER COMMIT CONTROL, of
     /// every organization §2023:9.1.18.2 admits (the keyed ones' transaction is their store's, DESIGN-runtime-library.md 2.2.1.10;
-    /// the sequential ones' is the transaction journal, 2.2.2, kb/Work PB3340). The activation, the statements' own-file arms
+    /// the sequential ones' is the transaction journal, 2.2.2). The activation, the statements' own-file arms
     /// and the EC binding read this list.</summary>
     public List<FileModel> Files { get; } = [];
 

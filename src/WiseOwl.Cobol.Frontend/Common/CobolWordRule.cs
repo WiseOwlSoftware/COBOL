@@ -19,15 +19,15 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// system-name, or a user-defined word" — so the directive stages enforce the SAME rule through the SAME text,
 /// reporting on their own channels. (&gt;&gt;COBOL-WORDS asks it of the fresh word of each entry — SR4 requires "a
 /// COBOL word that meets the requirements for a user-defined data-name" — because a word no statement uses never
-/// reaches the tree funnel; kb/Work PB1373.)
+/// reaches the tree funnel.)
 ///
 /// <para>The ceiling: 63 at COBOL-2023 (Annex E.3.3 item 11 — a RELAXATION, so firing below 2023 for a 32..63
 /// word is a length error, not an introduction gate), 31 at 2002/2014, 30 at 1985. Above 63 is a hard cap at
 /// every edition. The CHARACTER half of §2023:8.3.2.1 is here too: from 2002 each character outside the
 /// basic repertoire must be where the edition's Annex B.3 permits it, and at every edition one that no Annex B holds is
-/// refused (<see cref="CharacterViolation"/>, COBOL2773; kb/Work PB4130); the below-2002 gates of the underscore and
+/// refused (<see cref="CharacterViolation"/>, COBOL2773); the below-2002 gates of the underscore and
 /// the extended letters are asked with it by <see cref="Parsing.WordCharacterScreen"/> over the lexer's words (parse or
-/// no parse, kb/Work PB3845), not by the directive stages, because every <c>&gt;&gt;</c> directive is itself rejected
+/// no parse), not by the directive stages, because every <c>&gt;&gt;</c> directive is itself rejected
 /// below 2002, so neither can reach a directive word.</para>
 /// </summary>
 public static class CobolWordRule
@@ -65,7 +65,7 @@ public static class CobolWordRule
     /// <summary>The COBOL1567 message when <paramref name="word"/> exceeds the ceiling; null when legal.
     /// One text for every reporting channel — the tree funnel and the directive stages. The length is counted in
     /// CHARACTERS, not UTF-16 units (<see cref="CobolCharacterRepertoire.LengthInCharacters"/>): a supplementary-plane
-    /// letter is one character, a combining character is one of its own (§2023:8.1.3.2 GR4c, kb/Work PB1402).</summary>
+    /// letter is one character, a combining character is one of its own (§2023:8.1.3.2 GR4c).</summary>
     public static string? LengthViolation(string word, int dialectLevel)
     {
         int length = CobolCharacterRepertoire.LengthInCharacters(word);
@@ -80,13 +80,13 @@ public static class CobolWordRule
 
     /// <summary>The COBOL2773 message when a character of <paramref name="word"/> is not where §2023:8.3.2.1 permits it: a
     /// hyphen or underscore as the first or last character (<see cref="CobolCharacterRepertoire.SeparatorPositionViolation"/>,
-    /// every edition, kb/Work PB4234), or a character the edition's Annex B does not permit where it stands
+    /// every edition), or a character the edition's Annex B does not permit where it stands
     /// (<see cref="CobolCharacterRepertoire.Violation"/>); null when every character is legal. From COBOL
     /// 2002, which introduced extended letters, that is the edition's own Annex B. Below it there is no Annex B, and
     /// ANY character outside the basic repertoire is the construct gate <c>user-word-extended-letter-2002</c>, which
     /// the caller asks instead — except a character no edition's Annex B holds (U+00A0, the euro
     /// sign), which is no extended letter, so it is COBOL2773 at every target
-    /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>, kb/Work PB4130).</summary>
+    /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>).</summary>
     public static string? CharacterViolation(string word, int dialectLevel) =>
         CobolCharacterRepertoire.SeparatorPositionViolation(word, dialectLevel)
         ?? (dialectLevel >= 2002

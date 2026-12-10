@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Tests.RepoDrift.Architecture;
 
 /// <summary>
-/// ⛔ THE BACKEND CONTRACT (docs/rearchitecture/DESIGN-backend-abstraction.md §6; kb/Work PB4266): the bound tree a
+/// ⛔ THE BACKEND CONTRACT (docs/rearchitecture/DESIGN-backend-abstraction.md §6): the bound tree a
 /// second code-generation backend (direct CIL, §2023:3.2) would consume carries no C#. The backend input is measured, not
 /// listed (<see cref="BackendInput"/>: every type of the neutral layers and every type reachable from one by field or by
 /// return inside them, so a new node, a new model function's result and a new static table are checked the day they
@@ -34,10 +34,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift.Architecture;
 /// <para>
 /// The parse-context half is the layering rule's: <c>docs/rearchitecture/architecture-edges.json</c> may not ALLOW an
 /// edge from the neutral layers to the parse tree or the binder, so its walk (ArchitectureEdgesDriftTests) pins every
-/// such field at its tolerated row (the binder fields, PB2293's waves; BoundCompilation.Tree and BoundUnit.Ctx left with
-/// kb/Work PB2398). That walk sees product types only, so this fixture refuses the one parse-tree reference it cannot see, a
+/// such field at its tolerated row (the binder fields). That walk sees product types only, so this fixture refuses the one parse-tree reference it cannot see, a
 /// member of an ANTLR runtime type (<see cref="TheBackendInput_HoldsNoParseTree"/>), unless an L6 leak row tolerates it
-/// (the binder <c>StatementBinder</c> still declared in the bound layer, kb/Work PB2347). Assertion 3, two backends producing
+/// (the binder <c>StatementBinder</c> declared in the bound layer). Assertion 3, two backends producing
 /// byte-identical output, lands with the CIL seam proof (§6, §2023:3.3); until then
 /// <see cref="TheSeam_HasNoBackendTheContractDoesNotProve"/> fails the day a second backend appears without it.
 /// </para>
@@ -191,8 +190,8 @@ public sealed class BackendContractDriftTests
         type.GetCustomAttribute<GeneratedCodeAttribute>()?.Tool?.StartsWith(SourceGeneratorNamespace, StringComparison.Ordinal) == true;
 
     /// <summary>The walk's reach witness: every type of the neutral layers is on the measured backend input, whether a
-    /// backend reaches it by field, by what a model function returns (<c>HostSurface.TypeOf</c>'s <see cref="HostType"/>,
-    /// kb/Work PB4266 review R1-1) or by naming it (the generated visitor interfaces a backend implements); among them the
+    /// backend reaches it by field, by what a model function returns (<c>HostSurface.TypeOf</c>'s <see cref="HostType"/>)
+    /// or by naming it (the generated visitor interfaces a backend implements); among them the
     /// structural <c>Place</c> lvalue and its access path (DESIGN-codegen-backend §2.3), the codegen-backend §6 R5 net's
     /// whole population, so assertion 1 holds them as that net did.</summary>
     [Fact]

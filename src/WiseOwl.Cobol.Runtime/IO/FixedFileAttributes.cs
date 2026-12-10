@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <summary>
 /// A physical file's §2023:9.1.6 FIXED FILE ATTRIBUTES as a value, and the §2023:14.9.27.4 GR10 comparison over them.
 /// <para>
-/// ⛔ THERE IS NO CATALOG AND NO SIDECAR — owner decision 2026-09-07 (kb/Work PB802), verbatim: <i>"Let's match
+/// ⛔ THERE IS NO CATALOG AND NO SIDECAR — owner decision (kb/Work PB802), verbatim: <i>"Let's match
 /// GNUCobol's implementation in spirit. No sidecar of any type."</i> WiseOwl COBOL writes and reads NOTHING beside a
 /// data file (NTFS alternate data streams were considered and rejected with the `.cbattr` sidecar they would
 /// have replaced). A physical file's fixed file attributes are whatever ITS OWN BYTES record, so this type is a
@@ -142,9 +142,9 @@ public sealed record FixedFileAttributes(
         try
         {
             // FNV-1a over the sequence's position count and the weight of EVERY native character — the 65,536
-            // UTF-16 code units a key compares over in memory (D-N1; kb/Work PB1093, R52). A walk of only the
-            // Latin-1 block let two sequences that differ above U+00FF (where the alphanumeric HIGH-VALUE U+FFFF
-            // and every wide character sit) share a fingerprint, so a file created under one opened '00' under
+            // UTF-16 code units a key compares over in memory (D-N1). A walk of only the
+            // Latin-1 block would let two sequences that differ above U+00FF (where the alphanumeric HIGH-VALUE U+FFFF
+            // and every wide character sit) share a fingerprint, so a file created under one would open '00' under
             // the other.
             ulong h = 14695981039346656037UL;
             void Mix(long v)

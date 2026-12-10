@@ -115,8 +115,8 @@ public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolT
             string reference = Fixtures[name];
             string programId = "SDCONT" + (++i).ToString("00");
             string generated = CompileUnderStandardDecimal(programId, reference);
-            // The three channels the receiver-shape-first order used to pre-empt: the item-92 TEXT channel, the
-            // MOVE-source channel, and the arithmetic-receiver channel (which was already correct and is the
+            // The three channels a receiver-shape-first order would pre-empt: the item-92 TEXT channel, the
+            // MOVE-source channel, and the arithmetic-receiver channel (which is the
             // control). None of them may carry the returned value as a binary64.
             if (generated.Contains("CobolFloat.Display(", StringComparison.Ordinal))
                 offenders.Add($"{name}: the item-92 text channel renders the returned value through CobolFloat.Display — a binary64, not the SDIDI §2023:15.4.1 requires");

@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ ONE GROUP, TWO COMPOSERS, ONE ANSWER — the drift net under kb/Work PB584's mechanism.
+/// ⛔ ONE GROUP, TWO COMPOSERS, ONE ANSWER — the drift net under 's mechanism.
 ///
 /// <para>ISO §2023:8.5.1.6.3 puts "an elementary bit data item immediately following an elementary bit data item or
 /// bit group item of the same level" at the next BIT position, so consecutive same-level bit members SHARE a
@@ -36,7 +36,7 @@ public sealed class BitRunImageDriftTests
 
     [Theory]
     // A two-member run plus a character member — the note's own shape. §2023:8.5.1.6.3 gives M1|M2 one byte and M3
-    // the next; the seed used to give each bit member a byte of its own.
+    // the next; the seed does not give each bit member a byte of its own.
     [InlineData("BRD01", 2,
         "05 M1 PIC 1(4) USAGE BIT VALUE B\"0100\". 05 M2 PIC 1(4) USAGE BIT VALUE B\"0001\". 05 M3 PIC X(1) VALUE \"B\".",
         "M1|M2|M3")]
@@ -56,7 +56,7 @@ public sealed class BitRunImageDriftTests
         "05 M1 PIC X(1) VALUE \"A\". 05 M2 PIC 1(4) USAGE BIT VALUE B\"1010\". 05 M3 PIC 1(4) USAGE BIT VALUE B\"0101\".",
         "M1|M2|M3")]
     // A bit GROUP and a bit LEAF at the same level: §2023:8.5.1.6.3 rule 1 names "an elementary bit data item or bit
-    // group item of the same level", so both are run members (D20/PB79).
+    // group item of the same level", so both are run members (D20).
     [InlineData("BRD05", 2,
         "05 M1 GROUP-USAGE BIT. 10 N1 PIC 1(4) VALUE B\"1100\". 05 M2 PIC 1(4) USAGE BIT VALUE B\"0011\"."
         + " 05 M3 PIC X(1) VALUE \"E\".",
@@ -65,11 +65,11 @@ public sealed class BitRunImageDriftTests
     [InlineData("BRD06", 2,
         "05 M1 PIC 1(4) USAGE BIT OCCURS 2 VALUE B\"1010\". 05 M2 PIC X(1) VALUE \"F\".",
         "M1 (1)|M1 (2)|M2")]
-    // ⛔ PB1572 — a bit GROUP CONTINUING a run, then a bit leaf after it: the group sits at bit 1 and its FIRST
+    // ⛔ a bit GROUP CONTINUING a run, then a bit leaf after it: the group sits at bit 1 and its FIRST
     // member shares the group's start bit ("the alignment of the start of a group item and the alignment of the
     // first item within that group, when the first item is a bit data item, are at the same bit position in
-    // storage"). The REDEFINES class walk used to round the group's absolute bit up to a byte before its first
-    // member, so N1 read bit 8 and the aliased group answered differently from its twin.
+    // storage"). The REDEFINES class walk does not round the group's absolute bit up to a byte before its first
+    // member (N1 would read bit 8 and the aliased group would answer differently from its twin).
     [InlineData("BRD07", 1,
         "05 M1 PIC 1 USAGE BIT VALUE B\"1\". 05 M2 GROUP-USAGE BIT. 10 N1 PIC 1 USAGE BIT VALUE B\"0\"."
         + " 10 N2 PIC 1 USAGE BIT VALUE B\"1\". 05 M3 PIC 1 USAGE BIT VALUE B\"1\".",
@@ -80,10 +80,10 @@ public sealed class BitRunImageDriftTests
         "05 M1 PIC 1(4) USAGE BIT VALUE B\"1010\". 05 S5 GROUP-USAGE BIT. 10 Q1 PIC 1(2) USAGE BIT VALUE B\"01\"."
         + " 10 S6 GROUP-USAGE BIT. 15 Q2 PIC 1 USAGE BIT VALUE B\"1\".",
         "M1|Q1|Q2|S6|S5")]
-    // ⛔ PB3158 — an ALIGNED member of a bit group that itself begins MID-byte: Q2 is "aligned on the first bit of the
+    // ⛔ An ALIGNED member of a bit group that itself begins MID-byte: Q2 is "aligned on the first bit of the
     // first available byte boundary" (§2023:13.18.1.4 GR1) of the RECORD, bit 8, which is bit 6 of S7 (not bit 8 of S7,
-    // record bit 10). The group-relative round-up put it there, and the seed lane and the struct lane then disagreed
-    // with the offsets the REDEFINES class walk handed out.
+    // record bit 10). A group-relative round-up would put it there, and the seed lane and the struct lane would then disagree
+    // with the offsets the REDEFINES class walk hands out.
     [InlineData("BRD09", 2,
         "05 M1 PIC 1(2) USAGE BIT VALUE B\"11\". 05 S7 GROUP-USAGE BIT. 10 Q1 PIC 1 USAGE BIT VALUE B\"1\"."
         + " 10 Q2 PIC 1(5) USAGE BIT ALIGNED VALUE B\"10101\".",
@@ -95,8 +95,8 @@ public sealed class BitRunImageDriftTests
         + " 10 S9 GROUP-USAGE BIT. 15 Q2 PIC 1 USAGE BIT VALUE B\"1\". 15 Q3 PIC 1(2) USAGE BIT ALIGNED VALUE B\"01\"."
         + " 15 Q4 PIC 1(3) USAGE BIT VALUE B\"110\".",
         "M1|Q1|Q2|Q3|Q4|S9|S8")]
-    // ⛔ PB3166 - a REDEFINES inside a run is TRANSPARENT to it (§2023:13.18.44.1: it adds no storage), so M3 follows M2's
-    // bits in the same byte: the run scan used to end the run at the redefiner and image M3 as the leader of a run of
+    // ⛔ A REDEFINES inside a run is TRANSPARENT to it (§2023:13.18.44.1: it adds no storage), so M3 follows M2's
+    // bits in the same byte: the run scan does not end the run at the redefiner and image M3 as the leader of a run of
     // its own, a byte later, dropping its VALUE from the aliased seed. M2 is the Tier-B canonical in the middle of the
     // run (the record-struct lane reads it through the class backing, §2023:13.18.44.4 GR1).
     [InlineData("BRD11", 2,
@@ -108,7 +108,7 @@ public sealed class BitRunImageDriftTests
         "05 M1 PIC 1(6) USAGE BIT VALUE B\"101010\". 05 M1R REDEFINES M1 PIC 1(2) USAGE BIT."
         + " 05 M2 PIC 1(2) USAGE BIT VALUE B\"11\".",
         "M1|M1R|M2")]
-    // ⛔ PB3167 - a TABLE of bit groups that begins mid-byte (bit 2) and holds an ALIGNED member strides whole bytes
+    // ⛔ A TABLE of bit groups that begins mid-byte (bit 2) and holds an ALIGNED member strides whole bytes
     // (16 bits, §2023:13.18.1.4 GR2 "applies to each occurrence"), so Q2(2) is at bit 24 like Q2(1) is at bit 8: the struct
     // lane's per-occurrence AsBits and the seed lane's strided carrier must agree on the filler between occurrences.
     [InlineData("BRD13", 4,
@@ -166,7 +166,7 @@ public sealed class BitRunImageDriftTests
         "05 BA PIC 1(2) USAGE BIT. 05 SUB GROUP-USAGE BIT. 10 SA PIC 1 USAGE BIT. 10 TA PIC 1(5) USAGE BIT ALIGNED.",
         "BA|SA|TA|SUB")]
     // A strided table of ONE occurrence has no pad between occurrences (§2023:13.18.1.4 GR2) and only the tail after it: the
-    // compiler once asked for the pad field it does not have (review R1-1).
+    // compiler never asks for a pad field it does not have.
     [InlineData("BFL09", 2, "05 T PIC 1(3) USAGE BIT ALIGNED OCCURS 1. 05 X PIC X(1).", "T (1)|X")]
     [InlineData("BFL10", 3,
         "05 S1 GROUP-USAGE BIT OCCURS 1. 10 Q1 PIC 1 USAGE BIT. 10 Q2 PIC 1(5) USAGE BIT ALIGNED. 05 X PIC X(1).",

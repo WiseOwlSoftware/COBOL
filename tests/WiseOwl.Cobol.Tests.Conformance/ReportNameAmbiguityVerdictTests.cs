@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>kb/Work PB6302 — a report-section name meets the ONE §2023:8.4.2.2.3 SR1 verdict ("For each non unique user-defined name
+/// <summary>A report-section name meets the ONE §2023:8.4.2.2.3 SR1 verdict ("For each non unique user-defined name
 /// that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity of
 /// reference"), <c>DataBinder.UniqueOrReportAmbiguous</c>, as a data-name does: its disposition and its rule are the verdict's. The
 /// strict refusals keep each class's own code (COBOL1920 for a report group, COBOL2145 for a sum counter, COBOL2730 for a SUM
@@ -93,7 +93,7 @@ public sealed class ReportNameAmbiguityVerdictTests
 
     /// <summary>A WORKING-STORAGE TOT beside a SUM entry TOT of the same program: the first declaration is the data item (the report
     /// section follows the working-storage section), so under --permissive the reference is the data item's, with the ONE warning
-    /// the ordinary lookup gives a data-name it resolves so (COBOL1639) — no error beside it, as there was before kb/Work PB6302.</summary>
+    /// the ordinary lookup gives a data-name it resolves so (COBOL1639) — no error beside it.</summary>
     [Fact]
     public void Permissive_SumCounterBesideADataItem_IsTheDataItem_WithOneWarning()
     {
@@ -113,7 +113,7 @@ public sealed class ReportNameAmbiguityVerdictTests
 
     /// <summary>A SUM clause's data-name-1 that two report entries carry (§2023:13.18.54.3 SR4 names an entry of the report section;
     /// §2023:8.4.2.2.3 SR1 requires the reference to be unique): COBOL2730 through the one verdict, citing the edition's own rule —
-    /// the 2023 text at 2023, the COBOL-85 text at 85 (it cited the 2023 clause at every edition before kb/Work PB6302).</summary>
+    /// the 2023 text at 2023, the COBOL-85 text at 85.</summary>
     [Theory]
     [InlineData(2023, "§2023:8.4.2.2.3 SR1")]
     [InlineData(85, "§1985:IV.4.3.8.1 SR3")]

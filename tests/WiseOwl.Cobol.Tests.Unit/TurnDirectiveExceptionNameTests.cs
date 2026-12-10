@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:7.3.25.3 SR2 — "Exception-name-1 shall be one of the exception names listed in 14.6.13.1, Exception
 /// conditions" — is a syntax rule of the <c>&gt;&gt;TURN</c> directive, so it is asked by the directive stage, once, for
 /// a COMPILED line (<see cref="TurnDirectiveProcessor.Process"/>) and an OMITTED-branch line
-/// (<see cref="TurnDirectiveProcessor.CheckOperand"/>, §2023:7.2.1) alike. The binder fold used to be the
-/// rule's only home and reads compiled events alone, so an omitted branch compiled clean.
+/// (<see cref="TurnDirectiveProcessor.CheckOperand"/>, §2023:7.2.1) alike. The binder fold reads compiled events alone, so as
+/// the rule's only home it would let an omitted branch compile clean.
 /// </summary>
 public sealed class TurnDirectiveExceptionNameTests
 {
@@ -48,7 +48,7 @@ public sealed class TurnDirectiveExceptionNameTests
 
     /// <summary>A name ending on a hyphen is two faults, each its own rule: it is no COBOL word (§2023:8.3.2.1: "The hyphen or
     /// underscore shall not appear as the first or last character in such words", COBOL2773, asked of every directive-carried
-    /// word by <c>CobolWordRule.DirectiveWordViolations</c>, kb/Work PB4234) and, spelled so, no exception name (SR2, COBOL0711).</summary>
+    /// word by <c>CobolWordRule.DirectiveWordViolations</c>) and, spelled so, no exception name (SR2, COBOL0711).</summary>
     [Fact]
     public void ANameEndingOnAHyphen_IsNoWord_AndNoExceptionName_InBothStages()
     {
@@ -85,7 +85,7 @@ public sealed class TurnDirectiveExceptionNameTests
         Assert.Equal(["COBOL0711", "COBOL0711"], Compiled("EC-NOSUCH EC-OTHER CHECKING ON", 2023, out _));
     }
 
-    [Theory]   // kb/Work PB5725: §2002:7.2.19.2 SR3 and §2014:7.3.20.2 SR3 refuse a repeated exception-NAME; SR4 a repeated file-name
+    [Theory]   // §2002:7.2.19.2 SR3 and §2014:7.3.20.2 SR3 refuse a repeated exception-NAME; SR4 a repeated file-name
     [InlineData("EC-I-O F1 EC-I-O F2 CHECKING ON", 2002, new[] { "COBOL0718" })]
     [InlineData("EC-I-O F1 EC-I-O F2 CHECKING ON", 2014, new[] { "COBOL0718" })]
     [InlineData("EC-SIZE EC-SIZE CHECKING ON", 2002, new[] { "COBOL0718" })]
@@ -116,8 +116,8 @@ public sealed class TurnDirectiveExceptionNameTests
         Assert.DoesNotContain("COBOL0878", Omitted("EC-SIZE CHECKING ON", 85));
     }
 
-    /// <summary>kb/Work PB6175: below COBOL-2002 the repetition rules add no second diagnostic either (they printed an empty
-    /// citation, "()", at --std 85), and from 2002 each cites its own edition's rule: SR3 of 2002 and 2014 refuses a repeated
+    /// <summary>Below COBOL-2002 the repetition rules add no second diagnostic either (an empty
+    /// citation, "()", would print at --std 85), and from 2002 each cites its own edition's rule: SR3 of 2002 and 2014 refuses a repeated
     /// exception-name, 2023's SR3 a repeated exception-name/file-name combination.</summary>
     [Theory]
     [InlineData("EC-SIZE EC-SIZE CHECKING ON", 85, null)]

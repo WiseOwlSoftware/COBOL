@@ -11,12 +11,10 @@ namespace WiseOwl.Cobol.Editions;
 /// <para>ISO/IEC 1989:2023 §2023:7.3.2 gives one general format for every directive — <c>&gt;&gt;compiler-instruction</c>
 /// — and §2023:7.3.3 SR6 says compiler-instruction opens with a compiler-directive word (§2023:8.12). So "which word may
 /// head a <c>&gt;&gt;</c> line" and "from which edition" is ONE fact per directive, and it belongs in ONE table.
-/// Before PB725 it lived in four places at once: a flat <c>KnownIgnoredDirectives</c> HashSet with no edition
-/// column (11 words silently accepted at <c>--std 85</c>, where COBOL has no compiler directives at all), the
-/// conditional-compilation switch's own arms (7 more), two hand-rolled <c>if (dialectLevel &lt; 2002)</c> tests
-/// with bespoke diagnostic codes, and the five rows that did it correctly through
-/// <see cref="ConstructRegistry.Check"/>. That is <c>feedback_one_mechanism_per_job</c> failing four ways on one
-/// rule, and it is why half the §2023:E.2 item 5 family was gated and half was not.</para>
+/// It does not live in several places at once (a flat <c>KnownIgnoredDirectives</c> set with no edition
+/// column would silently accept words at <c>--std 85</c>, where COBOL has no compiler directives at all, and
+/// hand-rolled <c>if (dialectLevel &lt; 2002)</c> tests would carry bespoke diagnostic codes): every row is gated
+/// through <see cref="ConstructRegistry.Check"/>, so the whole §2023:E.2 item 5 family is gated alike.</para>
 ///
 /// <para>Now a directive is ONE <c>tests/version-matrix/constructs/</c> row carrying
 /// <c>directiveWords</c> plus a regen: the word becomes recognized, its introducing edition becomes enforced by
@@ -67,8 +65,8 @@ public static class CompilerDirectiveCatalog
     /// THE operand check for a compiler-directive line: §2023:7.3.3 SR6 composes compiler-instruction
     /// "as specified in the syntax of each directive", and for the ten directives whose syntax is a closed word
     /// set that specification is DATA on the row — <see cref="ConstructDialectStatus.DirectiveOperand"/>. One
-    /// producer, <c>COBOL1911</c>, for the whole family; before PB794 seven directive lines that violate their
-    /// own printed general format were accepted in silence while six stages each wrote the rule again with a code
+    /// producer, <c>COBOL1911</c>, for the whole family: a directive line that violates its
+    /// own printed general format is refused by the one rule, not accepted in silence or refused by a stage with a code
     /// of its own.
     ///
     /// <para>A no-op when the word heads no recognized directive (the parser names it), when a downstream stage
@@ -119,9 +117,9 @@ public static class CompilerDirectiveCatalog
     /// <c>&gt;&gt;SOURCE FREE</c> both yield <c>FREE</c>; a directive whose choice is omissible yields the empty
     /// string, which is the implied alternative (a bare <c>&gt;&gt;LEAP-SECOND</c> selects ON).
     ///
-    /// <para>It exists so the optional-word list lives ONLY on the row: before kb/Work PB794 the
-    /// reference-format stage carried <c>(?:FORMAT\s+)?(?:IS\s+)?</c> in a regex of its own, which is how a
-    /// legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c> came to be unrecognized. Returns false when the word
+    /// <para>It exists so the optional-word list lives ONLY on the row: a
+    /// reference-format stage that carried <c>(?:FORMAT\s+)?(?:IS\s+)?</c> in a regex of its own could leave a
+    /// legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c> unrecognized. Returns false when the word
     /// heads no closed-word-set directive or the operand is not a single word — in which case
     /// <see cref="CheckOperand"/> has already said so and the caller applies no state change.</para>
     /// </summary>

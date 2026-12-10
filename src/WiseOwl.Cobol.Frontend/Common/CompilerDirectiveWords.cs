@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// The <b>Compiler-directive words</b> of each edition — §2002:8.12, §2014:8.12 and §2023:8.12 — the ONE representation of the
 /// words "reserved in compiler directives". §2023:7.3.3 SR7 reserves each of them within the context
 /// of a directive that specifies it, and §2023:7.3.11.3 SR1 / §2023:7.3.8.4.3 SR1 forbid any of them as a
-/// compilation-variable-name; before PB1366 no stage consulted the list, because the list had no representation in
-/// <c>src</c> at all, so <c>&gt;&gt;DEFINE OFF AS 1</c> and <c>&gt;&gt;IF LISTING IS DEFINED</c> were accepted.
+/// compilation-variable-name; without the list, <c>&gt;&gt;DEFINE OFF AS 1</c> and
+/// <c>&gt;&gt;IF LISTING IS DEFINED</c> would be accepted.
 ///
 /// <para><b>One table, one edition window per word</b>. The three printed tables are not one list:
 /// §2014:8.12 adds <c>&lt;&gt;</c>, FLAG-02 and MOVE-TO-SAME-NAME to §2002:8.12's, and §2023:8.12 adds 27 more (PUSH, POP,

@@ -106,7 +106,7 @@ public sealed class InspectDifferentialTests
     // duplicated in literal-4 ("ABA") maps by its FIRST occurrence — 'A' goes to 'X', never to 'Z'. SPEC-PINNED at 2002:
     // §1985:VI.6.18.3 SR10 ("The same character must not appear more than once either in literal-4 or in the data item
     // referenced by identifier-6") makes the statement illegal at --std 85, so the 85-dialect golden
-    // no longer hosts it; GR23 is the rule of the editions that accept it.
+        // does not host it; GR23 is the rule of the editions that accept it.
     [Fact]
     public void Convert_DuplicateFromCharacter_FirstOccurrenceWins()
         => AssertSpecPinned(Program("""

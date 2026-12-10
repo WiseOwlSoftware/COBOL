@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>⛔ ITS STATE IS EXACTLY WHAT §2023:13.18.63.2 FORMAT 3 PRINTS, and that is the invariant to keep: the format
 /// has THREE operand-bearing constituents — the <c>literal-2 [THROUGH literal-3]</c> group, <c>[ IN
 /// alphabet-name-1 ]</c> and <c>[ WHEN SET TO FALSE IS literal-4 ]</c> — and every one that the model failed to
-/// carry took a rule down with it (kb/Work PB398 for the alphabet, PB555 for literal-4). A new field belongs
+/// carry takes a rule down with it (the alphabet, literal-4). A new field belongs
 /// here AND in <see cref="CopyOnto"/>; <c>Condition88CloneDriftTests</c> enforces the second half.</para>
 /// </summary>
 public sealed class Condition88
@@ -69,10 +69,9 @@ public sealed class Condition88
     /// (ISO §2023:13.18.58.4 GR1: "<i>the condition-names are part of the type</i>") and a SAME AS copy
     /// (§2023:13.18.49.4 GR2a) — and it lives HERE, next to the state, because a copier written at the call site is
     /// a list of fields that silently stops being exhaustive.
-    /// <para>⛔ IT WAS EXACTLY THAT (kb/Work PB555 sibling sweep). <c>TypeExpansion.CloneConditionOnto</c> copied
-    /// <see cref="Values"/> and nothing else, so a clone lost the IN phrase's alphabet (<see cref="Collation"/>) — a SILENT WRONG ANSWER,
+    /// <para>⛔ A CLONE THAT COPIES <see cref="Values"/> AND NOTHING ELSE LOSES THE IN PHRASE'S ALPHABET (<see cref="Collation"/>) — a SILENT WRONG ANSWER,
     /// since §2023:14.7.8 GR2's sequence reverting to the program default re-answers every THRU range the clone
-    /// tests — and would have lost <see cref="FalseValue"/> the moment it existed. Every constituent
+    /// tests — and would lose <see cref="FalseValue"/> too. <c>TypeExpansion.CloneConditionOnto</c> copies every constituent
     /// §2023:13.18.63.2 Format 3 prints is carried here; <c>Condition88CloneDriftTests</c> fails if a field is added
     /// to this class and not to this method.</para>
     /// <para><paramref name="newParent"/> is the only thing that legitimately differs: the clone tests the
@@ -88,7 +87,7 @@ public sealed class Condition88
     /// <summary>The condition-name <see cref="CopyOnto"/> reproduced this one from, or null for a written entry —
     /// the copy's provenance, never a constituent of Format 3 (so it is read-only and not "carried"). Followed to
     /// its end it names the WRITTEN definition the copy stands for, which ISO §2023:8.4.2.2.1 SR4's "any other
-    /// definition of the name" is about (kb/Work PB1476; <c>TypeNames.WithLapsedTypeConditions</c>).</summary>
+    /// definition of the name" is about (<c>TypeNames.WithLapsedTypeConditions</c>).</summary>
     public Condition88? ClonedFrom => _clonedFrom;
     private Condition88? _clonedFrom;
 }

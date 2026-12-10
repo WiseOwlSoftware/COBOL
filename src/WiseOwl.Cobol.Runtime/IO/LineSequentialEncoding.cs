@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>⛔ THE LINE SEQUENTIAL FILE ENCODING — UTF-8 (owner decision kb/Work R51 item 3; design
-/// <c>FILES_DESIGN.md</c> D29; kb/Work PB1760): a LINE SEQUENTIAL file with no CODE-SET clause is TEXT,
+/// <c>FILES_DESIGN.md</c> D29): a LINE SEQUENTIAL file with no CODE-SET clause is TEXT,
 /// and its characters travel as UTF-8, so every character a record area can hold — Latin-1, the rest of the BMP, a
 /// surrogate pair — round-trips exactly. §2023:12.4.5.10.3 GR2 leaves "the range of allowable characters in a line
 /// sequential file" to the implementor, and §2023:8.1.2 the encoding (DOC-A.1-31 / DOC-A.1-115). A fixed-record file keeps
@@ -84,7 +84,7 @@ public static class LineSequentialEncoding
 
     /// <summary>The native record image of a line just read (channel characters, one per byte, the delimiter and any
     /// byte-order mark already removed). A line of ASCII bytes alone decodes to itself, one character per byte, so it is
-    /// returned as it came (kb/Work PB6530: the common READ then pays no second record-sized copy).</summary>
+    /// returned as it came (the common READ then pays no second record-sized copy).</summary>
     public static string FromChannel(string channel, bool nationalArea)
     {
         if (System.Text.Ascii.IsValid(channel)) return nationalArea ? NationalImage.Bytes(channel) : channel;

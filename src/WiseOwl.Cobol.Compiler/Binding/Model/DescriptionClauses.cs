@@ -13,9 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 public static class DescriptionClauses
 {
     /// <summary>ALIGNED (§2023:13.18.1) and DYNAMIC LENGTH with its LIMIT phrase and its structure's definition (§2023:13.18.19; the name never, DESIGN-external-repository §6.4), asked of
-    /// both sides; null when they agree. kb/Work PB1166: the activation / signature comparator of the day compared
-    /// neither, so <c>PIC 1(8) USAGE BIT ALIGNED</c> crossed BY REFERENCE into <c>PIC 1(8) USAGE BIT</c>, and
-    /// <c>PIC X DYNAMIC LENGTH</c> overrode <c>PIC X</c>. That comparator is deleted: the activation and
+    /// both sides; null when they agree. Comparing neither would let <c>PIC 1(8) USAGE BIT ALIGNED</c> cross BY REFERENCE into
+    /// <c>PIC 1(8) USAGE BIT</c>, and <c>PIC X DYNAMIC LENGTH</c> override <c>PIC X</c>. The activation and
     /// pair-mode relations read both clauses from the description's clause key (<c>ActivationDescriptions</c>), and this
     /// predicate is the §2023:8.5.3.1 profile compare's (<see cref="StrongTypeModel"/>).</summary>
     /// <param name="x">The formal parameter (or the sending returning item / one type's item).</param>

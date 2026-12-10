@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ISO §2023:8.4.3.2.3 SR6 as a CATALOG-DRIVEN sweep (kb/Work PB61, row SR-8.4.3.2.3-6): "If a function's definition
+/// ISO §2023:8.4.3.2.3 SR6 as a CATALOG-DRIVEN sweep (row SR-8.4.3.2.3-6): "If a function's definition
 /// permits arguments and a left parenthesis immediately follows … intrinsic-function-name-1, the left parenthesis
 /// is always treated as the left parenthesis of that function's arguments." So for EVERY catalogued intrinsic
 /// whose definition permits arguments (MaxArgs &gt; 0), in BOTH reference forms, <c>NAME (1:4)</c> opens an
@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// verdict), never the §2023:15.3 arity error about an empty list the user did not write, and never the undefined-name
 /// verdict of the data path. A function whose definition permits NO arguments (MaxArgs 0) is outside SR6, so
 /// <c>(1:4)</c> there IS a reference modification of the result (§2023:8.4.3.3.3 SR2 then decides on class).
-/// <para>Before PB61 only the reserved-word RANDOM drew 1543: <c>FUNCTION UPPER-CASE (1:4)</c> drew "takes 1
-/// argument(s); 0 given" (the argument list bound BEFORE SR6 was asked) and keyword-omitted
-/// <c>UPPER-CASE (1:4)</c> under FUNCTION ALL INTRINSIC died as "'UPPER-CASE(1:4)' is not defined". The sweep
+/// <para>Every function draws 1543, not only the reserved-word RANDOM: <c>FUNCTION UPPER-CASE (1:4)</c> must not draw "takes 1
+/// argument(s); 0 given" (the argument list must not bind BEFORE SR6 is asked) and keyword-omitted
+/// <c>UPPER-CASE (1:4)</c> under FUNCTION ALL INTRINSIC must not die as "'UPPER-CASE(1:4)' is not defined". The sweep
 /// reads the catalog SOURCE for the row set (the <c>IntrinsicArgumentClassDriftTests</c> precedent — the table
 /// is not enumerable by design), so a function added later is swept automatically.</para>
 /// </summary>

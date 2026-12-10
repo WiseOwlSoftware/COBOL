@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// FUNCTION STANDARD-COMPARE (ISO §2023:15.85) and the SPECIAL-NAMES ORDER TABLE clause (§2023:12.3.7.2), increment T7 of
-/// <c>docs/rearchitecture/DESIGN-locale-facility.md</c> §4.9 (kb/Work PB101; owner decision Q4, 2026-08-18).
+/// <c>docs/rearchitecture/DESIGN-locale-facility.md</c> §4.9 (owner decision Q4).
 /// Two halves: the RUNTIME function's returned-value rules (§2023:15.85.4 RV1–r7) over the derived CLDR/UCA collation
 /// engine, and the BIND-time rules of the clause and of the reference (§2023:12.3.7.3 SR9/SR10/SR11, §2023:15.85.3 AR4/r5/r6).
 /// <para>⚖ Conformance statement, verbatim (owner decision Q4): "Implements collation behavior consistent with
@@ -195,7 +195,7 @@ public sealed class StandardCompareTests
         }));
     }
 
-    /// <summary>kb/Work PB6512: the level-out-of-range message names its table once in each arm — "the default ordering
+    /// <summary>the level-out-of-range message names its table once in each arm — "the default ordering
     /// table" when no ordering-name is given, "the ordering table '&lt;name&gt;'" when one is — never both nouns.</summary>
     [Theory]
     [InlineData(null, 5L, "FUNCTION STANDARD-COMPARE: ordering level 5 is not defined in the default ordering table, which defines levels 1..4 (ISO §2023:15.85.4 RV2)")]
@@ -211,11 +211,11 @@ public sealed class StandardCompareTests
         }));
     }
 
-    /// <summary>kb/Work PB2631 - §2023:15.85.3 AR6: "Argument-4, if specified, shall be a positive nonzero integer". A
+    /// <summary>§2023:15.85.3 AR6: "Argument-4, if specified, shall be a positive nonzero integer". A
     /// SPECIFIED zero or negative level (a data item's run-time value) violates the ARGUMENT rule: EC-ARGUMENT-FUNCTION,
-    /// and with checking off the one-character substituted result (row DOC-A.1-90) is one space. Level 0 used to mean
-    /// "unspecified" and compared at level 4; a negative one raised EC-ORDER-NOT-SUPPORTED, which is r2's rule for a
-    /// level the table does not define.</summary>
+    /// and with checking off the one-character substituted result (row DOC-A.1-90) is one space. Level 0 does not mean
+    /// "unspecified" (compared at level 4), and a negative one does not raise EC-ORDER-NOT-SUPPORTED, which is r2's rule
+    /// for a level the table does not define.</summary>
     [Theory]
     [InlineData(0L)]
     [InlineData(-1L)]
@@ -389,10 +389,10 @@ public sealed class StandardCompareTests
         Assert.Contains(errors, e => e.Contains(code));
     }
 
-    /// <summary>The D8 edition window is ENFORCED again now that the row's Bind is Runtime: below 2002 the
-    /// function is rejected by name+edition, and the clause by the construct gate. The suppression that used to
-    /// hide this was keyed on <c>Bind == Unsupported</c> (kb/Work PB27 §③), and lifting it was the forcing
-    /// function for verifying the 2002 window (VERSION_CHANGE_REFERENCE row 7.19).</summary>
+    /// <summary>The D8 edition window is ENFORCED because the row's Bind is Runtime, not
+    /// <c>Unsupported</c> (which would suppress it): below 2002 the
+    /// function is rejected by name+edition, and the clause by the construct gate
+    /// (VERSION_CHANGE_REFERENCE row 7.19).</summary>
     [Fact]
     public void Below2002_TheFunctionAndTheClause_AreEditionGated()
     {

@@ -28,7 +28,7 @@ internal static class ItemLength
     /// the size limit has screened the item it measures.</summary>
     internal static long ExactPositions(DataItem item)
     {
-        // THE ONE category reader (D20/PB79): an elementary item's own picture, a bit / national GROUP's as-if picture
+        // THE ONE category reader (D20): an elementary item's own picture, a bit / national GROUP's as-if picture
         // — a bit group's boolean positions are its exact bit extent (no trailing filler), a national group's national
         // positions its character image width. Only an alphanumeric group falls to r3.
         if (item.OperandPic is { } pic)
@@ -53,7 +53,7 @@ internal static class ItemLength
 
     /// <summary>⛔ THE X3.23-1985 SIZE OF AN ITEM: "The size of an elementary data item or a group item is the number of characters in standard data format of
     /// the item. Synchronization and usage may cause a difference between this size and the size of the storage the item occupies" (§1985:IV.4.3.4), the size every
-    /// 1985 rule that names a size reads (the Communication Section records, kb/Work PB5290). An elementary item is its characters in standard data format: the
+    /// 1985 rule that names a size reads (the Communication Section records). An elementary item is its characters in standard data format: the
     /// positions of a DISPLAY item (its separate sign included), the digits of a numeric item of any other usage (a COMP 9(8) is 8, not the 4 bytes it occupies); a
     /// group is the sum of its subordinate items' sizes, each table counted for its occurrences and a redefining entry for nothing (its storage is its target's), so the
     /// slack bytes SYNCHRONIZED adds are not in it. An item whose standard data format the 1985 text leaves to the implementor (an index data item, a floating-point
@@ -81,10 +81,10 @@ internal static class ItemLength
     /// a run of such items merged into one part), <paramref name="Members"/> the parts of a group's one occurrence.</summary>
     internal sealed record StandardPart(int Offset, int Width, DataItem? Converted, int Count, IReadOnlyList<StandardPart>? Members);
 
-    /// <summary>⛔ THE LAYOUT OF A FIXED GROUP IN STANDARD DATA FORMAT (§1985:IV.4.3.4; kb/Work PB5378), or null when the group's storage
+    /// <summary>⛔ THE LAYOUT OF A FIXED GROUP IN STANDARD DATA FORMAT (§1985:IV.4.3.4), or null when the group's storage
     /// image already IS its standard characters (no item of it is stored as binary or packed decimal) or has no fixed byte layout (a
     /// variable-length group, one holding a USAGE BIT item). Each part sits where the one offset walk places it
-    /// (<see cref="RecordLayout.OffsetsInGroupWithEveryIndexOne"/>, kb/Work PB6685), measured from one occurrence of its enclosing group;
+    /// (<see cref="RecordLayout.OffsetsInGroupWithEveryIndexOne"/>), measured from one occurrence of its enclosing group;
     /// a redefining entry is no part of the size (<see cref="StandardDataFormatCharacters"/>). The runtime composes the characters from
     /// it (<c>CobolStandardData.Image</c>).</summary>
     internal static IReadOnlyList<StandardPart>? StandardLayout(DataItem group)

@@ -6,11 +6,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// ⛔ <b>EVERY PLACE THE CODE GENERATOR NEEDS IS IN THE BOUND TREE BEFORE IT STARTS</b> (DESIGN-architecture-review §8.3 (4),
-/// DESIGN-backend-abstraction §1.3 L6, kb/Work PB2375). Requires <c>StorageComputed</c>, Produces <c>PlacesBuilt</c>: it
+/// DESIGN-backend-abstraction §1.3 L6). Requires <c>StorageComputed</c>, Produces <c>PlacesBuilt</c>: it
 /// builds, once per source element, the <see cref="PlaceTable"/> of every data item and the place of every CONTROL
 /// operand of a report, from the facts a finished binding fixed. It follows the storage-form pass because the places it
 /// builds read the early-image facts that pass settles (<see cref="IPlaceFacts.IsImageBackedEarly"/>), and it precedes
-/// nothing that changes one, so a place built here is the place the emitters used to build when they asked for it.
+/// nothing that changes one, so a place built here is the place the emitters would build when they asked for it.
 /// <para>A compilation that already carries a failing diagnostic is not emitted, so no table is built for it: a refused
 /// declaration is a state the builder is not asked about.</para>
 /// </summary>
@@ -36,7 +36,7 @@ internal static class PlaceTablePass
 
     /// <summary>The units that contain <paramref name="unit"/>, nearest first. A contained program names its containers'
     /// GLOBAL data (ISO §2023:13.18.27.4 GR1) - a file's record area - and its I-O statements on a GLOBAL file read the file's own
-    /// clause operands - the FILE STATUS, RELATIVE KEY, ASSIGN USING, DEPENDING ON and LINAGE items (§2023:8.4.5, kb/Work PB4454).
+    /// clause operands - the FILE STATUS, RELATIVE KEY, ASSIGN USING, DEPENDING ON and LINAGE items (§2023:8.4.5).
     /// The place of such an item is built over THIS program's facts, so the containers' GLOBAL items (§2023:8.4.6.2.2) and those
     /// operands (<see cref="DataBinder.GlobalPlaceableItems"/>), and only those, join its table.</summary>
     private static IEnumerable<BoundUnit> ContainersOf(BoundUnit unit)

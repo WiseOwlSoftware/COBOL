@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SKELETON PUBLISHES EVERY COMPILE-TIME INPUT THAT CHANGES WHAT ITS SOURCE MEANS, AND THE LIST IS EXHAUSTIVE BY CONSTRUCTION
-/// (DESIGN-external-repository §6.1, §17.2; kb/Work PB2104). An expansion is made by a compilation that is not the one the skeleton
+/// (DESIGN-external-repository §6.1, §17.2). An expansion is made by a compilation that is not the one the skeleton
 /// was written for, so the skeleton states the edition, the options, the words map, the directive folds and the compilation variables
 /// it was compiled under (<see cref="CompileState"/>) and the expansion is made under those. A member of
 /// <c>CompilerDriver.Options</c> or of <c>BindSession</c> added without one of them is a skeleton that silently forgets the new input:

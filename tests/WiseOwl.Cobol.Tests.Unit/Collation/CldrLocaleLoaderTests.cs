@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime.Collation.Locale;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The CLDR locale loader and the tailoring builder (Runtime/Collation/Cldr/, kb/Work PB105): the embedded pack
+/// The CLDR locale loader and the tailoring builder (Runtime/Collation/Cldr/): the embedded pack
 /// loads and EVERY file in it parses; the rule syntax is read faithfully; the builder turns the rules into tables
 /// whose ORDER is the locale's — Spanish ñ, German phonebook umlauts, Danish caseFirst and æ/ø/å, Swedish, Canadian
 /// French backwards secondaries, Czech ch, Hungarian digraphs, Vietnamese tone marks, the script reorderings of
@@ -154,7 +154,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.Equal(new[] { "de_AT", "de", "root" }, CldrLocaleLoader.Chain("de-AT"));
         Assert.Equal("no", CldrLocaleLoader.ResolveCollation("nb").Found!.Tag);                              // nb.xml is empty; no.xml has the rules
         Assert.Equal("root", CldrLocaleTag.FileName("und"));
-        var kh = CldrLocaleTag.Parse("en-u-kh-true");                 // the one key left the engine does not implement (hiraganaQ, kb/Work PB107)
+        var kh = CldrLocaleTag.Parse("en-u-kh-true");                 // the one key left the engine does not implement (hiraganaQ)
         Assert.True(kh.Settings.HiraganaQuaternary);
         Assert.Empty(kh.Unsupported);                                 // reported once, by the builder, from the effective settings
         Assert.Empty(CldrLocaleTag.Parse("en-u-kn-true-kc-true").Unsupported);
@@ -169,10 +169,10 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.Contains(missing.Unsupported, u => u.Contains("phonebook"));
     }
 
-    /// <summary>kb/Work PB6427: the <c>-u-</c> keys and the rules-text brackets read ONE settings vocabulary
+    /// <summary>the <c>-u-</c> keys and the rules-text brackets read ONE settings vocabulary
     /// (<c>CldrSettings.With</c>), so every value one form accepts the other accepts, and a value neither names is
-    /// reported, never taken as a default: a misspelt <c>-u-ka-shifte</c> used to become non-ignorable and
-    /// <c>-u-kf-foo</c> case-first off, silently, while <c>[caseFirst foo]</c> was refused.</summary>
+    /// reported, never taken as a default: a misspelt <c>-u-ka-shifte</c> never becomes non-ignorable and
+    /// <c>-u-kf-foo</c> never becomes case-first off, silently, while <c>[caseFirst foo]</c> is refused.</summary>
     [Theory]
     [InlineData("ks", "strength", "level1")]
     [InlineData("ks", "strength", "1")]
@@ -374,7 +374,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         return CldrTailoringBuilder.Build(selection, "zz");
     }
 
-    /// <summary>kb/Work PB2772: an <c>[import]</c> names EXACTLY a collation type. A type the imported locale's chain
+    /// <summary>an <c>[import]</c> names EXACTLY a collation type. A type the imported locale's chain
     /// lacks imports nothing and is reported ("no such collation; nothing imported"); it is never replaced by the
     /// locale's default collation, which spliced es/standard in silently for a misspelt es-u-co-tradtional.</summary>
     [Fact]
@@ -399,7 +399,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.Equal("root", CldrLocaleLoader.FindCollation("zz-Nonexistent", "standard")?.Found.Tag);
     }
 
-    /// <summary>kb/Work PB2761: the extension of <c>x/y</c> is appended to x's elements only; the next relation in
+    /// <summary>the extension of <c>x/y</c> is appended to x's elements only; the next relation in
     /// the chain is placed after x's OWN relation elements (UTS #35 Part 5 "Expansions"; ICU's builder restores the
     /// element count it had before the extension). The defect carried y into the position, so every later link of
     /// the chain gained y as an extra element: Finnish traditional Þ became t h h, the Hungarian geminate chain's ccS
@@ -423,7 +423,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Less(id, "xa", "xyb");
     }
 
-    /// <summary>kb/Work PB3293: a reset string, an extension and a prefix take their current elements from the NFD of
+    /// <summary>a reset string, an extension and a prefix take their current elements from the NFD of
     /// the string walked by UTS #10 S2.1 (longest contraction, then the discontiguous extension over unblocked
     /// non-starters) over the mappings the rules have built SO FAR — what ICU's CollationBuilder does (<c>getCEs</c> of
     /// the NFD string in <c>addReset</c> and <c>addRelation</c>). The defect read the string by whole key: a tailored

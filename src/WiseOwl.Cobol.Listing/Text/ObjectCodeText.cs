@@ -162,7 +162,7 @@ public static class ObjectCodeText
 public readonly record struct ObjectCodeLine(int Depth, ListingInstruction? Instruction, ListingRegionMark? Mark);
 
 /// <summary>⛔ THE ONE SPELLING OF AN IL OFFSET, <c>IL_</c> and four or more hexadecimal digits, as a value that formats itself into a
-/// row or a page without a string of its own (kb/Work PB5941: the object code prints one per IL instruction).</summary>
+/// row or a page without a string of its own (the object code prints one per IL instruction).</summary>
 /// <param name="Offset">The offset in its method's IL body.</param>
 public readonly record struct IlOffset(int Offset) : ISpanFormattable
 {

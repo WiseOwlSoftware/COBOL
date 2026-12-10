@@ -15,17 +15,17 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// character route (<c>CallPlaceIsString</c>) declines, and <c>CallNumCarrier</c> is <c>DataItem.ElementType</c>
 /// — the item's own field type. The callee side is <c>CobolArgAdapt</c>'s private <c>ReadNumericCell</c> /
 /// <c>ReadRealCell</c> type switches. A carrier the caller can name and the callee cannot read does not fail to
-/// compile. Until kb/Work PB615 it did not fail at the boundary either: the adapter fell to the §2023:14.9.4.4 GR12
-/// OMITTED carrier, whose read raised EC-PROGRAM-ARG-OMITTED only under checking and otherwise returned ZERO — a
-/// SILENT zero (MEASURED: the boundary assertion below was first written as <c>ThrowsAny</c> and was red). It
-/// now fails the activation with EC-PROGRAM-ARG-MISMATCH (GR3d), which is what that assertion pins. The hole
-/// PB238 found was the same shape — <c>double</c> was on neither side, so a float leaf was routed onto the
+/// compile. It fails at the boundary too, not by falling to the §2023:14.9.4.4 GR12
+/// OMITTED carrier, whose read raises EC-PROGRAM-ARG-OMITTED only under checking and otherwise returns ZERO — a
+/// SILENT zero (MEASURED: a <c>ThrowsAny</c> boundary assertion is red against it). It
+/// fails the activation with EC-PROGRAM-ARG-MISMATCH (GR3d), which is what that assertion pins. The hole
+/// of a float leaf is of the same shape — <c>double</c> is on neither side, so a float leaf is routed onto the
 /// CHARACTER image and decoded with <c>CobolNum.ParseDisplay</c> through the receiver's zoned profile instead.
 /// </para>
 /// <para>
 /// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The SIX carriers below are the
 /// whole numeric vocabulary of the boundary: kb/Work R12's four integer tiers (<c>long</c>, <c>ulong</c>,
-/// <c>Int128</c>, <c>UInt128</c> — the >18-digit and unsigned-binary containers) plus PB238's float lane
+/// <c>Int128</c>, <c>UInt128</c> — the >18-digit and unsigned-binary containers) plus the float lane
 /// (<c>double</c>, <c>float</c>). Adding a seventh to <c>DataItem.ElementType</c> without an arm in
 /// <c>CobolArgAdapt</c> is what the boundary assertion pins: it fails LOUD rather than reading zero.
 /// </para>
@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CallAbiNumericCarrierDriftTests
 {
     /// <summary>The carried description of an UNSIGNED DISPLAY argument of <paramref name="digits"/> digits at
-    /// <paramref name="scale"/> — the shape the (digits, scale) pair this ABI used to carry described.</summary>
+    /// <paramref name="scale"/> — the description of a (digits, scale) pair.</summary>
     private static NumProfile Meta(int digits, int scale) => new()
     {
         Digits = digits,
@@ -92,8 +92,8 @@ public sealed class CallAbiNumericCarrierDriftTests
     /// call is not successful" with EC-PROGRAM-ARG-MISMATCH, so the adoption throws that condition, marked as
     /// raised at adoption so the activation boundary attributes it to THIS call's GR3h. The test FAILS the day a
     /// seventh carrier is added to <c>DataItem.ElementType</c> without an arm in <c>CobolArgAdapt</c> only if
-    /// that carrier also stops throwing — and it went red when this adapter still fell to the omitted carrier
-    /// (it read ZERO, silently: the defect PB615 closed).</summary>
+    /// that carrier also stops throwing — and it is red when the adapter falls to the omitted carrier
+    /// (it would read ZERO, silently).</summary>
     [Fact]
     public void ACarrierOutsideTheSix_FailsTheActivationWithArgMismatch()
     {
@@ -226,7 +226,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     }
 
     /// <summary>The <c>PIC S9(4)V99</c> DISPLAY description, trailing over-punch (the IBM default) — the argument
-    /// AND the image-carried formal of the kb/Work PB873 probe.</summary>
+    /// AND the image-carried formal of the probe.</summary>
     private static NumProfile SignedDisplay => new()
     {
         Digits = 6,
@@ -237,11 +237,11 @@ public sealed class CallAbiNumericCarrierDriftTests
         ByteForm = NumericByteForm.Zoned,
     };
 
-    /// <summary>⛔ BOTH IMAGE ARMS KEEP THE OPERATIONAL SIGN (kb/Work PB873 — ISO §2023:14.2.3 GR8 / GR9's first
+    /// <summary>⛔ BOTH IMAGE ARMS KEEP THE OPERATIONAL SIGN (ISO §2023:14.2.3 GR8 / GR9's first
     /// branch for <see cref="CobolArgAdapt.Text"/>, GR10's record "of the same description as the formal
-    /// parameter" for <see cref="CobolArgAdapt.TextValue"/>). Each arm used to build its image from a hard-coded
-    /// <c>Signed = false</c> profile, so <c>-12.34</c> arrived as <c>00123D</c> (+12.34) on both; the image is
-    /// now the carried description's own. PROVEN TO FAIL: restoring either arm's unsigned profile makes its case
+    /// parameter" for <see cref="CobolArgAdapt.TextValue"/>). An arm that builds its image from a hard-coded
+    /// <c>Signed = false</c> profile would deliver <c>-12.34</c> as <c>00123D</c> (+12.34); the image is
+    /// the carried description's own. PROVEN TO FAIL: restoring either arm's unsigned profile makes its case
     /// red. The write-back through the GR8 view lands the sign in the caller's cell too.</summary>
     [Fact]
     public void ASignedArgument_KeepsItsSign_OnBothImageArms()
@@ -259,7 +259,7 @@ public sealed class CallAbiNumericCarrierDriftTests
 
     /// <summary>The carried description decides the image's SHAPE, not only its sign: a <c>SIGN LEADING
     /// SEPARATE</c> argument is one position longer and a <c>COMP-5</c> argument is its binary bytes (§2023:14.2.3 GR8
-    /// — the formal sees the storage). Both were an unsigned zoned digit run before kb/Work PB873.</summary>
+    /// — the formal sees the storage). Neither is an unsigned zoned digit run.</summary>
     [Fact]
     public void TheCarriedDescription_DecidesTheImageShape()
     {

@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class AnalyzerWiringDriftTests
 {
-    /// <summary>The project files under <c>src/</c> (declared, kb/Work PB3531, so the drift-rule index names this class for each).</summary>
+    /// <summary>The project files under <c>src/</c> (declared, so the drift-rule index names this class for each).</summary>
     private static readonly TreeScope SrcProjects = new(Under: ["src/"], Kinds: [".csproj"]);
 
     /// <summary>The src build files that can hold a nested MSBuild call.</summary>

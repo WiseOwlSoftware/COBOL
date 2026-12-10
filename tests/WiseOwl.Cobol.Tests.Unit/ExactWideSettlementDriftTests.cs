@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN EXACT WIDE INTERMEDIATE (<c>NumX.Wide</c>, kb/Work PB1900) NEVER LEAVES <c>NumericRenderer</c> UNSETTLED, AND THE LIST OF
+/// ⛔ AN EXACT WIDE INTERMEDIATE (<c>NumX.Wide</c>) NEVER LEAVES <c>NumericRenderer</c> UNSETTLED, AND THE LIST OF
 /// CONSUMERS THAT TAKE IT EXACT IS CLOSED.
 /// <para>A nested native product past the Int128 carrier is carried as a <c>CobolWide</c> so a cancellation
 /// (<c>A * B - C * D</c> over 21-digit operands) is exact. The form is NOT one of the <c>NumXCarrier</c>s the ~40 consumers
@@ -17,12 +17,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>NumericRenderer.Settle</c>: into the receiver's own scale and mode at the final transfer, else into the SDIDI), and a
 /// consumer may take it exact only by passing <c>keepWide: true</c> — which it then owes a settlement of its own. This class
 /// pins both halves: the entries all settle, and the opt-in sites are the ones that do (a several-receiver COMPUTE's one
-/// initial evaluation, the DIVIDE ... REMAINDER back-multiply that the subtraction around it settles, kb/Work PB3538, the operands
+/// initial evaluation, the DIVIDE ... REMAINDER back-multiply that the subtraction around it settles, the operands
 /// of a final-transfer product or quotient (MULTIPLY / DIVIDE ... GIVING, the in-place statements, a several-receiver COMPUTE's root
-/// operation and DIVIDE ... REMAINDER, kb/Work PB4599), each handed to the one former that settles it at the receiver, a
-/// relation, an intrinsic function's argument and the temporary DISPLAY shows, kb/Work PB3953, and a MOVE's store of a function
+/// operation and DIVIDE ... REMAINDER), each handed to the one former that settles it at the receiver, a
+/// relation, an intrinsic function's argument and the temporary DISPLAY shows, and a MOVE's store of a function
 /// whose value is wide). Another site is a design decision (add its settlement here), never a silent edit. The run-time-scaled
-/// exact value (<c>NumX.Exact</c>, kb/Work PB4575: a wide value beside an SDIDI-carried operand) travels the same opt-in
+/// exact value (<c>NumX.Exact</c>, a wide value beside an SDIDI-carried operand) travels the same opt-in
 /// channel and is pinned to settle at every one of these sites too.</para>
 /// <para>⛔ AND THE FUNCTION FAMILY THAT TAKES IT IS CLOSED THE OTHER WAY ROUND: every arm of the exact
 /// intrinsic switch whose intake is a fraction-bearing numeric argument has a wide body in <c>IntrinsicRenderer.RenderWide</c>, or is
@@ -138,11 +138,11 @@ public sealed class ExactWideSettlementDriftTests
     }
 
     /// <summary>The functions with a body over the exact wide intermediate, read from the carrier-body table itself
-    /// (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267).</summary>
+    /// (<c>IntrinsicCarrierBodies.Rows</c>).</summary>
     private static IEnumerable<string> WideRows() => IntrinsicCarrierBodies.Rows.Where(r => r.Value.Wide is not null).Select(r => r.Key);
 
-    /// <summary>The SDIDI intakes that take each argument as its EXACT value (<c>ExactValueArg</c>, <c>ExactValueArgList</c>; kb/Work
-    /// PB4568), the native bodies that keep a run-time-scaled exact argument's digits.</summary>
+    /// <summary>The SDIDI intakes that take each argument as its EXACT value (<c>ExactValueArg</c>, <c>ExactValueArgList</c>),
+    /// the native bodies that keep a run-time-scaled exact argument's digits.</summary>
     private static readonly HashSet<IntrinsicCarrierBodies.SdidiIntake> ExactValueIntakes =
     [
         IntrinsicCarrierBodies.SdidiIntake.ExactPair, IntrinsicCarrierBodies.SdidiIntake.ExactList, IntrinsicCarrierBodies.SdidiIntake.ModeExactList,
@@ -198,7 +198,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.True(stale.Count == 0, "ImageTakers names arms that no longer take the image: " + string.Join(", ", stale));
     }
 
-    /// <summary>⛔ EVERY WIDE BODY TAKES THE RUN-TIME-SCALED EXACT VALUE TOO (kb/Work PB4575 review finding R1-2). A function whose
+    /// <summary>⛔ EVERY WIDE BODY TAKES THE RUN-TIME-SCALED EXACT VALUE TOO. A function whose
     /// argument expression is wide evaluates on the wide form (<c>RenderWide</c>); the same expression beside an SDIDI operand is a
     /// <c>NumX.Exact</c>, and the function must keep its digits as well, or <c>FUNCTION INTEGER (P + 0.0E0) - P</c> answers the image's
     /// residue where <c>FUNCTION INTEGER (P) - P</c> answers 0. So every label of <c>RenderWide</c>'s switch either has an arm in
@@ -238,7 +238,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.DoesNotContain("Exact", members.Groups["m"].Value);
     }
 
-    /// <summary>⛔ THE RUN-TIME-SCALED EXACT VALUE (<c>NumX.Exact</c>, kb/Work PB4575) SETTLES WHERE THE WIDE FORM DOES. It is the
+    /// <summary>⛔ THE RUN-TIME-SCALED EXACT VALUE (<c>NumX.Exact</c>) SETTLES WHERE THE WIDE FORM DOES. It is the
     /// result of an operation in which a wide value met an SDIDI-carried operand, so it reaches exactly the consumers a wide value
     /// reaches: the settlement and its two halves, the relation, the several-receiver snapshot, an intrinsic argument (which the
     /// aligned wide bodies decline, because no compile-time scale aligns it) and the temporary DISPLAY shows. A consumer of the
@@ -261,7 +261,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.Contains("xs.Any(x => x.Dec || x.Real || x.Exact)", BodyOf(intrinsic, "private NumX? RenderWide("));
         string device = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "FunctionDeviceText.cs"));
         Assert.Contains(": value.Exact ? RuntimeApi.FunctionFieldOfExact(value.Expr, num.IntermediateMode)", device);
-        // A function's value on the exact carrier (RenderExactUnary, review finding R1-2) settles in DISPLAY's text and temporary and
+        // A function's value on the exact carrier (RenderExactUnary) settles in DISPLAY's text and temporary and
         // in the string-image channel, as a wide one does.
         Assert.Contains("if (x.Exact) return RuntimeApi.FunctionFieldText(RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode), Comma);", device);
         Assert.Contains(": x.Exact ? RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode)", device);

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// <summary>
 /// ⛔ A PROCESS DEATH, A POWER LOSS AND A REFUSED WRITE, SYNC OR READ AT EVERY POINT OF EVERY TRANSACTION PATH, AND A
 /// SECOND RUN UNIT INTERLEAVED AT EVERY STEP, LEAVE THE FILE AS THE DESIGN SAYS (DESIGN-runtime-library.md 2.2.1.16 and
-/// 2.2.1.17, in docs/rearchitecture; kb/Work PB3337, the rows <c>PendingStoreCases</c> held for the transaction slice).
+/// 2.2.1.17, in docs/rearchitecture).
 /// <para>Every run unit is a real <see cref="FileRegistry"/> with real handles on one real host file — its file lock, its
 /// region locks, the store mutex and the transactions' liveness bytes are the host's — while its PAGES go through
 /// <see cref="PageMediumObserver"/> to one shared <see cref="MemoryPageMedium"/>, the deterministic fault-injecting
@@ -111,7 +111,7 @@ public sealed class TransactionFaultMatrixTests
 
         /// <summary>Open connector <paramref name="name"/> on this file in a new run unit, or in <paramref name="into"/>'s.
         /// Under <paramref name="commit"/> an active APPLY COMMIT clause names it (2.2.1.10's implicit posture). An INDEXED
-        /// file has an alternate key WITHOUT DUPLICATES over positions 5-8 (finding R2-4's unique values).</summary>
+        /// file has an alternate key WITHOUT DUPLICATES over positions 5-8.</summary>
         public Unit Open(string unit, bool commit, FileOpenMode mode = FileOpenMode.IO, string name = "F", Unit? into = null)
         {
             var handle = Memory.Open(unit);
@@ -283,7 +283,7 @@ public sealed class TransactionFaultMatrixTests
 
     // ── 2.2.1.16's refused table: COMMIT refused at every operation, and the reversal ───────────────────────────
 
-    /// <summary>2.2.1.16's refused rows for COMMIT, at every read, write and sync it makes (round 5, finding R5-1), the
+    /// <summary>2.2.1.16's refused rows for COMMIT, at every read, write and sync it makes, the
     /// owner alive and told '30' on the file (COMMIT has no I-O status of its own, §2023:9.1.13.1). Refused before or at the slot
     /// write, or at sync 1 (region 1): the transaction is intact — B's statements meet its holdings ('51') — and item 8's
     /// unconditional ROLLBACK restores it. Sync 2 refused (region 3): the COMMIT REVERSES before it gives the mutex back, so
@@ -695,7 +695,7 @@ public sealed class TransactionFaultMatrixTests
     // ── 2.2.1.16: a transaction's first change ───────────────────────────────────────────────────────────────────
 
     /// <summary>2.2.1.16, "A transaction's first change ... before page 2": killed at every write, no entry is visible and
-    /// the byte went with the handle; refused at every operation (finding R4-2), '30', no transaction, the byte given back,
+    /// the byte went with the handle; refused at every operation, '30', no transaction, the byte given back,
     /// and another run unit's first change draws an id with no wait and no refusal.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
@@ -763,16 +763,16 @@ public sealed class TransactionFaultMatrixTests
         _ => a.Write(9, "Z009"),
     };
 
-    /// <summary>⛔ 2.2.1.17's round-4 table (finding R4-1): B owns a transaction holding K5 (deleted) and the unique value
+    /// <summary>⛔ 2.2.1.17's round-4 table: B owns a transaction holding K5 (deleted) and the unique value
     /// A001 (freed), is idle and holds no mutex, so its death can land at ANY instant of A's statement — before A's entry,
     /// after A's entry probe, between A's lookups, after A's claim, between two of A's page writes, after A's page 2. A
     /// holding is a page of the file and a rollback touches holdings only, so A's WRITE K5 and WRITE K7 with A001 answer
     /// '22' (B rolled back at A's entry or test) or '51' (B alive at A's test; the next attempt rolls B back: '22'), never
     /// '00'; A's WRITE K9 answers '00' in every window and no rollback ever overwrites it; K5 reads back as at B's last
     /// COMMIT.
-    /// <para>Under commit control (<paramref name="commitA"/>; review finding R1-3) A's first change DRAWS its transaction id
+    /// <para>Under commit control (<paramref name="commitA"/>) A's first change DRAWS its transaction id
     /// while B dies — the round-4 row "while A draws a transaction id (A's own first change)": A draws from page 2's mint
-    /// upward, so B's freed byte is never re-drawn (finding R4-2). A's id is never B's, A's holdings are its UNDO tree's
+    /// upward, so B's freed byte is never re-drawn. A's id is never B's, A's holdings are its UNDO tree's
     /// keys, and A's COMMIT makes only A's records permanent: had A taken B's id, its dead-owner step would skip B's entry
     /// and the COMMIT would make B's deletion of K5 and its REWRITE of K1 permanent.</para></summary>
     [Theory]
@@ -842,7 +842,7 @@ public sealed class TransactionFaultMatrixTests
     /// <summary>2.2.1.12 R6 "every matrix row × a transaction open at the crash": A under commit control completed a WRITE
     /// and dies at every write of its next statement (a REWRITE). An INPUT OPEN in the interval reads the file as §2023:9.1.18.5
     /// leaves it (<i>"When a run unit terminates abnormally, all file changes made since the previous commit or, if none, the
-    /// beginning of the run unit are rolled back"</i>; kb/Work PB4097): the reader's own OPEN rolled every before-image of A back,
+    /// beginning of the run unit are rolled back"</i>): the reader's own OPEN rolled every before-image of A back,
     /// A's completed WRITE included, through a handle opened for the purpose; the first writable OPEN of a writer finds nothing
     /// to roll back, and so does, after a power loss, the OPEN that adopts.</summary>
     [Theory]
@@ -945,7 +945,7 @@ public sealed class TransactionFaultMatrixTests
 
     // ── Power loss: what a COMMIT makes durable ─────────────────────────────────────────────────────────────────
 
-    /// <summary>2.2.1.10 (kb/Work PB3337's first test): COMMIT makes the statements since the last COMMIT survive a power
+    /// <summary>2.2.1.10: COMMIT makes the statements since the last COMMIT survive a power
     /// loss — the memory medium loses every unsynced write — and the statements after it, uncommitted, are rolled back
     /// (or lost) by the OPEN after it; without a COMMIT the power loss leaves the seed.</summary>
     [Theory]

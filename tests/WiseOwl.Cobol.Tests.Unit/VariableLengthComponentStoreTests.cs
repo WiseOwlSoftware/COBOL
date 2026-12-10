@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB2746 — the receiving store of ONE carried component of a variable-length group, and the one builder of the
+/// The receiving store of ONE carried component of a variable-length group, and the one builder of the
 /// group's record layout, each written once in the runtime and called by both lanes (a declared group's emitted
 /// <c>FromVarImage</c> / layout field, and a cell-backed group's <c>StorageCell.StoreVarGroupAt</c> /
 /// <c>StorageCell.LayoutOf</c>). Expected values are the cited rules', computed by hand.
@@ -51,7 +51,7 @@ public sealed class VariableLengthComponentStoreTests
         Assert.Equal("", table.CurrentImage(static e => e));
     }
 
-    /// <summary>ISO §2023:14.6.9.4 (the §2023:14.9.25.4 GR9b excess part, kb/Work PB393): a table the sender did not carry
+    /// <summary>ISO §2023:14.6.9.4 (the §2023:14.9.25.4 GR9b excess part): a table the sender did not carry
     /// keeps its capacity and each element is space-filled — a national element with the national space, the pair 00 20.</summary>
     [Fact]
     public void AnUncarriedTable_KeepsItsCapacity_AndEachElementIsSpaceFilledInItsUnit()

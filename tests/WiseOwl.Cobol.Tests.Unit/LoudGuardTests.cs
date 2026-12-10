@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="PictureAnalyzer.Analyze"/> enforces the §2023:13.18.40.3 SR2 PICTURE symbol whitelist (the 2002+ symbols
 /// N/1/E previously fell through to "pure numeric, zero digits").
 /// <para><b>Edition-gate note (Step 14g.1):</b> the USAGE / PICTURE-category INTRODUCTION gates (national /
-/// boolean / pointer / object-reference / binary-char-family / float-trio 2002 introductions) no longer fire at
-/// the parse layer — they moved to the post-bind <c>VersionConformancePass</c> data-attribute enumerator (keyed
+/// boolean / pointer / object-reference / binary-char-family / float-trio 2002 introductions) do not fire at
+/// the parse layer — they live in the post-bind <c>VersionConformancePass</c> data-attribute enumerator (keyed
 /// on the RESOLVED item), which fires on RECOGNITION once per source declaration. So the UNIT facts here assert
 /// only <c>ParseUsage</c>'s MAPPING + <c>Analyze</c>'s CLASSIFICATION; the below-2002 rejection is verified by
 /// the version matrix (usage-*-2002 rows) + the pipeline exact-count witnesses (<c>UsageDataEditionTests</c>).
@@ -106,12 +106,12 @@ public sealed class LoudGuardTests
         Assert.Equal(PicCategory.NumericEdited, pic.Category);
     }
 
-    /// <summary>NATIONAL-EDITED (ISO §2023:13.18.40.4 GR10 / §2023:8.5.2.11) — LIVE since kb/Work PB492. Like the
+    /// <summary>NATIONAL-EDITED (ISO §2023:13.18.40.4 GR10 / §2023:8.5.2.11) — LIVE. Like the
     /// external-float form above, its introduction gate (COBOL0900 below 2002) is the post-bind
     /// <c>VersionConformancePass</c> GateData enumerator's, so <c>Analyze</c> at 85 emits NO picture-layer
     /// diagnostic and CLASSIFIES: category national (§2023:8.5.2.1 Table 2 — class national), carrying the edit mask
-    /// that Table 7's "Simple insertion" renders through. It used to be a loud staged skeleton whose category was
-    /// RECOVERED to alphanumeric, so no such item could be defined at any edition.</summary>
+    /// that Table 7's "Simple insertion" renders through. It is no loud staged skeleton whose category is
+    /// RECOVERED to alphanumeric, which would let no such item be defined at any edition.</summary>
     [Fact]
     public void Analyze_NationalEdited_At85_ClassifiesSilently()
     {
@@ -214,8 +214,8 @@ public sealed class LoudGuardTests
     /// <summary>The screen's ADMISSIONS: ISO §2023:13.18.60.3 SR12 — "An elementary data item with usage national
     /// shall be described with a picture character-string that describes a boolean, national, national-edited,
     /// numeric, or numeric-edited data item" — names FIVE picture shapes, and the screen must pass every one of
-    /// them with the usage INTACT. Three of them (numeric, numeric-edited, boolean) were refused by name at
-    /// COBOL0899 until kb/Work PB646; the category each carries is its ordinary one (§2023:13.18.40.4 GR1 makes
+    /// them with the usage INTACT. Three of them (numeric, numeric-edited, boolean) are not refused by name at
+    /// COBOL0899; the category each carries is its ordinary one (§2023:13.18.40.4 GR1 makes
     /// the usage a statement about the item's CHARACTER POSITIONS, not about its category), which is precisely
     /// why the data model needed no national-only category: design D-N7.</summary>
     [Theory]

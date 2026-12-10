@@ -37,7 +37,7 @@ public sealed class CldrIcuCrossCheckTests(ITestOutputHelper output)
         yield return ["hr-HR", "hr", new[] { "c", "č", "ć", "d", "dž", "đ", "e", "l", "lj", "m", "n", "nj", "o", "s", "š", "t", "z", "ž", "\U00000430", "\U000003B1", "a", "džep", "dzip", "ljubav", "lubav", "njiva", "niva" }];
         yield return ["th-TH", "th", new[] { "\U00000E01", "\U00000E40\U00000E01", "\U00000E02", "\U00000E40", "\U00000E01\U00000E32", "a", "b", "1", "\U00000E01\U00000E31\U00000E19" }];
         yield return ["ar-SA", "ar", new[] { "\U00000627", "\U00000628", "\U0000062A", "a", "b", "1", "\U00000623", "\U00000622", "\U00000629",
-            // kb/Work PB3293: &ئا=ﯪ=ﯫ resets on a string holding the ئ tailored earlier.
+            // &ئا=ﯪ=ﯫ resets on a string holding the ئ tailored earlier.
             "\U0000FBEA", "\U0000FBEB", "\U00000626\U00000627", "\U00000626" }];
         yield return ["he-IL", "he", new[] { "\U000005D0", "\U000005D1", "\U000005D2", "a", "b", "1", "\U000005EA" }];
         yield return ["tr-TR", "tr", new[] { "c", "ç", "d", "g", "ğ", "h", "ı", "i", "İ", "I", "j", "o", "ö", "p", "s", "ş", "t", "u", "ü", "v", "ırmak", "irmak", "İrmak", "Irmak" }];
@@ -54,14 +54,14 @@ public sealed class CldrIcuCrossCheckTests(ITestOutputHelper output)
         yield return ["uk-UA", "uk", new[] { "\U00000430", "\U00000431", "\U00000433", "\U00000491", "\U00000434", "\U00000454", "\U00000435", "\U00000456", "\U00000438", "\U00000457", "\U00000439", "a" }];
         yield return ["el-GR", "el", new[] { "\U000003B1", "\U000003B2", "\U000003C9", "a", "b", "1", "\U00000391" }];
         yield return ["ja-JP", "ja", new[] { "\U00003042", "\U00003044", "\U000030A2", "\U000030A4", "\U00003041", "\U000030A1", "a", "\U00004E00", "\U0000304B", "\U0000304C", "\U000030AB", "\U000030AC", "\U00003042\U000030FC", "\U00003042\U00003042",
-            // kb/Work PB2761: the =-chain after an extension (ja.xml: <<<う|ゝ=ぅ|ゝ=ゔ|ゝ=う|ゞ/\u3099=ぅ|ゞ/\u3099=ゔ|ゞ/\u3099).
+            // the =-chain after an extension (ja.xml: <<<う|ゝ=ぅ|ゝ=ゔ|ゝ=う|ゞ/\u3099=ぅ|ゞ/\u3099=ゔ|ゞ/\u3099).
             "\U00003045\U0000309E", "\U00003045\U00003094", "\U00003094\U0000309E", "\U00003094\U00003094", "\U00003046\U0000309E", "\U00003046\U00003094",
-            // kb/Work PB107: a `p|x` prefix context reads p's FINAL elements (ja.xml: `ァ|ー` is a rule, ァ itself is placed
+            // a `p|x` prefix context reads p's FINAL elements (ja.xml: `ァ|ー` is a rule, ァ itself is placed
             // later by `&ぁ<<<<ァ`), and the <<<< relations leave hiragana = katakana through level 3, as ICU has it.
             "\U00003041\U000030FC", "\U000030A1\U000030FC", "\U00003042\U000030FC", "\U000030A2\U000030FC", "\U000030AB\U000030FC", "\U0000304B\U000030FC", "\U0000309D", "\U000030FD" }];
         yield return ["ko-KR", "ko", new[] { "\U0000AC00", "\U0000AC01", "\U0000AC02", "\U0000B098", "a", "\U00004E00", "\U00001100", "\U00003131" }];
         yield return ["zh-CN", "zh", new[] { "\U00004E00", "\U00004E01", "\U00004E03", "\U00004E07", "\U00004E2D", "\U00006587", "\U00004E2D\U00006587", "\U00006587\U00004E2D", "a", "b", "1", "\U00005B57",
-            // kb/Work PB3293: &'(一)'<<<㈠ (and 七, 三) resets on a string holding an ideograph tailored earlier.
+            // &'(一)'<<<㈠ (and 七, 三) resets on a string holding an ideograph tailored earlier.
             "\U00003220", "\U00003222", "\U00003226", "(\U00004E00)", "(\U00004E03)" }];
         yield return ["de-DE", "de", new[] { "a", "ä", "ae", "af", "o", "ö", "oe", "u", "ü", "ue", "ß", "ss", "st", "Müller", "Mueller", "Muller", "z" }];
     }
@@ -97,7 +97,7 @@ public sealed class CldrIcuCrossCheckTests(ITestOutputHelper output)
         Assert.True(disagreements.Count == 0, $"{tag}: {disagreements.Count} disagreement(s) with the host ICU ({culture}):\n" + string.Join("\n", disagreements.Take(30)));
     }
 
-    /// <summary>kb/Work PB107: <c>caseLevel</c> at primary strength (accents ignored, case compared) against the host's
+    /// <summary><c>caseLevel</c> at primary strength (accents ignored, case compared) against the host's
     /// ICU, which .NET reaches through <see cref="CompareOptions.IgnoreNonSpace"/> without <see cref="CompareOptions.IgnoreCase"/>
     /// (its collator is then primary strength with the case level on). Width variants are left out of the corpus:
     /// .NET adds its own rules to keep them apart at that strength.</summary>

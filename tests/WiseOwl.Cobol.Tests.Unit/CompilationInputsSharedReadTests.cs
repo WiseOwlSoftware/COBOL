@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// refused with "being used by another process": the gate's Conformance host saw it on a staged source
 /// (<c>.cache/compiled-programs/src/&lt;hash&gt;/&lt;case&gt;.cob</c>), which <c>CompiledProgramCache.StageFile</c> places by a
 /// write and a <c>File.Move</c>, and a move still holds the file with delete access for a moment after its name is visible
-/// (measured 2026-11-29: 1,498 of 3,000 reads right after a move refused, none with a read that shares write and delete).
+/// (a read right after a move is refused unless it shares write and delete).
 /// <para>These hold the file open through a second handle with write access and with delete access, deterministically, the
 /// state the race leaves for that moment, and require the read to succeed with the file's exact text; on Windows, whose
 /// share modes are mandatory, the <c>File.ReadAllBytes</c> beside each proves the held handle really refuses a read-only

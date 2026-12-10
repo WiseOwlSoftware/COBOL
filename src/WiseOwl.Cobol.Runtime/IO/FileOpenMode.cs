@@ -23,8 +23,7 @@ public enum FileOpenMode
 /// <para>ONE enum, never one bool per phrase: the grammar makes the alternatives mutually exclusive, and the
 /// run-time effect of each is then an ARM of one switch in <c>FileRegistry.OpenCore</c> rather than an
 /// independent parameter each entry point has to remember to thread. That is not a style preference — the
-/// second phrase was DROPPED for exactly as long as the first one had a parameter of its own (kb/Work PB668
-/// after kb/Work PB317).</para></summary>
+/// second phrase is DROPPED whenever the first one has a parameter of its own.</para></summary>
 [GeneratedCodeCallable]
 public enum OpenTapePhrase
 {

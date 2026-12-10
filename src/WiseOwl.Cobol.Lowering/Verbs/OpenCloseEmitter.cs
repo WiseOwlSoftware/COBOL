@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// Emits the OPEN (ISO §2023:14.9.27), CLOSE (§2023:14.9.6) and UNLOCK (§2023:14.9.47) statements, the implicit CLOSE of
 /// a run unit's end, and the per-file statement scope a multi-file OPEN or CLOSE opens around each implicit statement.
-/// One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2326); the
+/// One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3); the
 /// post-status USE hook and the FILE STATUS store every verb shares stay there.
 /// </summary>
 internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, SequentialIoEmitter io)
@@ -37,11 +37,11 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // carries neither phrase keeps the direct entry points, because the phrase-bearing facade REGISTERS
             // an unregistered connector's record-locking posture (§2023:9.1.15's undetermined implementor default)
             // for the rest of the run, and doing that for a phrase-less file would contradict GR23's "file
-            // sharing is completely specified in the file control entry" (kb/Work PB316). Both arms are
-            // arbitrated against §2023:14.9.27.4 Table 19 either way — that is not what distinguishes them
-            // (kb/Work PB321).
+            // sharing is completely specified in the file control entry". Both arms are
+            // arbitrated against §2023:14.9.27.4 Table 19 either way — that is not what distinguishes them.
+            //
             // ⛔ THE FILE IS "IN THE PROCESS OF BEING OPENED" IN THE STATEMENT'S MODE FOR ITS WHOLE EXECUTION, its USE procedure
-            // included, and no longer (§1985:VII.4.6.4 GR5 b)–e), §2023:14.9.49.4 GR6 b)–e); kb/Work PB5200): see EmitOpenScope.
+            // included, and not beyond it (§1985:VII.4.6.4 GR5 b)–e), §2023:14.9.49.4 GR6 b)–e)): see EmitOpenScope.
             using (EmitOpenScope(file, mode))
             {
                 bool shared = sharing is not null || retry is not null;
@@ -55,7 +55,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                     // independent phrases of one general format (§2023:14.9.27.2), so an OPEN may carry both; a phrase
                     // honoured on only the plain arm would report '07' for `OPEN INPUT F WITH NO REWIND` and '00'
                     // for the same statement once a SHARING phrase was added — the two-arm dispatch this whole
-                    // item is an instance of (kb/Work PB317), and the same hole swallowed REVERSED (kb/Work PB668).
+                    // item is an instance of, and the same hole swallowed REVERSED.
                     w.Line($"{RuntimeApi.FileOpenShared(FileKeyExpr(file), $"{modeEnum}, {shHas}, {shVal}, {retryKind}, {retryAmount}, {RuntimeApi.OpenTapePhraseExpr(tape)}, {io.Registration.ExecutingElementArgs(file)}")};");
                 }
                 else
@@ -68,7 +68,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         }
     }
 
-    /// <summary>⛔ THE ONE RENDERING OF AN OPEN STATEMENT'S BEING-OPENED SCOPE (kb/Work PB5200), shared by the explicit OPEN and the
+    /// <summary>⛔ THE ONE RENDERING OF AN OPEN STATEMENT'S BEING-OPENED SCOPE, shared by the explicit OPEN and the
     /// SORT/MERGE implicit opens (§2023:14.9.40.4 GR12a, GR15 a); §2023:14.9.24.4 GR7a, GR12 a)): <c>CobolFile.BeginOpen</c>, then
     /// a <c>try</c> holding the open, its status store and its USE hook, then <c>CobolFile.EndModeScope</c> in the <c>finally</c> — so a
     /// procedure that transfers control away, or a fatal status that ends the run unit, leaves no mode behind. Dispose it after the
@@ -76,7 +76,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     internal IDisposable EmitOpenScope(FileModel file, BoundOpenMode mode) =>
         EmitStatementScope(file, RuntimeApi.FileBeginOpen(FileKeyExpr(file), mode));
 
-    /// <summary>⛔ THE ONE CLOSE (kb/Work PB5261, PB5847): every CLOSE the program executes, written or implicit, is this
+    /// <summary>⛔ THE ONE CLOSE: every CLOSE the program executes, written or implicit, is this
     /// sequence — the explicit CLOSE (<see cref="EmitClose"/>), the SORT/MERGE implicit closes (§2023:14.9.40.4 GR12c),
     /// GR15 c); §2023:14.9.24.4 GR7c, GR12 c)) and a program's own implicit CLOSE (<see cref="EmitImplicitClose"/>).
     /// <list type="number">
@@ -103,11 +103,11 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     /// GR10), which an INITIAL program's return also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3): "an implicit CLOSE
     /// statement without any optional phrases", so the plain CLOSE of <see cref="EmitCloseStatement"/>, with the two
     /// differences the rule states and no others: it is executed only for a file "that is open" (a closed one is skipped,
-    /// never given a '42' of its own; kb/Work PB154), and "Any USE procedures associated with any of these files are not
+    /// never given a '42' of its own), and "Any USE procedures associated with any of these files are not
     /// executed" (so no hook). The I-O status IS stored: the FILE STATUS item can outlive the program (a GLOBAL item of its
-    /// container, an EXTERNAL item), and before kb/Work PB5847 it kept the last statement's value (10 where 00 is due).
+    /// container, an EXTERNAL item), and it takes the close's value rather than keeping the last statement's (10 where 00 is due).
     /// "Executed for all such files, even when an error occurs": a close failure is the '30' FileConnector.Close maps it
-    /// to (kb/Work PB140), so the caller's loop never stops.</summary>
+    /// to, so the caller's loop never stops.</summary>
     internal void EmitImplicitClose(FileModel file)
     {
         var w = ctx.Writer;
@@ -115,7 +115,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         {
             // §2023:14.9.6.4 GR5 applies to the implicit CLOSE as to a written one: with an associated report ACTIVE the CLOSE is
             // completed and EC-REPORT-NOT-TERMINATED is set to exist. The active state is read before the close and the raise
-            // waits for the CANCEL that executes it (ProgramTable.Cancel; kb/Work PB5685) — this compiled program has no statement
+            // waits for the CANCEL that executes it (ProgramTable.Cancel) — this compiled program has no statement
             // whose checking says whether the condition is checked.
             string? active = ActiveReportOf(file, $"__rptAct{ctx.Names.NextEc()}");
             EmitCloseStatement(file, BoundCloseKind.Normal, useProcedures: null);
@@ -150,34 +150,34 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         }
     }
 
-    // ⛔ THERE IS NO COMPILE-TIME LOCK-GOVERNANCE PREDICATE, AND THERE MUST NEVER BE ONE AGAIN (kb/Work PB683).
+    // ⛔ THERE IS NO COMPILE-TIME LOCK-GOVERNANCE PREDICATE, AND THERE MUST NEVER BE ONE AGAIN.
     // Whether a connector is open FOR FILE SHARING is a RUN-TIME fact: ISO §2023:9.1.15 — "The SHARING phrase on an
     // OPEN statement overrides the SHARING clause in the file control entry for establishing the sharing mode"
     // — so `OPEN INPUT SHARING WITH READ ONLY F` makes F a sharing participant whatever its SELECT says, and no
     // property of the file control entry or of the READ/WRITE/REWRITE/DELETE statement can see it. The emitter
-    // used to guess it from (SHARING clause | LOCK MODE clause | the statement's own lock/RETRY/IGNORING
-    // phrases) and routed every unphrased verb on such a connector to the UNGOVERNED entry, which reads a record
+    // does not guess it from (SHARING clause | LOCK MODE clause | the statement's own lock/RETRY/IGNORING
+    // phrases): routing an unphrased verb on such a connector to an UNGOVERNED entry would read a record
     // another connector has locked with '00' where §2023:14.9.30.4 GR9/GR10 b) require the record operation conflict
-    // status '51' — and writing `RETRY 0 TIMES`, a behavioural no-op by §2023:14.7.9.3 GR4a, flipped the answer.
-    // Every record verb now renders its GOVERNED runtime entry unconditionally; FileRegistry's
+    // status '51', and writing `RETRY 0 TIMES`, a behavioural no-op by §2023:14.7.9.3 GR4a, would flip the answer.
+    // Every record verb renders its GOVERNED runtime entry unconditionally; FileRegistry's
     // `_connectorShares` probe is the ONE place governance is decided, one layer below, where the OPEN's own
-    // phrase has already been recorded. The ungoverned entries no longer exist to route to.
+    // phrase has already been recorded. There are no ungoverned entries.
 
     public void EmitClose(BoundClose c)
     {
         var w = ctx.Writer;
         // §2023:14.9.6.4 GR10: a multi-file CLOSE is a series of IMPLICIT CLOSE statements, one per file-name-1, and a
         // RESUME NEXT STATEMENT out of one "resumes at the next implicit CLOSE statement, if any" — so each
-        // iteration below is one whole statement, and anything it raises is raised at its END (kb/Work PB893).
+        // iteration below is one whole statement, and anything it raises is raised at its END.
         foreach (var (file, kind) in c.Files)
         {
             // §2023:14.9.6.4 GR5: closing a report file while any associated report is ACTIVE (INITIATEd, not
             // TERMINATEd): "the CLOSE statement for that file is completed and the EC-REPORT-NOT-TERMINATED
-            // exception condition is set to exist" (nonfatal; kb/Work PB141). COMPLETED FIRST: the active state
+            // exception condition is set to exist" (nonfatal). COMPLETED FIRST: the active state
             // is read before the close, the close and its GR4 status update run, and only then is the condition
             // raised — so a RESUME AT procedure-name (§2023:14.9.33.4 GR3) leaves the file closed, a declarative sees
             // the updated status, and a RESUME NEXT STATEMENT falls straight to the next implicit CLOSE. Raising
-            // it before the close (the pre-PB893 shape) let a RESUME AT transfer out with the file still open.
+            // it before the close would let a RESUME AT transfer out with the file still open.
             // The checking state is the statement's enabled set (StatementRaiseDeclarations.NodeKindRaises declares the name on BoundClose).
             string? active = ec.Enabled("EC-REPORT-NOT-TERMINATED") ? ActiveReportOf(file, $"__rptAct{ctx.Names.NextEc()}") : null;
             EmitCloseStatement(file, kind, useProcedures: () => io.EmitUseHook(file, "CLOSE"));

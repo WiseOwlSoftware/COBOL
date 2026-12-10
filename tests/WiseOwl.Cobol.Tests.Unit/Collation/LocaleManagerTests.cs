@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The host's locale selection (Runtime/Collation/Locale/LocaleManager — kb/Work PB101 section D, PB105, PB2763):
+/// The host's locale selection (Runtime/Collation/Locale/LocaleManager):
 /// selecting a locale normalizes the name by the L1 rule a COBOL LOCALE clause uses, reports the engine's ONE cached
 /// resolution of it (the CLDR collation of the tag, then its .tailor layer), refuses a locale that is not available,
 /// and records the selection on the run unit's ONE locale state — so the LOCALE-based collating sequence a COBOL
@@ -120,11 +120,11 @@ public sealed class LocaleManagerTests
         Assert.Same(CollationTable.Root, fr.Table);
     }
 
-    /// <summary>kb/Work PB2763: the host API and a COBOL program read a locale's spelling by ONE rule (L1,
+    /// <summary>the host API and a COBOL program read a locale's spelling by ONE rule (L1,
     /// <see cref="LocaleIdentification.Normalize"/>) and the engine resolves each locale ONCE, keyed by its canonical
-    /// tag. The host used to apply its own trim-and-replace, so <c>"es_ES.UTF-8"</c> — the spelling a LOCALE clause
-    /// selects es-ES by — was a locale named "es-es.UTF-8" there, a second resolution of a second key; and the engine
-    /// kept "es_es" and "es-ES" as one entry under whichever spelling came first.</summary>
+    /// tag. A host that applied its own trim-and-replace would make <c>"es_ES.UTF-8"</c> — the spelling a LOCALE clause
+    /// selects es-ES by — a locale named "es-es.UTF-8", a second resolution of a second key; and an engine that
+    /// kept "es_es" and "es-ES" apart would resolve the same locale twice.</summary>
     [Fact]
     public void EverySpellingOfALocale_IsOneLocale_ResolvedOnce()
     {
@@ -140,7 +140,7 @@ public sealed class LocaleManagerTests
         Assert.Throws<CultureNotFoundException>(() => LocaleManager.GetLocale("de_DE@nosuchmodifier"));
     }
 
-    /// <summary>kb/Work PB2763: a NAMED locale collating sequence decides its locale's availability and collator once,
+    /// <summary>a NAMED locale collating sequence decides its locale's availability and collator once,
     /// not at every comparison — the same collator from use to use — and resolves again after the caches are cleared.
     /// An unavailable named locale is still EC-LOCALE-MISSING at every use (§2023:8.2.1).</summary>
     [Fact]

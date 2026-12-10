@@ -55,9 +55,8 @@ public sealed class OpenSharingLockModeTests
         diagnostics.Count(d => d.Contains("COBOL5994", StringComparison.Ordinal));
 
     /// <summary>⛔ THE DRIFT GUARD FOR THE EXTRACTION. One violation of one rule draws exactly ONE diagnostic.
-    /// Before kb/Work PB319 this program drew TWO COBOL5994s in two different spellings — one off the SELECT
-    /// clause alone (<c>FileControlBinder.BindFileControl</c>) and one from the OPEN binder — because SR8 was written
-    /// down twice. A substring-matching <c>.err</c> golden cannot see that; the count can.</summary>
+    /// SR8 is written once: were it written twice, this program would draw TWO COBOL5994s in two different spellings — one off the SELECT
+    /// clause alone (<c>FileControlBinder.BindFileControl</c>) and one from the OPEN binder. A substring-matching <c>.err</c> golden cannot see that; the count can.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
@@ -74,7 +73,7 @@ public sealed class OpenSharingLockModeTests
     /// <summary>SR8's leading conjunct: a file SUBJECT TO AN APPLY COMMIT clause is exempt. The exemption is not
     /// decorative — §2023:12.4.5.9.3 SR1 forbids writing a LOCK MODE clause "for a file that is the subject of an
     /// APPLY COMMIT clause", so without the exemption SR8 would demand the one clause another rule forbids and
-    /// the program could not be written at all. Reachable in the strict lane since kb/Work PB3338 accepted the clause
+    /// the program could not be written at all. Reachable in the strict lane because the clause is accepted
     /// for a keyed file.</summary>
     [Fact]
     public void ApplyCommitFile_IsExemptFromSr8()

@@ -16,14 +16,14 @@ namespace WiseOwl.Cobol.Runtime;
 public static partial class CobolIntrinsics
 {
     /// <summary>
-    /// ⛔ THE §2023:15.3 INTEGER-ARGUMENT LANDING (fix-queue PB22) — the ONE place a wide intrinsic argument narrows
-    /// to the <c>long</c> the integer bodies take. The emitter used to write a bare <c>(long)(…)</c> over an
+    /// ⛔ THE §2023:15.3 INTEGER-ARGUMENT LANDING — the ONE place a wide intrinsic argument narrows
+    /// to the <c>long</c> the integer bodies take. A bare <c>(long)(…)</c> cast over an
     /// <c>Int128</c>-typed expression, and <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast WRAPS
     /// MODULO 2⁶⁴ — silently, and BEFORE the function's own range guard can see the value.
     /// <para>
-    /// The guard inside <c>CobolDate.IntegerOfDay</c> (§2023:15.5.2 — 1601..9999 / 1..366) is correct and was simply
+    /// The guard inside <c>CobolDate.IntegerOfDay</c> (§2023:15.5.2 — 1601..9999 / 1..366) is correct but
     /// unreachable: <c>FUNCTION INTEGER-OF-DAY(P * 100 + 62)</c> with <c>P PIC 9(18) VALUE 184467440737115466</c>
-    /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast delivered 1995046 and the function
+    /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast delivers 1995046 and the function
     /// answered 143951 — a plausible date, from an argument nineteen orders of magnitude away, with NO
     /// EC-ARGUMENT-FUNCTION even under enabled checking.
     /// </para>
@@ -49,8 +49,8 @@ public static partial class CobolIntrinsics
     // argument that is an integer is an integer EXACTLY (docs/CONFORMANCE.md DOC-A.1-124 — the ONE definition the
     // subscript, reference-modification and SET-index intakes use, CobolNum.HasFraction — a subscript or
     // reference-modification bound that is an EXPRESSION or a float item is tested on its own carrier before it is
-    // stored, CobolPosition<PositionUse.Subscript>.Value / CobolPosition<PositionUse.RefMod>.Value, kb/Work PB1890), never a rounded or truncated copy. This intake used to truncate the fraction silently on every carrier, so
-    // FACTORIAL(X / 2 + 1) with X = 5 answered FACTORIAL(3) with no condition even under enabled checking.
+    // stored, CobolPosition<PositionUse.Subscript>.Value / CobolPosition<PositionUse.RefMod>.Value), never a rounded or truncated copy. A truncating intake would drop the fraction silently on every carrier, so
+    // FACTORIAL(X / 2 + 1) with X = 5 would answer FACTORIAL(3) with no condition even under enabled checking.
     // WiseOwl COBOL's determination for the unchecked result is the truncated integer (the lenient continue
     // CobolNum.PositionOf documents for the same rule at a subscript), so checking off changes nothing a program
     // could observe beyond the missing condition; checking on raises it, fatal, per Table 13.
@@ -207,8 +207,8 @@ public static partial class CobolIntrinsics
     /// <summary>The SDIDI operand at a §2023:15.3 type-6 position as its integer ON THE SDIDI — the same integrality test
     /// (<see cref="CobolDec.HasFraction"/>; with checking off the fraction truncates toward zero, DOC-A.1-124) and no
     /// landing on any narrower carrier. An SDIDI holds 34 significant digits at ANY exponent, so its integer can lie far
-    /// past <c>Int128</c> (MOD(10 ** 40, 3), MOD(A ** 3, B) of a 15-digit A — kb/Work PB2630, PB69); landing it there
-    /// is EC-SIZE-OVERFLOW for a value the function's own SDIDI body evaluates exactly (kb/Work PB651 finisher).</summary>
+    /// past <c>Int128</c> (MOD(10 ** 40, 3), MOD(A ** 3, B) of a 15-digit A); landing it there
+    /// is EC-SIZE-OVERFLOW for a value the function's own SDIDI body evaluates exactly.</summary>
     [GeneratedCodeCallable]
     public static CobolDec IntegerArgUnboundedDec(CobolDec v)
     {
@@ -235,9 +235,9 @@ public static partial class CobolIntrinsics
     /// <summary>The WIDE floating-point twin of <see cref="IntegerArgReal"/> — the Int128-carrier intake for the
     /// §15 integer arguments whose domain exceeds <c>long</c>: BOOLEAN-OF-INTEGER's argument-1 (§2023:15.13.3 AR1
     /// admits any positive integer, and the bit configuration of a value at or above 2⁶³ is legal and
-    /// representable, fix-queue PB65 / RV-15.13.4-1 D1). The range guard follows <see cref="FromDouble"/>'s
+    /// representable). The range guard follows <see cref="FromDouble"/>'s
     /// saturation constant: 1.7e38 is BELOW <c>Int128.MaxValue</c>, so the boundary value cannot slip through
-    /// the cast (the PB22 argument, at the wide carrier).</summary>
+    /// the cast (the same argument as for the long landing, here at the wide carrier).</summary>
     [GeneratedCodeCallable]
     public static Int128 IntegerArgWideReal(double v)
     {
@@ -250,8 +250,8 @@ public static partial class CobolIntrinsics
 
     /// <summary>
     /// ⛔ THE CLAMPING BINARY64 INTAKE OF A TOTAL INTEGER ARGUMENT WHOSE FUNCTION ANSWERS THE SAME PAST A BOUND — the
-    /// integer the operand holds, on the <c>Int128</c> carrier, CLAMPED past it instead of raised (kb/Work PB254,
-    /// PB651). Its members are TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1 (§2023:15.90.4 RV1a / §2023:15.91.4 RV1a, a
+    /// integer the operand holds, on the <c>Int128</c> carrier, CLAMPED past it instead of raised.
+    /// Its members are TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1 (§2023:15.90.4 RV1a / §2023:15.91.4 RV1a, a
     /// CATCH-ALL verdict) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3, 0 once every match is ignored); the renderer
     /// emits it from <c>IntrinsicRenderer.IntArgWideSaturating</c> alone.
     /// </summary>
@@ -259,7 +259,7 @@ public static partial class CobolIntrinsics
     /// ⛔ A CLAMP ANSWERS FOR A DIFFERENT INTEGER, so it is wrong for every function whose value depends on its argument's
     /// value — MOD(1.0E39, 7) answered 1 through it, where the operand's integer answers 5. Such an argument, and every
     /// other §2023:15.3 type-6 operand, takes <see cref="IntegerArgWideReal"/>, which keeps the value or raises.
-    /// The integrality test is the one every carrier shares (<see cref="RequireIntegralReal"/>, kb/Work PB1526): with
+    /// The integrality test is the one every carrier shares (<see cref="RequireIntegralReal"/>): with
     /// EC-ARGUMENT-FUNCTION checking off a fraction truncates toward zero (docs/CONFORMANCE.md DOC-A.1-124). A finite
     /// magnitude inside the carrier converts exactly; a larger one, ±∞ included, SATURATES to the extreme of its sign —
     /// verdict-preserving for these members only, whose answer past the bound they state depends on being outside it,
@@ -280,7 +280,7 @@ public static partial class CobolIntrinsics
     /// <summary>The SDIDI twin of <see cref="IntegerArgSaturatingReal"/>, for the same members only. An SDIDI integer
     /// reaches far past <c>Int128</c> (34 significant digits at any exponent), and landing it there through
     /// <see cref="IntegerArgWideDec"/> made the TOTAL <c>FUNCTION TEST-DATE-YYYYMMDD(10 ** 40)</c> a fatal
-    /// EC-SIZE-OVERFLOW under ARITHMETIC IS STANDARD-DECIMAL, where §2023:15.90.4 RV1a answers 1 (kb/Work PB651 finisher).
+    /// EC-SIZE-OVERFLOW under ARITHMETIC IS STANDARD-DECIMAL, where §2023:15.90.4 RV1a answers 1.
     /// The integrality test is the one every carrier shares. A magnitude inside ±1.7e38 is the exact integer, and a larger
     /// one SATURATES to the extreme of its sign. That is verdict-preserving here, and only here.</summary>
     [GeneratedCodeCallable]
@@ -295,21 +295,21 @@ public static partial class CobolIntrinsics
     /// The EC-ARGUMENT-FUNCTION screen for a float-family result that is NOT quantized — the receiver-less and
     /// float-receiver arms of <c>IntrinsicRenderer.RenderFloat</c>, which keep the value in binary64.
     /// <para>
-    /// ⛔ THIS EXISTS BECAUSE PB13 MOVED THE RAISE SITE OUT FROM UNDER THOSE ARMS. <see cref="FromDouble"/> is
-    /// where an out-of-domain NaN became the §2023:15.3 default result (or the raise, under checking), and keeping a
-    /// receiver-less render in binary64 skips it — so <c>COMPUTE R = FUNCTION ACOS(2)</c> yielded the default 0
-    /// while the receiver-less <c>IF FUNCTION ACOS(2) = 0</c> propagated a raw NaN and compared FALSE. Two things
-    /// were wrong with that: a function's returned value must not depend on the shape of its receiver (§2023:15.4 puts
+    /// ⛔ THIS EXISTS BECAUSE THE RAISE SITE IS IN <see cref="FromDouble"/>, NOT IN THOSE ARMS. <see cref="FromDouble"/> is
+    /// where an out-of-domain NaN becomes the §2023:15.3 default result (or the raise, under checking), and keeping a
+    /// receiver-less render in binary64 skips it — so <c>COMPUTE R = FUNCTION ACOS(2)</c> would yield the default 0
+    /// while the receiver-less <c>IF FUNCTION ACOS(2) = 0</c> would propagate a raw NaN and compare FALSE. Two things
+    /// are wrong with that: a function's returned value must not depend on the shape of its receiver (§2023:15.4 puts
     /// it in a temporary of the function's own characteristics), and with EC-ARGUMENT-FUNCTION checking ENABLED
     /// §2023:14.6.13.1 requires the condition to be RAISED — which cannot happen if nothing looks at the value.
     /// </para>
-    /// <para>Found by the Phase-B refute stage on §2023:15.55 (LOG), against code landed the same day. The domain
+    /// <para>The domain
     /// violation itself is still caught at the FUNCTION BODY where the body can name its own rule (see
     /// <see cref="Float.Log"/>, §2023:15.55.3 AR2); this is the catch-all for the families whose out-of-domain result
     /// is simply NaN — ACOS/ASIN of |x|&gt;1 (§2023:15.8.3/§2023:15.10.3), SQRT of a negative (§2023:15.84.3).</para>
     /// <para>±∞ is deliberately NOT screened here, exactly as <see cref="FromDouble"/> does not screen it: an
     /// overflowing EXP is a legal huge result, not a domain error (CA24).</para>
-    /// <para>⛔ ONLY A DOMAIN ROW'S RESULT PASSES HERE (kb/Work PB6042; <c>IntrinsicRenderer.DomainScreenedResult</c>). A NaN
+    /// <para>⛔ ONLY A DOMAIN ROW'S RESULT PASSES HERE (<c>IntrinsicRenderer.DomainScreenedResult</c>). A NaN
     /// result means "argument outside the domain" only for a function whose catalog row carries a §15.x.3 value domain
     /// (ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE): its screen (<see cref="DomainScaled"/> and its carrier twins)
     /// raises and returns NaN, and a NaN argument is outside every domain, since it satisfies no bound the rules state
@@ -352,16 +352,16 @@ public static partial class CobolIntrinsics
     /// emitter chose, together, at <c>ReceiverContext.FloatLanding</c> — the resultant identifier's scale and the
     /// statement's ROUNDED mode for a FINAL TRANSFER, the ≥ 9 working scale (hazard H1's floor) with TRUNCATION
     /// for a nested intermediate.
-    /// <para>⛔ IT USED TO ROUND NEAREST-AWAY-FROM-ZERO UNCONDITIONALLY, ON THE RATIONALE THAT ROUNDING IS THE
+    /// <para>⛔ IT DOES NOT ROUND NEAREST-AWAY-FROM-ZERO UNCONDITIONALLY, THOUGH ROUNDING IS THE
     /// BETTER APPROXIMATION (numeric-design hazard H2 — truncation turns the double artifact
-    /// LOG10(1000) = 2.9999999999999996 into 2.999999999). THAT RATIONALE IS RETIRED. It is a
+    /// LOG10(1000) = 2.9999999999999996 into 2.999999999). THAT RATIONALE DOES NOT APPLY. It is a
     /// statement about the returned VALUE, which §2023:15.4.1's last paragraph does leave to the implementor; the
     /// rounding of the TRANSFER into a resultant identifier is not left to the implementor — §2023:14.7.4.1 puts it
     /// "relative to the size provided for the resultant identifier" and §2023:14.7.4.3 GR2 makes a no-phrase store
-    /// TRUNCATION. Preferring the better approximation here meant `MOVE FUNCTION LOG10(1000) TO R` and
-    /// `COMPUTE R = FUNCTION LOG10(1000)` disagreed about ONE returned value, which §2023:15.4.1's identity sentence
+    /// TRUNCATION. Preferring the better approximation here would mean `MOVE FUNCTION LOG10(1000) TO R` and
+    /// `COMPUTE R = FUNCTION LOG10(1000)` disagree about ONE returned value, which §2023:15.4.1's identity sentence
     /// forbids; when the two readings collide, the identity outranks the approximation, and a program that wants
-    /// the rounded landing writes ROUNDED — which on this family now actually does something.</para>
+    /// the rounded landing writes ROUNDED — which on this family has an effect.</para>
     /// NaN (ACOS of |x|&gt;1, SQRT of a negative)
     /// maps to the EC-ARGUMENT-FUNCTION default result 0 — §2023:15.3: "the implementor defines the result of the function
     /// reference" while EC checking is disabled. ±∞ SATURATES to long.Max/MinValue: it is NOT necessarily a domain
@@ -370,38 +370,37 @@ public static partial class CobolIntrinsics
     /// (EXP10(30)). The domain-edge −∞ of LOG(0)/LOG10(0) is a real §2023:15.55.3/§2023:15.56.3 violation and is caught at the
     /// FUNCTION BODY (see <see cref="Float.Log"/>), never here — so this saturation cannot mask it. (CA24.)
     /// <para>
-    /// ⛔ <b><paramref name="scale"/> IS NOT FREE — IT MUST BE THE RECEIVER'S OWN SCALE (<c>ReceiverContext.FloatLanding</c>,
-    /// kb/Work PB3829).</b> Landing AT the receiver's scale keeps a value that FITS the receiver inside the
+    /// ⛔ <b><paramref name="scale"/> IS NOT FREE — IT MUST BE THE RECEIVER'S OWN SCALE (<c>ReceiverContext.FloatLanding</c>)
+    /// </b> Landing AT the receiver's scale keeps a value that FITS the receiver inside the
     /// <see cref="Int128"/> carrier, so the checked landing's raise past the carrier is exactly "does
     /// not fit any receiver". That is a property of the CALLER, not of this function — it cannot be checked here,
     /// because a scaled unscaled-value carries no receiver; a landing at a WORKING scale above the receiver's, and a
-    /// later rescale down, is what used to hide the saturation sentinel this landing no longer produces.
+    /// later rescale down, is what would hide a saturation sentinel, which this landing does not produce.
     /// </para>
     /// </summary>
     /// <remarks>
-    /// ⛔ RETURNS <see cref="Int128"/>, NOT <see cref="long"/> — and that is a CORRECTNESS fix, not a widening for
-    /// comfort (fix-queue PB5). The scaled domain of this compiler IS Int128 (every <c>…Scaled</c> body takes
-    /// one), but this function saturated at <c>long.MaxValue</c>. Its caller quantized at
-    /// <c>ws = max(Receiver.Scale, 9)</c> (kb/Work PB647 since landed at the resultant's own scale), so the old clamp bit at |value| ≈ <b>9.2 × 10⁹</b> — an utterly
+    /// ⛔ RETURNS <see cref="Int128"/>, NOT <see cref="long"/> — for CORRECTNESS, not a widening for
+    /// comfort. The scaled domain of this compiler IS Int128 (every <c>…Scaled</c> body takes
+    /// one), but a long return would saturate at <c>long.MaxValue</c>. The caller quantizes at
+    /// <c>ws = max(Receiver.Scale, 9)</c> so a long clamp would bite at |value| ≈ <b>9.2 × 10⁹</b> — an utterly
     /// ordinary COBOL magnitude. A twelve-digit money field is routine, and every float-family result at or above
-    /// that magnitude was silently replaced by 9223372036.85:
+    /// that magnitude would be silently replaced by 9223372036.85:
     /// <code>
     ///   01 R PIC 9(12)V99.
     ///       COMPUTE R = FUNCTION ANNUITY(10000000000 1)   *> §2023:15.9.4 RV1b gives exactly 10000000001.00
     ///         ON SIZE ERROR ... NOT ON SIZE ERROR ...     *> prints NO SIZE ERROR
     ///   R = 00922337203685
     /// </code>
-    /// <c>SQRT(1e20)</c>, <c>EXP(23.3)</c>, <c>ABS</c> and <c>MAX</c> over a COMP-2 all produced the same constant.
-    /// No diagnostic, no size error — §2023:14.7.4 never saw an overflow because the value had already been clamped to
+    /// <c>SQRT(1e20)</c>, <c>EXP(23.3)</c>, <c>ABS</c> and <c>MAX</c> over a COMP-2 would all produce the same constant.
+    /// No diagnostic, no size error — §2023:14.7.4 would never see an overflow because the value would already be clamped to
     /// something that fits. §2023:15.4.1's native-arithmetic licence permits an implementor-defined APPROXIMATION of
     /// the equivalent arithmetic expression; 9223372036.85 is not an approximation of 10000000001.
     /// <para>
-    /// ⛔ <b>THE CLAIM THAT USED TO SIT HERE — "past the 10¹⁸ any PICTURE can describe, so the saturation is now
-    /// unreachable from a declarable receiver" — IS FALSE, AND BELIEVING IT IS WHY PB5 WAS RECORDED AS CLOSED.</b>
-    /// It is wrong twice over. (1) A PICTURE can describe far more than 10¹⁸: <c>PictureAnalyzer</c> caps digit
+    /// ⛔ <b>A LONG CLAMP IS REACHABLE FROM A DECLARABLE RECEIVER.</b>
+    /// Two facts make it so. (1) A PICTURE can describe far more than 10¹⁸: <c>PictureAnalyzer</c> caps digit
     /// positions at 31 (CA33), so <c>PIC 9(31)</c> is legal and holds 10³⁰ comfortably. (2) The clamp does not
     /// need a receiver at all — it fires at the FUNCTION's quantization point, before any store.
-    /// Both are reproduced (fix-queue PB13):
+    /// Both are reproduced here:
     /// <code>
     ///   01 R PIC 9(31).
     ///       COMPUTE R = FUNCTION EXP(70) ON SIZE ERROR … NOT ON SIZE ERROR …
@@ -424,9 +423,9 @@ public static partial class CobolIntrinsics
     /// WHETHER TO QUANTIZE AT ALL, and using it makes this function's saturation correct as it stands:
     /// <list type="number">
     ///   <item><b>With a receiver</b> — <c>ReceiverContext.FloatLanding</c> quantizes at the receiver's own scale, so
-    ///         a value that fits can no longer saturate, and a value that does not raises the size error at the
-    ///         landing (§2023:14.7.5 case 5: a native intermediate out of its implementor-defined range). <c>COMPUTE R = FUNCTION EXP(700)</c> into <c>PIC 9(31)</c> now reports
-    ///         SIZE ERROR where it used to store a saturated value silently. Nothing here had to change.</item>
+    ///         a value that fits cannot saturate, and a value that does not raises the size error at the
+    ///         landing (§2023:14.7.5 case 5: a native intermediate out of its implementor-defined range). <c>COMPUTE R = FUNCTION EXP(700)</c> into <c>PIC 9(31)</c> reports
+    ///         SIZE ERROR, and no saturated value is stored silently.</item>
     ///   <item><b>With no receiver</b> — the render never reaches this function. §2023:15.4.1 leaves "the
     ///         characteristics and representation of the returned value" to the implementor under native
     ///         arithmetic, and WiseOwl COBOL's determination is that the float family's value IS a binary64; the
@@ -440,8 +439,8 @@ public static partial class CobolIntrinsics
     /// <c>ReceiverContext.WorkingScale</c>) is <c>FloatQuantizeHeadroomDriftTests</c>, which proves both invariants over
     /// every legal picture shape and fails if a caller hand-rolls the working scale again.
     /// </para>
-    /// <para>⛔ THE LANDING ROUNDS ONCE AND NOTHING CUTS IT AFTERWARDS, WHATEVER THE FUNCTION'S CODOMAIN (kb/Work
-    /// PB3829, overturning PB65's codomain clamp). A §15.x.4 returned-value rule bounds the RETURNED VALUE, the §2023:15.4
+    /// <para>⛔ THE LANDING ROUNDS ONCE AND NOTHING CUTS IT AFTERWARDS, WHATEVER THE FUNCTION'S CODOMAIN.
+    /// A §15.x.4 returned-value rule bounds the RETURNED VALUE, the §2023:15.4
     /// "temporary elementary data item" (§2023:15.8.4 RV1: ACOS's "is greater than or equal to zero and less than or equal
     /// to π"; §2023:15.75.4 RV1: RANDOM's "is greater than or equal to zero and less than one"), and the binary64 this
     /// family returns is always inside it. What the RESULTANT IDENTIFIER receives is a different value, governed by
@@ -449,16 +448,16 @@ public static partial class CobolIntrinsics
     /// data items, 14.7.4, ROUNDED phrase, and 14.7.5, SIZE ERROR phrase and size error condition"): ROUNDED rounds the
     /// returned value to the nearest value the receiver can represent (§2023:14.7.4.3 GR4), which for ACOS(-1) at four places
     /// is 3.1416 > π, and a rounded value the receiver cannot hold is a size error (§2023:14.7.5 3)), never a value cut back
-    /// inside the codomain. The clamp PB65 put here returned 3.1415 for <c>COMPUTE R ROUNDED = FUNCTION ACOS(-1)</c>
-    /// while <c>FUNCTION ACOS(-1) + 0</c> stored 3.1416, and turned RANDOM's size error into a silent 0.9999.</para>
+    /// inside the codomain. A codomain clamp here would return 3.1415 for <c>COMPUTE R ROUNDED = FUNCTION ACOS(-1)</c>
+    /// while <c>FUNCTION ACOS(-1) + 0</c> stores 3.1416, and would turn RANDOM's size error into a silent 0.9999.</para>
     /// </remarks>
-    /// <param name="checkedLanding">The LANDING's form (kb/Work PB77 — the same two-form rule as
+    /// <param name="checkedLanding">The LANDING's form (the same two-form rule as
     /// <c>CobolFloat.ToScaled</c> / <c>ToScaledUnchecked</c> and <c>CobolDec.ToUnscaledChecked</c> / <c>ToUnscaled</c>):
     /// <c>true</c> under ON SIZE ERROR / EC-SIZE checking, where a value past the carrier RAISES the size error
-    /// (<see cref="CobolSizeError.BeyondCarrier"/>, EC-SIZE-TRUNCATION — kb/Work PB2967; it used to saturate and leave
-    /// the receiver's capacity check to notice, which a receiver as wide as the carrier cannot); <c>false</c> for the no-phrase store (§2023:14.6.13.1.3 GR8 — the receiver takes the
-    /// LOW-ORDER digits of the result, the documented disposition), where the sentinel had no check to expose it and
-    /// its low digits were stored as the answer (<c>COMPUTE X = FUNCTION EXP10(40)</c> stored 03715 in PIC 9(5)). An
+    /// (<see cref="CobolSizeError.BeyondCarrier"/>, EC-SIZE-TRUNCATION; saturating and leaving
+    /// the receiver's capacity check to notice does not work for a receiver as wide as the carrier); <c>false</c> for the no-phrase store (§2023:14.6.13.1.3 GR8 — the receiver takes the
+    /// LOW-ORDER digits of the result, the documented disposition), where a sentinel would have no check to expose it and
+    /// its low digits would be stored as the answer (<c>COMPUTE X = FUNCTION EXP10(40)</c> stores 03715 in PIC 9(5)). An
     /// unchecked ±∞ lands as zero (no digits), exactly as the MOVE landing does. The §2023:14.7.4.3 GR7 PROHIBITED
     /// raise does not depend on it.</param>
     /// <param name="mode">⛔ THE STATEMENT'S ROUNDING DECISION, AND IT HAS NO DEFAULT ON PURPOSE.
@@ -493,7 +492,7 @@ public static partial class CobolIntrinsics
         // (§2023:15.4 - "a returned value in a temporary elementary data item") landing two ways.
         //
         // The form of the landing is still the STATEMENT's: checked raises past the carrier (never a saturated
-        // sentinel, kb/Work PB2967), unchecked keeps the low-order digits. An infinity has no decimal and keeps the binary64
+        // sentinel), unchecked keeps the low-order digits. An infinity has no decimal and keeps the binary64
         // disposition (unchecked zero, checked the EC-SIZE-TRUNCATION raise).
         //
         // ⛔ ROUNDING MODE IS PROHIBITED is answered by the landing's own rounding decision (§2023:14.7.4.3 GR7: "If the
@@ -501,7 +500,7 @@ public static partial class CobolIntrinsics
         // identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and
         // the content of the resultant identifier is unchanged", cite.py-verified): a final transfer lands AT the
         // resultant identifier's scale, so the store's rescale is the identity and only this rounding sees the
-        // discarded fraction (kb/Work PB3990: the unchecked form used to land the value truncated).
+        // discarded fraction (the unchecked form must not land the value truncated).
         return checkedLanding
             ? CobolFloat.ToScaledApproximation(d, scale, mode)
             : CobolFloat.ToScaledApproximationUnchecked(d, scale, mode);

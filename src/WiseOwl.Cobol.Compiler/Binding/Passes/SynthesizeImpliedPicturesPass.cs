@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.16.3 SR9 VALUE-implied PICTURE (kb/Work PB504/PB831/PB1300; DataBinder.ImpliedPicture.cs). FIRST, and the placement is the design. SR9 implies the clause for the entry the programmer WROTE, and §2023:13.18.57.4 GR3 then says "when the description of type-name-1 includes an implicit PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the subject of the entry" — so the template must OWN its implied PICTURE before ExpandTypes copies its description, exactly as it owns a written one. Run after the copy (the former order), the template had no PICTURE to hand over and the subject's OWN VALUE literal implied one instead: `01 U TYPEDEF VALUE "ABCD". 01 W TYPE U VALUE "Q".` bound W as PIC X(1) where GR3 makes it PIC X(4). An entry whose description is still a pending TYPE / SAME AS reference is not picture-less in SR9's sense (IsPictureLessLeaf) — its PICTURE is the referenced description's — so it waits for the copy. BEFORE UsageInheritancePass as well, so that from this point on the entry is INDISTINGUISHABLE from one whose source wrote `PICTURE X(n)` — §2023:13.18.60.4 GR1 inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance and every later pass apply to it through their existing single sites.
+/// The §2023:13.16.3 SR9 VALUE-implied PICTURE (DataBinder.ImpliedPicture.cs). FIRST, and the placement is the design. SR9 implies the clause for the entry the programmer WROTE, and §2023:13.18.57.4 GR3 then says "when the description of type-name-1 includes an implicit PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the subject of the entry" — so the template must OWN its implied PICTURE before ExpandTypes copies its description, exactly as it owns a written one. Run after the copy, the template would have no PICTURE to hand over and the subject's OWN VALUE literal would imply one instead: `01 U TYPEDEF VALUE "ABCD". 01 W TYPE U VALUE "Q".` binds W as PIC X(1) where GR3 makes it PIC X(4). An entry whose description is still a pending TYPE / SAME AS reference is not picture-less in SR9's sense (IsPictureLessLeaf) — its PICTURE is the referenced description's — so it waits for the copy. BEFORE UsageInheritancePass as well, so that from this point on the entry is INDISTINGUISHABLE from one whose source wrote `PICTURE X(n)` — §2023:13.18.60.4 GR1 inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance and every later pass apply to it through their existing single sites.
 /// </para>
 /// </remarks>
 internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
@@ -99,8 +99,8 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         item.Pic = PictureAnalyzer.Analyze(implied.Text, item.OwnUsage ?? Usage.Display, binder.Edition, where,
             item.OwnSign, currencies: binder.State.Configuration.CurrencySigns, blankWhenZero: item.BlankWhenZero,
             explicitUsage: item.OwnUsage is not null, decimalPointIsComma: binder.State.Configuration.DecimalPointIsComma);
-        // The entry is no longer picture-less, so the deferred §2023:13.18.60.3 SR5/SR12 adjudication a
-        // PICTURE-less USAGE NATIONAL / BIT entry carries is ANSWERED — by the picture SR9 supplies. The
+        // The entry is not picture-less any more, so the deferred §2023:13.18.60.3 SR5/SR12 adjudication a
+        // PICTURE-less USAGE NATIONAL / BIT entry carries is answered by the picture SR9 supplies. The
         // screen above is the one that judges it (`01 A USAGE NATIONAL VALUE "AB".` is SR12's alphanumeric
         // refusal; `01 A USAGE NATIONAL VALUE N"AB".` conforms).
         item.Pending = PicPending.None;

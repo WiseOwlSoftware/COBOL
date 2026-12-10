@@ -48,7 +48,7 @@ public sealed class CorpusManifestTests
         Assert.True(dupes.Count == 0, $"duplicate names in corpus.tsv: {string.Join(", ", dupes)}");
     }
 
-    // ── THE TWO NIST RUNNERS ARE ONE POPULATION (kb/Work/PB750) ──────────────────────────────────────────
+    // ── THE TWO NIST RUNNERS ARE ONE POPULATION ──────────────────────────────────────────
     // NIST is measured twice, on purpose and by two different paths: this assembly's NistDifferentialTests
     // partitions drive CompilerDriver IN-PROCESS over the green∪divergent rows on every OS, and
     // scripts/guard-fast.sh drives the `cobol` CLI as a SEPARATE PROCESS over the whole in-scope corpus from
@@ -79,8 +79,8 @@ public sealed class CorpusManifestTests
 
     /// <summary>⭐ THE GUARD'S POPULATION IS DERIVED, NEVER WRITTEN OUT. The guard reads it
     /// from the manifest through <c>guard_nist_population</c>, so it runs every program the in-process golden suite
-    /// asserts by construction. It used to be a hand-written <c>NIST_TESTS</c> block in the retired serial guard, which
-    /// these facts could hold only to CONTAINMENT: a new green row that neither guard ran passed them all.</summary>
+    /// asserts by construction. A hand-written <c>NIST_TESTS</c> list in a guard could be held by these facts only to
+    /// CONTAINMENT: a new green row that neither guard ran passed them all.</summary>
     [Fact]
     public void GuardNistPopulation_IsDerivedFromTheManifest()
     {
@@ -129,7 +129,7 @@ public sealed class CorpusManifestTests
             $"guard-only programs that are not `pending` in corpus.tsv: {string.Join(", ", wrong)}");
     }
 
-    /// <summary>⛔ THE PB750 REGRESSION TEST. The guards once resolved the former legacy engine's CLI, whose project
+    /// <summary>⛔ THE LEGACY-ENGINE REGRESSION TEST. A guard must not resolve the former legacy engine's CLI, whose project
     /// graph contains no <c>WiseOwl.Cobol.Compiler</c>, and drove the whole NIST leg through it, so every battery's
     /// <c>guard NIST: 353 MATCH</c> was a true statement about the ORACLE and no statement at all about the
     /// shipping compiler. This fact fails the moment the guard grows its own CLI path again instead of
@@ -153,12 +153,12 @@ public sealed class CorpusManifestTests
     }
 
     /// <summary>
-    /// ⛔ THE GUARD DRIVES ONE COMPILER (kb/Work R69, PB2109). A second (legacy) compiler was reachable from the guard
+    /// ⛔ THE GUARD DRIVES ONE COMPILER. A second (legacy) compiler was reachable from the guard
     /// scripts through a selector arm (<c>GUARD_COMPILER=legacy</c>, the <c>…_LEGACY_DIFFERENTIAL=1</c> switch), an
     /// exemption list for the programs it diverged on (<c>LEGACY_DIVERGENT</c>, <c>GUARD_DIVERGENT</c>) and its own
     /// Unit and Integration legs. All of it is retired with the engine, and this fact keeps every guard script from
-    /// naming any of it again: a gate that can be pointed at another compiler is the PB750 shape. The engine's product
-    /// name is no word here: the RETIRED NAMES audit (scripts/rename_retired_names.py, kb/Work PB3837) refuses it in
+    /// naming any of it again: a gate that can be pointed at another compiler is that shape. The engine's product
+    /// name is no word here: the RETIRED NAMES audit (scripts/rename_retired_names.py) refuses it in
     /// every tracked file, so this fact keeps the switch by the part of its name no prefix rename can move.
     /// </summary>
     [Fact]
@@ -193,7 +193,7 @@ public sealed class CorpusManifestTests
     /// <c>guard-fast.sh</c> then <c>sed</c>-extracted — so the fact was written down three times and nothing
     /// compared them. It had drifted: THIRTEEN divergent rows, TWELVE names, <c>SQ212A</c> missing, and its
     /// expected difference therefore scored as a REGRESSION while the audit beside it expected an exemption.
-    /// (That exemption list is itself retired with the former legacy engine, kb/Work PB2109; the shape this fact
+    /// (That exemption list is itself retired with the former legacy engine; the shape this fact
     /// forbids is not.)
     /// </para>
     /// <para>
@@ -263,8 +263,8 @@ public sealed class CorpusManifestTests
     /// A note beginning <c>TERMINATES EC-…</c> inverts the reading of a <c>divergent</c> row: the golden records a
     /// run that continued past a fatal I-O status nothing covers, and WiseOwl COBOL's ISO §2023:9.1.13.1 choice (Annex A.1
     /// item 103) ends the run unit there, so the run must end naming that exception. The CLI guard read
-    /// every <c>divergent</c> row the plain way, so PB322's two TERMINATES rows turned CI's guard red (CI run
-    /// 37217227958) while this assembly's NistDifferentialTests, which knew the marker, was green. The shell has
+    /// every <c>divergent</c> row the plain way, so the two TERMINATES rows (Annex A.1 item 103) would turn the guard red while this assembly's
+    /// NistDifferentialTests, which knows the marker, stayed green. The shell has
     /// ONE reader (<c>scripts/guard-population.sh</c>, which the guard, its program runner and the audit ask) and C#
     /// has one (<see cref="CorpusRow.ExpectedTermination"/>); this fact holds their grammar equal, and the guard's
     /// scripts to the reader, so the two NIST legs cannot read the same row two ways again.
@@ -303,9 +303,9 @@ public sealed class CorpusManifestTests
 
     /// <summary>⛔ ONE RULE FROM A DECLARED CONDITION TO ITS COBOL-85 STATUS CLASS. The C# rule
     /// (<see cref="CorpusManifest.Cobol85StatusClass"/>) and the shell guard's table (<c>GUARD_TERMINATES_CLASS_85</c> in
-    /// <c>scripts/guard-population.sh</c>) are one rule: the table must be exactly the rule's tabulation. Before PB6787 the
-    /// two readers of an 85 abnormal-end report disagreed in opposite directions: the guard demanded the EC- name an 85
-    /// report no longer prints, and the C# arm accepted any fatal status. The guard reads the table because it compiles at
+    /// <c>scripts/guard-population.sh</c>) are one rule: the table must be exactly the rule's tabulation. Were they to differ,
+    /// the two readers of an 85 abnormal-end report would disagree in opposite directions: the guard would demand the EC- name an 85
+    /// report does not print, and the C# arm would accept any fatal status. The guard reads the table because it compiles at
     /// the NIST edition, COBOL-85, which this also holds: <c>scripts/guard-compile.sh</c> passes no <c>--std</c>.</summary>
     [Fact]
     public void Cobol85StatusClassTable_IsTheCSharpRule()
@@ -333,7 +333,7 @@ public sealed class CorpusManifestTests
     /// <summary>The C# reading of an abnormal-end report pins the declared condition at every edition: at
     /// COBOL-85 the report's I-O status must be of the condition's class and name no EC-; from COBOL-2002 on it names the
     /// condition. The 85 reports are NC401M's and ST146A's, as the runtime prints them; each is refused for the other's
-    /// condition, which before PB6787 the 85 arm accepted.</summary>
+    /// condition.</summary>
     [Fact]
     public void AbnormalEndReport_PinsTheDeclaredCondition_AtEachEdition()
     {
@@ -409,14 +409,14 @@ public sealed class CorpusManifestTests
     /// <summary>⛔ THE GOLDEN-BASELINE INVARIANT, IN BOTH DIRECTIONS. A CCVS report footer reading
     /// <c>NNN TEST(S) FAILED</c> inside a committed golden is how a bad baseline hides: every later run then
     /// matches it and the suite is green over a program that fails its own self-check (the IX108A shape).
-    /// <c>scripts/guard-verdict.sh</c> used to police this by scoring any non-zero footer as a REGRESSION, but
-    /// that check sits AFTER a byte-exact match with the golden, so it could only ever fire on a golden defect —
-    /// and it fired on the one golden that is deliberately allowed to carry a failure. The rule therefore moved
+    /// <c>scripts/guard-verdict.sh</c> does not police this by scoring any non-zero footer as a REGRESSION: that check
+    /// sits AFTER a byte-exact match with the golden, so it could only ever fire on a golden defect —
+    /// and it would fire on the one golden that is deliberately allowed to carry a failure. The rule therefore lives
     /// here, where it is a real audit of the BASELINE rather than of the run, and it is stated as a SET EQUALITY
     /// so neither direction can rot: a golden that quietly acquires a failure is caught, and a declaration left
     /// behind after a golden is repaired is caught too (feedback_measure_the_selectors_complement).
     /// <para>There is NO declared member today: NC201A, the one that was (PFM-TEST-F4-23 asserts the 1985 order of an
-    /// AFTER step, which the compiler applied from 2002 on, kb/Work PB436), passes since it follows the 1985 text at
+    /// AFTER step, which the compiler applied from 2002 on), passes since it follows the 1985 text at
     /// <c>--std 85</c>. The allowance stays for the next CCVS check the text contradicts. Its FAIL
     /// from 2002 is in a per-edition golden, allowed by its <c>BEHAVIOR</c> declaration
     /// (<see cref="EditionGoldens_AreExactlyTheDeclaredBehaviorEditions"/>).</para></summary>
@@ -450,7 +450,7 @@ public sealed class CorpusManifestTests
     }
 
     /// <summary>The per-edition report goldens (<c>tests/nist/valid-editions/&lt;E&gt;/&lt;name&gt;.txt</c>,
-    /// <see cref="CorpusManifest.GoldenPath"/>, kb/Work PB5101) are EXACTLY the declared ones, in both directions: a
+    /// <see cref="CorpusManifest.GoldenPath"/>) are EXACTLY the declared ones, in both directions: a
     /// row's <c>BEHAVIOR</c> ids are <see cref="WiseOwl.Cobol.Runtime.DialectBehaviors"/> ids, each id's
     /// <c>ChangedIn</c> E has the file <c>valid-editions/E/&lt;name&gt;.txt</c>, no file exists that no declaration
     /// asks for, and each file differs from the golden it supersedes (an identical one declares a behaviour change

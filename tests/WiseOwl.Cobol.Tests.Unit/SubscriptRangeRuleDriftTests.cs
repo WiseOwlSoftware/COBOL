@@ -6,12 +6,12 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ THE OUT-OF-RANGE SUBSCRIPT RULE AND THE OCCURS DEPENDING BOUND TEST ARE EACH RAISED IN ONE PLACE (kb/Work
-/// PB2648). ISO §2023:8.4.2.3.4 GR2 sets EC-BOUND-SUBSCRIPT for a subscript outside 1..the highest permissible
+/// <summary>⛔ THE OUT-OF-RANGE SUBSCRIPT RULE AND THE OCCURS DEPENDING BOUND TEST ARE EACH RAISED IN ONE PLACE.
+/// ISO §2023:8.4.2.3.4 GR2 sets EC-BOUND-SUBSCRIPT for a subscript outside 1..the highest permissible
 /// occurrence number, and every kind of table the runtime holds (a fixed or occurs-depending table, a dynamic-capacity
 /// table's sending and receiving references, a report writer's repeating sum counter) asks
-/// <c>CobolTable.Permissible</c> and raises through <c>CobolTable.SubscriptOutOfRange</c>. The kinds used to write the
-/// test and its detail text each, and kb/Work PB1268 found the dynamic arm returning in silence where the fixed arm
+/// <c>CobolTable.Permissible</c> and raises through <c>CobolTable.SubscriptOutOfRange</c>. A kind that wrote the
+/// test and its detail text itself could return in silence where the fixed arm
 /// raised. §2023:13.18.38.4 GR7's EC-BOUND-ODO test is likewise <c>CobolTable.TestOdoBounds</c> alone, which the
 /// element reference and the extent channel share. A new table kind that wrote its own raise is refused here.</summary>
 [Trait("Sweep", "tree")]

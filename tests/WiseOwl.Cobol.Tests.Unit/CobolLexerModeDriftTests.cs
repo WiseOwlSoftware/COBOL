@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The decision is frozen at lex time and cannot be repaired later: a '(' after a word that can name a data item
 /// is a REFERENCE paren (<c>REF_LPAREN</c> … <c>REF_RPAREN</c>) whose content the parser reads as a subscript list, a
 /// reference modifier or a keyword-omitted argument list; a '(' after <c>FUNCTION name</c> is the argument-list paren
-/// (<c>FNARG_LPAREN</c>); anything else is a grouping <c>LPAREN</c>. Since kb/Work PB2113 (owner ruling D10) no paren
+/// (<c>FNARG_LPAREN</c>); anything else is a grouping <c>LPAREN</c>. By owner ruling D10 no paren
 /// changes the lexer MODE: the tokens inside every one are the ordinary vocabulary, and the two list regions (argument
 /// and reference) differ from a group only in keeping the §2023:8.3.5 separator and the sign-adjacent literal.</para>
 /// <para>⛔ WHY THIS TEST EXISTS. The PB8 fix-queue entry recorded the root cause of "reference-modifying a function
@@ -163,7 +163,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.NotEqual("FNARG_SEPARATOR", names[at + 1]);
     }
 
-    /// <summary>The twin of the test above, BEFORE the word (review R1-1 of kb/Work PB5793): a separator written before a
+    /// <summary>The twin of the test above, BEFORE the word: a separator written before a
     /// qualifier connective or a binary boolean operator (the lexer's <c>InfixWords</c>, asked member by member) separates
     /// no items, so it is skipped as the space before the word would be.</summary>
     [Theory]
@@ -246,7 +246,7 @@ public sealed class CobolLexerModeDriftTests
         if (paren == "FNARG_LPAREN") Assert.DoesNotContain("REF_LPAREN", names);
     }
 
-    /// <summary>kb/Work PB5652: the region exception holds only where a clause can BEGIN. Where the entry still owes an
+    /// <summary>the region exception holds only where a clause can BEGIN. Where the entry still owes an
     /// operand — after an operator, inside a parenthesis, after the word that introduces a report clause's operand — a bare
     /// `SUM (` can only be the keyword-omitted SUM intrinsic (§2002:12.2.7.3 GR13), so its '(' is the reference paren the
     /// parser reads as its argument list; from 2014 the binder refuses that tree by §2023:13.18.54.3 SR9 (COBOL7933).</summary>
@@ -286,7 +286,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.Equal("REF_LPAREN", names[sum + 1]);
     }
 
-    /// <summary>The other arm of PB5652: where a clause CAN begin — after a complete operand, after a separator comma —
+    /// <summary>The other arm: where a clause CAN begin — after a complete operand, after a separator comma —
     /// a bare SUM is the clause keyword and its '(' opens a parenthesised addend, at every edition (§2023:13.18.54.3 SR9's
     /// reading, and the reading §2002:13.16.52.2 SR1's repeated SUM keyword leaves open).</summary>
     [Theory]
@@ -302,7 +302,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.DoesNotContain("REF_LPAREN", names);
     }
 
-    // ── The FUNCTION argument-list parenthesis, and the figurative ZERO it used to destroy ────────────
+    // ── The FUNCTION argument-list parenthesis, and the figurative ZERO it must not destroy ────────────
 
     /// <summary>Token names AFTER <see cref="ZeroTokenRewriter"/> — the stream the PARSER actually sees. The
     /// plain <see cref="TokenNames"/> above cannot answer a ZERO-vs-ZERO_ARITH question at all, because the
@@ -323,7 +323,7 @@ public sealed class CobolLexerModeDriftTests
     /// (ISO §2023:8.4.3.2.3 SR6 — that paren is ALWAYS the argument list, never a grouping paren).
     /// </summary>
     /// <remarks>
-    /// ⛔ THIS IS THE WHOLE OF PB48's MECHANISM. <c>ZeroTokenRewriter</c> converts a figurative ZERO adjacent to
+    /// ⛔ THIS IS THE WHOLE OF THE MECHANISM. <c>ZeroTokenRewriter</c> converts a figurative ZERO adjacent to
     /// '(' or ')' into the arithmetic ZERO_ARITH, and an argument list is delimited by exactly those characters —
     /// so before the split, every bare ZERO argument reached the binder as class NUMERIC and
     /// <c>FUNCTION LOWER-CASE(ZERO)</c> was rejected as illegal. If someone collapses these back to
@@ -370,7 +370,7 @@ public sealed class CobolLexerModeDriftTests
         Assert.DoesNotContain("ZERO", names);
     }
 
-    /// <summary>kb/Work PB3846 — the word ALL before ZERO is §2023:8.3.3.6.2 Format 1's optional word, so the context that
+    /// <summary>the word ALL before ZERO is §2023:8.3.3.6.2 Format 1's optional word, so the context that
     /// decides is the token BEFORE the ALL: each operand position (right, left, parenthesised, unary, ref-mod) rewrites
     /// the ZERO and keeps the ALL for the parser's <c>ALL? ZERO_ARITH</c> arm. Before, a ZERO whose left neighbour was
     /// ALL was never rewritten, and <c>1 + ALL ZERO</c> was a bare COBOL0001.</summary>
@@ -401,7 +401,7 @@ public sealed class CobolLexerModeDriftTests
     public void AllZero_OutsideAnArithmeticPosition_StaysFigurative(string src) =>
         Assert.DoesNotContain("ZERO_ARITH", RewrittenTokenNames(src));
 
-    /// <summary>kb/Work PB3962 — a sign TOUCHING the digits of the next literal is that literal's sign (§2023:8.7.1: a binary
+    /// <summary>a sign TOUCHING the digits of the next literal is that literal's sign (§2023:8.7.1: a binary
     /// operator is "preceded by a space and followed by a space"; §2023:8.3.3.3.2 SR2: the sign is "the leftmost character of
     /// the literal"), so the ZERO before it is a list operand and keeps its figurative token, whatever the list is.</summary>
     [Theory]
@@ -452,7 +452,7 @@ public sealed class CobolLexerModeDriftTests
             .Select(t => CobolLexer.DefaultVocabulary.GetSymbolicName(t.Type) ?? t.Type.ToString())];
     }
 
-    /// <summary>kb/Work PB1465 — the reference-paren trigger is narrowed PER COMPILE to the words the compile admits as
+    /// <summary>the reference-paren trigger is narrowed PER COMPILE to the words the compile admits as
     /// user-defined words (ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words"). A '(' after
     /// a boolean operator §2023:8.9 reserves (2002+) groups a boolean sub-expression, which §2023:8.8.2 Table 4 permits; at
     /// COBOL-85, where B-OR is a user word, the same '(' is still a subscript. A data-name and an intrinsic-function

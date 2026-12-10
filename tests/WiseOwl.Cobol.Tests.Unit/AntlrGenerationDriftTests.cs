@@ -129,7 +129,7 @@ public sealed class AntlrGenerationDriftTests
     [Fact]
     public void TheGenerator_IsTheProjectsOnlyScript()
     {
-        // A second script beside it is where a second staleness decision lived (GenerateIfNewer.ps1, kb/Work PB2719).
+        // A second script beside it is where a second staleness decision lived (GenerateIfNewer.ps1).
         string generator = Property(Project(), "AntlrGenerator");
         string[] scripts = Directory.EnumerateFiles(ProjectDir, "*.ps1", SearchOption.AllDirectories)
             .Select(f => Path.GetRelativePath(ProjectDir, f).Replace('\\', '/'))

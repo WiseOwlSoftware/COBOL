@@ -12,18 +12,18 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// returned, and Windows refuses to overwrite a loaded image. Every project that sets <c>IsRoslynComponent</c> therefore
 /// runs the <c>MoveAsideHeldOutput</c> target, which deletes a stale output and renames a held one aside before the
 /// copy. The target is defined ONCE, in <c>src/Directory.Build.targets</c>, for every src project that sets
-/// <c>IsRoslynComponent</c> (kb/Work PB4950 round 7: a second component, the build's analyzers, would otherwise have needed a
+/// <c>IsRoslynComponent</c> (a second component, the build's analyzers, would otherwise need a
 /// copy), so every Roslyn component lives under <c>src/</c>; <c>scripts/test_held_analyzer_output.py</c> (a script self-test, run by the self-test runner in every gate
 /// and in CI's Windows self-tests) rebuilds the generator with a real process holding it.
 /// </summary>
 /// <remarks>
-/// Before this rule the lock failed the landing's ABI-pin settle (read as a merge CONFLICT, PB3673) and a finisher's
-/// gate in the worktree of an agent that had returned hours before; PB3339 had recorded it as a trap to remember.
+/// Without this rule the lock fails an ABI-pin settle (read as a merge CONFLICT) and a gate in the
+/// worktree of an agent that returned hours before.
 /// </remarks>
 [Trait("Sweep", "tree")]
 public sealed class HeldAnalyzerOutputDriftTests
 {
-    /// <summary>The project files a Roslyn component can live in (declared, kb/Work PB3531, so the drift-rule index
+    /// <summary>The project files a Roslyn component can live in (declared, so the drift-rule index
     /// names this class for each of them).</summary>
     private static readonly TreeScope Projects = new(Under: ["src/", "tests/"], Kinds: [".csproj"]);
 

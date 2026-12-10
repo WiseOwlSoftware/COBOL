@@ -3,12 +3,12 @@
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// ⛔ THE DECLARATIVE DISPATCH-RESULT PROTOCOL, AS ONE NAMED TYPE (kb/Work PB1122 Task A, PB1761). Every selection
+/// ⛔ THE DECLARATIVE DISPATCH-RESULT PROTOCOL, AS ONE NAMED TYPE (Task A). Every selection
 /// path — <c>__RunUse</c>, <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__EcObjDispatch</c>, <c>__IoCheck</c>,
 /// <c>__IoCheckEc</c>, <c>__RunGlobalUse</c>, <c>INonfatalSelector.NonfatalDispatch</c>, and the exception-checking
 /// PERFORM's <see cref="PerformFrame.Matcher"/> and <see cref="ExceptionEngine.RunTopFrame"/> — answers the raise site with
-/// one <see cref="int"/>, and the emitters used to spell its values as bare literals (<c>-1</c> … <c>-4</c>) at a
-/// dozen sites, so adding a value meant finding every literal by hand. The emitters now render the NAMES below and the
+/// one <see cref="int"/>, and the emitters never spell its values as bare literals (<c>-1</c> … <c>-4</c>) at a
+/// dozen sites, which would make adding a value a hunt for every literal. The emitters render the NAMES below and the
 /// questions the consumers ask are the predicates, so a new result value lands in one file; the
 /// <c>DispatchResultProtocolDriftTests</c> census fails the build when a literal creeps back into an emitted string.
 /// <list type="bullet">
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// phrase is skipped. Distinct from <see cref="Normal"/> so "handled" and "no condition at all" can be told apart.</item>
 /// <item><see cref="NotNormal"/> — the declarative fell off its end but §2023:14.6.13.1.2 GR1 says it did not complete
 /// normally ("a fatal exception occurs within the scope of the declarative", or a RESUME that §2023:14.9.33.4 GR1 made a
-/// CONTINUE was executed): <c>__RunUse</c> answers it from the declarative's activation record (kb/Work PB1122 Task B).
+/// CONTINUE was executed): <c>__RunUse</c> answers it from the declarative's activation record (Task B).
 /// Only a rule that KEYS on normal completion distinguishes it — the SORT (§2023:14.9.40.4 GR17) and MERGE (§2023:14.9.24.4 GR7,
 /// GR12) implicit transfers, <see cref="TerminatesSortMerge"/>; every other consumer treats it as <see cref="Normal"/>
 /// (<see cref="FinishesStatement"/>, <see cref="ForHandledWarning"/>), because §2023:14.9.49.4 GR13 and GR7 b)/c), GR12 b)/c)
@@ -51,7 +51,7 @@ public static class DispatchResult
     public const int HandledNonfatal = -4;
 
     /// <summary>The declarative fell off its end but did not complete normally (§2023:14.6.13.1.2 GR1): a fatal exception
-    /// occurred within its scope, or a RESUME that §2023:14.9.33.4 GR1 made a CONTINUE was executed (kb/Work PB1122 Task B).</summary>
+    /// occurred within its scope, or a RESUME that §2023:14.9.33.4 GR1 made a CONTINUE was executed (Task B).</summary>
     public const int NotNormal = -5;
 
     /// <summary>A RESUME AT procedure-name transfer: the result is the target pc (§2023:14.9.33.4 GR3).</summary>
@@ -73,7 +73,7 @@ public static class DispatchResult
     /// <summary>Did the declarative whose action <c>__RunUse</c> returns NOT complete normally (§2023:14.6.13.1.2 GR1) — a
     /// RESUME of either form (<see cref="ResumeNext"/>, or a RESUME AT procedure-name pc) or a <see cref="NotNormal"/>
     /// fall-off? The question §2023:14.9.40.4 GR17 asks of a USE procedure invoked while a format 1 SORT is active
-    /// (<c>CobolSort.AfterUseProcedure</c>, kb/Work PB1177). Unlike <see cref="TerminatesSortMerge"/> it counts the
+    /// (<c>CobolSort.AfterUseProcedure</c>). Unlike <see cref="TerminatesSortMerge"/> it counts the
     /// transfer: it is asked inside <c>__RunUse</c>, before any raise site's landing has left the statement.</summary>
     public static bool CompletedNotNormally(int result) => result == ResumeNext || result == NotNormal || result >= 0;
 
@@ -84,7 +84,7 @@ public static class DispatchResult
     public static bool FinishesStatement(int result) => result is Normal or NoHandler or NotNormal;
 
     /// <summary>The result an I-O hook's SUCCESSFUL arm hands the verb site after selecting over a nonfatal warning
-    /// (§2023:14.6.13.1.4 2)/3), kb/Work PB1120): nothing applied (<see cref="NoHandler"/>) is <see cref="Normal"/>, a
+    /// (§2023:14.6.13.1.4 2)/3)): nothing applied (<see cref="NoHandler"/>) is <see cref="Normal"/>, a
     /// handler that fell off its end (<see cref="Normal"/> or <see cref="NotNormal"/>) is <see cref="HandledNonfatal"/>
     /// — the statement's NOT phrase is skipped — and a RESUME action passes through unchanged.</summary>
     [GeneratedCodeCallable]

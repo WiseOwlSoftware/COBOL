@@ -10,12 +10,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE NEUTRAL TREE NAMES A METHOD LOCAL BY ITS IDENTITY, AND ONE BACKEND FUNCTION SPELLS IT (kb/Work PB4321;
-/// DESIGN-backend-abstraction.md §1.2, §1.3 L8). A local's name is no ABI — no other module binds to it, and a CIL method
+/// ⛔ THE NEUTRAL TREE NAMES A METHOD LOCAL BY ITS IDENTITY, AND ONE BACKEND FUNCTION SPELLS IT
+/// (DESIGN-backend-abstraction.md §1.2, §1.3 L8). A local's name is no ABI — no other module binds to it, and a CIL method
 /// addresses its locals by slot — so the binder's loop counters, CORRESPONDING anchors, table(ALL) index vectors and report
 /// VARYING counters are <see cref="StatementLocal"/>s (the declaring construct and an ordinal) and the Roslyn backend's
-/// <see cref="LocalNames.Of"/> turns each into its C# identifier. Before PB4321 the binders formatted <c>__iniN</c>,
-/// <c>__vlmN</c>, <c>__corrNs</c>, <c>__allN</c>, <c>__holdN</c> and <c>__kvN</c> themselves and froze them into
+/// <see cref="LocalNames.Of"/> turns each into its C# identifier. The binders do not format <c>__iniN</c>,
+/// <c>__vlmN</c>, <c>__corrNs</c>, <c>__allN</c>, <c>__holdN</c> and <c>__kvN</c> themselves and do not freeze them into
 /// <c>PositionLocal.CsName</c>, <c>LocalVector.CsName</c>, <c>InitializeLoop.Var</c>, <c>TableElementMove.Var</c>,
 /// <c>CorrespondingHoist.Local</c>, a CORRESPONDING anchor's <c>RootFieldSegment</c> and <c>BoundReportVaryingRef.CsName</c>.
 /// These facts keep it from coming back:

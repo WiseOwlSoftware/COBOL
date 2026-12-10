@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ ONE HOST SURFACE (DESIGN-external-repository §4.4, §17.3; owner decision 2026-10-05; kb/Work PB2099). A .NET host
+/// ⛔ ONE HOST SURFACE (DESIGN-external-repository §4.4, §17.3). A .NET host
 /// activates a WiseOwl COBOL program through the program's generated host entry, <c>Cobol.&lt;assembly&gt;.&lt;NAME&gt;.Call</c>
 /// and <c>Cancel</c>, and through nothing else: <c>ProgramRegistry</c> is the generated code's ABI, public only because
 /// generated code in other assemblies calls it. This class is red when a test's code (its host sources included) or a
@@ -74,7 +74,7 @@ public sealed class OneHostSurfaceDriftTests
     [Fact]
     public void EveryAbiTest_StillNamesTheAbi()
     {
-        // A listed file that no longer names a route is a stale exemption, which would let a future host slip in.
+        // A listed file that does not name a route is a stale exemption, which would let a future host slip in.
         var stale = AbiTests.Keys
             .Where(name => TestSources().Where(f => Path.GetFileName(f) == name).All(f => !Route.IsMatch(Code(f))))
             .ToList();

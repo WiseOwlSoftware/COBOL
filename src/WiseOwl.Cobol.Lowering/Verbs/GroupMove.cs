@@ -219,7 +219,7 @@ internal static class GroupMove
 
     private static EmitExpr? Read(TreeEmission tree, Place place) => tree.Places.TryRead(place, out var value) ? value : null;
 
-    /// <summary>The bytes a native fixed-point item occupies (<c>CobolNum.FormatImage</c> through its own profile, kb/Work PB164): a <c>long</c> carrier widened to the
+    /// <summary>The bytes a native fixed-point item occupies (<c>CobolNum.FormatImage</c> through its own profile): a <c>long</c> carrier widened to the
     /// <c>Int128</c> overload C# binds (B2: an argument is no typed target), an <c>Int128</c> or <c>ulong</c> carrier its own.</summary>
     private static EmitExpr? NativeImage(TreeEmission tree, Place place)
     {

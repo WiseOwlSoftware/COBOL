@@ -27,15 +27,15 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </list>
 /// A reading chooses WHICH debugging-line step, whether ZERO is rewritten and which retype applies — each an explicit
 /// argument, never a default, because the fragment copies that once inherited an answer by omission were both defects
-/// (PB50, PB54; <see cref="FragmentParse"/>) — but it never chooses the order.
+/// (<see cref="FragmentParse"/>) — but it never chooses the order.
 /// <para>Because every reading passes here, the token-stream and parse-tree differential observes them here
-/// (<see cref="IReadingObserver"/>, kb/Work PB2350): each lexer's errors, each prepared stream and each parser's trees.</para>
+/// (<see cref="IReadingObserver"/>): each lexer's errors, each prepared stream and each parser's trees.</para>
 /// </summary>
 public static class CobolTokenStream
 {
     /// <summary>The debugging-line step of a reading: it settles the debugging lines of <paramref name="tokens"/>, freshly
     /// lexed from <paramref name="text"/>, and answers null, or answers the text to lex again (a debugging line that is source
-    /// inside a region the lexer skipped has its carrier blanked in <paramref name="text"/>, kb/Work PB1913).</summary>
+    /// inside a region the lexer skipped has its carrier blanked in <paramref name="text"/>).</summary>
     public delegate string? DebuggingLineStep(CommonTokenStream tokens, string text);
 
     /// <summary>The step of a slice of text the whole parse already read: a debugging line that is source had its carrier

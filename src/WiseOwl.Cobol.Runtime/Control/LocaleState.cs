@@ -91,7 +91,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// and the allowable content of literal-4"; §2023:8.3.2.3.7 — "An external-locale-name identifies a locale that
 /// specifies a set of cultural elements. This locale is provided in the operating environment").
 /// <para><b>⚖ DETERMINATION L1 (DESIGN-locale-facility §4.1):</b> the identification is a locale TAG — a BCP-47 tag
-/// (<c>fr-FR</c>, <c>de-CH</c>, <c>ja-JP</c>, <c>zh-Hant</c>), which since PB105 is every CLDR locale, or the
+/// (<c>fr-FR</c>, <c>de-CH</c>, <c>ja-JP</c>, <c>zh-Hant</c>), which is every CLDR locale, or the
 /// invariant/root locale spelled <c>INVARIANT</c> / <c>ROOT</c> / <c>C</c> / <c>POSIX</c>. A POSIX spelling is
 /// NORMALIZED before lookup: <c>ll_CC[.codeset][@modifier]</c> → <c>ll-CC</c>; the <c>.codeset</c> suffix is
 /// ignored (the repertoire is UTF-16 — D-N1 — so a codeset cannot change it); an <c>@modifier</c> that is a CLDR
@@ -102,7 +102,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// branch while <c>"fr_FR.UTF-8"</c> appears in the literal branch. ⚠ Selecting the same locale is not having
 /// "the same external identification": §2023:8.5.3.1 and the §2023:9.3.8.2.3 / §2023:14.8.2.3.2 / §2023:14.8.3.3 PICTURE-clause
 /// rules define that identification as "the external-locale-name or literal value" itself, so those compare the
-/// identification as WRITTEN (the compiler's <c>LocaleSymbol.SameExternalIdentificationAs</c>, kb/Work PB1166) and
+/// identification as WRITTEN (the compiler's <c>LocaleSymbol.SameExternalIdentificationAs</c>) and
 /// never this normalization.
 /// Availability is a RUN-TIME property (§2023:8.1.5 — the ordering "is determined at runtime"): the compiler never
 /// resolves a tag; <see cref="IsAvailable"/> is the one rule, <see cref="LocaleCollationResolver.IsKnownLocale"/>.</para>
@@ -117,7 +117,7 @@ public static class LocaleIdentification
     /// literal value compares character for character; an external-locale-name is a COBOL word, and COBOL basic letters
     /// outside a literal are case-insensitive (§2023:8.1.3.2 GR3a), so any pair involving one compares without regard to
     /// case. The ONE copy of the rule: the compiler's <c>LocaleSymbol</c> and the run-time universal-dispatch relation
-    /// (<see cref="ActivationMatch"/>, <see cref="ActivationSignature"/>, <see cref="ReturningConformance"/>, kb/Work PB480) all ask it.</summary>
+    /// (<see cref="ActivationMatch"/>, <see cref="ActivationSignature"/>, <see cref="ReturningConformance"/>) all ask it.</summary>
     public static bool SameExternalIdentification(string a, bool aFromLiteral, string b, bool bFromLiteral) =>
         aFromLiteral && bFromLiteral ? string.Equals(a, b, StringComparison.Ordinal) : CobolNames.Same(a, b);
 
@@ -167,7 +167,7 @@ public static class LocaleIdentification
 /// category at the time of exit from the returning runtime element becomes the current locale for that category" —
 /// so a callee's SET is not unwound (the callee restores, per the NOTE). Nothing else may hold current-locale state
 /// (one mechanism; <c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read THIS).
-/// <para><b>⚖ DETERMINATION L2 (owner decision Q2, 2026-08-18):</b> the USER default locale is the environment variable
+/// <para><b>⚖ DETERMINATION L2 (owner decision Q2):</b> the USER default locale is the environment variable
 /// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
 /// default is <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
 /// read ONCE, when the state is created (L3 — a foreign <c>CurrentCulture</c> switch is never observed; §2023:8.2.1:

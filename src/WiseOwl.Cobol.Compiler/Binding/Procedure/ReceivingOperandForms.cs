@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 using Core = CobolParserCore;
 
 /// <summary>An identifier FORM that ISO §2023:8.4.3 forbids as a receiving operand, each by a syntax rule written into the
-/// format itself rather than into any statement (kb/Work PB1551, PB1782 step 1). The receiving chokepoint
+/// format itself rather than into any statement. The receiving chokepoint
 /// (<see cref="ExpressionBinder.ResolveReceiving(Core.DataReferenceContext)"/> and its <c>receivingIdentifier</c>
 /// overloads) classifies a receiver into one of these BEFORE it is resolved, and <see cref="ReceivingOperandForms"/>
 /// holds the one row per form that names its rule — so a form cannot be added without deciding its receiving rule

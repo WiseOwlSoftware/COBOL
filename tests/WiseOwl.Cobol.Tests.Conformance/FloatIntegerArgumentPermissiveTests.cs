@@ -6,28 +6,26 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The <c>--permissive</c> lane for a FLOATING-POINT operand at an ISO §2023:15.3 type-6 (integer) argument
-/// position — the coercion extension the strict screen names, and the home of everything kb/Work PB2 and PB21
-/// proved once their programs stopped being conforming under strict.
+/// position — the coercion extension the strict screen names, and the home of every program that is
+/// not conforming under strict.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ WHY THESE PROGRAMS MOVED. <c>tests/conformance/2023/pb21_float_arg_integer_family</c> was
-/// a STRICT positive golden whose header derived its legality as "a COMP-2 item is category numeric hence class
+/// ⛔ WHY THESE PROGRAMS ARE PERMISSIVE-ONLY. A STRICT positive golden whose header derived their legality as "a COMP-2 item is category numeric hence class
 /// numeric, and §2023:15.3's INTEGER type resolves through CLASS numeric — the integer-ness is a VALUE property, not
-/// a class the argument screen can reject on". That premise contradicts the landed PB40 reading of the SAME
-/// clause, which rejects a <c>PIC 9V9</c> operand at an integer position for exactly the reason it would admit a
-/// COMP-2 one; the two could not both be right. Re-derived, §2023:15.3 type 6 admits "an arithmetic expression that
+/// a class the argument screen can reject on". That premise contradicts the reading of the SAME
+/// clause that rejects a <c>PIC 9V9</c> operand at an integer position for exactly the reason it would admit a
+/// COMP-2 one; the two cannot both be right. Derived afresh, §2023:15.3 type 6 admits "an arithmetic expression that
 /// will always result in an integer value <b>or</b> an integer data item" (--check verified) and a floating-point
 /// item is neither — §2023:14.6.8.3 sets its content to "the algebraic value of the sending operand", so its DECLARED
-/// value set contains non-integers whatever a given reference holds. Strict now rejects (COBOL1627), and the
+/// value set contains non-integers whatever a given reference holds. Strict rejects (COBOL1627), and the
 /// four <c>negative/pb248-*</c> fixtures pin that.
 /// </para>
 /// <para>
-/// ⚠ WHAT THEY REALLY PROVED IS PRESERVED HERE, WHICH IS THE POINT OF MOVING THEM RATHER THAN DELETING THEM.
-/// PB21's subject was a CRASH — a float operand at an integer position emitted a call to a runtime member that
-/// DOES NOT EXIST and failed Roslyn with a raw CS0117 — and PB2's was the sibling CS1503 from handing a
-/// <c>double</c> to an <c>Int128</c> parameter. Both programs still REACH the renderer under <c>--permissive</c>,
-/// so both still need a guard; only the strict verdict changed. Since kb/Work PB651 the renderer takes a type-6
+/// ⚠ WHAT THESE PROGRAMS GUARD AGAINST. One is a CRASH — a float operand at an integer position that would emit a call to a runtime member that
+/// DOES NOT EXIST and fail Roslyn with a raw CS0117 — and the other the sibling CS1503 from handing a
+/// <c>double</c> to an <c>Int128</c> parameter. Both programs REACH the renderer under <c>--permissive</c>,
+/// so both need a guard. The renderer takes a type-6
 /// operand's INTEGER before it chooses a lane (<c>IntrinsicRenderer.RawArg</c>), so a float there never enters the
 /// binary64 lane at all. The invariant each asserted — a function's value must not depend on how its argument
 /// happened to be stored — is asserted here as the float operand agreeing with the fixed-point one value for value,
@@ -36,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </remarks>
 public sealed class FloatIntegerArgumentPermissiveTests
 {
-    /// <summary>kb/Work PB21's program, verbatim in its permissive home: six §2023:15.3 type-6 functions over COMP-2
+    /// <summary>Six §2023:15.3 type-6 functions over COMP-2
     /// operands. The expected values are the fixed-point ones — that IS the invariant.</summary>
     private const string Pb21Program = """
        IDENTIFICATION DIVISION.
@@ -100,7 +98,7 @@ public sealed class FloatIntegerArgumentPermissiveTests
         EditionHarness.AssertHasDiagnostic(errors, "floating-point numeric data item");
     }
 
-    /// <summary>The refusal cites the text of the edition the program is compiled at (kb/Work PB4950): at COBOL-85 the 1989
+    /// <summary>The refusal cites the text of the edition the program is compiled at: at COBOL-85 the 1989
     /// module's integer type, §1989:A.2.2 AR4, which admits only "An arithmetic expression which will always result in an
     /// integer value", and no floating-point item of the standard's own, for the 1985 USAGE clause (§1985:VI.5.14.2) has no
     /// floating-point usage; from COBOL-2002 on §2023:15.3 AR6 and §2023:14.6.8.3. The code read of 1989-AR-A.2.6.3-3 found the
@@ -117,9 +115,8 @@ public sealed class FloatIntegerArgumentPermissiveTests
     }
 
     /// <summary>
-    /// <c>--permissive</c> WARNS and computes, and the computed values are the FIXED-POINT ones. This is PB21's
-    /// original assertion, unchanged: every value below is what the same call with an integer operand yields, so
-    /// a coercion that drifted — or a missing runtime member, which is the CS0117 PB21 was opened for — fails
+    /// <c>--permissive</c> WARNS and computes, and the computed values are the FIXED-POINT ones. Every value below is what the same call with an integer operand yields, so
+    /// a coercion that drifted — or a missing runtime member, which is a CS0117 — fails
     /// here. <c>IODAY-FIXED</c> is the in-program control: the same function over a literal integer operand.
     /// </summary>
     [Fact]
@@ -159,12 +156,11 @@ public sealed class FloatIntegerArgumentPermissiveTests
         Assert.Equal("2", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
     }
 
-    /// <summary>kb/Work PB254’s float lane, which is the WRONG-ANSWER half of that defect and, after
-    /// PB248, is reachable only here. §2023:15.90.3 AR1 / §2023:15.91.3 AR1 constrain nothing but integer-ness and
+    /// <summary>The float lane of the total date validators, the WRONG-ANSWER half, reachable only here. §2023:15.90.3 AR1 / §2023:15.91.3 AR1 constrain nothing but integer-ness and
     /// §2023:15.90.4 RV1a / §2023:15.91.4 RV1a are CATCH-ALLS, so 1.0E19 — eleven orders of magnitude above the
-    /// windows — owes the verdict <b>1</b> ("the date is not valid"). The shipped body answered <b>0</b>,
-    /// which is §2023:15.90.4 RV1d / §2023:15.91.4 RV1c "The date is valid", because <c>TryIntegerArg(…) ? body : 0</c>
-    /// used a literal 0 as its domain-guard tail — and 0 is a VERDICT here, not a sentinel.</summary>
+    /// windows — owes the verdict <b>1</b> ("the date is not valid"). A body answering <b>0</b> would
+        /// say §2023:15.90.4 RV1d / §2023:15.91.4 RV1c "The date is valid", as <c>TryIntegerArg(…) ? body : 0</c>
+        /// does with a literal 0 as its domain-guard tail — and 0 is a VERDICT here, not a sentinel.</summary>
     private const string Pb254TotalDateProgram = """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB254FLOATPERMISSIVE.
@@ -210,7 +206,7 @@ public sealed class FloatIntegerArgumentPermissiveTests
     }
 
     /// <summary>Strict refuses this program too, on the same §2023:15.3 type-6 screen — the verdict pair is
-    /// readable in one place, as it is for PB21 and PB2 above.</summary>
+    /// readable in one place, as it is for the programs above.</summary>
     [Fact]
     public void Pb254TotalDateValidators_AreRejectedUnderStrict()
     {
@@ -220,14 +216,14 @@ public sealed class FloatIntegerArgumentPermissiveTests
     }
 
     /// <summary>
-    /// kb/Work PB635 — the MIXED-CLASS member of this lane, and the one whose failure was a CRASH rather than a
-    /// value. FIND-STRING is the only catalogued function that puts a §2023:15.3 type-6 INTEGER position beside two
+    /// The MIXED-CLASS member of this lane, whose failure is a CRASH rather than a
+        /// value. FIND-STRING is the only catalogued function that puts a §2023:15.3 type-6 INTEGER position beside two
     /// STRING ones (§2023:15.37.3 AR1/r2 "class alphabetic, alphanumeric, or national"; r3 "argument-3 shall be an
-    /// integer data item or integer literal"), so a float argument-3 asked the emitter's float dispatch a
-    /// question it could not answer: it read "is ANY argument floating", moved the WHOLE call to the binary64
-    /// lane, converted <c>H</c> and <c>ND</c> to <c>double</c>, dropped LAST and ANYCASE, and named a
-    /// <c>FindStringReal</c> body that does not exist — <c>error CS0117: 'CobolIntrinsics' does not contain a
-    /// definition for 'FindStringReal'</c>, Roslyn refusing the generated C# on source the front end accepted.
+    /// integer data item or integer literal"), so a float argument-3 asks the emitter's float dispatch a
+        /// question it cannot answer by "is ANY argument floating": moving the WHOLE call to the binary64
+        /// lane would convert <c>H</c> and <c>ND</c> to <c>double</c>, drop LAST and ANYCASE, and name a
+        /// <c>FindStringReal</c> body that does not exist — <c>error CS0117: 'CobolIntrinsics' does not contain a
+    /// definition for 'FindStringReal'</c>, with Roslyn refusing the generated C# on source the front end accepts.
     /// <para>⛔ THE PHRASES ARE THE ASSERTION, not merely the compile. §2023:15.4.1 grants the binary64 lane its
     /// licence for "an equivalent arithmetic expression", and §2023:15.37.4 specifies none — the returned value is a
     /// character POSITION — so there is no binary64 anything in this call and every phrase has to survive.
@@ -289,9 +285,9 @@ public sealed class FloatIntegerArgumentPermissiveTests
     }
 
     /// <summary>
-    /// kb/Work PB651 — a FRACTIONAL float at a §2023:15.3 type-6 position, on each of the three lanes a call with one used to
-    /// take: MOD's exact arm (which aligned the fraction instead of dropping it), COMBINED-DATETIME (which the float moved
-    /// to the binary64 lane), and ANNUITY (a §2023:15.4.1 float-family function, whose body took the double as it stood).
+    /// A FRACTIONAL float at a §2023:15.3 type-6 position, on each of the three lanes a call with one can take:
+        /// MOD's exact arm (which must drop the fraction, not align it), COMBINED-DATETIME (which must not move to the
+        /// binary64 lane), and ANNUITY (a §2023:15.4.1 float-family function, whose body takes the double as it stands).
     /// docs/CONFORMANCE.md DOC-A.1-124: with EC-ARGUMENT-FUNCTION checking off the truncated integer is the result, so
     /// each answers exactly what its integer answers.
     /// </summary>
@@ -333,9 +329,9 @@ public sealed class FloatIntegerArgumentPermissiveTests
     }
 
     /// <summary>
-    /// kb/Work PB651 review R1-2 — a float whose integer lies PAST the <c>Int128</c> carrier (±1.7e38) at a §2023:15.3 type-6
-    /// position. The position intake used to CLAMP it to the carrier's extreme, which answers for a different integer:
-    /// <c>MOD(1.0E39, 7)</c> answered 1, the remainder of 2¹²⁷ − 1, with no exception condition. Now a function whose
+    /// A float whose integer lies PAST the <c>Int128</c> carrier (±1.7e38) at a §2023:15.3 type-6
+        /// position. The position intake does not CLAMP it to the carrier's extreme, which answers for a different integer:
+        /// <c>MOD(1.0E39, 7)</c> would answer 1, the remainder of 2¹²⁷ − 1, with no exception condition. A function whose
     /// value depends on the integer keeps it or says it cannot — EC-ARGUMENT-FUNCTION, here handled by a declarative
     /// that resumes, so the receiver keeps its 9999 — while the two TOTAL functions whose answer is the same for every
     /// integer past a bound (TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1, FIND-STRING argument-3) still answer,

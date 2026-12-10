@@ -47,7 +47,7 @@ public abstract class NistDifferentialTestsBase<TSlot>
 
         // A row that declares TERMINATES asserts the abnormal termination itself, not the report golden: the golden
         // records a run that continued past a fatal I-O status nothing covers, which Annex A.1 item 103 now ends.
-        // ⛔ The files the run left at that end ARE graded (kb/Work PB804; the owner's PB3353 requirement that the
+        // ⛔ The files the run left at that end ARE graded (the requirement of kb/Work PB3353 that the
         // abnormal path is covered as fully as the success path): what the program had written and closed, its
         // print file and its console output when the run unit ended are what a regression that loses or corrupts a
         // record on the way out would change, and graded against tests/nist/valid-files/<TEST>/ like any other run's.

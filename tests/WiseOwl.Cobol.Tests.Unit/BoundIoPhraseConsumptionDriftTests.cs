@@ -19,14 +19,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// below its edition — so the construct looks supported from every side except the one that matters, and the
 /// program silently runs as though the phrase had not been written.
 /// <para>Three rows of the traceability inventory were open for exactly this shape at once: READ … ADVANCING ON
-/// LOCK on the keyed organizations (kb/Work PB340 — <c>BoundKeyedRead.AdvancingOnLock</c> appeared NOWHERE in
-/// <c>KeyedIoEmitter</c>), OPEN … WITH NO REWIND on the sharing arm (PB317) and the sequential READ direction
-/// (PB334). One absent invariant, three statements. This is that invariant: every phrase property a bound I-O
+/// LOCK on the keyed organizations (<c>BoundKeyedRead.AdvancingOnLock</c> appears NOWHERE in
+/// <c>KeyedIoEmitter</c>), OPEN … WITH NO REWIND on the sharing arm and the sequential READ direction
+///. One absent invariant, three statements. This is that invariant: every phrase property a bound I-O
 /// node declares is READ by the emitter that renders it.</para>
 /// <para><b>What this test can and cannot see.</b> It matches <c>identifier.Property</c> on the identifiers the
 /// emitter declares as parameters of the node's own type, in the emitter's comment-stripped source — so a
 /// property no one touched fails, which is the drift that keeps recurring. It cannot see a property that is
-/// READ but then discarded, and it cannot see a phrase the BINDER never stored (PB334's absent direction field
+/// READ but then discarded, and it cannot see a phrase the BINDER never stored (an absent direction field
 /// is beyond any reflection over the node). Those need their own goldens; this one closes the "carried all the
 /// way to emission and then dropped" class.</para>
 /// </summary>
@@ -71,8 +71,8 @@ public sealed class BoundIoPhraseConsumptionDriftTests
             + "stale, or the verb moved to another emitter.");
 
         var missing = node.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            // The BoundStatement base's own members are not phrases of this statement: OperandEvaluation (kb/Work
-            // PB1432) is read for EVERY node by StatementEmitter.EmitStatement, never by a verb's emitter.
+            // The BoundStatement base's own members are not phrases of this statement: OperandEvaluation
+            // is read for EVERY node by StatementEmitter.EmitStatement, never by a verb's emitter.
             .Where(p => p.DeclaringType != typeof(BoundStatement))
             // IBoundImplicitOperands answers the debug reference walk (BoundReferences) which operands the program did not write; it is
             // no phrase of the statement.

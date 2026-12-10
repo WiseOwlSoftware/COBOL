@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB941 — <c>&gt;&gt;PUSH</c> (ISO §2023:7.3.22) and <c>&gt;&gt;POP</c> (§2023:7.3.20) SAVE AND RESTORE directive
+/// <c>&gt;&gt;PUSH</c> (ISO §2023:7.3.22) and <c>&gt;&gt;POP</c> (§2023:7.3.20) SAVE AND RESTORE directive
 /// state, through the ONE <see cref="DirectiveStateStack"/> every state-holding stage runs.
 /// <list type="bullet">
 /// <item>§2023:7.3.22.4 GR1 — "If directive-name is specified, the state of the directive is saved."</item>
@@ -92,7 +92,7 @@ public sealed class DirectiveStateStackTests
         Assert.True(s.IsUnspecifiedAt(Line(d, "OUT")));   // back to "not specified", the FLAG-14 i tri-state
     }
 
-    /// <summary>kb/Work PB1119 — the PROPAGATE state a PUSH saves is the ON/OFF fold the binder asks at each
+    /// <summary>the PROPAGATE state a PUSH saves is the ON/OFF fold the binder asks at each
     /// source element's first line (§2023:7.3.22.4 GR1, §2023:7.3.20.4 GR1).</summary>
     private static void PropagateIsRestored()
     {
@@ -124,7 +124,7 @@ public sealed class DirectiveStateStackTests
         Assert.False(s.IsOnAt(Line(d, "OUT"), option));
     }
 
-    /// <summary>kb/Work PB5600 — FLAG-85 and FLAG-NATIVE-ARITHMETIC were removed at 2023 (Annex E.2 item 21) and PUSH / POP
+    /// <summary>FLAG-85 and FLAG-NATIVE-ARITHMETIC were removed at 2023 (Annex E.2 item 21) and PUSH / POP
     /// exist only at 2023, so no SOURCE can write both and the case drives the ONE stack the stage uses over the stage's
     /// own events: PUSH (line 1), the toggle (line 2), POP (line 4) — in force on line 3, restored to the default from line 5
     /// (§2023:7.3.22.4 GR1, §2023:7.3.20.4 GR1: the saved state is restored).</summary>
@@ -175,7 +175,7 @@ public sealed class DirectiveStateStackTests
     }
 
     /// <summary>The LEAP-SECOND state the program unit of a <see cref="Directives"/> fixture reads — the binder's own
-    /// fold (<see cref="OnOffDirectiveState"/>, kb/Work PB1378) at a line past the prefix directives.</summary>
+    /// fold (<see cref="OnOffDirectiveState"/>) at a line past the prefix directives.</summary>
     private static bool LeapSecondAtTheUnit(DirectiveResults results) =>
         OnOffDirectiveState.Build(results.LeapSecondEvents).IsOnAt(1000);
 

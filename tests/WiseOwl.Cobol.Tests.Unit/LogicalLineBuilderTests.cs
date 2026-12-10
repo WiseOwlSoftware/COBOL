@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// THE §2023:6.5 LOGICAL-LINE BUILDER, one rule at a time, THE SAME CASE THROUGH BOTH REFERENCE FORMATS (kb/Work PB1804,
-/// PB1359, PB1492). Fixed and free form each supply only a per-line classifier to ONE builder, so a continuation
+/// THE §2023:6.5 LOGICAL-LINE BUILDER, one rule at a time, THE SAME CASE THROUGH BOTH REFERENCE FORMATS.
+/// Fixed and free form each supply only a per-line classifier to ONE builder, so a continuation
 /// rule is written once; a case that gives a different logical line in the two formats is a defect, which is why
 /// each theory row below builds the fixed-form source and the free-form source from the same text lines and asserts
 /// ONE expected result for both.
@@ -211,13 +211,13 @@ public sealed class LogicalLineBuilderTests
             Assert.Equal(code, found[0].Code);
             Assert.Equal(isError, found[0].IsError);
         }
-        // A D line is CARRIED (DebuggingLineRewriter keeps it or hides it per source unit, kb/Work PB1705); the NIST S / Y
+        // A D line is CARRIED (DebuggingLineRewriter keeps it or hides it per source unit); the NIST S / Y
         // letters are excluded alternates: an empty line, whatever the SOURCE-COMPUTER paragraph says.
         if (indicator is "D") Assert.StartsWith(TextCarrier.DebugLine.Text, m.Text.Split('\n')[0]);
         else Assert.Equal("", m.Text.Split('\n')[0]);
     }
 
-    [Theory] // kb/Work PB4298, ISO/IEC 1989:2002 6.1.2 (">>D debugging indicator - a debugging line when followed by at least
+    [Theory] // ISO/IEC 1989:2002 6.1.2 (">>D debugging indicator - a debugging line when followed by at least
              // one space character"), 6.3.4, 6.1.2.1 SR7: the FLOATING debugging indicator heads a debugging line in BOTH
              // reference formats, preceded on its line only by spaces, and is carried exactly as the fixed D line is, the
              // indicator written as three spaces so that every later character keeps its column.
@@ -290,7 +290,7 @@ public sealed class LogicalLineBuilderTests
     }
 
     [Theory] // SR8 is a 2002 rule: COBOL-85 has no floating debugging indicator, so a D line (a comment line) or a
-             // continuation line whose text begins >>D is legal there and draws no COBOL5770 (review finding R1-1)
+             // continuation line whose text begins >>D is legal there and draws no COBOL5770
     [InlineData("D")]
     [InlineData("-")]
     public void FloatingDebuggingIndicator_OnAFixedIndicatorLine_AtCobol85_IsNotRefused(string fixedIndicator)
@@ -328,7 +328,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, x => x.Code == "COBOL5770");
     }
 
-    [Fact] // PB2490 for the floating spelling: passed over between the parts of a continued literal, and diagnosed (COBOL3473)
+    [Fact] // the floating spelling: passed over between the parts of a continued literal, and diagnosed (COBOL3473)
            // at the INDICATOR's column when the unit's mode makes it source - column 1 here, not the fixed indicator column 7
     public void FloatingDebuggingIndicator_BetweenLiteralParts_IsDiagnosedAtItsOwnColumn()
     {
@@ -341,7 +341,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal((1, 0), (d.Location!.Value.Line, d.Location!.Value.Column));
     }
 
-    [Theory] // kb/Work PB1494 / PB1758: the comment-entry paragraph HEADER stays program text (with its terminating period
+    [Theory] // the comment-entry paragraph HEADER stays program text (with its terminating period
              // written explicitly) and only the comment-entry is discarded — at every edition, so the one removal gate sees
              // a fixed-form paragraph as it sees a free-form one.
     [InlineData("AUTHOR")]
@@ -411,7 +411,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Empty(bag.Diagnostics);
     }
 
-    [Theory] // kb/Work PB1494: library text is converted in the division its COPY statement stands in — in a PROCEDURE
+    [Theory] // library text is converted in the division its COPY statement stands in — in a PROCEDURE
              // DIVISION a paragraph named REMARKS is program text (§2023:6.5 GR5), in an IDENTIFICATION DIVISION it is the
              // comment-entry paragraph.
     [InlineData(true, "REMARKS. .", "")]
@@ -474,7 +474,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal("DISPLAY \"B\".", lines[5].Trim());
     }
 
-    [Fact] // kb/Work PB1640: ONE ReferenceFormatDiagnostics serves the main source and its library text, sited at each
+    [Fact] // ONE ReferenceFormatDiagnostics serves the main source and its library text, sited at each
            // file — a once-per-compilation gate fires once, a syntax rule is reported at the copybook's own file and line.
     public void OneGatesInstance_ServesEveryFile_SitedAtTheFileThatBrokeTheRule()
     {
@@ -490,7 +490,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal(2, unseparated.Location!.Value.Line);                              // 0-based: physical line 3 of the copybook
     }
 
-    // ── kb/Work PB1914: a fixed-form debugging line (indicator D) and the continuation of a literal ──────────────
+    // ── a fixed-form debugging line (indicator D) and the continuation of a literal ──────────────
     // The line is CARRIED (DebuggingLineRewriter keeps or hides it per source unit, after this walk), so the walk reads it
     // so that both readings agree on every other line: docs/CONFORMANCE.md D-DEBUG.
 
@@ -542,7 +542,7 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
     }
 
-    [Theory] // kb/Work PB2490: the walk cannot know whether the debugging line is a comment (no WITH DEBUGGING MODE) or
+    [Theory] // the walk cannot know whether the debugging line is a comment (no WITH DEBUGGING MODE) or
              // source, so it NOTES the line it passed over, and the line is diagnosed (COBOL3473) only when the rewriter
              // reports it as source - a source line is outside §2023:6.3.5 SR2: only comment lines and blank lines may be there.
     [InlineData(false, false)]

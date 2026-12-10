@@ -5,12 +5,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A REFERENCE-MODIFIER POSITION THAT LEFT <c>int</c>'S (OR <c>long</c>'S) RANGE IS NAMED BY ITS VALUE (kb/Work PB2938,
-/// the reference-modification twin of PB2695's <see cref="WideSubscriptDiagnosticTests"/>). ISO §2023:8.4.3.3.4 GR5 — "If the
+/// ⛔ A REFERENCE-MODIFIER POSITION THAT LEFT <c>int</c>'S (OR <c>long</c>'S) RANGE IS NAMED BY ITS VALUE (the
+/// reference-modification twin of <see cref="WideSubscriptDiagnosticTests"/>). ISO §2023:8.4.3.3.4 GR5 — "If the
 /// evaluation of leftmost-position or length results in a non-integer value, a zero value, or a value that references a
 /// position outside the area of identifier-1, the EC-BOUND-REF-MOD exception condition is set to exist" — is raised
 /// whatever the magnitude, and the runtime SATURATES a position so that stays true; but the detail the fatal termination
-/// prints used to be the saturated <c>int</c>, so <c>X(A:1)</c> with <c>A PIC 9(21)</c> holding 10^20 + 1 was reported as
+/// prints must not be the saturated <c>int</c>: <c>X(A:1)</c> with <c>A PIC 9(21)</c> holding 10^20 + 1 would be reported as
 /// <c>reference modification (2147483647:1)</c> — a position the program never computed. The standard fixes no message
 /// text and a COBOL program cannot read it (a corpus golden compares stdout and must exit 0), so the TERMINATION
 /// SURFACE is asserted here, per arm of the dispatch that reads a position: an item read through each carrier, the
@@ -90,10 +90,9 @@ public sealed class WideRefModDiagnosticTests
     }
 
     /// <summary>The expression arm: <c>X(A + 5:1)</c> materializes its position into the segment temporary before the
-    /// statement, and that store used to hold the <c>long</c>-saturated position. The third case's product is a native
+    /// statement, and that store must not hold the <c>long</c>-saturated position. The third case's product is a native
     /// <c>Int128</c> intermediate of 38 digits, which the 38-digit temporary holds exactly. The unary rows are spelled as
-    /// ISO §2023:8.7.1 requires: a space after the operator unless a left parenthesis follows it (<c>X(-A:1)</c> is COBOL2993,
-    /// kb/Work PB2017).</summary>
+    /// ISO §2023:8.7.1 requires: a space after the operator unless a left parenthesis follows it (<c>X(-A:1)</c> is COBOL2993).</summary>
     [Theory]
     [InlineData("E1", "01 A PIC 9(21) VALUE 100000000000000000001.", "MOVE X(A + 5:1) TO Y", "(100000000000000000006:1)")]
     [InlineData("E2", "01 A PIC 9(21) VALUE 100000000000000000001.", "MOVE X(1:A - 7) TO Y", "(1:99999999999999999994)")]
@@ -109,7 +108,7 @@ public sealed class WideRefModDiagnosticTests
     /// <summary>An integer LITERAL, or a named integer constant, past <c>long</c> (<c>PositionWideConstant</c>): the value
     /// the program wrote is the value named, with the sign it carried. The literal arm needs no declaration. K5's unary
     /// operator follows the colon with a space: the colon is a separator (§2023:8.3.5 SR7) but not the space §2023:8.7.1 requires
-    /// before the operator (<c>X(1:-(N))</c> is COBOL2993, kb/Work PB2017).</summary>
+    /// before the operator (<c>X(1:-(N))</c> is COBOL2993).</summary>
     [Theory]
     [InlineData("K1", "", "MOVE X(100000000000000000001:1) TO Y", "(100000000000000000001:1)")]
     [InlineData("K2", "", "MOVE X(1:100000000000000000001) TO Y", "(1:100000000000000000001)")]
@@ -124,8 +123,8 @@ public sealed class WideRefModDiagnosticTests
         AssertNamesThePositions(exit, stdout, stderr, expected);
     }
 
-    /// <summary>A SUBSCRIPT literal past <c>long</c> is the same <c>PositionWideConstant</c>: found by this sweep as the
-    /// literal arm of PB2695, which handled only the item and ODO-count arms.</summary>
+    /// <summary>A SUBSCRIPT literal past <c>long</c> is the same <c>PositionWideConstant</c>: the literal arm of the
+    /// wide-subscript diagnostic, beside its item and ODO-count arms.</summary>
     [Theory]
     [InlineData("T1", "MOVE EL(100000000000000000001) TO R", "subscript 100000000000000000001 is outside 1..3")]
     [InlineData("T2", "MOVE EL(-100000000000000000001) TO R", "subscript -100000000000000000001 is outside 1..3")]
@@ -156,7 +155,7 @@ public sealed class WideRefModDiagnosticTests
         AssertNamesThePositions(exit, stdout, stderr, expected);
     }
 
-    /// <summary>A position that is not an integer keeps naming the value (unchanged by PB2938: the fraction test reads the
+    /// <summary>A position that is not an integer keeps naming the value (the fraction test reads the
     /// item's own value, not a clamp).</summary>
     [Fact]
     public void FractionalWideItem_NamesTheValue()

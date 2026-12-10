@@ -127,7 +127,7 @@ public sealed class RecordClauseRuleDriftTests
         }
     }
 
-    /// <summary>⛔ THE "READ THE WHOLE PRINTED RULE" CLAMP (kb/Work PB743's lesson, applied before the defect
+    /// <summary>⛔ THE "READ THE WHOLE PRINTED RULE" CLAMP (applied before a defect
     /// rather than after it). SR4 states TWO obligations in one numbered sentence — "neither … a lesser number
     /// of bytes than that specified by integer-2 NOR … a greater number of bytes than that specified by
     /// integer-3" — and a rule read as one predicate gets one screen, with the other arm silent forever. The

@@ -70,9 +70,7 @@ public sealed class DynamicLengthTests
 
     /// <summary>§2023:13.18.19.3 SR2 — dynamic-length-structure-name-1 "shall correspond to a
     /// dynamic-length-structure-name specified in the DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES
-    /// paragraph". A declared name compiles; an undeclared one is COBOL2258. (It used to be
-    /// refused whether declared or not — COBOL1562, "not yet supported", retired — because the clause that
-    /// declares one had no grammar.)</summary>
+    /// paragraph". A declared name compiles; an undeclared one is COBOL2258.</summary>
     [Fact]
     public void StructureName_Declared_Accepted_Undeclared_Rejected2258()
     {
@@ -99,7 +97,7 @@ public sealed class DynamicLengthTests
 
     /// <summary>§2023:12.3.7.3 SR32 — the implementor specifies the physical-structure-names, and WiseOwl COBOL specifies
     /// none (docs/CONFORMANCE.md §3 D-DL3): the alternative is refused by name, COBOL2257. A second declaration of
-    /// one name in the paragraph is the declaration funnel's COBOL4250 (§2023:8.4.2.1; kb/Work PB3216), and a repeated
+    /// one name in the paragraph is the declaration funnel's COBOL4250 (§2023:8.4.2.1), and a repeated
     /// PREFIXED phrase is the choice-indicator rule (§2023:5.2.6.4, COBOL2104).</summary>
     [Theory]
     [InlineData("    DYNAMIC LENGTH STRUCTURE S1 IS VARSTRING.", "COBOL2257")]
@@ -235,11 +233,10 @@ public sealed class DynamicLengthTests
     /// a LIMIT phrase ABOVE the implementor maximum is legal (§2023:13.18.19.3 states no rule bounding integer-1 unless a
     /// dynamic-length-structure-name is also written, SR4) and simply cannot raise the maximum. It is REPORTED
     /// (COBOL2027) rather than accepted in silence.
-    /// <para>⛔ The old reader was an <c>int.TryParse</c>: such a literal FAILED to parse and left the item at the
-    /// <c>-1</c> "no bound at all" sentinel, so writing a LIMIT too large REMOVED the bound instead of lowering it
-    /// — the compile-side half of kb/Work PB463.</para></summary>
+    /// <para>⛔ A reader built on <c>int.TryParse</c> would FAIL to parse such a literal and leave the item at the
+    /// <c>-1</c> "no bound at all" sentinel, so writing a LIMIT too large would REMOVE the bound instead of lowering it.</para></summary>
     [Theory]
-    [InlineData("2147483648")]            // 2³¹ — one past int.MaxValue, where the old parse gave up
+    [InlineData("2147483648")]            // 2³¹ — one past int.MaxValue, where an int parse gives up
     [InlineData("4294967306")]            // past 2³²
     [InlineData("99999999999999999999999999999999999999999")]   // past Int128 as well
     public void LimitAboveTheImplementorMaximum_CompilesAndIsReported2027(string limit)
@@ -267,8 +264,8 @@ public sealed class DynamicLengthTests
     /// REQUIRED and DOCUMENTED implementor-defined element (§2023:4.2.5). The number in <c>docs/CONFORMANCE.md</c> §7 row
     /// <c>DOC-A.1-62</c> IS the number the compiler enforces, in both spellings the row publishes, so the published
     /// determination and <see cref="CobolDynString.MaxLength"/> cannot drift apart. A determination that merely
-    /// ASSERTS a value is the failure kb/Work PB463 was: §7 pinned "always allocatable … the branch is unreachable"
-    /// for years while nothing in the code bounded the request at all.</summary>
+    /// ASSERTS a value is the failure to avoid: a determination that says "always allocatable … the branch is unreachable"
+    /// while nothing in the code bounds the request at all.</summary>
     [Fact]
     public void ImplementorMaximum_IsTheNumberPublishedInConformanceSection7()
     {

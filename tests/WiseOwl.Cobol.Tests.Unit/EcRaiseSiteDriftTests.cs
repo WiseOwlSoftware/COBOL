@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RULE ORDINALS <see cref="EcRaiseSite"/> PRINTS ARE RE-DERIVED HERE FROM THE STANDARD, not asserted
-/// against a second copy of themselves (kb/Work PB388; CLAUDE.md rule 1 — "the failure mode is not inventing a
+/// against a second copy of themselves (CLAUDE.md rule 1 — "the failure mode is not inventing a
 /// citation, it is INHERITING one").
 ///
 /// <para>RAISE (§2023:14.9.29), GOBACK RAISING (§2023:14.9.18) and EXIT … RAISING (§2023:14.9.14) are bound by ONE path, and
@@ -212,8 +212,8 @@ public sealed class EcRaiseSiteDriftTests
         { 2014, "RAISE" }, { 2014, "GOBACK" }, { 2014, "EXIT PROGRAM" },
     };
 
-    /// <summary>⛔ COBOL-2002 and COBOL-2014 number these rules as COBOL-2023 does (the premise of <see cref="EcRaiseSite.Cite"/>,
-    /// kb/Work PB6175), re-derived from each edition's own text by the rule's words, as the 2023 ordinals are above. GOBACK at
+    /// <summary>⛔ COBOL-2002 and COBOL-2014 number these rules as COBOL-2023 does (the premise of <see cref="EcRaiseSite.Cite"/>),
+    /// re-derived from each edition's own text by the rule's words, as the 2023 ordinals are above. GOBACK at
     /// COBOL-2002 states only its GLOBAL-declarative rule, and its RAISING phrase answers to EXIT PROGRAM's (§2002:14.8.17.3 GR1).</summary>
     [Theory]
     [MemberData(nameof(EarlierSites))]

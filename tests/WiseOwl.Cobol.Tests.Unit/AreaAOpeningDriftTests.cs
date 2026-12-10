@@ -9,14 +9,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY OPERAND YIELDS TO THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER, AND NO OPERAND RULE ASKS (kb/Work PB6011, PB6018,
-/// PB6811). In the COBOL-85 reference format a sentence or entry is continued in area B (§1985:IV.7.2.2: "Any sentence, entry,
+/// ⛔ EVERY OPERAND YIELDS TO THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER, AND NO OPERAND RULE ASKS. In the COBOL-85 reference format a sentence or entry is continued in area B (§1985:IV.7.2.2: "Any sentence, entry,
 /// phrase, or clause may be continued by starting subsequent line(s) in area B"), so a token that begins its fixed-form line in
 /// area A is no more of what stands before it: in the data division an integer there is the next entry's level-number
 /// (§1985:IV.7.4), and in a sentence of the procedure division a word or integer there that writes a header is the next
-/// paragraph's or section's name (§1985:IV.7.3.3, §1985:IV.7.3.2). The rule used to be a left-edge predicate on every grammar
-/// alternative that begins with an operand token, which made every decision whose alternatives can begin with a name adaptive (a
-/// third of the cold parse CPU, kb/Work PB6811). It is now a fact of the TOKEN STREAM (<see cref="MissingPeriodStream"/>): one
+/// paragraph's or section's name (§1985:IV.7.3.3, §1985:IV.7.3.2). The rule is not a left-edge predicate on every grammar
+/// alternative that begins with an operand token, which would make every decision whose alternatives can begin with a name adaptive (a
+/// third of the cold parse CPU). It is a fact of the TOKEN STREAM (<see cref="MissingPeriodStream"/>): one
 /// virtual separator period before such a token. Two things hold it: no grammar rule asks the area again (a predicate at an
 /// operand rule's left edge would bring the cost back), and the stream pass reaches every token an operand position can take (a
 /// token the pass misses would be read as an operand of the sentence before it again: <c>VALUE "A" 01 B</c>,

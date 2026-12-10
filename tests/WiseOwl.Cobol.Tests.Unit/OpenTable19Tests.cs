@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ISO §2023:14.9.27.4 <b>Table 19</b> as a checked STRUCTURE — the OPEN sibling of
-/// <see cref="CloseTable14Tests"/>. Three things have to hold and none of them used to be expressible:
+/// <see cref="CloseTable14Tests"/>. Three things have to hold and none of them is expressible as a predicate chain:
 /// every one of the 35 printed cells is transcribed, the arbitration is TOTAL over all 144
 /// (sharing, mode)² connector pairs, and the two prose readings of the same rule agree with the table.
 ///
@@ -174,7 +174,7 @@ public sealed class OpenTable19Tests
         Assert.Equal(4, subcaseDisagreements);
     }
 
-    /// <summary>⛔ THE IMPLEMENTOR DEFAULT (Annex A.1 items 77 and 131, kb/Work PB322). A connector that writes
+    /// <summary>⛔ THE IMPLEMENTOR DEFAULT (Annex A.1 items 77 and 131). A connector that writes
     /// neither a SHARING clause nor an OPEN SHARING phrase is given one of §2023:9.1.15's own modes by its open mode:
     /// INPUT establishes SHARING WITH READ ONLY and OUTPUT, I-O and EXTEND establish SHARING WITH NO OTHER
     /// (<see cref="FileRegistry.ImplementorDefaultSharing"/>). Two facts follow and both are asserted, because

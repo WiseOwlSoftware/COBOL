@@ -14,10 +14,9 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>
 /// One CLOSED general format that ends in the error production (<c>unrecognizedClause</c>, or its data division form
-/// <c>unrecognizedDataClause</c>: kb/Work PB3390): the format the offending word violates, and the code that refuses it.
+/// <c>unrecognizedDataClause</c>:): the format the offending word violates, and the code that refuses it.
 /// </summary>
-/// <param name="Format">The general format, as every table that screens it names and cites it (<see cref="GeneralFormat"/>,
-/// kb/Work PB6452).</param>
+/// <param name="Format">The general format, as every table that screens it names and cites it (<see cref="GeneralFormat"/>).</param>
 /// <param name="Diagnostic">The catalogue descriptor the refusal reports. §2023:13.16.2 keeps COBOL1941, allocated when
 /// it was closed alone; the clause-list formats share COBOL1970 and the paragraph-list formats
 /// COBOL1971. Carried on the row, so neither refusal site re-derives the code from the noun.</param>
@@ -40,7 +39,7 @@ public sealed record ClosedFormat(GeneralFormat Format, DiagnosticDescriptor Dia
 ///
 /// <para>WHY A TABLE AND NOT EIGHT DIAGNOSTIC SITES. The catch-all this closes (<c>genericClause :
 /// IDENTIFIER (IDENTIFIER|literal)*</c>) was ONE grammar rule wired into SIX sites spanning EIGHT closed general
-/// formats, and closing it one site at a time is how it survived: kb/Work PB487 closed §2023:13.16.2 and its sibling
+/// formats, and closing it one site at a time is how it survived: closed §2023:13.16.2 and its sibling
 /// sweep, reading the grammar by rule NAME, counted four of the remaining five and missed the I-O-CONTROL
 /// paragraph's INLINE alternative entirely. One production, one pass and one table make the NEXT closed format
 /// automatic — add the error production to its alternative list and <c>ClosedFormatDriftTests</c> fails
@@ -62,7 +61,7 @@ public static class ClosedFormats
     public static readonly FrozenDictionary<Type, ClosedFormat> ByContext =
         new Dictionary<Type, ClosedFormat>
         {
-            // §2023:13.16.2 Format 1 — the data description entry. Closed first, alone, by kb/Work PB487; PDF p393 /
+            // §2023:13.16.2 Format 1 — the data description entry. Closed first, alone; PDF p393 /
             // folio 363. Keeps COBOL1941 and its message verbatim: the code was allocated for this format and
             // is pinned by conformance:cases/13.16-Data-description/pb487-unrecognized-data-clause.
             [typeof(Core.DataDescriptionClauseContext)] =
@@ -73,7 +72,7 @@ public static class ClosedFormats
                 new(GeneralFormat.FileDescriptionEntry, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
             // §2023:13.4.6.2 — the sort-merge file description entry (SD). PDF p376 / folio 346. The SAME grammar
-            // rule used to serve both this format and the FD's, which is why one catch-all left TWO formats open.
+            // rule must not serve both this format and the FD's: one catch-all would leave TWO formats open.
             [typeof(Core.SortMergeDescriptionClauseContext)] =
                 new(GeneralFormat.SortMergeFileDescriptionEntry, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
@@ -81,7 +80,7 @@ public static class ClosedFormats
             [typeof(Core.FileControlClausesContext)] =
                 new(GeneralFormat.FileControlEntry, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
-            // §2023:12.4.6.2 — the I-O-CONTROL paragraph. PDF p363 / folio 333. ⚠ The alternative kb/Work PB487's
+            // §2023:12.4.6.2 — the I-O-CONTROL paragraph. PDF p363 / folio 333. ⚠ The alternative's
             // sweep missed: it is INLINE, not a named `xxxClause : genericClause` wrapper.
             [typeof(Core.IoControlClauseContext)] =
                 new(GeneralFormat.IoControlParagraph, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
@@ -92,13 +91,13 @@ public static class ClosedFormats
 
             // §2023:12.3.5.2 — the SOURCE-COMPUTER paragraph. PDF p314 / folio 284: `SOURCE-COMPUTER. [computer-name-1] .`
             // and nothing else (the WITH DEBUGGING MODE clause, §2002:12.2.4.1, obsolete 2002 and removed 2014, is modelled so
-            // its edition gate can name it). Closed by kb/Work PB830 — the residue was a `~DOT` token sink, not `genericClause`.
+            // its edition gate can name it). Closed because the residue is a `~DOT` token sink, not `genericClause`.
             [typeof(Core.SourceComputerParagraphContext)] =
                 new(GeneralFormat.SourceComputerParagraph, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
             // §2023:12.3.6.2 — the OBJECT-COMPUTER paragraph. PDF p315 / folio 285: the CHARACTER CLASSIFICATION and
             // PROGRAM COLLATING SEQUENCE clauses (plus the modelled '85 MEMORY SIZE and SEGMENT-LIMIT, deleted
-            // 2002). Closed by kb/Work PB830, the SOURCE-COMPUTER row's twin.
+            // 2002). Closed by the SOURCE-COMPUTER row's twin.
             [typeof(Core.ObjectComputerClauseContext)] =
                 new(GeneralFormat.ObjectComputerParagraph, DiagnosticCatalog.ClosedFormatUnrecognizedClause),
 
@@ -119,7 +118,7 @@ public static class ClosedFormats
         => parentContextType is not null && ByContext.TryGetValue(parentContextType, out var f) ? f : null;
 
     /// <summary>The same rows keyed by the generated parser's RULE INDEX of the alternative list — the key the parse
-    /// layer holds when it walks the ATN rather than a finished tree (<c>CobolErrorStrategy</c>, kb/Work PB2533). Read
+    /// layer holds when it walks the ATN rather than a finished tree (<c>CobolErrorStrategy</c>). Read
     /// off each context type's own <see cref="RuleContext.RuleIndex"/> override, which returns its rule's constant and
     /// touches no field, so the two keys cannot disagree and no rule name is spelled here.</summary>
     public static readonly FrozenDictionary<int, ClosedFormat> ByRuleIndex =
@@ -141,7 +140,7 @@ public static class ClosedFormats
 
     /// <summary>⛔ THE REFUSAL OF ONE ERROR PRODUCTION NODE (either form) of a finished tree, for its two readers:
     /// <c>ClosedFormatPass</c>, which walks a tree that parsed, and the missing-period report
-    /// (<see cref="Parsing.MissingPeriodStream.Violations"/>, kb/Work PB6811), which names the run a virtual period ends,
+    /// (<see cref="Parsing.MissingPeriodStream.Violations"/>), which names the run a virtual period ends,
     /// because a unit whose period is missing never reaches the pass. The code and the sentence: the run's
     /// OPENING item as written, the computer-name refusal where the run fills that slot,
     /// and the row's own refusal otherwise; a node whose list has no row is refused all the same, naming the gap

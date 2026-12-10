@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// shipped en-US / fr-FR / es-ES / es files, locale resolution and fallback, canonical closure of a tailored code
 /// point, immutability of the base table, and the version guard.
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126 (battery #28's find): Assert.Same on CollationEngine's
+[Collection("process-globals")]   // Assert.Same on CollationEngine's
                                   // per-locale collator cache races the locale tests' ClearCache under parallel
                                   // xUnit — structurally identical collators, different instances.
 public sealed class CollationTailoringTests
@@ -47,7 +47,7 @@ public sealed class CollationTailoringTests
     }
 
     [Fact]
-    public void ForLocale_SiteFileOfACldrParentApplies()   // kb/Work PB6137: nb -> no, es-MX -> es-419
+    public void ForLocale_SiteFileOfACldrParentApplies()   // nb -> no, es-MX -> es-419
     {
         string dir = ScratchDirectory.Create("tailor-chain-");
         string? saved = Environment.GetEnvironmentVariable(TailoringRules.EnvDirectory);
@@ -111,7 +111,7 @@ public sealed class CollationTailoringTests
         Assert.Null(CollationTable.Root.Tailoring);
     }
 
-    /// <summary>kb/Work PB2765: a site .tailor layer is canonically closed over composites, exactly as a CLDR
+    /// <summary>a site .tailor layer is canonically closed over composites, exactly as a CLDR
     /// collation is — tailoring a letter moves every precomposed letter built on it, tailoring a mark moves every
     /// letter carrying it, and a contraction keyed by a precomposed first code point matches its decomposed spelling.
     /// The defect left ç at its root weights after c was moved after d, so ç sorted before d while c + cedilla

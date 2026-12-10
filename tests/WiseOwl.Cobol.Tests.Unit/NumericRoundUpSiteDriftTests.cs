@@ -11,13 +11,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT TEST for the "rounded up to the next whole number" landing (kb/Work PB142-B).
+/// ⛔ THE DRIFT TEST for the "rounded up to the next whole number" landing.
 /// <para>The standard says that phrase in exactly TWO normative places — §2023:14.7.9.3 GR1 (the RETRY phrase's
 /// arithmetic-expression-1, an n-TIMES count) and §2023:14.9.3.4 GR1 (ALLOCATE's arithmetic-expression-1, a byte
-/// count) — and for a long time only ONE of them implemented it. ALLOCATE ceilinged; RETRY
-/// reached <c>NumericRenderer.Align(…, 0)</c>, whose every lane passes <c>CobolRounding.Truncation</c>, so
-/// <c>RETRY 1.5 TIMES</c> emitted 1 re-attempt where GR1 requires 2 and <c>RETRY 0.5 TIMES</c> emitted 0,
-/// silently degrading to the no-retry case. That is the one-rule-two-places shape: the fix was to hoist the
+/// count) — and each must implement it. ALLOCATE ceilings; a RETRY that
+/// reaches <c>NumericRenderer.Align(…, 0)</c>, whose every lane passes <c>CobolRounding.Truncation</c>, so
+/// <c>RETRY 1.5 TIMES</c> emits 1 re-attempt where GR1 requires 2 and <c>RETRY 0.5 TIMES</c> emits 0,
+/// silently degrading to the no-retry case. That is the one-rule-two-places shape: the fix is to hoist the
 /// round-up into <c>NumericRenderer.AlignRoundedUp</c> and give BOTH clauses that one place.</para>
 /// <para>This test is what keeps "one place" true. It is a SOURCE-TEXT check on purpose: the defect was never
 /// that the helper computed the wrong thing, it was that a call site chose the wrong helper, and only the call

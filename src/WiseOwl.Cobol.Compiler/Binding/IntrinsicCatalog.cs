@@ -25,7 +25,7 @@ public enum IntrinsicArity { Fixed, OptionalTrailing, Variadic }
 public enum IntrinsicDomain { None, ClosedUnit, NonNegative, Positive, AboveMinusOne }
 
 /// <summary>⛔ THE DESCRIPTION OF A NUMERIC FUNCTION'S RETURNED-VALUE ITEM, as DISPLAY shows it under
-/// <c>--numeric-display decimal</c> (kb/Work PB3514; ISO §2023:15.4 puts the returned value in "a temporary elementary data
+/// <c>--numeric-display decimal</c> (ISO §2023:15.4 puts the returned value in "a temporary elementary data
 /// item" and §2023:15.4.1 leaves its characteristics to the implementor, so CLAUDE.md rule 1's precedence adopts the description
 /// GnuCOBOL 3.2.0 gives each function's temporary; docs/CONFORMANCE.md DOC-A.1-92). One column, so the next function is
 /// automatic: <see cref="Value"/> is right for every function whose temporary GnuCOBOL derives from the value alone
@@ -51,9 +51,8 @@ public enum FunctionDeviceForm
 /// <summary>How a catalog row binds: <see cref="Runtime"/> — a runtime body; <see cref="Fold"/> — a
 /// compile-time fold; <see cref="Deferred"/> — the renderer's never-hit backstop (P11 drove the backlog to
 /// zero and it stays only so an unregistered row fails LOUD).
-/// <para>⚠ The former <c>Unsupported</c> member — the A.4.9 locale module's documented-non-support bind,
-/// COBOL1518 — is DELETED (kb/Work PB64 T6): every A.4.9 element is implemented (owner decision Q1,
-/// 2026-08-18; DESIGN-locale-facility §12 T1–T7), the last rows moved to <see cref="Runtime"/> at T4, and an
+/// <para>⚠ There is no <c>Unsupported</c> member: every A.4.9 element is implemented (owner decision Q1;
+/// DESIGN-locale-facility §12 T1–T7), so the locale rows bind <see cref="Runtime"/>, and an
 /// enum case with zero rows is a lookup nobody reads (feedback_a_dead_lookup_is_also_unverified).</para></summary>
 public enum IntrinsicBind { Runtime, Fold, Deferred }
 
@@ -83,12 +82,12 @@ public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgum
 /// <paramref name="Float"/> marks the §2023:15.4.1 floating-math family (computes in double; the emitter quantizes via
 /// the one <c>FromDouble</c>). <paramref name="DomainRule"/> is the COBOL-2023 rule of the row's <see cref="IntrinsicDomain"/>
 /// and <paramref name="DomainRule1989"/> the NUMBER of the 1989 amendment's rule (the <c>n</c> of §1989:A.2.x.3 ARn; the paragraph x is
-/// <see cref="IntrinsicCatalog.Paragraph1989"/>'s, never written here: kb/Work PB6345), the run-time screen's message citing the
+/// <see cref="IntrinsicCatalog.Paragraph1989"/>'s, never written here), the run-time screen's message citing the
 /// compilation's edition's through <c>IntrinsicCitations.DomainRule</c>; <c>IntrinsicArgumentDomainDriftTests</c>
 /// reads both from their texts. <paramref name="IntroducedIn"/>/<paramref name="RemovedIn"/> are the D8 edition
 /// window (85 = the 1989 Intrinsic Function Module amendment, part of the CCVS-85 corpus), enforced by the binder
 /// against <c>--std</c> with a per-edition diagnostic. <paramref name="ValueSource"/> says what fixes the returned value
-/// (<see cref="IntrinsicValueSource"/>; kb/Work PB5891).
+/// (<see cref="IntrinsicValueSource"/>).
 /// <para>⛔ THE ROW NAMES NO RUNTIME MEMBER. The function's identity is <paramref name="Name"/>, and every
 /// consumer keys on it: the bound layer's carrier rules (<c>IntrinsicCarrierRules</c>, <c>FunctionValueLane</c>) and the backend's
 /// arms (<c>IntrinsicRenderer</c>, <c>FunctionDeviceText</c>), which name each body they emit through the <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constants. A column spelled
@@ -117,13 +116,13 @@ public readonly record struct IntrinsicSig(
     public EditionWindow Window => new(IntroducedIn, RemovedIn);
 
     /// <summary>The row's argument-domain rule (<see cref="Domain"/>) as the run-time screen's message cites it at <paramref name="edition"/>,
-    /// through the one citation path of an intrinsic argument rule (<see cref="IntrinsicCitations.DomainRule"/>; kb/Work PB6345). The
+    /// through the one citation path of an intrinsic argument rule (<see cref="IntrinsicCitations.DomainRule"/>). The
     /// back end asks the row, the fact it already reads, rather than the binder's citation class (DESIGN-architecture-review §8.1).</summary>
     public string DomainRuleAt(EditionInfo edition) => IntrinsicCitations.DomainRule(edition, this);
 
 
     /// <summary>Does the function's DEFINITION "permit an argument to be repeated a variable number of times"
-    /// (ISO §2023:15.3 — the precondition for the ALL subscript in an argument; kb/Work PB62)? True exactly when the
+    /// (ISO §2023:15.3 — the precondition for the ALL subscript in an argument)? True exactly when the
     /// §15.x.2 general format carries an ellipsis (<c>{ argument-1 } …</c>, <c>argument-2 …</c>, <c>[ argument-2 ] …</c>),
     /// which is the same fact the row's UNBOUNDED <see cref="MaxArgs"/> records — the equivalence is pinned against
     /// the spec's formats by <c>IntrinsicRepeatedArgumentDriftTests</c>, so this is a derivation, not a second column.
@@ -198,8 +197,8 @@ public enum IntrinsicValueSource
 /// legacy's ad-hoc AlphanumericFunctions set + scattered special cases). Adding a function is one row. Every
 /// catalogued ISO function is LIVE (P11 drove the <see cref="IntrinsicBind.Deferred"/> backlog to zero): each row
 /// binds <see cref="IntrinsicBind.Runtime"/> (a runtime body) or <see cref="IntrinsicBind.Fold"/> (a compile-time
-/// fold — LENGTH/BYTE-LENGTH/the ALGEBRAIC family/WHEN-COMPILED); the A.4.9 locale rows bind Runtime since
-/// PB64 T4–T6 (the former Unsupported member is deleted — the module is claimed). The
+/// fold — LENGTH/BYTE-LENGTH/the ALGEBRAIC family/WHEN-COMPILED); the A.4.9 locale rows bind Runtime (there is no
+/// Unsupported member — the module is claimed). The
 /// <see cref="IntrinsicBind.Deferred"/> member remains only as the renderer's never-hit backstop. Edition windows for post-85 rows beyond the 2023 seven-function
 /// delta (docs/VERSION_CHANGE_REFERENCE.md rows 65–73) are firmed against the 2002/2014/2023 standards per the
 /// docs/rearchitecture/PHASE-11 §7 window-authority table.
@@ -207,7 +206,7 @@ public enum IntrinsicValueSource
 public static class IntrinsicCatalog
 {
     /// <summary>The function a written name denotes. An intrinsic-function-name is a word the standard defines (§2023:8.11), not
-    /// a user-defined word, so it matches on the BASIC LETTERS ALONE (ISO §2023:8.1.3.2 3) a), 4); kb/Work PB4240): <c>İNTEGER</c>
+    /// a user-defined word, so it matches on the BASIC LETTERS ALONE (ISO §2023:8.1.3.2 3) a), 4)): <c>İNTEGER</c>
     /// (U+0130) is no INTEGER, and it is no user-defined word that folds to INTEGER either: the Annex C fold applies no pair
     /// from an extended letter to a basic one (kb/Work PB4420), so a USER-DEFINED word asks this same question.</summary>
     public static bool TryGet(string name, out IntrinsicSig sig) => Table.TryGetValue(new(name), out sig);
@@ -220,7 +219,7 @@ public static class IntrinsicCatalog
     /// against it. Null for a function the 1989 module does not define (every one a later edition introduced).</summary>
     public static int? Paragraph1989(string name) => Numbering.Module1989.TryGetValue(name, out int n) ? n : null;
 
-    /// <summary>⛔ THE CLAUSE OF ISO/IEC 1989:2002, 1989:2014 OR 1989:2023 THAT DEFINES A FUNCTION, <c>15.n</c> (kb/Work PB5922, PB4950's "cite the
+    /// <summary>⛔ THE CLAUSE OF ISO/IEC 1989:2002, 1989:2014 OR 1989:2023 THAT DEFINES A FUNCTION, <c>15.n</c> (PB4950's "cite the
     /// rule of the edition the program was compiled under"): each edition's §15 prints one clause per function in ALPHABETICAL order after its
     /// introduction (2002: 15.1 to 15.5, so ABS is 15.6; 2014 and 2023: 15.1 to 15.6, so ABS is 15.7), so the number is the function's place by
     /// ordinal name among the functions the edition has, never listed: <c>IntrinsicEditionClausesDriftTests</c> reads every heading of the three
@@ -383,11 +382,10 @@ public static class IntrinsicCatalog
         // and .52.2/.53.2/.54.2 alike). STANDARD-COMPARE (§2023:15.85) is A.4.9 item 11 but NOT locale-dependent: it consumes
         // an ISO/IEC 14651:2020 cultural ordering table (SPECIAL-NAMES ORDER TABLE, §2023:12.3.7.4 GR17), and its support is
         // claimed under A.3 item 25 over the derived CLDR/UCA collation engine, so its row binds Runtime.
-        // ⛔ LOCALE-DATE AND LOCALE-TIME BOTH READ `"is"` — ARGUMENT-1 AS AN INTEGER — AND BOTH WERE WRONG
-        // (fix-queue PB27). §2023:15.52.3 AR1 and §2023:15.53.3 AR1 each say "Argument-1 shall be of class ALPHANUMERIC OR
+        // ⛔ LOCALE-DATE AND LOCALE-TIME BOTH TAKE ARGUMENT-1 AS ALPHANUMERIC OR NATIONAL, NEVER AN INTEGER.
+        // §2023:15.52.3 AR1 and §2023:15.53.3 AR1 each say "Argument-1 shall be of class ALPHANUMERIC OR
         // NATIONAL and shall be 8 [resp. 6] CHARACTER POSITIONS in length", and the normative Table 21 agrees
-        // for both: `Anum1 or Nat1, Loc2`. The queue entry named LOCALE-TIME alone; LOCALE-DATE is the line
-        // ABOVE it with the identical wrong value (feedback_scan_all_similar).
+        // for both: `Anum1 or Nat1, Loc2`; the two rows carry the same value.
         // ⚠ ANNEX D DISAGREES AND DOES NOT GOVERN: D.31.4.2 describes argument-1 as "a date in standard date
         // form (YYYYMMDD)", which reads as an integer — but Annex D is marked `(informative)` and §1167 calls it
         // an explanation of features, so clause 15 and Table 21 decide. A concepts annex is not a rule.
@@ -397,9 +395,9 @@ public static class IntrinsicCatalog
         Add(new("LOCALE-COMPARE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime, false, 2002)); // §2023:15.51 (A.4.9 item 2) — Table 21 `Alph1/Anum1/Nat1, Alph2/Anum2/Nat2, Loc3`
         Add(new("LOCALE-DATE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, 2002));     // §2023:15.52 (A.4.9 item 3) — §2023:15.52.3 AR1: alphanumeric/national, 8 character positions
         Add(new("LOCALE-TIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, 2002));     // §2023:15.53 (A.4.9 item 4) — §2023:15.53.3 AR1: alphanumeric/national, 6 character positions
-        // ⛔ 2014, not 2002 (kb/Work R28, decided 2026-08-08): the WG4 CD 1.2 (2009) Annex D.2 item 4 lists
+        // ⛔ 2014, not 2002 (kb/Work R28): the WG4 CD 1.2 (2009) Annex D.2 item 4 lists
         // BOTH among "the intrinsic functions ... introduced in this committee draft International Standard"
-        // (the draft of ISO 1989:2014). They were previously windowed 2002, over-accepting at --std 2002.
+        // (the draft of ISO 1989:2014). A 2002 window would over-accept at --std 2002.
         Add(new("LOCALE-TIME-FROM-SECONDS", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, IntrinsicBind.Runtime, false, 2014)); // §2023:15.54 (A.4.9 item 5)
         Add(new("SECONDS-PAST-MIDNIGHT", IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, false, 2014, ValueSource: IntrinsicValueSource.RunUnitState)); // §2023:15.80 — NUMERIC (fractional seconds); the RunUnit.Clock seam, scale 7
         // STANDARD-COMPARE (§2023:15.85.2: `FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
@@ -432,11 +430,10 @@ public static class IntrinsicCatalog
         // draws COBOL1501 ("not an intrinsic function of ISO/IEC 1989"). Adding it as a dialect-gated vendor
         // extension is a SEPARATE decision for a future vendor-extension wave, not an ISO edition window.
 
-        // ── COBOL-2014 additions — windows CONFIRMED 2026-08-08 (kb/Work R28): the WG4 CD 1.2 (2009) Annex
+        // ── COBOL-2014 additions — windows CONFIRMED (kb/Work R28): the WG4 CD 1.2 (2009) Annex
         // D.2 item 4 new-function list, adversarially verified against the published-2014 inventory. The
-        // former "provisional pending the matrix wave" caveat is retired; NUMVAL-F/TEST-NUMVAL-F moved OUT
-        // of this block to 2002 (the COBOL Consortium's COBOL 2002 introduction names them as 2002 additions),
-        // and LOCALE-TIME-FROM-SECONDS/SECONDS-PAST-MIDNIGHT moved IN from 2002. ──────────────────────────
+        // windows are not provisional; NUMVAL-F/TEST-NUMVAL-F are not in this block but 2002 (the COBOL Consortium's COBOL 2002
+        // introduction names them as 2002 additions), and LOCALE-TIME-FROM-SECONDS/SECONDS-PAST-MIDNIGHT are 2014 here. ──────────────────────────
         Add(new("COMBINED-DATETIME", IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false, 2014)); // §2023:15.17
         // ⚠ The FORMATTED-* family's result type follows argument-1 — the FORMAT literal (§2023:15.38.1/§2023:15.39.1/
         // §2023:15.40.1/§2023:15.41.1) — so FUNCTION FORMATTED-DATE(N"YYYYMMDD" D) is a NATIONAL function even though the
@@ -446,9 +443,9 @@ public static class IntrinsicCatalog
         Add(new("FORMATTED-DATETIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 3, 4, IntrinsicBind.Runtime, false, 2014, Result: IntrinsicResultRule.FollowsArgument1)); // §2023:15.40.1 (a4 = optional offset minutes)
         Add(new("FORMATTED-TIME", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, IntrinsicBind.Runtime, false, 2014, Result: IntrinsicResultRule.FollowsArgument1));      // §2023:15.41.1 (a3 = optional offset minutes)
         Add(new("INTEGER-OF-FORMATTED-DATE", IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false, 2014)); // §2023:15.48
-        // ⛔ 2002, not 2014 (kb/Work R28, decided 2026-08-08): the COBOL Consortium's COBOL 2002 introduction
+        // ⛔ 2002, not 2014 (kb/Work R28): the COBOL Consortium's COBOL 2002 introduction
         // names NUMVAL-F/TEST-NUMVAL-F among the functions ADDED by COBOL 2002, and both are ABSENT from the
-        // WG4 2014-cycle drafts' new-function lists. The provisional 2014 window rejected legal 2002 COBOL.
+        // WG4 2014-cycle drafts' new-function lists. A 2014 window would reject legal 2002 COBOL.
         Add(new("NUMVAL-F", IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false, 2002));        // §2023:15.69
         Add(new("SECONDS-FROM-FORMATTED-TIME", IntrinsicType.Numeric, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false, 2014)); // §2023:15.79
         Add(new("TEST-FORMATTED-DATETIME", IntrinsicType.Integer, IntrinsicArity.Fixed, 2, 2, IntrinsicBind.Runtime, false, 2014)); // §2023:15.92

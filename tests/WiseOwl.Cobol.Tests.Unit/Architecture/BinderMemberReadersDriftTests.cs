@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
 /// ⛔ A MEMBER OF THE DATA BINDER, OR OF A BINDER CARVED FROM IT, IS NO WIDER THAN ITS READERS NEED, AND A NEW READER
-/// OF ONE IS A CONSCIOUS CHANGE (kb/Work PB2361; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 11).
-/// <para>The ten steps of the <c>DataBinder</c> extract (PB2296–PB2360) carved the concern binders out of it and widened
-/// many of its members from <c>private</c> to <c>internal</c> so the new binders and passes could reach them. The C#
+/// OF ONE IS A CONSCIOUS CHANGE (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 11).
+/// <para>The concern binders carved out of <c>DataBinder</c> widen
+/// many of its members from <c>private</c> to <c>internal</c> so the new binders and passes can reach them. The C#
 /// type system cannot say WHICH types may read an <c>internal</c> member, so this test says it:
 /// <c>binder-member-readers.json</c> lists every non-private member of each owner type (the data binder and the binders
 /// carved from it) with the outermost product types outside the owner whose code names it, and a metadata walk of the
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// <item>a member no other type names is refused: make it <c>private</c> (nothing stays wider than its readers);</item>
 /// <item>a reader the file does not list, or a member it does not list, is refused: a new reader of a binder's member is
 /// a decision written into the file in the change that adds it, where review sees it;</item>
-/// <item>a reader or member the walk no longer measures is refused too, so the file is the code's current picture and
+/// <item>a reader or member the walk does not measure is refused too, so the file is the code's current picture and
 /// never accumulates stale entries (on the unoptimized image the file measures; an optimized one is checked only for
 /// growth, as the edges file is).</item>
 /// </list>
@@ -79,7 +79,7 @@ public sealed class BinderMemberReadersDriftTests
     /// <summary>The checker over a planted assembly: a member read by another type keeps its reader, a member only its
     /// owner reads is refused as wider than its readers, a property and a nested type are keyed by their own names, a
     /// private member and an override are not declared, and a reader the file does not list is refused, as is one the
-    /// walk no longer measures.</summary>
+    /// walk does not measure.</summary>
     [Fact]
     public void TheChecker_RefusesAWideMember_ANewReader_AndAStaleOne()
     {

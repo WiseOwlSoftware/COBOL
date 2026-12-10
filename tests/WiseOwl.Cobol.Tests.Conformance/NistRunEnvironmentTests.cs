@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB3199 — the NIST run environment is <c>tests/nist/run-environment.tsv</c>, read by both legs
+/// The NIST run environment is <c>tests/nist/run-environment.tsv</c>, read by both legs
 /// (<see cref="NistRunEnvironment"/>, <c>scripts/guard-run-group.sh</c>'s <c>guard_run_environment</c>). These facts
 /// keep it the ONE place: it declares every variable <see cref="CutRunner.RunExit"/> sets for a program, so the CLI leg,
 /// which has only the file, runs its programs in the environment the C# leg's programs get; the shell runner writes no
@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public sealed partial class NistRunEnvironmentTests
 {
     /// <summary>The locale pin and the MCS directory are what <see cref="CutRunner.RunExit"/> gives every program it runs;
-    /// the shell leg used to give its programs <c>COBOL_SWITCH_1</c> alone, so a program that read the host's default
-    /// locale was graded under two environments.</summary>
+    /// the shell leg gives its programs no variable of its own, so a program that reads the host's default
+    /// locale is graded under one environment.</summary>
     [Fact]
     public void TheRunEnvironment_DeclaresEveryVariableTheHarnessSetsForAProgram()
     {
@@ -64,7 +64,7 @@ public sealed partial class NistRunEnvironmentTests
     }
 
     /// <summary>The shell leg reads the file for every program it runs and exports nothing of its own: a variable
-    /// written into the runner is the second copy kb/Work PB3199 removed.</summary>
+    /// written into the runner would be a second copy.</summary>
     [Fact]
     public void TheShellRunner_ReadsTheFile_AndExportsNoVariableOfItsOwn()
     {

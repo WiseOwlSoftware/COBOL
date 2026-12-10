@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⛔ A SEPARATOR PERIOD FORGOTTEN BEFORE AN AREA-A OPENING IS A FACT OF THE TOKEN STREAM, NOT A PREDICATE ON EVERY OPERAND
-/// (kb/Work PB6811, which moved it off the grammar; kb/Work PB6011, PB6018, which made it a rule). In the COBOL-85 reference
+/// (which moved it off the grammar; which made it a rule). In the COBOL-85 reference
 /// format a sentence, entry, phrase or clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2) and
 /// "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a token that begins its fixed-form line in
 /// area A is no more of what stands before it. Two arms, one per division whose text the areas govern:
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// SECTION follows it) is the next paragraph's or section's name (§1985:IV.7.3.3, §1985:IV.7.3.2): <c>MOVE "B" TO A</c> then
 /// <c>P1.</c> has lost its period before P1.</item>
 /// </list>
-/// The parse used to refuse such a token at every operand position with a left-edge <c>{!nextEntryOpensHere()}?</c>, which
+/// The parse does not refuse such a token at every operand position with a left-edge <c>{!nextEntryOpensHere()}?</c>, which
 /// made every decision whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Here the stream
 /// carries ONE virtual separator period immediately before the opening, so the entry or sentence ends there by the grammar's
 /// own rule, and the missing period is reported once (<see cref="Violations"/>), where the reference format says it is
@@ -54,7 +54,7 @@ internal static class MissingPeriodStream
         var before = new List<int>();   // the index of each token a virtual period precedes
         var division = Division.Elsewhere;
         IToken? previous = null;
-        // The program text as the parse reads it: the default channel, through the one reader of it (TokenSpan, kb/Work PB6241).
+        // The program text as the parse reads it: the default channel, through the one reader of it (TokenSpan).
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF };
              token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
@@ -97,7 +97,7 @@ internal static class MissingPeriodStream
     private static bool IsMissingBefore(ITokenStream stream, IToken token, Division division) => division switch
     {
         Division.Data => token.Type == CobolLexer.INTEGERLIT,
-        // A header: the separator period or SECTION follows the name, as the parse reads the stream (TokenSpan, kb/Work PB6241).
+        // A header: the separator period or SECTION follows the name, as the parse reads the stream (TokenSpan).
         Division.ProcedureBody => ParserGrammarFacts.IsProcedureNameToken(token.Type)
                                   && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT or CobolLexer.SECTION },
         _ => false,

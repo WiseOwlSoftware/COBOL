@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// Why: a sweep that read <c>git ls-files</c> and filtered it in code named no path, so the index could not see it.
 /// Seven such classes were invisible to <c>drift_rules.py</c>; one of them
 /// (the general-format heading's no-copy sweep, whose half over the scripts is now <c>spec_headings.py --self-test</c>)
-/// was not listed for the script PB3523's branch edited, the Windows gate left it in leg 2, and the landing's Linux unit leg found the red.
+/// was not listed for an edited script, so the Windows gate left it in leg 2 and only the Linux unit leg found the red.
 /// </remarks>
 [Trait("Sweep", "tree")]
 public sealed class TrackedTreeScopeDriftTests
@@ -149,8 +149,7 @@ public sealed class TrackedTreeScopeDriftTests
         TrackedTree.Files(TestProjects).Select(p => p.Split('/')).Where(s => s.Length == 3).Select(s => s[1])
             .ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>⛔ NO TEST WALKS A DIRECTORY THAT HOLDS A TEST HOST'S BUILD OUTPUT FROM THE FILE SYSTEM (kb/Work PB3814, review
-    /// R1-1). A sweep of the test sources reads the COMMITTED tree through a declared <see cref="TreeScope"/>
+    /// <summary>⛔ NO TEST WALKS A DIRECTORY THAT HOLDS A TEST HOST'S BUILD OUTPUT FROM THE FILE SYSTEM. A sweep of the test sources reads the COMMITTED tree through a declared <see cref="TreeScope"/>
     /// (<see cref="TrackedTree.Files"/>): a recursive listing of the repository root, of <c>tests/</c> or of a test project's
     /// directory descends into every running test host's <c>bin/</c> and <c>obj/</c>, where another test's file I/O creates
     /// and deletes directories while the walk runs. The root is followed through the locals, fields, properties, helper
@@ -182,7 +181,7 @@ public sealed class TrackedTreeScopeDriftTests
             "a test lists the repository root, tests/ or a test project's directory recursively from the file system, so it walks a "
             + "running test host's bin/ and obj/ (kb/Work PB3814). Read the committed tree: declare a TreeScope in the drift-test "
             + "class and pass TrackedTree.Files that field:\n  " + string.Join("\n  ", offenders));
-        // The guard's reach (review R2-1): a root it cannot follow is unseen, so only the listings of a directory the CALLER
+        // The guard's reach: a root it cannot follow is unseen, so only the listings of a directory the CALLER
         // passes at run time stay unresolved: the two in RunDirectoryState (Capture and Restore, tests/_shared), which record
         // and restore an arbitrary run directory. Every shape of root a drift test builds (locals, fields, helpers with
         // parameters, params spreads, collection expressions, qualified TestRepo) is followed, so a hazard cannot hide in an
@@ -230,7 +229,7 @@ public sealed class TrackedTreeScopeDriftTests
             Wrap("", walk + "Path.GetDirectoryName(TestRepo.Tests(\"WiseOwl.Cobol.Tests.Unit\", \"A.cs\"))" + all + ";"),
             Wrap("", "var o = new EnumerationOptions { " + TestsTreeWalks.Recursion[1] + " = true }; Directory" + ".Get" + "Files(TestRepo.Root, \"*\", o);"),
             Wrap("", "new DirectoryInfo(TestRepo.Tests()).Enumerate" + "Files(\"*.cs\", " + TestsTreeWalks.Recursion[0] + ");"),
-            // review R2-1: a helper with parameters (bound at the call), a params helper spreading into a collection expression,
+            // a helper with parameters (bound at the call), a params helper spreading into a collection expression,
             // a namespace-qualified TestRepo, a local function, an array argument
             Wrap("static string Repo(string rel) => Path.Combine(TestRepo.Root, rel);", walk + "Repo(\"tests\")" + all + ";"),
             Wrap("static string Repo(string rel) { return Path.Combine(TestRepo.Root, rel); }", walk + "Repo(rel: \"tests\")" + all + ";"),
@@ -243,10 +242,10 @@ public sealed class TrackedTreeScopeDriftTests
             Wrap("", walk + "TestRepo.Tests(new[] { \"WiseOwl.Cobol.Tests.Unit\" })" + all + ";"),
             Wrap("static string Repo(string rel) => Path.Combine([TestRepo.Root, .. rel.Split('/')]);", walk + "Repo(\"tests/WiseOwl.Cobol.Tests.Unit\")" + all + ";"),
             Wrap("static string Src(params string[] parts) => Path.Combine([TestRepo.Root, \"tests\", .. parts]);", walk + "Src()" + all + ";"),
-            // review R2-2: the test host's build output, or anything below it
+            // the test host's build output, or anything below it
             Wrap("", walk + "TestRepo.Tests(\"WiseOwl.Cobol.Tests.Unit\", \"bin\")" + all + ";"),
             Wrap("", walk + "TestRepo.Tests(\"WiseOwl.Cobol.Tests.Unit\", \"obj\", \"Debug\")" + all + ";"),
-            // kb/Work PB5478: a constructor parameter, bound through a `new` of its class (by position or by name)
+            // a constructor parameter, bound through a `new` of its class (by position or by name)
             "class Holder { readonly string _d; public Holder(string d) { _d = d; } void Scan() { " + walk + "_d" + all + "; } }"
                 + " class PlantedDriftTests { void M() { using var h = new Holder(TestRepo.Tests()); } }",
             "class Holder { readonly string _d; public Holder(int n, string d) { _d = d; } void Scan() { " + walk + "_d" + all + "; } }"
@@ -272,7 +271,7 @@ public sealed class TrackedTreeScopeDriftTests
             Wrap("static string Repo(string rel) => Path.Combine([TestRepo.Root, .. rel.Split('/')]);", walk + "Repo(\"src/x/Grammar\")" + all + ";"),
             Wrap("", walk + "WiseOwl.Cobol.Tests.Shared.TestRepo.Nist()" + all + ";"),
         ];
-        // kb/Work PB5478: a directory under the host's temp directory holds no build output: SAFE (resolved), not unresolved.
+        // a directory under the host's temp directory holds no build output: SAFE (resolved), not unresolved.
         string[] outside =
         [
             "class Holder { readonly string _d; public Holder(string d) { _d = d; } void Scan() { " + walk + "_d" + all + "; } }"
@@ -406,9 +405,8 @@ public sealed class TrackedTreeScopeDriftTests
 
     /// <summary>Every path a scope sets aside BY NAME (an exact-path <c>Except</c> entry: the rule's owner, where its
     /// one pattern lives, or the test itself) is one the per-file query lists its class as governing SPECIFICALLY — so
-    /// an agent editing the owner is told the rule. Review
-    /// R1-1 of PB3531: the index blanked the declarations, and <c>scripts/spec/spec_headings.py</c> and
-    /// <c>tests/_shared/SpecClauseText.cs</c> lost <c>CatalogCoverageDriftTests</c>, which governed both on main.</summary>
+    /// an agent editing the owner is told the rule. A blanked declaration would drop <c>CatalogCoverageDriftTests</c> from the classes
+    /// governing <c>scripts/spec/spec_headings.py</c> and <c>tests/_shared/SpecClauseText.cs</c>.</summary>
     [Fact]
     public void EveryPathAScopeSetsAsideByName_IsGovernedSpecificallyByItsClass()
     {

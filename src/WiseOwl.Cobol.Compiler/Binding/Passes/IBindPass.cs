@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <c>Produces</c> non-regressing are ordinal comparisons. Several passes may share a <c>Produces</c> phase (an
 /// intermediate pass that advances no new milestone declares <c>Produces</c> equal to the running high-water mark). A pass
 /// that reads what another pass writes <c>Requires</c> the phase that pass <c>Produces</c>, so the order between them is a
-/// declared edge <c>ValidateDag</c> checks, never a list position (kb/Work PB6666: the storage-cell claims and the static
-/// routing that reads them once shared one phase).
+/// declared edge <c>ValidateDag</c> checks, never a list position (the storage-cell claims and the static
+/// routing that reads them are separate phases).
 /// The phases up to <see cref="FileRecordImageLeavesMarked"/> are per-UNIT resolve passes (<c>DataBinder.BindResolve</c> over
 /// <c>BindPipeline.Build</c>); <see cref="ProcedureBound"/> and later are GROUP passes over the whole compilation,
 /// driven by <c>BinderDriver.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
@@ -75,8 +75,8 @@ public enum PassPhase
     /// of the form, never a flag settled before it. A group pass.</summary>
     StorageComputed,
     /// <summary>Every <see cref="Place"/> the code generator asks of an item rather than of a written reference is built
-    /// (<c>PlaceTablePass</c>: the per-source-element <c>PlaceTable</c> and the report CONTROL operands' places;
-    /// kb/Work PB2375). A group pass.</summary>
+    /// (<c>PlaceTablePass</c>: the per-source-element <c>PlaceTable</c> and the report CONTROL operands' places).
+    /// A group pass.</summary>
     PlacesBuilt,
     /// <summary>Every version-gated construct checked against the targeted edition (the
     /// <c>VersionConformancePass</c> — the manifest's NAMED TERMINAL pass and the SOLE
@@ -112,7 +112,7 @@ public interface IPassInfo
 /// <summary>
 /// One declared PER-UNIT resolve pass in the bind pipeline: the <see cref="IPassInfo"/> contract plus the work it
 /// runs over a single <see cref="DataBinder"/>'s forest (PHASE-05 Step 3; the manifest is <c>BindPipeline.Build</c>,
-/// which lists one class per pass, kb/Work PB2352-PB2354).
+/// which lists one class per pass).
 /// </summary>
 public interface IBindPass : IPassInfo
 {

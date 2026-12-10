@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE SEARCH OF THE COMPILATION GROUP THAT A REPOSITORY SPECIFIER RESOLVES THROUGH (kb/Work PB989; ISO
+/// ⛔ THE ONE SEARCH OF THE COMPILATION GROUP THAT A REPOSITORY SPECIFIER RESOLVES THROUGH (ISO
 /// §2023:12.3.8.4 GR10 for a program-prototype-name, GR11 for a function-prototype-name — one sentence written twice,
 /// which is why it is one function here, <see cref="Find"/>; DESIGN-external-repository §8.0, §8.2, §8.3). It is the
 /// group's <see cref="IRepositoryProvider"/>: <see cref="RepositoryResolver"/> asks it first and applies the rules that
@@ -21,17 +21,17 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// from the prototype definition;</item>
 /// <item>c) otherwise the details come from the external repository — another provider's answer, never this one's.</item>
 /// </list>
-/// <para><b>"Previously" is a POSITION, not a membership.</b> Every definition in the group used to be visible to every
-/// source element, so a REPOSITORY entry naming a definition that FOLLOWS the element took a)'s details from it
-/// (the order-blind tables this class replaced). The search now takes the position of the referencing element
+/// <para><b>"Previously" is a POSITION, not a membership.</b> A membership test would make every definition in the group visible to every
+/// source element, so a REPOSITORY entry naming a definition that FOLLOWS the element would take a)'s details from it
+/// (an order-blind table). The search takes the position of the referencing element
 /// (<see cref="BoundUnit.SourcePosition"/>, or a class's own start) and reads only the definitions that start strictly
 /// before it. A prototype and its definition must have the same signature (§2023:10.6.2 SR2/SR3, COBOL1513), so a) and
 /// b) never disagree on the details; the observable difference is a definition WITHOUT a prototype that follows its
 /// caller, which is c).</para>
 /// <para><b>Matched by EXTERNALIZED name</b> for a) and b) (GR10 a) / GR11 a) say "the externalized name" three
-/// times). The user-function table used to merge a prototype with a definition of the same WORD, which dropped the
+/// times). A table that merges a prototype with a definition of the same WORD would drop the
 /// prototype's <c>AS literal-1</c> (§2023:11.5.4 GR2: literal-1 "is the name of the function prototype that is
-/// externalized to the operating environment") whenever a definition happened to share its word. The WORD has one
+/// externalized to the operating environment") whenever a definition happens to share its word. The WORD has one
 /// job, for functions only: the candidates <see cref="FunctionsByWord"/> lists for D-R3 steps 2 and 3 (§2023:8.4.6.7), the units the
 /// group tier of the symbol table keys under the word (<see cref="FunctionUnitNames.FunctionsNamed"/>), read here in the rule's
 /// order.</para>

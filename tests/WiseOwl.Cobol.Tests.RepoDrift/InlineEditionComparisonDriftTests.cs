@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ AN EDITION DIFFERENCE IS WRITTEN IN A REGISTER, NEVER AS AN INLINE COMPARISON WITH AN EDITION YEAR (kb/Work PB6031).
+/// ⛔ AN EDITION DIFFERENCE IS WRITTEN IN A REGISTER, NEVER AS AN INLINE COMPARISON WITH AN EDITION YEAR.
 /// <para>An edition difference of the compiler is one of two kinds, and each has its register: a construct an edition LACKS
 /// (refused with COBOL0900) is a row of <c>tests/version-matrix/constructs/</c>, generated into <c>ConstructRegistry</c>; a
 /// RULE whose answer or screen differs between editions is a member of <c>WiseOwl.Cobol.Runtime.DialectBehavior</c>, asked
@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// the DOC AUDITS). A site that writes <c>Edition.DialectLevel &lt; 2002</c> (or <c>edition.Year &gt;= 2014</c>, a switch arm
 /// <c>&lt; 2002 =&gt;</c>, <c>Year is 2002 or 2014</c>) writes the edge where it is used and nowhere else: no ledger names it and
 /// nothing fails when a second site writes the same edge differently.</para>
-/// <para>PB6031 measured 155 such comparisons in 61 source files on 2026-11-21 and moved the Report Writer's into
-/// <c>DialectBehaviors</c> with the first data, file, statement, comparison and currency edges; <see cref="Unmoved"/> lists the rest per file. It RATCHETS DOWN ONLY: a file may not gain a
+/// <para><c>DialectBehaviors</c> holds the Report Writer's edges and the first data, file, statement, comparison
+/// and currency edges; <see cref="Unmoved"/> lists the rest per file. It RATCHETS DOWN ONLY: a file may not gain a
 /// comparison and a file not listed may hold none (move the edge into the register instead), and a file whose count fell
 /// fails until its entry is lowered in the same change, so the list is never stale.</para>
 /// </summary>
@@ -87,7 +87,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs"] = 4,
         ["src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs"] = 1,
-        ["src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs"] = 1,   // moved from DataBinder.cs with the TYPE composition (kb/Work PB6468)
+        ["src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs"] = 1,   // the TYPE composition
         ["src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 6,

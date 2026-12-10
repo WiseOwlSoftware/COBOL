@@ -12,11 +12,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance.Listing;
 
 /// <summary>
-/// The exception-handling regions of the object code (DESIGN-listing.md section 6.9, kb/Work PB5951) on a real compilation. The
+/// The exception-handling regions of the object code (DESIGN-listing.md section 6.9) on a real compilation. The
 /// program's statements compile to each kind the compiler writes: an OPEN's mode scope is a <c>finally</c>; an ADD ON SIZE ERROR's
 /// size check is two protected blocks, one inside the other, each with two <c>catch</c> clauses; and a reference modification under
-/// <c>&gt;&gt;TURN EC-BOUND-REF-MOD CHECKING ON</c> (§2023:7.3.25.1: the directive "is used to turn checking for specified exception
-/// conditions on or off") is a <c>filter</c> nested in a <c>finally</c>. The EXPECTED clauses are read here from the assembly with
+/// <c>&gt;&gt;TURN EC-BOUND-REF-MOD CHECKING ON</c> (§2023:7.3.25.1: the directive turns checking for specified exception
+/// conditions on or off) is a <c>filter</c> nested in a <c>finally</c>. The EXPECTED clauses are read here from the assembly with
 /// <c>System.Reflection.Metadata</c> (each body's <c>ExceptionRegions</c>, ECMA-335 II.25.4.6), and the expected lines' depths from the
 /// blocks' containment (ECMA-335 I.12.4.2.7); nothing is read off a listing to be compared with itself.
 /// </summary>
@@ -193,7 +193,7 @@ public sealed class ListingExceptionRegionTests : IDisposable
         Assert.Equal(all.Count, rows.Count(r => r == "} // end handler"));
 
         // The page prints the same lines, one row each, once: under each statement's line in the source section, which the object-code
-        // section's entry links to (DESIGN-listing.md section 7.2, kb/Work PB5941's one copy of the instructions).
+        // section's entry links to (DESIGN-listing.md section 7.2: one copy of the instructions).
         string page = File.ReadAllText(Path.Combine(_dir, "regions.lst.html"));
         Assert.Equal(map.Ranges.Sum(r => r.Regions!.Count), page.Split("<tr class=\"rg\"").Length - 1);
     }

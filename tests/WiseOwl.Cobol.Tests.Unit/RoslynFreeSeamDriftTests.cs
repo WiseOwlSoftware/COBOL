@@ -14,12 +14,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONLY THE ROSLYN BACKEND REFERENCES ROSLYN (kb/Work PB4272; DESIGN-backend-abstraction §2.1, §3.4). The Roslyn backend
-/// is its own assembly (<c>src/WiseOwl.Cobol.Backend.CSharp</c>, kb/Work PB6832); every source of the compiler, the backend
+/// ⛔ ONLY THE ROSLYN BACKEND REFERENCES ROSLYN (DESIGN-backend-abstraction §2.1, §3.4). The Roslyn backend
+/// is its own assembly (<c>src/WiseOwl.Cobol.Backend.CSharp</c>); every source of the compiler, the backend
 /// seam (<c>Backend/CodeGenBackend.cs</c>), the model, the binders and the driver included, names no <c>Microsoft.CodeAnalysis</c> type,
-/// so a direct-IL backend derives from <see cref="WiseOwl.Cobol.Compiler.Backend.CodeGenBackend"/> without loading Roslyn, and PB4273's model assembly can
-/// be built with no Roslyn package. The facts the model used to ASK Roslyn — which characters an identifier may hold, and
-/// the C# reserved keywords (<see cref="CsNameReservationDriftTests"/>) — it now states, and this class pins each
+/// so a direct-IL backend derives from <see cref="WiseOwl.Cobol.Compiler.Backend.CodeGenBackend"/> without loading Roslyn, and the model assembly can
+/// be built with no Roslyn package. The model states the facts it would otherwise ASK Roslyn for — which characters an identifier may hold, and
+/// the C# reserved keywords (<see cref="CsNameReservationDriftTests"/>) — itself, and this class pins each
 /// statement to the Roslyn the compiler builds against, as it pins the Roslyn backend's translation of its diagnostics
 /// into the seam's <see cref="WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic"/> to the text Roslyn itself renders, so the restructuring changes no
 /// byte a user sees.

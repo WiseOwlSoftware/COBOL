@@ -13,7 +13,7 @@ internal enum ReplaceKind { Whole, Leading, Trailing }
 
 /// <summary>One REPLACING-phrase operand pair of a COPY (§2023:7.2.3) or REPLACE (§2023:7.2.4) statement: pseudo-text-1 or
 /// partial-word-1 as the text-words it is compared by, the replacement text exactly as written with the origins of the
-/// place it was written at (<see cref="To"/>; kb/Work PB5313), whether it is pseudo-text (<see cref="ToIsPseudoText"/>),
+/// place it was written at (<see cref="To"/>), whether it is pseudo-text (<see cref="ToIsPseudoText"/>),
 /// and — for a whole pseudo-text-2 — what its replacing action would introduce that its statement's rule forbids
 /// (<see cref="Introduces"/>; null when nothing), and the literals the replacement text holds (<see cref="Literals"/>),
 /// each with the area it begins in, for the COBOL-85 continued-literal rule.</summary>
@@ -68,7 +68,7 @@ internal static class ReplacingMatcher
     /// specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines in the resultant
     /// program", §1985:XII.2.4 GR9; §2002:7.1.2.3 GR13). ⚖ For COBOL-85's REPLACE the text is OPEN: its GR11,
     /// "the indicator area of the introduced lines contains the same character as the line on which the text being replaced
-    /// begins" (§1985:XII.3.4 GR11), can be read to give such a line the replaced line's indicator (kb/Work PB5382's reading)
+    /// begins" (§1985:XII.3.4 GR11), can be read to give such a line the replaced line's indicator
     /// or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the additional lines a
     /// placement creates; REPLACE's own "Debugging lines are permitted in pseudo-text" (§1985:XII.3.4 GR8) does not choose.
     /// CLAUDE.md rule 1's precedence decides it: GnuCOBOL keeps the line a debugging line, so REPLACE takes COPY's rule here
@@ -136,8 +136,8 @@ internal static class ReplacingMatcher
     /// replacement text, so white space and line breaks between the matched words vanish with them; the unmatched
     /// text keeps its origins and a replacement takes the origin of the line its match started on.
     /// </summary>
-    /// <para><paramref name="rule"/> screens what each replacing action produces (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9, kb/Work
-    /// PB1356): a forbidden result is reported (COBOL2574, once per operand pair per call) and still produced, so the
+    /// <para><paramref name="rule"/> screens what each replacing action produces (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9):
+    /// a forbidden result is reported (COBOL2574, once per operand pair per call) and still produced, so the
     /// downstream parse stays coherent — the diagnostic is the verdict.</para>
     /// <para>A whole replacement's lines carry the debugging-line indicator <see cref="IntroducedText"/> gives them
     ///, decided by the line the match begins on: <paramref name="firstLineIsDebugging"/> says whether the
@@ -226,8 +226,8 @@ internal static class ReplacingMatcher
                     // Only pseudo-text-2 keeps the debugging lines written inside it (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13:
                     // "only those text-words that are specified on debugging lines where the debugging line is within
                     // pseudo-text-2 appear on debugging lines"): an identifier-2 the COPY statement writes over a
-                    // debugging line takes the replaced line's indicator on every line it introduces (§1985:XII.2.4 GR11;
-                    // kb/Work PB5471).
+                    // debugging line takes the replaced line's indicator on every line it introduces (§1985:XII.2.4
+                    // GR11).
                     var introducedText = IntroducedText(to, onDebuggingLine,
                         takesReplacedIndicator: !toIsPseudoText);
                     string introduced = introducedText.Text;
@@ -306,8 +306,8 @@ internal static class ReplacingMatcher
 
     /// <summary>The offset into the program-text area (position 8 is offset 0) of the character written at <paramref name="at"/>,
     /// every tab expanded — what area A and the room before margin R are measured in. The file's physical column counts a tab
-    /// as one position, so it is never the offset (kb/Work PB5503, which shares its root with
-    /// <see cref="ReferenceFormatMap.PlacementAt"/>'s caller, PB5313). A text <paramref name="formats"/> does not hold is read
+    /// as one position, so it is never the offset (which shares its root with
+    /// <see cref="ReferenceFormatMap.PlacementAt"/>'s caller). A text <paramref name="formats"/> does not hold is read
     /// as written.</summary>
     internal static int ProgramTextOffsetAt(IReadOnlyDictionary<string, ReferenceFormatMap>? formats, SourceLocation at)
         => formats is not null && formats.TryGetValue(at.FileName, out var map)

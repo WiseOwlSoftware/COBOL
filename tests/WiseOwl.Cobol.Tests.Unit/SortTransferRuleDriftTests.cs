@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ THE SORT/MERGE IMPLICIT-TRANSFER TERMINATION RULES ARE ONE TABLE. Every as-if OPEN,
 /// READ, WRITE and CLOSE the USING/GIVING transfers perform is disposed of by <c>SortEmitter.RuleFor</c> after its
-/// USE procedure; before PB993 each site ran its declarative and then carried on, so a fatal implicit OPEN of a GIVING
-/// file ran the declarative again for every record's WRITE against the unopened file and the SORT "completed". These
+/// USE procedure; a site that ran its declarative and then carried on would let a fatal implicit OPEN of a GIVING
+/// file run the declarative again for every record's WRITE against the unopened file, and the SORT would "complete". These
 /// tests pin (1) every cell of the table to the rule that decides it and (2) that no as-if statement in the emitter
 /// reaches the USE hook except through the disposition, so a new as-if statement cannot skip it.</summary>
 [Trait("Sweep", "tree")]
@@ -44,7 +44,7 @@ public sealed class SortTransferRuleDriftTests
         { true, "GivingClose", "TTCC" },
     };
 
-    /// <summary>The COBOL-85 cells that differ (kb/Work PB6755; DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer):
+    /// <summary>The COBOL-85 cells that differ (DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer):
     /// §1985:XI.4.1.4 GR7 and GR11 perform the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR
     /// procedures are executed" and print neither GR7 a)'s nor GR12 b)'s termination (both begin at §2002:14.8.23.3), so
     /// a nonfatal status continues whether or not a USE procedure ran. Every other cell is the same at 85.</summary>
@@ -115,12 +115,12 @@ public sealed class SortTransferRuleDriftTests
         Assert.Equal(1, hooks);
     }
 
-    /// <summary>⛔ AN AS-IF STATEMENT ASKS THE EXPLICIT STATEMENT'S UNCOVERED-FATAL QUESTION (kb/Work PB2700, DOC-A.1-103).
+    /// <summary>⛔ AN AS-IF STATEMENT ASKS THE EXPLICIT STATEMENT'S UNCOVERED-FATAL QUESTION (DOC-A.1-103).
     /// The abnormal termination of a fatal status nothing covers is rendered by ONE method,
     /// <c>SequentialIoEmitter.EmitUncoveredFatalTermination</c>, which is the only renderer of
     /// <c>TerminateOnUncoveredFatalStatus</c> in the code generator; and the SORT/MERGE emitter reaches it from ONE place,
-    /// its disposition, so no as-if statement can skip it. Before PB2700 the hook suppressed it for every as-if statement
-    /// and a SORT whose USING file was missing carried on silently.</summary>
+    /// its disposition, so no as-if statement can skip it. A hook that suppresses it for every as-if statement
+    /// lets a SORT whose USING file is missing carry on silently.</summary>
     [Fact]
     public void UncoveredFatalTermination_HasOneRenderer_AndTheDispositionAsksIt()
     {

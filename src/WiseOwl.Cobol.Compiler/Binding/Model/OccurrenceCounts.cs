@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// own arm, layered over this) and the §2023:14.6.9.2 element moves of a variable-length group MOVE;
 /// a table(ALL) argument (§2023:15.3) and the Format-2 table SORT reach it through
 /// <c>PlaceBuilder.CurrentOccurrenceCount</c>, which only builds the whole-table path from outer index
-/// expressions (it used to be a second copy of this switch).
-/// It was INITIALIZE's private pair of helpers until the second statement needed the same three counts.</summary>
+/// expressions (a second copy of this switch would drift).
+/// INITIALIZE, a table(ALL) argument and the table SORT all read the same three counts from here.</summary>
 internal static class OccurrenceCounts
 {
     /// <summary>The current count of <paramref name="table"/> whose structural path is <paramref name="tablePath"/>:

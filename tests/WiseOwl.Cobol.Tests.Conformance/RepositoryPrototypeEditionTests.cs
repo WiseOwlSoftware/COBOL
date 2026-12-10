@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// EXACT-COUNT witnesses for the Step-14g.5 gates — the FUNCTION-ID … IS PROTOTYPE unit (§2023:11.5, bound-arm over
 /// <c>CallUnit.IsPrototype</c>), the REPOSITORY CLASS/INTERFACE/PROPERTY specifiers (§2023:12.3.8, parse-arm), and the two
 /// PICTURE-shape gates — the floating-point numeric-edited picture (symbol E; LIVE since data-model design D21 /
-/// kb/Work PB66, keyed on <c>PicInfo.IsFloatEdited</c>) and the recognized-but-unimplemented national-edited skeleton
+/// Keyed on <c>PicInfo.IsFloatEdited</c>) and the recognized-but-unimplemented national-edited skeleton
 /// (<c>PicInfo.SkeletonGate</c>; its category is recovered to Alphanumeric) — which gate BOUND-arm through the ONE
 /// <c>PicInfo.ConstructId</c>. The version matrix + <c>DataSkeletonEditionTests</c> verify
 /// PRESENCE; these pin the FIRING COUNT — exactly ONE per construct.

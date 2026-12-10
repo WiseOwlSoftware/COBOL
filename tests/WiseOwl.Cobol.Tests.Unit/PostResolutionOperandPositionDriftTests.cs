@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC ABOUT AN OPERAND STANDS AT THE OPERAND, ALSO WHEN IT IS RAISED AFTER THE RESOLUTION (kb/Work PB4406,
-/// the second half of PB4383). <c>ReferenceResolver.ResolveImpl</c> opens <c>edition.At(dref)</c> for what the
+/// ⛔ A DIAGNOSTIC ABOUT AN OPERAND STANDS AT THE OPERAND, ALSO WHEN IT IS RAISED AFTER THE RESOLUTION.
+/// <c>ReferenceResolver.ResolveImpl</c> opens <c>edition.At(dref)</c> for what the
 /// resolution reports; the screens that run after it (the index-name, class, receiving and resultant-category screens, and
 /// a literal's refusal) report from <c>ExpressionBinder</c> members whose scope the resolver's has already closed, so
 /// without their own <c>At(...)</c> they land on the statement's first token, a line above the operand of a continued

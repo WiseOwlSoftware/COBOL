@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The requests the connectors of the calling test make of the host's Table 19 column lock
 /// (<see cref="IColumnLockHost.Establish"/>), in order — how a test COUNTS the attempts an OPEN makes
-/// (<see cref="FileConnector.Open"/> makes at most two, kb/Work PB3498). Installed through
+/// (<see cref="FileConnector.Open"/> makes at most two). Installed through
 /// <see cref="RunUnitFileLock.HostObserver"/>, which wraps the host every lock established while it is installed goes
 /// through, and which the lock keeps for the <see cref="RunUnitFileLock.Amend"/> and <see cref="RunUnitFileLock.Revert"/>
 /// that follow. Dispose the result of <see cref="Install"/> to uninstall it.

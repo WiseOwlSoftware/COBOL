@@ -14,10 +14,10 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB1036 — the EC-SORT-MERGE statement conditions at their <see cref="CobolSort"/> raise sites,
+/// <summary>the EC-SORT-MERGE statement conditions at their <see cref="CobolSort"/> raise sites,
 /// the runtime half the golden <c>2002/pb1036_sort_merge_statement_ec</c> cannot isolate: which condition wins when
 /// two are detected by one statement (docs/CONFORMANCE.md §3 D-SMA), that a raise leaves the statement's action
-/// undone, and that checking off keeps the pre-PB1036 behaviour byte for byte. Each test uses its own sort-merge
+/// undone, and that checking off keeps the lenient behaviour byte for byte. Each test uses its own sort-merge
 /// file name — the store is keyed by name — and restores every flag it sets.</summary>
 public sealed class SortMergeStatementEcTests
 {
@@ -86,7 +86,7 @@ public sealed class SortMergeStatementEcTests
 
     /// <summary>§2023:13.18.43.4 GR14b: a size outside integer-2..integer-3 raises -RELEASE and "the execution of the
     /// RELEASE statement is unsuccessful". With checking off the record releases at the DEPENDING ON size exactly
-    /// as the lenient reference modification <c>(1:size)</c> sliced it before PB1036.</summary>
+    /// as the lenient reference modification <c>(1:size)</c> slices it.</summary>
     [Fact]
     public void ReleaseStatement_SizeOutsideTheRange_IsUnsuccessful_AndLenientWhenUnchecked()
     {
@@ -228,8 +228,8 @@ public sealed class SortMergeStatementEcTests
     }
 
     /// <summary>⛔ DRIFT: every Table 13 EC-SORT-MERGE-* name the implementation raises itself has a FLAGGED fatal
-    /// gate row, so <c>&gt;&gt;TURN … CHECKING ON</c> arms a raise site — the family sat unwired behind a green
-    /// suite until PB1036 (the general registry is kb/Work PB1037). -IMP is the implementor's own name, which
+    /// gate row, so <c>&gt;&gt;TURN … CHECKING ON</c> arms a raise site — a family left unwired stays green
+    /// in the suite. -IMP is the implementor's own name, which
     /// WiseOwl COBOL never raises (docs/CONFORMANCE.md §7, DOC-A.1-100). A new EC-SORT-MERGE-* row in the catalog
     /// fails here until it is wired, and <c>ExceptionRaiseHelperDriftTests</c> then pins its helper to the flag.</summary>
     [Fact]
@@ -271,7 +271,7 @@ public sealed class SortMergeStatementEcTests
         Assert.False(EcEmitter.VerbDisposes(Node(typeof(BoundRelease)), 2023));
     }
 
-    /// <summary>§2023:14.6.13.1.3 GR2 exists only from 2023 (kb/Work PB5612; VCR row 7.133): §2014:14.6.12.1.2 item 2 and
+    /// <summary>§2023:14.6.13.1.3 GR2 exists only from 2023 (VCR row 7.133): §2014:14.6.12.1.2 item 2 and
     /// §2002:14.5.12.1.2 GR2 run the declarative and then terminate the run unit, so below 2023 no SORT or MERGE guard,
     /// and no implicit-transfer hook, hands a fatal condition to the verb.</summary>
     [Theory]
@@ -291,7 +291,7 @@ public sealed class SortMergeStatementEcTests
     /// writing and the SORT continues, so at EVERY edition the generated disposition breaks on the boundary BEFORE the
     /// uncovered-fatal termination (DOC-A.1-103), and the termination names its as-if statement. Below 2023 only the
     /// verb rule (__verbRule) is off (§2002:14.5.12.1.2, §2014:14.6.12.1.2): the deferral of the termination to the
-    /// verb's disposition stays (kb/Work PB5612 review R1-1).</summary>
+    /// verb's disposition stays.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]

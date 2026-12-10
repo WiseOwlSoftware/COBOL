@@ -87,8 +87,7 @@ public sealed class FileCollatingSequenceSpecTests
 
     [Theory]   // ONE violation is ONE diagnostic. The register remembers the LAST clause that named a key, not
     [MemberData(nameof(KeyLevelEditions))]   // the first, so the second clause's SECOND write of IX-KEY compares
-    // against the clause it is IN and stays silent; a first-seen ordinal reported this program TWICE (measured
-    // on 8ef11ec8, kb/Work PB703 — the same regression PB364's USE screens showed).
+    // against the clause it is IN and stays silent; a first-seen ordinal would report this program TWICE.
     public void KeyLevel_SameKeyRepeatedInTheSecondClause_DiagnosedOnce(int edition)
     {
         var (ok, diagnostics) = EditionHarness.Compile(Program("FCS003",

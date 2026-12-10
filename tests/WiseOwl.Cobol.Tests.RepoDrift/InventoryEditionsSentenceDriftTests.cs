@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// row states its edition reach twice: the <c>editions</c> field, which every per-edition view and burn-down reads, and the
 /// adjudicator's <c>EDITIONS AS ADJUDICATED:</c> sentence in <c>notes</c>. The sentence is the adjudication and the field is derived
 /// from it, so every edition the sentence names is in the field; a field narrower than its sentence hides a rule from an edition
-/// it was adjudicated at (kb/Work PB672 measured five such rows). Every sentence is read by <see cref="SaidEditions"/>, which knows
+/// it was adjudicated at. Every sentence is read by <see cref="SaidEditions"/>, which knows
 /// the forms the rows write; a sentence it cannot read fails here with its row, so a new form is taught to the reader, never skipped.
 /// </summary>
 public sealed partial class InventoryEditionsSentenceDriftTests
@@ -47,7 +47,7 @@ public sealed partial class InventoryEditionsSentenceDriftTests
     }
 
     /// <summary>The reader is total over the forms it knows and refuses the rest; a field narrower than its sentence is caught (the
-    /// guard proven to fail on a deliberately narrowed field, kb/Work PB672).</summary>
+    /// guard fails on a deliberately narrowed field).</summary>
     [Theory]
     [InlineData("1985/2002/2014/2023 (FORMAT 2).", "85,2002,2014,2023")]
     [InlineData("1985 . 2002 . 2014 . 2023", "85,2002,2014,2023")]

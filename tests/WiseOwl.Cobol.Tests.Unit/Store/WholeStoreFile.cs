@@ -5,7 +5,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
-/// <summary>A file of the DELETED whole-store format (versions 1 to 5; kb/Work PB3335): the magic <c>CBNFSTR</c> at offset 0,
+/// <summary>A file of the DELETED whole-store format (versions 1 to 5): the magic <c>CBNFSTR</c> at offset 0,
 /// the version byte, the organization, the record type, the minimum and maximum record sizes, a key count of 0, a
 /// generation and a release mint (36 bytes), then one record's frame. No code of the runtime writes or reads this format
 /// any longer — its codec was deleted with the whole-store model — so a case writes the bytes itself, to show that such a

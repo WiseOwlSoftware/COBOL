@@ -7,20 +7,19 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// kb/Work PB1590: no test may assert on a stopwatch reading. A fixed wall-clock ceiling measures the host, not the
-/// code — hosted CI runners are shared and loaded, and `DeepNestingTests` went red TWICE on a 1-second compile that
-/// took 26 s there. Assert the property instead: a work count (<c>PhysicalModel.ListBuilds</c>), an observed
+/// No test may assert on a stopwatch reading. A fixed wall-clock ceiling measures the host, not the
+/// code — hosted CI runners are shared and loaded, and a 1-second compile can take 26 s there. Assert the property instead: a work count (<c>PhysicalModel.ListBuilds</c>), an observed
 /// suspension (<c>CobolTiming.SuspensionObserver</c>), a growth ratio, or completion. Reporting an elapsed time with
 /// <c>output.WriteLine</c> is fine; comparing it is not. ⛔ A GROWTH RATIO of two stopwatch readings is NOT a safe
 /// shape either: the two readings are taken at different moments, load lands on one and not the
-/// other, and <c>PictureCompositionTests</c>' 3 000-vs-30 000-symbol ratio read 36x against a bound of 30 on untouched
-/// code — it now counts the Table-10 walk's role tests (<c>PictureComposition.WalkObserver</c>) instead.
-/// ⛔ NOR MAY A TEST SET A LITERAL TIME LIMIT (kb/Work PB3022, the owner's rule of 2026-09-25): a bounded
+/// other, and a 3 000-vs-30 000-symbol ratio can read 36x against a bound of 30 on untouched
+/// code, so count the Table-10 walk's role tests (<c>PictureComposition.WalkObserver</c>) instead.
+/// ⛔ NOR MAY A TEST SET A LITERAL TIME LIMIT: a bounded
 /// <c>WaitForExit(n)</c>, a regex match timeout, a <c>CancelAfter</c>/<c>Wait</c>/<c>Join</c>/<c>Delay</c> of a literal,
-/// a <c>timeoutMs:</c> literal or a literal budget handed to the process observer. Each one measured the host: a fixed
-/// limit was the top recurring load red of the gate. A regex needs no timeout when it runs
+/// a <c>timeoutMs:</c> literal or a literal budget handed to the process observer. Each one measures the host: a fixed
+/// limit is a recurring load red. A regex needs no timeout when it runs
 /// <c>RegexOptions.NonBacktracking</c> (linear time); a child process is bounded by the ONE harness budget
-/// (<c>ObservationBudget</c>: one harness unit per serial step of the work the process was started to do, kb/Work PB3108;
+/// (<c>ObservationBudget</c>: one harness unit per serial step of the work the process was started to do;
 /// a run past it is a named non-observation, never a value), or by its own exit.
 /// </summary>
 [Trait("Sweep", "tree")]

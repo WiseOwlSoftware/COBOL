@@ -41,7 +41,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     /// <summary>ORDER TABLE ordering-names and the decoded literal-9 each identifies (§2023:12.3.7.4 GR17).</summary>
     private readonly ConfigurationClassNames<string> _orderTables = new();
 
-    /// <summary>DYNAMIC LENGTH STRUCTURE declarations (§2023:12.3.7.2; kb/Work PB829).</summary>
+    /// <summary>DYNAMIC LENGTH STRUCTURE declarations (§2023:12.3.7.2).</summary>
     private readonly ConfigurationClassNames<DynamicLengthStructure> _dynamicLengthStructures = new();
 
     /// <summary>LOCALE locale-names (§2023:12.3.7.2; DESIGN-locale-facility seam S1).</summary>
@@ -180,7 +180,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     /// writes, and §2023:12.3.7.3 SR11 must still recognize it.</summary>
     private HashSet<CobolName> _symbolicCharactersAhead = [];
 
-    /// <summary>The inherited symbolic-characters a nearer declaration hides (§2023:8.4.6.1; kb/Work PB3154 review R1-1). Such a one
+    /// <summary>The inherited symbolic-characters a nearer declaration hides (§2023:8.4.6.1). Such a one
     /// is HIDDEN, never removed from the table: a contained element inherits the whole table from this one, and this element's
     /// local data-name hides nothing from it.</summary>
     private readonly HashSet<CobolName> _hiddenSymbolics = [];

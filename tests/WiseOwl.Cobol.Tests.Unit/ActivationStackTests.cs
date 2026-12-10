@@ -8,9 +8,9 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB2659 — the activation's stack is the runtime resource ISO §2023:14.9.4.4 GR3c, §2023:8.4.3.2.4 GR6c and
-/// §2023:14.9.23.4 GR7b check (docs/CONFORMANCE.md DOC-A.1-14, -89, -102; <see cref="ActivationStack"/>). Before the fix a
-/// RECURSIVE program died of a CLR stack overflow at a depth of about 250, which no handler can intercept. These facts
+/// <summary>The activation's stack is the runtime resource ISO §2023:14.9.4.4 GR3c, §2023:8.4.3.2.4 GR6c and
+/// §2023:14.9.23.4 GR7b check (docs/CONFORMANCE.md DOC-A.1-14, -89, -102; <see cref="ActivationStack"/>). Without the limit a
+/// RECURSIVE program dies of a CLR stack overflow at a depth of about 250, which no handler can intercept. These facts
 /// drive the LIMIT path at the runtime surface, on threads whose stacks are small enough to exhaust in a unit test:
 /// each recursion must END in the defined condition and leave the run unit balanced, never take the process down
 /// (a regression here is a crashed test host, which the gate reports as a red).</summary>

@@ -10,12 +10,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB77 — every carrier's landing into a fixed-point receiver has TWO forms, chosen by the LANDING and never
+/// Every carrier's landing into a fixed-point receiver has TWO forms, chosen by the LANDING and never
 /// by the value: the CHECKED landing (ON SIZE ERROR / EC-SIZE checking) RAISES the size error past the Int128
-/// carrier (EC-SIZE-TRUNCATION, PB2967 - it saturated until then, which a receiver as wide as the carrier cannot
+/// carrier (EC-SIZE-TRUNCATION: saturating instead is a sentinel that a receiver as wide as the carrier cannot
 /// see); the UNCHECKED landing (a MOVE — ISO §2023:14.6.8.2 GR4
 /// "truncation on either end"; the no-phrase arithmetic store — §2023:14.6.13.1.3 GR8; INVOKE BY CONTENT) keeps the
-/// LOW-ORDER digits, never a sentinel. The SDIDI carrier had both since PB74 (<c>CobolDec.ToUnscaledChecked</c> /
+/// LOW-ORDER digits, never a sentinel. The SDIDI carrier has both (<c>CobolDec.ToUnscaledChecked</c> /
 /// <c>ToUnscaled</c>); the native exact family (<c>CobolIntrinsics.Rescaled</c>) and the float family
 /// (<c>CobolFloat.ToScaled</c>, <c>CobolIntrinsics.FromDouble</c>) had only the saturating one, so
 /// <c>MOVE FUNCTION NUMVAL-F("5E+30") TO PIC V9(9)</c> stored 884105727 — the low digits of <c>Int128.MaxValue</c>.
@@ -90,8 +90,8 @@ public sealed class CarrierLandingFormTests
         }
     }
 
-    /// <summary>Past the carrier: the CHECKED landing RAISES EC-SIZE-TRUNCATION (kb/Work PB2967 - never a sentinel a
-    /// 16-byte receiver would accept); the INTERMEDIATE one raises EC-SIZE-OVERFLOW (kb/Work PB3019 - the SDIDI intermediate's
+    /// <summary>Past the carrier: the CHECKED landing RAISES EC-SIZE-TRUNCATION (never a sentinel a
+    /// 16-byte receiver would accept); the INTERMEDIATE one raises EC-SIZE-OVERFLOW (the SDIDI intermediate's
     /// twin, never a sentinel a comparison would take for a value); the UNCHECKED one lands the exact
     /// low-order digits - and a non-finite value lands zero, never a sentinel to truncate.</summary>
     [Fact]
@@ -137,7 +137,7 @@ public sealed class CarrierLandingFormTests
     /// <para>⛔ THE WHOLE NUMVAL FAMILY HAS NO LANDING TO GET WRONG. §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix
     /// the returned value of NUMVAL and NUMVAL-C with no arithmetic-mode qualification, and NUMVAL-F's §2023:15.69.4 RV2
     /// approximation is resolved to r3's exact value, so all three render on the SDIDI carrier, which holds every
-    /// conforming argument exactly: a 31-digit significand that USED to keep only its low 29 digits × 10^9 is
+    /// conforming argument exactly: a 31-digit significand is not cut to its low 29 digits × 10^9 — it is
     /// simply the value, and 5E+30 is 5×10^30 whatever receiver reads it.</para></summary>
     [Fact]
     public void NumvalFamily_PastTheCarrier_IsTheExactValue_WithNoLanding()
@@ -222,7 +222,7 @@ public sealed class CarrierLandingFormTests
     }
 
     /// <summary>The ONE widening predicate the three siblings share, at its boundary and at Int128.MinValue
-    /// (which <c>Int128.Abs</c> throws on — the R10 bits contract can deliver it, kb/Work PB288).</summary>
+    /// (which <c>Int128.Abs</c> throws on — the R10 bits contract can deliver it).</summary>
     [Fact]
     public void WideningFits_IsExactAtTheBoundary_AndSurvivesMinValue()
     {
@@ -242,7 +242,7 @@ public sealed class CarrierLandingFormTests
 
     /// <summary>The EDITED receiver is the same store with an edit applied, so its two landings must agree with
     /// the numeric ones: <c>Format</c> keeps the low-order digits, <c>TryFormat</c> refuses a widening the
-    /// carrier cannot form (before PB639 it capacity-checked the WRAP and reported "fits").</summary>
+    /// carrier cannot form (it does not capacity-check the WRAP and report "fits").</summary>
     [Fact]
     public void EditedReceiver_FollowsTheSameTwoLandings()
     {
@@ -273,8 +273,8 @@ public sealed class CarrierLandingFormTests
         // …and no helper may regrow a landing-form default.
         Assert.DoesNotContain("bool checkedPath = ", api);
 
-        // The edited receiver's landing is ONE helper (kb/Work PB2163: the masked and LOCALE arms of StoreArith each
-        // spelled the carrier switch): NumericRenderer.EditedLanding is the only receiver-bound rescale render, and
+        // The edited receiver's landing is ONE helper (the masked and LOCALE arms of StoreArith do not each
+        // spell the carrier switch): NumericRenderer.EditedLanding is the only receiver-bound rescale render, and
         // both edited arms, checked and unchecked, call it.
         string ae = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ArithmeticEmitter.cs"));
         string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
@@ -287,7 +287,7 @@ public sealed class CarrierLandingFormTests
     /// (<c>NumericRenderer.StoreArgs</c> → <c>CobolNum.Store</c>/<c>TryStore</c>/<c>StoreU</c>/<c>TryStoreU</c>),
     /// so fixing the landing fixes the arithmetic store, the MOVE and the INVOKE BY CONTENT expression at once.
     /// A site that spelled its own <c>CobolNum.Store</c> would be a second copy of the
-    /// determination — the shape PB639 had to repair in four places because the EDITED landing was a second copy.
+    /// determination — the shape that needs repair wherever the EDITED landing is a second copy.
     /// </summary>
     [Fact]
     public void NoEmitterSpellsItsOwnNumericStore()
@@ -315,7 +315,7 @@ public sealed class CarrierLandingFormTests
         Assert.Contains("nameof(CobolFloat.ToScaledApproximationUnchecked)", src);
         Assert.Contains("nameof(CobolFloat.ToScaledApproximation)", src);
         // The INTERMEDIATE consumer's raising landing is a SEPARATE entry, so the store form can never be asked
-        // for it by a flag: a sentinel into a store is the PB2967 defect.
+        // for it by a flag: a sentinel into a store is wrong.
         Assert.Contains("public static string FloatToScaledIntermediate(string value, bool approximation, string scale, CobolRounding mode)", src);
         Assert.Contains("nameof(CobolFloat.ToScaledIntermediate)", src);
         Assert.Contains("nameof(CobolFloat.ToScaledApproximationIntermediate)", src);
@@ -380,8 +380,8 @@ public sealed class CarrierLandingFormTests
     /// and rule 4's "truncation on either end" of THAT value. Both entry points answer with it, which is what
     /// §2023:15.4.1 ("the returned value is the same for all instances of a given function within a single execution of
     /// the runtime element") requires of the MOVE channel and the arithmetic channel: <c>MOVE FUNCTION TAN(x)</c>
-    /// used to store 16331239353195368.96 where <c>COMPUTE</c> of the same call stored 16331239353195369.92,
-    /// because each formed <c>v × 10^scale</c> in binary64 first and past 2^53 that product is itself rounded.
+    /// must not store 16331239353195368.96 where <c>COMPUTE</c> of the same call stores 16331239353195369.92,
+    /// because forming <c>v × 10^scale</c> in binary64 first rounds that product itself past 2^53.
     /// <para>Every expectation is the EXACT expansion of the sending double, computed offline by exact decimal
     /// arithmetic over its significand, never observed:
     /// 1.633123935319537E+16 is exactly 16331239353195370 (= 8165619676597685 × 2);
@@ -437,7 +437,7 @@ public sealed class CarrierLandingFormTests
                          Landed(() => CobolIntrinsics.FromDouble(v, scale, mode)));
     }
 
-    /// <summary>The ORIGINAL assertion of kb/Work PB647, kept for the one fact it still states: for a value whose shortest
+    /// <summary>The assertion that, for a value whose shortest
     /// round-trip decimal IS its exact value (or lands identically at the scale) the approximation's landing and the float
     /// item's agree - the two differ only where the double's binary expansion sits across a digit boundary from its
     /// decimal, which <see cref="ApproximationLanding_IsTheShortestDecimal_NotTheBinaryExpansion"/> pins.</summary>
@@ -535,7 +535,7 @@ public sealed class CarrierLandingFormTests
     /// landing agreeing with itself: the landing answers from an <see cref="Int128"/> multiply-and-shift whenever
     /// man·5^scale fits the carrier, and this is what proves that bound. The magnitudes straddle 2^53 (where the
     /// old binary64 product started rounding), the 10^22 largest exactly-representable power of ten, and the
-    /// Int128 carrier itself — where the LANDING FORMS diverge and are checked apart (kb/Work PB77/PB2967: checked
+    /// Int128 carrier itself — where the LANDING FORMS diverge and are checked apart (checked
     /// raises, intermediate saturates, unchecked keeps the low-order digits).</summary>
     [Fact]
     public void EveryLanding_MatchesAnIndependentExactOracle_AcrossTheCarrierBoundaries()
@@ -602,13 +602,13 @@ public sealed class CarrierLandingFormTests
     }
 
     /// <summary>ROUNDED MODE PROHIBITED is asked of the SAME exact value the landing rounds, by the landing's own rounding
-    /// decision (kb/Work PB623, PB3990; ISO §2023:14.7.4.3 GR7 — "If the PROHIBITED phrase is specified, and the
+    /// decision (ISO §2023:14.7.4.3 GR7 — "If the PROHIBITED phrase is specified, and the
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception
     /// condition is set to exist … and the content of the resultant identifier is unchanged"). A binary64 product test
     /// could not: <c>0.1 * 10.0</c> is exactly 1.0 in binary64, so it called a value with 55 fraction digits
     /// representable in ONE. The UNCHECKED landing answers every row (past the carrier it keeps the low-order digits
-    /// of the same exact expansion), and since PB3990 it raises <see cref="CobolSizeError.ProhibitedInexact"/> where it
-    /// used to land the value truncated; an exact value lands exactly as TRUNCATION lands it.
+    /// of the same exact expansion), and it raises <see cref="CobolSizeError.ProhibitedInexact"/> where it
+    /// would otherwise land the value truncated; an exact value lands exactly as TRUNCATION lands it.
     /// <para>The exact expansions decide every row: 0.1 has 55 fraction digits, 8.2 has 48, 0.3 has 54, 1.5 has
     /// one, and 1.0E+25 and 2.0 are integers.</para></summary>
     [Theory]
@@ -638,8 +638,8 @@ public sealed class CarrierLandingFormTests
 
     /// <summary>The numeric-EDITED receiver's landing (<c>NumericRenderer.EditedLanding</c>, the ONE carrier switch
     /// the masked and LOCALE arithmetic arms and the MOVE share) is TOTAL over <see cref="NumXCarrier"/> and always
-    /// hands the edit an <c>Int128</c>: the unsigned-wide carrier used to fall to the native arm and pass its
-    /// <c>UInt128</c> through unconverted — at its own scale verbatim — which was CS1503 on accepted source. A fifth
+    /// hands the edit an <c>Int128</c>: the unsigned-wide carrier does not fall to the native arm and pass its
+    /// <c>UInt128</c> through unconverted — at its own scale verbatim — which would be CS1503 on accepted source. A fifth
     /// carrier fails this test (the switch throws on a carrier it does not map) before a user meets it.</summary>
     [Fact]
     public void EditedLanding_IsTotalOverTheNumXCarriers_AndNamesItsLandingForm()

@@ -61,8 +61,7 @@ public readonly record struct NumericLiteralParts(char? Sign, string Digits, int
 /// <see cref="NumericSeparatorIssue"/>, not by emitting anything itself — whether the source used the wrong
 /// separator for the active mode.
 ///
-/// This is the algorithm that used to live inline in <c>SpecialNamesBinder.NormalizeNumericLiteral</c>; it is lifted to
-/// the Frontend so BOTH the compiler binder (which keeps emitting COBOL0895 with its own descriptor) AND the
+/// This algorithm lives in the Frontend, not inline in <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, so BOTH the compiler binder (which keeps emitting COBOL0895 with its own descriptor) AND the
 /// compile-time expression evaluator (which routes the issue to a frontend code) share ONE normalization rule —
 /// no second, drifting normalizer (singular-pattern).
 /// </summary>
@@ -99,7 +98,7 @@ public static class NumericLiteral
     /// <summary>⛔ THE ONE "written without a sign" test — ISO §2023:8.3.3.3.2 SR2: "If a sign is used, it shall appear as the
     /// leftmost character of the literal." A literal is UNSIGNED when no sign is written, whatever its value, so <c>+3</c>
     /// and <c>+0</c> are signed literals and fail a rule that requires an unsigned integer (§2023:5.5 SR1's integer-n;
-    /// §1985:III.2's "neither signed nor zero unless explicitly allowed"; kb/Work PB5805). Read by every screen of an
+    /// §1985:III.2's "neither signed nor zero unless explicitly allowed"). Read by every screen of an
     /// operand position that requires an unsigned literal (WRITE ADVANCING integer-1, the CONCAT and BASECONVERT
     /// argument rules), so a '+' is never admitted by one of them and refused by another.</summary>
     public static bool IsUnsignedForm(string text) => text.TrimStart() is not ['+' or '-', ..];
@@ -109,7 +108,7 @@ public static class NumericLiteral
     /// and an optionally signed integer exponent — <c>1.5E+3</c>, <c>-2.5E-2</c>. Fixed-point text and any
     /// non-numeric operand return false. (Whether the significand carries the decimal point the standard requires, and
     /// whether that point is not its rightmost character (§2023:8.3.3.3.2 SR3), is the lexer's question: FLOAT_BODY's
-    /// significand IS the fixed-point DEC_BODY, kb/Work PB2729; a text of this shape only ever arrives from a
+    /// significand IS the fixed-point DEC_BODY; a text of this shape only ever arrives from a
     /// numeric-literal token.)</summary>
     public static bool IsFloatingPointForm(string text) => TryParse(text, out var parts) && parts.IsFloating;
 
@@ -198,7 +197,7 @@ public static class NumericLiteral
     /// <summary>The ISO §2023:8.3.3.3.3 SR2/SR3/SR4 form check of a canonical floating-point literal text (which shall
     /// satisfy <see cref="IsFloatingPointForm"/>). SR2's "shall include a decimal point" is the lexer's shape
     /// (a point-less <c>1E10</c> is a user-defined word, §2023:8.3.2.1), and so is the point's position: the significand
-    /// is the fixed-point DEC_BODY, whose point is never the rightmost character (§2023:8.3.3.3.2 SR3), kb/Work PB2729 —
+    /// is the fixed-point DEC_BODY, whose point is never the rightmost character (§2023:8.3.3.3.2 SR3) —
     /// <c>3.E2</c> is no token of this shape); the digit counts and the zero form are checked
     /// here — the ONE place, since both the expression funnel and the VALUE funnel normalize through it.
     /// <paramref name="wideLimits"/> is the edition's: the 36-digit significand and four-digit exponent from COBOL-2014
@@ -272,8 +271,8 @@ public static class NumericLiteral
     /// owner decision D-B's invariant — a literal's NOTATION never changes the VALUE it contributes — now true
     /// on the argument lane as well.</para>
     /// <para>It lives here, in the layer every compiler layer reaches, because the code generator's operand rendering
-    /// (<c>EmitText.UnscaledLit</c>, the CALL argument lane) and the bind-time lane prediction (<c>FunctionValueLane</c>,
-    /// kb/Work PB3268) read the SAME pair: a literal's digit bound is asked of one decomposition.</para>
+    /// (<c>EmitText.UnscaledLit</c>, the CALL argument lane) and the bind-time lane prediction (<c>FunctionValueLane</c>)
+    /// read the SAME pair: a literal's digit bound is asked of one decomposition.</para>
     /// Returns false for text that is not a canonical numeric literal; the binder has already diagnosed it
     /// (COBOL1661 for an out-of-range exponent, the §2023:8.3.3.3.3 SR2/SR3 form checks for the rest).</summary>
     public static bool TryUnscaledParts(string text, out string digits, out int scale)
@@ -302,7 +301,7 @@ public static class NumericLiteral
     /// its significant digits — leading zeros carry no magnitude and the sign is not a digit — at least 1 and at most
     /// 39 (a compiler-synthesized HIGHEST-ALGEBRAIC literal of a 16-byte unsigned container is 2^128−1, 39 digits). The
     /// ONE reader of a literal's magnitude bound: <c>EmitText.UnscaledLit</c>'s <c>NumX.Digits</c> and the bind-time
-    /// lane prediction's aligned operand (<c>FunctionValueLane</c>, kb/Work PB3268) both ask it.</summary>
+    /// lane prediction's aligned operand (<c>FunctionValueLane</c>) both ask it.</summary>
     public static int UnscaledDigitBound(string unscaledDigits) =>
         Math.Clamp(unscaledDigits.TrimStart('-', '+').TrimStart('0').Length, 1, 39);
 
@@ -313,7 +312,7 @@ public static class NumericLiteral
     /// whose value is not an integer, and for one past <see cref="Int128"/>. The ONE reader of "is this literal an
     /// integer VALUE": the native exact-integer exponentiation arm keys on it
     /// (<c>NumericRenderer.IntegerLiteralValue</c>) and so does the bind-time lane prediction that must agree with
-    /// that arm (<c>FunctionValueLane</c>, kb/Work PB3268).</summary>
+    /// that arm (<c>FunctionValueLane</c>).</summary>
     public static bool TryGetIntegerValue(string text, out Int128 value)
     {
         value = 0;
@@ -346,7 +345,7 @@ public static class NumericLiteral
         // The significand's written sign survives the expansion: "If the significand is signed, the floating-point
         // numeric literal is considered to be signed" (§2023:8.3.3.3.3 SR2), and the SR3 test downstream
         // (ValueLiteralScreen.ValidateNumericValue) reads the sign off the text, so dropping a '+' made +1.5E+0 an unsigned
-        // literal (kb/Work PB3567 sibling arm).
+        // literal (sibling arm).
         string digits = p.Digits;
         int newScale = p.Scale - exp;                     // digits × 10^-scale × 10^exp = digits × 10^-(scale - exp)
         string body;

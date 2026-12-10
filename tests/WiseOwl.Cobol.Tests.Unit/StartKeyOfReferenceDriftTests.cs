@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// reference the previous START or random READ left standing.
 /// </para>
 /// <para>
-/// That is exactly what PB356 was. <c>IndexedConnector.StartFirstLast</c> ordered the file with
-/// <c>Ordered(_refKey)</c> and never reset it, so a START LAST after a START on an ALTERNATE key answered the
+/// That is the defect to guard against: <c>IndexedConnector.StartFirstLast</c> orders the file with
+/// <c>Ordered(_refKey)</c> without resetting it, so a START LAST after a START on an ALTERNATE key answers the
 /// alternate ordering's last record — with the prime and alternate orderings inverted, the FIRST record — and
 /// left every following sequential READ walking the alternate (§2023:14.9.30.4 GR21b)'s "Otherwise, the key of
 /// reference is set to the last key of reference in the file position indicator"). Where the alternate carried
@@ -99,7 +99,7 @@ public sealed class StartKeyOfReferenceDriftTests
     /// <summary>True when the KEY-phrase START routes its success through the same epilogue instead of carrying
     /// a second copy of the file-position-indicator assignment.</summary>
     /// <remarks>The signature is matched by its PREFIX so that renaming a later parameter cannot silently empty
-    /// <see cref="MemberBody"/> — the comparand parameter became <c>keyedRecordImage</c> with kb/Work PB355.</remarks>
+    /// <see cref="MemberBody"/> — the comparand parameter is <c>keyedRecordImage</c>.</remarks>
     internal static bool KeyPhraseStartUsesTheEpilogue(string source) =>
         MemberBody(source, "public string Start(int keyIndex, string op, string ")
             .Contains("return StartSucceeded(keyIndex, f.KeyPart);", StringComparison.Ordinal);
@@ -152,7 +152,7 @@ public sealed class StartKeyOfReferenceDriftTests
     [Fact]
     public void TheEpilogueChecks_ActuallyFail_OnThePb356Shape()
     {
-        // The PB356 defect, verbatim in shape: FIRST/LAST ordered by and answered with the INHERITED key of
+        // The defect, verbatim in shape: FIRST/LAST ordered by and answered with the INHERITED key of
         // reference, and its own inline epilogue.
         const string defective = """
                 private const int PrimeKey = -1;

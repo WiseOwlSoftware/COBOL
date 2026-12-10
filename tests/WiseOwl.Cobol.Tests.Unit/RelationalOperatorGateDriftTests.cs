@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the symbol "an abbreviation for NOT EQUAL" and Annex D.3 item 16 of the 2009 committee draft introduces it at 2014;
 /// the construct row is <c>not-equal-operator-2014</c>. A relation is written in two places the compilation-unit walk
 /// does not both reach — a statement's condition (the walk) and a <c>&gt;&gt;IF</c> / <c>&gt;&gt;EVALUATE</c> constant-
-/// conditional-expression (a fragment the conditional-compilation stage parses apart) — and until PB3604 the row sat at
-/// 2002 with the directive lane unasked, so <c>&gt;&gt;IF 5 &lt;&gt; 3</c> compiled at 2002. Three facts keep that shut:
+/// conditional-expression (a fragment the conditional-compilation stage parses apart) — and a row at
+/// 2002 with the directive lane unasked would let <c>&gt;&gt;IF 5 &lt;&gt; 3</c> compile at 2002. Three facts keep that shut:
 /// the row's id is read by the one gate body, both lanes call that body, and the token is spelled by one grammar rule
 /// (so the node the gate recognizes is the only way to write the operator).
 /// </summary>

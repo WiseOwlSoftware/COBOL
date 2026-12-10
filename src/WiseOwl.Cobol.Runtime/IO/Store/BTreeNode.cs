@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para>⛔ A NODE THAT CARRIES A PAGE IS NEVER CHANGED AGAIN. A node read from a page or flushed carries that page; an edit
 /// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the flush writes
 /// it (<see cref="Dirty"/>). So one decoded node can serve every walk that reads its page and generation (the page cache's
-/// decoded form, kb/Work PB6551), and its key and value arrays are handed to callers as they are.</para></summary>
+/// decoded form), and its key and value arrays are handed to callers as they are.</para></summary>
 internal sealed class BTreeNode(bool leaf)
 {
     public bool IsLeaf { get; } = leaf;

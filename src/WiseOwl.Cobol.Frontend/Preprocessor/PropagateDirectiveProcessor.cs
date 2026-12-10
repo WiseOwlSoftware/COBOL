@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// §2023:14.6.13.1.5's EXIT/GOBACK item 3 where the element's fatal default is decided.
 /// <para><b>§2023:7.3.21.3 SR1 (the directive shall not be specified WITHIN a compilation unit) is judged by the ONE
 /// placement pass</b> — the <c>propagate-directive-2002</c> row's <c>directivePlacement</c> data,
-/// <c>DirectivePlacementPass</c> (COBOL2652, kb/Work PB1378) — not here: this pre-parse, line-based stage has no
+/// <c>DirectivePlacementPass</c> (COBOL2652) — not here: this pre-parse, line-based stage has no
 /// compilation-unit-boundary model. For legal source the fold at an element's first line is also the state at its
 /// containing compilation unit's first line, because no directive may intervene.</para>
 /// <para>Its INTRODUCTION edition is COBOL-2002, QUOTED from the edition texts: §2002:7.2.17.2 SR1
@@ -30,7 +30,7 @@ public static class PropagateDirectiveProcessor
     /// by the <c>propagate-directive-2002</c> registry row and the OPERAND question by that row's
     /// <c>directiveOperand</c> column, so this stage needs neither a dialect nor a bag.
     /// <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
-    /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
+    /// (§2023:7.3.20 / §2023:7.3.22). Line-count preserving.</summary>
     public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
         OnOffDirectiveStage.Collect(lines, Keyword, Constructs.PropagateDirective2002, stackOps);
 

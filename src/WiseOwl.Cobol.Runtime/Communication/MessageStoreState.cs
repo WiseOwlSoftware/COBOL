@@ -182,7 +182,7 @@ internal sealed class MessageStoreState
     /// message leaves <c>QueueMessages</c> but "exists in the queue structure" until its last portion is returned (§1985:XIV.3.1.4 GR1), to every run unit's ACCEPT MESSAGE COUNT.</summary>
     internal void BeginPartialReceive(ulong serial, string[] level) => _tables!.PutPartialReceive(_runUnit, serial, level);
 
-    /// <summary>The last portion of the message numbered <paramref name="serial"/> was returned: it no longer exists in the queue structure.</summary>
+    /// <summary>The last portion of the message numbered <paramref name="serial"/> is returned: it ceases to exist in the queue structure.</summary>
     internal void EndPartialReceive(ulong serial) => _tables!.DeletePartialReceive(_runUnit, serial);
 
     /// <summary>The messages partly received, by any live run unit, from the queue structure <paramref name="specified"/> designates (§1985:XIV.3.1.4 GR1). A run unit that is gone took

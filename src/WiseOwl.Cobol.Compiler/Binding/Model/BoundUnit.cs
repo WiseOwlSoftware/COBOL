@@ -26,13 +26,13 @@ internal sealed class BoundUnit
     /// 5) as program-name in a program-address-identifier, 6) as method-name in an INVOKE statement or inline
     /// method invocation.  All other references to names for which externalization is permitted shall be
     /// specified using the user-defined words, as opposed to the externalized names." It is also the key of
-    /// §2023:12.3.8.4 GR10a's program-definition search. kb/Work PB303.</summary>
+    /// §2023:12.3.8.4 GR10a's program-definition search.</summary>
     public required string ExternalizedName;
     public required string ClassName;
     /// <summary>Where this unit's source text STARTS in the compilation group — the character offset of its first
     /// token, a total order over every source element of the group (§2023:12.3.8.4 GR10a / GR11 a): "a program
     /// definition specified PREVIOUSLY in the same compilation group" means a definition whose position is less
-    /// than the referencing element's; kb/Work PB989). A contained program's own context carries no start token,
+    /// than the referencing element's). A contained program's own context carries no start token,
     /// so this reads the first token under it.</summary>
     public required int SourcePosition;
     /// <summary>The resultant position of the unit's first token, which the finished symbol table carries
@@ -45,19 +45,19 @@ internal sealed class BoundUnit
     /// RETURNs a value and always possesses the recursive attribute).</summary>
     public bool IsFunction;
     /// <summary>True for a prototype definition — FUNCTION-ID … IS PROTOTYPE or PROGRAM-ID … IS PROTOTYPE
-    /// (ISO §2023:11.10.2 Format 2; kb/Work PB894) — a signature-only unit (§2023:10.6.2 SR4: LINKAGE-only data + a
+    /// (ISO §2023:11.10.2 Format 2) — a signature-only unit (§2023:10.6.2 SR4: LINKAGE-only data + a
     /// header-only procedure division, screened by <c>PrototypeUnitRules</c>). A function prototype contributes
     /// its signature to the user-function table (M2-UDF-3), a program prototype to the REPOSITORY program-specifier
     /// resolution (§2023:12.3.8.4 GR10b); neither emits a body nor registers in the run unit — the definition
     /// (in-group, else separately compiled) is the activation target. <see cref="IsFunction"/> says which kind.</summary>
     public bool IsPrototype;
     /// <summary>What the unit's data binding hands a backend (<see cref="DataBindResult"/>), frozen once the group tail has
-    /// run (<c>ElementBinders.Freeze</c>; kb/Work PB2361). The binding phases read the unit's binders through
+    /// run (<c>ElementBinders.Freeze</c>). The binding phases read the unit's binders through
     /// <c>BindSession.Binders</c>, never through the bound unit.</summary>
     public DataBindResult Data = null!;
     /// <summary>Whether the unit is compiled under an edition before 2002, which it says at the activation boundary
     /// (<c>ICobolProgram.IsCobol85</c>): its intrinsic argument that breaks the function's argument rules terminates the
-    /// run unit (§1989:A.2.2 p3; kb/Work PB6019). Every back end emits the member from this one test.</summary>
+    /// run unit (§1989:A.2.2 p3). Every back end emits the member from this one test.</summary>
     [WiseOwl.Cobol.Runtime.EditionDerived]
     public bool IsCobol85Element => Data.DialectLevel < 2002;
     /// <summary>The Places of this unit's data items, built once binding is done (<c>PlaceTablePass</c>) - what the code
@@ -74,7 +74,7 @@ internal sealed class BoundUnit
     /// <summary>The §2023:14.8.2 description of each FORMAL, in <c>Linkage.Formals</c> order, and the §2023:14.8.3 description of the
     /// RETURNING item (<see cref="ReturningDescription"/>), each null for an item with no crossing form: what §2023:14.9.4.4 GR3d
     /// compares at a CALL located by name at run time. Built by the binder's one description builder
-    /// (<c>ActivationDescriptions</c>) at the end of the bind (<c>BackendAnswers</c>; kb/Work PB2403) for a unit a backend
+    /// (<c>ActivationDescriptions</c>) at the end of the bind (<c>BackendAnswers</c>) for a unit a backend
     /// describes: one that checks EC-PROGRAM-ARG-MISMATCH itself (its registration states them) or publishes a host entry
     /// (<see cref="BoundCompilation.EntryUnits"/>, whose arguments state them). Empty for any other unit.</summary>
     public IReadOnlyList<WiseOwl.Cobol.Runtime.ActivationDescription?> FormalDescriptions = [];
@@ -122,10 +122,9 @@ internal sealed class BoundUnit
 /// FORMAL PARAMETER of the container — its carrier (<see cref="CallBridgeKind.Carrier"/>, whose cell type the emitter
 /// derives from it), its argument area (<see cref="CallBridgeKind.ArgumentArea"/>) or an area formal's data-address
 /// pointer (<see cref="CallBridgeKind.Address"/>) — so the contained program knows the GLOBAL formals in its scope
-/// (<see cref="BoundUnit.InheritedFormals"/>; kb/Work PB2096). <paramref name="MemberClrName"/> is the member's CLR name, which
+/// (<see cref="BoundUnit.InheritedFormals"/>). <paramref name="MemberClrName"/> is the member's CLR name, which
 /// the bridge declares under the same name, and <paramref name="Anchor"/> is how the contained program reaches the
-/// container's member of that name (<see cref="BoundUnit.AnchorOf"/>) — two facts the backend joins (kb/Work
-/// PB4320). <paramref name="Item"/> is the root the member belongs to: the item a <see cref="CallBridgeKind.Field"/> bridge's
+/// container's member of that name (<see cref="BoundUnit.AnchorOf"/>) — two facts the backend joins. <paramref name="Item"/> is the root the member belongs to: the item a <see cref="CallBridgeKind.Field"/> bridge's
 /// field holds, and the Tier-B root whose class (<c>DataItem.Class</c>) says how the container declares a
 /// <see cref="CallBridgeKind.Backing"/> or <see cref="CallBridgeKind.Cell"/> (kb/Work PB6902); null for the other kinds.</summary>
 internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, CallBridgeKind Kind, DataItem? Item,
@@ -148,10 +147,10 @@ internal enum CallBridgeKind
     Carrier,
     /// <summary>A carrier-resident BY REFERENCE formal's ARGUMENT AREA (<c>ref CellPointer?</c>,
     /// <c>LinkageFormal.ArgumentAreaField</c>): what a contained program's forward of the GLOBAL formal passes on, so an
-    /// area formal of the next activation occupies the argument's own storage (ISO §2023:14.2.3 GR8; kb/Work PB2096).</summary>
+    /// area formal of the next activation occupies the argument's own storage (ISO §2023:14.2.3 GR8).</summary>
     ArgumentArea,
     /// <summary>An INDEXED BY <c>long</c> field of a global table.</summary>
     Index,
-    /// <summary>A GLOBAL formal's omitted-argument presence member (a plain <c>bool</c>, not a ref — kb/Work PB971).</summary>
+    /// <summary>A GLOBAL formal's omitted-argument presence member (a plain <c>bool</c>, not a ref).</summary>
     Presence,
 }

@@ -123,7 +123,7 @@ public sealed class ListingOutcomeTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_dir, "outcome.dll")));
     }
 
-    /// <summary>kb/Work PB5940: the DEFAULT place of a listing is beside the output assembly, in a directory the backend makes when
+    /// <summary>The DEFAULT place of a listing is beside the output assembly, in a directory the backend makes when
     /// the compilation reaches it. A compilation that fails before the backend (a bind error here) still lists its source, so
     /// the compilation makes that directory; the listing is the output such a compilation is read for, and the user named no
     /// place a missing directory could refuse.</summary>
@@ -144,7 +144,7 @@ public sealed class ListingOutcomeTests : IDisposable
     }
 
     /// <summary>
-    /// The listed pass of a failed parse (DESIGN-listing.md section 4.4; kb/Work PB1066's shape): a <c>&gt;&gt;SOURCE FORMAT IS
+    /// The listed pass of a failed parse (DESIGN-listing.md section 4.4): a <c>&gt;&gt;SOURCE FORMAT IS
     /// FREE</c> in an exception-checking PERFORM's WHEN phrase and a syntax error after END-PERFORM. The first pass reads the
     /// lines after the directive in free form and fails; its recovered tree places §2023:14.9.28.4 GR14's implicit POP before
     /// END-PERFORM, so the front end re-runs speculatively with the fixed form restored there, fails again on the program's own

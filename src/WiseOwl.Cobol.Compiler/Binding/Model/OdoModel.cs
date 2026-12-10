@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>⛔ THE QUALIFIERS ARE PART OF THE KEY. §2023:13.18.38.3 SR3 confines data-name-2 to "the entry
 /// containing the OCCURS clause or an entry subordinate to" it, but it does not make the name unique there: a table
 /// element <c>E</c> holding <c>A.K</c> and <c>B.K</c> must write <c>KEY IS K OF B</c>, and §2023:8.4.2.2.3 SR1 makes that
-/// qualification the ONLY thing that says which K is the key. This record used to carry the bare name with a
-/// comment claiming the qualifier chain "adds nothing", and the lookup took the FIRST K under the table — so a
-/// legal <c>SEARCH ALL … WHEN K OF B (IX) = 2</c> was refused and the table SORT keyed on A's K.</para></summary>
+/// qualification the ONLY thing that says which K is the key. This record carries the qualified name: a bare name
+/// would take the FIRST K under the table, so a legal <c>SEARCH ALL … WHEN K OF B (IX) = 2</c> would be refused and
+/// the table SORT would key on A's K.</para></summary>
 public readonly record struct OccursKey(WrittenDataName Operand, bool Descending)
 {
     /// <summary>The key as the programmer wrote it (<c>K OF B</c>), for a diagnostic that quotes the phrase.</summary>
@@ -51,9 +51,9 @@ public sealed class OccursSpec
     public int MaxCapacity => IsDynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences : Max;
 
     /// <summary>The <c>DEPENDING ON data-name-1</c> operand as written, or <see langword="null"/> for a fixed (Format 1) table.
-    /// data-name-1 is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1), so the operand keeps its IN/OF qualifiers: before
-    /// kb/Work PB885 the capture was the whole reference's <c>GetText()</c>, which glued <c>CNT OF G1</c> into the undefined
-    /// name <c>CNTOFG1</c> and rejected legal source.</summary>
+    /// data-name-1 is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1), so the operand keeps its IN/OF qualifiers: a capture
+    /// of the whole reference's <c>GetText()</c> would glue <c>CNT OF G1</c> into the undefined
+    /// name <c>CNTOFG1</c> and reject legal source.</summary>
     public WrittenDataName? DependingOperand { get; init; }
 
     /// <summary>The resolved data-name-1 item — set by the post-build <c>OdoResolvePass</c> pass
@@ -93,7 +93,7 @@ public sealed class OccursSpec
     public string? CapacityName { get; init; }
 
     /// <summary>The synthetic CAPACITY register item — a view over the table's Capacity, minted for EVERY dynamic
-    /// table (FUNCTION LENGTH's §2023:15.50.4 RV7c reads it; kb/Work PB61) and NAMED only under CAPACITY IN; set by the post-build
+    /// table (FUNCTION LENGTH's §2023:15.50.4 RV7c reads it) and NAMED only under CAPACITY IN; set by the post-build
     /// <c>DynamicResolvePass</c> pass (data-name-3 is implicitly defined at the OCCURS entry, SR30).</summary>
     public DataItem? CapacityRegister { get; set; }
 
@@ -181,7 +181,7 @@ public static class OdoModel
     }
 
     /// <summary>⛔ THE ONE GEOMETRY OF AN OCCURS DEPENDING TABLE IN THE GROUP THAT HOLDS IT AS ITS TRAILING STORAGE
-    /// (§2023:13.18.38.3 SR22; kb/Work PB3030, PB546): the units before the table, one occurrence's units, the bounds, and
+    /// (§2023:13.18.38.3 SR22): the units before the table, one occurrence's units, the bounds, and
     /// the unit. Asked by <see cref="WrapGroup"/> for a group OPERAND and by the variable-length group codec
     /// (<c>GroupImageCodec</c>: the current image, the carrier's fixed run, the receiving splice and the record layout)
     /// for a group MEMBER, so the operand and the member cannot measure one table two ways — they did: the codec took
@@ -198,14 +198,14 @@ public static class OdoModel
         bool bitUnits = group.HasBitDescendant && BitLayout.StartBitOf(group, table) >= 0;
         int max = RecordLayout.Occurrences(table);            // the allocated capacity = integer-2 (§2023:8.5.1.8)
         // integer-1 — the LOWER bound §2023:13.18.38.4 GR7 requires the control value to fall within. Carried so the
-        // extent computation can raise EC-BOUND-ODO below it; the runtime floor used to be hardcoded 0, which
-        // made a below-minimum DEPENDING value clamp silently instead of setting the condition.
+        // extent computation can raise EC-BOUND-ODO below it; the runtime floor is this minimum, not 0, so
+        // a below-minimum DEPENDING value sets the condition instead of clamping silently.
         int min = table.OccursSpec?.Min ?? 0;
         // per-occurrence STRIDE (§2023:13.18.1.4 GR2 for ALIGNED). ⛔ In the SAME UNIT as the total it is subtracted
         // from and the image it slices: bits for a bit-bearing subtree, otherwise the PHYSICAL (byte) basis the
         // record codec lays out — never ImageWidth's character positions, which count a national leaf once where
-        // the image counts it twice (kb/Work PB943: the prefix came out as the difference, so a zero-occurrence
-        // national table sent half its maximum image and every count below the maximum sent too much).
+        // the image counts it twice (the prefix would come out as the difference, so a zero-occurrence
+        // national table would send half its maximum image and every count below the maximum too much).
         int elem = bitUnits ? BitLayout.StrideBits(table) : Model.RecordLayout.PhysicalOccurrenceWidth(table);
         int fixedUnits = bitUnits
             ? BitLayout.StartBitOf(group, table)
@@ -233,14 +233,14 @@ public static class OdoModel
     /// characters are the ceiling of its bits). Read by the variable-length group codec (<c>GroupImageCodec</c>: the
     /// member's current image, the receiving splice and the record layout) and by a cell-backed group's window
     /// (<c>VarGroupWindow</c>), so a declared group and a cell cannot measure one table two ways.
-    /// <para>⛔ A HOLDER THAT CONTINUES A §2023:8.5.1.6.3 RUN SHARES THE RUN'S CHARACTERS (kb/Work PB2921 review R1-1): "an
+    /// <para>⛔ A HOLDER THAT CONTINUES A §2023:8.5.1.6.3 RUN SHARES THE RUN'S CHARACTERS: "an
     /// elementary bit data item immediately following an elementary bit data item or bit group item of the same level"
     /// is placed "at the next bit position in storage", so the run is ONE slice of the group's image (the leader's
     /// field) and the holder starts <see cref="BitLayout.BitsBeforeInRun"/> bits into it. Those bits are fixed material
     /// sharing the table's first character exactly as the holder's own leading bits are, so they join
     /// <see cref="OdoTail.Lead"/>. Measured from the holder alone, the table of <c>05 B PIC 1 USAGE BIT. 05 TB PIC 1
     /// USAGE BIT OCCURS 1 TO 16 DEPENDING ON N.</c> was two characters wide inside a three-character run.</para>
-    /// <para>⛔ THE LAST OCCURRENCE'S TRAILING FILLER TRAVELS WITH IT (kb/Work PB3167 review R1-1): a table whose
+    /// <para>⛔ THE LAST OCCURRENCE'S TRAILING FILLER TRAVELS WITH IT: a table whose
     /// occurrences stride whole bytes but begins inside a character ends <see cref="OdoGeometry.TrailingUnits"/> short of
     /// its stride count, a character earlier. Without <see cref="OdoTail.Trailing"/> the tail of <c>05 ABA PIC 1(2) USAGE
     /// BIT. 05 ASUB GROUP-USAGE BIT OCCURS 0 TO 3 DEPENDING ON N. 10 ASA PIC 1 USAGE BIT. 10 ATA PIC 1(5) USAGE BIT

@@ -9,13 +9,13 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1925 — every diagnostic the conformance pass builds from a BOUND node names the file, line and column of
+/// Every diagnostic the conformance pass builds from a BOUND node names the file, line and column of
 /// the statement (or data entry) it is about. A bound node carries no parse-tree span, so the binder's one statement
 /// funnel stamps the cursor on <c>BoundStatement.At</c> and the pass positions its sink from it; this class pins both
 /// halves: the SORT / MERGE / COMMIT / ROLLBACK placement rules (ISO §2023:14.9.40.3 SR3, §2023:14.9.24.3 SR1, §2023:14.9.7.3 SR2,
 /// §2023:14.9.36.3 SR2), the SET / MOVE statement gates and the USAGE data gate. Each refusal is asserted with its
 /// legal twin (the same statement outside the procedure, or at the edition that allows it), because a position
-/// stamped on the wrong statement, or a refusal that no longer fires, is the failure the success path alone cannot see.
+/// stamped on the wrong statement, or a refusal that does not fire, is the failure the success path alone cannot see.
 /// </summary>
 public sealed class BoundArmDiagnosticPositionTests : IDisposable
 {
@@ -166,7 +166,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
 
     /// <summary>The removal is a construct of the registry (row merge-in-sort-merge-proc-removed-2023, removed in 2023), so its
     /// diagnostic carries the removed-construct flag of that row and the listing's table of flagged constructs by edition counts it
-    /// (DESIGN-listing.md section 6.11; listing PB5947 review lead R1-2, fixed in PB5949).</summary>
+    /// (DESIGN-listing.md section 6.11).</summary>
     [Fact]
     public void MergeInASortProcedure_At2023_IsAFlaggedRemovedConstruct()
     {

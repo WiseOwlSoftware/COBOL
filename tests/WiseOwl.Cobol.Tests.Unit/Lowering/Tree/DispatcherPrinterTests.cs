@@ -88,7 +88,7 @@ public sealed class DispatcherPrinterTests
         Assert.Empty(CSharpErrors(text));
     }
 
-    /// <summary>The goto rules are held to C# (kb/Work PB6906 review R1-1): each jump the checker refuses prints as C# that Roslyn refuses with the error named, a goto into a
+    /// <summary>The goto rules are held to C#: each jump the checker refuses prints as C# that Roslyn refuses with the error named, a goto into a
     /// nested block and one from a switch section to a label of another section (CS0159: the label is not in scope), and one out of a finally (CS0157). The checker reports
     /// each by its own message.</summary>
     [Theory]

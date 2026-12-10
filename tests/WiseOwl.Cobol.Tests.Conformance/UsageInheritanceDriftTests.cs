@@ -21,19 +21,18 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>— same verdict, same diagnostic code, same width. This test enumerates <see cref="Usage"/> and asserts
 /// exactly that, so a usage added to the enum tomorrow is covered without anyone remembering to cover it.</para>
 ///
-/// <para><b>Why an enumeration and not a list of cases.</b> Before PB495 the equivalence held for THREE usages.
-/// The inheritance pass carried two hand-written sets — <c>ResolveIndexItems</c>' shed list and
-/// <c>InheritUsageClauses</c>' <c>Binary or Packed or Comp5</c> — neither derived from anything, and every usage
-/// in neither fell through SILENTLY: a picture-less leaf under a group-level BINARY-SHORT became a ZERO-LENGTH
-/// item, a group-level FLOAT-SHORT emitted the group itself as a scalar <c>float</c>, and a PICTURE-bearing leaf
-/// under a group-level BINARY-LONG kept its usage-display width with no diagnostic. Measured on 9e5aa66a: of the
-/// 138 (usage × picture × arm) cells this file's matrix covers, 108 DIFFERED between the two arms.</para>
+/// <para><b>Why an enumeration and not a list of cases.</b> The equivalence fails for any usage that
+/// a hand-written set misses. The inheritance pass carries two hand-written sets — <c>ResolveIndexItems</c>' shed
+/// list and <c>InheritUsageClauses</c>' <c>Binary or Packed or Comp5</c> — neither derived from anything, and every
+/// usage in neither falls through SILENTLY: a picture-less leaf under a group-level BINARY-SHORT becomes a
+/// ZERO-LENGTH item, a group-level FLOAT-SHORT emits the group itself as a scalar <c>float</c>, and a
+/// PICTURE-bearing leaf under a group-level BINARY-LONG keeps its usage-display width with no diagnostic.</para>
 ///
 /// <para><b>⛔ WHAT THIS FILE CANNOT CATCH.</b> The one hand-written table left is
 /// <see cref="UsageFamilies.IsPictureless"/>, and it drives BOTH arms — which is the point of writing the set
 /// down once, and which also means a WRONG ENTRY IN IT IS INVISIBLE HERE: both spellings move together and the
-/// equivalence still holds. Measured while this file was written — dropping BINARY-SHORT from the set left every
-/// test below green while `05 A PIC 9(4) USAGE BINARY-SHORT.` became legal on both arms. The independent oracle
+/// equivalence still holds. Dropping BINARY-SHORT from the set leaves every
+/// test below green while `05 A PIC 9(4) USAGE BINARY-SHORT.` becomes legal on both arms. The independent oracle
 /// is the standard's own sentence, and it lives in <c>PicturelessUsageSetDriftTests</c> (Unit), which re-reads
 /// §2023:13.16.3 SR8 out of <c>specs/ISO_COBOL_2023.md</c>. Neither file is sufficient alone.</para>
 /// </summary>
@@ -44,23 +43,23 @@ public sealed class UsageInheritanceDriftTests
     /// the same predicate, so the first assertion below is circular by construction and is kept only to pin the
     /// screen's presence). The SECOND assertion is not circular and is the one that earns its keep: a usage the
     /// set calls picture-less must have a synthesized profile in <c>BindEntry</c>'s picture-less chain, or
-    /// <c>05 A USAGE u.</c> binds an item with NO PicInfo — the zero-length cell whose MOVE receiver crashed the
+    /// <c>05 A USAGE u.</c> binds an item with NO PicInfo — the zero-length cell whose MOVE receiver crashes the
     /// emitter. The table and that chain are two different hand-written places, and this is what
     /// holds them together.
     ///
     /// <para>Some members are excluded because the compiler refuses the KEYWORD before any picture rule is
     /// reached, so neither spelling is evidence about SR8: FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 are
     /// documented processor-dependent non-support (COBOL1564, Annex A.3 items 17/19), and the five pointer/object
-    /// phrases (MESSAGE-TAG, a bound usage since kb/Work PB4740, among them) are
-    /// refused by §2023:13.18.60.3 SR14 at level 05 whatever the picture — which they are on BOTH spellings since
-    /// kb/Work PB819 made the elementary arm read the phrase, so no carve-out for a refused keyword remains in the
+    /// phrases (MESSAGE-TAG, a bound usage, among them) are
+    /// refused by §2023:13.18.60.3 SR14 at level 05 whatever the picture — which they are on BOTH spellings because
+    /// the elementary arm reads the phrase, so no carve-out for a refused keyword remains in the
     /// GR1 equivalence above. They are named by PREDICATE — the 1564 test and the 1724 test — never by list, so a
     /// member that later lands is tested automatically.</para>
     ///
     /// <para>The second sentence's arm is asserted only in the picture-less direction (a picture-less item of a
-    /// picture-less usage compiles). Its converse — a picture-REQUIRING usage with no picture — is kb/Work
-    /// PB504's open mechanism (§2023:13.16.3 SR9's VALUE-implied picture is synthesized nowhere), so it is asserted
-    /// as the CURRENT state with the note named, not as the rule.</para></summary>
+    /// picture-less usage compiles). Its converse — a picture-REQUIRING usage with no picture — is an open
+    /// mechanism (§2023:13.16.3 SR9's VALUE-implied picture is synthesized nowhere), so it is asserted
+    /// as the current state, not as the rule.</para></summary>
     [Theory]
     [MemberData(nameof(UsageInheritanceEquivalence.AllUsages), MemberType = typeof(UsageInheritanceEquivalence))]
     public void Sr8Set_MatchesWhatTheCompilerActuallyDoes(Usage usage)
@@ -96,8 +95,8 @@ public sealed class UsageInheritanceDriftTests
 
     /// <summary>The headline REPRESENTATION half, end to end and in one program: a PICTURE-less elementary item
     /// under a group that wrote a picture-less usage gets THAT USAGE'S width — the width §2023:13.18.60.4 GR12/GR13
-    /// and the implementor's Annex A.1 determination fix — where before PB495 it got a ZERO-LENGTH cell and a
-    /// MOVE into it crashed the compiler (NullReferenceException in <c>MoveEmitter.ConvertSource</c>).</summary>
+    /// and the implementor's Annex A.1 determination fix — not a ZERO-LENGTH cell, into which a
+    /// MOVE would crash the compiler (NullReferenceException in <c>MoveEmitter.ConvertSource</c>).</summary>
     [Fact]
     public void PicturelessLeafUnderAGroupUsage_TakesTheUsagesWidth()
     {
@@ -142,8 +141,8 @@ public sealed class UsageInheritanceDriftTests
     }
 
     /// <summary>§2023:13.18.60.3 SR2 — a subordinate entry may write a USAGE clause beside its group's, but "the same
-    /// usage shall be specified in both entries". The rule had NO site at all before PB495: the nearer clause
-    /// simply won and the outer one was discarded silently, changing the item's representation and the group's
+    /// usage shall be specified in both entries". Without a check the nearer clause
+    /// would simply win and the outer one be discarded silently, changing the item's representation and the group's
     /// width from what either written clause asked for.</summary>
     [Fact]
     public void Sr2_ContradictingUsages_AreDiagnosed_AndTheAgreeingSpellingCompiles()
@@ -305,7 +304,7 @@ public sealed class UsageInheritanceDriftTests
     [InlineData("ExpandSameAsEntry")]
     public void TheDescriptionCopies_AskTheEntry_NotTheCompletedForm(string method)
     {
-        // The three copies are the TYPE and SAME AS composition's (TypeExpansion, kb/Work PB6468).
+        // The three copies are the TYPE and SAME AS composition's (TypeExpansion).
         string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "TypeExpansion.cs"));
         var start = Regex.Match(text, $@"^    (?:private|internal) (?:bool|void) {method}\(", RegexOptions.Multiline);
         Assert.True(start.Success, $"{method} not found — the pin measured nothing");
@@ -367,10 +366,10 @@ internal static class UsageInheritanceEquivalence
     /// general format, keyed by the usage word they ride on. A phrase is PART OF the USAGE clause, not a clause
     /// of its own, so §2023:13.18.60.4 GR1 applies it to each elementary item in the group exactly as it applies the
     /// word: the equivalence below is asserted over `word + phrase`, not just over `word`.
-    /// <para><b>Why the table exists.</b> kb/Work PB570: `WITH NO SIGN` was read from the ENTRY'S OWN
-    /// <c>usageClause</c> and adjudicated against the entry's own PICTURE, which a group header has not got, so
-    /// the group spelling lost BOTH §2023:13.18.40.3 SR31 and §2023:13.18.60.4 GR11's width — silently, at every nesting
-    /// depth — while the enum-driven matrix (UsageInheritanceUsageDriftTests, below) stayed green because it only ever wrote the bare word.</para>
+    /// <para><b>Why the table exists.</b> `WITH NO SIGN` read from the ENTRY'S OWN
+    /// <c>usageClause</c> and adjudicated against the entry's own PICTURE, which a group header has not got, would
+    /// make the group spelling lose BOTH §2023:13.18.40.3 SR31 and §2023:13.18.60.4 GR11's width — silently, at every nesting
+    /// depth — while the enum-driven matrix (UsageInheritanceUsageDriftTests, below) stays green because it only writes the bare word.</para>
     /// <para>⛔ EXCLUDED BY PREDICATE, not by omission: a phrase that carries an OPERAND (<c>POINTER TO
     /// type-name-1</c>, <c>FUNCTION-POINTER TO function-prototype-name-1</c>, <c>PROGRAM-POINTER TO
     /// program-prototype-name-1</c>, and OBJECT REFERENCE's interface-name / <c>FACTORY OF</c> / <c>ONLY</c>)
@@ -445,8 +444,8 @@ internal static class UsageInheritanceEquivalence
 
             // ⛔ THE THIRD SPELLING: the same group written in a TYPE DECLARATION, which is "as though
             // … coded in place" (§2023:13.18.57.4 GR1). A subject typed by it is the same item (same verdict, same width), and
-            // the declaration answers for itself whether or not anything references it — the usage walk used to run over
-            // the storage roots only, so every refusal above was silent for an unreferenced declaration.
+            // the declaration answers for itself whether or not anything references it — the usage walk covers declarations,
+            // not the storage roots only, or every refusal above would be silent for an unreferenced declaration.
             string typed = Program($"UT{cell}", $"01 TG TYPEDEF USAGE {clause}.\n    05 A {pic}.\n01 V TYPE TG.");
             Assert.Equal($"{label} → {dv}", $"{label} → {Verdict(typed)}");
             string declared = ProgramNoReference($"UX{cell}", $"01 TG TYPEDEF USAGE {clause}.\n    05 A {pic}.");
@@ -488,8 +487,8 @@ public sealed class UsageInheritancePhraseDriftTests
     /// <summary>The SAME equivalence over the USAGE clause's optional PHRASES (<see cref="UsageInheritanceEquivalence.UsageClausePhrases"/>).
     /// A phrase is part of the clause §2023:13.18.60.4 GR1 applies, so `01 G USAGE u p. 05 A ⟨pic⟩.` describes the
     /// same item as `01 G. 05 A ⟨pic⟩ USAGE u p.` — including the SR31 rejection when the picture carries 'S'
-    /// and the phrase is WITH NO SIGN. Before kb/Work PB570 the second spelling was the only one adjudicated at
-    /// all: the first lost both its syntax rule and its width, in silence.</summary>
+    /// and the phrase is WITH NO SIGN. Both spellings are adjudicated: the
+    /// group spelling must not lose its syntax rule and its width in silence.</summary>
     [Theory]
     [MemberData(nameof(UsageInheritanceEquivalence.AllUsagePhrases), MemberType = typeof(UsageInheritanceEquivalence))]
     public void InheritedUsagePhrase_IsTheSameItemAsAWrittenOne(string word, string phrase) =>

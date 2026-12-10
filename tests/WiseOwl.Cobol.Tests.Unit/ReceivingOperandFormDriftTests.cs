@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY IDENTIFIER FORM THAT IS NEVER A RECEIVING OPERAND IS PARSED IN EVERY RECEIVING POSITION AND REFUSED BY ITS OWN
-/// RULE FROM ONE TABLE (kb/Work PB1551, PB1782 step 1). ISO §2023:8.4.3 writes the exclusion into each identifier format —
+/// RULE FROM ONE TABLE. ISO §2023:8.4.3 writes the exclusion into each identifier format —
 /// §2023:8.4.3.5.3 SR2 (object-view), §2023:8.4.3.6.3 SR1 (EXCEPTION-OBJECT), §2023:8.4.3.7.3 SR1 (NULL), §2023:8.4.3.8.3 SR2 (SELF and
 /// SUPER), §2023:8.4.3.11.3 SR5 / §2023:8.4.3.12.3 SR3 / §2023:8.4.3.13.3 SR4 (the address-identifiers) — so a receiving slot that took
 /// only a data reference refused them as a parse error re-coded to §2023:8.9 (COBOL0901 "is a reserved word … cannot be
@@ -151,8 +151,8 @@ public sealed class ReceivingOperandFormDriftTests
     /// element sequence there, read to the end of its alternative. A parenthesized group contributes the FIRST of EVERY
     /// top-level alternative (recursing into a nested group), and an optional element (<c>?</c>, <c>*</c>, a group with an
     /// empty alternative, a semantic predicate) lets the element after it begin the slot too. A greedy regex over the group
-    /// saw only its LAST alternative, so <c>GIVING (dataReference | literal)</c> passed the guard, and it never looked past
-    /// <c>(ADDRESS OF?)?</c> (kb/Work PB1551 review round 2, R2-1). A keyword (<c>OMITTED</c>) contributes nothing.</summary>
+    /// sees only its LAST alternative, so <c>GIVING (dataReference | literal)</c> would pass the guard, and it never looks past
+    /// <c>(ADDRESS OF?)?</c>. A keyword (<c>OMITTED</c>) contributes nothing.</summary>
     internal static IReadOnlyList<string> SlotOperands(string body, int at) => First(body, at).Operands;
 
     private static (List<string> Operands, bool Nullable) First(string body, int at)
@@ -270,10 +270,9 @@ public sealed class ReceivingOperandFormDriftTests
             + "proves nothing (feedback_verdict_evidence_invariant)");
     }
 
-    /// <summary>The selector's own witness (feedback_measure_the_selectors_complement): every receiving shape the grammar
-    /// spelled over a bare data reference before kb/Work PB1551 — the review found the first cut of the scan blind to TO,
-    /// ACCEPT, SET CONTENT/SIZE OF, INITIALIZE's list, the arithmetic resultant, INSPECT's counter and BY REFERENCE, and
-    /// round 2 found it blind to every alternative of a group but the last — is flagged, and the converted shapes
+    /// <summary>The selector's own witness (feedback_measure_the_selectors_complement): every receiving shape spelled over a bare
+    /// data reference (TO, ACCEPT, SET CONTENT/SIZE OF, INITIALIZE's list, the arithmetic resultant, INSPECT's counter and
+    /// BY REFERENCE, every alternative of a group and not only the last) is flagged, and the converted shapes
     /// are not.</summary>
     [Theory]
     [InlineData("moveReceivingPhrase", "TO dataReferenceList")]

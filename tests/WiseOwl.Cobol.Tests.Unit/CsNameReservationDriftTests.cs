@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY MEMBER THE CODE GENERATOR WRITES INTO A RECORD STRUCT OR A PROGRAM CLASS UNDER A NAME A COBOL WORD CAN
-/// SPELL IS RESERVED IN THAT SCOPE'S SEED (<see cref="CsNames"/>; kb/Work PB2093). A COBOL member is named by the ONE
+/// SPELL IS RESERVED IN THAT SCOPE'S SEED (<see cref="CsNames"/>). A COBOL member is named by the ONE
 /// allocator, <see cref="CsNames.Allocate"/>, over a scope seeded with the members the scope already carries; a
-/// subordinate spelled <c>AsImage</c> or <c>Equals</c> drew CS0102 in the record struct, and a record spelled
-/// <c>CloseFiles</c> in the program class, because the allocator knew only the COBOL siblings. So the seeds must be
+/// subordinate spelled <c>AsImage</c> or <c>Equals</c> draws CS0102 in the record struct, and a record spelled
+/// <c>CloseFiles</c> in the program class, if the allocator knows only the COBOL siblings. So the seeds must be
 /// TOTAL: this class reads every member declaration the generator emits under a name that begins with a letter (a
 /// sanitized word begins with a letter, or with <c>_</c> and a digit — never <c>_</c> and a letter: ISO §2023:8.3.2.1, "The
 /// hyphen or underscore shall not appear as the first or last character in such words") and the members C#
@@ -133,8 +133,8 @@ public sealed class CsNameReservationDriftTests
 
     /// <summary>⛔ AN ALLOCATED NAME IS NEVER A C# KEYWORD, AND NO NAME CARRIES A C#-ONLY <c>@</c>. The
     /// model's names are CLR names, the same for every backend (DESIGN-backend-abstraction §1.2, §2.4); the <c>@int</c>
-    /// escape <see cref="DataItem.Sanitize"/> used to append was a C# spelling stored on the model, and every name built
-    /// from it — <c>_redef_@int</c>, <c>_scell_@int</c>, <c>__cap_@int</c>, <c>__sum_@int_1</c> — was refused by the C#
+    /// escape <see cref="DataItem.Sanitize"/> must not append is a C# spelling stored on the model, and every name built
+    /// from it — <c>_redef_@int</c>, <c>_scell_@int</c>, <c>__cap_@int</c>, <c>__sum_@int_1</c> — is refused by the C#
     /// compiler on legal COBOL. Every scope kind refuses every reserved keyword the Roslyn the compiler builds against
     /// knows, and <see cref="CsNames.CSharpReservedKeywords"/> — written in the model, which references no Roslyn
     /// — is exactly that set, so the list cannot fall behind a new C# version.</summary>

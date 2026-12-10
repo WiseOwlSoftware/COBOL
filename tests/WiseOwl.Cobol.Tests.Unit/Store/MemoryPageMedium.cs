@@ -137,7 +137,7 @@ internal sealed class MemoryPageMedium
     }
 
     /// <summary>TEAR <paramref name="page"/>: its second half reverts to the previous version (or zeros), as a write
-    /// interrupted half-way leaves it; the checksum no longer holds.</summary>
+    /// interrupted half-way leaves it; the checksum does not hold.</summary>
     public void Tear(uint page)
     {
         var v = _pages[page];

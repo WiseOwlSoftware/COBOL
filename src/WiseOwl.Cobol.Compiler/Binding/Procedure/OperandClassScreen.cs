@@ -55,21 +55,20 @@ internal enum OperandClasses
 /// statement and operand as the general format names them, the rule that closes it, the rule's own words for
 /// what it admits, the admitted set, and the diagnostic the position reports under.</summary>
 /// <remarks><para>⚠ <see cref="Statement"/> is spelled WITHOUT an ellipsis: the diagnostic renderer transliterates U+2026
-/// to ASCII, and a message opening "SET … TO" printed a statement nobody wrote (kb/Work PB388,
-/// <c>SetDiagnosticNamesReceiversDriftTests</c>); the operand the program wrote is named in the message itself.</para>
+/// to ASCII, and a message opening "SET … TO" would print a statement nobody wrote
+/// (<c>SetDiagnosticNamesReceiversDriftTests</c>); the operand the program wrote is named in the message itself.</para>
 /// <para>⛔ <see cref="Rule1985"/> is the rule's 1985 citation where ANSI X3.23-1985 states it: a program compiled at
-/// <c>--std 85</c> reads it instead of <see cref="Rule"/> (kb/Work PB4950); null where the 1985 text has no such rule, and the
+/// <c>--std 85</c> reads it instead of <see cref="Rule"/>; null where the 1985 text has no such rule, and the
 /// 2023 citation then stands.</para></remarks>
 internal sealed record OperandPosition(
     string Statement, string Operand, string Rule, string Requirement, OperandClasses Admits,
     DiagnosticDescriptor Diagnostic, string? Rule1985 = null);
 
-/// <summary>⛔ THE REGISTER OF CLASS-CLOSED IDENTIFIER POSITIONS (kb/Work PB210 · PB211 · PB212). Every statement
+/// <summary>⛔ THE REGISTER OF CLASS-CLOSED IDENTIFIER POSITIONS. Every statement
 /// operand whose syntax rule reads "identifier-n shall reference a data item of class …" is a row HERE and is
 /// screened by <see cref="OperandClassScreen"/>, never by a hand-written test at its binder.
-/// <para>Why a register and not three <c>if</c>s: the three defects this closed were each the SAME absence — a
-/// binder that bound the position with a bare <c>FieldOperand</c> / <c>Refs.Resolve</c> and asked nothing — found
-/// three times by three sweeps. A position that is a row has its rule written once, its diagnostic chosen once and
+/// <para>Why a register and not one <c>if</c> per position: the failure is always the SAME absence — a
+/// binder that binds the position with a bare <c>FieldOperand</c> / <c>Refs.Resolve</c> and asks nothing. A position that is a row has its rule written once, its diagnostic chosen once and
 /// its drift test (<c>OperandClassScreenDriftTests</c>) run against every class shape automatically; a new
 /// class-closed position is one row and one call.</para>
 /// <para>What is NOT a row: a position whose rule is not a class closure over an IDENTIFIER — the
@@ -103,8 +102,8 @@ internal static class OperandPositions
         Rule1985: "§1985:VI.6.23.3 SR2");
 
     /// <summary>ISO §2023:14.9.28.3 SR2 first sentence over the varied identifier of the VARYING / AFTER phrase — "Each
-    /// identifier shall reference a numeric elementary item described in the data division" (found by the
-    /// PB210–PB212 sibling sweep: a <c>PIC X</c> induction variable compiled and threw at run time).</summary>
+    /// identifier shall reference a numeric elementary item described in the data division" (a <c>PIC X</c> induction
+    /// variable would compile and throw at run time).</summary>
     public static readonly OperandPosition PerformVaryingIdentifier = new(
         "PERFORM VARYING / AFTER", "the varied identifier", "§2023:14.9.28.3 SR2",
         "a numeric elementary item described in the data division",
@@ -124,8 +123,7 @@ internal static class OperandPositions
         "an integer data item",
         OperandClasses.IntegerItem, DiagnosticCatalog.WriteAdvancingOperand, Rule1985: "§1985:VII.4.7.3 SR4");
 
-    /// <summary>ISO §2023:14.9.43.3 SR7 — STRING … WITH POINTER identifier-4 (kb/Work PB6384; PB543 and PB5734 were each fixed
-    /// in a private integer predicate of the STRING binder). The rule's size half ("of sufficient size to contain a value equal
+    /// <summary>ISO §2023:14.9.43.3 SR7 — STRING … WITH POINTER identifier-4. The rule's size half ("of sufficient size to contain a value equal
     /// to 1 plus the size of the data item referenced by identifier-3") is not a class and is asked beside this row by
     /// <c>StringUnstringBinder.PointerTooSmall</c> under the same diagnostic.</summary>
     public static readonly OperandPosition StringPointer = new(
@@ -228,8 +226,8 @@ internal static class OperandClassScreen
     /// reported again.
     /// <para>A FUNCTION-IDENTIFIER is an identifier (§2023:8.4.3.1.2 Format 1), and §2023:8.4.3.2.4 GR1 says it "references a
     /// temporary data item" — an elementary item of the function's category — so it is classed by its RESULT
-    /// (<see cref="FunctionResultClasses"/>), never refused as "not a data item" (kb/Work PB1421: an integer
-    /// function was refused at GO TO … DEPENDING). A user-defined function's or an inline method invocation's
+    /// (<see cref="FunctionResultClasses"/>), never refused as "not a data item" (an integer
+    /// function is accepted at GO TO … DEPENDING). A user-defined function's or an inline method invocation's
     /// temporary arrives as a <see cref="BoundFieldOperand"/> over its returning item and takes the data-item
     /// arm. A RECEIVING row never sees one: §2023:8.4.3.2.3 SR1 keeps a function-identifier out of a receiving
     /// operand, and those slots do not parse one.</para></summary>

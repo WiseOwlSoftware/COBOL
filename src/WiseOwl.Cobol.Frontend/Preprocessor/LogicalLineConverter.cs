@@ -10,13 +10,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// THE ISO §2023:6.5 logical conversion: reads fixed-form and free-form reference format and produces the logical
 /// free-form text every later stage reads. Fixed-form: columns 1-6 sequence, 7 indicator, 8-72 program text, 73+
 /// outside margin R. Free-form: no column restrictions. A compilation group starts in fixed form unless the
-/// <see cref="InitialReferenceFormat"/> selection says otherwise (§2023:7.3.24.3 GR2; kb/Work PB1362).
+/// <see cref="InitialReferenceFormat"/> selection says otherwise (§2023:7.3.24.3 GR2).
 /// </summary>
 public static class LogicalLineConverter
 {
     /// <summary>Whether a logical line (as <see cref="TextCarrier.DebugLine.Text"/> and the §2023:6.5 conversion leave it) holds no
     /// program text: it is empty, spaces, or the BARE carrier of a blank debugging line (which keeps its slot so
-    /// <c>DebuggingLineRewriter</c> can decide it; kb/Work PB4412). §2023:6.5 GR2: a blank line is one with nothing but spaces
+    /// <c>DebuggingLineRewriter</c> can decide it). §2023:6.5 GR2: a blank line is one with nothing but spaces
     /// in its program-text area, whichever indicator it carries, so a stage that asks "is there text on this line" asks it
     /// here.</summary>
     public static bool HoldsNoProgramText(string line)
@@ -47,8 +47,8 @@ public static class LogicalLineConverter
     /// <summary>Whether <paramref name="word"/>, the first word of an Area-A line, names a comment-entry paragraph in the text the
     /// line becomes: <paramref name="asReplaced"/> is the spelling a COPY statement's REPLACING phrase gives the word when the
     /// text is library text (null for none) — COBOL-85 reads a comment-entry in the text a COPY statement PRODUCES, so a word the
-    /// phrase turns into <c>AUTHOR</c> heads one and an <c>AUTHOR</c> it turns into something else does not (§1985:XII.2.3 SR10;
-    /// kb/Work PB5732).</summary>
+    /// phrase turns into <c>AUTHOR</c> heads one and an <c>AUTHOR</c> it turns into something else does not
+    /// (§1985:XII.2.3 SR10).</summary>
     internal static bool IsCommentEntryParagraph(string word, Func<string, string>? asReplaced)
         => CommentEntryParagraphs.Contains(asReplaced is null ? word : asReplaced(word));
 
@@ -64,7 +64,7 @@ public static class LogicalLineConverter
     /// text that FOLLOWS it, up to the next directive — the source is partitioned into homogeneous-format segments
     /// (§2023:7.3.24.3 GR1) and each is converted in its own format. The directive line is discarded (§2023:6.5 logical
     /// conversion, step 1) and left as a blank line so downstream source-line numbers stay aligned.
-    /// The edition is a required input (<paramref name="gates"/>, kb/Work PB6440) — fixed-form
+    /// The edition is a required input (<paramref name="gates"/>) — fixed-form
     /// continuation carries TWO per-edition obligations the column-blind path cannot see downstream:
     /// the col-7 hyphen indicator itself is OBSOLETE at 2023 (Annex F.2 item 4 → COBOL0903, once per
     /// compilation), and continuing a COBOL WORD across lines is REMOVED at 2023 (Annex E.2 item 1 bullet 2
@@ -89,8 +89,8 @@ public static class LogicalLineConverter
     /// copybook share. They are also the conversion's EDITION — whether fixed form reads <c>*&gt;</c> as a
     /// comment and a <c>&gt;&gt;</c> line as a directive — so there is no conversion without them.</param>
     /// <param name="initialFixed">The format the text starts in: for a compilation group, its
-    /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2 — kb/Work PB1362); for
-    /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3 — kb/Work PB1067). Null DETECTS it
+    /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2); for
+    /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3). Null DETECTS it
     /// (<see cref="IsFixedForm"/>) — the documented <see cref="InitialReferenceFormat.Auto"/> extension, and the library
     /// text of a COPY statement read in a detected-free text (<see cref="ReferenceFormatMap.LibraryTextDefaultAt"/>).</param>
     /// <param name="ccvsIndicators">Honor the NIST CCVS column-7 conventions (S/Y debugging lines, P/J/H/E/U excluded
@@ -103,7 +103,7 @@ public static class LogicalLineConverter
     /// <param name="startsInIdentificationDivision">Whether the text starts in an IDENTIFICATION DIVISION — the only
     /// division with comment-entry paragraphs: true for a source text, which begins with one; for library
     /// text, whether its COPY statement stands in one (<see cref="DivisionCursor"/>), or null when that is not known — then
-    /// a comment-entry candidate is carried, not decided (<see cref="CommentEntryCarrier"/>; kb/Work PB4281).</param>
+    /// a comment-entry candidate is carried, not decided (<see cref="CommentEntryCarrier"/>).</param>
     /// <param name="pins">The candidates an earlier run of the text stages proved to be program text, which this walker then
     /// reads as the program text they are, not as candidates (<see cref="CommentEntryPins"/>); null for none.</param>
     /// <param name="inclusion">Which text of the run this is (<see cref="CommentEntryPin.Inclusion"/>): the pins it reads
@@ -183,12 +183,12 @@ public static class LogicalLineConverter
     /// The reference-format segment boundaries of a text, found by reading it IN ORDER with the format in effect as
     /// state (§2023:6.5: "the reference format mode is determined" by each SOURCE FORMAT directive line as the lines are
     /// obtained): a &gt;&gt;SOURCE line (discarded — §2023:6.5 GR1) resolved to the format it leaves in force (a malformed
-    /// operand selects none and carries the current one on — kb/Work PB794), and every &gt;&gt;POP that RESTORES a
-    /// different format than the one in force (it keeps its line; §2023:7.3.20 / §2023:7.3.22, kb/Work PB941). The format is
+    /// operand selects none and carries the current one on), and every &gt;&gt;POP that RESTORES a
+    /// different format than the one in force (it keeps its line; §2023:7.3.20 / §2023:7.3.22). The format is
     /// carried by the ONE <see cref="DirectiveStateStack"/> — this stage's share of the directive state, as the
     /// conditional-compilation driver holds the compilation variables.
     /// <para>⛔ A line is a directive line only in the program-text area OF THE FORMAT IN EFFECT
-    /// (<see cref="DirectiveText"/>, kb/Work PB1361): character positions 8–72 of a source line in fixed form — the
+    /// (<see cref="DirectiveText"/>): character positions 8–72 of a source line in fixed form — the
     /// sequence area may hold any character (§2023:6.3.2) — and the whole line in free form. Recognizing it by a character
     /// class instead ("digits or spaces before <c>&gt;&gt;</c>") missed a fixed-form directive whose sequence area was
     /// not numeric, and took a directive preceded by program text, or written past margin R in free form, as a
@@ -242,7 +242,7 @@ public static class LogicalLineConverter
                 isDirective = true;
                 readFixed = !current;
             }
-            // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (kb/Work PB5803; §1985:III.2 GRL4.3): a line there that begins `>>` is
+            // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (§1985:III.2 GRL4.3): a line there that begins `>>` is
             // text-words, so it switches no format and is not discarded here. Where it is a directive the conditional-compilation
             // loop still gates it; inside COPY/REPLACE pseudo-text it stays the text it is.
             if (!isDirective || !gates.HasCompilerDirectives) continue;
@@ -309,11 +309,11 @@ public static class LogicalLineConverter
         return fixedLine.HasProgramText && fixedLine.Indicator.Value == ' ' ? fixedLine.ProgramText : null;
     }
 
-    /// <summary>The 0-based PHYSICAL column (a character position of the line as the file holds it, kb/Work PB2983) of
+    /// <summary>The 0-based PHYSICAL column (a character position of the line as the file holds it) of
     /// the directive indicator of a line <see cref="DirectiveText"/> read as a directive in the given form — where a
-    /// diagnostic about the line points, as every other directive's does (<see cref="CompilerDirectiveLine.IndicatorIndex"/>;
-    /// kb/Work PB1801): the program-text area's start in fixed form (0 in free form) plus the spaces before the
-    /// indicator, mapped back through the line's column map.</summary>
+    /// diagnostic about the line points, as every other directive's does
+    /// (<see cref="CompilerDirectiveLine.IndicatorIndex"/>): the program-text area's start in fixed form (0 in free
+    /// form) plus the spaces before the indicator, mapped back through the line's column map.</summary>
     private static int DirectiveIndicatorIndex(PhysicalLine line, bool fixedForm)
     {
         int start = fixedForm ? new FixedFormLine(line.Text).ProgramTextIndex : 0;
@@ -343,7 +343,7 @@ public static class LogicalLineConverter
     }
 
     /// <summary>
-    /// The <see cref="InitialReferenceFormat.Auto"/> extension's detector — NEVER the default (kb/Work PB1362: it reads
+    /// The <see cref="InitialReferenceFormat.Auto"/> extension's detector — NEVER the default (it reads
     /// conforming fixed-form source with a non-numeric or blank sequence area and text past margin R as free form).
     /// Heuristic detection of fixed-form. Checks:
     /// - Lines are consistently >= 7 chars
@@ -412,10 +412,10 @@ public static class LogicalLineConverter
                         // A NON-SPACE indicator in column 7 is independent positive evidence of fixed format.
                         // The sequence area is OPTIONAL (ISO §2023:6.2.1 — it "may be used to label a source line"),
                         // so a great deal of real-world COBOL leaves columns 1-6 blank and is still fixed-form.
-                        // Requiring a numeric sequence area misclassified every such file as FREE-form, where a
-                        // '*' in column 7 is no longer a comment indicator but a stray token — so an ordinary
-                        // comment line became a syntax error. NIST/CCVS never exposed this because it always
-                        // fills the sequence area; the GnuCOBOL corpus did, immediately (DEVLOG 931).
+                        // Requiring a numeric sequence area would misclassify every such file as FREE-form, where a
+                        // '*' in column 7 is a stray token, not a comment indicator — so an ordinary
+                        // comment line would become a syntax error. NIST/CCVS programs always
+                        // fill the sequence area; real-world files often do not.
                         if (indicator is not ' ') hasFixedIndicatorGlyph = true;
                     }
                 }
@@ -475,7 +475,7 @@ public static class LogicalLineConverter
     /// If the line's program text begins in area A (<see cref="FixedFormLine.BeginsInAreaA"/>, the ONE definition of
     /// the area), return the word it begins with (the run of non-space, non-period characters), else null. Used for the
     /// COBOL-85 comment-entry paragraph, which begins and ends at an Area-A word (<c>CommentEntryOf</c>); which DIVISION
-    /// the text is in is never decided by the area a word begins in (<see cref="DivisionCursor"/>, kb/Work PB2739).
+    /// the text is in is never decided by the area a word begins in (<see cref="DivisionCursor"/>).
     /// </summary>
     internal static string? FirstAreaAWord(FixedFormLine line, string programText)
     {
@@ -536,7 +536,7 @@ public static class LogicalLineConverter
 
     /// <summary>The logical conversion of ONE CARRIED comment-entry candidate (<see cref="CommentEntryCarrier"/>: the header
     /// line and the lines of its entry, in order) once <see cref="CommentEntryResolver"/> knows the division the compiled
-    /// text stands in (docs/CONFORMANCE.md D-CE2; kb/Work PB4281). The carried lines are physical lines of one text in one
+    /// text stands in (docs/CONFORMANCE.md D-CE2). The carried lines are physical lines of one text in one
     /// reference format, so the two outcomes are the ones the conversion would have produced had it known:
     /// <list type="bullet">
     /// <item><paramref name="inIdentificationDivision"/>: a comment-entry (docs/CONFORMANCE.md D-CE1). The paragraph HEADER
@@ -549,7 +549,7 @@ public static class LogicalLineConverter
     /// the compilation's reference-format diagnostics.</item>
     /// </list>
     /// The free-form line-length gate is not asked here: the conversion that carried the candidate asked it of every physical
-    /// line, an omitted conditional-compilation branch's too (kb/Work PB4281, review finding R2-1). The result has at most
+    /// line, an omitted conditional-compilation branch's too. The result has at most
     /// one line per carried line; the caller keeps the slots the carriers held.</summary>
     internal static (List<string> Lines, List<LineOrigin> Origins) ConvertCommentEntryCandidate(
         IReadOnlyList<CommentEntryCarrier.Carried> candidate, string file, bool inIdentificationDivision,

@@ -29,14 +29,14 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
         // UNLOCK is a COBOL-2002 introduction (§2023:14.9.47), parsed at ALL editions (superset grammar). The edition
         // gate moved to the post-bind VersionConformancePass (rearch PHASE-03 Step 14b) — it fires on the
         // self-identifying BoundUnlock node this method produces, so the binder is edition-agnostic here.
-        // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639); the old
-        // BoundUnsupported staged an UNDECLARED file-name to a run-time loud with no compile-time word.
+        // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639); a BoundUnsupported would
+        // stage an UNDECLARED file-name to a run-time loud with no compile-time word.
         if (!ctx.Validation.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
         // SR1 is the ONE sort-merge screen's: §2023:14.9.47.3 SR1 restates §2023:13.4.6.3 SR3 in UNLOCK's own
         // words, so the shared screen reports it (COBOL1692) and names the verb's own clause too.
         ctx.Validation.ScreenSortMergeFile(file, "UNLOCK", "§2023:14.9.47.3 SR1");
         ctx.Data.FileControl.ScreenApplyCommitSubject(file, true, "UNLOCK", "ISO §2023:14.9.47.3 SR2: \"File-name-1 shall not be a "
-            + "file specified in an APPLY COMMIT clause\"");   // kb/Work PB666
+            + "file specified in an APPLY COMMIT clause\"");
         return new BoundUnlock(file, ul.RECORDS() is not null || ul.RECORD() is not null);
     }
 
@@ -46,11 +46,10 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
     /// LOCK MODE is AUTOMATIC, because the lock is then implicit. Called from the READ/WRITE/REWRITE binders,
     /// which thread the returned <see cref="BoundRecordLock"/> into their bound nodes for the emitters'
     /// governed-verb routing (§2023:9.1.16).
-    /// <para>⛔ THE DOC COMMENT HERE USED TO CLAIM IT ENFORCED SR3 ("IGNORING LOCK and WITH LOCK are mutually
-    /// exclusive") AND THE BODY NEVER DID: the only test was the AUTOMATIC one, which is SR4.
-    /// The forbidden pair was unwritable purely because the grammar had merged the two printed brackets, so
-    /// splitting them correctly would have opened a silent hole. SR3 now has a real check —
-    /// <see cref="CheckIgnoringLock"/> — and this method's contract is exactly bracket 2.</para></summary>
+    /// <para>⛔ THE BODY ENFORCES SR4 ONLY (the AUTOMATIC test); SR3 ("IGNORING LOCK and WITH LOCK are mutually
+    /// exclusive") is <see cref="CheckIgnoringLock"/>'s. The forbidden pair would be unwritable if the grammar merged
+    /// the two printed brackets, and splitting them correctly without that check would open a silent hole.
+    /// This method's contract is exactly bracket 2.</para></summary>
     public BoundRecordLock CheckRecordLockPhrase(FileModel file, Core.RecordLockPhraseContext? lock_, string verb)
     {
         if (lock_ is null) return BoundRecordLock.None;

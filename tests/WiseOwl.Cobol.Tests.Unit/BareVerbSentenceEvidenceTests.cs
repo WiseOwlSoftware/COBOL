@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ CONFORMING SOURCE PAYS NOTHING FOR THE BARE-VERB QUESTION (kb/Work PB4283, branch review round 1, R1-1). A reservation-gated
+/// ⛔ CONFORMING SOURCE PAYS NOTHING FOR THE BARE-VERB QUESTION. A reservation-gated
 /// statement verb alone in its sentence (<c>GOBACK.</c>) is a legal statement, and the parse asks, to take it as a statement,
 /// whether another sentence names the word as a procedure (<c>CobolParserCoreBase.NamedAsAProcedureElsewhere</c>). The
 /// evidence is gathered once per word, and a token that is itself a bare verb sentence is no reference without a read, so a

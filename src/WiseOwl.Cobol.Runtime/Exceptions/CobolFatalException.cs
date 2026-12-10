@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// element reaches the surface, incl. a separately-compiled CALLed module. RunMain's finally then performs the
 /// §2023:14.6.11 attempt at the implicit-CLOSE part of termination. NEVER thrown for a condition whose checking is not
 /// enabled (§2023:14.6.13.1.1: no condition is raised): that stop is a <see cref="CobolImplementorFatalException"/>, which
-/// names none (<see cref="ExceptionState.RaiseNotEnabled"/> for a RAISE, kb/Work PB6298).
+/// names none (<see cref="ExceptionState.RaiseNotEnabled"/> for a RAISE).
 /// <para>NOT sealed: <see cref="CobolSizeError"/> — the size error condition of §2023:14.7.5, whose no-phrase
 /// disposition is "processing proceeds as specified in 14.6.13.1.3" — is a fatal exception condition too, so it derives
 /// from this type: an arithmetic statement's own <c>catch (CobolSizeError)</c> takes it first (the SIZE ERROR phrase /
@@ -43,7 +43,7 @@ public class CobolFatalException(string ecName, string detail)
     /// guard disposes of a condition carrying this mark by the verb's rule — the declarative runs, the statement is
     /// terminated — and re-throws any other: a condition raised by a statement of an input or output procedure
     /// passes through the SORT's guard unmarked, because THAT statement was the one executed. Only from 2023: below it
-    /// the guard ignores the mark (kb/Work PB5612; <c>DialectBehavior.SortMergeStatementDisposesItsFatalConditions</c>).</summary>
+    /// the guard ignores the mark (<c>DialectBehavior.SortMergeStatementDisposesItsFatalConditions</c>).</summary>
     [GeneratedCodeCallable]
     public bool RaisedBySortMerge { get; set; }
 }

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <b>a host capability a test depends on is MEASURED here, never asserted from a claim about the platform.</b>
 /// </summary>
 /// <remarks>
-/// <para>kb/Work PB795 is what the absence cost. Two suites depended on a host capability and each stated it as
-/// a fact instead of measuring it, and `main` was red for two days on both:</para>
+/// <para>Without this probe, a suite that depends on a host capability states it as
+/// a fact instead of measuring it, and `main` goes red on a host that lacks it:</para>
 /// <list type="number">
 /// <item><description><c>FileAuthorityPresenceTests</c> established §2023:14.9.27.4 GR3's <i>"insufficient
 /// authority"</i> precondition and then classified a failure to establish it with a hard-coded sentence — <i>"A

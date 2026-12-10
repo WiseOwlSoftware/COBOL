@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE LINE END OF A FILE'S MEDIUM IS A FUNCTION OF THE FILE'S SHAPE, IN THREE ARMS (kb/Work PB1664;
-/// docs/CONFORMANCE.md DOC-A.1-146 (c′), DOC-A.1-159, DOC-A.1-114). ISO leaves the on-medium form of a record to
+/// ⛔ THE LINE END OF A FILE'S MEDIUM IS A FUNCTION OF THE FILE'S SHAPE, IN THREE ARMS (docs/CONFORMANCE.md
+/// DOC-A.1-146 (c′), DOC-A.1-159, DOC-A.1-114). ISO leaves the on-medium form of a record to
 /// the implementor (§2023:9.1.7.2 for a record sequential record, §2023:13.4.5.4 GR4 for a report writer's logical record,
 /// §2023:12.4.5.10.3 GR2 for a line sequential delimiter), so CLAUDE.md rule 1's precedence decides and GnuCOBOL 3.2
 /// answers:
@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <item>any other RECORD SEQUENTIAL print stream — a file written with an ADVANCING phrase — a binary sequential
 ///   file: LF on EVERY host.</item>
 /// </list>
-/// Before PB1664 the second arm was CR LF on every host and a LINE SEQUENTIAL report file bypassed the first
-/// (<c>FileRegistry.RegisterReport</c> registers every report file as record sequential), so it was CR LF on Linux
-/// where GnuCOBOL writes LF. ADVANCING 0's bare carriage return (§2023:14.9.51.4 GR25c, owner decision R54) and
+/// The second arm is not CR LF on every host, and a LINE SEQUENTIAL report file does not bypass the first
+/// (<c>FileRegistry.RegisterReport</c> registers every report file as record sequential), which would make it CR LF on
+/// Linux where GnuCOBOL writes LF. ADVANCING 0's bare carriage return (§2023:14.9.51.4 GR25c, owner decision R54) and
 /// ADVANCING PAGE's form feed (GR25 h)) are line CONTROLS, not line ends, and are asserted unchanged.
 /// </summary>
 public sealed class PrintStreamLineEndConformanceTests
@@ -86,8 +86,8 @@ public sealed class PrintStreamLineEndConformanceTests
             WRITE R1 AFTER ADVANCING 1 LINE
         """;
 
-    /// <summary>⛔ A RECORD SEQUENTIAL PRINT STREAM WRITES EACH FIXED-LENGTH RECORD AT ITS WHOLE SIZE (kb/Work PB2509;
-    /// DOC-A.1-146 (c′)). §2023:14.9.51.4 GR21's trailing-space strip is stated for a LINE SEQUENTIAL file alone, §2023:13.18.43.4
+    /// <summary>⛔ A RECORD SEQUENTIAL PRINT STREAM WRITES EACH FIXED-LENGTH RECORD AT ITS WHOLE SIZE (DOC-A.1-146 (c′)).
+    /// §2023:14.9.51.4 GR21's trailing-space strip is stated for a LINE SEQUENTIAL file alone, §2023:13.18.43.4
     /// GR6 gives every record of a fixed-length file integer-1 bytes, and §2023:9.1.7.2 leaves the on-medium form to the
     /// implementor, so GnuCOBOL's whole record is the answer: <c>AA</c> in a 4-byte record is <c>AA</c> and two spaces.
     /// The controls (AFTER 1, ADVANCING 0's bare CR, PAGE's form feed) stand between whole records.</summary>
@@ -136,7 +136,7 @@ public sealed class PrintStreamLineEndConformanceTests
             STOP RUN.
         """;
 
-    /// <summary>⛔ A RECORD VARYING RECORD SEQUENTIAL PRINT STREAM FRAMES EACH RECORD (kb/Work PB2509; DOC-A.1-151 (a)):
+    /// <summary>⛔ A RECORD VARYING RECORD SEQUENTIAL PRINT STREAM FRAMES EACH RECORD (DOC-A.1-151 (a)):
     /// the 4-byte little-endian length prefix, then the record at its §2023:13.18.43.4 GR13 length, trailing spaces
     /// included (a record of <c>"A "</c> at length 2 is two bytes). The print controls stand between frames.</summary>
     [Fact]

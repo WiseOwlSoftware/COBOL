@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>The emitter of <see cref="BoundHoldTableAll"/> (ISO §2023:8.4.3.2.4 GR2, §2023:15.3; kb/Work PB4162): the held form of a
+/// <summary>The emitter of <see cref="BoundHoldTableAll"/> (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): the held form of a
 /// table(ALL) function argument.
 /// <para>The walk is <c>CobolTable.AllArgs</c>'s - row-major over the ALL levels, outermost first, each level's range read when
 /// the level is ENTERED as a function of the outer indices (§2023:15.3: "the first … specification being the identifier with each

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A COBOL-85 PROGRAM IS TOLD ONLY THE I-O STATUS VALUES THE 1985 TEXT LISTS, OR A 9x THIS IMPLEMENTATION DOCUMENTS
-/// (kb/Work PB5882; docs/FILES_DESIGN.md D33; the conformance statement's section 3.13). §1985:VII.1.3.5, §1985:VIII.1.3.4
+/// (docs/FILES_DESIGN.md D33; the conformance statement's section 3.13). §1985:VII.1.3.5, §1985:VIII.1.3.4
 /// and §1985:IX.1.3.4 each give "a list of the values placed in the I-O status for the previously named conditions", and a
 /// condition the implementor adds is an "Implementor-Defined Condition With Unsuccessful Completion", 9x.
 /// <para>The guard has three parts: the module lists are re-derived from <c>specs/ANSI_COBOL_1985.md</c> on every run;

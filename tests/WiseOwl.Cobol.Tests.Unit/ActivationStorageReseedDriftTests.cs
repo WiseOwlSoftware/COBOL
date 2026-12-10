@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1132 — <b>every storage channel of automatic data is re-seeded at every activation, by the ONE seed.</b>
+/// <b>Every storage channel of automatic data is re-seeded at every activation, by the ONE seed.</b>
 /// ISO §2023:8.6.4: local-storage items are "allocated and set to initial state each time the runtime element containing
 /// them is activated", and §2023:14.6.2.3.2 action 5 sets "The address of each based item" to null. A cached-singleton
 /// program (neither INITIAL nor RECURSIVE) re-enters the SAME instance, so its <c>Call</c> entry re-initializes its

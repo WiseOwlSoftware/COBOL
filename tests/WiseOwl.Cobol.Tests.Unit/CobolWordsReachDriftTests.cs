@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <b>The &gt;&gt;COBOL-WORDS REACH invariant</b> (ISO §2023:7.3.10; kb/Work PB250). The directive renames, removes and
+/// <b>The &gt;&gt;COBOL-WORDS REACH invariant</b> (ISO §2023:7.3.10). The directive renames, removes and
 /// reserves COBOL words for a compilation group, and this compiler applies it through TWO mechanisms that must
 /// together cover every word the directive is allowed to name:
 /// <list type="number">
@@ -19,10 +19,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   <item>the NAME-LEVEL resolution (<see cref="CobolWordsMap.Resolve"/> / <see cref="CobolWordsMap.Is"/>), the
 ///   only mechanism that can reach the §2023:8.9/§2023:8.10 words the lexer leaves as bare IDENTIFIERs.</item>
 /// </list>
-/// <para>The class summary of <c>CobolKeywordTokens</c> used to ASSERT the first half's completeness — "Every
+/// <para>The class summary of <c>CobolKeywordTokens</c> cannot ASSERT the first half's completeness — "Every
 /// reserved word and context-sensitive word is a literal lexer token" — with nothing measuring it, and the claim
-/// was false for 17 words whose lexer rule carries several spellings (<c>PIC : 'PICTURE' | 'PIC'</c> publishes no
-/// ANTLR literal NAME; the figurative spellings were split one token per word by kb/Work PB510) and for 88 more that are no token at all. These tests are that measurement.
+/// is false for 17 words whose lexer rule carries several spellings (<c>PIC : 'PICTURE' | 'PIC'</c> publishes no
+/// ANTLR literal NAME) and for 88 more that are no token at all. These tests are that measurement.
 /// Content-filter rule: report counts and at most a few offending words, never a list.</para>
 /// </summary>
 public sealed class CobolWordsReachDriftTests
@@ -60,7 +60,7 @@ public sealed class CobolWordsReachDriftTests
     /// multi-spelling rule (<c>PIC : 'PICTURE' | 'PIC'</c>) are absent
     /// from the vocabulary walk and reachable only by asking the lexer itself. Before that fallback existed the
     /// test above failed with 17 such words and <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> was silently inert.
-    /// Since kb/Work PB510 the figurative spellings are ONE TOKEN EACH (they are distinct §2023:8.9
+    /// The figurative spellings are ONE TOKEN EACH (they are distinct §2023:8.9
     /// reserved words, and a general format may name one of them as its keyword), so PICTURE is the surviving
     /// witness of the multi-spelling shape and the figurative words now carry literal names of their own.</summary>
     [Fact]
@@ -87,7 +87,7 @@ public sealed class CobolWordsReachDriftTests
         Assert.True(CobolKeywordTokens.TryTokenType("PICTURE", out int picture));
         Assert.Equal(pic, picture);
 
-        // kb/Work PB510: ZERO, ZEROS and ZEROES are three tokens, each reached by the vocabulary walk itself.
+        // ZERO, ZEROS and ZEROES are three tokens, each reached by the vocabulary walk itself.
         foreach (string w in new[] { "ZERO", "ZEROS", "ZEROES", "SPACES", "HIGH-VALUES", "LOW-VALUES", "QUOTES" })
             Assert.True(literalNamed.Contains(w), $"{w} has no vocabulary literal name — its lexer rule re-merged spellings");
         Assert.True(CobolKeywordTokens.TryTokenType("ZERO", out int zero));
@@ -137,8 +137,8 @@ public sealed class CobolWordsReachDriftTests
         Assert.True(tokenPath > 400, $"only {tokenPath} spec words reach the TOKEN mechanism");
         Assert.True(namePath > 0, "no spec word reaches the NAME mechanism — CobolWordsMap.Resolve would be dead code");
 
-        // The two words whose inertness opened PB250 are on the NAME path by construction: both are §2023:8.9
-        // RESERVED (not §2023:8.10 context-sensitive, as a binder comment used to claim) and both are deliberately
+        // The two words that must not be inert are on the NAME path by construction: both are §2023:8.9
+        // RESERVED (not §2023:8.10 context-sensitive) and both are deliberately
         // left as bare IDENTIFIERs so the §2023:15.94.2 / §2023:15.68.2 phrase parses as ordinary arguments.
         foreach (string w in new[] { "ANYCASE", "LOCALE" })
         {
@@ -151,7 +151,7 @@ public sealed class CobolWordsReachDriftTests
     }
 
     /// <summary>⛔ A SYNONYM OF A RESERVED WORD IS RESERVED, whichever mechanism reaches its original (ISO §2023:7.3.10.4 GR2, GR4;
-    /// §2023:8.3.2.1 1; kb/Work PB4488). The token retype reaches a synonym only where the lexer has a token for the original,
+    /// §2023:8.3.2.1 1). The token retype reaches a synonym only where the lexer has a token for the original,
     /// so the other half — the words on the NAME path — would be accepted as user-defined words. The population is the
     /// §2023:8.9 list of the COBOL-2023 text (<c>reserved-words.json</c>, held equal to the generated table by
     /// <c>ReservedWordsDriftTests</c>), not the compiler's own predicate: EVERY reserved word, by EQUATE and by
@@ -217,7 +217,7 @@ public sealed class CobolWordsReachDriftTests
         Assert.Equal("LOCALE", map.Resolve("LOCALE"));
         Assert.True(map.Is("locality", "LOCALE"));      // GR1 — case-insensitive
 
-        // GR3 — an UNDEFINE'd word is no longer reserved and its syntax is not available.
+        // GR3 — an UNDEFINE'd word is not reserved and its syntax is not available.
         Assert.Null(map.Resolve("ANYCASE"));
         Assert.False(map.Is("ANYCASE", "ANYCASE"));
 
@@ -235,7 +235,7 @@ public sealed class CobolWordsReachDriftTests
         Assert.True(CobolWordsMap.Empty.Is("ANYCASE", "ANYCASE"));
     }
 
-    /// <summary>The map's answer for the three words PB4572 found spelled: a synonym is the word (GR2), a de-reserved word is
+    /// <summary>The map's answer for the three words spelled by name: a synonym is the word (GR2), a de-reserved word is
     /// not (GR3, GR4), and the binder's own question, <see cref="WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.OoBinder.OoIsExceptionObject"/>,
     /// follows the map — it is the one spelling test of the predefined register.</summary>
     [Fact]

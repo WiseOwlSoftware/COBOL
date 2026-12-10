@@ -5,15 +5,15 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>⛔ THE STORAGE-BYTE LAW — the ONE mapping between a BYTE and the character that stands for it, applied
 /// wherever a byte becomes a character or a character becomes a byte: a byte-form leaf's image (binary, IEEE, pointer,
 /// bit, national pair) in a record or REDEFINES image, and the one-byte record medium of a fixed-record file
-/// (<see cref="IO.FileCharacterSet"/>). Design <c>FILES_DESIGN.md</c> D29, kb/Work PB1759.
+/// (<see cref="IO.FileCharacterSet"/>). Design <c>FILES_DESIGN.md</c> D29.
 /// <para><b>The law.</b> Byte <c>0xFF</c> is the character U+FFFF — the native HIGH-VALUE
 /// (<see cref="NativeCollatingSequence.HighValue"/>) — and every other byte <c>b</c> is U+00bb. A character with a byte
 /// image has that byte (U+00FF and U+FFFF share <c>0xFF</c>); any other code unit has none and reads as <c>?</c> with
-/// EC-DATA-CONVERSION (<see cref="StorageByte.ImageByte"/>, kb/Work PB547).</para>
+/// EC-DATA-CONVERSION (<see cref="StorageByte.ImageByte"/>).</para>
 /// <para><b>Why one law and not a per-leaf medium codec.</b> The collision R52 creates is between two CHARACTERS
 /// (U+00FF, U+FFFF) and one BYTE (0xFF) — not between text and binary. If a byte-form leaf imaged 0xFF as U+00FF,
 /// <c>MOVE HIGH-VALUES TO REC</c> followed by <c>IF REC = HIGH-VALUES</c> would turn FALSE for any record with a
-/// binary field: storing the group through the leaf would CHANGE its content (measured, kb/Work PB1759 step 0),
+/// binary field: storing the group through the leaf would CHANGE its content (measured),
 /// where §2023:14.9.25.4 GR4 moves a group "without conversion of data from one form of internal representation to
 /// another" and nothing alters the characters afterwards. With one law the image of every byte
 /// is the character a byte medium reads back, so the medium needs no knowledge of the record layout — a record

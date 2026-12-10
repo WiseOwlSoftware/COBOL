@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE. Every other run unit asks the
 /// presence byte first and skips the per-record question when it is not held (<see cref="PhysicalFileTable.AnotherRunUnitHoldsLocks"/>),
 /// so §2023:9.1.16's <i>"While locked by a given file connector, a record is not accessible to another file connector"</i> holds
-/// across run units only while the presence byte is held whenever a record byte is. The presence hold's result used to be
-/// discarded: one refused hold left the endpoint's count at one, no later lock asked for the byte again, and every record lock
-/// the endpoint published afterwards read as free to every other run unit.
+/// across run units only while the presence byte is held whenever a record byte is. The presence hold's result is never
+/// discarded: were it, one refused hold would leave the endpoint's count at one, no later lock would ask for the byte again, and every record lock
+/// the endpoint published afterwards would read as free to every other run unit.
 /// </summary>
 public sealed class LockPresencePublicationTests
 {
@@ -51,7 +51,7 @@ public sealed class LockPresencePublicationTests
     /// <summary>The host of this process, whose endpoints answer every presence-byte hold that does NOT wait
     /// <see cref="RegionLockResult.Held"/>: the answer a Windows host gives while another run unit's question
     /// (<see cref="RegionLocks.HeldByAnother"/>, an exclusive hold of an instant) has the byte. A hold that waits outlasts the
-    /// question and is the host's own (review R1-1 of train 20261202T021822Z).</summary>
+    /// question and is the host's own.</summary>
     private sealed class QuestionInFlightHost : IRegionLockHost
     {
         internal int NonWaitingPresenceHolds;
@@ -99,7 +99,7 @@ public sealed class LockPresencePublicationTests
     /// neither byte). A's SECOND lock asks for the presence byte again, gets it, and publishes its record, so run unit B's
     /// READ of that record answers '51' (§2023:9.1.16: a locked record is not accessible to another file connector). B's own
     /// table is empty and its READ requests no lock, so only the presence byte tells it to ask the host about the record:
-    /// before PB6549 A's second lock found the endpoint's count at one, never asked, and B read the locked record: '00'.</summary>
+    /// a hold whose count stays at one would never ask, and B would read the locked record: '00'.</summary>
     [Fact]
     public void ARefusedPresenceByte_IsAskedAgain_AndTheNextLockIsSeenByAnotherRunUnit()
     {
@@ -133,8 +133,8 @@ public sealed class LockPresencePublicationTests
 
     /// <summary>Run unit A's FIRST record lock meets another run unit's question on the presence byte. The question holds the
     /// byte for an instant, so the publication waits it out and A's record is published: run unit B's READ of it answers '51'
-    /// (§2023:9.1.16). Before review R1-1 the hold did not wait, read the question as a refusal, gave the record byte back, and
-    /// B read the record A had locked: '00'.</summary>
+    /// (§2023:9.1.16). A hold that did not wait would read the question as a refusal, give the record byte back, and
+    /// B would read the record A had locked: '00'.</summary>
     [Fact]
     public void APresenceByteUnderAnotherRunUnitsQuestion_IsWaitedFor_AndTheLockIsSeenByAnotherRunUnit()
     {

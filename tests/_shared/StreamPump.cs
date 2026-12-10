@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// callbacks, <c>Task.Run</c> of a read loop) cannot read while the pool is starved, and a test host starves it: tests run in
 /// parallel and block their pool threads synchronously, many of them on ONE shared observation (<c>TrackedTree.List()</c>'s
 /// <c>Lazy</c>). The child then sits in its write using no processor time, never exits, and is killed at its budget; every
-/// test waiting on it fails as a non-observation. That was the `git ls-files -z` hang of gate runs 000002-20261202T140035Z
-/// (RepoDrift, 56 tests) and train 20261202T173939Z (Unit, 22 tests). A scratch program reproduced it: with 3,000 pool
+/// test waiting on it fails as a non-observation. That is the `git ls-files -z` hang of a gate run. A scratch program reproduces it: with 3,000 pool
 /// blockers queued first, the pool-read `git ls-files -z` had not exited after 30 s and had read 0 characters; read on its
 /// own thread it exited in 47 ms with all 3,669,919.
 /// </para>

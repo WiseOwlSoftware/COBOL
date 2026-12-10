@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// arithmetic"), so it binds the native power exactly as it binds the standard-decimal one. Two of its three parts are mandatory with a
 /// named exception condition: §2023:8.8.1.2 GR6a ("the exponent shall have a value greater than zero" for a zero base) and GR6c ("the
 /// evaluation of the exponent shall result in an integer" for a negative base), each EC-SIZE-EXPONENTIATION. GR6b (the positive of two
-/// real results) is a selection rule, not a screen: each carrier yields one value. Before kb/Work PB28 the native arms went straight to
-/// <see cref="Math.Pow"/> (<c>0 ** 0</c> returned 1, <c>-2 ** 0.5</c> returned 0); before kb/Work PB2628 the screen was written twice, here
-/// and inside <see cref="CobolDec.Pow"/>, with two message texts for one condition.</para>
+/// real results) is a selection rule, not a screen: each carrier yields one value. The native arms do not go straight to
+/// <see cref="Math.Pow"/> (<c>0 ** 0</c> would give 1, <c>-2 ** 0.5</c> would give 0); the screen is written once, not twice here
+/// and inside <see cref="CobolDec.Pow"/>, which would give two message texts for one condition.</para>
 /// <para>⛔ GR6c IS THE RULE FROM COBOL-2002: §1985:VI.6.2.3 GR5c refuses a negative base only when no real number is the
 /// result, which is <see cref="Binary64(double, CobolExact)"/>; that edition's zero-base rule (§1985:VI.6.2.3 GR5a) is GR6a's.</para>
 /// </remarks>
@@ -70,14 +70,14 @@ public static class CobolPower
 
     /// <summary><see cref="Binary64(double, double)"/> where a range condition's checking is ENABLED: the power is an operation on the
     /// binary64 intermediate, so its result's range is §2023:14.7.5 case 5 through the ONE check the other checked native operators use
-    /// (<see cref="CobolFloat.InBinary64Range"/>, kb/Work PB1581): <c>C ** 2</c> over a COMP-2 holding 1.0E+300 is EC-SIZE-OVERFLOW, not
+    /// (<see cref="CobolFloat.InBinary64Range"/>): <c>C ** 2</c> over a COMP-2 holding 1.0E+300 is EC-SIZE-OVERFLOW, not
     /// +Infinity. A nonzero base's power is never zero. <paramref name="taken"/>: the conditions whose checking is enabled
     ///.</summary>
     [GeneratedCodeCallable]
     public static double Binary64Checked(double b, double e, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, e), b, e, taken);
 
-    /// <summary>⛔ NATIVE <c>**</c> AT COBOL-85, WHERE A NEGATIVE BASE IS REFUSED ONLY WHEN NO REAL RESULT EXISTS (kb/Work PB5186;
+    /// <summary>⛔ NATIVE <c>**</c> AT COBOL-85, WHERE A NEGATIVE BASE IS REFUSED ONLY WHEN NO REAL RESULT EXISTS (
     /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>). §1985:VI.6.2.3 GR5c: "If no real number exists as the result of the
     /// evaluation, the size error condition exists"; §2002:8.8.1.1 replaced it with the integer-exponent rule <see cref="ScreenRule6(double, double)"/>
     /// screens (§2002:F.1 item 14 records the change). So at 85 <c>(-32) ** 0.2</c> is the real number −2, the fifth root of −32, and

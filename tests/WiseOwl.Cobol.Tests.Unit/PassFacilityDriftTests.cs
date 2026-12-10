@@ -183,10 +183,9 @@ public sealed class PassFacilityDriftTests
         Assert.Equal(Gated.Keys.Order(StringComparer.Ordinal), seen.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>An interface-only compilation group names its method slots as one with a class does (kb/Work PB6817 review
-    /// R1-1): <c>OverrideResolver.ResolveOverrides</c> ends by naming every slot, an interface prototype's included, and a
+    /// <summary>An interface-only compilation group names its method slots as one with a class does (<c>OverrideResolver.ResolveOverrides</c> ends by naming every slot, an interface prototype's included, and a
     /// prototype named as its interface takes the class-named-method spelling (C# CS0542). Gating the step on class
-    /// definitions alone emitted <c>void SHAPE();</c> in <c>interface SHAPE</c>, a member name that differs from the one the
+    /// definitions alone would emit <c>void SHAPE();</c> in <c>interface SHAPE</c>, a member name that differs from the one the
     /// same interface publishes when a class shares its group.</summary>
     [Fact]
     public void AnInterfaceOnlyGroup_NamesAPrototypeNamedAsItsInterface()

@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB3245 — the token a literal its line ends inside becomes. The general formats close every alphanumeric,
+/// The token a literal its line ends inside becomes. The general formats close every alphanumeric,
 /// boolean and national literal (ISO §2023:8.3.3.2.2, §2023:8.3.3.4.2, §2023:8.3.3.5.2) and a literal may stay open at a line's end
 /// only when a continuation line continues it (§2023:6.3.5 SR1, §2023:6.4.2), which the reference-format stage joins before the
 /// lexer runs. The lexer makes the rest the literal's OWN token (CobolLexer.g4 STR_BODY): its kind and prefix kept, its

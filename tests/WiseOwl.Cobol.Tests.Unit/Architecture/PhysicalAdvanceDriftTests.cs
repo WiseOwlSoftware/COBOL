@@ -43,7 +43,7 @@ public sealed class PhysicalAdvanceDriftTests
     }
 
     /// <summary>Structure: no member of <c>RecordLayout</c> but the one advance asks a CHILD's redefines tier, and neither does
-    /// <c>FileKeyMatching</c>, whose key-window walk advances by the same member (kb/Work PB6661 moved the walk there, so the
+    /// <c>FileKeyMatching</c>, whose key-window walk advances by the same member (the walk lives there, so the
     /// advance is <c>internal</c>, whatever its accessibility it is found by its signature). (<c>AreaWidth</c> asks a RECORD's own
     /// tier, the frame it spans, which is not a child's advance.)</summary>
     [Fact]

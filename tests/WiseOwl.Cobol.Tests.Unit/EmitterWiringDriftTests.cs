@@ -9,11 +9,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PER-UNIT EMITTER GRAPH HAS ONE WIRING RULE (kb/Work PB6264; DESIGN-architecture-review §8.3). Every collaborator of an
+/// ⛔ THE PER-UNIT EMITTER GRAPH HAS ONE WIRING RULE (DESIGN-architecture-review §8.3). Every collaborator of an
 /// emitter or renderer of the C# back end (<c>src/WiseOwl.Cobol.Backend.CSharp</c>) is a constructor parameter, built before its consumer by <c>UnitEmitters</c>; the one
-/// cycle, nested statement emission, crosses the <c>IStatementSink</c> seam, which every consumer also takes at construction. Before
-/// PB6264 the graph was wired by two mechanisms, 26 settable <c>null!</c> back-references beside the constructors, and only 16 of
-/// them closed a real cycle; one (<c>ConditionRenderer.Calls</c>) was written and never read. This test refuses the second mechanism:
+/// cycle, nested statement emission, crosses the <c>IStatementSink</c> seam, which every consumer also takes at construction. A
+/// graph wired by a second mechanism, settable <c>null!</c> back-references beside the constructors, would hide which
+/// ones close a real cycle and leave some written and never read. This test refuses the second mechanism:
 /// no property of the C# back end that another type can set is initialized to <c>null!</c>, and none holds an emitter, a renderer or
 /// the statement seam.
 /// </summary>

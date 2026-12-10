@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The ISO §2023:9.1.13 I-O status DISCIPLINE seams kb/Work PB140 closed — pinned at the runtime registry over a
+/// The ISO §2023:9.1.13 I-O status DISCIPLINE seams, pinned at the runtime registry over a
 /// PRIVATE <see cref="FileRegistry"/> instance (no shared static state, so these parallelize freely):
 /// the §2023:9.1.13.7 GR3 '43' gate dropping on EVERY intervening statement (the Status-setter chokepoint),
 /// CLOSE WITH LOCK only locking on a successful close, the REEL/UNIT surface honoring §2023:14.9.6.4 GR6 for an
@@ -106,7 +106,7 @@ public sealed class FileStatusDisciplineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    // kb/Work PB6522: from COBOL-2002 a CLOSE WITH LOCK locks the FILE CONNECTOR (§2014:14.9.26.3 GR24), and a registration
+    // From COBOL-2002 a CLOSE WITH LOCK locks the FILE CONNECTOR (§2014:14.9.26.3 GR24), and a registration
     // that displaces the connector (a CANCELed program called again, §2023:14.9.5.4 GR3) makes a NEW one in its initial state
     // (§2023:8.6.4), which no CLOSE locked: its OPEN succeeds. At COBOL-85 the lock is the PHYSICAL FILE's for the run unit
     // (§1985:IX.1.3.4), which no registration replaces: '38' still.
@@ -163,9 +163,9 @@ public sealed class FileStatusDisciplineTests
         Assert.Throws<InvalidOperationException>(() => reg.Status("NEVER-REGISTERED"));
     }
 
-    // kb/Work PB360 — the statement entries that survived PB140 on a TryGetValue guard: UNLOCK returned having set
-    // no status (§2023:14.9.47.4 GR3 makes the update unconditional), the five governed record verbs invented '30',
-    // and the staging / sequential-surface entries dropped the call. Every one is now the Require chokepoint.
+    // The statement entries go through the Require chokepoint, not a TryGetValue guard: UNLOCK sets a
+    // status (§2023:14.9.47.4 GR3 makes the update unconditional), the five governed record verbs invent no '30',
+    // and the staging / sequential-surface entries make the call.
     public static TheoryData<string> StatementEntries() => new()
     {
         "Unlock", "ReadShared", "ReadKeyedShared", "WriteShared", "RewriteShared", "DeleteShared",
@@ -215,8 +215,8 @@ public sealed class FileStatusDisciplineTests
     }
 
     // §2023:14.9.10.4 GR17 vs §2023:9.1.13.6 GR1: a medium that refuses deletion (Windows ERROR_WRITE_PROTECT,
-    // Unix EROFS) is '37'; the host's SHARING refusal is §2023:9.1.13.9 GR2's '62' (kb/Work PB860 — this assertion
-    // used to pin ERROR_SHARING_VIOLATION as the "other" case and so held the '30' defect green); any other
+    // Unix EROFS) is '37'; the host's SHARING refusal is §2023:9.1.13.9 GR2's '62'
+    // (ERROR_SHARING_VIOLATION is never the "other" case); any other
     // IOException stays the generic '30'.
     [Fact]
     public void DeleteFileFailure_MediumRefusalIs37_OtherIs30()

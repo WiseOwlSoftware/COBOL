@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ONE RESOURCE AN INVOKE CHECKS: THE CLASS'S TYPE INITIALIZATION (ISO §2023:14.9.23.4 GR7 b; Annex A.1 item 102,
-/// docs/CONFORMANCE.md DOC-A.1-102; kb/Work PB1422). The standard gives "the resources necessary to execute the method are
+/// docs/CONFORMANCE.md DOC-A.1-102). The standard gives "the resources necessary to execute the method are
 /// not available" the same EC-OO-METHOD as "the method is not found" and leaves the checked resources to the implementor;
 /// this implementation checks that the class initializes, which the first reference to its factory object triggers
 /// (<see cref="RunUnit.FactoryObject{T}"/>). No COBOL source can make a generated class's initializer throw, so the

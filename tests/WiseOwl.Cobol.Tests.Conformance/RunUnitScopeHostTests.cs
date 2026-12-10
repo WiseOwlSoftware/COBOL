@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1069 — RUN-UNIT STATE IS SCOPED TO THE RUN UNIT when a host runs a compiled program TWICE in one .NET
+/// RUN-UNIT STATE IS SCOPED TO THE RUN UNIT when a host runs a compiled program TWICE in one .NET
 /// process (docs/CONFORMANCE.md DOC-A.1-167 / DOC-A.1-168). Each execution of the program's generated <c>Main</c>
 /// is a run unit of its own: the driver's first statement begins it (<c>ProgramRegistry.Reset()</c> →
 /// <c>RunUnit.Begin()</c>), and the second run unit must inherit nothing from the first.

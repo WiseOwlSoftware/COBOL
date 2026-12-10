@@ -14,12 +14,12 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE STATEMENTS OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.3;
-/// kb/Work PB4743): one node per statement format (<see cref="BoundSendToServer"/>, <see cref="BoundSendResponse"/>, <see cref="BoundReceiveMessage"/>),
+/// one node per statement format (<see cref="BoundSendToServer"/>, <see cref="BoundSendResponse"/>, <see cref="BoundReceiveMessage"/>),
 /// each carrying its exception phrases, built once the statement's syntax rules have been asked. The screens run in the design's order: the name shape of
 /// every data-name operand (COBOL2024), SEND SR1 (literal-1), SEND SR4 and RECEIVE SR1 (message-tag items), RECEIVE SR3 (integer numeric), SEND SR3 and
 /// RECEIVE SR2 (the message area), then RAISING's exception-name through the one funnel (<see cref="EcNameResolution"/>). A statement that draws a refusal
 /// yields a refusal node, never a half-built one.
-/// <para>⛔ A SEND'S FORMAT IS ASSIGNED ONCE (<see cref="ClassifySend"/>, kb/Work PB4090): §2023:14.9.38.2 prints the formats apart only by their operands and
+/// <para>⛔ A SEND'S FORMAT IS ASSIGNED ONCE (<see cref="ClassifySend"/>): §2023:14.9.38.2 prints the formats apart only by their operands and
 /// their tail, and the grammar keeps one rule for both because which one a <c>SEND TO name FROM x</c> is depends on the declaration of <c>name</c>, which
 /// no parse alternative reads.</para>
 /// </summary>
@@ -33,7 +33,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Bind <c>RECEIVE [FROM] data-name-1 GIVING identifier-1 data-name-2 [CONTINUE [AFTER] { arithmetic-expression-1 [SECONDS] | MESSAGE
     /// RECEIVED }] [ON EXCEPTION …] [NOT ON EXCEPTION …] [END-RECEIVE]</c> (ISO §2023:14.9.31.2). data-name-1 and data-name-2 are NAMES (asked their written shape
-    /// before they resolve, kb/Work PB4118); the three operands are RECEIVING places, since the statement stores into each (§2023:14.9.31.4 GR1a, GR2, GR3).</summary>
+    /// before they resolve); the three operands are RECEIVING places, since the statement stores into each (§2023:14.9.31.4 GR1a, GR2, GR3).</summary>
     internal BoundStatement BindReceive(Core.MessagingReceiveStatementContext r)
     {
         // The grammar gives the rule its three references in the format's order — data-name-1, identifier-1, data-name-2 (the roster test pins the count).
@@ -75,7 +75,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         // reference-modified or special-register operand is neither a message-server-name-1 nor a data-name-2 (ScreenName); it was reported once and is read
         // no further.
         bool toIsName = to is null || ScreenName(to, "SEND TO operand", SendClause);
-        // ⛔ A CONSTANT-NAME AFTER TO IS literal-1 (kb/Work PB4743, review R1-1): "the effect of specifying constant-name-1 ... is as if literal-1 ... were written" (ISO §2023:13.10.4 GR1; §2023:13.10.3 SR2 admits
+        // ⛔ A CONSTANT-NAME AFTER TO IS literal-1: "the effect of specifying constant-name-1 ... is as if literal-1 ... were written" (ISO §2023:13.10.4 GR1; §2023:13.10.3 SR2 admits
         // the name "anywhere that a format specifies a literal of the class and category of constant-name-1"), so the one alias resolution is asked before the word is taken for a message-server-name-1.
         var toAlias = to is not null && toIsName ? host.Expr.LiteralAliasOf(to) : null;
         var format = ClassifySend(s, to, toIsName, toAlias, out _);
@@ -133,7 +133,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ SEND SR1 ON THE LITERAL-1 OPERAND, WRITTEN OR SUBSTITUTED (ISO §2023:14.9.38.3 SR1: "Literal-1 shall be an alphanumeric or national literal."). The
     /// literal's own category is the question (a literal is no data item, so no lattice class is asked): a plain, hexadecimal or N"" literal passes, and so
     /// does a figurative constant — §2023:8.3.3.6.3 SR1 admits one "whenever 'literal' appears in a format" unless the literal is restricted to numeric, and this
-    /// rule restricts it to alphanumeric or national, which a figurative constant is in an alphanumeric context (kb/Work PB4743, review R1-3). A numeric or
+    /// rule restricts it to alphanumeric or national, which a figurative constant is in an alphanumeric context. A numeric or
     /// boolean literal does not. An operand already refused where it was bound is reported once, there.</summary>
     /// <returns>the operand, or null after the refusal was recorded.</returns>
     private BoundOperand? ScreenServerLiteral(BoundOperand operand, ParserRuleContext at, string written, ref BoundStatement? refusal)
@@ -158,7 +158,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>⛔ SEND's identifier-1 IS ANY IDENTIFIER (ISO §2023:14.9.38.2; §2023:8.4.3.1.2 Format 1 is the function-identifier,
     /// and Format 4 the inline method invocation; both are barred only from a RECEIVING operand, §2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3 SR1), so the operand is a <see cref="BoundOperand"/>: a data item's place, or a
-    /// function's or method's value, as every other sending identifier is (kb/Work PB4743, review R1-2). SR3 asks about "the data description entries of
+    /// function's or method's value, as every other sending identifier is. SR3 asks about "the data description entries of
     /// identifier-1", which only a data item has, so only a place is walked (<see cref="ScreenMessageArea"/>).</summary>
     private BoundOperand? BindSendFrom(Core.MessagingSendStatementContext s, ref BoundStatement? refusal)
     {
@@ -220,13 +220,13 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// hold) or is not the message area's own (BASED).</summary>
     private BoundStatement? ScreenMessageArea(Core.DataReferenceContext operand, Place place, bool receiving)
     {
-        // ⛔ A REFERENCE-MODIFIED identifier-1 (kb/Work PB4743, review R1-4): §2023:8.4.3.3.4 GR5 makes the slice "a unique data item that is a subset of the data
+        // ⛔ A REFERENCE-MODIFIED identifier-1: §2023:8.4.3.3.4 GR5 makes the slice "a unique data item that is a subset of the data
         // item referenced by identifier-1" with NO subordinates, and GR6 gives it its base's class, category and usage, so its one data description entry is the
         // base item's own: the walk asks that entry (a BASED, DYNAMIC-LENGTH, ANY LENGTH, pointer or ODO base item draws the refusal, as the whole item does)
         // and not the base's subordinates, which the slice does not have.
         // A whole item's entries are read through the ONE operand-item reader and the ONE group-member reader, which a
-        // level-66 alias answers too (kb/Work PB5120 review R1-1's sweep): a no-THROUGH alias has data-name-2's attributes
-        // and subordinates (§2023:13.18.45.4 GR1), and its own entry, which has no Children, used to be all that was walked.
+        // level-66 alias answers too: a no-THROUGH alias has data-name-2's attributes
+        // and subordinates (§2023:13.18.45.4 GR1), and its own entry, which has no Children, is not all that is walked.
         var described = place.DescribedItem;
         var root = described ?? place.Item;
         IEnumerable<DataItem> items = described is null ? [root] : [root, .. DataItem.SubordinatesOf(root)];

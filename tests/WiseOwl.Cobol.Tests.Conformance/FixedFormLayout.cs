@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// Lays a program out in FIXED-form reference format, for a test whose subject is a literal (or any token) too long
 /// for one line. ISO §2023:6.1 SR3a) bounds a FREE-form line at 255 character positions ("ranging from a minimum of 0 to a
-/// maximum of 255"; kb/Work PB1496, COBOL2653), so an 8,192-position literal written on one free-form line is not
+/// maximum of 255", COBOL2653), so an 8,192-position literal written on one free-form line is not
 /// a program the standard allows — the tests that build one programmatically must continue it, as fixed form does
 /// (§2023:6.3.5 / §2023:6.5 4) and 8)): the continued line fills to margin R and ends in the floating literal continuation
 /// indicator, and the continuation line resumes the literal at a quotation symbol. §2023:6.1 GR2b: after logical conversion

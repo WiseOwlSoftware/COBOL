@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ISO §2023:12.4.6.3.3 SR1: <i>"File-name-1 shall be specified in the FILE-CONTROL paragraph of the source
 /// element that contains this clause"</i>; SR11: <i>"Where a file or record area is declared with the GLOBAL clause, it
 /// may only be specified in the APPLY COMMIT clause of the same source element."</i> The clause's bare word is file-name-1
-/// only when this element selects it; every other word is identifier-1, so the container's file used to resolve as a
+/// only when this element selects it; every other word is identifier-1, so the container's file does not resolve as a
 /// data-name, find none and draw COBOL1639 "no declaration in this source element gives the name" — false for a GLOBAL
 /// file, visible here by §2023:13.18.27.4 GR1 — while the COBOL4709 descriptor claimed an SR1 report no code path made.
 /// <c>FileControlBinder.ScreenEnclosingFileOperand</c> reports it under its own rule; <c>Declarations.OtherThanData</c>
@@ -91,8 +91,8 @@ public sealed class ApplyCommitEnclosingFileTests
 
     /// <summary>SR11's record area written with its file-report-qualifier (§2023:8.4.2.2.2 Format 1: <i>"data-name-1 [
     /// data-qualifier ] … [ file-report-qualifier ]"</i>): <c>RREC IN RELF</c> names the same GLOBAL record area as the
-    /// bare word, so it meets the same SR11 report, never the undefined-name verdict (kb/Work PB3557 review R1-1: the
-    /// screen returned at any qualifier, so the qualified spelling drew COBOL1639).</summary>
+    /// bare word, so it meets the same SR11 report, never the undefined-name verdict (the
+    /// screen applies at any qualifier, so the qualified spelling never draws COBOL1639).</summary>
     [Fact]
     public void AContainersGlobalRecordArea_QualifiedByItsFile_IsRefusedUnderSr11()
     {
@@ -164,10 +164,10 @@ public sealed class ApplyCommitEnclosingFileTests
         Assert.True(ok, string.Join("\n", errors));
     }
 
-    /// <summary>⛔ THE NEARER DECLARATION DECIDES, NOT THE NAME TABLE (review R2-2; §2023:8.4.6.2.1 GR3a): "If the name is
+    /// <summary>⛔ THE NEARER DECLARATION DECIDES, NOT THE NAME TABLE (§2023:8.4.6.2.1 GR3a): "If the name is
     /// declared in source element B, the item in source element B is the referenced item"). The contained program's own
     /// report entry RREC hides the container's GLOBAL record area RREC, so the operand names a report item and the refusal
-    /// is the report section's (§2023:13.8.6.2.3, COBOL5092), never §2023:12.4.6.3.3 SR11: the kb/Work PB4196 order, on the APPLY COMMIT arm.</summary>
+    /// is the report section's (§2023:13.8.6.2.3, COBOL5092), never §2023:12.4.6.3.3 SR11: the report entry's own declaration decides, on the APPLY COMMIT arm.</summary>
     [Fact]
     public void AnOwnReportEntrySpelledLikeTheContainersGlobalRecordArea_IsRefusedAsAReportItem()
     {
@@ -187,10 +187,10 @@ public sealed class ApplyCommitEnclosingFileTests
 
     /// <summary>Two GLOBAL files, one record of which is named R (the name keeps the scenario's first form, which the inventory row
     /// of SR11 cites): the file-report-qualifier names F2's record area
-    /// (§2023:8.4.2.2.2 Format 1), so <c>R IN F2</c> draws SR11 naming F2 (review R2-3). The two files' records may NOT both be
+    /// (§2023:8.4.2.2.2 Format 1), so <c>R IN F2</c> draws SR11 naming F2. The two files' records may NOT both be
     /// named R: a record of a GLOBAL file possesses the global attribute, and "The same name shall not be used both as the
     /// name of an item possessing the global attribute and as the name of any other data item described in the source element
-    /// that describes that global data item" (§2023:8.4.2.1; kb/Work PB5073, COBOL6862), so that pair is refused at its second
+    /// that describes that global data item" (§2023:8.4.2.1; COBOL6862), so that pair is refused at its second
     /// declaration, before any reference could be ambiguous.</summary>
     [Fact]
     public void TwoGlobalFilesRecordsOfOneName_AreToldApartByTheFileQualifier()
@@ -211,7 +211,7 @@ public sealed class ApplyCommitEnclosingFileTests
         Assert.Contains(same, e => e.Contains("COBOL6862", StringComparison.Ordinal));
     }
 
-    /// <summary>⛔ DEPTH, BOTH WAYS (review R2-1): the nearest containing element's declaration is the referenced item
+    /// <summary>⛔ DEPTH, BOTH WAYS: the nearest containing element's declaration is the referenced item
     /// (§2023:8.4.6.2.1 GR3b). A middle program's GLOBAL working-storage item X hides the outermost program's GLOBAL file X, so
     /// the innermost clause names a working-storage 01 item (SR3 holds; SR11 is about files and record areas only); and a
     /// middle program's GLOBAL file X hides the outermost program's GLOBAL item X, so the clause names a GLOBAL file (SR11).</summary>

@@ -99,7 +99,7 @@ internal ref struct ContractionWalker
                 match = g;
                 (_removed ??= new List<int>(2)).Add(here);
                 consumedEnd = scan;
-                // The consumed mark no longer blocks anything; its class is NOT recorded.
+                // The consumed mark blocks nothing; its class is NOT recorded.
             }
             else seen[ccc] = true;
         }

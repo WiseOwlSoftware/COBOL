@@ -8,11 +8,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY TYPE OF USER-DEFINED WORD IS DECLARED THROUGH THE ONE FUNNEL (kb/Work PB1083; ISO §2023:8.3.2.2).
+/// ⛔ EVERY TYPE OF USER-DEFINED WORD IS DECLARED THROUGH THE ONE FUNNEL (ISO §2023:8.3.2.2).
 /// <para>§2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13 forbid a user-defined word of ANY type from spelling an
-/// intrinsic-function-name the REPOSITORY paragraph identifies. The screen was called from six hand-picked declaration
-/// funnels, so an alphabet-name, a class-name, a symbolic-character, a program-name or a function-prototype-name
-/// spelling one compiled clean. Every declaration now announces its word through <c>UserWordDeclarations.DeclareUserWord</c> with
+/// intrinsic-function-name the REPOSITORY paragraph identifies. A screen called from hand-picked declaration
+/// funnels would let an alphabet-name, a class-name, a symbolic-character, a program-name or a function-prototype-name
+/// spelling one compile clean. Every declaration announces its word through <c>UserWordDeclarations.DeclareUserWord</c> with
 /// its <see cref="UserWordKind"/>, and this test keeps that total: the enum carries exactly the types §2023:8.3.2.2 lists
 /// (parsed from <c>specs/ISO_COBOL_2023.md</c>, never copied by hand), and every type is declared at some call site or
 /// carried below as a type this compiler never declares in a bound source element, with the reason.</para>
@@ -156,12 +156,12 @@ public sealed class UserWordDeclarationDriftTests
         Assert.True(declare >= 0);
         string head = binder[declare..(declare + 260)];
         Assert.Contains("CheckOneTypePerWord(word, kind);", head);
-        Assert.Contains("CheckLetter(word, kind);", head);   // §2023:8.3.2.2's letter rule, kb/Work PB1403 — the same funnel
+        Assert.Contains("CheckLetter(word, kind);", head);   // §2023:8.3.2.2's letter rule, the same funnel
     }
 
     /// <summary>§2023:8.3.2.2 says "used": a census is RECORDED from exactly two funnels, the declaration funnel
     /// (<c>UserWordDeclarations.CheckOneTypePerWord</c>) and the reference funnel (<c>SourceElementScopes.RecordReferenceUse</c>, a
-    /// method's reference to an object-class-name, interface-name or parameter-name its class declares, kb/Work PB3132),
+    /// method's reference to an object-class-name, interface-name or parameter-name its class declares),
     /// and the reference funnel is reached from two resolvers only: the one class-name resolver,
     /// <c>ObjectClassNames.Lookup</c> (the symbol table's compilation-group tier, listing step 6b), and the one recorder of a reference to a name a CONFIGURATION SECTION declares,
     /// <c>UserWordDeclarations.RecordConfigurationNameUse</c>, which only <c>SymbolTable.Identify</c> calls, for a
@@ -185,8 +185,8 @@ public sealed class UserWordDeclarationDriftTests
     /// referenced only by statements and entries either in that source element that contains a configuration section or
     /// in any source element contained within that source element</i>": a contained program and a method resolve names
     /// no declaration of their own announced, so each type's token in <c>NameClasses</c> is read as a configuration-section word and
-    /// names the type a reference uses the word as (the mnemonic-names' token answers <c>UserWordKind.MnemonicName</c>; kb/Work
-    /// PB6274), <c>SymbolTable.Identify</c> records every reference it resolves with such a token, and the
+    /// names the type a reference uses the word as (the mnemonic-names' token answers <c>UserWordKind.MnemonicName</c>),
+    /// <c>SymbolTable.Identify</c> records every reference it resolves with such a token, and the
     /// referring element's §2023:8.3.2.2 census sees the use. The list is parsed from <c>specs/ISO_COBOL_2023.md</c>; a type it
     /// gains, or a table that stops recording, is red here.</summary>
     [Fact]
@@ -212,8 +212,8 @@ public sealed class UserWordDeclarationDriftTests
         Assert.Equal(listed, tabled.Distinct().Order().ToArray());
     }
 
-    /// <summary>⛔ AN INHERITED CONFIGURATION-SECTION NAME YIELDS TO THE ELEMENT'S OWN ITEM THROUGH ONE TEST (kb/Work
-    /// PB3153 review round 2). Where a format admits both an inherited SPECIAL-NAMES name and an operand, §2023:8.4.6.1 makes
+    /// <summary>⛔ AN INHERITED CONFIGURATION-SECTION NAME YIELDS TO THE ELEMENT'S OWN ITEM THROUGH ONE TEST.
+    /// Where a format admits both an inherited SPECIAL-NAMES name and an operand, §2023:8.4.6.1 makes
     /// the referring element's own item of that spelling the referent, and that item may be a data item OR a
     /// constant-name (§2023:13.10.3 SR2 admits one wherever a literal of its category is). A bare <c>Refs.Probe(…)</c> sees
     /// only the data item, so STANDARD-COMPARE's argument-4, WRITE ADVANCING's integer-1 and an EVALUATE object
@@ -221,8 +221,7 @@ public sealed class UserWordDeclarationDriftTests
     /// COBOL2692. So no expression pairs a configuration-section-name lookup with a raw probe: it asks
     /// <c>ReferenceResolver.DescribesOwnItem</c>, and the next two-reading position gets both halves.
     /// <para>The name classes are read off the symbol table's own list of configuration-section classes, never listed by hand: a
-    /// hand-written list once named a <c>Symbolics</c> table that does not exist and missed <c>SwitchConditions</c>
-    /// (kb/Work PB3153 review w1085d R1-1).</para></summary>
+    /// hand-written list could name a <c>Symbolics</c> table that does not exist and miss <c>SwitchConditions</c>.</para></summary>
     [Fact]
     public void AConfigurationNameLookup_AsksTheOneOwnItemTest_NeverARawProbe()
     {
@@ -240,11 +239,11 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>⛔ A PROCEDURE-DIVISION MEMBER THAT TAKES A DATA REFERENCE AS AN INHERITABLE CONFIGURATION-SECTION NAME
-    /// ASKS THE OWN-ITEM TEST (kb/Work PB3153 review w1085d R1-1). A word the grammar parsed as a data reference is a
+    /// ASKS THE OWN-ITEM TEST. A word the grammar parsed as a data reference is a
     /// position whose format also admits an operand, so §2023:8.4.6.1 makes the referring element's own item of that spelling
     /// the referent. The raw-probe guard above cannot see a member that asks NO own-item test at all: the bare-operand
-    /// switch-status arm (<c>SetAlterBinder.SwitchCondOf</c>) resolved <c>IF SWON</c> through
-    /// <c>SwitchConditions.TryUse</c> over a contained program's own <c>01 SWON PIC 1</c> and refused legal source
+    /// switch-status arm (<c>SetAlterBinder.SwitchCondOf</c>) would resolve <c>IF SWON</c> through
+    /// <c>SwitchConditions.TryUse</c> over a contained program's own <c>01 SWON PIC 1</c> and refuse legal source
     /// COBOL2692. So every member under <c>Binding/Procedure</c> that resolves a configuration-section name
     /// (<c>SymbolTable.Identify</c> of a configuration-section class with <c>report: true</c>, or the mnemonic registry's
     /// <c>TryUse</c>) and handles a data reference
@@ -280,7 +279,7 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>The configuration-section name classes the symbol table resolves, read off their tokens (the <c>NameClasses</c>
-    /// fields read as <c>NameReading.ConfigurationWord</c>, kb/Work PB6274): each token's field name, which the callers write.</summary>
+    /// fields read as <c>NameReading.ConfigurationWord</c>): each token's field name, which the callers write.</summary>
     private static string[] ConfigurationNameClasses(List<(string Name, string Text)> sources)
     {
         string tokens = sources.Single(s => s.Name == "NameClasses.cs").Text;
@@ -300,10 +299,10 @@ public sealed class UserWordDeclarationDriftTests
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (Name: Path.GetFileName(f), Text: File.ReadAllText(f)))];
 
-    /// <summary>⛔ A PARAGRAPH-NAME-OMITTED PARAGRAPH IS NAMED NOWHERE (ISO §2023:14.4.3; kb/Work PB990): the procedure table
-    /// registered a declarative section's leading sentences, and its empty-section no-op pc, as a paragraph named like
-    /// the SECTION — a paragraph the source never wrote, which §2023:8.3.2.2's one-type-per-word census found declared
-    /// as both and which made a legal reference to the section ambiguous. They go through the anonymous-paragraph
+    /// <summary>⛔ A PARAGRAPH-NAME-OMITTED PARAGRAPH IS NAMED NOWHERE (ISO §2023:14.4.3): the procedure table does not
+    /// register a declarative section's leading sentences, and its empty-section no-op pc, as a paragraph named like
+    /// the SECTION — a paragraph the source never wrote, which §2023:8.3.2.2's one-type-per-word census would find declared
+    /// as both and which would make a legal reference to the section ambiguous. They go through the anonymous-paragraph
     /// entry points, so no call of <c>AddParagraph</c> passes a section's name.</summary>
     [Fact]
     public void NoSectionNameIsRegisteredAsAParagraph()

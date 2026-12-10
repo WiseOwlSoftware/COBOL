@@ -15,6 +15,6 @@ internal static class ExternalClauseName
     /// <summary>The externalized name of an EXTERNAL file connector or record. <paramref name="literal1"/> is the AS phrase's
     /// screened value (<c>ExternalizedName.AsLiteralOf</c>, null when the clause writes none or SR3 refused it) and keeps its
     /// case, because a literal is its own character-string; <paramref name="subjectName"/> is a COBOL word, written in its one
-    /// upper-case spelling (<see cref="CobolNames.UpperFold"/>: §2023:8.1.3.2's Annex C fold, kb/Work PB1965).</summary>
+    /// upper-case spelling (<see cref="CobolNames.UpperFold"/>: §2023:8.1.3.2's Annex C fold).</summary>
     public static string Of(string? literal1, string subjectName) => literal1 ?? CobolNames.UpperFold(subjectName);
 }

@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ AN SDIDI VALUE WITH THE FRACTION DIGITS ITS OPERANDS CARRY, WHEN ONLY THE RUN TIME KNOWS THEM (kb/Work PB3538 review
-/// findings R3-1 and R4-1; numeric design D2; CONFORMANCE.md DOC-A.1-123). A NESTED native quotient is truncated at the
+/// ⛔ AN SDIDI VALUE WITH THE FRACTION DIGITS ITS OPERANDS CARRY, WHEN ONLY THE RUN TIME KNOWS THEM (numeric design D2;
+/// CONFORMANCE.md DOC-A.1-123). A NESTED native quotient is truncated at the
 /// working scale <see cref="CobolNum.NestedQuotientScale"/> derives from its operands' PRECISION, and the compiler knows that
 /// precision for every operand except an SDIDI value whose fraction digits are a run-time fact: a NUMVAL value, a power
 /// formed on the SDIDI, a function's returned value. Such a value's precision is the places it is HELD at

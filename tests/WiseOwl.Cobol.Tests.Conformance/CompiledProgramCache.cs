@@ -21,8 +21,8 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE CONTENT-ADDRESSED COMPILED-PROGRAM CACHE of the Conformance runner (kb/Work PB985;
-/// <c>docs/rearchitecture/DESIGN-test-build-ci.md</c> §3.12). EVERY compilation this assembly performs goes through
+/// ⛔ THE CONTENT-ADDRESSED COMPILED-PROGRAM CACHE of the Conformance runner
+/// (<c>docs/rearchitecture/DESIGN-test-build-ci.md</c> §3.12). EVERY compilation this assembly performs goes through
 /// <see cref="Compile"/> (<c>CompiledProgramCacheDriftTests</c> forbids a direct <c>CompilerDriver.Compile</c>
 /// anywhere else in it), so a re-gate after a TEST-ONLY fix — a probe template, a stale test-ref, a pinned
 /// expectation — reuses every compiled program instead of recompiling ~7,900 of them. A hit still RUNS the program:
@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// backend failure. Any compiler or runtime change therefore misses everywhere.</para>
 /// <para><b>Switch.</b> <c>WISEOWL_COBOL_COMPILE_CACHE=off</c> disables it; <c>=on</c> forces it on. Unset, it is ON —
 /// except under CI (<c>CI</c> set), which runs COLD; <c>scripts/battery.sh</c> exports <c>off</c>, so the battery
-/// is cold too (owner decision pending — PB985 obligation 4). <c>WISEOWL_COBOL_COMPILE_CACHE_DIR</c> relocates the
+/// is cold too (an owner decision is pending). <c>WISEOWL_COBOL_COMPILE_CACHE_DIR</c> relocates the
 /// store (default: <c>.cache/compiled-programs</c> under THIS worktree's root, git-ignored, so parallel worktrees
 /// never share a store and a removed worktree takes its store with it); <c>WISEOWL_COBOL_COMPILE_CACHE_MAX_MB</c> caps it
 /// (default 4096; least-recently-used entries are evicted once per test process).</para>
@@ -56,7 +56,7 @@ internal static class CompiledProgramCache
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 8;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
+    private const int FormatVersion = 8;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -88,7 +88,7 @@ internal static class CompiledProgramCache
 
     /// <summary>Where <see cref="StageSource"/> stages a source and its companions when the store is on: each in a directory
     /// named by the hash of exactly that content (the source text, its name and every companion's bytes), so a file read
-    /// there is the compile's own staged input and never an ambient one (kb/Work PB5862; <c>ArchOracle.Ambient</c>).</summary>
+    /// there is the compile's own staged input and never an ambient one (<c>ArchOracle.Ambient</c>).</summary>
     internal static string StagedRoot => Path.Combine(Root, "src");
 
     /// <summary>The store's root directory.</summary>
@@ -178,8 +178,8 @@ internal static class CompiledProgramCache
 
     /// <summary>The assemblies <see cref="CompilerClosure"/> walks from: the compiler (the front end, the binder, the driver) and
     /// the back end <see cref="CompileCold"/> hands it for <paramref name="backend"/>. The compiler references no back end
-    /// (kb/Work PB6832, PB6834: each back end, with its toolchain, is an assembly of its own), so a walk from the compiler alone
-    /// would leave the back end unkeyed, and a back-end change would replay programs it no longer emits. Only the SELECTED back
+    /// (each back end, with its toolchain, is an assembly of its own), so a walk from the compiler alone
+    /// would leave the back end unkeyed, and a back-end change would replay programs it does not emit. Only the SELECTED back
     /// end is walked: a change to another back end does not reach this one's output, so it does not miss here.</summary>
     private static Assembly[] ClosureRoots(BackendId backend) =>
         [typeof(CompilerDriver).Assembly, .. Backends.Create(backend).ClosureAssemblies];
@@ -417,9 +417,9 @@ internal static class CompiledProgramCache
     /// (<see cref="Frontend.Common.SourceLocation.Frame"/>) are not: a frame names a line map of the process that compiled, and only a
     /// listing reads them, whose compilation reads the clock and is never stored (<see cref="Cacheability"/>). Its edition flag
     /// (<see cref="Frontend.Diagnostics.Diagnostic.Flag"/>) is, and so is its descriptor
-    /// (<see cref="Frontend.Diagnostics.Diagnostic.Descriptor"/>), by its id: a cache hit that dropped it handed a test a record with
-    /// no descriptor, so <c>WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption</c> passed on a fresh compile and
-    /// failed on every later one (kb/Work PB2652's record identity; found by wave 20262150 group B's re-gate).</summary>
+    /// (<see cref="Frontend.Diagnostics.Diagnostic.Descriptor"/>), by its id: a cache hit that dropped it would hand a test a record with
+    /// no descriptor, so <c>WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption</c> would pass on a fresh compile and
+    /// fail on every later one.</summary>
     private sealed record StoredDiagnostic(string Code, Editions.Diagnostics.DiagnosticSeverity Severity, string Message,
         string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId)
     {
@@ -492,7 +492,7 @@ internal static class CompiledProgramCache
                 // The runtime beside the program (stored with no blob) is deployed by the compiler's own rule (left alone when
                 // it already is this runtime, else a copy renamed over it), never written in place: the key holds the
                 // runtime's bytes (CompilerClosure + RuntimePath), so the deployed image IS the one the compile deployed, and
-                // writing a deployed file in place is what review pb6823-perf R1-2 found rewriting the compiler's own image
+                // writing a deployed file in place could rewrite the compiler's own image
                 // through a shared link.
                 if (file.Blob is null)
                 {
@@ -504,7 +504,7 @@ internal static class CompiledProgramCache
                 using (var output = File.Create(dest))
                 {
                     // BrotliStream reports a blob it cannot decode (torn, or a decoder that could not allocate on a host
-                    // out of commit: kb/Work PB5697) as InvalidOperationException, never InvalidDataException; either is
+                    // out of commit) as InvalidOperationException, never InvalidDataException; either is
                     // a miss, never a crash of the case that asked. A blob that does not decode is removed, so the real
                     // compile's store (write-if-absent) writes it again instead of every later hit missing on it.
                     try { inflate.CopyTo(output); }
@@ -633,7 +633,7 @@ internal static class CompiledProgramCache
         return true;
     }
 
-    /// <summary>Append this process's tally to <c>stats.log</c> — the measurement PB985 obligation 5 reads.</summary>
+    /// <summary>Append this process's tally to <c>stats.log</c> — the measurement the cache's stats obligation reads.</summary>
     private static void WriteStats()
     {
         try

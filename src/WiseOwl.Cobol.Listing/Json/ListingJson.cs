@@ -105,8 +105,9 @@ public static class ListingJson
 
         /// <summary>The converter of <paramref name="typeToConvert"/>, made by <see cref="ConverterOf{T}"/>: the one site that
         /// constructs an <see cref="EnumNameConverter{T}"/>, written in source so the compiler, the analyzers and the reachability
-        /// census see the constructor called (kb/Work PB6326: an <c>Activator.CreateInstance</c> hid the call, so CA1812 and
-        /// census row R0-0188 called the class unreachable, and deleting its constructor still compiled).</summary>
+        /// census see the constructor called (an <c>Activator.CreateInstance</c> would hide the call, so CA1812 and
+        /// the reachability census would call the class unreachable, and deleting its constructor would still
+        /// compile).</summary>
         public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
             (JsonConverter)ConverterOfDefinition.MakeGenericMethod(typeToConvert).Invoke(this, null)!;
 

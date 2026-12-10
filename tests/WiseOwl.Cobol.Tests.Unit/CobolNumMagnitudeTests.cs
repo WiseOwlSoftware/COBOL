@@ -46,7 +46,7 @@ public sealed class CobolNumMagnitudeTests
 
     /// <summary>A narrower unsigned container does not: 2^127 is past it, which is the size error the throw
     /// produced by accident — now by the comparison — and the no-phrase store keeps the container's low-order
-    /// residue (2^127 mod 2^64 = 0), where it used to throw.</summary>
+    /// residue (2^127 mod 2^64 = 0), rather than throwing.</summary>
     [Fact]
     public void Unsigned8Byte_RejectsMinValueByRangeAndWrapsItToZero()
     {

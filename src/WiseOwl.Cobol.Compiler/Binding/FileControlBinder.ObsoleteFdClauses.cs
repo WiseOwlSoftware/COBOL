@@ -41,7 +41,7 @@ public sealed partial class FileControlBinder
 
     /// <summary>Capture the VALUE OF clause: its entries, each literal-1 by its VALUE, for the external file connector's consistency
     /// rule (<see cref="FileDescriptionIdentity.ValueOfValue"/>), and its data-name-1 operands for <see cref="ResolveValueOfDataNames"/>.
-    /// A literal-1's own rules are its token's (LiteralScreen, the format's edition gates included, kb/Work PB5416).</summary>
+    /// A literal-1's own rules are its token's (LiteralScreen, the format's edition gates included).</summary>
     private void CaptureValueOf(Core.ValueOfClauseContext clause, FileModel file)
     {
         using (Edition.At(clause))
@@ -65,7 +65,7 @@ public sealed partial class FileControlBinder
     /// the entries with. A figurative constant is its kind (<c>SPACE</c> and <c>SPACES</c> are one: "The singular and plural forms of figurative constants are equivalent", §1985:IV.4.2.2.2.3); its
     /// length comes from context, so it is not equated with any written literal. In COBOL-85, the only edition with VALUE OF, an
     /// alphanumeric literal is delimited by quotation marks: <c>'A'</c> and <c>X"41"</c> are COBOL-2002 formats the literal's own
-    /// edition gate refuses (LiteralScreen.GateFormat; kb/Work PB5160, PB1545), so the delimiter-blind key states the rule for the
+    /// edition gate refuses (LiteralScreen.GateFormat), so the delimiter-blind key states the rule for the
     /// value, and the numeric and figurative arms are where two COBOL-85 spellings agree.</summary>
     private string ValueOfLiteralValue(Core.LiteralContext lit)
     {
@@ -105,7 +105,7 @@ public sealed partial class FileControlBinder
     }
 
     /// <summary>The LABEL RECORDS clause's specification, STANDARD or OMITTED, which an external file connector's entries agree in (§1985:VII.3.6.3 GR4,
-    /// imported by the relative file description, §1985:VIII.3.2.4; kb/Work PB5300). Labels are not processed, so it changes no I-O.</summary>
+    /// imported by the relative file description, §1985:VIII.3.2.4). Labels are not processed, so it changes no I-O.</summary>
     private void CaptureLabelRecords(Core.LabelRecordsClauseContext clause, FileModel file)
     {
         using (Edition.At(clause))
@@ -119,8 +119,7 @@ public sealed partial class FileControlBinder
     /// data-name-1 be an item described with the USAGE IS INDEX clause." SR2: "Data-name-1 must be in the Working-Storage
     /// Section." The subscript half is the clause-operand capture's refusal; an undefined or ambiguous name is the
     /// resolver's. A table element is the one data-name-1 that can never be written without a subscript (§1985:IV.4.3.8.2.3 SR4),
-    /// so the name of one is refused here, by the predicate every reference's SR5 screen asks (<see cref="DataItem.IsTableElement"/>;
-    /// kb/Work PB5299). SR1 bars "an item described with the USAGE IS INDEX clause", not an index data item: a group whose OWN
+    /// so the name of one is refused here, by the predicate every reference's SR5 screen asks (<see cref="DataItem.IsTableElement"/>). SR1 bars "an item described with the USAGE IS INDEX clause", not an index data item: a group whose OWN
     /// entry writes USAGE IS INDEX is described with it too (the clause may be written at a group level and then "applies to
     /// each elementary item in the group", §1985:VI.5.14.4 GR1), so the group's own usage is asked beside an elementary item's
     /// resolved one, which a subordinate inherits. A group that merely CONTAINS an index item is not described

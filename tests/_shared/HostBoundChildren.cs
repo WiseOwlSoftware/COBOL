@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// ⛔ THE ONE PLACE A TEST HOST TIES THE CHILDREN IT STARTS TO ITS OWN LIFETIME. The two
 /// child-process instruments, <see cref="ProcessObserver"/> and <see cref="LiveProcess"/>, call <see cref="BindHost"/>
 /// BEFORE they start a process, so the process is born bound.
-/// <para>WHY. The only kill of a program child used to be the budget kill inside <see cref="ProcessObserver.Observe"/>
+/// <para>WHY. Without the job, the only kill of a program child is the budget kill inside <see cref="ProcessObserver.Observe"/>
 /// and <see cref="LiveProcess.Dispose"/>, and both run in the test host: a host that died first (a gate stopped, a
-/// worktree's run torn down, a crashed testhost) left its child running with nothing to stop it. NIST DB205A, run without
+/// worktree's run torn down, a crashed testhost) leaves its child running with nothing to stop it. NIST DB205A, run without
 /// its MCS definitions, drains an unknown queue for ever (§1985:XIV.3.5.4 GR5c sends control past NO DATA on every
 /// RECEIVE), and one such orphan busy-looped a core for over five hours after its worktree was deleted.</para>
 /// <para>HOW, on Windows: one job object per host, created with <c>JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE</c>, which the HOST
@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// in the job. A host already in a job (the gate's slot holder puts its whole tree in one, <c>scripts/process_job.py</c>;
 /// a terminal or the test runner may too) nests this job inside it, which Windows 8 and later allow; a host whose outer
 /// job refuses fails loudly, naming the error.</para>
-/// <para>⛔ NOT AFTER THE START. The binding used to assign each child to the job after
-/// <c>Process.Start</c> returned, on the belief that no child could act before it. A child can: once a node process has
+/// <para>⛔ NOT AFTER THE START. The binding does not assign a child to the job after
+/// <c>Process.Start</c> returns, on the belief that no child can act before it. A child can: once a node process has
 /// spawned its first child (libuv puts that child in a kill-on-close job of its own), Windows refuses to assign the node
 /// process to another job with <c>ERROR_ACCESS_DENIED</c>, the error of a job that is neither empty nor in the hierarchy
 /// of jobs the process is already in. On a loaded host the starting thread lost that race to
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>, and 25 refusals in 40 starts when a probe held the
 /// assignment back up to 100 ms. A child that started a descendant before the assignment also left that descendant
 /// unbound.</para>
-/// <para>NOT on Linux, by decision (kb/Work PB5057's addendum of 2026-11-21): the equivalent, <c>PR_SET_PDEATHSIG</c>, must
+/// <para>NOT on Linux, by decision: the equivalent, <c>PR_SET_PDEATHSIG</c>, must
 /// be set between <c>fork</c> and <c>exec</c>, which <c>Process.Start</c> does not expose, and it fires when the forking
 /// THREAD ends, not the process: a test's thread-pool thread retires while its child still runs, which would kill a
 /// healthy child mid-test. The Linux runs are CI's merge group and the WSL legs of <c>linux-gate.sh</c>, whose runner or
@@ -132,7 +132,7 @@ internal sealed class KillOnCloseJob : IDisposable
     }
 
     /// <summary>The failure of a job call, carrying the Win32 error's number AND its system text. The message given to
-    /// <c>Win32Exception(int, string)</c> replaces both, which left five reds of kb/Work PB6117 unclassifiable.</summary>
+    /// <c>Win32Exception(int, string)</c> replaces both, which would leave a failed job call unclassifiable.</summary>
     private static Win32Exception Failure(string call, int error) =>
         new(error, $"{call} failed: Win32 error {error} ({new Win32Exception(error).Message})");
 

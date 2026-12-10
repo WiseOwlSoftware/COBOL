@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// <summary>The one resolver of the exception-selection operand <c>exception-name-1 | exception-name-2 { FILE file-name-2 }…</c>,
 /// the grammar rule <c>exceptionSelectionOperand</c> that a Format-3 USE statement (§2023:14.9.49.2) and a Format-3 PERFORM's
 /// WHEN phrase (§2023:14.9.28.2) both reference. The two are one rule because §2023:14.9.28.4 GR17 makes a WHEN match the USE
-/// statement's: "The rules for determining a match are specified in General rules 3a to 3g of the USE statement" (kb/Work
-/// PB6139; PB2723 unified the bound operand, <see cref="BoundExceptionSelector"/>, and its rendering).
+/// statement's: "The rules for determining a match are specified in General rules 3a to 3g of the USE statement" (the bound operand,
+/// <see cref="BoundExceptionSelector"/>, and its rendering are one).
 /// <para>What differs between the two statements is passed in, never decided here: the context the name funnel's diagnostics
 /// name, the refusal of a FILE paired with a name that does not begin EC-I-O (the USE statement's §2023:14.9.49.3 SR13 and the
 /// PERFORM statement's §2023:14.9.28.3 SR16, the same sentence under two numbers and two diagnostic codes), and how a written

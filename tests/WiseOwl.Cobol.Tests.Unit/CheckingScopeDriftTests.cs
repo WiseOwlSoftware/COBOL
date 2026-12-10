@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB891 + PB841 — <b>the run-time checking flags are a SCOPE, never a set/reset pair.</b> Enablement is a
+/// <b>the run-time checking flags are a SCOPE, never a set/reset pair.</b> Enablement is a
 /// property of the SOURCE TEXT of the executing statement (ISO §2023:7.3.25.4 GR6: checking "is enabled for the
 /// procedure division statements and procedure division headers that follow in the compilation group"; GR5: a
 /// TURN inside a statement "applies to any succeeding statement … whether or not that succeeding statement is
@@ -33,15 +33,15 @@ public sealed class CheckingScopeDriftTests
     private static string CodeGenFile(params string[] parts) =>
         File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Lowering", .. parts]));
 
-    /// <summary>No emitter anywhere writes a flag back to <c>false</c>: "assume it was off" is the PB891 shape.
+    /// <summary>No emitter anywhere writes a flag back to <c>false</c>: "assume it was off" is the forbidden shape.
     /// The only way a guard's flags end is the scope's <c>RestoreChecking</c>.</summary>
     [Fact]
     public void NoEmitter_ResetsACheckingFlagToFalse()
     {
         string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"))!;
         var offenders = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
-            // Matches both the literal form and the interpolated one the PB891 code used
-            // (`$"ExceptionState.{g.Flag} = false;"` — two hits at the pre-fix tree, measured).
+            // Matches both the literal form and the interpolated one
+            // (`$"ExceptionState.{g.Flag} = false;"`).
             .Where(f => Regex.IsMatch(File.ReadAllText(f), @"ExceptionState\.[^"";]*=\s*false;"))
             .Select(Path.GetFileName)
             .ToList();

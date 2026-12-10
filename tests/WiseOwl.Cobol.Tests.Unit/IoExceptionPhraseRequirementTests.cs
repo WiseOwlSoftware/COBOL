@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// COBOL-85's mandatory exception phrase and its record-area operand rule (kb/Work PB5076, PB5077;
+/// COBOL-85's mandatory exception phrase and its record-area operand rule (
 /// <c>ExceptionPhraseRequirement</c>, <c>StatementValidation.CheckPhraseOperandIsNotRecordArea</c>). Every case compiles
 /// at --std 85, where X3.23-1985 prints both rules in each I-O module, and where the sibling edition says so, at 2002
 /// (the operand rule stays, §2002:14.8.29.2 SR2; the phrase rule goes) and 2023 (neither).
@@ -45,7 +45,7 @@ public sealed class IoExceptionPhraseRequirementTests
 
     private static void AssertAccepted(CompilerDriver.Result r) => Assert.True(r.Success, string.Join("\n", r.Errors));
 
-    // ── PB5076: an indexed file in DYNAMIC access, one statement, an optional USE declarative ──────────────────────
+    // ── An indexed file in DYNAMIC access, one statement, an optional USE declarative ──────────────────────
 
     private static string[] Indexed(string? use, string statement)
     {
@@ -265,7 +265,7 @@ public sealed class IoExceptionPhraseRequirementTests
         AssertRefused(Check(85, source), "COBOL6826");
     }
 
-    // ── PB5077: which operands are "the same storage area" as the file's record area ───────────────────────────────
+    // ── Which operands are "the same storage area" as the file's record area ───────────────────────────────
 
     private static string[] Records(string statement, string recordLines, string extraFile = "", string extraSelect = "") =>
     [

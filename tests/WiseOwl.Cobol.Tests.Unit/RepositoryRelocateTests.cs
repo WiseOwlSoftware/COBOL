@@ -9,11 +9,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6618 — the provider's re-locate: a located repository file replaced before the provider reads it a
-/// second time is located again, and a replacement that no longer carries the unit is reported as the REPLACED file it is
+/// The provider's re-locate: a located repository file replaced before the provider reads it a
+/// second time is located again, and a replacement that does not carry the unit is reported as the REPLACED file it is
 /// (REPO-3, COBOL5964), never as a malformed record (REPO-4, COBOL5965). Each test replaces the file between the locator's
 /// read and the provider's <c>Load</c>, as a concurrent build would (DESIGN-external-repository §7.4, §7.5).
-/// <para>kb/Work PB6652: every replacement keeps the file's length (unit names of one length) and its last write time (set
+/// <para>Every replacement keeps the file's length (unit names of one length) and its last write time (set
 /// back to the first build's), the case of a build written inside one tick of the file system's clock. The locator's facts
 /// are keyed on those two, so the re-locate must read the file, not its cache; before the fix this held only when the host
 /// happened to put the two writes in different ticks.</para>

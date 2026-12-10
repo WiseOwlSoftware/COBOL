@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>A method's EXTERNALIZED name (ISO §2023:11.7.4 GR1b): "the name is method-name-1. However, literal-1, if specified,
 /// is the name of method that is externalized to the operating environment"): the ROSTER KEY of a class's instance and factory
-/// interfaces and of an interface's prototypes (<see cref="OoMethodSymbol.RosterKey"/>, kb/Work PB303). An INVOKE names its method
+/// interfaces and of an interface's prototypes (<see cref="OoMethodSymbol.RosterKey"/>). An INVOKE names its method
 /// only by literal-1 or identifier-2 (§2023:14.9.23.2 gives it no word form), resolved "as described in 8.3.2.2, User-defined
 /// words" against this name (§2023:14.9.23.4 GR2a), so a roster is keyed by no COBOL word the program declares but by the
 /// operating environment's name, and it is keyed by a type of its own, never a string (docs/rearchitecture/DESIGN-listing.md

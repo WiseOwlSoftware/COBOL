@@ -11,12 +11,12 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE HAND-WRITTEN USER MANUAL STAYS TRUE (kb/Work PB1610, PB4453; DESIGN-USER-DOCUMENTATION §4, §5). ISO/IEC 1989:2023
+/// ⛔ THE HAND-WRITTEN USER MANUAL STAYS TRUE (DESIGN-USER-DOCUMENTATION §4, §5). ISO/IEC 1989:2023
 /// §2023:4.2.16 makes <c>docs/manual/</c> the implementation's user documentation, and a manual that names an option the
 /// command line lacks, a diagnostic code the catalogue never allocated, a page that does not exist, or a program that no
 /// longer compiles is documentation that misleads.
 /// <para>
-/// NO COMPILER TEST OPENS A MARKDOWN FILE (owner 2026-11-02). The pages are checked by <c>scripts/docchecks/manual.py</c>
+/// NO COMPILER TEST OPENS A MARKDOWN FILE. The pages are checked by <c>scripts/docchecks/manual.py</c>
 /// in the DOC AUDITS gate audit: their frontmatter, their links and headings, every diagnostic code they name against the
 /// codes the compiler allocates, and the command-line page against the command line's options and exit statuses (the
 /// compiler's side of those two is <c>tests/doc-facts/compiler-facts.json</c>, held equal to <c>Program.BuildParser</c>,
@@ -24,8 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// part only the compiler can: every complete COBOL program the pages print compiles, check-only, at the default edition.
 /// The programs are the files of <c>tests/doc-facts/manual-programs/</c>, extracted from the pages by
 /// <c>python scripts/doc_audits.py --write-manual</c> and held identical to them by the audit, so a program a page changes
-/// reaches this test and a word around it does not. The generated chapters of <c>docs/manual/reference/</c> (kb/Work
-/// PB1611, PB1612) have drift tests of their own and are not scanned.
+/// reaches this test and a word around it does not. The generated chapters of <c>docs/manual/reference/</c> have drift tests of their own and are not scanned.
 /// </para>
 /// </summary>
 public sealed class UserManualDriftTests

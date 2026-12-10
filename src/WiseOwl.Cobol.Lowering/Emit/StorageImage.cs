@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-/// <summary>⛔ THE STORAGE-REPRESENTATION CODEC of an operand (kb/Work PB6285; docs/rearchitecture/DESIGN-architecture-review.md §8.3, census
-/// R0-0065): the bytes an item occupies (<see cref="Of"/>, CONVERT's ANY source and every record-area image), the sending operand of a
+/// <summary>⛔ THE STORAGE-REPRESENTATION CODEC of an operand (docs/rearchitecture/DESIGN-architecture-review.md §8.3):
+/// the bytes an item occupies (<see cref="Of"/>, CONVERT's ANY source and every record-area image), the sending operand of a
 /// non-elementary MOVE asked in both directions (§2023:14.9.25.4 GR4, <see cref="GroupMoveSender"/>), and the one test of whether a
 /// sender's operand text is its representation, which the CALL and INVOKE crossings ask. The operand's character TEXT is
 /// <see cref="OperandText"/>'s; this type holds the representation the text is not.</summary>
@@ -21,7 +21,7 @@ internal static class StorageImage
     /// LINE-/PAGE-COUNTER's is the 32-bit unsigned binary item <see cref="PicInfo.ReportCounterItem"/>, whose bytes are the ones the
     /// storage codec gives any declared item of that description, through the profile the report's counter item declares
     /// (<c>ReportModel.PageCounterRegister</c>, the one the receiving place reads). So CONVERT of PAGE-COUNTER and CONVERT of a
-    /// declared BINARY-LONG UNSIGNED item agree, and FUNCTION BYTE-LENGTH's 4 matches (kb/Work PB4766 review R1-2).</summary>
+    /// declared BINARY-LONG UNSIGNED item agree, and FUNCTION BYTE-LENGTH's 4 matches.</summary>
     public static string OfCounterRegister(BoundComputedOperand op, NumericRenderer num) => op.Expr is BoundReportCounterRef report
         ? num.CounterStorageImage(report)
         : OperandText.AsString(op, num);
@@ -41,19 +41,19 @@ internal static class StorageImage
     /// figurative sender keep the operand text: the text IS their representation - GR4's own first sentence names "a literal
     /// OR an elementary item" as the sending side, and §2023:8.3.3.6.4 GR2 sizes a figurative from the receiver. A NUMERIC literal
     /// or function value has no representation to preserve and sends its DIGITS only, through <see cref="CobolNum.GroupDigits"/>
-    /// (kb/Work PB3570, PB3613; docs/CONFORMANCE.md D-B4). A value of usage NATIONAL (a national
+    /// (docs/CONFORMANCE.md D-B4). A value of usage NATIONAL (a national
     /// literal or function) or usage BIT (a boolean function) has a representation of its own, UTF-16BE pairs or packed
     /// bits, that the text is not: see the last arm.</para>
     /// <para>A <c>BoundCurrentRecord</c> also keeps <see cref="OperandText.AsString"/>, which routes it to
     /// <see cref="RecordAreaImage.CurrentRecord"/> — the record-area STORAGE image sliced to §2023:13.18.43.4 GR16's byte count,
-    /// i.e. this same channel plus the rule only that operand has (kb/Work PB327/PB339).</para></summary>
+    /// i.e. this same channel plus the rule only that operand has.</para></summary>
     public static string GroupMoveSender(BoundOperand op, NumericRenderer num, string context) => op switch
     {
         // A MOVE's sending group is a ONE-WAY transfer: its characters go to the receiver and are
         // never read back into it, so a strongly-typed group with a class pointer/object leaf sends its storage
-        // image - the leaf's 8 positions (a pointer's storage image, kb/Work PB1071) - under §2023:14.9.25.4 GR4.
+        // image - the leaf's 8 positions (a pointer's storage image) - under §2023:14.9.25.4 GR4.
         BoundFieldOperand f => Of(f.Place, context, transfer: true),
-        // ⛔ A NUMERIC LITERAL SENDS ITS DIGITS ONLY (kb/Work PB3570, owner decision 2026-10-23; docs/CONFORMANCE.md D-B4).
+        // ⛔ A NUMERIC LITERAL SENDS ITS DIGITS ONLY (docs/CONFORMANCE.md D-B4).
         // §2023:14.9.25.4 GR4 preserves a sender's internal representation, and a numeric literal has none: the standard does not
         // say what a literal sent to a group stores. Rule 1's precedence for implementor latitude (ISO, then GnuCOBOL) picks
         // GnuCOBOL's, whose literal data is the digits without the sign or the decimal point - the same characters an
@@ -67,10 +67,10 @@ internal static class StorageImage
         BoundNumericLiteral lit => EmitText.CsLiteral(RuntimeApi.NumGroupDigitsOf(lit.Text)),
         BoundComputedOperand { IsNumericFunctionValue: true }
             => RuntimeApi.NumGroupDigits(OperandText.AsString(op, num, deSign: false)),
-        // ⛔ A LITERAL OR FUNCTION VALUE OF USAGE NATIONAL OR BIT IS THE OTHER SENDER WITH A REPRESENTATION OF ITS OWN (kb/Work
-        // PB3562): a national item sends its UTF-16BE pairs and a usage-bit item its packed bits (the field arm above), so
-        // a value of the same usage sends the same bytes. `MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` deposited the
-        // '0'/'1' TEXT (00110001) where a usage-bit sender deposits 11111111, and `MOVE N"EF" TO G` the two ALPHANUMERIC
+        // ⛔ A LITERAL OR FUNCTION VALUE OF USAGE NATIONAL OR BIT IS THE OTHER SENDER WITH A REPRESENTATION OF ITS OWN: a
+        // national item sends its UTF-16BE pairs and a usage-bit item its packed bits (the field arm above), so
+        // a value of the same usage sends the same bytes. `MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` must not deposit the
+        // '0'/'1' TEXT (00110001) where a usage-bit sender deposits 11111111, nor `MOVE N"EF" TO G` the two ALPHANUMERIC
         // bytes 'E' 'F' where `MOVE NI TO G` deposits 00 45 00 46. The usage is the ONE reader of an operand's static usage,
         // IntrinsicArgumentRules.StaticUsageOf (§2023:15.2 GR2 "Boolean functions have an implicit usage bit", §2023:15.2 GR3 national
         // functions usage national, §2023:8.3.3.5.4 GR3a a national literal "usage NATIONAL"); a boolean LITERAL is DISPLAY
@@ -123,7 +123,7 @@ internal static class StorageImage
 
     /// <summary>The RAW-STORAGE byte image of a field — CONVERT's ANY source channel (§2023:15.19.3 AR7: "argument-1
     /// shall be of any usage … It is not necessary for the contents to be valid according to the usage" — the
-    /// item's STORAGE BITS, never its display image; fix-queue PB59 family 5b / AR-15.19.3-7 leg b). The
+    /// item's STORAGE BITS, never its display image). The
     /// convention is char==byte (the <c>CobolBits.Pack</c> image convention), one representation per leaf shape,
     /// each THE mechanism that already defines that shape's storage (<c>GroupImageCodec.AsImageOf</c>'s recipes —
     /// never a second codec): a group is its generated <c>AsImage()</c>; a national leaf its UTF-16BE bytes
@@ -131,12 +131,12 @@ internal static class StorageImage
     /// materializes §2023:15.19.4 RV2's trailing zero-bit pad); a zoned/character leaf its carrier (the sign-AWARE
     /// image — storage, so no GR6a de-sign); a BINARY/PACKED/COMP-5 leaf its radix-2/BCD bytes
     /// (<c>CobolNum.FormatImage</c>, V59/§2023:14.4); a float leaf its IEEE interchange bytes
-    /// (<c>CobolNum.FormatImageFloat</c> — kb/Work PB164 wave 2); an INDEX leaf its 8-byte occurrence-number
+    /// (<c>CobolNum.FormatImageFloat</c>); an INDEX leaf its 8-byte occurrence-number
     /// bytes (R40). Only a VARIABLE-LENGTH group stages LOUD rather than returning a plausible wrong image;
     /// pointer/object shapes are unreachable — the §2023:15.19.3 AR7 bind screen rejected them.</summary>
     /// <param name="context">Names the operation in the Tier-C loud message — the same parameter
     /// <c>PlaceRenderer.GroupImage</c> carries, so a caller can route through THE ONE storage channel and keep
-    /// its own site-specific reason (kb/Work PB178's law, PB327's second caller).</param>
+    /// its own site-specific reason.</param>
     /// <param name="transfer">A ONE-WAY transfer consumer - see <c>PlaceRenderer.GroupImage</c>.</param>
     public static string Of(Place p, string context = "raw-storage image (CONVERT ANY) of", bool transfer = false)
     {
@@ -156,7 +156,7 @@ internal static class StorageImage
         // the test reads the USAGE and not the category (measured: `PIC 1(8)` without USAGE BIT correctly
         // returns 3131303031303130 sliced and unsliced alike, and must keep doing so).
         // ⛔ The national arm is keyed on the USAGE, through the ONE unit reader: a slice of a
-        // usage-national item of category BOOLEAN keeps category boolean (GR6, PB73) and is still two bytes a
+        // usage-national item of category BOOLEAN keeps category boolean (GR6) and is still two bytes a
         // position (§2023:8.4.3.3.4 GR3 "as if it were redefined as a data item of class and category national of the
         // same size"), so the category test serialized `BN(1:2)` one byte per position and BYTE-LENGTH said 2.
         if (p is RefModPlace rmp)
@@ -165,29 +165,29 @@ internal static class StorageImage
                     ? RuntimeApi.BitsPackAll(PlaceRenderer.Read(p))
                     : PlaceRenderer.Read(p);
         // A GROUP's raw storage IS its character image — through THE ONE SENDING READER, never a self-spelled
-        // `.AsImage()`. That routing is the fix for kb/Work PB178: a Tier-B REDEFINES group VIEW is fully
+        // `.AsImage()`. That routing is required because a Tier-B REDEFINES group VIEW is fully
         // image-CAPABLE and its Read() is ALREADY the (offset, width) window over the class backing
         // (§2023:13.18.44.4 GR1 — one storage area, so the view's raw storage IS that window, never a second
         // encoding), so the capability guard this arm already had was the WRONG AXIS and
         // `CobolStr.RefMod(...).AsImage()` was a backend CS1061. `SendingGroupImage` owns all four arms —
-        // the RedefViewPlace window, the OdoGroupPlace §2023:13.18.38.4 GR8 current-extent slice (the arm this site
-        // used to spell itself, one line above), the capability guard, and the plain struct image.
+        // the RedefViewPlace window, the OdoGroupPlace §2023:13.18.38.4 GR8 current-extent slice (the arm that would otherwise
+        // be spelled at this site), the capability guard, and the plain struct image.
         // ⛔ A VARIABLE-LENGTH group a ONE-WAY consumer reads is its CURRENT-extent image - the one DISPLAY shows (A.1 item
         // 57) - through the ONE reader PlaceRenderer.VarGroupOperandImage: CONVERT's ANY source
         // (IntrinsicRenderer.StorageArg) under --permissive, where §2023:15.3 AR14 bars the group argument and COBOL1627
         // warns. §2023:8.5.1.11.2 makes a variable-length item behave as though contiguous with its neighbours whenever a
         // procedural operation is applied to a group containing it, so the contiguous current-extent image is the
         // group's storage as an operation sees it: a dynamic-length NATIONAL member rides as the UTF-16BE bytes it
-        // occupies, exactly as a fixed one does (A.1 items 57 and 63; kb/Work PB3441), so the image IS the storage.
+        // occupies, exactly as a fixed one does (A.1 items 57 and 63), so the image IS the storage.
         if (p.Item.IsGroup)
             return (transfer ? PlaceRenderer.VarGroupOperandImage(p, context) : null)
                 ?? PlaceRenderer.SendingGroupImage(p, context, transfer);
         // ⛔ USAGE NATIONAL IS A SERIALIZATION OF THE CHARACTER IMAGE, NOT AN ALTERNATIVE TO IT (design D-N7 —
-        // the group codec's AsImageOf composes the same way, kb/Work PB646). The category decides what the
+        // the group codec's AsImageOf composes the same way). The category decides what the
         // item's CHARACTERS are — for category national its carrier, for the national-form NUMERIC of
         // §2023:13.18.60.3 SR12 the zoned digit run FormatImage writes — and the usage decides only that each
         // character occupies two bytes, UTF-16BE (D-N1). A national arm keyed on the CATEGORY alone sent a
-        // national-form numeric as one byte per digit (kb/Work PB1556: `01 R PIC 9(3) USAGE NATIONAL` wrote
+        // national-form numeric as one byte per digit (`01 R PIC 9(3) USAGE NATIONAL` would write
         // `37 38 39 20 20 20` into its 6-byte record).
         if (ElementaryCharacterImage(p) is not { } chars)
             return EmitText.LoudValue("string", TierCIsland.Reason(p.Item, context));
@@ -222,7 +222,7 @@ internal static class StorageImage
             // §2023:15.19.3 AR7's ANY source format can reach.
             { Category: PicCategory.Numeric } when p.Item.StoreAsImage => PlaceRenderer.Read(p),
             // A native numeric leaf: the bytes it occupies at a byte boundary (zoned digits, radix-2, BCD,
-            // or the wave-2 IEEE forms — PicInfo.HasImageByteForm, THE ONE image predicate; kb/Work PB164) —
+            // or the wave-2 IEEE forms — PicInfo.HasImageByteForm, THE ONE image predicate) —
             // the same recipes the group codec uses, the float family through its distinctly-named lane.
             { HasImageByteForm: true } => NumericRenderer.ImageOfCarrier(PlaceRenderer.Read(p), p.Item),
             _ => null,

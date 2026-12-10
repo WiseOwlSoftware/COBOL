@@ -14,7 +14,7 @@ using System.Collections.Immutable;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE .NET HOST ENTRY — A GENERATED CALLER (DESIGN-external-repository §4.3, §4.4; kb/Work PB2099). For every
+/// ⛔ THE .NET HOST ENTRY — A GENERATED CALLER (DESIGN-external-repository §4.3, §4.4). For every
 /// outermost program and every function unit — a definition, or a prototype the group does not also define — the module
 /// declares one <c>public static class</c> whose <c>Call</c> is the .NET counterpart of a CALL statement naming the unit,
 /// and whose <c>Cancel</c> (a program's only) is the counterpart of a CANCEL statement. ISO §2023:14.2.3 GR13: "When either the
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <c>finally</c> of <see cref="HostLanding"/> decodes; the RETURNING decode. No catch clause, no instance, no mapping of
 /// an EC condition: every activation step stays <c>ProgramTable.CallProgram</c>'s.</para>
 /// <para><b>The signature attributes are the unit's record, transcribed.</b> With <c>--repository-update on</c> the binder wrote
-/// each published unit's record (<see cref="BoundUnit.Record"/>; DESIGN-external-repository §6.2, §9.1; kb/Work PB4319), and
+/// each published unit's record (<see cref="BoundUnit.Record"/>; DESIGN-external-repository §6.2, §9.1), and
 /// <see cref="RepositoryAttributeRenderer"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
 /// without one carries its identity alone.</para>
 /// <para>⛔ <b>THE DETACHED STORAGE IS IMAGE-STORED FOR A FIXED-POINT FORMAL.</b> ISO §2023:14.2.3 GR9 allocates "a data item with
@@ -46,7 +46,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named (its numeric profiles are that class's), which states the DESCRIPTION'S fresh cell of a formal
 /// (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
 /// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
-/// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>; kb/Work PB6107).</param>
+/// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,
     Func<DataBindResult, string, DataEmitter> dataEmitterFor, int editionYear)
 {
@@ -54,7 +54,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
     /// namespace's type scope (<paramref name="moduleTypes"/> — the names the module already declares there). A group item
     /// <see cref="PublishedRecordEmitter.Renders"/> refuses is an internal compiler error in <c>EmitEntry</c>, never a missing
-    /// entry (the binder admits no such shape since kb/Work PB3273: COBOL0853, COBOL0854).</summary>
+    /// entry (the binder admits no such shape: COBOL0853, COBOL0854).</summary>
     internal void Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes, CodeWriter w)
     {
         var scope = CsNameScope.ModuleTypes(moduleTypes);
@@ -64,7 +64,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
     /// <summary>One formal (or the RETURNING item) as the entry handles it: <paramref name="Host"/> is its host type's tree type — for a group, its published record
     /// struct (<paramref name="Record"/>, named <paramref name="RecordName"/> in the class) — and <paramref name="Activation"/> the §2023:14.8.2 description the binder
-    /// built for it (<see cref="BoundUnit.FormalDescriptions"/>, <see cref="BoundUnit.ReturningDescription"/>; kb/Work PB2403), null for an item with no crossing form.
+    /// built for it (<see cref="BoundUnit.FormalDescriptions"/>, <see cref="BoundUnit.ReturningDescription"/>), null for an item with no crossing form.
     /// <paramref name="Position"/> is its <c>Call</c> parameter's index (the RETURNING item has none), <paramref name="Cell"/> the local of its detached storage.</summary>
     private sealed record Item(DataItem Description, ActivationDescription? Activation, HostType Type, EmitType Host, bool NullableReference,
         PublishedRecordEmitter.RecordMethods? Record, string? RecordName, string Name, int Position, Local Cell, string? Profile, bool ByValue, bool Optional,
@@ -84,7 +84,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     private void EmitEntry(BoundUnit unit, string className, CodeWriter w)
     {
         // ONE scope for the records and the Call parameters, claimed in source order: the Call body names each record
-        // type by its simple name, so a parameter spelled like one would shadow it (DESIGN-external-repository §4.3 "Names"; review w1093b R1-1).
+        // type by its simple name, so a parameter spelled like one would shadow it (DESIGN-external-repository §4.3 "Names").
         var members = CsNameScope.HostEntry(className);
         var classType = new ModuleType(className);
         int serial = 0;
@@ -404,8 +404,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
         /// <summary>A group's record image (<paramref name="image"/>, one character per byte) as the CALL lane's TEXT crossing
         /// of a group of <paramref name="group"/>'s description carries it (<c>CallEmitter.CallStringRead</c>): the image
-        /// itself, except that a bit or national group crosses as the elementary item it is treated as (ISO §2023:14.8.2.1's NOTE,
-        /// kb/Work PB1166) — its boolean or national character positions.</summary>
+        /// itself, except that a bit or national group crosses as the elementary item it is treated as (ISO §2023:14.8.2.1's NOTE) — its boolean or national character positions.</summary>
         private EmitExpr GroupCrossing(DataItem group, EmitExpr image) =>
             !group.IsAsIfElementary ? image
             : group.GroupUsage is GroupUsage.National ? b.Call(RuntimeRefs.NationalImage.ReadWindow, null, image, I(0), I(group.AsIfPic!.Length))
@@ -465,7 +464,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 b.Constant(NullableOf(RuntimeRefs.Types.MoveSending), null));
 
         /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH
-        /// states for storage of this description (<c>CallEmitter</c>'s carried description, kb/Work PB873/PB165): a numeric
+        /// states for storage of this description (<c>CallEmitter</c>'s carried description): a numeric
         /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 GRL2.1), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
         /// compares it with the activated program's formal when that program enables the check. The length and the description
         /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(EmitBuilder, EmitExpr, int, EmitExpr?)"/>
@@ -558,7 +557,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             null, number, profile);
 
     /// <summary>⛔ THE ONE NUMERIC DECODE of a fixed-point item's record image into its host type — an elementary formal's storage and a published record's member alike
-    /// (kb/Work PB6912): <see cref="HostLanding.TryDecode"/>'s validity rule (the first refusal kept in <paramref name="failure"/>, the target unchanged and
+    ///: <see cref="HostLanding.TryDecode"/>'s validity rule (the first refusal kept in <paramref name="failure"/>, the target unchanged and
     /// <paramref name="onFail"/> run), then the host type's exact conversion:
     /// <c>{ Int128 __hu; if (HostLanding.TryDecode(image, in profile, name, ref failure, out __hu)) assign(convert); else onFail }</c>.</summary>
     internal static EmitStmt NumericDecode(EmitBuilder b, HostType type, PicInfo pic, EmitExpr image, EmitExpr profile, Func<EmitExpr> name, Func<EmitExpr, EmitStmt> assign,

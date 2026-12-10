@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE LINAGE LOGICAL PAGE HAS ONE HOME, <c>LinageControl</c>, AND IT REACHES THE MEDIUM ONLY THROUGH THE CONNECTOR'S TRAVEL
-/// (kb/Work PB2306; docs/rearchitecture/DESIGN-architecture-review.md §8.3, the <c>SequentialConnector</c> row).
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3, the <c>SequentialConnector</c> row).
 /// <para>The extract split <see cref="SequentialConnector"/> along the seam that design section 8.3 names: <c>LinageControl</c> holds the page model
 /// of ISO §2023:13.18.34.4 (page body, footing start, margins), the LINAGE-COUNTER register (§2023:8.4.3.14), the end-of-page
 /// condition of the current WRITE (§2023:14.9.51.4 GR26/GR27) and the GR6b 2 latch, and decides how a WRITE moves the device on

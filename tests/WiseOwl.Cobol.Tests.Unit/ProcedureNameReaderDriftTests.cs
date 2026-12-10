@@ -15,10 +15,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A <c>procedureName</c> PARSE NODE IS READ BY <c>ProcedureNameShape</c> AND NOWHERE ELSE.
 /// The grammar's <c>procedureName</c> is <c>word ((OF | IN) word)?</c> (ISO §2023:8.4.2.2.2 format 4 qualification), so
-/// <c>GetText()</c> of the node glues the words — <c>P1 OF S1</c> reads <c>P1OFS1</c>. PB4238 gave the node one reader
-/// and said so in its doc; three consumers still called <c>GetText()</c> (the declaratives-boundary message, the
-/// RESUME AT message, and the header message), so the claim was false and two diagnostics quoted a name no source
-/// element wrote. This test makes the claim true: a syntax scan of every compiler source refuses
+/// <c>GetText()</c> of the node glues the words — <c>P1 OF S1</c> reads <c>P1OFS1</c>. The node has one reader,
+/// and a consumer that calls <c>GetText()</c> (the declaratives-boundary message, the RESUME AT message, or the
+/// header message) would quote a name no source element wrote. This test keeps that from happening: a syntax scan of every compiler source refuses
 /// <c>GetText()</c> on a value that is a <c>ProcedureNameContext</c> — a parameter, local, foreach variable or pattern
 /// variable typed so or bound from <c>.procedureName(...)</c>, an element of one, or the accessor call itself —
 /// anywhere but <c>ProcedureNameShape.cs</c>. The name in a message is <c>ProcedureNameShape.AsWritten</c>.

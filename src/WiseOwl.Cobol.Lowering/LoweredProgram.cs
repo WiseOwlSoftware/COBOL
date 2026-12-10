@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// WHAT A TREE-PRINTING BACK END TELLS AN OBSERVER ABOUT THE PROGRAM IT LOWERED (kb/Work PB6861; <see cref="TreePrinterBackend.Lowered"/>): the module that will be printed, and the
+/// WHAT A TREE-PRINTING BACK END TELLS AN OBSERVER ABOUT THE PROGRAM IT LOWERED (<see cref="TreePrinterBackend.Lowered"/>): the module that will be printed, and the
 /// facts of the bound program the architecture oracle's CIL census reads and no output file carries.
 /// </summary>
 /// <param name="Module">The lowered module, the tree <see cref="Tree.Admission"/> and <see cref="Tree.EmitTreeChecker"/> read.</param>
@@ -25,7 +25,7 @@ public sealed record LoweredProgram(EmitModule Module, ImmutableArray<MoveStoreS
 public readonly record struct MoveStoreSite(MoveStore Store, Place Target);
 
 /// <summary>
-/// EVERY MOVE STORE OF A BOUND PROGRAM (kb/Work PB6861; the plan's F5 and section 4.5 item 7): each <see cref="MoveStore"/> of every <see cref="BoundMove"/> the bound tree holds
+/// EVERY MOVE STORE OF A BOUND PROGRAM (the plan's F5 and section 4.5 item 7): each <see cref="MoveStore"/> of every <see cref="BoundMove"/> the bound tree holds
 /// (the explicit MOVE and every implicit phrase move alike: they are one node), in statement order.
 /// </summary>
 internal static class MoveStores
@@ -52,9 +52,9 @@ internal static class MoveStores
 }
 
 /// <summary>
-/// ⛔ WHICH STATEMENTS NO CONTROL FLOW REACHES BY FALLING THROUGH: those that follow an unconditional STOP RUN or GOBACK in their paragraph (kb/Work PB6834 decision 11, PB6861).
+/// ⛔ WHICH STATEMENTS NO CONTROL FLOW REACHES BY FALLING THROUGH: those that follow an unconditional STOP RUN or GOBACK in their paragraph (kb/Work PB6834 decision 11).
 /// The one reading of it: the CIL family tests (<c>CilPdbTests</c>) and the CIL census both excuse the sequence point such a statement has in a CIL image and lacks in the Roslyn
-/// image (Roslyn drops the code after the throw that ends the run unit; that the CIL lowering emits it at all is kb/Work PB6867).
+/// image (Roslyn drops the code after the throw that ends the run unit; the CIL lowering emits it).
 /// </summary>
 public static class StatementReachability
 {

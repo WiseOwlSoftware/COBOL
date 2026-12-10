@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>Which written shape a <c>negatedAbbreviatedRelation</c> (<c>NOT</c> before the relational operator of an
 /// abbreviated relation whose next word is not GREATER, &gt;, LESS, &lt;, EQUAL or =) has. The editions read the two
-/// shapes differently, so the edition gate and the binder both ask THIS classifier (kb/Work PB5123, review R1-1).</summary>
+/// shapes differently, so the edition gate and the binder both ask THIS classifier.</summary>
 public enum NegatedAbbreviationForm
 {
     /// <summary><c>NOT</c> before an IS-led simple relational operator with no NOT of its own (<c>NOT IS &gt; C</c>,
@@ -23,7 +23,7 @@ public enum NegatedAbbreviationForm
     LogicalNotOnly,
 }
 
-/// <summary>⛔ THE ONE READING OF A NEGATED ABBREVIATED RELATION'S SHAPE (kb/Work PB5123, review R1-1).</summary>
+/// <summary>⛔ THE ONE READING OF A NEGATED ABBREVIATED RELATION'S SHAPE.</summary>
 public static class NegatedAbbreviationForms
 {
     /// <summary>The shape of <paramref name="nar"/>. §2002:8.7.5.1 Format 1 prints the simple relational operators

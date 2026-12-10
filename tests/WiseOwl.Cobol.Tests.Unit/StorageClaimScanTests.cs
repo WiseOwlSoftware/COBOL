@@ -19,9 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE STORAGE-CLAIM OPERANDS OF A COMPILATION ARE FOUND BY ONE WALK OF ITS PARSE TREE AND SLICED PER SOURCE ELEMENT.
 /// A container asks which <c>ADDRESS OF</c> heads and which BY REFERENCE operands every program it
 /// contains takes (ISO §2023:13.18.27.4 GR2: a contained program references a GLOBAL name "without describing it again", so the
-/// storage it names is the container's), and the question used to be a fresh recursive walk of each contained subtree from
-/// every container above it — N(N+1)/2 program walks for a chain of N, each charging a node its depth in MoveNext calls
-/// (bind 558 ms at depth 100, 3,640 ms at 200). The answers below are the operands the standard's rules name, in document
+/// storage it names is the container's), and the question is not a fresh recursive walk of each contained subtree from
+/// every container above it, which costs N(N+1)/2 program walks for a chain of N, each charging a node its depth in MoveNext calls. The answers below are the operands the standard's rules name, in document
 /// order; the walk count is the structural guard — a count, never a clock.
 /// </summary>
 public sealed class StorageClaimScanTests

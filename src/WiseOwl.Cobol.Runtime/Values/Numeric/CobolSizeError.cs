@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime;
 ///         PERFORM's WHEN (§2023:14.6.13.1.3 #4/#5) else terminates the run unit (#7); with checking off it reaches
 ///         <c>ProgramTable.RunMain</c>'s boundary (#8 — this implementation terminates loudly, "abnormal run-unit
 ///         termination: EC-SIZE-… (fatal): …", exit 1 — never a raw CLR crash, which is what
-///         <c>IF 10 ** 100000 &gt; 5</c> under STANDARD-DECIMAL used to be).</item>
+///         <c>IF 10 ** 100000 &gt; 5</c> under STANDARD-DECIMAL would otherwise be).</item>
 /// </list>
 /// <para>⛔ COBOL-85 has no fatal size error: an arithmetic statement with no ON SIZE ERROR phrase leaves
 /// "the values of the affected resultant identifiers" undefined and transfers control "to the end of the arithmetic
@@ -39,7 +39,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// never saw it. Every raise site now says which Table 13 condition it is.</para>
 /// <para>⛔ THE NAME IS WRITTEN ONLY HERE: the constructor is private, and every raise is one of the named
 /// factories below, each of which carries its Table 13 name as an <see cref="ExceptionCatalog"/> constant. A raise site names
-/// the CONDITION (<see cref="Overflow"/>, <see cref="Truncation"/>, …), so a mistyped EC name no longer compiles; and a fact
+/// the CONDITION (<see cref="Overflow"/>, <see cref="Truncation"/>, …), so a mistyped EC name does not compile; and a fact
 /// several lanes raise has ONE wording here (<see cref="AlignmentTruncation"/>, <see cref="BeyondCarrier"/>,
 /// <see cref="IntermediateOverflow"/>, <see cref="QuotientOverflow"/>), so its diagnosis reads the same in every lane.</para>
 /// </summary>
@@ -57,7 +57,7 @@ public sealed class CobolSizeError : CobolFatalException
 
     /// <summary>EC-SIZE-TRUNCATION: a value the receiving item, or the rounding mode, cannot keep (§2023:14.7.5 case 3,
     /// §2023:11.9.11.2 GR3d). Generated code raises it too: an edited receiver's checked store that has no SIZE ERROR flag
-    /// to latch (<c>RuntimeApi.SizeRaisingImage</c>, kb/Work PB4031).</summary>
+    /// to latch (<c>RuntimeApi.SizeRaisingImage</c>).</summary>
     [GeneratedCodeCallable]
     public static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
 
@@ -143,7 +143,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// With checking off and no SIZE ERROR phrase §2023:14.6.13.1.3 GR8 leaves that disposition to the implementor,
     /// and WiseOwl COBOL's (CONFORMANCE.md DOC-A.1-70) is that a quotient which cannot be formed has no value to store,
     /// so the run unit terminates abnormally naming the condition — from 2002; at COBOL-85 the statement
-    /// ends and the program continues (§1985:VI.6.4.2 p3, kb/Work PB5484). Until then the scaled lane
+    /// ends and the program continues (§1985:VI.6.4.2 p3). Until then the scaled lane
     /// answered 0 and the binary64 lane ±Infinity (or NaN), and the run went on with that value.</summary>
     public static CobolSizeError ZeroDivide() =>
         new("a zero divisor in a divide operation (ISO §2023:14.7.5 case 2)", ExceptionCatalog.SizeZeroDivide);
@@ -151,7 +151,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>A value further from zero than a FLOATING-POINT receiving item's format permits, with no SIZE ERROR
     /// phrase to offer — §2023:14.7.5 case 3, EC-SIZE-TRUNCATION by no-phrase rule 4, the float twin of the fixed-point
     /// receiver's raise (<c>CobolNum.StoreOrRaise</c>). The raise of the activating element's §2023:14.2.3 GR9/GR10
-    /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>; kb/Work PB1114).</summary>
+    /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>).</summary>
     public static CobolSizeError FloatTruncation(bool single) =>
         new($"the value is further from zero than the {(single ? "binary32" : "binary64")} floating-point receiving item "
             + "permits (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", ExceptionCatalog.SizeTruncation);

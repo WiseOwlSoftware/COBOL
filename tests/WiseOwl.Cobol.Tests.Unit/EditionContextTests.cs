@@ -84,8 +84,7 @@ public sealed class EditionContextTests
     }
 
     /// <summary>The 31-digit refusal of an ITEM names the clause that limits an item, §2023:13.18.40.3 SR14 — not §2023:8.3.3.3.2,
-    /// which is the fixed-point LITERAL rule (the differential fuzz's review R1-3, kb/Work PB3463: the clause had been
-    /// inherited from the literal wording).</summary>
+    /// which is the fixed-point LITERAL rule (the item clause is not the literal wording).</summary>
     [Fact]
     public void CheckDigitCapacity_Over31NamesTheItemClause()
     {
@@ -118,8 +117,8 @@ public sealed class EditionContextTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>kb/Work PB4936: a cascade answers "reported earlier" only for a refusal the ledger holds, by kind and word, so a
-    /// caller that wrongly claims it leaves <see cref="EditionContext.ErrorsRecorded"/> at zero and the PB1029 backstop of
+    /// <summary>a cascade answers "reported earlier" only for a refusal the ledger holds, by kind and word, so a
+    /// caller that wrongly claims it leaves <see cref="EditionContext.ErrorsRecorded"/> at zero and the backstop of
     /// <see cref="EditionContext.NoteRefusal"/> still fires.</summary>
     [Fact]
     public void NoteCauseReportedEarlier_AnswersOnlyForARefusalTheLedgerHolds()

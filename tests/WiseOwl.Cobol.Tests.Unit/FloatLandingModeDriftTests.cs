@@ -95,10 +95,10 @@ public sealed class FloatLandingModeDriftTests
 
     /// <summary>
     /// INVARIANT 3b — AND SO DOES A FLOAT RECEIVER AND A RECEIVER-LESS RENDER, THROUGH THIS SAME DECISION.
-    /// Both consumers used to spell the receiver-shape test out for themselves —
+    /// A consumer that spells the receiver-shape test out for itself —
     /// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>IntrinsicRenderer.RenderFloatNative</c>,
-    /// <c>if (b.Real || e.Real || _rcv.Real || _rcv.Receiverless)</c> in <c>NumericRenderer.Power</c> — which is
-    /// precisely why neither of them learned about the nested case when PB647 added it (kb/Work PB653,
+    /// <c>if (b.Real || e.Real || _rcv.Real || _rcv.Receiverless)</c> in <c>NumericRenderer.Power</c> —
+    /// misses the nested case when the decision grows it (
     /// feedback_two_arm_dispatch). Folding the shape test INTO the decision is what makes the next consumer
     /// inherit the whole rule; this invariant is what keeps it folded in.
     /// </summary>
@@ -116,9 +116,9 @@ public sealed class FloatLandingModeDriftTests
     /// <summary>
     /// INVARIANT 4 — A FLOATING-POINT NUMERIC-EDITED RESULTANT KEEPS THE BINARY64. It has no fixed fraction scale to
     /// round at: the result normalizes into the mask and the store rounds the significand to the mask's digits by the
-    /// receiver's mode (data-model design D21 / kb/Work PB66, PB2638), so <c>ReceiverContext.Scale</c> carries the
+    /// receiver's mode (data-model design D21), so <c>ReceiverContext.Scale</c> carries the
     /// mask's significand scale as a hint only. Quantizing the value at ANY fixed scale first, the mask's or a ≥ 9
-    /// working scale, truncates the small magnitudes the mask exists to express (kb/Work PB3829's sweep: SQRT of
+    /// working scale, truncates the small magnitudes the mask exists to express (SQRT of
     /// 1.5241383936E-24 into <c>+9.999E+99</c> displayed +0.000E+00 at the working scale of 9).
     /// </summary>
     [Theory]
@@ -133,8 +133,8 @@ public sealed class FloatLandingModeDriftTests
     /// INVARIANT 5 — AND THE RUNTIME LANDING NAMES NO MODE OF ITS OWN. This is the drift that re-opens the
     /// defect: the mode became a parameter, but a body that still writes <c>CobolRounding.Something</c> into the
     /// quantization silently overrides it, and no golden would say so — the value would simply be wrong in one
-    /// channel again. The file names no mode constant at all: it used to name <see cref="CobolRounding.Prohibited"/>
-    /// to test for the §2023:14.7.4.3 GR7 raise, which the landing's own rounding decision now makes.
+    /// channel again. The file names no mode constant at all: not even <see cref="CobolRounding.Prohibited"/>
+    /// to test for the §2023:14.7.4.3 GR7 raise, which the landing's own rounding decision makes.
     /// </summary>
     [Fact]
     public void TheRuntimeQuantizer_HardCodesNoRoundingMode()
@@ -152,7 +152,7 @@ public sealed class FloatLandingModeDriftTests
     /// This is the drift that produced the defect in the first place: <c>FloatLanding</c> returned a bare
     /// <c>(scale, mode)</c> pair, so "do not quantize at all" had nowhere to live and each consumer tested
     /// <c>Receiver.Real</c> / <c>Receiver.Receiverless</c> for itself — two private copies of half a rule, and
-    /// when PB647 added the nested case to <c>FloatLanding</c>, neither copy inherited it. A consumer that names
+    /// when the nested case is added to <c>FloatLanding</c>, neither copy inherits it. A consumer that names
     /// those receiver flags again in its float-landing body has started a THIRD copy, and the next rule added to
     /// the decision will miss it exactly the same way. The flags are legitimate elsewhere in both files (argument
     /// intake, NUMVAL-F's own §2023:15.69.4 RV2 determination), so the scan is anchored to the landing bodies.

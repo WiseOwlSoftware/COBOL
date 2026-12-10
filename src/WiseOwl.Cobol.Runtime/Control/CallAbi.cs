@@ -61,12 +61,12 @@ public enum CobolPassMode
 /// item, <c>DataItem.ImageWidth</c>), so §2023:14.8.2.3.2 rule 1's "same length" is one comparison across every fixed-length
 /// item. A RETURNING item always states it; an ARGUMENT states it only at a CALL site that checks EC-PROGRAM-ARG-MISMATCH:
 /// that is the one place the activated unit's registered formal descriptions are compared with it.</param>
-/// <param name="Description">⛔ The item's §2023:14.8.2 / §2023:14.8.3 DESCRIPTION (<see cref="ActivationDescription"/>, kb/Work
-/// PB165) — the same description a universal INVOKE carries, built by the compiler's one builder — stated only at a CALL
+/// <param name="Description">⛔ The item's §2023:14.8.2 / §2023:14.8.3 DESCRIPTION (<see cref="ActivationDescription"/>)
+/// — the same description a universal INVOKE carries, built by the compiler's one builder — stated only at a CALL
 /// site that checks EC-PROGRAM-ARG-MISMATCH and whose activated program it cannot know at compile time, so that
 /// §2023:14.9.4.4 GR3d can compare it with the activated program's registered formal or RETURNING item
 /// (<see cref="BoundaryItem.ArgumentViolation"/>, <see cref="BoundaryItem.ReturningViolation"/>). Null otherwise.</param>
-/// <remarks>⛔ A RETURNING ITEM CROSSES AS A <see cref="CobolArg"/> TOO (kb/Work PB962 + PB965). Its storage is
+/// <remarks>⛔ A RETURNING ITEM CROSSES AS A <see cref="CobolArg"/> TOO. Its storage is
 /// the activating element's (§2023:14.2.3 GR6 NOTE 1), so the delivery performed at the activated element's return
 /// needs the RECEIVER's description as much as an argument's adapter needs the argument's — a group receiver's
 /// layout to meet a compatible group of a different shape (§2023:14.8.3.2), a numeric receiver's profile. A bare
@@ -74,7 +74,7 @@ public enum CobolPassMode
 /// <param name="Area">⛔ THE ARGUMENT'S STORAGE AREA, when the activating element's storage for it lives in a
 /// <see cref="StorageCell"/>: the cell and the character offset at which the argument begins — and, for
 /// a variable-length group, the component ordinal it begins at and its §2023:8.5.1.12 atoms (<see cref="CellPointer.DynBase"/>,
-/// <see cref="CellPointer.Shape"/>; kb/Work PB2094). ISO
+/// <see cref="CellPointer.Shape"/>). ISO
 /// §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal
 /// parameter occupies the same storage area as the argument." An elementary formal already aliases through
 /// <see cref="Carrier"/>'s per-access accessors; a formal whose storage is an AREA (a group, a REDEFINED or an
@@ -82,8 +82,8 @@ public enum CobolPassMode
 /// side makes — through the formal, through a second formal passed the same argument, or through the activating
 /// element's own description while the activated one is active — is the same store. Null for an argument whose
 /// storage is not a cell (it then crosses through <see cref="Carrier"/> alone and an area formal holds a copy).</param>
-/// <param name="Sending">⛔ The argument as the SENDING OPERAND OF §2023:14.2.3 GR9's MOVE (<see cref="MoveSending"/>; kb/Work
-/// PB2587), stated for a BY CONTENT argument at a CALL whose activating element holds no signature of the activated program,
+/// <param name="Sending">⛔ The argument as the SENDING OPERAND OF §2023:14.2.3 GR9's MOVE (<see cref="MoveSending"/>),
+/// stated for a BY CONTENT argument at a CALL whose activating element holds no signature of the activated program,
 /// so the activation boundary can fill a non-numeric formal's record when the program reached is one the element has a
 /// program-specifier for (<see cref="MoveLanding"/>). Null everywhere else: the activating element that knows the formal
 /// performs the MOVE itself, and BY REFERENCE and BY VALUE have no MOVE leg.</param>
@@ -252,8 +252,8 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
 }
 
 /// <summary>
-/// ⛔ THE RECORD OF A NON-NUMERIC ELEMENTARY FORMAL, FILLED BY §2023:14.2.3 GR9's MOVE AT THE ACTIVATION BOUNDARY (kb/Work
-/// PB2587). The activated unit's compiler renders the RECEIVING half of "a MOVE statement" into a record of the formal's
+/// ⛔ THE RECORD OF A NON-NUMERIC ELEMENTARY FORMAL, FILLED BY §2023:14.2.3 GR9's MOVE AT THE ACTIVATION BOUNDARY.
+/// The activated unit's compiler renders the RECEIVING half of "a MOVE statement" into a record of the formal's
 /// description — the alignment, space or boolean-zero fill and JUSTIFIED of §2023:14.6.8, the editing of an edited formal and
 /// GR4's unedited group move (§2023:14.9.25.4 GR4, GR6) — as <see cref="Record"/>, over the SENDING half the activating element
 /// states for the argument (<see cref="CobolArg.Sending"/>, which it renders from the argument's own description). The
@@ -272,8 +272,8 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 }
 
 /// <summary>
-/// ⛔ THE SENDING OPERAND OF §2023:14.2.3 GR9's MOVE, AS THE ACTIVATING ELEMENT STATES IT FOR A FORMAL IT DOES NOT KNOW (kb/Work
-/// PB2587). ISO §2023:14.9.25.4 splits a MOVE into what the SENDER decides — GR4's group move (no conversion, no editing), GR6
+/// ⛔ THE SENDING OPERAND OF §2023:14.2.3 GR9's MOVE, AS THE ACTIVATING ELEMENT STATES IT FOR A FORMAL IT DOES NOT KNOW.
+/// ISO §2023:14.9.25.4 splits a MOVE into what the SENDER decides — GR4's group move (no conversion, no editing), GR6
 /// a)'s "the operational sign is not moved" and its 'P' positions "considered to have the value zero", GR5's de-editing of
 /// a numeric-edited sender, a figurative constant's repetition (§2023:8.3.3.6.4 GR2) — and what the RECEIVER decides; the two
 /// sides of a run-time-located CALL are compiled apart, so the activating element renders its half here from the
@@ -295,8 +295,8 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// MOVE of the same function value edits it.</param>
 /// <param name="StorageImage">⛔ THE SECOND ALPHABET: the sender's REPRESENTATION - the UTF-16BE pairs of a USAGE
 /// NATIONAL item or value, the packed bits of a USAGE BIT one - when that is not its <paramref name="Characters"/> (one
-/// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its DIGITS (kb/Work PB3613,
-/// <see cref="CobolNum.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
+/// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its DIGITS
+/// (<see cref="CobolNum.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
 /// GR4's move, "no conversion of data from one form of internal representation to another", so it reads this image
 /// (<see cref="CobolArgAdapt.Text"/>). The activating element cannot choose between them - it does not see the formal - and
 /// the activated unit can. Null when the characters ARE the representation.</param>
@@ -384,7 +384,7 @@ public interface ICobolProgram : INonfatalSelector
     void DescribeExternals() { }
 
     /// <summary>End the life of every data-pointer cell this INSTANCE owns, for <paramref name="reason"/> (ISO §2023:8.6.4 /
-    /// §2023:8.6.5; kb/Work PB1216): the activation boundary calls it when an instance is DISCARDED — at the return of an
+    /// §2023:8.6.5): the activation boundary calls it when an instance is DISCARDED — at the return of an
     /// INITIAL or RECURSIVE activation, whose fresh instance dies with it, and at a CANCEL of the program — so every
     /// pointer taken into that storage is thereafter "not a valid address of storage" (§2023:13.18.5.4 GR4). A unit with no
     /// instance-owned ADDRESS-OF cell emits no override and takes this no-op (zero scaffolding); a STATIC cell is
@@ -397,8 +397,8 @@ public interface ICobolProgram : INonfatalSelector
     void CloseFiles();
 
     /// <summary>True for an element compiled for COBOL-85, whose intrinsic argument that breaks its function's argument rules
-    /// terminates the run unit (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination; kb/Work
-    /// PB6019). The activation boundary installs it in <see cref="Exceptions.ExceptionEngine.IsCobol85"/> for
+    /// terminates the run unit (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination).
+    /// The activation boundary installs it in <see cref="Exceptions.ExceptionEngine.IsCobol85"/> for
     /// the activation and restores the activator's on return. An element of a later edition emits no override and takes this
     /// default: there the breach is EC-ARGUMENT-FUNCTION (§2023:15.3 AR14).</summary>
     [GeneratedCodeCallable]
@@ -470,12 +470,12 @@ public static class CobolArgAdapt
                                    Func<StorageCell>? fresh) =>
         Present(args, i)
             // A BY CONTENT argument states an area only when the activating element allocated its record as one
-            // (ContentRecord: a group whose values ride managed slots — kb/Work PB1940), and that record IS GR9's.
+            // (ContentRecord: a group whose values ride managed slots), and that record IS GR9's.
             ? Area(args[i].Mode is CobolPassMode.Reference or CobolPassMode.Content && !byValueFormal ? args[i].Area : null,
                 present: true, areaWidth, formalShape, fresh)
             : Area(null, present: false, areaWidth, formalShape, fresh);
 
-    /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (kb/Work PB1940; ISO §2023:14.2.3 GR9 — "as if
+    /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
     /// the record in the linkage section were allocated by the activating runtime element … and as if this record does
     /// not occupy the same storage area as the argument"): a detached copy of the <paramref name="width"/> positions of
     /// <paramref name="area"/>, its references included (<see cref="StorageCell.CopyArea"/>), and — for a variable-length
@@ -511,10 +511,10 @@ public static class CobolArgAdapt
     }
 
     /// <summary>The ONE area decision behind <see cref="Area(CobolArg[], int, int, bool, GroupAtom[], Func{StorageCell})"/>,
-    /// for the program ABI and the METHOD ABI alike (kb/Work PB2087 — a method formal crosses as its carrier, its
+    /// for the program ABI and the METHOD ABI alike (a method formal crosses as its carrier, its
     /// <paramref name="sharedArea"/> and its omitted flag): <paramref name="sharedArea"/> — the argument's own area,
     /// supplied only BY REFERENCE to a BY REFERENCE formal — when it can hold <paramref name="areaWidth"/> positions in a
-    /// live cell, within its <see cref="CellPointer.Extent"/> when it states one (a run-time-length slice, kb/Work PB2077),
+    /// live cell, within its <see cref="CellPointer.Extent"/> when it states one (a run-time-length slice),
     /// and the formal's description can be laid over it, else a FRESH cell, which answers
     /// <see cref="ManagedPointer.IsNull"/> when the argument is not <paramref name="present"/> (§2023:14.9.4.4 GR11 /
     /// §2023:14.9.23.4 GR9).
@@ -537,7 +537,7 @@ public static class CobolArgAdapt
         return new CellPointer(FreshArea(areaWidth, fresh), 0) { Shape = formalShape };
     }
 
-    /// <summary>⛔ AN AREA FORMAL THE MAIN-PROGRAM ENTRY FINDS UNBOUND (kb/Work PB2671; docs/CONFORMANCE.md DOC-A.1-116).
+    /// <summary>⛔ AN AREA FORMAL THE MAIN-PROGRAM ENTRY FINDS UNBOUND (docs/CONFORMANCE.md DOC-A.1-116).
     /// ISO §2023:13.7.4 GR3 and GR5 leave to the implementor whether a non-COBOL activator's access to the formals is
     /// guaranteed and what a linkage item's initial value is. <see cref="ICobolProgram.Activate"/> supplies no argument,
     /// so a formal whose data-address pointer is still the never-set <see cref="ManagedPointer.Null"/> takes a fresh
@@ -585,10 +585,10 @@ public static class CobolArgAdapt
     };
 
     /// <summary>Read any NATIVE FLOATING-POINT carrier cell as its binary64 value, or null when the cell is not
-    /// one (kb/Work PB238 — the float lane joined this ABI's carrier vocabulary because a BY VALUE argument
-    /// stopped being narrowed to the exact <c>Int128</c> lane at the CALLER; §2023:14.2.3 GR10 makes the crossing
-    /// "a COMPUTE statement without the ROUNDED phrase", and a caller-side integer cast performed a truncation
-    /// the callee's own COMPUTE was supposed to perform at the FORMAL's scale — <c>1.5</c> reached a
+    /// one (the float lane is in this ABI's carrier vocabulary because a BY VALUE argument
+    /// is not narrowed to the exact <c>Int128</c> lane at the CALLER; §2023:14.2.3 GR10 makes the crossing
+    /// "a COMPUTE statement without the ROUNDED phrase", and a caller-side integer cast would perform a truncation
+    /// the callee's own COMPUTE is supposed to perform at the FORMAL's scale — <c>1.5</c> would reach a
     /// <c>PIC S9(3)V99</c> formal as <c>1.00</c>). It is a SECOND lane rather than a widening of
     /// <see cref="ReadNumericCell"/>: no <c>Int128</c> holds a fractional binary64 value, so the conversion has
     /// to happen where the destination scale is known.</summary>
@@ -610,7 +610,7 @@ public static class CobolArgAdapt
         }
     }
 
-    /// <summary>⛔ THE ONE NUMERIC LANDING OF THIS ABI (ISO §2023:14.2.3 GR9/GR10; kb/Work PB288). Every numeric arm
+    /// <summary>⛔ THE ONE NUMERIC LANDING OF THIS ABI (ISO §2023:14.2.3 GR9/GR10). Every numeric arm
     /// below reaches its receiving side through this: the crossing IS "a COMPUTE statement without the ROUNDED
     /// phrase" whose receiving operand is a data item of the FORMAL's description (GR9's prototyped/NESTED
     /// branch, GR10's allocated record), and GR11 resolves every reference to the formal through that same
@@ -621,11 +621,11 @@ public static class CobolArgAdapt
     /// alignment" is a receiver overflow, and with no SIZE ERROR phrase and checking off its documented
     /// disposition is the result's LOW-ORDER digits (CONFORMANCE.md DOC-A.1-70) — never the binary two's
     /// complement of an intermediate, which is not any rule. <c>BY CONTENT 1000000000000000000000000000000</c>
-    /// into a <c>PIC S9(9)V9(9)</c> formal used to arrive as 873995514.006732800 because the unchecked
-    /// <c>Rescale</c> formed 10^39 and wrapped. (2) The digit-capacity conformance
+    /// into a <c>PIC S9(9)V9(9)</c> formal would arrive as 873995514.006732800 were the unchecked
+    /// <c>Rescale</c> to form 10^39 and wrap. (2) The digit-capacity conformance
     /// (<see cref="CobolNum.Store"/>) then reduces to the formal's picture — WITHOUT it the
     /// <c>T.CreateTruncating</c> below is itself a BINARY truncation to the carrier, so an 18-digit argument
-    /// viewed through a <c>PIC S9(4)V99</c> formal arrived as −9838.16 where the low-order digits are 5678.00.
+    /// viewed through a <c>PIC S9(4)V99</c> formal would arrive as −9838.16 where the low-order digits are 5678.00.
     /// The float lane's <see cref="CobolNum.Store"/> composition was already right in <see cref="NumValue"/>
     /// and missing in <see cref="Num"/> — the two-arm shape this helper exists to make unrepeatable.</para></summary>
     /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
@@ -663,7 +663,7 @@ public static class CobolArgAdapt
     /// <c>ToScaledUnchecked</c> hands back the exact expansion's LOW-ORDER digits, which is the
     /// checking-off disposition and would pass the capacity test as a small value — the §2023:14.7.5 case-3 fact is
     /// about the ALGEBRAIC result, so the checked lane takes the landing that RAISES past the carrier
-    /// (kb/Work PB2967: never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
+    /// (never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
     private static Int128 LandChecked(double value, int toScale, in NumProfile receiver) =>
         CobolNum.StoreOrRaise(CobolFloat.ToScaled(value, toScale, CobolRounding.Truncation),
                               toScale, receiver, CobolRounding.Truncation);
@@ -689,7 +689,7 @@ public static class CobolArgAdapt
             // An IMAGE-carried NUMERIC argument (a redefined item, a Tier-B window) is the COMPUTE's sending
             // operand, so its VALUE is its carrier read through ITS OWN description — decoding it
             // through the formal's profile read the argument's sign and scale as if they were the formal's. The
-            // carrier is the item's STORAGE image (`CallEmitter.CallStringRead`; kb/Work PB970), so the decode is
+            // carrier is the item's STORAGE image (`CallEmitter.CallStringRead`), so the decode is
             // THE record-image codec's, of every byte form — a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
                 checking ? LandChecked(CobolNum.ParseImageFloat(sp.Value, fd), formalScale, formal)
@@ -698,7 +698,7 @@ public static class CobolArgAdapt
                 checking ? LandChecked(CobolNum.ParseImage(sp.Value, d), d.FractionScale, formal)
                          : Land(CobolNum.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
             // A CHARACTER argument has no numeric description of its own: its storage decodes through the
-            // formal's (the record-image codec — for a zoned formal the DISPLAY decode; kb/Work PB970, the same
+            // formal's (the record-image codec — for a zoned formal the DISPLAY decode, the same
             // reading Num's GR8 view takes); the rescale is then the identity and only the capacity conformance
             // remains.
             ManagedPointer<string> sp =>
@@ -741,7 +741,7 @@ public static class CobolArgAdapt
     /// <see cref="LandScalar"/>. The sending operand is landed by <see cref="FloatResultant"/>, THE one transfer of
     /// an arithmetic value into a float resultant identifier: implied TRUNCATION (§2023:14.7.4.3 GR10 — the value
     /// nearer to zero), a fixed-point sender converted EXACTLY in one rounding (never through a binary64 first, so a
-    /// binary32 formal takes no double rounding — kb/Work PB1110), and a value past the format's range the §2023:14.7.5
+    /// binary32 formal takes no double rounding), and a value past the format's range the §2023:14.7.5
     /// case-3 size error. <paramref name="checking"/> selects the disposition as <see cref="LandScalar"/>'s does:
     /// EC-SIZE-TRUNCATION raises (<see cref="CobolSizeError.FloatTruncation"/>) on the activating side when
     /// enabled, and the no-phrase unchecked landing stands otherwise (CONFORMANCE.md DOC-A.1-70). Null when the
@@ -783,9 +783,9 @@ public static class CobolArgAdapt
     /// activating element's: its <c>&gt;&gt;TURN EC-SIZE CHECKING</c> state decides whether a §2023:14.7.5 case-3
     /// overflow raises (enablement is a property of a compilation group, §2023:14.6.13.1.1), its USE declaratives
     /// are the ones §2023:14.6.13.1.3 selects over, and §2023:14.9.4.4 GR3g transfers control to the called program only
-    /// "if a fatal exception condition has not been raised" — which a landing performed after the transfer can
-    /// no longer honour. Before PB640 the whole landing ran callee-side, so an argument that overflowed the
-    /// formal's description under checking arrived as DOC-A.1-70's low-order digits with no raise at all.</para>
+    /// "if a fatal exception condition has not been raised" — which a landing performed after the transfer cannot
+    /// honour. A landing run callee-side would let an argument that overflowed the
+    /// formal's description under checking arrive as DOC-A.1-70's low-order digits with no raise at all.</para>
     /// <para>WHEN THE CALLER CANNOT. GR9's FIRST branch — a program with no program-specifier in
     /// the activating element's REPOSITORY paragraph and no NESTED phrase — allocates a record "of the same length
     /// as the argument" and moves it "without conversion", so there is no COMPUTE. A COMPUTE crossing whose formal
@@ -842,7 +842,7 @@ public static class CobolArgAdapt
     /// (<see cref="CobolFloat.Display"/>) and its value; a character value its characters, and - when the value is of usage
     /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).
     /// <paramref name="approximate"/> states that a binary64 cell is an engine's approximation (a function's returned value),
-    /// which only the activating element knows (<see cref="MoveSending.Approximate"/>, kb/Work PB1606).</summary>
+    /// which only the activating element knows (<see cref="MoveSending.Approximate"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null, bool approximate = false) => arg with
     {
@@ -863,7 +863,7 @@ public static class CobolArgAdapt
     };
 
     /// <summary>The sending operand of an evaluated fixed-point value (<see cref="WithValueSending"/>): its characters and
-    /// algebraic value, and its digits as the group-move image (<see cref="CobolNum.GroupDigits"/>, kb/Work PB3613).</summary>
+    /// algebraic value, and its digits as the group-move image (<see cref="CobolNum.GroupDigits"/>).</summary>
     private static MoveSending NumericSending(Int128 unscaled, int scale, string? characters = null)
     {
         characters ??= CobolNum.FormatFunctionText(unscaled, scale, deSign: true);
@@ -876,10 +876,10 @@ public static class CobolArgAdapt
     /// expression, or a numeric function that returned an SDIDI) and whose formal the activating element cannot see (a Format-1
     /// CALL, or a program located at run time). §2023:14.2.3 GR9 moves the argument "without conversion" into a record "of the same
     /// length as the argument" and GR10 / GR9's second regime COMPUTE it into the formal's description "without the ROUNDED
-    /// phrase", so what the callee reads is the value, cut only by ITS formal. The activating element used to land the value at
-    /// 6 fraction digits (<c>ReceiverContext.SdidiLandingScaleFloor</c>), which cut the value BEFORE any formal: the group formal
-    /// of <c>CALL "W" USING BY CONTENT FUNCTION MIN(F 3)</c> with <c>F</c> COMP-2 0.0001 read <c>0000100</c> where the same
-    /// argument to a nested program and <c>MOVE FUNCTION MIN(F 3) TO G</c> store the 24 digits of the value, and the value 2 read
+    /// phrase", so what the callee reads is the value, cut only by ITS formal. The activating element does not land the value at
+    /// 6 fraction digits (<c>ReceiverContext.SdidiLandingScaleFloor</c>), which would cut the value BEFORE any formal: the group formal
+    /// of <c>CALL "W" USING BY CONTENT FUNCTION MIN(F 3)</c> with <c>F</c> COMP-2 0.0001 would read <c>0000100</c> where the same
+    /// argument to a nested program and <c>MOVE FUNCTION MIN(F 3) TO G</c> store the 24 digits of the value, and the value 2 would read
     /// <c>2000000</c> where they store <c>2</c>.
     /// <para>The cell is the exact <see cref="Int128"/> carrier at the value's fraction digits (<c>-Exp</c>), capped at the
     /// carrier's 38 digits <see cref="CobolNum.Rescale"/> can still scale from; a value beyond that cap keeps its
@@ -928,8 +928,8 @@ public static class CobolArgAdapt
         a.Mode is CobolPassMode.Content
         && a.Carrier is ManagedPointer<ManagedPointer> or ManagedPointer<ProgramPointer> or ManagedPointer<FunctionPointer>;
 
-    /// <summary>⛔ A CLASS-POINTER ARGUMENT PASSED BY CONTENT TO A NON-POINTER FORMAL arrives as its STORAGE IMAGE
-    /// (kb/Work PB970 arm 2). ISO §2023:14.8.2.3.3 1) — for a program activated with no program-specifier and no NESTED
+    /// <summary>⛔ A CLASS-POINTER ARGUMENT PASSED BY CONTENT TO A NON-POINTER FORMAL arrives as its STORAGE IMAGE.
+    /// ISO §2023:14.8.2.3.3 1) — for a program activated with no program-specifier and no NESTED
     /// phrase, "the formal parameter shall be of the same length as the corresponding argument" is the whole
     /// conformance rule when the formal "is not of class object or pointer", so a <c>USAGE POINTER</c> argument
     /// BY CONTENT into a <c>PIC X(8)</c> (or an 8-byte binary) formal is CONFORMING; and §2023:14.2.3 GR9 says what the
@@ -966,9 +966,9 @@ public static class CobolArgAdapt
     /// <summary>Adapt argument <paramref name="i"/> to a NUMERIC formal described by <paramref name="formal"/>
     /// (the callee's profile) at <paramref name="formalScale"/>. GENERIC over the formal's CARRIER
     /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.Carrier</c>'s integer set;
-    /// kb/Work R12: the wide and unsigned tiers used to be routed onto a STRING crossing whose write half was
-    /// never implemented — the generated C# did not compile — while the callee side hardcoded a
-    /// <c>ManagedPointer&lt;long&gt;</c> cell its own carrier-typed reads could not use). A same-carrier
+    /// the wide and unsigned tiers are not routed onto a STRING crossing, whose write half is
+    /// not implemented (the generated C# would not compile), nor onto a callee side that hardcodes a
+    /// <c>ManagedPointer&lt;long&gt;</c> cell its own carrier-typed reads cannot use). A same-carrier
     /// same-scale argument aliases directly; a different scale or different carrier gets a converting view over
     /// the SAME storage (§2023:14.2.3 GR8); a character carrier gets the zoned decode/encode view through the
     /// callee's profile — the D5 boundary. Conversions ride the Int128 lane with the R10 bits contract at the
@@ -988,14 +988,14 @@ public static class CobolArgAdapt
                 // A FLOATING-POINT formal over the caller's storage image: the same GR8 view on
                 // the float lane of THE record-image codec — the IEEE bytes the formal occupies, read and
                 // written as the formal's own usage. The fixed-point decode below throws on this profile (and
-                // before PB970 read the bytes as DISPLAY digits).
+                // would read the bytes as DISPLAY digits).
                 return ManagedPointer<T>.OverField(
                     () => T.CreateTruncating(CobolNum.ParseImageFloat(sp.Value, formal)),
                     v => sp.Value = CobolNum.FormatImageFloat(double.CreateTruncating(v), formal));
             case ManagedPointer<string> sp:
                 // The D5 boundary: the caller's CHARACTER storage viewed as the callee's numeric — decode and
                 // re-encode through the callee's profile on each access (same storage area, §2023:14.2.3 GR8). The
-                // carrier is STORAGE (kb/Work PB970: an image-carried numeric argument crosses as its record image,
+                // carrier is STORAGE (an image-carried numeric argument crosses as its record image,
                 // a character one as its characters), so the codec is THE record-image codec under the FORMAL's
                 // description — the bytes the formal "occupies" read as the formal reads them. For a zoned formal
                 // it is the DISPLAY decode it always was (ParseImage's zoned arm IS ParseDisplay).
@@ -1005,8 +1005,8 @@ public static class CobolArgAdapt
                     // arm that skips it (§2023:14.2.3 GR11 — every reference resolves through the SAME description).
                     // ⛔ …except a formal with NO digit positions — a USAGE INDEX item, whose profile states none
                     // (Digits = 0; the Text arm's index case below): a digit-count landing would truncate every index
-                    // value to zero. Reached once an index data item passed BY REFERENCE lives in a cell (kb/Work
-                    // PB2089: NIST IC207A/IC106A's SET IN1 TO INDEX-1 read 0).
+                    // value to zero. Reached once an index data item passed BY REFERENCE lives in a cell
+                    // (NIST IC207A/IC106A's SET IN1 TO INDEX-1 would read 0).
                     () => T.CreateTruncating(formal.Digits == 0
                         ? CobolNum.ParseImage(sp.Value, formal)
                         : Land(CobolNum.ParseImage(sp.Value, formal), formalScale, formalScale, formal)),
@@ -1014,8 +1014,8 @@ public static class CobolArgAdapt
             case { } fc when IsFloatFormal(formal) && (ReadRealCell(fc) is not null || ReadNumericCell(fc) is not null
                                                         || fc is ManagedPointer<UInt128>):
             {
-                // A native numeric cell of ANOTHER description viewed through a FLOATING-POINT formal (kb/Work
-                // PB1114): the converting view on the float lane — the read is the shared float landing (§2023:14.2.3
+                // A native numeric cell of ANOTHER description viewed through a FLOATING-POINT formal:
+                // the converting view on the float lane — the read is the shared float landing (§2023:14.2.3
                 // GR9/GR10 + GR11), the write un-scales back into the caller's cell in ITS representation. The
                 // fixed-point arms below land through a float description's ZERO digits, which is the value 0.
                 int callerScale = args[i].Scale;
@@ -1041,8 +1041,8 @@ public static class CobolArgAdapt
             {
                 // A native numeric cell of a DIFFERENT carrier or scale: a converting view over the caller's
                 // storage, landed through the formal's description on every read (§2023:14.2.3 GR11 — the shared
-                // Land; before kb/Work PB288 this read an UNCHECKED Rescale straight into T.CreateTruncating,
-                // so both the scale alignment and the carrier narrowing were binary wraps).
+                // Land; never an UNCHECKED Rescale straight into T.CreateTruncating,
+                // so both the scale alignment and the carrier narrowing would be binary wraps).
                 // Same-scale cross-carrier reads/writes are bit-faithful through the Int128 lane.
                 int callerScale = args[i].Scale;
                 return ManagedPointer<T>.OverField(
@@ -1061,7 +1061,7 @@ public static class CobolArgAdapt
     /// A character carrier gets a width-window view: reads are the first <paramref name="width"/> positions
     /// (space-padded when the caller's storage is shorter); writes SPLICE into the caller's storage, preserving
     /// the caller's own width invariant (§2023:14.2.3 GR8 — the callee touches only its formal's character positions).
-    /// A native numeric cell gets a view of its STORAGE image under the description it carries (kb/Work PB873/PB970).
+    /// A native numeric cell gets a view of its STORAGE image under the description it carries.
     /// <para><paramref name="width"/> = <c>-1</c> is the ANY LENGTH mode (ISO §2023:13.18.2.4 GR1): the formal's length
     /// IS the caller's argument length, so the callee sees the caller's FULL string (a zero-length argument
     /// yields the zero-length item, GR1a) and every write re-fits to the argument's CURRENT length (GR1b — the
@@ -1080,8 +1080,8 @@ public static class CobolArgAdapt
     /// argument's carrier is its STORAGE (<see cref="VarComponent.Created"/>), so the formal sees and creates the
     /// occurrences past a dynamic-capacity table's capacity as that table creates them (§2023:8.5.1.9.5); a BY CONTENT copy is a
     /// value and shows the MOVE's space fill.</para></summary>
-    /// <remarks><paramref name="unbound"/> is the factory of the formal's UNBOUND value (kb/Work PB992, PB2671;
-    /// docs/CONFORMANCE.md DOC-A.1-116 and DOC-A.1-141) — the category default its declared carrier starts with, which
+    /// <remarks><paramref name="unbound"/> is the factory of the formal's UNBOUND value
+    /// (docs/CONFORMANCE.md DOC-A.1-116 and DOC-A.1-141) — the category default its declared carrier starts with, which
     /// an unchecked reference to an OMITTED formal reads (the documented §2023:14.9.4.4 GR12 leniency): spaces for a
     /// character item, zeros for a boolean, the zero image for a numeric item. Read only by the omitted arm.</remarks>
     [GeneratedCodeCallable]
@@ -1110,7 +1110,7 @@ public static class CobolArgAdapt
                 return TextViews.Window(sp, width);
             case { } np when args[i].Num is { } d && CellImage(np, d) is { } image:
             {
-                // ⛔ THE STORAGE'S OWN IMAGE (kb/Work PB873; §2023:14.2.3 GR8 — "operates as if the formal parameter
+                // ⛔ THE STORAGE'S OWN IMAGE (§2023:14.2.3 GR8 — "operates as if the formal parameter
                 // occupies the same storage area as the argument"; GR9's first branch moves it "without
                 // conversion"). The image is the carried description's record image — sign, sign position and
                 // byte form included — so a signed argument keeps its operational sign, a SIGN SEPARATE one its
@@ -1156,7 +1156,7 @@ public static class CobolArgAdapt
     /// know the formal's description it has ALREADY performed this COMPUTE — <see cref="LandForFormal"/>, which
     /// is where GR9/GR10 put it — and the argument arrives on the formal's own carrier at the formal's own
     /// scale, within its capacity, so the three arms below are the identity — and when it could not, the activation
-    /// boundary has (<see cref="BoundaryItem.Land"/>; kb/Work PB2549). This side stays because a non-COBOL activator
+    /// boundary has (<see cref="BoundaryItem.Land"/>). This side stays because a non-COBOL activator
     /// supplies whatever it supplies; it shares <see cref="LandScalar"/> with both so no lane can answer
     /// differently.</remarks>
     [GeneratedCodeCallable]
@@ -1211,7 +1211,7 @@ public static class CobolArgAdapt
     }
 
     /// <summary>Adapt argument <paramref name="i"/> to a VARIABLE-LENGTH GROUP formal (ISO §2023:14.8.2.2's
-    /// compatibility sentence via §2023:14.9.4.3 SR25; kb/Work PB204). A variable-length argument OF THE FORMAL'S SHAPE
+    /// compatibility sentence via §2023:14.9.4.3 SR25). A variable-length argument OF THE FORMAL'S SHAPE
     /// is the <see cref="CobolVarGroup"/> the caller built, aliased whole.
     /// <para>⛔ ONE OF ANOTHER SHAPE IS SEEN IN THE FORMAL'S. §2023:14.8.2.2 SR2 requires the pair to be
     /// "compatible, as described in 8.5.1.12", and §2023:8.5.1.12.1 constrains only where their variable-length items lie,
@@ -1230,8 +1230,8 @@ public static class CobolArgAdapt
     /// with no table: one fixed run); the formal's are <paramref name="formalAtoms"/>, and the walk over the two shapes
     /// pairs their tables. The view is the argument's image reshaped into the §2023:8.5.1.12 carrier
     /// (<see cref="VarGroupConversion.FromImage"/>) — its corresponding table crossing at its fixed occurrence count
-    /// (§2023:8.5.1.12.3 sentence 3), element by element where the formal's table holds variable-length elements (§2023:14.6.9.2;
-    /// kb/Work PB2690) — and, BY REFERENCE, the formal's changes are overlaid back into the SAME storage (§2023:14.2.3 GR8)
+    /// (§2023:8.5.1.12.3 sentence 3), element by element where the formal's table holds variable-length elements (§2023:14.6.9.2)
+    /// — and, BY REFERENCE, the formal's changes are overlaid back into the SAME storage (§2023:14.2.3 GR8)
     /// through the inverse (<see cref="VarGroupConversion.OverlaidImage"/>).</para>
     /// <para>⚠ The callee cannot grow a fixed-length argument's table past its fixed extent — that storage has
     /// no more occurrences — so the write-back fits each component to its table exactly as §2023:14.6.9.2 fits a
@@ -1261,7 +1261,7 @@ public static class CobolArgAdapt
         };
     }
 
-    /// <summary>Adapt argument <paramref name="i"/> to a DYNAMIC LENGTH formal (ISO §2023:13.18.19; kb/Work PB165).
+    /// <summary>Adapt argument <paramref name="i"/> to a DYNAMIC LENGTH formal (ISO §2023:13.18.19).
     /// The THIRD length regime beside the fixed window and ANY LENGTH's activation-fixed one, and it had no arm
     /// at all: a dynamic-length formal took <see cref="Text"/> at its PICTURE length, which §2023:13.18.19.3 SR1
     /// pins at exactly ONE symbol — so every such crossing delivered one character (measured: a 7-character
@@ -1296,7 +1296,7 @@ public static class CobolArgAdapt
     /// allocated by the activating element): a DETACHED cell holding the argument's carrier value, so the
     /// callee's stores never reach the caller's storage. A fixed-length group argument decomposes through the
     /// same pair conversion <see cref="VarGroup"/> uses, and a variable-length one of another shape is
-    /// rebuilt in the formal's (<see cref="VarGroupConversion.Reshape"/>; kb/Work PB2280).</summary>
+    /// rebuilt in the formal's (<see cref="VarGroupConversion.Reshape"/>).</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer<CobolVarGroup> VarGroupValue(CobolArg[] args, int i, GroupAtom[] formalAtoms)
     {
@@ -1315,8 +1315,8 @@ public static class CobolArgAdapt
     }
 
     /// <summary>Adapt argument <paramref name="i"/> to a MANAGED-SLOT formal — a formal of class pointer or
-    /// class object-reference, whose value is a managed reference and has no byte image at all (kb/Work PB663;
-    /// the <c>SlotWindow.CarriedBySlot</c> population, which is where the compiler decides the same thing about
+    /// class object-reference, whose value is a managed reference and has no byte image at all
+    /// (the <c>SlotWindow.CarriedBySlot</c> population, which is where the compiler decides the same thing about
     /// storage). It is the FOURTH crossing form beside the native cell, the character image and the
     /// variable-length carrier, and the one that had no arm: a pointer formal took <see cref="Text"/> and
     /// arrived as a <c>ManagedPointer&lt;string&gt;</c> space image, which is not merely the wrong value — the
@@ -1403,7 +1403,7 @@ public static class CobolArgAdapt
     /// <summary>Deliver a RETURNING value to the caller's RETURNING item (ISO §2023:14.6.5 — "the result is placed in
     /// the data item referenced by that RETURNING phrase of that activating statement"). Null-tolerant: a CALL
     /// without RETURNING discards the value (§2023:14.9.4.4 GR4 has no receiver). <paramref name="ret"/> is the
-    /// receiver's carrier AND description (<see cref="CobolArg"/> — kb/Work PB962/PB965), built by the activating
+    /// receiver's carrier AND description (<see cref="CobolArg"/>), built by the activating
     /// element exactly as it builds a BY REFERENCE argument.
     /// <para>These description-free numeric legs serve a returning item with no numeric profile (USAGE INDEX);
     /// every fixed-point returning item delivers through <see cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
@@ -1438,7 +1438,7 @@ public static class CobolArgAdapt
     /// description, never the value's C# text (<c>Int128.ToString</c> dropped the sign's representation and the
     /// digit count — a <c>-12.5</c> in <c>PIC S9(3)V9</c> arrived in an image-carried receiver as <c>+12.5</c>).
     /// An image-carried receiver's string carrier speaks the item's STORAGE image (its write half stores it as
-    /// it stands — kb/Work PB970), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
+    /// it stands), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent) => StoreReturnNum(ret, value, sent);
 
@@ -1456,9 +1456,9 @@ public static class CobolArgAdapt
         StoreReturnNum(ret, unchecked((Int128)value), sent);
     }
 
-    /// <summary>⛔ A FLOATING-POINT RETURNING ITEM (kb/Work PB962's sibling sweep — the delivery set was "total
-    /// over the carriers" except this one: a <c>USAGE FLOAT-LONG</c> returning item's <c>double</c> matched no
-    /// overload and the generated C# did not compile, CS0315). §2023:14.8.3.3 gives a conforming receiver the same
+    /// <summary>⛔ A FLOATING-POINT RETURNING ITEM (the delivery set is "total
+    /// over the carriers": a <c>USAGE FLOAT-LONG</c> returning item's <c>double</c> would otherwise match no
+    /// overload and the generated C# would not compile, CS0315). §2023:14.8.3.3 gives a conforming receiver the same
     /// USAGE, so the value lands in the receiver's float cell as it stands; any other receiver is a pair
     /// §2023:14.8.3.3 does not admit (§2023:14.9.4.4 GR3d), loud rather than a guessed conversion.</summary>
     [GeneratedCodeCallable]
@@ -1488,17 +1488,17 @@ public static class CobolArgAdapt
     }
 
     /// <summary>⛔ A FIXED-POINT RETURNING ITEM HELD AS A CHARACTER IMAGE (a redefined or otherwise image-carried
-    /// item — kb/Work PB962). <paramref name="text"/> is the item's STORAGE image and <paramref name="sent"/> its
+    /// item). <paramref name="text"/> is the item's STORAGE image and <paramref name="sent"/> its
     /// description. This is a CONTENT transfer, not a value conversion: §2023:14.6.5 places "the content of the data
     /// item" into the receiver, and §2023:14.8.3.3 gives a conforming receiver the same PICTURE and USAGE. So an
     /// image-carried receiver takes the text as it stands, and a native cell takes it decoded under the ONE
     /// description both items share — THE record-image codec (<see cref="CobolNum.ParseImage"/>, whose zoned arm
-    /// is <see cref="CobolNum.ParseDisplay"/> and answers for ANY content). Before PB962 this pair rode the
-    /// description-free leg below, which re-parsed the text as a C# number and ABORTED the run unit with
-    /// EC-PROGRAM-ARG-MISMATCH whenever the content was not a digit run (spaces after a zero-length MOVE) —
+    /// is <see cref="CobolNum.ParseDisplay"/> and answers for ANY content). This pair does not ride the
+    /// description-free leg below, which would re-parse the text as a C# number and ABORT the run unit with
+    /// EC-PROGRAM-ARG-MISMATCH whenever the content is not a digit run (spaces after a zero-length MOVE) —
     /// citing §2023:14.8.3.3 against a pair §2023:14.8.3.3 admits.
     /// <para>A usage-DISPLAY receiver never reaches the native arm below: a CALL RETURNING receiver is a character
-    /// channel, so the compiler stores it as its image (kb/Work PB992, <c>StorageFormPass</c>). For the other
+    /// channel, so the compiler stores it as its image (<c>StorageFormPass</c>). For the other
     /// usages a NATIVE cell holds a VALUE, not characters, so content that is not a valid numeric
     /// representation arrives as the value <c>ParseImage</c> reads from it — the same residue every character
     /// view of a native numeric cell has (a BY REFERENCE character formal's store, a group MOVE into it).</para></summary>
@@ -1522,8 +1522,8 @@ public static class CobolArgAdapt
 
     /// <summary>String-shaped RETURNING delivery of a returning item with NO numeric description — an
     /// alphanumeric (or other character-class) elementary item, or a group with no table.
-    /// <para>⛔ TOTAL OVER THE CARRIERS THIS COMPILER EMITS, AND NEVER A SILENT NO-OP (kb/Work PB165 closing
-    /// GR-14.9.4.4-4). §2023:14.9.4.4 GR4 says "the result of the activated program is placed into identifier-3";
+    /// <para>⛔ TOTAL OVER THE CARRIERS THIS COMPILER EMITS, AND NEVER A SILENT NO-OP.
+    /// §2023:14.9.4.4 GR4 says "the result of the activated program is placed into identifier-3";
     /// nothing happening is the one outcome that rule excludes.</para>
     /// <para>A numeric receiver of a character-class sender is a pair §2023:14.8.3.3 declares non-conforming (it
     /// requires the same PICTURE and USAGE clauses), which §2023:14.9.4.4 GR3d makes EC-PROGRAM-ARG-MISMATCH. The
@@ -1535,7 +1535,7 @@ public static class CobolArgAdapt
     {
         if (ret is not { Carrier: var c } r) return;               // a CALL without RETURNING discards (GR4 has no receiver)
         // A CHARACTER receiver takes the text. A NUMERIC receiver on a character carrier (an image-stored item —
-        // every usage-DISPLAY CALL RETURNING receiver is one, kb/Work PB992) is the non-conforming pair below,
+        // every usage-DISPLAY CALL RETURNING receiver is one) is the non-conforming pair below,
         // and reads the same digit image a native cell does, written back in its own record representation.
         if (c is ManagedPointer<string> sp && r.Num is null) { sp.Value = FitToReceiver(value, r); return; }
         // A table-less fixed group into a variable-length receiver: its one §2023:8.5.1.12 fact is
@@ -1647,12 +1647,12 @@ public static class CobolArgAdapt
             "EC-PROGRAM-ARG-MISMATCH");
 
     /// <summary>Variable-length-group RETURNING delivery (ISO §2023:14.8.3.2's compatibility sentence — the
-    /// returning half of the same admission §2023:14.8.2.2 grants arguments; kb/Work PB204). <paramref name="atoms"/>
+    /// returning half of the same admission §2023:14.8.2.2 grants arguments). <paramref name="atoms"/>
     /// are the sending group's §2023:8.5.1.12 atoms: a FIXED-length receiver is legal too (§2023:8.5.1.12.1 "only one of
     /// the operands may be a variable-length group"), and the carrier is rebuilt into its image at the spans the
     /// receiver's layout corresponds at — a dynamic table's occurrences fitted to the fixed table as §2023:14.6.9.2
     /// fits a dynamic sender into a non-dynamic receiver. A VARIABLE-length receiver of another shape
-    /// takes the value rebuilt in its own (<see cref="VarGroupConversion.Reshape"/>; kb/Work PB2280).</summary>
+    /// takes the value rebuilt in its own (<see cref="VarGroupConversion.Reshape"/>).</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, CobolVarGroup value, GroupAtom[] atoms)
     {
@@ -1676,8 +1676,8 @@ public static class CobolArgAdapt
         Undeliverable(c, "the variable-length-group result");
     }
 
-    /// <summary>Data-pointer RETURNING delivery (kb/Work PB133 wave B — §2023:14.2.3 GR7 over a USAGE POINTER
-    /// item; the PB111 shape: legal source drew CS1503 because no overload matched the carrier type).</summary>
+    /// <summary>Data-pointer RETURNING delivery (§2023:14.2.3 GR7 over a USAGE POINTER
+    /// item; without it, legal source would draw CS1503 because no overload matches the carrier type).</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, ManagedPointer value)
     {
@@ -1686,7 +1686,7 @@ public static class CobolArgAdapt
         Undeliverable(c, "the data-pointer result");
     }
 
-    /// <summary>Program-pointer RETURNING delivery (kb/Work PB133 wave B — §2023:13.18.60.4 GR24's identity
+    /// <summary>Program-pointer RETURNING delivery (§2023:13.18.60.4 GR24's identity
     /// struct crosses by value; same CS1503 shape as the data pointer).</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, ProgramPointer value)
@@ -1697,10 +1697,10 @@ public static class CobolArgAdapt
     }
 
     /// <summary>Function-pointer RETURNING delivery (§2023:13.18.60.4 GR26's identity struct crosses by value, the
-    /// program-pointer twin above). Before this overload a FUNCTION-ID or program RETURNING a USAGE FUNCTION-POINTER item
-    /// generated <c>StoreReturn(__ret, L_RES)</c> that bound only to the object-reference generic and drew CS0315 — the
-    /// PB111 / PB133 shape (legal source refused by the backend because no overload matched the carrier type), one
-    /// pointer category after the two that were fixed.</summary>
+    /// program-pointer twin above). Without this overload a FUNCTION-ID or program RETURNING a USAGE FUNCTION-POINTER item
+    /// would generate <c>StoreReturn(__ret, L_RES)</c> that binds only to the object-reference generic and draws CS0315 —
+    /// legal source refused by the backend because no overload matches the carrier type, as for the other
+    /// two pointer categories.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, FunctionPointer value)
     {
@@ -1709,7 +1709,7 @@ public static class CobolArgAdapt
         Undeliverable(c, "the function-pointer result");
     }
 
-    /// <summary>Message-tag RETURNING delivery (kb/Work PB4740 review R1-1; §2023:14.2.2 SR5 admits a level-01 or -77 linkage item of
+    /// <summary>Message-tag RETURNING delivery (§2023:14.2.2 SR5 admits a level-01 or -77 linkage item of
     /// any usage as the RETURNING item, §2023:14.2.3 GR7 delivers it). A <see cref="MessageTag"/> is a readonly identity struct that
     /// crosses by value like the program-pointer twin above; without this overload the generated <c>StoreReturn(__ret, L_RES)</c>
     /// bound only to the object-reference generic and drew CS0315.</summary>
@@ -1721,13 +1721,13 @@ public static class CobolArgAdapt
         Undeliverable(c, "the message-tag result");
     }
 
-    /// <summary>Object-reference RETURNING delivery (kb/Work PB133 wave B). The CobolObject constraint keeps
+    /// <summary>Object-reference RETURNING delivery. The CobolObject constraint keeps
     /// this overload away from every numeric/string carrier (a value type or string never derives it), so the
     /// specific lanes above stay untouched. An IDENTICALLY-described returning pair (the §2023:14.8.3 conforming
     /// case a prototype-less CALL can realize today) matches the typed carrier exactly. A DIFFERENTLY-described
     /// pair that conforms — §2023:14.8.3.3 rule 1: "as if a SET statement were performed" with the activated returning
     /// item as the sender, so a subclass-typed sender into a superclass-typed or universal receiver — stores through
-    /// the carrier's own type (<see cref="ManagedPointer.TryAssign"/>, kb/Work PB1164); the bind-time conformance
+    /// the carrier's own type (<see cref="ManagedPointer.TryAssign"/>); the bind-time conformance
     /// (<c>ParameterConformance.ReturningConformanceReason</c>) has already refused the other direction.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn<T>(CobolArg? ret, T? value) where T : CobolObject
@@ -1749,8 +1749,8 @@ public static class CobolArgAdapt
     /// the RETURNING delivery (<see cref="Undeliverable"/>) use — one EC-PROGRAM-ARG-MISMATCH mechanism — marked
     /// <see cref="CobolCallException.RaisedAtAdoption"/> so the activation boundary keeps it attributable to THIS
     /// CALL's GR3h rather than marking it as a condition propagated from the called program (GR3i).
-    /// <para>Before PB615 each switch fell to <see cref="Omitted{T}"/>, whose read answered <c>default</c> — a
-    /// supplied argument read as zero, silently, indistinguishable from an omitted one.</para></summary>
+    /// <para>No switch falls to <see cref="Omitted{T}"/>, whose read answers <c>default</c> — a
+    /// supplied argument would read as zero, silently, indistinguishable from an omitted one.</para></summary>
     private static ManagedPointer<T> Unreadable<T>(CobolArg[] args, int position, string formal) =>
         throw new CobolCallException(
             $"CALL argument #{position + 1}: its carrier ({args[position].Carrier.GetType().Name}) cannot be read "
@@ -1768,24 +1768,24 @@ public static class CobolArgAdapt
         return ManagedPointer<string>.OmittedArgument(() => value, _ => { });
     }
 
-    /// <summary>The omitted/absent CALL argument's carrier (ISO §2023:14.9.4.4 GR11; kb/Work PB133 wave C): IsNull
+    /// <summary>The omitted/absent CALL argument's carrier (ISO §2023:14.9.4.4 GR11): IsNull
     /// answers true — what makes the §2023:8.8.4.8 omitted-argument condition and GR1c's TRANSITIVE omission work
     /// through the ordinary Present test. Reads answer the type's benign empty value and stores are ignored.
     /// <para>⛔ The carrier RAISES NOTHING. The *-ARG-OMITTED condition is a fact about the
     /// REFERENCE and about the kind of element that owns the formal (§2023:14.9.4.4 GR12 program, §2023:8.4.3.2.4 GR8
     /// function, §2023:14.9.23.4 GR10 method), so it is raised at the rendered reference by
-    /// <see cref="OmittedFormal"/>. This carrier used to raise EC-PROGRAM-ARG-OMITTED on read: the PROGRAM name
-    /// in a function, and never for a group formal (whose reference reads the callee's boundary copy, not this
+    /// <see cref="OmittedFormal"/>. A raise of EC-PROGRAM-ARG-OMITTED on read would cite the PROGRAM name
+    /// in a function, and never fire for a group formal (whose reference reads the callee's boundary copy, not this
     /// carrier). Checking off, GR12 leaves the content undefined — the benign value is the documented
     /// implementor choice.</para></summary>
     private static ManagedPointer<T> Omitted<T>() => ManagedPointer<T>.OmittedArgument(
         () =>
         {
             // The benign empty value per carrier shape — a REFERENCE carrier must not hand back null and
-            // turn a documented GR12 leniency into an NRE (kb/Work PB204 added the var-group carrier).
+            // turn a documented GR12 leniency into an NRE.
             if (typeof(T) == typeof(string)) return (T)(object)"";
             if (typeof(T) == typeof(CobolVarGroup)) return (T)(object)CobolVarGroup.Empty;
-            // Every other carrier's benign empty value is its NULL (a managed slot — kb/Work PB663: `default` for a
+            // Every other carrier's benign empty value is its NULL (a managed slot: `default` for a
             // data pointer would hand back a CLR null and make the documented GR12 leniency an NRE the first time
             // the callee referenced the formal, the trap the string and var-group arms exist for) or its
             // `default` (a native numeric cell), which PredefinedNull answers for both.

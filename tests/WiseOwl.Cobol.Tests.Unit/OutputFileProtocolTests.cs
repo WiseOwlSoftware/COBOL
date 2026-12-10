@@ -7,8 +7,7 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ <see cref="OutputFileProtocol.Replace"/> ON ITS ABNORMAL PATHS (DESIGN-external-repository §7.5; kb/Work PB2103, review
-/// R1-3): an output directory is a repository directory another compilation or a running program may be reading, so a
+/// ⛔ <see cref="OutputFileProtocol.Replace"/> ON ITS ABNORMAL PATHS (DESIGN-external-repository §7.5): an output directory is a repository directory another compilation or a running program may be reading, so a
 /// produced file is written beside its target and renamed over it, and every way that can fail leaves the previous build in
 /// place and no temporary behind. The success path replaces the target. A failed write returns false and touches nothing; a
 /// write that throws propagates and leaves nothing; a target that cannot be replaced (here a directory stands where the file

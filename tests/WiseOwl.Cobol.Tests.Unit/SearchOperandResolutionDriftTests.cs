@@ -6,14 +6,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PB443 INVARIANT: a SEARCH operand is a WRITTEN REFERENCE, resolved by ISO §2023:8.4.2.2 — never a BASE WORD
+/// ⛔ THE WRITTEN-REFERENCE INVARIANT: a SEARCH operand is a WRITTEN REFERENCE, resolved by ISO §2023:8.4.2.2 — never a BASE WORD
 /// looked up and tie-broken by declaration order. Two lines did that (<c>SearchBinder.BindSearch</c> and
 /// <c>BindSearchAll</c>, two copies of the same eight), and a third did it for the Format-2 condition-name
 /// operand, so the compiler could pick a DIFFERENT table, and a different level-88, from the one the programmer
 /// wrote.
 /// <para>⛔ WHY THIS IS SEPARATE FROM <see cref="DecidedRuleStageDriftTests"/>. That class guards the STAGE of a
 /// decided rule (an error naming the rule, never the COBOL1756 deferral announce), and it would pass in
-/// exactly the state PB443 opened in: the wrong-answer half produced NO diagnostic at all, at any stage — it
+/// exactly the state it guards against: the wrong-answer half produced NO diagnostic at all, at any stage — it
 /// compiled clean and returned the wrong value. What falsifies it is an ANSWER, so every row below runs the
 /// program and reads what it printed.</para>
 /// <para>⛔ AND WHY EVERY ROW COMES IN A PAIR WITH THE DECLARATION ORDER SWAPPED. A single qualified search that
@@ -90,8 +90,8 @@ MAIN.
     /// the arm where the compiler REJECTED legal source. With <c>ASCENDING KEY IS K2 K1</c>, K2 is the most
     /// significant key (§2023:13.18.38.4 GR3), so a WHEN naming only K2's condition-name satisfies SR11 ("all
     /// preceding data-names … shall also be referenced" — there are none); with <c>K1 K2</c> the same written
-    /// reference skips K1 and violates it. The screen used to pick the level-88 by base word with the tie broken
-    /// by declaration order, so it got BOTH verdicts backwards.</summary>
+    /// reference skips K1 and violates it. A screen that picks the level-88 by base word with the tie broken
+    /// by declaration order gets BOTH verdicts backwards.</summary>
     [Theory]
     [InlineData("PB443C01", "K2 K1", true)]
     [InlineData("PB443C02", "K1 K2", false)]
@@ -192,10 +192,10 @@ MAIN.
         Assert.DoesNotContain("TryResolve(", code, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ THE PB3365 INVARIANT: a SEARCH or SEARCH ALL of a dynamic-capacity table nested under another table
+    /// <summary>⛔ THE DYNAMIC-CAPACITY INVARIANT: a SEARCH or SEARCH ALL of a dynamic-capacity table nested under another table
     /// is bounded by the CURRENT CAPACITY of the one enclosing occurrence the statement names (ISO §2023:8.5.1.9.1,
     /// §2023:8.5.1.9.2) — in identifier-1 or, as §2023:14.9.37.4 GR1 puts it, in the WHEN phrases — in BOTH formats and BOTH
-    /// spellings. It used to compile clean (COBOL1756) and abort the run unit. The row runs the program and reads
+    /// spellings. It must not compile clean (COBOL1756) and abort the run unit. The row runs the program and reads
     /// the answer, with the capacities chosen so that a bound taken from the wrong occurrence changes it: E(1) holds
     /// three occurrences (A B C), E(2) one (X), E(3) four (P Q R S) — a too-small bound loses "S" at 4, a too-large
     /// one finds SPACE in the occurrence E(2) does not hold.</summary>

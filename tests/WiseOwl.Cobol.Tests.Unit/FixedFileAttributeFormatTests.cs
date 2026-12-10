@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// A physical file's §2023:9.1.6 fixed file attributes AS ITS OWN FORMAT RECORDS THEM, and the §2023:14.9.27.4 GR10
-/// comparison the OPEN statement performs against them — kb/Work PB802 (owner decision 2026-09-07: <i>"Let's
-/// match GNUCobol's implementation in spirit. No sidecar of any type."</i>), replacing kb/Work PB193's catalog.
+/// comparison the OPEN statement performs against them — kb/Work PB802 (owner decision: <i>"Let's
+/// match GNUCobol's implementation in spirit. No sidecar of any type."</i>).
 /// The end-to-end behaviour per organization rides the goldens (<c>85/open_fixed_attribute_conflict</c>,
 /// <c>2023/open_fixed_attribute_conflict_ix</c>); these lock the properties a golden CANNOT see:
 /// <list type="bullet">
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>the per-organization dispatch cannot silently lose an arm.</item>
 /// </list>
 /// </summary>
-[Collection("process-globals")]   // kb/Work PB126: `Console.Error` is process-wide and `RecordLayoutNotice` writes to it on OPEN — a class that swaps the error stream and a class that opens a mismatched fixed file must not run in parallel (LineSequential_IsNeverReported captured another class's notice)
+[Collection("process-globals")]   // `Console.Error` is process-wide and `RecordLayoutNotice` writes to it on OPEN — a class that swaps the error stream and a class that opens a mismatched fixed file must not run in parallel (LineSequential_IsNeverReported captured another class's notice)
 public sealed class FixedFileAttributeFormatTests : IDisposable
 {
     private readonly string _dir = ScratchDirectory.Create("WiseOwlCobol_FFA_");
@@ -80,13 +80,13 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         string host = Host("ffa-durable.dat");
         MakeRelativeTenByteFile(host);
 
-        // ⛔ "No sidecar of any type" (owner decision 2026-09-07) is a statement about the DIRECTORY, so it is
+        // ⛔ "No sidecar of any type" (owner decision) is a statement about the DIRECTORY, so it is
         // measured there: creating a keyed file leaves exactly ONE artifact. NTFS alternate data streams were
         // rejected with the sidecar, and one is what a `*.dat:*` enumeration would add here.
         Assert.Equal([Path.GetFileName(host)], Directory.GetFiles(_dir).Select(Path.GetFileName).Order());
 
         // The whole of what a LATER RUN can know is these bytes, in each of the paged store's three meta pages
-        // (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4, kb/Work PB3333): at offset 32 the magic + format
+        // (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4): at offset 32 the magic + format
         // version 6, 'R'elative, 'F'ixed, min 10, max 10, no keys. Nothing in this process holds them.
         byte[] file = File.ReadAllBytes(host);
         Assert.Equal(3 * PageSize, file.Length);   // an empty store is its three meta pages and nothing else
@@ -165,7 +165,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     {
         // Under the catalog sidecar this needed a second delete, keyed on the whole success family, or a stale
         // catalog would judge a DIFFERENT file later created at the same path. With the attributes inside the
-        // file, destroying the file destroys them and the question does not arise (kb/Work PB802).
+        // file, destroying the file destroys them and the question does not arise.
         string host = Host("ffa-delete.dat");
         MakeRelativeTenByteFile(host);
 
@@ -229,9 +229,9 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     [Fact]
     public void AKeyedStoreOpenedThroughASequentialDescription_IsNOTAConflict()
     {
-        // ⛔ THE OTHER DIRECTION, AND WHAT THE OWNER'S DECISION GIVES UP (kb/Work PB802 — it is pinned so that
-        // it is a decision and not a regression nobody noticed). kb/Work PB193's original reproduction was
-        // exactly this shape and answered '39' from the catalog. A SEQUENTIAL file's format records nothing,
+        // ⛔ THE OTHER DIRECTION, AND WHAT THE OWNER'S DECISION GIVES UP (it is pinned so that
+        // it is a decision and not a regression nobody noticed). A catalog of descriptions would answer
+        // '39' for exactly this shape. A SEQUENTIAL file's format records nothing,
         // so nothing in it contradicts a sequential description and the OPEN succeeds — which is also what the
         // surveyed implementation does. RecordLayoutNotice still reports the byte-count disagreement on stderr.
         string host = Host("ffa-rel-as-seq.dat");
@@ -249,7 +249,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     [InlineData(false)]   // OPEN I-O
     public void AMessageStoreOpenedThroughASequentialDescriptionForWriting_IsAConflict(bool extend)
     {
-        // The message control system's paged store (meta organization byte M, kb/Work PB4734) is no file of 9.1.6's
+        // The message control system's paged store (meta organization byte M) is no file of 9.1.6's
         // organizations but IS a paged store: a sequential I-O or EXTEND would overwrite or follow its pages exactly as it
         // would a keyed file's, so it answers the same '39' (DESIGN-communication-facility.md 8).
         string host = Host($"ffa-mcs-as-seq-{extend}.dat");
@@ -483,8 +483,8 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         Assert.Equal(expected, new FileRegistry().KeyCheck);
     }
 
-    /// <summary>A value outside the vocabulary stops the run, naming the variable: it used to leave the
-    /// check on with no message, so a mistyped opt-out (<c>OF</c>) ran the job with the check it meant to remove. Read
+    /// <summary>A value outside the vocabulary stops the run, naming the variable: it does not leave the
+    /// check on with no message: a mistyped opt-out (<c>OF</c>) would run the job with the check it meant to remove. Read
     /// through the value, never the process environment, which every concurrent run unit reads.</summary>
     [Theory]
     [InlineData("OF")]

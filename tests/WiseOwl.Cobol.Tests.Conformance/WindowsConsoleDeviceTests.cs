@@ -8,27 +8,27 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB3294: THE STANDARD DEVICES ON A WINDOWS CONSOLE CARRY THE WHOLE UTF-16 REPERTOIRE AND LEAVE THE CONSOLE'S
-/// CODE PAGES AS THEY FOUND THEM. Two defects with one root, <c>StandardStreams.EnsureUtf8</c> reaching the console
+/// THE STANDARD DEVICES ON A WINDOWS CONSOLE CARRY THE WHOLE UTF-16 REPERTOIRE AND LEAVE THE CONSOLE'S
+/// CODE PAGES AS THEY FOUND THEM. Two failures share one root, <c>StandardStreams.EnsureUtf8</c> reaching the console
 /// through the code-page setters:
 /// <list type="number">
-/// <item><description><b>Interactive ACCEPT.</b> The input arm only decoded a REDIRECTED standard input, so an
-/// interactive console kept its input code page and every character outside it was stored as <c>?</c>. ISO §2023:14.9.1.4 GR1
+/// <item><description><b>Interactive ACCEPT.</b> The input arm must decode an interactive console as well as a REDIRECTED standard
+/// input: otherwise an interactive console keeps its input code page and every character outside it is stored as <c>?</c>. ISO §2023:14.9.1.4 GR1
 /// leaves "any conversion of data required between the device and the data item" to the implementor and A.1 item 1 makes
 /// that conversion a documented one; WiseOwl COBOL's determination (docs/CONFORMANCE.md DOC-A.1-1) is that the device
 /// delivers characters of the UTF-16 repertoire. Typed at a console whose input code page is 437, € (U+20AC) and
 /// 中 (U+4E2D) must therefore arrive as themselves.</description></item>
-/// <item><description><b>Console code-page leak.</b> The output arm called the <see cref="Console.OutputEncoding"/> setter,
-/// which is <c>SetConsoleOutputCP(65001)</c> on the console the parent shell shares, and never restored it, so
-/// <c>cmd</c> stayed on 65001 after a program that only DISPLAYed. No clause of the standard governs the host shell's
+/// <item><description><b>Console code-page leak.</b> The output arm must not call the <see cref="Console.OutputEncoding"/> setter,
+/// which is <c>SetConsoleOutputCP(65001)</c> on the console the parent shell shares and would leave
+/// <c>cmd</c> on 65001 after a program that only DISPLAYed. No clause of the standard governs the host shell's
 /// console; the bar is DOC-A.1-59 (the standard display device) and the class's own stated rule that
 /// <c>StandardStreams</c> must not change a console shared with the parent.</description></item>
 /// </list>
 /// The witnesses run real programs on a real console with no window, a Windows pseudoconsole
-/// (<see cref="WindowsPseudoConsole"/>), because a redirected pipe is exactly the case the defects do NOT reach (the
-/// redirected-input arm always worked, <c>AcceptDifferentialTests.Device_RedirectedInput_DecodesAsUtf8</c>). Each puts
+/// (<see cref="WindowsPseudoConsole"/>), because a redirected pipe is exactly the case the failures do NOT reach (the
+/// redirected-input arm works either way, <c>AcceptDifferentialTests.Device_RedirectedInput_DecodesAsUtf8</c>). Each puts
 /// its console in code page 437 first and asserts it IS in 437 before the program runs, so a green here cannot mean the
-/// probe never exercised the defect. Windows only: no other platform has a console code page to leak or lose input to.
+/// probe never exercised the failure. Windows only: no other platform has a console code page to leak or lose input to.
 /// </summary>
 public sealed class WindowsConsoleDeviceTests
 {
@@ -241,10 +241,10 @@ public sealed class WindowsConsoleDeviceTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    // DESIGN-listing.md section 8 (kb/Work PB5941 review R1-1): `--listing-output -` writes the listing through the process's
+    // DESIGN-listing.md section 8 (`--listing-output -` writes the listing through the process's
     // standard output writer, so a listing read on a console shows its characters as themselves whatever the console's code
-    // page. The listing's UTF-8 bytes written past that writer, to the raw handle, were read as UTF-16 by a console whose output
-    // encoding StandardStreams set to it, and the whole listing showed as CJK characters (measured: red on that shape). Text and
+    // page. The listing's UTF-8 bytes written past that writer, to the raw handle, would be read as UTF-16 by a console whose output
+    // encoding StandardStreams set to it, and the whole listing would show as CJK characters. Text and
     // HTML carry the comment's characters as themselves; the JSON document escapes every character outside ASCII, so it has none.
     [Theory]
     [InlineData("text")]

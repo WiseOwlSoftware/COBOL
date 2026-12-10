@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// ⛔ A NOT PHRASE'S BODY IS EMITTED BY THE ONE CONDITIONAL-PHRASE RENDERER. The NOT ON SIZE ERROR, NOT ON
 /// OVERFLOW, NOT INVALID KEY, NOT AT END, NOT AT END-OF-PAGE and NOT ON EXCEPTION imperatives run when the statement completes
 /// successfully and no handled nonfatal condition interrupted it (§2023:14.6.13.1.4 GR3), and <c>ConditionalPhrase</c> renders
-/// that once. Five verb emitters used to write the pair themselves, with four ways of composing the NOT test, and one copy lost
-/// its gate (PB3237's DELETE FILE). This test refuses a statement list emitted from a variable named for a NOT phrase anywhere
+/// that once. A verb emitter that writes the pair itself composes the NOT test its own way, and a copy can lose
+/// its gate (as a DELETE FILE copy did). This test refuses a statement list emitted from a variable named for a NOT phrase anywhere
 /// in code generation outside <c>ConditionalPhrase.cs</c>.
 /// </summary>
 [Trait("Sweep", "tree")]

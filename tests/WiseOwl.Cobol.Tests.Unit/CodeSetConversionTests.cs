@@ -91,7 +91,7 @@ public sealed class CodeSetConversionTests : IDisposable
         Assert.Throws<ArgumentException>(() => new CodeSetConversion([]));
     }
 
-    /// <summary>kb/Work PB1150: an INDEXED store reaches the medium only at CLOSE, so the screen must be the
+    /// <summary>an INDEXED store reaches the medium only at CLOSE, so the screen must be the
     /// WRITE's — '91' at the statement, and a CLOSE that persists the accepted records with '00' (the defect
     /// answered '00' at the WRITE and died of an unhandled exception in the CLOSE).</summary>
     [Fact]

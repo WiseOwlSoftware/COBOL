@@ -38,8 +38,8 @@ public static class FileStatusCode
     /// statement with the NO REWIND, REEL/UNIT, or FOR REMOVAL phrase or an OPEN statement with the NO REWIND
     /// phrase references a physical file on a non-reel/unit medium."</i> ⛔ THIS STATUS IS THE MEDIUM
     /// DETERMINATION MADE OBSERVABLE: it exists only for a non-reel/unit medium, so every connector that can
-    /// report it is §2023:14.9.6.4 GR2 category (a) Non-unit (<see cref="PhysicalFileCategory"/>). It was two bare
-    /// "07" literals in <see cref="FileRegistry"/> before kb/Work PB235.</summary>
+    /// report it is §2023:14.9.6.4 GR2 category (a) Non-unit (<see cref="PhysicalFileCategory"/>). It is a named constant, not two bare
+    /// "07" literals in <see cref="FileRegistry"/>.</summary>
     public const string PhraseOnNonReelMedium = "07";
     /// <summary>10 — end-of-file reached on a sequential READ (the AT END condition).</summary>
     public const string AtEnd = "10";
@@ -105,7 +105,7 @@ public static class FileStatusCode
     /// the SAME set <see cref="LineRecordInvalidCharRead"/> ('09') applies on the READ side. ⛔ '7' is a FATAL
     /// first digit (§2023:9.1.13.1 — EC-I-O-RECORD-CONTENT), so nothing corrupt is written. With EC-I-O checking
     /// off, a program without a FILE STATUS item or an applicable USE procedure TERMINATES at the '71' (Annex A.1
-    /// item 103, docs/CONFORMANCE.md DOC-A.1-103; kb/Work PB322 part E): GnuCOBOL, the rule-1 precedent for that
+    /// item 103, docs/CONFORMANCE.md DOC-A.1-103): GnuCOBOL, the rule-1 precedent for that
     /// latitude, terminates.</summary>
     public const string LineRecordInvalidChar = "71";
 
@@ -181,12 +181,12 @@ public static class FileStatusCode
     /// docs/CONFORMANCE.md DOC-A.1-110): a WRITE or REWRITE whose record holds a character with no byte image in
     /// the file's coded character set — a character with no byte image (above U+00FF and not HIGH-VALUE, <see cref="StorageByte.HasByte"/>) written to a
     /// record sequential, report, relative or indexed file with no CODE-SET conversion (owner decision
-    /// kb/Work R47; Annex A.1 item 31, DOC-A.1-31; kb/Work PB690), or, on a file with one, a character the
+    /// kb/Work R47; Annex A.1 item 31, DOC-A.1-31), or, on a file with one, a character the
     /// CODE-SET alphabet's coded character set does not represent (§2023:13.18.13.4 GR6 b — a character above U+007F
-    /// under STANDARD-1 / STANDARD-2 / ASCII, above U+00FF under EBCDIC; kb/Work PB1150, PB1542). One condition,
+    /// under STANDARD-1 / STANDARD-2 / ASCII, above U+00FF under EBCDIC). One condition,
     /// one status: the file's coded character set is whichever the file is in. The statement is unsuccessful, nothing reaches
     /// the medium and the record area is unchanged — never the silent <c>?</c> Latin-1's replacement fallback
-    /// used to write. A LINE SEQUENTIAL file answers the standard's own '71' instead
+    /// would write. A LINE SEQUENTIAL file answers the standard's own '71' instead
     /// (<see cref="LineRecordInvalidChar"/>): §2023:9.1.13.10 GR1 is that organization's value for a record-area
     /// character outside its character set, and §2023:9.1.13.11 forbids duplicating it.
     /// <para>Why 9x: §2023:9.1.13.10 confines '71' to line sequential files; a '3x' permanent error would stay in

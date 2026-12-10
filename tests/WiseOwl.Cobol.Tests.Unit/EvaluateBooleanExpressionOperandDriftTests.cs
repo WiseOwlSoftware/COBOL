@@ -49,7 +49,7 @@ public sealed class EvaluateBooleanExpressionOperandDriftTests
 
     /// <summary>The rule's alternatives, comments stripped, as written — less the bracketed <c>NOT?</c> §2023:14.9.13.2
     /// prints on five selection-object alternatives (which ones may carry it is
-    /// <c>EvaluateSelectionObjectArityDriftTests</c>' rule, kb/Work PB2722), so each names its operand shape.</summary>
+    /// <c>EvaluateSelectionObjectArityDriftTests</c>' rule), so each names its operand shape.</summary>
     private static string[] Alternatives(string rule)
     {
         var m = Regex.Match(Grammar(), $@"^{rule}\s*\r?\n\s*:(?<body>.*?);", RegexOptions.Multiline | RegexOptions.Singleline);

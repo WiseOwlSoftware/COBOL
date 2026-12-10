@@ -6,12 +6,12 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
-/// <summary>The transaction witnesses' view of the three trees of DESIGN-runtime-library.md 2.2.1.10 (in docs/rearchitecture;
-/// kb/Work PB3337), walked through the trees themselves and never through the engine's own enumeration, so a witness that
+/// <summary>The transaction witnesses' view of the three trees of DESIGN-runtime-library.md 2.2.1.10 (in docs/rearchitecture),
+/// walked through the trees themselves and never through the engine's own enumeration, so a witness that
 /// asks it checks the engine rather than repeating it.</summary>
 internal static class TransactionTrees
 {
-    /// <summary>⛔ The drift test of 2.2.1.12 (finding R5-2): the HOLDINGS tree's key set equals the union of the UNDO
+    /// <summary>⛔ The drift test of 2.2.1.12: the HOLDINGS tree's key set equals the union of the UNDO
     /// trees' key sets, on the file as <paramref name="reg"/>'s store last saw it.</summary>
     public static void AssertHoldingsAreTheUndoKeys(FileRegistry reg, string name = "F")
     {

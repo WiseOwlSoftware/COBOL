@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// the table's <b>current capacity</b> — the number of occurrences allocated now, §2023:8.5.1.9.1). The CAPACITY register
 /// is a view over <see cref="Capacity"/>. The occurrences the table opens with are seeded with the element's
 /// initial state; new/intermediate occurrences a statement creates are seeded with the INITIALIZED phrase's
-/// INITIALIZE recipe when it is written (§2023:8.5.1.9.5; kb/Work PB1267). Element access returns <c>ref T</c> so a subscripted write goes through the
+/// INITIALIZE recipe when it is written (§2023:8.5.1.9.5). Element access returns <c>ref T</c> so a subscripted write goes through the
 /// single ref every <c>Place.Write</c> relies on; <c>T</c> is the element value type (a record struct) or string.
 /// </summary>
 [GeneratedCodeCallable]
@@ -73,7 +73,7 @@ public sealed class CobolDynTable<T>
     /// <summary>The occurrences that exist now — 1..current capacity — as one span over the store, for an operation
     /// that ranges over the whole current table in place: the Format-2 table SORT (ISO §2023:14.9.40.4 GR20, whose
     /// "number of occurrences … determined by the rules in the OCCURS clause" is the current capacity for a
-    /// dynamic-capacity table, §2023:8.5.1.9.1; kb/Work PB1174). Never past the capacity: the store's spare slots are
+    /// dynamic-capacity table, §2023:8.5.1.9.1). Never past the capacity: the store's spare slots are
     /// not occurrences.</summary>
     [GeneratedCodeCallable]
     public Span<T> CurrentOccurrences => _store.AsSpan(0, _count);
@@ -81,10 +81,10 @@ public sealed class CobolDynTable<T>
     /// <summary>A SENDING element reference (§2023:8.5.1.9.2): a 1-based occurrence in 1..current-capacity — "the result
     /// of the operation is the same as for a fixed-capacity table whose number of occurrences is the current
     /// capacity of the table", so an occurrence outside it is §2023:8.4.2.3.4 GR2's out-of-range subscript and sets
-    /// EC-BOUND-SUBSCRIPT exactly as <see cref="CobolTable.At{T}"/> does (kb/Work PB1268 — this arm used to return
-    /// the scratch slot in silence while the fixed-table accessor raised). With checking off the reference continues
-    /// benignly through a fresh scratch slot, the same policy. The subscript is an <see cref="Occurrence"/> (kb/Work
-    /// PB2695), as <see cref="CobolTable.At{T}"/>'s is: the detail names the value the program holds even when it
+    /// EC-BOUND-SUBSCRIPT exactly as <see cref="CobolTable.At{T}"/> does (this arm does not return
+    /// the scratch slot in silence while the fixed-table accessor raises). With checking off the reference continues
+    /// benignly through a fresh scratch slot, the same policy. The subscript is an <see cref="Occurrence"/>,
+    /// as <see cref="CobolTable.At{T}"/>'s is: the detail names the value the program holds even when it
     /// left <c>long</c>'s range.</summary>
     [GeneratedCodeCallable]
     public ref T RefSending(Occurrence occurrence)
@@ -111,8 +111,7 @@ public sealed class CobolDynTable<T>
     /// past the expected capacity (TO integer-5) raises the nonfatal EC-BOUND-OVERFLOW through
     /// <see cref="RaiseImplicitOverflow"/> — the ONE §2023:8.5.1.9.6 GR1 raise every implicit capacity change shares — and
     /// the growth proceeds regardless, a declarative's RESUME AT NEXT STATEMENT included. Every
-    /// detail text names the subscript's value as the program holds it, even past <c>long</c> (<see cref="Occurrence"/>,
-    /// kb/Work PB2695).</summary>
+    /// detail text names the subscript's value as the program holds it, even past <c>long</c> (<see cref="Occurrence"/>).</summary>
     [GeneratedCodeCallable]
     public ref T RefReceiving(Occurrence occurrence)
     {
@@ -154,8 +153,8 @@ public sealed class CobolDynTable<T>
     /// completes normally, or one that executes RESUME AT NEXT STATEMENT, returns here and the change is made —
     /// §2023:8.5.1.9.6 GR1) names that continuation for exactly this condition ("the operation shall be allowed to
     /// continue, thus exceeding the receiving table's specified expected capacity"), which is why
-    /// <see cref="ExceptionEngine.BoundOverflowError"/> does not unwind on the NEXT STATEMENT resume (kb/Work
-    /// PB1269). A RESUME AT procedure-name still transfers control out of the statement.</para></summary>
+    /// <see cref="ExceptionEngine.BoundOverflowError"/> does not unwind on the NEXT STATEMENT resume.
+    ///A RESUME AT procedure-name still transfers control out of the statement.</para></summary>
     private void RaiseImplicitOverflow(Int128 newCapacity, string operation, string? shown = null)
     {
         if (_expected is { } exp && newCapacity > exp && _count <= exp)
@@ -172,8 +171,8 @@ public sealed class CobolDynTable<T>
     /// <see cref="SetCapacity"/> BEFORE the capacity changes, as this one is.</summary>
     /// <remarks>⛔ <paramref name="newCount"/> is <see cref="Int128"/>, and THAT IS THE POINT:
     /// the implementor-maximum test is written ONCE, here, and it has to see the request BEFORE any narrowing.
-    /// The explicit-SET path used to hand this an <c>(int)</c> cast of a <c>long</c>, so a capacity request of
-    /// 5 000 000 000 WRAPPED to 705 032 704 — a small VALID capacity, silently allocated — instead of raising.</remarks>
+    /// The explicit-SET path must not hand this an <c>(int)</c> cast of a <c>long</c>: a capacity request of
+    /// 5 000 000 000 would WRAP to 705 032 704 — a small VALID capacity, silently allocated — instead of raising.</remarks>
     private void GrowTo(Int128 newCount, Func<int, T> seedAt, string? shown = null)
     {
         if (newCount <= _count) return;
@@ -203,7 +202,7 @@ public sealed class CobolDynTable<T>
     /// <summary>§2023:8.5.1.9.6 GR2 / §2023:14.9.39.4 GR30 — the fatal EC-BOUND-TABLE-LIMIT with the capacity UNCHANGED. GR30
     /// states the outcome outright ("the EC-BOUND-TABLE-LIMIT exception condition is set to exist and the capacity
     /// of the table is unchanged"), so with checking off this returns and the table keeps its capacity, rather
-    /// than the unconditional throw that used to abort the run unit; with checking on it throws the fatal
+    /// than an unconditional throw that would abort the run unit; with checking on it throws the fatal
     /// condition for the statement's EC dispatch.</summary>
     private static void TableLimit(string requested, string limit) =>
         ExceptionState.BoundTableLimitError(
@@ -234,7 +233,7 @@ public sealed class CobolDynTable<T>
         {
             // §2023:14.9.39.4 GR31 states the outcome outright — "the EC-FLOW-SEARCH exception condition is set to
             // exist AND THE SET STATEMENT IS NOT EXECUTED" — so with checking off this returns having done
-            // nothing, rather than the unconditional throw that used to abort the run unit.
+            // nothing, rather than an unconditional throw that would abort the run unit.
             ExceptionState.FlowSearchError(
                 "SET of a dynamic-capacity table's capacity during a SEARCH of that same table "
                 + "(ISO §2023:14.9.39.4 GR31)");
@@ -314,7 +313,7 @@ public sealed class CobolDynTable<T>
     }
 
     /// <summary>The table's CURRENT-EXTENT character image: every occurrence up to the current capacity,
-    /// rendered by <paramref name="imageOf"/> and concatenated in occurrence order (kb/Work PB164 — the
+    /// rendered by <paramref name="imageOf"/> and concatenated in occurrence order (the
     /// §2023:14.9.11.4 GR7 documented DISPLAY format for a variable-length group renders each dynamic-capacity
     /// table "at its current capacity", the same extent §2023:15.50.4 RV7c counts for FUNCTION LENGTH).</summary>
     [GeneratedCodeCallable]
@@ -326,7 +325,7 @@ public sealed class CobolDynTable<T>
     }
 
     /// <summary>Each occurrence up to the current capacity, mapped by <paramref name="map"/>, in occurrence order — the
-    /// occurrence carriers of a table whose elements are variable-length groups (kb/Work PB2496; ISO §2023:14.6.9.2 moves it
+    /// occurrence carriers of a table whose elements are variable-length groups (ISO §2023:14.6.9.2 moves it
     /// "Correspondingly numbered elements … according to the rules of the MOVE statement", so each occurrence travels as
     /// its own §2023:8.5.1.12 carrier).</summary>
     [GeneratedCodeCallable]
@@ -341,13 +340,12 @@ public sealed class CobolDynTable<T>
     /// <paramref name="carrierOf"/> makes of it, when §2023:8.5.1.9.5 DEFINES that element (the table writes INITIALIZED, whose
     /// recipe is the seed <see cref="RefReceiving"/> grows with), else null: "Otherwise, the content of any unreferenced
     /// locations in the new table element and the content of the other new occurrences are undefined". It is what a
-    /// variable-length group carrier of this table's storage states as its creation (<see cref="VarComponent.Created"/>,
-    /// kb/Work PB2690), so a BY REFERENCE formal whose FIXED table reaches past the current capacity sees and creates the
+    /// variable-length group carrier of this table's storage states as its creation (<see cref="VarComponent.Created"/>),
+    /// so a BY REFERENCE formal whose FIXED table reaches past the current capacity sees and creates the
     /// occurrences this table would. ⛔ Null without the phrase is not an economy: the formal then sees those occurrences
     /// as the MOVE's space fill, and the write-back recognises a store there by any image but spaces, so a store of the
     /// element's VALUE (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
-    /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination; kb/Work PB2690 review
-    /// finding R1-1). A table whose elements are variable-length groups maps each to its own carrier.</summary>
+    /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination). A table whose elements are variable-length groups maps each to its own carrier.</summary>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
         _initialized ? occurrence => carrierOf(_createdAt(occurrence)) : null;
@@ -371,11 +369,11 @@ public sealed class CobolDynTable<T>
     /// previously occupied by the receiving table", and then "If the receiving table is a dynamic-capacity table
     /// specifying a minimum capacity that is higher than its current capacity, further elements are created and
     /// filled with spaces until the current capacity of the table is equal to its minimum capacity" (§2023:14.6.9.4's
-    /// fill: each element space-filled). This used to route through <see cref="SetCapacity"/>, the explicit SET
-    /// Format 14 primitive, and that was wrong three ways: its minimum clamp KEPT the receiver's stale occurrences
-    /// between the sender's count and the minimum instead of creating space-filled ones; it raised the SET's
+    /// fill: each element space-filled). This does not route through <see cref="SetCapacity"/>, the explicit SET
+    /// Format 14 primitive, which is wrong three ways: its minimum clamp KEEPS the receiver's stale occurrences
+    /// between the sender's count and the minimum instead of creating space-filled ones; it raises the SET's
     /// EC-BOUND-SET, whose checking only a SET statement enables, so the implicit change's EC-BOUND-OVERFLOW
-    /// (§2023:8.5.1.9.6 GR1) was never reported; and it applied the SET's no-exemption rule where §2023:8.5.1.9.6 GR1 exempts
+    /// (§2023:8.5.1.9.6 GR1) is never reported; and it applies the SET's no-exemption rule where §2023:8.5.1.9.6 GR1 exempts
     /// an implicit change to a table already past its expected capacity. The new table is built whole and swapped
     /// in, so a table that cannot be recreated (EC-BOUND-TABLE-LIMIT, <see cref="TableLimit"/>) is left exactly as
     /// it was.</remarks>

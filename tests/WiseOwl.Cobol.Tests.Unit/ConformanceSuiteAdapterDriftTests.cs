@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the parse layer's <see cref="FrontendDiagnostic"/> (the COBOL<i>n</i> parser and CBL<i>n</i> COPY codes, and the
 /// parse-layer COBOL#### twins) and the binder's <see cref="EditionContext"/> (every <see cref="DiagnosticCatalog"/>
 /// code) — and reads the file, the line and the code from it. A pattern that missed a code would judge a flagged test FAIL
-/// ("no diagnostic reported") although the compiler flagged the marked line: the pattern once required the catalog's
-/// former prefix and so never saw a parse error (kb/Work PB3175, review R1-2).
+/// ("no diagnostic reported") although the compiler flagged the marked line: a pattern that required a catalog prefix the
+/// codes do not carry would never see a parse error.
 /// </summary>
 public sealed class ConformanceSuiteAdapterDriftTests
 {

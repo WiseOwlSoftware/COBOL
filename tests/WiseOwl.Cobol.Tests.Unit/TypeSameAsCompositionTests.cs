@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1300 — what a TYPE / SAME AS clause composes into its subject, and the rules the COMPOSED entry then
+/// What a TYPE / SAME AS clause composes into its subject, and the rules the COMPOSED entry then
 /// answers to. §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1: "The effect of the TYPE [SAME AS] clause is as though the data
 /// description identified by type-name-1 [data-name-1] had been coded in place", excluding only the clauses each
 /// GR-1 names — so a BASED clause travels (§2023:13.18.58.4 GR3: "All other data description clauses … are assumed by
@@ -77,8 +77,8 @@ public sealed class TypeSameAsCompositionTests : WiseOwlCobolTestBase
     }
 
     /// <summary>§2023:13.18.57.4 GR3's first sentence with §2023:13.18.63.3 SR2 and SR4: the subject's own literal is
-    /// screened against the COMPOSED (here explicit) PICTURE. Both used to compile and store a truncated value
-    /// (<c>345</c>, <c>AB</c>) because the entry had no PICTURE when BindEntry screened it.</summary>
+    /// screened against the COMPOSED (here explicit) PICTURE. Both are refused: compiling would store a truncated value
+    /// (<c>345</c>, <c>AB</c>) if the entry had no PICTURE when BindEntry screens it.</summary>
     [Fact]
     public void TypeSubjectOwnValue_IsScreenedAgainstTheComposedExplicitPicture()
     {

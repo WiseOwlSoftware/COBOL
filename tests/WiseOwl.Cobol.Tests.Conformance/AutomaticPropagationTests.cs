@@ -183,8 +183,8 @@ public sealed class AutomaticPropagationTests
 
     /// <summary>§2023:14.6.13.1.5 EXIT/GOBACK item 3, both halves: W73D2T4A's header RAISING names the object's class, so
     /// it re-propagates the OBJECT (the main program's Format-4 declarative takes it); W73D2T4B's names none, so it
-    /// propagates EXCEPTION EC-OO-EXCEPTION (the main program's Format-3 declarative takes it). Before kb/Work PB1119
-    /// both fell to item 4 in the middle program and terminated the run unit there.</summary>
+    /// propagates EXCEPTION EC-OO-EXCEPTION (the main program's Format-3 declarative takes it). Neither falls
+    /// to item 4 in the middle program to terminate the run unit there.</summary>
     [Fact]
     public void ExceptionObject_ItemThree_ObjectOrEcOoException()
     {

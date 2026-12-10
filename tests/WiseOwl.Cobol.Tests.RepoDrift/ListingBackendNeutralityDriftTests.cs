@@ -11,8 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE LISTING IS BACKEND-NEUTRAL (DESIGN-listing.md section 6.9; the owner, 2026-11-18: "It also makes no sense to link to C# code
-/// when we switch to the IL generation"). No section, renderer, link or schema field names, reads or points into generated source or any
+/// ⛔ THE LISTING IS BACKEND-NEUTRAL (DESIGN-listing.md section 6.9: a link to C# code makes no sense once the compiler generates IL). No section, renderer, link or schema field names, reads or points into generated source or any
 /// Roslyn type: the object-code map is read from what every backend produces, the assembly and its portable PDB. Held here by structure:
 /// <list type="number">
 /// <item>the built <c>WiseOwl.Cobol.Listing</c> assembly (the model and its renderers) references no <c>Microsoft.CodeAnalysis</c>

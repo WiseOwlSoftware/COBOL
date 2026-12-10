@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The printed order of the paired conditional phrases at COBOL-85 (kb/Work PB5158; construct
+/// The printed order of the paired conditional phrases at COBOL-85 (construct
 /// <c>conditional-phrases-any-order-2002</c>). "Clauses must be written in the sequence given in the general formats"
 /// (§1985:IV.2.1), and every 1985 format prints the positive phrase before its NOT twin; ISO/IEC 1989:2002 Annex F.2
 /// item 33 lets them "be specified in any order" (§2002:F.2), and RETURN's twin is §2023:14.9.34.3 SR4. Every statement

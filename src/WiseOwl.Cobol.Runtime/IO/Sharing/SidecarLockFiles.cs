@@ -6,8 +6,8 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE LOCK-FILE PRIMITIVE OF EVERY HOST THAT HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all (kb/Work PB2484,
-/// PB2936): ONE LOCK FILE PER HOLDER, in a lock directory BESIDE the physical file, published atomically and probed
+/// ⛔ THE LOCK-FILE PRIMITIVE OF EVERY HOST THAT HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all:
+/// ONE LOCK FILE PER HOLDER, in a lock directory BESIDE the physical file, published atomically and probed
 /// without excluding any other prober. <see cref="SidecarColumnLockHost"/> (the §2023:9.1.15 file lock) and
 /// <see cref="SidecarRegionLocks"/> (the §2023:9.1.16 record locks and the store mutex) are two POLICIES over this one
 /// mechanism, so the rules that make it race-free are written here and nowhere else.
@@ -46,7 +46,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <c>CALL "SYSTEM"</c> holds a copy of the description until its <c>exec</c>, and a name nobody can see cannot refuse a
 /// successor for those milliseconds, the window <see cref="OfdRegionLocks.Release"/> closes on Linux), and the directory
 /// goes with its last file — by the same rule as the files: <b>the lock directory is never deleted in place either</b>
-/// (<see cref="RetireDirectory"/>, kb/Work PB3109). Where share modes are mandatory it passes through DELETE-PENDING under
+/// (<see cref="RetireDirectory"/>). Where share modes are mandatory it passes through DELETE-PENDING under
 /// its own name for as long as any other handle on it is open, and a publisher's <c>CreateNew</c> inside it and a tester's
 /// listing of it are then "access denied" — read as a directory this user may not write, so a waiting hold answered
 /// <see cref="RunUnitFileLock.Outcome.Unavailable"/> and an OPEN a spurious '61'. So it is renamed away first.
@@ -110,9 +110,9 @@ internal static class SidecarLockFiles
     /// differently and a bare null covered both. <see cref="RegionLockResult.Ok"/>: published, in
     /// <paramref name="holder"/>. <see cref="RegionLockResult.Unavailable"/>: the host takes no lock here (a filesystem
     /// that does not hold the advisory lock, or no directory beside which to hold one), so it cannot see a holder either.
-    /// <see cref="RegionLockResult.Held"/>: every one of the <see cref="PublishAttempts"/> tries lost its race (kb/Work PB3749:
+    /// <see cref="RegionLockResult.Held"/>: every one of the <see cref="PublishAttempts"/> tries lost its race, as when
     /// a closing sibling removed the lock directory, or a tester reaped the pending file, or held it as it was locked or
-    /// renamed), a failure to publish and not a finding about the host, so the holders already published ARE there to be seen and a request
+    /// renamed; a failure to publish and not a finding about the host, so the holders already published ARE there to be seen and a request
     /// one of them refuses is refused (<see cref="SidecarColumnLockHost.Establish"/>, <see cref="SidecarRegionLocks.Hold"/>);
     /// the same vocabulary as <see cref="HandleColumnLockHost"/>'s publication loop. <paramref name="holder"/> is null
     /// unless <c>Ok</c>.</para></summary>
@@ -164,7 +164,7 @@ internal static class SidecarLockFiles
 
     /// <summary>Test seam: when set, the pause before retry N of <see cref="Publish"/> is REPORTED (N, 1 for the first retry)
     /// instead of performed, so a test asserts THAT a publication that keeps losing its race waits, and on which retries,
-    /// without timing a sleep (the precedent of <c>FileRegistry.PauseObserver</c>, kb/Work PB1590, PB3314). An
+    /// without timing a sleep (the precedent of <c>FileRegistry.PauseObserver</c>). An
     /// <see cref="AsyncLocal{T}"/>, so only the calling test's own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> PauseObserver = new();
 
@@ -214,7 +214,7 @@ internal static class SidecarLockFiles
     }
 
     /// <summary>Remove the EMPTY lock directory <paramref name="directory"/> so that no publisher or tester ever meets
-    /// it DELETE-PENDING (class remarks, kb/Work PB3109): where share modes are mandatory it is renamed to
+    /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
     /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
     /// deleted, an unlink being atomic. A directory with any entry is another holder's and is left standing, and so is
     /// one the host will not rename (a holder published into it in the meantime, which the host refuses to move while the
@@ -278,7 +278,7 @@ internal static class SidecarLockFiles
             RetireDirectory(directory);
         }
 
-        /// <summary>⛔ A DEATH, FOR A WITNESS (DESIGN-runtime-library.md 2.2.2.12; kb/Work PB3340): the descriptor closes as the
+        /// <summary>⛔ A DEATH, FOR A WITNESS (DESIGN-runtime-library.md 2.2.2.12): the descriptor closes as the
         /// operating environment closes a killed process's, so the lock goes and the NAME STAYS, for the next tester to find
         /// <see cref="HostFile.LockFileState.Dead"/> and sweep.</summary>
         internal void DropAsADeathDoes()

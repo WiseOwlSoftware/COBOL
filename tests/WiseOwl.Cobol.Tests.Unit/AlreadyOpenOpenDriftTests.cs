@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <i>"The file connector referenced by file-name-1 shall not be open. If it is open, the execution of the OPEN
 /// statement is unsuccessful and the I-O status associated with file-name-1 is set to '41'"</i>; GR25: <i>"If the
 /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>.
-/// <para>The registry used to arbitrate the request against Table 19 (answering '61' when a sibling connector's mode
+/// <para>The registry does not arbitrate the request against Table 19 (answering '61' when a sibling connector's mode
 /// refused it), register an OPEN phrase's record-locking posture, set the REVERSED request, associate the physical
-/// file's state and hand down the request's sharing mode — all on the STILL-OPEN connector — and only then let
-/// <see cref="FileConnector.Open"/> refuse it, so the unsuccessful OPEN changed how the open file shared, locked and
-/// released its records. <c>FileRegistry.RefusedAsAlreadyOpen</c> now answers first, and the structural half below
+/// file's state or hand down the request's sharing mode — all on the STILL-OPEN connector — and only then let
+/// <see cref="FileConnector.Open"/> refuse it, since the unsuccessful OPEN would change how the open file shares, locks and
+/// releases its records. <c>FileRegistry.RefusedAsAlreadyOpen</c> answers first, and the structural half below
 /// keeps it first.</para>
 /// </summary>
 public sealed class AlreadyOpenOpenDriftTests

@@ -14,18 +14,18 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 ///   ZERO followed by  +, -, *, /, **   → rewrite to ZERO_ARITH, unless the +/- touches the digits of the next
 ///                                        literal: that is the literal's sign (<see cref="IsSignOfNextLiteral"/>), unless
 ///                                        the parse then fails at that sign, which marks an arithmetic expression's
-///                                        slot (<see cref="ZeroSignReading"/>, kb/Work PB3981)
+///                                        slot (<see cref="ZeroSignReading"/>)
 ///   ZERO preceded by  +, -, *, /, **   → rewrite to ZERO_ARITH
 ///   ZERO between a grouping ( and )    → rewrite (<c>(ZERO)</c>, a parenthesized arithmetic expression)
 ///   ZERO beside the ref-mod :          → rewrite (a reference-modification position or length)
 ///   ALL ZERO in any of those positions → rewrite the ZERO; the ALL stays, and the parser's arm reads it
-///                                        (§2023:8.3.3.6.2 Format 1's optional word; kb/Work PB3846)
+///                                        (§2023:8.3.3.6.2 Format 1's optional word)
 ///
 /// All other ZERO tokens are left unchanged — they remain figurative constants
 /// for VALUE, MOVE, comparison, and other non-arithmetic contexts. An arithmetic context no neighbour shows — a BARE
 /// ZERO in a slot that takes only an arithmetic expression (<c>SET IX UP BY ZERO</c>, ISO §2023:8.8.1.1) — is the parse's to
-/// find: it fails at the figurative ZERO there, and <see cref="ZeroSignReading"/> then reads it as ZERO_ARITH (kb/Work
-/// PB4120).
+/// find: it fails at the figurative ZERO there, and <see cref="ZeroSignReading"/> then reads it as ZERO_ARITH.
+/// 
 ///
 /// <para>
 /// ⛔ ONE GROUPING PAREN IS NOT AN ARITHMETIC CONTEXT; A PAIR AROUND THE ZERO ALONE IS. A plain
@@ -45,7 +45,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// figurative identity.
 /// </para>
 /// <para>
-/// ⛔ THE PAREN ARMS MEAN <b>ARITHMETIC</b> PARENS, AND THAT ONLY BECAME TRUE WITH fix-queue PB48. A FUNCTION
+/// ⛔ THE PAREN ARMS MEAN <b>ARITHMETIC</b> PARENS, AND THAT HOLDS BECAUSE A FUNCTION
 /// argument list is delimited by <c>FNARG_LPAREN</c>/<c>FNARG_RPAREN</c>, retyped by the lexer from the paren
 /// stack it already maintains (ISO §2023:8.4.3.2.3 SR6 — that '(' is ALWAYS the argument list, never a grouping
 /// paren). They are deliberately absent from the two sets below, so a bare <c>ZERO</c> argument keeps its
@@ -82,7 +82,7 @@ public static class ZeroTokenRewriter
         // The reference-modification COLON (§2023:8.4.3.3.3 SR4 — "leftmost-character-position and length shall be
         // arithmetic expressions"). Its ONE grammar use is refModSpec, so both neighbours are arithmetic by
         // construction; `FUNCTION CURRENT-DATE (2:ZERO)` needs it because the delimiting parens of a ref-mod
-        // written directly after a function name are FNARG_*, which no longer count as arithmetic context.
+        // written directly after a function name are FNARG_*, which do not count as arithmetic context.
         CobolLexer.COLON,
     };
 
@@ -120,7 +120,7 @@ public static class ZeroTokenRewriter
         {
             var token = tokens[i];
             // All three §2023:8.9 spellings of the figurative zero (§2023:8.3.3.6.2 format 1) — they are distinct tokens since
-            // kb/Work PB510, and interchangeable exactly here, where the word IS the figurative constant.
+            // and interchangeable exactly here, where the word IS the figurative constant.
             if (!IsFigurativeZero(token))
                 continue;
             if (AZeroWrittenAtIsArithmetic(tokens, i))
@@ -140,7 +140,7 @@ public static class ZeroTokenRewriter
     /// Is the figurative ZERO at <paramref name="index"/> in an arithmetic context by its neighbours, so that this pass
     /// makes it the <c>ZERO_ARITH</c> token? A context only the grammar knows (a bare ZERO in a slot that takes only an
     /// arithmetic expression, a ZERO before a sign touching its literal in one) is the parse's to find
-    /// (<see cref="ZeroSignReading"/>, kb/Work PB3981, PB4120).
+    /// (<see cref="ZeroSignReading"/>).
     /// </summary>
     private static bool AZeroWrittenAtIsArithmetic(IList<IToken> tokens, int index)
     {
@@ -194,8 +194,8 @@ public static class ZeroTokenRewriter
     /// <summary>
     /// The ZERO is the whole content of a grouping paren pair, <c>( ZERO )</c>: an arithmetic expression enclosed in
     /// parentheses (§2023:8.8.1.1), which no condition can be, so the pair is an arithmetic context by itself. One paren
-    /// alone is not, because it may group a condition (kb/Work PB2734; the class remarks).
-    /// GROUPING-PAREN-ONLY: the FNARG_ and REF_ twins are excluded deliberately (PB48, PB2113; the class remarks).
+    /// alone is not, because it may group a condition (the class remarks).
+    /// GROUPING-PAREN-ONLY: the FNARG_ and REF_ twins are excluded deliberately (the class remarks).
     /// </summary>
     private static bool IsParenthesizedAlone(int prevType, int nextType) =>
         prevType == CobolLexer.LPAREN && nextType == CobolLexer.RPAREN;

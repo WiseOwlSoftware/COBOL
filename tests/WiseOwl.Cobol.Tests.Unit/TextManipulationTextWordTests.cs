@@ -12,8 +12,8 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The text-manipulation stage (COPY + REPLACE, ISO §2023:7.2) over §2023:7.2.2.5 text-words — kb/Work PB1350 (what a
-/// text-word is), PB1351 (how two text-words compare, §2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c) and PB1354 (the COPY
+/// The text-manipulation stage (COPY + REPLACE, ISO §2023:7.2) over §2023:7.2.2.5 text-words: what a
+/// text-word is, how two text-words compare (§2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c) and that the COPY
 /// statement is PARSED from its §2023:7.2.3.2 general format, not hand-scanned to the next '.'). Every expectation is
 /// derived from the cited rule, and every case goes through the real merged driver
 /// (<see cref="ConditionalCompilationProcessor.ProcessWithCopy"/>), so COPY and REPLACE are exercised on the one path
@@ -46,7 +46,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
 
     private static void Clean(DiagnosticBag bag) => Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
 
-    // ---- PB1350: text-word formation (§2023:7.2.2.5, §2023:8.3.5) ----
+    // ---- text-word formation (§2023:7.2.2.5, §2023:8.3.5) ----
 
     [Fact] // §2023:7.2.2.5 GR1: the colon is a separator, so 1:5 holds the text-words 1 : 5 and ==5== matches.
     public void Colon_SeparatesTextWords()
@@ -144,7 +144,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
         Assert.Contains("DISPLAY \"A\"\"B\".", text);
     }
 
-    // ---- PB1351: text-word comparison (§2023:7.2.3.4 GR9c 3.–4. / §2023:7.2.4.4 GR8c 3.–4.) ----
+    // ---- text-word comparison (§2023:7.2.3.4 GR9c 3.–4. / §2023:7.2.4.4 GR8c 3.–4.) ----
 
     [Fact] // c) 3.: letter case is significant in the content of "…" and N"…" — =="abc"== does not match "ABC".
     public void LiteralContent_IsCaseSensitive()
@@ -181,7 +181,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
         Assert.Contains("VALUE X\"41\"", text);
     }
 
-    // ---- PB1354: the COPY statement parsed from its general format (§2023:7.2.3.2) ----
+    // ---- the COPY statement parsed from its general format (§2023:7.2.3.2) ----
 
     [Theory] // [SUPPRESS [PRINTING]] precedes the REPLACING phrase — the phrase is applied, not lost.
     [InlineData("SUPPRESS PRINTING")]
@@ -255,8 +255,8 @@ public sealed class TextManipulationTextWordTests : IDisposable
         Assert.Contains("AA-X", text);
     }
 
-    [Theory] // §2023:7.2.3.2: the literal forms of text-name-1 and library-name-1 are a COBOL-2002 introduction (kb/Work PB1601,
-             // constructs row copy-literal-name-2002): COBOL0900 below 2002, clean from it — each literal written, so
+    [Theory] // §2023:7.2.3.2: the literal forms of text-name-1 and library-name-1 are a COBOL-2002 introduction (constructs row
+             // copy-literal-name-2002): COBOL0900 below 2002, clean from it — each literal written, so
              // both names of one statement report; a name written as a WORD is 1985's own form and draws nothing.
     [InlineData("COPY \"bk1\".", 85, 1)]
     [InlineData("COPY 'bk1'.", 85, 1)]
@@ -280,7 +280,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
         Assert.All(gates, g => Assert.Contains("COBOL-2002", g.Message));
     }
 
-    [Theory] // §2023:7.2.3.2 / §2023:7.2.3.4 GR4: [SUPPRESS [PRINTING]] is a COBOL-2002 introduction (kb/Work PB1601, constructs row
+    [Theory] // §2023:7.2.3.2 / §2023:7.2.3.4 GR4: [SUPPRESS [PRINTING]] is a COBOL-2002 introduction (constructs row
              // copy-suppress-2002), asked once per phrase written; REPLACING after it is still applied.
     [InlineData("COPY bk1 SUPPRESS.", 85, 1)]
     [InlineData("COPY bk1 SUPPRESS PRINTING.", 85, 1)]

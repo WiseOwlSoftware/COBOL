@@ -25,8 +25,8 @@ public enum FloatClassTest
 }
 
 /// <summary>
-/// ⛔ THE ONE PLACE a floating-point class condition is decided (ISO §2023:8.8.4.4.4 GR3 g)–m) and n) 1. b.; kb/Work
-/// PB225), and it decides every question on the carrier's RAW ISO/IEC 60559:2020 bits — never on a
+/// ⛔ THE ONE PLACE a floating-point class condition is decided (ISO §2023:8.8.4.4.4 GR3 g)–m) and n) 1. b.),
+///and it decides every question on the carrier's RAW ISO/IEC 60559:2020 bits — never on a
 /// <c>double</c> the value was converted to. That is not a style choice: a binary32 → binary64 widening QUIETS a
 /// signaling NaN, so GR3 j)/k) cannot be answered after one; and the extremes of g)/m) are exact bit patterns of
 /// the carrier's own format, which a comparison against a decimal literal widened to binary64 would miss for

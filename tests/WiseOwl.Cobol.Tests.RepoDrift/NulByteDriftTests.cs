@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// ⛔ NO TRACKED TEXT FILE UNDER <c>src/</c>, <c>tests/</c> OR <c>conformance-suite/</c> CONTAINS A NUL BYTE, because a
-/// file with one is BINARY to every sweep this project runs, and a file a sweep cannot read has been exempt from every sibling sweep ever run
-/// (<c>kb/Work/PB927</c>). The instance: <c>tests/WiseOwl.Cobol.Tests.Unit/CobolPtrTests.cs</c> held
+/// file with one is BINARY to every sweep this project runs, and a file a sweep cannot read has been exempt from every sibling sweep ever run. The instance: <c>tests/WiseOwl.Cobol.Tests.Unit/CobolPtrTests.cs</c> held
 /// <c>CobolPtr.Allocate(3, '\0', …)</c> written with a LITERAL NUL character, so <c>grep -rn UpByReal tests/</c>
 /// answered <c>Binary file … matches</c> instead of the lines, and the arm that file tests was never re-read against
 /// the emitter. The cause is mechanical and recurs: the harness that writes these files decodes a backslash-u escape in
@@ -27,8 +26,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// </para>
 /// <para>
 /// ⭐ THE SCAN IS A FUNCTION so its FAILURE branch can be fired: <see cref="TheSweepFiresOnAPlantedNul"/> aims
-/// <see cref="Sweep"/> — the identical code path the tree sweep uses — at a file holding the very shape that caused
-/// PB927, in a GUID-named scratch directory (<c>kb/Work/PB376</c>), and requires it back
+/// <see cref="Sweep"/> — the identical code path the tree sweep uses — at a file holding the very shape this test guards against, in a
+/// GUID-named scratch directory, and requires it back
 /// (<c>feedback_green_gates_arent_evidence</c>). <see cref="TheSweepActuallyReadsTheTrackedTextTree"/> requires the
 /// sweep to have read thousands of files, so a broken enumeration cannot pass for a clean tree
 /// (<c>feedback_verdict_evidence_invariant</c>).
@@ -37,9 +36,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class NulByteDriftTests
 {
-    /// <summary>The files swept (kb/Work PB3531: declared, so the drift-rule index names this class for each of them).
+    /// <summary>The files swept (declared, so the drift-rule index names this class for each of them).
     /// The trees are the compiler, its tests, and the conformance suite, which holds the corpus's <c>.cob</c>/<c>.out</c>
-    /// text since the move (kb/Work PB3177, slice S2); the class summary states the same trees, and
+    /// text; the class summary states the same trees, and
     /// <see cref="TheSweepFiresOnAPlantedNul"/> plants an offender in the suite and one outside every tree. The kinds
     /// are the text kinds the repo's greps and drift sweeps read, compared case-insensitively: COBOL sources and
     /// copybooks, the C# the compiler is made of, the grammar, the registers and project files, and the golden
@@ -55,8 +54,8 @@ public sealed class NulByteDriftTests
     /// <summary>The tracked text-kind files that legitimately hold a NUL, each with why: a key is a path, or a
     /// directory (a key ending in <c>/</c>) that covers every file beneath it. A file is here only when no agent's
     /// tool write produced its bytes: UPSTREAM DATA this repository does not own, or RECORD DATA a program wrote and
-    /// the harness recorded byte for byte. <see cref="EveryExemptionStillHoldsItsNul"/> fails when an entry no longer
-    /// covers a file holding a NUL, so the list cannot rot into a blanket exemption. (A file ENCODED as UTF-16 or
+    /// the harness recorded byte for byte. <see cref="EveryExemptionStillHoldsItsNul"/> fails when an entry does not
+    /// cover a file holding a NUL, so the list cannot rot into a blanket exemption. (A file ENCODED as UTF-16 or
     /// UTF-32 needs no entry: its byte-order mark says so, and the sweep sets it aside structurally.)</summary>
     private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
     {
@@ -118,8 +117,8 @@ public sealed class NulByteDriftTests
             + "the tree is not the one git describes, and the sweep is not looking at it.");
     }
 
-    /// <summary>An exemption is for a file that still needs it: an entry that no longer covers a file holding a NUL
-    /// (the file, or every file of the directory, clean or no longer tracked) must leave <see cref="Exempt"/>, or the
+    /// <summary>An exemption is for a file that still needs it: an entry that does not cover a file holding a NUL
+    /// (the file, or every file of the directory, clean or untracked) must leave <see cref="Exempt"/>, or the
     /// list becomes a blanket exemption nobody re-derives (<c>feedback_a_dead_lookup_is_also_unverified</c>).</summary>
     [Fact]
     public void EveryExemptionStillHoldsItsNul()
@@ -129,7 +128,7 @@ public sealed class NulByteDriftTests
         Assert.Equal(Exempt.Keys.Order(StringComparer.Ordinal), r.Exempted.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The sweep fires: a file with the PB927 shape — a literal NUL inside a C# char literal — is reported, a
+    /// <summary>The sweep fires: a file with the offending shape — a literal NUL inside a C# char literal — is reported, a
     /// clean one beside it is not, a UTF-16 file (a NUL in every other byte by construction) is set aside by its
     /// byte-order mark, an exempt path is reported as exempt, a file beneath an exempt directory is reported as that
     /// directory's exemption (once, however many files it covers) while a sibling directory sharing its name's prefix

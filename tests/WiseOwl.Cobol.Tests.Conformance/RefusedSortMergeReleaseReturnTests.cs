@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB5496 — a SORT or MERGE the binder refuses loses its INPUT/OUTPUT PROCEDURE ranges, so the legal RELEASE or RETURN written in
+/// A SORT or MERGE the binder refuses loses its INPUT/OUTPUT PROCEDURE ranges, so the legal RELEASE or RETURN written in
 /// the procedure must not be reported as outside every procedure (§1985:XI.4.2.3 SR2, §1985:XI.4.3.3 SR3; COBOL7081): the refusal is the
 /// statement's one error, and the unrelated RELEASE/RETURN of ANOTHER file is still judged. A diagnostic list that must NOT carry a code is
 /// what a conformance golden's <c>expect</c> cannot say, so it is asserted here.
@@ -97,7 +97,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
         Assert.Contains(lines, d => d.Contains("'SW2'") && d.Contains("COBOL7081"));
     }
 
-    [Fact] // kb/Work PB6068: the guard is per statement, not per file - a RELEASE of the refused SORT's own file written in a plain paragraph is still COBOL7081
+    [Fact] // The guard is per statement, not per file - a RELEASE of the refused SORT's own file written in a plain paragraph is still COBOL7081
     public void RefusedSort_StillReportsAReleaseOutsideItsRange()
     {
         var lines = Compile(
@@ -110,7 +110,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
         Assert.Single(lines, d => d.Contains("COBOL7081"));
     }
 
-    [Fact] // kb/Work PB6068: a refused MERGE whose output procedure range holds the RETURN, with a second RETURN of the same file elsewhere
+    [Fact] // A refused MERGE whose output procedure range holds the RETURN, with a second RETURN of the same file elsewhere
     public void RefusedMerge_StillReportsAReturnOutsideItsRange()
     {
         var lines = Compile(
@@ -123,7 +123,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
         Assert.Single(lines, d => d.Contains("COBOL7081"));
     }
 
-    [Fact] // kb/Work PB6068: a SORT refused before its procedure names are read (no KEY phrase) still has its range, so the legal RELEASE stays quiet
+    [Fact] // A SORT refused before its procedure names are read (no KEY phrase) still has its range, so the legal RELEASE stays quiet
     public void RefusedSortBeforeItsProcedures_KeepsItsInputRange()
     {
         var lines = Compile(

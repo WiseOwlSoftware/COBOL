@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// expansion (does it contain a symbol, how many of one, do all of them belong to a set, where is the first or last of
 /// one) is a question about which characters occur and in what order, so it is answered over the runs, whose number is
 /// bounded by the written string, never by a factor. Asked of the 64 M characters one at a time, the eleven such passes
-/// of <c>PictureAnalyzer.Analyze</c> and the composition rules cost a 30-second compile (measured 2026-11-17).
+/// of <c>PictureAnalyzer.Analyze</c> and the composition rules cost a 30-second compile.
 /// <para>Built once from the expansion with a vectorized scan (<see cref="MemoryExtensions.IndexOfAnyExcept{T}(ReadOnlySpan{T}, T)"/>),
 /// which is the one pass over the characters; <c>PictureAnalyzer.TryExpandRepeats</c> still builds the string, because
 /// the edit mask, the clause identity and the run-time image are per-position by nature and as large as the item.</para>

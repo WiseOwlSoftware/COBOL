@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE RUN UNIT'S COMMIT AND ROLLBACK OVER THE DATA ITEMS AND THE FILES TOGETHER (<see cref="TransactionControl"/>;
-/// DESIGN-runtime-library.md 2.2.1.10, "The compiler half", in docs/rearchitecture; kb/Work PB3338), driven as the
+/// DESIGN-runtime-library.md 2.2.1.10, "The compiler half", in docs/rearchitecture), driven as the
 /// emitted code drives it: a real <see cref="RunUnit"/>, real keyed connectors on real host files, and each store's pages
 /// through a <see cref="RefusingPageMedium"/> (2.2.1.12's fault injection at the connector's level) whose seam logs and
-/// refuses the operation a case names. The files' own regions are <see cref="TransactionFaultMatrixTests"/>' (kb/Work
-/// PB3337); these cases pin what the statements add over them: the data items' image, what the program is told of a
+/// refuses the operation a case names. The files' own regions are <see cref="TransactionFaultMatrixTests"/>';
+/// these cases pin what the statements add over them: the data items' image, what the program is told of a
 /// refusal, §2023:14.6.13.1.3 GR8, the EC-FLOW conditions and the retirement of a clause.
 /// <para>Expected values are the standard's:
 /// §2023:14.9.7.4 GR1 / §2023:14.9.36.4 GR1 (<i>"If this statement is executed when there is no active APPLY COMMIT clause, then it
@@ -314,7 +314,7 @@ public sealed class TransactionControlTests
     }
 
     /// <summary>A COMMIT over two files is refused at the SECOND (files commit one at a time, in the order of the run
-    /// unit's open stores: the owner's per-file decision of 2026-10-19, kb/Work PB3454, docs/CONFORMANCE.md A.4.3): the
+    /// unit's open stores: the per-file decision of kb/Work PB3454, docs/CONFORMANCE.md A.4.3): the
     /// first file stays committed, the second is at the previous COMMIT once item 8's ROLLBACK has run, and the items,
     /// which the refused COMMIT never saved, are restored.</summary>
     [Theory]
@@ -417,7 +417,7 @@ public sealed class TransactionControlTests
         Assert.Equal(Changed(), r.Contents());
     }
 
-    /// <summary>kb/Work PB3543: item 8 opens <i>"If checking for the exception condition is not enabled"</i>; with checking
+    /// <summary>Item 8 opens <i>"If checking for the exception condition is not enabled"</i>; with checking
     /// enabled items 4-7 decide (a RESUME continues, item 5 NOTE 2, with no ROLLBACK). A refused WRITE ('30', fatal) under
     /// enabled checking is therefore not due, and the transaction stands for the program's own ROLLBACK.</summary>
     [Theory]
@@ -443,7 +443,7 @@ public sealed class TransactionControlTests
         Assert.Equal(Seeded(), r.Contents());
     }
 
-    /// <summary>kb/Work PB3544: item 8's ROLLBACK is <i>"a ROLLBACK statement"</i>, so §2023:14.9.36.4 GR2 holds for it: <i>"If
+    /// <summary>Item 8's ROLLBACK is <i>"a ROLLBACK statement"</i>, so §2023:14.9.36.4 GR2 holds for it: <i>"If
     /// this statement is attempted to be executed under the control of a recursive runtime element or a file SORT or MERGE
     /// statement, then the exception condition EC-FLOW-ROLLBACK is set to exist."</i> A fatal status on a file under commit
     /// control under each control GR2 names raises EC-FLOW-ROLLBACK with checking on and, with it off, rolls nothing
@@ -672,7 +672,7 @@ public sealed class TransactionControlTests
 
     // ── Retirement: a canceled element or a returned INITIAL program (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6) ──────────
 
-    /// <summary>A retired clause's items are no longer restored, and the next COMMIT or ROLLBACK deactivates it, while
+    /// <summary>A retired clause's items are not restored, and the next COMMIT or ROLLBACK deactivates it, while
     /// another element's active clause is restored and saved as before.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
@@ -701,10 +701,10 @@ public sealed class TransactionControlTests
         Assert.Null(r.Txn.Commit());                         // §2023:14.9.7.4 GR3: the COMMIT deactivates the last clause
         Assert.False(r.Txn.AnyActive);
         Assert.Equal(2, kept.Saves);
-        Assert.False(r.Reg.IsCommitControlled("F"));         // kb/Work PB3541: no active clause names F any more
+        Assert.False(r.Reg.IsCommitControlled("F"));         // no active clause names F
     }
 
-    /// <summary>⛔ kb/Work PB3541 — A FILE WHOSE LAST CLAUSE IS DEACTIVATED LEAVES COMMIT CONTROL. §2023:14.9.7.4 GR3 (<i>"The COMMIT
+    /// <summary>⛔ A FILE WHOSE LAST CLAUSE IS DEACTIVATED LEAVES COMMIT CONTROL. §2023:14.9.7.4 GR3 (<i>"The COMMIT
     /// statement also deactivates any APPLY COMMIT clauses in exited initial programs and canceled runtime elements"</i>) and
     /// §2023:14.9.36.4 GR6 for the ROLLBACK end the clause, and §2023:12.4.6.3.4 GR5 makes it active only until then; so F's changes
     /// after the deactivating statement are no ROLLBACK's (§2023:14.9.36.4 GR3 restores <i>"All files and data-items referenced
@@ -744,7 +744,7 @@ public sealed class TransactionControlTests
         Assert.Equal("INITIAL", kept.Item);
     }
 
-    /// <summary>⛔ kb/Work PB3541 — THE DEACTIVATION PUTS THE FILE CONTROL ENTRY'S OWN LOCK POSTURE BACK. Under commit control
+    /// <summary>⛔ THE DEACTIVATION PUTS THE FILE CONTROL ENTRY'S OWN LOCK POSTURE BACK. Under commit control
     /// §2023:9.1.16 applies <i>"an implicit LOCK MODE IS AUTOMATIC WITH LOCK ON MULTIPLE RECORDS"</i>, so a READ locks its record
     /// (§2023:12.4.5.9.4 GR4) and another connector's READ of it answers '51'. Once the clause naming F is deactivated F is no
     /// longer a file subject to commit and rollback, and its entry's LOCK MODE IS MANUAL holds again: a READ without the
@@ -771,7 +771,7 @@ public sealed class TransactionControlTests
         Assert.Equal("00", Read(r.Reg, "F2", org, 2, out _));   // MANUAL again: a READ without WITH LOCK locks nothing
     }
 
-    /// <summary>⛔ kb/Work PB3541's refused arm: a ROLLBACK the medium refuses still deactivates the retired clause
+    /// <summary>⛔ The refused arm: a ROLLBACK the medium refuses still deactivates the retired clause
     /// (§2023:14.9.36.4 GR6 is not conditioned on GR3's success) and takes F out of commit control, but F's transaction, made
     /// while the clause was active, stays OWED: the refusal is told ('30'), and the next ROLLBACK, which another element's
     /// active clause keeps from being a CONTINUE (GR1), finishes it, because the registry finds the transaction by its open
@@ -802,7 +802,7 @@ public sealed class TransactionControlTests
         Assert.Equal(Seeded(), r.Contents("F"));
     }
 
-    /// <summary>⛔ kb/Work PB3541's refused COMMIT: a COMMIT the medium refuses deactivates NOTHING (§2023:14.9.7.4 GR3's
+    /// <summary>⛔ The refused COMMIT: a COMMIT the medium refuses deactivates NOTHING (§2023:14.9.7.4 GR3's
     /// deactivation is the COMMIT's effect, and a refused COMMIT made no change permanent), so a retired clause naming F
     /// keeps F under commit control until §2023:14.6.13.1.3 GR8's ROLLBACK, which is due because F is <i>"a file subject to
     /// an active APPLY COMMIT clause"</i>, restores F with every other file and the live clause's data items

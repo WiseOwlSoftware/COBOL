@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB759 — parameterized classes and interfaces (ISO §2023:9.3.12 / §2023:9.3.13) and their REPOSITORY expansion
+/// Parameterized classes and interfaces (ISO §2023:9.3.12 / §2023:9.3.13) and their REPOSITORY expansion
 /// (§2023:12.3.8.2 EXPANDS; §2023:12.3.8.4 GR5 / GR8), realized as a RE-PARSE of the definition's own tokens with each
 /// formal replaced by its actual (<c>Oo/OoExpansion.cs</c>). The end-to-end run — an expansion's own factory
 /// object, a formal in the INHERITS position, an interface expanded under one name in two source elements, and
@@ -116,8 +116,7 @@ public sealed class ParameterizedClassTests
             """;
 
     /// <summary>§2014:11.6.2 SR7 / §2023:11.6.3 SR7 (and §2014:11.3.2 SR9 / §2023:11.3.3 SR9 for CLASS-ID): "A given
-    /// parameter-name shall not appear more than once in a USING clause", cited in the edition compiled under (kb/Work
-    /// PB5753).</summary>
+    /// parameter-name shall not appear more than once in a USING clause", cited in the edition compiled under.</summary>
     [Theory]
     [InlineData(2014, "ISO §2014:11.6.2 SR7")]
     [InlineData(2023, "ISO §2023:11.6.3 SR7")]
@@ -128,14 +127,14 @@ public sealed class ParameterizedClassTests
         EditionHarness.AssertHasDiagnostic(errors, rule);
     }
 
-    /// <summary>kb/Work PB5753: COBOL-2002 has no repeated-parameter-name rule (§2002:11.5.2 has five syntax rules, and
+    /// <summary>COBOL-2002 has no repeated-parameter-name rule (§2002:11.5.2 has five syntax rules, and
     /// §2002:11.5.3 GR3 "Parameter-name-1 is the name given to the formal parameter"), so `USING T T` with no reference
     /// to T beyond its own class-specifier compiles.</summary>
     [Fact]
     public void RepeatedParameterNameUnreferenced_AcceptedAt2002()
         => Compiles(RepeatedInterfaceParameter, 2002);
 
-    /// <summary>kb/Work PB5753: at COBOL-2002 `USING T T` names two formal parameters T, so a reference to T identifies
+    /// <summary>At COBOL-2002 `USING T T` names two formal parameters T, so a reference to T identifies
     /// neither (§2002:8.4.1) — refused at the reference, never on the 2014 rule; from 2014 the USING clause is refused.</summary>
     [Theory]
     [InlineData(2002, "identifies none of them uniquely", "ISO §2002:8.4.1")]
@@ -298,8 +297,8 @@ public sealed class ParameterizedClassTests
         Assert.Single(errors, e => e.Contains("PCNOSUCH", StringComparison.Ordinal));
     }
 
-    /// <summary>A definition some expansion re-binds is asked through that expansion only, never also as itself
-    /// (kb/Work PB2051, train 1053 review): a report that names the class or interface — a duplicate METHOD-ID
+    /// <summary>A definition some expansion re-binds is asked through that expansion only, never also as itself:
+    /// a report that names the class or interface — a duplicate METHOD-ID
     /// or a duplicate prototype (both COBOL0822, the declined Annex A.4.10 item 3), an OBJECT LINKAGE SECTION (COBOL1519) — would
     /// otherwise sit twice at one position, once naming the expansion and once the definition that emits nothing.
     /// An UNEXPANDED definition is still asked as itself (the pb2051 negatives).</summary>
@@ -355,7 +354,7 @@ public sealed class ParameterizedClassTests
     }
 
     /// <summary>Below the introducing edition the parameterized definition and the EXPANDS specifier draw the
-    /// OO introduction diagnostic, not a parse error about a missing period (the pre-PB759 COBOL0307).</summary>
+    /// OO introduction diagnostic, not a parse error about a missing period (never COBOL0307).</summary>
     [Fact]
     public void At85_OoIntroductionDiagnostic_NotAParseError()
     {

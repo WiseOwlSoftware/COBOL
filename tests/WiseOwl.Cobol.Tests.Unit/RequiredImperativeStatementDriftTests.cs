@@ -162,7 +162,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         Assert.Contains("The PERFORM statement's general format", detail, StringComparison.Ordinal);
     }
 
-    // ── kb/Work PB3832: the empty-block diagnostic names the real fault at every nesting depth ──────────────
+    // ── the empty-block diagnostic names the real fault at every nesting depth ──────────────
 
     /// <summary>The r14 shape: an <c>IF … ELSE IF … END-IF</c> that leaves the OUTER IF open, so the inner IF's
     /// optional END-IF is a dangling decision whose full-context prediction looks ahead through the statements that
@@ -181,14 +181,14 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     private const string FailsInsideCode = "COBOL5506";
 
     /// <summary>⛔ A TRULY EMPTY BLOCK DRAWS COBOL2072 NAMING ITS OWN STATEMENT, AT DEPTH 0 AND INSIDE THE OPEN NEST.
-    /// Before kb/Work PB3832 the nested rows named IF for every construct (the parser's rule stack at the dangling
-    /// END-IF), and the empty inline PERFORM drew only the generic error. ISO §2023:5.2.6.2 licenses an omission only for a
+    /// Each nested row names its own construct, not IF (the parser's rule stack at the dangling
+    /// END-IF names IF), and the empty inline PERFORM draws the named error, not only the generic one. ISO §2023:5.2.6.2 licenses an omission only for a
     /// bracketed portion; each block here is unbracketed in its format (§2023:14.9.19.2 IF, §2023:14.9.13.2 EVALUATE, §2023:14.9.28.2
     /// PERFORM, §2023:14.9.37.2 SEARCH, §2023:14.9.2.2 ADD's SIZE ERROR phrase), and each block's own scope terminator closes a
     /// statement that IS open (§2023:14.5.3.2). The WHEN OTHER row runs nested only: at depth 0 the parse fails at the WHEN,
     /// where the WHEN OTHER arm names the phrase itself (row PB396E of <see cref="AnEmptyRequiredImperative_IsRejected"/>).
-    /// The AH..AJ rows are review R1-1's: the block's statement stands more than sixteen tokens past the dangling END-IF
-    /// decision, where the walk used to give up and the named diagnostic fell silent; the decision looks ahead to the
+    /// The AH..AJ rows put the block's statement more than sixteen tokens past the dangling END-IF
+    /// decision, where a bounded walk would give up and the named diagnostic would fall silent; the decision looks ahead to the
     /// sentence's end, and so does the walk.</summary>
     [Theory]
     [InlineData("PB3832A", false, "IF X = 1 END-IF", "IF")]
@@ -227,13 +227,12 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>⛔ A BLOCK THAT HOLDS A FAILING STATEMENT IS NOT EMPTY, AT ANY DEPTH. Each block below
-    /// begins with a statement that fails inside its condition, and each nested row used to draw COBOL2072, "the IF
+    /// begins with a statement that fails inside its condition, and no nested row draws COBOL2072, "the IF
     /// statement's general format shows an imperative-statement here", where the IF has its statement. The condition
     /// rows are the second witness: the fault of <c>IF X NOT &lt;&gt; 1</c> is the NOT that §2023:8.8.4.2.2 Format 1 does
     /// not print before <c>&lt;&gt;</c>, and the old test read the IF's next position, after the condition it had
-    /// closed at X, as an empty block. None of these is a missing statement, so none draws COBOL2072; and since kb/Work
-    /// PB3832's review each draws exactly the one diagnostic the lone failing statement draws, at the token where
-    /// the parse dies, at both depths: the depth-0 SIZE ERROR row used to draw COBOL0307 "A period may be missing" at ON,
+    /// closed at X, as an empty block. None of these is a missing statement, so none draws COBOL2072; and each draws exactly the one diagnostic the lone failing statement draws, at the token where
+    /// the parse dies, at both depths: the depth-0 SIZE ERROR row does not draw COBOL0307 "A period may be missing" at ON,
     /// a phrase ISO §2023:14.9.2.2 prints, because the parse closed the ADD before it.</summary>
     [Theory]
     [InlineData("PB3832N", false, "IF X = 1 " + FailsInside + " END-IF", "OF", FailsInsideCode)]
@@ -277,7 +276,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         + "       PROCEDURE DIVISION.\n       MAIN-P.\n";
 
     /// <summary>⛔ EVERY PAIRED CONDITIONAL PHRASE DRAWS ONE DIAGNOSTIC FOR ITS FAULT, AT DEPTH 0 AND INSIDE THE OPEN NEST
-    /// (kb/Work PB3832, review R1-2). Each Table 12 phrase family's imperative-statement is unbracketed inside its
+    /// Each Table 12 phrase family's imperative-statement is unbracketed inside its
     /// phrase (§2023:14.9.2.2 ADD, §2023:14.9.4.2 CALL, §2023:14.9.8.2 COMPUTE, §2023:14.9.30.2 READ, §2023:14.9.43.2 STRING, §2023:14.9.51.2 WRITE), so
     /// writing the phrase obliges the statement (§2023:5.2.6.2). An optional phrase is a decision whose exit ENDS the statement, and ANTLR's SLL
     /// prediction, not knowing what follows the statement, took the exit when the phrase's own alternative died later:
@@ -320,7 +319,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>The r14 repro and the lone IF draw the SAME diagnostic, once: the nested parse used to report the fault
+    /// <summary>The r14 repro and the lone IF draw the SAME diagnostic, once: the nested parse reports the fault
     /// at OF twice (the recovery resumed at the dangling END-IF and met it again), with a false COBOL2072 on the
     /// first.</summary>
     [Fact]
@@ -332,7 +331,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         Assert.Equal(Codes(lone), Codes(nested));
     }
 
-    // ── kb/Work PB911: EVERY rule that calls statementBlock has an empty-block witness, and each draws ONE diagnostic ──
+    // ── EVERY rule that calls statementBlock has an empty-block witness, and each draws ONE diagnostic ──
 
     /// <summary>The empty-block witness of each grammar rule that calls <c>statementBlock</c>, by RULE name: a statement
     /// written with that rule's imperative-statement EMPTY and the owner's next token (its terminator or next phrase)
@@ -486,8 +485,8 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ GR3 IS AN OBLIGATION OF THE STATEMENT, NOT OF WHICHEVER ARM READS THE SUBJECT. "At the
     /// beginning of the execution of the EVALUATE statement, each selection subject is evaluated and assigned a
     /// value, a range of values, or a truth value" (ISO §2023:14.9.13.4 GR3). An <c>ANY</c> object makes the pair true
-    /// without consulting the subject (GR4 a) 1.), so before kb/Work PB396 an EVALUATE whose objects were all ANY
-    /// bound the subject lazily — which is to say never — and the out-of-range reference it names raised nothing.
+    /// without consulting the subject (GR4 a) 1.), so an EVALUATE whose objects are all ANY
+    /// must still bind the subject, or the out-of-range reference it names raised nothing.
     /// The A/B pair differs ONLY in the object, so the subject's evaluation is the single variable.</summary>
     [Fact]
     public void EvaluateSubject_IsEvaluated_EvenWhenNoArmReadsIt()
