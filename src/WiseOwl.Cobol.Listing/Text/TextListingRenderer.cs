@@ -42,8 +42,8 @@ public static class TextListingRenderer
 
     /// <summary>Render <paramref name="document"/> as the paginated text listing <paramref name="request"/> asks for: each section
     /// the document holds (<see cref="ListingDocument.Sections"/>), in <see cref="ListingSections.Order"/>, each starting a page; a
-    /// section that could not be produced prints why. Written to <paramref name="writer"/> page by page as the rows are produced
-    ///: neither a section nor the listing is ever held whole.</summary>
+    /// section that could not be produced prints why. Written to <paramref name="writer"/> page by page as the rows are produced:
+    /// neither a section nor the listing is ever held whole.</summary>
     public static void Write(ListingDocument document, ListingRequest request, TextWriter writer)
     {
         var sections = new Sections(document, request);

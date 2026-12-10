@@ -7,16 +7,16 @@
     python scripts/spec/audit_evidence_supersession.py --self-test # prove every check FAILS on a real defect
 
 ⛔ WHY THIS EXISTS. `docs/rearchitecture/evidence/*.json` is FROZEN evidence — an agent's raw output, recorded as
-it was said (owner decision, `kb/Work/PB785`, 2026-09-06). It is NOT a document CLAUDE.md rule 6 makes current:
+it was said (owner decision, `kb/Work/PB785`). It is NOT a document CLAUDE.md rule 6 makes current:
 repairing a sentence inside it would rewrite the record of what was found, which is the opposite of what these
 files are for, and `scripts/spec/citation_corpus.py` already names the directory in its `FROZEN` tuple so BOTH
 citation audits skip it. The freeze buys fidelity and it costs currency, and the cost is not theoretical:
 `PHASE-13-grammar-batch-research.json:81` says *"C6-A (WRITE BEFORE AND AFTER ADVANCING) IS FULLY LANDED
 end-to-end — grammar `writeBeforeAfter : writeAdvancePhrase writeAdvancePhrase?` … C6-A must NOT be
-re-implemented"*, and that judgment is what `kb/Work/PB712` refuted — the rule rejected the ONE printed spelling
+re-implemented"*, and that judgment is wrong — the rule rejected the ONE printed spelling
 of the 2023 combination and accepted a two-operand form the standard never prints. A future scout arriving by
-grep reads a keyword-dense JSON full of `LANDED` verdicts and is told not to look. **That is exactly how PB712's
-defect was built in the first place.**
+grep reads a keyword-dense JSON full of `LANDED` verdicts and is told not to look. **That is how a wrong verdict in
+frozen evidence comes to be believed.**
 
 So the bargain is: the record is never edited, and a refuted claim carries a `superseded_by` object — placed as
 the FIRST key of the object holding it, so a reader meets the refutation BEFORE the claim — plus a top-of-file
@@ -30,7 +30,7 @@ test so "automatic" stays automatic).
     `superseded_by` convention. Without it the next file added to the directory inherits the freeze silently and
     a reader has no way to know the file is a record rather than a claim. The banner is required to NAME the
     marker key, so the convention is discoverable from any file that has it, not only from this docstring.
-  · `path` — a `path:line` citation whose FILE no longer exists. A path with a LINE NUMBER on it is, by
+  · `path` — a `path:line` citation whose FILE does not exist. A path with a LINE NUMBER on it is, by
     construction, a measurement of a file that existed when it was written; a bare path is very often a
     PROPOSAL (`tests/conformance/2023/alt_key_suppress.cob` — a golden the research asked for, never written).
     That distinction is not a heuristic, it is measured: on the tree at the time of writing, 122 bare paths in
@@ -88,15 +88,15 @@ import re
 import sys
 
 import citation_corpus  # noqa: E402  (same directory; the ONE definition of "frozen")
-import grammar_source  # noqa: E402  (same directory; THE reader of the grammar's rules, kb/Work PB3204)
-import work  # noqa: E402  (work.tracked_paths: a path exists when the COMMITTED tree has it; PB1957 2026-10-07)
+import grammar_source  # noqa: E402  (same directory; THE reader of the grammar's rules)
+import work  # noqa: E402  (work.tracked_paths: a path exists when the COMMITTED tree has it)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 import rename_retired_names as retired_names  # noqa: E402  (scripts/: the ONE map from a retired path to its present one)
 import rendered_views  # noqa: E402  (scripts/: the ONE registry of documents rendered on demand rather than tracked)
 
 #: Files MOVED whole, by a rename outside the product rename's rules: the frozen record keeps the name it was measured
-#: under, and the citation resolves to the same file under its present name. The spec transcription took its edition
-#: (owner 2026-11-05: "rename all spec files with their appropriate version #").
+#: under, and the citation resolves to the same file under its present name: the spec transcription's file name
+#: carries its edition.
 MOVED = {"specs/ISO_COBOL.md": "specs/ISO_COBOL_2023.md"}  # spec_pdf: names-the-file
 
 
@@ -259,8 +259,8 @@ def scan(files: list[pathlib.Path], rules: dict[str, list[tuple[str, int, int]]]
                     stats["citations"] += 1
                     # A file the product rename (kb/Work PB3837) or a whole-file move (MOVED) renamed is the same file under its present name:
                     # moving it refuted nothing, and the frozen record keeps the name it was measured under.
-                    # A document now RENDERED from tracked sources (rendered_views.VIEWS: docs/CONFORMANCE.md since kb/Work
-                    # PB5430) still exists, on demand: its untracked path refuted nothing either.
+                    # A document RENDERED from tracked sources (rendered_views.VIEWS: docs/CONFORMANCE.md) exists on
+                    # demand: its untracked path refutes nothing either.
                     if present_path(path) not in tracked and not rendered_views.is_view_output(present_path(path)):
                         if not exempt:
                             findings.append(Finding("path", rel, _line_of(raw, f"{path}:{lo}"), where,

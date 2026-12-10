@@ -152,7 +152,7 @@ def case_070_the_supervisor_starts_the_driver_and_the_cycle_is_the_lanes_own_tic
 
 
 def case_080_the_driver_ends_when_its_supervisor_exits_or_another_takes_the_loop(expect):
-    """Review R1-1 and R1-3 of train-20261201T081124Z: a supervisor that exits without a stop file (its circuit breaker, an
+    """A supervisor that exits without a stop file (its circuit breaker, an
     owner question, -MaxUnits, Ctrl+C) leaves no driver running the lanes, and a restarted supervisor's driver replaces
     the old one (new code, new -ReviewAgents)."""
     c = _cdir()
@@ -206,7 +206,7 @@ def _survey(c: Path, *rows: tuple[str, str, str]) -> None:
 
 
 def case_100_a_branch_only_the_operator_can_move_is_no_path_in_flight(expect):
-    """Review R1-2 of train-20261201T081124Z: STOPPED, NOT QUEUED after the watch ALERTED, and a review hold at the tip
+    """STOPPED, NOT QUEUED after the watch ALERTED, and a review hold at the tip
     wait for the operator, so they keep the driver at IDLE_S; work the driver's cycle (or a running step) advances keeps
     it at FAST_S."""
     c = _cdir()

@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the character U+FFFF, every other byte b is U+00bb — lives in <c>WiseOwl.Cobol.Runtime.StorageByte</c>, and the native
 /// HIGH-VALUE in <c>NativeCollatingSequence</c>. A new <c>(char)(byte)…</c> cast in the compiler or runtime images a
 /// byte outside the law (a binary 0xFF would become U+00FF and <c>IF REC = HIGH-VALUES</c> would turn false after
-/// <c>MOVE HIGH-VALUES TO REC</c>), and a U+00FF character literal is the retired Latin-1 HIGH-VALUE pin coming back
-///. Both are refused here, so the next byte-form codec or figurative site is routed through the one
+/// <c>MOVE HIGH-VALUES TO REC</c>), and a U+00FF character literal is the retired Latin-1 HIGH-VALUE pin coming back.
+/// Both are refused here, so the next byte-form codec or figurative site is routed through the one
 /// law by construction. The reverse direction is the same rule: a character above U+00FF other than
 /// HIGH-VALUE has no byte image, and a <c>(byte)</c> cast of one is its truncated low-order byte — the euro read as 0xAC
 /// through a national REDEFINES view — so every character-to-byte reduction goes through <c>StorageByte.ToByte</c> (the

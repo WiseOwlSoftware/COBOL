@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF ISO §2023:10.7.3 — every end marker of every source unit, asked once, over the raw parse tree
-///. The general format (§2023:10.7.2) prints nine alternatives; the syntax rules pair each with the ID
+/// ⛔ THE ONE SCREEN OF ISO §2023:10.7.3 — every end marker of every source unit, asked once, over the raw parse tree.
+/// The general format (§2023:10.7.2) prints nine alternatives; the syntax rules pair each with the ID
 /// paragraph of the definition it ends:
 /// <list type="bullet">
 /// <item>SR1 — "An end marker shall be present in every source unit that contains, is contained in, or precedes

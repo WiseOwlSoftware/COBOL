@@ -371,8 +371,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             ? new BoundNumericLiteral("0")
             : value;
 
-    /// <summary>⛔ ISO §2023:14.8.2.3.3 / §2023:14.8.2.2 SR2 FOR ONE BY CONTENT / BY VALUE ARGUMENT, ASKED OF THE ONE RELATION
-    ///: <see cref="ArgumentConformance.CallArgumentViolation"/> — the copy a CALL located by name at run
+    /// <summary>⛔ ISO §2023:14.8.2.3.3 / §2023:14.8.2.2 SR2 FOR ONE BY CONTENT / BY VALUE ARGUMENT, ASKED OF THE ONE RELATION:
+    /// <see cref="ArgumentConformance.CallArgumentViolation"/> — the copy a CALL located by name at run
     /// time asks (§2023:14.9.4.4 GR3d) — over the descriptions <see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions"/>
     /// builds for both sides: an identifier as the place it is (a reference-modified one as the unique data item
     /// §2023:8.4.3.3.4 GR5 creates), and a value with no storage as the sending operand rule 2 names
@@ -602,8 +602,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
 
     /// <summary>The start bit of <paramref name="item"/> within its level-01 record — the §2023:8.5.1.6.3 cursor walk
     /// (<see cref="BitLayout.StartBitWithin"/>) summed over its parent chain, with every OCCURS level at its
-    /// FIRST occurrence; null when a link of the chain is unmodelled. Used for a REDEFINES class's canonical
-    ///, whose ancestors carry no OCCURS: a class whose backing sits inside a table has no place
+    /// FIRST occurrence; null when a link of the chain is unmodelled. Used for a REDEFINES class's canonical,
+    /// whose ancestors carry no OCCURS: a class whose backing sits inside a table has no place
     /// the resolver can build.</summary>
     private static long? RecordBitOffset(DataItem item)
     {

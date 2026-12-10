@@ -3,7 +3,7 @@
 
     python scripts/orchestrator/alloc.py devlog          # reserve the next DEVLOG entry number   -> 1866
     python scripts/orchestrator/alloc.py wave            # reserve the next wave number (plan_wave's and a hand dispatch's) -> 20261108
-    python scripts/orchestrator/alloc.py pb 5            # reserve five kb/Work ids                -> PB1982-PB1986
+    python scripts/orchestrator/alloc.py pb 5            # reserve five kb/Work ids                -> PB<first>-PB<last>
     python scripts/orchestrator/alloc.py code 3          # reserve three diagnostic codes          -> COBOL2799-COBOL2801
     python scripts/orchestrator/alloc.py peek code       # the next free value, reserving nothing
     python scripts/orchestrator/alloc.py peek code --probe   # the session-probe's "diag" line
@@ -85,7 +85,7 @@ WAVE_LABEL = re.compile(r"\b(?:[Ww]aves?|[Tt]rains?) (\d{3,})")
 def wave_top(repo: pathlib.Path, cdir: pathlib.Path) -> int:
     """The highest wave OR train number in use: in a report's name in the reports directory (a hand dispatch's too), in
     the dispatch ledger, or in the newest RECENT_LINES lines of the DEVLOG's newest entries (0 when none). A wave's first
-    train is labelled with the wave number, so a train label counts as taken too (kb/Work PB2562: trains 1035 and 1036
+    train is labelled with the wave number, so a train label counts as taken too (trains 1035 and 1036
     came from waves 1031 and 1032, the planner proposed wave 1035, and "Train 1034" had already landed twice). A wave
     planned but with no report yet (another session's, awaiting the operator's GO) is taken as well, or the next wave
     reuses its number and overwrites its specs. A number HANDED OUT but not yet written anywhere is the

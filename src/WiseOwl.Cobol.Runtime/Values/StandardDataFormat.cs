@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>One part of a group's layout in STANDARD DATA FORMAT (§1985:IV.4.3.4: "The size of an elementary data item or a
 /// group item is the number of characters in standard data format of the item. Synchronization and usage may cause a
 /// difference between this size and that required for internal representation"), the compiler's description of where a
-/// part sits in the group's storage image and whether it is stored in a form other than its standard characters
-///. A part is an elementary item (<see cref="Members"/> null) or a group, and repeats
+/// part sits in the group's storage image and whether it is stored in a form other than its standard characters.
+/// A part is an elementary item (<see cref="Members"/> null) or a group, and repeats
 /// <see cref="Count"/> times, <see cref="Width"/> storage bytes apart.</summary>
 [GeneratedCodeCallable]
 public sealed class StandardDataPart

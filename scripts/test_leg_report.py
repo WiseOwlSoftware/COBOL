@@ -4,8 +4,9 @@
     python scripts/test_leg_report.py --name unit --log <file> --rc <exit code>   # print the report, gate on it
     python scripts/test_leg_report.py --self-test                                 # prove a failure's text arrives
 
-⛔ A GATE MAY TRIM A PASSING LEG. IT MAY NEVER TRIM A FAILING ONE. `build-local.ps1` used to keep only the lines of
-a leg's output matching `^(Passed!|Failed!)|error|\\[FAIL\\]`, and only the last 20 of those. vstest prints a failing
+⛔ A GATE MAY TRIM A PASSING LEG. IT MAY NEVER TRIM A FAILING ONE. A gate that keeps only the lines of
+a leg's output matching `^(Passed!|Failed!)|error|\\[FAIL\\]`, and only the last 20 of those, breaks this rule. vstest
+prints a failing
 test as a block —
 
       Failed WiseOwl.Cobol.Tests.Unit.SomeTests.SomeFact [21 s]
@@ -14,13 +15,11 @@ test as a block —
       Stack Trace:
          at …
 
-— and the filter kept the `Failed` header and the literal `Error Message:` label (PowerShell's `-match` is
-case-insensitive, so `error` matched the label) while DROPPING the message under it and every stack frame. Every red
-arrived as a test name over an empty message: the PB1564 grammar-diagram red and a pb64t5 red under load were both
-reported with no cause, and the verdict-evidence rule (a red is attributed by name AND cause) could not be met from
-the gate's own log. `build-local.sh` carried the same filter case-SENSITIVELY, so it dropped the label as well, and
-`guard-fast.sh` printed the last six matching lines of the legacy unit and integration legs — in CI, where the full
-log in `$TMPDIR` dies with the runner.
+— and such a filter keeps the `Failed` header and the literal `Error Message:` label (PowerShell's `-match` is
+case-insensitive, so `error` matches the label) while DROPPING the message under it and every stack frame. Every red
+arrives as a test name over an empty message, with no cause, and the verdict-evidence rule (a red is attributed by
+name AND cause) cannot be met from the gate's own log. A case-SENSITIVE filter drops the label as well, and printing
+the last few matching lines of a leg is no better in CI, where the full log in `$TMPDIR` dies with the runner.
 
 The rule, written here once for every caller:
 
@@ -29,18 +28,18 @@ The rule, written here once for every caller:
   RED    anything else — a non-zero exit, a `Failed!` verdict, or NO verdict line at all (a filter that matched
          nothing: vstest exits 0 on an empty run) → print the leg's COMPLETE output, untrimmed and unfiltered,
          between two banner lines, then the verdict (or the no-verdict reason). A red's evidence is the whole log;
-         any selection over it is a guess about which lines matter, and the guess was wrong.
+         any selection over it is a guess about which lines matter, and the guess can be wrong.
 
 The log file is always kept, so a GREEN leg's detail is still one `cat` away.
 
 Exit codes: 0 GREEN · 1 RED · 2 the reporter itself could not read the log (a gate treats that as RED too — a
 reporter that could not look is not a green, feedback_green_gates_arent_evidence).
 
-`--self-test` drives the rule against a REAL vstest failure transcript (the one golden lane #2's lander captured,
-DEVLOG 1700, with a planted token for its message) and proves, arm by arm, that the message and the stack frames
-reach the printed report — and, as the calibration that makes the proof mean something, that BOTH retired filters
+`--self-test` drives the rule against a REAL vstest failure transcript (a golden transcript captured from a
+landing, with a planted token for its message) and proves, arm by arm, that the message and the stack frames
+reach the printed report — and, as the calibration that makes the proof mean something, that BOTH keyword filters
 drop that same message. The self-test also asserts, over the real tree, that no script filters test output by keyword
-and that the gate driver routes its hosts through this file (kb/Work PB4395 moved that from a compiler test), and
+and that the gate driver routes its hosts through this file, and
 scripts/self_test_arms.py holds its arms.
 """
 from __future__ import annotations
@@ -66,7 +65,7 @@ def verdict_of(lines: list[str]) -> str | None:
 
 def render(name: str, lines: list[str], rc: int, log: str) -> tuple[list[str], bool]:
     """(the lines a gate prints for this leg, whether the leg is RED). The ONE implementation — the CLI and the
-    self-test both call it, so the self-test cannot pass against a rule the gate no longer applies."""
+    self-test both call it, so the self-test cannot pass against a rule the gate does not apply."""
     verdict = verdict_of(lines)
     red = rc != 0 or verdict is None or verdict.startswith("Failed!")
     out: list[str] = []
@@ -128,7 +127,7 @@ No test matches the given testcase filter `FullyQualifiedName~NoSuchTest` in E:\
 
 
 def retired_ps1_filter(lines: list[str]) -> list[str]:
-    """build-local.ps1's filter until PB1573 — PowerShell `-match` is case-INSENSITIVE, then `-Last 20`."""
+    """The keyword filter a gate must not use: PowerShell `-match` is case-INSENSITIVE, then `-Last 20`."""
     return [l for l in lines if re.search(r"^(Passed!|Failed!)|error|\[FAIL\]", l, re.IGNORECASE)][-20:]
 
 
@@ -192,8 +191,7 @@ def self_test() -> int:
         case("fires UNREADABLE: a log the reporter cannot read exits 2, never 0", r.returncode == 2,
              f"rc={r.returncode}\n{r.stdout}{r.stderr}")
 
-    # THE REAL TREE (kb/Work PB1573; kb/Work PB4395 moved it here from TestLegReportDriftTests, a compiler test that
-    # walked every script): no script selects lines out of a test run's output by keyword, and the gate driver, the
+    # THE REAL TREE: no script selects lines out of a test run's output by keyword, and the gate driver, the
     # script that runs and prints `dotnet test` hosts, routes them through this reporter.
     offenders, callers = keyword_filters(pathlib.Path(__file__).resolve().parent)
     case("the real tree: no script under scripts/ filters a test run's output by keyword, and scripts/gate.py routes "

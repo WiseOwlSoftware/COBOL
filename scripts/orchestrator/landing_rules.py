@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-POPULATION: tree — its sweeps read every tracked file outside the history paths: no current file names the retired landing, says the enqueue unit lands, or opens a pull request but enqueue.py
-"""landing_rules.py — ⛔ THE LANDING PIPELINE'S RULES THAT SPAN FILES, HELD BY ONE SELF-TEST (kb/Work PB4395 item 1;
+"""landing_rules.py — ⛔ THE LANDING PIPELINE'S RULES THAT SPAN FILES, HELD BY ONE SELF-TEST (item 1;
 DESIGN-test-build-ci.md sections 3.17.2, 3.17.6 and 3.17.8; DESIGN-orchestrator-loop.md section 4.9).
 
     python scripts/orchestrator/landing_rules.py --self-test   # the planted failure branches, then the real tree
@@ -13,11 +13,11 @@ git_batch.py); what is left spans files, and lives here:
   * DECLARED: every arm the landing scripts' self-tests must still declare (a self-test quietly reduced to its happy
     path also exits 0), checked by `self_test_arms.findings`, the one checker of declared arms. The lists sit in this
     file because a list inside the script it checks would satisfy the source search by itself.
-  * THE LANDING LANE LANDS, RUN BY THE LANDING DRIVER (kb/Work PB3103, PB3639, PB6580; MANDATORY-PRACTICES O11):
+  * THE LANDING LANE LANDS, RUN BY THE LANDING DRIVER (MANDATORY-PRACTICES O11):
     orchestrate.ps1 starts `landing_driver.py ensure` as a BACKGROUND process from its one timer Step-Lane, called in
     Invoke-Unit, in Wait-Until after its STOP check and between units, and ticks no lane itself (the driver runs
     `land_lane.py tick` and `review_lane.py tick`); enqueue.md step 3 reads `land_lane.py status`, re-arms with
-    `land_lane.py rearm` and lands nothing; and no current file says the enqueue unit lands (review R2-1).
+    `land_lane.py rearm` and lands nothing; and no current file says the enqueue unit lands.
   * THE VERDICT LINE HAS ONE HOME: no script under scripts/ but verdict_line.py spells the
     `=== ENQUEUE: ` prefix in a string literal.
   * GITHUB'S MERGE QUEUE IS THE LANDING (kb/Work PB3024): no tracked file but
@@ -84,7 +84,7 @@ NOT_NARRATIVE = Scope(excluded=("docs/", "kb/", "adjudication/", "specs/", "test
                                 "scripts/orchestrator/landing_measure.py", THIS))
 #: The scripts that could write or read a landing's verdict line, set apart from the line's one home.
 VERDICT_LINE_USERS = Scope(under=("scripts/",), excluded=("scripts/verdict_line.py", THIS), kinds=(".py", ".ps1", ".sh"))
-#: The directory that held the committed arch-oracle baseline until kb/Work PB3107.
+#: The directory of the retired committed arch-oracle baseline.
 RETIRED_ORACLE_RECORDS = Scope(under=("docs/rearchitecture/evidence/arch-oracle/",))
 
 #: The retired landing's files, by name: the direct-push landing script (both forms), the landing lease and the train
@@ -96,7 +96,7 @@ RETIRED_SCRIPTS = ("scripts/push-main.sh", "scripts/push-main.ps1", "scripts/orc
 RETIRED_TRAIN_WRITER = "scripts/orchestrator/train_measure.py"
 
 #: A sentence that still names the enqueue unit (or a finisher's re-run of enqueue.py) as the way a branch lands: the
-#: wording the lane retired (review R2-1). "lands nothing" is the current pipeline's own sentence.
+#: wording the lane retired. "lands nothing" is the current pipeline's own sentence.
 RETIRED_LANDING_WORDING = re.compile(
     rb"\benqueue unit (?:then |only )?(?:lands|re-runs)\b(?! nothing)|landed by the enqueue unit|re-runs? enqueue\.py"
     rb"|(?:finished|DONE) work is the enqueue unit's", re.IGNORECASE)
@@ -215,7 +215,7 @@ def steps_that_can_fail_the_job(job: ci_workflow.Job) -> tuple[list[str], int]:
 # ── the rules ────────────────────────────────────────────────────────────────────────────────────────────────────────
 #: ⛔ THE ARMS each landing script's self-test must declare (the rule, and its lists, are self_test_arms.py's).
 DECLARED: dict[str, tuple[str, ...]] = {
-    'scripts/orchestrator/land_lane.py': (   # kb/Work PB5434: the cases of scripts/selftests/orchestrator/land_lane/ that hold the arms
+    'scripts/orchestrator/land_lane.py': (   # the cases of scripts/selftests/orchestrator/land_lane/ that hold the arms
         'case_000_queue_watch_under_a_stop_it_reads_but_acts_on_no',
         'case_001_queue_watch_github_s_facts_unobserved_this_tick',
         'case_002_queue_watch_a_pull_request_in_the_queue_reads_qu',

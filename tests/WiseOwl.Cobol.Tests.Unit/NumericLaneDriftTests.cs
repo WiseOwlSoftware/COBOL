@@ -248,8 +248,8 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The digit law's documented answers (kb/Work PB6307, from the cases its arms cite): a sum of PIC 9(5) and PIC 9V99 is on the
-    /// Int128 lane at scale 2 with 8 digits; PIC 9(19) beside PIC 9V9(30) aligns to 49 digits and takes the run-time-scaled exact form
-    ///; two PIC 9(21) operands multiply to a 42-digit wide value; an operand of no stated bound is
+    /// Int128 lane at scale 2 with 8 digits; PIC 9(19) beside PIC 9V9(30) aligns to 49 digits and takes the run-time-scaled exact form;
+    /// two PIC 9(21) operands multiply to a 42-digit wide value; an operand of no stated bound is
     /// counted at its 39-digit carrier, so its product with a 39-digit bound is 78 digits, past the wide form; 1 / 3
     /// under a scale-2 receiver is the nested quotient at 2 + the guard digits; and A ** 3 of PIC S9(5)V99 is wide at scale 6, 21 digits.</summary>
     [Fact]

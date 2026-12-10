@@ -154,8 +154,8 @@ public sealed class CobolWordsDriftTests
         return parts[0] + string.Concat(parts.Skip(1).Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + "Keyword";
     }
 
-    /// <summary>⛔ A GATED WORD A FORMAT SPELLS WHERE §2023:8.9 LEAVES IT FREE READS ITS KEYWORD THROUGH ONE GENERATED RULE
-    ///. The token-level gate retypes EVERY occurrence of a declared free word to IDENTIFIER, so
+    /// <summary>⛔ A GATED WORD A FORMAT SPELLS WHERE §2023:8.9 LEAVES IT FREE READS ITS KEYWORD THROUGH ONE GENERATED RULE.
+    /// The token-level gate retypes EVERY occurrence of a declared free word to IDENTIFIER, so
     /// such a format's keyword position must accept the retyped spelling: <c>01 MESSAGE PIC 9.</c> then <c>CONTINUE
     /// AFTER MESSAGE RECEIVED</c> at 2023 was a parse error. The generated rules are exactly the
     /// <c>keywordWhereFree</c> rows, each of the one shape <c>TOKEN | {wordAhead("WORD")}? IDENTIFIER</c>, and each on a

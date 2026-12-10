@@ -1,5 +1,5 @@
 """docchecks/vcr.py — docs/VERSION_CHANGE_REFERENCE.md against tests/version-matrix/constructs/ and the ISO text
-(kb/Work PB4453; was the Conformance test VcrDriftTests and scripts/gen-vcr.ps1, which ran it with an environment variable).
+(was the Conformance test VcrDriftTests and scripts/gen-vcr.ps1, which ran it with an environment variable).
 
 Four rules: every `<!-- gate:CONSTRUCT-ID -->` anchor names a construct the catalogue holds (forward coverage); every
 `§2023:<clause>` and every `§2023:<clause> `quoted text`` the document writes resolves in specs/ISO_COBOL_2023.md (the standard's text is

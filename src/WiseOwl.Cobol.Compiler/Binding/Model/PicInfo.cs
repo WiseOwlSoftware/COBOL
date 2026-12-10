@@ -593,8 +593,8 @@ public sealed record PicInfo(
     /// <see cref="IsRecovery"/> profile. The one input every "the same PICTURE clause" rule reads.</summary>
     public PictureClauseIdentity? Clause { get; init; }
 
-    /// <summary>⛔ THE DECIMAL-POINT MODE BELONGS TO THE ITEM, NOT TO THE UNIT THAT HAPPENS TO EMIT IT
-    ///. ISO §2023:12.3.7.4 GR14b makes the comma the decimal separator in a PICTURE character-string
+    /// <summary>⛔ THE DECIMAL-POINT MODE BELONGS TO THE ITEM, NOT TO THE UNIT THAT HAPPENS TO EMIT IT.
+    /// ISO §2023:12.3.7.4 GR14b makes the comma the decimal separator in a PICTURE character-string
     /// and in an edited item "for the basic format of the PICTURE clause" — a property of the source element
     /// that DESCRIBES the item (§2023:12.3.4 GR1 hands it to a CONTAINED unit only), so a separately compiled
     /// class under DECIMAL-POINT IS COMMA keeps it for its formals no matter which unit INVOKEs them. Every editing,

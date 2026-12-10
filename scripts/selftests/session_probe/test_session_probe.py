@@ -40,7 +40,7 @@ def _merge_queue_with(protection: str) -> list[str]:
 
 
 def case_protection_without_required_checks_is_drift_not_unread(expect) -> None:
-    # GitHub omits required_status_checks when none are enabled (kb/Work PB5939 review R1-1): that is the DRIFTED alarm
+    # GitHub omits required_status_checks when none are enabled: that is the DRIFTED alarm
     # with contexts=[], as the pwsh probe printed it, never the "did not parse" line.
     got = _merge_queue_with('{"enforce_admins": {"enabled": true}}')
     expect("an absent required_status_checks is the DRIFTED alarm", len(got) == 1 and "DRIFTED" in got[-1]

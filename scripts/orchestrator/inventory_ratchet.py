@@ -5,7 +5,7 @@
     python scripts/orchestrator/inventory_ratchet.py --base REF --head REF
     python scripts/orchestrator/inventory_ratchet.py --repo DIR ...       # another checkout (default: this one)
 
-Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 7 (kb/Work PB1981 item 1). The inventory
+Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 7 (item 1). The inventory
 (`tests/version-matrix/inventory/`) defines "done"; its GAP count is the project's progress metric.
 `audit_witness_loss.py` guards a row's EVIDENCE; nothing guarded its STATE, so a landing could reopen a closed row
 and every gate stayed green. Two rules:

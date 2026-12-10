@@ -33,8 +33,8 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     public PassFacility Serves => PassFacility.Always;
 
     /// <summary>⛔ THE §2023:13.18.63.3 SR7 SCREEN — the ONE VALUE-literal rule that reads the subject's CLASS
-    /// instead of its category, asked ONCE per literal, after §2023:13.18.60.4 GR1 usage inheritance has settled
-    ///. <i>"If the item is of category numeric-edited and the literal is of class alphanumeric or
+    /// instead of its category, asked ONCE per literal, after §2023:13.18.60.4 GR1 usage inheritance has settled.
+    /// <i>"If the item is of category numeric-edited and the literal is of class alphanumeric or
     /// national, the class of the literal shall conform to that of the data item, if the class is otherwise
     /// undefined, then the class of the data item shall be that of the literal."</i>
     /// <para>§2023:8.5.2.1 Table 2 is what makes it a USAGE test and what makes it bite in BOTH directions: category
@@ -103,8 +103,8 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         }
     }
 
-    /// <summary>The §2023:13.18.63.3 SR7 pass — every VALUE literal of every format, over the RESOLVED usage
-    ///. Format 1's item literal and format 2's per-occurrence literals hang off the item; formats
+    /// <summary>The §2023:13.18.63.3 SR7 pass — every VALUE literal of every format, over the RESOLVED usage.
+    /// Format 1's item literal and format 2's per-occurrence literals hang off the item; formats
     /// 3 and 5's hang off the condition-names, whose "item" SR7 speaks of is the conditional variable (the same
     /// reading <c>ValidateValueCategory</c>'s condition-name call site already uses).
     /// <para>⛔ It is a PASS and not an entry-bind check because the rule reads §2023:8.5.2.1 Table 2's CLASS, which

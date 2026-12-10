@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The one reader of docs/CONFORMANCE.md on planted documents (DESIGN-orchestrator-loop.md section 16.8, kb/Work PB5395): a
+"""The one reader of docs/CONFORMANCE.md on planted documents (DESIGN-orchestrator-loop.md section 16.8): a
 section is found by its number and ends at the next heading of its own or a shallower level, a table's first row is its
 header, the escaped pipe stays in its cell, the register's rows and keys come out as the audits need them, and the live
 document parses to the populations the readers rely on."""

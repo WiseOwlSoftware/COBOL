@@ -133,8 +133,8 @@ public static partial class CobolCharacterRepertoire
     /// appear as the first or last character in such words." Edition-free (it holds at COBOL-85 as at 2023), so it
     /// belongs to no Annex B table: <see cref="Violation"/> judges the extended letters by the edition's Annex B.3, whose
     /// item 3 mirrors this rule for them, and this judges the two basic characters. Null when the word starts and ends
-    /// on something else. The lexer's word class takes <c>_A</c> and <c>A_</c> whole so that this rule can name them
-    ///, and the frontend's word screen joins a hyphen the lexer gave the minus (<c>A-</c>, <c>-A</c>)
+    /// on something else. The lexer's word class takes <c>_A</c> and <c>A_</c> whole so that this rule can name them,
+    /// and the frontend's word screen joins a hyphen the lexer gave the minus (<c>A-</c>, <c>-A</c>)
     /// back into its word for the same question; <see cref="IsWordShape"/> asks it of the text-stage
     /// word readers.
     /// <para>⛔ The rule is cited by the edition in force (kb/Work PB4950): COBOL-85 says "the hyphen may not appear as the first

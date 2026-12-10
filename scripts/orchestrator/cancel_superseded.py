@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """cancel_superseded.py — CANCEL THE MERGE-GROUP RUNS GITHUB'S MERGE QUEUE HAS SUPERSEDED, SO THEY RELEASE THEIR RUNNERS
-(kb/Work PB3769; DESIGN-test-build-ci.md §3.17.2 step 4).
+(DESIGN-test-build-ci.md §3.17.2 step 4).
 
     python scripts/orchestrator/cancel_superseded.py --run-id <this run's id> --sha <this run's head commit>
                                                      [--repo OWNER/NAME] [--dry-run]
@@ -8,9 +8,9 @@
 
 WHY. When an entry of the merge queue fails or leaves, GitHub rebuilds every group behind it: each entry gets a NEW
 merge-group commit and a new workflow run, and the runs of the old commits keep running, holding runners under the
-repository's concurrent-job limit, until they finish on their own. Measured 2026-10-25: after #591 was ejected at
-20:18Z every group restarted, and the superseded runs 40228927401 and 40228888256 (later 40230142896, 40230142122 and
-40230639741) held runners beside the new groups' until they were cancelled by hand. A `concurrency` group cannot do it:
+repository's concurrent-job limit, until they finish on their own. When an entry is ejected,
+every group restarts, and the superseded runs hold runners beside the new groups' until they are cancelled by hand.
+A `concurrency` group cannot do it:
 each merge group's ref is unique (`gh-readonly-queue/main/pr-<n>-<sha>`), so no run ever shares a group with the run
 that replaced it.
 
@@ -28,7 +28,7 @@ entries than one page), when the queue reads empty, or when the read does not ho
 taken before GitHub recorded this group, or this run is itself superseded): each says why, as a warning annotation on
 the run. A cancel GitHub refuses (the run finished in between: HTTP 409) is reported and the sweep goes on. Every
 outcome exits 0: housekeeping never decides a verdict, and every step of the job is `continue-on-error` as
-well, the checkout included (scripts/orchestrator/landing_rules.py holds it, kb/Work PB3820); 2 is a usage error.
+well, the checkout included (scripts/orchestrator/landing_rules.py holds it); 2 is a usage error.
 """
 from __future__ import annotations
 

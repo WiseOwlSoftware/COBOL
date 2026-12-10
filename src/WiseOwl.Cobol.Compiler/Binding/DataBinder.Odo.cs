@@ -109,8 +109,8 @@ public sealed partial class DataBinder
         return spec;
     }
 
-    /// <summary>⛔ THE DATA DIVISION'S OCCURS CLAUSE IS FORMAT 1, 2 OR 4 — NARROWED HERE FROM THE GRAMMAR'S SUPERSET
-    ///. <c>occursClause</c> parses every phrase of every format optionally and Format 4's phrases in
+    /// <summary>⛔ THE DATA DIVISION'S OCCURS CLAUSE IS FORMAT 1, 2 OR 4 — NARROWED HERE FROM THE GRAMMAR'S SUPERSET.
+    /// <c>occursClause</c> parses every phrase of every format optionally and Format 4's phrases in
     /// any order and number, so that the refusal can name the rule; the report section narrows the same parse to
     /// Format 3 (<c>ReportSectionBinder.cs#ReportOccursOf</c>), and this is the other arm. ISO §2023:13.18.38.2:
     /// <list type="bullet">
@@ -247,8 +247,8 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     /// <para>Within ONE record, leaf order IS byte order for the canonical storage, so the counter must lie strictly
     /// before the table: its LAST leaf, for data-name-1 "occupies" every byte position of its own extent, and a GROUP
     /// data-name-1 has no leaf of its own — one that contains the table (DEPENDING ON the record that holds it)
-    /// occupies every byte of the range, and the test that looked for data-name-1 itself among the leaves passed it
-    ///. Across the records of one area the counter's byte window is compared with the table's:
+    /// occupies every byte of the range, and the test that looked for data-name-1 itself among the leaves passed it.
+    /// Across the records of one area the counter's byte window is compared with the table's:
     /// its offset in its own record against the table's offset and its record's extent (the table at its maximum,
     /// §2023:8.5.1.8 — the allocation every record of the area is described against).</para></summary>
     private static bool DependingInsideTableRange(DataItem table, DataItem dep)

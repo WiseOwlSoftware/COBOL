@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE HOST OF <see cref="RunUnitFileLock"/> WHERE THE KERNEL HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all
-///. ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical
+/// ⛔ THE HOST OF <see cref="RunUnitFileLock"/> WHERE THE KERNEL HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all.
+/// ISO §2023:9.1.15 GR2: <i>"The sharing with read only mode restricts concurrent access to a physical
 /// file through file connectors other than this one, to input mode"</i> binds other RUN UNITS too, and on such a host
 /// the only thing a connector met was .NET's one advisory <c>flock</c> (<c>LOCK_EX</c> for
 /// <see cref="FileShare.None"/>, <c>LOCK_SH</c> for everything else), which says rule 1 and nothing of rules 2 and 3.
@@ -56,8 +56,8 @@ internal sealed class SidecarColumnLockHost : ColumnLockProtocol
     {
         private SidecarLockFiles.LockFileHolder? _mine;
 
-        /// <summary>A user who may not write the lock directory, and a publication every try of which lost its race
-        ///, cannot publish but can still refuse: <see cref="ColumnPublication.Exhausted"/>. A host that takes no lock
+        /// <summary>A user who may not write the lock directory, and a publication every try of which lost its race,
+        /// cannot publish but can still refuse: <see cref="ColumnPublication.Exhausted"/>. A host that takes no lock
         /// here (<see cref="RegionLockResult.Unavailable"/>) sees no holder either.</summary>
         public override ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites)
         {

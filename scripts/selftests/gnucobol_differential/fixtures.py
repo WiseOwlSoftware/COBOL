@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The GnuCOBOL differential's planted worlds (kb/Work PB5673; DESIGN-orchestrator-loop.md section 16.2): `corpus()` is a
+"""The GnuCOBOL differential's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `corpus()` is a
 scratch directory holding two `.at` wrappers, `syn_a.at` (two cases) and `syn_b.at` (one), and `result(case_id, verdict)`
 is one run record as `run_case` returns it. No case lives here."""
 from __future__ import annotations

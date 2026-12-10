@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ISO §2023:10.7.3's end-marker rules are asked ONCE, by <c>Validation/EndMarkerPass</c>, of every source unit
-///. Before it the name comparison was written five times — END CLASS and END METHOD twice in
+/// ⛔ ISO §2023:10.7.3's end-marker rules are asked ONCE, by <c>Validation/EndMarkerPass</c>, of every source unit.
+/// Before it the name comparison was written five times — END CLASS and END METHOD twice in
 /// <c>OoClassTableBuilder.Build</c>, END INTERFACE there and again for parameterized skeletons in <c>OoExpansion</c> — while
 /// an interface's method prototypes, every GET/SET PROPERTY method and every PROGRAM / FUNCTION marker were asked by
 /// none of them. No other compiler file may compare an end marker's name, and no other file may report

@@ -53,8 +53,8 @@ internal static class GateLegAudit
         OneLegFamilies.Embedded();   // parses, or names the defect
     }
 
-    /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection
-    ///: <c>tests/Directory.Build.props</c> sets <c>ServerGarbageCollection</c>, which writes
+    /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection:
+    /// <c>tests/Directory.Build.props</c> sets <c>ServerGarbageCollection</c>, which writes
     /// <c>System.GC.Server: true</c> into the assembly's runtimeconfig.json, and the host loads it as an AppContext
     /// property. Under the default workstation GC, 32 threads compiling COBOL spent 69 % of a probe's wall in GC
     /// pauses and stopped scaling past about 8 threads; Server GC took the whole Conformance leg from 318 s to 255 s.

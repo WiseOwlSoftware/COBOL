@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The R49 tooling readiness check, run by session_start.py at EVERY session start (and runnable by hand).
 
-Owner, 2026-09-25: "It should not require manual intervention to use these. If my explicit permission for something is
+The rule: "It should not require manual intervention to use these. If my explicit permission for something is
 required, automatic use of such a feature should trigger a query to me, not silently failure to use it."
 
 So each adopted capability is CHECKED here, never assumed, and every line is one of:
@@ -22,7 +22,7 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
-import account  # noqa: E402  (the one resolver of Claude's config dir, kb/Work PB2479)
+import account  # noqa: E402  (the one resolver of Claude's config dir)
 import coord  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -93,7 +93,7 @@ def load(p):
         return {}
 
 
-# The permission mode the owner decided for sessions in this repository (owner decision 2026-09-20): scripts/start-session.ps1
+# The permission mode the owner decided for sessions in this repository (an owner decision): scripts/start-session.ps1
 # starts every session with --dangerously-skip-permissions, which Claude Code records as `bypassPermissions`. A session
 # started any other way runs in its account's `permissions.defaultMode` (account 2's is "auto"), where the classifier
 # can refuse `enqueue.py land`. The self-test holds start-session.ps1 to the flag this constant stands for.
@@ -104,7 +104,7 @@ START_SESSION = REPO / "scripts" / "start-session.ps1"
 def session_permission_mode(payload: dict | None) -> tuple[str | None, str]:
     """(the session's permission mode, where it was read), measured, never assumed: the hook payload's `permission_mode`
     when Claude Code sends one, else the last mode the session's transcript recorded (a `permission-mode` record, and a
-    `permissionMode` field on each user record: measured 2026-10-08 on this repository's transcripts). (None, why) when
+    `permissionMode` field on each user record: as this repository's transcripts show). (None, why) when
     neither says."""
     payload = payload or {}
     if payload.get("permission_mode"):
@@ -145,14 +145,14 @@ def permission_mode_line(payload: dict | None, default_mode: str | None) -> tupl
 
 def toolchain_line(run=None) -> tuple[str, str, str]:
     """(status, what, detail) for every tool of the toolchain.env the gate holds this host to (toolchain.expected: the
-    merged tree's, kb/Work PB5459) on this host (scripts/toolchain.py compare, the host scope):
+    merged tree's) on this host (scripts/toolchain.py compare, the host scope):
     OK when each reports the manifest's version; ASK-OWNER naming each tool that is absent or of another version, since
     installing or upgrading a tool (winget on the Windows dev box) is the owner's machine to change; UNREAD naming each
-    tool whose version the host could not read just now (toolchain.Reported.unread, kb/Work PB5616), which is no
+    tool whose version the host could not read just now (toolchain.Reported.unread), which is no
     install for the owner to make and must not be reported as one."""
     import toolchain   # scripts/, on the path above
     try:
-        # The manifest the gate holds this host to (toolchain.expected, kb/Work PB5459): origin/main's unless this
+        # The manifest the gate holds this host to (toolchain.expected): origin/main's unless this
         # tree moves it, so a worktree cut before a bump that has landed is not reported as a host to change.
         manifest = toolchain.expected().manifest
     except (OSError, ValueError) as exc:
@@ -174,7 +174,7 @@ def toolchain_line(run=None) -> tuple[str, str, str]:
 #: The directory git runs this repository's hooks from: the tracked `.githooks/`, whose pre-push hook
 #: refuses a push that would publish a per-copy licence stamp. Relative, so each worktree runs its own checkout's copy.
 #: Set in the repository's own config, which overrides a global `core.hooksPath` (this host's names a directory that
-#: does not exist, so until PB6136 git ran no hook here at all).
+#: does not exist, so git would run no hook here at all).
 HOOKS_PATH = ".githooks"
 
 
@@ -218,7 +218,7 @@ def check(payload: dict | None = None):
         if not broken else "; ".join(broken) + " — Claude Code never loads such a file (`Agent(subagent_type)` answers "
         "'not found'): fix it, or restore it from git, before dispatching")
 
-    # kb/Work PB4007: CI and every host run toolchain.env's versions, and the gate stops NOT RUN [toolchain] on a host
+    # CI and every host run toolchain.env's versions, and the gate stops NOT RUN [toolchain] on a host
     # that does not, so the session hears of a drifted tool here first, from what each tool itself reports.
     add(*toolchain_line())
 
@@ -251,7 +251,7 @@ def check(payload: dict | None = None):
             except Exception as exc:  # noqa: BLE001
                 add("ASK-OWNER", "telemetry sink", f"could not start: {exc}")
 
-    # PB2480: a named account's config dir carries its seed (model_rules.json accounts.seed: settings, plugins, skills,
+    # a named account's config dir carries its seed (model_rules.json accounts.seed: settings, plugins, skills,
     # the shared memory junction, the Claude in Chrome flags). Seeding rewrites its .claude.json, which the running
     # session also writes, so the check asks rather than repairs.
     rules = coord.rules()
@@ -284,7 +284,7 @@ def check(payload: dict | None = None):
         add("ASK-OWNER", "C# LSP", "; ".join(need) + " — ask before installing; effective from the next session")
 
     # The weekly review covers a SKILL SET, so a review under any account whose skill set contains this account's
-    # counts (account.skill_review, kb/Work PB2598): a freshly seeded account is not asked again for its source's review.
+    # counts (account.skill_review): a freshly seeded account is not asked again for its source's review.
     if CLOUD:
         add("N/A", "/skill-doctor", "cloud session")
     elif acct is None:
@@ -309,9 +309,8 @@ def check(payload: dict | None = None):
 
 
 def registered_hooks_leave_wip_commits_alone() -> list[str]:
-    """THE PB2605 REPRO, over every PreToolUse hook .claude/settings.json registers (kept from landing_devlog.py, and
-    moved here from devlog.py's self-test by kb/Work PB5227: it is a property of the registered hooks, which this check
-    holds, and there it re-ran the hooks whenever the DEVLOG changed). The DEVLOG rule is the LANDING's (`devlog.py
+    """THE HOOK-WIP REPRO, over every PreToolUse hook .claude/settings.json registers (a property of the registered hooks,
+    which this check holds). The DEVLOG rule is the LANDING's (`devlog.py
     check`), so a commit in a WORKTREE with nothing but code staged (an implementer's WIP checkpoint) draws no DEVLOG ask
     or deny from ANY hook, in either shell and either shape (`cd <wt> && git commit`, `git -C <wt> commit`). [] when
     none asks; else the failure."""
@@ -385,7 +384,7 @@ def self_test() -> int:
                for l in START_SESSION.read_text(encoding="utf-8").splitlines()):
         fails.append(f"{START_SESSION.name} no longer starts claude with {flag}: OWNER_PERMISSION_MODE "
                      f"({OWNER_PERMISSION_MODE}) no longer describes how sessions start")
-    # kb/Work PB3097: a definition Claude Code cannot parse is a failure, never OK — the finisher role's exact defect
+    # a definition Claude Code cannot parse is a failure, never OK — the finisher role's exact defect
     # (an unquoted description holding `DONE: its commits`), a name that is not the file's, a missing description.
     with tempfile.TemporaryDirectory() as d:
         claude = pathlib.Path(d)
@@ -414,7 +413,7 @@ def self_test() -> int:
     if live:
         fails.append(f"this repository's own definitions would not load: {live}")
     fails += registered_hooks_leave_wip_commits_alone()
-    # kb/Work PB6136: an unset or other core.hooksPath is REPAIRED to .githooks, and a set one is OK
+    # an unset or other core.hooksPath is REPAIRED to .githooks, and a set one is OK
     sys.path.insert(0, str(REPO / "scripts"))
     from scratch_repo import ScratchRepo, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     hooked = ScratchRepo.init(scratch_dir("tooling-check-hookspath-") / "repo")
@@ -422,14 +421,14 @@ def self_test() -> int:
     got = [hooks_path_line(hooked.path)[0], hooks_path_line(hooked.path)[0]]
     if got != ["REPAIRED", "OK"] or hooked.git("config", "--local", "--get", "core.hooksPath") != HOOKS_PATH:
         fails.append(f"core.hooksPath is not repaired to {HOOKS_PATH} and then OK: {got}")
-    # kb/Work PB4007: a tool reporting another version than toolchain.env's, or none, is ASK-OWNER naming it.
+    # a tool reporting another version than toolchain.env's, or none, is ASK-OWNER naming it.
     import toolchain
     manifest = toolchain.expected().manifest
     status, _, detail = toolchain_line(lambda command: toolchain.NotOnPath())
     if (status != "ASK-OWNER" or "absent (not on PATH) (toolchain.env" not in detail or "NOT RUN [toolchain]" not in detail
-            or "installs nothing and edits no toolchain.env" not in detail):   # kb/Work PB5459: no session's install
+            or "installs nothing and edits no toolchain.env" not in detail):   # no session's install
         fails.append(f"a host with no tools is not ASK-OWNER naming each: {status} — {detail}")
-    # kb/Work PB5616: a tool that did not answer is no install to ask the owner for; it is named as what happened.
+    # a tool that did not answer is no install to ask the owner for; it is named as what happened.
     status, _, detail = toolchain_line(lambda command: toolchain.TimedOut(toolchain.PROBE_LIMIT_S))
     if (status != "UNREAD" or f"did not answer within {toolchain.PROBE_LIMIT_S} s" not in detail or "absent" in detail
             or "NOT RUN [toolchain-unread]" not in detail or "install the manifest" in detail):

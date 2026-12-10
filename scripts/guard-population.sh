@@ -10,8 +10,8 @@
 # note begins `TERMINATES EC-<name>` has a golden that records a run that CONTINUED past a fatal I-O status nothing
 # covers, which WiseOwl COBOL's documented choice under ISO §2023:9.1.13.1 ("The implementor may either continue or
 # terminate the execution of the run unit"; Annex A.1 item 103, docs/CONFORMANCE.md DOC-A.1-103) ENDS, so the run
-# must end naming that exception. Every other `divergent` row is compared with its golden like a green one (the
-# legacy engine's exemption list for them is retired with the engine, kb/Work PB2109). The marker is written down
+# must end naming that exception. Every other `divergent` row is compared with its golden like a green one
+# (there is no exemption list for them). The marker is written down
 # here ONCE for the shell (the two runners and the audit all ask this file) and once for C#
 # (CorpusRow.ExpectedTermination in tests/WiseOwl.Cobol.Tests.Conformance/CorpusManifest.cs); CorpusManifestTests holds
 # the two to the same grammar.
@@ -82,7 +82,7 @@ guard_declared_termination() {
 
 # guard_chain_preds NAME [corpus.tsv] — NAME's declared chain predecessors (the chain-preds column, column 4) in run
 # order, space-joined; nothing for a program that declares none or has no row. The group runner runs them, in order,
-# in the program's own clean directory before the program, as NistRunner does (guard-run-group.sh; kb/Work PB3334).
+# in the program's own clean directory before the program, as NistRunner does (guard-run-group.sh).
 guard_chain_preds() {
     local corpus="${2:-$GUARD_CORPUS_TSV}"
     guard_manifest_present "$corpus" || return 1
@@ -165,7 +165,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
     [ "$(guard_terminating "$gp_tmp/cmt.tsv")" = "NC101A=EC-I-O" ]; gp_assert "comment rows are not population" $?
     printf '# header\nNC101A\tNC\tgreen\t-\tvalid\t-\n' > "$gp_tmp/nodiv.tsv"
 
-    # (3) ⛔ THE PB1955 SHAPE. A TERMINATES row enters the TERMINATES set with its exception-name; a plain divergent
+    # (3) ⛔ THE TERMINATES SHAPE. A TERMINATES row enters the TERMINATES set with its exception-name; a plain divergent
     #     row beside it is untouched; a note that only MENTIONS the word, or spells the marker wrong, is a plain
     #     divergent row (CorpusManifestTests refuses the misspelling).
     printf 'NC401M\tNC\tdivergent\t-\tvalid\tTERMINATES EC-I-O-PERMANENT-ERROR - ISO 9.1.13.1: the run unit ends\n' > "$gp_tmp/term.tsv"
@@ -191,7 +191,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
     [ -z "$(guard_cobol85_status_class EC-I-O)" ]; gp_assert "EC-I-O has no COBOL-85 status class" $?
     [ -z "$(guard_cobol85_status_class EC-I-O-LOGIC)" ]; gp_assert "a prefix of a tabulated name has no class" $?
 
-    # (4) THE CHAIN PREDECESSORS (kb/Work PB3334 review round 2): a consumer's declared list, in run order, a chain
+    # (4) THE CHAIN PREDECESSORS : a consumer's declared list, in run order, a chain
     #     head's nothing, a comment row's nothing, and a missing manifest is loud.
     [ "$(guard_chain_preds IX115A)" = "IX109A" ]; gp_assert "guard_chain_preds reads IX115A's one declared predecessor" $?
     [ "$(guard_chain_preds ST103A)" = "ST101A ST102A" ]; gp_assert "guard_chain_preds keeps the declared run order" $?

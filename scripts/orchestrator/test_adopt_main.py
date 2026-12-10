@@ -112,7 +112,7 @@ check("a changed orchestrate.ps1 is the restart trigger", (r.action, r.superviso
 check("its line says so", "restarts" in r.line, True)
 check("a supervisor that loaded the adopted commit has nothing to restart for", am.adopt(REPO, COORD, GREEN, loaded=head()).supervisor_changed, False)
 
-# 4b. the restart does not depend on WHO fast-forwarded the checkout (review R1-1): the attended session runs
+# 4b. the restart does not depend on WHO fast-forwarded the checkout: the attended session runs
 # `git merge --ff-only origin/main` by hand when ledger_state.py says a ledger publish is owed, and the next adopt then finds
 # the checkout current; the supervisor that loaded the older script must still be told to restart, in every outcome.
 PENDING = gh_says([{"status": "in_progress", "conclusion": ""}])
@@ -220,9 +220,9 @@ check("plan_wave.py refuses a checkout behind the adopted commit (exit 2)",
       (rc, "behind the commit the loop adopted" in said.getvalue()), (2, True))
 
 # 10. A FETCH RUNNING ELSEWHERE IN THE REPOSITORY: every worktree shares refs/remotes/origin/main, and a
-#     `git fetch` that is updating it holds its lock. The landing lane's survey fetched in this very checkout while the
-#     supervisor adopted, and the adoption lost the race ("cannot lock ref") and kept the old commit for a whole unit (CI
-#     merge-group runs 40918334805 and 40987962746). The adoption's own fetch writes only its private ref, so the shared
+#     `git fetch` that is updating it holds its lock. The landing lane's survey fetches in this very checkout while the
+#     supervisor adopts, and an adoption that loses the race ("cannot lock ref") keeps the old commit for a whole unit.
+#     The adoption's own fetch writes only its private ref, so the shared
 #     ref's lock, held for as long as the case runs, costs it nothing; no timing is involved. A landing comes first, so
 #     origin's main is ahead of every ref here and a fetch that wrote the shared ref would have to take its lock.
 land("a landing while another fetch runs", {"kb/Work/PB4046.md": "the race\n"})

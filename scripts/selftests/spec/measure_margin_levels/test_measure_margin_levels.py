@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The margin levels of the paragraphs after a rule (kb/Work PB5449 item 3, decision PB5448 point 4), on planted data:
+"""The margin levels of the paragraphs after a rule (decision PB5448 point 4), on planted data:
 the 1985 reader's candidates (a lead-in, a paragraph after a rule, a boxed one, a band label and a continuation that
 stay the rule's), the level of a printed line against a page's margin (the margin is the leftmost shared edge, never
 the commonest; a first line left of the indent continues the text), the data held to the text without the PDF (a
 paragraph the data does not record and a record no paragraph has, each refused), and a level-0 paragraph becoming a
 unit numbered after the clause's lead-ins; and the best match deciding a level when a sibling's line
 matches too, and the page readings of the paragraphs the measurement cannot place, held to the text and the data; and
-(kb/Work PB5449 item 3, 2002) the ISO editions' reader for each edition that measures, the typeset PDF's margin read from
+the ISO editions' reader for each edition that measures, the typeset PDF's margin read from
 its layout by page parity (a page of rule text prints no line at the margin), and the committed 2002 data and reading
 holding the 2002 transcription."""
 import sys
@@ -119,7 +119,7 @@ def case_03_the_committed_1985_data_holds_the_transcription(expect):
 
 
 def case_04_the_best_match_decides_the_level(expect):
-    # kb/Work PB5998: page 360's "If index-name-2 is specified" also matches rule (2)'s own opening "If index-name-1 is
+    # Page 360's "If index-name-2 is specified" also matches rule (2)'s own opening "If index-name-1 is
     # specified" (at the margin) and its sibling's (at the indent), each less well than its own line.
     base = 17.8
     sibling = [(360, 18.8, 0.90, 60), (360, 48.1, 1.0, 60), (360, 48.5, 0.90, 60)]
@@ -169,7 +169,7 @@ class _Doc:
 
 
 def case_06_a_typeset_pdf_reads_its_margin_from_its_layout(expect):
-    # kb/Work PB5449 item 3, 2002: an even page's text block starts at 56.7 pt, an odd page's at 73.7 (the rule labels).
+    # 2002: an even page's text block starts at 56.7 pt, an odd page's at 73.7 (the rule labels).
     # Page 3 (odd) prints only rule text at the hanging indent (§2002:13.16.38.3 GR13's symbols, page 339), so its own
     # leftmost shared edge is the indent; page 2 (even) prints a table's legend left of its margin (page 222's Table 7).
     rule = "1) A rule printed at the block's margin with its label"
@@ -206,7 +206,7 @@ def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
     got = {(p.clause, p.follows, p.unit.text[:30]) for p in margin}
     # Since the 2002 mint every admitted rule block's margin is measured: the paragraphs read on pages
     # 144 and 589-590 stay at the margin, and so does a capitalized sentence after a list item (§2002:14.5.4's
-    # "Unless otherwise specified", which the case-blind continuation join used to fold into item 7).
+    # "Unless otherwise specified", which a case-blind continuation join would fold into item 7).
     expect.equal("the 2002 margin paragraphs read on pages 144 and 589-590, and §2002:14.5.4's after GR7",
                  sorted(got & {("15.2", "AR13", "The evaluation of an ALL subsc"),
                                ("15.2", "AR13", "The rules for a function may p"),

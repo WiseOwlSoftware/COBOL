@@ -20,8 +20,8 @@ internal readonly struct FixedFormLine
     public const int SequenceAreaLength = 6;
 
     /// <summary>The 0-based position of the indicator area (position 7; ISO §2023:6.3.1: "The indicator area is the 7th
-    /// character position of a line"). It is also THE PHYSICAL COLUMN of every indicator character a diagnostic can name
-    ///: a tab of the sequence area (positions 1–6) or of position 7 fills through position 8
+    /// character position of a line"). It is also THE PHYSICAL COLUMN of every indicator character a diagnostic can name:
+    /// a tab of the sequence area (positions 1–6) or of position 7 fills through position 8
     /// (DOC-A.1-157), so an indicator that is not a space is never preceded by a tab, and positions are characters
     /// (<see cref="CharacterPositions"/>), so a supplementary-plane character in the sequence area does not move it
     /// either.</summary>

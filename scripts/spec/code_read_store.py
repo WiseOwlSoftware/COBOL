@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""THE STORE OF CODE READS and the outcome of a record: the half of the code reads the inventory view reads (kb/Work
-PB5759; DESIGN-spec-conformance-review.md section 10.6.1). `code_reads.py` is the rest (the record's shape, the import,
+"""THE STORE OF CODE READS and the outcome of a record: the half of the code reads the inventory view reads (DESIGN-spec-conformance-review.md section 10.6.1).
+`code_reads.py` is the rest (the record's shape, the import,
 `work`, `adjudicate`, `withdraw`, `plan` and the CODE READS audit) and the only writer.
 
 WHY TWO FILES. `inventory_view.py` is in the conformance-suite generator's import closure (scripts/build_targets.json, the
@@ -17,7 +17,7 @@ THE OUTCOME OF A RECORD is ONE function, `outcome`, which the audit, the view an
                 adjudication whose verdict is not CONFORMS (it names its `work`);
   undecided     the refuter OVERTURNED or DOUBTFUL a CONFORMS, or the reader answered UNDECIDED (it did not decide), or a
                 resolving non-CONFORMS read of a row whose chain shares no verdict, and nobody has adjudicated it;
-  stale         the rule's catalog text is no longer the text it was read against: it counts as no read.
+  stale         the rule's catalog text is not the text it was read against: it counts as no read.
 """
 from __future__ import annotations
 

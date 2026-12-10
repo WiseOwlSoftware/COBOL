@@ -49,8 +49,8 @@ internal interface IHostMedium
     IReadOnlyList<string> ListNames(string directory, string prefix);
 
     /// <summary><see cref="SidecarLockFiles.Publish"/> of a holder whose published name is <paramref name="name"/>, answering the
-    /// publication's <see cref="RegionLockResult"/> and not a bare "no holder", because its two ways to fail are different findings
-    ///. <see cref="RegionLockResult.Ok"/>: published, in <paramref name="holder"/>.
+    /// publication's <see cref="RegionLockResult"/> and not a bare "no holder", because its two ways to fail are different findings.
+    /// <see cref="RegionLockResult.Ok"/>: published, in <paramref name="holder"/>.
     /// <see cref="RegionLockResult.Unavailable"/>: the host takes no lock here (a filesystem that does not hold the advisory lock,
     /// or no directory beside which to hold one). <see cref="RegionLockResult.Held"/>: every try lost its race, a failure to
     /// publish that says nothing about the host. <paramref name="holder"/> is null unless <c>Ok</c>.</summary>

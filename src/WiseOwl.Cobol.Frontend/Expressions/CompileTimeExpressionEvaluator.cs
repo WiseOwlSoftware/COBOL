@@ -27,8 +27,8 @@ using Core = CobolParserCore;
 ///
 /// The MODE of arithmetic (§2023:7.3.6.3 GR2) is the edition's: the constructor selects it through
 /// <see cref="CompileTimeArithmetic.For"/> — standard arithmetic at 2002 (32 digits, every result truncated), standard-decimal at
-/// 2014, where Annex E.2 6) says the previous standards prescribed it, and the documented System.Decimal mode from 2023
-///. Values travel in the
+/// 2014, where Annex E.2 6) says the previous standards prescribed it, and the documented System.Decimal mode from 2023.
+/// Values travel in the
 /// mode-independent <see cref="CtNumeric"/> carrier, so a consumer never sees which mode produced one.
 ///
 /// A non-numeric literal operand ARRIVES SCREENED: a directive fragment is lexed apart from the unit, and the

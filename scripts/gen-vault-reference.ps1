@@ -42,7 +42,7 @@ $outRoot = if ($Check) { Join-Path ([System.IO.Path]::GetTempPath()) ("wiseowl-c
 
 # Modifiers are OPTIONAL (a top-level type may be modifier-less = internal; nested types are real too). The
 # PascalCase name + start-of-line anchor keep this from matching `where T : class` or a `record`-named local.
-# The modifiers are the one vocabulary's TYPE position (scripts/csharp_modifiers.json, kb/Work PB6170), never a copy.
+# The modifiers are the one vocabulary's TYPE position (scripts/csharp_modifiers.json), never a copy.
 $typeModifiers = (Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'csharp_modifiers.json') | ConvertFrom-Json).type.words
 $declRx     = [regex]('^\s*(?:(?:' + ($typeModifiers -join '|') + ')\s+)*(record\s+struct|record\s+class|record|class|struct|interface|enum)\s+([A-Z][A-Za-z0-9_]*)')
 $baseCtorRx = [regex]'\)\s*:\s*([A-Za-z_][A-Za-z0-9_.]*)'

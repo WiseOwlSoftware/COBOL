@@ -4,8 +4,8 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ARITHMETIC AN INTRINSIC FUNCTION'S EQUIVALENT ARITHMETIC EXPRESSION IS EVALUATED IN on the <see cref="CobolDec"/>
-/// carrier — the ONE parameter that makes a decimal body (<c>CobolIntrinsics.*Dec</c>) one of the two standard models
-///:
+/// carrier — the ONE parameter that makes a decimal body (<c>CobolIntrinsics.*Dec</c>) one of the two standard models:
+///
 /// <list type="bullet">
 ///   <item><b>The standard-decimal intermediate data item</b> (<see cref="Sdidi"/>; §2023:8.8.1.5.2, and the 2014 STANDARD-DECIMAL
 ///         mode): each operation's result rounded to 34 digits with the INTERMEDIATE ROUNDING mode, <see cref="Mode"/>.</item>

@@ -16,8 +16,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY ALTERNATIVE OF A CALL ARGUMENT IS NAMED BY THE ONE FORMAT-1 NARROWING, OR DECLARED PRINTED BY FORMAT 1
-///. ISO §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c> or
+/// ⛔ EVERY ALTERNATIVE OF A CALL ARGUMENT IS NAMED BY THE ONE FORMAT-1 NARROWING, OR DECLARED PRINTED BY FORMAT 1.
+/// ISO §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c> or
 /// <c>BY CONTENT { identifier-2 } …</c>; Format 2 alone prints BY VALUE, OMITTED, arithmetic-expression-1,
 /// boolean-expression-1 and literal-2. The grammar parses the formats' shared <c>callArgument</c> wide, so a
 /// Format-2-only alternative reaches a binder arm that binds it. PB130 narrowed those spellings inside each arm,

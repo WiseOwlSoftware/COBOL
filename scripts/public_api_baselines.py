@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""public_api_baselines.py — THE ONE MODULE OF THE PUBLIC-API BASELINES' RULES (kb/Work PB5396, PB3694;
+"""public_api_baselines.py — THE ONE MODULE OF THE PUBLIC-API BASELINES' RULES (
 docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.9).
 
 A public-API baseline is a `PublicAPI.<kind>.txt` file the Microsoft.CodeAnalysis.PublicApiAnalyzers read: `Shipped` holds
@@ -12,9 +12,8 @@ every caller (the landing's arm 0b in `landing_check.py`, and the gate audit `PU
     branch's tree.
   · AN UNSHIPPED BASELINE IS IN ONE ORDER: its non-blank lines in ordinal order (`#nullable enable`'s `#`, 0x23, and
     `*REMOVED*`'s `*`, 0x2A, sort before every symbol, so one ordinal sort of the file keeps the header first). Two branches that
-    add different symbols then insert them at different places, which plain git merges (no merge driver exists since the
-    owner's decision of 2026-11-10, kb/Work PB5110), two that add the same symbol make the same edit and merge clean, and the
-    duplicate PB3694 met cannot be written by an ordered file. The order is THIS module's, not the analyzer's: whatever order
+    add different symbols then insert them at different places, which plain git merges (no merge driver exists: kb/Work PB5110), two that add the same symbol make the same edit and merge clean, and the
+    duplicate line cannot be written by an ordered file. The order is THIS module's, not the analyzer's: whatever order
     the RS0016 code fix inserts a line in, `--check` is the authority and `--write` the fixer. `Shipped` keeps its order: it
     feeds the runtime ABI pin line by line (`scripts/abi_pin.py`) and changes only at a release.
 
@@ -127,7 +126,7 @@ def baseline_stops(repo: pathlib.Path, rev: str, git: Callable[..., Any]) -> lis
     caller presents a head that already contains origin/main (enqueue.queue refuses any other, exit 2; the landing lane
     checks from the merge base, which the head contains), so a `git merge-tree` of the two is the head's own tree and
     reads nothing. Only a main that advances after the push makes the merge differ, and no check before the push can
-    read a commit that does not exist yet: CI's merge-group run is the net for it (kb/Work PB3694, Residual)."""
+    read a commit that does not exist yet: CI's merge-group run is the net for it (Residual)."""
     tree = git("rev-parse", "--verify", "-q", f"{rev}^{{tree}}").stdout.strip()
     dups = baseline_duplicates(baseline_texts(repo, git, tree)) if tree else []
     return ([f"the landing's tree lists a public-API symbol twice, which fails the Release build (RS0025): "

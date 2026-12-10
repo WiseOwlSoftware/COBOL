@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """self_test_inputs.py — WHAT A SCRIPT SELF-TEST READ, recorded with its PASS, so a gate re-runs a self-test only when
-something it reads has changed (kb/Work PB2914; docs/rearchitecture/DESIGN-test-build-ci.md §3.14.10).
+something it reads has changed (docs/rearchitecture/DESIGN-test-build-ci.md §3.14.10).
 
     python scripts/self_test_inputs.py <self-test path>…   # each one's static inputs on this tree
     python scripts/self_test_inputs.py --self-test
@@ -10,7 +10,7 @@ pays for it: every implementer gate ran all 68, the slowest 4-8 minutes on a qui
 gates ran them all at once until they passed the runner's time limit and failed every gate.
 scripts/self_tests.py therefore records, with each PASS, the CONTENT of everything the self-test read, and a
 gate reuses that PASS while all of it is unchanged (every gate, kb/Work PB3022). The gate runs the self-tests at all only
-for a change that TOUCHES TOOLING (scripts/inert_lane.py `Lane.tooling`, kb/Work PB4326): it is the tooling lane's, and
+for a change that TOUCHES TOOLING (scripts/inert_lane.py `Lane.tooling`): it is the tooling lane's, and
 these recorded inputs are what keep that lane to the self-tests the change can affect. CI's merge group and the Linux
 gate run every self-test and record.
 
@@ -38,7 +38,7 @@ self-test reads (a hand-derived closure over mentions reached the whole tree fro
            an object is immutable, so the PASS holds while each revision names the same one. Anything else is an
            UNKEYED READ: a subcommand, option or argument form the grammar does not declare, pathspec magic it does not
            model, a path outside the repository or past its top, a trace line that is not one whole record. The runner
-           fails the self-test and records no PASS (scripts/self_tests.py; the owner 2026-11-10): it is never keyed as
+           fails the self-test and records no PASS (scripts/self_tests.py): it is never keyed as
            the whole tree, which would hide the self-test's hermeticity defect as a test that re-runs on every gate, and
            never as a path no tracked file can appear under (`Tree.under` refuses one), whose key would never change;
   IMPORTS  each module NAME an import looked for, per directory inside the repository it searched (the audit event
@@ -69,9 +69,9 @@ event); a module search outside the default path finder (a meta path finder, pat
 installs, a `.pth` file); a sys.path directory OUTSIDE the repository (its modules are the environment, as the
 interpreter is). Every read the trace DOES record is keyed or fails the run (UNKEYED READ); none is widened or
 dropped. One keyed read is still narrower than its content: a file or directory git IGNORES is keyed by its absence
-from the tree (`-`, the tracked names), not by what it holds — see kb/Work PB5227's unresolved-read addendum. A trace that does
+from the tree (`-`, the tracked names), not by what it holds — see the unresolved-read rule above. A trace that does
 not contain a Python self-test's own file means the tracer did not run: the runner records no PASS for it. The same
-`sitecustomize` begins with the CLOCK SHIM (scripts/self_test_clock.py, kb/Work PB4358): it moves the Python clock only
+`sitecustomize` begins with the CLOCK SHIM (scripts/self_test_clock.py): it moves the Python clock only
 in the proof run of a self-test that can read it, and does nothing otherwise. The backstop for all of these is CI (and
 the Linux gate), which never reuse a PASS.
 """
@@ -122,7 +122,7 @@ IMPORT_SUFFIXES = tuple(importlib.machinery.all_suffixes())
 #: import is recorded too.
 #: A RECORD is one JSON array on one line (`TRACE_SHAPES`). JSON escapes every newline, so a record holding one (a
 #: multi-line `python -c` program handed to a child) is never split into several, and `read_trace` reads a line that
-#: is not one whole record as UNKEYED (kb/Work PB5227, the merge-group bounce of 2026-11-11). A child's argv is its
+#: is not one whole record as UNKEYED. A child's argv is its
 #: argument LIST: on Windows `subprocess` raises the audit event with the command line `list2cmdline` built, which
 #: `_argv` parses back by the rules that built it (a whitespace split cut a path holding a space into fragments).
 TRACER = r'''
@@ -376,8 +376,7 @@ class Tree:
         return real if real is not None and real in self.dirs else d
 
     def importable(self, d: str, names: Iterable[str]) -> list[str]:
-        """The entries of directory `d` that could answer an import of one of `names` there (the import key, kb/Work
-        PB5227): `name` (a package or namespace directory) and `name<suffix>` for each IMPORT_SUFFIXES, what the import
+        """The entries of directory `d` that could answer an import of one of `names` there (the import key): `name` (a package or namespace directory) and `name<suffix>` for each IMPORT_SUFFIXES, what the import
         system's directory cache is consulted for; and, for a `name` that is a directory, its `__init__<suffix>` entries,
         which decide whether it is a regular or a namespace package. THE CASE RULE, the import system's own on each
         platform: the directory is matched as the file system matches it (`_real_dir`), a cache entry exactly
@@ -506,7 +505,7 @@ class Deriver:
 
     def closure(self, test: str) -> set[str]:
         """Every tracked file `static` reaches, a static directory's files included: what a script self-test may RUN
-        that no Python tracer sees (kb/Work PB4358 uses it to find the clock reads of the scripts it runs)."""
+        that no Python tracer sees (the clock proof uses it to find the clock reads of the scripts it runs)."""
         files, dirs = self.static(test)
         return files.union(*(self.tree.under(d) for d in dirs))
 
@@ -555,13 +554,12 @@ def traced_env(env: dict[str, str], tracer_dir: Path, trace_out: Path, repo: Pat
 
 
 #: ⛔ WHAT A GIT COMMAND READS (`git_reads`) — a DECLARED GRAMMAR per subcommand a traced self-test may run inside the
-#: repository (kb/Work PB5227 review round 2): which options it takes (and which of them take a value, so a value is
+#: repository: which options it takes (and which of them take a value, so a value is
 #: never read as an argument), what its positional arguments are, and what it reads. A subcommand, option or argument
-#: form not declared here is NOT UNDERSTOOD, and its read is UNKEYED: the runner fails the self-test (the owner
-#: 2026-11-10), never keys a guess. Declared: the subcommands the self-tests run in the real checkout (a traced run of
-#: the whole phase, 2026-11-11: `ls-files`, `rev-parse`; `ls-tree`, which ci_plan.py's self-test runs on the real
-#: HEAD's tree to plan the real targets file), `log` and `grep`, cheap to model exactly, and `merge-base` and `show`
-#: (toolchain.expected, which gate_host.Host.toolchain runs on the real checkout: kb/Work PB5459).
+#: form not declared here is NOT UNDERSTOOD, and its read is UNKEYED: the runner fails the self-test, never keys a
+#: guess. Declared: the subcommands the self-tests run in the real checkout (`ls-files`, `rev-parse`; `ls-tree`, which
+#: ci_plan.py's self-test runs on the real HEAD's tree to plan the real targets file), `log` and `grep`, cheap to model exactly, and `merge-base` and `show`
+#: (toolchain.expected, which gate_host.Host.toolchain runs on the real checkout).
 #:
 #: HISTORY. A command that reads history (`log`, `rev-parse <rev>`, a `<rev>:<path>`) answers from COMMITS, which no
 #: working-tree key holds, and a ref moves on every commit. Its read is keyed by what it names: each REVISION it
@@ -611,7 +609,7 @@ GIT_GRAMMAR = {
         flags=frozenset({"-r", "-t", "-d", "-z", "-l", "--long", "--name-only", "--name-status", "--object-only",
                          "--full-name", "--full-tree"})),
     # `merge-base <a> <b>` and `show <rev>:<path>`: a function of the objects their revisions name, so keyed by them as
-    # `rev-parse` is (toolchain.expected reads the merge base with origin/main and the manifest at it, kb/Work PB5459).
+    # `rev-parse` is (toolchain.expected reads the merge base with origin/main and the manifest at it).
     "merge-base": GitGrammar("history", "revisions", flags=frozenset({"--all"})),
     "show": GitGrammar("history", "revisions", flags=frozenset({"--no-color", "--no-patch", "-s"}),
                        valued=frozenset({"--format", "--pretty"})),
@@ -1212,7 +1210,7 @@ def self_test() -> int:
               "process, in every Python process the self-test starts",
               (seen.saw("scripts/o/runner.py"), "kb/Work" in seen.dirs, seen.saw("scripts/o/stop.ps1"),
                len(list(out.glob("*.trace"))) >= 2), (True, True, True, True))
-        # THE RECORD FORMAT (kb/Work PB5227, the merge-group bounce of 2026-11-11): a child's argument holding a newline
+        # THE RECORD FORMAT (a multi-line argument must not split into several records): a child's argument holding a newline
         # (a multi-line `python -c` program) or a space (a path) is ONE record on every OS; a line that is not one whole
         # record is UNKEYED, never dropped and never read as a path
         whole = root / "trace-whole"

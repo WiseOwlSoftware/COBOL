@@ -103,7 +103,7 @@ c = lane_case("lane-never", None, [])
 check("a review lane that never ticked does the same", c["unit"], "enqueue")
 
 # a handoff's `enqueue` is a request, not an order: the unit waits for no merge, because the landing
-# lane lands every branch WAITING TO LAND and the review lane reviews the rest. Replay the 2026-10-30 chain: a handoff
+# lane lands every branch WAITING TO LAND and the review lane reviews the rest. Replay the chain: a handoff
 # names enqueue ("f7f-29 lands once #811 merges") while the survey holds nothing but lane-owned rows.
 waiting = [{"name": "f7f-29", "state": "WAITING TO LAND", "tip": "b1", "worktree": "wt", "conflicts": False},
            {"name": "17b-15", "state": "ENQUEUED", "tip": "b2", "worktree": "wt", "conflicts": False},

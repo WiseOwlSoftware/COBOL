@@ -36,7 +36,7 @@ from typing import NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 
 class Acknowledgment(NamedTuple):
@@ -65,7 +65,7 @@ ACKNOWLEDGMENT: dict[int, Acknowledgment] = {
                           ("ex- tends", "extends"))),
     # 2014 prints the grant and the paragraphs on its INCITS cover page, PDF page 2, as true text: "OI"
     # for "or", "1958,1959", "Translater" and the missing full stops after "therewith" and "specifications" are on the
-    # rendered page itself (looked at 2026-11-11), so they are the printed text and no misreading is listed.
+    # rendered page itself, so they are the printed text and no misreading is listed.
     2014: Acknowledgment(2, "COBOL is an industry language and is not the property of any company",
                          "programming manuals OI similar publications.", r"Copyright by INCITS\..*?prohibited\.",
                          "## Page 2"),

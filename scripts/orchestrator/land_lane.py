@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """land_lane.py — THE LOOP'S LANDING LANE: every branch the survey lists WAITING TO LAND goes through `enqueue.py land`
-the moment it is ready, while whatever unit runs keeps running (kb/Work PB3103; DESIGN-orchestrator-loop.md section
+the moment it is ready, while whatever unit runs keeps running (DESIGN-orchestrator-loop.md section
 4.9; MANDATORY-PRACTICES O11). Deterministic, no model: it decides nothing a script cannot, and dispatches no agent.
 
     python scripts/orchestrator/land_lane.py tick [--repo DIR]      reap, survey, start every eligible landing
@@ -11,25 +11,24 @@ the moment it is ready, while whatever unit runs keeps running (kb/Work PB3103; 
     python scripts/orchestrator/land_lane.py conflict-brief <branch> the brief its CONFLICT finisher starts from
     python scripts/orchestrator/land_lane.py run <attempt file>     (the detached runner `tick` starts; not by hand)
 
-⛔ WHY (the owner's choice 2026-10-12, "Supervisor lane (Recommended)"). Before the lane a reviewed branch landed only
-when the loop's NEXT `enqueue` unit started, after the whole wave ended: wave 1069's group D was stamped Review CLEAN at
-12:34 PDT and E and F by 13:05, and all three idled while G and H ran; then, while the enqueue unit gated and waited on
-the merge queue, no implementer ran. The LANDING DRIVER (landing_driver.py, kb/Work PB6580) now runs `tick` as its `land`
+⛔ WHY: a reviewed branch must not land only when the loop's NEXT `enqueue` unit starts, after the whole wave ends:
+branches stamped Review CLEAN would idle while other groups run, and while an enqueue unit gated and waited on
+the merge queue, no implementer would run. The LANDING DRIVER (landing_driver.py) runs `tick` as its `land`
 step, again within 30 s while a path to main is in flight, for as long as the supervisor lives (which only ensures the
-driver: while a unit runs, between units, through a budget hold and a failure backoff, kb/Work PB3639), so a branch lands
+driver: while a unit runs, between units, through a budget hold and a failure backoff), so a branch lands
 within its own gate and CI time of being ready, and no step waits for a supervisor timer.
 
-WHAT THIS LANE STILL OWNS (kb/Work PB6580): the state machine of a landing, one step per tick: the reaping, the survey (the
+WHAT THIS LANE STILL OWNS: the state machine of a landing, one step per tick: the reaping, the survey (the
 one every other reader takes its rows from), the queue watch, the train lane's step and the landings. Its cadence is the
 driver's; an operator's or the enqueue unit's own `tick` still runs beside it, one at a time under `tick.lock`.
 
 STATE, all under `<coord>/land-lane/` (the coordination directory, never a worktree):
   attempts/<id>.json  one per `enqueue.py land` run, <id> = `<n>-<UTC stamp>-<branch>` (n: the attempt NUMBER, one
-                      past every attempt, taken under the tick lock; the order of attempts, never the clock, kb/Work
-                      PB3536): branch, head (its tip at launch), worktree, argv, log
+                      past every attempt, taken under the tick lock; the order of attempts, never the clock):
+                      branch, head (its tip at launch), worktree, argv, log
                       (`<coord>/logs/land-lane-<id>.log`), runner pid (the runner is ALIVE only while that pid's
                       process is a Python whose command line names this record: `runner_alive`, so a pid the OS
-                      reused for another program never reads RUNNING, kb/Work PB3113), and once it ends rc, the log's
+                      reused for another program never reads RUNNING), and once it ends rc, the log's
                       `=== ENQUEUE: ` verdict, end_head (the tip after it: the run merges main in and stamps the entry),
                       pr (the pull request it queued, from the log's `ENQUEUED pr=` line), `collected` (the enqueue
                       unit handled it) and, on an exit-0 attempt, `watch` (the queue watch's state and each stalled
@@ -37,8 +36,8 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       `update` (it re-reads the record under the record's own lock and changes only the fields named):
                       the runner (rc, verdict, end_head, pr), the tick (`reap`'s DIED and halted, the queue watch's
                       `watch`), `launch` (the pid) and the enqueue unit's `collect` (`collected`). A whole-record write
-                      from a copy read earlier undid a concurrent writer's field (kb/Work PB3527 review R1-3).
-  survey-<lane>.json  the last tick's branch survey for the account lane that ticked (kb/Work PB6956; prune_worktrees' rows,
+                      from a copy read earlier undid a concurrent writer's field.
+  survey-<lane>.json  the last tick's branch survey for the account lane that ticked(prune_worktrees' rows,
                       imported, never re-parsed from its text): what next_unit.py reads to decide whether the enqueue unit has AGENT work.
   rearm/<branch>.json the enqueue unit's re-arm of a branch at its tip (branch, head, why, at): a stop that was resolved
                       WITHOUT a new commit (a bounce or a red the finisher attributes to infrastructure, load timing or
@@ -46,7 +45,7 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       CLEAN) is landed again at the SAME head, once; the launch consumes it, and a tip that moved makes
                       it stale (dropped, said). Without it a STOPPED, DONE or BOUNCED branch at an unchanged head would
                       wait forever: the lane never relaunches it there and the enqueue unit lands nothing itself.
-  conflicts/<id>.md   the CONFLICT BRIEF of an attempt that stopped exit 4 (kb/Work PB3640; the section doc above
+  conflicts/<id>.md   the CONFLICT BRIEF of an attempt that stopped exit 4(the section doc above
                       `conflict_brief`), written by its runner after its outcome and named on the attempt (`brief`, or
                       `brief_error` when it could not be written): the conflicted files, the commits main gained on
                       them since the branch's merge base, the notes those commits and the branch name, each note's
@@ -57,19 +56,19 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
 
 THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead of the stops):
   1. REAP: an attempt whose runner is gone without an rc is DIED. A run that ended QUEUE NOT ACTIVE writes HALT.
-  2. SURVEY: `git fetch`, then `prune_worktrees.live_survey` and its landing order (the most harmful lead first, kb/Work
-     PB2981), written to survey-<lane>.json. The survey reads these attempts back (`view`, kb/Work PB3125, PB3181): a branch
+  2. SURVEY: `git fetch`, then `prune_worktrees.live_survey` and its landing order (the most harmful lead first),
+     written to survey-<lane>.json. The survey reads these attempts back (`view`): a branch
      whose newest attempt at its tip STOPPED reads STOPPED, one whose attempt there was ENQUEUED reads ENQUEUED, and
      only a tip no attempt stopped at reads WAITING TO LAND.
   3. LAUNCH, unless HALT exists or a stop does (the loop's STOP or its fleet stop scratch\\STOP-loop, or the owner's
-     global scratch\\STOP; never STOP-UNIT alone, the soft context cap's signal to the unit, kb/Work PB3402; a running
+     global scratch\\STOP; never STOP-UNIT alone, the soft context cap's signal to the unit; a running
      `enqueue.py land` finishes either way: it is idempotent). The candidates are the WAITING TO LAND rows in
      survey order, then the branches whose last attempt a script may retry (below) and whose tip is still that
      attempt's end head (a run that committed makes the survey read the branch IN FLIGHT, so a retry is the lane's own
      record, never the survey's), then the branches the enqueue unit re-armed at their current tip (BOUNCED ones
      included). A branch another account owns, or whose owner cannot be read, is never a candidate: the survey reads
-     it OTHER ACCOUNT or OWNER UNKNOWN (owner.py, kb/Work PB6759: each account lands its own branches), and the tick
-     says each such row it passes over, once (`owner.passed_over`, kb/Work PB6757). Each candidate is decided by
+     it OTHER ACCOUNT or OWNER UNKNOWN (owner.py: each account lands its own branches), and the tick
+     says each such row it passes over, once (`owner.passed_over`). Each candidate is decided by
      `decide`:
        a run in flight                                             wait
        re-armed by the enqueue unit at this head                   launch (once: the launch consumes the re-arm)
@@ -78,22 +77,22 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    pull request into the merge queue
        exit 3 — the landing check's STOP: a never-carried path   STOPPED: the enqueue unit's finisher (only a new
                 or a duplicate public-API symbol (an edit meeting  commit clears it); never retried as is
-                another branch's only warns, kb/Work PB4452)
-       exit 13 — another `land` of the branch runs (kb/Work     retried at this head once the worktree's land lock
-                PB3310; nothing ran, nothing red)           is free (`wait_free`); never the enqueue unit's
+                another branch's only warns)
+       exit 13 — another `land` of the branch runs (            retried at this head once the worktree's land lock
+                nothing ran, nothing red)                  is free (`wait_free`); never the enqueue unit's
        exit 15 — PREDECESSOR QUEUED: the branch carries the stamped DEVLOG entry of a branch it merged, whose pull
-                request is still open (kb/Work PB3145; nothing queued, nothing red)  retried at this head once no open
+                request is still open(nothing queued, nothing red)  retried at this head once no open
                                                                    pull request into main owns an entry the branch
                                                                    carries (`wait_free`); never the enqueue unit's
        exit 18 — TRAIN WAITING: READY branches wait for a train and the branch is no train (enqueue step 0b, kb/Work
                 PB6357; nothing ran, nothing red)           retried at this head once none waits (`wait_free`); never
                                                             the enqueue unit's
        exit 12 — GATE BUSY: a gate of the worktree was running or retried at this head once the worktree's gate lock
-                starting when the landing would write the worktree   is free (`wait_free`; a gate holds it until
-                (kb/Work PB3527, PB3662, PB4204); nothing written,   its verdict is written); never the enqueue
+                starting when the landing would write the worktree   is free (`wait_free`; a gate holds it until;
+               nothing written,   its verdict is written); never the enqueue
                 nothing red                                          unit's
        exit 2 (main moved under every catch-up, the branch could not be read, or a clean merge of main could not be
-                completed for a cause in the ENVIRONMENT, kb/Work PB3673), exit 9 (GitHub refused the push, the PR or
+                completed for a cause in the ENVIRONMENT), exit 9 (GitHub refused the push, the PR or
                 the queue), exit 16 (STORE NOT PUBLISHED: the passes could not reach origin's store ref, kb/Work
                 PB5235), or a runner that DIED                   retried ONCE at this head (enqueue.md's own rule)
        exit 8 — QUEUE NOT ACTIVE                                   HALT (above); relaunched once the halt is cleared
@@ -103,24 +102,24 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    re-armed; the enqueue unit dispatches its finisher
                                                                    or reviewer, and re-arms a stop resolved with no
                                                                    new commit (`rearm`)
-     Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py, kb/Work PB6398): it plans,
+     Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py): it plans,
      builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
-     loop runs, and a branch a train took this tick is waited on no longer.
+     loop runs, and a branch a train took this tick is not waited on.
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
-     launch that outlives its caller's tree kill, kb/Work PB3536), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
+     launch that outlives its caller's tree kill), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
-  4. THE QUEUE WATCH (kb/Work PB3527), on the facts the survey read (queue_facts.read, the one reader of GitHub's
+  4. THE QUEUE WATCH, on the facts the survey read (queue_facts.read, the one reader of GitHub's
      facts), before the stops are read: `ENQUEUED` means only that the pull request was HANDED to the queue (auto-merge
-     on); on 2026-10-22 PR #385's ci-gate job completed and its check-run stayed in_progress for 50 minutes, outside
-     the queue, and nothing looked. Each branch's latest exit-0 attempt is watched until its pull request is in the
+     on); a ci-gate job can complete while its check-run stays in_progress for an hour, outside
+     the queue, and nothing would look. Each branch's latest exit-0 attempt is watched until its pull request is in the
      merge queue (or merged, BOUNCED, or superseded by a new head). While ANY check on its head runs, required or not
-     (ci-gate has no check-run until the jobs it needs end, kb/Work PB4052), nothing is late. Not in the queue
+     (ci-gate has no check-run until the jobs it needs end), nothing is late. Not in the queue
      QUEUE_GRACE_MIN after its checks' work ended (the newest check-run's end; a stuck one's JOB time) is a STALLED read:
      read 1 re-runs the stuck check's workflow run, read 2 (one grace after) closes, reopens and re-queues the pull
      request, refused while a run on its head is in progress (both enqueue.py's: the only file that queues), read 3
-     sends the running account's lane a mailbox question (notify_account, kb/Work PB6094) and the watch acts no more; each read is recorded on the
+     sends the running account's lane a mailbox question (notify_account) and the watch acts no more; each read is recorded on the
      attempt (`watch`) and in landing_measure.py's record (`stalls`). A pull request the queue REMOVED (a merge-group
-     red) is CLASSIFIED before anyone is blamed (the class section above `watch_step`; kb/Work PB4271, PB4331): INFRA
+     red) is CLASSIFIED before anyone is blamed (the class section above `watch_step`): INFRA
      and RUNNER are re-queued once by the lane, no agent woken; GENUINE, MERGE, UNCLASSIFIED and a second red of the
      landing end the watch BOUNCED with the class on its line, the enqueue unit's finisher; each red is recorded on the
      attempt (`watch.reds`) and in landing_measure.py's record (`reds`). Under a stop the watch reads but acts on nothing.
@@ -129,7 +128,7 @@ attempt to a finisher or a reviewer, files the leads of each ENQUEUED one, and t
 next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch the lane is neither landing nor
 re-armed to land, a stopped attempt, an ENQUEUED one to collect), never merely because a handoff lists DONE branches the
 lane is landing. THE REVIEWS ARE NOT HERE: a branch WAITING FOR REVIEW, and the CONFLICT finisher of an exit 4 or of a
-pull request bounced DIRTY, are the REVIEW LANE's (review_lane.py, kb/Work PB3608), which the landing driver ticks right
+pull request bounced DIRTY, are the REVIEW LANE's (review_lane.py), which the landing driver ticks right
 after this tick (its `review` step), on the survey this tick wrote (`survey-<lane>.json`, whose rows carry the `report` and `conflicts` it reads).
 
 Exit: 0 done (a tick already running included) · 1 the survey or a launch failed (printed; the supervisor never treats
@@ -152,13 +151,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
-import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own, kb/Work PB6759)
+import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, refusing_output)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
-from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller, kb/Work PB3536)
-import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
+from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
+import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
 from standard_streams import ensure_utf8  # noqa: E402
 
 ATTEMPTS = "attempts"
@@ -167,7 +166,7 @@ REARM = "rearm"
 TICK_LOCK = "tick.lock"
 EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved under every catch-up merge"
 #: The exits the lane retries at the same head once what they wait on is free (wait_free asks): nothing is wrong with
-#: the branch, so neither is ever the enqueue unit's (kb/Work PB2701; PB3527: a held gate lock was read as a red).
+#: the branch, so neither is ever the enqueue unit's(a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
          EXIT_LAND_BUSY: "the worktree's land lock",
          EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
@@ -182,10 +181,10 @@ RETRYABLE = (FREE, ONCE, HALTED)
 #: head the queue took: a push would eject it), handed to the queue AT the branch's tip (NOT QUEUED), or its work is on
 #: main (LANDED, by content). The queue watch follows the first two and the lane starts no landing in any of them, a
 #: re-arm included (rearm_hold). prune_worktrees.lifecycle reads NOT QUEUED only for a pull request at the tip, so a
-#: tip past an older pull-request head reads by its report and lands here (kb/Work PB3275, PB3628; review lead R1-2).
+#: tip past an older pull-request head reads by its report and lands here.
 QUEUE_OWNED = ("ENQUEUED", "NOT QUEUED", "LANDED")
-#: The survey states this lane would act on for the branch's owner (a landing, a retry, a re-arm): a row another account
-#: owns, or whose owner cannot be read, that reads one of these for its owner is passed over with a line (kb/Work PB6759).
+#: The survey states this lane would act on for the branch's owner (a landing, a retry, a re-arm): a row another account:
+# owns, or whose owner cannot be read, that reads one of these for its owner is passed over with a line.
 LANDS = ("WAITING TO LAND", "STOPPED", "BOUNCED")
 
 Say = Callable[[str], None]
@@ -201,7 +200,7 @@ def lane_dir(cdir: pathlib.Path) -> pathlib.Path:
 
 
 def survey_path(cdir: pathlib.Path, lane: str | None = None) -> pathlib.Path:
-    """THE survey file of an account lane (kb/Work PB6956): `survey-<lane>.json`. The rows carry the verdict of
+    """THE survey file of an account lane: `survey-<lane>.json`. The rows carry the verdict of
     `prune_worktrees.live_survey` FOR the account that wrote them (a branch of the other account reads OTHER ACCOUNT),
     and the coordination directory is shared by both accounts, so each account's tick writes, and each account's
     review lane, status views and next_unit read, only its own file; a reader never acts on the other account's view.
@@ -224,7 +223,7 @@ ATTEMPT_NUMBER = re.compile(r"(\d{6,})-")
 def attempt_order(path: pathlib.Path) -> tuple[int, str]:
     """The order of an attempt file: its number, then its name. The number, never the clock, is the order a branch's
     attempts were launched in: a stamp orders nothing finer than the clock's resolution (on a CI runner three runs of
-    the gate driver started in one microsecond, kb/Work PB3536), and two launches of one branch in one clock tick took
+    the gate driver started in one microsecond), and two launches of one branch in one clock tick took
     ONE file name, the second record overwriting the first. A file named before the numbers is number 0, older than
     every numbered one."""
     m = ATTEMPT_NUMBER.match(path.name)
@@ -259,8 +258,8 @@ def by_branch(atts: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
 def update(rec: dict[str, Any], fields: dict[str, Any] | Callable[[dict[str, Any]], dict[str, Any]]) -> dict[str, Any]:
     """THE ONE WRITER of an existing attempt record (module doc, STATE). Under the record's own lock it re-reads the
     record and changes only `fields` (or, given a function, the fields it returns from the FRESH record; {} writes
-    nothing), so no writer undoes another's field: a tick that read the record before its slow survey no longer writes
-    back over the `collected` the enqueue unit set meanwhile (kb/Work PB3527 review R1-3). `rec` is refreshed to what
+    nothing), so no writer undoes another's field: a tick that read the record before its slow survey does not write
+    back over the `collected` the enqueue unit set meanwhile. `rec` is refreshed to what
     is on disk and returned."""
     path = pathlib.Path(rec["_path"])
     with coord.locked(path.parent, f"{path.stem}.lock"):
@@ -285,7 +284,7 @@ def classify(a: dict[str, Any]) -> str:
     if a.get("outcome") == "DIED":
         return ONCE
     rc = a.get("rc")
-    # Exit 17 (kb/Work PB5483 review R1-4): a fix-first jump GitHub refused. The pull request IS queued (at the back, with
+    # Exit 17 (kb/Work PB5483): a fix-first jump GitHub refused. The pull request IS queued (at the back, with
     # auto-merge), so the landing is DONE and watched like any; `watch_holds` alerts the operator once that it did not jump.
     if rc in (0, EXIT_NOT_JUMPED):
         return DONE
@@ -340,10 +339,10 @@ def queued_pr(log: pathlib.Path) -> int | None:
     return found
 
 
-# ── the conflict brief (kb/Work PB3640) ────────────────────────────────────────────────────────────────────────────
-# No file-set partition removes every merge conflict (a declared set is a prediction: PB3628's site block named
-# land_lane.py and its change also rewrote prune_worktrees.lifecycle, beside PB3275), so the cost to cut is the
-# conflict FINISHER's: it re-derived both sides from scratch. When an attempt stops CONFLICT (exit 4) its runner writes
+# ── the conflict brief ────────────────────────────────────────────────────────────────────────────
+# No file-set partition removes every merge conflict (a declared set is a prediction: a site block can name
+# land_lane.py and its change also rewrites prune_worktrees.lifecycle), so the cost to cut is the
+# conflict FINISHER's: it would re-derive both sides from scratch. When an attempt stops CONFLICT (exit 4) its runner writes
 # the brief the finisher starts from: the conflicted files, the commits main gained on each since the branch's merge
 # base, the notes those commits and the branch name, and each note's newest report. `land_lane.py conflict-brief
 # <branch>` prints it (or computes one for a pull request the queue BOUNCED as DIRTY, which no attempt recorded), the
@@ -375,7 +374,7 @@ def conflict_brief(branch: str, worktree: str, files: list[str], *, git: Git, re
                    now: dt.datetime | None = None, against: str = MAIN, label: str = "origin/main") -> str:
     """THE CONFLICT BRIEF (section doc) for `branch` in `worktree` against origin/main, as Markdown; `against` (a ref or
     a commit) and its `label` name another side instead: the head of a queued pull request ahead of this one that the
-    queue's simulation finds conflicting (kb/Work PB3723). `reports` are the
+    queue's simulation finds conflicting. `reports` are the
     fix-lane reports, oldest first (reports.load_reports with the dispatch ledger, so each names the notes it
     answers). Git answers three questions: the merge base, the commits main gained on `files` since it (ONE `git log`
     over every file), and the branch's own commit subjects; a question git cannot answer is said in the brief, never
@@ -410,9 +409,9 @@ def conflict_brief(branch: str, worktree: str, files: list[str], *, git: Git, re
         own_ids = list(dict.fromkeys(own_ids + (NOTE_ID.findall(subjects.stdout) if subjects.returncode == 0 else [])))
         out += ["", f"## What {who} gained on each file since the merge base"]
         # ONE log of the range, filtered here to the conflicted files: a pathspec of every conflicted file made the
-        # command line as long as the conflict (763 files overflowed Windows' limit, WinError 206; kb/Work PB5002).
+        # command line as long as the conflict (763 files overflowed Windows' limit, WinError 206).
         # `--no-renames`: without a pathspec git pairs a rename across the tree and names only the new path, so a
-        # conflicted file main renamed away would lose its commits (review w20261932b R1-1); each side is named instead.
+        # conflicted file main renamed away would lose its commits; each side is named instead.
         log = git("log", "--no-merges", "--no-renames", "--format=%x1e%H%x1f%s", "--name-only", f"{base}..{against}",
                   cwd=worktree) if files else None
         changes: dict[str, list[str]] = {f: [] for f in files}
@@ -478,8 +477,8 @@ def write_conflict_brief(cdir: pathlib.Path, a: dict[str, Any], git: Git | None 
 
 def conflict_target(row: dict[str, Any] | None) -> tuple[str, str, list[dict[str, Any]]]:
     """What a CONFLICT row conflicts with: (the ref or commit, its label, the queued entries ahead it conflicts with). A
-    pull request the queue's simulation finds conflicting with an entry ahead of it (the survey's `foreseen`, kb/Work
-    PB3723) conflicts with that entry's head, the first one; any other row with origin/main. The brief and the review
+    pull request the queue's simulation finds conflicting with an entry ahead of it (the survey's `foreseen`)
+    conflicts with that entry's head, the first one; any other row with origin/main. The brief and the review
     lane's choice of the finisher's model (review_lane.conflict_files, kb/Work PB6970) both measure against it."""
     ahead = [f for f in (row or {}).get("foreseen") or [] if f.get("branch") != "origin/main"]
     return (ahead[0]["head"], ahead[0]["branch"], ahead) if ahead else (MAIN, "origin/main", [])
@@ -573,10 +572,10 @@ def tip_of(worktree: str | None) -> str | None:
 
 # ── the collaborators (the self-test replaces each) ────────────────────────────────────────────────────────────────
 def runner_alive(a: dict[str, Any]) -> bool:
-    """The attempt's runner is alive (kb/Work PB3113): the process with the recorded pid is a Python whose command line
+    """The attempt's runner is alive: the process with the recorded pid is a Python whose command line
     names this attempt's own record (`launch` starts `land_lane.py run <record>`). A pid the OS has reused for another
     program after the runner died, a Python one included, carries another command line, so it is not the runner: the
-    lane no longer reads RUNNING until that stranger exits. The one rule is `coord.runs_python` (kb/Work PB4008)."""
+    lane does not read RUNNING until that stranger exits. The one rule is `coord.runs_python`."""
     pid = a.get("pid")
     return isinstance(pid, int) and bool(a.get("_path")) and coord.runs_python(pid, str(a["_path"]))
 
@@ -586,7 +585,7 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     order, the open pull requests the survey read: queue_facts.read, None when GitHub was not observed) —
     prune_worktrees.live_survey, imported: one lifecycle rule (MANDATORY-PRACTICES O10). The reports and the dispatch
     ledger are the TICK's coordination directory's, never the environment's default. The survey's reader of the review
-    findings files never raises (review_findings.last_verdict, kb/Work PB3381 review R5-1, R6-1): a file it cannot
+    findings files never raises (review_findings.last_verdict): a file it cannot
     read, or a torn one, holds only the branches that file concerns, so one findings file never stops the tick for
     every branch. The pull requests are read BEFORE the fetch, so one the queue merges in between reads open (or
     queued) and its branch then reads on main: never a merged pull request missing from both (the queue watch would
@@ -595,7 +594,7 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     import queue_facts  # noqa: PLC0415
     import gate_slot  # noqa: PLC0415  (scripts/, on the path above)
     try:
-        gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of the git common dir (kb/Work PB6845)
+        gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of the git common dir
     except (OSError, ValueError) as e:
         raise LaneError(f"{repo} is not a git repository ({str(e)[:120]})") from e
     prs = queue_facts.read()
@@ -603,7 +602,7 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     if fetch.returncode != 0:
         raise LaneError(f"git fetch origin failed in {repo}: {fetch.stderr.strip()[:200]}")
     rows = prune_worktrees.live_survey(repo, coord_dir=cdir, prs=prs)
-    # the surveyed checkout's own register ranks its notes, as live_survey reads it (kb/Work PB5227)
+    # the surveyed checkout's own register ranks its notes, as live_survey reads it
     order = [r.name for r in prune_worktrees.landing_order(rows, prune_worktrees.note_rank(repo / "kb" / "Work"))]
     return row_dicts(rows, prs, cdir), order, prs
 
@@ -611,19 +610,19 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
 def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str, Any]]:
     """The surveyed rows (prune_worktrees.Row) as the tick and the review lane read them. Pure, so the self-test runs
     it on a planted Row: the tick's own survey is a fake there, and a field this mapping read that the survey's report
-    lacks crashed every tick on main (kb/Work PB4055). `findings_file`: the findings file of a branch whose review
+    lacks crashed every tick on main. `findings_file`: the findings file of a branch whose review
     FINDINGS stamp covers its tip (prune_worktrees.lane_findings_file over `cdir`'s holds), the review lane's to answer
-    (kb/Work PB6578)."""
+   ."""
     import prune_worktrees  # noqa: PLC0415  (scripts/: the survey's own rule, as survey_rows imports it)
     return [{"name": r.name, "state": r.state, "content": r.content, "tip": r.tip, "worktree": r.worktree,
              "why": r.why, "lead": r.report.lead if r.report else None,
-             # the owning account (kb/Work PB6759): OTHER ACCOUNT or OWNER UNKNOWN rows keep the state they read for
+             # the owning account: OTHER ACCOUNT or OWNER UNKNOWN rows keep the state they read for
              # their owner here, which the lanes' passed-over lines name
              "owner": r.owner, "foreign": r.foreign, "own_state": r.own_state,
              "report": str(r.report.path) if r.report else None,
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
              # GitHub cannot create the pull request's merge commit (DIRTY), or the queue's simulation finds its head
-             # conflicting with an entry ahead of it (foreseen, kb/Work PB3723): a CONFLICT finisher's, as an exit 4 is
+             # conflicting with an entry ahead of it (foreseen): a CONFLICT finisher's, as an exit 4 is
              "conflicts": bool(prs and r.name in prs and prs[r.name].conflicts) or bool(r.foreseen),
              "foreseen": [{"branch": b, "head": h} for b, h in r.foreseen]} for r in rows]
 
@@ -634,15 +633,15 @@ def gate_lock_free(worktree: str) -> tuple[bool, str]:
     """Whether no gate runs in the worktree now (exit 12's wait): the worktree's gate lock (the gate driver's own:
     gate_host.Host.lock_path) is free, taken and released at once (an OS lock, freed when its holder dies, so a
     lock that reads held is a live gate). That lock is also `gate_runs.live_gate`'s reader, the one the landing
-    answers exit 12 by (kb/Work PB3662: a gate holds it until its verdict file is written); a gate process id is
-    never read (Windows reuses them). A hand run of linux-gate.sh holds no lock and gates nothing a landing reads
-    (kb/Work PB4327), so it is not waited on."""
+    answers exit 12 by (a gate holds it until its verdict file is written); a gate process id is
+    never read (Windows reuses them). A hand run of linux-gate.sh holds no lock and gates nothing a landing reads,
+   so it is not waited on."""
     import gate_host  # noqa: PLC0415  (scripts/: the gate driver owns its lock's path)
     return lock_free(lambda: gate_host.Host(pathlib.Path(worktree)).lock_path(), f"the gate lock of {worktree}")
 
 
 def land_lock_free(worktree: str) -> tuple[bool, str]:
-    """Whether the worktree's land lock (enqueue.py's own: land_lock_path, kb/Work PB3310) is free now: no other `land`
+    """Whether the worktree's land lock (enqueue.py's own: land_lock_path) is free now: no other `land`
     of its branch runs."""
     return lock_free(lambda: land_lock_path(pathlib.Path(worktree)), f"the land lock of {worktree}")
 
@@ -662,7 +661,7 @@ def lock_free(locate: Callable[[], pathlib.Path], what: str) -> tuple[bool, str]
 
 
 def predecessor_free(worktree: str, gh: Callable[[list[str]], tuple[int, str, str]]) -> tuple[bool, str]:
-    """Whether exit 15's wait is over (kb/Work PB3145): no open pull request into main owns a DEVLOG entry the branch
+    """Whether exit 15's wait is over: no open pull request into main owns a DEVLOG entry the branch
     carries. enqueue.py's own reader (`open_predecessors`) answers, as it answered `land`, against the worktree's last
     fetched origin/main; GitHub or the range unreadable is NOT free (with why), never a launch into the same wait."""
     import enqueue  # noqa: PLC0415  (the one reader of which open pull requests own a carried entry)
@@ -679,7 +678,7 @@ def predecessor_free(worktree: str, gh: Callable[[list[str]], tuple[int, str, st
 
 
 def train_wait_free(worktree: str) -> tuple[bool, str]:
-    """Whether exit 18's wait is over (kb/Work PB6357 review R1-1): no READY branch the worktree's branch does not contain
+    """Whether exit 18's wait is over (kb/Work PB6357): no READY branch the worktree's branch does not contain
     waits for a train, or the branch is itself a train (`train.waiting_for`, the reader step 0b of `land` asked). An
     unreadable worktree is NOT free (with why)."""
     import enqueue  # noqa: PLC0415
@@ -715,7 +714,7 @@ def wait_free(rc: int | None, worktree: str, *,
 
 def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info") -> None:
     """One open mailbox message per subject (the supervisor's own pattern for an owed publish), to the lane of the
-    account the loop runs under (mailbox.TO_ACCOUNT, kb/Work PB6094: account 1's loop alerted account 2); never fatal.
+    account the loop runs under (mailbox.TO_ACCOUNT: account 1's loop alerted account 2); never fatal.
     `kind`: `info` for what that session should know, `question` for what it must decide (the queue watch's alert)."""
     try:
         import mailbox  # noqa: PLC0415
@@ -750,7 +749,7 @@ def rearms(cdir: pathlib.Path, unreadable: list[str] | None = None) -> dict[str,
 def drop_stale_rearms(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say) -> dict[str, dict[str, Any]]:
     """The pending re-arms still at their branch's surveyed tip. One whose branch moved (a new commit: the lane treats
     it as a new head anyway), left the survey, or reads LANDED (its work is on main: nothing is left to land, and the
-    queue owns no pull request of it, kb/Work PB3609) is deleted and said; the rest are returned for `candidates`."""
+    queue owns no pull request of it) is deleted and said; the rest are returned for `candidates`."""
     unreadable: list[str] = []
     pending = rearms(cdir, unreadable)
     for p in unreadable:
@@ -799,19 +798,19 @@ def rearm(cdir: pathlib.Path, branch: str, why: str, say: Say = print,
     return 0
 
 
-# ── the queue watch (kb/Work PB3527) ───────────────────────────────────────────────────────────────────────────────
+# ── the queue watch ───────────────────────────────────────────────────────────────────────────────
 # A landing ends at `=== ENQUEUE: ENQUEUED ===`, which means only that the pull request was opened and handed to the
-# merge queue (auto-merge on): GitHub queues it once its required checks pass. On 2026-10-22 PR #385's `ci-gate` job
-# completed at 18:46:46Z and its check-run on the head commit stayed in_progress for 50 minutes, the queue empty and
-# the pull request BLOCKED, and nothing looked. So every tick WATCHES each pull request the lane queued until it
-# merges, leaves or is alerted on (one IN the merge queue is read again: the queue can drop it, kb/Work PB3772), as a
+# merge queue (auto-merge on): GitHub queues it once its required checks pass. A `ci-gate` job can
+# complete while its check-run on the head commit stays in_progress, the queue empty and
+# the pull request BLOCKED, and nothing would look. So every tick WATCHES each pull request the lane queued until it
+# merges, leaves or is alerted on (one IN the merge queue is read again: the queue can drop it), as a
 # state machine over the facts the survey read on the same tick (queue_facts.read, the one reader): never a wait
 # inside enqueue.py, never a second reader of GitHub.
 QUEUE_GRACE_MIN = 10          # how long a pull request may stay out of the queue after its head's checks' work ended
 WATCHING, IN_QUEUE, MERGED, LEFT, ALERTED = "watching", "queued", "merged", "left", "alerted"
 #: The states in which the watch has ENDED. IN_QUEUE is not one: a pull request in the queue leaves it again without
 #: merging and without a failed run (a ruleset toggle, a `merge_conflict` removal, a dequeue), and only a watch that
-#: keeps reading it sees that (kb/Work PB3772: PR #593 sat out of the queue for an hour with auto-merge off).
+#: keeps reading it sees that (PR #593 sat out of the queue for an hour with auto-merge off).
 WATCH_DONE = (MERGED, LEFT, ALERTED)
 STUCK, NOT_QUEUED, CLOSED = "stuck-check-run", "not-queued", "closed"   # landing_measure.STALL_CAUSES
 RERUN, REQUEUE, ALERT = "rerun", "requeue", "alert"                     # landing_measure.STALL_ACTS
@@ -825,7 +824,7 @@ class WatchStep:
     act: str = ""          # "" (nothing), RERUN, REQUEUE or ALERT; on a bounce CLASSIFY, then REQUEUE_BOUNCE
     cause: str = ""        # on a stalled read: STUCK, NOT_QUEUED or CLOSED
     run: int = 0           # RERUN: the workflow run of the stuck required check
-    red: str = ""          # on a classified bounce: its class (landing_measure.RED_CLASSES, kb/Work PB4271)
+    red: str = ""          # on a classified bounce: its class (landing_measure.RED_CLASSES)
 
 
 def _iso(t: str) -> dt.datetime | None:
@@ -836,8 +835,8 @@ def _iso(t: str) -> dt.datetime | None:
     return v if v.tzinfo else None
 
 
-# ── THE CLASS OF A MERGE-QUEUE RED (kb/Work PB4271, PB4331; the rule of CLAUDE.md Testing) ─────────────────────────────────────────────
-# THE RULE (owner 2026-10-31, replacing the CI invariant of 2026-10-04): every case the merge group runs on Windows
+# ── THE CLASS OF A MERGE-QUEUE RED (the rule of CLAUDE.md Testing) ─────────────────────────────────────────────
+# THE RULE: every case the merge group runs on Windows
 # already ran green at the pushed head, on this host, under the same toolchain.env. The merge group is the FIRST run of
 # the merged tree, of Linux, of Release with a cold compile cache, of the Windows tooling self-tests on a tooling change
 # and of GitHub's runners, so a red there is one of those, a flake, or infrastructure, never an untested case. Before
@@ -846,7 +845,7 @@ def _iso(t: str) -> dt.datetime | None:
 # gate record (enqueue.tested_locally: the run that covers the queued head, or the run a REUSED answer names):
 #   INFRA         no test failed in the run (a job died before or outside its tests), or the run timed out, or every
 #                 red case is the runner's host running out (scripts/host_resources.py, the gate's own table: a primary
-#                 host-resource signature in the run, kb/Work PB5697); in a red with a test red beside them those cases
+#                 host-resource signature in the run); in a red with a test red beside them those cases
 #                 are set apart and the rest classified
 #   RUNNER        every red case ran GREEN in that record, or the record is a lane's that runs no compiler test (the
 #                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change):
@@ -859,14 +858,14 @@ def _iso(t: str) -> dt.datetime | None:
 # UNCLASSIFIED end the watch BOUNCED, the enqueue unit's finisher, the class on the line; so does the second red of a
 # landing the lane already re-queued (a red twice in a row is never re-queued again: the lane stops there). There is no
 # flake retry inside `dotnet test`: a flake is a kb/Work defect fixed at its root, and this record holds its rate.
-# ONE RE-RUN PER CAUSE, NOT PER LANDING (kb/Work PB5483; the owner, 2026-11-13: "we rerun things far too many times, often
-# in CI, rather than chase down and fix the ultimate issue"). A cause's key is a red test case (the failing test is the
+# ONE RE-RUN PER CAUSE, NOT PER LANDING (kb/Work PB5483: rerunning things far too many times, often
+# in CI, rather than chasing down and fixing the ultimate issue, is the failure). A cause's key is a red test case (the failing test is the
 # same on every pull request it hits: landing_measure.red_causes). A PIPELINE_CLASSES red whose red case was ALREADY
 # re-queued once, on any pull request, while no fix-first landing that names one of that cause's failed runs has merged
 # (`landing_measure.requeued_unfixed`, read from the record by `WatchEffects.open_causes`, released as `watch_holds` and `open_causes_now` say), is HELD: not re-queued, the
 # act `hold-for-fix` recorded with its cases, the watch ended BOUNCED with HELD on its line, and the operator alerted to
-# land the root fix with `enqueue.py land <branch> --fix-first "<note> run <id>"`. PR #1607 met the main-carried flake of
-# kb/Work PB5478 twice in one night (runs 43550577247 and 43553292493) and every queued landing could meet it too. An
+# land the root fix with `enqueue.py land <branch> --fix-first "<note> run <id>"`.
+# Every queued landing could meet the same main-carried flake, so the first re-queue is the only one. An
 # INFRA red has no red case and so no key: it is re-queued once per landing as before.
 REQUEUE_BOUNCE = "requeue-bounce"   # the WatchStep act that re-queues a bounce of a PIPELINE_CLASSES class, once
 HOLD_BOUNCE = "hold-for-fix"        # the WatchStep act that holds one whose cause was re-queued before (landing_measure.HOLD_FOR_FIX)
@@ -887,7 +886,7 @@ class RedFacts:
     test_free: str = ""                   # that record's lane when it runs no compiler test (inert, tooling)
     passed: frozenset[str] = frozenset()  # the cases the record ran and passed
     listed: frozenset[str] = frozenset()  # every case the record lists, run or skipped
-    exhausted: frozenset[str] = frozenset()  # the red cases that are the runner's host running out (kb/Work PB5697)
+    exhausted: frozenset[str] = frozenset()  # the red cases that are the runner's host running out
     resources: str = ""                      # what ran out, spelled for the line (host_resources.Judgement.named)
 
 
@@ -934,7 +933,7 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     import enqueue  # noqa: PLC0415  (the one reader of a gate record that covers a head)
     import gate_host  # noqa: PLC0415  (scripts/: the record, the run root, where a bounce's results land)
     import gate_runs  # noqa: PLC0415
-    import host_resources  # noqa: PLC0415  (scripts/: the gate's one table of host-resource signatures, kb/Work PB5697)
+    import host_resources  # noqa: PLC0415  (scripts/: the gate's one table of host-resource signatures)
     import lane_classification  # noqa: PLC0415  (scripts/: the lanes whose record keeps no test result)
     import queue_facts  # noqa: PLC0415
     import test_population as tp  # noqa: PLC0415  (scripts/: THE trx reader)
@@ -1002,7 +1001,7 @@ def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset
                          red=cls)
     requeued = any(r.get("act") == REQUEUE_BOUNCE for r in prior)
     if cls == lm.RUNNER and len(cases) > lm.FLAKE_CASES:
-        # Review R2-1: many cases that ran GREEN at the gate failing at once is no flake (a Linux, Release or runner
+        # Review many cases that ran GREEN at the gate failing at once is no flake (a Linux, Release or runner
         # difference, or a broken runner): it is never re-run, opens no cause, and is the finisher's.
         return WatchStep(LEFT, f"{text}; {len(cases)} red cases at once is no flake (more than {lm.FLAKE_CASES}): never "
                                "re-run (kb/Work PB5483): the enqueue unit's finisher", red=cls)
@@ -1018,16 +1017,16 @@ def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset
 
 def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.datetime) -> WatchStep:
     """THE QUEUE WATCH'S DECISION for the pull request a DONE attempt queued (pure: the self-test drives every arm).
-    `row_state`: the branch's survey state (None: no longer surveyed); `pr`: its open pull request (queue_facts), None
+    `row_state`: the branch's survey state (None: not surveyed); `pr`: its open pull request (queue_facts), None
     when none is open.
       the branch's work is on main                   the watch ends (MERGED)
       in the queue                                   IN_QUEUE, and read again on every tick: it can leave the queue
                                                        without merging and without a failed run (a ruleset toggle, a
                                                        dequeue), and then it is a stalled read like any pull request
-                                                       out of the queue (kb/Work PB3772)
-      a required check FAILED before the queue, or   the watch ends: BOUNCED, the enqueue unit's finisher (PB3096;
+                                                       out of the queue
+      a required check FAILED before the queue, or   the watch ends: BOUNCED, the enqueue unit's finisher (
         it conflicts with main (DIRTY)                 a conflict is the branch's: no re-run or reopen clears it)
-      the queue removed it (a merge-group red)       CLASSIFY (kb/Work PB4271, PB4331): watch_queue reads its class
+      the queue removed it (a merge-group red)       CLASSIFY: watch_queue reads its class
                                                        (`red_facts`, `classify_red`) and decides by `bounce_step`: an
                                                        INFRA or RUNNER red is re-queued once, every other class, and a
                                                        second red of the landing, ends the watch BOUNCED
@@ -1035,7 +1034,7 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
       any check on the head still running (its job   watching: nothing is late yet. ANY check, not only a required
         too)                                           one: `ci-gate` `needs:` every other job and has no check-run
                                                        until they end, so a long `audits` read as no work running and
-                                                       the requeue cancelled it (kb/Work PB4052)
+                                                       the requeue cancelled it
       not in the queue, the checks' work ended       a STALLED read once QUEUE_GRACE_MIN have passed since that work
         (or no check-run at all) or since the last     ended (the newest check-run's end on the head; a stuck one's JOB
         remedy or the last reading in the queue        time), or since the last remedy or the last reading IN the queue:
@@ -1078,7 +1077,7 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
     ends += [t for t in (_iso(r.get("at", "")) for r in reads) if t]
     # A pull request the watch SAW in the queue and now finds out of it (no failed run, no conflict: the cases above
     # ended) was dequeued: its checks passed, so a re-run of them is no remedy, and the clock starts at the last
-    # reading in the queue, so the moment between its merge and the branch reading LANDED is no stall (kb/Work PB3772).
+    # reading in the queue, so the moment between its merge and the branch reading LANDED is no stall.
     queued = _iso(w.get("queued_at", ""))
     ends += [queued] if queued else []
     since = max(ends) if ends else now
@@ -1123,7 +1122,7 @@ class WatchEffects:
     cause_note: Callable[[tuple[str, ...]], str]
 
 
-# ── THE RELEASES OF A HOLD (kb/Work PB5483 review R1-1): no hold outlives its cause's fix ──────────────────────────────
+# ── THE RELEASES OF A HOLD (kb/Work PB5483): no hold outlives its cause's fix ──────────────────────────────
 # A hold is released by (a) a merged fix-first landing naming a failed run of the cause (read from the landing records),
 # (b) the kb/Work note the hold names reading `status: landed` (or retired) on origin/main, which the lane checks on every
 # read of the open causes and records as a release, or (c) the operator: `land_lane.py release-hold <case> --reason ...`.
@@ -1141,13 +1140,13 @@ def note_landed(repo: pathlib.Path, note: str) -> bool:
     return shown.returncode == 0 and bool(TERMINAL_NOTE.search(shown.stdout.split("\n---", 1)[0]))
 
 
-#: Where a note names its defect (review R2-2): its frontmatter `title:` and its `**Sites:**` line, the register's own
+#: Where a note names its defect: its frontmatter `title:` and its `**Sites:**` line, the register's own
 #: places for what a note is about. A mention anywhere else (an example, a related note) is no claim on the test.
 NOTE_CLAIM = re.compile(r"^(?:title:.*|\*\*Sites?:\*\*.*)$", re.M)
 
 
 def cause_note(repo: pathlib.Path, cases: tuple[str, ...]) -> str:
-    """THE note a hold of `cases` names (review R2-2): the ONE open kb/Work note on origin/main whose title or Sites line
+    """THE note a hold of `cases` names: the ONE open kb/Work note on origin/main whose title or Sites line
     names one of the failing tests (by its method name); "" when none does or more than one does (ambiguous: the hold
     alert then asks for one, and `name-hold` attaches it)."""
     found: set[str] = set()
@@ -1171,7 +1170,7 @@ def cause_note(repo: pathlib.Path, cases: tuple[str, ...]) -> str:
 def open_causes_now(cdir: pathlib.Path, landed: Callable[[str], bool], say: Say,
                     find: Callable[[tuple[str, ...]], str] = lambda cases: "") -> dict[str, dict]:
     """The open causes (landing_measure.open_causes) after release (b). A HELD cause with no note is resolved again on
-    every read (`find`, cause_note: review R2-3), so a note filed after the hold is attached (landing_measure.HOLD_NOTES);
+    every read (`find`, cause_note), so a note filed after the hold is attached (landing_measure.HOLD_NOTES);
     then a cause whose note `landed(note)` reads landed is released, the release recorded with its reason."""
     import landing_measure as lm  # noqa: PLC0415
     recs, rel_path, notes_path = lm.read_all(cdir / lm.FILE), cdir / lm.RELEASES, cdir / lm.HOLD_NOTES
@@ -1198,7 +1197,7 @@ def hold_alarms(causes: dict[str, dict], last: dict[str, str], now: dt.datetime,
 def watch_holds(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], effects: WatchEffects, say: Say,
                 now: dt.datetime | None = None) -> None:
     """Every tick (kb/Work PB5483): the age alarm on each hold (`hold_alarms`), and the one alert that a fix-first landing
-    (exit 17, DONE) was NOT jumped (review R1-4)."""
+    (exit 17, DONE) was NOT jumped."""
     import landing_measure as lm  # noqa: PLC0415
     now = now or now_utc()
     for branch, atts in branches.items():
@@ -1239,7 +1238,7 @@ def release_hold(cdir: pathlib.Path, case: str, reason: str, say: Say = print) -
 
 
 def name_hold(cdir: pathlib.Path, case: str, note: str, say: Say = print) -> int:
-    """The operator attaches the note of an open cause (review R2-3: a hold gains its note later, and that note's landing
+    """The operator attaches the note of an open cause (a hold gains its note later, and that note's landing
     then releases it). Refused (exit 2) for a cause that is not open or a note id that is not one."""
     import landing_measure as lm  # noqa: PLC0415
     causes = lm.open_causes(lm.read_all(cdir / lm.FILE), lm.read_all(cdir / lm.RELEASES), lm.read_all(cdir / lm.HOLD_NOTES))
@@ -1292,7 +1291,7 @@ def watch_text(att: dict[str, Any]) -> str:
                       for r in w.get("reads") or [])
     state = w.get("state", WATCHING)
     # Its reading is the watch's LAST one: a tick later it may differ, and an ENDED watch reads nothing again, so the
-    # text says which, never presenting a stale reading as the current state (kb/Work PB3772).
+    # text says which, never presenting a stale reading as the current state.
     when = (f" — read at {w['at']}" if w.get("at") else "") + (", and the watch has ENDED: nothing reads it again"
                                                               if state in WATCH_DONE else "")
     return (f"queue watch {state.upper()}"
@@ -1303,7 +1302,7 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
                 prs: dict[str, Any] | None, effects: WatchEffects, held: str | None, say: Say,
                 now: dt.datetime | None = None) -> None:
     """Read each branch's latest attempt that ended ENQUEUED (exit 0) and whose watch has not ended (WATCH_DONE; a
-    pull request in the queue is read again on every tick, kb/Work PB3772), and act on a stalled read (watch_step).
+    pull request in the queue is read again on every tick), and act on a stalled read (watch_step).
     Unobserved facts (None) read nothing; a stop (`held`) lets it read but not act."""
     now = now or now_utc()
     if prs is None:
@@ -1314,7 +1313,7 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports this module back, lazily)
     # A branch whose work is on main reads LANDED here by its CONTENT, even where the survey's state is not LANDED (a
     # dirty worktree reads DECISION, a merged branch with no commit of its own IN FLIGHT while fresh: prune_worktrees.
-    # lifecycle, kb/Work PB3609): its pull request is merged, not closed by hand.
+    # lifecycle): its pull request is merged, not closed by hand.
     states = {r["name"]: "LANDED" if r.get("content") in prune_worktrees.LANDED_CONTENT else r.get("state")
               for r in rows}
     for branch, atts in branches.items():
@@ -1367,7 +1366,7 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
 
 def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str, effects: WatchEffects, say: Say,
                     now: dt.datetime) -> None:
-    """A merge-group red, classified and acted on (the class section above; kb/Work PB4271, PB4331): its facts read
+    """A merge-group red, classified and acted on (the class section above): its facts read
     (`effects.red_facts`), its class decided (`classify_red`), the watch's step taken (`bounce_step`): an INFRA or
     RUNNER red is re-queued once (`effects.requeue`, enqueue.requeue: a refused or failed re-queue ends the watch
     BOUNCED, the finisher's, never silence), every other ends it BOUNCED with its class. Each red is recorded on the
@@ -1379,7 +1378,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
     step = bounce_step(w, pr, cls, why, facts.failed, held)
     act = {REQUEUE_BOUNCE: "requeue", HOLD_BOUNCE: lm.HOLD_FOR_FIX}.get(step.act, "finisher")   # landing_measure.RED_ACTS
     note = ""
-    if step.act == HOLD_BOUNCE:   # a hold NAMES its cause's note, so that note's landing releases it (review R1-1)
+    if step.act == HOLD_BOUNCE:   # a hold NAMES its cause's note, so that note's landing releases it
         note = effects.cause_note(tuple(sorted(facts.failed & held)))
         effects.alert(f"Landing held for a root fix: PR #{pr.number} ({branch}) met a cause already re-run once",
                       f"{step.why}. Re-running it again would only meet it again. "
@@ -1408,7 +1407,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
 # ── the tick ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def stop_reason(cdir: pathlib.Path) -> str | None:
     """Why no attempt may start now: the loop's STOP, its fleet stop `scratch\\STOP-loop` (the hard context cap and
-    STOP), the owner's global stop, or HALT. Never `STOP-UNIT` alone (kb/Work PB3402): that is the soft context cap's
+    STOP), the owner's global stop, or HALT. Never `STOP-UNIT` alone: that is the soft context cap's
     signal to the running UNIT, and a landing is its own process, which adds nothing to the unit's context, so the
     unit's size must not hold finished work."""
     halt = lane_dir(cdir) / coord.LAND_HALT
@@ -1419,7 +1418,7 @@ def stop_reason(cdir: pathlib.Path) -> str | None:
 def loop_stop(cdir: pathlib.Path) -> str | None:
     """Why no agent of the loop may start: the loop's STOP, its fleet stop `scratch/STOP-loop`, or the owner's global
     stop (`stop_reason` without HALT, which is the landing's alone). THE one reader of the three: the review lane
-    (review_lane.py, kb/Work PB3608) starts no reviewer or finisher under any of them either."""
+    (review_lane.py) starts no reviewer or finisher under any of them either."""
     for path, what in ((cdir / "STOP", "the loop's STOP"),
                        (coord.fleet_stop(cdir / "scratch", "loop"), "the loop's fleet stop"),
                        (coord.global_stop(str(cdir)), "the owner's global STOP")):
@@ -1514,7 +1513,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          argv_for: Callable[[dict[str, Any]], list[str] | None] = lambda row: None,
          effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print,
          trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None) -> int:
-    """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step (kb/Work PB6398; `train_lane.real_step`
+    """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step(`train_lane.real_step`
     unless a self-test plants one), run after the stops and before the landings are decided."""
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
@@ -1536,7 +1535,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         coord.write_json(survey_path(cdir), {"at": now_utc().isoformat(timespec="seconds"), "rows": rows, "landing_order": order})
         branches = by_branch(atts)
         why = stop_reason(cdir)
-        # THE QUEUE WATCH (kb/Work PB3527), on the facts this survey read: under a stop it reads, and acts on nothing.
+        # THE QUEUE WATCH, on the facts this survey read: under a stop it reads, and acts on nothing.
         effects = effects or real_effects(cdir, say, repo)
         watch_queue(cdir, branches, rows, prs, effects, why, say, now)
         watch_holds(cdir, branches, effects, say, now)   # the hold's age alarm and a refused jump's alert (kb/Work PB5483)
@@ -1575,9 +1574,9 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
 
 def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None,
                 say: Say) -> None:
-    """THE TRAIN LANE'S STEP (kb/Work PB6398; train_lane.py): every tick plans, builds, gates, releases, records and
+    """THE TRAIN LANE'S STEP(train_lane.py): every tick plans, builds, gates, releases, records and
     bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
-    runs. Before the landings: a branch a train took this tick is waited on no longer. Never fatal, like the tick: a
+    runs. Before the landings: a branch a train took this tick is not waited on. Never fatal, like the tick: a
     step that fails is said with its cause, and the landings go on."""
     if trains is None:
         import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
@@ -1605,7 +1604,7 @@ def run_attempt(path: pathlib.Path) -> int:
                       "verdict": last_verdict(pathlib.Path(rec["log"])), "pr": queued_pr(pathlib.Path(rec["log"]))})
     print(f"land lane: attempt {rec['id']} ended exit {rc}: {current['verdict'] or 'no verdict line'}", flush=True)
     if rc == EXIT_CONFLICT:
-        # The finisher's brief (kb/Work PB3640), written after the outcome is recorded, so a brief that fails leaves the
+        # The finisher's brief, written after the outcome is recorded, so a brief that fails leaves the
         # stop as it is: the failure is recorded on the attempt (`brief_error`), and `conflict-brief` computes one.
         try:
             named = write_conflict_brief(path.resolve().parents[2], current)   # <coord>/land-lane/attempts/<id>.json
@@ -1621,7 +1620,7 @@ def run_attempt(path: pathlib.Path) -> int:
 
 
 def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
-    """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members (kb/Work PB6501; train.refuse):
+    """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members(train.refuse):
     its report is shelved and each member rides the next train, or turns SPLIT when the refusal (its verdict line or the
     refusing check's own output in its log, `enqueue.refusing_output`: never a passing check's warning) names a path the
     member changes. Without this the released train stayed live for
@@ -1693,17 +1692,17 @@ class AgentWork:
 def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> AgentWork:
     """What only the enqueue unit's agents (or its clerk and its records) can do: rows BOUNCED in a survey younger than
     SURVEY_MAX_AGE_MIN (only while the lane is neither landing it nor re-armed to: its finisher already resolved it,
-    and not one GitHub bounced as DIRTY, which the REVIEW LANE's conflict finisher takes, kb/Work PB3608), STOPPED
+    and not one GitHub bounced as DIRTY, which the REVIEW LANE's conflict finisher takes), STOPPED
     attempts not yet collected (an exit 4 the review lane started a finisher for is collected by it), and ENQUEUED
     attempts not yet collected (their leads and landing records). A row WAITING FOR REVIEW is the review lane's
     (review_lane.agent_work reports what it could not do). A row the survey reads STOPPED is counted through its
     attempt, never by its state: uncollected, it is the unit's work; collected, the unit has already dispatched its
-    owner (kb/Work PB3125)."""
+    owner."""
     lane = view(cdir)
     age = lane.survey_age_min(now)
     reasons = []
     # A BOUNCED row whose red the lane RE-QUEUED is still the lane's while its watch runs: the survey this tick wrote read
-    # the bounce before the watch re-queued it (kb/Work PB4271, PB4331). A red the lane leaves to a finisher ends the watch.
+    # the bounce before the watch re-queued it. A red the lane leaves to a finisher ends the watch.
     requeued = {a["branch"] for a, c in lane.latest if c == DONE and (a.get("watch") or {}).get("reds")
                 and (a.get("watch") or {}).get("state") not in WATCH_DONE}
     landing = {a["branch"] for a, c in lane.latest if c == "running"} | set(lane.rearms) | requeued
@@ -1731,7 +1730,7 @@ def outcome(a: dict[str, Any]) -> str:
 def rearm_hold(rec: dict[str, Any], row: dict[str, Any] | None) -> str:
     """Why the next tick does NOT land a pending re-arm, read from the survey's row for the branch, or '' when it does:
     THE re-arm predicate, which `candidates` and the status line (`rearm_effect`) both ask, so the status line cannot
-    promise a landing the lane never starts (kb/Work PB3628 and its review lead R1-1: a hand-kept copy dropped the
+    promise a landing the lane never starts (and its review lead a hand-kept copy dropped the
     worktree arm)."""
     if row is None:
         return "the branch is not in the last survey; the next tick drops the re-arm"
@@ -1761,7 +1760,7 @@ def rearm_effect(rec: dict[str, Any], row: dict[str, Any] | None) -> str:
 
 
 def brief_text(a: dict[str, Any]) -> str:
-    """The status line's pointer to a CONFLICT attempt's brief (kb/Work PB3640): the command that prints it, and why
+    """The status line's pointer to a CONFLICT attempt's brief: the command that prints it, and why
     the runner recorded none when it could not write one."""
     cmd = f"conflict brief: `land_lane.py conflict-brief {a['branch']}`"
     return cmd + (f" (the runner wrote none: {a['brief_error']}; the command computes one)" if a.get("brief_error")

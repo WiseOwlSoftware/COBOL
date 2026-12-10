@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 # SELF-TEST-PLATFORM: windows — fuzz_night.ps1 reads the Windows "GPU Engine" performance counters and Win32_Process; this test drives only its pure logic (fuzz_night_lib.ps1), but the tool it covers is Windows-hosted
-# Self-test for scripts/fuzz_night.ps1 (kb/Work PB3561 item 5): the game detection, the pause/resume state machine and the
+# Self-test for scripts/fuzz_night.ps1: the game detection, the pause/resume state machine and the
 # pause actions, driven by a stubbed counter feed through scripts/fuzz_night_lib.ps1. Nothing real is touched: no GPU counter,
 # no process, no Ollama; a temp directory holds the PAUSE file. Run: pwsh -NoProfile -File scripts/test_fuzz_night.ps1, or every
 # self-test at once: python scripts/self_tests.py
@@ -103,9 +103,11 @@ try {
     # A run directory on THIS host: Join-Path resolves the drive, and a CI runner has no E: (merge group of #676 RED).
     Check 'the wrapper looks for PAUSE in the run directory' (Get-PausePath $tmp) (Join-Path $tmp $script:PauseFileName)
 
-    # ---- the lib reads nothing it was not passed. PowerShell scopes DYNAMICALLY: a lib parameter named $Log once shadowed the
-    # wrapper's own $Log for the function that logs, and the first real poll died with "Cannot evaluate parameter 'Path'"
-    # (found by running the wrapper, 2026-10-26; this self-test drove the pure functions only).
+    # ---- the lib reads nothing it was not passed. PowerShell scopes DYNAMICALLY: a lib parameter named $Log would
+    # shadow the
+    # wrapper's own $Log for the function that logs, and the first real poll would die with "Cannot evaluate parameter
+    # 'Path'"
+    # (the pure functions alone never show it).
     $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'fuzz_night_lib.ps1'), [ref]$null, [ref]$null)
     $nodes = { param($type) $ast.FindAll({ param($n) $n -is $type }, $true) }
     $ambient = @()

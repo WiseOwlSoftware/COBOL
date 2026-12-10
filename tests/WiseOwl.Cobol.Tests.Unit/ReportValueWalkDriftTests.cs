@@ -10,8 +10,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE REPORT DESCRIPTION'S OPERANDS ARE WALKED BY ONE CYCLE-SAFE WALK, AND A MODEL PROPERTY IT DOES NOT READ FAILS HERE
-///. A GENERATE or TERMINATE evaluates the SOURCE, SUM, PRESENT WHEN and VARYING operands of its report
+/// ⛔ THE REPORT DESCRIPTION'S OPERANDS ARE WALKED BY ONE CYCLE-SAFE WALK, AND A MODEL PROPERTY IT DOES NOT READ FAILS HERE.
+/// A GENERATE or TERMINATE evaluates the SOURCE, SUM, PRESENT WHEN and VARYING operands of its report
 /// (§2023:14.9.16.4 GR1/GR4/GR5, §2023:14.9.46.4 GR3, §2023:13.18.53.4 GR2, §2023:13.18.54.4 GR3, §2023:13.18.41.4 GR2), and §2023:15.3 AR14 attaches
 /// EC-ARGUMENT-FUNCTION to the function reference wherever it is written. The operands live in <see cref="ReportModel"/>, a
 /// mutable graph that cycles back to itself and that the statement holds by reference, so the generated statement walk

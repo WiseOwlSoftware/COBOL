@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// resolver addresses every part as a byte slice of its cell's storage image (<c>PlaceBuilder.PlaceForRenames</c>,
 /// <see cref="NationalBytesPlace"/>), so every part the tiling can choose is addressable. Keeping the part in
 /// positions made a half-character part unrepresentable, and legal source drew COBOL1655 "do not tile".</para>
-/// <para><paramref name="Outer"/> is the 1-based occurrence of each OCCURS GROUP the leaf sits under, outermost first
-///: §2023:13.18.45.3 SR3 bars an OCCURS only on the three NAMED operands, so a table may lie INSIDE the
+/// <para><paramref name="Outer"/> is the 1-based occurrence of each OCCURS GROUP the leaf sits under, outermost first:
+/// §2023:13.18.45.3 SR3 bars an OCCURS only on the three NAMED operands, so a table may lie INSIDE the
 /// range, and a leaf of such a table lives once per occurrence of its group — S4 of <c>ST OCCURS 2</c> is
 /// <c>S4 OF ST(1)</c> and <c>S4 OF ST(2)</c>, two parts, not one. Empty for a leaf under no table.</para></summary>
 public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, int StartByte, int LengthBytes, IReadOnlyList<int> Outer)

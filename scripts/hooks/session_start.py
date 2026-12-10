@@ -27,7 +27,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
 
-SKILLS = "tools/claude-skills"   # the PUBLIC brent-tools plugin: fleet scripts + base skills (kb/Work/PB1699)
+SKILLS = "tools/claude-skills"   # the PUBLIC brent-tools plugin: fleet scripts + base skills
 
 
 def skills_missing() -> bool:
@@ -68,8 +68,8 @@ def local_skills_hint() -> str:
 
 def fetch_cloud_corpus() -> str:
     """The git-ignored GnuCOBOL corpus (tests/external/) is per CLONE, so a cloud session starts without it and the
-    population gate (scripts/corpus_sweep.py --self-test) and the differential cannot measure it (PB209/PB277) —
-    cloud smoke #2, 2026-09-24. setup-env.sh pre-caches the pinned tarball; copying it in first makes the fetch skip the download.
+    population gate (scripts/corpus_sweep.py --self-test) and the differential cannot measure it.
+    setup-env.sh pre-caches the pinned tarball; copying it in first makes the fetch skip the download.
     The rule (fetch when absent, a failed fetch named) is scripts/external_corpus.py's, the one every gate applies.
    """
     import shutil
@@ -151,7 +151,7 @@ def session_lane() -> str:
         return "unknown"
 
 
-# Owner 2026-10-08: "Be sure to setup all session start and resume processes to always use these skills, as
+# Owner: "Be sure to setup all session start and resume processes to always use these skills, as
 # appropriate". A resumed attended session (`claude --resume <id>`) gets no restart prompt, only this hook, so the hook
 # is the one place that names the skills for every start, resume, clear and compaction, in every lane.
 WORK_SKILLS = ("Then, as the work arises: `spec-lookup` before any COBOL semantics, syntax or output question · "
@@ -229,7 +229,7 @@ def main() -> None:
     payload = hook_payload()   # read FIRST, before any read of the repository starts
     import session_probe
     # The probe's sections and the tooling check are independent reads: all start at once, the text keeps its order, and
-    # the hook takes as long as the slowest read, not the sum (32.7 s typical, 107 s worst measured; kb/Work PB5939).
+    # the hook takes as long as the slowest read, not the sum (32.7 s typical, 107 s worst measured).
     with ThreadPoolExecutor(max_workers=len(session_probe.SECTIONS) + 1) as pool:
         tooling_text = pool.submit(tooling, payload)
         probe_text = probe(pool)

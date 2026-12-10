@@ -12,9 +12,9 @@
     python scripts/orchestrator/mailbox.py session [--name NAME] [--session-id ID] [--has-tick true|false]
     python scripts/orchestrator/mailbox.py --self-test
 
-`<coord>/mailbox/README.md` (owner 2026-10-07 13:35 PDT: "pass work to each other without me in the loop") is the
-protocol; this tool ENFORCES its message shape, which a hand-written message did not (13:47: a `\\b` escape mangled a path
-in `refs`; `operator-session.json` was invalid JSON with unescaped backslashes):
+`<coord>/mailbox/README.md` (sessions pass work to each other without an owner in the loop) is the
+protocol; this tool ENFORCES its message shape, which a hand-written message cannot guarantee (a `\\b` escape mangles a path
+in `refs`; `operator-session.json` is invalid JSON when it holds unescaped backslashes):
 - one message is one JSON file `<yyyyMMdd-HHmmss>-<from>-<kind>-<slug>.json` in `to-<recipient>/`, written whole and
   atomically, with the README's keys (id, from, to, kind, subject, body, refs, needs_owner, owner_quote, created_at,
   sender_session);
@@ -165,7 +165,7 @@ STALE_MINUTES = 30
 def stale(cdir: pathlib.Path, party: str, now: dt.datetime | None = None,
           minutes: int = STALE_MINUTES) -> list[dict[str, Any]]:
     """The messages in `party`'s inbox open longer than `minutes`: a peer that leaves them is probably not watching,
-    and `send` tells the sender so (kb/Work PB2816 item c). A message with no readable created_at is not judged."""
+    and `send` tells the sender so (item c). A message with no readable created_at is not judged."""
     now = now or _now()
     out = []
     for m in listing(cdir, party):
@@ -218,7 +218,7 @@ def take(cdir: pathlib.Path, mid: str, repo: pathlib.Path = coord.REPO) -> tuple
 # In box(cdir), ONE RECORD PER WATCHING SESSION (its Claude Code process, session_root): the open messages a watch of
 # that session has already returned. Per session, never per inbox: a watcher wakes only the session that armed it
 # (watchers), so with one record per inbox the first session's watcher to poll took a message from every other session
-# watching that inbox, which then never woke (kb/Work PB3387, review R2-1). "none" keys a watch run outside a session.
+# watching that inbox, which then never woke. "none" keys a watch run outside a session.
 DELIVERED = "delivered-{party}-{root}.json"
 DELIVERED_RECORD = re.compile(r"delivered-(\w+)-(\d+)\.json")
 
@@ -228,7 +228,7 @@ def delivered(cdir: pathlib.Path, party: str, root: int | None) -> set[str]:
 
 
 def prune_delivered(cdir: pathlib.Path, live: set[int]) -> None:
-    """Delete the records of sessions whose Claude Code process has ended, so a record lives no longer than its session
+    """Delete the records of sessions whose Claude Code process has ended, so a record lives only as long as its session
     (a later process given the same pid would otherwise inherit it)."""
     for p in box(cdir).glob("delivered-*.json"):
         m = DELIVERED_RECORD.fullmatch(p.name)
@@ -242,7 +242,7 @@ def watch(cdir: pathlib.Path, party: str, interval: float, timeout: float, *,
     soon as there is one, and record them delivered; [] once `timeout` seconds pass (0 = wait forever). A message the
     session has seen and cannot close yet (one waiting on the owner, a landing still running) does not end the next
     watcher at once, so a watcher stays armed beside it: with "any open message" the Stop hook and an instantly exiting
-    watcher looped, one turn per cycle (kb/Work PB3387, review R1-1). Each session keeps its own record (review R2-1),
+    watcher looped, one turn per cycle. Each session keeps its own record,
     pruned to the open messages, so a closed one drops out. `root` is the watching session's process ("auto" reads it
     from the process table, and prunes the records of sessions that have ended); the self-test passes it."""
     if root == "auto":
@@ -265,10 +265,10 @@ def watch(cdir: pathlib.Path, party: str, interval: float, timeout: float, *,
 # THE WATCHER IS THE ONLY WAKE-UP between the two lanes (the ListAgents doorbell does not cross config dirs), and only
 # the session itself can arm it: a watcher is useful only as that session's own BACKGROUND Bash task, whose exit
 # re-invokes the session. A hook cannot arm it, so every place a session looks at the mailbox — session-probe at every
-# start, resume, clear and compaction, and every list and done — says whether THIS session has one (kb/Work PB2814:
-# a restarted operator armed none, and the Mythos lane's question waited 1 h 40 min), and the Stop hook
-# `scripts/hooks/inbox_guard.py` refuses an attended turn's end while `status` reads false (kb/Work PB3387: a watcher
-# that fired mid-session was never re-armed, and nine messages waited 2 h 34 min).
+# start, resume, clear and compaction, and every list and done — says whether THIS session has one,
+# and the Stop hook
+# `scripts/hooks/inbox_guard.py` refuses an attended turn's end while `status` reads false (a watcher
+# that fired mid-session must be re-armed).
 WATCH_CMD = "python scripts/orchestrator/mailbox.py watch --inbox {lane} --timeout 0"
 CLAUDE_IMAGES = ("claude", "claude.exe")
 WATCHER = re.compile(r"mailbox\.py\S*\s(?:.*\s)?watch\b.*?--inbox[=\s]+(\w+)")   # global options may precede watch
@@ -278,7 +278,7 @@ def account_lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str:
     """The lane of the ACCOUNT a process runs under, a loop unit or an attended session alike: 'operator' under the
     config dir operator-session.json names, else 'mythos'. THE one rule of which lane a process belongs to: `lane`
     (whose inbox a session answers) and the dispatch ledger's `lane` (who dispatched a group, so its stall reaches the
-    lane that can act on it, kb/Work PB4190) both read it."""
+    lane that can act on it) both read it."""
     env = os.environ if env is None else env
     op = session(cdir, None, None, None).get("config_dir")
     return "operator" if op and account.same_dir(pathlib.Path(op), account.config_dir(env)) else "mythos"
@@ -292,8 +292,8 @@ def lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str | None:
 
 
 #: `send --to account`: the lane of the account the sending process runs under (account_lane). The supervisor's
-#: `publish` message names it, because the ledger artifact it asks for belongs to the account that runs the loop
-#:, whichever lane that is (kb/Work PB6094: account 1's loop posted to `operator`, account 2's inbox, which
+#: `publish` message names it, because the ledger artifact it asks for belongs to the account that runs the loop,
+#: whichever lane that is (account 1's loop posted to `operator`, account 2's inbox, which
 #: cannot publish account 1's artifact).
 TO_ACCOUNT = "account"
 
@@ -442,7 +442,7 @@ def _self_test() -> int:
                  sender="loop", unless_pending=True)
         check("--unless-pending: one open publish", (a is not None, b), (True, None))
         check("list the operator inbox", len(listing(cdir, "operator")), 3)
-        # PB2816 c): messages a peer left open over 30 minutes tell the sender it is probably not watching
+        # messages a peer left open over 30 minutes tell the sender it is probably not watching
         check("stale: none is older than 30 minutes at 14:10", len(stale(cdir, "operator", when + dt.timedelta(minutes=23))), 0)
         check("stale: the two sent at 13:47 by 14:20 (the publish was stamped later)",
               [m["created_at"] for m in stale(cdir, "operator", when + dt.timedelta(minutes=33))],
@@ -491,7 +491,7 @@ def _self_test() -> int:
         check("a rename keeps the session and its start", (s2["session"], s2["started_at"], s2["session_name"]),
               ("sid-1", s1["started_at"], "COBOL [renamed]"))
         check("a read changes nothing", session(cdir, None, None, None), s2)
-        # PB2814: whose inbox, and does THIS session have a watcher armed?
+        # whose inbox, and does THIS session have a watcher armed?
         op_env = {account.ENV: json.loads(raw)["config_dir"]}
         check("the config dir operator-session.json names is the operator lane", lane(cdir, op_env), "operator")
         check("any other config dir is the Mythos lane", lane(cdir, {account.ENV: str(cdir / "acct1")}), "mythos")

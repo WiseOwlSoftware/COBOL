@@ -11,7 +11,7 @@
 # `--nist NAME` (its parser binds the next token to the option, so `--nist prog.cob` consumes the SOURCE and the
 # compile fails with "Required argument missing") — so it is written down ONCE here rather than inline twice in
 # guard-fast.sh, where the parallel compile and the serial re-observation retry would each have had to be kept in
-# step by hand (`feedback_one_rule_one_place`; kb/Work/PB750).
+# step by hand (`feedback_one_rule_one_place`).
 #
 # The caller exports GUARD_CLI_DLL (scripts/guard-compiler.sh), the one answer to which compiler this is, so this
 # script must never re-resolve it itself.

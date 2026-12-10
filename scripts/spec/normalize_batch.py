@@ -15,8 +15,7 @@ So:
     close a row anyway (the C# gate `SpecTraceabilityInventoryDriftTests` enforces that), so keeping a malformed
     one only makes the batch un-mergeable. The obvious `path/To/Class.cs#Method` shape is REWRITTEN to the
     canonical `unit:` / `conformance-test:` form where the directory says which it is; anything else is dropped.
-  · `editions` is RESPELLED in its one form (`Schema.spell_editions`: ascending, comma-separated, no spaces;
-    kb/Work PB3172); an edition the schema lacks or names twice is left as written for the validator to refuse.
+  · `editions` is RESPELLED in its one form (`Schema.spell_editions`: ascending, comma-separated, no spaces); an edition the schema lacks or names twice is left as written for the validator to refuse.
   · Every change is printed. A silent normalizer would be a second place verdicts can change without a reader.
 """
 from __future__ import annotations
@@ -28,9 +27,8 @@ import pathlib
 import re
 import sys
 
-#: ⛔ IMPORTED, NOT RETYPED. This set is the SAME rule `record_verdicts` enforces, and it had a second copy here
-#: until 2026-09-03 — at which point adding the `derivation` field (kb/Work PB386) would have made this
-#: normalizer reject, whole, every batch the writer accepts. One rule, one place.
+#: ⛔ IMPORTED, NOT RETYPED. This set is the SAME rule `record_verdicts` enforces, and a second copy here
+#: would reject, whole, every batch the writer accepts once a field such as `derivation` is added. One rule, one place.
 from inventory_schema import ADJUDICATED, Schema, load_schema
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -91,8 +89,7 @@ def normalize(doc: dict, name: str, log: list[str], schema: Schema) -> dict:
         refs, ref_notes = [], []
         prev_class: str | None = None            # for a bare `#Method` continuation — see below
         # Both lists are split by the schema's one splitter (`Schema.split`: on the stripped separator, each part
-        # stripped, empties dropped) and joined by its separators, never a literal or a split of this file's (kb/Work
-        # PB3210, PB6098; DESIGN-architecture-review §8.2 rule 7): the schema is the one home of the test-ref form table.
+        # stripped, empties dropped) and joined by its separators, never a literal or a split of this file's (DESIGN-architecture-review §8.2 rule 7): the schema is the one home of the test-ref form table.
         for part in schema.split(rec.get("test-ref") or "", schema.test_ref_sep):
             # ⚠ A BARE `#Method` INHERITS THE PRECEDING REF'S CLASS. Agents write
             # `tests/.../XTests.cs#A; #B` meaning two methods of ONE class, and dropping the second loses a
@@ -164,7 +161,7 @@ def normalize(doc: dict, name: str, log: list[str], schema: Schema) -> dict:
                     rec["editions"] = spelled
 
         # `notes` is written back only when the record named it or normalising produced some: an absent field means
-        # "leave the row's", and an empty one means "erase it" (record_verdicts.merged, kb/Work PB3795).
+        # "leave the row's", and an empty one means "erase it" (record_verdicts.merged).
         if "notes" in rec or notes:
             rec["notes"] = notes
         for k in list(rec):

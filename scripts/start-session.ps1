@@ -23,8 +23,8 @@
 
   Rules this file keeps (each was an owner report):
   - `-n COBOL`, never `--resume COBOL`: --resume takes a SESSION ID, and any other value opens the interactive session picker and
-    blocks forever (owner, 2026-09-20).
-  - `--dangerously-skip-permissions` IS intentional on this path (owner decision 2026-09-20), so a boot start never waits on a
+    blocks forever (owner).
+  - `--dangerously-skip-permissions` IS intentional on this path (owner decision), so a boot start never waits on a
     permission prompt. It bypasses every permission check for the whole session; the gates that remain are structural: implementers
     work in .claude/worktrees/, every landing goes through `enqueue.py land` into GitHub's merge queue, main takes only
     queued pull requests (the ruleset binds administrators, ci-gate required on the merge group), and the PreToolUse hook (scripts/hooks/forbidden_commands.py) still runs. `skipDangerousModePermissionPrompt`

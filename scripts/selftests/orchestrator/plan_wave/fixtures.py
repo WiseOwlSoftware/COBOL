@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The planner's fixtures (DESIGN-orchestrator-loop.md section 16.2; kb/Work PB5428): the scratch world its cases plant,
+"""The planner's fixtures (DESIGN-orchestrator-loop.md section 16.2): the scratch world its cases plant,
 built by `plant()` (the directories, the fabricated notes and reports, the clusters) and the helpers that write them.
 No case and no expectation lives here."""
 import selftest_cases

@@ -103,8 +103,8 @@ public sealed class ReceivingStoreDriftTests
         Assert.Contains("nameof(CobolBool.FromCharacters)", runtimeApi);
         string verbs(string f) => File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", f));
         // A storage-area store (a GR4 group move into an elementary item, a READ or RETURN into an elementary record area)
-        // converts the DECODED characters of a boolean item, display or national, in ONE place: StorageCharacters
-        //. It converts the characters the area decodes to, never the area's bytes (review R1-1 of PB3666:
+        // converts the DECODED characters of a boolean item, display or national, in ONE place: StorageCharacters.
+        // It converts the characters the area decodes to, never the area's bytes (review R1-1 of PB3666:
         // N"101" became three CJK characters); a USAGE BIT item is exempt, every bit pattern being valid.
         string home = verbs("ReceivingStore.cs");
         string storageCharacters = Between(home, "public static string StorageCharacters(", "private static string DecodedStorage(");

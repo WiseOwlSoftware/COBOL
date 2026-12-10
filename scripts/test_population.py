@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""test_population.py — did the union of the runs execute EXACTLY the discovered population? (kb/Work PB1718;
-docs/rearchitecture/DESIGN-test-build-ci.md §3.14.3–3.14.4)
+"""test_population.py — did the union of the runs execute EXACTLY the discovered population?
+(docs/rearchitecture/DESIGN-test-build-ci.md §3.14.3–3.14.4)
 
 ⛔ ONE TOOL FOR EVERY WHOLE-ASSEMBLY RUN. The gate's soundness rests on "every discovered test case ran exactly
-once", and until this tool three runs asserted it three different ways or not at all: CI summed each shard's
-`Total:` line against a `grep -c` of the listing (a count cannot see a dropped case offset by one that ran twice),
-while the battery accepted any `Passed!` line with exit 0 and the gate checked nothing. Its callers are the
+once", and three runs asserting it three different ways, or not at all, would not hold it: CI summing each shard's
+`Total:` line against a `grep -c` of the listing cannot see a dropped case offset by one that ran twice,
+and a battery accepting any `Passed!` line with exit 0 checks nothing. Its callers are the
 battery (`scripts/battery.sh` PHASE 1, every gated assembly) and CI's `ci-gate` job (each platform's weighted
-shards' trx files, per assembly, kb/Work PB4329); the gate (scripts/gate.py) calls `list_population` and `check` per
+shards' trx files, per assembly); the gate (scripts/gate.py) calls `list_population` and `check` per
 assembly over its host's trx.
 
 THE QUESTION, answered as multisets of display names:
@@ -24,12 +24,12 @@ THE QUESTION, answered as multisets of display names:
   NOT IN THE POPULATION  a definition the listing never printed — red, named (a trx from another build or
               assembly);
   RAN ON THE WRONG LEG  a case of a one-leg family (tests/_shared/one-leg-families.json, scripts/one_leg_families.py) that
-              ran on the leg the family is NOT declared for (`--assembly A --leg OS`, kb/Work PB6592) — red, named; such a
+              ran on the leg the family is NOT declared for (`--assembly A --leg OS`) — red, named; such a
               family's cases are no NEVER RAN on that leg, and the verdict line counts how many the leg exempted;
   skipped     a definition with no Passed or Failed result (a `[Fact(Skip)]` is NotExecuted) — counted on the
               line, never as ran.
 A run that stopped early (a fail-fast stop) still answers RAN TWICE and NOT IN THE POPULATION:
-only NEVER RAN depends on the run having finished (`Population.defective`, kb/Work PB4274).
+only NEVER RAN depends on the run having finished (`Population.defective`).
 
 ⛔ ONE SPELLING. The two sides do NOT spell a display name the same way. xunit's argument formatter
 writes a string argument with C escapes (`\\\\`, `\\"`, `\\n`, a C0 control as `\\x01`, a LONE surrogate as `\\xd800`)
@@ -48,9 +48,9 @@ exiting 0, and every one of them is an ENVIRONMENT variable:
   WISEOWL_COBOL_GATE_*     the gate's own channels to a test host (`WISEOWL_COBOL_GATE_FIRST`, the classes its orderer
                            runs first; scripts/gate_host.py `FIRST_CLASSES`; and `WISEOWL_COBOL_GATE_ONLY`, the cases a
                            re-gate of a measured tree still has to run, `ONLY_CASES`, whose passes `check` composes
-                           through its `carried`, kb/Work PB5099): only the gate may hand them to a host;
+                           through its `carried`): only the gate may hand them to a host;
   VSTest*                  MSBuild imports every environment variable as a property, and the VSTest target reads
-                           `VSTestTestCaseFilter`, `VSTestSetting`, `VSTestListTests`, … — MEASURED 2026-09-28:
+                           `VSTestTestCaseFilter`, `VSTestSetting`, `VSTestListTests`, … — MEASURED:
                            `VSTestTestCaseFilter=FullyQualifiedName~Snapshot` narrowed Characterization from 33
                            cases to 31, in the run AND in `--list-tests`, exit 0;
   RunSettingsFilePath      the same channel through the Test SDK's run-settings property (MEASURED: a runsettings
@@ -107,11 +107,11 @@ RC_EXACT, RC_RED, RC_ERROR = 0, 1, 2
 #: THE GATED ASSEMBLIES — every whole-population run's test projects, by the key the gate, the weights file and CI's
 #: shards name them with (the test assembly's name without `WiseOwl.Cobol.Tests.`), in the order the gate starts their
 #: hosts. Their ONE statement is the targets file (scripts/build_targets.json: each target's `assembly` and `project`,
-#: in its order), read here so no second list can drift from it (kb/Work PB5230 review R1-4).
+#: in its order), read here so no second list can drift from it (kb/Work PB5230).
 GATED_ASSEMBLIES = {t["assembly"]: t["project"].rstrip("/") for t in json.loads(
     (REPO / "scripts" / "build_targets.json").read_text(encoding="utf-8"))["targets"].values() if t.get("kind") == "test"}
 
-#: CI's weighted shards (kb/Work PB4329; tests/_shared/Gate/GateShard.cs `GateShard`): the one narrowing a WORKFLOW may set,
+#: CI's weighted shards (tests/_shared/Gate/GateShard.cs `GateShard`): the one narrowing a WORKFLOW may set,
 #: because the workflow that sets it checks its shards' union with `check` (`audit_callers` holds it to that).
 SHARD = "WISEOWL_COBOL_SHARD"
 _SCRUBBED_PREFIXES = ("WISEOWL_COBOL_GATE_", "VSTEST")
@@ -147,12 +147,13 @@ def scrubbed_env(base: dict[str, str] | None = None) -> dict[str, str]:
 # ── the one spelling ─────────────────────────────────────────────────────────────────────────
 
 
-#: XML 1.0's character range, the one the trx logger keeps (`RemoveInvalidXmlChar`), stated ONCE and as escapes (kb/Work
-#: PB4274's review: a tool once decoded the escapes it was handed and wrote the literal characters U+D7FF, U+E000 and
-#: U+FFFD into this file). `_IS_XML` and `_NOT_XML` are both derived from it. A Python str holds code points, so a
+#: XML 1.0's character range, the one the trx logger keeps (`RemoveInvalidXmlChar`), stated ONCE and as escapes (a tool
+#: that
+#: decodes the escapes it is handed would write the literal characters U+D7FF, U+E000 and U+FFFD into this file).
+#: `_IS_XML` and `_NOT_XML` are both derived from it. A Python str holds code points, so a
 #: supplementary character (above U+FFFF) is in neither the range nor `_IS_XML`, and `_NOT_XML` matches it. One
-#: compiled search finds the few names that need the rewrite, where a per-character test of every name cost each gate
-#: the whole population (kb/Work PB4274 review R1-3).
+#: compiled search finds the few names that need the rewrite, where a per-character test of every name costs each gate
+#: the whole population.
 XML_RANGE = "\\t\\n\\r\\x20-\\ud7ff\\ue000-\\ufffd"
 _IS_XML = re.compile(f"[{XML_RANGE}]")
 _NOT_XML = re.compile(f"[^{XML_RANGE}]")
@@ -198,7 +199,7 @@ def parse_listing(text: str, source: str) -> Counter:
     """The display names a `dotnet test --list-tests` output lists, as a multiset (xunit truncates long theory
     arguments with `···`, so one name can cover several rows).
 
-    ⛔ ONE LINE RULE WITH THE RETRY FILE (kb/Work PB5872 review, follow-up B): a listed name is written whole as one line
+    ⛔ ONE LINE RULE WITH THE RETRY FILE: a listed name is written whole as one line
     of a retry file (`gate_legs.Legs.plan`, ONLY_CASES), which the host reads with .NET's `File.ReadAllLines` and
     matches by its exact display name (tests/_shared/Gate/GateOnly.cs `GateOnly`). That reader breaks a line at `\\n`, `\\r`
     and `\\r\\n` only, so a listing line is too: never `str.splitlines`, which also breaks at U+0085, U+2028, U+2029,
@@ -312,7 +313,7 @@ def red_classes(paths: list[str | Path]) -> set[str]:
 
 def red_cases(paths: list[str | Path]) -> set[str]:
     """THE RED CASES in these trx files, by the definition's `name` (the spelling `read_trx` counts, so a merge-queue
-    red is compared case by case with a local gate's record: the landing lane's classification, kb/Work PB4271). A file
+    red is compared case by case with a local gate's record: the landing lane's classification). A file
     that cannot be read raises `UnreadableTrx` naming it."""
     return {u.get("name", "") for u in _red_definitions(paths)}
 
@@ -483,7 +484,7 @@ class Population:
     def defective(self) -> bool:
         """A finding whether or not the run finished: a case twice, a name the listing never printed, or (a finished
         run only) a case that never ran. A stopped run's remainder is NOT RUN, its own verdict and no defect; the rest
-        is (kb/Work PB4274: leg-1-only gates printed NOT IN THE POPULATION in 15 runs and stayed GREEN)."""
+        is: a gate that prints NOT IN THE POPULATION is never GREEN."""
         return bool(self.ran_twice or self.not_listed or self.wrong_leg or (self.never_ran and not self.stopped_early))
 
     def verdict_line(self) -> str:
@@ -707,8 +708,8 @@ def audit_callers(root: Path = REPO, handoffs: frozenset[str] | None = None) -> 
 # fixed at its own site; this scan over the FILE TREE, never a list, covers the next site the moment it is written. Two
 # population assertions are admitted, recognised by SHAPE: a call of the guard (scripts/filter_population.py, which asks
 # vstest per term whether it names a real test), or the SHARDED form (the shard lists its population through this file
-# and uploads its trx, and the `ci-gate` job checks the shards' union against the listing, case by case: kb/Work
-# PB1718; a stronger assertion, so a shard is not made to call the guard as well). Every check reads code, never a
+# and uploads its trx, and the `ci-gate` job checks the shards' union against the listing, case by case; a stronger
+# assertion, so a shard is not made to call the guard as well). Every check reads code, never a
 # whole-line comment: a banner that talks about the guard is not a call of it.
 
 #: The guard: a site satisfies the rule by naming it. It is exempt from its own rule (its docstring quotes the flag).
@@ -718,7 +719,7 @@ FILTER_GUARD = "filter_population.py"
 _FILTER_FLAG = "--" + "filter"
 #: The retried artifact actions (.github/actions/): the shards upload their trx, the checking job downloads them.
 UPLOAD_ACTION, DOWNLOAD_ACTION = "./.github/actions/upload-results", "./.github/actions/download-results"
-#: The filtered runs the scan must see on this tree, or it is broken (the gate no longer filters, kb/Work PB1721: the
+#: The filtered runs the scan must see on this tree, or it is broken (the gate does not filter: the
 #: diagnostics regenerator and the verdict recorder are the filtered invocations left).
 FILTER_SITES = ("scripts/gen-diagnostics-doc.ps1", "scripts/spec/record_verdicts.py")
 
@@ -788,8 +789,8 @@ def synthetic_trx(path: Path, cases: list[tuple[str, list[str]]], stray_results:
                   messages: dict[str, str] | None = None) -> str:
     """A minimal trx: each case is (definition name, [result outcomes]), its test method's `className` the name up to
     its last `.` before any `(`; a stray result is (definition name it belongs to, the RESULT's own name, outcome) —
-    the shape of a theory xunit could not serialize. `messages`: a failed case's error message, by name (kb/Work
-    PB5697: what `failed_texts` reads)."""
+    the shape of a theory xunit could not serialize. `messages`: a failed case's error message, by name (what
+    `failed_texts` reads)."""
     from xml.sax.saxutils import escape, quoteattr
     ids = {}
     defs, results = [], []
@@ -1118,7 +1119,7 @@ def self_test() -> int:
             and _IS_XML.match("\ufffd") and not _IS_XML.match("\uffff") and _NOT_XML.search("\uffff")
             and _NOT_XML.search("\U0001d15e") and not _NOT_XML.search("\t\n\r ~"), XML_RANGE)
 
-    # THE REAL TREE (kb/Work PB4395: until then GateLegDriftTests, a compiler test, ran these three audits). Each must
+    # THE REAL TREE (these three audits). Each must
     # also SEE its population: a scan that stopped seeing the callers, writers or readers it names would report a clean
     # tree over nothing.
     sites, offenders = audit_callers(REPO)
@@ -1140,7 +1141,7 @@ def self_test() -> int:
     arm("the real tree: every live tool reads a trx file through trx_root (PB3661), and the audit sees the one reader "
         "and the tools that only name the schema", not bad and all(w in seen for w in want_readers), f"{bad} {seen}")
 
-    # THE FILTERED-RUN AUDIT (kb/Work PB4395: until then FilterPopulationGuardDriftTests, a compiler test): planted,
+    # THE FILTERED-RUN AUDIT: planted,
     # then the real tree, whose scan must see the filtered runs it names.
     planted = scratch_dir("filtered-runs-")
     try:

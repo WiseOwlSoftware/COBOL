@@ -31,8 +31,8 @@ public enum MoveKind
     /// the fill can be stored (image-backed) or is the narrow loud residue is an EMIT-time storage question.</summary>
     FigurativeToNumericImage,
     /// <summary>A FILL WHOSE CHARACTERS ARE DIGITS into an elementary numeric or numeric-edited receiver — a digit-only
-    /// <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE whose character the program collating sequence makes a digit
-    ///: it sends a NUMBER, converted or edited by the receiver's category (<see cref="MoveClassifier.SendsNumber"/>;
+    /// <c>ALL "literal"</c>, or a HIGH-VALUE or LOW-VALUE whose character the program collating sequence makes a digit:
+    /// it sends a NUMBER, converted or edited by the receiver's category (<see cref="MoveClassifier.SendsNumber"/>;
     /// the number's width and scale by edition are the <c>FillNumberSpansReceiverDigits</c> row). Decided here, at bind,
     /// so the storage marking and every backend read one kind.</summary>
     FillNumber,
@@ -88,8 +88,8 @@ public enum MoveSenderOrigin
 public static class MoveClassifier
 {
     /// <summary>
-    /// ⛔ <b>THE ZERO-LENGTH-LITERAL SUBSTITUTION — ISO §2023:14.9.25.4 GR2 and GR3, written down ONCE</b>
-    ///. GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
+    /// ⛔ <b>THE ZERO-LENGTH-LITERAL SUBSTITUTION — ISO §2023:14.9.25.4 GR2 and GR3, written down ONCE</b>.
+    /// GR2: "If literal-1 is an alphanumeric or national zero-length literal and the receiving
     /// operand is other than a dynamic-length elementary item, literal-1 is treated as if it were the figurative
     /// constant SPACE." GR3: the same sentence for "a boolean zero-length literal" and the figurative constant
     /// ZERO. Only the EXCLUSION half used to exist (the emitter's dynamic-length store); the substitution itself

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PostToolUse hook — a test written under the removed `tests/conformance/` is flagged the moment it is written.
 
-The corpus moved into the conformance suite (kb/Work PB3177, docs/rearchitecture/DESIGN-conformance-suite.md §13
+The corpus moved into the conformance suite (docs/rearchitecture/DESIGN-conformance-suite.md §13
 S2): a test is a program in a clause folder of `conformance-suite/cases/` (or `wiseowl/cases/`) whose header the
 generator reads, and there is no manifest to register it in. A file under `tests/conformance/` would never run, so the
 generator refuses it (`conformance-suite/harness/generate.py --check`, a gate audit that runs before the build); this

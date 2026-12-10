@@ -28,8 +28,8 @@ internal sealed class UserWordCensus
     /// <summary>Record one declaration or one use of <paramref name="word"/> as <paramref name="kind"/>. §2023:8.3.2.2 says
     /// "used": a word an element references as a type another element declares (the class-name a method INVOKEs, a
     /// class a contained program's container's REPOSITORY names) is used in the referring element as that type, so a
-    /// METHOD-ID or a paragraph-name spelled like that class-name is two types in the referring source element
-    ///, while the same word in an element that never references the class-name is legal (§2023:8.4.6.1;
+    /// METHOD-ID or a paragraph-name spelled like that class-name is two types in the referring source element,
+    /// while the same word in an element that never references the class-name is legal (§2023:8.4.6.1;
     /// kb/Work PB2921). Returns the type the word was FIRST recorded as when this record is a §2023:8.3.2.2 conflict not
     /// yet reported; null for a first record, a pair <see cref="UserWordKinds.MayBeOneWord"/> admits at <paramref name="edition"/> (the same type
     /// twice included: a TYPE expansion re-registers a clone of its template's words, and a class-name is referenced
