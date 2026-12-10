@@ -32,7 +32,8 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitMemberVisitor<bool>.Visit(ConstructorDecl n) { Constructor(n); return true; }
 
-    bool IEmitMemberVisitor<bool>.Visit(TypeDecl n) { Type(n); return true; }
+    /// <summary>A nested type: its members print with it as the type being printed (<see cref="CSharpExprPrinter.Nested"/>).</summary>
+    bool IEmitMemberVisitor<bool>.Visit(TypeDecl n) { new CSharpDeclPrinter(writer, expressions.Nested(n.Name)).Type(n); return true; }
 
     /// <summary>The class-body door (kb/Work PB6902): members still written as text, replayed where they stand.</summary>
     bool IEmitMemberVisitor<bool>.Visit(UnconvertedMembers n) { CSharpPrinter.Replay(n.Recording, writer, expressions); return true; }
@@ -93,9 +94,11 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     private void Property(PropertyDecl p)
     {
+        // a by-reference return (kb/Work PB6902) writes its ref before the variable's type, which CSharpTypeText spells without one
+        string type = (p.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "") + TypeText(p.Type, p.Nullability);
         string head = p.ExplicitInterface is { } via
-            ? $"{TypeText(p.Type, p.Nullability)} {expressions.InterfaceSpecifier(via)}.{p.Name}"
-            : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{TypeText(p.Type, p.Nullability)} {p.Name}";
+            ? $"{type} {expressions.InterfaceSpecifier(via)}.{p.Name}"
+            : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{type} {p.Name}";
         writer.Line(head);
         writer.Line("{");
         writer.Indent();
