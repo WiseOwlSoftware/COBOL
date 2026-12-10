@@ -44,7 +44,7 @@ from inflight import (Claim, InFlight, IndexPolicy, branch_replays, changed_file
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, closed_by_branch,
                       declare_fix_lane, fold_unsited, lift_tiers, load_fix_clusters, load_notes, notes_cap,
                       predicted_turns, ready_notes_view, turn_budget)
-from groups import (Group, as_group_json, attempts, body_of, campaign_requirements, group_cost, group_requirements,
+from groups import (Group, as_group_json, failed_attempts, body_of, campaign_requirements, group_cost, group_requirements,
                     landing_cost, requirements_text, DRAIN_CLAUSE, FINDINGS_ANSWER, FINISH_FIRST, branch_resume,
                     finisher_pred, half_clause, join_preds, shared_rules, CARRIED_CLASSES, LANDED_RULE, RESUME_RULE,
                     UNLANDED_RULE)
@@ -149,7 +149,8 @@ def case_005_one_step_per_file_the_second_cluster_on(expect):
     expect.equal("oo file -> opus", G[("PB8",)].model, "opus")
     expect.equal(".g4 -> opus", G[("PB11",)].model, "opus")
     expect.equal("open design question -> opus", G[("PB9",)].model, "opus")
-    expect.equal("failed twice -> opus", (G[("PB10",)].model, "2 times" in G[("PB10",)].why_model), ("opus", True))
+    expect.equal("a count of failed attempts routes no model: the examination names the retry's (PB6983)",
+                 (G[("PB10",)].model, G[("PB10",)].why_model), ("sonnet", "default"))
     expect.equal("never fable", {g.model for g in p["groups"]} <= set(RULES["routing"]["allowed"]), True)
 
 
@@ -322,8 +323,9 @@ def case_015_a_mentioned_note_is_not_awaiting_landing(expect):
     expect.equal("a FINDINGS report's finisher is planned under its own lead alone, not under a note its header mentions",
           sorted((g.kind, tuple(g.notes)) for g in pmn["groups"] if g.kind == "finisher" and {"PB13", "PB10", "PB9"} & set(g.notes)),
           [("finisher", ("PB13",))])
-    expect.equal("a mention is no attempt at the mentioned note (choose_model escalates on attempts)",
-          (attempts("PB10", mn_reports), attempts("PB13", mn_reports)), (0, 1))
+    expect.equal("a mention is no attempt at the mentioned note (the examination hold counts attempts, PB6983)",
+          (failed_attempts("PB10", mn_reports, lambda _r: False), failed_attempts("PB13", mn_reports, lambda _r: False)),
+          (0, 1))
 
 
 def case_016_before_the_register_is_read_a_report_ans(expect):
@@ -4267,6 +4269,89 @@ def case_237_pb6955_a_branch_a_finished_one_replays_in_full_is_its_work(expect):
         out[label] = ([(g.notes, g.continues) for g in ps["groups"]], "train-x" in ps["waiting"].get("PB5", ""))
     expect.equal("PB6955: a group meeting a train its finished link replays in full continues the link; unreplayed, it waits",
                  out, {"replayed": ([(["PB5"], ["worktree-done"])], False), "control": ([], True)})
+
+
+def _examine_rules():
+    """The world's rules at the LIVE examination count (model_rules.json wave.examine_after_failed_attempts)."""
+    return {**RULES, "wave": {**RULES["wave"],
+                              "examine_after_failed_attempts": LIVE_RULES["wave"]["examine_after_failed_attempts"]}}
+
+
+def _report_on(lead, branch, slug, status="DONE", answers=None):
+    """A report `slug` on `branch` answering `answers` (its lead, then its group's riders)."""
+    base = next(r for r in reports if r.lead == "PB10")
+    return dataclasses.replace(base, path=TMP / f"{slug}-{lead}-report.md", slug=slug, lead=lead, status=status,
+                               notes=list(answers or [lead]), branch=branch)
+
+
+def case_238_pb6983_a_failed_note_is_planned_in_no_arm_until_examined(expect):
+    # The owner (2026-12-09): "one failure should be diagnosed before retrying". At the live count (1) every note with a
+    # failed attempt waits, whichever arm would plan it: PB3's finisher (a SPLIT), PB10's cluster (two reports), PB4's half
+    # note (a half landing on a gone branch), PB12 as a RIDER of PB5's group, and PB13's finisher unit, whose branch also
+    # carries PB14 (no report names PB14: it waits with the unit). PB1's branch awaiting landing is untouched.
+    expect.equal("the live examination count is the owner's one", LIVE_RULES["wave"]["examine_after_failed_attempts"], 1)
+    extra = [_report_on("PB4", "worktree-wf_hhh-1", "w1015h"),
+             _report_on("PB5", "worktree-wf_rrr-1", "w1015r", answers=["PB5", "PB12"]),
+             _report_on("PB13", "worktree-wf_sss-1", "w1015s", status="SPLIT")]
+    cls = {**CLASS, "worktree-wf_sss-1": "UNLANDED"}
+    unl = {**UNLANDED, "worktree-wf_sss-1": ["PB13", "PB14"]}
+    pe = pw.plan(notes, CLUSTERS, HALF, reports + extra, lambda b: cls.get(b, "ABSENT"), unl, _examine_rules(),
+                 budget_points=100)
+    planned = {i for g in pe["groups"] for i in g.notes}
+    stopped = ["PB3", "PB4", "PB5", "PB10", "PB12", "PB13"]
+    expect.equal("PB6983: each failed note waits for its examination and is planned in no arm",
+                 [(i, i in planned, pe["waiting"].get(i, "").startswith(pw.EXAMINE_WAIT)) for i in stopped],
+                 [(i, False, True) for i in stopped])
+    expect.equal("PB6983: the count is named, and how to re-admit",
+                 ("attempted 2 time(s)" in pe["waiting"]["PB10"], "`examined_attempts: 2`" in pe["waiting"]["PB10"]),
+                 (True, True))
+    expect.equal("PB6983: a branch unit carrying a stopped note waits whole",
+                 ("PB14" in planned, "also carries PB13" in pe["waiting"].get("PB14", "")), (False, True))
+    expect.equal("PB6983: notes no report attempted are still planned; awaiting landing is untouched",
+                 ({"PB6", "PB7", "PB2"} <= planned, pe["awaiting_landing"], "PB1" in pe["waiting"]),
+                 (True, {"worktree-wf_aaa-1": ["PB1"]}, False))
+    expect.equal("PB6983: the plan's EXAMINE line names every stopped note for the attended session",
+                 [i for i in stopped if i in pw.examine_line(pe["waiting"])], stopped)
+    expect.equal("PB6983: no EXAMINE line when nothing waits for one", pw.examine_line({"PB1": "held by w1a"}), "")
+
+
+def case_239_pb6983_an_examination_readmits_and_the_next_failure_stops_it_again(expect):
+    ex = scratch_dir("plan-wave-examine-")
+    (ex / "PB10.md").write_text((WORK / "PB10.md").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    (ex / "PB10").mkdir()
+    (ex / "PB10" / "2026-12-08-first-look.md").write_text("# a first look\n\nexamined_attempts: 1\n", encoding="utf-8",
+                                                           newline="\n")
+    (ex / "PB10" / "2026-12-09-examined.md").write_text(
+        "# PB10 examined\n\nWhy both attempts failed, and the bounded remainder.\n\nexamined_attempts: 2\nretry_model: opus\n",
+        encoding="utf-8", newline="\n")
+    read = load_notes(ex, {"wrong_answer": 8})["PB10"]
+    expect.equal("PB6983: the examination is read from the note's addenda, the most attempts answered winning",
+                 (read.examined_attempts, read.retry_model), (2, "opus"))
+    expect.equal("PB6983: a later text wins a tie, and a text with no count names no model",
+                 (clusters_mod.examination(["examined_attempts: 1\nretry_model: opus\n", "examined_attempts: 1\n"]),
+                  clusters_mod.examination(["retry_model: opus\n"])), ((1, ""), (0, "")))
+    nx = {**notes, "PB10": read}
+    run = lambda ns, reps, **kw: pw.plan(ns, CLUSTERS, HALF, reps, lambda b: CLASS.get(b, "ABSENT"), UNLANDED,
+                                         _examine_rules(), budget_points=100, **kw)
+    back = run(nx, reports)
+    g10 = next((g for g in back["groups"] if "PB10" in g.notes), None)
+    expect.equal("PB6983: an examination answering both attempts re-admits PB10, on the model it names",
+                 (g10 is not None, g10 and g10.model, g10 and "retry_model opus" in g10.why_model, "PB10" in back["waiting"]),
+                 (True, "opus", True, False))
+    third = _report_on("PB10", "worktree-wf_ccc-3", "w1016c", status="SPLIT")
+    again = run(nx, reports + [third])
+    expect.equal("PB6983: one more failure stops it again until a new examination",
+                 ("PB10" in {i for g in again["groups"] for i in g.notes},
+                  again["waiting"].get("PB10", "").startswith(pw.EXAMINE_WAIT), "attempted 3 time(s)" in
+                  again["waiting"].get("PB10", ""), "(2 examined)" in again["waiting"].get("PB10", "")),
+                 (False, True, True, True))
+    live = run(nx, reports + [third], owned={"worktree-wf_ccc-3"})
+    expect.equal("PB6983: a report whose branch is still IN FLIGHT is no attempt yet",
+                 ("PB10" in {i for g in live["groups"] for i in g.notes}, "PB10" in live["waiting"]), (True, False))
+    bad = run({**nx, "PB10": dataclasses.replace(read, retry_model="mythos")}, reports)
+    expect.equal("PB6983: an examination naming a model outside routing.allowed holds the note, naming it",
+                 ("PB10" in {i for g in bad["groups"] for i in g.notes}, "'mythos'" in bad["waiting"].get("PB10", "")),
+                 (False, True))
 
 
 if __name__ == "__main__":
