@@ -17,7 +17,8 @@ pattern to an `isinst` of an object reference against a reference type (CS8121, 
 B13, B13b and B13c.
 
 **The selector.** `EcEmitter.EmitObjDispatchSelector` now returns a `MethodDecl` for a program class, the way `EmitDispatchSelector`
-does, and `DispatchEmitter.EmitUseMachinery` takes it as a member. An OO method's local function and an OO class's member get the
+does, and `DispatchEmitter.EmitUseMachinery` takes it as a member. `EmitObjDispatchPass` now writes no text: it takes each
+declarative's run from the selector, so it leaves `UnconvertedCSharpSites.json`. An OO method's local function and an OO class's member get the
 same nodes behind their text header. The emitted C# changes only in layout: each test is now a braced block, and the tail is
 `return -3;`.
 
@@ -29,7 +30,8 @@ at all. `MethodSelectionScopeDriftTests` found the second one when a class-only 
 **Tests.** New: `TypePatternTests` (the shapes are clean and compile, an `or` under `and` is parenthesized, and `OoTypes` is admitted
 in a body and in a fragment), plus B13, B13b and B13c in `EmitDeclarationRulesTests` (B13 is held to CS8121). Changed:
 `Format4UseObjectSelectorDriftTests.Selector` now reads the body up to the tail's comment, because each test is a braced block.
-Unit, Lowering.Tree plus the EcEmitter drift classes plus the selector tests: `Passed! - Failed: 0, Passed: 457`. Conformance suite,
+Unit, Lowering.Tree plus the EcEmitter drift classes plus the selector tests: `Passed! - Failed: 0, Passed: 503`. RepoDrift
+`UnconvertedCSharpRatchetDriftTests`: `Passed! - Failed: 0, Passed: 2`. Conformance suite,
 OO/EC/USE subset: `Passed! - Failed: 0, Passed: 7860`.
 
 **Self-review.** One mechanism builds the selector for all three placements. No C# text is left in a program class's node. The type
