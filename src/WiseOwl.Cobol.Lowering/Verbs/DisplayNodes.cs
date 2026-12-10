@@ -20,11 +20,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// alphanumeric representation, §2023:14.9.11.4 GR3), or an elementary data item held in its own carrier (not stored as its image, not a REDEFINES view, not reference-modified):
 /// an alphanumeric, numeric-edited or national item is its characters; a boolean item its checked characters (<c>CobolBool.Sending</c>, §2023:14.6.13.2 GR1); a fixed-point numeric
 /// item DISPLAY's GR1 device form (<c>CobolNum.DisplayDecimal</c> under <c>--numeric-display decimal</c>, <c>CobolNum.FormatDisplay</c> under <c>digits</c>); a
-/// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 GR3); a fixed-length group held as a record struct, its characters (kb/Work PB6895);
+/// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 GR3); a group held as a record struct, its characters (an occurs-depending group's current extent, a variable-length group's current-extent image; kb/Work PB6895);
 /// and the LINAGE-COUNTER register of a file keyed by its name, as an unsigned integer item's characters (kb/Work PB6895).</para>
 /// <para><b>What it refuses, and keeps as text.</b> The statement is built whole or not at all: one operand of another shape keeps the whole statement on
 /// <see cref="AcceptDisplayEmitter"/>'s text. Refused, with the owner kb/Work PB6895 names: a numeric function's returned value that is no folded literal (<see cref="FunctionDeviceText"/>: those arms read
-/// their value from <see cref="NumericRenderer"/>'s text lanes), the LINE-COUNTER and PAGE-COUNTER registers, an arithmetic or boolean expression, a variable-length group, the current record, a reference-modified
+/// their value from <see cref="NumericRenderer"/>'s text lanes), the LINE-COUNTER and PAGE-COUNTER registers, an arithmetic or boolean expression, a variable-length group in a storage cell, the current record, a reference-modified
 /// item, a REDEFINES view and an item stored as its image (window places, kb/Work PB6878), and a place
 /// <see cref="PlaceTree"/> has no tree for.</para>
 /// </summary>
