@@ -1,7 +1,7 @@
 # DESIGN — User documentation, publication and distribution
 
-> **Status:** design, owner decisions recorded in `kb/Work/R50.md` (2026-09-26). The work that implements this doc
-> is tracked ONLY in `kb/Work/` (notes PB1610–PB1614, filed from §7) — this doc never carries a worklist.
+> **Status:** design, owner decisions recorded in `kb/Work/R50.md`. The work that implements this doc
+> is tracked ONLY in `kb/Work/` — this doc never carries a worklist.
 
 ## §1 The obligation
 
@@ -50,26 +50,26 @@ like any documentation site, nothing to download or install. A version picker sw
 ## §4 Content map
 
 **Hand-written** (`docs/manual/`):
-- *Install* (`install.md`) — prerequisites (.NET 11 runtime) and verifying the install. It builds the compiler from source
-  until kb/Work PB1613 publishes the packages; that change replaces the build steps with
-  `dotnet tool install -g WiseOwl.COBOL` and the page doubles as the package README (§6).
+- *Install* (`install.md`) — prerequisites (.NET 11 runtime) and verifying the install. It builds the compiler from source;
+  once the packages of §6 are published, it gives `dotnet tool install -g WiseOwl.COBOL` in place of the build steps
+  and doubles as the package README.
 - *Getting started* (`getting-started.md`) — hello world; compile, run, the produced assembly, reading a diagnostic.
 - *User guide* (`user-guide/`, one page each) — `command-line.md`: the `cobol` command, options, output files, exit
   statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings, `--flag-extensions`;
   `source-format.md`: reference format (fixed / free / `>>SOURCE`), COPY libraries and search; `run-units.md`: run
   units and STOP RUN under a .NET host (R48); `locale-and-collation.md` (A.4.9); `exceptions.md`; `files.md`: the basics
   of file handling (the *File types* chapter below is the full account). `command-line.md`'s option table is
-  superseded by the generated command-line reference (kb/Work PB1612) when that lands; the page then keeps the
+  superseded by the generated command-line reference when that lands; the page then keeps the
   concepts and links the reference.
-- *File types* (owner 2026-10-17, kb/Work PB3352) — the implementation and support of each file kind, per
+- *File types* (owner decision) — the implementation and support of each file kind, per
   organization: sequential, line sequential, relative, indexed, sort-merge and report files. For each it gives the
   access modes and statements per edition, the on-disk format, the limits (DOC-A.1-107 and the other DOC-A.1 rows),
   foreign files ('39'), the Latin-1 no-CODE-SET rule of R47 and the status codes. It also covers sharing and record
   locking, APPLY COMMIT / COMMIT / ROLLBACK and the crash guarantee, the performance a user can plan by, and the SORT
-  work files' memory limit and location. Its prerequisite, kb/Work PB3330's keyed store engine, has landed.
+  work files' memory limit and location.
 - *.NET interoperability* (§2023:4.2.3, `dotnet-interop.md`) — calling COBOL from C#, what crosses the boundary, what a call
   throws, trimmed/AOT applications; and the statement that COBOL cannot call non-COBOL code (DOC-A.1-13, -15, -141).
-  The "Separately compiled units and the repository" chapter joins it as its own page when kb/Work PB2103 lands.
+  The "Separately compiled units and the repository" chapter is its own page (`separately-compiled-units.md`).
 - *Migrating* (§2023:4.2.4, `migrating.md`) — from IBM Enterprise COBOL, Micro Focus and GnuCOBOL: what is standard, what is a
   dialect extension, what WiseOwl COBOL rejects and why; it carries the §2023:4.2.4 statement that no interaction with other
   COBOL implementations' runtime elements is supported.
@@ -103,36 +103,29 @@ product what the pages repeat from it: every `--` option of the command line (`P
 descriptors), every relative link and heading, and the compilation of every complete COBOL program in a `cobol` block.
 Where a page states behavior only a run can show, the run is a conformance test that also reads the page: the exit
 status examples of `run-units.md` are `StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`.
-A page that moves a fact under a generated chapter (PB1611, PB1612) hands its guard to that chapter's drift test in the
+A page that moves a fact under a generated chapter hands its guard to that chapter's drift test in the
 same change; it does not leave a hand-kept table without one.
 
-## §6 Distribution (proposal until PB1613 lands)
+## §6 Distribution (proposal)
 
 | Package | Content | Notes |
 |---|---|---|
 | `WiseOwl.COBOL` | the compiler as a .NET global tool, command `cobol` | `PackAsTool`, `ToolCommandName=cobol` |
 | `WiseOwl.COBOL.Runtime` | the runtime library compiled programs reference | versioned in lockstep with the compiler |
-| `WiseOwl.COBOL.MSBuild` | optional: compile `.cob` items inside a .csproj | mirrors `WiseOwl.Demeanor.MSBuild`; decide in PB1613 |
+| `WiseOwl.COBOL.MSBuild` | optional: compile `.cob` items inside a .csproj | mirrors `WiseOwl.Demeanor.MSBuild`; decided with the packaging |
 
-**The tool ships the ReadyToRun runtime (owner decision 2026-10-07, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
+**The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,
 `linux-x64`), the same images the gates' programs run. The `cobol` command deploys the one for the platform it runs
 on beside every compiled program, and the portable runtime on any other platform. The CLI's publish fails if any
-image is missing (`CobolAssertReadyToRunRuntimePublished`), so the pack PB1613 adds needs no step of its own for
-them; which further platforms the package targets (`osx-arm64`, `linux-arm64`, `win-arm64`) is PB1613's choice, and
-each is one entry in that property. `WiseOwl.COBOL.Runtime`, for programs referenced from a .csproj, is a portable
+image is missing (`CobolAssertReadyToRunRuntimePublished`), so the tool pack needs no step of its own for
+them; which further platforms the package targets (`osx-arm64`, `linux-arm64`, `win-arm64`) is decided with the
+packaging, and each is one entry in that property. `WiseOwl.COBOL.Runtime`, for programs referenced from a .csproj, is a portable
 library package; a project that publishes with `PublishReadyToRun` precompiles it for its own platform.
 
-License metadata (settled, kb/Work PB3146): `PackageLicenseFile` `LICENSE`, set once in `Directory.Build.props`, which
+License metadata (settled): `PackageLicenseFile` `LICENSE`, set once in `Directory.Build.props`, which
 also packs the repository's `LICENSE` at the root of every package whose project is packable. Not a
 `PackageLicenseExpression`: nuget.org accepts an expression only for an OSI- or FSF-approved license, and the SPDX id
 `BUSL-1.1` would drop the license's parameters (the Additional Use Grant, the Change Date and the Change License).
 Package README = the Install + Getting started pages.
-
-## §7 Work items
-
-Filed as `kb/Work` notes (rule 8 — no list here): **PB1610** manual scaffold + hand-written chapters · **PB1611**
-conformance-statement and edition-matrix generators + drift tests · **PB1612** CLI and diagnostics reference
-generators + drift tests · **PB1613** NuGet packaging and release pipeline (including the docs bundle) ·
-**PB1614** wiseowlsoftware.com: Starlight integration at `/cobol/docs/` and the two-product home page.

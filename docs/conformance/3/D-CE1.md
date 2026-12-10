@@ -1,7 +1,6 @@
-- **D-CE1 — where a FREE-form comment-entry ends** (kb/Work PB3245, review finding R1-1; PB1494, PB1758). The
+- **D-CE1 — where a FREE-form comment-entry ends**. The
   comment-entry paragraphs (AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY) are COBOL-85's,
-  removed by COBOL-2002, the edition that introduced free form, and REMARKS is in no held edition (§1985:VI.3.2.1.1,
-  kb/Work PB5026), so no edition of the standard says where a free-form comment-entry ends: it is accepted only at
+  removed by COBOL-2002, the edition that introduced free form, and REMARKS is in no held edition (§1985:VI.3.2.1.1), so no edition of the standard says where a free-form comment-entry ends: it is accepted only at
   `--std 85 --source-format free` (WiseOwl's free form at 85; REMARKS not even there) and under `--permissive`. **Determination (CLAUDE.md rule 1: the standard is silent, so GnuCOBOL decides):** GnuCOBOL 3.2's
   `-free` reading. Inside an IDENTIFICATION DIVISION, a line whose FIRST word is one of those paragraph words opens the
   paragraph, its period optional, and the entry is the rest of that line; the next line is program text again. GnuCOBOL
@@ -18,7 +17,7 @@
   `conformance:wiseowl/cases/6.5-Logical-conversion/pb3245-free-comment-entry-ends-at-line-end`,
   `conformance:cases/6.5-Logical-conversion/pb3245_free_segment_hands_on_its_division` and
   `unit:ReferenceFormatLogicalConversionTests.FreeFormCommentEntry_IsTheRestOfItsHeaderLine_AndIsDiscarded`.
-  **Fixed form is not that determination** (kb/Work PB5168, PB5169): in COBOL-85's own reference format the header is "A reserved
+  **Fixed form is not that determination**: in COBOL-85's own reference format the header is "A reserved
   word, followed by the separator period" (§1985:III, cite-checked), the format prints each paragraph's period and gives it "the
   status of a required word" (§1985:IV.2.1.6), so a fixed-form header with no separator period after its word is COBOL7166 at
   the word (the paragraph is still written `AUTHOR. .`, so the parse recovers), and "The continuation of the comment-entry by the

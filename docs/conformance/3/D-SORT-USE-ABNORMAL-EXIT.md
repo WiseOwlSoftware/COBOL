@@ -12,7 +12,7 @@
   of the procedure, of an element the range activated, of the sequence phase or of the output procedure runs, and a
   RESUME AT NEXT STATEMENT (or a not-normal fall-off) lands after the SORT statement, as it does for the implicit
   transfers: GR2 a) yields "unless general rules associated with the applicable statement specify otherwise", and the
-  next statement of a terminated SORT's range is no longer part of an executing statement (the rejected reading —
+  next statement of a terminated SORT's range is outside any executing statement (the rejected reading —
   continue the procedure with the SORT ended — runs RELEASE/RETURN statements that GR1 of each then refuses, and the
   procedure's inserted return would hand control back into a statement that has ended). A RESUME AT procedure-name of
   the SORT's OWN program instance is a GO TO (GR3) taken after the SORT has ended, never from inside the procedure with
@@ -24,10 +24,10 @@
   terminated there once the return is complete, so a CALL's or an INVOKE's RETURNING item (§2023:14.9.4.4 GR4, §2023:14.9.23.4
   GR8) holds the result, and a condition the same USE procedure staged with GOBACK … RAISING has been raised in the
   activator first (§2023:14.9.18.4 GR1b: "after the result, if any, of the activated element is returned"), so the activator's
-  own USE procedure for it runs inside the range before the SORT ends (kb/Work PB3246). A USE procedure invoked by another while the SORT is active is itself one GR17 reaches, so its
+  own USE procedure for it runs inside the range before the SORT ends. A USE procedure invoked by another while the SORT is active is itself one GR17 reaches, so its
   own RESUME terminates the SORT there. **MERGE has no such rule** (§2023:14.9.24.4): a statement of a MERGE output
   procedure is its own applicable statement, and its USE procedure's RESUME AT NEXT STATEMENT continues the procedure
-  and the MERGE. The ISO text controls; no GnuCOBOL latitude is taken. (kb/Work PB1177; goldens
+  and the MERGE. The ISO text controls; no GnuCOBOL latitude is taken. (goldens
   `2002/pb1177_sort_procedure_use_not_normal`, `2002/pb1177_sort_called_use_not_normal`,
   `2002/pb1177_invoke_sort_use_not_normal`, `2002/pb1177_sort_called_goback_ec_free`,
   `2002/pb1177_invoke_self_new_raising`, `2002/pb3246_sort_terminated_after_raising_pickup`.)
