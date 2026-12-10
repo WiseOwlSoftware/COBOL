@@ -94,11 +94,11 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     };
 
     /// <summary>⛔ This site's citation of one of its rules AS THE EDITION COMPILED AT STATES IT (kb/Work PB4950):
-    /// <c>Cite(e, EcRaiseRule.Level3)</c> → "ISO §2023:14.9.14.3 SR3" at COBOL-2023, "ISO §2014:14.9.13.2 SR3" at 2014,
+    /// <c>Citation(e, EcRaiseRule.Level3)</c> → "ISO §2023:14.9.14.3 SR3" at COBOL-2023, "ISO §2014:14.9.13.2 SR3" at 2014,
     /// "ISO §2002:14.8.13.2 SR3" at 2002 and at COBOL-85, which has no RAISING phrase (see the type's remarks). The
     /// GLOBAL-declarative rule of EXIT PROGRAM at COBOL-85 is that edition's own. <paramref name="sub"/> spells a sub-item
     /// ("a", "d").</summary>
-    public string Cite(EditionInfo edition, EcRaiseRule rule, string sub = "")
+    public string Citation(EditionInfo edition, EcRaiseRule rule, string sub = "")
     {
         int ordinal = Ordinal(rule);
         if (ordinal == 0) throw new ArgumentOutOfRangeException(nameof(rule), rule, $"{Verb} has no {rule} rule");
