@@ -190,7 +190,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -209,11 +209,12 @@ from standard_streams import ensure_utf8  # noqa: E402
 # held by scripts/script_layering.py):
 from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
-                      branch_replays, classify_inflight, collision, collision_hits, declared_sets, git_branch_classifier,
-                      hold, inflight_file_sets, inflight_units, local_branches, survey_states, unlanded_branch_notes)
+                      branch_replays, classify_inflight, collision, declared_sets, git_branch_classifier,
+                      hold, inflight_file_sets, inflight_units, landing_view, lands_through, local_branches,
+                      survey_states, unlanded_branch_notes, waits)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, cluster_claim,  # noqa: E402
-                      declare_fix_lane, fold_unsited, harm_weights, lift_tiers, load_fix_clusters, load_notes, notes_cap, pack_by_cost,
-                      predicted_turns, run_fix_clusters, turn_budget)
+                      declare_fix_lane, declared_by_note, fold_unsited, harm_weights, lift_tiers, load_fix_clusters, load_notes, notes_cap, pack_by_cost,
+                      predicted_turns, run_fix_clusters, turn_budget, without_held)
 from groups import (FINISH_FIRST, Group, as_group_json, branch_resume, choose_model, finisher_pred,  # noqa: E402
                     group_cost, group_of_cluster, group_requirements, half_clause, join_preds, landing_cost, letters,
                     replay_clause, unpartitioned)
@@ -675,8 +676,15 @@ def plan_fill(s: PlanState) -> None:
     s.groups.sort(key=lambda g: work.tier_rank(g.tier))
 
 
+def collision_wait(hits: Sequence[tuple[str, str]]) -> str:
+    """The reason a note waits on running work (inflight.waits' hits): what it shares with whom."""
+    return (COLLISION_WAIT + "; ".join(f"{o} ({hit})" for o, hit in hits)
+            + ": it waits until that work finishes (then continues it) or is decided")
+
+
 def plan_partition(s: PlanState) -> None:
-    """THE PARTITION AND THE LETTERS: each group, in placement order, is held by RUNNING in-flight work its claim meets,
+    """THE PARTITION AND THE LETTERS: each group, in placement order, waits on ACTIVE running work whose member its claim
+    shares (inflight.waits: a finisher's unit; a fresh note was decided before it was grouped, without_held), is
     planned ONTO the FINISHED work it meets (a continuation of that branch), waits for an unplanned blocker, or is
     placed. ONE STEP PER FILE (kb/Work PB4396, owner 2026-11-01): a group whose claim meets a placed group's is that
     group's work, absorbed into it while the two fit one implementer's turns (clusters.notes_cap). Past that
@@ -721,23 +729,13 @@ def plan_partition(s: PlanState) -> None:
         for b in g.continues:
             finisher_of.setdefault(b, g)
 
-    def lands_through(x: InFlight) -> str | None:
-        """The branch whose landing takes `x`'s work to main: its carrier when a finished branch contains it, or the
-        branch that replays EVERY commit of it (branch_replays, kb/Work PB3170, PB6955)."""
-        if not x.branch:
-            return x.branch
-        if s.carrier and (by := s.carrier(x.branch)):
-            return by
-        rp = s.replay(x.branch) if s.replay else None
-        return rp.carrier if rp and rp.carrier else x.branch
     # ⛔ A BRANCH ANOTHER IN-FLIGHT BRANCH REPLAYS IN FULL IS THAT BRANCH'S WORK (kb/Work PB6955). A train that merged
     # a chain link holds the link's commits under merge commits of its own, so it is no ancestor of the link and
     # `carrier` cannot see it; read as RUNNING work, it held the link's own overflow (19 notes of wave 20262381's
     # PB6331 chain) every wave, while the link waited for that overflow to land: a deadlock no wave could break.
     # Such an owner is read as the owner its work lands through, so a group meeting it continues the link.
     if busy:
-        by_branch = {x.branch: x for x in busy.values() if x.branch}
-        busy = {o: by_branch.get(t, x) if (t := lands_through(x)) != x.branch else x for o, x in busy.items()}
+        busy = landing_view(busy, s.carrier, s.replay)
     # A meeting may be ONE-SIDED (branch review R1-1): the earlier group meets the later finisher's branch, but the later
     # finisher never meets the earlier group's. The earlier group then goes ahead past a finisher not yet placed, and
     # that finisher must still join it, so the exemption records the debt here and the finisher pays it when placed.
@@ -747,31 +745,30 @@ def plan_partition(s: PlanState) -> None:
         # inflight_file_sets, and the units it touches, inflight_units): that much of its work is known whatever its
         # notes declare
         for x in (busy or {}).values():
-            if lands_through(x) in g.continues:
+            if lands_through(x, s.carrier, s.replay) in g.continues:
                 g.take(x.claim)
         mine = g.claim
         family = [x for x in placed if collision(mine, x.claim)]
         family += [x for x in must_join.pop(id(g), []) if decided(x)]   # R1-1, above
         if busy:   # THE PARTITION, one rule for both lanes (kb/Work PB2807, PB3670; classify_inflight)
             met = {o: x for o, x in busy.items()                            # never the group's own work: the branch
-                   if lands_through(x) not in g.continues                     # its pred continues (or one it carries,
+                   if lands_through(x, s.carrier, s.replay) not in g.continues   # its pred continues (or one it carries,
                    and not x.notes & set(g.notes)                             # PB4352), or a dispatch of its own notes
                    and collision(mine, x.claim)}                              # (the hold decided those)
             # a branch another group of this wave finishes, or one that lands through it (PB4352): that group's work
             # (PB3528, PB4396, above)
-            planned = {o: finisher_of[b] for o, x in met.items() if (b := lands_through(x)) in finisher_of}
+            planned = {o: finisher_of[b] for o, x in met.items() if (b := lands_through(x, s.carrier, s.replay)) in finisher_of}
             family += [f for f in planned.values() if decided(f)]
             for f in planned.values():
                 if not decided(f):      # not placed yet: it joins this group's work when placed (one-sided, R1-1)
                     must_join.setdefault(id(f), []).append(g)
             met = {o: x for o, x in met.items() if o not in planned}
-            # RUNNING work HOLDS the group only on a shared MEMBER (hold; kb/Work PB4452, PB6517): independent edits to one
-            # file are git's to merge, and a real conflict at landing is the conflict finisher's
-            if held_by := {f"{o} [{x.state}]": x for o, x in met.items() if x.finished is None and hold(mine, x.claim)}:
-                hits = collision_hits(mine, {o: x.claim for o, x in held_by.items()}, hold)
+            # A FINISHER'S UNIT waits only on a member its own claim (the notes' and the branches it continues) shares with
+            # ACTIVE running work (inflight.waits, the one producer of a wait). A fresh note was decided before it was
+            # grouped (without_held), so no group of fresh notes meets a holder here.
+            if hits := waits(mine, met):
                 for i in g.notes:
-                    waiting[i] = (COLLISION_WAIT + "; ".join(f"{o} ({hit})" for o, hit in hits)
-                                  + ": it waits until that work finishes (then continues it) or is decided")
+                    waiting[i] = collision_wait(hits)
                     collided[i] = [hit for _, hit in hits]
                 continue
             # JOIN IN-FLIGHT WORK (kb/Work PB4396): a FINISHED branch it meets is continued, never followed by a second
@@ -793,7 +790,7 @@ def plan_partition(s: PlanState) -> None:
         if deps:
             # A blocker whose work rides on a branch this group continues is answered by the combination (PB4396):
             # it is planned with the group, never waited for.
-            carried = {i for x in (busy or {}).values() if lands_through(x) in g.continues for i in x.notes}
+            carried = {i for x in (busy or {}).values() if lands_through(x, s.carrier, s.replay) in g.continues for i in x.notes}
             g.blocked_by = sorted({b for i in g.notes for b in deps.get(i, [])} - set(g.notes), key=work.id_order)
             unplanned = [b for b in g.blocked_by if b not in group_of and b not in carried]
             if unplanned:
@@ -1200,6 +1197,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         group_size = (cap, why) if why else None
         clusters, half_clusters, deps, waiting = campaign_clusters(view, notes, texts, rules, load_fix_clusters(), REPO,
                                                                    declared, cap=cap)
+        by_note = declared_by_note(clusters, declared, REPO / "kb" / "Work")
         coord.write_json(made / f"clusters-campaign-{a.cluster}.json",
                          {"cluster": a.cluster, "open": clusters, "half": half_clusters, "deps": deps, "waiting": waiting})
         campaign = f" — CAMPAIGN {a.cluster}"
@@ -1208,9 +1206,9 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     else:
         clusters = fix_clusters("open", a.clusters_json)
         half_clusters = fix_clusters("half", a.half_clusters_json)
-        declare_fix_lane(clusters + half_clusters, declared, REPO / "kb" / "Work")
-        # GROUPING BY COST (kb/Work PB6357 item 2): the packing of related file-unions runs below, once the in-flight work
-        # is read, so a union that running work holds is never packed beside a free one (branch review R1-3)
+        by_note = declare_fix_lane(clusters + half_clusters, declared, REPO / "kb" / "Work")
+        # GROUPING BY COST (kb/Work PB6357 item 2): the packing runs below, once the in-flight work is read and the notes
+        # that wait have left the population (without_held)
         pack, pack_why = measured_params.pack_cap(rules["wave"], measured_params.read(cdir / measured_params.GROUP_FILE),
                                                   notes_cap(rules))
     reports_dir = pathlib.Path(a.reports) if a.reports else coord.reports_dir(a.coord)
@@ -1270,9 +1268,12 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     busy = classify_inflight(raw, meta, reports, states, unlanded)
     if not a.no_branches:   # the units each worktree's and branch's actual diff touches in a shared file (PB3670)
         inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.git, REPO)
-    if not a.cluster:   # the fix lane (the campaign lane builds its own groups): pack what running work does not hold
-        clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"],
-                                held=lambda c: any(x.finished is None and hold(c, x.claim) for x in busy.values()))
+    # WHAT WAITS IS DECIDED PER NOTE, BEFORE ANY GROUPING (the owner's rule: a shared FILE never holds work, only a shared
+    # MEMBER; kb/Work PB4452, PB6517, PB6971, tooling review 2026-12-09): a note whose own claim shares a member with
+    # active running work leaves the population here, so no group below can carry it, or park a note beside it
+    clusters, parked = without_held(clusters, by_note, landing_view(busy, carrier, replay))
+    if not a.cluster:   # the fix lane (the campaign lane builds its own groups): pack the notes that wait for nothing
+        clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"])
         print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     p = plan(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points,
              a.max_groups or rules["wave"]["max_groups"], deps=deps, busy=busy,
@@ -1281,6 +1282,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
              lane_findings=lane_findings, foreign=foreign)
     waiting.update(p["waiting"])
+    waiting.update({i: collision_wait(hits) for i, hits in parked.items()})
+    p["collided"].update({i: [hit for _, hit in hits] for i, hits in parked.items()})
     if a.drain:
         campaign += " — DRAIN (finishers of started work only)"
 
