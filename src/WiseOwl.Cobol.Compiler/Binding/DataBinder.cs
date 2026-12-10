@@ -1329,7 +1329,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + $"clause{(arity == 1 ? "" : "s")}, and the reference writes {subscripts.Count} subscript"
                 + $"{(subscripts.Count == 1 ? "" : "s")}; each table element reference shall be subscripted, one subscript "
                 + "for each OCCURS clause, outermost first ("
-                + edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR4", "§2023:8.4.2.3.3 SR3, SR5", y2002: "§2002:8.4.1.2.2 SR3, SR5",
+                + edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR2, SR4", "§2023:8.4.2.3.3 SR3, SR5", y2002: "§2002:8.4.1.2.2 SR3, SR5",
                     y2014: "§2014:8.4.1.2.2 SR3, SR5") + ")");
             return false;
         }
