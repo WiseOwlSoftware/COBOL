@@ -68,7 +68,7 @@
        map, the compiler writes the checkout's absolute path into every assembly (the PDB path in the debug directory)
        and into every PDB (the document paths, whose hash the deterministic MVID folds in). The runtime's MVID then
        differs per worktree, every emitted program records the MVID of the runtime it was compiled against, and so
-       one program compiled in two worktrees is two byte strings: the program differential (§3.14.13) carried no
+       one program compiled in two worktrees is two byte strings: the program differential (DESIGN-test-build-ci §3.14.13) carried no
        suite program across worktrees. The map makes the checkout's root `/_/` in every path the compiler writes.
        CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath holds it. -->
   <PropertyGroup>
