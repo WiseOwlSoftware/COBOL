@@ -86,5 +86,12 @@
   "evidence": "cite.py: OK  §1985:VII.3.8.4 GR7  (3.8.4 General Rules)  the text is in GR7; OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10. FileModel.VaryMax = stated integer-3 else Max(1, RecordMax), RecordMax = greatest MaxRecordSize. Probes (--std 85): syncidx.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/syncidx-001/-002): no integers, greatest described 21 (COMP SYNC/9(18) COMP/INDEX record): L=21 WRITE 00, L=99 WRITE 44, READ L=21. nest.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/nest-003): nested ODO at 3 occurrences (22) WRITE 00 under bare RECORD VARYING. forms.cob: FROM-only clause over X(10)/X(2), WRITE of the X(10) record succeeded.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

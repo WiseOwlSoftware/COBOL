@@ -2,58 +2,51 @@
  "rule-id": "1985-GR-XIII.3.2.4-1",
  "rule-digest": "f5573691ab4a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-148",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-013",
   "sources": {
-   "reader": "cd63eeb9ed9709933e7a904755c89e9c66dcc37e523cc5c55ebba2d2eec5793c",
-   "refuter": "81637a99046fc20383bc9651dbe773c4bc246f732873a7dcede1deb6bd379c64"
+   "reader": "6010badb754625eb97527b22f1e933e9cc523b7775a207c8aa5b08ef0a793ae4",
+   "refuter": "c47a4aa4199b7800bedc1f294b2b6c010133cf7289ccfb1e9d51933e15d1df22"
   },
   "imported": {
-   "reader": "b48a370cca526342af3946fb389873a203f54d9e2458271f6287c213ff9a931f",
-   "refuter": "5d7f0c12096d9dad0e23ffc65c5f71400bc7bf7a1a0ddece47b2cce5143fbbf6"
+   "reader": "3af500dc65446cf2855e8ed7f3f3947d20df623534cbbdc259268b6cfe88c4b8",
+   "refuter": "15e1bf39fd3336c346980d858ff6cfef267742618f30d5fad1aca6dd2814a954"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.2.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 each report file's FD gives file-name-1 its own file connector, the one the OPEN, CLOSE and the reports named in its REPORT clause write through (several reports on one FD share it; separate FDs do not).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+  "requirement": "Each report file's FD (no record descriptions, a REPORT clause) gives file-name-1 its own file connector, so OPEN, CLOSE and the report statements act on that connector and its I-O status (open mode, 41/42 states, EXTEND appending to the same physical file).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-    "switches": "passes ctx.Data.DialectLevel into the registered report connector (FileConnector.Edition, which gates DialectBehavior rows such as FileSharingFacility); the association itself is not switched",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord",
-    "switches": "DialectLevel < 2002 record-description requirement; a report file returns before it",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes ctx.Data.DialectLevel to RuntimeApi.FileRegisterReport (the connector's per-edition I-O status mapping); the registration of one connector per report FD is edition-neutral",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel/IsActive in FileControlBinder.FileSection.cs and SequentialIoEmitter.EmitFileRegistration; the REPORT clause binding and FileRegisterReport path are edition-free",
+  "edition-search": "grep Edition|DialectLevel over FileRegistrationEmitter.cs#EmitFileRegistration and FileControlBinder.FileSection.cs#BindFileSection: the only edition value on the path is the status-mapping level handed to the runtime.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f17_09 covers two report files with separate connectors; two reports on one FD and OPEN EXTEND are not exercised",
+  "witnesses-cover": "part: the witness shows two report FDs get distinct connectors (OPEN/CLOSE statuses); connector state across OPEN/CLOSE (41, 42), OPEN EXTEND and the physical file written are not exercised",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p3fd.cob",
-    "printed": "OPEN 00 00, CLOSE 00 00, EXTEND 00; P3FD1.RPT: RA-1 RB-1 RA-1; P3FD2.RPT: RC-1 RC-1",
-    "expected": "F1's two reports share F1's connector, RC goes to F2; OPEN EXTEND appends"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/e3fail.cob",
-    "printed": "ERROR DECL 30, OPEN 30, AFTER GENERATE 30, ERROR DECL 42, CLOSE 42",
-    "expected": "failed OPEN reports through the file's own connector; INITIATE/GENERATE on an unopened file is undefined (§1985:XIII.4.4.4 GR2 'must be executed prior')"
+    "class": "e,b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-013/p9-rwfd.cob",
+    "printed": "OPEN1 00 / OPEN-AGAIN 41 / CLOSE1 00 / CLOSE-AGAIN 42 / EXTEND 00 / CLOSE2 00 / file p9rpt.txt holds LINE-1, LINE-2, LINE-3 (24 bytes) read back through a second SELECT",
+    "expected": "one connector per report FD: a second OPEN of the open file is 41, a CLOSE of the closed file 42, OPEN EXTEND appends the third line to the same physical file"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.2.4 GR1",
     "check": "OK  §1985:XIII.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XIII.3.2.4 GR2",
+    "check": "OK  §1985:XIII.3.2.4 GR2  (3.2.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "The REPORT clause names are captured on the FileModel in BindFileSection, EmitFileRegistration registers a connector for the record-less report file keyed by FileKeyExpr, and EmitReportConstruction hands the same key to each CobolReport. The failed-open probe takes a path the 1985 text leaves undefined and is not a conformance requirement.",
+  "notes": "A record-less report FD registers its own report connector (width = widest RD line) through the one registration loop; the report engine writes through it. The physical line layout is implementor-defined (GR2) and was only used to confirm the connector reached the named file. LABEL RECORDS drew the 85 obsolete-element warning COBOL0903, which is informational.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,20 +60,8 @@
   "rule-id": "1985-GR-XIII.3.2.4-1",
   "refutation": "UPHELD",
   "classes": "c,e",
-  "evidence": "Read §1985:XIII.3.2.2 format, SR1-SR6 and GR1-GR4. Probe r4fd-001 at --std 85: a report FD carrying every 1985 clause of the format (BLOCK CONTAINS, RECORD CONTAINS 20 TO 80, LABEL RECORDS STANDARD, VALUE OF FILE-ID, CODE-SET STANDARD-1, REPORT IS RA), a second report FD (LABEL RECORD OMITTED, REPORTS ARE RB, FILE STATUS, ORGANIZATION/ACCESS SEQUENTIAL) and a plain sequential FD, opened together: compiled and ran, status 00 throughout; CLOSE of RPT-FILE left RPT-TWO's connector open (GENERATE DB after it landed in R4FD2.RPT: RB-1 RB-1); a second OPEN OUTPUT of RPT-FILE replaced its content (R4FD1.RPT holds the two RA-1 lines of the second INITIATE only); R4FD3.DAT held only the sequential record. Each FD is its own connector, as GR1 says. cite.py: 'OK  §1985:XIII.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1'; 'OK  §1985:XIII.3.2.3 SR5  (3.2.3 Syntax Rules)  the text is in SR5'.",
+  "evidence": "The reader's requirement omits the IPC module's Format 3 report FD (IS EXTERNAL / IS GLOBAL; cite.py OK §1985:X.4.2.3 SR3 'Format 3 is the file description entry for a report file'), where the connector the FD associates is external or global. E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-013/r5a-extrpt.cob (run r5a-extrpt-001): main and a separately compiled program each declare FD RPF IS EXTERNAL REPORT IS <own report>; main OPENs, the subprogram INITIATE/GENERATE/TERMINATEs its own report on the open external connector, main CLOSEs (00) and reads back MAIN-A then SUB--B: one connector. E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-013/r5b-glbrpt.cob (run r5b-glbrpt-001): FD RPF IS GLOBAL; a nested program OPENs it (00 seen by main), main writes and CLOSEs (00), a second nested program's CLOSE gets 42: the nested references reach the containing program's connector. cite.py: OK §1985:XIII.3.2.4 GR1 'A file description entry associates file-name-1 with a file connector'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
-   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
-  }
- ]
+ }
 }
