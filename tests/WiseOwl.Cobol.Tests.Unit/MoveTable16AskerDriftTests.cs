@@ -56,9 +56,9 @@ public sealed class MoveTable16AskerDriftTests
         // ⛔ OoConformance is NOT here any more: its BY CONTENT literal and boolean-value arms asked Table
         // 16 alone; every BY CONTENT argument now asks the activation relation (ArgumentConformance.CallArgumentViolation),
         // whose MOVE question is the whole §2023:14.9.25.3 chain over the two descriptions.
-        // ⛔ AcceptDisplayBinder is NOT here any more: the §2023:14.9.1.4 GR7–GR12 conceptual temporal
-        // item is
-        // materialized as the data item GR7–GR12 describe (not a bare Table16Operand "that is not a data item"), and ACCEPT asks Validity with it — see
+        // ⛔ AcceptDisplayBinder is NOT here: the §2023:14.9.1.4 GR7–GR12 conceptual temporal item is
+        // materialized as the data item GR7–GR12 describe (not a bare Table16Operand "that is not a data item"),
+        // and ACCEPT asks Validity with it — see
         // TheAcceptTemporalTransfer_AsksTheWholeChain below.
     };
 

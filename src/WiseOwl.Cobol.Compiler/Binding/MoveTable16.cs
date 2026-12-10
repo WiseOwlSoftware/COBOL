@@ -157,8 +157,8 @@ public static class MoveTable16
     // StrongGroupRefusal answer ONE rule each, and an asker outside this class that composed them by hand
     // could ask SR8 and SR10 but never SR9, or Table 16 alone. An asker reaches them only through Validity /
     // DataItemRefusal, so the next MOVE rule added to the chain reaches every asker without an edit, and a hand
-                // composition is a COMPILE error rather than a review finding. Table 16 itself is the runtime's MoveValidity.Table16Refusal (§2023:9.3.6 match
-    // rule 7 asks it at run time too, so the ONE table lives where both phases reach it); it is public for the
+    // composition is a COMPILE error rather than a review finding. Table 16 itself is the runtime's
+    // MoveValidity.Table16Refusal (§2023:9.3.6 match rule 7 asks it at run time too, so the ONE table lives where both phases reach it); it is public for the
     // askers whose sender has no data item and no shape — MoveTable16AskerDriftTests names them.
 
     /// <summary>The SENDER's position in the §2023:14.9.25.3 Table 16 category matrix (built in ONE
@@ -191,7 +191,7 @@ public static class MoveTable16
         // the ONE IntrinsicResultType reader, so MAX over integers is integer) is the Integer row; a NUMERIC
         // function (item 4) is the NONINTEGER row whatever a particular reference's value — §2023:8.4.3.2.3 SR11's
         // principle for the integer-operand positions applies to the table's split too. --permissive
-                // admits every function as integer (IsNonInteger: false), with a warning at the caller.
+        // admits every function as integer (IsNonInteger: false), with a warning at the caller.
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             new Table16Operand(ic.ResultCategory, ic.ResultIsAlphabetic,
                 IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !IntrinsicResultType.IsIntegerOperand(source)),

@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// <c>Times</c>.</para>
 /// <para>⛔ <c>RecordLayout.ItemSize</c> narrows an ITEM'S OWN measure, which the limit has proved in range; a computation over a
 /// HYPOTHETICAL count (a search for the largest count a record length admits, a bound) is no item's size and never calls it: it
-/// stays in 64 bits (<c>BitLayout.TableBitsAtCount</c>) or goes through <c>RecordLayout.SaturatedBound</c> ).</para>
+/// stays in 64 bits (<c>BitLayout.TableBitsAtCount</c>) or goes through <c>RecordLayout.SaturatedBound</c>.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class SizeArithmeticDriftTests

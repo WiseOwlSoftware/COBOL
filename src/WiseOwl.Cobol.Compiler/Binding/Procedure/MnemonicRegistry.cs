@@ -17,7 +17,7 @@ using WiseOwl.Cobol.Runtime;
 /// mechanism for the same rule.
 /// <para>⛔ The value is the <see cref="ImplementorName"/> ROW, so every consumer asks the row's KIND, never the
 /// spelling of the entry. A map holding every two-word entry WITHOUT an ON/OFF phrase as a
-/// "device" would make <c>SWITCH-1 IS SW1</c> SW1 a legal WRITE ADVANCING operand and <c>WIBBLE WOBBLE</c> a
+/// "device" would let <c>SWITCH-1 IS SW1</c> make SW1 a legal WRITE ADVANCING operand and <c>WIBBLE WOBBLE</c> a
 /// device named WIBBLE. §2023:12.3.7.3 SR5/SR6/SR7 key the use of a mnemonic on the TYPE of the name it is
 /// associated with — SET for a switch, WRITE for a feature, ACCEPT/DISPLAY for a device — and §2023:8.3.2.3.1 makes
 /// that type a property of the name. An entry naming an unavailable name contributes nothing (the SPECIAL-NAMES

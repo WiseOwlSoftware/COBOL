@@ -84,8 +84,8 @@ public sealed class ScreenFacilityConstructDriftTests
     /// A name DECLARED in a refused SCREEN SECTION is not UNDEFINED: the program is rejected for the facility
     /// (COBOL1560 for the section, COBOL1707 for the screen DISPLAY), never with the §2023:8.4.2.1
     /// "is not defined" verdict (COBOL1639), which would send the user hunting a declaration that is right
-    /// there. This is what <c>tests/conformance/2023/screen_section_reference.cob</c> must not hold:
-    /// it would assert that the program COMPILES.</summary>
+    /// there. <c>tests/conformance/2023/screen_section_reference.cob</c> must not assert
+    /// that the program COMPILES.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]

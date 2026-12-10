@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// or an INTERFACE's OPTIONS paragraph: <c>METHOD-ID … OPTIONS. ARITHMETIC
 /// IS STANDARD-BINARY.</c> at <c>--std 2014</c> would compile with <b>no diagnostic at all</b>, and so would INTERFACE-ID.
 /// §2023:4.2.6 requires "a warning mechanism at compile time to indicate use of syntactically-detectable
-/// processor-dependent language elements not supported by that implementation"; two of seven unit kinds had
+/// processor-dependent language elements not supported by that implementation"; two of seven unit kinds would have
 /// none.</para>
 ///
 /// <para><b>What makes it a drift test rather than seven more assertions.</b> The fixture table is checked

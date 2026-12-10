@@ -27,8 +27,8 @@ public sealed partial class SpecialNamesBinder
     /// other as a literal of its class, so <c>ORDER TABLE T1 IS SPACE</c> and <c>LOCALE LA IS SPACE</c> are legal:
     /// SPACE then names an ordering table / a locale this implementation does not provide, which is the RUN-TIME
     /// answer (the COBOL1662 advice and EC-ORDER-NOT-SUPPORTED / EC-LOCALE-MISSING), not a syntax error. This screen
-    /// refuses only the symbolic-character figurative constant, the one the rule quotes;
-    /// the NULL it also refuses is not a figurative constant at all (§2023:8.4.3.10.3 SR1).</para>
+    /// refuses the symbolic-character figurative constant the rule quotes, and NULL, which is not a figurative constant at
+    /// all (§2023:8.4.3.10.3 SR1); refusing every figurative constant would reject legal source.</para>
     /// <para>A WORD at the position is a constant-name (§2023:13.10.3 SR2 — <see cref="DataBinder.SpecialNamesConstant"/>):
     /// its literal-1 meets the same two rules.</para></summary>
     private bool TryClauseTextLiteral(Antlr4.Runtime.Tree.IParseTree written, string what, string operand, out string text)
@@ -371,9 +371,8 @@ public sealed partial class SpecialNamesBinder
     /// GR3 c, "<i>the length of the string is the length of literal-1</i>"), <c>ALL SPACE</c> and its kin one
     /// character (GR3 b). The ONE refusal the slots share is SR11's "<i>neither a symbolic-character figurative
     /// constant nor a zero-length literal</i>": <c>ALL symbolic-character-1</c> is the symbolic-character figurative
-    /// constant a literal-slot can still spell (Format 7), and would be reported as "not a character" — a real
-    /// rule answering a different question. ⛔ It is not REFUSED outright, in an ALPHABET literal phrase or the ORDER TABLE / LOCALE screen, under that
-    /// same SR11.</summary>
+    /// constant a literal-slot can still spell (Format 7), and draws that SR11 refusal, not a "not a character"
+    /// report — a real rule answering a different question.</summary>
     private string? SpecialNamesFigurative(Core.FigurativeConstantContext fig, FigurativeSlot slot)
     {
         if (fig.ALL() is null) return AlphabetFigurative(fig.GetText()) ?? FigurativeNotACharacter(fig, slot);

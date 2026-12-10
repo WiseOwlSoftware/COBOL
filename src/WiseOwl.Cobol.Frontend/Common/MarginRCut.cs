@@ -54,7 +54,7 @@ public readonly record struct MarginRCut(int Column, int LastProgramTextPosition
     public const int MaxDroppedShown = 24;
 
     /// <summary>What was cut, as the ONE sentence both diagnostics that name a cut say it (the note beside a syntax error,
-    /// <c>CobolErrorListener</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>:
+    /// <c>CobolErrorListener</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>):
     /// where the program text ended, what lies past it and that the format ignored it (ISO §2023:6.3.1).
     /// A line whose program-text area is blank has no "end" to name: all of its text lies past margin R. The
     /// rule it cites is the margin's own in <paramref name="edition"/> (§2023:6.3.1; §1985:IV.7.2 at COBOL-85: Area B "terminates

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// maximum it falls back to — so a dynamic-length item ALWAYS has a real bound and the <c>(int)</c> narrowings
 /// below are safe BY CONSTRUCTION. A <c>-1</c>
 /// "no LIMIT phrase" sentinel would skip the clamp entirely, so a SET SIZE request of 2³²+k would silently wrap to k
-/// and a request between <see cref="int.MaxValue"/> and 2³² threw a raw <c>ArgumentOutOfRangeException</c> out of
+/// and a request between <see cref="int.MaxValue"/> and 2³² would throw a raw <c>ArgumentOutOfRangeException</c> out of
 /// generated code.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -120,7 +120,7 @@ public static class CobolDynString
     /// rather than escaping into generated code. The condition is raised ONCE per statement: a request that already
     /// took the clamp leg has set it to exist and does not set it twice.</para>
     /// <para>⛔ "Checking was enabled at this statement" does not arrive as a POSITIONAL argument: that would make this the
-    /// one nonfatal raise site that cannot reach a USE declarative: §2023:14.6.13.1.1's rule is applied by
+    /// one nonfatal raise site that cannot reach a USE declarative, because §2023:14.6.13.1.1's rule is applied by
     /// <c>ExceptionEngine</c> per (ambient flag, exception-name) pair, and a site outside that pair also sits outside
     /// the §2023:14.6.13.1.4 #3 selection the pair runs.</para>
     /// </summary>

@@ -20,11 +20,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// data-name-1".
 /// </para>
 /// <para>
-/// The two readings agree for every temporary area no longer than data-name-1, which is why the defect survives
-/// the whole generic-key corpus: a generic key's own content IS the record area's content at those positions
+/// The two readings agree for every temporary area no longer than data-name-1, which is why the generic-key
+/// corpus cannot tell them apart: a generic key's own content IS the record area's content at those positions
 /// (§2023:13.18.33.4 GR3 makes the FD's level-1 entries "implicit redefinitions of the same area"). They part company
-/// the moment <c>WITH LENGTH</c> counts PAST the operand into the rest of the key — where the shipped emitter
-/// sent data-name-1's own storage image and the connector then PADDED it with spaces, searching for characters
+/// the moment <c>WITH LENGTH</c> counts PAST the operand into the rest of the key — where an emitter that
+/// sends data-name-1's own storage image has the connector PAD it with spaces, searching for characters
 /// nobody wrote instead of the ones the record area holds.
 /// </para>
 /// <para>

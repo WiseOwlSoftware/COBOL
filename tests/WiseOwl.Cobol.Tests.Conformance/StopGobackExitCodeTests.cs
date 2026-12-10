@@ -172,11 +172,11 @@ public sealed class StopGobackExitCodeTests
     /// <summary>
     /// ⛔ THE NON-NUMERIC STATUS OPERAND — LEGAL COBOL THIS COMPILER ACCEPTS.
     /// <para>§2023:14.9.42.2 writes the operand <c>{identifier-1 | literal-1}</c>, not
-    /// <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 never governed the position — yet both arms were bound
-    /// through <c>ExpressionBinder.BindExpr</c>. Measured on 02c72682: <c>STATUS "ABEND"</c> AND
-    /// <c>STATUS WS-DISPLAY</c> (PIC X(3)) each drew COBOL0844 citing §2023:8.8.1.1, while §2023:14.9.42.3 SR2
+    /// <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 never governs the position — binding both arms
+    /// through <c>ExpressionBinder.BindExpr</c> would reject <c>STATUS "ABEND"</c> AND
+    /// <c>STATUS WS-DISPLAY</c> (PIC X(3)) with COBOL0844 citing §2023:8.8.1.1, while §2023:14.9.42.3 SR2
     /// explicitly admits "a data item with usage display or usage national" and SR3's conditional ("If literal-1
-    /// IS numeric …") presupposes the non-numeric literal. The rejection quoted a rule the programmer had not
+    /// IS numeric …") presupposes the non-numeric literal. The rejection would quote a rule the programmer had not
     /// broken — the COBOL1628 shape.</para>
     /// <para>The VALUES are docs/CONFORMANCE.md item 192's published GR5 determination, implemented rather than
     /// invented: "the integer value of literal-1 / identifier-1 (truncated toward zero) becomes the exit code; a

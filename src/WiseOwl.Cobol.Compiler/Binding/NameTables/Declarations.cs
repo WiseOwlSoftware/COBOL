@@ -27,8 +27,8 @@ internal sealed class Declarations
     /// that uniquely identifies that resource"): the procedure division's unidentified reference
     /// (<see cref="NameResolution.ReportUnidentified"/>), a file clause's data-name operand
     /// (<see cref="DataBinder.ResolveClauseOperand"/>) and an OCCURS DEPENDING ON object. A screen of its own subset at each site would call a
-        /// type-name "not defined" at all three and an alphabet-, constant-, index- or condition-name at the two clause
-        /// sites. Null when the name is declared as nothing but data — or as nothing at all — so the caller's own
+    /// type-name "not defined" at all three and an alphabet-, constant-, index- or condition-name at the two clause
+    /// sites. Null when the name is declared as nothing but data — or as nothing at all — so the caller's own
     /// uniqueness verdict stands. A data-name of the same spelling the ranked lookup leaves standing (a condition-name
     /// declared NEARER hides it) wins over a constant-name, a condition-name and the type declarations (§2023:8.3.2.2 exception 3 lets a constant-name and a data-name share one word; the others are
     /// a §2023:8.3.2.2 conflict reported at the declaration). A REPORT SECTION entry is

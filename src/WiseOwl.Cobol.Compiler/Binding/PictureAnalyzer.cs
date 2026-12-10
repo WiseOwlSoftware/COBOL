@@ -1457,7 +1457,7 @@ public static class PictureAnalyzer
                 + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2014: "§2014:13.18.40.2 SR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
-        // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function. An SR12 half of
+        // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function. Carrying an SR12 half of
         // its own here — a hand-written staging of the national form — and NOTHING else would let
         // a floating-point edited picture under USAGE BINARY/COMP/PACKED slip past SR3 entirely.
         usage = ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where);

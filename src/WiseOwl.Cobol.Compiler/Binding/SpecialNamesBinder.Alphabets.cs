@@ -225,15 +225,14 @@ public sealed partial class SpecialNamesBinder
         bool national = ForPhraseIsNational(alpha.specialNamesForPhrase(), alpha.misplacedSpecialNamesForPhrase());
         // `IS LOCALE [locale-name-2]` — either branch (§2023:12.3.7.2): Annex A.4.9 item 10 ("LOCALE phrases in the
         // ALPHABET clause"). The grammar recognizes it as its own rule — LOCALE is the phrase's KEYWORD, a formatWord
-        // (it draws no false "reserved word used as a user-defined word") — at every
-        // edition, and below 2002 the ONE construct gate (VersionConformancePass, alphabet-locale-2002) refuses it, so
+        // (it draws no false "reserved word used as a user-defined word") — at every edition, and below 2002 the ONE construct gate (VersionConformancePass, alphabet-locale-2002) refuses it, so
         // there is nothing to bind there.
         if (def.alphabetLocalePhrase() is { } localePhrase)
         {
             if (Edition.DialectLevel < 2002) return;
             // `IS LOCALE` (no locale-name-2) — the LOCALE-based collating sequence of the locale CURRENT at each use
-            // (§2023:12.3.7.4 GR7e; §2023:12.3.6.4 GR11/GR12): the runtime LocaleCollation over the derived CLDR/UCA engine (
-            // the T3 arm; determination L5 makes one locale sequence serve both classes). Table 6 row LOCALE: a
+            // (§2023:12.3.7.4 GR7e; §2023:12.3.6.4 GR11/GR12): the runtime LocaleCollation over the derived CLDR/UCA engine
+            // (the T3 arm; determination L5 makes one locale sequence serve both classes). Table 6 row LOCALE: a
             // collating sequence, NOT a coded character set — CODE-SET / SYMBOLIC … IN / CLASS … IN may not name it
             // (§2023:12.3.7.3 SR16g/SR17d); the ONE coded-set resolver (CodedCharacterSetOf) refuses it for all three with
             // COBOL1669, because AlphabetDef.CodedSet is null for this arm.
@@ -368,9 +367,9 @@ public sealed partial class SpecialNamesBinder
     /// SPARSELY: the runtime computes it arithmetically); k5 — THROUGH expands the native run in EITHER direction;
     /// k6 — ALSO members share ONE position, of which literal-1 is the first character defined.
     /// <para>⛔ §2023:12.3.7.3 SR14 a is enforced HERE, in <c>Assign</c>: "<i>A given character shall not be specified
-    /// more than once in that ALPHABET clause.</i>" Neither arm carries a <c>// diagnostic later</c> comment at
-    /// exactly this line to silently keep the first occurrence. "First wins" survives as the
-    /// RECOVERY posture so the rest of the program still binds; it is not the answer.</para>
+    /// more than once in that ALPHABET clause.</i>" A <c>// diagnostic later</c> comment at
+    /// exactly this line that silently keeps the first occurrence would leave the violation unreported. "First wins"
+    /// survives as the RECOVERY posture so the rest of the program still binds; it is not the answer.</para>
     /// <para>⛔ SR14 b4/c4 — "<i>The number of characters specified shall not exceed the number of characters in the
     /// native … character set</i>" — needs no separate check: SR14 a makes every specified character distinct, and
     /// distinct characters of a set cannot outnumber the set. Enforcing a) enforces it.</para></remarks>
@@ -425,8 +424,8 @@ public sealed partial class SpecialNamesBinder
             var operands = AlphabetOperands(entry, rules);
             if (operands.Count == 0) continue;
             // SR14 b3/c3: "Each … literal, when a THROUGH or ALSO phrase is specified, shall be one character in
-            // length." A multi-character operand is not silently DROPPED on the alphanumeric arm — the whole
-            // entry would vanish from the table with no diagnostic.
+            // length." A multi-character operand is refused, never silently DROPPED on the alphanumeric arm
+            // (the whole entry would vanish from the table with no diagnostic).
             if ((thru || entry.ALSO().Length > 0) && !OneCharacterOperands(operands, rules, through: thru)) continue;
             if (thru)
             {

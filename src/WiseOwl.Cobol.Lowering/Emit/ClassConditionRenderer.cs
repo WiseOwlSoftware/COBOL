@@ -72,7 +72,8 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         // group-aliased StoreAsImage leaf), which is tested at run time by the ONE n) 1. predicate over the raw
         // window — its NumProfile carries the item's sign presentation and the compilation's --sign-encoding, so
         // no sign convention is re-spelled here.
-        // ⛔ THE FOLD IS SOUND ONLY BECAUSE A NATIVE CARRIER IS NEVER WRITTEN BY A CHARACTER CHANNEL (StorageFormPass.IsImagePromotable image-stores every DISPLAY, BINARY and PACKED leaf that a group
+        // ⛔ THE FOLD IS SOUND ONLY BECAUSE A NATIVE CARRIER IS NEVER WRITTEN BY A CHARACTER CHANNEL:
+        // StorageFormPass.IsImagePromotable image-stores every DISPLAY, BINARY and PACKED leaf that a group
         // MOVE, a READ or a BY REFERENCE crossing reaches, so the only content a native leaf can hold is a value a
         // numeric store put there. Promoting DISPLAY alone would let this fold answer TRUE over a packed field
         // READ with nibbles A–F. (A national-form numeric leaf is not yet promoted — the carriage question that

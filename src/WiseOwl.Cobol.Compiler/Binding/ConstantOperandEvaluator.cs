@@ -115,7 +115,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
             return null;
         }
         // The predefined NULL is an identifier, not literal-1, and §2023:13.10.3 SR7 makes every operand of
-        // arithmetic-expression-1 a literal — so no alternative of the AS operand admits it (this decoder must not take it for the boolean arm).
+        // arithmetic-expression-1 a literal — so no alternative of the AS operand admits it (taking it for the boolean arm would make this decoder throw).
         if (nn.predefinedNull() is not null)
         {
             PredefinedNullRule.Report(owner.Edition, $"the AS operand of {where}, which is literal-1 or an arithmetic "

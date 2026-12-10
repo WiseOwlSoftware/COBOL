@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// under implied TRUNCATION (§2023:14.7.4.3 GR10: the nearest representable value nearer to zero).
 /// <para>THE REPRO (a <c>PIC 9(3)V99</c> 12.5 BY CONTENT to a FLOAT-LONG formal of a
 /// NESTED activation) would print <c>IN-S [0]</c> — the same zero the first row below asserts away — because
-/// <c>LandForFormal</c>'s guard admitted fixed-point formals only and the callee's <c>Num</c> landed the fixed-point
+/// a <c>LandForFormal</c> guard that admits fixed-point formals only has the callee's <c>Num</c> land the fixed-point
 /// argument through the float formal's zero-digit description.</para>
 /// </summary>
 public sealed class CallAbiFloatLandingTests

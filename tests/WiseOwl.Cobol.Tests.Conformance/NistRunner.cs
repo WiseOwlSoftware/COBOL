@@ -112,7 +112,7 @@ internal static partial class NistRunner
     /// <para>⛔ A FORM FEED IS A PAGE EJECT, NOT A LINE BREAK. The padding of the whole record before
     /// the page eject a WRITE … ADVANCING PAGE writes strikes nothing, as before a CR, so it goes; the form feed stays.
     /// <c>String.ReplaceLineEndings</c> is not used: it reads a form feed (and NEL, LS and PS) as a line end,
-    /// so a runtime that wrote a line advance where a page eject is owed compared equal here.</para></summary>
+    /// so a runtime that wrote a line advance where a page eject is owed would compare equal here.</para></summary>
     public static string Normalize(string s)
     {
         string text = PageEjectPadding().Replace(OverprintPadding().Replace(s, ""), "\f");

@@ -19,8 +19,8 @@ public enum LiteralRule { Repertoire, HexGrouping, Length }
 /// doubled OPENING delimiter inside is one embedded delimiter). National / boolean literals (<c>N"…"</c>/<c>B"…"</c>
 /// and their apostrophe forms, ISO §2023:8.3.3.5/§2023:8.3.3.4) carry the prefix letter as part of the token. This single
 /// codec (rearchitecture PHASE 05, Step 1) replaces the three per-layer <c>DecodeCobolString</c>/<c>DecodeString</c>
-/// twins AND — the hard-coded <c>'"'</c>-only guards that would gate whether
-/// to decode, so an apostrophe-delimited <c>VALUE 'x'</c> does not fall through to raw text (DESIGN-data-model §2.8).
+/// twins AND the hard-coded <c>'"'</c>-only guards that gate whether
+/// to decode: such a guard would let an apostrophe-delimited <c>VALUE 'x'</c> fall through to raw text (DESIGN-data-model §2.8).
 /// </summary>
 public static class CobolLiteral
 {

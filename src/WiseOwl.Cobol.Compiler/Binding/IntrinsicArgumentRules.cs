@@ -450,7 +450,7 @@ internal static partial class IntrinsicArgumentRules
             ? (CandidateClasses(op) is [var only] ? only : null)
             : ClassOf1(op);
 
-    /// <summary>⛔ THE ONE ISO §2023:8.8.1.1 OPERAND-CLASS ANSWER ("An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal,
+    /// <summary>⛔ THE ONE ISO §2023:8.8.1.1 OPERAND-CLASS ANSWER: "An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal,
     /// the figurative constant ZERO …", so an operand is admissible in an arithmetic-expression position iff its
     /// class is (or, for a figurative, may be) NUMERIC.
     /// <para>
@@ -1507,7 +1507,7 @@ internal static partial class IntrinsicArgumentRules
         _ => null,
     };
 
-    /// <summary>⛔ THE ONE RULE OF AN INTEGER POWER ): an integer base (the caller has shown it) to an exponent that
+    /// <summary>⛔ THE ONE RULE OF AN INTEGER POWER: an integer base (the caller has shown it) to an exponent that
     /// cannot be negative is an integer, and the literal 1 to any integer exponent is 1. <paramref name="exponentIntegral"/> says whether the
     /// caller has shown the exponent an integer term. <c>1 ** M</c> over a signed M is admitted; <c>N ** M</c> is not (M = −1 gives 1/N).</summary>
     private static bool IsIntegerPower(BoundExpr @base, BoundExpr exponent, bool exponentIntegral) =>

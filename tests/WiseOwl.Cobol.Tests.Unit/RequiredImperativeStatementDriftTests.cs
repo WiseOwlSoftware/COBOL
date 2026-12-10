@@ -181,9 +181,9 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     private const string FailsInsideCode = "COBOL5506";
 
     /// <summary>⛔ A TRULY EMPTY BLOCK DRAWS COBOL2072 NAMING ITS OWN STATEMENT, AT DEPTH 0 AND INSIDE THE OPEN NEST.
-    /// Each nested row names its own construct, not IF (the parser's rule stack at the dangling
-    /// END-IF names IF), and the empty inline PERFORM draws the named error, not only the generic one. ISO §2023:5.2.6.2 licenses an omission only for a
-    /// bracketed portion; each block here is unbracketed in its format (§2023:14.9.19.2 IF, §2023:14.9.13.2 EVALUATE, §2023:14.9.28.2
+    /// Each nested row names its own construct, not the IF that the parser's rule stack names at the dangling
+    /// END-IF, and the empty inline PERFORM draws the named error as well as the generic one. ISO §2023:5.2.6.2 licenses
+    /// an omission only for a bracketed portion; each block here is unbracketed in its format (§2023:14.9.19.2 IF, §2023:14.9.13.2 EVALUATE, §2023:14.9.28.2
     /// PERFORM, §2023:14.9.37.2 SEARCH, §2023:14.9.2.2 ADD's SIZE ERROR phrase), and each block's own scope terminator closes a
     /// statement that IS open (§2023:14.5.3.2). The WHEN OTHER row runs nested only: at depth 0 the parse fails at the WHEN,
     /// where the WHEN OTHER arm names the phrase itself (row PB396E of <see cref="AnEmptyRequiredImperative_IsRejected"/>).
@@ -230,10 +230,11 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     /// begins with a statement that fails inside its condition, and no nested row draws COBOL2072, "the IF
     /// statement's general format shows an imperative-statement here", where the IF has its statement. The condition
     /// rows are the second witness: the fault of <c>IF X NOT &lt;&gt; 1</c> is the NOT that §2023:8.8.4.2.2 Format 1 does
-    /// not print before <c>&lt;&gt;</c>, and the old test read the IF's next position, after the condition it had
-    /// closed at X, as an empty block. None of these is a missing statement, so none draws COBOL2072; and each draws exactly the one diagnostic the lone failing statement draws, at the token where
-    /// the parse dies, at both depths: the depth-0 SIZE ERROR row does not draw COBOL0307 "A period may be missing" at ON,
-    /// a phrase ISO §2023:14.9.2.2 prints, because the parse closed the ADD before it.</summary>
+    /// not print before <c>&lt;&gt;</c>, so a test that read the IF's next position, after the condition it had
+    /// closed at X, would see an empty block. None of these is a missing statement, so none draws COBOL2072; and each
+    /// draws exactly the one diagnostic the lone failing statement draws, at the token where the parse dies, at both
+    /// depths: the depth-0 SIZE ERROR row does not draw COBOL0307 "A period may be missing" at ON, a phrase
+    /// ISO §2023:14.9.2.2 prints, as it would if the parse closed the ADD before it.</summary>
     [Theory]
     [InlineData("PB3832N", false, "IF X = 1 " + FailsInside + " END-IF", "OF", FailsInsideCode)]
     [InlineData("PB3832O", true, "IF X = 1 " + FailsInside + " END-IF", "OF", FailsInsideCode)]
@@ -320,8 +321,8 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The r14 repro and the lone IF draw the SAME diagnostic, once: the nested parse reports the fault
-    /// at OF twice (the recovery resumed at the dangling END-IF and met it again), with a false COBOL2072 on the
-    /// first.</summary>
+    /// at OF once, not twice (the recovery must not resume at the dangling END-IF and meet it again), and with no false
+    /// COBOL2072.</summary>
     [Fact]
     public void TheNestedFailure_DrawsTheLoneIfsOneDiagnostic()
     {

@@ -349,8 +349,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// <para>⛔ ONE site for every route by which the phrase reaches an item: the item's own USAGE clause, and
     /// §2023:13.18.60.4 GR1 group inheritance (both from <see cref="UsageInheritanceElementary"/>), and the
     /// §2023:13.18.49.4 GR3 SAME-AS ancestor transform, which records the phrase on <see cref="DataItem.OwnNoSign"/>
-    /// and lets this pass adjudicate it. The phrase is not adjudicated in <c>BindEntry</c> against the
-    /// ENTRY'S OWN picture, where a group header has none : the group spelling would lose BOTH the SR31 screen and
+    /// and lets this pass adjudicate it. The phrase is adjudicated here, not in <c>BindEntry</c> against the
+    /// ENTRY'S OWN picture, where a group header has none: the group spelling would lose BOTH the SR31 screen and
     /// the GR11 width, silently, at every nesting depth.</para>
     /// <para>The effective usage has already been screened against the picture by
     /// <see cref="ApplyEffectiveUsage"/>, so <c>Pic.Usage</c> is the representation the item really takes: a

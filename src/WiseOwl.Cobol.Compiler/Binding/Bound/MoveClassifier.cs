@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <para>⛔ <b>NO KIND NAMES A RECEIVER'S PLACE SHAPE</b>. A kind is the CONVERSION one (sender,
 /// receiver) pair takes; WHERE its result is written (a whole item, a reference-modified slice) is the emitter's
 /// receiving half. A <c>RefModSlice</c> kind is not answered FIRST, before the sender's category is asked: that would give
-/// every slice one arm, and a signed numeric sender moved its operational sign into it
+/// every slice one arm, and a signed numeric sender would move its operational sign into it
 /// (<c>MOVE</c> of a PIC S9(4) 2468 into <c>X5(1:5)</c> stored "246H").</para>
 public enum MoveKind
 {
@@ -185,8 +185,8 @@ public static class MoveClassifier
             // fixed-or-variable-length format of the RECORD clause in which the number of characters positions is
             // zero" — IS a zero-length item, and the sender of READ / RETURN INTO over such a file is the CURRENT
             // RECORD (a BoundCurrentRecord), not a field: the route must not match BoundFieldOperand alone, or
-            // a zero-length record was stored as an empty alphanumeric slice with no SPACE substitution and no
-            // editing (`READ F INTO PIC XX/XX` left five raw spaces where GR2's SPACE edits to
+            // a zero-length record would be stored as an empty alphanumeric slice with no SPACE substitution and no
+            // editing (`READ F INTO PIC XX/XX` would leave five raw spaces where GR2's SPACE edits to
             // "  /  "). "Whose minimum length is zero" (§2023:8.5.4's stem) is the file's minimum record size (VaryMin).
             BoundCurrentRecord { Area.DenotedItem: not null } cr
                 when SubstitutesForZeroLength(target)

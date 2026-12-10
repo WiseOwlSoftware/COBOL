@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// operands give a correct SR23 diagnostic when the pointer is written first and a run-time crash when it is
 /// written second. <see cref="SetFormatSelection"/> is ONE table instead, and these facts are what
 /// keep "one table" true — a new amount- or carrier-taking format must be a row, and a row that overlaps an
-/// existing one within a direction would restore exactly the ambiguity the peeks have.</para>
+/// existing one within a direction would restore exactly the ambiguity independent peeks give.</para>
 ///
 /// <para><b>What is pinned.</b> (1) Within one written direction — <c>TO</c> or <c>UP/DOWN BY</c> — no receiving
 /// kind is admitted by two rows, so selection is deterministic and independent of row order for an exact match.

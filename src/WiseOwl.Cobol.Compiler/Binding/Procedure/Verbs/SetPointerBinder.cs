@@ -126,8 +126,9 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // ⛔ A SENDER THAT IS NOT A REFERENCE IS SR17's BUSINESS, NOT A FEATURE GAP. The
             // format is chosen by the RECEIVERS, so a literal or an expression sender now ARRIVES here with
             // sender null — and identifier-6 "shall be of category data-pointer", which a literal is not.
-            // This does not return BoundUnsupported: the caller's re-route would decline for exactly
-            // this shape and drop the statement into the Format-1 arithmetic store instead.
+            // A rejection, not BoundUnsupported, is returned here: the caller's re-route declines for exactly
+            // this shape, so an unsupported result would be unreachable and the statement would fall into the
+            // Format-1 arithmetic store instead.
             if (sender is not { IsIdentifierOperand: true })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -158,8 +159,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // restricted to the same type" — and its unnumbered continuation ("If identifier-6 references a
             // restricted data-pointer, either identifier-5 shall reference a data-pointer restricted to the same
             // type …") are one rule about each (receiver, sender) pair, asked through PtrBinder's ONE screen, the
-            // same call BindSetAddress makes for its identifier-5 receivers. This route does not check only the
-            // category, or `SET P TO R` would store an unrestricted address into a restricted data-pointer. TO NULL
+            // same call BindSetAddress makes for its identifier-5 receivers. This route checks more than the
+            // category: otherwise `SET P TO R` would store an unrestricted address into a restricted data-pointer. TO NULL
             // (the branch not taken here) is admitted by SR19's own words.
             var senderRestriction = StrongTypeModel.PointerRestriction(sp.Item);
             for (int i = 0; i < targets.Count; i++)

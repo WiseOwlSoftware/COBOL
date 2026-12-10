@@ -93,7 +93,7 @@ public sealed class CobolLocaleTests
         });
     }
 
-    /// <summary>a trailing-P seconds argument (PIC 9(3)PP holding 36000 is the unscaled 360 at scale
+    /// <summary>A trailing-P seconds argument (PIC 9(3)PP holding 36000 is the unscaled 360 at scale
     /// -2) is whole seconds: 36000 s = 10:00:00. <c>Pow10.AsWide(-2)</c> must not answer 1 (00:06:00).</summary>
     [Fact]
     public void TimeFromSeconds_ATrailingPArgument_IsWholeSeconds()

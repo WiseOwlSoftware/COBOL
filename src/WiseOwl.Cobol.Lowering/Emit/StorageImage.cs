@@ -186,7 +186,7 @@ internal static class StorageImage
         // the group codec's AsImageOf composes the same way). The category decides what the
         // item's CHARACTERS are — for category national its carrier, for the national-form NUMERIC of
         // §2023:13.18.60.3 SR12 the zoned digit run FormatImage writes — and the usage decides only that each
-        // character occupies two bytes, UTF-16BE (D-N1). A national arm keyed on the CATEGORY alone sent a
+        // character occupies two bytes, UTF-16BE (D-N1). A national arm keyed on the CATEGORY alone would send a
         // national-form numeric as one byte per digit (`01 R PIC 9(3) USAGE NATIONAL` would write
         // `37 38 39 20 20 20` into its 6-byte record).
         if (ElementaryCharacterImage(p) is not { } chars)

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The text-manipulation stage (COPY + REPLACE, ISO §2023:7.2) over §2023:7.2.2.5 text-words: what a
 /// text-word is, how two text-words compare (§2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c) and that the COPY
-/// statement is PARSED from its §2023:7.2.3.2 general format, not hand-scanned to the next '.'). Every expectation is
+/// statement is PARSED from its §2023:7.2.3.2 general format, not hand-scanned to the next '.'. Every expectation is
 /// derived from the cited rule, and every case goes through the real merged driver
 /// (<see cref="ConditionalCompilationProcessor.ProcessWithCopy"/>), so COPY and REPLACE are exercised on the one path
 /// the compiler runs.

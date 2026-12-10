@@ -247,7 +247,7 @@ public static class ClauseCardinalities
             // §2023:12.3.6.2 (RENDERED, PDF p315 / folio 285): the OBJECT-COMPUTER paragraph encloses its two clauses, CHARACTER
             // CLASSIFICATION and PROGRAM COLLATING SEQUENCE, in CHOICE INDICATORS within brackets, which §2023:5.2.6.4 defines as
             // zero or more of the alternatives, each at most once, in any order: the elements are once-only and the ORDER is
-            // free (this list's counts live here, not in the binder: a table beside it would exempt it; the table counts it, the ONE choice-indicator reader ChoiceIndicators.AtMostOnce reports it as COBOL2104 — ChoiceIndicators: true). The '85 clauses MEMORY SIZE and SEGMENT-LIMIT are not elements of this
+            // free (this list's counts live in this table; the table counts it, the ONE choice-indicator reader ChoiceIndicators.AtMostOnce reports it as COBOL2104 — ChoiceIndicators: true). The '85 clauses MEMORY SIZE and SEGMENT-LIMIT are not elements of this
             // figure — the removal gate (COBOL0902) refuses them at 2002+ — so they are not counted against it.
             //
             // ⛔ EARLIER: THE COBOL-85 FIGURE, in force below 2002, QUOTED from the 1985 text

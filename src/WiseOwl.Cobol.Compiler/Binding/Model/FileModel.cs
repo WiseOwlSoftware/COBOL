@@ -55,7 +55,7 @@ public sealed record MultipleFileReel(IReadOnlyList<FileModel> Members);
 
 /// <summary>One X3.23-1985 RERUN clause of the integer-1 RECORDS form (§1985:VII.2.12.2: <c>RERUN ON implementor-name-1
 /// EVERY integer-1 RECORDS OF file-name-2</c>): the rerun information goes to the device implementor-name-1 names
-/// <i>"whenever integer-1 records of file-name-2 have been processed"</i> (§1985:VII.2.12.4 GR2d.
+/// <i>"whenever integer-1 records of file-name-2 have been processed"</i> (§1985:VII.2.12.4 GR2 d).
 /// <see cref="Every"/> is at least 1.</summary>
 public sealed record RerunRecordsClause(string Device, long Every);
 
@@ -852,10 +852,10 @@ public sealed class FileModel
     /// ISO §2023:13.18.43.4 GR10's "the greatest number of bytes described for a record in that file" (each record by
     /// <see cref="RecordLayout.MaxRecordSize"/>, GR8 b — a dynamic-length member at its maximum), which is
     /// <see cref="RecordMax"/>; −1 for fixed-length records.
-    /// <para>⛔ ONE formula for BOTH arms. The explicit arm must not read <see cref="RecordWidth"/>
+    /// <para>⛔ ONE formula for BOTH arms. Reading <see cref="RecordWidth"/> in the explicit arm
     /// — the CHARACTER AREA's width, which leaves out every out-of-line and dynamic extent — while the implied
-    /// Format 2 arm reads <see cref="RecordMax"/>: `RECORD IS VARYING IN SIZE` over a record with a
-    /// DYNAMIC LENGTH member would refuse (status 44) the very record the same program without the clause
+    /// Format 2 arm reads <see cref="RecordMax"/> would make `RECORD IS VARYING IN SIZE` over a record with a
+    /// DYNAMIC LENGTH member refuse (status 44) the very record the same program without the clause
     /// writes.</para></summary>
     public int VaryMax => !RecordSizeVaries ? -1
         : Varying is { BoundsEnforced: true, Max: { } stated } ? stated
@@ -1026,8 +1026,7 @@ public sealed class FileModel
 
     /// <summary>Every X3.23-1985 MULTIPLE FILE TAPE clause that names this file, in source order — the ONE model of "this
     /// file resides on a multiple file reel" (§1985:VII.2.11.3 GR1), recorded by <c>FileControlBinder.ScreenMultipleFileClause</c>
-    /// at every edition the clause compiles (it is deleted from 2002, COBOL0902). Empty for a file no clause names
-    ///.</summary>
+    /// at every edition the clause compiles (it is deleted from 2002, COBOL0902). Empty for a file no clause names.</summary>
     public List<MultipleFileReel> MultipleFileReels { get; } = [];
 
     /// <summary>This file's X3.23-1985 RERUN clause of the integer-1 RECORDS form (§1985:VII.2.12.4 GR2d): the device

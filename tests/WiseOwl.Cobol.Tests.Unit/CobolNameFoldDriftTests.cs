@@ -43,7 +43,7 @@ public sealed class CobolNameFoldDriftTests
     /// identifier derived from a word (<c>Sanitize(x).ToUpperInvariant()</c>), a word looked up in the
     /// <c>&gt;&gt;COBOL-WORDS</c> map (<c>Resolve(x.ToUpperInvariant())</c>), an item's default externalized name
     /// (<c>CobolName.ToUpperInvariant()</c>) — each is <see cref="CobolNames.UpperFold"/> (or
-    /// <c>DataItem.WordIdentifier</c>) now — and the same host mapping as the
+    /// <c>DataItem.WordIdentifier</c>) — and the same host mapping as the
     /// argument of any table operation (<c>ByWord.TryGetValue((directive, word.ToUpperInvariant()), …)</c>) or of an
     /// environment lookup (<c>GetEnvironmentVariable(name.ToUpperInvariant())</c>), as an
     /// indexer, and as the left side of a keyword comparison (<c>x.ToUpperInvariant() == "ON"</c>, <c>is</c>,

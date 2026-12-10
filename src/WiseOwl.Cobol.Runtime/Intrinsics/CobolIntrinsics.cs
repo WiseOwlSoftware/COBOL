@@ -18,13 +18,13 @@ public static partial class CobolIntrinsics
     /// <summary>
     /// ⛔ THE §2023:15.3 INTEGER-ARGUMENT LANDING — the ONE place a wide intrinsic argument narrows
     /// to the <c>long</c> the integer bodies take. A bare <c>(long)(…)</c> cast over an
-    /// <c>Int128</c>-typed expression, and <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast WRAPS
+    /// <c>Int128</c>-typed expression would not do: <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast WRAPS
     /// MODULO 2⁶⁴ — silently, and BEFORE the function's own range guard can see the value.
     /// <para>
     /// The guard inside <c>CobolDate.IntegerOfDay</c> (§2023:15.5.2 — 1601..9999 / 1..366) is correct but
-    /// unreachable: <c>FUNCTION INTEGER-OF-DAY(P * 100 + 62)</c> with <c>P PIC 9(18) VALUE 184467440737115466</c>
-    /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast delivers 1995046 and the function
-    /// answered 143951 — a plausible date, from an argument nineteen orders of magnitude away, with NO
+    /// would be unreachable behind a bare cast: <c>FUNCTION INTEGER-OF-DAY(P * 100 + 62)</c> with <c>P PIC 9(18) VALUE 184467440737115466</c>
+    /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast would deliver 1995046 and the function
+    /// would answer 143951 — a plausible date, from an argument nineteen orders of magnitude away, with NO
     /// EC-ARGUMENT-FUNCTION even under enabled checking.
     /// </para>
     /// <para>
@@ -370,8 +370,7 @@ public static partial class CobolIntrinsics
     /// (EXP10(30)). The domain-edge −∞ of LOG(0)/LOG10(0) is a real §2023:15.55.3/§2023:15.56.3 violation and is caught at the
     /// FUNCTION BODY (see <see cref="Float.Log"/>), never here — so this saturation cannot mask it. (CA24.)
     /// <para>
-    /// ⛔ <b><paramref name="scale"/> IS NOT FREE — IT MUST BE THE RECEIVER'S OWN SCALE (<c>ReceiverContext.FloatLanding</c>)
-    /// </b> Landing AT the receiver's scale keeps a value that FITS the receiver inside the
+    /// ⛔ <b><paramref name="scale"/> IS NOT FREE — IT MUST BE THE RECEIVER'S OWN SCALE (<c>ReceiverContext.FloatLanding</c>).</b> Landing AT the receiver's scale keeps a value that FITS the receiver inside the
     /// <see cref="Int128"/> carrier, so the checked landing's raise past the carrier is exactly "does
     /// not fit any receiver". That is a property of the CALLER, not of this function — it cannot be checked here,
     /// because a scaled unscaled-value carries no receiver; a landing at a WORKING scale above the receiver's, and a
@@ -381,8 +380,8 @@ public static partial class CobolIntrinsics
     /// <remarks>
     /// ⛔ RETURNS <see cref="Int128"/>, NOT <see cref="long"/> — for CORRECTNESS, not a widening for
     /// comfort. The scaled domain of this compiler IS Int128 (every <c>…Scaled</c> body takes
-    /// one), but a long return would saturate at <c>long.MaxValue</c>. The caller quantizes at
-    /// <c>ws = max(Receiver.Scale, 9)</c> so a long clamp would bite at |value| ≈ <b>9.2 × 10⁹</b> — an utterly
+    /// one), but a long return would saturate at <c>long.MaxValue</c>. A caller that quantizes at
+    /// <c>ws = max(Receiver.Scale, 9)</c> would meet a long clamp biting at |value| ≈ <b>9.2 × 10⁹</b> — an utterly
     /// ordinary COBOL magnitude. A twelve-digit money field is routine, and every float-family result at or above
     /// that magnitude would be silently replaced by 9223372036.85:
     /// <code>

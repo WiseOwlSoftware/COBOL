@@ -378,7 +378,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // Probe to DISCRIMINATE (the cArith arm below is the legal alternative and its bind demands —
                 // R30), then RESOLVE to commit: a probe is unscreened, so its Place must never enter the bound
                 // tree (a committed probe Place would let `BY CONTENT E(XE)` with
-                // `XE PIC X(4)` compile clean while the BY REFERENCE operand of the same statement drew
+                // `XE PIC X(4)` compile clean while the BY REFERENCE operand of the same statement draws
                 // COBOL0844, and a function-bearing subscript bind occurrence 1).
                 // A NON-numeric alias is literal-2 by its own arm; a numeric constant-name keeps the expression arm a
                 // written numeric literal takes (RefExpr substitutes it), so the two spellings bind alike.
@@ -1155,7 +1155,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         : dref is not null ? ProgramNameLiteral.Of(host.Expr, dref)
         : null;
 
-    /// <summary>The program-name <paramref name="literal1"/> forms, through the ONE reader (<see cref="ProgramNameLiteral"/>,
+    /// <summary>The program-name <paramref name="literal1"/> forms, through the ONE reader (<see cref="ProgramNameLiteral"/>)
     /// — §2023:14.9.4.3 SR2 / §2023:14.9.5.3 SR2 admit an alphanumeric OR national literal whose length is not
     /// zero. Reports the SR violation itself and returns null — a boolean literal, a numeric literal, a figurative
     /// constant and a zero-length name each draw the cited diagnostic instead of a run-time loud.</summary>

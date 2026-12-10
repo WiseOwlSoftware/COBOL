@@ -98,8 +98,8 @@ public sealed class FloatLandingModeDriftTests
     /// A consumer that spells the receiver-shape test out for itself —
     /// <c>if (Receiver.Real || Receiver.Receiverless)</c> in <c>IntrinsicRenderer.RenderFloatNative</c>,
     /// <c>if (b.Real || e.Real || _rcv.Real || _rcv.Receiverless)</c> in <c>NumericRenderer.Power</c> —
-    /// misses the nested case when the decision grows it (
-    /// feedback_two_arm_dispatch). Folding the shape test INTO the decision is what makes the next consumer
+    /// misses the nested case when the decision grows it
+    /// (feedback_two_arm_dispatch). Folding the shape test INTO the decision is what makes the next consumer
     /// inherit the whole rule; this invariant is what keeps it folded in.
     /// </summary>
     [Theory]

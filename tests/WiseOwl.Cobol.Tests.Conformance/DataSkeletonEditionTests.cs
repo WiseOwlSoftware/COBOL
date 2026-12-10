@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>
 /// ⛔ THE STAGED SET IS NOW EMPTY, and it is asserted empty rather than described that way —
 /// <see cref="NoDataSkeleton_StagesAt0899"/> compiles every shape that was ever in it and fails if any of them
-/// returns to a COBOL0899 "not yet implemented" posture. No theory enumerates staged rows: USAGE OBJECT REFERENCE, USAGE POINTER, the BINARY-CHAR family,
-/// NATIONAL (§2023:8.5.2.10) and BOOLEAN (§2023:8.5.2.5) data, the FLOAT-SHORT trio, the PICTURE symbol E, NATIONAL-EDITED
-/// and the national-FORM numeric / numeric-edited / boolean shapes of ISO §2023:13.18.60.3 SR12 each keep the
-/// introduction edge instead: it compiles at 2002+ and 0900s at 85, one positive
-/// fact per construct below. A construct that is ever staged loud again re-adds its own row and its own theory.
+/// returns to a COBOL0899 "not yet implemented" posture. No theory enumerates staged rows: USAGE OBJECT
+/// REFERENCE, USAGE POINTER, the BINARY-CHAR family, NATIONAL (§2023:8.5.2.10) and BOOLEAN (§2023:8.5.2.5) data, the
+/// FLOAT-SHORT trio, the PICTURE symbol E, NATIONAL-EDITED and the national-FORM numeric / numeric-edited / boolean
+/// shapes of ISO §2023:13.18.60.3 SR12 each keep the introduction edge instead: it compiles at 2002+ and 0900s at 85,
+/// one positive fact per construct below. A construct that is ever staged loud again re-adds its own row and its own theory.
 /// </para>
 /// </summary>
 public sealed class DataSkeletonEditionTests

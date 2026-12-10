@@ -68,12 +68,12 @@ public closed record InitializeAction
 /// <summary>One implicit elementary MOVE (ISO §2023:14.9.20.4 GR4 — "Otherwise, the implicit statement is: MOVE
 /// sending-operand TO receiving-operand"): the <see cref="BoundMove"/> itself, stored under the MOVE rules (§2023:14.9.25
 /// — conversion, editing, JUSTIFIED/padding, truncation).
-/// <para>⛔ THE MOVE IS BOUND, NOT A PAIR THE EMITTER TURNS INTO ONE. This record carries no
-/// (Target, Source) for <c>InitializeEmitter</c> to build <c>new BoundMove(s.Source, [s.Target])</c> at EMIT time —
-/// downstream of <c>MoveBinder.MarkFillImageStorage</c>, whose <c>StoreAsImage</c> fact <c>StorageFormPass</c>
-/// consumes — so <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> over an ordinary <c>PIC 9(3)</c> aborted the
-/// run unit ("without image-backed storage") at every edition where the explicit <c>MOVE SPACE TO N</c> stores
-/// three spaces. The move is now built by <c>MoveBinder.BindMoveOf</c> with <see cref="ImplicitMovePhrase.Initialize"/>,
+/// <para>⛔ THE MOVE IS BOUND, NOT A PAIR THE EMITTER TURNS INTO ONE. This record carries the
+/// bound move, not a (Target, Source) pair for <c>InitializeEmitter</c> to turn into <c>new BoundMove(s.Source, [s.Target])</c>
+/// at EMIT time: that is downstream of <c>MoveBinder.MarkFillImageStorage</c>, whose <c>StoreAsImage</c> fact
+/// <c>StorageFormPass</c> consumes, so <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> over an ordinary
+/// <c>PIC 9(3)</c> would abort the run unit ("without image-backed storage") at every edition where the explicit
+/// <c>MOVE SPACE TO N</c> stores three spaces. The move is built by <c>MoveBinder.BindMoveOf</c> with <see cref="ImplicitMovePhrase.Initialize"/>,
 /// exactly as every FROM / INTO phrase's is.</para></summary>
 public sealed record InitializeStore(BoundMove Move) : InitializeAction
 {

@@ -3489,7 +3489,8 @@ internal sealed class VersionConformancePass
             // LOCALE clause, ALPHABET IS LOCALE, PICTURE LOCALE, CHARACTER CLASSIFICATION) or ancestor walk over
             // SET LOCALE — each would say "this cobolWord is the general format's own keyword, not a name". A keyword
             // standing where its format prints it is a use OF the word (ISO §2023:5.2.2 / §2023:5.2.3), outside §2023:8.3.2.1 SR1
-            // entirely; but a list of the places that happens is exactly what forgets `SORT … WITH DUPLICATES IN ORDER`. Those keywords now parse as `formatWord` — IDENTIFIER, never cobolWord —
+            // entirely; but a list of the places that happens is exactly what forgets `SORT … WITH DUPLICATES IN ORDER`.
+            // Those keywords parse as `formatWord` — IDENTIFIER, never cobolWord —
             // so this funnel does not meet them BY CONSTRUCTION, and the next general format that spells a keyword by
             // text needs no C# here (`FormatWordDriftTests` fails if it borrows cobolWord instead).
             // ⚠ A ladder would also be WRONG in two slots: it would exempt ENTRY-CONVENTION's entry-convention-name-1 and the

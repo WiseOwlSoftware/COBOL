@@ -174,7 +174,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             || s.sortInputProcedurePhrase() is not null || s.sortOutputProcedurePhrase() is not null)
         {
             ctx.Validation.RejectStatementOperand($"SORT of '{name}': USING/GIVING/INPUT/OUTPUT PROCEDURE apply "
-                + "only to a sort-merge FILE operand (ISO §2023:14.9.40.2 — Format 2 sorts the table in place)");   
+                + "only to a sort-merge FILE operand (ISO §2023:14.9.40.2 — Format 2 sorts the table in place)");
             return BoundRejected.Reported(ctx.Edition);
         }
 
@@ -192,7 +192,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             if (declared && table is null && ctx.Refs.WasDiagnosed(operand)) return BoundRejected.Reported(ctx.Edition);
             ctx.Validation.RejectStatementOperand($"SORT of '{name}' — neither a SELECTed/SD file nor an OCCURS "
                 + "table: file-name-1 shall be described in an SD (ISO §2023:14.9.40.3 SR4) and data-name-2 shall be "
-                + "described with an OCCURS clause (SR13)");   
+                + "described with an OCCURS clause (SR13)");
             return BoundRejected.Reported(ctx.Edition);
         }
         // §2023:14.9.40.3 SR13's second sentence — "Subscripting shall be specified in accordance with 8.4.2.3" — for the
@@ -318,7 +318,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 {
                     if (!ambiguous)
                         ctx.Validation.RejectStatementOperand($"SORT table key '{kn}' is not data-name-2 nor "
-                            + "subordinate to it (ISO §2023:14.9.40.3 SR14a)");   
+                            + "subordinate to it (ISO §2023:14.9.40.3 SR14a)");
                     return BoundRejected.Reported(ctx.Edition);
                 }
                 // ⛔ TWO VERDICTS, NOT ONE SHARED DEFERRAL: an inner OCCURS between the key
@@ -389,7 +389,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         var operand = m.mergeFileName().dataReference();
         _phrases.ScreenDeclarativePlacement(merge: true);   // §2023:14.9.24.3 SR1, the declarative leg
         // TWO verdicts, not one: "no such file-name" is §2023:8.4.2.1, "declared but under an FD"
-        // is §2023:14.9.24.3 — and both must not be answered by the same run-time loud.
+        // is §2023:14.9.24.3 — and neither is answered by a run-time loud.
         if (!ctx.Validation.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
         if (!file.IsSortMerge)
         {
@@ -506,8 +506,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         BoundMove? from = rel.recordFromPhrase() is { } rf
             ? host.Move.BindFromPhrase(FromPhraseRules.Release, file, record, rf.sendingOperand())
             : null;
-        // ⛔ THE SIZE OF A FIXED-LENGTH SD'S RECORD IS THE LARGEST RECORD DESCRIPTION'S (
-        // docs/CONFORMANCE.md DOC-A.1-147). With no RECORD clause the implicit clause is implementor-defined
+        // ⛔ THE SIZE OF A FIXED-LENGTH SD'S RECORD IS THE LARGEST RECORD DESCRIPTION'S
+        // (docs/CONFORMANCE.md DOC-A.1-147). With no RECORD clause the implicit clause is implementor-defined
         // (§2023:13.18.43.4 GR5), and the implied Format 1's integer-1 is "the record size of the largest record description
         // entry in this file description entry" (GR5 a)), so every record of the sort file is that size and a RELEASE
         // of a shorter record description (a secondary 01 of a multi-01 SD) releases MORE bytes than record-name-1

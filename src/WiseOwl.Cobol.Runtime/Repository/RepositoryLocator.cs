@@ -172,8 +172,7 @@ public static class RepositoryLocator
     /// <param name="replacedBuild">The module version id of a build the caller has PROVED the file does not hold (it reopened
     /// the file and read another id), or null. The facts this process holds for the file are keyed on its length and last write
     /// time, and a replacement of the same length written inside one tick of the file system's clock keeps both; facts that
-    /// still name <paramref name="replacedBuild"/> are therefore read again from the file, never answered from.
-    ///</param>
+    /// still name <paramref name="replacedBuild"/> are therefore read again from the file, never answered from.</param>
     public static RepositoryFind FindInFile(string path, RepositoryUnitKind kind, string externalizedName, Guid? replacedBuild = null)
     {
         string name = ExternalizedNames.Form(externalizedName);

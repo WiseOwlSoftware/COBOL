@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE MODEL STATES AN ACCESS AS STRUCTURE, NEVER AS C# MEMBER-ACCESS TEXT BUILT FROM NAMES
 /// (DESIGN-backend-abstraction.md §1.2 and §1.3 L7). Four binder sites must not compose C# text from CLR names: a
-/// carrier-resident formal's <see cref="DataItem.ClrName"/> was overwritten with <c>__lnk{Uid}.Value</c>,
-/// a path re-anchoring joined <c>__outer.</c> (or a container's class name) onto a root field, each GLOBAL
-/// bridge held the joined text <c>anchor + member</c>, and a table-sort key held its member names joined with dots. A
-/// backend that is not C# could only parse that text back. Now the carrier is <see cref="DataItem.ResidentCarrier"/>
+/// carrier-resident formal's <see cref="DataItem.ClrName"/> must not be overwritten with <c>__lnk{Uid}.Value</c>,
+/// a path re-anchoring must not join <c>__outer.</c> (or a container's class name) onto a root field, a GLOBAL
+/// bridge must not hold the joined text <c>anchor + member</c>, and a table-sort key must not hold its member names joined with dots. A
+/// backend that is not C# could only parse that text back. Instead the carrier is <see cref="DataItem.ResidentCarrier"/>
 /// with a <see cref="CarrierValueSegment"/> on the path, the containing program is a <see cref="ContainerAnchor"/> on
 /// the bridge, and the sort key carries its member chain of items. These facts pin it: a
 /// program group exercising every former leak binds to a model whose names are all bare identifiers and whose accesses

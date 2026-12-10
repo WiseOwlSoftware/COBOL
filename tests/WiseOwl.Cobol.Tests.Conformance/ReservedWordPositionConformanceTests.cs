@@ -985,7 +985,7 @@ public sealed class ReservedWordPositionConformanceTests
 
     // ── A reserved word where no user-defined word stands is its keyword, misplaced ──────────────
 
-    /// <summary>⛔ §2023:8.3.2.1 SR1) IS BROKEN BY A USE AS A USER-DEFINED WORD, SO COBOL0901 NAMES ONLY SUCH A USE.
+    /// <summary>⛔ §2023:8.3.2.1 SR1 IS BROKEN BY A USE AS A USER-DEFINED WORD, SO COBOL0901 NAMES ONLY SUCH A USE.
     /// ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names." Where §2023:8.9
     /// reserves a reservation-gated word the token IS its keyword, and a syntax error on it is that rule's violation only
     /// where a user-defined word could stand. RETRY after <c>ADVANCING ON LOCK</c> stands where the READ has ended and no

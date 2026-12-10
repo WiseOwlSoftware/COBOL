@@ -97,7 +97,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// transfer when no ALTER ever names the paragraph (the legacy's NIST-proven realization of "undefined").</summary>
     public BoundStatement AlterBindBareGoTo(Core.GoToStatementContext g)
     {
-        // ⛔ NO MALFORMED-SHAPE ARM HERE ANY MORE. This method does not open with
+        // ⛔ NO MALFORMED-SHAPE ARM HERE. This method does not open with
         // `if (g.dataReference() is not null) return new BoundUnsupported("GO TO DEPENDING without
         // procedure-names …")` — a shape §2023:14.9.17.2 prints no format for, answered by EMITTING A PROGRAM that
         // aborts at run time on the loud stage. `goToStatement` spells one alternative per printed format,

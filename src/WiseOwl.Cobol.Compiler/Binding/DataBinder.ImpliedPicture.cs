@@ -134,7 +134,7 @@ public sealed partial class DataBinder
         // ⛔ GR2, NOT GR3 c), GOVERNS THIS ARM: GR3 c) is the rule for an item of unstated size; GR2,
         // which repeats the string to the receiver's size, governs the case where "the length of the string IS
         // specified in the rules for the context", i.e. a SIZED receiver. Taking `ALL "AB"` to be length-less
-        // gave it the one-character recovery item and stored "A" — a silent wrong answer on legal source.
+        // would give it the one-character recovery item and store "A" — a silent wrong answer on legal source.
         // THE one §2023:8.3.3.6.2 operand classifier. NULL/NULLS is not admitted: it names no
         // character class and so implies no picture (§2023:8.3.3.6.4 GR1 speaks of character values).
         var figOp = FigurativeConstants.Classify(raw, includeNull: false);

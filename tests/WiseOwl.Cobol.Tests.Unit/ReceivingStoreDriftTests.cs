@@ -46,7 +46,7 @@ public sealed class ReceivingStoreDriftTests
     /// <summary>Every USAGE decision in the receiving store reads the item's
     /// OPERAND picture (<c>DataItem.OperandPic</c>), never its raw <c>Pic</c>. ISO §2023:14.9.25.4 GR4: "Bit group items
     /// and national group items are treated as elementary items in the MOVE statement", and a GROUP-USAGE NATIONAL /
-    /// BIT group's usage lives only on its as-if picture (§2023:13.18.29.4 GR1b / GR2 b)). A storage reader that
+    /// BIT group's usage lives only on its as-if picture (§2023:13.18.29.4 GR1b / GR2 b). A storage reader that
     /// switches on raw <c>Pic</c>, which is null for such a group, would let a group MOVE into a national group (whole or
     /// reference-modified) take the sending bytes as its characters. Golden:
     /// <c>pb3512_group_sender_national_bit_slice</c>.</summary>
@@ -137,7 +137,7 @@ public sealed class ReceivingStoreDriftTests
         Assert.Single(Regex.Matches(seqIo, Regex.Escape("storesIntoOwnItem: file.AreaHasOneDescription")));
         Assert.Contains("storesIntoOwnItem: false", verbs("TransactionEmitter.cs"));
         // ...and the one-description predicate counts every sharer: a second record, a SAME RECORD AREA peer and an EXTERNAL
-        // file's run-unit area, which another runtime element describes too (§2023:13.18.22.4 GR4b.
+        // file's run-unit area, which another runtime element describes too (§2023:13.18.22.4 GR4 b).
         string fileModel = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "FileModel.cs"));
         Assert.Contains("public bool AreaHasOneDescription => Records.Count == 1 && !IsExternal && !SameRecordAreaPeers.Any();", fileModel);
         Assert.Contains("RuntimeApi.StrStoreBoolean(", verbs("MoveEmitter.cs"));         // the elementary MOVE

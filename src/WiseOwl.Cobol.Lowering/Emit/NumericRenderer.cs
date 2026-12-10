@@ -1201,7 +1201,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     ///   <item><b>A bound unknown</b> (an intrinsic's value, a windowed view, a counter) — ⛔ IS STILL A BOUND: the
     ///         operand is an <see cref="Int128"/>, so its unscaled value has at most <see cref="PicInfo.CarrierDigitBound"/>
     ///         (39) digits, the bound a 16-byte container already carries, and the product takes the arms above with it.
-    /// It does not take a checked <c>Int128</c> multiply at the summed scale, which would raise the
+    ///         It does not take a checked <c>Int128</c> multiply at the summed scale, which would raise the
     ///         size error condition when the UNSCALED product left the carrier — so a product of three
     ///         <c>FUNCTION MEAN</c> values at scale 18 (5.36, scale 54) would end the run unit with EC-SIZE-OVERFLOW: the
     ///         scale, not the value, left the range. §2023:14.7.5 case 5 licenses a size error only for a VALUE outside

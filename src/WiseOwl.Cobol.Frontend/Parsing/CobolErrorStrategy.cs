@@ -2139,7 +2139,7 @@ internal static class ParseErrorDiagnoses
     /// <summary>A token that is a whole literal by itself: a <c>residueLiteral</c> token or the unsigned integer, which
     /// together are every single-token alternative of <c>nonNumericLiteral</c> and <c>numericLiteralCore</c>
     /// (ClosedFormatDriftTests holds the equality). Read from the ATN once. It is not STRINGLIT, INTEGERLIT and
-    /// DECIMALLIT alone, which would make a national, boolean, hexadecimal or floating-point literal was "no literal" to every hint
+    /// DECIMALLIT alone, which would make a national, boolean, hexadecimal or floating-point literal "no literal" to every hint
     /// below.</summary>
     internal static bool IsLiteral(IToken token) => ParserGrammarFacts.WholeLiterals.Contains(token.Type);
 

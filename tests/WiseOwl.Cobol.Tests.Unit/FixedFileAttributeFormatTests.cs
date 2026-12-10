@@ -484,7 +484,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     }
 
     /// <summary>A value outside the vocabulary stops the run, naming the variable: it does not leave the
-    /// check on with no message: a mistyped opt-out (<c>OF</c>) would run the job with the check it meant to remove. Read
+    /// check on with no message, which would run a job with a mistyped opt-out (<c>OF</c>) under the check it meant to remove. Read
     /// through the value, never the process environment, which every concurrent run unit reads.</summary>
     [Theory]
     [InlineData("OF")]

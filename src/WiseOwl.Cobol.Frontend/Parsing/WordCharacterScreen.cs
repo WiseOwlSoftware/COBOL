@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// which walks the parse TREE and so never runs on a source that does not parse. The U+00A0-only line of golden
 /// <c>pb1660-nbsp-only-line-is-not-blank</c> is a word the lexer reads (<c>NAME_BODY</c> admits every non-basic
 /// character, so the diagnostic can NAME the character instead of ending the word with "unexpected"): the word is
-/// not where the grammar can use it, the parse fails at the NEXT token, and the user was told "cannot parse near
+/// not where the grammar can use it, the parse fails at the NEXT token, and the user would be told "cannot parse near
 /// 'STOP'" without the cause. The lexer's word class is the single <see cref="CobolLexer.IDENTIFIER"/> token (only
 /// <c>IDENTIFIER</c> is built from <c>NAME_BODY</c>; a reserved word has only basic characters), so one walk of the
 /// words asks the rule of every word in every position — a name slot, a phrase word, a word the parser

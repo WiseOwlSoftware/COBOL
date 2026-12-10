@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ⛔ THE ONE SCREEN OF A PROCEDURE DIVISION HEADER'S FORMAL PARAMETERS AND RETURNING ITEM — the rules
 /// of ISO §2023:14.2.2 SR1 / SR5 / SR6 and the §2023:14.2.1 using-phrase format, asked once for every source element that has
 /// such a header: <c>LinkageBinder.CallBindLinkage</c> (program and function) and <c>OoDataBinder.BindMethodData</c>
-/// (method) do not each carry a private, DIFFERENT subset — were the program arm to check REDEFINES / BASED on USING items
-/// only, the method arm neither, and neither to record which names it has seen,
-/// <c>USING A A</c> would reach the backend as a duplicate member (CS0102) and a REDEFINES / BASED formal reach it as a
+/// (method) do not each carry a private, DIFFERENT subset. Were the program arm to check REDEFINES / BASED on USING items
+/// only, the method arm neither, and neither to record which names it has seen, then
+/// <c>USING A A</c> would reach the backend as a duplicate member (CS0102) and a REDEFINES / BASED formal would reach it as a
 /// missing one (CS0103). The <c>RaisingPhrase.Partition</c> precedent: the header's phrase rules live in ONE place, and
 /// each binder is a caller.
 /// <list type="bullet">

@@ -18,8 +18,8 @@ using WiseOwl.Cobol.Runtime;
 /// <para><b>What the standard leaves open.</b> SR5: "The meaning and rules for the allowable specification of
 /// device-name-1 and the value of literal-1 are defined by the implementor." The general format admits a LIST,
 /// and SR5 is the only rule that says which lists are allowable and what one means — so a list the determination
-/// does not allow is refused BY NAME, here, citing SR5 and the determination. The grammar's one-operand <c>assignTarget</c> answered the second operand with COBOL0308 "a data-name is
-/// expected here" — a parse error for a general format the standard prints.</para>
+/// does not allow is refused BY NAME, here, citing SR5 and the determination. Refusing it in the grammar, whose one-operand <c>assignTarget</c> would answer the second operand with COBOL0308 "a data-name is
+/// expected here", would be a parse error for a general format the standard prints.</para>
 /// <para><b>The determination</b> (CLAUDE.md rule 1's precedence: ISO leaves it to the implementor → follow
 /// GnuCOBOL, whose documented form is a device word followed by ONE file name, e.g. <c>ASSIGN TO DISK
 /// TEXTFILE-NAME</c>):</para>

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>return new BoundNumLiteral("0")</c> would let a grammar alternative nobody wrote an arm for not fail, but
 /// become ZERO. The grammar's <c>valueOperand : arithmeticExpression | nonNumericLiteral</c> names
 /// <c>nonNumericLiteral</c> DIRECTLY, bypassing the <c>literal</c> wrapper the walk knew, and that alternative
-/// had no arm: <c>IF "ABC" IS POSITIVE</c> compiled clean and evaluated <c>0 &gt; 0</c>.</para>
+/// would have no arm: <c>IF "ABC" IS POSITIVE</c> would compile clean and evaluate <c>0 &gt; 0</c>.</para>
 ///
 /// <para><b>⚠ AND THE GUARD THAT WAS CREDITED WITH PREVENTING IT NEVER LOOKED.</b> The fallback's own comment
 /// said "ArithmeticSendingOperandDriftTests exists to keep the grammar from growing one this walk cannot see".

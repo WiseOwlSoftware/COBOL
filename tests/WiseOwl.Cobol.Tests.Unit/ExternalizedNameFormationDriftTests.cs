@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN EXTERNALIZED NAME IS FORMED AND MAPPED BY ONE FUNCTION, <see cref="ExternalizedNames"/> (
-/// DOC-A.1-68). The defect this pins was two copies of one rule disagreeing: the AS literal was registered as
+/// ⛔ AN EXTERNALIZED NAME IS FORMED AND MAPPED BY ONE FUNCTION, <see cref="ExternalizedNames"/>
+/// (DOC-A.1-68). The defect this pins was two copies of one rule disagreeing: the AS literal was registered as
 /// written while every CALL / CANCEL / program-address target was <c>Trim()</c>'d — in the emitted C# AND again in
 /// <c>ProgramTable</c> — so <c>PROGRAM-ID. S AS "trail  "</c> could not be reached even by <c>CALL "trail  "</c>;
 /// and the mapping (case ignored) was written three times (<c>ProgramTable.NameEquals</c>,

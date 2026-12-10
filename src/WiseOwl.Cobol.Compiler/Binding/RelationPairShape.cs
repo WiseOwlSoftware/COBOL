@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ WHICH §2023:8.8.4.2 COMPARISON A RELATION'S OPERAND PAIR SELECTS, decided ONCE, from BOTH operands, for
 /// every relation surface (IF, EVALUATE pairings and ranges, PERFORM UNTIL, SEARCH WHEN, abbreviated relations) —
-/// the question answered nowhere else: a group pair is not emitted as a
-/// whole-group character IMAGE comparison, which is the rule for exactly ONE of the three shapes below.</summary>
+/// the question answered nowhere else: emitting every group pair as a
+/// whole-group character IMAGE comparison would apply the rule of exactly ONE of the three shapes below to all of them.</summary>
 internal enum RelationPairShape
 {
     /// <summary>Each operand compares as ONE item — an elementary item under its own class rules, a fixed-length

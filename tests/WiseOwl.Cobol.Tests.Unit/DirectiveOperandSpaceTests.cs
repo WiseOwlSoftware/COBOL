@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// a directive operand is split into words on the COBOL character space and nothing else (ISO §2023:8.3.5
+/// A directive operand is split into words on the COBOL character space and nothing else (ISO §2023:8.3.5
 /// 1): "The COBOL character space is a separator"; <c>cite.py --check 8.3.5 "The COBOL character space is a
 /// separator"</c> → OK 1)). The no-break space U+00A0 only LOOKS like one, so a directive written with it between two
 /// words has ONE operand word that is no word of the directive's format, and the stage says so, rather than reading two

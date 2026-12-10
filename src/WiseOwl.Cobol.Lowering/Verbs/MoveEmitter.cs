@@ -1131,8 +1131,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     private ReceiverContext SenderContext(DataItem target)
     {
         if (target.Pic is not { } pic) return ReceiverContext.None;
-        // The ONE receiver-scale rule (RuntimeApi.ReceiverScaleOf): pic.Scale is 0 for a format-2 LOCALE item,
-        // which would silently truncate a fractional sender).
+        // The ONE receiver-scale rule (RuntimeApi.ReceiverScaleOf): pic.Scale alone is 0 for a format-2 LOCALE item,
+        // which would silently truncate a fractional sender.
         int scale = pic.ReceiverScale();
         return ReceiverContext.None with { Scale = scale, IntegerDigits = Math.Max(0, pic.DigitPositions - scale) };
     }

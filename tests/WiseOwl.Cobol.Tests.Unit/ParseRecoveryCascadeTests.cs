@@ -6,14 +6,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ONE FAULT, ONE DIAGNOSTIC, AND EVERY LATER FAULT STILL REPORTED (<c>CobolErrorStrategy</c>).
-/// Three ways the recovery after a syntax error could cost the user a true diagnostic or add a false one:
+/// Three ways the recovery after a syntax error can cost the user a true diagnostic or add a false one:
 /// <list type="bullet">
-/// <item>a user-defined word in the faulted sentence's tail, not followed by a period, stopped the resynchronization as
+/// <item>a user-defined word in the faulted sentence's tail, not followed by a period, stops the resynchronization as
 /// a possible paragraph header (ISO §2023:14.4.3: "A paragraph consists of a paragraph-name followed by a separator period"),
-/// and the procedure division's own recovery then swallowed every later sentence, its faults with it;</item>
-/// <item>a fault caught by the rule of a statement an explicit scope terminator closes ended that rule, and its END-x
-/// met no open statement, a false COBOL0306 for a statement the source holds (§2023:14.5.3.2);</item>
-/// <item>a WHEN OTHER phrase written in its place drew COBOL2073 "at most once, and only after every WHEN phrase" where
+/// and the procedure division's own recovery then swallows every later sentence, its faults with it;</item>
+/// <item>a fault caught by the rule of a statement an explicit scope terminator closes ends that rule, and its END-x
+/// meets no open statement, a false COBOL0306 for a statement the source holds (§2023:14.5.3.2);</item>
+/// <item>a WHEN OTHER phrase written in its place draws COBOL2073 "at most once, and only after every WHEN phrase" where
 /// the fault was before it: a statement missing its operand, or a WHEN group with no statement (§2023:14.9.13.2).</item>
 /// </list>
 /// Each row asserts the WHOLE list of diagnostics, in order: its code and the word it names.

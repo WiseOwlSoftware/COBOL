@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// DESIGN-backend-abstraction §1.3 L6). A statement operand reaches the code generator as a
 /// <see cref="Place"/> in the bound tree; the other places it needs are the ones named by an ITEM and no written
 /// subscript: a file's record area and its RELATIVE KEY, FILE STATUS and ASSIGN USING items, a linkage formal and the
-/// RETURNING item, an OCCURS DEPENDING item, the subject of an object property. The emitters do not build them at emit time by asking the
-/// reference resolver (the backend input would carry the binder). The binder builds every one of them once, in the
+/// RETURNING item, an OCCURS DEPENDING item, the subject of an object property. The emitters do not build them at emit
+/// time by asking the reference resolver (the backend input would carry the binder). The binder builds every one of them once, in the
 /// model layer (<see cref="PlaceBuilder"/>), in the pass that follows the last fact the builder reads (the storage-form
 /// pass), and the backend reads the finished <see cref="Place"/>.
 /// <para>A <see cref="Place"/> exists for an item that is not a table element (§2023:8.4.2.3.3 SR5: a table element is

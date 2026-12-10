@@ -79,8 +79,8 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// <para>⛔ EVERY SUM COUNTER JOINS, whatever this element declares. The set a reference is resolved over is
     /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
     /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) BEFORE the nearer one is chosen (GR3a). A
-        /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the
-        /// container's counter answers (GR2), would be refused; the nearer data-name wins at the reference, where the qualifiers are
+    /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the
+    /// container's counter answers (GR2), would be refused; the nearer data-name wins at the reference, where the qualifiers are
     /// known (<c>CounterResolver.SumCounterFamilyFor</c>).</para></summary>
     internal void InheritReport(ReportModel report, int depth)
     {

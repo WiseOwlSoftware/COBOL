@@ -80,7 +80,7 @@ public sealed class CorpusManifestTests
     /// <summary>⭐ THE GUARD'S POPULATION IS DERIVED, NEVER WRITTEN OUT. The guard reads it
     /// from the manifest through <c>guard_nist_population</c>, so it runs every program the in-process golden suite
     /// asserts by construction. A hand-written <c>NIST_TESTS</c> list in a guard could be held by these facts only to
-    /// CONTAINMENT: a new green row that neither guard ran passed them all.</summary>
+    /// CONTAINMENT: a new green row that neither guard ran would pass them all.</summary>
     [Fact]
     public void GuardNistPopulation_IsDerivedFromTheManifest()
     {

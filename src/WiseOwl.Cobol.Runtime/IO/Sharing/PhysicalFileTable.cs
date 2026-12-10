@@ -129,7 +129,7 @@ internal sealed class PhysicalFileTable
     /// <paramref name="identity"/> (<see cref="HostFile.IdentityAt"/>; null: the path names no file, or the host cannot tell),
     /// created on first reference. A file the table knows by its identity has ITS state, under whatever name; a file it does not
     /// know takes the state the path held for it while it was absent, or a new one. A path that names no file has the state of
-    /// the absent path (one the table never learned a file for: the file this state's file stands for is gone).</summary>
+    /// the absent path (one the table never learned a file for: the file this state belonged to is gone).</summary>
     public State For(string host, PhysicalFileIdentity? identity)
     {
         if (identity is { } id)

@@ -109,8 +109,8 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A LITERAL IN A CLOSED GENERAL FORMAT IS REFUSED BY NAME, IN ITS OWN FORMAT. The
     /// error production opens at a one-token or sign-led literal as it does at a word, so the literal is the run
-    /// ClosedFormatPass quotes; after a computer-name the name's reading wins, where the run is not readable only
-    /// as XYZ's (<c>SOURCE-COMPUTER. XYZ "LIT".</c> does not report XYZ as a CONFIGURATION SECTION
+    /// ClosedFormatPass quotes; after a computer-name the name's reading wins, where the run would otherwise be readable only
+    /// as XYZ's (<c>SOURCE-COMPUTER. XYZ "LIT".</c> would report XYZ as a CONFIGURATION SECTION
     /// paragraph). The unsigned integer, which the production never opens with, is refused by the parse layer from the
     /// same row. One case per format, a literal of each class among them, each the ONLY diagnostic.</summary>
     public static TheoryData<string, string, string, string> LiteralResidue() => new()

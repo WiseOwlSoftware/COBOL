@@ -56,9 +56,9 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // comparison rules. ISO §2023:8.8.4.5.3 GR2 — "The rules for comparing a conditional variable
         // with a condition-name value are the same as those specified for relation conditions" — so the variable
         // is classified by exactly the reader every relation surface uses, ConditionRenderer.StringCategoryOf over the OPERAND
-        // picture (§2023:13.18.29.4 GR1b/GR2b). The two halves must agree: the operand text comes from this
-        // reader (a national group renders `.AsNat()`) while the parent's raw
-        // PICTURE category, which is null for every group, would weigh the national image on the ALPHANUMERIC
+        // picture (§2023:13.18.29.4 GR1b/GR2b). The operand text and the collating sequence must come from
+        // this one reader: the operand text of a national group is `.AsNat()`, but taking the collating sequence from the parent's raw
+        // PICTURE category, which is null for every group, would weigh that national image on the ALPHANUMERIC
         // table. Deriving it once and PASSING it down is why a future arm cannot re-derive a second answer.
         var subject = new BoundFieldOperand(c.Parent);
         var cat = ConditionRenderer.StringCategoryOf(subject);

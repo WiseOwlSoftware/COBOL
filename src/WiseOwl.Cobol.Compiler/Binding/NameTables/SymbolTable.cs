@@ -522,9 +522,9 @@ public sealed class SymbolTable
     /// "uniqueness shall be established through qualification for each user-defined name explicitly referenced". One survivor
     /// resolves; zero or several is a resolution FAILURE the caller reports. A caller that took the first survivor would be
     /// substituting declaration order for the standard's uniqueness requirement, which is exactly what a
-        /// bare <c>ByName[n][0]</c> lookup does.</para>
-    /// <para>⛔ ONE RULE FOR THE UNQUALIFIED AND THE QUALIFIED REFERENCE (kb/Work PB5932). An unqualified name is not <c>TryResolveUnqualified</c>'s set beside a qualified one this walk's: that walk
-    /// also drops a set of lapsed type-declaration members alone and drops a repeated candidate. The two answers are one: with no
+    /// bare <c>ByName[n][0]</c> lookup does.</para>
+    /// <para>⛔ ONE RULE FOR THE UNQUALIFIED AND THE QUALIFIED REFERENCE. A separate <c>TryResolveUnqualified</c> set for an unqualified name
+    /// would differ from this walk's, which also drops a set of lapsed type-declaration members alone and drops a repeated candidate. The two answers are one: with no
     /// qualifier the walk keeps every candidate, a candidate list is never a lapsed member alone (<see cref="TryResolve"/>'s list is the
     /// spelling's storage definitions, never empty, with the members that lapse beside them, <see cref="WithLapsedTypeMembers"/>), and
     /// the multimap holds each item once. So an unqualified reference reads the table's list as it stands (no copy: section 9's

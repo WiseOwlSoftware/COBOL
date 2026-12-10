@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⛔ THE KIND OF ELEMENT WRITTEN, AGAINST THE KINDS THE PARSE EXPECTS THERE. A syntax error at
-/// a token no general format admits there is neither the bare COBOL0001 nor one of two guesses that
-/// named a kind in two shapes only ("a data-name is expected here, not a literal" where no literal was expected, and
+/// a token no general format admits there is named by the kind the parse expects, not by the bare COBOL0001 or a guess that
+/// names a kind in two shapes only ("a data-name is expected here, not a literal" where no literal was expected, and
 /// its converse). The parse at the token knows what it expects: the tokens its configurations take, with their
 /// predicates evaluated there, and the context words the refusing text predicates tested
 /// (<c>ResimulationWalk.AdmittedAt</c>). This names both sides in the standard's terms — keywords and

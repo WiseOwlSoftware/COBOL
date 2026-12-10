@@ -130,7 +130,8 @@ public sealed partial class FileControlBinder
                     file.IsGlobal = true;
             // §2023:13.4.5.3 SR8 — "Format 3 is the file description entry for a report file. No record description
             // entries or constant entries shall be associated with the file description entry for a report file."
-            // Asked after the clause loop because the REPORT clause may follow any other clause (such a record would otherwise compile, and a WRITE of it would inject a line into the report output).
+            // Asked after the clause loop because the REPORT clause may follow any other clause (a record asked about
+            // earlier would compile, and a WRITE of it would inject a line into the report output).
             if (file.IsReportFile && fd.dataDescriptionEntry() is { Length: > 0 } entries)
                 Edition.Error(DiagnosticCatalog.ReportFileRecordEntry, $"file description entry '{name}' specifies a "
                     + $"REPORT clause and has {entries.Length} record description or constant "
@@ -464,8 +465,9 @@ public sealed partial class FileControlBinder
     /// wherever the name can be QUALIFIED: §2023:13.18.34.2 prints <i>data-name-1</i>, a qualified-data-name
     /// (§2023:8.4.2.2.2 Format 1), so <c>LINAGE IS SZ OF GRP-B LINES</c> is legal and — with two SZs — the only legal
     /// spelling, and dropping the IN/OF qualifier would bind the first same-named item instead. The whole
-    /// logical page would then be built on another item's value with no diagnostic at any stage (EOP / LINAGE-COUNTER 1 where the standard requires NO-EOP / 5). For the special-register
-    /// alternative the first cobolWord is the FILE-NAME QUALIFIER, so the clause recorded the file name as its
+    /// logical page would then be built on another item's value with no diagnostic at any stage (EOP / LINAGE-COUNTER 1
+    /// where the standard requires NO-EOP / 5). For the special-register
+    /// alternative the first cobolWord is the FILE-NAME QUALIFIER, so the clause would record the file name as its
     /// data-name; <see cref="DataBinder.KeyReference"/> refuses that spelling outright.</para></summary>
     private void BindLinageClause(Core.LinageClauseContext lc, FileModel file)
     {
@@ -499,8 +501,8 @@ public sealed partial class FileControlBinder
 
     /// <summary>⛔ THE ONE LINKER of each file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area". Every record
-    /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the FD and SD arms used
-    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/> — a
+    /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the one loop serves the FD
+    /// and SD arms). An OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/> — a
     /// dynamic-length record, a variable-length group, a pointer-class record) is NOT linked: it has no window
     /// over the character area (§2023:8.5.1.10.3 lets its storage be "located elsewhere"; a pointer has no character
     /// image, CONFORMANCE.md A.1 item 216), and it shares the area at the transfer boundary instead
@@ -510,7 +512,7 @@ public sealed partial class FileControlBinder
     /// clause (<c>01 RP TYPE PTR-T.</c>) has it only once the composition has run, "as though the data description identified
     /// by type-name-1 had been coded in place" (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1), so the linker runs in
     /// <see cref="Passes.LinkImplicitRecordAreasPass"/>, never while the FD binds: asked then, a TYPE-declared pointer record
-    /// had no PICTURE category yet, was linked into the class and was staged COBOL0899.</para>
+    /// would have no PICTURE category yet, be linked into the class and be staged COBOL0899.</para>
     /// <para>Then every record-area SAME clause (<see cref="LinkSameRecordArea"/>), over the files' character anchors this
     /// walk settled.</para></summary>
     internal void LinkRecordAreas()

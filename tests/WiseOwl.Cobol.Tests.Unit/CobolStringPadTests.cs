@@ -98,8 +98,8 @@ public sealed class CobolStringPadTests
 
     /// <summary>A FIGURATIVE seed (<c>repeat: true</c>) is repeated character by character over every position of
     /// the slice — ISO §2023:8.3.3.6.4 GR2 against the reference-modified data item (§2023:8.4.3.3.4 GR5), and the same
-    /// answer <see cref="CobolString.FigToWidth"/> gives for a fixed receiver of the slice's length (
-    /// `MOVE ALL "*" TO T(7:3)` over "---------" gives "------***", never "------*  ").</summary>
+    /// answer <see cref="CobolString.FigToWidth"/> gives for a fixed receiver of the slice's length
+    /// (`MOVE ALL "*" TO T(7:3)` over "---------" gives "------***", never "------*  ").</summary>
     [Theory]
     [InlineData("---------", 7, 3, "*", "------***")]
     [InlineData("---------", 2, 5, "AB", "-ABABA---")]                             // truncated from the right

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ISO §2023:12.4.6.3.3 SR1: <i>"File-name-1 shall be specified in the FILE-CONTROL paragraph of the source
 /// element that contains this clause"</i>; SR11: <i>"Where a file or record area is declared with the GLOBAL clause, it
 /// may only be specified in the APPLY COMMIT clause of the same source element."</i> The clause's bare word is file-name-1
-/// only when this element selects it; every other word is identifier-1, so the container's file does not resolve as a
-/// data-name, find none and draw COBOL1639 "no declaration in this source element gives the name" — false for a GLOBAL
+/// only when this element selects it; every other word is identifier-1, so resolving the container's file as a
+/// data-name would find none and draw COBOL1639 "no declaration in this source element gives the name" — false for a GLOBAL
 /// file, visible here by §2023:13.18.27.4 GR1 — while the COBOL4709 descriptor claimed an SR1 report no code path made.
 /// <c>FileControlBinder.ScreenEnclosingFileOperand</c> reports it under its own rule; <c>Declarations.OtherThanData</c>
 /// answers "a file-name" to every other site that wants a data item (the wording, not the code, changes there).

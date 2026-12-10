@@ -547,7 +547,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// saturating <c>RuntimeApi.HostInt64</c> / <c>HostInt64Literal</c> (a plain cast would wrap 2^64 + 1 to ONE
     /// iteration, and a 20-digit literal would be CS1021): a literal folded at compile time; an
     /// error operand loud; every other operand — an integer data item (a P-scaled or unsigned-wide read included),
-    /// a function-identifier's result (never a `_ => "1"` default that runs the body
+    /// a function-identifier's result, which no `_ => "1"` default catches (that would run the body
     /// ONCE) — through the ONE integer landing, <see cref="NumericRenderer.Align"/> at scale 0.</summary>
     private string CountExpr(BoundOperand count) => count switch
     {

@@ -662,8 +662,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// guard (<c>DigitPositions &gt; 0</c>): that would make the exact condition SR14 forbids the condition that skips
     /// its check. The composition validator's SR12 a) (COBOL1934) stops most digit-position-less pictures first
     /// (<c>PIC S</c>, <c>PIC V</c>, a lone <c>$</c>), but not <c>PIC LL EDITING L IS ":"</c>: two simple insertion
-    /// character-1 satisfy SR12 a's "at least two occurrences of … character-1" and describe NO digit position, which
-    /// is exempt under such a guard. Here is where SR14 itself refuses it.</summary>
+    /// character-1 satisfy SR12 a's "at least two occurrences of … character-1" and describe NO digit position, so a skip guard
+    /// of <c>DigitPositions &gt; 0</c> would exempt it. Here is where SR14 itself refuses it.</summary>
     public void CheckDigitCapacity(int digits, string what)
     {
         if (digits < 1)
