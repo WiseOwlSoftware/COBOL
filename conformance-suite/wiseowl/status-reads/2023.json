@@ -221,6 +221,10 @@
    "inputs": "d23041dbfb0a",
    "verdict": "none"
   },
+  "pb6070_line_sequential_varying_max_above_descriptions": {
+   "inputs": "e86b72bad4cb",
+   "verdict": "none"
+  },
   "pb6074_same_record_area_redefines_in_second_record": {
    "inputs": "086469e586aa",
    "verdict": "none"
