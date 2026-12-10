@@ -415,9 +415,17 @@ the edition in force has no such rule, the message cites the edition where the r
   failed activation (`ProgramTable.CallProgram`'s `notFoundRule`, `resourcesRule` and `recursiveCallRule`, read through `CallSiteRules`,
   which `CallEmitter.SiteRulesText` fills with `EditionInfo.CiteRule`: `§1985:X.5.2.4 GR3` / `GR15` at 85, and nothing where the run
   time's own COBOL-2023 text stands).
-  `RuntimeMessageEditionRatchetDriftTests` (RepoDrift) counts, per runtime source file, the code lines whose string literal names a §2023
-  clause and that choose no other edition beside it (`runtime-message-2023-ratchet.json`): a file may neither gain such a line nor keep an
-  entry its count has fallen below, so the rest of the run-time half is a measured, shrinking list. A message that cites a 1985 rule beside a 2023 clause passes the net, so an arm
+  The run unit's epilogue (the implicit CLOSE of every open file) runs after the main frame is popped, so the context outside every
+  activation answers by the run unit's edition, its main program's (`ModuleStack.PushMain`); a sibling module's registration fault
+  answers by the CALLing element's (`ProgramCatalog.NotLocatedRule`, `§1985:X.5.2.4 GR3` at 85).
+  `RuntimeMessageEditionRatchetDriftTests` (RepoDrift) parses every runtime source file and finds each string literal naming a §2023
+  clause. It proves four shapes from the syntax and counts no line of them: an `EditionRule` argument, or a literal beside an earlier
+  edition's on its line or in the other arm of its conditional; an argument of a checking-gated raise (an `ExceptionEngine` or
+  `ExceptionState` member whose body is one call of `FatalIfEnabled`, `NonfatalIfEnabled` or another such member; COBOL-85 enables no
+  checking); the message of a `throw new` .NET invariant exception; an attribute argument. Every other line is an entry of the register
+  `runtime-message-2023-ratchet.json`, keyed `path#Type.Member`, with its count and `at85`, the reading of why a COBOL-85 run never
+  prints it (a construct COBOL-85 lacks, a checking gate the syntax cannot see, a size error the statement consumes). A member may
+  neither gain a line nor keep a count it has fallen below, and an entry without a reading fails. A message that cites a 1985 rule beside a 2023 clause passes the net, so an arm
   of one that named only 2023 (COBOL2318's switch-mnemonic words, COBOL1639's unreserved-word words, COBOL0862's START NOT EQUAL, `UnreservedKeywordReference`,
   `OoBinder`) is pinned by its own refusal at 85 (`EditionCitationNetDriftTests.AnArmClosedByPb6712_CitesNoLaterEditionAt85`).
 - **A rule whose words live in the runtime takes its citations as data** (kb/Work PB4950 slice 3): `MoveValidity` (Runtime, which has no

@@ -8,7 +8,7 @@
   "longer fails. Repair a citation, then rewrite this file with",
   "`python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an entry)."
  ],
- "count": 1726,
+ "count": 1725,
  "entries": [
   {
    "file": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
@@ -2210,28 +2210,28 @@
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1212,
+   "line": 1257,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1212,
+   "line": 1257,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1212,
+   "line": 1257,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1325,
+   "line": 1370,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -6144,7 +6144,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs",
-   "line": 391,
+   "line": 392,
    "citation": "§2023:14.9.37.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -7401,13 +7401,6 @@
    "citation": "§2023:9.1.13.2 item 6",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.2 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.2: cite §2023:9.1.13.2 GR6"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs",
-   "line": 610,
-   "citation": "§2023:14.6.11",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs",
@@ -9833,21 +9826,21 @@
   },
   {
    "file": "tests/WiseOwl.Cobol.Tests.Unit/ModuleRegistrationTests.cs",
-   "line": 13,
+   "line": 14,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "tests/WiseOwl.Cobol.Tests.Unit/ModuleRegistrationTests.cs",
-   "line": 92,
+   "line": 120,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "tests/WiseOwl.Cobol.Tests.Unit/ModuleRegistrationTests.cs",
-   "line": 227,
+   "line": 255,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"

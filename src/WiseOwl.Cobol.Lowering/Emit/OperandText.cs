@@ -87,7 +87,7 @@ internal static class OperandText
         // PIC 9(d), 10 for LINE-/PAGE-COUNTER's 32-bit binary integer — kb/Work PB1746), exactly the image
         // FieldAsString gives an unsigned integer item of that many digits. Unsigned, so deSign has nothing to drop. These used to
         // reach the visitor's loud computed arm and abort at run time.
-        : op is BoundComputedOperand { Expr: var reg } && AlgebraicRanges.CounterRegisterDigits(reg) is { } regDigits
+        : op is BoundComputedOperand { Expr: var reg } && CounterRegisterDigits(reg) is { } regDigits
             ? RuntimeApi.NumFormatUnsignedDisplay(num.Render(reg, ReceiverContext.None).Expr, regDigits)
         // A function-identifier the binder FOLDED into an arithmetic sum — FUNCTION LENGTH / BYTE-LENGTH of a
         // variable-length group is §2023:15.50.4 RV7's fixed-plus-dynamic-leaves sum: still a numeric
@@ -163,7 +163,11 @@ internal static class OperandText
     /// <summary>Whether a computed operand IS a counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER), the shape
     /// <see cref="AsString"/> images as an unsigned integer item — the ONE test, so a string-argument visitor that renders a
     /// register asks it here and the Emit layer reads <c>AlgebraicRanges</c> from this class alone.</summary>
-    public static bool IsCounterRegister(BoundComputedOperand op) => AlgebraicRanges.CounterRegisterDigits(op.Expr) is not null;
+    public static bool IsCounterRegister(BoundComputedOperand op) => CounterRegisterDigits(op.Expr) is not null;
+
+    /// <summary>The digit count of a counter register's implicit description (<c>AlgebraicRanges.CounterRegisterDigits</c>), or null for any other expression: the ONE
+    /// reader of it in the Lowering layer, shared by <see cref="AsString"/>'s counter-register arm and the emit tree's DISPLAY of LINAGE-COUNTER.</summary>
+    public static int? CounterRegisterDigits(BoundExpr register) => AlgebraicRanges.CounterRegisterDigits(register);
 
     /// <summary>The text image of a NUMERIC-result intrinsic (DA2), across all three shapes a numeric
     /// intermediate can take. A FLOAT-valued function renders through the same <c>CobolFloat.Display</c> a float
