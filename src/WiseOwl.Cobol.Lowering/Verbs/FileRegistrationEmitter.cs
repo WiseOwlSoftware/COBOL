@@ -76,7 +76,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
             // the character area, so the connector learns the record descriptions' own maximum (GR14/GR15's
             // truncation bound) separately from the area width it pads to.
             string vary = file.RecordSizeVaries ? $", {file.VaryMin}, {file.VaryMax}" : "";
-            int recordMax = file.RecordMax > file.RecordWidth ? file.RecordMax : 0;
+            int recordMax = file.RecordReadBound > file.RecordWidth ? file.RecordReadBound : 0;
             w.Line($"{RuntimeApi.FileRegister(FileKeyExpr(file), CsLiteral(file.AssignTarget), $"{file.RecordWidth}", lineSeq ? "true" : "false", file.Optional ? "true" : "false", ctx.Data.DialectLevel, vary, CsLiteral(file.SelectName), recordMax, file.WrittenWithAdvancing)};");
             EmitAreaRegistrations(w, file);
             EmitRecordFormatRegistration(w, file);
