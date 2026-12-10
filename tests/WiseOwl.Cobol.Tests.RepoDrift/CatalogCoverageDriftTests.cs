@@ -333,7 +333,7 @@ public sealed class CatalogCoverageDriftTests
 
     /// <summary>A substring test of the heading in ANY case: <c>title.Contains("general format", …)</c>,
     /// <c>title.StartsWith("General form")</c>. Case-insensitive on purpose: the audit_code_citations copy found in
-    /// branch review round 2 (R2-1) was exactly the case-folded shape a capital-G-only test could not see.</summary>
+    /// branch review round 2 was exactly the case-folded shape a capital-G-only test could not see.</summary>
     private static readonly Regex MembershipTest =
         new(@"\.(?:startswith|endswith|contains|indexof)\(\s*""general\s?form", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -452,7 +452,7 @@ public sealed class CatalogCoverageDriftTests
         Assert.Contains(rows, r => r.GetProperty("id").GetString() == "SR-9.1.16-p6");
     }
 
-    /// <summary>⛔ THE PRINTED FORMAT BAND IS A FIELD, AND THE RULE BEFORE IT IS NOT POLLUTED BY IT (kb/Work PB284).
+    /// <summary>⛔ THE PRINTED FORMAT BAND IS A FIELD, AND THE RULE BEFORE IT IS NOT POLLUTED BY IT.
     /// The standard scopes a rule by the label printed above it ("FORMAT 2", "ALL FORMATS", "SEQUENTIAL FILES").
     /// The extractor once glued the label onto the PRECEDING rule's text ("… is 88. FORMAT 5") and carried no scope;
     /// now the label is <c>band</c>, its format numbers are <c>band-formats</c>, and no SR/GR text ends in one.</summary>

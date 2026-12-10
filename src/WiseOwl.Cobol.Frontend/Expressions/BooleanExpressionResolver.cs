@@ -72,7 +72,7 @@ public static class BooleanExpressionResolver
             if (item.IsOperand)
             {
                 operands.Push(item.Operand!);
-                // ⛔ A NEGATED OPERAND ENDS WITH AN OPERATION TOO (kb/Work PB1370). Rule 7b's ladder names negation
+                // ⛔ A NEGATED OPERAND ENDS WITH AN OPERATION TOO. Rule 7b's ladder names negation
                 // (B-NOT) 1st, and "the preceding operation" of `A B-AND B-NOT B B-SHIFT-R 1`'s shift is that
                 // B-NOT, not the B-AND: the shift takes negation's precedence and applies to (B-NOT B) alone, so
                 // the value is A B-AND ((B-NOT B) B-SHIFT-R 1). Tracking only BINARY operators here gave the shift

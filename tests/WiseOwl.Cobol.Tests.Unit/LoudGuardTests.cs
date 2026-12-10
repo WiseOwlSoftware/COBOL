@@ -92,7 +92,7 @@ public sealed class LoudGuardTests
     // ── Analyze: the §2023:13.18.40.3 SR2 whitelist — N / 1 / E gate loud; anything else is invalid ─────────────
 
     /// <summary>The floating-point numeric-edited PICTURE symbol E (ISO §2023:13.18.40.4 GR13b) — LIVE since data-model
-    /// design D21 (kb/Work PB66). Its introduction gate (COBOL0900 below 2002) is the post-bind
+    /// design D21. Its introduction gate (COBOL0900 below 2002) is the post-bind
     /// <c>VersionConformancePass</c> GateData enumerator's (<c>PicInfo.ConstructId</c> keys on <c>IsFloatEdited</c>),
     /// so <c>Analyze</c> at 85 emits NO picture-layer diagnostic — it classifies the form; the 0900 firing is verified
     /// in <c>RepositoryPrototypeEditionTests</c> + the version matrix.</summary>
@@ -125,7 +125,7 @@ public sealed class LoudGuardTests
     }
 
     /// <summary>A floating-point numeric-edited picture whose significand carries a symbol Table 10 (§2023:13.18.40.6, row
-    /// E) does not admit before the E — V, Z, *, P, S, CR, DB, the currency symbol — is COBOL1658 (kb/Work PB66);
+    /// E) does not admit before the E — V, Z, *, P, S, CR, DB, the currency symbol — is COBOL1658;
     /// the legal shape classifies numeric-edited silently at 2002+.</summary>
     [Theory]
     [InlineData("9V99E+99")]
@@ -195,7 +195,7 @@ public sealed class LoudGuardTests
     /// implicit picture character-string contains the symbol 'N'" — and SR5 — "An elementary data item with
     /// usage bit shall be specified only with a picture character-string that describes a boolean data item" —
     /// are declaration errors, COBOL0881.
-    /// <para>⛔ The 0899 half of this fact is GONE (kb/Work PB646), and it was a GREEN TEST HOLDING A GAP OPEN:
+    /// <para>⛔ The 0899 half of this fact is GONE, and it was a GREEN TEST HOLDING A GAP OPEN:
     /// it pinned the "national-form numeric"/"national-form boolean" staging as though it were a decision, so
     /// the screen's refusal of legal source read as covered. Its replacement is the sibling below — the same
     /// two shapes asserted to BIND, with the usage and category the standard gives them.</para></summary>

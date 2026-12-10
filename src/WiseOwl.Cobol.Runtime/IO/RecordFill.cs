@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE ONE RIGHT-FILL OF A RECORD IMAGE TO A DECLARED WIDTH (kb/Work PB327, PB1140): the alphanumeric
+/// <summary>⛔ THE ONE RIGHT-FILL OF A RECORD IMAGE TO A DECLARED WIDTH: the alphanumeric
 /// space fill, or the national one. Every site that pads a record image to a span — the connector's record-area fit
 /// (<see cref="FileConnector"/>, §2023:14.9.30.4 GR15) and the SORT/MERGE transfers' short-record fill (§2023:14.9.40.4 GR7 /
 /// GR16, §2023:14.9.24.4 GR2 / GR13, <see cref="CobolSort.FillTo"/>) — routes here, so the two spaces cannot diverge;

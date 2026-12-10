@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ISO §2023:14.9.6.4 GR2 and GR3 as a checked STRUCTURE (kb/Work PB235). GR2 partitions every physical file into
+/// ISO §2023:14.9.6.4 GR2 and GR3 as a checked STRUCTURE. GR2 partitions every physical file into
 /// four categories and GR3's Table 14 is indexed by them, so two things have to hold and neither used to be
 /// expressible: every supported connector kind is placed in exactly one category, and every (format, category)
 /// pair names the symbol set the standard prints.
@@ -131,7 +131,7 @@ public sealed class CloseTable14Tests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The SAME medium determination read from the OPEN side (kb/Work PB317). §2023:14.9.27.4 GR11 —
+    /// <summary>The SAME medium determination read from the OPEN side. §2023:14.9.27.4 GR11 —
     /// <i>"The NO REWIND phrase will be ignored if it does not apply to the storage medium on which the file
     /// resides. If the NO REWIND phrase is ignored, the OPEN statement is successful and the I-O status
     /// associated with file-name-1 is set to '07'."</i> — and §2023:14.9.27.4 GR12, its complement for a medium that

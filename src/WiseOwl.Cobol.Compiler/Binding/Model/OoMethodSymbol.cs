@@ -28,8 +28,8 @@ public sealed record OoMethodSymbol
     public bool HasReturning { get; }
 
     /// <summary>Where this method came from (<see cref="OoSymbolOrigin"/>) — the ONE question every consumer asks, never "has it a
-    /// definition" (kb/Work PB4459). It pairs <see cref="OoClassSymbol.Origin"/>: a method is <see cref="OoSymbolOrigin.Source"/> exactly
-    /// when it has a METHOD-ID definition, which the bind session's <c>SourceMap.Of</c> answers (kb/Work PB2401); a standard, a generated
+    /// definition". It pairs <see cref="OoClassSymbol.Origin"/>: a method is <see cref="OoSymbolOrigin.Source"/> exactly
+    /// when it has a METHOD-ID definition, which the bind session's <c>SourceMap.Of</c> answers; a standard, a generated
     /// and an imported method have no body to bind and no position of their own, so asking for one is a loud internal error.</summary>
     public OoSymbolOrigin Origin { get; }
 
@@ -40,7 +40,7 @@ public sealed record OoMethodSymbol
     /// GR2 a) resolves that literal "as described in 8.3.2.2, User-defined words", i.e. against the
     /// externalized name. Keying the roster here also realizes §2023:11.7.3 SR9's "if method-name-1 OR
     /// literal-1 is the same as a method-name inherited or implemented" without a second lookup path
-    /// (kb/Work PB303).</summary>
+    ///.</summary>
     public string ExternalizedName { get => _externalizedName ?? Name; init => _externalizedName = value; }
     private readonly string? _externalizedName;
 
@@ -48,7 +48,7 @@ public sealed record OoMethodSymbol
     /// (<see cref="ExternalizedMethodName"/>).</summary>
     public ExternalizedMethodName RosterKey => new(ExternalizedName);
 
-    /// <summary>The key a UNIVERSAL dispatch selects this method by (kb/Work PB1405): §2023:8.3.2.2 1) treats a universal
+    /// <summary>The key a UNIVERSAL dispatch selects this method by: §2023:8.3.2.2 1) treats a universal
     /// INVOKE's method-name "as a COBOL word that maps to the externalized name of the method to be invoked", so the
     /// key is <see cref="ExternalizedName"/> — the same roster key the typed path resolves by — under the ONE
     /// case-insensitive word mapping the invocation side applies (<see cref="WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName"/>,
@@ -83,7 +83,7 @@ public sealed record OoMethodSymbol
 
     /// <summary>The emitted C# type that DECLARES this method's formals' profile statics: the FACTORY class of
     /// <see cref="Owner"/> for a factory method, its instance class otherwise; null for a method with no owner class (an
-    /// interface prototype). THE one place that choice is made (kb/Work PB5610): an INVOKE of a factory method from a factory
+    /// interface prototype). THE one place that choice is made: an INVOKE of a factory method from a factory
     /// method (<c>SELF</c>, <c>SUPER</c>) qualifies the profile by the type that declares it, whatever the call form.</summary>
     public string? ProfileOwnerClrName => Owner is null ? null : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
 
@@ -160,7 +160,7 @@ public sealed record OoMethodSymbol
     /// <summary>The base-chain method this method OVERRIDES (slice 3a — §2023:9.3.6 dispatch is on the runtime
     /// class; D7: emitted as C# <c>override</c>), or null for a fresh <c>virtual</c> slot. Marked by roster key
     /// by <see cref="OverrideResolver.ResolveOverrides"/> once every roster — PROPERTY-clause accessors included — is
-    /// complete (kb/Work PB1274); the SIGNATURE conformance (§2023:9.3.8.2) validates right after
+    /// complete; the SIGNATURE conformance (§2023:9.3.8.2) validates right after
     /// (<see cref="OoConformance.ValidateOverrideSignatures"/>).</summary>
     public OoMethodSymbol? OverrideOf { get; set; }
 }

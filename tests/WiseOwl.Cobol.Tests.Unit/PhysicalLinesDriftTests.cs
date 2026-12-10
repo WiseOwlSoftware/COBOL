@@ -9,14 +9,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE LINE-ENTRY STAGE IS THE ONLY PLACE A TEXT BECOMES LINES (kb/Work PB1800). Before it, six places split or
+/// ⛔ THE LINE-ENTRY STAGE IS THE ONLY PLACE A TEXT BECOMES LINES. Before it, six places split or
 /// indexed the raw text on their own, so a TAB (DOC-A.1-157), the terminator set (DOC-A.1-156), the 255-position
-/// limit (§2023:6.1 SR3a) and the CCVS archive markers (PB1803) each had to be written into every splitter — and were
+/// limit (§2023:6.1 SR3a) and the CCVS archive markers each had to be written into every splitter — and were
 /// written into none. <c>PhysicalLines</c> reads lines; everything after it sees no tab and no CR LF, so a later
 /// stage that spells <c>'\t'</c> or <c>'\r'</c> is dead code that looks like a rule, and a raw-text consumer that
 /// splits on its own is the next place a determination is forgotten. Source-form guards, because no behavioral test
 /// can see either: the code compiles and every golden passes.
-/// <para><b>A column is a character position, never a string index (kb/Work PB1966).</b> A supplementary-plane character
+/// <para><b>A column is a character position, never a string index.</b> A supplementary-plane character
 /// is two UTF-16 units and one position (DOC-A.1-157), so <c>line[6]</c>, <c>line[7..72]</c> or <c>line.Length &gt; 72</c>
 /// puts margin R, the indicator area and the free-form 255 limit early on a line that holds one. Every column read goes
 /// through <c>FixedFormLine</c> and <c>CharacterPositions</c>.</para>
@@ -69,7 +69,7 @@ public sealed class PhysicalLinesDriftTests
     [Fact] // The raw text is split in ONE place; the reference-format walkers read PhysicalLine values.
     public void TheReferenceFormatWalkers_NeverSplitRawText()
     {
-        // The §2023:6.5 conversion's files (kb/Work PB2328): the converter, the two classifiers and the builder they feed.
+        // The §2023:6.5 conversion's files: the converter, the two classifiers and the builder they feed.
         string[] walkers = [.. new[] { "LogicalLineConverter.cs", "FixedFormConverter.cs", "FreeFormConverter.cs", "LogicalLineBuilder.cs" }
             .Select(f => Path.Combine(TestRepo.Src("WiseOwl.Cobol.Frontend", "Preprocessor"), f))];
         Assert.All(walkers, f => Assert.True(File.Exists(f), $"the walker file {f} is gone: name its successor here"));
@@ -120,7 +120,7 @@ public sealed class PhysicalLinesDriftTests
             + string.Join("\n  ", offenders));
     }
 
-    // The one spelling of the rule (kb/Work PB6227): a surrogate test or a surrogate code unit in source.
+    // The one spelling of the rule: a surrogate test or a surrogate code unit in source.
     private static readonly Regex SurrogateRule = new(@"char\.Is(High|Low)?Surrogate|\\u[dD][89a-fA-F]", RegexOptions.Compiled);
 
     /// <summary>The two definitions of a character position, the front end's and the listing's, which references no project.</summary>

@@ -223,7 +223,7 @@ public sealed class MessagingSyntaxRuleTests
     }
 
     /// <summary>The word after CONTINUE AFTER MESSAGE is RECEIVED (§2023:14.9.31.2): any other word is a parse error, and the data item named MESSAGE still
-    /// reads as arithmetic-expression-1 (kb/Work PB3794).</summary>
+    /// reads as arithmetic-expression-1.</summary>
     [Theory]
     [InlineData("CONTINUE AFTER MESSAGE RECEIVED", false)]
     [InlineData("CONTINUE MESSAGE RECEIVED", false)]
@@ -236,7 +236,7 @@ public sealed class MessagingSyntaxRuleTests
         else EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0001");
     }
 
-    /// <summary>Below the edition that introduced the facility the edition pass's COBOL0900 is the whole answer (kb/Work PB374): the operands are not
+    /// <summary>Below the edition that introduced the facility the edition pass's COBOL0900 is the whole answer: the operands are not
     /// asked, so a program of an earlier edition draws no message-tag screen for a statement its edition does not have.</summary>
     [Theory]
     [InlineData(85)]

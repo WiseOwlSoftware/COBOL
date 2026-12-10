@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SCOPE OF A PROGRAM-NAME (ISO §2023:8.4.6.3) IS WRITTEN ONCE, in <see cref="ProgramNameScope.FirstVisible"/>, its arms in
-/// their order with the COMMON-program exception, and EVERY scope reader asks it (kb/Work PB1460, PB5965): the run-time resolver
+/// their order with the COMMON-program exception, and EVERY scope reader asks it: the run-time resolver
 /// (<c>ProgramTable.ResolveVisible</c>), the compiler's literal-target scope the listing's CALL graph reads
 /// (<c>BinderDriver.ProgramVisibleFrom</c>) and the AS NESTED table (<c>BinderDriver.NestedCallablesOf</c>). The bind-time table used
 /// to admit every COMMON child of every ancestor, so a CALL the resolver would never satisfy compiled clean; the three copies of the
@@ -77,7 +77,7 @@ public sealed class ProgramNameScopeDriftTests
     }
 
     /// <summary>Every scope reader asks the one rule and none re-spells an arm: the run-time resolver once, the compiler's literal scope
-    /// and AS NESTED table once each (kb/Work PB5965); the COMMON exception is asked only inside it.</summary>
+    /// and AS NESTED table once each; the COMMON exception is asked only inside it.</summary>
     [Theory]
     [InlineData("WiseOwl.Cobol.Compiler", "Binding", "BinderDriver.cs", 2)]
     [InlineData("WiseOwl.Cobol.Runtime", "Control", "ProgramTable.cs", 1)]

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONE "ONE INSTANCE OF THE PICTURE SYMBOL" PREDICATE FOR BOTH CLAUSES THAT ASK IT (kb/Work PB1210). ISO
+/// ⛔ ONE "ONE INSTANCE OF THE PICTURE SYMBOL" PREDICATE FOR BOTH CLAUSES THAT ASK IT. ISO
 /// §2023:13.18.2.3 SR1 (ANY LENGTH — 'N', 'X' or '1') and §2023:13.18.19.3 SR1 (DYNAMIC LENGTH — 'N' or 'X') ask the same
 /// question of a PICTURE character-string with different symbol sets, and a repetition factor of 1 in ANY spelling
 /// (<c>X(01)</c>, a constant-name) is one instance (§2023:13.18.40.3 SR6). The two arms had two spellings of the test — a

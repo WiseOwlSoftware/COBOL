@@ -26,7 +26,7 @@ DIVISION OF LABOUR between the two, deliberately with NO overlap:
   · REFERENCE  — the code-location symbol still exists, the test-ref names a test that is really on disk.
                  Checked ONLY by the C# battery gate, because it must keep holding as the tree changes underneath
                  an already-recorded row. Re-checking it here would be the same rule in two places. That covers a
-                 `path#Symbol` spelled in a row's `notes` prose too (kb/Work PB762); the one thing this side adds is
+                 `path#Symbol` spelled in a row's `notes` prose too; the one thing this side adds is
                  a SHAPE rule about the record: retiring a witness may not leave its symbol in the prose
                  (`retired_symbols_left_in_prose`).
 """
@@ -49,11 +49,11 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA_REL = "tests/version-matrix/inventory-schema.json"
 # The IMPLEMENTOR-DEFINED ELEMENT REGISTER is docs/CONFORMANCE.md §7, whose rows are keyed by the inventory rule-id
 # `DOC-A.1-<n>` because `kinds.DOC.anchor-template` computes that key as the row's own anchor; `conformance_source.py` is the
-# one reader of it (kb/Work PB5395). An item's FURTHER determinations are keyed by that id plus a letter (`DOC-A.1-92b`,
+# one reader of it. An item's FURTHER determinations are keyed by that id plus a letter (`DOC-A.1-92b`,
 # kb/Work PB3840); no inventory row anchors on those.
 #: THE REGISTERS' EXTRACT: what the tests and the state rule read of docs/CONFORMANCE.md's §7 and §8 (each §7 row's key
 #: and determination lead; each §8 row's key, arm, names, signature and refuter file), written from the Markdown by
-#: `conformance_source.py`, the one reader of it (`doc_audits.py --write-register`) and held fresh by the DOC AUDITS audit (kb/Work PB4453). The state rule reads
+#: `conformance_source.py`, the one reader of it (`doc_audits.py --write-register`) and held fresh by the DOC AUDITS audit. The state rule reads
 #: the EXTRACT, never the Markdown: a document is inert, so no compiler test, nor the Python it runs, may open one
 #: (PB4992's merge-queue bounce: the conformance manifest's generator computed states and opened CONFORMANCE.md).
 REGISTER_EXTRACT_REL = "tests/version-matrix/conformance-register.json"
@@ -171,7 +171,7 @@ class Edition:
 
     @property
     def row_fields(self) -> tuple[str, ...]:
-        """The schema's `row-fields` this edition's store holds (kb/Work PB4688): decided once per row, never a statement."""
+        """The schema's `row-fields` this edition's store holds: decided once per row, never a statement."""
         return tuple(f for f in self.adjudicated if f in ROW_FIELDS)
 
     def blank(self) -> dict[str, Any]:
@@ -268,7 +268,7 @@ class ChangeRecord:
     10.2, kb/Work PB4993): the keys it may carry, the fields that state a verdict and its evidence, and its kinds. Exactly
     one kind is `chained` (KEPT): its record carries none of `verdict_fields` (a verdict and the code read behind it), and
     its rule is judged by its chain; its own-edition evidence, a `test-ref` or a `derivation` of its own, is not among
-    them (kb/Work PB5675, PB5822)."""
+    them (kb/Work PB5675)."""
     keys: frozenset[str]
     verdict_fields: tuple[str, ...]
     kinds: Mapping[str, ChangeKind]
@@ -316,7 +316,7 @@ STORE_KEYS: tuple[str, ...] = tuple(_RAW_SCHEMA["store"]["keys"])
 #: `Derivation` below.
 ADJUDICATED = NEWEST.adjudicated
 
-#: The adjudicated fields that are SETS OF WITNESSES rather than one statement (kb/Work PB959). A verdict record
+#: The adjudicated fields that are SETS OF WITNESSES rather than one statement. A verdict record
 #: MERGES into these — the union of what the row carried and what the record names — because a witness is
 #: evidence about the rule, and a batch that re-types three of five witnesses has not refuted the other two.
 #: A witness leaves a row only by an explicit, reasoned RETIREMENT, which is written into the row's `notes` as
@@ -334,12 +334,12 @@ WITNESS_FIELDS = ("code-location", "test-ref")
 #: nor a statement, since a record that names only these keeps the row's verdict, notes and witnesses.
 ROW_FIELDS: tuple[str, ...] = tuple(k for k in _RAW_SCHEMA.get("row-fields", {}) if not k.startswith("$"))
 #: The adjudicated fields that are ONE STATEMENT each (verdict, derivation, editions, notes): a record that names one
-#: restates it, a record that does not leaves it as the row has it (kb/Work PB3795), and none may go from saying
+#: restates it, a record that does not leaves it as the row has it, and none may go from saying
 #: something to saying nothing (`statement_losses`).
 STATEMENT_FIELDS = tuple(f for f in ADJUDICATED if f not in WITNESS_FIELDS and f not in ROW_FIELDS)
 CODE_LOCATION_RESITES_ON_READJUDICATION = True
 #: The mark `record_verdicts.merged` appends to a row's `notes` for each retired witness. It is DATA, the schema's
-#: `notes.retired-witness-mark`, because the C# battery gate reads the same spelling (kb/Work PB762): the gate must
+#: `notes.retired-witness-mark`, because the C# battery gate reads the same spelling: the gate must
 #: tell a row's PROSE from the history the writer appended after it, and two spellings of the mark would be two
 #: definitions of where the one ends and the other begins.
 RETIRED_WITNESS_MARK: str = _RAW_SCHEMA["notes"]["retired-witness-mark"]
@@ -352,7 +352,7 @@ def retired_witnesses(notes: str) -> set[str]:
 
 
 def prose_of(notes: str) -> str:
-    """A row's `notes` without the retired-witness marks the writer appended: its PROSE (kb/Work PB762).
+    """A row's `notes` without the retired-witness marks the writer appended: its PROSE.
 
     The writer only ever APPENDS a mark (`record_verdicts.merged`), so the prose is everything before the first
     one. A retired symbol is allowed to be gone from the tree and is named in its mark for exactly that reason;
@@ -397,7 +397,7 @@ def retired_symbols_left_in_prose(after_notes: str, retired: Iterable[str], live
 
 def dropped_sites_named_in_prose(before_locations: Iterable[str], after_locations: Iterable[str], after_notes: str,
                                  retired: Iterable[str]) -> list[str]:
-    """The code-locations a write DROPS (not retired by name) whose symbol the row's PROSE still names (kb/Work PB6066).
+    """The code-locations a write DROPS (not retired by name) whose symbol the row's PROSE still names.
 
     ⛔ THE SHAPE OF kb/Work PB6066: a re-adjudication that flips a row to CONFORMS re-sites its code-location to the one
     method it added (`resites`), so the sites that implement the rest of the rule leave the field while the notes still
@@ -431,7 +431,7 @@ class WitnessLoss(NamedTuple):
     resited: bool   # a re-adjudication's code-location, which the write rule REPLACES (see `resites`)
     respelled: bool = False   # the SAME test file under its new name, which the AFTER row cites (`witness_losses`)
     #: the row's text moved under its record (a split carved part of it, rule_moves) and the record was withdrawn, so
-    #: the row is open for re-adjudication: its witnesses were evidence for text it no longer has (kb/Work PB5452)
+    #: the row is open for re-adjudication: its witnesses were evidence for text it no longer has
     withdrawn: bool = False
 
     @property
@@ -464,7 +464,7 @@ def witness_shape_error(field: str, ref: str, schema: "Schema") -> str | None:
     # An xUnit form ('test-dir') names ONE test method: its body is <Class>.<Method>, the shape the battery gate's
     # resolver splits at the last dot (SpecTraceabilityInventoryDriftTests.UnresolvedTestRefs). A bare class is
     # malformed, not merely unresolved, so it is refused at record time: GR-14.9.40.4-17 carried
-    # `unit:SortUseTerminationTests` through three batches and was caught only by CI's Linux unit leg (kb/Work PB1177).
+    # `unit:SortUseTerminationTests` through three batches and was caught only by CI's Linux unit leg.
     body = ref.split(":", 1)[1].strip()
     dot = body.rfind(".")
     if "test-dir" in schema.test_ref_forms[scheme] and (dot <= 0 or dot == len(body) - 1):
@@ -493,7 +493,7 @@ def respelled_ref(ref: str, respelled: Mapping[str, str]) -> str | None:
 def witness_losses(before: dict[str, Any], after: dict[str, Any], schema: "Schema",
                    respelled: Mapping[str, str] | None = None,
                    moved: Mapping[str, str] | None = None) -> list[WitnessLoss]:
-    """Every witness `before` carried that `after` does not — THE one definition of a narrowing (kb/Work PB959).
+    """Every witness `before` carried that `after` does not — THE one definition of a narrowing.
 
     Read by the writer (`record_verdicts.py`, at record time) and by the auditor (`audit_witness_loss.py`, over a
     diff or the whole git history), so the two cannot come to disagree about what counts as losing evidence.
@@ -501,7 +501,7 @@ def witness_losses(before: dict[str, Any], after: dict[str, Any], schema: "Schem
     A witness is the TEST, not its spelling. `respelled` maps a `before` test-ref to the test-ref that names the
     same file after the change moved it (the auditor reads it from git's rename record across the change,
     `audit_witness_loss.respellings`); a lost reference whose new spelling `after` carries is the same witness,
-    excused as RE-SPELLED. The conformance suite's move (kb/Work PB3177) re-spelled 7,920 references at once, and
+    excused as RE-SPELLED. The conformance suite's move re-spelled 7,920 references at once, and
     a clause pass that moves a test to another clause folder re-spells it again.
 
     A code-location is the CODE, not its spelling, the same way: `moved` maps every repository path git records as
@@ -526,7 +526,7 @@ def witness_losses(before: dict[str, Any], after: dict[str, Any], schema: "Schem
 
 
 class StatementLoss(NamedTuple):
-    """One statement field a row carried non-empty BEFORE a write and carries empty AFTER it (kb/Work PB3795)."""
+    """One statement field a row carried non-empty BEFORE a write and carries empty AFTER it."""
     rule_id: str
     field: str
     chars: int   # the length of the statement that went (the prose, for `notes`)
@@ -542,7 +542,7 @@ def statement_text(row: dict[str, Any], field: str) -> str:
 def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Schema",
                      chain_closed: bool | None = None) -> list[StatementLoss]:
     """Every statement field `before` said something in that `after` says nothing in — THE one definition of an
-    erased statement, the sibling of `witness_losses` (kb/Work PB3795, PB3375).
+    erased statement, the sibling of `witness_losses`.
 
     ⛔ WHY THE PROSE IS WATCHED LIKE EVIDENCE. A row's `notes` is the only record of WHY its verdict stands (the
     spec derivation, the `cite.py --check` that validated it, the goldens): it is the instrument `witness_losses`
@@ -552,7 +552,7 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
     over a diff or the history), so the two cannot come to disagree about it.
 
     ONE EXCUSE, `derivation`, and only when the row can no longer stand on it (`Schema.derivation_superseded`): it
-    is the §1.1 alternative to a spec-derived `test-ref` (PB386), so it leaves a row when such a test arrives, and
+    is the §1.1 alternative to a spec-derived `test-ref` (kb/Work PB386), so it leaves a row when such a test arrives, and
     it MUST leave one whose verdict stops resolving (`Derivation.refusals` codes `has-spec-derived-test` and
     `verdict-does-not-resolve`). Without the second, a rule closed on a derivation and then found defective could
     not be re-adjudicated at all (the derivation is refused when kept, this rule refused when dropped). Nothing
@@ -562,14 +562,14 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
     verdict it is judged under is its chain's, and the caller that holds the next edition's rows passes `chain_closed`
     (`lineage.chain_of`; None for every other row). Without it the row's empty verdict would excuse every loss.
 
-    A ROW THAT BECOMES CHAINED gives its verdict to its chain (kb/Work PB6764): an own verdict recorded while the rule had
+    A ROW THAT BECOMES CHAINED gives its verdict to its chain: an own verdict recorded while the rule had
     no candidate pair (`own-verdict-from-pointer`) must be emptied when a KEPT record carries it into its pair, because a
     chained row holds none of `next.verdict_fields` (`lineage.next_errors`). So a verdict field going empty is no loss
     when `after` is chained (`chain_closed` is not None): the statement moved to the chain's newest rule; the row's
     `notes` must still say why (it is not excused).
     """
     out: list[StatementLoss] = []
-    # A row field is no statement (kb/Work PB4688, PB6925): its cited words go empty exactly when a decision turns to `no`
+    # A row field is no statement: its cited words go empty exactly when a decision turns to `no`
     # (the schema's `present-when`), which `Schema.row_field_errors` checks instead.
     for field in STATEMENT_FIELDS:
         if not (was := statement_text(before, field)) or statement_text(after, field):
@@ -858,7 +858,7 @@ class Derivation:
     may instead close on a DETERMINATION recorded in `docs/CONFORMANCE.md` §8, keyed by the row's own rule-id,
     naming one of the schema's arms and signed by a dated decision (`signatures`, each `<signer>: <date>`).
 
-    ⚙ EVERY EDITION'S ROWS (kb/Work PB5374). A row of any held edition is checked against ITS OWN edition's catalog
+    ⚙ EVERY EDITION'S ROWS. A row of any held edition is checked against ITS OWN edition's catalog
     (`Schema.catalog` keys each rule-id to the one held catalog that carries it). The `undefined-in-rule` arm is the
     1985 edition's mechanical arm, as that standard has no Annex A.2: the rule's own text declares the result undefined.
     A signer whose `refuter` is set (the deciding session, kb/Work PB5373) signs an ARGUED arm only beside an UPHELD
@@ -1192,7 +1192,7 @@ class Schema:
             for name, entry in raw.get("derived-verdicts", {}).items()
             if not name.startswith("$")
         }
-        #: §1.1's signed alternative to a spec-derived test (kb/Work PB386, PB5373). `None` when the schema
+        #: §1.1's signed alternative to a spec-derived test (kb/Work PB386). `None` when the schema
         #: declares none — the door is DATA, so removing the object closes it everywhere at once.
         self.derivation: Derivation | None = (Derivation(raw["derivation"], tree=tree) if "derivation" in raw
                                               else None)
@@ -1208,7 +1208,7 @@ class Schema:
 
     @functools.cached_property
     def next(self) -> ChangeRecord:
-        """An older edition's change record (`next`): its keys, its verdict fields and its kinds (kb/Work PB4993). Read when
+        """An older edition's change record (`next`): its keys, its verdict fields and its kinds. Read when
         first asked, as only the lineage asks: a history reader's view of the newest edition at a commit whose schema
         predates the change record (main before PB4993) never asks, and one that does is refused by name."""
         if "next" not in self._raw:
@@ -1227,7 +1227,7 @@ class Schema:
 
     @property
     def catalog(self) -> dict[str, tuple[int, str]]:
-        """`{rule-id -> (its edition's year, its text)}` over EVERY held edition's catalog (kb/Work PB5374): a derivation is
+        """`{rule-id -> (its edition's year, its text)}` over EVERY held edition's catalog: a derivation is
         checked against its own edition's rules, and a rule-id names one edition (the ids are unique across catalogs;
         a repeated one is a SystemExit, as it would make a row's edition ambiguous)."""
         if self._catalog is None:
@@ -1421,7 +1421,7 @@ class Schema:
         that is DOCUMENTED-NON-SUPPORT because the OPTIONAL element is not provided (PB280 Q1) is the opposite
         case — §7 states the non-provision, so the row pays both costs like any other, and stays a GAP until a
         witness proves the documented posture is what actually happens. ⛔ Reading `anchor_for` here instead was a real
-        defect (kb/Work PB315): the C# twin `DerivedState` had ALWAYS asked `AnchorObliged` and said in its own
+        defect: the C# twin `DerivedState` had ALWAYS asked `AnchorObliged` and said in its own
         comment that "this side and the Python writer read ONE rule" — they did not, and the disagreement was
         unobservable until a declined DOC row first earned a witness test, at which point three rows could never
         close and `EveryRuleState_AgreesWithThePythonView` went red on a correct batch.
@@ -1570,7 +1570,7 @@ class Schema:
     def editions_error(self, value: str) -> str | None:
         """Why `value` is not a legal `editions` field — or None. THE validator of the field.
 
-        Legal is exactly `spell_editions` of the editions it names (kb/Work PB3172), NON-EMPTY when the schema's
+        Legal is exactly `spell_editions` of the editions it names, NON-EMPTY when the schema's
         `required` says so, and a RUN of `values` ending at the last one when `run-through-last` says so (kb/Work
         PB3173, S0b: every row is a rule of the newest standard's text, so its band runs from the edition that
         introduced the rule through that one, with no gap). A space, an out-of-order list, a doubled separator, an

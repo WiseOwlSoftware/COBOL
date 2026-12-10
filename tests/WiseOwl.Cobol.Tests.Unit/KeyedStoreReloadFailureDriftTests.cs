@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A COHERENT STATEMENT'S ENTRY HAS ONLY I-O STATUSES AS OUTCOMES — never an escaping exception
-/// (kb/Work PB2842). For both keyed organizations the entry is the keyed store engine's read of page 2
+///. For both keyed organizations the entry is the keyed store engine's read of page 2
 /// (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7; kb/Work PB3333, PB3334): a page 2 that does not validate
 /// under a live store is answered '30' by a writer, which cannot know what another run unit completed. ISO §2023:9.1.13.6 GR1:
 /// <i>"A permanent error exists and no further information is available"</i> is I-O status '30'. A keyed connector whose

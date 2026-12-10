@@ -92,7 +92,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
     };
 
     /// <summary>⛔ THE ONE KEY of the probe's two per-lookup tables (<see cref="_probedNames"/>, <see cref="_probeFailure"/>):
-    /// the externalized name and the KIND of unit asked for (kb/Work PB2847). §2023:8.4.6.3's first paragraph makes a
+    /// the externalized name and the KIND of unit asked for. §2023:8.4.6.3's first paragraph makes a
     /// program-name and a function-name different kinds of name, so a probe for one is not a probe for the other.</summary>
     private static string ProbeKey(string name, bool wantFunction) => $"{(wantFunction ? 'F' : 'P')}:{name}";
 
@@ -110,7 +110,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
         _probeFailure.TryGetValue(ProbeKey(ExternalizedNames.Form(name), wantFunction), out var reason)
             ? $"; the sibling module was not usable: {reason}" : "";
 
-    /// <summary>⛔ THE ONE WORDING of a miss on an address-identifier (kb/Work PB2847): ISO §2023:8.4.3.13.4 GR4 for a
+    /// <summary>⛔ THE ONE WORDING of a miss on an address-identifier: ISO §2023:8.4.3.13.4 GR4 for a
     /// <c>PROGRAM</c> / <c>ENTRY</c> operand, §2023:8.4.3.12.4 GR4 for <c>FUNCTION</c> — "If the runtime system cannot locate
     /// the program [function], the EC-PROGRAM-NOT-FOUND [EC-FUNCTION-NOT-FOUND] exception condition is set to exist and
     /// the value of the address-identifier is the predefined address NULL" — with the probe's reason, so every

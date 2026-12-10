@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ WHAT A BARE DATA REFERENCE DENOTES, CLASSIFIED ONCE (kb/Work PB6313): the special forms a <c>dataReference</c> may
+/// ⛔ WHAT A BARE DATA REFERENCE DENOTES, CLASSIFIED ONCE: the special forms a <c>dataReference</c> may
 /// spell, in the one precedence the binder asks them (<see cref="ExpressionBinder.ClassifyBareReference"/>), and the
 /// resolved place when it is none of them. The operand path (<see cref="ExpressionBinder.FieldOperand"/>) and the
 /// expression path (<c>ExpressionBinder.RefExpr</c>) are two projections of this one answer: they differ only in the node
@@ -36,7 +36,7 @@ internal closed record BareDataReference
     /// <summary>An INDEXED BY index-name (§2023:13.18.38), named by its field.</summary>
     internal sealed record IndexName(string Field) : BareDataReference;
 
-    /// <summary>A constant-name or a symbolic-character, which stands for a literal (kb/Work PB1544).</summary>
+    /// <summary>A constant-name or a symbolic-character, which stands for a literal.</summary>
     internal sealed record LiteralAlias(ExpressionBinder.LiteralAlias Alias) : BareDataReference;
 
     /// <summary>None of the special forms: the reference resolver's answer, a place or a reported refusal.</summary>

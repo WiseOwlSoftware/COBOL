@@ -73,7 +73,7 @@ Check 'cap: past the hard cap the fleet stop is sent too' "$($r.units[0].wind_do
 Check 'cap: not killed' $r.units[0].killed $false
 Check 'cap: handoff split' $r.units[0].handoff_outcome 'split'
 
-# 7c. THE SOFT CAP NEVER THROWS A FLEET AWAY (kb/Work PB2597): past -MaxContextTokens with a Workflow running, the unit gets
+# 7c. THE SOFT CAP NEVER THROWS A FLEET AWAY: past -MaxContextTokens with a Workflow running, the unit gets
 # STOP-UNIT only: no fleet stop (its fleet finishes), no kill; and the dispatch guard refuses a SECOND fleet launch from this
 # loop unit (the supervisor marks the session with COBOL_LOOP_UNIT; wave 1038 launched eight implementers after the signal)
 $r = Run-Orch 'softcap' 'softcap' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0', '-MaxContextTokens', '1000', '-HardContextTokens', '100000')

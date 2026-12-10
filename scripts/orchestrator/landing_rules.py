@@ -18,16 +18,16 @@ git_batch.py); what is left spans files, and lives here:
     Invoke-Unit, in Wait-Until after its STOP check and between units, and ticks no lane itself (the driver runs
     `land_lane.py tick` and `review_lane.py tick`); enqueue.md step 3 reads `land_lane.py status`, re-arms with
     `land_lane.py rearm` and lands nothing; and no current file says the enqueue unit lands (review R2-1).
-  * THE VERDICT LINE HAS ONE HOME (kb/Work PB3714): no script under scripts/ but verdict_line.py spells the
+  * THE VERDICT LINE HAS ONE HOME: no script under scripts/ but verdict_line.py spells the
     `=== ENQUEUE: ` prefix in a string literal.
-  * GITHUB'S MERGE QUEUE IS THE LANDING (kb/Work PB3024, PB3107, PB3769, PB3820, PB4324): no tracked file but
+  * GITHUB'S MERGE QUEUE IS THE LANDING (kb/Work PB3024): no tracked file but
     enqueue.py opens or queues a pull request; the workflow runs the matrix on `merge_group` and the cheap jobs on a
     pull request; its `supersede` job is the one job with `actions: write`, waits for nothing, never fails a run and is
     a need of `ci-gate`; the direct-push landing, its lease, the train applier and the landing oracle are gone and no
     current file names them; no committed arch-oracle record describes one branch's tree; and a second Linux gate of
     one tree answers BUSY before it registers itself.
   * THE INSTRUMENT IS RECORDED RIGHT (kb/Work PB3028): the retired train writer is deleted and nothing names it.
-  * MAIN IS MERGED IN BY PLAIN GIT (kb/Work PB3610, PB3713, PB5110): the survey's LANDED proof reads git_merge's one
+  * MAIN IS MERGED IN BY PLAIN GIT (kb/Work PB5110): the survey's LANDED proof reads git_merge's one
     definition of a clean merge, and no brief an agent merges main by names a merge driver.
 
 The sweeps read the tracked tree as a POPULATION (the header's declaration, scripts/self_tests.py): no set of paths
@@ -71,7 +71,7 @@ class Scope:
 
 #: The files that describe the current pipeline (the retired-wording sweep): the whole tree but the paths that record
 #: history (CLAUDE.md rule 6), the spec and the test sources. The knowledge base is set aside whole: a sweep that read
-#: it made the vault a test input (kb/Work PB2878).
+#: it made the vault a test input.
 CURRENT_PIPELINE = Scope(excluded=("DEVLOG/", "kb/", "adjudication/", "specs/", "tests/", THIS))
 #: The files that PERFORM the landing (the pull-request sweep): the whole tree but the paths that describe it.
 PERFORMERS = Scope(excluded=("docs/", "kb/", "adjudication/", "specs/", "tests/", "DEVLOG/", THIS))
@@ -88,8 +88,8 @@ VERDICT_LINE_USERS = Scope(under=("scripts/",), excluded=("scripts/verdict_line.
 RETIRED_ORACLE_RECORDS = Scope(under=("docs/rearchitecture/evidence/arch-oracle/",))
 
 #: The retired landing's files, by name: the direct-push landing script (both forms), the landing lease and the train
-#: applier (kb/Work PB3023, PB3024), and the landing oracle, which held a landing to a committed arch-oracle baseline of
-#: the branch's own tree (kb/Work PB3107).
+#: applier (kb/Work PB3023), and the landing oracle, which held a landing to a committed arch-oracle baseline of
+#: the branch's own tree.
 RETIRED_SCRIPTS = ("scripts/push-main.sh", "scripts/push-main.ps1", "scripts/orchestrator/landing_lease.py",
                    "scripts/orchestrator/train_apply.py", "scripts/orchestrator/landing_oracle.py")
 #: The retired landing-record writer, replaced by landing_measure.py (kb/Work PB3028).
@@ -482,7 +482,7 @@ def self_test() -> int:
     expect("every landing script's self-test still declares every arm its design requires", not missing,
            "; ".join(missing))
 
-    # The landing lane lands, run by the landing driver beside the unit (kb/Work PB3103, PB3639, PB6580).
+    # The landing lane lands, run by the landing driver beside the unit.
     script = read("scripts/orchestrator/orchestrate.ps1")
     start, background = function_body(script, "Start-DriverCall"), function_body(script, "Start-PyBackground")
     expect("orchestrate.ps1's Start-DriverCall starts `landing_driver.py ensure` through the ONE background starter, "
@@ -509,7 +509,7 @@ def self_test() -> int:
     expect("no current file says the enqueue unit lands a branch or a finisher re-runs enqueue.py (the lane lands, "
            "the unit re-arms; review R2-1)", *clean("retired wording", 1000))
 
-    # The verdict line has one home (kb/Work PB3714).
+    # The verdict line has one home.
     ok, detail = clean("verdict literal", 50)
     expect("no script but scripts/verdict_line.py spells the `=== ENQUEUE: ` prefix in a string literal: write it with "
            "verdict_line.render, read it with verdict_line.parse / outcomes",
@@ -576,7 +576,7 @@ def self_test() -> int:
     expect("the retired train writer is deleted and nothing names it: a second writer of the old file would split the "
            "instrument", ok and not (REPO / RETIRED_TRAIN_WRITER).exists(), detail)
 
-    # Main is merged in by plain git (kb/Work PB3610, PB3713, PB5110).
+    # Main is merged in by plain git (kb/Work PB5110).
     prune = read("scripts/prune_worktrees.py")
     expect("the review's coverage rule and the survey's LANDED proof merge as the landing does (git_merge."
            "is_clean_merge, merged_tree), never a plain merge-tree of their own",

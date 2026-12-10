@@ -179,7 +179,7 @@ internal static class SetNodes
         var result = ImmutableArray.CreateBuilder<EmitStmt>();
         if (!toNull && kind != HandleKind.MessageTag && receivers.Count > 1)
         {
-            // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store (kb/Work PB394).
+            // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store.
             var once = b.NewLocal(ctx.SendOnceName(stem), sender.Type);
             result.Add(b.LocalDecl(once, sender));
             foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));
@@ -321,6 +321,24 @@ internal static class SetNodes
         var call = b.Do(b.Call(PlaceTree.Instance(method, (GenericInstance)receiver.Type), receiver, landed));
         statements = [.. landing.Declarations, b.If(landing.Succeeded, b.Block(call))];
         return true;
+    }
+
+    // ── Format 16 ──────────────────────────────────────────────────────────────────────────────
+
+    /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): the dynamic-length item takes <c>CobolDynString.SetSize</c> of its current content and the amount
+    /// evaluated once as its exact scaled <c>Int128</c> and scale, the runtime holding GR37 to GR39 (the sign and toward-zero truncation of the exact value, the clamp to the
+    /// LIMIT, the space fill of grown positions); <see cref="SetEmitter.SetSizeCall"/>'s scaled arm, as nodes. The amount is <see cref="Amount"/>'s; an arithmetic
+    /// expression, a floating-point or unsigned 16-byte item, an item stored as its image (the binary64, SDIDI and unsigned-wide lanes) and a place with no tree (a dynamic-length
+    /// LINKAGE item, whose read is the runtime's agreement) keep the text.</summary>
+    public static bool TrySize(EmitContext ctx, BoundSetSize s, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Set);
+        if (Amount(b, tree.Places, s.Amount) is not { } amount || !tree.Places.TryRead(s.Target, out var current)) return false;
+        var resized = b.Call(RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32, null, current, amount.Value, b.Constant(Int, amount.Scale), b.Constant(Int, s.MaxSize));
+        return tree.Places.TryWrite(s.Target, resized, out statement);
     }
 
     // ── the landing ────────────────────────────────────────────────────────────────────────────

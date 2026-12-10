@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// statement, which also suppresses a fatal termination (§2023:14.6.13.1.3 GR5 NOTE 2).</item>
 /// <item><see cref="NoHandler"/> — no qualifying declarative (§2023:14.9.49.4 GR3g tail; GR14 b)), and no WHEN phrase of
 /// an active exception-checking PERFORM is associated with the raised condition (§2023:14.9.28.4 GR17): the ONE "nothing
-/// selected" value, never a second sentinel or an <c>out bool</c> beside it (kb/Work PB2723).</item>
+/// selected" value, never a second sentinel or an <c>out bool</c> beside it.</item>
 /// <item><see cref="HandledNonfatal"/> — a NONFATAL condition raised by a SUCCESSFUL statement that a WHEN phrase or a
-/// USE declarative handled and that completed normally (kb/Work PB1120): §2023:14.6.13.1.4 2)/3) — the statement's NOT
+/// USE declarative handled and that completed normally: §2023:14.6.13.1.4 2)/3) — the statement's NOT
 /// phrase is skipped. Distinct from <see cref="Normal"/> so "handled" and "no condition at all" can be told apart.</item>
 /// <item><see cref="NotNormal"/> — the declarative fell off its end but §2023:14.6.13.1.2 GR1 says it did not complete
 /// normally ("a fatal exception occurs within the scope of the declarative", or a RESUME that §2023:14.9.33.4 GR1 made a
@@ -47,7 +47,7 @@ public static class DispatchResult
     public const int NoHandler = -3;
 
     /// <summary>A nonfatal condition raised by a successful statement was handled and completed normally
-    /// (§2023:14.6.13.1.4 2)/3); the statement's NOT phrase is skipped (kb/Work PB1120).</summary>
+    /// (§2023:14.6.13.1.4 2)/3); the statement's NOT phrase is skipped.</summary>
     public const int HandledNonfatal = -4;
 
     /// <summary>The declarative fell off its end but did not complete normally (§2023:14.6.13.1.2 GR1): a fatal exception

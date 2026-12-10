@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>⛔ THE ONE EMIT OF A TABLE'S INITIAL CONTENT FROM ITS OCCURRENCE RUNS (kb/Work PB1722). Every lane that
+/// <summary>⛔ THE ONE EMIT OF A TABLE'S INITIAL CONTENT FROM ITS OCCURRENCE RUNS. Every lane that
 /// writes the initial state of a table — the record-struct arrays (<see cref="FieldInitializer.FieldInit"/>), the
 /// character-image and bit-carrier seeds (<see cref="ImageInitializer"/>), the dynamic-capacity seed switch
 /// (<see cref="ValueInitializer.DynTableNew"/>) and the group-VALUE slicer (<see cref="GroupValueSlicer"/>) — composes

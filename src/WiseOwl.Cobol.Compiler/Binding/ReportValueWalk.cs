@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ONE WALK OVER THE VALUE NODES A REPORT DESCRIPTION HOLDS (kb/Work PB6349): the PRESENT WHEN conditions, the
+/// <summary>⛔ THE ONE WALK OVER THE VALUE NODES A REPORT DESCRIPTION HOLDS: the PRESENT WHEN conditions, the
 /// SOURCE operands, the SUM addends and the VARYING FROM / BY expressions that a GENERATE or TERMINATE evaluates (ISO
 /// §2023:14.9.16.4 GR1, §2023:13.18.53.4 GR1/GR2, §2023:13.18.54.4 GR3/GR7, §2023:13.18.41.4 GR2). They live in the report
 /// MODEL, not in the statement's own bound properties: <see cref="BoundGenerate"/> holds the model by reference, and the
@@ -80,7 +80,7 @@ internal static class ReportValueWalk
     };
 
     /// <summary>The value nodes of the operand-evaluation steps a clause runs before each read — the function activation or the
-    /// §2023:15.4 subscript store that computes an operand (kb/Work PB4517) — taken from each step and every statement nested
+    /// §2023:15.4 subscript store that computes an operand — taken from each step and every statement nested
     /// in it. A step is bound outside any statement of the procedure division and runs inside the GENERATE or TERMINATE that
     /// evaluates the clause, so its function references are references of that statement.</summary>
     private static IEnumerable<object> StepParts(IReadOnlyList<BoundStatement>? steps) =>

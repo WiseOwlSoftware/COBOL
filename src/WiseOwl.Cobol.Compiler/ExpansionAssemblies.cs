@@ -41,7 +41,7 @@ internal static class ExpansionAssemblies
     /// failed. Every diagnostic of such a compilation, error or warning, is reported where the expansion was asked for — the EXPANDS entry's
     /// file, line and column (<see cref="AtTheEntry"/>), where the group's own report prints a diagnostic about the text of an expansion of a
     /// skeleton it read from the repository (<c>DiagnosticRegion.ReportedAt</c>) — and never at the throw-away file its text was compiled from,
-    /// which is gone by the time the user reads it (kb/Work PB4457). Who answers for the text's WARNINGS is the region's rule
+    /// which is gone by the time the user reads it. Who answers for the text's WARNINGS is the region's rule
     /// (<c>DiagnosticRegion</c>; kb/Work PB4469, PB4483): for a skeleton read from the repository this compilation does, under the state the
     /// skeleton was published with, and once it has reported <paramref name="edition"/> withdraws what the group's bind of the same text raised
     /// (<c>EditionContext.WithdrawWarningsOf</c>); for a skeleton written in the group the group does, where the user wrote it, under the same
@@ -144,7 +144,7 @@ internal static class ExpansionAssemblies
     /// within a literal shall be specified on the same line". So a continuation indicator never follows the opening delimiter directly: a
     /// continuation line opens with the quotation symbol and then a whole content unit (one character, or a doubled quotation symbol, at
     /// most two positions, which always fits), and a literal whose FIRST content unit does not fit the line it opens on is moved, prefix
-    /// letters and all, to a line of its own, where it does (kb/Work PB4456).</para></summary>
+    /// letters and all, to a line of its own, where it does.</para></summary>
     internal static string FreeForm(string text)
     {
         var lines = new System.Text.StringBuilder();

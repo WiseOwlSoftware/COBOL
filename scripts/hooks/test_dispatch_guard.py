@@ -35,7 +35,7 @@ REFUTER = agent("cobol-refuter", "Try to overturn this verdict")
 
 # The cases choose the session kind themselves (UNIT adds COBOL_LOOP_UNIT), so the caller's own kind never leaks in: a gate
 # run inside a loop unit made the "attended session" case a loop unit and turned this self-test red on a correct hook
-# (kb/Work PB2702).
+#.
 ATTENDED = {k: v for k, v in os.environ.items() if k != "COBOL_LOOP_UNIT"} | {"COBOL_COORD_DIR": str(COORD)}
 UNIT = dict(ATTENDED, COBOL_LOOP_UNIT="wave")
 
@@ -62,7 +62,7 @@ FREE = [
     ("another tool is not guarded", {"tool_name": "Bash", "tool_input": {"command": "ls"}}, UNIT, PASSES),
     ("unparseable input never wedges a session", "not json", UNIT, PASSES),
 ]
-# The one rule (kb/Work PB2597): in a LOOP UNIT with STOP-UNIT present, no fleet launch; a read-only role still passes, and
+# The one rule: in a LOOP UNIT with STOP-UNIT present, no fleet launch; a read-only role still passes, and
 # an attended session sharing the coordination directory is never refused.
 STOPPED = [
     ("loop unit after STOP-UNIT: a Workflow is refused", WORKFLOW, UNIT, REFUSED),
@@ -77,7 +77,7 @@ fails = [f"{n} (exit {got})" for n, p, env, want in FREE if (got := answer(p, en
 (COORD / "STOP-UNIT").write_text("", encoding="utf-8", newline="\n")
 fails += [f"{n} (exit {got})" for n, p, env, want in STOPPED if (got := answer(p, env)) != want]
 (COORD / "STOP-UNIT").unlink()
-# The hook writes nothing (kb/Work PB3186): the coordination directory holds what the test put there, and no more.
+# The hook writes nothing: the coordination directory holds what the test put there, and no more.
 if sorted(p.name for p in COORD.iterdir()):
     fails.append("the hook wrote into the coordination directory")
 for n in fails:

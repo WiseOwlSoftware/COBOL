@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <summary>⛔ ONE METHOD'S OWN NAME TABLES (§2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of
 /// this method definition and in the data division of the containing object definition, the use of that word in this method
 /// refers to the declaration in this method"): a method is a source element of its own, its names the nearest tier a
-/// reference in it reaches, invisible to its object and to its sibling methods (kb/Work PB3192). Every table of the method's
+/// reference in it reaches, invisible to its object and to its sibling methods. Every table of the method's
 /// data-name class lives here, and <see cref="Declares"/> asks each, so a method's declaration of a spelling in ANY of them
 /// hides the object's declaration of it (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>); the method's
 /// constant-names and the other words its data division defines are its <see cref="Constants"/>, asked too; <c>GlobalNameClassDriftTests</c> finds the tables
@@ -27,7 +27,7 @@ internal sealed class MethodTier
     public Dictionary<CobolName, DataItem> TypeNames { get; } = [];
 
     /// <summary>The method's own OCCURS DYNAMIC <c>CAPACITY IN data-name-3</c> registers, each name to the method's dynamic tables
-    /// that declare it (kb/Work PB3165): the register is "treated as though implicitly defined at the same level as the entry
+    /// that declare it: the register is "treated as though implicitly defined at the same level as the entry
     /// containing the OCCURS clause" (§2023:13.18.38.3 SR30), so it is a name of the method, method-private, shadowing an
     /// object-level name of the spelling. A list per name, as the element's (a TYPE / SAME AS copy reproduces it, kb/Work PB2988).</summary>
     public Dictionary<CobolName, List<DataItem>> CapacityRegisters { get; } = [];

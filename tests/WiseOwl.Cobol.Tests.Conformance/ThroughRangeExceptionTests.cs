@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// if the range of values were empty." §2023:14.9.13.4 GR2 and §2023:13.18.63.4 GR18 both delegate their THROUGH phrase to
 /// that one clause.</para>
 ///
-/// <para>⛔ WHAT THIS PINS, AND WHY IT IS A DRIFT TEST RATHER THAN ONE GOLDEN (kb/Work PB401). The EVALUATE gate
+/// <para>⛔ WHAT THIS PINS, AND WHY IT IS A DRIFT TEST RATHER THAN ONE GOLDEN. The EVALUATE gate
 /// used to read <c>lo is BoundStringLiteral{…} &amp;&amp; hi is BoundStringLiteral</c>, so the exception could be
 /// raised ONLY where a reader of the source can already see the inversion and NEVER in the run-time case rule 2's
 /// own "in the collating sequence in effect at runtime" is written for: <c>EVALUATE X WHEN WS-M THRU WS-A</c> set

@@ -9,7 +9,7 @@ using Restriction = WiseOwl.Cobol.Compiler.Binding.Model.StrongTypeModel.TypeRes
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ §2023:14.9.39.3 SR19 OVER A DATA-POINTER PAIR IS DECIDED ONCE (kb/Work PB2625). SET Format 7 and a data-address-identifier
+/// ⛔ §2023:14.9.39.3 SR19 OVER A DATA-POINTER PAIR IS DECIDED ONCE. SET Format 7 and a data-address-identifier
 /// argument (§2023:14.8.2.3.2, "If either is a restricted pointer, both shall be restricted and of the same type") ask one
 /// predicate, <c>StrongTypeModel.DataPointerStore</c>. The matrix pins it to both wordings of the rule at once, and the
 /// structural test holds both binders to it, so a refinement of the relation cannot reach one route and not the other.

@@ -34,7 +34,7 @@ internal static class CollationEmit
     /// §2023:12.3.7.4 GR7 k table or the LOCALE arm — and the ONE bit that chooses the runtime class (kb/Work PB6902: a node, so a converted
     /// member states it and a text emitter takes it as a hole through <see cref="New(CollatingTable?, LocaleCollatingSpec?, bool)"/>). A second caller
     /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record — §2023:14.7.8 GR2's
-    /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity (kb/Work PB6537).
+    /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity.
     /// <para>⚠ ITS IN-PROCESS TWIN IS <c>CollatingTable.Collation(national)</c>, which constructs the SAME carrier
     /// as an object rather than as a node, for the compile-time orderings a syntax rule needs (§2023:13.18.63.3 SR27 —
     /// kb/Work PB555). The constructor's argument list is therefore stated in two places and only two; a change

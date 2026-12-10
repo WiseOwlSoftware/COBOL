@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// ⛔ THE ONE READING OF A LITERAL'S DELIMITERS AND OF THE COMMENT INDICATOR IN SOURCE TEXT (kb/Work PB2621). Every stage
+/// ⛔ THE ONE READING OF A LITERAL'S DELIMITERS AND OF THE COMMENT INDICATOR IN SOURCE TEXT. Every stage
 /// that walks program text before the lexer — the §2023:6.5 logical conversion (<c>LogicalLineBuilder.ScanProgramText</c>),
 /// the text-manipulation text-word scanner (<c>TextWordScanner</c>) and the directive-line parse
 /// (<see cref="CompilerDirectiveLine"/>) — has to know where a literal begins and ends, because a quotation symbol or a

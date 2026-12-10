@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ISO §2023:14.9.39.3's SET FORMAT 5 TABLE (SR8 / SR10 / SR12 / SR14) IS WRITTEN ONCE, IN THE RUNTIME, AND BOTH PHASES ASK IT
-/// (kb/Work PB2463). The compiler asks it for every pair it sees (<c>OoConformance.ObjectRefAssignmentMismatch</c>), the run
+///. The compiler asks it for every pair it sees (<c>OoConformance.ObjectRefAssignmentMismatch</c>), the run
 /// time for the pairs no compilation sees — §2023:9.3.6 match rule 6 across a universal INVOKE, and §2023:14.8.2.3.3 / §2023:14.8.3.3 at a
 /// CALL located at run time (<c>ActivationClauses.MaySet</c>, <see cref="ReturningConformance"/>). Before PB2463 the run-time arm was <c>_ =&gt; true</c>
 /// because the table lived only in the compiler, over a class table the run time does not have: a method returning an
@@ -43,7 +43,7 @@ public sealed class ObjectReferenceSetDriftTests
         string compiler = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoConformance.cs"));
         string runtime = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Control", "ActivationClauses.cs"));
         // The compiler's pair is ObjectReferenceFacts.SetOperands — SetOperand per side, a formal side standing for the most
-        // favourable actual (kb/Work PB2937) — and the table answers it.
+        // favourable actual — and the table answers it.
         Assert.Contains("var (s, r) = ObjectReferenceFacts.SetOperands(table, send, recv);", compiler);
         Assert.Contains("ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted)", compiler);
         Assert.Contains("ActivationCategory.Object => ObjectReferenceSet.Refusal(", runtime);

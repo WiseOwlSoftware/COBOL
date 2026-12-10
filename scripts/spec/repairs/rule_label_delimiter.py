@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore the printed delimiter of a numbered rule whose label was transcribed `N.` at column 0 (kb/Work PB1635).
+"""Restore the printed delimiter of a numbered rule whose label was transcribed `N.` at column 0.
 
 THE DEFECT. The transcription writes every top-level rule label as `N\\)` (see rule_numbering.py — the standard
 prints `1)` for rules, `a)` for their sub-items and `1.` for the THIRD level). 107 labels were transcribed `N.` at

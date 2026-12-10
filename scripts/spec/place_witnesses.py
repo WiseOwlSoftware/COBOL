@@ -37,7 +37,7 @@ model's, checked against its rule, never yet against the portability lint or the
   refusal the rule's when it was judged; the control's expected output is no draft's, so the flagged form (design §3.2)
   waits for the clause pass that writes it.
 A draft's library texts (its `files`, audit_batch.py `draft_problem`) lie beside its test and its header declares them
-(`files`, design §3.1), as the harness staged them when it judged the draft (kb/Work PB5067). A library text in a
+(`files`, design §3.1), as the harness staged them when it judged the draft. A library text in a
 library folder (`<library>/<file>`) is no portable suite test's: where a library-name's text is found is the
 implementor's, so the generator admits the folder only in a WiseOwl test, and such a draft is placed as one, in the
 same clause folder under `wiseowl/cases/` (kb/Work PB5453: `COPY text-name OF library-name`). A library text
@@ -558,7 +558,7 @@ def self_test() -> int:
             {"rule-id": undecided, "decision": "UNDECIDED", "basis": "b", "question": "Is it testable?"}]}),
             encoding="utf-8", newline="\n")
         (confirm / "slice-02.json").write_text(json.dumps({"records": [
-            # a redraft that COPYs a library text it carries (kb/Work PB5067): the stub's `need` fails the compile without
+            # a redraft that COPYs a library text it carries: the stub's `need` fails the compile without
             # it, so it matches only when the judge stages it; and one whose text lies in a library folder
             {"rule-id": copying, "decision": "WRONG", "basis": "b", "redraft_run": "MATCH",
              "draft": {"program": "       COPY LIB1.\n*> STUB need LIB1.cpy\n*> STUB run out X",

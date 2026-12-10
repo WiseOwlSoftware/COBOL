@@ -11,7 +11,7 @@ planner that predated the planner on main. The owner (2026-10-24 ~10:58 PDT, kb/
 up landed changes itself. We should adopt efficiency improvements as soon as they are available and stable".
 
 `adopt` is called by the supervisor (orchestrate.ps1) BETWEEN units, when no unit runs and no landing-lane tick runs
-either (kb/Work PB4046), and by autostart.ps1 before the supervisor starts. It fetches origin's main into its own ref,
+either, and by autostart.ps1 before the supervisor starts. It fetches origin's main into its own ref,
 FETCH_REF, never into the shared remote-tracking ref every other fetch writes (below). It is NOT the only thing that
 moves the checkout: the attended session fast-forwards it by hand when
 ledger_state.py says a ledger publish is owed (`git merge --ff-only origin/main`), and `adopt` then finds nothing left to
@@ -54,7 +54,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 SUPERVISOR_FILES = ("scripts/orchestrator/orchestrate.ps1",)
 CI_WORKFLOW = "build-and-test.yml"
 BRANCH = "main"
-#: Where `adopt` fetches origin's main TO: a ref only this routine writes (kb/Work PB4046). Every worktree of the repository
+#: Where `adopt` fetches origin's main TO: a ref only this routine writes. Every worktree of the repository
 #: shares refs/remotes/origin/main, and the landing lane's survey, every landing, finisher and session fetch into it; two
 #: fetches that update it at once fail one of them ("cannot lock ref 'refs/remotes/origin/main': is at X but expected Y"),
 #: and an adoption that lost that race kept the last adopted commit for a whole unit (CI merge-group runs 40918334805 and

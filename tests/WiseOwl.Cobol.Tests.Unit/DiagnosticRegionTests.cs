@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the facts that decide WHICH are these: the token an expansion's text is made of names its <see cref="DiagnosticRegion"/>, the cursor
 /// carries it through every pass that replays a captured position, a repository text's line is printed at its EXPANDS entry with the
 /// expansion's name (two places of the text are two facts), and the user's own text, a skeleton written in the group, is never
-/// withdrawn (kb/Work PB4483).
+/// withdrawn.
 /// </summary>
 public sealed class DiagnosticRegionTests
 {

@@ -34,7 +34,7 @@ internal interface IHostMedium
     FileStream OpenTransient(string path, FileMode mode, FileAccess access);
 
     /// <summary><see cref="HostFile.OpenRerunDevice"/>: the device of a RERUN clause's integer-1 RECORDS form, opened to append one
-    /// rerun point (kb/Work PB5198).</summary>
+    /// rerun point.</summary>
     FileStream OpenRerunDevice(string hostPath);
 
     /// <summary>Remove the physical file <paramref name="hostPath"/> (a DELETE FILE, a rollback of a creation). Throws what
@@ -50,7 +50,7 @@ internal interface IHostMedium
 
     /// <summary><see cref="SidecarLockFiles.Publish"/> of a holder whose published name is <paramref name="name"/>, answering the
     /// publication's <see cref="RegionLockResult"/> and not a bare "no holder", because its two ways to fail are different findings
-    /// (kb/Work PB3632, PB3675). <see cref="RegionLockResult.Ok"/>: published, in <paramref name="holder"/>.
+    ///. <see cref="RegionLockResult.Ok"/>: published, in <paramref name="holder"/>.
     /// <see cref="RegionLockResult.Unavailable"/>: the host takes no lock here (a filesystem that does not hold the advisory lock,
     /// or no directory beside which to hold one). <see cref="RegionLockResult.Held"/>: every try lost its race, a failure to
     /// publish that says nothing about the host. <paramref name="holder"/> is null unless <c>Ok</c>.</summary>
@@ -69,7 +69,7 @@ internal interface IHostMedium
     RegionLocks EntryMutex(string hostPath);
 
     /// <summary><see cref="HostRegionLocks.KeptEntryMutex"/>: the endpoint the entry mutex is held through once per statement for the
-    /// life of a connector, which parks the byte each statement gives back (kb/Work PB4387). Its owner disposes it at the connector's
+    /// life of a connector, which parks the byte each statement gives back. Its owner disposes it at the connector's
     /// CLOSE.</summary>
     RegionLocks KeptEntryMutex(string hostPath);
 }

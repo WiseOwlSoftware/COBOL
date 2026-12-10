@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// → CobolDec, §2023:8.8.1.5), DEFAULT ROUNDED sets the bare-ROUNDED mode (§2023:11.9.6), FLOAT-BINARY supplies the implied
 /// endianness of a standard binary floating-point item (DataBinder → PicInfo.FloatItem, §2023:11.9.8) and INITIALIZE
 /// sets the section-background fill (StorageFormPass / InitialStateBackground, §2023:11.9.10).
-/// <para>⛔ A clause that cannot change a program has NO field (kb/Work PB298): ENTRY-CONVENTION is screened by
+/// <para>⛔ A clause that cannot change a program has NO field: ENTRY-CONVENTION is screened by
 /// <c>OptionsBinder.ScreenEntryConvention</c> down to its one admissible value, COBOL, which is also the implied
 /// convention (§2023:11.9.7.4 GR4c), and FLOAT-DECIMAL is declined (COBOL2424). A producer-only field is a clause
 /// the program wrote, accepted in silence, that changes nothing; <c>OptionsModelConsumerDriftTests</c> fails on
@@ -48,7 +48,7 @@ public sealed record OptionsModel
     /// <summary>The all-defaults model used when a source unit has no OPTIONS paragraph (every ISO-implied default).</summary>
     public static readonly OptionsModel Default = new();
 
-    /// <summary>⛔ THE MODEL IN FORCE FOR ONE OPERATION (kb/Work PB5648): this model, except that under ARITHMETIC IS STANDARD an
+    /// <summary>⛔ THE MODEL IN FORCE FOR ONE OPERATION: this model, except that under ARITHMETIC IS STANDARD an
     /// operation with a native operand (<paramref name="nativeOperation"/>, <c>NativeArithmeticOperations.IsOwnOperation</c> and
     /// <c>UsesNativeArithmetic</c>; for a statement as a whole, <c>StatementUsesNativeArithmetic</c>) is evaluated by native arithmetic — §2002:8.8.1.2 "It
     /// will also be in effect when the ARITHMETIC IS STANDARD clause is specified and certain operations use data items as
@@ -155,12 +155,12 @@ public static class ArithmeticModes
     /// beside the table so "which value means omit" cannot drift away from "what the table says native is".</summary>
     public const int DefaultDigitCap = 31;
 
-    /// <summary>⛔ THE ONE SPELLING OF "this mode's arithmetic runs on the decimal engine's carrier" (kb/Work PB194).
+    /// <summary>⛔ THE ONE SPELLING OF "this mode's arithmetic runs on the decimal engine's carrier".
     /// <see cref="ArithmeticMode.Standard"/> — the 2002 mode, obsolete 2014, removed 2023 — is NOT a third engine: it
     /// routes to the same <c>CobolDec</c> carrier as STANDARD-DECIMAL (<c>NumericRenderer.StandardDecimal</c>,
     /// <c>DataBinder.BindDeclarations</c>), but not to its MODEL: its standard intermediate data item holds 32 digits,
     /// truncated per operation (§2002:8.8.1.3.1.1, §2002:8.8.1.3.2), which <c>NumericRenderer.StandardIntermediate</c>
-    /// and <c>CobolDec.ToSidi</c> add over the carrier (kb/Work PB5575).
+    /// and <c>CobolDec.ToSidi</c> add over the carrier.
     /// <para>The set used to be written down in four places and TWO of the copies named STANDARD-DECIMAL alone.
     /// Measured 2026-08-31 at <c>--std 2014</c>: <c>01 EA PIC 9(3)E+999.</c> with
     /// <c>OPTIONS. ARITHMETIC IS STANDARD.</c> was REJECTED — "COBOL1660 … outside the native (binary64)
@@ -188,7 +188,7 @@ public static class ArithmeticModes
     /// receives sit just under 10^6145. Binary64 reads 308 rather than 309 for the mirror reason — its maximum
     /// leads with 1.797, so 9.99E+308 is NOT representable and a bound of 309 would admit it. This summary used
     /// to say "the decimal exponent of the largest representable magnitude", which is a floor(log₁₀) rule the
-    /// SDIDI rows do not obey, and no single floor/ceil rule describes all four (kb/Work PB275).</para>
+    /// SDIDI rows do not obey, and no single floor/ceil rule describes all four.</para>
     /// <para>⚠ AND THE COLUMN IS READ UNDER TWO CONVENTIONS. <c>IntrinsicBinder</c>'s float-EDITED arm supplies
     /// <c>intDigits + fm.MaxExp</c> (the strict upper bound above); its float-ITEM arm supplies the carrier's
     /// EXACT magnitude exponent ({28, 38, 308}). Nothing separates them today — §2023:13.18.40.4 GR13 b caps the
@@ -254,7 +254,7 @@ public static class ArithmeticModes
 
     /// <summary>How a diagnostic NAMES the mode's intermediate data item. Beside the bounds so a message can never
     /// describe a compilation as "native (binary64)" while screening it against the SDIDI's numbers, which is
-    /// exactly what the two drifted copies did (kb/Work PB194).</summary>
+    /// exactly what the two drifted copies did.</summary>
     public static string IntermediateName(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => "native (binary64)",
@@ -296,7 +296,7 @@ public sealed record OptionsInitialize(OptionsSections Sections, OptionsFill Fil
     /// <summary>False when literal-1 was rejected by §2023:11.9.10.3 SR1 — a rejected clause behaves as an absent one.</summary>
     public bool HasFill => Fill is not OptionsFill.Literal || LiteralFillChar is not null;
 
-    /// <summary>⛔ THE ONE §2023:11.9.10.4 section predicate for a record ROOT (kb/Work PB152, PB1134): GR2/GR3/GR4 route
+    /// <summary>⛔ THE ONE §2023:11.9.10.4 section predicate for a record ROOT: GR2/GR3/GR4 route
     /// LOCAL-STORAGE / SCREEN / WORKING-STORAGE separately and GR1 folds ALL into all three; GR7 — "External items in
     /// the Working-storage section are not initialized when runtime elements are put into the initial state, except
     /// for those with the CONSTANT RECORD clause" — excludes an EXTERNAL root. Asked by the bind-time storage

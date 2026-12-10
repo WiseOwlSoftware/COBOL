@@ -72,7 +72,7 @@ public sealed class EmittedGlobalNameDriftTests
     public void EveryQualifiedNameTheCompilerWrites_IsGlobalRooted()
     {
         var strings = CompilerStrings().ToList();
-        // The scan reads the strings it guards: the using directive the C# printer writes for each of the module's imports (kb/Work PB6939).
+        // The scan reads the strings it guards: the using directive the C# printer writes for each of the module's imports.
         Assert.Contains(strings, s => s.Rel == "CSharpPrinter.cs" && s.Text == "global::");
         var unrooted = strings
             .Where(s => UnrootedQualifiedName.IsMatch(s.Text))
@@ -107,7 +107,7 @@ public sealed class EmittedGlobalNameDriftTests
     public void ModuleNamespace_IsOneIdentifierUnderCobol(string assembly, string cs, string clr)
     {
         var ns = CsNames.ModuleNamespaceOf(assembly);
-        Assert.Equal(cs, CsNames.CSharpNamespace(ns));   // the C# spelling (kb/Work PB4265)
+        Assert.Equal(cs, CsNames.CSharpNamespace(ns));   // the C# spelling
         Assert.Equal(clr, ns.ClrName);
         Assert.Equal($"{clr}.__CobolModule", ns.RegistrarClrName);
     }

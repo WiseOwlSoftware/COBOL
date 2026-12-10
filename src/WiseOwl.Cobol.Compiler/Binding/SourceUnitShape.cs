@@ -44,7 +44,7 @@ internal static class SourceUnitShape
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    /// <summary>⛔ A KIND THE EDITION GATE ALREADY REFUSES IS NOT ASKED AGAIN (kb/Work PB6587). A unit kind a later edition introduced
+    /// <summary>⛔ A KIND THE EDITION GATE ALREADY REFUSES IS NOT ASKED AGAIN. A unit kind a later edition introduced
     /// (<see cref="Format.Introduction"/>) is refused whole by the version-conformance pass's error, so this edition has no format for
     /// it: the shape screen, and the §2023:10.6.2 SR4 body screen that shares the verdict, would only add a second and third error
     /// citing rules (§1985:X.2.5.4) of a construct that edition does not have. True when that gate's report is an error; a permissive
@@ -62,7 +62,7 @@ internal static class SourceUnitShape
             (true, true) => SourceUnitKind.FunctionPrototype,
         };
 
-    /// <summary>⛔ WHERE THE CONTAINED SLOT STANDS IS AN EDITION FACT (kb/Work PB5239). ISO/IEC 1989:2002 and §2023:10.6.1 nest it
+    /// <summary>⛔ WHERE THE CONTAINED SLOT STANDS IS AN EDITION FACT. ISO/IEC 1989:2002 and §2023:10.6.1 nest it
     /// inside the procedure-division bracket, `[ procedure-division [ program-definition ] … ]`; X3.23-1985 prints the two as
     /// separate brackets, `[ procedure-division ] [ source-program ] …` (§1985:X.2.3.1), so a COBOL-85 program with no
     /// procedure division may still contain programs.</summary>

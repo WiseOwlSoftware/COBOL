@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-PLATFORM: windows — only Windows refuses to overwrite an image a live process has loaded; elsewhere the build never met the lock
-"""test_held_analyzer_output.py — A BUILD SUCCEEDS WHILE A LONG-LIVED PROCESS HOLDS THE SOURCE GENERATOR (kb/Work PB3674).
+"""test_held_analyzer_output.py — A BUILD SUCCEEDS WHILE A LONG-LIVED PROCESS HOLDS THE SOURCE GENERATOR.
 
     python scripts/test_held_analyzer_output.py
 

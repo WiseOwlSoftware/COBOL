@@ -69,7 +69,7 @@ public sealed class CheckingScopeDriftTests
     }
 
     /// <summary>The ACTIVATION boundaries: the CALL / function-activation funnel in the runtime and the generated
-    /// method body both open the baseline and restore the activator's state (PB841).</summary>
+    /// method body both open the baseline and restore the activator's state.</summary>
     [Fact]
     public void ActivationBoundaries_SaveAndRestoreTheCheckingState()
     {
@@ -78,7 +78,7 @@ public sealed class CheckingScopeDriftTests
         Assert.Contains("exc.RestoreChecking(savedChecking);", table);
 
         string oo = CodeGenFile("Verbs", "OoEmitter.cs");
-        Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors (kb/Work PB6373)
+        Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors
         Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);", oo);
 
         // a USE procedure's __RunUse, emit-tree nodes (kb/Work PB6906): the baseline local, its push, and its restore in the finally

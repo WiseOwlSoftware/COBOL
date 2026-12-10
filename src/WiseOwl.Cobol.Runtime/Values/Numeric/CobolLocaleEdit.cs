@@ -96,7 +96,7 @@ public static class CobolLocaleEdit
         // Done over the digit STRING so a wide rescale cannot overflow the carrier. ⛔ HOISTED ABOVE r10 and
         // r15 b), because both ask what is BEING STORED (§2023:13.18.8.4 GR1 "the value being stored"; r15 b) "the
         // value of the data to be stored") and after r14's truncation that is not always the SENDING value — 0.4
-        // into a format-2 item with no fraction digit positions stores zero (kb/Work PB566). The alignment reads
+        // into a format-2 item with no fraction digit positions stores zero. The alignment reads
         // only the PICTURE, never the locale, so r10 below still decides before any locale is consulted.
         string digits = mag.ToString();
         if (digits.Length <= valueScale) digits = new string('0', valueScale - digits.Length + 1) + digits;
@@ -109,11 +109,11 @@ public static class CobolLocaleEdit
         string F = fracPart.Length >= p.DigitsRight
             ? fracPart[..p.DigitsRight]                                     // silent low-order truncation
             : fracPart + new string('0', p.DigitsRight - fracPart.Length);
-        // The value the item is left holding — what §2023:13.18.8.4 GR1 and r15 b) both test (kb/Work PB566).
+        // The value the item is left holding — what §2023:13.18.8.4 GR1 and r15 b) both test.
         bool storesZero = I.AsSpan().IndexOfAnyExcept('0') < 0 && F.AsSpan().IndexOfAnyExcept('0') < 0;
         // GR18 '+' — absent ⇒ unsigned, |v|. The sign is the STORED value's, never the sending one's: a sending
         // -0.001 truncated to zero is zero, "considered a unique value regardless of the sign" (§2023:8.8.4.2.4), and
-        // takes the nonnegative layout exactly as CobolEdit.Format's fixed editing signs do (kb/Work PB3664).
+        // takes the nonnegative layout exactly as CobolEdit.Format's fixed editing signs do.
         bool negative = p.HasPlus && unscaled < 0 && !storesZero;
 
         if (blankWhenZero && storesZero) return new string(' ', size);      // r10 — before any locale consult

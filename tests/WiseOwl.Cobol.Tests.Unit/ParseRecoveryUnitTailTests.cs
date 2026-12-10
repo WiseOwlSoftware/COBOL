@@ -193,7 +193,7 @@ public sealed class ParseRecoveryUnitTailTests
         Assert.Contains("'W-N'", errors[2]);
     }
 
-    /// <summary>The integers of an entry's own tail are not the next entry's level-number (kb/Work PB4214): <c>OCCURS 2 STEP
+    /// <summary>The integers of an entry's own tail are not the next entry's level-number: <c>OCCURS 2 STEP
     /// 3</c> holds an integer, a word and an integer, and the pair the entry list takes at the 2 is a level-number and an
     /// entry-name (STEP is a word behind a text predicate the walk does not run). A resumption there would parse
     /// <c>STEP 3 …</c> as an entry of its own and report a second fault for the one. The refused operand sits BEFORE the
@@ -223,7 +223,7 @@ public sealed class ParseRecoveryUnitTailTests
     }
 
     /// <summary>A unit that opens with SEVERAL token types (a sentence: any verb) never resumes at its own list's next
-    /// element (kb/Work PB4214): the sentence's next statement begins with a verb the sentence itself may hold, so the
+    /// element: the sentence's next statement begins with a verb the sentence itself may hold, so the
     /// discard of a faulted sentence still runs to its period and the sentence after it is parsed afresh.</summary>
     [Fact]
     public void ASentenceIsNotResumedAtItsOwnNextStatement()
@@ -235,7 +235,7 @@ public sealed class ParseRecoveryUnitTailTests
         Assert.Contains("'W-K'", errors[1]);
     }
 
-    /// <summary>The drift guard of the resumption (kb/Work PB4214): the data description entry opens with ONE token type
+    /// <summary>The drift guard of the resumption: the data description entry opens with ONE token type
     /// and the sentence with several, read from the ATN, so the rule that decides which units resume at their own list's
     /// next element is not a list of rule names.</summary>
     [Fact]

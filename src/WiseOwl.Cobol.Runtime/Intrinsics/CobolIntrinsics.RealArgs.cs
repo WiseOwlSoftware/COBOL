@@ -43,11 +43,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// breaking six previously-green corpus programs that had nothing to do with floats.
 /// <para>
 /// So the real bodies carry a <c>…Real</c> name, and the renderer names each through its <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constant in ONE table keyed on
-/// the function, <c>IntrinsicRenderer.Binary64Bodies</c> (kb/Work PB2627): a missing or renamed body fails the build, and
+/// the function, <c>IntrinsicRenderer.Binary64Bodies</c>: a missing or renamed body fails the build, and
 /// <c>IntrinsicRealArgDriftTests</c> holds the table to every function whose argument run can carry a binary64.
 /// </para>
 /// <para>
-/// ⛔ <b>NO BODY HERE TAKES A §2023:15.3 TYPE-6 (INTEGER) ARGUMENT AS A DOUBLE</b> (kb/Work PB651). An integer has no
+/// ⛔ <b>NO BODY HERE TAKES A §2023:15.3 TYPE-6 (INTEGER) ARGUMENT AS A DOUBLE</b>. An integer has no
 /// binary64-ness: the renderer's one argument entry (<c>IntrinsicRenderer.RawArg</c>) takes a type-6 operand's
 /// INTEGER through the one type-6 intake before any lane is chosen, so a float there no longer moves a call to this
 /// lane, and the integer-only functions' bodies (the date family, the TEST- validators, the windowing trio, MOD) were
@@ -82,7 +82,7 @@ public static partial class CobolIntrinsics
     /// (§2023:15.77.4: <c>argument-1 − (argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2))</c>).
     /// ⚠ Distinct from MOD exactly as the two exact bodies are: REM(−7, 3) is −1 where MOD(−7, 3) is 2. MOD has no
     /// binary64 body: both its positions are §2023:15.3 type 6, so the renderer takes their integers first and the call
-    /// never reaches this lane (kb/Work PB651). Shares <see cref="RemZeroDivisor"/> with the exact carrier (one raise
+    /// never reaches this lane. Shares <see cref="RemZeroDivisor"/> with the exact carrier (one raise
     /// site per rule, fix-queue PB32), and computes C#'s <c>%</c> on the two doubles — IEC 60559's exact truncated
     /// remainder, which IS §2023:15.77.4's value; the literal <c>a − (b × truncate(a / b))</c> cancels catastrophically
     /// once <c>b·⌊a/b⌋</c> passes 2⁵³ (fix-queue PB65's sweep).</summary>
@@ -181,7 +181,7 @@ public static partial class CobolIntrinsics
     /// legitimately be a floating-point item — which is why this body is needed even though argument-1 is an
     /// integer date. The exact twin in <c>CobolDate</c> expresses the same expression as a scale shift
     /// (<c>date × 10^(scale+5) + secUnscaled</c> read at scale+5), and the two agree by construction.
-    /// <para>⛔ AND IT ASKS THE ONE §2023:15.17.3 SCREEN, like its two exact-carrier twins (kb/Work PB620). This body
+    /// <para>⛔ AND IT ASKS THE ONE §2023:15.17.3 SCREEN, like its two exact-carrier twins. This body
     /// had no argument rule at all, so a COMP-2 argument-2 of 86400 computed a fabricated 1.8639999999999 in
     /// silence where the identical VALUE in a fixed-point item terminated the run unit with
     /// EC-ARGUMENT-FUNCTION — a rule about a VALUE answering differently for each CARRIER, which is the PB32

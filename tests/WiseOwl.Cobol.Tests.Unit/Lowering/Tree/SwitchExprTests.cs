@@ -10,7 +10,7 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE SWITCH EXPRESSION, THE LAMBDA OF AN EXPRESSION AND THE NULLABLE TYPE ARGUMENT (kb/Work PB6882, plan r2 P2 step 2a): the general shapes a table's initial content from its occurrence runs (kb/Work PB1722) is written with. A switch
+/// ⛔ THE SWITCH EXPRESSION, THE LAMBDA OF AN EXPRESSION AND THE NULLABLE TYPE ARGUMENT (kb/Work PB6882, plan r2 P2 step 2a): the general shapes a table's initial content from its occurrence runs is written with. A switch
 /// expression is not a chain of <see cref="Conditional"/> (another IL), so it is a node: a subject, arms of a pattern and a value, and a discard. The C# printer prints a lambda whose body is the one value it returns
 /// expression-bodied, and a type argument annotated as possibly null with its <c>?</c>; the checker holds a pattern to the subject's type and an ordering operator.
 /// </summary>

@@ -1,4 +1,4 @@
-"""The planted rows, reads and tree the code reads' cases build (kb/Work PB5759): no case reads a real store."""
+"""The planted rows, reads and tree the code reads' cases build: no case reads a real store."""
 import json
 
 import selftest_cases
@@ -61,7 +61,7 @@ def read(rid, verdict="CONFORMS", **kw):
             "citations": [{"cite": CITES.get(rid, "§1985:XII.2.4 GR8"), "check": "OK"}],
             "notes": "planted", "seeded": True, "harm": "", "cause": "", "at-2023": "", "repro": "", "expected": "",
             "observed": "", "known_note": ""}
-    if verdict not in SCHEMA.resolving:   # a documented decline carries no defect fields (kb/Work PB5865)
+    if verdict not in SCHEMA.resolving:   # a documented decline carries no defect fields
         base.update({"harm": "wrong-answer", "cause": "a", "repro": "r.cob", "expected": "X=3", "observed": "X=4",
                      "known_note": "none"})
     return {**base, **kw}

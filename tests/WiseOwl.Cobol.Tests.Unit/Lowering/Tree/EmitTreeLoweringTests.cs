@@ -101,7 +101,7 @@ public sealed class EmitTreeLoweringTests
         var recording = EmitTreeSamples.RecordedInOrder(module).ToList();
         Assert.Contains(recording, r => r.Op.Kind == RecordedKind.Statement);
         var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
-        // the header the printer writes from the declaration's Namespace and Imports (kb/Work PB6939), then each unit's statements and the types it prints
+        // the header the printer writes from the declaration's Namespace and Imports, then each unit's statements and the types it prints
         var header = Lines(CSharpPrinter.Print(new EmitModule([], module.Declaration with { Types = [] }))).Select(l => "^" + Regex.Escape(l) + "$");
         var expected = header.Concat(module.Units.SelectMany(u => (u.Body is UnconvertedStatements run ? Recorded(run.Recording, u.SelfType, module) : Body((Block)u.Body, u.SelfType ?? "", module))
                 .Concat(u.Types.IsDefaultOrEmpty ? [] : u.Types.SelectMany(name => Declared(types[name], name, module)))))

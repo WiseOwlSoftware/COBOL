@@ -151,7 +151,7 @@ CAMEL = re.compile(r"^[a-z][A-Za-z0-9_]*[A-Z]")
 def rule_spans(rules: tuple[grammar_source.Rule, ...]) -> dict[str, list[tuple[str, int, int]]]:
     """Every rule the grammar declares (parser, lexer and fragment alike) → the file and line SPAN it occupies.
 
-    The rules come from `grammar_source.read`, the one reader (kb/Work PB3204): a declaration whose `:` follows a
+    The rules come from `grammar_source.read`, the one reader: a declaration whose `:` follows a
     comment line (`performStatement`, `valueClause`) and a `;` carrying a trailing comment are its traps, handled
     once there, so this audit can never again accuse a rule of not existing because its own regex missed it.
     """

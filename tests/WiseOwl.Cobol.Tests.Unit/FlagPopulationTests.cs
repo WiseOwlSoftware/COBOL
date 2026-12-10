@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The CONSTRUCT POPULATION of the migration-flagging detectors (ISO §2023:7.3.14.4 / §2023:7.3.15.4 GR4): which constructs each
 /// FLAG-02 / FLAG-14 option flags is the rule's own population, not whatever a syntactic proxy happens to see
-/// (kb/Work PB1375, PB1376). One test per population edge, each paired with the neighbour it must NOT flag; every
+///. One test per population edge, each paired with the neighbour it must NOT flag; every
 /// expected warning is derived from the cited clause and asserted at its own source line, because a warning that names
 /// no location, or collapses into an identical one, flags nothing a programmer can find.
 /// <para>Programs are fixed-form with the code in area B. <see cref="FlagDirectiveTests.CompileWarnings"/> compiles

@@ -73,7 +73,7 @@ public sealed class ConstructRegistryDriftTests
         }
     }
 
-    /// <summary>⛔ A RELAXATION ROW'S 85 REFUSAL CITES THE 1985 RULE (kb/Work PB4950, PB6010). A row whose catalogue text says it
+    /// <summary>⛔ A RELAXATION ROW'S 85 REFUSAL CITES THE 1985 RULE (kb/Work PB4950). A row whose catalogue text says it
     /// relaxes a COBOL-85 restriction (its <c>vcr</c> or <c>description</c> names a relaxation or a restriction, or it is the areas
     /// row 7.35) is refused at 85 for breaking a rule the 1985 text HAS, so the edition gate's message there must cite that rule:
     /// through <c>rule1985</c> (<see cref="ConstructDialectStatus.Rule1985"/>) or a §1985 citation already in <c>citation</c>. The

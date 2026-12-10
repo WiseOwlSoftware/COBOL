@@ -69,7 +69,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
 
     /// <summary>The handlers of the fused post-bind walk. The PROCEDURE DIVISION handler prunes: every declined construct this pass refuses is a DATA
     /// DIVISION clause, so the procedure body — much the largest part of a real compilation unit — cannot contain
-    /// one. The VALIDATE STATEMENT (§2023:14.9.50; kb/Work PB5577) and MCS SEND/RECEIVE (kb/Work PB4700) are implemented and bind to nodes
+    /// one. The VALIDATE STATEMENT (§2023:14.9.50; kb/Work PB5577) and MCS SEND/RECEIVE are implemented and bind to nodes
     /// of their own (<c>ValidateBinder</c>, <c>MessagingBinder</c>), so no statement is declined.
     /// <para>⚠ VERIFIED AGAINST THE GRAMMAR, not assumed, because the skip would be a SILENT hole if any data
     /// division hung below a procedure division. It does not: <c>nestedProgram*</c> is a SIBLING of
@@ -124,7 +124,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
 
     /// <summary>True for a clause of the validation group whose stage is BUILT, so it is this implementation's syntax and is neither
     /// declined nor exempt from the passes that diagnose syntax: DEFAULT (§2002:13.16.16) and DESTINATION (§2002:13.16.17), stage two of
-    /// docs/rearchitecture/DESIGN-validate-facility.md (kb/Work PB5577), bound by <c>ValidateBinder</c>. The other alternatives stay declined
+    /// docs/rearchitecture/DESIGN-validate-facility.md, bound by <c>ValidateBinder</c>. The other alternatives stay declined
     /// until their stages land.</summary>
     internal static bool IsBuilt(CobolParserCore.ValidationClauseContext ctx) =>
         ctx.validateDefaultClause() is not null || ctx.validateDestinationClause() is not null;

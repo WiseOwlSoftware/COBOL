@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the table is unconditional for the keyed organizations; sequential connectors keep their streams (the file system is
 /// their shared store). Across run units the FILE is the truth, and each run unit's store follows it through page 2
 /// (2.2.1.7). Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
-/// <para>⛔ A PATH NAMES A PHYSICAL FILE ONLY AT THE INSTANT IT IS ASKED (kb/Work PB3533). Each entry remembers the host's
+/// <para>⛔ A PATH NAMES A PHYSICAL FILE ONLY AT THE INSTANT IT IS ASKED. Each entry remembers the host's
 /// identity of the file its store was opened on (<see cref="HostFile.IdentityOf"/>, from the attaching connector's handle), and
 /// an attachment through a handle on ANOTHER file at the same path — the first one removed or renamed away and another made there
 /// outside the run unit, which Linux permits under an open handle — gets a store of its own: the path's entry becomes the new
@@ -79,8 +79,8 @@ internal sealed class StoreTable
     }
 
     /// <summary>⛔ ATTACH TO A STORE THAT IS BEING CREATED — <c>OPEN OUTPUT</c>, §2023:14.9.27.4 GR18: a new, EMPTY store
-    /// for <paramref name="host"/> that no other connector of this run unit holds (kb/Work PB754).
-    /// <para>Emptying a store is a change every attached connector would see instantly (kb/Work PB143), so it is
+    /// for <paramref name="host"/> that no other connector of this run unit holds.
+    /// <para>Emptying a store is a change every attached connector would see instantly, so it is
     /// only ever done HERE, where the precondition that makes it safe is checked rather than remembered: Table 19
     /// refuses every OUTPUT open beside any other open connector — §2023:9.1.13.9 GR1e, <i>"An attempt is made to open a
     /// physical file in the output mode and the physical file is currently open by another file connector"</i> —

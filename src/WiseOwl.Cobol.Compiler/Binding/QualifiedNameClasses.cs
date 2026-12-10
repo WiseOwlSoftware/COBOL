@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// obligation ISO §2023:8.4.2.2.3 SR1 places on EVERY user-defined name ("For each non unique user-defined name that is
 /// explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes any
 /// ambiguity of reference") has a named enforcement site per name class, or a named reason there is none
-/// (kb/Work PB919).
+///.
 /// <para>WHY A REGISTER. The rule was enforced class by class, and one class was never done: index-names had no
 /// candidate set at all, so two tables' <c>INDEXED BY IX</c> silently shared one cell and the Format-3 spelling
 /// that disambiguates them was "not defined". A name class added by a later edition must not be able to repeat
@@ -38,7 +38,7 @@ internal static class QualifiedNameClasses
     /// <summary>A resolution of a name class written in a row's format that counts its own candidates — a report group or a sum
     /// counter is a qualified-data-name (§2023:8.4.2.2.2 Format 1) resolved before, or instead of, the ordinary data-name lookup —
     /// and hands them to <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, never wording or disposing of an ambiguity itself
-    /// (kb/Work PB6302). <c>QualifiedNameClassDriftTests</c> holds each named member to existing and to calling the verdict.</summary>
+    ///. <c>QualifiedNameClassDriftTests</c> holds each named member to existing and to calling the verdict.</summary>
     internal sealed record VerdictSite(Type Owner, string Member, string NameClass);
 
     internal static readonly IReadOnlyList<Row> All =

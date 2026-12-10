@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:8.5.2.1 Table 2) and §2023:13.18.63.3 SR9 (four of them by usage), re-read out
 /// of <c>specs/ISO_COBOL_2023.md</c> on every run. The twin of <see cref="PicturelessUsageSetDriftTests"/>, for the
 /// same reason and against the same failure: SR9 names FOUR usages and the compiler screened TWO of them —
-/// exactly the two that already had a diagnostic band — for the life of the tree (kb/Work PB557). An
+/// exactly the two that already had a diagnostic band — for the life of the tree. An
 /// OBJECT REFERENCE entry with a quoted VALUE literal compiled, linked and ran clean with the literal silently
 /// discarded; the same entry with VALUE NULL failed the Roslyn compilation instead.
 ///
@@ -55,7 +55,7 @@ public sealed class ValueClauseUsageSetDriftTests
     /// <summary>Every usage SR9 names, that this compiler has a <see cref="Usage"/> member for, is in the set.
     /// A name with no member is a FORWARD OBLIGATION the test holds open by naming it, never a silent pass — and
     /// the list is empty today, because message-tag acquired its member with kb/Work PB487 and its VALUE refusal
-    /// is the ordinary SR9 screen since the usage binds (kb/Work PB4740).</summary>
+    /// is the ordinary SR9 screen since the usage binds.</summary>
     [Fact]
     public void EverySr9NamedUsage_WithAMember_AdmitsNoValueLiteral()
     {
@@ -122,7 +122,7 @@ public sealed class ValueClauseUsageSetDriftTests
         var w => w,
     };
 
-    /// <summary>⛔ THE SET IS §2023:13.16.3 SR10's, EXACTLY (kb/Work PB515): every usage whose Table 2 category sits in
+    /// <summary>⛔ THE SET IS §2023:13.16.3 SR10's, EXACTLY: every usage whose Table 2 category sits in
     /// one of SR10's classes admits no VALUE clause, and no other usage is in the set. USAGE INDEX was the arm
     /// missing while the set was written from §2023:13.18.63.3 SR9 alone — `77 I USAGE INDEX VALUE 7.` compiled and
     /// seeded the index item.</summary>

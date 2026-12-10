@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class ReportWriterConformanceTests
 {
-    /// <summary>⛔ THE WHOLE CLASS COMPILES AT --std 2023, AND THE OBSERVATION MECHANISM IS WHY (kb/Work PB688).
+    /// <summary>⛔ THE WHOLE CLASS COMPILES AT --std 2023, AND THE OBSERVATION MECHANISM IS WHY.
     /// Report Writer itself is a COBOL-85 subsystem, but every fact here is asserted by reading the report file
     /// back through a second SELECT with <c>ORGANIZATION LINE SEQUENTIAL</c> — and that organization is a
     /// COBOL-2023 introduction (ISO §2023:12.4.5.10.3 GR2; the Foreword lists "Line Sequential file organization"
@@ -438,7 +438,7 @@ public sealed class ReportWriterConformanceTests
     [Fact]   // §2023:14.9.49.4 GR8 invokes THE DECLARATIVE, and §2023:14.9.49.3 SR1 makes that "the remainder of the
              // section": BR-P1 and BR-P2 both run, so the group sees 7. The Format-2 hook is a SEPARATE selection
              // path from the F1/F3 dispatchers and it took the same truncated range — a handler end derived from
-             // paragraph shape stopped at BR-EX and the group would see 3 (kb/Work PB367). §2023:14.9.14.4 GR7 sends
+             // paragraph shape stopped at BR-EX and the group would see 3. §2023:14.9.14.4 GR7 sends
              // BR-LAST's EXIT SECTION to the return mechanism after the section's last paragraph, so BR-TAIL —
              // which would set 9 and STOP the run — never runs.
     public void UseBeforeReporting_UseProcedureIsTheWholeSection()
@@ -805,7 +805,7 @@ public sealed class ReportWriterConformanceTests
     }
 
     /// <summary>Two reports that each describe a group named <c>DET</c>; <paramref name="firstDet"/> is the first report's
-    /// DET, so a binder that goes on with the first candidate of the ambiguity sees THAT group (kb/Work PB5542).</summary>
+    /// DET, so a binder that goes on with the first candidate of the ambiguity sees THAT group.</summary>
     private static string TwoReportsSharingDet(string firstDet, string declaratives, string procedure) => $"""
                    IDENTIFICATION DIVISION.
                    PROGRAM-ID. PB5542T.

@@ -194,7 +194,7 @@ public sealed record CldrSettings
     /// <summary><c>[optimize [set]]</c> — a hint; accepted and ignored.</summary>
     public IReadOnlyList<int>? Optimize { get; init; }
 
-    /// <summary>⛔ THE ONE READER OF THE SETTINGS VOCABULARY (kb/Work PB6427): a setting named by its rules-text keyword
+    /// <summary>⛔ THE ONE READER OF THE SETTINGS VOCABULARY: a setting named by its rules-text keyword
     /// (<c>strength</c>, <c>alternate</c>, <c>maxvariable</c>, <c>casefirst</c>, <c>backwards</c>, <c>normalization</c>,
     /// <c>caselevel</c>, <c>numericordering</c>, <c>hiraganaq</c>; lower case) and its value text, applied over these
     /// settings. Both the rules-text brackets (<c>[caseFirst upper]</c>) and the BCP 47 <c>-u-</c> keys

@@ -91,7 +91,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         Assert.Contains("COBOL1627", string.Join("\n", compiled.Errors));
     }
     /// <summary>
-    /// ⛔ A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION RUNS UNDER <c>--permissive</c> AS ITS VALUE'S TEXT (kb/Work PB4710).
+    /// ⛔ A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION RUNS UNDER <c>--permissive</c> AS ITS VALUE'S TEXT.
     /// <c>FUNCTION TRIM (I2 + 1)</c> is refused in every strict mode (class numeric where §2023:15.96.3 AR1 requires a character class,
     /// COBOL1627); <c>--permissive</c> demotes the refusal and coerces. An expression has no characters, so its image is the value's
     /// text, the form a numeric function's returned value has at a character position (DOC-A.1-92): "3" for I2 = 2. It reached the

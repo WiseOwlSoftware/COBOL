@@ -17,7 +17,7 @@ Check 'dry run started nothing' $r.runs 0
 Check 'dry run says what it would do' ($r.out -match "would run unit 'wave'") $true
 Check 'dry run names the model' ($r.out -match '--model opus') $true
 
-# 1b. the meter a supervisor under test reads is its fixture HOME's, never the developer's (kb/Work PB5155): a fresh
+# 1b. the meter a supervisor under test reads is its fixture HOME's, never the developer's: a fresh
 #     reading planted there is the one its budget line reports
 $meter = Join-Path $FxHome '.claude/rate-limits.json'
 Set-Content -Path $meter -Encoding utf8 -Value (@{ measured_at = (Get-Date).ToUniversalTime().ToString('o')

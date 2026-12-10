@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A NUMERIC LITERAL THE PROGRAM WROTE KEEPS THE PROGRAM'S DECIMAL SEPARATOR — ONE PRODUCER (kb/Work PB1643).
+/// ⛔ A NUMERIC LITERAL THE PROGRAM WROTE KEEPS THE PROGRAM'S DECIMAL SEPARATOR — ONE PRODUCER.
 /// ISO §2023:14.9.11.4 GR1 leaves the conversion of a literal to the device to the implementor (CONFORMANCE.md DOC-A.1-56:
 /// the literal as written), and §2023:12.3.7.4 GR14a makes the comma the character "written in numeric literals to represent
 /// the decimal separator" under DECIMAL-POINT IS COMMA. The bound literal therefore carries two spellings: <c>Text</c>,

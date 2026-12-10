@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of session_probe.py (kb/Work PB5939): the sections run at once and print in the list's order, a failing section
+"""Cases of session_probe.py: the sections run at once and print in the list's order, a failing section
 says UNREAD without costing the others theirs, and a GitHub timestamp reads as the sequential probe printed it.
 Run: python scripts/self_tests.py --only scripts/selftests/session_probe/test_session_probe.py"""
 from __future__ import annotations

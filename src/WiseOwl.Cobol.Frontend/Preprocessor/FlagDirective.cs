@@ -179,11 +179,11 @@ public static class FlagOptions
     /// <summary>Resolve a general-format option WORD to its option within <paramref name="directive"/>; null when the
     /// word is not a valid option of that directive. The word is a COBOL word, so it is keyed by the Annex C fold
     /// (<see cref="DirWordComparer"/>, ISO §2023:8.1.3.2 GR3b) — never by the host's case mapping, which would find an
-    /// option under a spelling Annex C does not give it (kb/Work PB2845).</summary>
+    /// option under a spelling Annex C does not give it.</summary>
     public static FlagOption? TryOption(FlagDirective directive, string word) =>
         ByWord.TryGetValue((directive, word), out var info) ? info.Option : null;
 
-    /// <summary>⛔ THE ONE WARNING a construct flagged by <paramref name="option"/> draws (kb/Work PB2737), whichever stage found
+    /// <summary>⛔ THE ONE WARNING a construct flagged by <paramref name="option"/> draws, whichever stage found
     /// it — the compiler's <c>FlagConformancePass</c> for a construct of the parse tree, the conditional-compilation stage for the
     /// frontend-inline FLAG-14 options b and c: the directive's one code, the option's construct id, its change summary named
     /// with the directive and option words, and its GR4 citation. <paramref name="where"/> says what was flagged.</summary>
@@ -302,7 +302,7 @@ public static class FlagDirectiveLine
         var picked = new List<FlagOption>();
         for (int i = 0; i < end; i++)
         {
-            string w = CobolKeywords.Spelling(tokens[i]);   // the directive's words are keywords: the basic letters alone, never the host's case mapping (kb/Work PB2845, PB4240)
+            string w = CobolKeywords.Spelling(tokens[i]);   // the directive's words are keywords: the basic letters alone, never the host's case mapping
             if (w == "ALL")
             {
                 if (allWritten) { error = Repeated(tokens[i]); return false; }

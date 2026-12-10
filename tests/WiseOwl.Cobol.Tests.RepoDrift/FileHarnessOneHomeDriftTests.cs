@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A TEST'S HOST FILE PATH AND ITS BEST-EFFORT DELETE LIVE IN <c>FileHarness</c> AND NOWHERE ELSE (kb/Work PB3478).
+/// ⛔ A TEST'S HOST FILE PATH AND ITS BEST-EFFORT DELETE LIVE IN <c>FileHarness</c> AND NOWHERE ELSE.
 ///
 /// <para><b>What happened.</b> PB3459 and PB3471 made <c>tests/_shared/FileHarness.cs</c> the one place that registers,
 /// seeds and reads a test's file, and left the two smallest helpers of that job behind: <c>Tmp</c> (a fresh path in the
@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class FileHarnessOneHomeDriftTests
 {
-    /// <summary>The gated test assemblies' C# sources, COMMITTED (kb/Work PB3814): never a walk of the directories
+    /// <summary>The gated test assemblies' C# sources, COMMITTED: never a walk of the directories
     /// from the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestAssemblySources = new(
         Under: ["tests/WiseOwl.Cobol.Tests.Unit/", "tests/WiseOwl.Cobol.Tests.RepoDrift/", "tests/WiseOwl.Cobol.Tests.Conformance/", "tests/WiseOwl.Cobol.Tests.Characterization/"],

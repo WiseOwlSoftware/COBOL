@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⭐ THE CHARACTER HALF OF ISO §2023:8.3.2.1 IS ASKED OF THE LEXER'S WORDS, NOT OF THE PARSE TREE (kb/Work PB3845).
+/// ⭐ THE CHARACTER HALF OF ISO §2023:8.3.2.1 IS ASKED OF THE LEXER'S WORDS, NOT OF THE PARSE TREE.
 /// <c>WordCharacterScreen</c> walks the token stream, so a word the grammar cannot place still draws the diagnostic that
 /// names its character; the refused-program goldens <c>pb3845-*</c> pin the code at each edition, and this class holds
 /// the facts a golden cannot: the screen does not read a comment-entry's text as words, a distinct word is reported once,
@@ -20,12 +20,12 @@ public sealed class WordCharacterScreenTests
     /// <summary>The tail that makes a statement fail to parse with a syntax error: a MOVE with no sending operand, whose TO
     /// stands where the operand is due (<see cref="ParseError"/>, kb/Work PB4301). Not <c>MOVE MOVE</c>: a reserved verb
     /// written as an operand is the named §2023:8.3.2.1 SR1 refusal (COBOL0901, kb/Work PB4208), after which the word is read as a
-    /// user-defined word and the parse goes on (PB4218). Every fixture here spells its unparseable statement with this one
+    /// user-defined word and the parse goes on. Every fixture here spells its unparseable statement with this one
     /// constant, so the tail cannot drift between them.</summary>
     private const string NoSender = "MOVE TO";
 
     /// <summary>The code of the syntax error <see cref="NoSender"/> draws: the reserved TO where the sending operand of the
-    /// MOVE is due (ISO §2023:14.9.25.2), which names the operand (kb/Work PB4301) where it was once the bare COBOL0001.</summary>
+    /// MOVE is due (ISO §2023:14.9.25.2), which names the operand where it was once the bare COBOL0001.</summary>
     private const string ParseError = "COBOL5506";
 
     /// <summary>A program that DISPLAYs <paramref name="uses"/>: unless <paramref name="parses"/>, followed by
@@ -68,7 +68,7 @@ public sealed class WordCharacterScreenTests
             Assert.True(ok, all);
     }
 
-    /// <summary>The COBOL-85 gate for a surviving <c>*&gt;</c> (kb/Work PB5588) reports after the lex and parse, yet its error is
+    /// <summary>The COBOL-85 gate for a surviving <c>*&gt;</c> reports after the lex and parse, yet its error is
     /// one the binder will not run beside, so the screen above runs for the compilation like for any prior error: the
     /// underscore of <c>W_A</c> (§2023:8.3.2.1) is named beside the floating comment's COBOL0900 (review R1-1).</summary>
     [Fact]
@@ -191,7 +191,7 @@ public sealed class WordCharacterScreenTests
 
     /// <summary>ISO §2023:8.1.3.2 GR4 makes the extended letters Annex B's characters; a character that NO edition's Annex B holds
     /// (U+00A0, the euro sign) is no extended letter, so at COBOL-85 it is the word-character error COBOL2773 naming it, not
-    /// the 2002 introduction gate COBOL0900 (kb/Work PB4130). Both word sources run the one body, so a failed parse (the
+    /// the 2002 introduction gate COBOL0900. Both word sources run the one body, so a failed parse (the
     /// lexer's stream) and a parsed source (the tree's words) answer alike; an Annex B letter at 85 stays the gate
     /// (golden <c>pb3845-extended-letter-unparseable-85</c>).</summary>
     [Theory]
@@ -213,7 +213,7 @@ public sealed class WordCharacterScreenTests
         Assert.Equal(!parses, all.Contains(ParseError));
     }
 
-    /// <summary>The 2002 gate is decided per CHARACTER (kb/Work PB4156): <c>CAFÉ€</c> holds an extended letter (É, Annex B) AND a
+    /// <summary>The 2002 gate is decided per CHARACTER: <c>CAFÉ€</c> holds an extended letter (É, Annex B) AND a
     /// character no edition's Annex B holds (€). At COBOL-85 the word draws both the introduction gate COBOL0900 (for the É) and
     /// the word-character error COBOL2773 (for the €); from 2002 the gate does not apply, so only COBOL2773 remains. Both word
     /// sources (a failed parse's token stream and a parsed source's tree) answer alike.</summary>
@@ -236,7 +236,7 @@ public sealed class WordCharacterScreenTests
         if (edition == 85) Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains(word));
     }
 
-    /// <summary>A CAUSE READS BEFORE ITS EFFECT (kb/Work PB4131): the word the screen names is why the parser died at the NEXT
+    /// <summary>A CAUSE READS BEFORE ITS EFFECT: the word the screen names is why the parser died at the NEXT
     /// token, so COBOL2773 precedes the COBOL0001 it explains although the screen needs the failed parse and reports last. Placement
     /// is by source position among the parse's own reports: a parse error that sits BEFORE the word (unrelated to it) stays before,
     /// one after it stays after, and the report order is the same at every edition.</summary>
@@ -287,7 +287,7 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>Two diagnoses of ONE word at ONE position read in the order the screen makes them, whichever arm reports them
-    /// (kb/Work PB4200): <c>CAFÉ€</c> at COBOL-85 draws the introduction gate for É (COBOL0900) and then the word-character
+    ///: <c>CAFÉ€</c> at COBOL-85 draws the introduction gate for É (COBOL0900) and then the word-character
     /// error for € (COBOL2773), both at the word's position. The frontend arm (a failed parse's token stream) used to print
     /// them reversed, the second cause meeting the first it had just inserted; the binder arm (a parsed source's tree) never did.</summary>
     [Theory]
@@ -305,7 +305,7 @@ public sealed class WordCharacterScreenTests
         Assert.Equal(parses ? ["COBOL0900", "COBOL2773"] : ["COBOL0900", "COBOL2773", ParseError], codes);
     }
 
-    /// <summary>The cross-file arm of the placement (kb/Work PB4200): a parse error INSIDE a COPY member is never compared with
+    /// <summary>The cross-file arm of the placement: a parse error INSIDE a COPY member is never compared with
     /// the cause, whose position is in the program file, even when the member's line number would sort after the cause's. The
     /// cause reads before the next effect of ITS OWN file and after the member's error. The member's error is at line 9, the
     /// cause at line 6, so comparing across files would have put the cause before the member's error.</summary>
@@ -337,7 +337,7 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>A cause with no effect of its own file after it is appended, behind an effect of another file that the
-    /// diagnostics of its own file never order against (kb/Work PB4200).</summary>
+    /// diagnostics of its own file never order against.</summary>
     [Fact]
     public void ACauseWithNoLaterEffectInItsFile_IsAppendedAfterAnEffectInACopyMember()
     {
@@ -383,7 +383,7 @@ public sealed class WordCharacterScreenTests
         Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("MY_NAME"));
     }
 
-    /// <summary>⛔ A WORD THAT STARTS OR ENDS ON AN UNDERSCORE IS A WORD, ILL-FORMED (kb/Work PB4234). ISO §2023:8.3.2.1: "The hyphen
+    /// <summary>⛔ A WORD THAT STARTS OR ENDS ON AN UNDERSCORE IS A WORD, ILL-FORMED. ISO §2023:8.3.2.1: "The hyphen
     /// or underscore shall not appear as the first or last character in such words." The lexer used to split <c>_NAME</c> and
     /// <c>NAME_</c> at the underscore, so the user read "unexpected '_'" and the rule was never named. The word is now one
     /// IDENTIFIER and the screen names it, in either position, at every edition, from both word sources (the lexer's stream when
@@ -425,7 +425,7 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>The directive stages scan their own words (a directive is removed before the lexer runs) and ask the same
-    /// §2023:8.3.2.1 position rule (kb/Work PB4234): a <c>&gt;&gt;DEFINE</c> name and a <c>&gt;&gt;COBOL-WORDS</c> fresh word that
+    /// §2023:8.3.2.1 position rule: a <c>&gt;&gt;DEFINE</c> name and a <c>&gt;&gt;COBOL-WORDS</c> fresh word that
     /// start or end on an underscore are refused AND the refusal names the rule, not only "not a COBOL word".</summary>
     [Fact]
     public void AnEdgeUnderscore_InADirectiveWord_NamesTheRule()
@@ -468,7 +468,7 @@ public sealed class WordCharacterScreenTests
         Assert.DoesNotContain(errors, e => e.Contains("'_JOSE_'"));
     }
 
-    /// <summary>⛔ A HYPHEN AT A WORD'S EDGE IS THAT WORD'S EDGE (kb/Work PB4278). ISO §2023:8.3.1: "A character-string is delimited by
+    /// <summary>⛔ A HYPHEN AT A WORD'S EDGE IS THAT WORD'S EDGE. ISO §2023:8.3.1: "A character-string is delimited by
     /// separators", and the hyphen is none, so <c>NAME-</c> and <c>-NAME</c> are each one COBOL word that §2023:8.3.2.1 forbids ("The
     /// hyphen or underscore shall not appear as the first or last character in such words"). The lexer splits it (the hyphen is
     /// also the minus), so the user read only the parse error the split causes (COBOL1941 / COBOL5506) and the rule was never
@@ -496,7 +496,7 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>The joined word is the word the report names, at the word's FIRST character, and the parse's death at the token
-    /// after the hyphen the lexer split off is that fault's consequence, never a second report (kb/Work PB6714): <c>01 A- PIC X.</c>
+    /// after the hyphen the lexer split off is that fault's consequence, never a second report: <c>01 A- PIC X.</c>
     /// draws COBOL2773 at the <c>A</c> and no COBOL1941 at <c>PIC</c>, and <c>OBJECT-COMPUTER. A-.</c> draws no COBOL5506 at its
     /// period. The parse still FAILED: the unit is refused.</summary>
     [Fact]
@@ -519,7 +519,7 @@ public sealed class WordCharacterScreenTests
         Assert.Contains("(5,4)", only);
     }
 
-    /// <summary>The same at a computer-name (kb/Work PB6714): <c>OBJECT-COMPUTER. A-.</c> is refused once, as a word, with no
+    /// <summary>The same at a computer-name: <c>OBJECT-COMPUTER. A-.</c> is refused once, as a word, with no
     /// COBOL5506 "unexpected '.'" at the period after the hyphen the lexer cut off.</summary>
     [Fact]
     public void AHyphenEndedComputerName_IsReportedOnce()

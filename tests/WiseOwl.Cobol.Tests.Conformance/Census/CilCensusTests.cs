@@ -192,7 +192,7 @@ public sealed class CilCensusTests
     }
 
     /// <summary>PB6834 decision 11's second rule, applied by name (section 4.5 item 5): a statement after an unconditional STOP RUN has a CIL sequence point and skeleton range the
-    /// Roslyn image lacks (kb/Work PB6867), which the census EXCUSES under the rule rather than counting, so the family is not blocked by a difference the bar allows. The
+    /// Roslyn image lacks, which the census EXCUSES under the rule rather than counting, so the family is not blocked by a difference the bar allows. The
     /// run was not asked for, so the D4 column says <c>not-run</c> and never reads equal.</summary>
     [Fact]
     public void AStatementAfterStopRun_IsExcusedByDecision11_NotCounted()

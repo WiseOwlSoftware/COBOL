@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""detached.py — THE ONE WAY a script starts a process that must OUTLIVE ITS CALLER (kb/Work PB3536, PB3103, PB3117).
+"""detached.py — THE ONE WAY a script starts a process that must OUTLIVE ITS CALLER.
 
     from detached import spawn_detached
     pid = spawn_detached([sys.executable, "tool.py", ...], log_path, cwd=repo)
     python scripts/detached.py --self-test
 
 Two callers need it: the loop's landing lane starts each `enqueue.py land` so that a supervisor tick that ends does not
-end a landing mid-gate (kb/Work PB3103), and the gate driver starts every gate so that the agent or session that asked
+end a landing mid-gate, and the gate driver starts every gate so that the agent or session that asked
 for it can end without ending the gate (scripts/gate.py, kb/Work PB3536). Measured 2026-10-22 (wave 1150
 group A's review finisher): a workflow agent's return KILLS the process tree of every background command it started,
 so its gate (run `20261022T225440Z-2797b8`) died mid-audit with no verdict, and the wave's only path was a new finisher
@@ -76,7 +76,7 @@ def spawn_detached(argv: list[str], log: pathlib.Path, cwd: str | os.PathLike | 
 
 
 def pid_alive(pid: int) -> bool:
-    """Is process `pid` RUNNING? THE ONE liveness probe of the scripts (kb/Work PB4008): it asks the operating system
+    """Is process `pid` RUNNING? THE ONE liveness probe of the scripts: it asks the operating system
     whether the process has EXITED, never whether a process listing still names it. On Windows an exited process whose
     object another handle keeps (a `Popen` not yet closed) is signaled, and `WaitForSingleObject(h, 0)` says so; a
     snapshot can still list it under its image name, which once read as alive. On Linux a zombie still answers
@@ -219,7 +219,7 @@ def self_test() -> int:
             refused = True
         expect("a target that cannot start raises OSError (the launcher's answer is missing)", refused)
 
-        # 3. a launch opens no window (kb/Work PB3117): the target OWNS a console with no visible window, so every
+        # 3. a launch opens no window: the target OWNS a console with no visible window, so every
         #    console program it starts (enqueue.py, git, pwsh, dotnet) shares it. Under DETACHED_PROCESS the target has
         #    no console (code page 0), and each program it starts gets a console of its own, a window that takes focus.
         if os.name == "nt":
@@ -234,7 +234,7 @@ def self_test() -> int:
                    words[:4:2] == ["console-cp", "visible"] and words[1] != "0" and words[3] == "0", " ".join(words))
 
         # 4. kill_tree reaches the whole tree of a process that leads its own group, and never passes silently over one
-        #    that leads none (kb/Work PB4072): POSIX only, where the tree is the process group.
+        #    that leads none: POSIX only, where the tree is the process group.
         if os.name != "nt":
             sleeper = [sys.executable, "-c", "import time; time.sleep(600)"]
             lead = subprocess.Popen(sleeper, start_new_session=True)

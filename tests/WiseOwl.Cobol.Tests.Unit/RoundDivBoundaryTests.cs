@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ONE ROUNDING KERNEL IS EXACT OVER EVERY DIVISOR ITS CALLERS PASS (kb/Work PB2640).
+/// ⛔ THE ONE ROUNDING KERNEL IS EXACT OVER EVERY DIVISOR ITS CALLERS PASS.
 /// <para><c>CobolNum.RoundDiv</c> decides the three NEAREST-* modes (§2023:14.7.4.3 GR4/GR5/GR6: "rounded to the nearest
 /// value that can be represented", a tie being two values equally near) from the remainder. It used to compare
 /// <c>2·|rem|</c> with the divisor, and on the <see cref="Int128"/> lane the doubling wraps NEGATIVE once

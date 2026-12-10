@@ -60,7 +60,7 @@ public sealed class CobolWordsReachDriftTests
     /// multi-spelling rule (<c>PIC : 'PICTURE' | 'PIC'</c>) are absent
     /// from the vocabulary walk and reachable only by asking the lexer itself. Before that fallback existed the
     /// test above failed with 17 such words and <c>&gt;&gt;COBOL-WORDS UNDEFINE "ZERO"</c> was silently inert
-    /// (kb/Work PB250). Since kb/Work PB510 the figurative spellings are ONE TOKEN EACH (they are distinct §2023:8.9
+    ///. Since kb/Work PB510 the figurative spellings are ONE TOKEN EACH (they are distinct §2023:8.9
     /// reserved words, and a general format may name one of them as its keyword), so PICTURE is the surviving
     /// witness of the multi-spelling shape and the figurative words now carry literal names of their own.</summary>
     [Fact]
@@ -185,7 +185,7 @@ public sealed class CobolWordsReachDriftTests
             + $"(e.g. {string.Join(", ", failures.Take(5))})");
     }
 
-    /// <summary>The other side of the same rule (kb/Work PB4488): a synonym of a §2023:8.10 context-sensitive word that §2023:8.9 does
+    /// <summary>The other side of the same rule: a synonym of a §2023:8.10 context-sensitive word that §2023:8.9 does
     /// not reserve, or of an intrinsic function name, stays what its original was, a word that is no reserved word.</summary>
     [Fact]
     public void ASynonymOfAWordSection89DoesNotReserve_IsNotReserved()

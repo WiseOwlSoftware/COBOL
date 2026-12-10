@@ -27,7 +27,7 @@ internal static class ActivationClauses
     /// (§2023:8.5.3.1). The empty string when the phrases name no difference. <paramref name="argumentRole"/> /
     /// <paramref name="formalRole"/> name the two sides (a returning pair's receiving item stands where the argument
     /// stands, its ANY LENGTH-relaxed sending item where the formal does); <paramref name="c"/> is the edition's table the
-    /// pointer arm cites (kb/Work PB6717).</summary>
+    /// pointer arm cites.</summary>
     internal static string ClauseDifference(ActivationDescription argument, ActivationDescription formal, ConformanceClauses c,
         string argumentRole = "argument", string formalRole = "formal parameter")
     {
@@ -144,7 +144,7 @@ internal static class ActivationClauses
     /// A pointer's restriction here is what it may CONTAIN, <see cref="ActivationDescription.ContentRestriction"/>
     /// (<see cref="ActivationDescription.Unrestricted"/> for none): for a prototype pointer the SIGNATURE class of its
     /// prototype (§2023:13.18.60.4 GR25 / GR26), so two differently named prototypes of one signature share one restriction
-    /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks (kb/Work PB2464); for a
+    /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks; for a
     /// data-pointer its TYPE identity. This is the SET relation's alone; the identity rules ask the TO phrase by name
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>; kb/Work PB4107).</summary>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
@@ -170,7 +170,7 @@ internal static class ActivationClauses
     /// always its signature class and a pair is the same exactly when the classes are (kb/Work PB2103 deleted the
     /// "no compile-time signature" arm PB3162 added). The identity rules — §2023:14.8.2.3.2's "of the same type"
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
-    /// phrase by the prototype it names and never ask a signature (kb/Work PB4107).</summary>
+    /// phrase by the prototype it names and never ask a signature.</summary>
     private static bool SamePointerRestriction(string a, string b) => string.Equals(a, b, StringComparison.Ordinal);
 
     /// <summary>An object-reference description as the §2023:14.9.39 Format 5 table reads it. An ACTIVE-CLASS description
@@ -242,7 +242,7 @@ internal static class ActivationClauses
     /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>, kb/Work PB2690), so the walk is the whole
     /// compatibility question; <paramref name="widths"/>, when not null, receives the pair-relative character lengths
     /// (<paramref name="a"/>'s first) that §2023:14.8.2.2 SR1 compares opposite a fixed group; <paramref name="c"/> is the
-    /// edition's table the reason cites (kb/Work PB6717). Null when compatible.</summary>
+    /// edition's table the reason cites. Null when compatible.</summary>
     internal static string? VariableLengthViolation(ActivationDescription a, ActivationDescription b, string aRole,
         string bRole, ConformanceClauses c, GroupCharTally? widths = null)
     {

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// NUMVAL-F's binary64 projection (<c>CobolIntrinsics.NumvalFDouble</c>, the ACCEPT device transfer into a binary64
 /// receiver): ONE correctly-rounded conversion of the scan's canonical <c>[-]digits E exp</c>, the same
 /// <c>NvfScan</c> and reject projection as the SDIDI twin <c>NumvalFDec</c> that FUNCTION NUMVAL-F returns in every
-/// arithmetic mode and channel (kb/Work PB3839).
+/// arithmetic mode and channel.
 /// </summary>
 public sealed class NumvalFDoubleTests
 {

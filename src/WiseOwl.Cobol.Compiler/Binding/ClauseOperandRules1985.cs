@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ THE COBOL-85 DESIGNATIONS OF THE SYNTAX RULES A DATA-NAME CLAUSE OPERAND BREAKS WHERE THE 2023 TEXT HAS ANOTHER RULE
-/// (kb/Work PB5627), each one a <see cref="Rule1985"/> beside the 2023 citation of the arm that asks it, so a refusal at
+///, each one a <see cref="Rule1985"/> beside the 2023 citation of the arm that asks it, so a refusal at
 /// <c>--std 85</c> names the rule that edition prints. <c>RecordClauseRuleDriftTests.Every1985Designation_QuotesItsOwnNumberedRuleOfTheClauseItCites</c>
 /// re-derives each from <c>specs/ANSI_COBOL_1985.md</c>. A 2023 rule with no 1985 counterpart (a dynamic-length item, a BASED
 /// clause, a LOCAL-STORAGE section) is unreachable at COBOL-85 and has no designation here.</summary>

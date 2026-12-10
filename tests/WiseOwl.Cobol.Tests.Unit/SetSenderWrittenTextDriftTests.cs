@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class SetSenderWrittenTextDriftTests
 {
-    /// <summary>SetBinder and the binder of each SET format family it dispatches to (kb/Work PB2314), as paths under src/.</summary>
+    /// <summary>SetBinder and the binder of each SET format family it dispatches to, as paths under src/.</summary>
     private static IEnumerable<string> SetFormatFamilyBinders() =>
         Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs"), "Set*Binder.cs")
             .Select(f => Path.GetRelativePath(TestRepo.Src(), f)).Order(StringComparer.Ordinal);

@@ -139,12 +139,12 @@ internal readonly record struct LiteralParts(string Prefix, char Quote, string C
 /// of source and library text "before the application of replacing and conditional compilation actions" — and
 /// reads none below COBOL-2002 in fixed form, where <c>*&gt;</c> is an ordinary text-word (§1985:III, "Text-word": "Any
 /// other sequence of contiguous COBOL characters except comment lines and the word 'COPY'"). What reaches this scanner
-/// is therefore text, and the scanner reads it as such at every edition (kb/Work PB5470).
+/// is therefore text, and the scanner reads it as such at every edition.
 /// </summary>
 internal static class TextWordScanner
 {
     // The separator space — §2023:8.3.5 SR1 "The COBOL character space is a separator", the space and the line end and nothing
-    // Unicode calls white space — is CobolSpace's: a text-word ends where the lexer's word ends (kb/Work PB1543, PB1660).
+    // Unicode calls white space — is CobolSpace's: a text-word ends where the lexer's word ends.
 
     /// <summary>Every text-word of <paramref name="text"/>, in order.</summary>
     public static List<TextWord> Scan(string text, bool directiveLines)
@@ -169,7 +169,7 @@ internal static class TextWordScanner
     /// <summary>The next text-word at or after <paramref name="pos"/> (which must not lie inside a literal or a
     /// comment), skipping spaces and carried comment-entry lines; <paramref name="pos"/> advances past it. False at the end of the
     /// text. A line that begins <c>&gt;&gt;</c> is a <see cref="TextWordKind.DirectiveLine"/> only where <paramref name="directiveLines"/>
-    /// says the edition has compiler directives (<see cref="EditionInfo.HasCompilerDirectives"/>); at COBOL-85 it is ordinary text-words (kb/Work PB5803).</summary>
+    /// says the edition has compiler directives (<see cref="EditionInfo.HasCompilerDirectives"/>); at COBOL-85 it is ordinary text-words.</summary>
     public static bool TryNext(string text, ref int pos, out TextWord word, bool directiveLines)
     {
         int n = text.Length;
@@ -312,7 +312,7 @@ internal static class TextWordScanner
 /// of §2023:7.2.2.5 text-words under the ONE text-word comparison, <see cref="TextWord.MatchesForReplacing"/> (ISO
 /// §2023:7.2.3.4 GR9c — separators collapse to a space, COBOL words compare case-insensitively, the non-hexadecimal
 /// alphanumeric and national literals case-sensitively, and the two quotation symbols match).
-/// <para>Its asker is §2023:13.10.3 SR9 (kb/Work PB1230): a duplicated constant-name's "specification of
+/// <para>Its asker is §2023:13.10.3 SR9: a duplicated constant-name's "specification of
 /// arithmetic-expression-1, literal-1, data-name-1, data-name-2, or compilation-variable-name-1 shall be the same as
 /// specified in the other constant-name" — a comparison of what was WRITTEN, which is the question this matcher
 /// already answers for COPY REPLACING and REPLACE, so SR9 asks it here rather than keeping a second notion of "the

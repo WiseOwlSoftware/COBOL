@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <summary>
 /// <c>docs/CONFORMANCE.md</c>'s registers (§7 the Annex A.1 implementor-defined element register, §8 the signed
 /// derivations, and the diagnostic codes §2 and §5 name) as the compiler tests read them: THE EXTRACT
-/// <c>tests/version-matrix/conformance-register.json</c> (kb/Work PB4453).
+/// <c>tests/version-matrix/conformance-register.json</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -53,7 +53,7 @@ internal static class ConformanceRegister
             .Select(e => new Row(e.GetProperty("key").GetString()!, e.GetProperty("lead").GetString()!))];
 
     /// <summary>
-    /// <c>row key → determination lead</c>. A row key is UNIQUE (kb/Work PB3840); a repeated key throws — matching
+    /// <c>row key → determination lead</c>. A row key is UNIQUE; a repeated key throws — matching
     /// <c>register_determinations</c> on the Python side.
     /// </summary>
     internal static IReadOnlyDictionary<string, string> Determinations { get; } = Build();

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// five source elements that may carry a Format-1/2 procedure division — "a function definition, a function
 /// prototype definition, a method definition, a program definition, or a program prototype definition" — and the
 /// EXIT / GOBACK placement rules are written against that enumeration, not against a program/not-program bit.
-/// <para>⛔ THE ENUMERATION IS THE POINT (kb/Work PB403): <c>BindExit</c>'s SR7 arm used to test the single
+/// <para>⛔ THE ENUMERATION IS THE POINT: <c>BindExit</c>'s SR7 arm used to test the single
 /// predicate <c>host.InMethod</c>, so of the four non-program elements exactly one was refused and a FUNCTION
 /// definition ending in EXIT PROGRAM was accepted AND given the program-activation machinery. A scalar where the
 /// rule names a SET is the shape that rejects — or here admits — silently.</para></summary>
@@ -75,7 +75,7 @@ internal readonly record struct EnclosingFrame(EnclosingConstruct Construct, boo
 
 /// <summary>
 /// ⛔ THE ONE "WHERE AM I BOUND?" PROBE — the answer every PLACEMENT syntax rule needs, computed once at the bind
-/// cursor instead of re-derived by hand at each verb (kb/Work PB403, PB404).
+/// cursor instead of re-derived by hand at each verb.
 ///
 /// <para><b>Why it exists.</b> ISO writes at least eight placement rules over four verbs — §2023:14.9.14.3 SR2, SR6,
 /// SR7, SR8; §2023:14.9.18.3 SR1, SR5; §2023:14.9.33.3 SR1, SR2 — and every one of them asks some part of the same
@@ -118,7 +118,7 @@ internal readonly struct EnclosingContext
 
     /// <summary>Is the bind cursor in a USE FOR DEBUGGING section (X3.23-1985, collected only under WITH DEBUGGING MODE)? A debugging section is
     /// a declarative section (§1985:XV.3.2.3 SR1: it follows "the DECLARATIVES header") but has no <see cref="BoundDeclarative"/>: it is a pc range the
-    /// emitted debug runner invokes, not a USE procedure the selection machinery chooses (kb/Work PB5275).</summary>
+    /// emitted debug runner invokes, not a USE procedure the selection machinery chooses.</summary>
     public bool InDebuggingSection { get; }
 
     /// <summary>Is this statement in a declarative procedure (ISO §2023:14.3; §1985:XV.3.2.3 SR1 for a debugging section)? The ONE answer to
@@ -130,7 +130,7 @@ internal readonly struct EnclosingContext
     public bool InGlobalDeclarative => Declarative is { Global: true };
 
     /// <summary>Is this statement in a USE BEFORE REPORTING procedure (a Format-2 declarative, ISO §2023:14.9.49.2) —
-    /// the position §2023:14.9.45.3 SR1 admits SUPPRESS in and §2023:14.9.49.3 SR10 / SR11 restrict (kb/Work PB363)?</summary>
+    /// the position §2023:14.9.45.3 SR1 admits SUPPRESS in and §2023:14.9.49.3 SR10 / SR11 restrict?</summary>
     public bool InBeforeReportingProcedure => Declarative is { ReportGroup: not null };
 
     /// <summary>The NEAREST enclosing PERFORM statement's format, or null when this statement is inside none.
@@ -184,7 +184,7 @@ internal readonly struct EnclosingContext
 /// <summary>
 /// ⛔ THE ASKERS — one method per PLACEMENT RULE SHAPE the EXIT / GOBACK / RESUME family shares, so a rule the
 /// standard states once per statement is WRITTEN ONCE here and cited per statement by the caller's
-/// <see cref="EcRaiseSite"/> (kb/Work PB404, PB409, PB410).
+/// <see cref="EcRaiseSite"/>.
 ///
 /// <para><b>Why a screen and not an <c>if</c> at each verb.</b> <see cref="EnclosingContext"/> answers "where am
 /// I bound?"; it does not answer "is that legal here?". Before this type the second half was the part that kept
@@ -196,7 +196,7 @@ internal readonly struct EnclosingContext
 ///
 /// <para>Each returns TRUE when the statement is REFUSED (the diagnostic has been raised), so a caller reads
 /// <c>if (PlacementRules.X(...)) return BoundRejected.Reported(ctx.Edition);</c> — the refusal the statement funnel
-/// verifies drew its error (kb/Work PB1029).</para>
+/// verifies drew its error.</para>
 /// </summary>
 internal static partial class PlacementRules
 {
@@ -224,7 +224,7 @@ internal static partial class PlacementRules
     /// both and the ordinal comes from the site.
     /// <para>⛔ NO METHOD QUALIFIER. §2023:14.9.18.4 GR4 makes a method's GOBACK a GOBACK and §2023:14.9.18.3 carries no
     /// "in a program" wording, so the method arm asks exactly this — it used to refuse the phrase outright, in a
-    /// message that quoted this very rule (kb/Work PB410).</para></summary>
+    /// message that quoted this very rule.</para></summary>
     public static bool RefusedRaisingLastHere(BinderContext ctx, EcRaiseSite site)
     {
         if (ctx.Enclosing.InDeclarativeOrPerformWhen) return false;

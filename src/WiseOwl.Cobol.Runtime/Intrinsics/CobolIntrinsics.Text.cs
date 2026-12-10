@@ -60,7 +60,7 @@ public static partial class CobolIntrinsics
             // EC-ARGUMENT-FUNCTION raise point (the string-result twin of the long sites): the raise when
             // checking is on; otherwise docs/CONFORMANCE.md row DOC-A.1-90's GENERAL clause, ONE SPACE — CHAR's
             // returned length is fixed by the FUNCTION at one character position (§2023:15.15.4), not by the rejected
-            // argument, so the row's zero-length class does not reach here (kb/Work PB383, PB470).
+            // argument, so the row's zero-length class does not reach here.
             return Exceptions.ExceptionState.ArgumentErrorSpaces(
                 $"CHAR argument {n} outside the collating sequence ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 rule 1")})", CharPositions);
         }
@@ -209,7 +209,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1, r4) of a BOOLEAN function result: the result's string image holds one
     /// '0'/'1' character per boolean position, and a boolean function's implicit usage is BIT (§2023:15.2 GR2), 8
-    /// positions to the byte — "rounded to the next larger integer value" when they do not fill one (kb/Work PB1398).</summary>
+    /// positions to the byte — "rounded to the next larger integer value" when they do not fill one.</summary>
     [GeneratedCodeCallable]
     public static long ByteLengthBoolean(string image) => (image.Length + 7L) / 8;
 
@@ -418,7 +418,7 @@ public static partial class CobolIntrinsics
     /// the r1/r3-analogous substitution+EC is the smallest extension of the standard's own machinery): '?' and
     /// EC-DATA-CONVERSION, visible under checking, never silent. ⚠ NOT the item-33 character correspondence (that is
     /// total, and raises nothing). The substitution is <see cref="StorageByte.ImageByte"/>, the ONE runtime
-    /// storage-image reader every byte channel shares (kb/Work PB547).</summary>
+    /// storage-image reader every byte channel shares.</summary>
     private static byte[] RawBytes(string s)
     {
         var b = new byte[s.Length];
@@ -462,7 +462,7 @@ public static partial class CobolIntrinsics
         return b;
     }
     private static int HexVal(char c) => c is >= '0' and <= '9' ? c - '0'
-        : c is >= 'A' and <= 'F' ? c - 'A' + 10 : -1;   // capitals only — §2023:8.3.3.1's hexadecimal-digit definition (PB59)
+        : c is >= 'A' and <= 'F' ? c - 'A' + 10 : -1;   // capitals only — §2023:8.3.3.1's hexadecimal-digit definition
 
     private static string ToHex(byte[] bytes)
     {
@@ -593,7 +593,7 @@ public static partial class CobolIntrinsics
     /// argument-2 (rule 5), or no remaining match (rule 3), returns 0. An OCCURRENCE is any character position at
     /// which argument-2 matches a substring of argument-1 (§2023:15.37.4 RV1 — a plain substring match, OVERLAPPING
     /// occurrences included; §2023:15.37 defines no consumption/advance and never references INSPECT's scanning).</summary>
-    /// <remarks>⛔ <paramref name="skip"/> IS <c>Int128</c> BECAUSE ARGUMENT-3 IS TOTAL (kb/Work PB254).
+    /// <remarks>⛔ <paramref name="skip"/> IS <c>Int128</c> BECAUSE ARGUMENT-3 IS TOTAL.
     /// §2023:15.37.3 AR3 is the whole argument rule — "argument-3 shall be an integer data item or integer literal" —
     /// and places no constraint on the value, while §2023:15.37.4 RV2/r3 answer for every integer: ignore that many
     /// matches, and return 0 when none is left. So argument-3 must NOT cross <c>CobolIntrinsics.IntegerArg</c>,
@@ -607,7 +607,7 @@ public static partial class CobolIntrinsics
                                   LocaleFacts? classification = null)
     {
         if (hay.Length == 0 || needle.Length == 0) return 0;                     // §2023:15.37.4 RV5
-        // rule 4 - the LOWER-CASE-without-LOCALE fold, ONE for every ANYCASE matcher (kb/Work PB2631): the module's
+        // rule 4 - the LOWER-CASE-without-LOCALE fold, ONE for every ANYCASE matcher: the module's
         // CHARACTER CLASSIFICATION when it has one (§2023:15.57.4 RV3), else the implementor's correspondence (r4).
         string h = anycase ? CobolLocale.FoldLower(hay, classification) : hay;
         string n = anycase ? CobolLocale.FoldLower(needle, classification) : needle;
@@ -717,7 +717,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static string StandardCompare(string? a, string? b, string? orderingTable, long? level)
     {
-        // ⛔ §2023:15.85.3 AR6 is an ARGUMENT rule, decided on the VALUE of a specified argument-4 (kb/Work PB2631): a data
+        // ⛔ §2023:15.85.3 AR6 is an ARGUMENT rule, decided on the VALUE of a specified argument-4: a data
         // item holding 0 or a negative integer violates "shall be a positive nonzero integer" and sets
         // EC-ARGUMENT-FUNCTION - it is neither "unspecified" (the old 0 sentinel silently compared at level 4) nor a
         // level the table does not define (r2's EC-ORDER-NOT-SUPPORTED, which a NEGATIVE one raised instead). The
@@ -741,7 +741,7 @@ public static partial class CobolIntrinsics
                 + $"{(orderingTable is null ? "the default ordering table" : $"the ordering table '{orderingTable}'")}, which defines levels 1..4 "
                 + "(ISO §2023:15.85.4 RV2)");
 
-        // The table and level are resolved and cached once per program (kb/Work PB2763); the operands are trimmed as spans,
+        // The table and level are resolved and cached once per program; the operands are trimmed as spans,
         // so a space-padded PIC X(n) argument costs no substring per call.
         int c = CollationEngine.OrderingAtLevel(table, (int)lvl)
             .Compare(LocaleCollation.TrimForLocale(a.AsSpan()), LocaleCollation.TrimForLocale(b.AsSpan()));
@@ -778,7 +778,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static string BooleanOfInteger(Int128 value, long length)
     {
-        // ⛔ THREE DIFFERENT RULES, THREE ARMS — never one condition (kb/Work PB383). The three rejections below
+        // ⛔ THREE DIFFERENT RULES, THREE ARMS — never one condition. The three rejections below
         // have different OWNERS and, because §2023:15.13.4 RV1 makes the returned LENGTH argument-2 itself, two
         // different documented substituted results. A single `length < 1 || length > 8191` arm answering "0"
         // conflated the first two and got the answer wrong for both.

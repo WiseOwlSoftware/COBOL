@@ -37,7 +37,7 @@ ROLES = ["cobol-implementer", "cobol-finisher", "cobol-refuter", "cobol-adjudica
 #: Where Claude Code reads a definition from a markdown file's YAML frontmatter, and what each must name itself: an agent
 #: role's `name` is its file stem, a skill's is its directory. A frontmatter that does not parse is never loaded, and
 #: nothing says so: `Agent(subagent_type: "cobol-finisher")` answered "Agent type 'cobol-finisher' not found" while this
-#: check printed OK, because it asked only whether the file EXISTED (kb/Work PB3097).
+#: check printed OK, because it asked only whether the file EXISTED.
 FRONTMATTER_KINDS = (("agents", "agents/*.md", lambda p: p.stem),
                      ("skills", "skills/*/SKILL.md", lambda p: p.parent.name),
                      ("commands", "commands/*.md", None))   # a command's frontmatter is optional and names nothing
@@ -96,7 +96,7 @@ def load(p):
 # The permission mode the owner decided for sessions in this repository (owner decision 2026-09-20): scripts/start-session.ps1
 # starts every session with --dangerously-skip-permissions, which Claude Code records as `bypassPermissions`. A session
 # started any other way runs in its account's `permissions.defaultMode` (account 2's is "auto"), where the classifier
-# can refuse `enqueue.py land` (kb/Work PB2601). The self-test holds start-session.ps1 to the flag this constant stands for.
+# can refuse `enqueue.py land`. The self-test holds start-session.ps1 to the flag this constant stands for.
 OWNER_PERMISSION_MODE = "bypassPermissions"
 START_SESSION = REPO / "scripts" / "start-session.ps1"
 
@@ -128,7 +128,7 @@ def session_permission_mode(payload: dict | None) -> tuple[str | None, str]:
 
 
 def permission_mode_line(payload: dict | None, default_mode: str | None) -> tuple[str, str]:
-    """(status, detail) of the TOOLING line `permission mode` (kb/Work PB2601)."""
+    """(status, detail) of the TOOLING line `permission mode`."""
     mode, source = session_permission_mode(payload)
     fix = (f"the owner decided `{OWNER_PERMISSION_MODE}` for this repository (2026-09-20): restart the session with "
            "`pwsh scripts/start-session.ps1` (it passes --dangerously-skip-permissions), or the auto-mode classifier "
@@ -171,7 +171,7 @@ def toolchain_line(run=None) -> tuple[str, str, str]:
     return ("ASK-OWNER" if found.bad else "UNREAD"), "toolchain (toolchain.env)", " · ".join(said)
 
 
-#: The directory git runs this repository's hooks from (kb/Work PB6136): the tracked `.githooks/`, whose pre-push hook
+#: The directory git runs this repository's hooks from: the tracked `.githooks/`, whose pre-push hook
 #: refuses a push that would publish a per-copy licence stamp. Relative, so each worktree runs its own checkout's copy.
 #: Set in the repository's own config, which overrides a global `core.hooksPath` (this host's names a directory that
 #: does not exist, so until PB6136 git ran no hook here at all).
@@ -358,7 +358,7 @@ def registered_hooks_leave_wip_commits_alone() -> list[str]:
 
 def self_test() -> int:
     """The permission-mode line on each measured shape, start-session.ps1 still starting the owner's mode, the agent and
-    skill definitions, the toolchain line, and no registered hook asking for a DEVLOG entry on a WIP commit (PB2605)."""
+    skill definitions, the toolchain line, and no registered hook asking for a DEVLOG entry on a WIP commit."""
     import tempfile
     fails = []
     with tempfile.TemporaryDirectory() as d:

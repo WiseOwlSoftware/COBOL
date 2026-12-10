@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// beside it; the reasons were MEASURED, not assumed (a probe per claim — see the kb note).
 /// </para>
 /// <para>
-/// ⛔ TWO COUNTS PER FILE, NOT ONE (kb/Work PB646). Once §2023:13.18.60.3 SR12's national-form numeric shapes went
+/// ⛔ TWO COUNTS PER FILE, NOT ONE. Once §2023:13.18.60.3 SR12's national-form numeric shapes went
 /// live there are TWO shapes spelled with this text and they are DIFFERENT QUESTIONS: the DISPLAY-ONLY union,
 /// which is the drift-prone one, and the <c>Usage.Display or Usage.National</c> PAIR, which is what the standard
 /// itself writes wherever it admits a numeric item by usage (§2023:8.4.3.3.3 SR1, §2023:13.18.52.3 SR2, §2023:14.9.48.3 SR4).
@@ -87,7 +87,7 @@ public sealed class DisplayUsageUnionDriftTests
     {
         var expected = new Dictionary<string, (int DisplayOnly, int Pair)>
         {
-            // ⛔ ReportSectionBinder.cs LEFT THIS INVENTORY (kb/Work PB3280). Its printable item's image mark
+            // ⛔ ReportSectionBinder.cs LEFT THIS INVENTORY. Its printable item's image mark
             // asked the IMAGE-FORM question in the DISPLAY-only spelling, so a numeric printable item of usage
             // NATIONAL (§2023:13.18.60.3 SR7 admits the usage, SR12 the picture) reached the line as a long and the
             // backend refused the generated C# (CS1503). It now reads PicInfo.IsCharacterFormNumeric, and a
@@ -96,7 +96,7 @@ public sealed class DisplayUsageUnionDriftTests
 
             // DISPLAY-ONLY (2) — both are the CARRIAGE question, and deliberately NOT
             // PicInfo.IsCharacterFormNumeric's IMAGE-FORM one (kb/Work PB646; each site says so). They moved out of
-            // DataBinder.cs with their passes (kb/Work PB2352, PB2353) and are listed below:
+            // DataBinder.cs with their passes and are listed below:
             //  MarkImageLeaves — which leaves must be STORED AS their image. Promotion pins the carrier at
             //        ImageWidth CHARACTER positions, a DISPLAY leaf's whole storage and HALF a national one's
             //        (D-N1), and promoting a national-form numeric leaf was MEASURED to corrupt a plain
@@ -122,7 +122,7 @@ public sealed class DisplayUsageUnionDriftTests
             // pair landed, so `01 TN USAGE NATIONAL SIGN IS LEADING SEPARATE. 05 TNE PIC S9(3). 01 SNX SAME AS
             // TNE.` MEASURED LENGTH 3 / BYTE-LENGTH 6 / [04N] against the inheritance route's 4 / 8 / [-045].
             // One method (WithInheritedSign), one guard, and that is the remaining PAIR count below.
-            ["Binding/DescriptionInheritance.cs"] = (0, 1),   // WithInheritedSign moved here with the walks (kb/Work PB6465)
+            ["Binding/DescriptionInheritance.cs"] = (0, 1),   // WithInheritedSign moved here with the walks
             ["Binding/Passes/MarkFileRecordImageLeavesPass.cs"] = (1, 0),
             ["Binding/Passes/ClassifyRedefinesClassesPass.cs"] = (1, 0),
 
@@ -151,7 +151,7 @@ public sealed class DisplayUsageUnionDriftTests
             //  MarkRefModStoreImage — ⛔ NOT the §2023:8.4.3.3.3 SR1 screen (that is RefModBinder's, above):
             //      this one FORCES the underlying item's carriage to its image so a ref-mod store can write
             //      character cells.
-            //  ⛔ WAS 2 DISPLAY-ONLY, one per mark (kb/Work PB442). A usage NATIONAL numeric item is represented
+            //  ⛔ WAS 2 DISPLAY-ONLY, one per mark. A usage NATIONAL numeric item is represented
             //      in a national coded character set (§2023:13.18.60.4 GR8), so it HAS the character cells both marks
             //      write, and leaving it out was MEASURED: below 2023 `MOVE LOW-VALUE TO` a `PIC 9 USAGE NATIONAL`
             //      item stopped the run unit with NotImplementedCobolFeatureException and `MOVE SPACE TO NN9(1:1)`
@@ -176,12 +176,12 @@ public sealed class DisplayUsageUnionDriftTests
             // rejected BY THE STANDARD.
             ["Binding/Procedure/Verbs/StringUnstringBinder.cs"] = (0, 1),
 
-            // DISPLAY-ONLY and PAIR — SPEC-REQUIRED, verbatim (kb/Work PB5577). §2002:13.16.16.3 GR1a "the item is implicitly or
+            // DISPLAY-ONLY and PAIR — SPEC-REQUIRED, verbatim. §2002:13.16.16.3 GR1a "the item is implicitly or
             // explicitly of usage display or national and contains all spaces" (the pair) and b) "all the item's subordinate elementary
             // data items are implicitly or explicitly of usage display" (display-only): when a VALIDATE default is established.
             ["Binding/Procedure/Verbs/ValidateBinder.cs"] = (1, 1),
 
-            // PAIR — SPEC-REQUIRED, verbatim (kb/Work PB1468). §2023:8.8.4.2.5: "The numeric integer operand shall be an
+            // PAIR — SPEC-REQUIRED, verbatim. §2023:8.8.4.2.5: "The numeric integer operand shall be an
             // integer literal or an integer numeric data item of usage display or national." A COMP/packed/float
             // item against an alphanumeric operand is not §2023:8.8.4.2.1 GR6's pair — refused COBOL2532.
             ["Binding/RelationComparability.cs"] = (0, 1),
@@ -223,7 +223,7 @@ public sealed class DisplayUsageUnionDriftTests
     }
 
     /// <summary>The drift instance itself, pinned so it cannot come back — and it cannot come back at all, because the
-    /// screen that held it is gone (kb/Work PB1419): the UDF binder has NO RETURNING category screen. ISO §2023:14.2.2 SR5
+    /// screen that held it is gone: the UDF binder has NO RETURNING category screen. ISO §2023:14.2.2 SR5
     /// places no category restriction on a RETURNING item and §2023:8.4.3.2.4 GR1 clones its description, so a union of
     /// usages (or any other category list) in <c>UdfBinder</c> would be a second statement of a rule the standard
     /// does not have. The unit still pins that the file holds no DISPLAY-only union.</summary>

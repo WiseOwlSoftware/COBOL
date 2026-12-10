@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""message_batches.py - THE restartable state of a run of Message Batches API requests (kb/Work PB4816, PB4886).
+"""message_batches.py - THE restartable state of a run of Message Batches API requests.
 
 Two spec tools bill the Message Batches API: the standard's transcriber (transcribe_pdf.py, one request per PDF page) and
 the edition audit's judge (audit_batch.py, one request per rule or claim). They share this one implementation of what makes
@@ -17,7 +17,7 @@ a run restartable with minimal loss, so neither carries a copy:
   - the API key goes to the SDK client only (`load_key`): each batch record names the account that created it
     (`api_account`), never a key. A batch belongs to that account and only its key reads the batch back, so while a batch
     is uncollected every command bills its account (api_key.read_run_key); once every batch is collected a run may bill
-    another account, so one pass can spend two accounts' credit (kb/Work PB4995).
+    another account, so one pass can spend two accounts' credit.
 
 A batch's MEMBERS are what its requests stand for: a page number for the transcriber (state key `pages`, custom id
 `p0012`), a request's custom id for the audit (state key `items`). The state key and the two conversions are the caller's,

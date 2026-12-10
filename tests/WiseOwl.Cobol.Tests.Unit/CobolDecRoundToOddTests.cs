@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PRODUCT OR QUOTIENT REDUCED TO 34 DIGITS KEEPS THE FACT THAT IT WAS INEXACT (kb/Work PB1143).
+/// ⛔ A PRODUCT OR QUOTIENT REDUCED TO 34 DIGITS KEEPS THE FACT THAT IT WAS INEXACT.
 /// <para>When the native lane forms a product past 38 scaled digits on the SDIDI (<c>NumericRenderer.Multiply</c>) the
 /// receiver's ROUNDED mode rounds it ONCE — and has to see whether anything lay beyond the 34th digit.
 /// <c>CobolWide.ToDec</c> (a product) / <c>CobolDec.DivToOdd</c> reduce by ROUND-TO-ODD: an inexact result keeps an odd last digit, so

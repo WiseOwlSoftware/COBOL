@@ -18,13 +18,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <para>⛔ THE SEQUENCE IS PER KEY, NOT PER STATEMENT (ISO §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5): one SORT resolves an
 /// alphanumeric AND a national sequence and each key takes the one its CLASS names. A single per-statement sequence
 /// applied the alphanumeric weights to a national key's UTF-16BE bytes — right by accident in the native order (byte
-/// order IS code point order) and silently wrong under any declared alphabet (kb/Work PB678).</para>
+/// order IS code point order) and silently wrong under any declared alphabet.</para>
 /// </summary>
 internal sealed class SortKeyColumns
 {
     private readonly CobolSort.Key[] _keys;
     private readonly Int128[]?[] _numeric;
-    /// <summary>The unsigned 16-byte binary key columns (kb/Work PB186) — see <see cref="NumProfile.ImageExceedsInt128"/>.</summary>
+    /// <summary>The unsigned 16-byte binary key columns — see <see cref="NumProfile.ImageExceedsInt128"/>.</summary>
     private readonly UInt128[]?[] _unsignedWide;
     private readonly double[]?[] _float;
     private readonly Collation.CollationKey[]?[] _collationKeys;
@@ -70,7 +70,7 @@ internal sealed class SortKeyColumns
         // its raw big-endian IEEE bytes would order every negative after every positive). double.CompareTo is a total
         // order, so an exotic NaN payload cannot throw.
         key.Class is CobolSort.KeyClass.Numeric && key.Profile.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64 ? Lane.Float
-        // An UNSIGNED 16-byte binary key (kb/Work PB186): its [0, 2^128) range does not fit the Int128 column — the
+        // An UNSIGNED 16-byte binary key: its [0, 2^128) range does not fit the Int128 column — the
         // signed decode returns a value at or above 2^127 as a NEGATIVE Int128, so ALL-ONES would sort before 7.
         // §2023:14.9.40.4 GR8 / §2023:14.9.24.4 GR3 compare keys "according to the rules for comparison of operands in a
         // relation condition", which for numeric operands is §2023:8.8.4.2.4's algebraic value, so the key decodes through
@@ -115,7 +115,7 @@ internal sealed class SortKeyColumns
     }
 
     /// <summary>⛔ WHAT ONE RECORD'S DECODED KEYS COST IN A SLOT, in bytes — the part of <see cref="SortWork"/>'s resident
-    /// estimate the chunk's sort adds (kb/Work PB3339): a numeric value is its column element, a window or a national
+    /// estimate the chunk's sort adds: a numeric value is its column element, a window or a national
     /// operand its string (two bytes per character plus the object), a collation key its object and sort-key bytes.
     /// An estimate that errs high, so the limit is kept, not merely approached.</summary>
     public static long ResidentBytesPerRecord(CobolSort.Key[] keys, CobolCollation? collation, CobolCollation? national)

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
 /// THE §2023:14.6.2.3.2 action-1 BACKGROUND — the one place that answers "what fills storage that has no VALUE
-/// clause" (kb/Work PB152).
+/// clause".
 ///
 /// <para><b>The rule, in order.</b> §2023:14.6.2.3.2 numbers the initial-state actions, and the first two settle both
 /// scope and sequence: action 1 — "If the INITIALIZE clause is specified in the OPTIONS paragraph, the storage
@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// COMP-5 / PACKED item holds the fill BYTES (the fill character's byte by the storage-byte law — HIGH-VALUES is
 /// 0xFF), and a floating-point item's native carrier takes the value its fill bytes encode (it holds every IEEE bit
 /// pattern). A USAGE INDEX item's eight bytes take the fill byte, a NATIONAL-usage numeric item is promoted to its
-/// image like any other (kb/Work PB1466), and an OO method's LOCAL-STORAGE is walked under the method's own
+/// image like any other, and an OO method's LOCAL-STORAGE is walked under the method's own
 /// effective OPTIONS clause (<c>StorageFormPass</c> step 5b). Two carve-outs, each from a RULE rather than from
 /// convenience:</para>
 /// <list type="bullet">
@@ -105,7 +105,7 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         var root = item;
         while (root.Parent is { } p) root = p;
         _wsRoots ??= [.. ctx.Data.Forest.WorkingStorageRoots];
-        // The unit's own LOCAL-STORAGE roots — or, inside an OO method's initializers, the METHOD's (kb/Work PB1215).
+        // The unit's own LOCAL-STORAGE roots — or, inside an OO method's initializers, the METHOD's.
         IReadOnlyList<DataItem> lsSource = ctx.ActivationLocalRoots ?? ctx.Data.Forest.LocalStorageRoots;
         if (!ReferenceEquals(_lsSource, lsSource)) { _lsRoots = [.. lsSource]; _lsSource = lsSource; }
         return init.Governs(root, _wsRoots.Contains(root), _lsRoots!.Contains(root)) ? fill : null;
@@ -127,8 +127,8 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         if (CharacterFormed(pic)) return SeedNodes.FillRunOrEmpty(b, fill, pic.Length);
         if (pic.Category is not PicCategory.Numeric) return null;
         // A USAGE INDEX data item holds EIGHT bytes — its value is the signed big-endian integer of those bytes (the INDEX
-        // byte form, PicInfo.StorageWidth) — so every one of them takes the fill character's BYTE (kb/Work PB1134).
-        // ⛔ BY STORAGE AXIS (kb/Work PB6259): the NATIVE field (an IndexCell) takes the long; a Tier-B class MEMBER's
+        // byte form, PicInfo.StorageWidth) — so every one of them takes the fill character's BYTE.
+        // ⛔ BY STORAGE AXIS: the NATIVE field (an IndexCell) takes the long; a Tier-B class MEMBER's
         // seed is spliced into the group's STRING image, so it takes the eight fill bytes as characters — the image arm
         // below answers it (an INDEX has an image byte form), exactly as for every other byte-form numeric.
         if (pic.Usage is Usage.Index && item.IsPlainMember)

@@ -37,7 +37,7 @@ internal interface IKeyOrder
     /// <paramref name="prefix"/> (a stored key part shorter than the prefix compares on its whole length).</summary>
     int ComparePrefix(ReadOnlySpan<byte> stored, ReadOnlySpan<byte> prefix);
 
-    /// <summary>⛔ The probe of ONE search, converted once (kb/Work PB6552): a binary search compares about log2 of a node's
+    /// <summary>⛔ The probe of ONE search, converted once: a binary search compares about log2 of a node's
     /// keys with the same probe at every level, so an order that does work on an operand before it compares (a
     /// locale sequence decodes it and builds its collation key) does the probe's share here, once, and
     /// <see cref="PreparedProbe.Against"/> is then <see cref="Compare"/> (<paramref name="prefix"/> false) or

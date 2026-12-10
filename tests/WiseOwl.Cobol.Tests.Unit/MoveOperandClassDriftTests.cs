@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE TWO-ARM PIN FOR ISO §2023:14.9.25.3 SR1 (kb/Work PB423).
+/// ⛔ THE TWO-ARM PIN FOR ISO §2023:14.9.25.3 SR1.
 ///
 /// <para>SR1 — <i>"The class of identifier-1 or identifier-2 shall not be index, message-tag, object, or
 /// pointer"</i> — is ONE sentence about BOTH operand positions, and the compiler implemented it as two arms of

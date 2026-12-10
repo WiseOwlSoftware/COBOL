@@ -125,7 +125,7 @@ check("parallel: every allocation returned", len(ranges), 48)
 check("parallel: no value handed out twice", len(values) - len(set(values)), 0)
 check("parallel: dense from truth+1", sorted(values) == list(range(106, 106 + 144)), True)
 
-# 8. wave numbers (kb/Work PB3700): one allocator for the loop's planner and a hand dispatch. The truth is the highest
+# 8. wave numbers: one allocator for the loop's planner and a hand dispatch. The truth is the highest
 # wave in a report's NAME (a hand report's too), in the dispatch ledger, or in the newest DEVLOG entries' wave/train
 # labels; the reservation keeps a number handed out before any of them is written.
 c4 = TMP / "c4"

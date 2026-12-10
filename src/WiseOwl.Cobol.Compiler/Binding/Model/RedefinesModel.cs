@@ -3,13 +3,13 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>One storage part of a RENAMES THRU span (kb/Work PB96): a leaf of the record (a REDEFINES view is as
+/// <summary>One storage part of a RENAMES THRU span: a leaf of the record (a REDEFINES view is as
 /// good a reader of the storage it overlays as the entry it redefines — NC252A's RDF8-5 THRU RDF8-6 lives inside a
 /// double redefinition of an OCCURS 36 table), <paramref name="Occurrence"/> = null for the WHOLE leaf (every
 /// occurrence of a table leaf, in order) or the 1-based occurrence the part lies in, and <paramref name="StartByte"/>
 /// (1-based) / <paramref name="LengthBytes"/> the range of that occurrence's STORAGE BYTES the alias covers — the
 /// whole cell (the ordinary case) or a partial slice when a span boundary lands inside it.
-/// <para>⛔ A PART IS KEPT IN STORAGE BYTES, NEVER IN ITS LEAF'S CHARACTER POSITIONS (kb/Work PB2466, PB1902).
+/// <para>⛔ A PART IS KEPT IN STORAGE BYTES, NEVER IN ITS LEAF'S CHARACTER POSITIONS.
 /// §2023:13.18.45.4 GR2 makes data-name-1 "an alphanumeric group item" over the record's storage, so the window is tiled
 /// in bytes, and a REDEFINES view of a different layout can put a part boundary — or leave an interior byte no other
 /// leaf covers — on the odd byte of a national character (D-N1: two bytes per national position). That byte is no
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="NationalBytesPlace"/>), so every part the tiling can choose is addressable. Keeping the part in
 /// positions made a half-character part unrepresentable, and legal source drew COBOL1655 "do not tile".</para>
 /// <para><paramref name="Outer"/> is the 1-based occurrence of each OCCURS GROUP the leaf sits under, outermost first
-/// (kb/Work PB986): §2023:13.18.45.3 SR3 bars an OCCURS only on the three NAMED operands, so a table may lie INSIDE the
+///: §2023:13.18.45.3 SR3 bars an OCCURS only on the three NAMED operands, so a table may lie INSIDE the
 /// range, and a leaf of such a table lives once per occurrence of its group — S4 of <c>ST OCCURS 2</c> is
 /// <c>S4 OF ST(1)</c> and <c>S4 OF ST(2)</c>, two parts, not one. Empty for a leaf under no table.</para></summary>
 public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, int StartByte, int LengthBytes, IReadOnlyList<int> Outer)
@@ -75,7 +75,7 @@ public sealed class RenamesInfo
     /// <summary>The resolved THRU item (set post-build; <see langword="null"/> for the no-THRU form).</summary>
     public DataItem? Thru { get; set; }
 
-    /// <summary>The STORAGE parts the THRU span covers, in record storage order (kb/Work PB96): each part is one
+    /// <summary>The STORAGE parts the THRU span covers, in record storage order: each part is one
     /// leaf of the record — a REDEFINES view's leaf as readily as the redefined entry's, since either reads the
     /// storage — and the 1-based range of its STORAGE BYTES inside the window (a whole leaf is (1, its byte width); a
     /// boundary that falls inside a leaf — a FROM / THRU that is a partial redefinition of it — makes a partial
@@ -96,7 +96,7 @@ public sealed class RenamesInfo
     /// <para>This is the alias's MEMBERSHIP, which is a different question from its STORAGE (<see cref="Span"/>):
     /// the span is the record's storage bytes tiled once each by whichever leaves cover them, while GR2 names the ELEMENTARY ITEMS — every one of them between the two endpoints in the order
     /// the entries are written, a redefining entry's items included. The one reader today is §2023:14.7.6's "a data
-    /// item in D1" when D1 is an alias (kb/Work PB966); a rule asking which items an alias INCLUDES reads this,
+    /// item in D1" when D1 is an alias; a rule asking which items an alias INCLUDES reads this,
     /// and a rule asking which characters it OCCUPIES reads <see cref="Span"/>.</para>
     /// <para>Empty for the no-THROUGH form (GR1 gives the alias data-name-2's own attributes — it is that item,
     /// and has no members of its own) and for an alias whose operands did not resolve.</para></summary>
@@ -132,7 +132,7 @@ public sealed class RenamesInfo
 }
 
 /// <summary>
-/// WHICH CONSTRUCT makes an item share its storage area with <see cref="DataItem.RedefinesTarget"/> (kb/Work PB836).
+/// WHICH CONSTRUCT makes an item share its storage area with <see cref="DataItem.RedefinesTarget"/>.
 /// Three different constructs produce ONE storage fact — the redefines class that the layout, the tiering and the
 /// emitter all read — and the rules that screen them are NOT the same rules:
 /// <list type="bullet">
@@ -242,7 +242,7 @@ public sealed class RedefinesClass
     public string BackingCellClrName => "_scell_" + Canonical.ClrName;
 
     /// <summary>True once one of the three cell surfaces has claimed this class, i.e.
-    /// <see cref="BackingCellClrName"/> is emitted and a <c>SlotWindow</c> member may address it (kb/Work PB231).
+    /// <see cref="BackingCellClrName"/> is emitted and a <c>SlotWindow</c> member may address it.
     /// Set by <c>DataBinder.ForceStringCanonical</c>'s callers, which are the only sites that create a cell.</summary>
     public bool IsCellBacked { get; set; }
 
@@ -250,7 +250,7 @@ public sealed class RedefinesClass
     /// (<see cref="MethodRedefinesBackingLocal"/>; kb/Work PB4416) when the class is a METHOD's Tier-B class stored by the
     /// activation — its canonical a level-1 method root (<see cref="DataItem.ActivationLocal"/>) and no cell behind it — else
     /// null: the backing of a nested canonical is a member of its root's storage, and a cell-backed class's backing is the
-    /// <c>ref</c> bridge over its cell, a member (kb/Work PB956). A path to the backing then starts at a
+    /// <c>ref</c> bridge over its cell, a member. A path to the backing then starts at a
     /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.BuildBackingPath</c>), never at the CLR name
     /// <see cref="BackingClrName"/> (DESIGN-backend-abstraction §1.2, §1.3 L8). Derived, so it answers for the class's FINAL
     /// tier and cell verdict whenever it is asked.</summary>

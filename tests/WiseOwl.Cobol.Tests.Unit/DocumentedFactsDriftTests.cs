@@ -21,7 +21,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FACTS THE DOCUMENTS STATE ABOUT THE COMPILER ARE ONE FILE, HELD EQUAL TO THE COMPILER HERE (kb/Work PB4453).
+/// ⛔ THE FACTS THE DOCUMENTS STATE ABOUT THE COMPILER ARE ONE FILE, HELD EQUAL TO THE COMPILER HERE.
 /// No compiler test opens a Markdown file (owner 2026-11-02: "There is no compelling reason a compiler change needs to
 /// read an markdown note"), so a document that states a number, a name list or an option set the compiler holds is
 /// checked by <c>scripts/doc_audits.py</c> against <c>tests/doc-facts/compiler-facts.json</c>, and THIS class is the other

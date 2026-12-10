@@ -2,11 +2,11 @@
 """Self-test for next_unit.py's choice of the next unit.
 
 Proves, against a coordination directory built from units.jsonl lines:
-  - no meter unit is ever chosen (kb/Work PB4749): budget.py anchors on the status line's cached rate_limits, so a
+  - no meter unit is ever chosen: budget.py anchors on the status line's cached rate_limits, so a
     coordination directory with no reading at all, or a days-old one, still chooses the work's own unit;
-  - rule 5 and the REVIEW LANE (kb/Work PB3608): a branch WAITING FOR REVIEW is the review lane's while it ticks, and
+  - rule 5 and the REVIEW LANE: a branch WAITING FOR REVIEW is the review lane's while it ticks, and
     the enqueue unit starts only for its holds or while it is not ticking;
-  - a handoff's `enqueue` is a request (kb/Work PB4180): it runs the unit only while rule 5 finds agent work, so a
+  - a handoff's `enqueue` is a request: it runs the unit only while rule 5 finds agent work, so a
     handoff that names it to wait for a merge, with only WAITING TO LAND / ENQUEUED / NOT QUEUED rows in the survey,
     runs the wave and yields to rule 4; every other named unit is still an order;
   - `enqueue_chains` finds the runs of consecutive enqueue units (the drift measure; a retired meter line in the
@@ -61,7 +61,7 @@ def choose(cdir, handoff=None, operator=None):
     return next_unit.choose(handoff, cdir, REPO, NOW, False, None, operator=operator)
 
 
-# no meter unit, whatever the readings say (kb/Work PB4749)
+# no meter unit, whatever the readings say
 c = choose(coord("no-readings", []))
 check("no reading at all: the work's own unit, never a meter", c["unit"], "wave")
 old = [{"account": "account2", "noted_at": (NOW - dt.timedelta(hours=54)).isoformat(), "weekly_pct": 10, "session_pct": 0}]
@@ -70,7 +70,7 @@ check("a 54-hour-old reading: still the work's own unit", c["unit"], "wave")
 c = choose(coord("old-meter-lines", [unit("meter", 30), unit("meter", 20), unit("meter", 10)]))
 check("the history's retired meter lines change nothing", (c["unit"], "meter_unreadable" in c), ("wave", False))
 
-# rule 5 and the REVIEW LANE (kb/Work PB3608): a branch WAITING FOR REVIEW is the review lane's while it ticks; the enqueue
+# rule 5 and the REVIEW LANE: a branch WAITING FOR REVIEW is the review lane's while it ticks; the enqueue
 # unit starts for its holds, or for the branch while the lane is not ticking (the unit then ticks it once).
 def lane_case(case: str, ticked_min_ago: float | None, holds: list[dict], handoff: dict | None = None,
               rows: list[dict] | None = None) -> dict:
@@ -102,7 +102,7 @@ check("a review lane that is not ticking hands its waiting branch to the unit, w
 c = lane_case("lane-never", None, [])
 check("a review lane that never ticked does the same", c["unit"], "enqueue")
 
-# a handoff's `enqueue` is a request, not an order (kb/Work PB4180): the unit waits for no merge, because the landing
+# a handoff's `enqueue` is a request, not an order: the unit waits for no merge, because the landing
 # lane lands every branch WAITING TO LAND and the review lane reviews the rest. Replay the 2026-10-30 chain: a handoff
 # names enqueue ("f7f-29 lands once #811 merges") while the survey holds nothing but lane-owned rows.
 waiting = [{"name": "f7f-29", "state": "WAITING TO LAND", "tip": "b1", "worktree": "wt", "conflicts": False},

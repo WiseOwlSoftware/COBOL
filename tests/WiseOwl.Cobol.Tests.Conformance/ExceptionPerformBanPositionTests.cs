@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// kb/Work PB1154 — every syntax rule of the exception-checking (Format-3) PERFORM is reported AT THE OFFENDING
 /// STATEMENT or WHEN operand, never at the PERFORM that contains it. The bans (COBOL1604-1617) run after
 /// imperative-statement-1 has bound, when the diagnostic cursor is back at the PERFORM, so before the one reporter
-/// (<c>EcBinder.Ban</c>) every one of them printed the PERFORM's line and column: a PERFORM with a multi-file CLOSE on
+/// (<c>ExceptionPerformBinder.Ban</c>) every one of them printed the PERFORM's line and column: a PERFORM with a multi-file CLOSE on
 /// line 40 reported "line 12". Each ban is asserted here at the line and column of its statement, with its legal
 /// twin (the single-operand statement, or the statement outside the region the rule bans) compiling clean, because a
 /// position stamped on the wrong statement and a ban that no longer fires are failures the success path cannot see.

@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PROCEDURE HEADER'S NAME IS READ BY ONE FUNCTION, AND THE NODE'S TEXT IS NEVER THAT FUNCTION (kb/Work PB4238).
+/// ⛔ A PROCEDURE HEADER'S NAME IS READ BY ONE FUNCTION, AND THE NODE'S TEXT IS NEVER THAT FUNCTION.
 /// The grammar's <c>paragraphName</c> and <c>sectionName</c> are <c>procedureName</c>, which is <c>word ((OF | IN)
 /// word)?</c> because the references share it, so <c>P1 OF S1.</c> and <c>S1 OF X SECTION.</c> parse. A reader that
 /// asked the header for <c>GetText()</c> got the words glued — <c>P1OFS1</c> — and declared a procedure no source

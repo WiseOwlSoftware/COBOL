@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A <i>data-name-n</i> CLAUSE OPERAND IS CAPTURED IN ONE PLACE, AND A CAPTURE THAT DROPS WHAT WAS WRITTEN IS
-/// A NAMED EXCEPTION, NEVER A DEFAULT (kb/Work PB885). The grammar feeds every data-division and report-section
+/// A NAMED EXCEPTION, NEVER A DEFAULT. The grammar feeds every data-division and report-section
 /// clause the shared <c>dataReference</c> nonterminal, which admits subscripts, reference-modifiers and IN/OF
 /// qualifiers. Two captures lost what the programmer wrote:
 /// <list type="bullet">
@@ -33,7 +33,7 @@ public sealed class OccursOperandCaptureDriftTests
     private static string[] BinderFiles() =>
     [
         .. Directory.GetFiles(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding"), "DataBinder*.cs"),
-        .. TestRepo.ReportSectionSources(),   // the REPORT SECTION's binder (kb/Work PB2357, PB6669)
+        .. TestRepo.ReportSectionSources(),   // the REPORT SECTION's binder
     ];
 
     /// <summary>No binder file captures a clause operand by gluing its tokens.</summary>
@@ -63,7 +63,7 @@ public sealed class OccursOperandCaptureDriftTests
         string[] allowed =
         [
             "ClauseDataName",          // DataBinder.cs — calls it only after ScreenDataNameShape passes
-            "ClauseDataNameSubscripted", // DataBinder.cs — the same, for a COBOL-2002 operand whose subscripts are kept as integer literals (kb/Work PB5602)
+            "ClauseDataNameSubscripted", // DataBinder.cs — the same, for a COBOL-2002 operand whose subscripts are kept as integer literals
             "ResolveReportCode",       // §2023:13.18.12.3 SR2 RD CODE: the screen is over the BASE item; the written reference rides on
             "ScreenSourceControlData", // §1985:XIII.3.20.3 SR5 SOURCE: the screen is over the BASE item's storage; the written reference rides on FieldReferenceSource
             "SumAddendRef",            // §2023:13.18.54 SUM identifier-1: a subscript is LEGAL and bound separately
@@ -93,7 +93,7 @@ public sealed class OccursOperandCaptureDriftTests
         Assert.Equal(allowed.OrderBy(m => m, StringComparer.Ordinal), callers);
     }
 
-    /// <summary>⛔ THE REPORT BINDER NEVER INVENTS AN OPERAND (kb/Work PB853). ISO §2023:13.15.3 SR10 — "Every
+    /// <summary>⛔ THE REPORT BINDER NEVER INVENTS AN OPERAND. ISO §2023:13.15.3 SR10 — "Every
     /// elementary entry with a COLUMN clause shall also contain either a SOURCE, VALUE or SUM clause" — had no
     /// site, and a <c>new FieldValueSource("SPACE")</c> stood in for the clause the programmer never wrote, which
     /// printed <c>000</c> under <c>PIC 999</c>. Every VALUE operand is the programmer's own literal; a

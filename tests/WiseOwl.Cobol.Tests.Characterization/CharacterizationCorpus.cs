@@ -79,7 +79,7 @@ public static class CompilerProbe
         {
             string dll = Path.Combine(dir, "p.dll");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                sourcePath, EditionInfo.Of(edition), dll, CheckOnly: !emit, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());   // the corpus is fixed form (kb/Work PB1757)
+                sourcePath, EditionInfo.Of(edition), dll, CheckOnly: !emit, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());   // the corpus is fixed form
             var diags = r.Errors.Concat(r.Warnings).ToList();   // errors then warnings; the snapshot sorts for stability
             string? cs = emit && r.GeneratedCsPath is { } p && File.Exists(p) ? File.ReadAllText(p) : null;
             return new ProbeResult(r.Success, diags, cs);

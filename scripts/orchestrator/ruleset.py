@@ -207,7 +207,7 @@ def queue_depth(gh: Gh, repo: str):
 def check(gh: Gh, committed: dict) -> tuple[str, str, list[str]]:
     """(state, one-line detail, differences). Once the repository is named, the four reads that need nothing of each other
     (the ruleset, the repository settings, the classic protection, the queue depth) go out together: five sequential `gh`
-    calls were 9.4 s of the SessionStart hook (kb/Work PB5939). Their answers are taken in the order the sequential check
+    calls were 9.4 s of the SessionStart hook. Their answers are taken in the order the sequential check
     read them, so what is reported first, and which unobserved read makes the state SKIPPED, are what they were."""
     want = strip_notes(committed)
     try:

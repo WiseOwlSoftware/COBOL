@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// user of that locale would recognize; keys and comparisons agree; the hand-derived es .tailor orders exactly like
 /// the CLDR derivation (the drift test that keeps the two sources honest); the BCP 47 -u- keys resolve.
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them
 public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
 {
     private static Collator L(string tag) => LocaleCollationResolver.ForLocale(tag);
@@ -491,7 +491,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         var sw = Stopwatch.StartNew();
         var zh = L("zh");
         output.WriteLine($"zh built in {sw.ElapsedMilliseconds} ms: {LocaleCollationResolver.ResolveLocale("zh").Cldr}; notes: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("zh").Notes)}; unsupported: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("zh").Unsupported)}");
-        // No wall-clock ceiling (kb/Work PB1590): a loaded CI runner breaches any fixed limit; the build time is
+        // No wall-clock ceiling: a loaded CI runner breaches any fixed limit; the build time is
         // reported above for a human to read, and the orderings below are the property under test.
         Less(zh, "丁", "一");                                   // pinyin: dīng < yī (code point order says the reverse)
         Less(zh, "一", "a");                                    // [reorder Hani Bopo]: Han before Latin
@@ -501,7 +501,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         sw.Restart();
         var ja = L("ja");
         output.WriteLine($"ja built in {sw.ElapsedMilliseconds} ms; unsupported: {string.Join(" | ", LocaleCollationResolver.ResolveLocale("ja").Unsupported)}");
-        Assert.Empty(LocaleCollationResolver.ResolveLocale("ja").Unsupported);   // the <<<< relations are applied (kb/Work PB107), not reported
+        Assert.Empty(LocaleCollationResolver.ResolveLocale("ja").Unsupported);   // the <<<< relations are applied, not reported
         Assert.True(LocaleCollationResolver.ResolveLocale("ja").Table.HasQuaternary);
         Less(ja, "あ", "い");
         Less(ja, "a", "あ");                                    // [reorder Latn Kana Hani]

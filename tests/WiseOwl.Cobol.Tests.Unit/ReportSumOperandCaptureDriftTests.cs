@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A REPORT-SECTION CLAUSE OPERAND IS A WRITTEN REFERENCE, AND THIS KEEPS IT ONE (kb/Work PB482).
+/// ⛔ A REPORT-SECTION CLAUSE OPERAND IS A WRITTEN REFERENCE, AND THIS KEEPS IT ONE.
 /// <para><b>The bug this guard is shaped from.</b> Every value operand of the report section was captured with
 /// <c>DataBinder.KeyReference</c> — the FILE-CONTROL key helper, which keeps the base word and the IN/OF
 /// qualifiers and DROPS the subscript and the reference modifier — or, for the <c>UPON</c> operand, with the
@@ -48,7 +48,7 @@ public sealed class ReportSumOperandCaptureDriftTests
         // silence instead of being refused the way COBOL2046 refuses a subscripted UPON operand.
         ["ReportOccursOf"] = "OCCURS … DEPENDING ON data-name-1 (§2023:13.18.38.2 Format 3) — a data-name position: "
                              + "qualification only (§2023:8.4.2.2.2 Format 1), no reference modification (§2023:8.4.3.3.3 SR5 NOTE)",
-        // ⛔ THE SOURCE CLAUSE'S ARM IS NO LONGER ONE OF THESE (kb/Work PB1292). §2023:13.18.53's identifier-1 is an
+        // ⛔ THE SOURCE CLAUSE'S ARM IS NO LONGER ONE OF THESE. §2023:13.18.53's identifier-1 is an
         // identifier exactly as §2023:13.18.54.3 SR5's is, and `BindSourceReference` — the one bare capture that dropped
         // its subscript and reference modification and staged COBOL0899 — is DELETED: the identifier is kept as its
         // WRITTEN reference (`FieldReferenceSource`) and bound in the procedure phase by the one operand binder.
@@ -104,7 +104,7 @@ public sealed class ReportSumOperandCaptureDriftTests
         Assert.Contains("term.Addends.Add(SumAddendRef(", binder);
         Assert.Contains("UponDetailRef(up, model)", binder);
         Assert.DoesNotContain("cobolWord()?.GetText() ??", binder);
-        // SR7's operand resolves through the ONE report-group funnel (kb/Work PB365), never a bare name scan.
+        // SR7's operand resolves through the ONE report-group funnel, never a bare name scan.
         Assert.Contains("ReportGroupResolution.Resolve(", binder);
     }
 
@@ -138,7 +138,7 @@ public sealed class ReportSumOperandCaptureDriftTests
 
         string rwBinder = File.ReadAllText(
             TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ReportWriterBinder.cs"));
-        // …each addend its own per-evaluation window, so a function in it runs at each addition (kb/Work PB4517).
+        // …each addend its own per-evaluation window, so a function in it runs at each addition.
         Assert.Contains("a.Value = PerEvaluation(() => host.Expr.BindExpr(a.Ctx))", rwBinder);
     }
 
