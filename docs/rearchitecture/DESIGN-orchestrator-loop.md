@@ -2910,7 +2910,9 @@ script, no model and no agent turn, stepped by every landing-lane tick, so by th
 4.9.2: a gate that ends is read back and released within one FAST_S, the released branch reviewed by the same cycle's
 `review` step) (`land_lane.step_trains`, after the tick's stops and HALT,
 before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
-(`<coord>/train-lane/cycle.json`): **plan** when READY branches no live train carries wait and waiting buys nothing (this account's READY branches only: the lane's `ready()` reads the owners with `owner.Accounts.read`, and says each
+per account (`<coord>/train-lane/<account lane>/cycle.json`, `train_lane.lane_dir`: a train carries only its own account's
+branches and its bisection reads that account's READY list, so only that account's driver steps, bisects or records it,
+kb/Work PB6998): **plan** when READY branches no live train carries wait and waiting buys nothing (this account's READY branches only: the lane's `ready()` reads the owners with `owner.Accounts.read`, and says each
 other account's or unknown-owner READY branch it passes over, `train_lane.foreign_skips`, kb/Work PB6759) (`train.train_due`, the one rule of when a train is built: N of them,
 or two or more, or ONE that has waited `model_rules.json` `train.lone_wait_min`, 40, the median gap between trains, or
 `train.docs_lone_wait_min`, 120, when its diff is only kb/, DEVLOG/ and docs/, `train.branch_docs_only`; a lone branch always goes
