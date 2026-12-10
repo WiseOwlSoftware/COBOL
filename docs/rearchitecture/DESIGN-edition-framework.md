@@ -34,7 +34,7 @@ frontend physically cannot see it. Every duplication below is a symptom of that 
 |---|---------|----------|
 | P1 | **Registry invisible to the frontend** → the parse-layer re-encodes the same edition metadata. `EditionGateHints` (Frontend, `namespace legacy-root.Parsing`) hand-copies `(Display, IntroducedIn, Citation, RowId)` for ~30 constructs into `Gate` records that already exist as `ConstructDialectStatus` rows. | `src/WiseOwl.Cobol.Frontend/Parsing/EditionGateHints.cs:35-63`; the same rows in `Validation/ConstructDialectStatus.cs:60-168` |
 | P2 | **Severity policy reimplemented twice more in the frontend.** `ReferenceFormatProcessor.EditionGates` and `CopyProcessor` each inline `if (permissive) ReportWarning else ReportError` instead of the one `EditionContext.Removed` seam. | `ReferenceFormatProcessor.cs:120-148`; `CopyProcessor` (COPY REPLACING gate) |
-| P3 | **`EditionGateHints` reverse-engineers what the `{isXXXX()}?` gate already knew.** ~30 signatures pattern-match `(offending token, rule-stack, lookahead windows)` to recover the construct identity that the failing predicate discarded. Brittle (empirically derived), and a documented residue of un-mappable cases (`SET…TO objref`). The inline method invocation LEFT that residue with kb/Work PB428: it is no longer predicate-gated at all — it parses at every edition and the `VersionConformancePass` names 2002 on RECOGNITION, which the §2023:8.7.4 `::` token makes unambiguous. | `EditionGateHints.cs:72-175` |
+| P3 | **`EditionGateHints` reverse-engineers what the `{isXXXX()}?` gate already knew.** ~30 signatures pattern-match `(offending token, rule-stack, lookahead windows)` to recover the construct identity that the failing predicate discarded. Brittle (empirically derived), and a documented residue of un-mappable cases (`SET…TO objref`). The inline method invocation is outside that residue: it is not predicate-gated at all — it parses at every edition and the `VersionConformancePass` names 2002 on RECOGNITION, which the §2023:8.7.4 `::` token makes unambiguous. | `EditionGateHints.cs:72-175` |
 | P4 | **Two parallel mechanisms for removed / introduction gating** (singular-pattern violation). Most gates route through `ConstructRegistry.Check`, but a handful stay inline with pinned codes: `0816` END-ACCEPT (intro), `0803` ROUNDED MODE (intro), `0810` ALTER / `0811` bare GO TO / `0882` CALL ON OVERFLOW (removed). None are registry rows, so **none enter the version matrix**. | `StatementBinder.Accept.cs:45`, `StatementBinder.cs:1229`, `StatementBinder.AlterSwitches.cs:119,137`, `StatementBinder.Call.cs:176` |
 | P5 | **`DialectLevel` is double-sourced.** `CobolParserCoreBase.DialectLevel` (Frontend, `{ get; set; } = 85`), `Frontend.DialectLevel` (init = 85), and `EditionContext.DialectLevel` (Compiler) are three independent stores set from `Options.DialectLevel` by hand; a fourth default (`Options` = 2023, CLI `--std` = 2023-or-85). Four defaults that must be kept equal by convention. | `CobolParserCoreBase.cs:17`, `Frontend.cs:45`, `EditionContext.cs:29`, `CompilerDriver.cs:38` |
 | P6 | **`EditionContext` is an overloaded "edition" object that is really `EditionInfo + DiagnosticSink`.** It carries the immutable edition facts (DialectLevel/Permissive/MaxDigits) *and* two `public List<string>` accumulators (`Diagnostics`, `Warnings`) that are stringly-typed (`$"error {code}: {message}"`) and mutable-exposed. 290 call sites. The "edition" name mislabels a diagnostic sink. | `EditionContext.cs:37-56` |
@@ -62,7 +62,7 @@ frontend, so every layer consumes the *same* metadata and the *same* policy.
 ```
 WiseOwl.Cobol.Editions           (NEW — bottom of the compiler stack)
   EditionInfo.cs             immutable edition value + capacity
-  Diagnostics/DiagnosticSeverity.cs  Info | Warning | Error (the ONE severity, kb/Work PB6421)
+  Diagnostics/DiagnosticSeverity.cs  Info | Warning | Error (the ONE severity)
   EditionSeverityPolicy.cs   the ONE strict/permissive decision
   EditionDiagnostic.cs       structured diagnostic record
   IDiagnosticSink.cs         report channel (frontend + compiler both implement/consume)
@@ -106,7 +106,7 @@ compiler driver carries it into the `VersionConformancePass`. No component owns 
 ### 2.3 `DiagnosticSeverity` + `EditionSeverityPolicy` — the ONE severity decision
 
 ```csharp
-// Editions/Diagnostics/DiagnosticSeverity.cs — the ONE severity every stage records (kb/Work PB6421): the
+// Editions/Diagnostics/DiagnosticSeverity.cs — the ONE severity every stage records: the
 // descriptor's column, an EditionDiagnostic's and an EditionVerdict's, the frontend bag's and the binder's records.
 // The policy below produces only Error and Warning; the sinks record the severity as given, with no bridge.
 public enum DiagnosticSeverity { Info, Warning, Error }
@@ -181,7 +181,7 @@ Note the `Check` body is *identical* to today's logic (`ConstructDialectStatus.c
 plumbing changes (EditionInfo + sink instead of `EditionContext`). This keeps behavior byte-stable
 for the migration.
 
-**The window is one type for every catalog (kb/Work PB2620).** The verdict and its severity are not the registry's own: a
+**The window is one type for every catalog.** The verdict and its severity are not the registry's own: a
 row's `IntroducedIn`/`RemovedIn`/`ObsoleteIn` columns are its `EditionWindow` (`src/WiseOwl.Cobol.Editions/EditionWindow.cs`),
 whose `StatusAt` is the one availability rule and whose `VerdictAt(edition, codes, construct, display)` is the one report
 verdict: the availability, the severity `EditionSeverityPolicy.For` dictates, the code the catalog passes for that
@@ -208,7 +208,7 @@ consts, and (unchanged) `ReservedWords.Table` are **generated**, not hand-mainta
   citation, so a C# member, grammar rule, file, "LIVE"/wave status or DEVLOG/register id in it is text a user reads
   and a refactor silently edits. Where the code that gates a construct lives is found from the row's id and
   diagnostic code. `scripts/spec/audit_code_citations.py` (CONSTRUCT-CODE, in the gate's CITATIONS audit) refuses a
-  `citation` of any row or directive block that names code or project history (kb/Work PB4467).
+  `citation` of any row or directive block that names code or project history.
 - Magic-string ids at call sites become `Constructs.LabelRecordsRemoved2002` (compile-checked;
   greppable to one definition). `Check(ed, sink, Constructs.DeleteFile2023, where)`.
 - The existing `ConstructRegistryDriftTests` becomes redundant for json↔registry (they are now the
@@ -281,7 +281,7 @@ which absorbs and replaces `EditionValidator`:
   difference per edition, asserted by a new `VersionBehaviorMatrixTests` running the program under
   each `--std` and diffing stdout. This is the currently-weakest leg of "four compilers in one".
 
-### 2.11 The nonstandard-extension register (ISO §2023:4.2.10; kb/Work PB1525)
+### 2.11 The nonstandard-extension register (ISO §2023:4.2.10)
 
 `ConstructRegistry` answers "at which EDITION does an ISO construct exist". A nonstandard extension is the other
 question — a construct ISO does not define at any edition — and §2023:4.2.10 owes the user an answer in three parts:
@@ -320,7 +320,7 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 | absorb + delete | `Validation/EditionValidator.cs` | the `VersionConformancePass` (its §2023:8.9 reserved-word funnel moves into the pass) | One edition-gating funnel; shared metadata + sink (P9). |
 | rename | generated ns `legacy-root.Generated` (in assembly `WiseOwl.Cobol.Frontend`) | `WiseOwl.Cobol.Frontend.Parsing` (the Frontend csproj's one `<AntlrNamespace>` property, passed to `Invoke-Antlr4CSharp.ps1`) | Remove the stale legacy namespace/alias (adjacent cleanup; enables clean `Editions`/`Frontend` refs). |
 | create | — | `scripts/doc_audits.py` (`docchecks/vcr.py`) + `VersionBehaviorMatrixTests` | Harness-driven VCR status + behavior-variant gating (P8). |
-| update | `docs/VERSION_CHANGE_REFERENCE.md` | generated output; `docs/DOC_INDEX.md` row | Ledger can no longer go stale (P7/P8). |
+| update | `docs/VERSION_CHANGE_REFERENCE.md` | generated output; `docs/DOC_INDEX.md` row | Ledger cannot go stale (P7/P8). |
 | delete/quarantine | `CobolParserJsonXml.g4`, `CobolExtensionsJsonXml.g4` (jsonStatement/xmlStatement) | vendor axis (out of ISO scope) | Non-ISO; the edition framework must never map them to the 0900 band (already handled as `COBOL0313` — keep that, don't regress). |
 
 ---
@@ -434,7 +434,7 @@ behavior.
 3. **Q3 — Assembly boundary? ✅ RESOLVED: dependency-free.** `WiseOwl.Cobol.Editions` references no ANTLR runtime;
    `Check` takes primitives (`EditionInfo` + `IDiagnosticSink`), and any parse-context mapping stays in the
    frontend. Cleaner layering, as recommended. Its one project reference is `WiseOwl.Cobol.Runtime`, the dependency-free
-   foundation layer below it, for the Annex C fold (`CobolNames`) that keys its word tables (kb/Work PB1965).
+   foundation layer below it, for the Annex C fold (`CobolNames`) that keys its word tables.
 4. **Q4 — Scope of the behavior-variant matrix (§2.10)? ⏭ DEFERRED to P3.** Running every construct
    under all four `--std` values and diffing stdout is the P3 version-gating audit / `VersionBehaviorMatrixTests`,
    explicitly out of P2 scope. This is the one open question P2 does NOT resolve.

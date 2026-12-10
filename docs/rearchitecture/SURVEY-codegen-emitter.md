@@ -2,7 +2,7 @@
 
 **Subsystem:** `src/WiseOwl.Cobol.Backend.CSharp/` — the Roslyn (C#) backend: `CSharpEmitter` (15 partials) +
 `CodeWriter` + `RoslynBackend` + the `Emit/` renderer sub-package.
-**Reviewer:** codegen-emitter survey agent. **Date:** 2026-07-07. **Method:** full read of `CSharpEmitter.cs`
+**Reviewer:** codegen-emitter survey agent. **Method:** full read of `CSharpEmitter.cs`
 (1813 LOC) + all 14 partials + `CodeWriter.cs` + `RoslynBackend.cs` + `Emit/EmitCore.cs` + `Emit/NumericRenderer.cs`
 + `Binding/Place.cs`; spot-reads of `Call.cs`, `Oo.cs`, `Evaluate.cs`; grep census of dispatch arms, shared fields,
 runtime coupling, and `StoreAsImage` reads.

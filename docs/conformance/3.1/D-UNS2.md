@@ -17,5 +17,5 @@
   not skipped (consuming the run before the store would give `Y2=[b;;;;c;  ]`); and `"a;aab"` with `D4` overwritten the same
   way skips the `aa` after the first `;` (`Z2=[b  ]`, POINTER 6). The two-character delimiter, the INTO store that reaches the
   sender and the matched-position choice among several `ALL` delimiters were run through cobc 3.2.0 as well; every line
-  agrees. Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter` (legs B1 to B5, kb/Work PB1909)
+  agrees. Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter` (legs B1 to B5)
   and `unit:UnstringKernelTests`, held by `unit:UnstringLiveReadDriftTests`.

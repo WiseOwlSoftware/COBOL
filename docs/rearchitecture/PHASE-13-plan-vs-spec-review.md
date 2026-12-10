@@ -1,9 +1,9 @@
 # PHASE-13 comprehensive plan-vs-spec review — findings ledger
 
-> **STATUS: VERIFICATION COMPLETE (2026-07-19) — every finding adversarially verified; the disposition lines
-> are the fix to-do state for the follow-up (Opus) session; update them as fixes land. See §24 for the final
-> tally + the prioritized fix list.**
-> Review of the rearchitecture plan + implementation at HEAD `5a7b27f4` (branch `phase-13-m4-2023`) against
+> **An evidence ledger, not a work register.** Every finding was adversarially verified; open work lives in
+> `kb/Work/` (CLAUDE.md rule 8), and the disposition lines here record each finding's verdict. §24 holds the tally.
+> The findings describe the code they were taken against, and their file and line references do not track the
+> tree. Review of the rearchitecture plan + implementation against
 > `specs/ISO_COBOL_2023.md` (ISO/IEC 1989:2023). Methodology: a 16-finder multi-agent Workflow across three axes —
 > **A** spec-coverage omissions (9 finders by spec area), **B** plan-vs-implementation claim verification
 > (3 finders), **C** citation drift in landed P13 code (4 finders) — each finding then adversarially verified
@@ -22,8 +22,8 @@
   Division clause sweep), C4 (independent Wave C grammar-construct re-derivation). These spec areas are
   UNREVIEWED by this pass.
 - **The one critical finding**: diagnostic code **COBOL1573 is shipped with two meanings** — the
-  `>>REF-MOD-ZERO-LENGTH` malformed-operand error (frontend, BARE string literal, DEVLOG 897) and the Wave E
-  external-FILE-STATUS-consistency error (catalog-registered, DEVLOG 905). Root cause: the frontend emit
+  `>>REF-MOD-ZERO-LENGTH` malformed-operand error (frontend, BARE string literal) and the Wave E
+  external-FILE-STATUS-consistency error (catalog-registered). Root cause: the frontend emit
   bypasses `DiagnosticCatalog`, so catalog-only allocation could not see the earlier claim, and the
   registry drift tests scan only the catalog.
 - **Recurring theme (the P10–P13 standing lesson again)**: §-citations drift — 6 confirmed wrong-§ or
@@ -84,7 +84,7 @@
 ### C7. [MAJOR | plan-vs-impl-error | B3-ledger-consistency] resume-prompt banner claims 'NEXT FREE = 1575' while 1575 is used at HEAD, contradicting line 155 of the same file — the exact stale-next-free pattern that caused the 1573 collision
 
 - **Refs:** E:\COBOL\resume-prompt.md:169 ('NEXT FREE = 1575') vs resume-prompt.md:155 ('next free 15xx after 1575 = 1576+'); E:\COBOL\src\WiseOwl.Cobol.Editions\Diagnostics\DiagnosticCatalog.cs:433 (COBOL1575 external-relative-key-consistency, landed 5a7b27f4)
-- **Evidence:** Enumerated all COBOL15xx in src: 1501–1549 and 1553–1575 are used (1575 = external-relative-key-consistency at DiagnosticCatalog.cs:433, DEVLOG 905); only 1550–1552 and 1576+ are free. The banner's Wave G ledger line (resume-prompt.md:169) still says 'NEXT FREE = 1575' while the Wave E bullet fifteen lines up (line 155) says 1576+. Two contradictory next-free claims in the LIVE resume banner is precisely how Wave E re-allocated 1573: commit a65d9b40's ledger said 'next free 1575', then Wave E needed two codes and took 1573+1575 instead of 1575+1576.
+- **Evidence:** Enumerated all COBOL15xx in src: 1501–1549 and 1553–1575 are used (1575 = external-relative-key-consistency at DiagnosticCatalog.cs:433); only 1550–1552 and 1576+ are free. The banner's Wave G ledger line (resume-prompt.md:169) still says 'NEXT FREE = 1575' while the Wave E bullet fifteen lines up (line 155) says 1576+. Two contradictory next-free claims in the LIVE resume banner is precisely how Wave E re-allocated 1573: commit a65d9b40's ledger said 'next free 1575', then Wave E needed two codes and took 1573+1575 instead of 1575+1576.
 - **Proposed action:** Correct resume-prompt.md:169 to NEXT FREE = 1576 and keep the next-free claim in exactly ONE place in the banner (delete the duplicate at the other line); state explicitly whether 1550–1552 are allocatable (see the stale PHASE-12 earmark finding) so the enumeration and the claim can't diverge again.
 - **Disposition:** _pending_
 
@@ -107,9 +107,9 @@
 ### C10. [MAJOR | plan-vs-impl-error | C2-waveG-drift] CONFORMANCE.md still records I-O status '04' as "not yet emitted — Planned" after Wave G shipped it
 
 - **Refs:** docs/CONFORMANCE.md:74-77 vs src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs:376-419, src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs:15, DEVLOG.md Entry 899 (line 143), legacy-integration-tests/ConformanceTests.cs:355; spec §2023:9.1.13.2 GR3 (line 11466)
-- **Evidence:** CONFORMANCE.md §3 (the authoritative §2023:4.2.16 implementor-choice record): "the record-sequential READ short/long-record status '04' is **not yet emitted** — the record-sequential connector fits the physical record to the fixed record width without flagging a length mismatch (a successful READ returns '00'). Planned (VCR 21...)". But DEVLOG Entry 899 (2026-07-18) landed exactly this: SequentialConnector.Read now sets Status = RecordLengthShortLong ("04") on the fixed leg (n < RecordWidth) and varying leg (n < VaryMin || n > VaryMax), with golden conformance-suite/cases/9.1.13.2-Successful-completion/io_status_04. The conformance ledger now claims a non-support that no longer holds — the inverse of the earlier "'04' false-claim" fix.
+- **Evidence:** CONFORMANCE.md §3 (the authoritative §2023:4.2.16 implementor-choice record): "the record-sequential READ short/long-record status '04' is **not yet emitted** — the record-sequential connector fits the physical record to the fixed record width without flagging a length mismatch (a successful READ returns '00'). Planned (VCR 21...)". But SequentialConnector.Read sets Status = RecordLengthShortLong ("04") on the fixed leg (n < RecordWidth) and varying leg (n < VaryMin || n > VaryMax), with golden conformance-suite/cases/9.1.13.2-Successful-completion/io_status_04. The conformance ledger claims a non-support the code contradicts — the inverse of the earlier "'04' false-claim" fix.
 - **Proposed action:** Update the CONFORMANCE.md §3 '04' bullet to state it IS emitted (record-sequential READ only; short right-padded / long-frame flagged; line-sequential excluded per §2023:14.9.30 GR15 → '06' path, which remains unimplemented), citing §2023:14.9.30.4 GR14 / §2023:9.1.13.2 GR3; per process rule 4 this doc sweep should have shipped in the Wave G commit.
-- **Verifier correction:** docs/CONFORMANCE.md §3 (lines 74-77) still records I-O status '04' as "not yet emitted — Planned (VCR 21)" even though commit 9e64113f (Wave G, DEVLOG 899) shipped it in SequentialConnector.Read with golden 2002/io_status_04; no commit since 7111b2bf touched CONFORMANCE.md. Update the bullet to state '04' IS emitted (record-sequential READ only, fixed short-final-record + varying out-of-min/max legs; line-sequential excluded), citing §2023:9.1.13.2 GR3 — and re-derive the GR citation from §2023:14.9.30 (READ), since the code/DEVLOG cite §2023:14.9.35 (REWRITE) GR14, a likely secondary citation slip.
+- **Verifier correction:** docs/CONFORMANCE.md §3 (lines 74-77) still records I-O status '04' as "not yet emitted — Planned (VCR 21)" even though commit 9e64113f (Wave G) shipped it in SequentialConnector.Read with golden 2002/io_status_04; no commit since 7111b2bf touched CONFORMANCE.md. Update the bullet to state '04' IS emitted (record-sequential READ only, fixed short-final-record + varying out-of-min/max legs; line-sequential excluded), citing §2023:9.1.13.2 GR3 — and re-derive the GR citation from §2023:14.9.30 (READ), since the code/DEVLOG cite §2023:14.9.35 (REWRITE) GR14, a likely secondary citation slip.
 - **Disposition:** _pending_
 
 ### C11. [MAJOR | impl-vs-spec-drift | C2-waveG-drift] VCR 86 literal-zero exemption below 2023 mis-derives §2023:13.18.63.3 SR6 and makes VALUE 0 diverge from VALUE ZERO at pre-2023 editions
@@ -117,7 +117,7 @@
 - **Refs:** src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:1916-1922,968-981 · src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ValueInitializer.cs:83-88,99-101 · DEVLOG.md Entry 898 lines 190-193; spec §2023:13.18.63.3 SR6 (line 23234), Annex E.3.3 item 43 (line 50338), Annex E.2 item 28 (line 49368)
 - **Evidence:** The code comment claims "SR6 exempts 'the integer and decimal forms of the literal zero' (and the figurative ZERO — VCR 35) at ALL editions, so only a non-zero numeric literal is gated." SR6's actual zero sentence is a 2023-only rule about fixed-vs-floating FORMAT applicability: "Literals for fixed-point formats shall be specified as fixed-point... though the figurative constant ZERO or ZEROES and the integer and decimal forms of the literal zero may also be specified for EITHER FORMAT and shall be treated identically as the literal zero" — it says nothing about prior editions. The introduction proof the gate itself relies on, E.3.3 item 43 ("It is now permitted to allow numeric-edited data items to be assigned values specified as numeric literals"), has no zero carve-out; only the FIGURATIVE ZERO is documented as pre-2023-legal (E.2 item 28). Result: at --std 85/2002/2014, `PIC $ZZ9.99 VALUE 0` compiles clean and ValueInitializer edit-composes it to `$  0.00` (the NumericEdited numeric leg is not edition-gated), while `VALUE ZERO` on the same item zero-fills to `0000000` — the two spellings SR6 says "shall be treated identically" diverge below 2023, and the literal-zero acceptance itself has no pre-2023 basis.
 - **Proposed action:** Either gate the literal-zero numeric VALUE below 2023 with the same COBOL0900 (IsNonZeroNumericLiteral → any plain numeric literal), or — if kept for corpus pragmatics — route the <2023 literal-zero through the same figurative-ZERO zero-fill leg and record it as a leniency-registry entry; in all cases fix the DataBinder/DEVLOG-derived comment so SR6 is not cited as an all-editions exemption.
-- **Verifier correction:** VCR 86's literal-zero exemption mis-cites §2023:13.18.63 SR6: SR6's zero sentence ("...may also be specified for either format and shall be treated identically as the literal zero", spec line 23234) is a 2023-internal fixed-vs-floating FORMAT applicability rule, not an all-editions exemption — the introduction proof E.3.3 item 43 (line 50338, "It is now permitted...") has no zero carve-out, and E.2 item 28 (line 49368) grandfathers only the FIGURATIVE ZERO pre-2023. Consequently DataBinder.cs:1920 (gating only IsNonZeroNumericLiteral) accepts `VALUE 0` on a numeric-edited item at 85/2002/2014 with no spec or VCR-ledger basis (VERSION_CHANGE_REFERENCE.md line 203 itself says numeric literals were not permitted pre-2023), and ValueInitializer.cs:99-101 (ungated) edit-composes it while the figurative-ZERO leg (83-88) zero-fills below 2023 — an incoherent VALUE 0 vs VALUE ZERO split. Note: below 2023 the split is not strictly a violation OF SR6 (2023 text does not govern earlier editions); the defects are the SR6 mis-citation in DataBinder.cs:1916-1919 / DEVLOG 898 lines 190-191 and the unfounded pre-2023 acceptance. Fix: gate ANY plain numeric literal (including zero) under COBOL0900 below 2023, or route pre-2023 literal-zero through the figurative zero-fill leg and record it as a leniency-registry entry; correct the comment/DEVLOG derivation either way. | VCR 86's literal-zero exemption mis-derives §2023:13.18.63 SR6: the "either format" zero sentence is a 2023-only fixed-vs-floating-point format-applicability rule, not an all-editions exemption (E.3.3 item 43 has no zero carve-out; only the figurative ZERO is documented pre-2023-legal via E.2 item 28). Consequently at --std 85/2002/2014 `PIC $ZZ9.99 VALUE 0` compiles clean and edit-composes to `$  0.00` (ValueInitializer.cs:99-101, ungated) while `VALUE ZERO` zero-fills to `0000000` (ValueInitializer.cs:83 gate) — diverging spellings SR6 says shall be treated identically. Additionally, the shipped exemption silently deviates from the trusted scout's plan (PHASE-13-remaining-waves-scout.md:1393 — gate ANY numeric literal below 2023), and the mis-derivation is replicated in DataBinder.cs:1916-1922/:966-967, tests/version-matrix/constructs.json:212, conformance-suite/cases/13.18.63-VALUE/value_numeric_edited.cob:13, DEVLOG 898, and resume-prompt.md:118-119 — all need the propagated fix.
+- **Verifier correction:** VCR 86's literal-zero exemption mis-cites §2023:13.18.63 SR6: SR6's zero sentence ("...may also be specified for either format and shall be treated identically as the literal zero", spec line 23234) is a 2023-internal fixed-vs-floating FORMAT applicability rule, not an all-editions exemption — the introduction proof E.3.3 item 43 (line 50338, "It is now permitted...") has no zero carve-out, and E.2 item 28 (line 49368) grandfathers only the FIGURATIVE ZERO pre-2023. Consequently DataBinder.cs:1920 (gating only IsNonZeroNumericLiteral) accepts `VALUE 0` on a numeric-edited item at 85/2002/2014 with no spec or VCR-ledger basis (VERSION_CHANGE_REFERENCE.md line 203 itself says numeric literals were not permitted pre-2023), and ValueInitializer.cs:99-101 (ungated) edit-composes it while the figurative-ZERO leg (83-88) zero-fills below 2023 — an incoherent VALUE 0 vs VALUE ZERO split. Note: below 2023 the split is not strictly a violation OF SR6 (2023 text does not govern earlier editions); the defects are the SR6 mis-citation in DataBinder.cs:1916-1919 / DEVLOG 898 lines 190-191 and the unfounded pre-2023 acceptance. Fix: gate ANY plain numeric literal (including zero) under COBOL0900 below 2023, or route pre-2023 literal-zero through the figurative zero-fill leg and record it as a leniency-registry entry; correct the comment/DEVLOG derivation either way. | VCR 86's literal-zero exemption mis-derives §2023:13.18.63 SR6: the "either format" zero sentence is a 2023-only fixed-vs-floating-point format-applicability rule, not an all-editions exemption (E.3.3 item 43 has no zero carve-out; only the figurative ZERO is documented pre-2023-legal via E.2 item 28). Consequently at --std 85/2002/2014 `PIC $ZZ9.99 VALUE 0` compiles clean and edit-composes to `$  0.00` (ValueInitializer.cs:99-101, ungated) while `VALUE ZERO` zero-fills to `0000000` (ValueInitializer.cs:83 gate) — diverging spellings SR6 says shall be treated identically. Additionally, the shipped exemption silently deviates from the trusted scout's plan (PHASE-13-remaining-waves-scout.md:1393 — gate ANY numeric literal below 2023), and the mis-derivation is replicated in DataBinder.cs:1916-1922/:966-967, tests/version-matrix/constructs.json:212, conformance-suite/cases/13.18.63-VALUE/value_numeric_edited.cob:13, and resume-prompt.md:118-119 — all need the propagated fix.
 - **Disposition:** _pending_
 
 ### C12. [MAJOR | impl-vs-spec-drift | C2-waveG-drift] The '04' implementation cites §2023:14.9.35.4 GR14 (REWRITE unsuccessful-execution rule) — the record-length rule is §2023:14.9.30 (READ) GR14
@@ -136,9 +136,9 @@
 - **Verifier correction:** Main-program GOBACK RAISING contradicts ISO 14.9.18.4 GR3 ("A RAISING phrase, if specified, is ignored") on TWO ungated emission legs, not one: (a) enabled checking - CallEmitter.cs:302 stages unconditionally via EmitRaisingStage -> SetPropagating (line 363), then ProgramTable.RunMain:90 ApplyPropagationDefault (ProgramTable.cs:99-105) throws CobolFatalException for a fatal name; (b) disabled checking + fatal - EmitRaisingStage emits an immediate throw new CobolFatalException at the GOBACK site itself (CallEmitter.cs:359-360), also ungated on __asCalled. Both reach the emitted Main catch (ProgramEmitter.cs:419) -> "abnormal run-unit termination" stderr + exit 1 instead of GR3's normal STOP-equivalent termination. Fix: wrap the EmitRaisingStage call in EmitGoback in the __asCalled gate (covers both legs; mirrors EmitExitProgram lines 316-329 which correctly gates per 14.9.14 GR2, and the STATUS phrase at line 307 which is already gated per GR3/GR10); delete the then-dead ApplyPropagationDefault call from RunMain (keep the CallProgram-path boundary default where 14.6.13.1.3 #8 legitimately applies); INVERT the existing test GobackRaisingFatal_InMainProgram_TerminatesAtRunUnitBoundary (ExceptionConditionConformanceTests.cs:662-673) which currently asserts the deviating behavior; correct CONDITIONS_EXCEPTIONS_DESIGN.md:104 in the same change set.
 - **Disposition:** _pending_
 
-### C14. [MAJOR | impl-vs-spec-drift | C3-ec-refmod-drift] ✅ LANDED 2026-07-22 — A specified ref-mod length that evaluates negative at runtime is silently treated as the length-omitted form — EC-BOUND-REF-MOD can never raise for negatives
+### C14. [MAJOR | impl-vs-spec-drift | C3-ec-refmod-drift] ✅ FIXED — A specified ref-mod length that evaluates negative at runtime is silently treated as the length-omitted form — EC-BOUND-REF-MOD can never raise for negatives
 
-> ✅ **LANDED 2026-07-22 (DEVLOG 979)** — with the sibling **V48** (ODO zero-extent receive) + **C14-cite** doc fix.
+> ✅ **FIXED** — with the sibling **V48** (ODO zero-extent receive) + **C14-cite** doc fix.
 > The omitted "to the end" length now renders the DISTINCT sentinel `CobolString.OmittedRefModLength` (= `int.MinValue`,
 > via `RuntimeApi.OmittedRefModLength`; `PlaceRenderer.RmLen` + the INVOKE rule-1 prefix `OoEmitter`), so `CobolString.RefMod`/
 > `SpliceInto` distinguish it from a specified negative and raise EC-BOUND-REF-MOD (fatal) for `length < 0` regardless of
@@ -190,10 +190,10 @@
 
 ### C19. [MINOR | doc-inconsistency | B2-phase-claims] COBOL0849 is claimed by two features — PHASE-09's "(new)" mint for multi-base INHERITS collides with the EC-OO RAISING band that already owned it
 
-- **Refs:** docs/rearchitecture/PHASE-09-m2-oo-rearchitect-and-complete.md:107,370 vs docs/OO_SLICE_BRIEFS.md:640 + docs/CONDITIONS_EXCEPTIONS_DESIGN.md:30; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs:207 vs src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs:184,191,200; git 5a3c0257 (2026-07-11) vs 2c0ee5f5 (2026-07-16)
-- **Evidence:** OO_SLICE_BRIEFS.md:640 assigns the EC-OO wave "the diagnostic codes are 0848/0849/0858/0859", and EcBinder.cs:184/191/200 emits 0849 for the three RAISING identifier legs (ISO §2023:14.9.18.3 SR4/SR4a/SR4d) — in the tree since before P9 (moved into EcBinder at P7, commit 5a3c0257, 2026-07-11). PHASE-09 then instructed "Confirm 0849 is free before minting (Step 10)" (line 107) and recorded "COBOL0849 (new)" for the multi-base INHERITS rejection (line 370), landed 2026-07-16 (2c0ee5f5, OoClassTable.cs:207). 0849 was not free; the two features now share the code, and the P9 phase record's free/new claim is false. (The registry design does tolerate repeated Codes — DIAGNOSTICS.md preamble: "A Code may repeat across rows — the stable Id is the identity" — but neither doc records this as a deliberate share, and the oo-multi-base-inherits negative golden pins only the number, so it could pass on the wrong check.)
+- **Refs:** docs/rearchitecture/PHASE-09-m2-oo-rearchitect-and-complete.md:107,370 vs docs/OO_SLICE_BRIEFS.md:640 + docs/CONDITIONS_EXCEPTIONS_DESIGN.md:30; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs:207 vs src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs:184,191,200; git 5a3c0257 vs 2c0ee5f5
+- **Evidence:** OO_SLICE_BRIEFS.md:640 assigns the EC-OO wave "the diagnostic codes are 0848/0849/0858/0859", and EcBinder.cs:184/191/200 emits 0849 for the three RAISING identifier legs (ISO §2023:14.9.18.3 SR4/SR4a/SR4d) — in the tree since before P9 (moved into EcBinder at P7). PHASE-09 then instructed "Confirm 0849 is free before minting (Step 10)" (line 107) and recorded "COBOL0849 (new)" for the multi-base INHERITS rejection (line 370; OoClassTable.cs:207). 0849 was not free; the two features now share the code, and the P9 phase record's free/new claim is false. (The registry design does tolerate repeated Codes — DIAGNOSTICS.md preamble: "A Code may repeat across rows — the stable Id is the identity" — but neither doc records this as a deliberate share, and the oo-multi-base-inherits negative golden pins only the number, so it could pass on the wrong check.)
 - **Proposed action:** Either document the share explicitly (correct PHASE-09 line 370's "(new)" and add both uses to the diag-band record so future "confirm free" sweeps see it), or re-mint one side onto a free code (cheapest: the P9 INHERITS diagnostic, updating conformance-suite/cases/11.3-CLASS-ID/oo-multi-base-inherits.cob and the OoSpineTests fact in the same commit).
-- **Verifier correction:** COBOL0849 is emitted by two unrelated features: the EC-OO RAISING identifier legs (EcBinder.cs:184/191/200, ISO §2023:14.9.18.3 SR4/SR4d/SR4a; in-tree since 2026-07-04, commit 939c560a, moved to EcBinder at 5a3c0257) and the PHASE-09 multi-base INHERITS rejection (OoClassTable.cs:207, §2023:11.3.2; landed 2c0ee5f5 2026-07-16). PHASE-09-m2-oo-rearchitect-and-complete.md:370's "COBOL0849 (new)" and line 107's "Confirm 0849 is free" are false — the code was already assigned to the EC-OO band (OO_SLICE_BRIEFS.md:640; CONDITIONS_EXCEPTIONS_DESIGN.md:30) and no doc records the share as deliberate. Two refinements: (1) the DIAGNOSTICS.md "a Code may repeat — the Id is the identity" tolerance covers only DiagnosticCatalog registry rows (scope: edition band + 0899 split + 1533), and NEITHER 0849 use is a registry row (both are bare string literals), so the collision is not covered by the documented repeat mechanism — this strengthens the finding; (2) the "golden could pass on the wrong check" parenthetical is theoretical only — oo-multi-base-inherits.cob has no PROCEDURE DIVISION or RAISING construct, so the EC-OO legs cannot fire on that fixture, though the .err does pin only the bare code number.
+- **Verifier correction:** COBOL0849 is emitted by two unrelated features: the EC-OO RAISING identifier legs (EcBinder.cs:184/191/200, ISO §2023:14.9.18.3 SR4/SR4d/SR4a; moved to EcBinder at P7) and the PHASE-09 multi-base INHERITS rejection (OoClassTable.cs:207, §2023:11.3.2). PHASE-09-m2-oo-rearchitect-and-complete.md:370's "COBOL0849 (new)" and line 107's "Confirm 0849 is free" are false — the code was already assigned to the EC-OO band (OO_SLICE_BRIEFS.md:640; CONDITIONS_EXCEPTIONS_DESIGN.md:30) and no doc records the share as deliberate. Two refinements: (1) the DIAGNOSTICS.md "a Code may repeat — the Id is the identity" tolerance covers only DiagnosticCatalog registry rows (scope: edition band + 0899 split + 1533), and NEITHER 0849 use is a registry row (both are bare string literals), so the collision is not covered by the documented repeat mechanism — this strengthens the finding; (2) the "golden could pass on the wrong check" parenthetical is theoretical only — oo-multi-base-inherits.cob has no PROCEDURE DIVISION or RAISING construct, so the EC-OO legs cannot fire on that fixture, though the .err does pin only the bare code number.
 - **Disposition:** _pending_
 
 ### C20. [MINOR | doc-inconsistency | B2-phase-claims] resume-prompt.md top RESUME banner is two commits stale: claims HEAD a65d9b40 / conformance 3678, contradicting its own Wave E section (3685) and the verified count at real HEAD (3691)
@@ -206,10 +206,10 @@
 
 ### C21. [MINOR | doc-inconsistency | B3-ledger-consistency] DiagnosticCatalog comments still earmark 1550/1551/1552 for PHASE-12, which closed without consuming them — three codes silently excluded from every next-free computation
 
-- **Refs:** E:\COBOL\src\WiseOwl.Cobol.Editions\Diagnostics\DiagnosticCatalog.cs:93,176 ('1550/1551/1552 earmarked (PHASE-12)' / '1550/1551/1552 stay earmarked (PHASE-12)'); docs/REARCHITECTURE_PLAN.md (PHASE-12 DONE 2026-07-17)
-- **Evidence:** grep of src shows no COBOL1550/1551/1552 emission anywhere; PHASE-12 completed (DEVLOG 880–884) without using them, yet the catalog — the allocation authority the next-free checks grep — still reserves them for a closed phase. Every 'next free' claim (resume-prompt 1576+) silently skips three actually-free codes on the strength of a stale earmark.
+- **Refs:** E:\COBOL\src\WiseOwl.Cobol.Editions\Diagnostics\DiagnosticCatalog.cs:93,176 ('1550/1551/1552 earmarked (PHASE-12)' / '1550/1551/1552 stay earmarked (PHASE-12)'); docs/REARCHITECTURE_PLAN.md (PHASE-12 DONE)
+- **Evidence:** grep of src shows no COBOL1550/1551/1552 emission anywhere; PHASE-12 completed without using them, yet the catalog — the allocation authority the next-free checks grep — still reserves them for a closed phase. Every 'next free' claim (resume-prompt 1576+) silently skips three actually-free codes on the strength of a stale earmark.
 - **Proposed action:** Update both DiagnosticCatalog comments to either release 1550–1552 as free (and note them in the resume-prompt band ledger) or re-earmark them for a named live purpose; keep the earmark text next to the descriptors so the catalog remains the single allocation ledger.
-- **Verifier correction:** DiagnosticCatalog.cs:93 and :176 still earmark COBOL1550/1551/1552 "(PHASE-12)", but PHASE-12 closed (DEVLOG 880-884) without consuming them: the P12 scout (docs/rearchitecture/PHASE-12-scout-notes.md:60,368) explicitly ruled 1552 unnecessary, and the 1550/1551 planned uses (staged-loud SET function-/program-pointer legs) landed under the COBOL0899 NotImplemented umbrella instead (DiagnosticCatalog.cs:138-149). The three codes are therefore free-but-reserved-for-a-closed-phase, and the high-water next-free ledger (resume-prompt.md:155 "1576+ (verify DiagnosticCatalog)") skips them on the strength of the stale earmark. Fix: update both catalog comments to either release 1550-1552 as free, or re-earmark 1550/1551 by NAME for the still-tracked P12 pointer residues (FUNCTION-POINTER runtime / restricted PROGRAM-POINTER, currently staged 0899) rather than the closed phase label, and drop 1552 entirely. | DiagnosticCatalog.cs:93 and :176 still earmark COBOL1550/1551/1552 for PHASE-12, but PHASE-12 closed (2026-07-17) without consuming any of them: the P12 scout ruled 1552 unnecessary (duplicate of the COBOL0899 staged-loud gate, PHASE-12-scout-notes.md:60/256) and 1550/1551's planned purpose (loud not-yet-supported pointer SET-format gates, PHASE-12-m3-2014-deltas.md:233) was likewise superseded by 0899 staging; P12 drew its real codes from 1561-1564. The three codes are the only unused holes in the live 1501-1575 band (verified by grep of src), and no live ledger (resume-prompt band ledger, DEVLOG post-P12, CONFORMANCE.md) releases or re-purposes them — the catalog, the allocation authority, reserves them for a dead purpose. Impact nuance: the next-free computation is grep-of-used-codes + upward allocation, so the earmark does not literally drive the skip, but it is the only live reservation fencing the holes and its rationale is obsolete.
+- **Verifier correction:** DiagnosticCatalog.cs:93 and :176 still earmark COBOL1550/1551/1552 "(PHASE-12)", but PHASE-12 closed without consuming them: the P12 scout (docs/rearchitecture/PHASE-12-scout-notes.md:60,368) explicitly ruled 1552 unnecessary, and the 1550/1551 planned uses (staged-loud SET function-/program-pointer legs) landed under the COBOL0899 NotImplemented umbrella instead (DiagnosticCatalog.cs:138-149). The three codes are therefore free-but-reserved-for-a-closed-phase, and the high-water next-free ledger (resume-prompt.md:155 "1576+ (verify DiagnosticCatalog)") skips them on the strength of the stale earmark. Fix: update both catalog comments to either release 1550-1552 as free, or re-earmark 1550/1551 by NAME for the still-tracked P12 pointer residues (FUNCTION-POINTER runtime / restricted PROGRAM-POINTER, currently staged 0899) rather than the closed phase label, and drop 1552 entirely. | DiagnosticCatalog.cs:93 and :176 still earmark COBOL1550/1551/1552 for PHASE-12, but PHASE-12 closed without consuming any of them: the P12 scout ruled 1552 unnecessary (duplicate of the COBOL0899 staged-loud gate, PHASE-12-scout-notes.md:60/256) and 1550/1551's planned purpose (loud not-yet-supported pointer SET-format gates, PHASE-12-m3-2014-deltas.md:233) was likewise superseded by 0899 staging; P12 drew its real codes from 1561-1564. The three codes are the only unused holes in the live 1501-1575 band (verified by grep of src), and no live ledger (resume-prompt band ledger, DEVLOG post-P12, CONFORMANCE.md) releases or re-purposes them — the catalog, the allocation authority, reserves them for a dead purpose. Impact nuance: the next-free computation is grep-of-used-codes + upward allocation, so the earmark does not literally drive the skip, but it is the only live reservation fencing the holes and its rationale is obsolete.
 - **Disposition:** _pending_
 
 ### C22. [MINOR | impl-vs-spec-drift | C1-waveE-drift] '§2023:13.6.2 GR7' citation is wrong — the external/CONSTANT-RECORD initial-state rule is §2023:11.9.10.4 GR7 (OPTIONS paragraph INITIALIZE clause); §2023:13.6.2 is the LOCAL-STORAGE general format with no GRs (citation-audit: example)
@@ -217,7 +217,7 @@
 - **Refs:** specs/ISO_COBOL_2023.md:13652 (§2023:11.9.10.4 GR7: 'External items in the Working-storage section are not initialized when runtime elements are put into the initial state, except for those with the CONSTANT RECORD clause') vs :16488-16499 (§2023:13.6.2 = LOCAL-STORAGE SECTION general format); src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs:45, src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Linkage.cs:40, src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:1979, resume-prompt.md:142+:147, DEVLOG 904 header, commit 815e4f53 subject
 - **Evidence:** The implemented behavior is spec-correct (CONSTANT RECORD external cell seeds the VALUE-composed ImageInitOf image, the one initial-state exception; plain externals seed blank per §2023:13.18.63.4 GR4a, spec :23380 — verified), but all three code sites, the resume-prompt banner, and the commit subject cite '§2023:13.6.2' with a GR7. In the 2023 spec §2023:13.6 is the Local-storage section and §2023:13.6.2 its general-format diagram — there is no GR7; the quoted rule lives in §2023:11.9.10.4 GR7, backed by §2023:14.6.2.3.3 (:24111, external data always last-used except run-unit activation). A future spec-derivation from the cited § would find unrelated text — the exact failure mode of the project's cite-the-§ rule.
 - **Proposed action:** Sweep '§2023:13.6.2' → '§2023:11.9.10.4 GR7 (OPTIONS paragraph INITIALIZE clause)' in OoEmitter.cs:45, DataBinder.Linkage.cs:40, DataBinder.cs:1979, and resume-prompt.md:142/:147 (optionally add §2023:14.6.2.3.3 as the last-used-state anchor). Leave DEVLOG/commit history as-is per the docs-current-state rule.
-- **Verifier correction:** The finding is accurate as stated. Optional addition: where the comment covers FD … IS EXTERNAL record areas (OoEmitter.EmitExternalBackings), §2023:11.9.10.4 GR7 (working-storage externals) may be supplemented with §2023:13.18.63.4 GR2 (file-section VALUE takes effect only during INITIALIZE) since GR7's text scopes to the Working-storage section. | The '§2023:13.6.2 GR7' citation is wrong everywhere it appears: the external/CONSTANT-RECORD initial-state rule is §2023:11.9.10.4 GR7 (OPTIONS paragraph INITIALIZE clause, spec line 13652); §2023:13.6.2 (line 16489) is the LOCAL-STORAGE SECTION general format with no GRs (§2023:13.6.4 has only 2 GRs, neither about externals). The mislabel ORIGINATED in docs/rearchitecture/PHASE-13-remaining-waves-scout.md:1033 (which pairs the wrong § label with the CORRECT spec line 13652) and propagated to OoEmitter.cs:45, DataBinder.Linkage.cs:40, DataBinder.cs:1979, resume-prompt.md:142/:147, DEVLOG 904, and commit 815e4f53. Sweep '§2023:13.6.2 GR7' -> '§2023:11.9.10.4 GR7' in the three code sites, resume-prompt.md:142/:147, AND the scout doc :1033 (the origin, a LIVE trusted P13 doc); leave DEVLOG/commit history as-is. (citation-audit: example)
+- **Verifier correction:** The finding is accurate as stated. Optional addition: where the comment covers FD … IS EXTERNAL record areas (OoEmitter.EmitExternalBackings), §2023:11.9.10.4 GR7 (working-storage externals) may be supplemented with §2023:13.18.63.4 GR2 (file-section VALUE takes effect only during INITIALIZE) since GR7's text scopes to the Working-storage section. | The '§2023:13.6.2 GR7' citation is wrong everywhere it appears: the external/CONSTANT-RECORD initial-state rule is §2023:11.9.10.4 GR7 (OPTIONS paragraph INITIALIZE clause, spec line 13652); §2023:13.6.2 (line 16489) is the LOCAL-STORAGE SECTION general format with no GRs (§2023:13.6.4 has only 2 GRs, neither about externals). The mislabel ORIGINATED in docs/rearchitecture/PHASE-13-remaining-waves-scout.md:1033 (which pairs the wrong § label with the CORRECT spec line 13652) and propagated to OoEmitter.cs:45, DataBinder.Linkage.cs:40, DataBinder.cs:1979, resume-prompt.md:142/:147, and commit 815e4f53. Sweep '§2023:13.6.2 GR7' -> '§2023:11.9.10.4 GR7' in the three code sites, resume-prompt.md:142/:147, AND the scout doc :1033 (the origin, a LIVE trusted P13 doc); leave DEVLOG/commit history as-is. (citation-audit: example)
 - **Disposition:** _pending_
 
 ### C23. [MINOR | impl-vs-spec-drift | C1-waveE-drift] 'Annex E.3 item 10' citation is wrong in the shipped ConstructRegistry citation string and comments — the quoted text is Annex E.2 item 10; the scout 'corrected' the audit's valid E.3.3-item-20 pointer into this error, and VCR row 63 now disagrees with code
@@ -283,14 +283,14 @@ findings are marked.
 - **Proposed action:** Separate the omitted-length channel from the value channel (e.g. a bool hasLength/int.MinValue sentinel, or emit `Math.Max(...)`-free explicit int with a distinct overload) and add `length < 0` to the raise predicate in both RefMod and SpliceInto; add a negative-evaluated-length golden under CHECKING ON and OFF; fix the §2023:8.4.2.3→§2023:8.4.3.3.4 citation in ExceptionState.cs:227.
 - **Disposition:** _unverified — Wave I re-verify_
 
-### U4. [MAJOR | plan-omission | A2-fundamentals-ec] EC-DATA-NOT-FINITE and EC-DATA-OVERFLOW are catalogued but can never be raised, have no seam, and are absent from every residue/audit list — while the enabling binary32/64 standard-float usages shipped in P12 — ✅ LANDED 2026-07-22 (= V3; DEVLOG 981)
+### U4. [MAJOR | plan-omission | A2-fundamentals-ec] EC-DATA-NOT-FINITE and EC-DATA-OVERFLOW are catalogued but can never be raised, have no seam, and are absent from every residue/audit list — while the enabling binary32/64 standard-float usages shipped in P12 — ✅ FIXED (= V3; DEVLOG 981)
 
 - **Refs:** spec §2023:14.6.13.2 GR3 specs/ISO_COBOL_2023.md:24897; Table 13 :24655 (EC-DATA-NOT-FINITE Fatal), :24668 (EC-DATA-OVERFLOW Fatal); src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs:35,39-40,77; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs:89-90
 - **Evidence:** §2023:14.6.13.2 GR3: referencing a standard-float sending operand that is NaN/infinity sets EC-DATA-NOT-FINITE (Fatal) outside four named exemptions; Table 13 :24668 defines EC-DATA-OVERFLOW as exponent overflow during MOVE to a standard-float receiver. P12 landed FLOAT-SHORT/FLOAT-LONG as native binary32/64, so both conditions are reachable by conforming programs (e.g. MOVE of an overflowing binary64 into binary32; arithmetic reference to a NaN-bearing FLOAT-LONG). CobolFloat.ToScaled maps NaN→0 and saturates ±Inf silently (:35,:39-40 — the comment claims 'implementor-defined', but that latitude exists only while checking is DISABLED per §2023:14.6.13.1.3 #8; under >>TURN EC-DATA-NOT-FINITE CHECKING ON the condition must be set). Both names are catalogued (ExceptionCatalog.cs:89-90) but have zero raise sites, zero named seam comments (unlike the SORT/REPORT/ODO convention), and zero mentions in any doc, the P13 audit, the scouts, or the tracked P12 residues (which stage only external-float E PICTURE and binary128/decimal non-support): grep over docs/ + src (non-catalog) + tests = 0 hits for either name.
 - **Proposed action:** Add checking-gated raise seams on the twin pattern of ExceptionEngine.DataConversionChecking/BoundOverflowChecking: an EC-DATA-NOT-FINITE gate at the float sending-reference funnel and an EC-DATA-OVERFLOW gate at the float→float store when the result lands ±Inf from a finite source; or, if deferred, add them as named rows to the P13 audit residue list + a CONFORMANCE.md staging note in the same change set so the gap is tracked.
 - **Disposition:** _unverified — Wave I re-verify_
 
-### U5. [MAJOR | plan-omission | A2-fundamentals-ec] The EC-RANGE conditions of fully-implemented statements (SEARCH, PERFORM VARYING, THROUGH ranges) are catalogued but absent entirely — no raise, no seam comment, no doc/audit row — ✅ LANDED 2026-07-22 (= V4; DEVLOG 982–984)
+### U5. [MAJOR | plan-omission | A2-fundamentals-ec] The EC-RANGE conditions of fully-implemented statements (SEARCH, PERFORM VARYING, THROUGH ranges) are catalogued but absent entirely — no raise, no seam comment, no doc/audit row — ✅ FIXED (= V4; DEVLOG 982–984)
 
 - **Refs:** spec §2023:14.9.35.4 GR4 specs/ISO_COBOL_2023.md:30935 + :30946,:30962 (EC-RANGE-SEARCH-INDEX/-NO-MATCH); §2023:14.9.28.4 GR3 :29561 (EC-RANGE-PERFORM-VARYING, Fatal); §2023:14.7.8 :25189 (EC-RANGE-INVALID); src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs:162-168; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs
 - **Evidence:** SEARCH must set EC-RANGE-SEARCH-INDEX when the initial index is out of range (:30935) and EC-RANGE-SEARCH-NO-MATCH on serial/binary exhaustion (:30946,:30962); PERFORM VARYING with an index-name and a non-positive FROM identifier must set the Fatal EC-RANGE-PERFORM-VARYING (:29561); a THROUGH range whose start collates above its end must set EC-RANGE-INVALID and evaluate as empty (:25189). SEARCH/SEARCH ALL, PERFORM VARYING, and THROUGH ranges are all implemented (SearchBinder.cs; EC-FLOW-SEARCH is even raised for dynamic tables at CobolDynTable.cs:105), yet these four names have zero raise sites, zero named 'seam' comments (the convention used for every other default-off EC family: SORT/MERGE in SortEmitter.cs:42-160, ODO in CobolTable.cs:49, REPORT in the RW design), and zero mentions in any doc, audit row, scout, or test (per-name grep across docs/, src non-catalog, tests = 0/0/0). This is 'catalogued but never raised AND untracked' — unlike EC-RANGE-INSPECT-SIZE (staged in STRING_OPS_DESIGN.md:176) and EC-RANGE-INDEX/PTR (VCR row 100 todo / PHASE4_RECONCILIATION unbounded-pointer disposition).
@@ -356,7 +356,7 @@ findings are marked.
 ### U14. [MAJOR | doc-inconsistency | A6-intrinsics] Diagnostic code COBOL1518 is claimed by two unrelated features: the A.4.9 locale-module non-support and the OO method-REDEFINES scope error
 
 - **Refs:** src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs:598 vs src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:2388; docs/PHASE4_RECONCILIATION.md:1793 ("free 15xx band (1518 is last-used)"); docs/rearchitecture/PHASE-11-intrinsics-backlog-tierc-codec.md:24,217,508; docs/CONFORMANCE.md:50; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs:26
-- **Evidence:** Two live Error sites emit COBOL1518 for unrelated defects: IntrinsicBinder.cs:598 ("…optional locale module (ISO/IEC 1989:2023 Annex A §2023:A.4.9…)") and DataBinder.cs:2388 ("REDEFINES target … is not a preceding item in the same method scope (ISO §2023:13.18.44.3…)"). PHASE4_RECONCILIATION.md:1793 records 1518 as last-used by the M2-OO REDEFINES leg (DEVLOG 639); the P11 plan then independently assigned 1518 to the locale module, and CONFORMANCE.md item 25 + IntrinsicCatalog.cs:26 + INTRINSICS_DESIGN.md:11 all document 1518 = locale non-support. A user (or the conformance record) mapping 1518 gets two contradictory meanings, and the "next free" diag-ledger discipline is proven to have double-allocated.
+- **Evidence:** Two live Error sites emit COBOL1518 for unrelated defects: IntrinsicBinder.cs:598 ("…optional locale module (ISO/IEC 1989:2023 Annex A §2023:A.4.9…)") and DataBinder.cs:2388 ("REDEFINES target … is not a preceding item in the same method scope (ISO §2023:13.18.44.3…)"). PHASE4_RECONCILIATION.md:1793 records 1518 as last-used by the M2-OO REDEFINES leg; the P11 plan then independently assigned 1518 to the locale module, and CONFORMANCE.md item 25 + IntrinsicCatalog.cs:26 + INTRINSICS_DESIGN.md:11 all document 1518 = locale non-support. A user (or the conformance record) mapping 1518 gets two contradictory meanings, and the "next free" diag-ledger discipline is proven to have double-allocated.
 - **Proposed action:** Renumber the DataBinder.cs:2388 method-REDEFINES error to the next free code in the ledger (≥1576 per the resume-prompt band), sweep every doc referencing the old assignment (PHASE4_RECONCILIATION note, any goldens asserting 1518 on the REDEFINES path), and leave 1518 solely = A.4.9 locale non-support as the P11/CONFORMANCE docs state.
 - **Disposition:** _unverified — Wave I re-verify_
 
@@ -426,7 +426,7 @@ findings are marked.
 ### U24. [CRITICAL | doc-inconsistency | A9-annex-e3] COBOL1573 is emitted by two different features: >>REF-MOD-ZERO-LENGTH malformed-operand AND the VCR-18 external FILE STATUS consistency error *(duplicate of confirmed C1)*
 
 - **Refs:** Annex E.2 items 12/23 (specs/ISO_COBOL_2023.md:49164, :49304); src/WiseOwl.Cobol.Frontend/Preprocessor/RefModZeroLengthDirectiveProcessor.cs:64; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs:426; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs:162; resume-prompt.md:150 vs :159 and :167
-- **Evidence:** The diag-band ledger (resume-prompt.md:159/:167 and MEMORY) records 1573 = 'REF-MOD-ZERO-LENGTH malformed' (landed 3e54fe74, DEVLOG 897), and RefModZeroLengthDirectiveProcessor.cs:64 emits COBOL1573 for a non-ON/OFF operand. The next day, Wave E pt2 (HEAD 5a7b27f4, DEVLOG 905) registered COBOL1573 AGAIN as 'external-file-status-consistency' (DiagnosticCatalog.cs:426) and emits it at BinderDriver.cs:162 — resume-prompt.md:150 claims 'FILE STATUS = COBOL1573' while line 167 still says '1573 REF-MOD-ZERO-LENGTH malformed' and 'NEXT FREE = 1575' (already consumed by relative-key at DiagnosticCatalog.cs:433). Two distinct diagnostics share one ID in shipped code; the ledger contradicts itself.
+- **Evidence:** The diag-band ledger (resume-prompt.md:159/:167 and MEMORY) records 1573 = 'REF-MOD-ZERO-LENGTH malformed' (landed 3e54fe74), and RefModZeroLengthDirectiveProcessor.cs:64 emits COBOL1573 for a non-ON/OFF operand. The next day, Wave E pt2 (HEAD 5a7b27f4) registered COBOL1573 AGAIN as 'external-file-status-consistency' (DiagnosticCatalog.cs:426) and emits it at BinderDriver.cs:162 — resume-prompt.md:150 claims 'FILE STATUS = COBOL1573' while line 167 still says '1573 REF-MOD-ZERO-LENGTH malformed' and 'NEXT FREE = 1575' (already consumed by relative-key at DiagnosticCatalog.cs:433). Two distinct diagnostics share one ID in shipped code; the ledger contradicts itself.
 - **Proposed action:** Renumber one of the two (external-file-status-consistency to the true next free code, 1576) in DiagnosticCatalog + BinderDriver + its 6 goldens; reconcile the resume-prompt band ledger (1573=REF-MOD malformed, 1575=relative-key, next free 1576+); add a uniqueness test asserting each COBOLnnnn appears in exactly one DiagnosticCatalog descriptor and that every ReportError string literal matches a registered descriptor, so a band collision fails CI.
 - **Disposition:** _unverified — Wave I re-verify_
 
@@ -468,7 +468,7 @@ findings are marked.
 ### U30. [MAJOR | plan-omission | B1-audit-reverify] DB-series NIST golden establishment (audit row VCR 7.17, line 66) is in no remaining worklist — falls through at phase close
 
 - **Refs:** X3.23-1985 debug module (CCVS DB corpus is the in-repo authority per scout); docs/rearchitecture/PHASE-13-audit.md:66; docs/rearchitecture/PHASE-13-remaining-waves-scout.md:1290-1296 ('DB-series movement'); resume-prompt.md:95-166 (REMAINING lists ①-④); src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs:213-245
-- **Evidence:** Fallen-through row ID: PHASE-13-audit.md line 66 — 'MISSING | DB-series NIST programs (DB101A / DB103M / DB301M–305M etc.) — golden-less residue | 7.17'. Its stated blocker (the DEBUG-ITEM register row) landed in Wave F (0bec51d4, DEVLOG 896), and the scout's Wave F section explicitly prescribes the next step ('with steps 1–5 landed, DB101A/DB201A become compile-and-run candidates; generate their goldens'), yet `ls tests/nist/valid | grep -ci '^DB'` is still 0 and neither resume-prompt.md's REMAINING ①-④, the task list, nor the P14 plan names DB-series. Related untracked residue on the same axis: the DB201A prerequisite ALL-REFERENCES-OF/data-name, file-name, and cd-name USE FOR DEBUGGING legs are loud-staged COBOL1571 (ProcedureTableBuilder.cs:213-245) with no worklist item to unstage them.
+- **Evidence:** Fallen-through row ID: PHASE-13-audit.md line 66 — 'MISSING | DB-series NIST programs (DB101A / DB103M / DB301M–305M etc.) — golden-less residue | 7.17'. Its stated blocker (the DEBUG-ITEM register row) landed in Wave F (0bec51d4), and the scout's Wave F section explicitly prescribes the next step ('with steps 1–5 landed, DB101A/DB201A become compile-and-run candidates; generate their goldens'), yet `ls tests/nist/valid | grep -ci '^DB'` is still 0 and neither resume-prompt.md's REMAINING ①-④, the task list, nor the P14 plan names DB-series. Related untracked residue on the same axis: the DB201A prerequisite ALL-REFERENCES-OF/data-name, file-name, and cd-name USE FOR DEBUGGING legs are loud-staged COBOL1571 (ProcedureTableBuilder.cs:213-245) with no worklist item to unstage them.
 - **Proposed action:** Add a named item to the remaining-P13 (or P14 matrix-closure) list: establish the DB101A golden now (procedure-trigger legs are live), stage DB201A behind un-staging the COBOL1571 ALL-REFERENCES leg, and record an explicit disposition (attempt vs named-residual) for DB103M/DB301M–305M in the audit progress note so the row cannot silently vanish at phase close.
 - **Disposition:** _unverified — Wave I re-verify_
 
@@ -488,7 +488,7 @@ findings are marked.
 
 ### U33. [MINOR | doc-inconsistency | B1-audit-reverify] The P13 VCR-anchor flips were re-scoped to P14 only inside DEVLOG 895 — the audit, resume-prompt, and the VCR ledger itself still present them as pending P13 work / stale todo
 
-- **Refs:** docs/VERSION_CHANGE_REFERENCE.md:47-58 ('the ledger can no longer go stale') and rows at lines 110,117,119,122,128,131,132,152,153,162,171,174,175,177,180,192,194,195,197 (all <!-- todo --> for landed constructs); docs/rearchitecture/PHASE-13-audit.md:5 ('DONE rows are verify-and-flip only'); resume-prompt.md:52-54; DEVLOG 895
+- **Refs:** docs/VERSION_CHANGE_REFERENCE.md:47-58 (its claim that the ledger cannot go stale) and rows at lines 110,117,119,122,128,131,132,152,153,162,171,174,175,177,180,192,194,195,197 (all <!-- todo --> for landed constructs); docs/rearchitecture/PHASE-13-audit.md:5 ('DONE rows are verify-and-flip only'); resume-prompt.md:52-54
 - **Evidence:** ~20 VCR rows whose constructs are landed AND gated in constructs.json at HEAD (9/16/18/21/27/30/31/34/35/42/43/45/54/57/58/60/63/68/69/75/77/78/80 → usage-packed-no-sign-2023, sync-on-group-2023, ref-mod-zero-length-2023, merge-in-sort-merge-proc-removed-2023, exception-file-argument-2023, external-type-declaration-2023, boolean-shift-operators-2023, inspect-backward-2023, etc.) still carry <!-- todo --> ('a genuine gate obligation not yet a constructs.json row' — now false), and the generated index lists only 15 pre-P13 constructs. The deferral to P14 exists only in DEVLOG 895 ('The VCR row-flips … are P14 matrix-closure bookkeeping'), while the audit preamble and resume-prompt §HOW-TO-RESUME item 2 still tell the next session the flips are P13 scope — a docs-current-state violation (VcrDriftTests cannot catch a todo-anchor-vs-catalogue mismatch).
 - **Proposed action:** Either run the anchor flips + gen-vcr.ps1 now, or record the P14 deferral where the next session will read it (the audit STATUS note + resume-prompt REMAINING list + a named P14 step), and consider extending VcrDriftTests to fail when a <!-- todo --> row's construct exists in constructs.json.
 - **Disposition:** _unverified — Wave I re-verify_
@@ -529,18 +529,13 @@ B2 phase claims 3 · B3 ledgers 4 · C1 Wave E 5 · C2 Wave G 5 · C3 EC/ref-mod
 
 ## 5. Coverage gaps of THIS review (owed work)
 
-> **⛔ RESUME STATUS (2026-07-19):** a completion pass was attempted the same day
-> (`Workflow resumeFromRunId: wf_099b899f-7eb`); it was killed by the **MONTHLY spend limit** (107 of 119 agent
-> calls failed) after landing 5 finder re-runs (their new findings are §7) + 3 confirming verdicts. **To finish
-> the review once the limit is raised:** re-invoke the same resume (script + run id are in the session workflow
-> store; or simply re-run the missing pieces as fresh Wave I agents) — the journal preserves all completed
-> results. Until then the gaps below stand.
+> The finder re-runs' new findings are §7; the table records how each gap was closed.
 
 | Gap | What was missed | Close-out |
 |---|---|---|
-| ~~Finder A3 never ran~~ **RAN 2026-07-19 (batch 1)** | §9 + §12 sweep | findings in §8 — verify + route |
-| ~~Finder A4 never ran~~ **RAN 2026-07-19 (batch 1)** | §13 clause sweep | findings in §8 — verify + route |
-| ~~Finder C4 never ran~~ **RAN 2026-07-19 (batch 1)** | Wave C re-derivation | findings in §8 — verify + route |
+| ~~Finder A3 never ran~~ **RAN (batch 1)** | §9 + §12 sweep | findings in §8 — verify + route |
+| ~~Finder A4 never ran~~ **RAN (batch 1)** | §13 clause sweep | findings in §8 — verify + route |
+| ~~Finder C4 never ran~~ **RAN (batch 1)** | Wave C re-derivation | findings in §8 — verify + route |
 | 37 unverified findings | the 2-lens verification | Wave I verify batch |
 | §7 resume-pass findings (23 raw) | dedupe vs §2/§3 + verification | Wave I verify batch |
 | B1 corrected tally unverified | the 53/16/1/1 re-classification of the 71 audit rows | spot-check at phase close |
@@ -556,7 +551,7 @@ B2 phase claims 3 · B3 ledgers 4 · C1 Wave E 5 · C2 Wave G 5 · C3 EC/ref-mod
 | WAVE I: VERIFY THEN ROUTE | all 37 unverified findings (OO surface gaps incl. parameterized classes + object-view + ACTIVE-CLASS; EC seam gaps EC-RANGE/EC-FLOW/EC-DATA twins; intrinsics national-category results + PHYSICAL; OPTIONS INITIALIZE dropped in codegen; REPOSITORY rules; ALIGNED clause; DB-series NIST goldens; matrix-row flips; COBOL1518 double-claim; EXIT SECTION doc-vs-impl; DISPLAY UPON silently dropped) | Wave I |
 | P14 CANDIDATES | matrix-row flips for the 6 new-2023 intrinsics + TRIM charset (B1); the VCR-ledger todo-anchor sweep (B3) | P14 matrix closure |
 
-## 7. Resume-pass results (2026-07-19 second run — folded per the owner directive; the run was killed by the MONTHLY spend limit)
+## 7. Resume-pass results (the second run's finder re-runs)
 
 The resume re-executed some finders fresh; their NEW findings (not in section 2/3) are below, RAW and unverified.
 The 3 verdicts that landed before the limit confirmed C2 (>>DEFINE AS PARAMETER), C3 (>>SOURCE FORMAT first-wins, twice) and C4 (CC-in-COPY) with high confidence.
@@ -650,7 +645,7 @@ The 3 verdicts that landed before the limit confirmed C2 (>>DEFINE AS PARAMETER)
 - **Refs:** ISO §2023:14.9.42.4 GR5 (specs/ISO_COBOL_2023.md:32250); E:\COBOL\src\WiseOwl.Cobol.Compiler\Binding\BinderDriver.cs:124-129; E:\COBOL\src\WiseOwl.Cobol.Compiler\Backend.CSharp\ProgramEmitter.cs:383-387,424-427; E:\COBOL\src\WiseOwl.Cobol.Compiler\Backend.CSharp\StatementEmitter.cs:93-96
 - **Evidence:** §2023:14.9.42.4 GR5 applies to STOP wherever it executes in the run unit: the status "passed to the operating system". BoundStop always writes RunUnit.ExitStatus (StatementEmitter.cs:95), but the `Environment.ExitCode = (int) RunUnit.Current.ExitStatus` sink in the generated Main is emitted only when `UsesTerminationStatus` is true for THIS compilation group (BinderDriver.cs:129 scans only the group's parse tree; ProgramEmitter.cs:424-427). The emitter itself documents that a run unit spans sibling assemblies via the ProgramRegistry.ResolveVisible rule-4 probe (ProgramEmitter.cs:383-387). Failure scenario: a status-free main group CALLs a separately compiled program that executes STOP RUN WITH ERROR STATUS 8 → RunUnit.ExitStatus=8, StopRun unwinds to the main group's `catch (StopRun) {}` (no sink) → process exits 0 instead of 8.
 - **Proposed action:** Make the sink unconditional in the entry wrapper (read RunUnit.ExitStatus on both the normal-return and catch(StopRun) paths regardless of UsesTerminationStatus) and re-baseline the affected characterization goldens, or document the single-group restriction in docs/CONFORMANCE.md (the §2023:4.2.16 conformance statement) alongside the existing implementor mapping.
-- **Disposition:** ✅ **RECONCILED → V47 LANDED 2026-07-22 (DEVLOG 988).** This is the raw-capture of V47 (§19). Shipped fix chose the finding's SECOND route over the proposed unconditional-Main-sink: a runtime-side flush in the `RunUnit.ExitStatus` setter (no golden re-baseline, no per-`Main` scaffolding — §18.16 upheld). See V47 for the landed detail. The adversarial review of V47 surfaced two SAME-CLASS siblings — V52 (fatal-EC surface) and V53 (implicit CLOSE) — both still OPEN.
+- **Disposition:** ✅ **RECONCILED → V47 FIXED.** This is the raw-capture of V47 (§19). Shipped fix chose the finding's SECOND route over the proposed unconditional-Main-sink: a runtime-side flush in the `RunUnit.ExitStatus` setter (no golden re-baseline, no per-`Main` scaffolding — §18.16 upheld). See V47 for the landed detail. The adversarial review of V47 surfaced two SAME-CLASS siblings — V52 (fatal-EC surface) and V53 (implicit CLOSE) — both still OPEN.
 
 ### R14. [MINOR | impl-vs-spec-drift | C3-ec-refmod-drift] Internal ODO-group receive splice can spuriously raise EC-BOUND-REF-MOD when the DEPENDING count makes the extent zero
 
@@ -698,7 +693,7 @@ The 3 verdicts that landed before the limit confirmed C2 (>>DEFINE AS PARAMETER)
 
 - **Refs:** spec USAGE format (specs/ISO_COBOL_2023.md:22679-22682: 'OBJECT REFERENCE' bracket = interface-name-1 | [FACTORY OF] ACTIVE-CLASS | [FACTORY OF] object-class-name-1 [ONLY]) + SR16 :22755-22756; A.4.10 :40404-40414; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4:145-149; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:1798-1803; src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs (ACTIVE-CLASS reserved, no lexer token); docs/OO_SLICE_BRIEFS.md:514
 - **Evidence:** The spec bracket carries three alternatives incl. '[FACTORY OF] ACTIVE-CLASS' and the trailing '[ONLY]', with SR16 restricting ACTIVE-CLASS to factory/instance definitions or a method's linkage/local-storage; ACTIVE-CLASS is not among A.4.10's three optional items → mandatory. objectReferenceUsage (CobolOO.g4:145-149) carries only 'FACTORY OF className | className | ε'. ACTIVE-CLASS has no lexer token, so 'USAGE OBJECT REFERENCE ACTIVE-CLASS' lexes as a cobolWord, parses as className, and DataBinder.cs:1798-1803 fires COBOL0813 "names the unknown class or interface 'ACTIVE-CLASS'" — a wrong diagnostic on conforming source; '… object-class ONLY' is a bare syntax error, and OoConformance has no exact-class (no-subclass) leg. The only tracking (OO_SLICE_BRIEFS.md:514: owned by 'the INTERFACE-ID slice; the USAGE grammar carries neither yet') is dangling — that slice landed (interface-typed USAGE resolves via FindInterface at DataBinder.cs:1799) without delivering it, and no live worklist names either phrase.
-- **LANDED (kb/Work PB389).** The ACTIVE_CLASS token, the '[FACTORY OF] ACTIVE-CLASS' and trailing-'ONLY' alternatives, and the whole §2023:13.18.60.2 tuple now ride ONE `ObjectRefDescriptor` (kind × FACTORY × ONLY × name) on `PicInfo.ObjectRef`. SR16 placement is COBOL1924, FACTORY/ONLY on an interface-name is COBOL1925, `DescriptionMismatch` compares the FULL tuple (§2023:9.3.8.2.3 GR2) and `ObjectRefAssignmentMismatch` is the §2023:14.9.39.3 SR10/SR12/SR13/SR14 table.
+- **LANDED.** The ACTIVE_CLASS token, the '[FACTORY OF] ACTIVE-CLASS' and trailing-'ONLY' alternatives, and the whole §2023:13.18.60.2 tuple now ride ONE `ObjectRefDescriptor` (kind × FACTORY × ONLY × name) on `PicInfo.ObjectRef`. SR16 placement is COBOL1924, FACTORY/ONLY on an interface-name is COBOL1925, `DescriptionMismatch` compares the FULL tuple (§2023:9.3.8.2.3 GR2) and `ObjectRefAssignmentMismatch` is the §2023:14.9.39.3 SR10/SR12/SR13/SR14 table.
 - **Disposition:** _raw resume-pass capture — dedupe vs sections 2/3, verify, route (Wave I)_
 
 ### R21. [MAJOR | plan-omission | A7-oo] Parameterized classes/interfaces (§2023:9.3.12: CLASS-ID/INTERFACE-ID USING, REPOSITORY EXPANDS/AS) are mandatory surface with zero grammar, and the slice briefs' '0899 staged-loud residue' claim for them is FALSE (CONFIRMED — was U20)
@@ -722,7 +717,7 @@ The 3 verdicts that landed before the limit confirmed C2 (>>DEFINE AS PARAMETER)
 - **Proposed action:** Enforce the repository-declaration SRs as a bind diagnostic (class/interface names referenced by INHERITS/IMPLEMENTS/USAGE/INVOKE must appear in the referencing element's REPOSITORY paragraph or be the element's own name), mirroring the property-name mechanism at ReferenceResolver.cs:72 — or register the leniency in the dialect-strictness leniency registry with a live worklist row. Flip the U22 ledger disposition to CONFIRMED.
 - **Disposition:** _raw resume-pass capture — dedupe vs sections 2/3, verify, route (Wave I)_
 
-## 8. Batch-1 finder results (2026-07-19 — the three previously-unrun areas, now COVERED; raw, verdicts pending)
+## 8. Batch-1 finder results (the three previously-unrun areas, now COVERED; raw, verdicts pending)
 
 Run as the first ≤10-agent batch of the owner-directed batched completion (3 agents, 0 errors, ~595k tokens).
 These close the A3/A4/C4 coverage gaps of §5; each finding below is RAW (unverified) — verify + route.
@@ -817,7 +812,7 @@ These close the A3/A4/C4 coverage gaps of §5; each finding below is RAW (unveri
 - **Proposed action:** In BindBoolShift, reject a statically non-integer count (a fractional numeric literal, or an expression whose bound scale/operands are non-integer) with the COBOL1511 formation-error family citing §2023:8.8.2 SR5 / Table 4; if the runtime-value truncation for non-literal counts is retained, record it as a documented implementor determination in docs/CONFORMANCE.md rather than a silent comment-only superset.
 - **Disposition:** _raw batch-1 capture — verify + route_
 
-## 9. Batch-2 verdicts (2026-07-19 — worklist items 1–5, 10 agents, 0 errors)
+## 9. Batch-2 verdicts (worklist items 1–5, 10 agents, 0 errors)
 
 The owner-directed batched verification, batch 2 of N. Both lenses ran per finding; full verdict notes in
 the batch-2 journal (session store) + `scratchpad/batch2-verdicts.json`.
@@ -832,10 +827,10 @@ the batch-2 journal (session store) + `scratchpad/batch2-verdicts.json`.
 - **Verdicts:** spec-lens REAL (high) · code-lens refuted/dedupe (high)
 - **Disposition:** CONFIRMED-AS-DUPLICATE — merge into confirmed C14 (same defect); NEW increment for the C14 fix: ExceptionState.cs:227 still cites "ISO §2023:8.4.2.3 c" (correct: §2023:8.4.3.3.4), missed by the citation batch; also apply the fix to SpliceInto AND WriteFill. Spec nuance: the raise obligation for a negative is GR5c ("positive nonzero integer") — the EC trigger list never says "negative"; a specified length may NOT be reinterpreted as omission (omission is SYNTACTIC).
 
-### V3. EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW catalogued-unraisable, untracked — ✅ LANDED 2026-07-22
+### V3. EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW catalogued-unraisable, untracked — ✅ FIXED
 
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
-- **Disposition:** ✅ **LANDED 2026-07-22 (DEVLOG 981).** Both raised via the always-emit ambient-gate pattern (mirror
+- **Disposition:** ✅ **FIXED.** Both raised via the always-emit ambient-gate pattern (mirror
   EC-BOUND-REF-MOD): `ExceptionEngine.FloatNotFiniteChecking`/`FloatOverflowChecking` + `FatalAmbientGates` + `EcWrap`.
   A 4-agent design-validation Workflow corrected the first cut — the singular chokepoint is TWO (`NumericRenderer:140`
   numeric-value read + `OperandText:94` string-image read, both via `RuntimeApi.FloatSending`), not one; always-emit
@@ -848,9 +843,9 @@ the batch-2 journal (session store) + `scratchpad/batch2-verdicts.json`.
   step 4a :28634 / Table 13 :24329/:24342.) Documented gaps: float numeric-edited receiver overflow; multi-float-receiver
   ADD/SUBTRACT half-commit (an undefined-results follow-on).
 
-### V4. the EC-RANGE family catalogued-unraisable, untracked (SEARCH-INDEX/SEARCH-NO-MATCH/PERFORM-VARYING/INVALID) — ✅ LANDED 2026-07-22
+### V4. the EC-RANGE family catalogued-unraisable, untracked (SEARCH-INDEX/SEARCH-NO-MATCH/PERFORM-VARYING/INVALID) — ✅ FIXED
 
-> ✅ **LANDED 2026-07-22 (DEVLOG 982–984, three increments).** All four now raise, checking-gated: **SEARCH-INDEX/-NO-MATCH**
+> ✅ **FIXED.** All four now raise, checking-gated: **SEARCH-INDEX/-NO-MATCH**
 > — `EmitSearchScan` restructured to a GR4/GR6/GR9 form (initial-index guard → SEARCH-INDEX serial-only + `<1` latent-bug
 > fix; advance-past-end → NO-MATCH; SEARCH ALL empty-table → NO-MATCH); **PERFORM-VARYING** (fatal) — a precise
 > `EcWrap.QueryFor` arm on `BoundInlinePerform/BoundOutOfLinePerform { PerformVarying { CheckIndexRange } }` + a
@@ -868,15 +863,15 @@ the batch-2 journal (session store) + `scratchpad/batch2-verdicts.json`.
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
 - **Disposition:** CONFIRMED — ControlFlowBinder.cs:102 binds BoundUnsupported("EXIT SECTION") while EXIT PARAGRAPH (:85) works; §2023:14.9.14 Format 4 GR7 = control to an unnamed empty paragraph after the last paragraph of the section (the pc-move the docs describe). Route: implement (small — section EndPc exists) or fix the docs; the review-fix wave.
 
-## 10. Batch-3 verdicts (2026-07-19 — worklist items 6/8/9/10/11, 10 agents, 0 errors)
+## 10. Batch-3 verdicts (worklist items 6/8/9/10/11, 10 agents, 0 errors)
 
 Item 7 (RW SUPPRESS) was skipped as a duplicate of confirmed C5. Full verdict notes:
 `scratchpad/batch3-verdicts.json` + the batch-3 journal.
 
-### V6. DISPLAY … UPON silently dropped (SR2 unchecked, device ignored) — ✅ LANDED 2026-07-22
+### V6. DISPLAY … UPON silently dropped (SR2 unchecked, device ignored) — ✅ FIXED
 
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
-- **Disposition:** ✅ **LANDED 2026-07-22 (DEVLOG 978).** `BindDisplay` now binds `displayUpon` via `BindDisplayUpon`
+- **Disposition:** ✅ **FIXED.** `BindDisplay` now binds `displayUpon` via `BindDisplayUpon`
   (mirrors `BindAcceptFromMnemonic`): §2023:14.9.11.3 SR2 rejects an undeclared mnemonic or an input-only device
   (`COBOL0817`); the output-capable implementor device-names are CONSOLE / SYSOUT (→ standard output) and SYSERR
   (→ standard error) — the §2023:12.3.7.3-delegated choice, documented in `CONFORMANCE.md §7` A.1 items 2 + 59.
@@ -909,7 +904,7 @@ Item 7 (RW SUPPRESS) was skipped as a duplicate of confirmed C5. Full verdict no
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
 - **Disposition:** CONFIRMED (both high) — the THIRD live diag collision (after 1573 fixed, 1535 documented-deliberate). Fix: renumber the DataBinder method-REDEFINES emit (now at :2400) to 1577, catalog descriptor per the new drift-guard discipline, doc sweep; 1518 stays = A.4.9 locale non-support. NOTE: the compiler dot-prefixed Edition.Error channel is exactly where the drift guard does not yet scan — this collision validates extending it.
 
-## 11. Batch-4 verdicts (2026-07-19 — worklist items 12/16/17/18/19, 10 agents, 0 errors)
+## 11. Batch-4 verdicts (worklist items 12/16/17/18/19, 10 agents, 0 errors)
 
 ALL CONFIRMED high/high. The four OO items are MANDATORY surface (A.4.10's optional list = multiple
 inheritance ×2 + parametric polymorphism ONLY) — a plan-scope decision, not a quiet residue: route to an
@@ -941,7 +936,7 @@ owner-visible OO-surface disposition at P13 close (implement vs staged-loud + P1
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
 - **Disposition:** CONFIRMED (both high) — mandatory 2023 surface (E.3-listed); zero grammar; the P3 registry row exists as a validator-catalogue entry only (a dead gate — PHASE-03 doc propagates the drift). Same OO-surface batch routing.
 
-## 12. Batch-5 verdicts (2026-07-19 — worklist items 22/24/25/26/27, 10 agents, 0 errors)
+## 12. Batch-5 verdicts (worklist items 22/24/25/26/27, 10 agents, 0 errors)
 
 Item 23 was verified merged into 22. Full notes: `scratchpad/batch5-verdicts.json` + the batch-5 journal.
 
@@ -970,7 +965,7 @@ Item 23 was verified merged into 22. Full notes: `scratchpad/batch5-verdicts.jso
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
 - **Disposition:** CONFIRMED (both high). The audit row VCR 7.17's DB-series golden-establishment half was never picked up by any remaining worklist (the Wave F implementation landed; the NIST DB101A-DB105A goldens were not established). Route: add to the P13 phase-close checklist (or explicitly re-scope to P14 with a row — decide at Wave I).
 
-## 13. Batch-6 verdicts (2026-07-19 — PARTIAL: the monthly spend limit killed 5 of 10 agents)
+## 13. Batch-6 verdicts (PARTIAL: the monthly spend limit killed 5 of 10 agents)
 
 Completed: items 30 (both lenses) + 31 (both lenses) + 33 (spec lens only). KILLED by the limit: items 28
 (new-2023 intrinsics matrix rows), 29 (BYTE-LENGTH staging rationale) — both lenses — and 33's code lens.
@@ -1005,7 +1000,7 @@ from here. Full notes: `scratchpad/batch6-verdicts.json`.
 
 - **Disposition:** _half-verified — re-run the code lens with items 28/29 in the resume batch._
 
-## 14. Batch-7 verdicts (2026-07-19 — the batch-6 casualties re-run: items 28/29/33, 6 agents, 0 errors)
+## 14. Batch-7 verdicts (the batch-6 casualties re-run: items 28/29/33, 6 agents, 0 errors)
 
 ### V28. New-2023 intrinsics constructs.json rows — SPLIT → NOT A GAP (already-tracked P14 ledger closure)
 
@@ -1042,10 +1037,10 @@ from here. Full notes: `scratchpad/batch6-verdicts.json`.
   silently skips instead of raising EC-FLOW-USE where the spec sets the condition). Route: EC-seam batch with
   the EC-RANGE/EC-DATA twins (V3/V4) — seams or a named residue row.
 
-## 15. Batch-8 verdicts (2026-07-19 — minors 32/35/37, 6 agents, 0 errors)
+## 15. Batch-8 verdicts (minors 32/35/37, 6 agents, 0 errors)
 
 Also dispositioned without agents: item 34 (data-model EC-BOUND-OVERFLOW stale note) = ALREADY FIXED in
-remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUMED by V30's R3 remediation unit.
+remediation pt3; item 44 (Scratch<T>.Slot process-global) = SUBSUMED by V30's R3 remediation unit.
 
 ### V32. >>CALL-CONVENTION / >>LEAP-SECOND (+ LISTING/PAGE) silently swallowed, undocumented — CONFIRMED
 
@@ -1077,7 +1072,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   (OoClassTable.cs:152-165); only CLASS multi-base INHERITS rejects 0849 — split the wording. Route: Opus fix
   session (two-line doc flip).
 
-## 16. Batch-9 verdicts (2026-07-19 — minors 38/39/40, 6 agents, 0 errors)
+## 16. Batch-9 verdicts (minors 38/39/40, 6 agents, 0 errors)
 
 ### V38. REPOSITORY-declaration SRs for referenced class/interface names unenforced — CONFIRMED (worse than filed)
 
@@ -1108,7 +1103,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   2023 consistency delta has no landing surface; tracked nowhere. ALIGNED is bit/boolean-data-adjacent
   surface — route: a named staged-loud diagnostic + a plan row (the bit-data family owner), P14 candidate.
 
-## 17. Batch-10 verdicts (2026-07-19 — minors 41/42/43, 6 agents, 0 errors)
+## 17. Batch-10 verdicts (minors 41/42/43, 6 agents, 0 errors)
 
 ### V41. Annex E.2 item 6 (compile-time arithmetic mode) — CONFIRMED, and STRONGER than filed
 
@@ -1139,11 +1134,11 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   option word only) — the landed VCR-21 work correctly ignored the phantom prescription. Route: annotate the
   audit rows (a LEDGER doc — annotate, don't rewrite history) at the phase-close sweep.
 
-## 18. Batch-11 verdicts (2026-07-19 — minors 45/46/47, 6 agents, 0 errors)
+## 18. Batch-11 verdicts (minors 45/46/47, 6 agents, 0 errors)
 
-### V45. CheckExternalFileConsistency single-describer skip — ✅ LANDED 2026-07-22 (externality conjunct — both faces)
+### V45. CheckExternalFileConsistency single-describer skip — ✅ FIXED (externality conjunct — both faces)
 
-> ✅ **LANDED 2026-07-22 (DEVLOG 986; design `wf_08814087-0e0`).** §2023:14.8.4.2 conjunct 1 (EXTERNALITY) now enforced at
+> ✅ **FIXED.** §2023:14.8.4.2 conjunct 1 (EXTERNALITY) now enforced at
 > BOTH faces. **(a) V45-sentinel** — `ExternalTable.DataMismatch` OR-prefixed with `AnyNonExternalRef(prior|desc)`
 > (`IsNonExternal(r)=r?.Split(';').Contains("!")`, whole-token so an embedded LINAGE `"!"` counts); the both-`"!"`
 > false negative closed. **(b) V45-externality** — a per-connector externality conjunct hoisted ABOVE the `conns.Count<2`
@@ -1180,12 +1175,12 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   external connector must have a non-null ExternalItemIdentity); (c) add the compile-time LINAGE leg
   (§2023:13.4.5.4 GR2c); (d) correct the :154 comment.
 
-### V52. Run-unit abnormal-termination surface (fatal-EC diagnostic + `Environment.ExitCode = 1`) emitted PER-MAIN, gated on the MAIN group's EC scan — ✅ LANDED 2026-07-22 (DEVLOG 989)
+### V52. Run-unit abnormal-termination surface (fatal-EC diagnostic + `Environment.ExitCode = 1`) emitted PER-MAIN, gated on the MAIN group's EC scan — ✅ FIXED
 
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high) — **SAME CLASS as V47** (a run-unit-termination
   observable gated on a compile-time scan of the MAIN group, blind to a sibling assembly / an unconditional
   runtime raise-point).
-- **Disposition:** ✅ **LANDED 2026-07-22 (DEVLOG 989), with V53, as the coupled `RunMain`-epilogue move.** The
+- **Disposition:** ✅ **FIXED, with V53, as the coupled `RunMain`-epilogue move.** The
   §2023:14.6.12 abnormal-termination surface is now owned by `ProgramTable.RunMain` (runtime-side), catching BOTH
   families — `CobolFatalException` (checking-enabled unresumed EC / raw runtime raise-points: NULL BASED deref,
   OO `__CobolInvoke` EC-OO-UNIVERSAL) AND `CobolCallException` (EC-PROGRAM-NOT-FOUND / -RECURSIVE-CALL /
@@ -1232,10 +1227,10 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   EC/file `.g.cs` goldens + characterization re-baseline + full Conformance + NIST/legacy guard + **GnuCOBOL differential
   before/after** (the required confirmation that moving CloseAll into RunMain moves NO program's stdout). Effort: M.
 
-### V53. Run-unit implicit CLOSE at termination (§2023:14.6.11 CloseAll) + FileInit emitted PER-MAIN, gated on the MAIN group's `anyFiles` — ✅ LANDED 2026-07-22 (DEVLOG 989)
+### V53. Run-unit implicit CLOSE at termination (§2023:14.6.11 CloseAll) + FileInit emitted PER-MAIN, gated on the MAIN group's `anyFiles` — ✅ FIXED
 
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high) — **SAME CLASS as V47.**
-- **Disposition:** ✅ **LANDED 2026-07-22 (DEVLOG 989), with V52.** The §2023:14.6.11(2) implicit CLOSE of ALL open
+- **Disposition:** ✅ **FIXED, with V52.** The §2023:14.6.11(2) implicit CLOSE of ALL open
   run-unit connectors is now `ProgramTable.RunMain`'s `finally { _owner.Files.CloseAll(); }` — run-unit-scoped,
   so a file-less main closes a separately-compiled sibling's open files (best-effort even on abnormal termination,
   §2023:14.6.12; `CloseAll` idempotent so the `RunUnit.Run` embedding double is harmless). `FileInit` (the run-unit-start
@@ -1260,7 +1255,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   the `finally { … _owner.Files.CloseAll(); }` closes ALL run-unit connectors regardless of which assembly opened
   them). Land V52 + V53 together in one commit + one comprehensive gate.**
 
-## 24-AUDIT. Design-doc↔spec audit code-bugs (2026-07-22; audit `wf_480d50f5` + correction `wf_16d53d4e`) — VERIFY-THEN-FIX
+## 24-AUDIT. Design-doc↔spec audit code-bugs (design-doc↔spec audit) — VERIFY-THEN-FIX
 
 > The design-doc audit (owner concern: supposedly-validated designs carried spec conflicts) surfaced **54 doc↔spec
 > conflicts** (doc side corrected + persisted in `DESIGN-SPEC-RECONCILIATION.md`) and **6 SPEC-WRONG-AND-IMPLEMENTED
@@ -1283,7 +1278,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
 ### V58. GOBACK/EXIT PROGRAM RAISING a FATAL into an EC-free activator (and a MAIN GOBACK RAISING) terminates the run unit; spec says NOT raised (§2023:14.9.18.4 GR1b/GR3, §2023:14.9.14.4 GR2)
 - **File:** `ProgramTable.cs:136-139` (`ApplyPropagationDefault`: `if (…&& pf) throw CobolFatalException`), reached from `RunMain:98` + `CallProgram:216`. **Fix:** when checking for the EC is not enabled in the activator, DISCARD the staged condition (fatal or nonfatal) and continue; a main GOBACK RAISING is ignored (ordinary STOP). The nonfatal branch is already correct — only the `&& pf → throw` and the RunMain path diverge. *(Adjacent to the V52/V53 RunMain work, but a distinct pre-existing bug.)*
 
-### V59. REDEFINES/RENAMES Tier-B stores a BINARY/PACKED leaf as a zoned-decimal CHARACTER image — ✅ OWNER-DECIDED 2026-07-22: build Tier-C byte[] canonical (option B); current zoned image acceptable interim
+### V59. REDEFINES/RENAMES Tier-B stores a BINARY/PACKED leaf as a zoned-decimal CHARACTER image — ✅ OWNER-DECIDED: build Tier-C byte[] canonical (option B); current zoned image acceptable interim
 
 > ⚠ Reclassified from a §2023:4.2.16 bug by the verification pass (`wf_29a15db2`): §2023:13.18.60.4 GR4/GR11 make the byte
 > representation of USAGE BINARY (radix-2) / PACKED (BCD) EXPLICITLY implementor-defined and the value round-trips, so
@@ -1306,10 +1301,10 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   numeric-edited UNCONDITIONALLY at all editions (0898) and the ≥2023 size check reaches only '"'-leading
   literals. Route: review-fix wave (the national leg of the VALUE rework).
 
-### V47. Sibling-assembly STOP RUN WITH STATUS discarded — ✅ LANDED 2026-07-22 (DEVLOG 988)
+### V47. Sibling-assembly STOP RUN WITH STATUS discarded — ✅ FIXED
 
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
-- **Disposition:** ✅ **LANDED 2026-07-22 (DEVLOG 988).** Root cause: the ONLY `Environment.ExitCode` sink was
+- **Disposition:** ✅ **FIXED.** Root cause: the ONLY `Environment.ExitCode` sink was
   gated on the MAIN compilation group's own `HasStatusPhrase` parse-tree scan (BinderDriver / ProgramEmitter) —
   a `STOP RUN … WITH STATUS` executed in a separately-compiled CALLed module is invisible to that scan, so its
   status (though correctly written to the shared ambient `RunUnit.ExitStatus`) was never flushed (exit 0). Fixed
@@ -1324,7 +1319,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   STATUS 16` ⇒ exit 16) + the in-group companion (exit 24); the 10 inline STOP/GOBACK cases + the GOBACK-inert
   case remain green (22/22).
 
-## 19. Batch-12 verdicts (2026-07-19 — minors 48/49/50, 6 agents, 0 errors) — THE ORIGINAL 50-ITEM WORKLIST IS FULLY VERIFIED
+## 19. Batch-12 verdicts (minors 48/49/50, 6 agents, 0 errors) — THE ORIGINAL 50-ITEM WORKLIST IS FULLY VERIFIED
 
 ### V48. Internal ODO-group receive splice spuriously raises EC-BOUND-REF-MOD — CONFIRMED (broader than filed)
 
@@ -1355,7 +1350,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   full notes (`scratchpad/batch12-verdicts.json`) — correct all to §2023:8.4.3.3.4 with the GR 5b/c anchors
   (:7085-7087) + the unnumbered raise rule at :7089.
 
-## 20. Batch-13 verdicts (2026-07-19 — batch-1 raw findings F1/F2/F3, 6 agents, 0 errors)
+## 20. Batch-13 verdicts (batch-1 raw findings F1/F2/F3, 6 agents, 0 errors)
 
 ### VF1 (=§8 F1). ASSIGN USING data-name silently ignored — CONFIRMED (major)
 
@@ -1387,7 +1382,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   emitting the locale-module non-support diagnostic — was already named in the V12 CONFORMANCE row as the
   tracked companion).
 
-## 21. Batch-14 verdicts (2026-07-19 — batch-1 raw findings F4/F5/F6, 6 agents, 0 errors)
+## 21. Batch-14 verdicts (batch-1 raw findings F4/F5/F6, 6 agents, 0 errors)
 
 ### VF4 (=§8 F4). VALUE Format 2 unparseable + multi-literal VALUE binds CORRUPT GLUED values — CONFIRMED (worse than filed)
 
@@ -1417,7 +1412,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
 - **Verdicts + disposition:** in `scratchpad/batch14-verdicts.json` (the citation fix joins the V39/V50
   wrong-§ fix list).
 
-## 22. Batch-15 verdicts (2026-07-19 — batch-1 raw findings F7/F8/F9, 6 agents, 0 errors)
+## 22. Batch-15 verdicts (batch-1 raw findings F7/F8/F9, 6 agents, 0 errors)
 
 ### VF7 (=§8 F7). CONFORMANCE.md VALIDATE row omits 3 of A.4.14's 10 elements — CONFIRMED (with 2 rationale corrections)
 
@@ -1442,12 +1437,12 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
 
 - **Verdicts + disposition:** in `scratchpad/batch15-verdicts.json`.
 
-## 23. Batch-16 verdicts (2026-07-19 — batch-1 raw findings F10/F11/F12, 6 agents, 0 errors) — FINAL BATCH
+## 23. Batch-16 verdicts (batch-1 raw findings F10/F11/F12, 6 agents, 0 errors) — FINAL BATCH
 
-### VF10 (=§8 F10). SET [SIZE OF] never sets EC-STORAGE-NOT-AVAIL (GR37/GR38) — ✅ LANDED 2026-07-22
+### VF10 (=§8 F10). SET [SIZE OF] never sets EC-STORAGE-NOT-AVAIL (GR37/GR38) — ✅ FIXED
 
 - **Verdicts:** spec-lens REAL (high) · code-lens REAL (high)
-- **Disposition:** ✅ **LANDED 2026-07-22 (DEVLOG 980).** Mirrors the CONTINUE pattern: bind-time
+- **Disposition:** ✅ **FIXED.** Mirrors the CONTINUE pattern: bind-time
   `Turn.Enabled("EC-STORAGE-NOT-AVAIL")` capture on `BoundSetSize.CheckStorage` (both construction sites) → runtime
   `CobolDynString.SetSize` sets the nonfatal EC on the GR37 negative + GR38 clamp legs. Full-precision sign test
   (a pre-commit anchor Workflow caught a fractional-negative `-0.5` bug from the pre-truncation-to-`long`). Golden
@@ -1478,7 +1473,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
   via the general numeric spine. Fix: bind-time operand-shape check (identifier/integer-literal only) with a
   named diagnostic. Full notes: `scratchpad/batch16-verdicts.json`.
 
-## 24. FINAL TALLY — the review verification is COMPLETE (2026-07-19)
+## 24. FINAL TALLY — the review verification is COMPLETE
 
 **Every finding is now adversarially verified (2 lenses, high confidence throughout):**
 - The original 16-finder review: 28 confirmed (§2), 37 then-unverified (§3) — all 37 since verified or
@@ -1496,7 +1491,7 @@ remediation pt3 (DEVLOG 911); item 44 (Scratch<T>.Slot process-global) = SUBSUME
 
 **The prioritized fix queue for the follow-up session (majors first; each entry above carries the exact fix):**
 1. OO-surface scope decision (V16-V19 — MANDATORY surface; owner-visible).
-2. ASSIGN USING (F1 — OPEN, owner-decision on route) + ~~DISPLAY UPON (V6)~~ ✅ **V6 LANDED 2026-07-22** — the silent-semantics pair.
+2. ASSIGN USING (F1 — OPEN, owner-decision on route) + ~~DISPLAY UPON (V6)~~ ✅ **V6 FIXED** — the silent-semantics pair.
 3. VALUE Format 2 + glued-multi-literal corruption (F4) → grammar batch.
 4. File-control COLLATING SEQUENCE core leg (F2) → grammar batch (with RW SUPPRESS, C5).
 5. The EC-seam batch: EC-RANGE four (V4) + EC-DATA twins (V3) + EC-FLOW trio raise side (V33) +

@@ -1,4 +1,4 @@
-- **D-PROP — what `>>PROPAGATE ON` propagates, and from where** (kb/Work PB1119). §2023:7.3.21.4 GR2 says "any exception
+- **D-PROP — what `>>PROPAGATE ON` propagates, and from where**. §2023:7.3.21.4 GR2 says "any exception
   condition raised and not handled … shall be propagated as though a GOBACK RAISING LAST statement were executed",
   while the two processing orders it feeds name the directive in exactly two places: §2023:14.6.13.1.3 GR6 for a FATAL
   condition with checking enabled (not EC-FLOW-GLOBAL-EXIT / -GOBACK), after 5)'s declarative, and §2023:14.6.13.1.5's

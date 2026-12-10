@@ -1,5 +1,4 @@
-- **D-85-OPERATOR-SPACING — where a left parenthesis stands in for the space beside an operator at COBOL-85 (kb/Work
-  PB5989).** This entry speaks for COBOL-85. The 1985 operator sentences ask for a space on both sides of every arithmetic
+- **D-85-OPERATOR-SPACING — where a left parenthesis stands in for the space beside an operator at COBOL-85.** This entry speaks for COBOL-85. The 1985 operator sentences ask for a space on both sides of every arithmetic
   operator, unary ones included (`§1985:VI.6.2.2`: "must be preceded by a space and followed by a space"), of every word
   of a relational operator (`§1985:VI.6.3.1.1`) and of every logical operator (`§1985:VI.6.3.2`). Where the 1985 standard
   lets a left parenthesis replace a space it says so (`§1985:IV.4.2.1 SR5`: "immediately preceded by a space, left
