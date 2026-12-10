@@ -330,7 +330,9 @@ internal static class ReplacingOperandReader
         while (start < end && CobolSpace.IsSeparator(c.Text[start])) start++;
         while (end > start && CobolSpace.IsSeparator(c.Text[end - 1])) end--;
         if (!placed) return c.Slice(start, end);
-        bool leading = start > from, trailing = end < to;
+        // A debugging line of pseudo-text-2 opens with its carrier, which begins a line of its own: the line end ahead of it is
+        // the separator, so no space is placed before it (kb/Work PB5472's resultant line starts at the carrier).
+        bool leading = start > from && !TextCarrier.DebugLine.IsAt(c.Text, start), trailing = end < to;
         if (!leading && !trailing) return c.Slice(start, end);
         var w = new OriginWriter();
         if (leading) w.Append(" ".AsSpan(), c.PointAt(from));
