@@ -7,12 +7,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EACH EDITION'S FORBIDDEN CURRENCY-SYMBOL SET IS THE LIST ITS RULE PRINTS (kb/Work PB5173). The compiler held ONE
+/// ⛔ EACH EDITION'S FORBIDDEN CURRENCY-SYMBOL SET IS THE LIST ITS RULE PRINTS. The compiler held ONE
 /// list, the 2023 one, at every edition, so COBOL-85 refused <c>CURRENCY SIGN IS "E"</c> and accepted <c>"m"</c>.
 /// <see cref="CurrencySymbolExclusion"/> is the one home of the rows; this test reads each row's letters and special
 /// characters back out of the rule's own words, quoted below exactly as the transcription prints them (each quotation
 /// checked with <c>scripts/spec/cite.py --check</c>), so a row cannot drift from its rule. The quotations live here, not
-/// in a read of the Markdown transcription, because no compiler test opens a Markdown file (kb/Work PB4453).
+/// in a read of the Markdown transcription, because no compiler test opens a Markdown file.
 /// </summary>
 public sealed class CurrencySymbolExclusionDriftTests
 {
@@ -60,7 +60,7 @@ public sealed class CurrencySymbolExclusionDriftTests
     [InlineData(2023, 'L', false)]
     [InlineData(2023, '=', true)]
     // LATIN SMALL LETTER LONG S (U+017F), invariant upper case S: no basic letter, so no equivalent of S in the 1985 and 2002
-    // texts (§2002:8.1.2.1 GR3); excluded from 2014, where the implementor specifies the prohibited characters (kb/Work PB5647).
+    // texts (§2002:8.1.2.1 GR3); excluded from 2014, where the implementor specifies the prohibited characters.
     [InlineData(85, 'ſ', false)]
     [InlineData(2002, 'ſ', false)]
     [InlineData(2014, 'ſ', true)]
@@ -74,7 +74,7 @@ public sealed class CurrencySymbolExclusionDriftTests
     [InlineData(2002, 'ſ', 'ſ')]
     [InlineData(2014, 'ſ', 'S')]
     // é and É are characters outside the repertoire: 2014's SR20 grants their equivalence to the implementor, and neither the
-    // 1985 text (§1985:VI.5.9.3 SR3) nor the 2002 text grants any (kb/Work PB6130, PB6162).
+    // 1985 text (§1985:VI.5.9.3 SR3) nor the 2002 text grants any (kb/Work PB6130).
     [InlineData(2002, 'é', 'é')]
     [InlineData(85, 'é', 'é')]
     [InlineData(2014, 'é', 'É')]

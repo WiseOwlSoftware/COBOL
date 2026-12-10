@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The batch normalizer reads the inventory schema's test-ref form table and both separators, never a copy of its own
-(kb/Work PB3210): a form the schema gains is kept and respelled, and a separator the schema changes splits and joins every
+"""The batch normalizer reads the inventory schema's test-ref form table and both separators, never a copy of its own:
+a form the schema gains is kept and respelled, and a separator the schema changes splits and joins every
 batch, with no edit to normalize_batch.py."""
 import sys
 
@@ -50,7 +50,7 @@ def case_01_the_schemas_separators_split_and_join(expect):
 
 
 def case_02_a_kept_refs_remark_goes_to_notes(expect):
-    """normalize_ref's contract (kb/Work PB6098): a remark after a canonical ref is split off and kept in `notes`,
+    """normalize_ref's contract: a remark after a canonical ref is split off and kept in `notes`,
     a kept ref's as well as a dropped ref's, and a bare `#Method`'s remark too; empty parts are dropped by the schema's
     one splitter (`Schema.split`), never by a copy of it here."""
     rec = _normalize(C.load_schema(), "unit:A.B (corroboration only);; #C (second method); not a ref",

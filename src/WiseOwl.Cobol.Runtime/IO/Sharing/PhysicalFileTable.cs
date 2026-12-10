@@ -61,7 +61,7 @@ internal sealed class PhysicalFileTable
         /// <see cref="HostRegionLocks.LockPresenceByte"/> while its count is above zero.</summary>
         public readonly Dictionary<RegionLocks, int> PublishedPerEndpoint = [];
 
-        /// <summary>⭐ The SEQUENTIAL release-ordinal mint for this physical file (kb/Work PB739): the ordinal
+        /// <summary>⭐ The SEQUENTIAL release-ordinal mint for this physical file: the ordinal
         /// of the record most recently released to the operating environment through any sharing-active
         /// connector over this path, so the next release takes <c>++ReleasedOrdinal</c>.
         /// <para>It is here, on the ONE object that stands for the physical file, for the reason §2023:14.9.51.4
@@ -76,13 +76,13 @@ internal sealed class PhysicalFileTable
         /// (§2023:14.9.51.4 GR18) and reset to 0 by a sharing-active <c>OPEN OUTPUT</c>, which truncates. The keyed
         /// organizations do not use it: their release identity is a key or an RRN minted from the shared record
         /// store, which is their physical file.</para>
-        /// <para>⛔ ONLY THE FILE'S ONLY WRITER READS IT (kb/Work PB2692). The mint is one run unit's, and a writer
+        /// <para>⛔ ONLY THE FILE'S ONLY WRITER READS IT. The mint is one run unit's, and a writer
         /// whose file lock admits another writer may meet one in ANOTHER run unit, whose appends this mint never
         /// counts; such a writer numbers its release off the medium (<c>SequentialConnector.ReleaseRecord</c>), and
         /// so does every writer Table 19 admits beside it, so this field is neither seeded nor read for them.</para></summary>
         public long ReleasedOrdinal;
 
-        /// <summary>⭐ The RELEASE GENERATION of this physical file (kb/Work PB753): a count of the logical
+        /// <summary>⭐ The RELEASE GENERATION of this physical file: a count of the logical
         /// records that have been released to the operating environment THROUGH THIS PATH and have reached the
         /// physical file. A reader records the value its read-ahead was filled at and re-anchors when they
         /// differ, so it can never serve an image a sibling connector has since replaced.
@@ -101,12 +101,12 @@ internal sealed class PhysicalFileTable
         /// reader told to re-anchor for them would read a half-written frame instead of a stale whole one.
         /// The generation moves exactly where the bytes do.</para>
         /// <para>The keyed organizations do not use it, for the reason that names the fix: their record images
-        /// live in the ONE <see cref="StoreTable"/> store for the path (kb/Work PB143), so a sibling's
+        /// live in the ONE <see cref="StoreTable"/> store for the path, so a sibling's
         /// REWRITE is visible to every attached connector the instant it happens — measured, not assumed.
         /// This is the same rule for the organization whose medium is the host file itself.</para></summary>
         public long ReleaseGeneration;
 
-        /// <summary>⛔ A COBOL-85 CLOSE WITH LOCK HAS LOCKED THIS PHYSICAL FILE (kb/Work PB5210): §1985:IX.4.2.4 GR2 <i>"The file is
+        /// <summary>⛔ A COBOL-85 CLOSE WITH LOCK HAS LOCKED THIS PHYSICAL FILE: §1985:IX.4.2.4 GR2 <i>"The file is
         /// locked and cannot be opened again during this execution of this run unit."</i>, and §1985:II.2 makes "file" the physical
         /// file whatever file-name the program uses, so every OPEN of it through any connector answers 38 (§1985:IX.1.3.4). Set by
         /// <c>FileRegistry.CloseWithLock</c> and read by <c>FileRegistry.ClosedWithLock</c>; the run unit's <see cref="Clear"/>
@@ -191,7 +191,7 @@ internal sealed class PhysicalFileTable
     /// file connector that holds the lock"</i>). Enforces the connector ceiling (54) and the run-unit ceiling (53).
     /// Returns 00 on grant.
     /// <para>⛔ AND PUBLISHES IT to every other run unit through <paramref name="holder"/>'s
-    /// <c>RecordLocks</c> (kb/Work PB2660): §2023:9.1.16 makes a locked record inaccessible to a file connector
+    /// <c>RecordLocks</c>: §2023:9.1.16 makes a locked record inaccessible to a file connector
     /// <i>"in the same or a different run unit"</i>, and this table is one run unit's. A byte another run unit
     /// already holds refuses the grant with '51' — the host's answer is the arbiter between run units, exactly as
     /// this table is within one.</para></summary>
@@ -231,7 +231,7 @@ internal sealed class PhysicalFileTable
 
     /// <summary>Record a lock whose record byte <see cref="Publish"/> took through <paramref name="regions"/>, announcing the first
     /// one of an endpoint on the presence byte.
-    /// <para>⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE (kb/Work PB6549). Every other run unit asks
+    /// <para>⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE. Every other run unit asks
     /// the presence byte first and skips the per-record question when it is not held (<see cref="AnotherRunUnitHoldsLocks"/>), so
     /// a record byte published under an absent presence byte reads as free to them, with no diagnostic: §2023:9.1.16's
     /// <i>"While locked by a given file connector, a record is not accessible to another file connector"</i> broken in silence.
@@ -261,7 +261,7 @@ internal sealed class PhysicalFileTable
     }
 
     /// <summary>Whether a file connector of ANOTHER run unit holds any record lock on the physical file
-    /// <paramref name="asker"/>'s handle is open on — the presence byte, one host question (kb/Work PB2660).</summary>
+    /// <paramref name="asker"/>'s handle is open on — the presence byte, one host question.</summary>
     public static bool AnotherRunUnitHoldsLocks(FileConnector asker) =>
         asker.RecordLocks is { } regions
         && regions.HeldByAnother(HostRegionLocks.LockPresenceByte) == RegionLockResult.Held;
@@ -400,7 +400,7 @@ internal sealed class PhysicalFileTable
     /// §2023:12.4.5.9.4 GR7 ceiling? Returns 54/53/00 WITHOUT acquiring — the pre-flight for the mutating verbs, whose
     /// statement must be unsuccessful with the operation NOT performed (§2023:14.9.51.4 GR15 / §2023:14.9.35.4 GR14) rather
     /// than lock-fail after the record already changed — and the ceiling <see cref="LockRecord"/> applies at the grant.
-    /// <para>⛔ THE ONE STATEMENT OF THE COMMIT POSTURE'S EXEMPTION (kb/Work PB6547): the record locks of a keyed connector under
+    /// <para>⛔ THE ONE STATEMENT OF THE COMMIT POSTURE'S EXEMPTION: the record locks of a keyed connector under
     /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155; DESIGN-runtime-library.md
     /// 2.2.1.10): §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
     /// READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give (REWRITE used to).</para></summary>

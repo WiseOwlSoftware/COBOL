@@ -6,18 +6,18 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ ONLY THE NAMED CODEGEN SITES DECODE A NUMERIC IMAGE THROUGH A RUNTIME LANE (kb/Work PB186).
+/// <summary>⛔ ONLY THE NAMED CODEGEN SITES DECODE A NUMERIC IMAGE THROUGH A RUNTIME LANE.
 /// <c>NumericRenderer.WindowedNum</c> is THE reader of a windowed leaf's value, and <c>NumericRenderer.CarrierOfImage</c>
 /// THE crossing decode of a native carrier from its item's storage image; the table-SORT comparer used to carry a private
-/// SIGNED-only copy of the first (kb/Work PB186), so a lane added to the one reader never reached it. Each other file
+/// SIGNED-only copy of the first, so a lane added to the one reader never reached it. Each other file
 /// listed decodes for a different job and says why at its call site: the codecs that BUILD the image (a record struct's,
 /// and a .NET host's published record's, which decodes the image the activated program left for its host,
 /// DESIGN-external-repository §4.3), two STORE-side re-derivations (INSPECT's sign, SET's INDEX augment) that are not
 /// sending reads of a numeric value, and the OPTIONS INITIALIZE background (InitialStateBackground), which seeds a native
-/// float carrier from its fill image (kb/Work PB1134). Any other emitter that needs a value or a carrier from an image
+/// float carrier from its fill image. Any other emitter that needs a value or a carrier from an image
 /// asks one of the two readers (an overlapping MOVE's in-place store asks <c>CarrierOfImage</c>, kb/Work PB1910). The
 /// operand text of a non-zoned windowed leaf (<c>OperandText.NonTextBytes</c>) and a float item's content copy
-/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value (kb/Work PB6287): until then each
+/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value: until then each
 /// spelled its own lane choice, so a lane added to the one reader reached neither.
 /// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its back-end scope and
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it

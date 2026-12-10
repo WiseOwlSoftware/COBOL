@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// runtime versions find each other. It is created with the permissions of the physical file's directory
 /// (<see cref="HostFile.CreateLockDirectory"/>) and its files carry the directory's read and write bits
 /// (<see cref="HostFile.OpenLockHolder"/>), so a second user who may use the physical file's directory can publish into
-/// it and read the first user's files (kb/Work PB2917).</para>
+/// it and read the first user's files.</para>
 /// <para><b>A holder is a file whose lock is held.</b> The file is held open through a <see cref="FileStream"/> that
 /// takes an exclusive advisory lock (<see cref="HostFile.OpenLockHolder"/>); a prober asks for a SHARED one
 /// (<see cref="HostFile.ProbeLockFile"/>), refused exactly while the holder lives. The kernel drops the lock with the
@@ -28,10 +28,10 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// tester reads only final names, so a file it can open freely is dead or being closed, never half-published, and it
 /// deletes it, which keeps a crashed run unit's litter from growing. A pending file it can open freely it deletes too;
 /// a publisher that loses that race publishes again.</para>
-/// <para><b>Probing never excludes a prober</b> (kb/Work PB2917): holders are exclusive and probes are shared, so two
+/// <para><b>Probing never excludes a prober</b>: holders are exclusive and probes are shared, so two
 /// run units sweeping one dead file at the same instant both open it, and neither reads the other as a holder — the
 /// reverse (exclusive probes) refused a request '61' for a connector that did not exist.</para>
-/// <para><b>Capability is measured, not assumed (kb/Work PB795).</b> The lock .NET takes is advisory, absent on a network
+/// <para><b>Capability is measured, not assumed.</b> The lock .NET takes is advisory, absent on a network
 /// file system and switched off by <c>DOTNET_SYSTEM_IO_DISABLEFILELOCKING</c>; right after creating its file a holder
 /// probes it and, if the probe is NOT refused, the host cannot hold the lock here and <see cref="Publish"/> answers
 /// <see cref="RegionLockResult.Unavailable"/> — as it throws for a directory the process may not write. The caller maps both to
@@ -73,7 +73,7 @@ internal static class SidecarLockFiles
     internal const int PublishAttempts = 12;
 
     /// <summary>⛔ THE LONGEST PAUSE, in milliseconds, BEFORE RETRY NUMBER <paramref name="retry"/> (1 is the first retry)
-    /// OF A PUBLICATION: the schedule is TIME, not a count of immediate tries (kb/Work PB3314). The first retry is
+    /// OF A PUBLICATION: the schedule is TIME, not a count of immediate tries. The first retry is
     /// immediate (<see cref="Thread.Yield"/>): a tester that reaped the pending file, or a sibling that retired the
     /// directory, is a race lost once. Every later retry sleeps a jittered span of up to twice the longest one before it,
     /// to a cap, because a lost race that repeats has not FINISHED. On Linux a directory in the middle of its
@@ -104,9 +104,9 @@ internal static class SidecarLockFiles
     /// <summary>Create, lock, verify and name this holder's file. <paramref name="finalName"/> maps the publication's
     /// unique id to the file's published name. A lost race (a vanished directory or pending file) publishes again, paced
     /// by <see cref="RetryPauseCeiling"/> because a directory mid-<c>rmdir</c> refuses creation for milliseconds
-    /// (kb/Work PB3314). Throws what a file operation throws for a directory the process may not write; the caller
+    ///. Throws what a file operation throws for a directory the process may not write; the caller
     /// maps it.
-    /// <para>⛔ <b>THE RESULT TELLS THE TWO WAYS TO FAIL APART</b> (kb/Work PB3632), because a caller answers them
+    /// <para>⛔ <b>THE RESULT TELLS THE TWO WAYS TO FAIL APART</b>, because a caller answers them
     /// differently and a bare null covered both. <see cref="RegionLockResult.Ok"/>: published, in
     /// <paramref name="holder"/>. <see cref="RegionLockResult.Unavailable"/>: the host takes no lock here (a filesystem
     /// that does not hold the advisory lock, or no directory beside which to hold one), so it cannot see a holder either.
@@ -171,7 +171,7 @@ internal static class SidecarLockFiles
     /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> (0 for the first) is LOST when the function answers
     /// true, as a sibling's removal of the directory loses it (nothing is published and the next attempt is paced), so a
     /// test drives the publication every try of which is lost without a host that holds a directory mid-<c>rmdir</c> on
-    /// demand (kb/Work PB3632). An <see cref="AsyncLocal{T}"/>, as <see cref="PauseObserver"/> is: only the calling
+    /// demand. An <see cref="AsyncLocal{T}"/>, as <see cref="PauseObserver"/> is: only the calling
     /// test's own flow loses attempts.</summary>
     internal static readonly AsyncLocal<Func<int, bool>?> RaceInjector = new();
 
@@ -252,7 +252,7 @@ internal static class SidecarLockFiles
         /// <summary>The file's published name — what a tester skips when it asks for holders other than itself.</summary>
         internal string Name { get; private set; } = Path.GetFileName(path);
 
-        /// <summary>⛔ RENAME THE HOLDER'S FILE IN PLACE, KEEPING ITS LOCK (kb/Work PB4387): a rename keeps the open file description,
+        /// <summary>⛔ RENAME THE HOLDER'S FILE IN PLACE, KEEPING ITS LOCK: a rename keeps the open file description,
         /// hence the lock, exactly as <see cref="Publish"/>'s own publication does, so a holder that is to be NAMED a holder again and
         /// again (<see cref="SidecarRegionLocks"/>'s parked entry mutex) costs one rename each way, not a publication and a
         /// retirement each time. False, the holder unchanged in name, when the host refused the rename or the file is gone (a

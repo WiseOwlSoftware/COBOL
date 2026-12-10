@@ -48,10 +48,10 @@ public enum FigurativeSender
     /// context (§2023:8.3.3.6.4 GR4), so SR7 lets it into a boolean receiver.</summary>
     Zero,
     /// <summary>The figurative constant SPACE (SPACES, ALL SPACE): the one figurative constant §2023:14.9.25.3 SR5 keeps out
-    /// of a numeric or numeric-edited receiver at EVERY edition (kb/Work PB3605).</summary>
+    /// of a numeric or numeric-edited receiver at EVERY edition.</summary>
     Space,
     /// <summary>An ALL literal every one of whose characters is a boolean character ('0' or '1'), which SR7 lets into a
-    /// boolean receiver (kb/Work PB3101).</summary>
+    /// boolean receiver.</summary>
     BooleanCharacters,
 }
 
@@ -80,7 +80,7 @@ public sealed record MoveCitations(string Space, string Zero, string Boolean, st
 }
 
 /// <summary>
-/// ⭐ THE RULES OF ISO §2023:14.9.25.3 THAT A DATA DESCRIPTION ALONE DECIDES, in ONE place for both phases (kb/Work PB2076):
+/// ⭐ THE RULES OF ISO §2023:14.9.25.3 THAT A DATA DESCRIPTION ALONE DECIDES, in ONE place for both phases:
 /// SR10's Table 16 (<see cref="Table16Refusal"/>) and SR8's fixed-width binary sender (<see cref="BinaryWidthRefusal"/>).
 /// <para>The compiler asks them for every MOVE it binds (<c>MoveTable16</c>'s chain, through
 /// <c>Table16Operand.Heading</c>), and the generated universal-dispatch switch asks them at RUN TIME, where §2023:9.3.6
@@ -125,7 +125,7 @@ public static class MoveValidity
         // ── NATIONAL-EDITED row: the ONLY "Yes" is the "National, National-edited" column, decided above. It is a
         //    SEPARATE ROW from National (which is "Yes" into boolean and into the numeric column) for the reason the
         //    alphanumeric-edited row differs from alphanumeric: an edit mask has no de-editable value and no boolean
-        //    characters (kb/Work PB492). ──
+        //    characters. ──
         if (sender is Table16Category.NationalEdited)
             return "a national-edited sending operand moves only to a national or national-edited receiver "
                  + $"({cites.Table16})";
@@ -194,7 +194,7 @@ public static class MoveValidity
     /// reason, or null:
     /// <list type="bullet">
     /// <item>SR5's SPACE arm ("the move of an alphanumeric figurative constant (SPACE, …) to either a numeric item or a
-    /// numeric-edited item is prohibited"), the one arm of SR5 that holds at EVERY edition (kb/Work PB3605). The 2002
+    /// numeric-edited item is prohibited"), the one arm of SR5 that holds at EVERY edition. The 2002
     /// text states it alone, "The figurative constant SPACE shall not be moved to a numeric or numeric-edited item"
     /// (§2002:14.8.24.2 SR5; the same sentence is §2014:14.9.24.2 SR5), and its Annex G.1 item 2 names "any
     /// figurative constant except SPACE" (§2002:G.1 item 2) as the archaic move. 1985 refuses it too: "The figurative constant SPACE,

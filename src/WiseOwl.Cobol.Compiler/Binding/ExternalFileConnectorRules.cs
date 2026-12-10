@@ -27,7 +27,7 @@ using WiseOwl.Cobol.Runtime;
 /// <item><b>The PADDING CHARACTER item</b> (COBOL1624, COBOL-85 and COBOL-2002, where the clause exists): §1985:VII.2.7.4
 /// GR6 "If data-name-1 is specified, it must reference an external data item"; §2002:12.3.4.3 GR1h.</item>
 /// <item><b>The LINAGE items</b> (COBOL1624, COBOL-85): §1985:VII.3.7.4 GR11c "The same corresponding external data items referenced
-/// by data-name-1, data-name-2, data-name-3, and data-name-4", an error as the PADDING screen's (kb/Work PB5982).</item>
+/// by data-name-1, data-name-2, data-name-3, and data-name-4", an error as the PADDING screen's.</item>
 /// <item><b>The FILE STATUS and LINAGE items</b> (COBOL1624, COBOL1573, COBOL-2023): §2023:14.8.4.2 and §2023:12.4.5.3 GR1
 /// i), which Annex E.2 items 9 and 12 name as new in 2023; for LINAGE that is not so: 1985 states it (the item above), and
 /// §2002:13.3.4.3 GR2c.2 and §2014:13.4.4.3 GR2c.2 carry it unscreened while those editions wait. Its severity follows the removal policy (an error
@@ -37,12 +37,12 @@ using WiseOwl.Cobol.Runtime;
 /// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="Connectors"/>);
 /// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
-/// <para>⛔ EVERY REPORT HERE IS POSITIONED (kb/Work PB2034): this is a group-level pass, so no walker has set the
+/// <para>⛔ EVERY REPORT HERE IS POSITIONED: this is a group-level pass, so no walker has set the
 /// diagnostic cursor, and each report is made at the clause or entry it is about.</para>
 /// </summary>
 internal static class ExternalFileConnectorRules
 {
-    /// <summary>⛔ A FACT OF THE ONE CONNECTOR, KNOWN TO EVERY DESCRIBER (kb/Work PB5570). An EXTERNAL file connector is ONE per
+    /// <summary>⛔ A FACT OF THE ONE CONNECTOR, KNOWN TO EVERY DESCRIBER. An EXTERNAL file connector is ONE per
     /// run unit (§2023:9.1.3), so whether the program writes it with the ADVANCING phrase is a property of the
     /// connector, not of the describer: when any unit of the group does, every describer registers it a print file
     /// (<see cref="FileModel.WrittenWithAdvancing"/>), so a plain WRITE that runs before the unit that names the phrase is
@@ -58,7 +58,7 @@ internal static class ExternalFileConnectorRules
     }
 
     /// <summary>⛔ THE ONE ENUMERATION OF THE GROUP'S EXTERNAL FILE CONNECTORS, each with the file control entries that describe it, in
-    /// source order (kb/Work PB6472). The describers are the programs' files AND the classes' OBJECT and FACTORY files: an external file
+    /// source order. The describers are the programs' files AND the classes' OBJECT and FACTORY files: an external file
     /// connector "may be referenced from any runtime element that describes that file connector" (§2023:9.1.5 GR1), and §2023:12.4.5.3 GR1 binds "all file control entries in the run unit that reference
     /// this file connector", whichever source element holds them. <see cref="Check"/> used to read the programs' files alone, so a class
     /// OBJECT that described a program's external file with another organization compiled clean while two programs were refused.</summary>
@@ -77,7 +77,7 @@ internal static class ExternalFileConnectorRules
         {
             string externalName = group.Key.ToUpperInvariant();   // the name as the diagnostics show it; equality was the fold's above
             var conns = group.ToList();
-            // ⛔ AN OPERAND REFUSED WHERE ITS CLAUSE IS WRITTEN IS NOT JUDGED AGAIN HERE (kb/Work PB6041): a FILE STATUS, RELATIVE KEY
+            // ⛔ AN OPERAND REFUSED WHERE ITS CLAUSE IS WRITTEN IS NOT JUDGED AGAIN HERE: a FILE STATUS, RELATIVE KEY
             // or LINAGE operand that names no item was reported by its resolution, and "shall be an external data item" about it
             // would be a second verdict about the same operand; the agreement rules below compare the describers whose operand
             // was NOT refused, for the same reason, and only those: the others' agreement is a fault of their own (review R1-1).
@@ -96,7 +96,7 @@ internal static class ExternalFileConnectorRules
                         DiagnosticSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
                 // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c, kb/Work PB5982), an error as the PADDING screen above is. The
                 // 2002 and 2014 texts carry it (§2002:13.3.4.3 GR2c.2, §2014:13.4.4.3 GR2c.2) and neither is screened here: 2002 is frozen
-                // and 2014 waits for the other editions (kb/Work PB5982).
+                // and 2014 waits for the other editions.
                 if ((is2023 || edition.DialectLevel < 2002) && f.Linage is { } lin)
                     foreach (var op in lin.Operands)
                         if (op.DataName is { } opName && op.Item is { } linageItem && linageItem.ExternalItemIdentity() is null)   // literal operands are exempt
@@ -126,8 +126,8 @@ internal static class ExternalFileConnectorRules
 
             // RELATIVE KEY: for an external RELATIVE file, every corresponding SELECT names the same external data item, which is
             // the same storage (§2023:14.8.4.2 "shall refer to the same corresponding storage"): ExternalItemIdentity carries the
-            // item's character positions in the external record (kb/Work PB5857), and never a name below the record: not the
-            // groups between (kb/Work PB5888), not the item's own (kb/Work PB6771).
+            // item's character positions in the external record, and never a name below the record: not the
+            // groups between, not the item's own.
             if (conns.Any(f => f.Organization == FileOrganization.Relative) && conns.Any(f => f.RelativeKeyOperand is not null))
                 SameItem(edition, [.. conns.Where(f => !f.RelativeKeyRefused)], f => f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts), f => f.ClauseOrEntryAt(f.RelativeKeyAt),
                     DiagnosticCatalog.ExternalRelativeKeyConsistency, DiagnosticSeverity.Error,
@@ -189,7 +189,7 @@ internal static class ExternalFileConnectorRules
     /// as the file control entries' and reported the same way (COBOL6847), at the clause the entry writes. Each rule compares the clauses the entries WRITE:
     /// an entry is compared with the first entry of the run unit that writes the clause. A rule whose entries must all write the clause once one does
     /// (<see cref="FileDescriptionIdentity.Rule.AbsentCite"/>: LINAGE, REPORT) also reports, at its file description entry, every entry that writes none
-    /// while another writes one, wherever the two stand in the group (kb/Work PB5638).</summary>
+    /// while another writes one, wherever the two stand in the group.</summary>
     private static void CheckFileDescriptions(EditionContext edition, string externalName, List<FileModel> conns)
     {
         foreach (var rule in FileDescriptionIdentity.Rules)

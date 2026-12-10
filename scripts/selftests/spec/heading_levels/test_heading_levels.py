@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The heading levels of the 1985 transcription (kb/Work PB6057), on planted text: the level its number's depth gives
+"""The heading levels of the 1985 transcription, on planted text: the level its number's depth gives
 (Section 1, Appendix 2, chapter 2, clause 3, one deeper for each further number, at most 6), a title line the page sets as
 a heading becoming one, the audit's refusals (a clause at the wrong level, a numbered title left plain, a running header
 set as a heading, a Section heading off its first page or twice, a contents entry with no heading or on another page), and

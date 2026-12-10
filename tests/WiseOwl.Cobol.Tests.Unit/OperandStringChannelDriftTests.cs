@@ -60,7 +60,7 @@ public sealed class OperandStringChannelDriftTests
     /// thing that rots if someone re-implements a leaf locally "to avoid the dependency".</summary>
     [Theory]
     // ⚠ The field arm delegates to OperandText.AsTransferString — AsString plus the one-way group image a
-    // strongly-typed group with a pointer/object leaf needs (kb/Work PB1901); it IS the shared channel, one call deeper.
+    // strongly-typed group with a pointer/object leaf needs; it IS the shared channel, one call deeper.
     [InlineData("BoundFieldOperand", "a field's display image is width- and category-sensitive; the local copy "
         + "would have to re-derive DE-EDITING, the sign convention and the float check", "OperandText.AsTransferString")]
     [InlineData("BoundFigurative", "§2023:8.3.3.6.4 GR3's PCS-aware materialisation — the arm PB25 added, and the one "
@@ -81,7 +81,7 @@ public sealed class OperandStringChannelDriftTests
 
     /// <summary>
     /// The leaves the two channels are meant to answer DIFFERENTLY, asserted so nobody "fixes" them into
-    /// agreement. <c>BoundBoolOperand</c> — a boolean EXPRESSION argument, §2023:8.4.3.2.3 SR8 (kb/Work PB65) — images
+    /// agreement. <c>BoundBoolOperand</c> — a boolean EXPRESSION argument, §2023:8.4.3.2.3 SR8 — images
     /// through the ONE <c>BooleanRenderer</c>, never a local re-derivation and never a loud stage (it was a stage
     /// before the grammar admitted the argument). <c>BoundNumericLiteral</c> is ADMITTED
     /// PER-FUNCTION since PB59 (§2023:15.12.3 AR1 / §2023:15.18.3 AR1 admit numeric literals): the arm must stay
@@ -166,16 +166,16 @@ public sealed class OperandStringChannelDriftTests
         // Every leaf is DELEGATED (the shared rule), DIVERGENT BY DESIGN, or ADMITTED PER-FUNCTION (PB59 —
         // the conditional arm the pin test above owns). A leaf in no bucket is one nobody has decided about,
         // which is how PB25 shipped.
-        // BoundCurrentRecord (kb/Work PB339) is DELEGATED: its image is the ISO §2023:14.9.30.4 GR4b current
+        // BoundCurrentRecord is DELEGATED: its image is the ISO §2023:14.9.30.4 GR4b current
         // record — the record area sliced to the §2023:13.18.43.4 GR16 byte count — written down once in
         // RecordAreaImage.CurrentRecord, so the intrinsic-argument channel forwards rather than going loud.
         // No intrinsic argument can BE one today (it is built only for a READ/RETURN INTO implicit MOVE), and
         // a loud arm for an unreachable-but-imageable operand is precisely PB25's wrong-stage failure.
-        // BoundPredefinedNull (kb/Work PB1427) is DELEGATED to the one rule, which THROWS: the predefined NULL is
+        // BoundPredefinedNull is DELEGATED to the one rule, which THROWS: the predefined NULL is
         // bound only in a §2023:8.4.3.10.3 SR1 context and no intrinsic argument is one (COBOL2576 refuses it first).
         string[] delegated = ["BoundFieldOperand", "BoundFigurative", "BoundAllLiteral", "BoundCurrentRecord",
                               "BoundPredefinedNull"];
-        // BoundAddressOperand (kb/Work PB1021) is class pointer: neither channel can image it, and both answer LOUD.
+        // BoundAddressOperand is class pointer: neither channel can image it, and both answer LOUD.
         string[] divergent = ["BoundBoolOperand", "BoundComputedOperand",
                               "BoundStringLiteral", "BoundOperandError", "BoundAddressOperand"];
         string[] admittedPerFunction = ["BoundNumericLiteral"];

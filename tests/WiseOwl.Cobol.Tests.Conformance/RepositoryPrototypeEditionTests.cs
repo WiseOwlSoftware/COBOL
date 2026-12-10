@@ -81,7 +81,7 @@ public sealed class RepositoryPrototypeEditionTests
         => Assert.Equal(1, Count0900(Repository, 85, "REPOSITORY PROPERTY 'MYPROP'"));
 
     /// <summary>A floating-point numeric-edited PICTURE (symbol E) gates EXACTLY ONCE at 85 — keyed on
-    /// <c>PicInfo.IsFloatEdited</c> through <c>PicInfo.ConstructId</c> (kb/Work PB66).</summary>
+    /// <c>PicInfo.IsFloatEdited</c> through <c>PicInfo.ConstructId</c>.</summary>
     [Fact]
     public void FloatEditedPicture_At85_ExactlyOne0900()
         => Assert.Equal(1, Count0900(Prog("01 WS-EF PIC +9.99E+99."), 85, "floating-point numeric-edited PICTURE"));
@@ -89,7 +89,7 @@ public sealed class RepositoryPrototypeEditionTests
     /// <summary>A national-edited PICTURE gates EXACTLY ONCE at 85 — and "once" is the load-bearing word, because
     /// a national-edited item is ALSO class and category national (§2023:8.5.2.1 Table 2), so the picture-shape gate
     /// (national-edited-2002) and the usage gate (national-data-2002) both answer for it. <c>GateDataItem</c>
-    /// takes the FINER one and stops (kb/Work PB492).</summary>
+    /// takes the FINER one and stops.</summary>
     [Fact]
     public void NationalEditedPicture_At85_ExactlyOne0900()
         => Assert.Equal(1, Count0900(Prog("01 WS-M PIC NN0NN."), 85, "national-edited data"));

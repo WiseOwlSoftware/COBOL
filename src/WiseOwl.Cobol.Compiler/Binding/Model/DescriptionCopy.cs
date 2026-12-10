@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// in an object initializer, and a field absent from a list is invisible: <c>GroupUsage</c> — the one field
 /// that makes an item a bit or national group — was in NEITHER, so <c>01 R TYPE T</c> over a
 /// <c>GROUP-USAGE NATIONAL</c> template bound as an ORDINARY alphanumeric group with the wrong class, the
-/// wrong category and the wrong LENGTH, silently (kb/Work PB522). A classification that every stored field
+/// wrong category and the wrong LENGTH, silently. A classification that every stored field
 /// MUST carry turns the next such field from a silent omission into a compile-time-visible choice, and
 /// <c>DescriptionCopyCompletenessDriftTests</c> makes the choice behaviourally true.</para></summary>
 [Flags]

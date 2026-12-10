@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// THE ONE DIRECTIVE-LINE PASS over the text the post-COPY directive stages read (kb/Work PB6438): the text is split into
+/// THE ONE DIRECTIVE-LINE PASS over the text the post-COPY directive stages read: the text is split into
 /// lines ONCE, each line is parsed as a compiler-directive line ONCE (<see cref="CompilerDirectiveLine.TryParse(string, out CompilerDirectiveLine)"/>,
 /// kb/Work PB794), and each stage (<see cref="DirectiveSiteProcessor"/>, <see cref="TurnDirectiveProcessor"/>,
 /// <see cref="PropagateDirectiveProcessor"/>, <see cref="RefModZeroLengthDirectiveProcessor"/>, <see cref="FlagDirectiveProcessor"/>,

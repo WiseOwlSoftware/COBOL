@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <b>ONE TOKEN PER RESERVED WORD</b> (kb/Work PB510) and the §2023:13.18.40.3 SR7 separator-period rule (kb/Work
+/// <b>ONE TOKEN PER RESERVED WORD</b> and the §2023:13.18.40.3 SR7 separator-period rule (kb/Work
 /// PB569) — the two places the lexer used to erase a distinction the standard draws.
 /// <para>The lexer folded ZERO/ZEROS/ZEROES (and each figurative singular/plural pair) into one token, so every
 /// general format that prints ONE of them as a keyword (§2023:5.2.2) — BLANK WHEN ZERO (§2023:13.18.8.2), the sign
@@ -110,7 +110,7 @@ public sealed class KeywordSpellingDriftTests
         else Assert.Contains(errors, e => e.Contains(expected, StringComparison.Ordinal));
     }
 
-    /// <summary>§2023:13.18.40.3 SR7 in both directions (kb/Work PB569): a trailing ',' or '.' followed immediately
+    /// <summary>§2023:13.18.40.3 SR7 in both directions: a trailing ',' or '.' followed immediately
     /// by the separator period is legal wherever the clause sits last; followed by a separator comma or
     /// semicolon it is refused — the ',' arm AND the '.' arm, which the refutation had called structural.</summary>
     [Theory]

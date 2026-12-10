@@ -47,7 +47,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         _ => null,
     };
 
-    /// <summary>⛔ IS THIS OPERAND A NUMERIC OR INTEGER FUNCTION'S RETURNED VALUE, whose temporary <see cref="Field"/> describes (kb/Work PB3951)?
+    /// <summary>⛔ IS THIS OPERAND A NUMERIC OR INTEGER FUNCTION'S RETURNED VALUE, whose temporary <see cref="Field"/> describes?
     /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>, kb/Work PB4764: GnuCOBOL's 4-byte
     /// binary LENGTH temporary, which the value describes), or the literal the binder FOLDED a call to (<c>FUNCTION LENGTH(FUNCTION LENGTH(X))</c>). The ONE predicate the LENGTH and
     /// BYTE-LENGTH fold asks (<c>IntrinsicBinder.FunctionResultLength</c>) and their renderer arm answers by, so the operand the binder sends to
@@ -61,7 +61,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>Is this literal a call the binder FOLDED that GnuCOBOL leaves a call (the ALGEBRAIC family), so that it is a function's
     /// returned value described by its value? A floating-point value keeps the image a floating-point literal has, and LENGTH and
-    /// BYTE-LENGTH are the literals GnuCOBOL folds them to. One predicate for the top-level call and for an argument (kb/Work PB3514).</summary>
+    /// BYTE-LENGTH are the literals GnuCOBOL folds them to. One predicate for the top-level call and for an argument.</summary>
     internal static bool IsUnfoldedByGnuCobol(BoundNumericLiteral lit) =>
         lit.FoldedFunction is { } folded && !FoldsToLiteral(folded) && !IsFloatingPoint(lit.Text);
 
@@ -107,7 +107,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     {
         if (Describes(ic))
         {
-            // A MAX or MIN whose arguments are compared as strings has a string result and no numeric temporary (kb/Work PB2627).
+            // A MAX or MIN whose arguments are compared as strings has a string result and no numeric temporary.
             switch (ic.Sig.DeviceForm, ic.ComparesStrings ? null : ic.Sig.Name)
             {
                 case (FunctionDeviceForm.FixedDigits, _):
@@ -134,7 +134,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     /// <summary>A value that describes its own temporary, as a field.</summary>
     /// <remarks>INTAKE(LIFTED) - an exact scaled value is lifted to the SDIDI through the one operand lift; an SDIDI and a binary64 pass
-    /// through, and a value on the exact wide form (kb/Work PB3953) SETTLES here into a temporary that keeps every digit.</remarks>
+    /// through, and a value on the exact wide form SETTLES here into a temporary that keeps every digit.</remarks>
     private string ValueField(NumX x) =>
         x.Real ? FloatField(x)
         : x.Dec ? RuntimeApi.FunctionFieldOfValue(x.Expr)
@@ -172,7 +172,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 return ValueField(num.AsNum(lit, ReceiverContext.None));
             case BoundNumericLiteral lit:
                 return LiteralField(lit);
-            // ⛔ THE INTERMEDIATE RESULT ITEM A FROZEN ARGUMENT WAS HELD IN IS NOT A DATA ITEM THE PROGRAM DECLARED (kb/Work PB4124):
+            // ⛔ THE INTERMEDIATE RESULT ITEM A FROZEN ARGUMENT WAS HELD IN IS NOT A DATA ITEM THE PROGRAM DECLARED:
             // an argument that is a function's returned value or an arithmetic expression (the arguments this method describes by
             // their value, below) is held for §2023:8.4.3.2.4 GR2's order in a temporary whose description is the carrier's - 8 digits
             // for A * B, 38 for a nested function's value - and describing the copy by THAT item made LENGTH (MAX (A * B, 3)) 4 and

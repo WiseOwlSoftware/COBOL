@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <summary>
 /// WHERE each pushable directive's state lives — the accounting ISO §2023:7.3.22.4 GR2 demands ("the state of all of
 /// the directives other than EVALUATE, IF, PAGE, POP, or PUSH are saved"), kept as data so that it is checked
-/// rather than remembered (kb/Work PB941).
+/// rather than remembered.
 ///
 /// <para>One entry per <see cref="CompilerDirectiveCatalog.PushableRows"/> row. A CARRIED entry names the stage
 /// types that hold the state (each runs a <see cref="DirectiveStateStack"/> and registers a carrier for the row)

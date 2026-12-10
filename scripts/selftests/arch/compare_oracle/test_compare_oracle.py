@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of compare_oracle.py's two kinds (kb/Work PB2350, PB2116): a parse capture's pair is its tokens and its trees,
+"""Cases of compare_oracle.py's two kinds: a parse capture's pair is its tokens and its trees,
 each named when it differs (TOKENS, TREES) under the PARSE-ORACLE verdict, a gzipped blob is diffed as text, a manifest
 that names no kind is an emit capture (CSHARP, DIAGNOSTICS, ARCH-ORACLE), and two captures of different kinds are a
 usage error (exit 2), never a verdict.

@@ -302,7 +302,11 @@
       "reason": "its string is the text of a literal, a PICTURE character-string or a format string, which names nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder.ComparisonOperandOf(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ValueOperandContext?, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AbbreviatedConditionBinder.RefuseAbbreviationAfterBooleanRelation(string, System.Func<WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand>)",
+      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.RelationConditionBinder.ComparisonOperandOf(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ValueOperandContext?, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {

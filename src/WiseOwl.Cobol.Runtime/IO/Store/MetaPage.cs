@@ -259,7 +259,7 @@ internal sealed record MetaPage(
     /// committed slots both fail is <see cref="StoreFormat.Damaged"/> (the adoption rule's '30'), a committed message store is
     /// <see cref="StoreFormat.Message"/>, and anything else is <see cref="StoreFormat.Foreign"/> ('39') — a whole-store file of
     /// format 5 included. The caller opened the stream and answers its own I/O failures (<c>FileConnector.StoreFormatAt</c>):
-    /// the page layer names no host (kb/Work PB6543).</summary>
+    /// the page layer names no host.</summary>
     public static StoreFormat Describes(Stream fs, out FixedFileAttributes? attributes)
     {
         attributes = null;
@@ -312,7 +312,7 @@ internal sealed record MetaPage(
         fs.WriteByte(k.Duplicates ? (byte)1 : (byte)0);
         // §2023:12.4.5.6.4 GR6 admits ANY figurative-constant or literal SUPPRESS WHEN value, so it is written
         // with an explicit length rather than a delimiter: a value carrying a NUL or a line ending is legal.
-        // ⛔ It is written as its exact UTF-16 CODE UNITS (kb/Work PB1602). The meta page records what the
+        // ⛔ It is written as its exact UTF-16 CODE UNITS. The meta page records what the
         // program DECLARED, and §2023:12.4.5.3's OPEN comparison asks it back, so the encoding must be lossless over
         // the whole repertoire (UTF-16 — the alphanumeric AND national literal both). Latin-1 turned "€€" into
         // "??", and the program could never reopen the file it had just written ('39'). An Encoding would also
@@ -351,7 +351,7 @@ internal sealed record MetaPage(
 
     /// <summary>Write an optional string as a little-endian Int32 code-unit count biased by one (0 = absent), then
     /// its UTF-16 code units, each little-endian — the exact <see cref="string"/>, lone surrogates included
-    /// (kb/Work PB1602). <see cref="ReadCodeUnits"/> is its inverse.</summary>
+    ///. <see cref="ReadCodeUnits"/> is its inverse.</summary>
     private static void WriteCodeUnits(Stream fs, string? s)
     {
         var buf = new byte[4 + 2 * (s?.Length ?? 0)];

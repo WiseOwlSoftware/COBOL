@@ -189,7 +189,7 @@ public sealed class DocA1Item103WitnessTests
                 STOP RUN.
             """, "AT-END\nDONE");
 
-    // ── The SORT/MERGE implicit transfers (kb/Work PB2700) ──────────────────────────────────────────────────────────
+    // ── The SORT/MERGE implicit transfers ──────────────────────────────────────────────────────────
     // Each as-if statement is performed "as if an OPEN statement with the INPUT phrase ... had been executed"
     // (§2023:14.9.40.4 GR12a, §2023:14.9.24.4 GR7a) — "as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER
     // phrases had been executed" for a GIVING file (GR15 a), GR12 a)) — so its fatal status meets the same §2023:9.1.13.1
@@ -291,7 +291,7 @@ public sealed class DocA1Item103WitnessTests
             """, "EC-I-O-PERMANENT-ERROR", "SORT GIVING implicit OPEN", "BEFORE");
 
     [Fact]   // CONTROL: with checking ENABLED for the condition, §2023:14.6.13.1.3 GR2 gives the status to the SORT's own rules
-             // (kb/Work PB993): the SORT is terminated and the run unit continues — the "not enabled" half of the question.
+             //: the SORT is terminated and the run unit continues — the "not enabled" half of the question.
     public void SortUsingFileMissing_CheckingEnabled_FollowsTheVerbRule()
         => AssertContinues("""
             >>TURN EC-I-O CHECKING ON
@@ -324,7 +324,7 @@ public sealed class DocA1Item103WitnessTests
     // coded character set) is FATAL because WiseOwl COBOL defines it so: §2023:9.1.13.1 makes a status that begins with the
     // digit 9 fatal only when the implementor defines it as fatal (3, 4 and 7 are fatal by their first digit alone), and
     // DOC-A.1-110 records that definition. Its status-to-condition correspondence is EC-I-O-IMP. Both halves are
-    // pinned for a WRITE whose record holds U+2603 (kb/Work PB3681): the FILE STATUS item receives '91' and execution continues while
+    // pinned for a WRITE whose record holds U+2603: the FILE STATUS item receives '91' and execution continues while
     // checking is not enabled, and with checking ENABLED §2023:14.6.13.1.3 GR7 ends the run unit although the file has a
     // FILE STATUS clause (DOC-A.1-103) -- the same rule that ends it for '48' and '35'.
     private static string CharacterWithoutByteImageWrite(string turn) => """

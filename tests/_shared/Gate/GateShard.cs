@@ -44,7 +44,7 @@ internal sealed partial record GateShard(int Index, int Count)
 
     /// <summary>This shard's cases, in their discovery order: those whose test class the weights deal to it. A class of a
     /// family <paramref name="families"/> declares for the other leg than <paramref name="leg"/> is dealt to no shard of
-    /// this leg (kb/Work PB6592): the population check expects exactly that.</summary>
+    /// this leg: the population check expects exactly that.</summary>
     public List<T> CasesOf<T>(IEnumerable<T> cases, string assemblyKey, TestWeights weights, OneLegFamilies families,
         string leg) where T : ITestCase
     {

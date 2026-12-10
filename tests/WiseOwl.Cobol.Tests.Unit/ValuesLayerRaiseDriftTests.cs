@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The runtime's layer order is values ← exceptions ← control (DESIGN-runtime-library §2): a value kernel never names
 /// a higher layer. Today the kernels raise through the static <c>ExceptionState</c> facade and <c>LocaleCollation</c> reads
 /// <c>RunUnit.Current</c>, both a read of the control layer's ambient run unit. The decided route (the values layer's own
-/// raise contract, implemented by the engine and handed down by the caller) lands with Cut 3 (kb/Work PB2349), which
+/// raise contract, implemented by the engine and handed down by the caller) lands with Cut 3, which
 /// introduces the captured run unit's handle the emitted call passes. Until then this ratchet holds the line: each
 /// <c>Values/</c> file names <c>ExceptionState.</c> or <c>RunUnit.</c> at most its measured count of times (comment lines
 /// excluded), a file absent here names neither, and a count that falls is lowered here in the same change.</para>

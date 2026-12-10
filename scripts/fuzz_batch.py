@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fuzz_batch.py — write a differential-fuzz run's programs as ONE Message Batch, then judge them locally (kb/Work PB4506).
+"""fuzz_batch.py — write a differential-fuzz run's programs as ONE Message Batch, then judge them locally.
 
     python scripts/fuzz_batch.py submit  --out DIR --count 6000 --api-key-file KEYFILE [--api-account NAME] [--model claude-sonnet-5-5] [--clauses ...] [--seed N]
     python scripts/fuzz_batch.py collect --out DIR --api-key-file KEYFILE [--api-account NAME] [--no-wait]

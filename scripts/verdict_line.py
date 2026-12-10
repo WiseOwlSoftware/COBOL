@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verdict_line.py — THE ONE HOME OF THE LANDING'S VERDICT LINE (kb/Work PB3714).
+"""verdict_line.py — THE ONE HOME OF THE LANDING'S VERDICT LINE.
 
     python scripts/verdict_line.py --self-test
 

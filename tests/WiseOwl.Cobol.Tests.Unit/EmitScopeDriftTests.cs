@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY BACKEND EMISSION RUNS INSIDE <c>InvariantCultureScope</c> (kb/Work PB6282, PB3239). Code generation states no culture at
+/// ⛔ EVERY BACKEND EMISSION RUNS INSIDE <c>InvariantCultureScope</c>. Code generation states no culture at
 /// its formatting sites: the folder's <c>.editorconfig</c> turns CA1305 off because the scope is the one rule, so a backend reached
 /// outside the scope would format a negative PICTURE P scale as U+2212 on an sv-SE host and its C# would not compile (CS1056).
 /// Every product call of a backend builds its <c>BackendOptions</c> at the call (the seam's one input record), so this holds each

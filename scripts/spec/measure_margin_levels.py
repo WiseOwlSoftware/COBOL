@@ -24,7 +24,7 @@ definition: their median offset (1985 indents every paragraph's first line, 17.8
 rendered page (`scripts/render-spec-page.py <page>`) and the reading recorded by hand, with the page and what was seen,
 in `scripts/spec/data/margin-readings-<year>.json` (`readings`); `--write` records each reading's level in the data
 (`level` 0, or `READ_CONTINUES`, with `read_on_page`). A paragraph neither measured nor read stays `ambiguous` or `not
-found`, and in its rule's text; a reading whose paragraph is gone, or is now measured, is refused (kb/Work PB5998).
+found`, and in its rule's text; a reading whose paragraph is gone, or is now measured, is refused.
 
 `--write` records the measurement in `scripts/spec/data/margin-levels-<year>.json`, committed so the catalog
 regeneration (`extract_rule_catalog.py`) and its `--check` read it without the licensed PDF: a candidate the data does
@@ -257,7 +257,7 @@ def offsets(doc, paragraphs: list, band: tuple[float, float], margin_of) -> list
 def best(found: list[Match]) -> list[Match]:
     """The matches that match best (`Match`: the highest ratio, then the most characters compared). A paragraph whose
     opening is a near copy of a sibling's (§1985:VI.6.23.4's "If index-name-2 is specified" beside rule (2)'s "If
-    index-name-1 is specified", page 360) matches the sibling's line too, but less well than its own (kb/Work PB5998)."""
+    index-name-1 is specified", page 360) matches the sibling's line too, but less well than its own."""
     top = max(((r, n) for *_, r, n in found), default=None)
     return [m for m in found if (m[2], m[3]) == top]
 

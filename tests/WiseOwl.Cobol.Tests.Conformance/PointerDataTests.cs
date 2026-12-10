@@ -53,7 +53,7 @@ public sealed class PointerDataTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0869");
     }
 
-    /// <summary>⛔ AN INDEX-NAME RECEIVER IS REFUSED FOR THE REASON IT IS REFUSED (kb/Work PB388).
+    /// <summary>⛔ AN INDEX-NAME RECEIVER IS REFUSED FOR THE REASON IT IS REFUSED.
     /// <c>SET IX TO P</c> re-routes to the data-pointer format on the SENDER's category, and the receiver
     /// resolution then answered for a DATA ITEM only — so the FIRST thing the user read was COBOL1639,
     /// "'IX' is not defined — no declaration in this source element gives the name 'IX'", about a name

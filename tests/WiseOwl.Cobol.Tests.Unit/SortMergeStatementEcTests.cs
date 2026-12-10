@@ -112,7 +112,7 @@ public sealed class SortMergeStatementEcTests
         }
     }
 
-    /// <summary>§1985:VII.3.8.4 GR10 (kb/Work PB5124): at COBOL-85, which has no exception checking, a record outside
+    /// <summary>§1985:VII.3.8.4 GR10: at COBOL-85, which has no exception checking, a record outside
     /// integer-2..integer-3 makes the RELEASE "unsuccessful" all the same — nothing is released and the statement answers
     /// false, so the SAME RECORD AREA store it gates is skipped too; a record in range is released as before. With
     /// checking on the condition is still raised first (the flag changes only the unchecked outcome).</summary>

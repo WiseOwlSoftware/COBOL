@@ -72,7 +72,7 @@ public static class ExtensionIds
 }
 
 /// <summary>
-/// THE §2023:4.2.10 REGISTER (kb/Work PB1525): every nonstandard extension this implementation recognizes, as data. See
+/// THE §2023:4.2.10 REGISTER: every nonstandard extension this implementation recognizes, as data. See
 /// <see cref="NonstandardExtension"/> for the three obligations it answers. Held equal to its documentation and to
 /// the reserved-word table by <c>NonstandardExtensionRegisterDriftTests</c>.
 /// <para><b>What is NOT a row, and why.</b> The §2023:4.2.10 class-3 behaviours with a standard default and an
@@ -149,7 +149,7 @@ public static class NonstandardExtensionRegister
     /// which §2023:8.3.2.1 SR1 makes reserved words like the standard's own. It is compared as a keyword
     /// (<see cref="CobolKeywords.Comparer"/>, the basic-letter fold: a word written with an extended letter is no keyword,
     /// kb/Work PB4240, PB4420). The one lookup the <c>&gt;&gt;COBOL-WORDS</c> category rules (§2023:7.3.10.3 SR3 and SR4) ask
-    /// beside the three lists the standard prints, so a word added to a row reaches them with no edit (kb/Work PB4239).</summary>
+    /// beside the three lists the standard prints, so a word added to a row reaches them with no edit.</summary>
     public static bool ReservesWord(string word) =>
         (_reservedWords ??= Entries.SelectMany(e => e.ReservedWords).ToHashSet(CobolKeywords.Comparer)).Contains(word);
 }

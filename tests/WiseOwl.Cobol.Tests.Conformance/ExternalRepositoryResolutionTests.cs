@@ -161,7 +161,7 @@ public sealed class ExternalRepositoryResolutionTests
     /// <summary>kb/Work PB4708: the SECOND route to a declared word with no prototype. <c>PROGRAM R4708P AS ""</c> is refused
     /// by §2023:12.3.8.3 SR2 (a zero-length literal-3), so it registers no ProgramSpecifiers row, yet the REPOSITORY paragraph
     /// DECLARES the word: the refusal is reported once, where the specifier is written (COBOL1761), and CALL, CANCEL and CALL AS
-    /// are its silent cascade (kb/Work PB4936) rather than a second COBOL1760, which would call the word undeclared or repeat SR2;
+    /// are its silent cascade rather than a second COBOL1760, which would call the word undeclared or repeat SR2;
     /// the USAGE PROGRAM-POINTER TO screen adds no "not declared" refusal either.</summary>
     [Fact]
     public void AReferenceThroughASpecifierWhoseLiteral3IsRefused_IsItsSilentCascade()
@@ -194,7 +194,7 @@ public sealed class ExternalRepositoryResolutionTests
     }
 
     /// <summary>kb/Work PB4708 (review R1-1, R1-2): SET ... ADDRESS OF PROGRAM, the third reader of the declared-word
-    /// question, is the same silent cascade as CALL (kb/Work PB4936), and a contained program inherits the container's refused literal-3.</summary>
+    /// question, is the same silent cascade as CALL, and a contained program inherits the container's refused literal-3.</summary>
     [Fact]
     public void AReferenceThroughASpecifierWhoseLiteral3IsRefused_IsSilentForSetAddressOfProgramAndInContainedUnits()
     {

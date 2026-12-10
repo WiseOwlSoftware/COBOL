@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The keyword prefixes of the report-writer LINE, COLUMN and SOURCE clauses are the CLOSED sets their formats print,
-/// never the cross product of their words (kb/Work PB1221). Every combination of the words each grammar rule could
+/// never the cross product of their words. Every combination of the words each grammar rule could
 /// spell is parsed, and the parser's verdict is compared with the printed set:
 /// <list type="bullet">
 /// <item>LINE — ISO §2023:13.18.35.2 Format 1, the rendered diagram: the brace {LINE NUMBER IS | LINE NUMBERS ARE |

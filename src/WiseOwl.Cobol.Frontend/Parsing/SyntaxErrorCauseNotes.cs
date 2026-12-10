@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE CAUSES AN EARLIER STAGE MAY HAVE GIVEN A SYNTAX ERROR, NAMED BESIDE IT (kb/Work PB6461): each cause reader
+/// <summary>⛔ THE CAUSES AN EARLIER STAGE MAY HAVE GIVEN A SYNTAX ERROR, NAMED BESIDE IT: each cause reader
 /// looks at the error's offending token and the token before it for the evidence another stage left (the reference format's
 /// margin-R cut, kb/Work PB2555; a word a <c>&gt;&gt;COBOL-WORDS</c> directive withdrew, PB4360; a synonym of a word that
 /// begins a compiler directing statement, PB4488) and reports a warning beside the error, once per cause, before it (a cause
@@ -51,14 +51,14 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// at the literal said nothing of the directive that made it so. The withdrawn word stands at the offending token or
     /// right before it (the statement it would begin failed at its first operand), the evidence the margin-R note reads
     /// too; <see cref="CobolWordsMap.RemovedBy"/> names the directive, as COBOL5776 does for an intrinsic function name
-    /// (kb/Work PB4309). Reported once per directive, as a warning beside the error, at the directive.</summary>
+    ///. Reported once per directive, as a warning beside the error, at the directive.</summary>
     private void NoteWithdrawnWord(IRecognizer? recognizer, IToken offending, SourceLocation errorAt)
     {
         if (recognizer is not CobolParserCoreBase { CobolWords: { IsEmpty: false } words }) return;
         foreach (var token in (ReadOnlySpan<IToken?>)[offending, PreviousToken(recognizer, offending)])
         {
             // The word the SOURCE wrote: a synonym of a word the lexer has a token for carries its original's text
-            // (kb/Work PB4573), and SHOW is no withdrawn DISPLAY.
+            //, and SHOW is no withdrawn DISPLAY.
             if (token is null || WrittenSource.Of(token) is not { } written || words.RemovedBy(written) is not { } op) continue;
             if (!_noted.Add(op)) return;
             string word = CobolKeywords.Spelling(written);
@@ -108,9 +108,9 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
     /// a later line: the statement the line began ended early and the parse failed at the next one, <c>STOP</c> after a
     /// <c>CALL</c> whose last arguments lay past margin R;</item>
     /// <item>a line BETWEEN the two tokens holds text ONLY past margin R: its program-text area is blank, so it reads as blank
-    /// and a statement written there vanished wholly (kb/Work PB4372). A line between the tokens that HOLDS program text and
+    /// and a statement written there vanished wholly. A line between the tokens that HOLDS program text and
     /// yet no token is one a later stage consumed (a directive, a COPY statement), and a line the compiler never read is
-    /// likewise no cut's effect, however little program text it holds (kb/Work PB4412): one a text stage OMITTED (a false
+    /// likewise no cut's effect, however little program text it holds: one a text stage OMITTED (a false
     /// conditional-compilation branch, ISO §2023:7.3.16.4 GR 3: "all lines of text-1 are omitted from the resultant text", which
     /// <see cref="IMarginRCutLocator.MarginRCutAt"/> answers null for) or a debugging line compiled without debugging mode
     /// (<see cref="DebuggingLineRewriter.AbsentLines"/>). Neither is asked about.</item>
@@ -133,7 +133,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
             && (before.At.FileName, before.At.Line) != (errorAt.FileName, errorAt.Line))
             ReportMarginRCut(before, "the statement that line began may have continued past it", errorAt);
         // A line between the two tokens holds no token, so none anchors a question about it. One that holds text ONLY past
-        // margin R reads as blank, and a statement written there vanishes wholly (kb/Work PB4372). A line that HOLDS program
+        // margin R reads as blank, and a statement written there vanishes wholly. A line that HOLDS program
         // text and yet stands tokenless is one a stage after the reference format consumed (a directive, a COPY statement),
         // so it is not asked about. Nor is a line the compiler never read, which holds no program text either (kb/Work
         // PB4412): one a text stage OMITTED (a false >>IF branch; the locator answers null for it, LineOrigin.Omitted) or a

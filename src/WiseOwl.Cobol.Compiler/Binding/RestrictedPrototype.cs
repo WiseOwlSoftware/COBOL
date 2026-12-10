@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// through its unit's prototype tables (<c>RepositoryPrototypeBinder.ResolvePrograms</c> / <c>RepositoryPrototypeBinder.ResolveFunctions</c>, ISO §2023:8.4.6.8 /
 /// §2023:8.4.6.6 and §2023:12.3.8.4 GR10 / GR11): its namespace, its externalized name, and its signature — the external repository
 /// entry's when GR10 c) / GR11 c) take the details from there (DESIGN-external-repository §8.2). Attached to the pointer as
-/// <see cref="DataItem.RestrictedPrototype"/> (kb/Work PB2495), it gives the pointer its two restrictions: the TO phrase's
+/// <see cref="DataItem.RestrictedPrototype"/>, it gives the pointer its two restrictions: the TO phrase's
 /// identity, the externalized name (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), and what it may contain,
 /// the identity of the signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>, ISO §2023:13.18.60.4 GR25 /
 /// GR26; kb/Work PB4491). <paramref name="Origin"/> is null for a prototype the compilation group declares, and the record

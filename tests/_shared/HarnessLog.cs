@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// PB3108; <c>scripts/test_linux_gate.py</c>). The Linux gate (<c>scripts/linux-gate.sh</c>) sets it to a file on the Linux
 /// filesystem and copies that into its results directory as it ends: the log is read beside its writers
 /// (<see cref="ReadAll"/>), and on a Windows drive mounted over 9P (WSL's <c>/mnt/e</c>) an append beside a reader lost
-/// lines and the read failed with ENODATA (kb/Work PB3194).
+/// lines and the read failed with ENODATA.
 /// </summary>
 internal static class HarnessLog
 {
@@ -34,14 +34,14 @@ internal static class HarnessLog
 
     /// <summary>How many times one append tries before it reports the line lost. The pauses between tries double from 5 ms
     /// to 100 ms, so another writer's hold is waited for about five seconds in all: a count of tries, never a clock
-    /// reading (kb/Work PB1590).</summary>
+    /// reading.</summary>
     private const int AppendAttempts = 60;
 
     /// <summary>Serializes this host's appends: xUnit runs test classes in parallel, and each append holds the file
     /// alone.</summary>
     private static readonly Lock Appending = new();
 
-    /// <summary>Append one line, and LOSE NONE (kb/Work PB3194): a test reads it back (<c>ScratchDirectoryTests</c>) and a
+    /// <summary>Append one line, and LOSE NONE: a test reads it back (<c>ScratchDirectoryTests</c>) and a
     /// reader counts it. This host's appends take turns under <see cref="Appending"/>; another process holding the file
     /// (a second test host, a reader) is waited for, up to <see cref="AppendAttempts"/> tries. It never throws, since an
     /// instrument must not fail the test it watches: a line it still cannot write goes to standard error, marked lost,

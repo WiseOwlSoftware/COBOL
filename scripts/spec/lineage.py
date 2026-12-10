@@ -181,7 +181,7 @@ def chain_closed(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict
 
 
 def chain_verdict(row: dict[str, Any], schema: Schema, targets: dict[str, dict[str, Any]]) -> str:
-    """The verdict the chained (KEPT) `row` SHARES (kb/Work PB5865): the verdict every rule it carries into holds at the next
+    """The verdict the chained (KEPT) `row` SHARES: the verdict every rule it carries into holds at the next
     held edition; "" for a row that is not chained, one whose target is missing or holds no verdict of its own, or whose
     targets differ (the chain answers nothing). `targets` are the next held edition's rows by id."""
     if not chained(row, schema):
@@ -207,8 +207,8 @@ def derivation_refusals(row: dict[str, Any], ed: Edition, schema: Schema,
     check against its OWN edition's catalog. A derivation on a rule the row carries into is never read: it closes that
     rule at its own edition, and an arm can be true at one edition only (Annex A.2 lists the 2023 text; what this
     implementation reaches differs by `--std`). Asked by the state rule (`state_of`, `unwitnessed`), the writer
-    (`record_verdicts.validate`) and the audits (`audit_derivations.py`), so none of them reads the bounds twice
-    (kb/Work PB315). `targets` are the next held edition's rows by id, each with its state."""
+    (`record_verdicts.validate`) and the audits (`audit_derivations.py`), so none of them reads the bounds twice.
+   `targets` are the next held edition's rows by id, each with its state."""
     d = schema.derivation
     return [] if d is None else d.refusals(row, schema, chain_of(row, ed, schema, targets))
 
@@ -378,7 +378,7 @@ def self_test() -> int:
        and any("names 'X'" in e for e in errs(row(digests={"SR-13.18.38.3-1": "d1", "X": "d"})))
        and errs(row(kind="REMOVED", to=[], reason="gone")) == [],
        "a record naming `to` rules carries their digests and no other; a REMOVED record names none and carries none")
-    # The kinds are DATA (kb/Work PB4993): a kind the schema alone adds is validated by its flags, with no code change.
+    # The kinds are DATA: a kind the schema alone adds is validated by its flags, with no code change.
     split = copy.deepcopy(raw)
     split["next"]["kinds"]["SPLIT"] = {"meaning": "planted", "to": True, "reason": True, "chained": False}
     s_split = Schema(split)

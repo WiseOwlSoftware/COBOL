@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The witnesses for two Annex A.1 locale determinations (kb/Work PB2671), each pinned through an observable that
+/// The witnesses for two Annex A.1 locale determinations, each pinned through an observable that
 /// cannot drift with CLDR's date or number formats: the COLLATION ORDER of "ñu" and "nz" under
 /// <c>ALPHABET … IS LOCALE</c> with no locale-name, which §2023:12.3.7.4 GR7e (cite.py OK) defines "by the locale that is
 /// current". Spanish has sorted ñ as a letter of its own after n in every CLDR release, so "nz" precedes "ñu"; German,

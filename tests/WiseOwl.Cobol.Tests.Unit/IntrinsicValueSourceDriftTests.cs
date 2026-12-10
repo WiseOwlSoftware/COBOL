@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY CATALOGUED FUNCTION STATES WHAT FIXES ITS RETURNED VALUE (kb/Work PB5891).
+/// ⛔ EVERY CATALOGUED FUNCTION STATES WHAT FIXES ITS RETURNED VALUE.
 /// </summary>
 /// <remarks>
 /// The type 6 classifier reads two references of a function as one term only when the function's arguments fix its value

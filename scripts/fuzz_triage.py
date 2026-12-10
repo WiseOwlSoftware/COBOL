@@ -20,7 +20,7 @@ or date is written in this file or in the briefs it renders (scripts/fuzz_triage
 
 ⛔ THE TOOL READS THE RUN AND FIXES NOTHING. The owner's standing decision (2026-10-24 ~17:00 PDT): "Do not begin fixing
 any fuzz identified issues without my explicit approval". `file` writes `kind: upstream` kb/Work notes, which RECORD a
-defect of another project (kb/Work PB3838); it changes no compiler, test or suite file, and posts nothing anywhere.
+defect of another project; it changes no compiler, test or suite file, and posts nothing anywhere.
 
 ⛔ A GNUCOBOL-SIDE VERDICT IS FILED ONLY AFTER AN INDEPENDENT REFUTER AND ONLY TO THE EIGHT-ITEM BAR. `file` writes a note
 for a record whose refutation line says UPHELD or RECLASSIFY, using the refuter's corrected copy; an unrefuted, an

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE ONE READER OF A QUOTED LITERAL (kb/Work PB2725): the class, format and value of the parser's <c>quotedLiteral</c>
+/// ⛔ THE ONE READER OF A QUOTED LITERAL: the class, format and value of the parser's <c>quotedLiteral</c>
 /// node — an alphanumeric literal in either format (§2023:8.3.3.2.1, "Alphanumeric literals are of the class and category
 /// alphanumeric"), a boolean literal (§2023:8.3.3.4.1) or a national literal (§2023:8.3.3.5.1). The class and format come
 /// from <see cref="CobolLiteral.FormOfToken"/>, the value from <see cref="CobolLiteral.Decode"/>; no reader asks the token

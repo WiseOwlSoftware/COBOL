@@ -125,10 +125,10 @@ internal sealed class TestWeights
     /// It is a function of the file, the count and the present classes alone, and every shard of one CI run sees the
     /// same three, so the shards partition the population. Dealing every assembly's named classes in one pass balances
     /// the shards over every assembly a shard job runs.
-    /// ONE-LEG FAMILIES (kb/Work PB6592): a class of a family <paramref name="families"/> declares for another leg than
+    /// ONE-LEG FAMILIES: a class of a family <paramref name="families"/> declares for another leg than
     /// <paramref name="leg"/> is dealt to no shard of this leg, and its weight does not count in this leg's deal, so the
     /// other classes even out without it; it is absent from the returned map.
-    /// PARTITIONED FAMILIES ARE DEALT BY COUNT (kb/Work PB6613): the partitions of one family (<see cref="PartitionStem"/>:
+    /// PARTITIONED FAMILIES ARE DEALT BY COUNT: the partitions of one family (<see cref="PartitionStem"/>:
     /// <c>X_P0</c>, <c>X_P1</c>, ...) are equal shares of one body of work, and a shard runs its partitions at once on the
     /// same processors, so a partition's wall follows how many of its family its shard holds (run 46694281132: 195 s
     /// beside one sibling, 375 to 383 s beside two), and its measured weight records the shard it was measured in, not

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the activation statements write in the same words five times: CALL's identifier-2 (ISO §2023:14.9.4.3 SR3) and
 /// RETURNING item (SR7), INVOKE's identifier-3 (§2023:14.9.23.3 SR9) and RETURNING item (SR11), and, through GR9 a)
 /// (CALL) and GR6 a) (INVOKE), the test that decides whether a keyword-less argument is assumed BY REFERENCE or
-/// BY CONTENT (kb/Work PB1137). One question, answered here once, from what a resolved <see cref="Place"/> IS.
+/// BY CONTENT. One question, answered here once, from what a resolved <see cref="Place"/> IS.
 /// <para>A place answers NO when it is not storage the program's DATA DIVISION declares: a special register the
 /// standard describes implicitly (a report's PAGE-COUNTER, a REPORT SECTION sum counter, the '85 DEBUG-ITEM, the
 /// predefined EXCEPTION-OBJECT) or a temporary the compiler synthesizes for an object property, an inline method
@@ -40,7 +40,7 @@ public static class SectionDataItem
         _ => IsCompilerTemporary(place.Item) ? TemporaryPhrase + ", which no DATA DIVISION entry describes" : null,
     };
 
-    /// <summary>How a diagnostic names a compiler temporary, whose own name no source spells (kb/Work PB5660).</summary>
+    /// <summary>How a diagnostic names a compiler temporary, whose own name no source spells.</summary>
     public const string TemporaryPhrase =
         "a temporary data item the compiler synthesizes (an object property, an inline method invocation or a function's returned value)";
 

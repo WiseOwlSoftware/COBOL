@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// <see cref="DataClauseKind"/> — checked against the alternatives the GENERATED PARSER actually offers, not
 /// against a list somebody remembered.
 ///
-/// <para><b>Why this test exists (kb/Work PB487).</b> ISO §2023:13.16.3 states FIVE rules over a data description
+/// <para><b>Why this test exists.</b> ISO §2023:13.16.3 states FIVE rules over a data description
 /// entry's WHOLE clause list — SR12 (SAME AS), SR13 (CONSTANT RECORD), SR14 (TYPE), SR17 (ANY LENGTH) and SR18
 /// (DYNAMIC LENGTH); SR17 and SR18 literally read "the only other clauses permitted are …". Each was implemented
 /// as an <c>||</c> chain over whichever local decode flags the author happened to remember, and each was

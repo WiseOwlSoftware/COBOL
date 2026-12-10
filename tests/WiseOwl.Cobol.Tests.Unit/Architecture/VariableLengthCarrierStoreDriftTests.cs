@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ A VARIABLE-LENGTH GROUP'S CARRIER RULES ARE WRITTEN ONCE, IN THE RUNTIME, FOR BOTH LANES (kb/Work PB2746). A declared
+/// ⛔ A VARIABLE-LENGTH GROUP'S CARRIER RULES ARE WRITTEN ONCE, IN THE RUNTIME, FOR BOTH LANES. A declared
 /// group's emitted <c>FromVarImage</c> and layout field, and a cell-backed group's <c>StorageCell.StoreVarGroupAt</c> and
 /// layout, used to spell the same three rules twice, once as emitted C# text and once as runtime code: the recreation of a
 /// carried dynamic-capacity table (ISO §2023:14.6.9.2) against the space fill of one the sender did not carry

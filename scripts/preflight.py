@@ -15,7 +15,7 @@ is red; an implementer who reports READY without running them pays a whole gate 
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
     comparison into a re-record that passes);
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`).
-THE DRIFT CLASSES THAT GOVERN THE DIFF (kb/Work PB6922). Beside the declared classes it runs every drift class that governs a
+THE DRIFT CLASSES THAT GOVERN THE DIFF. Beside the declared classes it runs every drift class that governs a
 file the branch changes against its merge base with origin/main (`drift_rules.governed`, the per-file query: the tests that
 name the file and the tree-wide sweeps that scan it), each by its measured weight (tests/_shared/test-weights.json) at most
 GOVERNED_CLASS_WEIGHT_S, less GOVERNED_EXCLUDED. A census ratchet (a pinned count of throw arms, name comparisons, unrooted
@@ -23,7 +23,7 @@ qualified names, catalogued members) is not named for the code it counts, so a t
 it: PB6912's three checkpoints of 2026-12-08 each went RED at the gate on one (ThrowArmRatchet, CobolNameFold,
 EmitTreeShape, EmittedGlobalName, NameTableOwnership, RuntimeMemberNames), a whole gate and a fix round each. The heavy
 classes it leaves to the gate are printed by name.
-THE COMPILE-THROUGH CLASSES (kb/Work PB6936). When the diff changes a path the Conformance target READS that is not a suite
+THE COMPILE-THROUGH CLASSES. When the diff changes a path the Conformance target READS that is not a suite
 case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
 program differential's `case` class in build_targets.json), it also runs every Conformance class the
 built assembly LISTS, less the two suite theories (`gate_differential.CARRIED_THEORY`), whose cases the conversion

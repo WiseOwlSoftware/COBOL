@@ -143,7 +143,7 @@ public static class MoveOverlap
     /// the bytes past the sender (<c>PIC 9(6)</c> into <c>PIC PP9(3) PACKED-DECIMAL</c> stores the neighbouring
     /// bytes' nibbles) or writes past the receiver (<c>PIC PP9(4)</c> into <c>PIC 9(5) PACKED-DECIMAL</c> corrupts
     /// the storage after it). That is not a conversion any rule describes and the arena the runtime lays out does
-    /// not contain it, so the snapshot stands (kb/Work PB1910); the other three families guard the same case inside
+    /// not contain it, so the snapshot stands; the other three families guard the same case inside
     /// <c>store_common_region</c> and stay in their operands.</summary>
     private static bool SharesADigitPosition(PicInfo sender, PicInfo receiver) =>
         Math.Max(-sender.Scale, -receiver.Scale) < Math.Min(sender.Digits - sender.Scale, receiver.Digits - receiver.Scale);

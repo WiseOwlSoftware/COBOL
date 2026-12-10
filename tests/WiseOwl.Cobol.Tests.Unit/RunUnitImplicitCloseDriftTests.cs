@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ RUN-UNIT TERMINATION'S IMPLICIT CLOSE IS THE CLOSE STATEMENT WITHOUT ANY PHRASES, EXECUTED FOR EVERY OPEN FILE
-/// AND ONLY FOR THE OPEN ONES, EVEN WHEN ONE OF THEM FAILS (kb/Work PB603). ISO §2023:14.6.11 GR2: <i>"An implicit CLOSE
+/// AND ONLY FOR THE OPEN ONES, EVEN WHEN ONE OF THEM FAILS. ISO §2023:14.6.11 GR2: <i>"An implicit CLOSE
 /// statement without any phrases is executed for each file that is in the open mode. These implicit close statements
 /// shall be executed for all open files in the run unit, even when an error occurs during the execution of one or
 /// more of the CLOSE statements."</i>
@@ -210,7 +210,7 @@ public sealed class RunUnitImplicitCloseDriftTests
     /// <summary>⛔ THE STRUCTURAL HALF: the CLOSE dispatch is the only member of <see cref="FileRegistry"/> that calls
     /// a connector's own <c>Close()</c>. Every implicit close — run-unit termination (<c>CloseAll</c>), a new run
     /// unit's <c>Reset</c>, a displaced registration, a CANCEL's emitted <c>CobolFile.Close</c> behind
-    /// <c>CobolFile.IsOpen</c> (kb/Work PB5847), an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release again. Before PB603
+    /// <c>CobolFile.IsOpen</c>, an object's <c>CloseAndDrop</c> — is an entry over it, so none can skip its guard or its lock release again. Before PB603
     /// three members (<c>CloseAll</c>, <c>Reset</c>, <c>CloseDisplaced</c>) each called <c>Close()</c> directly.</summary>
     [Fact]
     public void OnlyTheCloseDispatch_CallsAConnectorsOwnClose()

@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>⛔ NOT every failure inside a called program: a reference to an OMITTED argument raises
 /// EC-PROGRAM-ARG-OMITTED (§2023:14.9.4.4 GR12) at the reference, in the CALLEE (OmittedFormal), precisely because it is
 /// an in-execution raise and not an activation failure — the old carrier threw this exception for it and every
-/// enclosing CALL site read it as its own GR3h failure (kb/Work PB133). <see cref="ControlTransferred"/> is the
+/// enclosing CALL site read it as its own GR3h failure. <see cref="ControlTransferred"/> is the
 /// general form of that distinction.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -53,7 +53,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     /// crosses OUT of the called program's execution. The mark is monotone: for every CALL site above the one
     /// that actually failed, control HAD been transferred, so those sites leave the condition to §2023:14.6.13.1
     /// instead of running their own imperative-statement-1. Without it a nested failure ran — and was
-    /// swallowed by — every enclosing CALL's ON EXCEPTION phrase (kb/Work PB233).</summary>
+    /// swallowed by — every enclosing CALL's ON EXCEPTION phrase.</summary>
     [GeneratedCodeCallable]
     public bool ControlTransferred { get; set; }
 
@@ -99,7 +99,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
         "EC-PROGRAM-NOT-FOUND",           // §2023:14.9.4.4 GR3b
         "EC-PROGRAM-PTR-NULL",            // §2023:14.9.4.4 GR3b, first sentence
         "EC-PROGRAM-RECURSIVE-CALL",      // §2023:14.9.4.4 GR3f
-        "EC-PROGRAM-RESOURCES",           // §2023:14.9.4.4 GR3c / §2023:8.4.3.2.4 GR6c — the activation's stack (kb/Work PB2659)
+        "EC-PROGRAM-RESOURCES",           // §2023:14.9.4.4 GR3c / §2023:8.4.3.2.4 GR6c — the activation's stack
     ];
 
     /// <summary>Is <paramref name="ec"/> a name this carrier can raise (<see cref="CarriedNames"/>)?</summary>
@@ -218,7 +218,7 @@ public static class ProgramRegistry
         return p;
     }
 
-    /// <summary>The one wording of a miss on an address-identifier, probe reason included (kb/Work PB2847): the emitted
+    /// <summary>The one wording of a miss on an address-identifier, probe reason included: the emitted
     /// <c>SET … TO ENTRY</c> / <c>ADDRESS OF FUNCTION</c> raise sites build their fatal reason from it, exactly as the
     /// CALL-argument and operand arms above do.</summary>
     [GeneratedCodeCallable]

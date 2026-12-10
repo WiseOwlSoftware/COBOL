@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE BASED-ITEM SCREEN FOLLOWS THE DECLARATION'S SCOPE (kb/Work PB467). ISO §2023:14.9.39.3 SR18
+/// ⛔ THE BASED-ITEM SCREEN FOLLOWS THE DECLARATION'S SCOPE. ISO §2023:14.9.39.3 SR18
 /// ("Data-name-1 shall be a based data item") and §2023:14.9.3.3 SR1 ("The data item referenced by data-name-1 shall
 /// be described with the BASED clause") are predicates over the item the reference IDENTIFIES, and inside a
 /// method definition that is the method's own declaration: §2023:11.7.4 GR5 — "If a given user-defined word is
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// method-local NON-based item that legally shadows an object-level BASED one accepted for rebasing. A lookup
 /// that is merely INCOMPLETE fails one way; one that answers a DIFFERENT question fails both.</para>
 ///
-/// <para>The positive programs here COMPILE now (kb/Work PB956): BASED data and ADDRESS OF targets in a class
+/// <para>The positive programs here COMPILE now: BASED data and ADDRESS OF targets in a class
 /// definition's data divisions used to draw a whole-unit <c>COBOL0899</c>, and PB467 sequenced this resolver
 /// fix first so that these verdicts would be the visible behaviour of the landing that lifted it. The positive
 /// cases therefore assert the whole compilation, not only the absence of the SR18 diagnostic.</para>

@@ -2,66 +2,60 @@
  "rule-id": "1985-GR-VII.4.2.4-4",
  "rule-digest": "cc69075e0c78",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-03",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-005",
   "sources": {
-   "reader": "9790cc467c3b586ac588730bbc505d6fcfb8b0adb29e0f59e38e179b812e39aa",
-   "refuter": "2a3fa4b37a43dcb87419e3ab5080c47f5ce8c630cb6c0d65e69e2ff546abdc45"
+   "reader": "2177688b01cef30a47821fcd4f069d97b3d921f5fb6f1adaac5e08bada34c874",
+   "refuter": "71d98f8da0126014602b799a12e66a42c7517a45473f01567ac3129338fb641a"
   },
   "imported": {
-   "reader": "9d7346b015b8eb4071d1e0c8065d3ca8d161f241f40f4909dfc1705998880957",
-   "refuter": "22af64de9b9695cffb888df1c661a0cd70d54eedc462e7d477d2357b9ad55732"
+   "reader": "02a82f12be521e4b905ed25e5ce0c9634fc4e1e1f985662e4ce63c183fc0b2cf",
+   "refuter": "fb4c65075994117bbaa02b54542082e816d5b7373ee6484dcd51e68e72518227"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.2.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, every execution of CLOSE (each form: plain, WITH LOCK, WITH NO REWIND, REEL/UNIT, REEL/UNIT FOR REMOVAL; each file-name of a multi-file CLOSE) updates file-name-1's I-O status to the VII.1.3.5 value: '00' for a successful close, '07' for a NO REWIND / REEL / UNIT / FOR REMOVAL phrase on a non-reel medium, '42' for a file not in the open mode, '30' for a permanent error, with any applicable USE procedure taking the unsuccessful ones.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseNoRewind; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore",
+  "requirement": "At 85 every execution of CLOSE (each form: plain, WITH LOCK, WITH NO REWIND, REEL/UNIT [FOR REMOVAL]) on a file of any organization must store the resulting 1985 I-O status value into that file's FILE STATUS item: 00 success, 07 a tape phrase on a non-reel medium, 42 a file not open, 30 a permanent error.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/IoStatus1985.cs#Report",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector (from 2002): at 85 the PHYSICAL file is locked (every later OPEN through any file-name is '38'), from 2002 the connector; the CLOSE's own status comes from Close() before the switch and is the same at every edition",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the runtime condition is reported through IoStatus1985.Report (the 1985 module lists and the 9x table); at 2002/2014 IoStatus2002.Report; at 2023 the condition itself. Every status OPEN/CLOSE produced in the probes (00 05 07 35 38 39 41 42) is in the 1985 Sequential/Relative/Indexed lists, so the 85 arm passes them through unchanged",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
-    "switches": "the same behaviour, read at the later OPEN",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: what WITH LOCK locks (the file connector vs the physical file) by edition; the CLOSE's own status store is not switched",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCloseOption",
-    "switches": "CLOSE WITH LOCK refused only at 2023 (removed); accepted at 85",
+    "switches": "close-with-lock-removed-2023 (COBOL0902): WITH LOCK admitted at 85/2002/2014, refused at 2023; no other CLOSE phrase is gated",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|IsActive|DialectLevel in FileRegistry.cs, FileConnector.cs, CloseTable14.cs, SequentialIoEmitter.cs and VersionConformancePass.cs CLOSE visitors; CloseCell (Table 14 lookup and the '07'/'42' arms) and FileConnector.Close carry no edition test, and the 1985 Table 1 non-reel column (C / C,E / C,H / F / F) gives the same cells.",
-  "behaviour-differs-by-edition": "yes: not the status update itself; at 85 CLOSE WITH LOCK locks the physical file (a second SELECT of it then OPENs '38', at 2014 '00'), and CLOSE WITH LOCK is legal at 85 but removed at 2023",
-  "witnesses-cover": "part: the witnesses cover the close forms and the '42' status; not exercised here: multi-file CLOSE per-file status, the absent-OPTIONAL close, CLOSE after a failed OPEN, relative/indexed files listed in the CLOSE, the 85 physical-file lock",
+  "edition-search": "grep Edition|Dialect over OpenCloseEmitter, SequentialIoEmitter#EmitStoreFileStatus (none), FileConnector, FileRegistry",
+  "behaviour-differs-by-edition": "no for the values CLOSE produces: 00/07/42/30 are 1985 Sequential, Relative and Indexed list values, so IoStatus1985.Report passes them through; the store is emitted the same at every edition",
+  "witnesses-cover": "part: witnesses cover plain/REEL/UNIT forms and 42 on sequential files; not 42 on relative/indexed, CLOSE after a failed OPEN, NO REWIND/FOR REMOVAL 07, WITH LOCK on keyed files",
   "probes": [
    {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r4/p4a.cob",
-    "printed": "NEVER-OPENED 42 (USE ran) / PLAIN 00 / TWICE 42 (USE ran) / REEL 07 / UNIT REMOVAL 07 / NO REWIND 07 / LOCK 00 / OPEN AFTER LOCK 38 / CLOSE AFTER FAILED OPEN 42 / OPTIONAL ABSENT 00 / REL NEVER-OPENED 42, REL 00 / IDX NEVER-OPENED 42, IDX 00",
-    "expected": "VII.1.3.5: 00 success, 07 phrase on non-reel medium (REEL keeps the file open per Table 1 F, so the later CLOSEs still find it open), 42 not open, 38 after LOCK; GR4 updates the status every time"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p2stat.cob",
+    "printed": "C-NOTOPEN 42 42 42 / O-ABSENT 35 35 35 / O-ABS-IO 35 35 35 / O-ABS-EX 35 / R-AFTER-FAIL 47 47 / C-AFTER-FAIL 42 42 42 / O-OPT-IN 05 05 05 / C-OPT 00 00 00 / O-OUT 00 00 00 / O-AGAIN 41 41 41 / C-TWICE 42 / O-TWICE 41 / C-REEL 07 / W-AFTER-REEL 00 / C-UNIT-RM 07 / C-OK 00 00 00 / O-NOREW 07 / C-LOCK 00 / O-LOCKED 38 / C-LOCKED 42",
+    "expected": "each OPEN/CLOSE sets the named file's status: 42 not open, 35 absent non-optional, 05 absent optional, 41 already open, 07 tape phrase on disk, 38 locked, 00 otherwise; the statement after a failed OPEN gets 47/42"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r4/p4b.cob",
-    "printed": "CLOSE SQ SQ2 RL (SQ2 not open): USE FS=00 F2=42 FR=00 / MULTI 00 42 00",
-    "expected": "GR8: as separate CLOSEs, each file's status updated"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p1mixb.cob",
+    "printed": "OUT 00 00 00 00 00 / CLS 00x5 / MIX (OPEN INPUT S1 XR I-O RY XD EXTEND RS) 00x5, each record read back / CLS2 (CLOSE XD WITH LOCK S1 WITH NO REWIND RY RS XR WITH LOCK) 07 00 00 00 00 / RE 00 00 00 38 38 / CLS3 00 00 00 99 99",
+    "expected": "every file of sequential, relative (dynamic, sequential) and indexed (random, dynamic) organization opened and closed in one statement; NO REWIND on disk 07; locked files 38 on reopen; unnamed files' statuses untouched"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r4/p4c.cob",
-    "printed": "error COBOL1693 CLOSE 'RL' with the REEL/UNIT phrase ... only with a sequential-organization file; same for NO REWIND",
-    "expected": "the relative CLOSE format of 1985 has no REEL/UNIT or NO REWIND"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-03/r4/p4d.cob",
-    "printed": "--std 85: LOCK 00 / LOCK AGAIN 42 / OTHER NAME 38; --std 2014: LOCK 00 / LOCK AGAIN 42 / OTHER NAME 00",
-    "expected": "85: Table 1 E, 'The file is locked and cannot be opened again during this execution of this run unit'"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p2stat.cob (at --std 2002)",
+    "printed": "at --std 2002 p1mixb and p2stat print the same lines as at 85",
+    "expected": "same statuses"
    }
   ],
   "citations": [
@@ -70,27 +64,15 @@
     "check": "OK  §1985:VII.4.2.4 GR4  (4.2.4 General Rules)  the text is in GR4"
    },
    {
-    "cite": "§1985:VII.4.2.4 GR3",
-    "check": "OK  §1985:VII.4.2.4 GR3  (4.2.4 General Rules)  the text is in GR3"
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4b"
    },
    {
-    "cite": "§1985:VII.4.2.4 GR8",
-    "check": "OK  §1985:VII.4.2.4 GR8  (4.2.4 General Rules)  the text is in GR8"
-   },
-   {
-    "cite": "§1985:VII.1.3.5 GRL2.1",
-    "check": "OK  §1985:VII.1.3.5 GRL2.1  (1.3.5 I-O Status)  the text is in GRL2.1"
-   },
-   {
-    "cite": "§1985:VII.1.3.5 GRL2.3",
-    "check": "OK  §1985:VII.1.3.5 GRL2.3  (1.3.5 I-O Status)  the text is in GRL2.3"
-   },
-   {
-    "cite": "§1985:VII.1.3.5 GRL2.4",
-    "check": "OK  §1985:VII.1.3.5 GRL2.4  (1.3.5 I-O Status)  the text is in GRL2.4"
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.1d"
    }
   ],
-  "notes": "CLOSE sets the status through one dispatch (CloseCell over Table 14) whose non-reel cells match the 1985 Table 1; every form and the multi-file case printed the VII.1.3.5 value at --std 85. The '30' arm (MappedCloseCore) was read, not provoked: no host failure could be induced from a probe.",
+  "notes": "EmitCloseStatement is the one CLOSE sequence (explicit, SORT/MERGE implicit, CANCEL implicit) and always emits EmitStoreFileStatus after the runtime close; FileRegistry#Status reads ProgramStatus, whose 85 arm maps through IoStatus1985 but leaves every CLOSE value unchanged. Probes show 42 for unopened files of each organization and after a failed OPEN, 07 for REEL/UNIT FOR REMOVAL/NO REWIND on disk, 00 for WITH LOCK on keyed files.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -103,16 +85,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.2.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "r4/q1.cob at --std 85: OUTPUT CLOSE REEL 07 then WRITE 00 (file stays open, Table 1 F); CLOSE WITH NO REWIND 07 then CLOSE 42 (H: closed as if no phrase); INPUT CLOSE UNIT 07 then READ continues 00; CLOSE WITH LOCK 00 then again 42; absent OPTIONAL EXTEND 05/close 00. r4/q2.cob: absent OPTIONAL INPUT CLOSE REEL 00 (file stays open), NO REWIND 00, LOCK 00 then OPEN 38; I-O CLOSE REEL FOR REMOVAL 07, REWRITE then 43, CLOSE 00. The absent-OPTIONAL REEL giving 00 rather than 07 is a reading: GR5 says no reel/unit processing, and VII.1.3.5 lets the implementor pick when more than one value applies. cite.py: 'OK §1985:VII.4.2.4 GR3', 'OK §1985:VII.4.2.4 GR5', 'OK §1985:VII.1.3.5 GRL2.1'.",
+  "classes": "b,d,e",
+  "evidence": "cite.py OK §1985:VII.4.2.4 GR4 and §1985:VII.1.3.5 (07 'the referenced file is on a non-reel/unit medium'), §1985:VII.2.5.4 GR2 ('the one specified in the file control entry associated with that statement'). Ran at --std 85: E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r7ext.cob (EXTERNAL file in two programs, A's FILE STATUS a qualified group FS OF G, B's STB): B CLOSE 00 then 42 into STB only, A's item untouched (0/0), A's CLOSE then 4/2 into its group item; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r2opt.cob CLOSE of an absent optional INPUT file -> 00 (GR5, no processing); E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r8rpt.cob CLOSE WITH LOCK on a report file 00, WITH NO REWIND on a disk sequential file 07; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r3ro.cob CLOSE of files whose OPEN failed with 37 -> 42 each. IoStatus1985.Report passes 00/07/42/30 unchanged for the module lists.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
-   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
-  }
- ]
+ }
 }

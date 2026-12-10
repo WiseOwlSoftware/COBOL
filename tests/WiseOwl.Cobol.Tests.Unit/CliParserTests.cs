@@ -324,7 +324,7 @@ public sealed class CliParserTests
 
     /// <summary>ISO §2023:4.2.10's warning mechanism is an OPT-IN: absent, a compile asks for nothing new; present
     /// (<c>--flag-extensions</c>, a bare switch that never swallows the token after it) it is carried to the driver
-    /// (kb/Work PB1525).</summary>
+    ///.</summary>
     [Fact]
     public void FlagExtensions_IsAnOptIn_SwitchThatSwallowsNothing()
     {

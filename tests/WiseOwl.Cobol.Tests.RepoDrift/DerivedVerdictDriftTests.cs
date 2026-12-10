@@ -48,7 +48,7 @@ public sealed class DerivedVerdictDriftTests
     /// <summary>⛔ A NOTE is not part of the rule, so no predicate sees one — the standard's Introduction
     /// (unnumbered, verbal-forms paragraph): "Information marked as 'NOTE' is intended to assist the understanding
     /// or use of the document." It kept §2023:11.9.5.2 GR2 out of <c>standard-binary-only</c> until kb/Work R43: its
-    /// NOTE 1 encourages STANDARD-DECIMAL support and tripped the mixed-rule exclusion (PB1517). The Python twin
+    /// NOTE 1 encourages STANDARD-DECIMAL support and tripped the mixed-rule exclusion (kb/Work PB1517). The Python twin
     /// is <c>inventory_schema.NOTE_MARK</c>; measured when it landed, the cut changed exactly that one row.</summary>
     private static readonly Regex NoteMark = new(@"\bNOTE(?:\s+\d+)?\s+(?=[A-Z(])", RegexOptions.Compiled);
 
@@ -427,7 +427,7 @@ public sealed class DerivedVerdictDriftTests
         // PB55; those items were rows GR-14.9.1.4-L2.1 … L3.2 and GR-14.9.11.4-L2.1/L2.2 until then.)
         foreach (string id in (string[])["GR-14.9.1.4-24", "GR-14.9.1.4-25", "GR-14.9.11.4-17", "GR-14.9.11.4-18"])
             Assert.Contains(id, ids);
-        // THE FORMAT-BAND ARMS AND THE ACCEPT OPERAND ARM (kb/Work PB284). ACCEPT format 3 and DISPLAY format 2
+        // THE FORMAT-BAND ARMS AND THE ACCEPT OPERAND ARM. ACCEPT format 3 and DISPLAY format 2
         // ARE the screen formats, so their rules need not say "screen": SR-14.9.11.3-3 is 'Identifier-2 and
         // identifier-3 shall be unsigned integer data items' and GR-14.9.11.4-12 is about character positions.
         // §2023:14.9.1.3 prints no band, so SR-14.9.1.3-5 ('Identifier-3 and identifier-4 ...') is reached by the operand
@@ -536,7 +536,7 @@ public sealed class DerivedVerdictDriftTests
         // The Report Writer arm of VARYING, which §5 records as implemented under A.4.11.
         Assert.DoesNotContain("GR-13.18.64.4-3", ids);
         Assert.DoesNotContain("GR-13.18.64.4-5", ids);
-        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION 2026-09-02 (kb/Work PB375) — these three
+        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION 2026-09-02 — these three
         // assertions were `DoesNotContain` while the question was open. Its content is entirely VALIDATE, yet
         // Annex A.4 never lists it and it carries no obsolete-feature NOTE, so the alternative reading (not
         // optional ⇒ A.4.1 obliges us to ACCEPT `CLASS IS NUMERIC`) was live and an agent could not settle it.
@@ -561,7 +561,7 @@ public sealed class DerivedVerdictDriftTests
         Assert.DoesNotContain("GR-14.6.13.2-1", ids);
         Assert.DoesNotContain("GR-14.6.13.2-2", ids);
 
-        // ⛔ THE FORMAT-BAND ARMS (kb/Work PB284). These five rules say nothing about VALIDATE — GR-13.18.63.4-24
+        // ⛔ THE FORMAT-BAND ARMS. These five rules say nothing about VALIDATE — GR-13.18.63.4-24
         // reads, in full, "General rule 18 applies." — and were reachable by no clause or text arm; the printed band
         // is the only thing that scopes them. SR-13.18.41.3-1 is PRESENT WHEN's FORMAT 2 (validation).
         foreach (string id in (string[])["SR-13.18.63.3-36", "SR-13.18.63.3-38", "SR-13.18.63.3-39",
@@ -584,7 +584,7 @@ public sealed class DerivedVerdictDriftTests
         // The rows the owner's answer settled. 127 was BLANK when the selector landed — held out of the
         // 2026-09-02 A.1 back-fill for exactly this open question — so the selector overwrote no adjudication.
         Assert.Contains("DOC-A.1-127", ids);   // OBJECT-COMPUTER computer-name: one object computer, the runtime
-        // DOC-A.1-150 (RECORD DELIMITER feature-name) LEFT on 2026-11-16 (kb/Work PB5844): two names are provided,
+        // DOC-A.1-150 (RECORD DELIMITER feature-name) LEFT on 2026-11-16: two names are provided,
         // BINARY-SEQUENTIAL and LINE-SEQUENTIAL, its cell opens "Provided" and the row carries an adjudicated CONFORMS.
         Assert.DoesNotContain("DOC-A.1-150", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-150"]),
@@ -657,7 +657,7 @@ public sealed class DerivedVerdictDriftTests
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-200"]),
             StringComparison.Ordinal);
 
-        // ⛔ DOC-A.1-149 (the RECORD DELIMITER feature-name consistency rules) LEFT on 2026-11-16 (kb/Work PB5844): its
+        // ⛔ DOC-A.1-149 (the RECORD DELIMITER feature-name consistency rules) LEFT on 2026-11-16: its
         // condition, feature-name-1 existing, now holds, so its cell opens "Provided" and the row carries CONFORMS.
         Assert.DoesNotContain("DOC-A.1-149", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-149"]),
@@ -737,7 +737,7 @@ public sealed class DerivedVerdictDriftTests
         string script = TestRepo.Scripts("spec", "derive_verdict_batch.py");
         Assert.True(File.Exists(script), $"the derived-verdict batch generator is missing: {script}");
         // Holding the CASE NAMES from the source: a shrinking self-test still exits 0, and the runner
-        // (scripts/self_tests.py) runs it in every gate and CI job (kb/Work PB2882, PB3022).
+        // (scripts/self_tests.py) runs it in every gate and CI job (kb/Work PB3022).
         SelfTestArmSource.AssertDeclares(script, new[]
                  {
                      "the REQUIREMENT axis discriminates",

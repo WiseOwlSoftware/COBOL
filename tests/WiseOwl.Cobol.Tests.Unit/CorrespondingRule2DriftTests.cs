@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ANTI-DUPLICATION PIN FOR ISO §2023:14.7.6 RULE 2 (kb/Work PB391).
+/// ⛔ THE ANTI-DUPLICATION PIN FOR ISO §2023:14.7.6 RULE 2.
 ///
 /// <para>Rule 2 — <i>"In a MOVE statement, at least one of the data items is an elementary data item and the
 /// resulting move is valid according to the rules for the MOVE statement"</i> — sends the CORRESPONDING pairing
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// being a delegation. Re-introduce one private arm and this fails; it was verified to fail against the deleted
 /// <c>CorrMoveValid</c> on eight sender rows.</para>
 ///
-/// <para><b>And it pins the SECOND half, which is not Table 16 at all</b> (kb/Work PB391). §2023:14.9.25.3 SR10 — the
+/// <para><b>And it pins the SECOND half, which is not Table 16 at all</b>. §2023:14.9.25.3 SR10 — the
 /// rule that routes to the table — governs only <i>"all other cases not described in Syntax rules 8 and 9"</i>,
 /// so rule 2 also owes SR8 (a fixed-width binary sender needs a numeric or numeric-edited receiver) and SR9 (a
 /// variable-length group operand needs a compatible group opposite). Asking <see cref="MoveValidity.Table16Refusal"/>

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.52.3 SR1/SR2 SIGN clause subject screen (kb/Work PB537). Placed HERE for the ALIGNED screen's reason — SR1's group bullet asks the group KIND (a bit group can be one by §2023:13.16.4 GR1 inheritance) and SR2 asks the elementary item's usage (§2023:13.18.60.4 GR1 can supply it) — and BEFORE InheritSignClauses, because a refused clause is cleared and must not go on to shed onto subordinates.
+/// The §2023:13.18.52.3 SR1/SR2 SIGN clause subject screen. Placed HERE for the ALIGNED screen's reason — SR1's group bullet asks the group KIND (a bit group can be one by §2023:13.16.4 GR1 inheritance) and SR2 asks the elementary item's usage (§2023:13.18.60.4 GR1 can supply it) — and BEFORE InheritSignClauses, because a refused clause is cleared and must not go on to shed onto subordinates.
 /// </para>
 /// </remarks>
 internal sealed class CheckSignClausesPass : IBindPass
@@ -60,7 +60,7 @@ internal sealed class CheckSignClausesPass : IBindPass
         }
     }
 
-    /// <summary>⛔ THE COBOL-85 GROUP SUBJECT IS NARROWER (kb/Work PB1319). §1985:VI.5.12.3 SR1 admits the clause on "a
+    /// <summary>⛔ THE COBOL-85 GROUP SUBJECT IS NARROWER. §1985:VI.5.12.3 SR1 admits the clause on "a
     /// group item containing at least one such numeric data description entry", and §1985:VI.5.12.3 SR2 requires that
     /// the entries it applies to "must be described, implicitly or explicitly, as USAGE IS DISPLAY". §2002:13.16.50.2
     /// and §2023:13.18.52.3 keep neither: SR1 admits "an alphanumeric group item, national group item, or strongly-typed
@@ -92,7 +92,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// at or under a subordinate entry that writes its own SIGN clause (§2023:13.18.52.4 GR2/GR3).</summary>
     private static IEnumerable<DataItem> SignedSubordinatesTheClauseReaches(DataItem group)
     {
-        // An explicit stack (kb/Work PB4302, PB6820); a subordinate with its own SIGN clause ends its branch.
+        // An explicit stack; a subordinate with its own SIGN clause ends its branch.
         var pending = new Stack<DataItem>();
         for (int i = group.Children.Count - 1; i >= 0; i--) pending.Push(group.Children[i]);
         while (pending.Count > 0)

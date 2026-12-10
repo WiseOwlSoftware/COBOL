@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// ⛔ A SECOND HANDLE ON THE SAME OPEN FILE — the deterministic stand-in for a <c>fork</c> in another thread that has not
-/// reached its <c>exec</c> (kb/Work PB3549). A forked child holds a copy of every descriptor of its parent until its
+/// reached its <c>exec</c>. A forked child holds a copy of every descriptor of its parent until its
 /// <c>exec</c> closes the close-on-exec ones; for those milliseconds the parent's CLOSE of a descriptor does not end the
 /// open file DESCRIPTION, so a lock owned by the description (a Linux open-file-description lock) outlives the close. A
 /// <c>dup(2)</c> of the descriptor is exactly that copy, made on demand: Linux <c>dup</c>, Windows <c>DuplicateHandle</c>

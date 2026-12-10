@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// by <c>OoClassTableBuilder.Build</c> as each symbol is made, with what made a class or an interface an expansion (ISO §2023:12.3.8.4 GR5,
 /// GR8). A symbol is its own key: its <see cref="OoSymbolOrigin"/> says whether it has a definition (only
 /// <see cref="OoSymbolOrigin.Source"/> does), and asking for the definition of one that has none is a loud internal error, never
-/// a null a caller forgot to test (kb/Work PB4459).
+/// a null a caller forgot to test.
 /// </summary>
 internal sealed class SourceMap
 {

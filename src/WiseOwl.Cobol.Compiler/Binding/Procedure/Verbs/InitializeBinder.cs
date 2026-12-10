@@ -31,7 +31,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
 
     private int _initializeLoopVar;   // program-unique loop-counter ordinal (NextLoopVar)
 
-    /// <summary>The next per-occurrence loop counter of the unit, by its identity (kb/Work PB4321): the backend names it.</summary>
+    /// <summary>The next per-occurrence loop counter of the unit, by its identity: the backend names it.</summary>
     private MethodLocal NextLoopVar() => new StatementLocal(StatementLocalRole.InitializeOccurrence, _initializeLoopVar++);
 
     /// <summary>What the statement's phrases select, threaded through the expansion: the receiver filter
@@ -43,7 +43,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// absence of a restriction. ⛔ A BARE <c>TO VALUE</c> IS NOT ALL AND IS NOT CONFORMING: §2023:14.9.20.2's brace
     /// requires one of ALL / category-name and §2023:5.2.6.3 makes that mandatory, so <c>Bind</c> rejects it
     /// (COBOL1981) and only then recovers as if ALL. The former code read it as ALL on the strength of a
-    /// "§2023:14.9.20.2 note 2" the clause does not have (kb/Work PB415).</para>
+    /// "§2023:14.9.20.2 note 2" the clause does not have.</para>
     /// <para>⛔ <paramref name="HasReplacing"/> IS THE PHRASE'S PRESENCE, NOT <paramref name="Replacements"/>'s
     /// COUNT. §2023:14.9.20.4 GR5c.4's premise is "neither the REPLACING phrase nor the VALUE phrase is specified" — a
     /// REPLACING phrase whose every item was dropped (the §2023:14.9.20.3 SR6 duplicate-category skip) is still
@@ -60,14 +60,14 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// does qualify because of the REPLACING phrase" → GR6b; "does not qualify in accordance with General rules 6a
     /// and 6b" → GR6c). So the qualification TEST and the SENDER CHOICE are two rules, and this enum is the value
     /// that carries the first one's answer into the second.
-    /// <para>⛔ THE DEFECT THIS SHAPE EXISTS TO PREVENT (kb/Work PB418): the two rules used to be ONE method, whose
+    /// <para>⛔ THE DEFECT THIS SHAPE EXISTS TO PREVENT: the two rules used to be ONE method, whose
     /// VALUE arm returned a sender only when the item carried a Format-1 VALUE clause. That made "has a VALUE
     /// clause" the qualification premise where GR5c1 states a THREE-way test, so (i) a pointer / object-reference
     /// receiver — which §2023:13.18.63.3 SR9 and §2023:8.4.3.10.3 forbid a VALUE clause on, and which GR5c1a therefore
     /// qualifies CATEGORICALLY — was never nulled, and (ii) a table-format VALUE (GR5c1c) was invisible, so
     /// <c>ALL TO VALUE</c> stored nothing and <c>ALL TO VALUE THEN TO DEFAULT</c> stored SPACES over the very
     /// values it exists to restore. A fused predicate cannot say "already qualified through VALUE, keep that
-    /// sender"; an ordered qualification can, and every future category word (kb/Work PB415) is one case in
+    /// sender"; an ordered qualification can, and every future category word is one case in
     /// <see cref="Qualify"/> rather than a new arm in a sender.</para></summary>
     private enum InitializeQualification
     {
@@ -130,12 +130,12 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // INITIALIZE statement results in the execution of a declarative procedure that executes a RESUME
         // statement with the NEXT STATEMENT phrase, processing resumes at the next implicit INITIALIZE statement,
         // if any." The flat list satisfied sentence 1 (source order) and could not express sentence 2: with one
-        // statement site, a `-2` resume action fell out past EVERY remaining identifier-1 (kb/Work PB419).
+        // statement site, a `-2` resume action fell out past EVERY remaining identifier-1.
         // BoundImplicitSeries IS the per-implicit-statement boundary, and it collapses to the bare node for the
         // one-operand case the rule's "more than one" premise excludes.
         var members = new List<BoundStatement>();
         // The written REPLACING phrase rides every implicit statement GR3 creates — §2023:14.9.20.3 SR4's edition half
-        // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass (kb/Work PB879).
+        // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass.
         foreach (var dref in host.Expr.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
         {
             var actions = new List<InitializeAction>();
@@ -192,7 +192,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     {
         written = null;
         // ⛔ identifier-1 RESOLVES THROUGH THE ONE RECEIVING CHOKEPOINT, BECAUSE §2023:14.9.20.3 SR7 SAYS IT IS THE
-        // RECEIVING OPERAND (kb/Work PB416). The statement used to call ctx.Refs.Resolve directly, which answers
+        // RECEIVING OPERAND. The statement used to call ctx.Refs.Resolve directly, which answers
         // "where does this reference live" and nothing else, so every receiving-operand PROHIBITION the compiler
         // owns was invisible here: a CONSTANT RECORD was silently overwritten at run time (§2023:13.18.15.3 SR2 /
         // COBOL1548 — whose own doc claimed INITIALIZE as a caller), and the same held for a constant-name,
@@ -211,7 +211,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // contain a RENAMES clause." ⛔ ON THE RESOLVED PATH, WHICH IS THE ONLY ARM THAT CAN REACH IT: the check
         // used to sit in the resolve-FAILURE arm above, and a level-66 entry RESOLVES — so the rule never fired
         // and the violation shipped as an unhandled NotImplementedCobolFeatureException naming a missing
-        // compiler feature instead of the reader's illegal program (kb/Work PB416).
+        // compiler feature instead of the reader's illegal program.
         if (!ctx.Validation.CheckInitializeTargetRenames(WrittenSource.Of(dref), place)) return;
         // ISO §2023:14.9.20.3 SR1 — the class screen, asked of the ONE §2023:8.5.2.1 Table-2 classifier. See
         // DiagnosticCatalog.InitializeTargetClass for why this cannot be folded into GR5a1's exclusion below.
@@ -259,7 +259,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             BindRegisterReceiver(place, regCat, spec, actions);
             return;
         }
-        // ⛔ THE DEBUG-ITEM GROUP IS WALKED BY ITS ENTRIES, NOT STORED AS ONE ALPHANUMERIC ITEM (kb/Work PB4903). §2023:14.9.20.4
+        // ⛔ THE DEBUG-ITEM GROUP IS WALKED BY ITS ENTRIES, NOT STORED AS ONE ALPHANUMERIC ITEM. §2023:14.9.20.4
         // GR4 makes INITIALIZE of a group "a series of implicit MOVE or SET statements, each of which has an elementary data item
         // as its receiving operand", GR5a2 leaves the FILLER entries alone, and GR6 sends each its category's value: the
         // DEBUG-SUB-n entries (PICTURE S9999 SIGN IS LEADING SEPARATE, X3.23-1985 USE FOR DEBUGGING general rule 10) become
@@ -277,7 +277,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // for a receiving operand, and which the child walk below applies per-table for GR8a — and a bit/national
         // group's image view is a §2023:14.9.20.4 GR1 non-question ("identifier-1 is processed as a group item"). The
         // cell path rides along so a pointer-class receiver inside a class reaches the area's managed slots
-        // (kb/Work PB231) — ALLOCATE … INITIALIZED lowers to exactly this expansion (§2023:14.9.3.4 GR7).
+        // — ALLOCATE … INITIALIZED lowers to exactly this expansion (§2023:14.9.3.4 GR7).
         PlaceCursor? cursor = PlaceCursor.Over(place);
         if (cursor is null)
         {
@@ -321,7 +321,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The <see cref="AllCount"/> a subordinate table's per-occurrence loop is bounded by — ISO
     /// §2023:14.9.20.4 GR8's "the number of occurrences initialized is determined by the rules of the OCCURS clause
-    /// for a RECEIVING data item", resolved against §2023:13.18.38.4 (kb/Work PB393):
+    /// for a RECEIVING data item", resolved against §2023:13.18.38.4:
     /// <list type="bullet">
     ///   <item>Format 1 — GR4's fixed count.</item>
     ///   <item>Format 2 with data-name-1 OUTSIDE identifier-1's group — GR8a: "only that part of the table area
@@ -379,7 +379,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                     $"INITIALIZE receiver '{child.CobolName ?? "FILLER"}' (unwired REDEFINES storage tier)"));
                 continue;
             }
-            // ⛔ A DYNAMIC-CAPACITY CHILD IS SPECIFIED, NOT DEFERRED (kb/Work PB393). §2023:14.9.20.4 GR10: "When a
+            // ⛔ A DYNAMIC-CAPACITY CHILD IS SPECIFIED, NOT DEFERRED. §2023:14.9.20.4 GR10: "When a
             // group containing a dynamic-capacity table is initialized, all the elements of the table up to
             // current capacity, if any, are initialized, whether or not the INITIALIZED phrase is present in the
             // OCCURS clause, and the current capacity of the table is left unchanged." It is the SAME
@@ -499,7 +499,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             new PositionConstant(gapBits));
     }
 
-    // ── GR5c (qualification) and GR6 (sender), which are TWO rules and used to be one method (kb/Work PB418) ────
+    // ── GR5c (qualification) and GR6 (sender), which are TWO rules and used to be one method ────
 
     /// <summary>ISO §2023:14.9.20.4 GR5c — "each possible receiving-operand is a receiving-operand if at least one of
     /// the following is true", evaluated in the rule's own order so the answer also carries GR6's arm selector.
@@ -535,14 +535,14 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// for a plain USAGE POINTER the only writable value, the predefined address NULL, may appear per §2023:8.4.3.10.3
     /// "only as a sending operand in an INITIALIZE or a SET statement", in an argument, or in a relation condition —
     /// never in a VALUE clause. Reading GR5c1b as the whole premise therefore left this arm 100% dead, and
-    /// <c>INITIALIZE p ALL TO VALUE</c> silently did nothing to a pointer (kb/Work PB418).
+    /// <c>INITIALIZE p ALL TO VALUE</c> silently did nothing to a pointer.
     /// <para>⛔ FUNCTION-POINTER IS DELIBERATELY ABSENT, and that is the PRINTED standard, not a transcription
     /// loss: GR4's SET-form list, GR6a1's sender list and GR6c's fill table all name function-pointer, and GR5c1a
     /// alone does not — verified against the licensed PDF (§2023:14.9.20.4 GR5c.1.a, printed folio 639). A FUNCTION-POINTER
     /// item is consequently NOT a receiving operand under the VALUE phrase alone (SR9 denies it GR5c1b and GR5c1c
     /// too); it is still one under REPLACING (GR5c2), DEFAULT (GR5c3) and the bare form (GR5c4), where GR6c gives
     /// it the predefined address NULL. Do not "even up" this list — the rule is quoted, not paraphrased.</para>
-    /// <para>MESSAGE-TAG is in the rule and a message-tag item reaches this test (kb/Work PB4740): <c>INITIALIZE m ALL TO
+    /// <para>MESSAGE-TAG is in the rule and a message-tag item reaches this test: <c>INITIALIZE m ALL TO
     /// VALUE</c> sets it to the null content.</para></summary>
     private static bool QualifiesCategorically(InitializeCategory cat) =>
         cat is InitializeCategory.DataPointer or InitializeCategory.MessageTag
@@ -627,7 +627,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             return q is InitializeQualification.ViaReplacing
                 ? ReplacementFor(cat, spec) switch
                 {
-                    // GR4 + GR6b. ⛔ THE RECEIVER'S OWN RESTRICTION IS ASKED HERE, AT THE RECEIVER (kb/Work PB3817):
+                    // GR4 + GR6b. ⛔ THE RECEIVER'S OWN RESTRICTION IS ASKED HERE, AT THE RECEIVER:
                     // SR4 can only ask the phrase's category ("an item of the specified category"), and this is the
                     // first place the restricted program-/function-/data-pointer receiver is in hand. §2023:13.18.60.4
                     // GR23/GR25/GR26 forbid it to hold anything but NULL or an address of its type; the implicit SET
@@ -637,7 +637,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                         host.Set.Pointer.ScreenImplicitSet(cur.ToPlace(), sp,
                             $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY '{sp.Item.CobolName}'")
                             ? new InitializeSetFrom(cur.ToPlace(), sp) : null,
-                    // `REPLACING … BY NULL` (kb/Work PB1427): GR4's SET receiving-operand TO NULL — the same
+                    // `REPLACING … BY NULL`: GR4's SET receiving-operand TO NULL — the same
                     // action the GR6c default gives, written this time rather than implied.
                     BoundPredefinedNull => new InitializeSetNull(cur.ToPlace()),
                     _ => new InitializeErrorAction($"INITIALIZE REPLACING {cat} BY a function-identifier into "
@@ -748,7 +748,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             return;
         }
 
-        // ⛔ ONE ARM PER DISTINCT LITERAL OF EACH PHRASE, NEVER ONE TEST PER OCCURRENCE (kb/Work PB1722): each phrase's
+        // ⛔ ONE ARM PER DISTINCT LITERAL OF EACH PHRASE, NEVER ONE TEST PER OCCURRENCE: each phrase's
         // run is a rank range (TableValuePlan.RankForm) and its literals a residue class modulo the list (GR13). The
         // phrases are written LAST FIRST, so the first arm that holds is GR15's "last specified FROM phrase".
         var arms = new List<InitializeOccurrenceArm>();
@@ -804,7 +804,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// the raw VALUE text decodes to the figurative / ALL-literal / string / numeric operand the MOVE path already
     /// renders, so TO VALUE re-produces the program-start state through MOVE semantics.
     /// <para>⛔ THE §2023:8.3.3.6.2 FORM IS READ BY <c>FigurativeConstants.Classify</c> AND NOWHERE ELSE
-    /// (kb/Work PB461, PB933). GR6a3 does not merely permit that — it REQUIRES it: the sending operand is defined
+    ///. GR6a3 does not merely permit that — it REQUIRES it: the sending operand is defined
     /// as the one that reproduces "the initial value … as produced by the application of the VALUE clause", and
     /// that initial value is composed from the SAME text by <c>ValueInitializer</c> through THAT classifier, so a
     /// second word map here is a sender that fails to reproduce the very thing it is defined as reproducing. This
@@ -819,7 +819,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     {
         // Formats 1-5 (ALL optional) and Format 6 (ALL required, literal-1 repeated to the receiver by
         // §2023:8.3.3.6.4 GR2 — "the string of characters is repeated character by character"); the category rides on
-        // literal-1 (PB71). Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
+        // literal-1. Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
         // classifier's business, not this site's.
         var form = FigurativeConstants.Classify(raw);
         if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);

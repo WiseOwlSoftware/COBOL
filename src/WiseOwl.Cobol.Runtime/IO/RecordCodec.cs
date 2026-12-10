@@ -105,7 +105,7 @@ internal abstract class RecordCodec
         return total;
     }
 
-    /// <summary>The codec's one reused frame buffer, at least <paramref name="length"/> characters (kb/Work PB6530): a
+    /// <summary>The codec's one reused frame buffer, at least <paramref name="length"/> characters: a
     /// fixed-width block and a varying frame's payload are read into it and leave it as the one string the record image
     /// needs, so a READ allocates no record-sized scratch array. Every use copies out before it returns, so no caller
     /// holds it across another.</summary>
@@ -140,14 +140,14 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     internal int LastBytes { get; private set; }
 
     /// <summary>The CHARACTER POSITIONS of the last line's record, the whole line however much of it the READ delivered:
-    /// the size §1985:VII.4.5.4 GR10 compares a REWRITE against on a line-framed file before 2023 (kb/Work PB5915).</summary>
+    /// the size §1985:VII.4.5.4 GR10 compares a REWRITE against on a line-framed file before 2023.</summary>
     internal int LastCharacters { get; private set; }
 
     /// <summary>The last READ transferred only PART of its record (an over-length '06' read, or a served remainder):
     /// §2023:14.9.35.4 GR17a then makes a REWRITE '44'.</summary>
     internal bool LastPartial { get; private set; }
 
-    /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses (kb/Work PB6530): each line leaves it as its own
+    /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses: each line leaves it as its own
     /// string before the next is read.</summary>
     private StringBuilder? _lineBuilder;
 
@@ -389,7 +389,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     }
 
     /// <summary>The frame WALK, not a read of the store: CountFrames seeks over every payload instead of materializing it
-    /// and stores no offset at all, so counting an existing file costs one pass and O(1) memory (kb/Work PB3350). The
+    /// and stores no offset at all, so counting an existing file costs one pass and O(1) memory. The
     /// whole-file count made through the index leaves every checkpoint the first backward READ needs
     /// (<c>DESIGN-runtime-library.md</c> 2.2.3).</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile) =>
@@ -397,7 +397,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
 
     /// <summary>The Latin-1 read channel as a frame medium for the ONE frame decoder
     /// (<see cref="RecordFraming.ReadStreamFrame"/>): one character per medium byte, so a head's characters are
-    /// converted to its bytes once, here, and the decoder never sees a character (kb/Work PB2754).</summary>
+    /// converted to its bytes once, here, and the decoder never sees a character.</summary>
     private struct ChannelMedium(VaryingRecordCodec codec, StreamReader reader, long readOffset) : IFrameMedium
     {
         /// <summary>Up to this many bytes a count read from the medium is admitted without asking the file's length:

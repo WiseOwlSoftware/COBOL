@@ -46,7 +46,7 @@ rewritten file holds no retired name — the self-test asserts it of every case)
 WHAT IT NEVER RENAMES OR AUDITS (EXCEPT, the one list): history and frozen records, which keep the spelling of their
 day (CLAUDE.md rule 6; kb/Work PB785) — DEVLOG/, the applied verdict batches under adjudication/, the frozen evidence
 under docs/rearchitecture/evidence/, and the legacy archive pointer, which names the tree at its tag; the files that
-own a rule about the names — the two decision notes that quote the owner (PB3575, PB3837), the two rename scripts; and
+own a rule about the names — the two decision notes that quote the owner (kb/Work PB3575), the two rename scripts; and
 `.claude/settings.local.json`, the per-machine settings every checkpoint leaves out of its commit (MANDATORY-PRACTICES
 L7), so no commit could carry its conversion. Inside a file, a witness the traceability inventory records as RETIRED
 keeps the spelling it was retired under (PROTECTED, as in rename_diagnostic_prefix.py).
@@ -54,7 +54,7 @@ keeps the spelling it was retired under (PROTECTED, as in rename_diagnostic_pref
 ⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's RETIRED NAMES audit, CI's `audits` job, the battery, and the
 landing check `enqueue.py checks` runs on the MERGED head with that head's own copy of this script, exit 6). A tracked
 path or a line of a tracked file outside EXCEPT that spells a retired name (RETIRED, one pattern, case-insensitive) is
-RED, naming each; it is an audit for the reason scripts/conflict_markers.py is (kb/Work PB2878): a test that reads
+RED, naming each; it is an audit for the reason scripts/conflict_markers.py is: a test that reads
 every tracked file makes every path one a test reads. A broken enumeration (no git, too few tracked paths) is NOT RUN,
 exit 2 (a failure to every gate), never a clean tree.
 """

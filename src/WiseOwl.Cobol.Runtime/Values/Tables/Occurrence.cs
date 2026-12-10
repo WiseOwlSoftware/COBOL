@@ -5,8 +5,8 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ AN ORDINAL POSITION THAT MAY LEAVE <c>long</c> READS AS THIS — AN OCCURRENCE NUMBER (kb/Work PB2695) OR A
-/// REFERENCE-MODIFIER LEFTMOST POSITION OR LENGTH (kb/Work PB2938): the <c>long</c> every accessor positions by, plus —
+/// ⛔ AN ORDINAL POSITION THAT MAY LEAVE <c>long</c> READS AS THIS — AN OCCURRENCE NUMBER OR A
+/// REFERENCE-MODIFIER LEFTMOST POSITION OR LENGTH: the <c>long</c> every accessor positions by, plus —
 /// only when the item's value left <c>long</c>'s range — the value itself, for the diagnostic.
 /// <para>The narrowing to <c>long</c> SATURATES (<see cref="CobolNum.Position(Int128)"/>): ISO §2023:8.4.2.3.4 GR2 — "If the
 /// value of the subscript is not a positive integer or is less than one or is greater than the highest permissible
@@ -87,7 +87,7 @@ public readonly struct Occurrence
             : new Occurrence(position);
     }
 
-    /// <summary>The position an integer LITERAL of the program denotes when it left <c>long</c>'s range (kb/Work PB2938):
+    /// <summary>The position an integer LITERAL of the program denotes when it left <c>long</c>'s range:
     /// the compiler emits it for a literal subscript or reference-modifier position past <c>long</c>, as
     /// <paramref name="integer"/> — optional sign and decimal digits (at most 38: the compiler saturates a longer literal at
     /// <see cref="Int128.MaxValue"/>), which is what the program wrote. Saturated like every other carrier, and carrying

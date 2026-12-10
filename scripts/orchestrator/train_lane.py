@@ -98,7 +98,7 @@ HOLD_MIN = 60
 GATE_CLASS = "landing"
 GATE_COMMAND = "pwsh scripts/build-local.ps1 -Priority BelowNormal"
 
-#: THE COMMANDS THE LOOP'S REFUSALS AND WAITS NAME, and the function of this lane that runs each (kb/Work PB6398): the
+#: THE COMMANDS THE LOOP'S REFUSALS AND WAITS NAME, and the function of this lane that runs each: the
 #: drift test extracts every command the solo refusal, the train report's gate placeholder and `train.py build`'s
 #: summary tell an operator to run, and requires each here, its function reached from `step`, and that function's source
 #: calling what the command runs.
@@ -137,7 +137,7 @@ class Effects:
     record: Callable[..., None]                                  # (id, outcome=, bisect_gates=): train.record_outcome
     record_built: Callable[[str, int, list[train.Ready], dict[str, str]], None]
     notify: Callable[[str, str], None]                           # (subject, body) to the account's lane
-    hang: Callable[[dict[str, Any]], list[dict[str, Any]]]      # a HUNG gate's `hung` records (kb/Work PB6487)
+    hang: Callable[[dict[str, Any]], list[dict[str, Any]]]      # a HUNG gate's `hung` records
     now: Callable[[], float] = time.time
 
 
@@ -449,8 +449,8 @@ def launch_detached_gate(worktree: str, log: pathlib.Path) -> int:
 
 def foreign_skips(refused: dict[str, str]) -> list[str]:
     """One line for each READY report `train.ready_branches` refused because another account owns its branch or its
-    owner cannot be read (owner.py, kb/Work PB6759): said once per step, so no READY branch is passed over unsaid
-    (kb/Work PB6757). Never a member: the train lane trains only its own account's branches."""
+    owner cannot be read (owner.py, kb/Work PB6759): said once per step, so no READY branch is passed over unsaid.
+   Never a member: the train lane trains only its own account's branches."""
     return [f"train lane: {branch}: passed over, {why}" for branch, why in sorted(refused.items())
             if why.startswith(owner.FOREIGN_STATES)]
 

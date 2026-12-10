@@ -156,7 +156,7 @@ public sealed partial class CompilerDirectiveWordsDriftTests
     public void EditionKeyedWords(string word, int edition, bool reserved) =>
         Assert.Equal(reserved, CompilerDirectiveWords.IsReserved(word, edition));
 
-    /// <summary>The refusal text cites the edition's own table and syntax rule (kb/Work PB5599): at --std 2002 a name refused
+    /// <summary>The refusal text cites the edition's own table and syntax rule: at --std 2002 a name refused
     /// because §2002:8.12 prints it must not send the user to §2023:8.12, which does not list FLAG-85.</summary>
     [Theory]
     [InlineData(2002, CompilerDirectiveWords.Site.Define, "§2002:8.12", "§2002:7.2.9.2 SR1")]

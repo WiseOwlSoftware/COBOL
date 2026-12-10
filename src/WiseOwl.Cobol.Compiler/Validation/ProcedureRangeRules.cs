@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// whole-program procedure analysis, not a construct's edition, so they are their own type beside the edition gate that calls them
 /// (<see cref="VersionConformancePass"/>, at the point of its walk it always called them, so the diagnostic order is the walk's).
 /// The MERGE removal keeps reporting through <see cref="ConstructRegistry.VerdictAt"/>. The binder legs of the same rule family
-/// (<c>EcBinder.CheckCrossStatementBans</c>, <c>SortMergePhraseBinder.ScreenDeclarativePlacement</c>,
+/// (<c>ExceptionPerformBinder.CheckCrossStatementBans</c>, <c>SortMergePhraseBinder.ScreenDeclarativePlacement</c>,
 /// <c>ReportWriterBinder.RejectInBeforeReporting</c>) ask the lexical region where a statement is bound.
 /// </summary>
 internal sealed class ProcedureRangeRules
@@ -307,7 +307,7 @@ internal sealed class ProcedureRangeRules
     /// procedure is not written in it, so a static reachability walk here would refuse a MERGE that the syntax rules
     /// permit wherever that paragraph is also reached from outside the procedure. Each diagnostic is positioned at its
     /// statement through the cursor the binder captured on the node. The other two regions of the same rules are the
-    /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>) and the declarative procedure's
+    /// exception-checking PERFORM's (<c>ExceptionPerformBinder.CheckCrossStatementBans</c>) and the declarative procedure's
     /// (<c>SortMergePhraseBinder.ScreenDeclarativePlacement</c>).</summary>
     public void GateSortMergeProcedures(BoundProgram prog, bool placementRulesApply)
     {

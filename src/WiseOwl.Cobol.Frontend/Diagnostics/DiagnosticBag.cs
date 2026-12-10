@@ -69,7 +69,7 @@ public sealed class DiagnosticBag
     /// position. A cause with no such effect is appended. Reports are otherwise kept in the order they were made; this is the
     /// one place a diagnosis found AFTER the stage whose failure it explains (a word-character screen that needs the partial
     /// parse tree to know which tokens are words, kb/Work PB4131) is put where a reader meets it first. A tie in position puts
-    /// the cause first: the cause outranks its effect. Causes that share an effect keep the order given (kb/Work PB4200): a
+    /// the cause first: the cause outranks its effect. Causes that share an effect keep the order given: a
     /// cause is never an effect of another cause of the same call, so its place is decided against the diagnostics the bag held
     /// on entry, never against one this call inserted. Diagnostics of another file are never compared (the positions of two
     /// files do not order), and those before <paramref name="from"/> are never moved past.
@@ -115,7 +115,7 @@ public sealed class DiagnosticBag
 
     /// <summary>Move the diagnostics at index <paramref name="tailStart"/> and after (reported last) to stand at index
     /// <paramref name="to"/> (at or before <paramref name="tailStart"/>), in their order: a gate whose answer waited on a later
-    /// stage reads where the stage that found the text would have reported it (kb/Work PB5588).</summary>
+    /// stage reads where the stage that found the text would have reported it.</summary>
     public void MoveTail(int tailStart, int to)
     {
         var tail = _diagnostics.GetRange(tailStart, _diagnostics.Count - tailStart);

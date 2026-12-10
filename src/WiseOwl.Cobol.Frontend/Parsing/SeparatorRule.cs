@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⭐ THE §2023:8.3.5 SEPARATOR-CONTEXT RULES, decided once over the whole token stream from the SOURCE CHARACTERS around
-/// each token (kb/Work PB1394):
+/// each token:
 /// <list type="bullet">
 /// <item>rule 2 — "The COBOL characters comma and semicolon, immediately followed by a space, are separators": a comma
 /// or semicolon with no space after it is no separator, so <c>MOVE 1 TO N,M</c> names no second receiver
@@ -78,7 +78,7 @@ public static class SeparatorRule
         for (int i = 0; i < tokens.Count; i++)
         {
             var t = tokens[i];
-            if (!ProgramText.Holds(t)) continue;   // a debugging line that is a comment (PB1705), a precompiler block (PB4341)
+            if (!ProgramText.Holds(t)) continue;   // a debugging line that is a comment, a precompiler block
             switch (t.Type)
             {
                 case CobolLexer.AMPERSAND or CobolLexer.COLONCOLON:
@@ -178,7 +178,7 @@ public static class SeparatorRule
     /// <summary>⭐ §2023:8.7.1 — "[the arithmetic operators are COBOL characters] that shall be preceded by a space and followed
     /// by a space except that no space is required between a left parenthesis and a unary operator or between a unary
     /// operator and a left parenthesis" — decided over the PARSE TREE of <paramref name="tree"/>, lexed from
-    /// <paramref name="text"/>, in source order (kb/Work PB2017).
+    /// <paramref name="text"/>, in source order.
     /// <para>⛔ WHY THE TREE, WHEN THE REST OF THIS CLASS READS TOKENS. Whether a <c>+</c> or <c>-</c> is a BINARY
     /// operator (spaced on both sides), a UNARY operator (a left parenthesis may stand where the space does) or no
     /// operator at all is a question of grammar, not of the character beside it: <c>N -1</c> is a subtraction written
@@ -190,11 +190,11 @@ public static class SeparatorRule
     /// arithmetic expression of every statement, subscript, reference modifier and function argument at once, with no
     /// consumer to forget. A hyphen touching a word that the tree did NOT make an operator is no operator at all but the
     /// edge of the word it touches (§2023:8.3.1, a character-string is delimited by separators), which
-    /// <see cref="WordCharacterScreen"/> names by §2023:8.3.2.1 (kb/Work PB4278). The screen leaves every <c>addOp</c> hyphen
+    /// <see cref="WordCharacterScreen"/> names by §2023:8.3.2.1. The screen leaves every <c>addOp</c> hyphen
     /// to this rule, so no boundary draws both reports; a sign in the VALUE clause's literal slot is neither's (the VALUE
     /// rules refuse <c>-A</c> there as no literal, COBOL1902).</para>
     /// <para>Tokens are judged by their own source indices, so the tree may come from the unit's text or from a
-    /// directive operand lexed apart (kb/Work PB1616) — each caller passes the text its tree was lexed from.</para></summary>
+    /// directive operand lexed apart — each caller passes the text its tree was lexed from.</para></summary>
     public static IReadOnlyList<ScreenViolation> ArithmeticOperatorViolations(string text, IParseTree tree, EditionInfo edition)
     {
         List<ScreenViolation>? found = null;
@@ -339,7 +339,7 @@ public static class SeparatorRule
     /// so a literal that begins with it can follow anything that ends a character-string; an operator touching it is
     /// the OPERATOR's violation (§2023:8.7.1, <see cref="ArithmeticOperatorViolations"/>), and calling the comma a missing
     /// separator advises a space that changes the program's meaning: <c>1 *,1</c> is 1 times 0,1, and <c>1 *, 1</c> —
-    /// conforming, clean — is 1 times 1 (kb/Work PB2017).</summary>
+    /// conforming, clean — is 1 times 1.</summary>
     private static bool IsDecimalComma(string text, IToken t)
     {
         if (t.Type != CobolLexer.COMMA) return false;

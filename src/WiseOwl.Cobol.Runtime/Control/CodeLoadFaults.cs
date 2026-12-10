@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ WHAT A FAULT OF LOADING A PROGRAM'S CODE IS, AND HOW IT READS (kb/Work PB6607): the one classification the
+/// <summary>⛔ WHAT A FAULT OF LOADING A PROGRAM'S CODE IS, AND HOW IT READS: the one classification the
 /// activation (<c>ProgramTable.Create</c>), the entry's own registration (<c>ProgramTable.RegisterEntryModule</c>), a
 /// module's registrar (<see cref="ProgramCatalog.RegisterModule"/>) and the sibling-module probe
 /// (<see cref="SiblingModuleProbe.ProbeFaultReason"/>) share.</summary>

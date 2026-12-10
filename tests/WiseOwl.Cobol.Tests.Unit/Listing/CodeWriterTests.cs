@@ -46,7 +46,7 @@ public sealed class CodeWriterTests
                     new Constant(new PrimitiveType(Primitive.Int32), 1) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }))),
             // An EndStatement with no statement open is the writer's refusal: a skipped kind would not throw.
             [RecordedKind.EndStatement] = () => Assert.ThrowsAny<System.Exception>(() => Replayed(Op(RecordedKind.EndStatement))),
-            // A converted member in a type's text is printed where the recording stands, with its trivia (kb/Work PB6939).
+            // A converted member in a type's text is printed where the recording stands, with its trivia.
             [RecordedKind.Member] = () => Assert.Equal("\n    private long N = 7L;   // N\n", Replayed(Op(RecordedKind.Indent), new RecordedOperation(RecordedKind.Member,
                 Member: new FieldDecl("N", new PrimitiveType(Primitive.Int64), Nullability.Oblivious, false, false, Visibility.Private, [],
                     new Constant(new PrimitiveType(Primitive.Int64), 7L) { Origin = EmitFamily.ZonedIntegerData })

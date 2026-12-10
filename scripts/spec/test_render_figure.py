@@ -30,11 +30,11 @@ THE SHAPES (FIGURE-STYLE.md, "Layout rules, for the generator"; kb/Work PB3530):
                                                of the brace it encloses.
   TWO_ROW_BOX_ADDS_NO_ROW                    — a box two printed lines tall is no group: no spacer row between them.
   CONTINUATION_KEEPS_ITS_INDENT              — §2002:13.3.5.1: `[ DEPENDING ON data-name-1 ]` continues `IS VARYING …`
-                                               4 characters in; drawn flush it read as a fourth alternative (PB5332).
+                                               4 characters in; drawn flush it read as a fourth alternative.
   LINE_REJOINED_BESIDE_A_BRACKET             — §2002:14.8.43.1: `file-name-1`, 1.4 pt below `UNLOCK`, stays on its
                                                line rather than a row of its own under it (rejoin_lines, PB5332).
   ELLIPSIS_REJOINED_TO_ITS_LINE              — §2002:A.1.1: the outer bracket's `…` stays level with the line it
-                                               repeats, not lifted to the inner bracket's first alternative (PB5332).
+                                               repeats, not lifted to the inner bracket's first alternative.
 """
 import pathlib
 import sys
@@ -818,7 +818,7 @@ def unit_failures():
     if len(set(R.cluster([0.0, 3.6], R.ROW_TOL).values())) != 1:
         fails.append("cluster: without a gap the width bound alone no longer groups a 3.6 pt step")
     # 2002's text layer decodes a brace's pieces as Adobe's private-use code points, 2023's as the Symbol font's bytes:
-    # MULTIPLY Format 1's operand brace (2002 folio 482) draws the same from either (kb/Work PB4813).
+    # MULTIPLY Format 1's operand brace (2002 folio 482) draws the same from either.
     def multiply(top, mid, bot, rtop, rmid, rbot):
         return [(top, 111.7, 116.2, 195.3, False), (mid, 111.7, 116.2, 203.0, False), (bot, 111.7, 116.2, 210.7, False),
                 (rtop, 172.8, 177.3, 195.3, False), (rmid, 172.8, 177.3, 203.0, False), (rbot, 172.8, 177.3, 210.7, False),
@@ -929,7 +929,7 @@ class _HeadedPage:
 
 
 def pb3211_failures():
-    """ONE resolution of the clause that owns a figure (kb/Work PB3211): `find_figures` resolves it per figure, a
+    """ONE resolution of the clause that owns a figure: `find_figures` resolves it per figure, a
     continuation page's through `open_region`, and the sweep's key (`figure_key`) and the review sheet's title
     (`sheet_title`) both read that resolution. Measured before the fix on the 2023 PDF: page 166 carries two general-
     format regions, and the sheet titled both figures 8.4.3.7.2 while the sweep keyed the second 8.4.3.8.2."""

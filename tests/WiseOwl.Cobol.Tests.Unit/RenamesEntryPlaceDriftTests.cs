@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The first fact is the general one, so a clause operand kind added later is covered without a new line here:
 /// every item a data-name can reference (<see cref="DataItem.SelfDescendantsAndAliasesOf"/>) has a table entry. The
 /// second pins the by-item clause operands of today, THROUGH form included: each has a place, and a no-THROUGH alias's
-/// place denotes the alias itself (kb/Work PB602).</para>
+/// place denotes the alias itself.</para>
 /// </summary>
 public sealed class RenamesEntryPlaceDriftTests
 {

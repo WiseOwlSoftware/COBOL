@@ -24,7 +24,7 @@ internal sealed record MediumWrite(long Seq, string Unit, uint Page, ulong Gener
 internal sealed record MediumSync(long UpToSeq, string Unit);
 
 /// <summary>⛔ THE DETERMINISTIC FAULT-INJECTING PAGE MEDIUM of docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.12
-/// (kb/Work PB3331): an in-memory page array that logs every write and sync, and can LOSE every unsynced write or any
+///: an in-memory page array that logs every write and sync, and can LOSE every unsynced write or any
 /// chosen subset of them (a power loss), KEEP them (a process death: nothing to do), TEAR one named page, or SERVE AN
 /// OLDER VERSION of one named page (a lost write over a reused page). Each run unit reaches it through its own
 /// <see cref="Handle"/>, whose fault plan kills or refuses that run unit at its n-th write, sync or truncation (an

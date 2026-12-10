@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// Which program the message control system scheduled (kb/Work PB5282). §1985:XIV.2.2.4 GR28: "Whenever a program is scheduled by the MCS to process a message, that program establishes a run
+/// Which program the message control system scheduled. §1985:XIV.2.2.4 GR28: "Whenever a program is scheduled by the MCS to process a message, that program establishes a run
 /// unit and the symbolic name of the communication terminal that is the source of the message ... is placed in the data item referenced by data-name-3 of the input-output CD associated with the
 /// INITIAL clause"; "In all other cases" that item is "initialized to spaces". A CALLed program is not scheduled, so its INITIAL CD holds spaces and the message stays for the program that is.
 /// The scheduling terminal is the environment's (WISEOWL_COBOL_MCS_SCHEDULED), which a conformance-suite case cannot set, so the witness is a program run here.

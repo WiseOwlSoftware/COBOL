@@ -92,5 +92,12 @@
   "evidence": "cite.py: OK  §1985:VII.3.8.4 GR6  (3.8.4 General Rules)  the text is in GR6; OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10. FileModel.VaryMin = stated integer-2 else Records.Min(MinRecordSize), edition-free. Probes (--std 85): nest.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/nest-003) bare 'RECORD VARYING' over a nested-ODO record (min 4) and PIC X(10): N=0 (4 positions) WRITE 00; relative file with TO-only clause, 0-occurrence record (4 positions) WRITE 00. zero.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/zero-001): least described = 0, zero-occurrence WRITE 00. forms.cob (E:/COBOL-coord/scratch/finish-wf_09aad042-ae4-2/out/refute-1985-pb6656-reread/runs/forms-001): TO-only clause over X(10) and X(2), WRITE of X(2) record succeeded (run completed). syncidx.cob: least = 1 (PIC X record), W1 00.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

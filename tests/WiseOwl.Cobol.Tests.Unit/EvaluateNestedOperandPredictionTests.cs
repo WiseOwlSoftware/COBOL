@@ -10,13 +10,13 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NESTED FUNCTION CALLS IN AN EVALUATE OPERAND PARSE IN WORK LINEAR IN THE NESTING (kb/Work PB3504). Legal source
+/// ⛔ NESTED FUNCTION CALLS IN AN EVALUATE OPERAND PARSE IN WORK LINEAR IN THE NESTING. Legal source
 /// <c>EVALUATE FUNCTION ABS(FUNCTION ABS(FUNCTION ABS(FUNCTION ABS(N)))) WHEN 1 …</c> never finished: the EVALUATE
 /// subject's adaptive prediction looks through the whole operand, and ANTLR's SLL conflict test
 /// (<c>PredictionMode.HasSLLConflictTerminatingPrediction</c>) copied the predicated configurations WITHOUT a merge
 /// cache, re-merging every shared prediction-context subgraph once per path. The fix is in the ANTLR runtime itself, the
 /// fork's build in <c>nuget-feed/</c> (README there); this test is what holds a later runtime pin to it.
-/// <para>⛔ The witness is ALLOCATION, never the clock (kb/Work PB1590): the bytes the compiling thread allocates while
+/// <para>⛔ The witness is ALLOCATION, never the clock: the bytes the compiling thread allocates while
 /// it checks the program, at depths 1, 2 and 3, after one discarded warm-up compile. Lookahead depth, ATN transitions and
 /// the configuration count stay linear even under the defect (ANTLR merges configurations per state); what multiplied
 /// was the prediction contexts the merges built, and every one is an allocation. Measured (identical to a few hundred

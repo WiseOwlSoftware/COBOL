@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>A data item an input-output statement stores into through its file connector without naming it (kb/Work PB5885):
+/// <summary>A data item an input-output statement stores into through its file connector without naming it:
 /// the statement names the file, and the rule of the verb or of the file's clause makes the store. Placed by
 /// <c>PlaceBuilder.ConnectorStores</c>; which verb stores which is <c>BoundStores</c>'s.</summary>
 public enum FileConnectorStore

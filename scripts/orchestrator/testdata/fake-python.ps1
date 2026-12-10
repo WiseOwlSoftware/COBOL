@@ -6,7 +6,7 @@
 #    coordination directory (the supervisor's call is what a case measures; a real driver would run the lanes against a
 #    scratch repository: kb/Work PB3639, PB6580); with FAKE_PYTHON_STOP_AFTER_CALLS=N the Nth call creates the loop's STOP
 #    file, so a case can prove that no call starts once STOP exists.
-#  - with FAKE_PYTHON_STDERR=<script file name>, that script's calls, which write one line to stderr first (kb/Work PB4046).
+#  - with FAKE_PYTHON_STDERR=<script file name>, that script's calls, which write one line to stderr first.
 $ErrorActionPreference = 'Stop'
 if ($args.Count -ge 2 -and ([string]$args[0]).EndsWith('checkpoint.py') -and $args[1] -eq 'write') {
     $mark = Join-Path $env:COBOL_COORD_DIR 'fake-python-slow-checkpoint'
@@ -24,7 +24,7 @@ if ($args.Count -ge 1 -and ([string]$args[0]).EndsWith('landing_driver.py') -and
     exit 0
 }
 # FAKE_PYTHON_STDERR=<script file name>: that script's call first writes one line to stderr, then runs as it is, so a
-# case can prove the supervisor says a tool's stderr and still parses its answer (kb/Work PB4046)
+# case can prove the supervisor says a tool's stderr and still parses its answer
 if ($env:FAKE_PYTHON_STDERR -and $args.Count -ge 1 -and ([string]$args[0]).EndsWith($env:FAKE_PYTHON_STDERR)) {
     Write-Error "fake-python: a warning on stderr from $($env:FAKE_PYTHON_STDERR)" -ErrorAction Continue
 }

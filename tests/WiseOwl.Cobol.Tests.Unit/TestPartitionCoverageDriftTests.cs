@@ -22,7 +22,7 @@ public sealed class TestPartitionCoverageDriftTests
     public void EveryPartitionedFamily_CoversItsRowSet_ExactlyOnce()
         => TestPartitionAudit.AssertClean(typeof(TestPartitionCoverageDriftTests).Assembly);
 
-    /// <summary>The audit's share check (kb/Work PB4146) fires on a planted partition that holds more than its even
+    /// <summary>The audit's share check fires on a planted partition that holds more than its even
     /// share and on one that holds less, and passes the stride's own split: 10 rows over 4 partitions is 3, 3, 2, 2,
     /// a share of 2..3 each.</summary>
     [Fact]

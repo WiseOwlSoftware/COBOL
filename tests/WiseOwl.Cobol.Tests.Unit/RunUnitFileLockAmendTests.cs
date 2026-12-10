@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A KEPT FILE LOCK IS REPLACED BY A RE-OPEN'S, NEVER GIVEN BACK FIRST (kb/Work PB3483). ISO §2023:14.9.7.4 GR4: <i>"For
+/// ⛔ A KEPT FILE LOCK IS REPLACED BY A RE-OPEN'S, NEVER GIVEN BACK FIRST. ISO §2023:14.9.7.4 GR4: <i>"For
 /// files specified in active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the
 /// file locks are released."</i>, and §2023:14.9.27.4 GR25: <i>"If the execution of the OPEN statement is unsuccessful, the file is
 /// not affected"</i>. The connector's own re-OPEN establishes a lock the kept one would refuse as another holder's, so the
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The witness is a host that, at the entry of EVERY establishment it is asked for, sends a racing run unit in with a
 /// request Table 19 refuses against every holder (an OUTPUT row, here SHARING WITH ALL OTHER, which every host publishes;
 /// a NO OTHER request publishes nothing on Windows, whose share mode carries it): the racer is admitted only at an instant
-/// at which nobody holds the file. Each case runs on every host this machine has, Windows' included (kb/Work PB3482). The control case shows that the racer does get in once the lock is given back, so a green
+/// at which nobody holds the file. Each case runs on every host this machine has, Windows' included. The control case shows that the racer does get in once the lock is given back, so a green
 /// run means the lock was never free, not that the racer cannot get in.</para>
 /// </summary>
 [Trait("Host", "ReFS")]

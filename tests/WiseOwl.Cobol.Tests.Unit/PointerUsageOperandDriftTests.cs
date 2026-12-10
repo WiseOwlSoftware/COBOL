@@ -20,7 +20,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR THE TO-LESS POINTER OPERAND (kb/Work PB848, PB4235).
+/// ⛔ THE DRIFT GUARD FOR THE TO-LESS POINTER OPERAND.
 ///
 /// <para>ISO/IEC 1989:2023 §2023:13.18.60.2 (rendered, folio 503) underlines POINTER / FUNCTION-POINTER /
 /// PROGRAM-POINTER and never TO, so by §2023:5.2.3 TO is an optional word and the operand may follow the keyword
@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// names, and BIT and NATIONAL are also bare USAGE keywords (this test caught <c>USAGE POINTER BIT</c> binding BIT
 /// as a type-name when the guard was briefly removed), and a first cut that excluded only the clause-leading words
 /// let <c>USAGE POINTER HIGH-ORDER-RIGHT</c> bind the endianness phrase as a type-name.</para>
-/// <para>WHAT FOLLOWS IS PER ENTRY (kb/Work PB4235). The usage clause is a clause of THREE entries — the data
+/// <para>WHAT FOLLOWS IS PER ENTRY. The usage clause is a clause of THREE entries — the data
 /// description entry, the report group description entry and the screen description entry — and the guard once
 /// excluded the context-free FOLLOW(usageKeyword), the union of all three, so the §2023:8.10 screen words (AUTO, BELL,
 /// SECURE …: context-sensitive in the "screen description entry", user-defined words elsewhere by §2023:8.3.2.1 SR3) were
@@ -164,7 +164,7 @@ public sealed class PointerUsageOperandDriftTests
         // alternatives, so if either drops out the derivation (not the grammar) is what broke.
         Assert.Contains("HIGH-ORDER-RIGHT", data);
         Assert.Contains("SIGNED", data);
-        // The screen words begin the screen entry's clauses and none of the data entry's (PB4235).
+        // The screen words begin the screen entry's clauses and none of the data entry's.
         foreach (string w in ScreenWords)
         {
             Assert.Contains(w, screen);
