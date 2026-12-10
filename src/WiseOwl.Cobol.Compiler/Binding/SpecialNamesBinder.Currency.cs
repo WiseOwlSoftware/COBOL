@@ -18,7 +18,7 @@ using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
 public sealed partial class SpecialNamesBinder
 {
     /// <summary>⛔ THE SYNTAX RULES A CURRENCY SIGN LITERAL IS HELD TO, as data — one value per operand, the way
-    /// <see cref="LiteralPhraseRules"/> does it for the ALPHABET / CLASS clauses (kb/Work PB791; it used to be a
+    /// <see cref="LiteralPhraseRules"/> does it for the ALPHABET / CLASS clauses (not a
     /// <c>rule</c> number glued onto one message, which could not say that the two operands carry DIFFERENT
     /// restrictions). §2023:12.3.7.3 SR18 — "<i>Literal-7 shall be an alphanumeric or national literal that is not a
     /// figurative constant</i>" — and SR26 — "<i>Literal-8 shall be an alphanumeric or national literal consisting of
@@ -55,11 +55,11 @@ public sealed partial class SpecialNamesBinder
     private readonly record struct CurrencyLiteral(string Text, bool Hexadecimal, LiteralClass Class);
 
     /// <summary>A CURRENCY SIGN clause operand, or null when it is not a literal the operand's rule admits
-    /// (<see cref="CurrencyOperand"/>): a NUMERIC literal (⛔ silently ACCEPTED until kb/Work PB770 — the clause called
-    /// the CLASS clause's ordinal helper, so <c>CURRENCY SIGN IS 65</c> became the currency symbol 'A'), a BOOLEAN one, a
-    /// FIGURATIVE constant (SR18 for literal-7 and SR26 for literal-8 — ⛔ accepted until kb/Work PB791 because the
-    /// screen was class-only and <c>LiteralCharsOf</c> decoded a figurative constant as its own SPELLING:
-    /// <c>CURRENCY SIGN IS SPACE PICTURE SYMBOL "#"</c> bound the currency string "SPACE"), the predefined NULL (an
+    /// (<see cref="CurrencyOperand"/>): a NUMERIC literal (⛔ refused: reading it through
+    /// the CLASS clause's ordinal helper would make <c>CURRENCY SIGN IS 65</c> the currency symbol 'A'), a BOOLEAN one, a
+    /// FIGURATIVE constant (SR18 for literal-7 and SR26 for literal-8 — ⛔ refused, because a
+    /// screen by class alone would let <c>LiteralCharsOf</c> decode a figurative constant as its own SPELLING:
+    /// <c>CURRENCY SIGN IS SPACE PICTURE SYMBOL "#"</c> would bind the currency string "SPACE"), the predefined NULL (an
     /// identifier, §2023:8.4.3.10.3 SR1 — never a literal), and, for literal-8, a hexadecimal literal (SR26, whatever it
     /// decodes to). The decision is made from the operand as WRITTEN, never from the decoded characters — for a
     /// constant-name, from literal-1 of its entry, which §2023:13.10.4 GR1 substitutes "as if literal-1 …
@@ -107,7 +107,7 @@ public sealed partial class SpecialNamesBinder
             // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;
             // the form is literal-1 as written (ConstantDef.WrittenLiteral: through a constant-name written AS another,
             // or a FROM compilation variable, §2023:13.10.4 GR1), never the entry's specification, which for AS KX is
-            // the word KX (kb/Work PB780 review R1-1).
+            // the word KX.
             bool hex = k.WrittenLiteral is { } written && CobolLiteral.IsHexadecimalFormat(written);
             what = k.Category switch
             {
@@ -164,8 +164,8 @@ public sealed partial class SpecialNamesBinder
             // PICMODE exploit: the word between PICTURE and literal-8 arrives as a PIC_STRING token — it must be
             // the keyword SYMBOL (the grammar cannot distinguish; semantic check per the grammar's own note). SYMBOL is a
             // §2023:8.10 context-sensitive word the lexer does not tokenize, so it is asked through the group's
-            // >>COBOL-WORDS map: a synonym of it is the word (§2023:7.3.10.4 GR2; kb/Work PB4572).
-            // A SYMBOL a directive of the group withdrew (UNDEFINE, SUBSTITUTE) is no longer the word the phrase requires
+            // >>COBOL-WORDS map: a synonym of it is the word (§2023:7.3.10.4 GR2).
+            // A SYMBOL a directive of the group withdrew (UNDEFINE, SUBSTITUTE) is not the word the phrase requires
             // (GR3, GR4): the refusal names that cause, not an "expected SYMBOL" the same sentence's reader cannot satisfy.
             //
             if (cur.PIC_STRING()?.GetText() is { } sym && !_host.CobolWords.Is(sym, "SYMBOL"))
@@ -244,8 +244,8 @@ public sealed partial class SpecialNamesBinder
     }
 
     /// <summary>Bind <paramref name="symbol"/> into the currency set: to <paramref name="definition"/>, or — null — as
-    /// the symbol of a clause refused for its currency string (<see cref="CurrencyDefinition.OfRefusedClause"/>, kb/Work
-    /// PB1920), which neither meets nor makes a §2023:12.3.7.3 SR21 conflict and adds no string to §2023:15.68.3 AR3's count.</summary>
+    /// the symbol of a clause refused for its currency string (<see cref="CurrencyDefinition.OfRefusedClause"/>),
+    /// which neither meets nor makes a §2023:12.3.7.3 SR21 conflict and adds no string to §2023:15.68.3 AR3's count.</summary>
     private void RegisterCurrency(char symbol, CurrencyDefinition? definition)
     {
         // THE KEY IS THE IMPLEMENTOR'S DETERMINATION: §2023:12.3.7.3 SR20 leaves "any equivalence between that character and any
@@ -281,7 +281,7 @@ public sealed partial class SpecialNamesBinder
     }
 
     /// <summary>Report <paramref name="c"/> when the edition's forbidden currency-symbol set holds it
-    /// (<see cref="CurrencySymbolExclusion.For"/>, the one home of each edition's list; kb/Work PB5173).</summary>
+    /// (<see cref="CurrencySymbolExclusion.For"/>, the one home of each edition's list).</summary>
     private void ValidateCurrencyChar(char c, string what)
     {
         var exclusion = CurrencySymbolExclusion.For(Edition.DialectLevel);
@@ -328,7 +328,7 @@ public sealed partial class SpecialNamesBinder
 /// is not a COBOL character (§2014:12.3.6.2 SR20), so the letter test goes through the item-43 equivalence
 /// (<see cref="CurrencySymbolEquivalence.Fold"/>): a non-COBOL character whose invariant upper case is an excluded letter is excluded with
 /// it — the "additional characters prohibited" of §2023:8.1.2 that Annex A.1 item 44 requires documented
-/// (docs/CONFORMANCE.md DOC-A.1-44; kb/Work PB1397). <c>CurrencySymbolExclusionDriftTests</c> pins each row's letters to
+/// (docs/CONFORMANCE.md DOC-A.1-44). <c>CurrencySymbolExclusionDriftTests</c> pins each row's letters to
 /// its rule's text.</summary>
 internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool EveryLowercaseLetter, int Year, string Citation)
 {
@@ -376,7 +376,7 @@ internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool Eve
 /// such equivalence, so a character outside the repertoire is equivalent to no other character and stays the symbol it was
 /// written as: <c>ſ</c> (U+017F) is no <c>S</c>, and <c>é</c> is no <c>É</c> (1985: "All other lowercase letters are not
 /// equivalent to their corresponding uppercase representations", §1985:VI.5.9.3 SR3; 2002 has no counterpart of 2014's SR20;
-/// kb/Work PB6130, PB6162).</summary>
+/// kb/Work PB6130).</summary>
 internal static class CurrencySymbolEquivalence
 {
     internal static char Fold(char c, int dialectLevel) =>

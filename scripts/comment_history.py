@@ -128,6 +128,10 @@ def generated(p: pathlib.Path) -> bool:
 
 def files(paths: list[str]) -> list[pathlib.Path]:
     roots = [REPO / p for p in (paths or DEFAULT_ROOTS)]
+    missing = [str(r) for r in roots if not r.exists()]
+    if missing:
+        # a path that names nothing would scan as zero marks, a false GREEN
+        raise SystemExit("comment_history: no such path: " + ", ".join(repr(m) for m in missing))
     out = []
     for r in roots:
         cands = [r] if r.is_file() else r.rglob("*")

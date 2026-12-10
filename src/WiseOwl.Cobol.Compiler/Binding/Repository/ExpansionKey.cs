@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
 /// ⛔ WHAT AN EXPANSION MEANS, AS A NUMBER (ISO §2023:9.3.12: two classes "created by expanding the same parameterized class with the same
-/// actual parameters are the same class instance"; DESIGN-external-repository §10.5; kb/Work PB2104). The key is a SHA-256, in lower-case
+/// actual parameters are the same class instance"; DESIGN-external-repository §10.5). The key is a SHA-256, in lower-case
 /// hexadecimal, over the canonical encoding (§2023:6.5) of everything that decides what the expansion IS: the definition's identity, the
 /// skeleton (its source, formals with their kinds, <see cref="CompileState"/> and resolutions), the record of the class or interface each
 /// resolution names, and the identity and record of each actual. Bytes, module version ids, file names and the compiler's version are not

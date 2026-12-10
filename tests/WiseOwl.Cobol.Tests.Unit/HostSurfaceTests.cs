@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE HOST TYPE OF A DESCRIPTION HOLDS EVERY VALUE ITS STORAGE CAN HOLD (DESIGN-external-repository §4.3 "The host
-/// type of a description"; kb/Work PB2099). <see cref="HostSurface.TypeOf"/> is the one function the host entry, its
+/// type of a description"). <see cref="HostSurface.TypeOf"/> is the one function the host entry, its
 /// published record structs and the repository record's decoder read, so this pins each row of the table over BOUND
 /// descriptions (the binder's own PICTURE and USAGE analysis, never a hand-built <see cref="PicInfo"/>): a fixed-point
 /// item by its capacity discipline — a PICTURE's digits for DISPLAY, a binary item's whole container when its

@@ -97,7 +97,7 @@ internal sealed class ReferenceImporter
     /// <summary>⛔ <paramref name="definition"/> over <paramref name="arguments"/>, which must be exactly as many as the arity the entry's
     /// text states (the <c>`n</c> suffixes of the type and of every type that encloses it; none for a non-generic type). A short or
     /// missing list would make a reference whose parent is the open definition, which the module validator cannot tell from a
-    /// legal one when the signature names no <c>!n</c>, and the program would fail only when it ran (kb/Work PB6850 R1-3).</summary>
+    /// legal one when the signature names no <c>!n</c>, and the program would fail only when it ran (kb/Work PB6850).</summary>
     private IlType Instantiate(IlType definition, ImmutableArray<IlType> arguments, string entry)
     {
         int given = arguments.IsDefault ? 0 : arguments.Length;

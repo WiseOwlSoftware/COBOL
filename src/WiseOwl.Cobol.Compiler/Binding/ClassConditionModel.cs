@@ -51,17 +51,17 @@ internal enum ClassOperandRule
     /// <summary>§1985:VI.6.3.1.2 — "The ALPHABETIC test cannot be used with an item whose data description describes the item
     /// as numeric" (ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name-1 the same). The COBOL-85 arm of
     /// <see cref="NotBooleanNumericOrNumericEdited"/>: a numeric edited item is of the alphanumeric class (§1985:IV.4.3.3), so
-    /// it is tested by content, and there is no boolean category (kb/Work PB5122).</summary>
+    /// it is tested by content, and there is no boolean category.</summary>
     NotNumeric1985,
 
     /// <summary>§1985:VI.6.3.1.2 — "The NUMERIC test cannot be used with an item whose data description describes the item as
     /// alphabetic or as a group item composed of elementary items whose data description indicates the presence of
-    /// operational sign(s)." ISO/IEC 1989:2002 dropped both bars (kb/Work PB5122).</summary>
+    /// operational sign(s)." ISO/IEC 1989:2002 dropped both bars.</summary>
     NumericNotAlphabeticOrSignedGroup1985,
 
     /// <summary>§1985:VI.6.3.1.2 — "Identifier-1 must reference a data item whose usage is explicitly or implicitly DISPLAY. If
     /// identifier-1 is a function-identifier, it must reference an alphanumeric function." It names every alternative,
-    /// NUMERIC included: the category escape of <see cref="NumericUsageOrCategory"/> is the 2002 rule (kb/Work PB5122).</summary>
+    /// NUMERIC included: the category escape of <see cref="NumericUsageOrCategory"/> is the 2002 rule.</summary>
     UsageDisplay1985,
 }
 
@@ -70,7 +70,7 @@ internal enum ClassOperandRule
 /// order they are APPLIED, category rules before usage rules, so an operand that breaks both is reported
 /// against the rule that speaks about its category. <c>Rules1985</c> is the alternative's §1985:VI.6.3.1.2 rule set
 /// (ISO/IEC 1989:2002 8.8.4.1.3.2 already states the 2023 set); an alternative the 1985 format does not print carries
-/// none, its construct gate refusing it there (kb/Work PB5122).</summary>
+/// none, its construct gate refusing it there.</summary>
 internal readonly record struct ClassAlternative(char Kind, string Spelling, ClassOperandRule[] Rules,
     ClassOperandRule[]? Rules1985 = null)
 {
@@ -80,7 +80,7 @@ internal readonly record struct ClassAlternative(char Kind, string Spelling, Cla
 
 /// <summary>What a class-condition operand rule reads of the operand: its CATEGORY through the one operand-category reader,
 /// its USAGE, whether it is an intrinsic function-identifier (SR3's second sentence), and the two description facts
-/// §1985:VI.6.3.1.2's NUMERIC bar adds (kb/Work PB5122): an item described as alphabetic (PICTURE A, which this compiler
+/// §1985:VI.6.3.1.2's NUMERIC bar adds: an item described as alphabetic (PICTURE A, which this compiler
 /// carries as category alphanumeric with <c>PicInfo.IsAlphabetic</c>), and a group holding an elementary item described
 /// with an operational sign.</summary>
 internal readonly record struct ClassOperandFacts(PicCategory? Category, Usage? Usage, bool Function, bool Alphabetic,
@@ -95,7 +95,7 @@ internal readonly record struct ClassOperandFacts(PicCategory? Category, Usage? 
 /// no choice indicator, so exactly one is selected). Which of them this compiler OFFERS is a grammar question
 /// (<c>classConditionName</c> in <c>Core/CobolExpressions.g4</c>); which OPERAND each admits is this table, and adding
 /// an alternative is a row here plus a grammar alternative plus a renderer arm — never a new screen.</para>
-/// <para>⛔ IT REPLACED THREE PARTIAL COPIES (kb/Work PB571 + PB590). The alternatives were enumerated in the
+/// <para>⛔ IT REPLACED THREE PARTIAL COPIES. The alternatives were enumerated in the
 /// <c>classConditionName</c> grammar rule AND in a second grammar rule <c>classCondition</c> (whose list carried
 /// ALPHANUMERIC — which §2023:8.8.4.4.2 does not offer at all — and omitted BOOLEAN, class-name-1 and
 /// alphabet-name-1), and the kind was decoded in <c>ClassConditionBinder.BindClassConditionOn</c> AND again in
@@ -105,9 +105,8 @@ internal readonly record struct ClassOperandFacts(PicCategory? Category, Usage? 
 /// INDEX item compiled clean and printed TRUE, answering a class question about a class-INDEX item as though
 /// its class were numeric (§2023:13.18.60.4 GR10: "The class and category of an index data item are index").</para>
 /// <para>ALL FOURTEEN ARE OFFERED. The seven COBOL-2014 numeric-content alternatives — FARTHEST-FROM-ZERO,
-/// FLOAT-INFINITY, FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING], IN-ARITHMETIC-RANGE and NEAREST-TO-ZERO — landed
-/// together as seven rows over two new rules (SR6, SR7), which is what makes them one mechanism and not seven
-/// (kb/Work PB225).</para>
+/// FLOAT-INFINITY, FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING], IN-ARITHMETIC-RANGE and NEAREST-TO-ZERO — are
+/// seven rows over two rules (SR6, SR7), which is what makes them one mechanism and not seven.</para>
 /// </remarks>
 internal static class ClassConditionModel
 {
@@ -208,11 +207,11 @@ internal static class ClassConditionModel
 
     /// <summary>Whether <paramref name="rule"/> is BROKEN by a DATA-ITEM operand whose operand CATEGORY and USAGE are
     /// <paramref name="operand"/>'s.
-    /// <para>⛔ THE CATEGORY IS THE OPERAND'S, NOT ITS BASE ITEM'S (kb/Work PB823's screen twin): the caller
+    /// <para>⛔ THE CATEGORY IS THE OPERAND'S, NOT ITS BASE ITEM'S (the screen has the same rule): the caller
     /// reads it through THE ONE operand-category reader, so a reference-modified slice is category alphanumeric
     /// (national when its usage is national) per §2023:8.4.3.3.4 GR6c while keeping its item's usage per GR6's
     /// opening sentence ("the same class, category, and usage as that defined for identifier-1, except that…").
-    /// The screen used to read the BASE item's picture, so <c>IF NUM (1:2) IS ALPHABETIC</c> was refused under SR4
+    /// The screen does not read the BASE item's picture: <c>IF NUM (1:2) IS ALPHABETIC</c> would be refused under SR4
     /// as though the slice were category numeric.</para>
     /// <para>A null argument is a shape the rule cannot classify (an operand that is not a data-item reference,
     /// an ordinary group's usage) and fails OPEN for the NEGATIVE rules — SR3/SR4/SR5/SR8 exist to reject what
@@ -221,8 +220,8 @@ internal static class ClassConditionModel
     /// group is category alphanumeric (§2023:8.5.2.1) and has no standard floating-point usage.</para>
     /// <para><c>Function</c> marks an intrinsic FUNCTION-IDENTIFIER operand, for SR3's second sentence —
     /// "If identifier-1 is a function-identifier, it shall reference an alphanumeric or national function" — which
-    /// states the function's half of the usage rule by its TYPE (§2023:15.2), not by a usage clause it cannot have
-    /// (kb/Work PB1401). A COUNTER REGISTER is not a function-identifier, has no usage clause, and so keeps the
+    /// states the function's half of the usage rule by its TYPE (§2023:15.2), not by a usage clause it cannot have.
+    /// A COUNTER REGISTER is not a function-identifier, has no usage clause, and so keeps the
     /// fail-open usage answer; SR4–SR6 reach it through its category.</para></summary>
     public static bool Violates(ClassOperandRule rule, in ClassOperandFacts operand) =>
         Violates(rule, operand.Category, operand.Usage, operand.Function, operand.Alphabetic, operand.SignedGroup);
@@ -256,7 +255,7 @@ internal static class ClassConditionModel
     /// <paramref name="rule"/> — declared beside the predicate that tests it, so a message can never name a
     /// rule the predicate does not test and a code can never outlive its rule (CLAUDE.md rule 1: a citation
     /// that passes <c>--check</c> while pointing at the wrong rule is the failure mode).
-    /// <para>Every operand rule has its own code (kb/Work PB4463): SR4 and SR8 once shared COBOL0844, the
+    /// <para>Every operand rule has its own code: SR4 and SR8 once shared COBOL0844, the
     /// arithmetic-operand rule of §2023:8.8.1.1, which the catalogue row named.</para></summary>
     public static (string Code, string Clause, string Text) Wording(ClassOperandRule rule) => rule switch
     {

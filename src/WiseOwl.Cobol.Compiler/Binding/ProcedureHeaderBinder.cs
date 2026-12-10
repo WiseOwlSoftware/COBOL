@@ -54,15 +54,15 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 /// <item>the ANY LENGTH placement sweep (§2023:13.18.2.3 SR2-SR4, COBOL1542 and its subject rule from one site each), whose
 /// only per-arm input is the <see cref="ProcedureHeaderOwner"/>.</item>
 /// </list>
-/// Until PB3213 each arm wrote all of this itself, and the area formal, OPTIONAL and BY VALUE each
-/// landed once per arm.
+/// No arm writes all of this itself: were it so, the area formal, OPTIONAL and BY VALUE would each
+/// land once per arm.
 /// </summary>
 internal static class ProcedureHeaderBinder
 {
     /// <summary>Bind the USING and RETURNING phrases of <paramref name="pd"/> against the element's
-    /// <paramref name="linkageRoots"/>. <paramref name="addressedNames"/> is asked only when the header has formals (kb/Work
-    /// PB4302: the scan of every ADDRESS OF is wasted on a header with none). <paramref name="header"/> is the ONE screen of the
-    /// header (§2023:14.2.2 SR1/SR2/SR5/SR6; kb/Work PB1145), which names the element; <paramref name="method"/> selects the
+    /// <paramref name="linkageRoots"/>. <paramref name="addressedNames"/> is asked only when the header has formals (
+    /// the scan of every ADDRESS OF is wasted on a header with none). <paramref name="header"/> is the ONE screen of the
+    /// header (§2023:14.2.2 SR1/SR2/SR5/SR6), which names the element; <paramref name="method"/> selects the
     /// method arm's spelling of the SR1 messages.</summary>
     internal static ProcedureHeader Bind(DataBinder data, Core.ProcedureDivisionContext pd, IReadOnlyList<DataItem> linkageRoots,
         Func<AddressedNames> addressedNames, ProcedureHeaderScreen header, bool method)

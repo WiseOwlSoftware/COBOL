@@ -52,7 +52,7 @@ public sealed class SuppressionRefusal : IIncrementalGenerator
             || !SuppressionAttributes.Contains(constructor.ContainingType.ToDisplayString())
             || attribute.ArgumentList is null)
             return null;
-        // The checkId alone names the rule a suppression silences (round 12, R11-2): the second positional argument, or the one named
+        // The checkId alone names the rule a suppression silences: the second positional argument, or the one named
         // checkId; a Justification, Scope, Target or MessageId that mentions an id silences nothing.
         var positional = attribute.ArgumentList.Arguments.Where(a => a.NameEquals is null).ToList();
         var checkId = positional.FirstOrDefault(a => a.NameColon?.Name.Identifier.ValueText == "checkId")

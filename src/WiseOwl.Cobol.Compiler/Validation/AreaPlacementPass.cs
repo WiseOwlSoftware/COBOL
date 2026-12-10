@@ -43,7 +43,7 @@ using Core = CobolParserCore;
 /// (<see cref="FixedFormAreas"/>, the record the §2023:6.5 logical conversion keeps of each fixed-form line's areas, read
 /// through the source map at the place the token was laid out at, so a token from library text or REPLACE text is placed
 /// where the user wrote it), and WHETHER it begins its line is a fact of the RESULTANT program, which is judged only after
-/// COPY and REPLACE (§1985:XII.2.4 GR8; kb/Work PB5313): the walk reads it from the token before. The pass collects the
+/// COPY and REPLACE (§1985:XII.2.4 GR8): the walk reads it from the token before. The pass collects the
 /// heads (<see cref="AreaItems"/>) and then asks every token once, so a token that is not
 /// a head is screened by the second arm automatically — a new statement, clause or entry needs no change here. It
 /// runs pre-bind, beside <see cref="LevelNumberPass"/>: a pure syntax rule over the raw tree whose diagnostics join
@@ -54,8 +54,8 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
     private readonly AreaItems _items = new();
     private int _previousLine;   // the resultant line the token before ends on, in text order (the walk's order)
 
-    /// <summary>The screen of every token of the group's raw parse tree against COBOL-85's areas, for the fused pre-bind walk (kb/Work
-    /// PB6816), or null when the edition has no areas or admits both placements. The heads of the area-A items are collected by the same
+    /// <summary>The screen of every token of the group's raw parse tree against COBOL-85's areas, for the fused pre-bind walk,
+    /// or null when the edition has no areas or admits both placements. The heads of the area-A items are collected by the same
     /// walk BEFORE the token that each head concerns is reached (a head is registered when its node, or the node whose children
     /// hold it, is entered, which precedes every token of that node), so the token screen needs no walk of its own.</summary>
     internal static AreaPlacementPass? For(EditionContext edition)
@@ -101,8 +101,8 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
     {
         var token = terminal.Symbol;
         if (token.Type == TokenConstants.EOF) return;
-        // A token begins its line when no token of the program text precedes it on its RESULTANT line (kb/Work
-        // PB5313): the program is judged after COPY and REPLACE (§1985:XII.2.4 GR8), so a line a replacement
+        // A token begins its line when no token of the program text precedes it on its RESULTANT line:
+        // the program is judged after COPY and REPLACE (§1985:XII.2.4 GR8), so a line a replacement
         // introduces is a line, and text a stage dropped (a REPLACE statement's own) is no text before it.
         bool beginsLine = token.Line != _previousLine;
         _previousLine = FixedFormAreas.LastLineOf(token);   // a token may span lines

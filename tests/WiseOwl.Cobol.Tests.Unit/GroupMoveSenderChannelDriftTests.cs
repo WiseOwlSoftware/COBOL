@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ <b>EVERY CHANNEL THAT SENDS A VALUE INTO A PLAIN GROUP ASKS THE ONE SENDING CODEC FOR THE ALPHABET IT SENDS IN</b>
-/// (kb/Work PB3562, PB3570, PB3587; docs/CONFORMANCE.md D-B3, D-B4). §2023:14.9.25.4 GR4 makes a move to a group "an
+/// (docs/CONFORMANCE.md D-B3, D-B4). §2023:14.9.25.4 GR4 makes a move to a group "an
 /// alphanumeric to alphanumeric elementary move, except that there is no conversion of data from one form of internal
 /// representation to another", so what a sender deposits is decided by <c>StorageImage.GroupMoveSender</c> alone:
 /// a numeric literal's digits, a national value's UTF-16BE pairs, a bit value's packed bits, an item's storage image.
@@ -72,11 +72,11 @@ public sealed class GroupMoveSenderChannelDriftTests
 
     /// <summary>A numeric LITERAL, and a numeric FUNCTION value, sent to a group store their DIGITS only (D-B4):
     /// <c>StorageImage.GroupMoveSender</c> has an arm for each, ahead of the operand-text fallthrough that kept the sign and the
-    /// decimal point (kb/Work PB3570, PB3613), and both arms read the ONE digits rule, <c>CobolNum.GroupDigits</c> - the
+    /// decimal point, and both arms read the ONE digits rule, <c>CobolNum.GroupDigits</c> - the
     /// compiler calls it on a literal's text, the emitted code on a function value's run-time text, so a function the compiler
     /// folded to a literal and the same call evaluated at run time send the same characters. The rule is written nowhere
     /// else in the compiler; both arms reach it through the façade (<c>RuntimeApi.NumGroupDigitsOf</c> at compile time,
-    /// <c>RuntimeApi.NumGroupDigits</c> as emitted text; kb/Work PB2302).</summary>
+    /// <c>RuntimeApi.NumGroupDigits</c> as emitted text).</summary>
     [Fact]
     public void GroupMoveSender_NumericValue_SendsItsDigitsOnly_ThroughTheOneRule()
     {
@@ -98,7 +98,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>⛔ A FUNCTION-IDENTIFIER'S VALUE IS A MOVE SENDER, WHATEVER TREE THE BINDER LOWERED IT TO, AND THE ONE READER IS
-    /// <c>BoundComputedOperand.IsNumericFunctionValue</c> (kb/Work PB3613). FUNCTION LENGTH of a variable-length group is lowered to
+    /// <c>BoundComputedOperand.IsNumericFunctionValue</c>. FUNCTION LENGTH of a variable-length group is lowered to
     /// a <c>BoundBinary</c> sum, which an arithmetic expression (no MOVE sender, §2023:14.8.2.2 SR2) is too; the binder states the
     /// difference once, in <c>IntrinsicBinder.OperandOf(expr, functionValue)</c> - a required parameter, so a new position that makes
     /// an operand from a bound expression must say which it is - and the activation description, the CALL arm, the INVOKE binder
@@ -121,12 +121,11 @@ public sealed class GroupMoveSenderChannelDriftTests
         Assert.Contains("ContentFunctionValue", Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
     }
 
-    /// <summary>⛔ A PARENTHESIZED FUNCTION IS AN ARITHMETIC EXPRESSION, WHATEVER TREE IT BINDS TO (kb/Work PB3678). The expression
+    /// <summary>⛔ A PARENTHESIZED FUNCTION IS AN ARITHMETIC EXPRESSION, WHATEVER TREE IT BINDS TO. The expression
     /// binder drops grouping parentheses, so <c>(FUNCTION MIN(N 3))</c> binds to the sole call's own <c>BoundIntrinsicCall</c>; the
     /// property that tells a MOVE sender from an expression therefore reads ONLY the binder's statement
     /// (<c>BoundComputedOperand.FunctionValue</c>, plus the result category), never the tree's shape, and the CALL argument
-    /// binder wraps what is left after its sole-shape arms as the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>,
-    /// kb/Work PB1935) instead of mapping it back to the item or call it encloses.</summary>
+    /// binder wraps what is left after its sole-shape arms as the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>) instead of mapping it back to the item or call it encloses.</summary>
     [Fact]
     public void ParenthesizedFunction_IsAnExpression_TheTreeShapeIsNeverAsked()
     {
@@ -142,7 +141,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>⛔ A WRITTEN NUMERIC LITERAL IS STATED BY THE OPERAND'S KIND, AND NO READER RECOVERS ONE FROM A COMPUTED OPERAND
-    /// (kb/Work PB3760; §2023:14.9.4.4 GR8, §2023:8.4.3.2.4 GR5). The expression binder drops grouping parentheses, so a reader that took a
+    /// (§2023:14.9.4.4 GR8, §2023:8.4.3.2.4 GR5). The expression binder drops grouping parentheses, so a reader that took a
     /// <c>BoundComputedOperand</c> over a <c>BoundNumLiteral</c> (or its negation) for "the literal" read <c>(3)</c> as 3: a CALL
     /// and a user function stored it into a plain-group formal, and the INVOKE lane passed bind and failed in the code generator.
     /// Each lane binds the parse tree's sole numeric literal as a <c>BoundNumericLiteral</c> instead - the CALL BY VALUE arm (its
@@ -168,7 +167,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>"Is this a group operation?" - a group that is not a bit or national group acting as an elementary item - is
-    /// <c>DataItem.IsPlainGroup</c> and written nowhere else (kb/Work PB3613): the INVOKE binder's guard, the CALL and INVOKE
+    /// <c>DataItem.IsPlainGroup</c> and written nowhere else: the INVOKE binder's guard, the CALL and INVOKE
     /// emitters and the MOVE classifier ask the one property, so the binder's routing and the emitter's arm cannot disagree.</summary>
     [Fact]
     public void PlainGroup_IsOneProperty_OnDataItem()
@@ -185,7 +184,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     /// <summary>The usage-keyed codec (national through <c>NatBytes</c>, bit through <c>BitsPackAll</c>) is written ONCE, in
     /// <c>RepresentationOfText</c>, and both <c>StorageImage.GroupMoveSender</c> and the run-time converter
     /// (<c>StorageImage.Converter</c>, for an already-evaluated function value) read it through the one static-usage
-    /// reader (kb/Work PB3562, PB3587).</summary>
+    /// reader.</summary>
     [Fact]
     public void RepresentationCodec_IsWrittenOnce_AndReadByBothTheSenderAndTheConverter()
     {
@@ -209,7 +208,7 @@ public sealed class GroupMoveSenderChannelDriftTests
 
     /// <summary>No producer builds a <c>MoveSending</c> by hand: every one goes through <c>RuntimeApi.MoveSendingNew</c>
     /// (or <c>CobolArgAdapt.WithValueSending</c> at run time), whose signature REQUIRES the second alphabet. A producer
-    /// written as <c>new MoveSending(chars)</c> would state only the characters and re-open the defect (kb/Work PB3587).</summary>
+    /// written as <c>new MoveSending(chars)</c> would state only the characters and re-open the defect.</summary>
     [Fact]
     public void NoProducerBuildsAMoveSendingByHand()
     {
@@ -226,7 +225,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     /// <summary>Every call of the producers states its second alphabet EXPLICITLY - <c>image</c> (the variable
     /// <c>StorageImage.IfDiffers</c> builds) or <c>image: null</c> for a sender whose characters ARE its
     /// representation (a figurative constant, a group), and <c>ArgWithValueSending</c> its converter or null - so the
-    /// decision is visible at each producer (kb/Work PB3587).</summary>
+    /// decision is visible at each producer.</summary>
     [Fact]
     public void EveryMoveSendingProducerStatesItsSecondAlphabet()
     {
@@ -252,7 +251,7 @@ public sealed class GroupMoveSenderChannelDriftTests
 
     /// <summary>The activated unit's adapter for a PLAIN-GROUP formal (<c>groupAtoms</c> non-null) reads the argument's
     /// <c>Sending.StorageImage</c> when it states one, BY CONTENT only: BY REFERENCE has no MOVE (§2023:14.2.3 GR8) and an
-    /// elementary formal reads the characters (kb/Work PB3587).</summary>
+    /// elementary formal reads the characters.</summary>
     [Fact]
     public void GroupFormalAdapter_ReadsTheSendingStorageImage_ByContentOnly()
     {
@@ -264,7 +263,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     }
 
     /// <summary>An INVOKE literal crosses as the BOUND literal, never its decoded string: a national literal is usage
-    /// NATIONAL (§2023:8.3.3.5.4 GR3a), which only the literal's category states (kb/Work PB3587).</summary>
+    /// NATIONAL (§2023:8.3.3.5.4 GR3a), which only the literal's category states.</summary>
     [Fact]
     public void InvokeLiteralArgument_KeepsItsCategory()
     {

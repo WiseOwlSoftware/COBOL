@@ -25,7 +25,7 @@ internal static class RepositoryPrototypeBinder
     /// §2023:14.9.4.3 SR16 and §2023:14.9.5.3 SR3 are ONE lookup:
     /// <list type="number">
     /// <item>every §2023:12.3.8.2 program-specifier visible to the element (its own and its container's; for a CLASS's OBJECT or
-    /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method, kb/Work PB1100), resolved
+    /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method), resolved
     /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified LATER in the group
     /// is not a) and takes the element down to b) / c), c) being the external repository's entry; a specifier
     /// none answers is REPO-1 and is not registered;</item>
@@ -36,7 +36,7 @@ internal static class RepositoryPrototypeBinder
     /// (<paramref name="unit"/> null) has neither.</item>
     /// </list>
     /// The table is the same at every edition. COBOL-85 has no program-prototype-names, and the verbs that read a bare word
-    /// against this table decide that (<c>CallBinder.ProgramPrototypeNamesExist</c>, kb/Work PB4509).</summary>
+    /// against this table decide that (<c>CallBinder.ProgramPrototypeNamesExist</c>).</summary>
     internal static void ResolvePrograms(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var table = data.Symbols;
@@ -62,7 +62,7 @@ internal static class RepositoryPrototypeBinder
                     table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding);
             }
         }
-        // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored", kb/Work PB3121). The prototype NAME
+        // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored"). The prototype NAME
         // is the referable word, its EXTERNALIZED name what a CALL activates.
         // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
         foreach (var u in BinderDriver.ContainingDefinitions(unit))
@@ -87,7 +87,7 @@ internal static class RepositoryPrototypeBinder
     /// is IGNORED (§2023:12.3.8.3 SR11; the definition is <see cref="BinderDriver.ContainingDefinitions"/>' function member) and the
     /// name resolves to its own signature, registered LAST, as <see cref="ResolvePrograms"/> registers its self entry: a
     /// function definition's own name is ALWAYS referable inside it (§2023:8.4.6.6), and a definition does not start strictly before
-    /// itself. A class forest (<paramref name="unit"/> null) has the class REPOSITORY's specifiers (§2023:12.3.4 GR1, kb/Work PB1100)
+    /// itself. A class forest (<paramref name="unit"/> null) has the class REPOSITORY's specifiers (§2023:12.3.4 GR1)
     /// and no self entry.</para></summary>
     internal static void ResolveFunctions(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
@@ -99,7 +99,7 @@ internal static class RepositoryPrototypeBinder
             // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in which this
             // REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that function definition and this
             // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there bound the
-            // recursive self-call against another function's signature, kb/Work PB1084); the self entry below is the target.
+            // recursive self-call against another function's signature); the self entry below is the target.
             if (table.Prototypes.NamesContainingDefinition(name, function: true)) continue;
             using var _ = data.Edition.At(specifier.At);
             if (repository.ResolveFunction(name, specifier.ExternalizedName, position) is not { } found)

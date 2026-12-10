@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SEARCH / SEARCH ALL verb binder (P7 Step 10m — a real collaborator over
 /// <see cref="BinderContext"/>, on the shared <c>BoundSearch</c> machinery; the scope-aware index-cell
-/// is the table's own declaration (<c>DataItem.Indexes</c>, kb/Work PB919), the dynamic-table bound the instance path
+/// is the table's own declaration (<c>DataItem.Indexes</c>), the dynamic-table bound the instance path
 /// <see cref="DynamicTablePath"/> builds, the occurs-depending bound <c>OdoModel.SearchDepending</c>).</summary>
 internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
 {
@@ -28,14 +28,13 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// answer on legal, unambiguous COBOL — and none of §2023:14.9.37.3 SR1–SR3 could even be asked, because nothing
     /// downstream ever saw a subscript or a modifier at all. The resolution is now the ordinary §2023:8.4.2.2 one
     /// (<c>ReferenceResolver.ResolveTableOperand</c>) and the rules are the one check catalog's.</para>
-    /// <para>⛔ A DYNAMIC-CAPACITY TABLE NESTED UNDER OTHER TABLES IS BOUNDED BY ONE INSTANCE'S CAPACITY (kb/Work
-    /// PB3365). Its scan bound (§2023:8.5.1.9.1 current capacity) and its EnterSearch/ExitSearch bracket (§2023:14.9.39.4 GR31)
+    /// <para>⛔ A DYNAMIC-CAPACITY TABLE NESTED UNDER OTHER TABLES IS BOUNDED BY ONE INSTANCE'S CAPACITY. Its scan bound (§2023:8.5.1.9.1 current capacity) and its EnterSearch/ExitSearch bracket (§2023:14.9.39.4 GR31)
     /// are the <c>CobolDynTable</c> of ONE occurrence of the enclosing tables, and the statement names that occurrence
     /// in one of two places: identifier-1, which §2023:14.9.37.3 SR2 lets write the enclosing subscripts (read here, as the
-    /// SORT table subject reads the same written subscripts, kb/Work PB1055), or — the spelling GR1 puts first and
+    /// SORT table subject reads the same written subscripts), or — the spelling GR1 puts first and
     /// the standard's own suite writes — the WHEN phrases, whose first reference to the table names it
-    /// (<see cref="DynamicTablePath"/>, after the phrases are bound). This used to be a <c>BoundUnsupported</c> "later
-    /// increment" that compiled clean and aborted the run unit.</para></summary>
+    /// (<see cref="DynamicTablePath"/>, after the phrases are bound). It is never left as a
+    /// <c>BoundUnsupported</c> "later increment", which would compile clean and abort the run unit.</para></summary>
     /// <param name="dref">identifier-1 as written.</param>
     /// <param name="verb">"SEARCH" or "SEARCH ALL".</param>
     /// <param name="bail">What to bind INSTEAD when this returns null: a <c>BoundRejected</c> after a reported syntax
@@ -68,7 +67,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ THE ACCESS PATH OF A DYNAMIC-CAPACITY TABLE'S INSTANCE, FOR THE SCAN BOUND AND THE EC-FLOW-SEARCH
-    /// BRACKET (kb/Work PB3365; ISO §2023:8.5.1.9.1, §2023:14.9.39.4 GR31) — null for every other table, whose bound is a number
+    /// BRACKET (ISO §2023:8.5.1.9.1, §2023:14.9.39.4 GR31) — null for every other table, whose bound is a number
     /// the declaration holds. The enclosing occurrences are identifier-1's own subscripts when it wrote them, else the
     /// ones the WHEN phrases wrote (§2023:14.9.37.4 GR1: "The subscript that is used to determine the occurrence of each
     /// superordinate table to search is specified by the user in the WHEN phrases"); a table in no other table needs
@@ -105,7 +104,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>identifier-1 as the statement wrote it: the WHOLE table (<c>PlaceBuilder.WholeTable</c>), the operand SEARCH explicitly
-    /// references (X3.23-1985 USE FOR DEBUGGING general rule 5; kb/Work PB4855), under the enclosing occurrence the statement names —
+    /// references (X3.23-1985 USE FOR DEBUGGING general rule 5), under the enclosing occurrence the statement names —
     /// identifier-1's own subscripts, else the WHEN phrases' (§2023:14.9.37.4 GR1). A nested table whose statement names no enclosing
     /// occurrence is referenced in every occurrence of the tables around it. Null with <paramref name="bail"/> set when the place
     /// builder has no element access for the table.</summary>
@@ -125,7 +124,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The OCCURS DEPENDING ON object that ends the search (<c>OdoModel.SearchDepending</c>), screened as the implicit
     /// reference it is: a table whose object lies in a LINKAGE record the header does not admit is refused
-    /// (<see cref="NameResolution.ScreenImplicitLinkageObjects"/>, kb/Work PB5876).</summary>
+    /// (<see cref="NameResolution.ScreenImplicitLinkageObjects"/>).</summary>
     private Place? SearchDepending(Core.DataReferenceContext dref, DataItem table)
     {
         var depending = OdoModel.SearchDepending(table, ctx.Refs.Places);
@@ -142,7 +141,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// and the WHEN arms' <c>{ imperative-statement-2 | NEXT SENTENCE }</c> under an optional END-SEARCH — bound
     /// in ONE place so the two arms cannot disagree (feedback_two_arm_dispatch). §2023:14.9.37.3 SR4 is asked here
     /// for both formats. The AT END phrase is exactly the printed one: the NOT AT END phrase neither format
-    /// prints is refused by the GRAMMAR now (kb/Work PB446 — it used to parse, and a helper here refused it).
+    /// prints is refused by the GRAMMAR, not by a helper here.
     /// A NEXT SENTENCE arm binds through the statement funnel, which admits it only as the WHOLE arm
     /// (<see cref="StatementBinder.IsNextSentenceArm"/>).</summary>
     /// <param name="table">identifier-1's table; when it is a dynamic-capacity table nested under other tables the
@@ -257,8 +256,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     /// the value that corresponds to the first element of the table" — is a hard bound on whatever technique is
     /// chosen, and it is why <c>ControlFlowEmitter.EmitAllScan</c> is a SEPARATE lowering from the Format-1
     /// serial scan rather than the same loop under a flag.</para>
-    /// <para>⛔ THE CONFORMANCE ARGUMENT DOES NOT REST ON SYNTAX RULE 7, AND MUST NOT BE "RESTORED" TO (kb/Work
-    /// PB445). SR7 requires only that the OCCURS clause CARRY a KEY phrase — a requirement on the data
+    /// <para>⛔ THE CONFORMANCE ARGUMENT DOES NOT REST ON SYNTAX RULE 7, AND MUST NOT BE "RESTORED" TO. SR7 requires only that the OCCURS clause CARRY a KEY phrase — a requirement on the data
     /// description entry, saying nothing about how the data is ordered at run time. The proposition a search
     /// technique would need is §2023:14.9.37.4 GR5a) ("The contents of each key data item referenced in the WHEN
     /// phrase shall be sequenced in the table according to the ASCENDING or DESCENDING phrase"), and that is a
@@ -273,14 +271,14 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     {
         if (Identifier1(s.dataReference(), "SEARCH ALL", out var bail, out var written) is not { } table) return bail;
 
-        // The Format-2 operand rules (ISO §2023:14.9.37.3 SR7–SR13; kb/Work PB445). Screened BEFORE the WHEN phrases
+        // The Format-2 operand rules (ISO §2023:14.9.37.3 SR7–SR13). Screened BEFORE the WHEN phrases
         // bind, so a violation is reported against the source's own operands rather than after whatever the
         // general condition binder made of them; the bind proceeds either way (§2023:4.2.2 ¶2 — the indication is at
         // compile time, and one compile reports every violation it can see).
         ctx.Validation.CheckSearchAllFormat2(s, table, ctx.Refs, host.Cond);
 
-        // Format 2 prints exactly ONE WHEN phrase (its ellipsis is on the AND bracket — kb/Work PB446), and the
-        // grammar now spells that, so there is one arm.
+        // Format 2 prints exactly ONE WHEN phrase (its ellipsis is on the AND bracket), and the
+        // grammar spells that, so there is one arm.
         var wc = s.searchAllWhenClause();
         var (atEnd, whens, whenEnclosing) = Phrases("SEARCH ALL", table, s.conditionalPhrases(), s.END_SEARCH(),
             [(wc.condition(), wc.statementBlock())]);

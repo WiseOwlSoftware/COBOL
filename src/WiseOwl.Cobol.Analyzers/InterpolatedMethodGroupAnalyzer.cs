@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ AN INTERPOLATION HOLE HOLDS A VALUE, NEVER A METHOD GROUP (WOCA0005; kb/Work PB6389). Since C# 10 a method group
+/// <summary>⛔ AN INTERPOLATION HOLE HOLDS A VALUE, NEVER A METHOD GROUP (WOCA0005). Since C# 10 a method group
 /// with one candidate has a natural delegate type, so <c>$"... {member.OrganizationFace} ..."</c>, written where the call
 /// <c>member.OrganizationFace(edition)</c> was meant, compiles to an <c>AppendFormatted</c> of a <c>Func&lt;EditionInfo, string&gt;</c>
 /// and prints the delegate's type name (<c>System.Func`2[...]</c>) where the message names a fact; no compiler or stock analyzer

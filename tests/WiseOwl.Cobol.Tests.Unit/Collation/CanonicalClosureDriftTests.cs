@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// CLDR table. <see cref="Collator"/> walks a text holding no combining mark as it is (a precomposed ç is looked up
 /// whole) and normalizes one that holds a mark, so a table that is not closed makes two canonically equivalent texts
 /// compare apart. The closure is ONE step, <c>CollationTable.Rebuild</c>, that every tailoring goes through
-/// (kb/Work PB2765: the .tailor front-end once skipped it, and tailoring c left ç at its root weights).
+/// (a front-end that skipped it would leave ç at its root weights after tailoring c).
 /// </summary>
 [Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them
 public sealed class CanonicalClosureDriftTests
@@ -26,7 +26,7 @@ public sealed class CanonicalClosureDriftTests
 
     /// <summary>A .tailor file that tailors a base letter (c after d), a mark (acute right after grave at level 2,
     /// where the root puts it before), and a contraction keyed by a PRECOMPOSED first code point (á + dot below
-    /// after z) — the three shapes kb/Work PB2765 names.</summary>
+    /// after z) — the three shapes that must stay closed.</summary>
     internal static TailoringRules SiteTailoring() => TailoringRules.Parse(new StringReader($"""
         @locale zz
         U+0063         {After('d')} 0020 0002
@@ -71,9 +71,9 @@ public sealed class CanonicalClosureDriftTests
         Assert.True(apart.Count == 0, $"{which}: {apart.Count} precomposed character(s) collate apart from their NFD:\n" + string.Join("\n", apart.Take(30)));
     }
 
-    /// <summary>A tailored precomposed Hangul syllable keeps its canonical equivalence with its jamo spelling (train
-    /// 1047 review of kb/Work PB2765): the engine decomposes a syllable to its jamo before the table, so the closure
-    /// must not give the jamo spelling alone the syllable's tailored weights.</summary>
+    /// <summary>A tailored precomposed Hangul syllable keeps its canonical equivalence with its jamo spelling: the
+    /// engine decomposes a syllable to its jamo before the table, so the closure must not give the jamo spelling
+    /// alone the syllable's tailored weights.</summary>
     [Fact]
     public void TailoredHangulSyllable_CollatesEqualToItsJamoSpelling()
     {

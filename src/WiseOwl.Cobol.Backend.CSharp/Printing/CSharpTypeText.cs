@@ -24,7 +24,7 @@ internal static class CSharpTypeText
         ModuleType m => m.QualifiedName,
         ArrayType a => Of(a.Element) + "[]",
         ByRefType b => Of(b.Element),   // the keyword (ref, in, out) is the parameter's or the argument's, never the type's
-        // a nullable value type is T? (C#: Nullable<T>, kb/Work PB6939), the spelling the emitters wrote as text
+        // a nullable value type is T? (C#: Nullable<T>), the spelling the emitters wrote as text
         GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } }, Args: [var value] } => Of(value) + "?",
         GenericInstance g => Generic(g),
         NullableType n => Of(n.Inner) + "?",

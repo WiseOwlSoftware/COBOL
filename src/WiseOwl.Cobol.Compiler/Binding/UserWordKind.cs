@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// declaration of any of them is announced through <see cref="UserWordDeclarations.DeclareUserWord"/>, the one funnel the
 /// rules about a user-defined word AS DECLARED are asked from (today: §2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13 —
 /// an intrinsic-function-name the REPOSITORY paragraph identifies shall not be a user-defined word in its scope —
-/// and §2023:8.3.2.2's one-type-per-word rule, kb/Work PB990, whose exceptions are <see cref="UserWordKinds.MayBeOneWord"/>).
-/// <para>⛔ THE LIST IS THE SPEC'S, NOT OURS. The screen used to be called from six hand-picked
-/// declaration funnels, so an alphabet-name, a class-name, a symbolic-character or a contained program's name
-/// spelling a REPOSITORY intrinsic compiled clean. <c>UserWordDeclarationDriftTests</c> parses §2023:8.3.2.2's list from
+/// and §2023:8.3.2.2's one-type-per-word rule, whose exceptions are <see cref="UserWordKinds.MayBeOneWord"/>).
+/// <para>⛔ THE LIST IS THE SPEC'S, NOT OURS. The screen is not called from hand-picked
+/// declaration funnels, or an alphabet-name, a class-name, a symbolic-character or a contained program's name
+/// spelling a REPOSITORY intrinsic would compile clean. <c>UserWordDeclarationDriftTests</c> parses §2023:8.3.2.2's list from
 /// <c>specs/ISO_COBOL_2023.md</c> and fails when a type has no member here, and when a member is neither declared at some
 /// call site nor carried on its <c>NotDeclaredInASourceElement</c> exemption list with the reason.</para>
 /// </summary>
@@ -32,7 +32,7 @@ public enum UserWordKind
     InterfaceName,
     LevelNumber,
     /// <summary>A library-name (§1985:IV.4.2.2.1.1, the COPY statement's library-name-1): a user-defined word of a disjoint set of
-    /// its own at COBOL-85 only; ISO 2002 made it a system-name (§2002:F.2, item 135; kb/Work PB5482).</summary>
+    /// its own at COBOL-85 only; ISO 2002 made it a system-name (§2002:F.2, item 135).</summary>
     LibraryName,
     LocaleName,
     MethodName,
@@ -51,7 +51,7 @@ public enum UserWordKind
     SectionName,
     SymbolicCharacter,
     /// <summary>A text-name (§1985:IV.4.2.2.1.1, the COPY statement's text-name-1): a user-defined word of a disjoint set of its
-    /// own at COBOL-85 only; ISO 2002 made it a system-name (§2002:F.2, item 135; kb/Work PB5482).</summary>
+    /// own at COBOL-85 only; ISO 2002 made it a system-name (§2002:F.2, item 135).</summary>
     TextName,
     TypeName,
     UserFunctionName,
@@ -91,7 +91,7 @@ public static class UserWordKinds
     /// <summary>⛔ THE TYPES THAT MAY BE LETTERLESS, AS DATA (§2023:8.3.2.2: "<i>With the exception of section-names,
     /// paragraph-names, and level-numbers, each user-defined word shall contain at least one basic letter or extended
     /// letter</i>"). A paragraph-name <c>1-2</c> is legal, so the lexer must admit the token, and every OTHER type is
-    /// held to the rule where it is declared (<c>UserWordDeclarations.DeclareUserWord</c>; kb/Work PB1403). The drift test reads
+    /// held to the rule where it is declared (<c>UserWordDeclarations.DeclareUserWord</c>). The drift test reads
     /// the exception list from the standard's text.</summary>
     public static IReadOnlySet<UserWordKind> MayBeLetterless { get; } = new HashSet<UserWordKind>
     {
@@ -134,7 +134,7 @@ public static class UserWordKinds
               || (MayShareOneName.Contains(a) && MayShareOneName.Contains(b)));
 
     /// <summary>Whether <paramref name="kind"/> is a COPY statement's text-name or library-name — the two types that are user-defined
-    /// words below COBOL-2002 only (<see cref="Editions.EditionInfo.CopyNamesAreUserDefinedWords"/>; kb/Work PB5482).</summary>
+    /// words below COBOL-2002 only (<see cref="Editions.EditionInfo.CopyNamesAreUserDefinedWords"/>).</summary>
     public static bool IsCopyName(UserWordKind kind) => kind is UserWordKind.TextName or UserWordKind.LibraryName;
 
     /// <summary>The standard's own name for the type (<c>AlphabetName</c> → <c>alphabet-name</c>).</summary>

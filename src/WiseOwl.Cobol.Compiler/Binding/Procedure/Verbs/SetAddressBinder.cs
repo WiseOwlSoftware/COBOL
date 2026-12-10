@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Formats 8 and 9 with an address sender: ENTRY, ADDRESS OF FUNCTION and ADDRESS OF PROGRAM (ISO §2023:8.4.3.12, §2023:8.4.3.13; kb/Work PB452, PB549): one binder of the SET format families <see cref="SetBinder"/> dispatches to (kb/Work
-/// PB2314; DESIGN-architecture-review §8.3, R0-0019). <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
+/// <summary>The SET Formats 8 and 9 with an address sender: ENTRY, ADDRESS OF FUNCTION and ADDRESS OF PROGRAM (ISO §2023:8.4.3.12, §2023:8.4.3.13): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> —
@@ -66,7 +66,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // The receiving operands AS WRITTEN — every echo of the statement below names them.
         string written = SetFormatSelection.Written(drefs);
         // ⛔ identifier-1 AS A FUNCTION-IDENTIFIER OR AN INLINE METHOD INVOCATION (§2023:8.4.3.1.3 SR1 — "that other
-        // identifier may be any of the formats for an identifier"; kb/Work PB1452's sibling sweep). Neither can be a
+        // identifier may be any of the formats for an identifier"). Neither can be a
         // function-prototype-name, so the prototype arm below is not asked; SR1's category screen is, through the ONE
         // reader the data-reference arm uses, over the data item the identifier references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).
         if (((ParserRuleContext?)fai.functionCall() ?? fai.inlineMethodInvocation()) is { } idSyntax)
@@ -99,7 +99,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             // §2023:8.4.3.12.4 GR2 names the EXTERNALIZED function-name as the address's identity, and that is what
             // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
             // word otherwise) — so the bound node carries the externalized spelling, never the source word
-            // (kb/Work PB303, the same drift the CALL/ENTRY paths were fixed for).
+            // (the same drift the CALL/ENTRY paths were fixed for).
             string externalized = prototype.Signature?.Externalized ?? word;
             return new BoundSetFunctionAddress(targets, externalized, null, expectedFormals);
         }
@@ -107,7 +107,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR2's reading.
         if (host.Expr.ResolveSending(operand) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
-            if (nameAnswer.Outcome == RefOutcome.Deferred) return nameAnswer.Refusal(ctx.Edition);   // kb/Work PB1030
+            if (nameAnswer.Outcome == RefOutcome.Deferred) return nameAnswer.Refusal(ctx.Edition);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.FunctionAddressOperand,
                 $"SET {written} TO ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
                 + "the REPOSITORY paragraph (ISO §2023:8.4.3.12.3 SR2 / §2023:8.4.6.6) nor a resolvable identifier "
@@ -120,11 +120,11 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ THE ONE §2023:8.4.3.12.3 SR1 / §2023:8.4.3.13.3 SR1 SCREEN — "Identifier-1 shall be of category alphanumeric
-    /// or national" — over the data item the name operand of an address-identifier references (kb/Work PB1417 +
-    /// PB1452). The function-address-identifier and the program-address-identifier print the same sentence, so one
+    /// or national" — over the data item the name operand of an address-identifier references.
+    /// The function-address-identifier and the program-address-identifier print the same sentence, so one
     /// reader answers both: <see cref="ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)"/>, the compiler's ONE category
-    /// predicate for this rule. Both sites used to test the raw <c>Item.Pic?.Category</c>, which is null for a GROUP
-    /// (an alphanumeric or national group item has class and category alphanumeric / national, §2023:8.5.2.1, and was
+    /// predicate for this rule. Neither site tests the raw <c>Item.Pic?.Category</c>, which is null for a GROUP
+    /// (an alphanumeric or national group item has class and category alphanumeric / national, §2023:8.5.2.1, and would be
     /// refused as "category (none)") and which reads PIC A — category alphabetic, outside SR1's list — as
     /// alphanumeric, accepting it. A reference-modified operand takes §2023:8.4.3.3.4 GR6's category through the same
     /// predicate. Returns false having reported.</summary>
@@ -138,7 +138,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>⛔ identifier-1 OF AN ADDRESS-IDENTIFIER WHEN IT IS A FUNCTION-IDENTIFIER OR AN INLINE METHOD
-    /// INVOCATION (§2023:8.4.3.1.3 SR1; kb/Work PB1452) — bound ONCE (its activation registers a statement pre-op), then
+    /// INVOCATION (§2023:8.4.3.1.3 SR1) — bound ONCE (its activation registers a statement pre-op), then
     /// screened by <see cref="ScreenAddressName"/>'s rule over the data item it references: a user function's or an
     /// invocation's returned temporary is that item already (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1); an intrinsic's character
     /// result is materialized into the §2023:15.4 returned-value temporary (<see cref="SendingValueTemp"/>); an intrinsic
@@ -181,8 +181,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     private static int ExpectedFormalsOf(CalleeSignature? signature) => signature is { } s ? s.Formals.Count : -1;
 
     /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> — ⛔ THE MICRO FOCUS / IBM VENDOR
-    /// SPELLING, NOT AN ISO FORMAT. This doc comment used to call it "ISO §2023:14.9.39 Format 9 with the §2023:8.4.3.13
-    /// program-address-identifier sender" and it is neither: the words <c>TO ENTRY</c> occur
+    /// SPELLING, NOT AN ISO FORMAT. It is not the "ISO §2023:14.9.39 Format 9 with the §2023:8.4.3.13
+    /// program-address-identifier sender" form: the words <c>TO ENTRY</c> occur
     /// nowhere in ISO/IEC 1989:2023. The ISO surface is <see cref="BindSetProgramAddress"/>
     /// (<c>SET pp … TO ADDRESS OF PROGRAM …</c>). What IS shared is the SEMANTICS, and they are the
     /// standard's: every target shall be category program-pointer (§2023:14.9.39.3 SR21), and the operand names the
@@ -194,10 +194,10 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // `drefs` IS the receiving-operand list and nothing else: the grammar is `SET setReceivingIdentifier+ TO ENTRY
         // (nonNumericLiteral | dataReference)`, so the ENTRY operand is the context's own dataReference, never a receiver.
         var drefs = SetFormatSelection.Receivers(se.setReceivingIdentifier());
-        // ⛔ The words `TO ENTRY` occur nowhere in ISO/IEC 1989 (the grammar's own note; kb/Work PB549) — a Micro Focus /
+        // ⛔ The words `TO ENTRY` occur nowhere in ISO/IEC 1989 (the grammar's own note) — a Micro Focus /
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
         ctx.Edition.Extension(ExtensionIds.SetProgramPointerToEntry, $"SET {SetFormatSelection.Written(drefs)} TO ENTRY");
-        // The ENTRY operand's literal, as written or spelled by a constant-name (§2023:13.10.3 SR2, kb/Work PB780).
+        // The ENTRY operand's literal, as written or spelled by a constant-name (§2023:13.10.3 SR2).
         ProgramNameOperand? entryLiteral = se.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
             : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Expr, entryRef)
             : null;
@@ -231,8 +231,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             : new BoundSetEntry(targets, null, namePlace);
     }
 
-    /// <summary>⛔ THE VENDOR <c>TO ENTRY</c> SPELLING OBEYS THE CONTENT RULE OF A RESTRICTED PROGRAM-POINTER (kb/Work
-    /// PB935, decided by the ISO text 2026-09-30). §2023:13.18.60.4 GR25 is an obligation on the ITEM, whichever statement
+    /// <summary>⛔ THE VENDOR <c>TO ENTRY</c> SPELLING OBEYS THE CONTENT RULE OF A RESTRICTED PROGRAM-POINTER.
+    /// §2023:13.18.60.4 GR25 is an obligation on the ITEM, whichever statement
     /// loads it: "A restricted program-pointer shall contain only the predefined address NULL or the address of a
     /// program with the same signature as that identified by the specified program-prototype-name." The ENTRY operand
     /// names a program by VALUE (a literal, or an identifier whose content is the name), so it is an UNRESTRICTED
@@ -285,8 +285,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// <para>§2023:8.4.3.13.4 GR2 fixes what the address IS — "For a COBOL program, the address is that of the
     /// outermost program identified by the EXTERNALIZED program-name in its PROGRAM-ID paragraph" — so the
     /// prototype arm resolves through the §2023:12.3.8.2 program-specifier's externalized name (its
-    /// <c>AS literal-3</c> when one is written), never the source word; that is the same drift kb/Work PB303
-    /// fixed on the CALL and ENTRY paths. GR3 makes the prototype arm a program-pointer RESTRICTED to
+    /// <c>AS literal-3</c> when one is written), never the source word; that is the same drift the CALL and ENTRY paths avoid
+    /// by the same rule. GR3 makes the prototype arm a program-pointer RESTRICTED to
     /// program-prototype-name-1, which is what §2023:14.9.39.3 SR22 then compares against a restricted
     /// receiver — the same compare the pointer-to-pointer arm runs, so it is the same helper.</para></summary>
     internal BoundStatement BindSetProgramAddress(Core.SetProgramAddressStatementContext spa)
@@ -310,8 +310,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // ⛔ SR22 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE. Its condition is the
         // RECEIVER being restricted, and identifier-7 is a `{ } ...` list: each restricted receiver is compared with
         // the sender on its own, so the verdict cannot depend on which receiver was written first. (The first
-        // receiver used to stand for the list; an unrestricted one made every compare vacuous, and
-        // `SET UPP RP TO ADDRESS OF PROGRAM OTHER` compiled while `SET RP UPP TO ...` drew COBOL1959.)
+        // receiver standing for the list would let an unrestricted one make every compare vacuous, and
+        // `SET UPP RP TO ADDRESS OF PROGRAM OTHER` compile while `SET RP UPP TO ...` drew COBOL1959.)
         // SR22 also binds the receivers to ONE sender, so two receivers restricted to differently-signed
         // prototypes cannot both conform to it — the SR20 argument on the function twin, verbatim.
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.ProgramSignatureOf) is { } clash)
@@ -369,7 +369,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     internal BoundProgramAddress? BindProgramAddressOperand(Core.ProgramAddressIdentifierContext pai, string site)
     {
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
-        //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2, kb/Work PB780). The alias is asked
+        //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
         ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
             : pai.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
@@ -377,8 +377,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         if (literal1 is { } lit)
             return ProgramAddressLiteral(lit, site) is { } value ? new BoundProgramAddress(value, null, null) : null;
 
-        // ── ARM 1b: identifier-1 written as a function-identifier or an inline method invocation (§2023:8.4.3.1.3 SR1;
-        //    kb/Work PB1452) — a reference to a data item like any other, so SR1's category screen is the same one. ──
+        // ── ARM 1b: identifier-1 written as a function-identifier or an inline method invocation (§2023:8.4.3.1.3 SR1) —
+        //    a reference to a data item like any other, so SR1's category screen is the same one. ──
         if (((ParserRuleContext?)pai.functionCall() ?? pai.inlineMethodInvocation()) is { } idSyntax)
             return AddressNameOfIdentifier(idSyntax, $"{site} ADDRESS OF PROGRAM {WrittenSource.Of(idSyntax)}",
                     DiagnosticCatalog.ProgramAddressOperand, "8.4.3.13.3 SR1") is { } idName
@@ -394,7 +394,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             return new BoundProgramAddress(proto.ExternalizedName, null, word);
 
         // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route
-        //    (the one CALL and CANCEL give, kb/Work PB4708), and the resolver, which would add its own COBOL1639 "no
+        //    (the one CALL and CANCEL give), and the resolver, which would add its own COBOL1639 "no
         //    declaration gives the name" to a word that IS declared, is not asked. ──
         if (ctx.Refs.Probe(operandRef) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
@@ -446,7 +446,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// associated with identifier-7 and identifier-8" to have the same signature, and an unrestricted pointer is
     /// associated with none — the same reading <see cref="BindSetProgramPointer"/> enforces.
     /// Returns true having reported.
-    /// <para>⚠ BOTH SPELLINGS REACH IT (kb/Work PB935). The ISO literal-1 / identifier-1 arms of
+    /// <para>⚠ BOTH SPELLINGS REACH IT. The ISO literal-1 / identifier-1 arms of
     /// <see cref="BindSetProgramAddress"/> pass the SR22 / GR3 wording; the vendor <c>SET pp TO ENTRY</c> form
     /// (<see cref="BindSetEntry"/>) passes §2023:13.18.60.4 GR25's, because its words are in no ISO general format and so
     /// SR22 has no identifier-8 to name there, but GR25 binds the receiving ITEM whatever loads it. The

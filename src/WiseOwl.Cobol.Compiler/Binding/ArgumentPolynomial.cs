@@ -94,7 +94,7 @@ internal readonly record struct ExactRational
     }
 }
 
-/// <summary>An ATOM of an argument polynomial (kb/Work PB5891, docs/INTRINSICS_DESIGN.md, the type-6 intake): a leaf term of the
+/// <summary>An ATOM of an argument polynomial (docs/INTRINSICS_DESIGN.md, the type-6 intake): a leaf term of the
 /// expression that is not a constant. An <paramref name="Integer"/> atom takes integer values only (a fixed-point item's integer
 /// count of its least unit, an integer function, an index-name, a counter register); a REAL atom any value (a floating-point item, a
 /// numeric function). <paramref name="Digits"/> bounds an integer atom's magnitude, |x| &lt; 10^Digits, or is null when it is
@@ -225,7 +225,7 @@ internal sealed class Polynomial
     /// non-terminating value, when the grid was evaluated and f is not 0.</summary>
     public int? FractionDigits(out IReadOnlyDictionary<int, BigInteger>? witness)
     {
-        // ⛔ ONCE PER POLYNOMIAL (kb/Work PB5891 review R1-2): the value is immutable, so its answer is memoized; the classifier asks it
+        // ⛔ ONCE PER POLYNOMIAL: the value is immutable, so its answer is memoized; the classifier asks it
         // only where it reads it, and asks the same node's polynomial at most twice.
         if (!_fractionDigitsKnown)
         {
@@ -241,7 +241,7 @@ internal sealed class Polynomial
     private IReadOnlyDictionary<int, BigInteger>? _witness;
 
     /// <summary>The number of grid tests run on this thread (<see cref="FractionDigits"/> past its coefficient bound): the count a
-    /// unit test bounds for a deep expression, never a wall-clock limit (kb/Work PB5891 review R1-2).</summary>
+    /// unit test bounds for a deep expression, never a wall-clock limit.</summary>
     [ThreadStatic] internal static int GridEvaluations;
 
     private int? ComputeFractionDigits(out IReadOnlyDictionary<int, BigInteger>? witness)

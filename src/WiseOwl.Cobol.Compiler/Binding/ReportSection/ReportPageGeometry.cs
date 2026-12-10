@@ -11,7 +11,7 @@ using ReportNextGroupKind = WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind;
 using ReportPageRegions = WiseOwl.Cobol.Runtime.IO.ReportPageRegions;
 
 /// <summary>
-/// ⛔ THE GEOMETRY OF A REPORT DESCRIPTION, STATIC AND PURE OVER THE MODEL (kb/Work PB6669; DESIGN-architecture-review.md
+/// ⛔ THE GEOMETRY OF A REPORT DESCRIPTION, STATIC AND PURE OVER THE MODEL (DESIGN-architecture-review.md
 /// §8.3 (12)): the vertical limits of a report group (<see cref="GroupLimits"/>, <see cref="RelativeGroupLowerLimit"/>,
 /// <see cref="RelativeFirstLineFloor"/>) and the walks they stand on (<see cref="MinimumLastLine"/>,
 /// <see cref="Cobol85FinalLineCounter"/>), and the nominal horizontal walk of a line with the PRESENT WHEN sets that tell two
@@ -79,7 +79,7 @@ internal static class ReportPageGeometry
     /// as that clause. At COBOL-85 it stands as none: the 1985 language has no PRESENT WHEN clause, and its column rule
     /// has no exception — "Within a given print line, the printable items must be defined in ascending column number
     /// order such that each printable item defined occupies a unique sequence of contiguous character positions"
-    /// (§1985:XIII.3.11.3 SR2; kb/Work PB5251). <paramref name="year"/> is the edition.</summary>
+    /// (§1985:XIII.3.11.3 SR2). <paramref name="year"/> is the edition.</summary>
     internal static List<object> PresentWhenClausesOf(ReportFieldModel f, int year)
     {
         var clauses = new List<object>(f.PresentWhenCtxs);
@@ -109,8 +109,8 @@ internal static class ReportPageGeometry
 
     /// <summary>The MINIMUM LAST LINE NUMBER of a report group (ISO §2023:13.18.37.3 SR6a/SR6c/SR7): the placement of
     /// §2023:13.18.35.4 GR5/GR7 and §2023:13.18.38.4 GR12c/GR12d walked over the group's UNCONDITIONAL lines only, each line
-    /// placed by <see cref="ReportLinePlacement"/>, the arithmetic the run-time engine places the same lines by (kb/Work
-    /// PB1003), the anchors seeded as the engine seeds them. Null when every line can be absent and there is no
+    /// placed by <see cref="ReportLinePlacement"/>, the arithmetic the run-time engine places the same lines by —
+    /// the anchors seeded as the engine seeds them. Null when every line can be absent and there is no
     /// <paramref name="seed"/>. <paramref name="present"/> names the lines to walk instead — the §2023:13.18.35.3 SR6d
     /// screen asks it for a presentation in which a chosen set of conditional lines is present (null: the
     /// unconditional lines, the floor no presentation can lift). <paramref name="seed"/> is the final LINE-COUNTER of the
@@ -139,7 +139,7 @@ internal static class ReportPageGeometry
     }
 
     /// <summary>THE lower limit a heading or footing of relative lines is held to, with the words of the rule that sets it —
-    /// ONE answer, so the screen refuses a group by the same limit and rule it then names (kb/Work PB1003 review R1-1).
+    /// ONE answer, so the screen refuses a group by the same limit and rule it then names.
     /// <paramref name="lower"/> is <see cref="GroupLimits"/>' lower limit. At COBOL-85 each group type's printed rule:
     /// a report heading with NEXT GROUP NEXT PAGE, alone on the first page, the page limit (§1985:XIII.3.10.6 GR2b); any
     /// other report heading and a page heading, the line before FIRST DETAIL (§1985:XIII.3.10.6 GR2a, §1985:XIII.3.8.4
@@ -222,7 +222,7 @@ internal static class ReportPageGeometry
     /// <item>LOWER. a)/b) report heading: on a page by itself (its NEXT GROUP clause is NEXT PAGE, §2023:13.18.37.4 GR3c
     /// — the first body group takes no page-fit test, so nothing else separates it) the page limit; else the line before
     /// the page heading's first line, or FIRST DETAIL − 1 with no page heading (at COBOL-85 FIRST DETAIL − 1 whatever the
-    /// page heading, §1985:XIII.3.10.6 GR2a; kb/Work PB5981). c) page heading: FIRST DETAIL − 1.
+    /// page heading, §1985:XIII.3.10.6 GR2a). c) page heading: FIRST DETAIL − 1.
     /// d) control heading: LAST CONTROL HEADING. e) detail: LAST DETAIL. f) control footing: FOOTING. g) page footing
     /// and report footing: the page limit.</item>
     /// </list>

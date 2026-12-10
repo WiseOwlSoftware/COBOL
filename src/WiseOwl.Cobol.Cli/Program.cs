@@ -32,7 +32,7 @@ internal static class Program
         // ⛔ BEFORE ANYTHING IS WRITTEN. Diagnostics carry ISO citations — `(ISO §2023:11.10.3 SR5–6)` — and on a
         // default Windows console (cp437) the section sign left this process as the single byte 0x15 and the
         // en dash as '-', in every redirected capture and every CI log, because this entry point never set an
-        // encoding while WiseOwl.Cobol.Runtime's did (kb/Work PB899 — the two-arm dispatch with one arm fixed). One
+        // encoding while WiseOwl.Cobol.Runtime's did (the two-arm dispatch with one arm fixed). One
         // rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry, a compiled program's
         // Main (ProgramTable.RunModule), calls too; a host entry never does.
         WiseOwl.Cobol.Runtime.IO.StandardStreams.EnsureUtf8();
@@ -48,7 +48,7 @@ internal static class Program
     internal const int InternalErrorExitCode = 70;
 
     /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb: the compile, <c>--run</c>, the listing and both batch verbs
-    /// all start from <see cref="Main"/>, and an exception a compiler pass throws used to leave it as the runtime's raw unhandled-exception
+    /// all start from <see cref="Main"/>, and an exception a compiler pass throws would otherwise surface as the runtime's raw unhandled-exception
     /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
     /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
     /// <see cref="InternalErrorExitCode"/>. It is not a licence to throw: the fault is a defect of its pass. A run's own exit status passes
@@ -125,7 +125,7 @@ internal static class Program
             Arity = ArgumentArity.ZeroOrOne,   // the name is optional — `--nist` alone is legal
             HelpName = "NAME",
         };
-        // kb/Work PB4126: a STRING option whose one validator owns both the accepted spellings and the message, like every
+        // A STRING option whose one validator owns both the accepted spellings and the message, like every
         // sibling value option below. It was an Option<int?>, and reading a token the parser could not convert
         // (`--std COBOL-2002`, `--std abc`, `--std ""`) from inside the validator threw an unhandled
         // InvalidOperationException instead of reporting a usage error.
@@ -156,7 +156,7 @@ internal static class Program
         {
             Description = "Run the compiled assembly after a successful compile.",
         };
-        // kb/Work PB803 (owner decision 2026-09-09): the DISPLAY over-punch convention, Annex A.1 items 177/178.
+        // kb/Work PB803: the DISPLAY over-punch convention, Annex A.1 items 177/178.
         // A REPRESENTATION option, orthogonal to --std/--permissive — every edition grants the same latitude
         // (ISO §2023:13.18.52.4 GR4 / GR5 b). An unknown value is refused by the parser exactly as --std's is: a CLI
         // argument error, never a COBOL#### source diagnostic (nothing about the SOURCE is wrong).
@@ -172,7 +172,7 @@ internal static class Program
                 result.AddError($"--sign-encoding must be one of {string.Join(", ", ZonedSign.OptionSpellings)} (got {v}).");
         });
 
-        // kb/Work PB3505 (owner decision PB3467): the form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
+        // kb/Work PB3467: the form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
         // §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; the default follows GnuCOBOL 3.2.0 (the
         // decimal point, a leading sign) and `digits` keeps the digit image. A REPRESENTATION option, orthogonal to
         // --std/--permissive, refused by the parser when unknown exactly as --sign-encoding's value is.
@@ -189,7 +189,7 @@ internal static class Program
                 result.AddError($"--numeric-display must be one of {string.Join(", ", NumericDisplayFormOption.OptionSpellings)} (got {v}).");
         });
 
-        // kb/Work PB1362: the reference format the source starts in. ISO §2023:7.3.24.3 GR2 makes FIXED form the default;
+        // The reference format the source starts in. ISO §2023:7.3.24.3 GR2 makes FIXED form the default;
         // free form and the structural auto-detection are the implementor-defined selection mechanism §2023:4.2.10 GR3
         // requires for a nonstandard behavior (docs/CONFORMANCE.md DOC-A.1-158). A >>SOURCE FORMAT directive in the
         // text switches the format whichever one it started in. An unknown value is a CLI argument error.
@@ -233,7 +233,7 @@ internal static class Program
             Hidden = true,
         };
 
-        // kb/Work PB1525: ISO §2023:4.2.10 — "An implementation shall provide a warning mechanism that optionally may be
+        // ISO §2023:4.2.10 — "An implementation shall provide a warning mechanism that optionally may be
         // invoked by the user at compile time to indicate use of a nonstandard extension in a compilation group."
         // This is that mechanism. It is a pure opt-in: without it a compile prints exactly what it printed before.
         var flagExtensionsOption = new Option<bool>("--flag-extensions")
@@ -242,7 +242,7 @@ internal static class Program
                 + "construct ISO/IEC 1989 does not define (ISO 4.2.10). The register is docs/CONFORMANCE.md 3.2.",
         };
 
-        // kb/Work PB2652 (owner decision D20): ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
+        // ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
         // at compile time", and this is the user's choice of which of its warnings to see. A name no diagnostic answers to is a CLI
         // argument error (WarningSuppression.Problem): a misspelling that muted nothing would pass for a warning the compiler kept.
         var suppressOption = new Option<string[]>("--suppress")
@@ -260,7 +260,7 @@ internal static class Program
                     result.AddError($"--suppress: {problem}.");
         });
 
-        // kb/Work PB6127: ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
+        // ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
         // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
         // 9.3.8.2.3, Conformance between interfaces". This is that suboption (docs/INTERPROGRAM_DESIGN.md D9):
         // on (the default) reports each violation as the compile-time error it is; off asks none of those rules, and the standard
@@ -274,14 +274,14 @@ internal static class Program
         };
         conformanceCheckingOption.Validators.Add(result => ValidateOnOff(result, "--conformance-checking"));
 
-        // kb/Work PB6810: the compile's per-phase wall time and JIT cost, a table on standard error after the compile.
+        // The compile's per-phase wall time and JIT cost, a table on standard error after the compile.
         var timingsOption = new Option<bool>("--timings")
         {
             Description = "Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, Roslyn compile and emit, "
                 + "write, listing) and each bind pass's time to standard error after the compile.",
         };
 
-        // kb/Work PB2100: ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
+        // ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
         // update the external repository when a compilation unit is compiled." This is that mechanism
         // (DESIGN-external-repository §9.1): on (the default) writes every published unit's signature into the module, off
         // writes its index and unit identities only. An unknown value is a CLI argument error.
@@ -294,7 +294,7 @@ internal static class Program
         };
         repositoryUpdateOption.Validators.Add(result => ValidateOnOff(result, "--repository-update"));
 
-        // kb/Work PB2103: the external repository the compilation reads (DESIGN-external-repository §9.3; Annex A.1 item 66):
+        // The external repository the compilation reads (DESIGN-external-repository §9.3; Annex A.1 item 66):
         // a REPOSITORY specifier the compilation group cannot answer is looked for in the --repository directories in the
         // order given (by default the output directory), then in the --reference assemblies in order (ISO §2023:12.3.8.4 GR10c) /
         // GR11 c)). A place that does not exist is REPO-10 (a bind diagnostic, with every other).
@@ -327,7 +327,7 @@ internal static class Program
         };
         repositoryCheckOption.Validators.Add(result => ValidateOnOff(result, "--repository-check"));
 
-        // kb/Work PB5923 (DESIGN-listing.md section 8): the source listing. §1985:IV.7.1 requires "an output listing of the source
+        // The source listing (DESIGN-listing.md section 8). §1985:IV.7.1 requires "an output listing of the source
         // program in reference format" of each compiler, so it is ON by default at --std 85; the later editions leave it to the
         // implementor (§2023:7.3.18.3 GR1), so it is produced there on request. Every value is checked here, an argument error.
         var listingOption = new Option<string?>("--listing")
@@ -718,7 +718,7 @@ internal static class Program
 
     /// <summary>What a compile prints, and the exit code it ends with: the ONE rendering of a <see cref="CompilerDriver.Result"/> as the
     /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
-    /// kb/Work PB1538, each to the stream it names; every warning, indented, on standard error ALWAYS, success or failure, so migration
+    /// each to the stream it names; every warning, indented, on standard error ALWAYS, success or failure, so migration
     /// users see them without a failing build, P2.1; on a failure the back end's failure or refusal headline and every error) and its POSIX exit code
     /// (<see cref="ExitCode"/>). The conformance suite's replay renders the in-process compiler's result through this
     /// too, so what <c>run.py</c> reads of a replayed compile is what it reads of the command's.</summary>
@@ -760,7 +760,7 @@ internal static class Program
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed
         // through Console.Out, the process's one standard output writer, whose encoding StandardStreams.EnsureUtf8 set from Main:
-        // UTF-8 when redirected (the bytes the format's file would hold), the console's wide characters otherwise (PB5941 review R1-1).
+        // UTF-8 when redirected (the bytes the format's file would hold), the console's wide characters otherwise.
         if (options.Listing is { WritesFiles: false } request && result.Listing is { } document)
             WiseOwl.Cobol.Listing.ListingOutput.Write(request.Formats, document, request, Console.Out);
 
@@ -794,7 +794,7 @@ internal static class Program
     internal const int LibraryRunExitCode = 64;
 
     /// <summary>The process exit code of a compile outcome, POSIX sysexits: 0 success, 66 no input, 73 an output that cannot be
-    /// created (a path naming no file in a directory, or a file the host refuses to write; kb/Work PB4502), 65 a data/format
+    /// created (a path naming no file in a directory, or a file the host refuses to write), 65 a data/format
     /// error IN THE SOURCE (a parse error or a binding/conformance diagnostic — the program is wrong), 70 an internal
     /// software error (the backend refused the C# this compiler generated — the compiler is wrong), 69 a service that is
     /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet, kb/Work PB6834;

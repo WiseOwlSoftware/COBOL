@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// Renders the membership tests: the condition-name condition over its conditional variable's VALUE entries (ISO
 /// §2023:8.8.4.5) and the through-range test an EVALUATE WHEN range and a level-88 VALUE THRU range share, numeric,
 /// floating-point and character alike, with the collating sequence a range compares under. One of the two parts
-/// <see cref="ConditionRenderer"/> composes (DESIGN-architecture-review §8.3, kb/Work PB2330); the visitor dispatch stays there.
+/// <see cref="ConditionRenderer"/> composes (DESIGN-architecture-review §8.3); the visitor dispatch stays there.
 /// </summary>
 internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, ConditionRenderer cond)
 {
@@ -30,8 +30,8 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     /// WHEN range (<see cref="Visit(BoundRangeMembership)"/>) and the level-88 VALUE … THRU range
     /// (<see cref="RenderStringMembershipTest"/>) are the same §2023:14.7.8 test, and §2023:8.8.4.5.3 GR2 compares a
     /// condition-name value by the relation-condition rules, so the two may not size a figurative end, or raise
-    /// §2023:14.7.8 GR2's EC-RANGE-INVALID, by two different spellings (kb/Work PB1477: the 88 folded a figurative end to
-    /// the variable's DECLARED width while the EVALUATE range sized it at run time).
+    /// §2023:14.7.8 GR2's EC-RANGE-INVALID, by two different spellings (the 88 must not fold a figurative end to
+    /// the variable's DECLARED width while the EVALUATE range sizes it at run time).
     /// <para><paramref name="checkInvalid"/> selects <c>ThruMember</c> / <c>ThruMemberFig</c>, which add exactly
     /// the §2023:14.7.8 GR2 EC-set; unchecked, the test is the inclusive bound pair the relation lowering produces
     /// (§2023:14.9.13.4 GR4a.5) — emitting the carrier with checking off would set a nonfatal EC no >>TURN asked
@@ -53,12 +53,12 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     internal string RenderCondition88(BoundCondition88 c)
     {
         // ⛔ ONE CLASSIFICATION OF THE CONDITIONAL VARIABLE, computed HERE and shared by its IMAGE and by its
-        // comparison rules (kb/Work PB728). ISO §2023:8.8.4.5.3 GR2 — "The rules for comparing a conditional variable
+        // comparison rules. ISO §2023:8.8.4.5.3 GR2 — "The rules for comparing a conditional variable
         // with a condition-name value are the same as those specified for relation conditions" — so the variable
         // is classified by exactly the reader every relation surface uses, ConditionRenderer.StringCategoryOf over the OPERAND
-        // picture (§2023:13.18.29.4 GR1b/GR2b). The two halves USED TO DISAGREE: the operand text came from this
-        // reader (a national group rendered `.AsNat()`) while the collating sequence came from the parent's raw
-        // PICTURE category, which is null for every group — so the national image was weighed on the ALPHANUMERIC
+        // picture (§2023:13.18.29.4 GR1b/GR2b). The two halves must agree: the operand text comes from this
+        // reader (a national group renders `.AsNat()`) while the parent's raw
+        // PICTURE category, which is null for every group, would weigh the national image on the ALPHANUMERIC
         // table. Deriving it once and PASSING it down is why a future arm cannot re-derive a second answer.
         var subject = new BoundFieldOperand(c.Parent);
         var cat = ConditionRenderer.StringCategoryOf(subject);
@@ -72,7 +72,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // the variable is rendered as a comparison operand exactly as a relation condition renders it — an alphanumeric
         // GROUP is treated as an elementary alphanumeric data item (§2023:8.8.4.1), i.e. its character IMAGE, not the raw
         // struct.
-        // ⛔ A NUMERIC VALUE SET IS A SET OF RELATIONS, rendered by the ONE numeric comparison (kb/Work PB6265): the variable is a
+        // ⛔ A NUMERIC VALUE SET IS A SET OF RELATIONS, rendered by the ONE numeric comparison: the variable is a
         // BoundFieldOperand, so it takes the ONE numeric read path (NumericRenderer.FieldNum — a whole-group-aliased / Tier-B-view
         // leaf is string-STORED (StoreAsImage) and must decode via ParseDisplay, never compare its raw image to an unscaled long,
         // diagnosis B3) and the test never reads the field raw. An unsigned 16-byte COMP-5 variable (UInt128) beside a wide VALUE
@@ -81,11 +81,11 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         string? read = isString ? OperandText.AsString(subject, num) : null;
         var tests = c.Condition.Values.Select(v => RenderMembershipTest(subject, read, c.Parent.Item, cat, isString, v.Low, v.High,
             c.CheckRangeInvalid, c.Condition.Collation)).ToList();
-        // ⛔ TOTAL OVER AN EMPTY VALUE SET (kb/Work PB501). §2023:13.16.2 formats 3 and 4 both print the value-clause
+        // ⛔ TOTAL OVER AN EMPTY VALUE SET. §2023:13.16.2 formats 3 and 4 both print the value-clause
         // UNBRACKETED, so an entry with no values is nonconforming source and `LevelNumberPass` refuses it by
         // name (COBOL1747) — this renderer is never reached for one in a compilation that gets as far as
         // codegen. But a bind-time recovery can still leave the list empty (an operand that was not a literal
-        // position binds nothing, kb/Work PB732), and `string.Join` over an empty sequence rendered the
+        // position binds nothing), and `string.Join` over an empty sequence rendered the
         // TWO-CHARACTER C# fragment `()`, so the generated source read `if (())` and the user was shown
         // `error CS1525: Invalid expression term ')'` against a .g.cs path instead of a COBOL diagnostic.
         // §2023:13.16.4 GR3 makes a condition-name "the value, values, or range of values associated with the
@@ -137,7 +137,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // ⛔ `cat` ARRIVES from RenderCondition88's ONE classification — it is NOT re-derived here, and in
         // particular never from the parent's raw PICTURE, which is null for every group: that read handed a
         // GROUP-USAGE NATIONAL 88 the ALPHANUMERIC weight table while its operand text was already
-        // `.AsNat()`, and lost a bit group's boolean-zero pad (kb/Work PB728 / PB741).
+        // `.AsNat()`, and lost a bit group's boolean-zero pad.
         string collate = ctx.CollateArgFor(cat, cat);
         // ⛔ THE `IN alphabet-name-1` PHRASE GOVERNS THE RANGES ONLY, and the split is the clause boundary,
         // not a convenience: §2023:14.7.8 is the THROUGH phrase's specification and its GR2 names "the collating
@@ -148,7 +148,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         string rangeCollate = RangeCollateArg(collation, cat, cat);
         string pad = cat is PicCategory.Boolean ? ", pad: '0'" : "";
         // ⛔ A FIGURATIVE VALUE IS A SEED, SIZED BY THE RUNTIME AGAINST THE OPERAND AS READ — exactly as the
-        // relation condition sizes it (kb/Work PB1477). §2023:8.8.4.5.3 GR2 makes this comparison the relation
+        // relation condition sizes it. §2023:8.8.4.5.3 GR2 makes this comparison the relation
         // condition's, and §2023:8.3.3.6.4 GR2 repeats a figurative to "the number of character positions in the
         // associated data item": the conditional variable AS IT IS COMPARED, i.e. at its CURRENT extent
         // (§2023:13.18.38.4 GR8a) — an occurs-depending group item referenced as an operand uses "only that part
@@ -174,7 +174,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // exception; a boolean subject may not carry THROUGH at all, §2023:13.18.63.3 SR29), and a numeric range is the relation pair
         // RenderNumericMembershipTest builds, never reaching this method.
         // ⛔ THE ONE §2023:14.7.8 GR1/GR2 predicate, the same call the EVALUATE range's EC gate and
-        // TryResolveRangeAlphabet's SR3 screen make (kb/Work PB401) — never a locally spelled-out class test.
+        // TryResolveRangeAlphabet's SR3 screen make — never a locally spelled-out class test.
         bool checkedRange = checkRangeInvalid
             && CollatingSelection.IsCollatedThroughRange(CollatingSelection.ForComparison(cat, cat));
         return RenderStringRange(read, lo, hi, checkedRange, pad + rangeCollate);
@@ -184,7 +184,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     /// conditional variable with a condition-name value are the same as those specified for relation conditions"): equality
     /// for a singleton, <c>subject &gt;= low AND subject &lt;= high</c> for a THRU range, each relation rendered by
     /// <see cref="RenderNumericRelational"/>. A figurative ZERO value is the numeric value 0 (§2023:8.3.3.6.4 GR4), the same
-    /// operand <c>IF X = ZERO</c> binds (kb/Work PB6265).</summary>
+    /// operand <c>IF X = ZERO</c> binds.</summary>
     private string RenderNumericMembershipTest(BoundFieldOperand subject, string low, string? high)
     {
         static BoundOperand Value(string raw) =>
@@ -197,13 +197,13 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
     /// <list type="bullet">
     /// <item>a format-2 (LOCALE) conditional variable's numeric VALUE composes its edited image AT RUNTIME under
     /// the locale then current (§2023:13.18.40.5 GR11 — no compile-time image exists; the ONE producer,
-    /// <see cref="RuntimeApi.LocaleEditCompose"/>; comparing raw literal text is precisely the PB97 defect shape);</item>
+    /// <see cref="RuntimeApi.LocaleEditCompose"/>; comparing raw literal text is the wrong shape);</item>
     /// <item>a NUMERIC-EDITED conditional variable's numeric literal (or figurative ZERO at >= 2023) is its EDITED
     /// image — ISO §2023:13.18.63.3 SR6 converts a numeric-edited item's numeric VALUE literals "according to the rules
-    /// for the MOVE statement", and §2023:8.8.4.5.3 GR2 then compares by the relation-condition rules (kb/Work PB97);</item>
+    /// for the MOVE statement", and §2023:8.8.4.5.3 GR2 then compares by the relation-condition rules;</item>
     /// <item>a figurative <c>ALL "literal"</c> or a bare figurative WORD (QUOTE / SPACE / HIGH-VALUE / LOW-VALUE /
     /// ZERO) is a SEED (<see cref="MembershipOperand.IsFigSeed"/>) that the runtime sizes to the conditional variable
-    /// AS READ (§2023:8.3.3.6.4 GR2 — kb/Work PB1477; NC250A IF--TEST-26/27);</item>
+    /// AS READ (§2023:8.3.3.6.4 GR2; NC250A IF--TEST-26/27);</item>
     /// <item>else the decoded literal.</item>
     /// </list></summary>
     internal MembershipOperand StringMembershipOperand(string raw, DataItem parent, PicCategory? cat)
@@ -216,7 +216,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
             && ValueClauseImage.EditedImageOfNumericValue(ctx.Data.DialectLevel,
                     parent, npic, raw) is { } edited)
             return new(EmitText.CsLiteral(edited), IsFigSeed: false);
-        // ⛔ THE ONE §2023:8.3.3.6.2 OPERAND CLASSIFIER (kb/Work PB461). §2023:14.9.39.4 GR6 stores this same operand
+        // ⛔ THE ONE §2023:8.3.3.6.2 OPERAND CLASSIFIER. §2023:14.9.39.4 GR6 stores this same operand
         // "according to the rules for the VALUE clause" and §2023:8.8.4.5.3 GR3 makes the test true exactly when the
         // stored value equals it, so the TEST is required to read the text the way the STORE and the VALUE
         // initializer do. This site's private strip fired only before a SPACE, and the parse tree glues the two
@@ -225,9 +225,9 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // The fill is category-aware here as it is at the store (§2023:8.3.3.6.4 GR6/GR7 — a national or boolean
         // anchor reads its OWN sequence, never the alphanumeric PCS); `cat` is RenderCondition88's ONE
         // classification of the variable, so a bit / national GROUP's as-if category (§2023:13.18.29.4 GR1b/GR2b)
-        // chooses the fill (kb/Work PB728). No width is computed here: the SEED is sized by the runtime against
+        // chooses the fill. No width is computed here: the SEED is sized by the runtime against
         // the variable's own character-position count as read — boolean positions, national positions, or an
-        // ODO group's CURRENT extent — which is the one quantity GR2 names (kb/Work PB1477).
+        // ODO group's CURRENT extent — which is the one quantity GR2 names.
         var op = FigurativeConstants.Classify(raw);
         return op.AllLiteral is { } lit ? new(EmitText.CsLiteral(CobolLiteral.Decode(lit)), IsFigSeed: true)
             : op.Kind is { } k ? new(FigurativeLiterals.FillText(k, ctx.Data.Configuration.Collating, cat, ctx.Data.Configuration.NationalCollating), IsFigSeed: true)

@@ -145,7 +145,7 @@ internal static class LevelNumberRules
             _ => null,
         },
         CobolParserCore.ReportGroupEntryContext => LevelNumberArm.ReportGroup,
-        // A constant entry standing in the REPORT SECTION (§2023:13.8.2, kb/Work PB1226) is a §2023:13.10 entry, not a
+        // A constant entry standing in the REPORT SECTION (§2023:13.8.2) is a §2023:13.10 entry, not a
         // report group description entry, so §2023:13.18.33.3 SR4 does not speak about it; its level rule is §2023:13.10.2's
         // `{1 | 01}` and is reported where the constant is bound (ConstantEntryBinder.BindConstantEntry), exactly as for a
         // constant in any other section (CheckEntryFormat's Constant arm).
@@ -261,7 +261,7 @@ internal static class LevelNumberRules
 /// threw <c>NotImplementedCobolFeatureException</c> at RUN time on any numeric use. §2023:4.2.2 requires "a warning
 /// mechanism … to indicate violations of the general formats and the explicit syntax rules" at COMPILE time; a
 /// run-time abort is not that. <c>50 BAD PIC X(3).</c> and a twelve-digit level ran clean too, and on the FORMAT
-/// axis <c>05 R RENAMES A THRU B.</c> reached the emitter and produced uncompilable C#. kb/Work PB485.</para>
+/// axis <c>05 R RENAMES A THRU B.</c> reached the emitter and produced uncompilable C#.</para>
 ///
 /// <para><b>Two axes, one screen.</b> A level-number is constrained by the SECTION its entry lives in
 /// (§2023:13.18.33.3, four different sets — 77 is legal in working-storage and illegal in a record area) and,
@@ -274,8 +274,8 @@ internal static class LevelNumberRules
 /// <para><b>Why a pass and not a check in <c>DataBinder</c>.</b> Several grammar rules spell a <c>levelNumber</c>
 /// and they reach different binders: <c>dataDescriptionEntry</c> → <c>DataBinder.BindEntries</c>,
 /// <c>reportGroupEntry</c> → <c>ReportSectionBinder.BindReportGroups</c>, <c>screenDescriptionEntry</c> →
-/// <c>ScreenFacility</c>. A fifth rule, the non-ISO <c>linkageProcedureParameter</c>, once reached NO binder at all
-/// and its entries silently vanished (it is deleted, kb/Work PB1252). Writing the test at each site would be one
+/// <c>ScreenFacility</c>. A further rule that reaches NO binder at all
+/// would silently lose its entries. Writing the test at each site would be one
 /// copy of one rule per site with the next site guaranteed to be forgotten (the two-arm-dispatch shape this
 /// repo reproduces most often). One traversal over the ONE grammar node that carries a level-number screens every
 /// arm that exists and every arm that will exist, and <c>LevelNumberArmDriftTests</c> fails the moment the grammar
@@ -316,7 +316,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
         if (LevelNumberRules.Classify(ctx) is { } armKind)
         {
             string text = ctx.GetText();
-            // A level-number too large to be an int (a twelve-digit literal parses as INTEGERLIT and used to
+            // A level-number too large to be an int (a twelve-digit literal parses as INTEGERLIT and would
             // become a silent `lvl = 0` in DataBinder) is out of range for every arm by definition, so the
             // unparseable case takes the same diagnostic rather than a second mechanism.
             int? value = ctx.Value();   // the ONE reader: null for a digit run beyond an int
@@ -361,8 +361,8 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
 
             // §2023:13.16.2 Format 2 is written `66 data-name-1 RENAMES …`, and §2023:13.18.33.4 GR2b: "Level-number 66 is
             // assigned to identify RENAMES entries and may be used only as described by the renames format of the
-            // data description entry." A renames body under any other level reached the EMITTER and produced
-            // uncompilable C# (`_T_0 does not contain a definition for 'R'`) — kb/Work PB485.
+            // data description entry." A renames body under any other level would reach the EMITTER and produce
+            // uncompilable C# (`_T_0 does not contain a definition for 'R'`).
             case (EntryBodyForm.Renames, not 66):
                 Report(ctx, DiagnosticCatalog.LevelNumberEntryFormat, text,
                     "level-number 66 is assigned to identify RENAMES entries and may be used only as described "
@@ -404,16 +404,16 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // `validateValidPhrase`). So a nameless 88 whose VALUE clause carries no VALID/INVALID phrase is
             // neither format, and §2023:13.16.3 SR24 — "Format 3 or 4 is used for each condition-name" — leaves no
             // third possibility.
-            // It was accepted at every edition and the entry then EVAPORATED: DataBinder.BindCondition's first
-            // statement returns on a missing data-name, so `88 VALUE 1.` parsed (VALUE opens the value clause,
-            // not the name slot), bound nothing, produced no diagnostic and compiled to a .dll — whatever the
+            // Left unscreened it is accepted at every edition and the entry EVAPORATES: DataBinder.BindCondition's first
+            // statement returns on a missing data-name, so `88 VALUE 1.` parses (VALUE opens the value clause,
+            // not the name slot), binds nothing, produces no diagnostic and compiles to a .dll — whatever the
             // programmer meant by it silently gone.
             //
             // ⛔ ONE ARM FOR EVERY FORMAT WITH A NAME SLOT. The obligation is a property of the
-            // (level, format) pair and lives in ONE place, LevelNumberRules.EntryNameObligation. Before PB849 it
-            // was two hand-written arms — 77 and this nameless-88 case — and the third format whose name is
-            // printed unbracketed, renames, had NONE: `66 RENAMES A THRU B.` and `66 FILLER RENAMES A THRU B.`
-            // compiled silently and the entry evaporated, and so did `88 FILLER VALUE "A".` (FILLER is the
+            // (level, format) pair and lives in ONE place, LevelNumberRules.EntryNameObligation. Two
+            // hand-written arms — 77 and this nameless-88 case — would leave the third format whose name is
+            // printed unbracketed, renames, with NONE: `66 RENAMES A THRU B.` and `66 FILLER RENAMES A THRU B.`
+            // would compile silently and the entry would evaporate, and so would `88 FILLER VALUE "A".` (FILLER is the
             // entry-name clause's filler format, which only format 1 carries).
             case (_, 66 or 77 or 88) when LevelNumberRules.EntryNameObligation(entry, level, edition) is { } requirement:
                 Report(ctx, DiagnosticCatalog.LevelNumberEntryFormat, text, requirement);

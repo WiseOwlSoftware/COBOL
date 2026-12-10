@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE DOOR RULES OF THE .NET HOST ENTRY ARE ONE FUNCTION, AND IT LOSES NOTHING (DESIGN-external-repository §4.3, §17.3
-/// "The door rules are one function"; kb/Work PB2099). ISO §2023:14.2.3 9) and 10) land a host value into a record of the
+/// "The door rules are one function"). ISO §2023:14.2.3 9) and 10) land a host value into a record of the
 /// formal's description by "a COMPUTE statement without the ROUNDED phrase" (numeric) or "a MOVE statement" (otherwise),
 /// and §2023:14.2.3 GR13 lets the implementor state the restrictions for a non-COBOL activator: the one stated for .NET is that
 /// the landing must be exact. This pins <see cref="HostLanding"/> on the loss fixture the design names — high order, low

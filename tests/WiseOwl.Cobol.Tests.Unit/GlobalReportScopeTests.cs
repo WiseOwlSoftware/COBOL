@@ -67,7 +67,7 @@ public sealed class GlobalReportScopeTests
 
     // ── §2023:14.9.16.3 SR3/SR4 · §2023:14.9.21.3 SR2 · §2023:14.9.46.3 SR2 — the report's FD must be GLOBAL too ──────────────
 
-    /// <summary>Refused at each edition that has the rule, citing that edition's own rule (kb/Work PB5139; each citation checked
+    /// <summary>Refused at each edition that has the rule, citing that edition's own rule (each citation checked
     /// with cite.py --check against its edition's text).</summary>
     [Theory]
     [InlineData("GENERATE DET-1.", 2002, "§2002:14.8.15.2 SR3")]

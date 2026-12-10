@@ -12,20 +12,20 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE TWO INVARIANTS THAT KEEP THE INITIALIZE EXPANSION AUTOMATIC (kb/Work PB418, CLAUDE.md rule 5).
+/// ⛔ THE TWO INVARIANTS THAT KEEP THE INITIALIZE EXPANSION AUTOMATIC (CLAUDE.md rule 5).
 /// <para>The INITIALIZE lane expands ISO §2023:14.9.20.4 GR4's "series of implicit MOVE or SET statements" at BIND
 /// time, so two things about it can rot silently, and both did.</para>
 /// <para><b>1. The VALUE carrier.</b> A receiver's sending-operand under the VALUE phrase (GR6a3) and its
 /// qualification under GR5c1b/GR5c1c are the SAME question — "what does this item's VALUE clause give THIS
 /// occurrence" — and <c>DataItem.ValueAt</c> is the one reader that answers it across both carriers (Format 1's
-/// <c>RawValue</c> and Format 2's <c>TableValuePlan</c>). The binder used to read <c>RawValue</c> directly, so
-/// the Format-2 carrier was invisible: <c>ALL TO VALUE</c> emitted no store for a table element and
-/// <c>ALL TO VALUE THEN TO DEFAULT</c> wrote SPACES over the values the statement exists to restore. A THIRD
+/// <c>RawValue</c> and Format 2's <c>TableValuePlan</c>). The binder must not read <c>RawValue</c> directly: the Format-2 carrier is then invisible,
+/// <c>ALL TO VALUE</c> emits no store for a table element and
+/// <c>ALL TO VALUE THEN TO DEFAULT</c> writes SPACES over the values the statement exists to restore. A THIRD
 /// carrier would repeat that exactly, and nothing would fail.</para>
 /// <para><b>2. The action vocabulary.</b> Four hand switches over
 /// <see cref="T:WiseOwl.Cobol.Compiler.Binding.Bound.InitializeAction"/> (the emitter's, the usage pass's, the store query's and the
 /// receiver list's) each dropped an action they did not know WITHOUT a diagnostic, so the store the standard requires simply never
-/// happened. The vocabulary grew (PB393's loop, PB418's per-occurrence select, PB4512's VALUE store) and will grow again, so the
+/// happened. The vocabulary grows (a loop, a per-occurrence select, a VALUE store) and will grow again, so the
 /// steps are a <c>[BoundNode]</c> container root dispatched by the generated visitor, and no type switch over them may come back
 ///.</para>
 /// </summary>
@@ -49,7 +49,7 @@ public sealed class InitializeLaneDriftTests
 
     /// <summary>ISO §2023:14.9.20.4 GR5c.1.b/GR5c1c and GR6a3 are answered for BOTH VALUE carriers by
     /// <c>DataItem.ValueAt</c>, so the INITIALIZE binder must never reach past it to a carrier property. Reading
-    /// one directly is how the Format-2 carrier went unseen (kb/Work PB418 / PB499); it is also how a third one
+    /// one directly is how the Format-2 carrier went unseen; it is also how a third one
     /// would.</summary>
     [Fact]
     public void InitializeBinder_ReadsValueOnlyThroughTheOneCarrierAgnosticReader()
@@ -294,9 +294,9 @@ public sealed class InitializeLaneDriftTests
     /// receiving operand", so identifier-1 is subject to every receiving-operand prohibition the standard states
     /// — a growing set, already six deep in <c>ExpressionBinder.ResolveReceiving</c> (LINE-COUNTER §2023:8.4.3.15.3
     /// SR3, a constant-name §2023:13.10.4 GR1, PAGE-COUNTER, an unimplemented receiver shape, the OCCURS DYNAMIC
-    /// CAPACITY register §2023:13.18.38.3 SR30–32, and a CONSTANT RECORD §2023:13.18.15.3 SR2). INITIALIZE used to resolve
-    /// identifier-1 with the plain reference resolver, which answers only "where does this live", so NONE of them
-    /// was asked and a structured constant was destroyed at run time in silence. Routing is what makes the
+    /// CAPACITY register §2023:13.18.38.3 SR30–32, and a CONSTANT RECORD §2023:13.18.15.3 SR2). INITIALIZE must not resolve
+    /// identifier-1 with the plain reference resolver, which answers only "where does this live": NONE of them
+    /// would be asked and a structured constant would be destroyed at run time in silence. Routing is what makes the
     /// seventh prohibition free; a re-introduced direct resolve would make it a seventh copy.</summary>
     [Fact]
     public void InitializeBinder_ResolvesIdentifier1ThroughTheOneReceivingChokepoint()
@@ -325,9 +325,9 @@ public sealed class InitializeLaneDriftTests
     [Fact]
     public void TheReplacingPhraseBinder_AsksTheOneMoveValidityScreen()
     {
-        // The REPLACING phrase is ReplacingPhraseBinder's since kb/Work PB2344; SR4 is a rule of that phrase.
+        // The REPLACING phrase is ReplacingPhraseBinder's; SR4 is a rule of that phrase.
         string code = CodeOf(ReplacingBinderPath);
-        // kb/Work PB878: the WHOLE chain (SR2, SR6-SR8, SR9, SR10) through the one composite entry — never a
+        // The WHOLE chain (SR2, SR6-SR8, SR9, SR10) through the one composite entry — never a
         // hand composition of the per-rule readers, which is how SR9 went unasked here.
         foreach (string member in new[] { "MoveTable16.Validity", "MoveTable16.SenderClassRefusal" })
             Assert.True(code.Contains(member, StringComparison.Ordinal),

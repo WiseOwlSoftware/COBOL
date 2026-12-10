@@ -44,7 +44,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             RetrySpec? retry = clause.retryPhrase() is { } rp ? host.BindRetry(rp) : null;
             foreach (var spec in clause.openFileSpec())
             {
-                // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639).
+                // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
                 if (!ctx.Validation.ResolveFile(spec.dataReference(), "OPEN", out var file, admitsReportFile: true)) return BoundRejected.Reported(ctx.Edition);
                 // §2023:14.9.27.3 SR8: OPEN … SHARING WITH ALL OTHER (clause or phrase) requires a LOCK MODE clause,
                 // unless file-name-1 is subject to an APPLY COMMIT clause. The effective mode is THIS group's
@@ -61,8 +61,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 // `(REVERSED | WITH? NO REWIND)?` alternation, which §2023:14.9.27.2 prints as one bracket beside
                 // each file-name. BOTH alternatives land in ONE enum slot on the bound entry, because the
                 // grammar makes them mutually exclusive and a bool per phrase is a second place for the next
-                // one to be dropped — which is exactly what happened: kb/Work PB317 gave NO REWIND a field and
-                // left REVERSED reading nothing, so `OPEN INPUT F REVERSED` compiled at --std 85 and delivered
+                // one to be dropped — which is exactly the failure: NO REWIND given a field of its own and
+                // REVERSED left reading nothing, so `OPEN INPUT F REVERSED` compiles at --std 85 and delivers
                 // the records FORWARD with no diagnostic. Reading `spec.REWIND()` — not
                 // `spec.NO()` — keeps the NO REWIND arm keyed on the phrase's own required word rather than on
                 // a word the grammar shares with other phrases.
@@ -77,7 +77,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 // SR5 + SR6 for NO REWIND; the COBOL-85 general format's INPUT/record-sequential restrictions
                 // for REVERSED). A screen, not a branch: a violation is REPORTED and the statement still binds
                 // with the phrase DROPPED, so the run-time phrase effects only ever see the medium/mode
-                // combinations their general rules define (kb/Work PB317; the rows are PB318's
+                // combinations their general rules define (the rows are
                 // SR-14.9.27.3-5/-6). Screening here is what makes §2023:14.9.27.4 GR11's "does not apply to the
                 // storage medium" answerable — the CLOSE twin of SR5 (§2023:14.9.6.3 SR1) plays exactly this role
                 // for Table 14's N/A cells — and what keeps REVERSED off the LINE SEQUENTIAL medium that has
@@ -100,7 +100,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         foreach (var phrase in c.closeFilePhrase())
         {
             string name = phrase.fileName().GetText();
-            // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639).
+            // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
             if (!ctx.Validation.ResolveFile(phrase.fileName(), "CLOSE", out var file, admitsReportFile: true)) return BoundRejected.Reported(ctx.Edition);
             // §2023:13.4.6.3 SR3: an SD file-name in a CLOSE — the statement previously compiled and ran against an
             // unregistered connector whose fail-open status read '00'.
@@ -131,12 +131,12 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // ISO §2023:14.9.6.4 GR10 — one implicit CLOSE statement per file-name, in source order, with "processing
         // resumes at the next implicit CLOSE statement, if any" as the resumption point. The
         // §2023:14.9.6.4 GR5 raise site is the emitter's, and its CHECKING state is the statement's enabled set like every
-        // other raise (StatementRaiseDeclarations.NodeKindRaises declares EC-REPORT-NOT-TERMINATED on BoundClose; kb/Work PB3102).
+        // other raise (StatementRaiseDeclarations.NodeKindRaises declares EC-REPORT-NOT-TERMINATED on BoundClose).
         return BoundImplicitSeries.Of([.. closes.Select(f => (BoundStatement)new BoundClose([f]))]);
     }
 
-    /// <summary>⛔ THE ONE SITE of the <c>FILE file-name-1</c> alternative of <c>{ record-name-1 | FILE file-name-1 }</c> (Annex A.4.13,
-    /// kb/Work PB5579), shared by WRITE (§2023:14.9.51.2, both formats) and REWRITE (§2023:14.9.35.2): it resolves file-name-1, asks
+    /// <summary>⛔ THE ONE SITE of the <c>FILE file-name-1</c> alternative of <c>{ record-name-1 | FILE file-name-1 }</c> (Annex A.4.13),
+    /// shared by WRITE (§2023:14.9.51.2, both formats) and REWRITE (§2023:14.9.35.2): it resolves file-name-1, asks
     /// the statements' rule on the file's kind (§2023:14.9.51.3 SR12, §2023:14.9.35.3 SR11) and binds the FROM operand as the
     /// statement's implicit record (<see cref="MoveBinder.BindFilePhraseRecord"/>). Returns false after reporting; the caller
     /// yields <see cref="BoundRejected"/>.
@@ -200,7 +200,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     public BoundStatement BindWrite(Core.WriteStatementContext w)
     {
         if (ResolveWriteRecord(w, out var file, out var record, out var bindFrom) is { } refused) return refused;
-        // §2023:14.9.51.3 SR12's REPORT half (its sort-merge half is UnsupportedOrg's) — kb/Work PB1171.
+        // §2023:14.9.51.3 SR12's REPORT half (its sort-merge half is UnsupportedOrg's).
         if (!ctx.Validation.ScreenReportFileReference(file, "WRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12 — \"The file description "
                 + "entry associated with the write file shall not contain the REPORT clause\"")))
             return BoundRejected.Reported(ctx.Edition);
@@ -215,8 +215,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // Format 1 (§2023:14.9.51.2) has no INVALID KEY bracket at all, so the phrase is not admissible on THIS arm.
         // It was nevertheless PARSED and then dropped on the floor with no diagnostic and no branch: the program
         // compiled clean at every edition and neither imperative ran. That is the third arm of
-        // one silent drop — PB144 screened it for REWRITE just below, PB334 for READ — and the reason it hid is
-        // that WRITE's INVALID KEY phrase was consumed by the KEYED binder only (feedback_two_arm_dispatch).
+        // one silent drop — REWRITE just below and READ screen it as well — and the reason it hides is
+        // that WRITE's INVALID KEY phrase is consumed by the KEYED binder only (feedback_two_arm_dispatch).
         // Gated through the ONE severity seam (StatementValidation.ScreenForbiddenPhrase → COBOL1720): an
         // error under strict, a warning under --permissive with the phrase BOUND, not dropped — because
         // §2023:9.1.14's final rule item 2 gives the NOT INVALID KEY imperative a live meaning even here ("If the I-O
@@ -247,7 +247,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             ctx.Validation.CheckWriteEopLinage(file);                                     // SR19 — pure check
             // SR18 names the END-OF-PAGE phrase — the AT phrase, imperative-statement-1's (GR27 b) — and SR19 names
             // it and the NOT END-OF-PAGE phrase separately, so a NOT-only phrase beside ADVANCING PAGE is legal
-            // (and its imperative never runs: ADVANCING PAGE is a page overflow, GR7 c) 1 → GR26 a), kb/Work PB578).
+            // (and its imperative never runs: ADVANCING PAGE is a page overflow, GR7 c) 1 → GR26 a)).
             ctx.Validation.CheckWriteEopAdvancingPage(AnyAdvancePage(adv) && ConditionalPhrases.Find(w.conditionalPhrases(),
                 new(ConditionalPhraseFamily.EndOfPage, Negated: false)) is not null);   // SR18 — pure check
             (atEop, notAtEop) = PhraseBlocks.Bind(w.conditionalPhrases(), ConditionalPhraseFamily.EndOfPage, b => host.BindBlocks([b]));
@@ -261,10 +261,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             adv is not null && adv.BEFORE() is not null && adv.AFTER() is not null,
             AnyAdvancePage(adv));   // SR17 — pure check
 
-        // The FROM phrase is an implicit MOVE and is BOUND as one (§2023:14.9.51.4 GR5a); §2023:14.9.51.3 SR6 —
-        // kb/Work PB348), so it carries the MOVE statement's syntax rules and the storage facts codegen needs.
+        // The FROM phrase is an implicit MOVE and is BOUND as one (§2023:14.9.51.4 GR5a; §2023:14.9.51.3 SR6),
+        // so it carries the MOVE statement's syntax rules and the storage facts codegen needs.
         var advancing = BindAdvancing(adv);
-        // kb/Work PB5201: the file's positioning is a property of the PROGRAM (any WRITE of it names ADVANCING), not of the history of the run.
+        // The file's positioning is a property of the PROGRAM (any WRITE of it names ADVANCING), not of the history of the run.
         if (advancing is not null) file.WrittenWithAdvancing = true;
         var fromMove = bindFrom();
         ScreenFormatFromOperand(file, fromMove, "WRITE");
@@ -275,18 +275,18 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
     public BoundStatement BindRead(Core.ReadStatementContext r)
     {
-        // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639).
+        // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
         if (!ctx.Validation.ResolveFile(r.fileName(), "READ", out var file)) return BoundRejected.Reported(ctx.Edition);
         // §2023:13.4.5.3 SR3c is a rule of the FILE DESCRIPTION ENTRY, so it is asked BEFORE the organization reroute
-        // and the relative arm is under it too (kb/Work PB694, feedback_two_arm_dispatch).
+        // and the relative arm is under it too (feedback_two_arm_dispatch).
         ctx.Validation.CheckReadIntoOnRecordLessFile(file, r.readInto() is not null);   // SR3 c) — pure check
         if (!file.IsSequential) return keyedIo.BindRead(r, file);   // relative/indexed READ F1/F2 (ISO 14.9.30; KeyedIo partial)
-        // READ … INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.30.4 GR4b; kb/Work PB348): the
+        // READ … INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.30.4 GR4b): the
         // sender is the record area sliced to its §2023:13.18.43.4 GR16 byte count, resolved through the LARGEST
         // record's view (PlaceTable.RecordArea, §2023:13.18.33.4 GR3) exactly as the emitter's splice is.
         // A file with no usable record area leaves the move null and the phrase inert — the same reach the emitter's own
         // `area is not null` guard had, now decided once, at bind time.
-        // identifier-1 is identified after the record has been read (§2023:14.9.30.4 GR4b; kb/Work PB5386): ResolveReceivingAtStore.
+        // identifier-1 is identified after the record has been read (§2023:14.9.30.4 GR4b): ResolveReceivingAtStore.
         BoundMove? intoMove = r.readInto()?.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } recv
             && ctx.Refs.Places.RecordArea(file) is { } readArea
             ? host.Move.BindIntoPhrase(file, readArea, recv, IntoPhraseRules.Read)
@@ -299,7 +299,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         var contention = r.readLockContentionPhrase();
         BoundRecordLock retention = fileLock.CheckRecordLockPhrase(file, r.recordLockPhrase(), "READ");   // §2023:14.9.30 SR4 → COBOL1512
 
-        // ── The three phrases this arm PARSED AND DROPPED until kb/Work PB334 ──────────────────────────────
+        // ── The three phrases this arm MUST NOT PARSE AND DROP ──────────────────────────────
         // §2023:14.9.30.4 GR19 is the rule that decides a READ's format: "An implicit or explicit NEXT phrase or a
         // PREVIOUS phrase results in a sequential read: otherwise, the read is a random read and the rules for
         // format 2 apply." On THIS arm that decision is unconditional — §2023:12.4.5.5.2 SR2 bars ACCESS MODE
@@ -386,7 +386,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     public BoundStatement BindRewrite(Core.RewriteStatementContext rw)
     {
         if (ResolveRewriteRecord(rw, out var file, out var record, out var bindFrom) is { } refused) return refused;
-        // §2023:14.9.35.3 SR11's REPORT half, asked of the record's file (the FILE format asks it in ResolveFile) — kb/Work PB1171.
+        // §2023:14.9.35.3 SR11's REPORT half, asked of the record's file (the FILE format asks it in ResolveFile).
         if (!ctx.Validation.ScreenReportFileReference(file, "REWRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11 — \"File-name-1 shall "
                 + "not reference a report file or a sort-merge file description entry\"")))
             return BoundRejected.Reported(ctx.Edition);
@@ -397,14 +397,14 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // specified for a REWRITE statement that references a file with SEQUENTIAL ORGANIZATION". This arm
         // dropped the parsed phrase on the floor with no diagnostic at all, which is a strictly worse shape than
         // its relative twin in KeyedIoBinder (which at least bound it as dead): the rule has TWO arms and only
-        // one of them was ever noticed (kb/Work PB144 — the two-arm dispatch again). A sequential REWRITE raises
+        // one of them was ever noticed (the two-arm dispatch again). A sequential REWRITE raises
         // only 4x statuses, so nothing is rerouted either way.
-        // ⛔ PB144 STOPPED ONE STEP SHORT, and PB691's sweep of the identical WRITE arm found it: the screen
-        // landed but the phrase was still DROPPED, on the reasoning that "there is no '2x' invalid-key condition
+        // ⛔ THE SCREEN ALONE IS NOT ENOUGH: dropping the phrase after it, on the reasoning that
+        // "there is no '2x' invalid-key condition
         // for it to carry". That is true of the INVALID arm and FALSE of the NOT INVALID arm — §2023:9.1.14's final
         // rule item 2 runs the NOT INVALID imperative on a SUCCESSFUL completion, which a sequential REWRITE
-        // certainly has — so under --permissive the tolerated phrase still meant nothing and printed nothing.
-        // Bound now, exactly as the WRITE arm above and as the keyed twin in KeyedIoBinder.BindRewrite.
+        // certainly has — so under --permissive the tolerated phrase would still mean nothing and print nothing.
+        // Bound, exactly as the WRITE arm above and as the keyed twin in KeyedIoBinder.BindRewrite.
         KeyedInvalidKey? rinvalid = null;
         if (ConditionalPhrases.FirstOf(rw.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey) is { } ik)
         {
@@ -488,7 +488,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             // `{ identifier-2 | integer-1 } [ LINE | LINES ]` and `{ mnemonic-name-1 | PAGE }` as the two operand
             // alternatives, so `mnemonic-name-1 LINES` is no WRITE statement. The grammar cannot tell a mnemonic
             // from identifier-2 (both are a dataReference), so the refusal lives here, on the arm that knows; the
-            // PAGE twin is a parse error because PAGE is a keyword. The word used to be dropped in silence.
+            // PAGE twin is a parse error because PAGE is a keyword. The word is not dropped in silence.
             if ((wba.LINE() ?? wba.LINES()) is { } word)
                 ctx.Edition.Error(DiagnosticCatalog.StatementFormatShape,
                     $"WRITE ADVANCING {WrittenSource.Of(m)} {word.GetText()}: '{name}' "
@@ -501,7 +501,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         BoundOperand lines =
             wba.integerLiteral() is { } il ? new BoundNumericLiteral(il.Digits())
             // identifier-2 as a function-identifier (§2023:8.4.3.1.2 Format 1),
-            // or as an inline method invocation (§2023:8.4.3.1.2 Format 4) — kb/Work PB1421's sibling sweep —
+            // or as an inline method invocation (§2023:8.4.3.1.2 Format 4),
             // each screened on its temporary item below.
             : wba.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
             : wba.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
@@ -529,7 +529,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             case BoundOperandError:
                 return;   // reported where it was made
             // identifier-2 in every identifier format (a data reference, or a function-identifier's or inline
-            // method invocation's temporary item, a folded function value among them — kb/Work PB1421): the ONE
+            // method invocation's temporary item, a folded function value among them): the ONE
             // operand-class screen classes each.
             case BoundFieldOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }:
                 OperandClassScreen.Screen(ctx.Edition, OperandPositions.WriteAdvancingIdentifier, lines,
@@ -543,7 +543,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             // be positive or zero", §2023:14.9.51.3 SR15). Where the standard allows a sign it says so ("Integer-1 may be
             // signed", §1985:IV.4.3.8.2.3 SR6), so a written '+' is refused as a written '-' is, at every edition. A sign
             // written as the integer literal's leftmost character ('+2') is the integer-n screen's (IntegerOperandPass,
-            // COBOL7737, kb/Work PB6021), which binds the literal by its digits; a sign this arm still sees is a literal
+            // COBOL7737), which binds the literal by its digits; a sign this arm still sees is a literal
             // that is not that one character-string ('+ 2', '-1.5').
             case BoundNumericLiteral n when IntrinsicResultType.IsIntegerOperand(n)
                                             && WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsUnsignedForm(n.Text):
@@ -568,16 +568,16 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         }
     }
 
-    /// <summary>⛔ mnemonic-name-1 OR identifier-2 — ASKED OF THE REFERENCE'S WORD (kb/Work PB2499's WRITE arm).
+    /// <summary>⛔ mnemonic-name-1 OR identifier-2 — ASKED OF THE REFERENCE'S WORD.
     /// §2023:14.9.51.2 Format 1 prints both in the ADVANCING operand and the grammar parses both as one
-    /// <c>dataReference</c>, so only the SPECIAL-NAMES registry tells them apart. The lookup used to key on the
-    /// reference's WHOLE text, so <c>ADVANCING MYTOP (1)</c> missed the mnemonic, fell through to the data
-    /// resolver and drew "'MYTOP (1)' is not defined — no declaration … gives the name 'MYTOP'" for a name
+    /// <c>dataReference</c>, so only the SPECIAL-NAMES registry tells them apart. The lookup does not key on the
+    /// reference's WHOLE text: <c>ADVANCING MYTOP (1)</c> would miss the mnemonic, fall through to the data
+    /// resolver and draw "'MYTOP (1)' is not defined — no declaration … gives the name 'MYTOP'" for a name
     /// SPECIAL-NAMES does declare. Keyed on the word, the suffixed mnemonic reaches its own arm, where
     /// <see cref="BindAdvancing"/> refuses the suffix by name. Pure (no report), because the SR13 screen asks it
     /// too. A mnemonic-name a CONTAINING element declares yields to the referring element's own item of the same
     /// spelling (§2023:8.4.6.1: "a source element's reference to such a name, even when it is a different type of
-    /// user-defined word, is to the item which that source element describes"; kb/Work PB3153), so
+    /// user-defined word, is to the item which that source element describes"), so
     /// <see cref="ReferenceResolver.DescribesOwnItem"/> is asked first (an own data item OR an own integer
     /// constant-name, which §2023:13.10.3 SR2 admits as integer-1) and only the mnemonic reading records the §2023:8.3.2.2
     /// use.</summary>
@@ -591,8 +591,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
     /// <summary>The ADVANCING operand is a SPECIAL-NAMES mnemonic-name. §2023:14.9.51.3 SR16: "<i>When mnemonic-name-1
     /// is specified, the name is associated with a feature-name specified by the implementor.</i>" — so a switch's
-    /// or a device's mnemonic is COBOL2243 (kb/Work PB862; it used to bind as a zero-line advance, whatever it
-    /// named). A feature-name advances per its row in the ONE table (§2023:14.9.51.4 GR25 d — "according to the rules
+    /// or a device's mnemonic is COBOL2243 (it does not bind as a zero-line advance, whatever it
+    /// names). A feature-name advances per its row in the ONE table (§2023:14.9.51.4 GR25 d — "according to the rules
     /// specified by the implementor", Annex A.1 item 222): <see cref="FeatureAdvance.TopOfPage"/> (C01) is the
     /// <c>ADVANCING PAGE</c> advance, <see cref="FeatureAdvance.SuppressSpacing"/> (CSP) a zero-line advance.</summary>
     private BoundAdvancing FeatureAdvancing(bool before, string mnemonic, ImplementorName system)
@@ -618,7 +618,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     // every one of them. The rule now has ONE home in the syntax-rule catalog,
     // `StatementValidation.ResolveRecordName`, which owns both the identity test and the diagnosis.
 
-    /// <summary>The §2023:13.4.6.3 SR3/SR4 sort-merge screen (a BIND-TIME error, kb/Work PB140 — routed through the
+    /// <summary>The §2023:13.4.6.3 SR3/SR4 sort-merge screen (a BIND-TIME error, routed through the
     /// ONE <c>StatementValidation.ScreenSortMergeFile</c>), returning the message the verb's bound node keeps
     /// as its loud belt. Every ISO §2023:12.4.5.10 organization (sequential, line sequential, relative, indexed)
     /// has a dedicated bind/emit path — the relative/indexed verbs route through the KeyedIo partial —
