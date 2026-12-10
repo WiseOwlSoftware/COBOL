@@ -69,7 +69,7 @@ the OCCURS clause "shall not be specified in a data description entry that" "Has
 (§2023:13.18.38.3 SR1). So in a program that contains nested programs the operand is subject to no OCCURS and no subscript is legal.
 WiseOwl COBOL declines the clause (the SCREEN module, COBOL1560, Annex A.4.2 item 25), so no code reads this cell today.
 
-**The REDEFINES amendment.** The refusal is the clause's own OCCURS sentence above; §8.4 SR5 item b only exempts the reference
+**The REDEFINES amendment.** The refusal is the clause's own OCCURS sentence above; §2023:8.4.2.3.3 SR5 item b only exempts the reference
 from mandatory subscripting, and "Data-name-2 shall not be qualified." (§2023:13.18.44.3 SR6) restricts qualification only.
 
 **The SORT table-key amendment.** §2002:8.4.1.2.2 SR5 opens "Each table element reference shall be subscripted except when such
