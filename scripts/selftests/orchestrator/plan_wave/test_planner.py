@@ -1533,6 +1533,11 @@ def case_079_cluster_order_tier_first_a_blocker_takes(expect):
               ([g.notes for g in capped["groups"]],
                all(min(rank[i] for i in g.notes) >= worst_chosen for g in capped["skipped"] if not g.after)),
               ([["PB943"], ["PB944"], ["PB948"], ["PB947"]], True))
+        crec = pw.plan_record(capped, {})
+        expect.equal("the plan record names each group the cap cut, with its notes and the cap as its reason",
+              [(g["notes"], g["reason"]) for g in crec["skipped"]],
+              [(g.notes, "the group cap") for g in capped["skipped"]])
+        expect("the cap cut at least one group, so the record's skipped notes are measured", len(crec["skipped"]) > 0)
         # THE LIFT, THROUGH campaign_clusters AND plan (deleting the call turns a check red).
         # At a cap of 2, Alpha.cs's three notes split [PB961, PB962] and [PB963]; Beta.cs's tier-1 PB964 shares a cluster
         # with the untiered PB965, whose blocker PB963 sits alone and untiered. Unlifted, that cluster ranks after the
