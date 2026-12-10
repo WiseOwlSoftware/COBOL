@@ -134,7 +134,7 @@ describe one external data record to describe it alike: §1985:X.4.5.4 GR2 *"the
 format characters"*; §2002:13.16.20.3 GR4 and §2014:13.18.22.3 GR4 add *"the VALUE clause specification, if any, for each record name
 of the associated record description entries shall be identical"*; §2023:13.18.22.4 GR6 is the same rule. What is compared is
 `ExternalRecordDescription` (size, the record name's VALUE key, the external strong type, CONSTANT RECORD), the ONE description the
-run time's registration emits too (`OoEmitter.EmitExternalDescribes` → `ExternalTable.Describe`), so compile time and run time read
+run time's registration emits too (`OoEmitter.ExternalDescribes` → `ExternalTable.Describe`), so compile time and run time read
 one definition of "the same description"; a complete REDEFINES contributes nothing, as each text exempts it. **Where it is asked is
 the edition's**: below 2023 no text states a consequence (§1985:I.1.6: undefined), so the compiler refuses a disagreement wherever it
 sees both descriptions, in one compilation group, at 85, 2002 and 2014, as it refuses an external file connector's disagreeing

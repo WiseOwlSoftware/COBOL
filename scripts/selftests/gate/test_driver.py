@@ -62,15 +62,16 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
     whole.audits(_no_slot, lambda _: None, False, None)
     expect("a CHANGE_SCOPED audit (LINE ENDINGS) reads only the change the gate hands it, `--base <base> --tree "
         "<measured tree>`, and the whole tree when the gate has no change; a BASE_SCOPED one (CODE READ "
-        "LANDING, EDGES LANDING) is handed the base alone; no other audit is told",
-        CHANGE_SCOPED == ("LINE ENDINGS",) and BASE_SCOPED == ("CODE READ LANDING", "EDGES LANDING")
+        "LANDING, EDGES LANDING, COMMENT HISTORY ADDED) is handed the base alone; no other audit is told",
+        CHANGE_SCOPED == ("LINE ENDINGS",) and BASE_SCOPED == ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED")
         and ["scripts/line_endings.py", "--check", "--base", "base-1", "--tree", "tree-1"] in hung.commands
         and ["scripts/spec/code_read_landing.py", "--base", "base-1"] in hung.commands
         and ["scripts/line_endings.py", "--check"] in whole.commands
         and ["scripts/arch/edges_landing.py", "--base", "base-1"] in hung.commands
         and ["scripts/spec/code_read_landing.py"] in whole.commands
         and ["scripts/arch/edges_landing.py"] in whole.commands
-        and sum("--base" in c for c in hung.commands) == 3 and not any("--base" in c for c in whole.commands),
+        and ["scripts/comment_history.py", "added", "--base", "base-1"] in hung.commands
+        and sum("--base" in c for c in hung.commands) == 4 and not any("--base" in c for c in whole.commands),
         f"{hung.commands} {whole.commands}")
     class FirstRedStops(Host):  # the real Host.audits over REAL processes: a slow audit with a child, and a red one
         def __init__(self, mark: Path):
