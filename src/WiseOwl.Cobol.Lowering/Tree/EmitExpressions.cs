@@ -56,6 +56,16 @@ public sealed record DerefPlace(EmitExpr ByRef) : EmitPlace
     public override EmitType Type => ByRef.Type is ByRefType b ? b.Element : throw new InvalidOperationException("a dereference of a value that is no by-ref");
 }
 
+/// <summary>The variable that holds the value of <paramref name="Value"/> where an access needs its address (kb/Work PB6907): an instance member of a struct that is a call's
+/// value, such as the indexer of the <c>ReadOnlySpan&lt;byte&gt;</c> a property returns, is called on the address of a temporary the value is stored into. C# makes that
+/// temporary and names it nowhere (<c>__SegOf[__pc]</c>), and the IL printer declares one (<c>stloc</c>, <c>ldloca</c>). It is read only through an <c>in</c>
+/// <see cref="AddressOf"/>, a receiver that is not written: rule B13 refuses a load of it, a store to it and any other address of it.</summary>
+public sealed record ValuePlace(EmitExpr Value) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Value.Type;
+}
+
 /// <summary>A variable a <see cref="DisplayClassDecl"/> captured, reached through that environment's instance.</summary>
 public sealed record CapturedPlace(int EnvironmentId, Local Variable) : EmitPlace
 {

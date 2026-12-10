@@ -150,6 +150,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary>The place a by-reference value refers to prints as the value itself: a call that returns <c>ref T</c> is an lvalue in C#.</summary>
     string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => Print(n.ByRef);
 
+    /// <summary>The temporary that holds a value prints as the value: C# makes the temporary itself where a struct value's member is accessed (<c>__SegOf[__pc]</c>).</summary>
+    string IEmitPlaceVisitor<string>.Visit(ValuePlace n) => Operand(n.Value);
+
     string IEmitPlaceVisitor<string>.Visit(CapturedPlace n) => n.Variable.Name;
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
