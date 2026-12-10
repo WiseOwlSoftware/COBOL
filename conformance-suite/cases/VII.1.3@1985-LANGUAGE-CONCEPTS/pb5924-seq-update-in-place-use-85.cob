@@ -11,6 +11,10 @@
       *> A sequential file is updated in place: REWRITE of a record
       *> of the same size replaces it; a record of another size is
       *> refused 44.
+      *> The file's records are variable length (RECORD IS VARYING,
+      *> §1985:II.2.1.4.2) so that the records can differ in size: a
+      *> fixed length file "can process only this one record size"
+      *> (§1985:II.2.1.4.1), which every record description meets.
       *> Sibling of the withdrawn pb5924-seq-update-in-place-85
       *> (kb/Work PB6880, PB6883, PB6888): the critical I-O status is
       *> displayed inside a USE procedure that ends the run unit by
@@ -27,7 +31,8 @@
        DATA DIVISION.
        FILE SECTION.
        FD  SFILE
-           LABEL RECORDS ARE STANDARD.
+           LABEL RECORDS ARE STANDARD
+           RECORD IS VARYING IN SIZE FROM 5 TO 10 CHARACTERS.
        01  SREC-A PIC X(10).
        01  SREC-B PIC X(5).
        WORKING-STORAGE SECTION.

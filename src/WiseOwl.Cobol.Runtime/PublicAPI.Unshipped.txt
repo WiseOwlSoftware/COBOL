@@ -352,6 +352,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateRefusesLiteralSubjectLiteralObject
 WiseOwl.Cobol.Runtime.DialectBehavior.ExceptionStatementIs63Characters = 61 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FileSharingFacility = 2 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FillNumberSpansReceiverDigits = 82 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.FixedFileRewriteCountsFileRecordSize = 87 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatEditedPictureWideBounds = 63 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatingLiteralWideLimits = 76 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FlowGlobalExitIsNeverSet = 62 -> WiseOwl.Cobol.Runtime.DialectBehavior
