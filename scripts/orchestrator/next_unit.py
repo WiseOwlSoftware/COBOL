@@ -26,6 +26,9 @@ first match wins:
   5. otherwise                                       -> wave
 A unit that failed, ended split or died leaves its branches to these rules: the survey classifies each, the planner
 continues a SPLIT one as a finisher, and the lanes take the finished ones, so no rule re-reads the last unit's outcome.
+HELD (`held`, every choice that has one): the rows a done `decide` unit answered at their tip that are still DECISION
+there. Every answer of that unit changes the row's state (units/decide.md), so a row still there is a failed answer:
+the supervisor says it at every choice and asks the operator through the mailbox, once per row.
 HOUSEKEEPING (`housekeeping`, every choice but an owner question): the survey's LANDED rows, which `prune_worktrees.py
 --apply` deletes once idle, and the DECISION rows a kb/Work note already records ABANDONED, which `--apply --abandon`
 removes. The supervisor runs it before the unit starts; it is a script's work, never a unit's.
@@ -230,7 +233,8 @@ class Triage:
     decide: list[str]      # `branch@tip` of each row that needs a judgment: the `decide` unit's input
     abandon: list[str]     # branches a kb/Work note records ABANDONED: `prune_worktrees.py --apply --abandon`
     finisher: list[str]    # branches a finisher answers (the planner's or the review lane's): no decision to make
-    answered: list[str]    # `branch@tip` a done `decide` unit already had at this tip: it stays for the operator
+    answered: list[str]    # `branch@tip` a done `decide` unit already had at this tip and whose answer changed
+                           # nothing: never asked again, named in every choice (`held`), escalated to the operator
     landed: int            # LANDED rows: `prune_worktrees.py --apply` deletes each once it is idle
 
 
@@ -290,7 +294,7 @@ def decide_choice(t: Triage | None) -> dict | None:
     """Rule 2: a `decide` unit for the rows `triage` could not decide, else None."""
     if t is None or not t.decide:
         return None
-    left = f"; {len(t.answered)} answered before stay for the operator" if t.answered else ""
+    left = f"; {len(t.answered)} answered before, still DECISION, held for the operator" if t.answered else ""
     return {"unit": DECIDE, "reason": f"{len(t.decide)} DECISION row(s) need a judgment: {', '.join(t.decide[:6])}{left}",
             "decision_rows": t.decide}
 
@@ -349,6 +353,8 @@ def choose(handoff: dict | None, cdir: pathlib.Path, now: dt.datetime,
     t, unread = survey_triage(cdir, history, work_dir)
     choice = pick(h, cdir, t, clusters, work_dir, operator, history, now)
     choice["housekeeping"] = housekeeping(t)
+    if t is not None and t.answered:
+        choice["held"] = t.answered
     if unread:
         choice["survey"] = unread + ": no DECISION row read, no housekeeping"
     return choice

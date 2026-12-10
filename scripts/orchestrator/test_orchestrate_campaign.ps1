@@ -304,5 +304,9 @@ Check 'the decide unit runs on sonnet' ((Get-Content (Join-Path $r.coord 'fake-i
 Check 'a housekeeping that cannot run is said, and the unit still starts' ($r.out -match 'housekeeping failed \(the loop continues') $true
 $r = Run-Orch 'decidedry' 'good' @('-DryRun', '-LandLaneSeconds', '0') { param($c) Set-Survey $c @($landedRow) }
 Check 'a dry run says the housekeeping it would run' ($r.out -match 'DRY RUN: would run the housekeeping \{"landed":1,"abandon":\[\]\}') $true
+$r = Run-Orch 'decideheld' 'good' @('-DryRun', '-LandLaneSeconds', '0') {
+    param($c) Set-Survey $c @($decisionRow)
+    Set-Content -Path (Join-Path $c 'units.jsonl') -Encoding utf8 -Value '{"unit":"decide","handoff_outcome":"done","decision_rows":["w7a@abc123"]}' }
+Check 'a row a done decide unit answered and that is still DECISION is said as held, and no decide unit runs' "$($r.out -match 'still DECISION, held for the operator: w7a@abc123') $($r.out -match "would run unit 'decide'")" 'True False'
 
 Complete-OrchTest 'campaign'

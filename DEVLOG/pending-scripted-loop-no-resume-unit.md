@@ -27,5 +27,13 @@ stop and wind-down tests now read the decide unit or the survey.
 
 **Self-review.** One reader of the survey for the chooser (triage), one predicate for the finisher's rows
 (finisher_answers, beside finisher_due in the survey); the housekeeping reuses prune's own `--apply` and its refusals
-rather than a second remover. `finisher_answers` restates `plan_wave.unfinished`'s status test (SPLIT, NOT STARTED) without
-its gate-state arm; a GATE-PENDING row whose gate ended goes to `decide`. plan_wave.py was out of this branch's scope.
+rather than a second remover.
+
+**Round 1 review fixes.** R1-1: a row a done decide unit answered could sit DECISION for ever (a DONE branch stale by age
+answered LAND, which no lane takes). Every decide answer now changes the row's state (LAND runs `enqueue.py land`, FINISH
+dispatches one finisher, ABANDON lands the record), and a row still DECISION at the answered tip is `held`: said at every
+choice and put to the operator through the mailbox once per row. R1-2: the planner-continues rule had a second copy in
+`finisher_answers` that missed a GATE-PENDING report whose gate ended and a report-less branch whose commits name an open
+note. `reports.unfinished` is now the one rule (plan_wave imports it), `IndexedReport.unfinished` carries it into the
+survey, `reports.planner_continues` adds the report-less arm over the survey's new `Row.named`, and `finisher_answers` and
+the replay arm of `contained()` read it.

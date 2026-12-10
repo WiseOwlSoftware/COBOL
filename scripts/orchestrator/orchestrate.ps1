@@ -322,6 +322,22 @@ function Invoke-Housekeeping($choice) {
     } catch { Say "housekeeping failed (the loop continues; the next choice asks again): $_" }
 }
 
+# THE HELD ROWS next_unit.py names (design section 3.2): a DECISION row a done decide unit answered at this tip that is
+# still DECISION there. Every answer of that unit changes the row's state, so this one failed: said at every choice, and
+# put to the operator once per row (one open mailbox question per row, --unless-pending).
+function Send-Held($choice) {
+    if (-not $choice.PSObject.Properties['held']) { return }
+    Say "DECISION row(s) a decide unit answered that are still DECISION, held for the operator: $(@($choice.held) -join ', ')"
+    if ($DryRun) { return }
+    foreach ($key in @($choice.held)) {
+        try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'account', '--from', 'loop',
+            '--kind', 'question', '--subject', "DECISION row still undecided after a decide unit: $key",
+            '--body', "A decide unit answered $key (units.jsonl decision_rows) and the branch survey still reads it DECISION at that tip: its answer changed nothing. Decide it (land it with enqueue.py land, dispatch its finisher, or record it ABANDONED in its kb/Work note); the loop asks no unit about it again at this tip.",
+            '--ref', $UnitsLog, '--session', "orchestrate.ps1 pid $PID", '--unless-pending')) }
+        catch { Say "held row $key not posted to the mailbox (the loop continues): $_" }
+    }
+}
+
 function Step-Lane([switch]$Now) {
     if ($LandLaneSeconds -le 0 -or $DryRun) { return }
     Complete-DriverCall
@@ -745,6 +761,7 @@ try {
         if ($choice.PSObject.Properties['survey']) { Say "choice made without the landing lane's survey: $($choice.survey)" }
         if ($DryRun) { if ($choice.PSObject.Properties['housekeeping'] -and $choice.housekeeping.PSObject.Properties['landed']) { Say "DRY RUN: would run the housekeeping $($choice.housekeeping | ConvertTo-Json -Compress)" } }
         else { Invoke-Housekeeping $choice }
+        Send-Held $choice
         # With -Cluster every choice carries each lead's lane state (`campaigns`) and the starved leads (`starved`):
         # a landed lead's lane ends, and a ready note that waits through wave after wave is said aloud.
         $campaigns = if ($choice.PSObject.Properties['campaigns']) { $choice.campaigns } else { $null }

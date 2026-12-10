@@ -124,10 +124,56 @@ def case_060_the_choice_and_the_housekeeping(expect):
     some = nu.Triage(decide=["x@1", "y@2"], abandon=["z"], finisher=[], answered=["a@1"], landed=3)
     c = nu.decide_choice(some)
     expect.equal("a decide unit names its rows, and says what stays for the operator",
-                 (c["unit"], c["decision_rows"], "1 answered before stay for the operator" in c["reason"]),
+                 (c["unit"], c["decision_rows"], "1 answered before, still DECISION, held for the operator" in c["reason"]),
                  ("decide", ["x@1", "y@2"], True))
     expect.equal("the housekeeping names the LANDED count and the recorded branches", nu.housekeeping(some),
                  {"landed": 3, "abandon": ["z"]})
+
+
+def case_070_the_planner_continues_rule_has_one_home(expect):
+    import pathlib
+    import plan_wave
+    import prune_worktrees as pw
+    import reports
+    expect.equal("plan_wave's unfinished IS reports.unfinished (one rule, no copy)", plan_wave.unfinished is reports.unfinished, True)
+
+    class _R:   # what unfinished reads of a Report: its status and its handed gate's state
+        def __init__(self, status, gate_state="NONE"):
+            self.status, self.gate_state = status, gate_state
+
+    got = {(st, g): reports.unfinished(_R(st, g)) for st in ("DONE", "SPLIT", "NOT STARTED", "GATE-PENDING", "BLOCKED")
+           for g in ("NONE", "RUNNING", "ENDED", "GREEN")}
+    want = {k: k[0] in ("SPLIT", "NOT STARTED") or k[1] in ("RUNNING", "ENDED") for k in got}
+    expect.equal("unfinished: SPLIT or NOT STARTED, or a handed gate RUNNING or ENDED (a GATE-PENDING one gone red)",
+                 got, want)
+
+    def _row(rep=None, named=(), state="DECISION"):
+        return pw.Row("w1", "UNLANDED", [], [], 2, "wt", None, 0, 600.0, "x", report=rep, state=state, tip="t1",
+                      named=tuple(named))
+
+    def _rep(unfinished, lead_terminal=False, status="SPLIT"):
+        return reports.IndexedReport(pathlib.Path("w1a-PB1-report.md"), status, "PB1", lead_terminal, 60.0,
+                                     unfinished=unfinished)
+
+    bad = []
+    for unf in (False, True):
+        for term in (False, True):
+            for named in ((), ("PB9",)):
+                for rep in (None, _rep(unf, term)):
+                    r = _row(rep, named)
+                    want = (unf and not term) if rep is not None else bool(named)
+                    if pw.finisher_answers(r) != want or reports.planner_continues(rep, r.named) != want:
+                        bad.append((rep and (unf, term), named))
+    expect.equal("finisher_answers is planner_continues for a DECISION row: an unfinished report with an open lead, or no "
+                 "report and commits naming an open note (the killed agent's WIP)", bad, [])
+    expect.equal("a row in another state is no finisher's DECISION", pw.finisher_answers(_row(None, ("PB9",), "IN FLIGHT")),
+                 False)
+
+
+def case_080_an_answered_row_is_held_in_every_choice(expect):
+    t = nu.triage([{"name": "w1", "state": "DECISION", "tip": "t1", "finisher": False}], {"w1@t1"}, lambda names: {})
+    expect.equal("an answered row still DECISION at its tip is held, and asks no unit", (t.answered, nu.decide_choice(t)),
+                 (["w1@t1"], None))
 
 
 if __name__ == "__main__":
