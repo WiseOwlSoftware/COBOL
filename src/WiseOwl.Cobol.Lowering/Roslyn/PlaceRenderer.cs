@@ -475,15 +475,6 @@ internal static class PlaceRenderer
         LocalRootSegment local => LocalNames.Of(local.Local),
     };
 
-    /// <summary>⛔ THE ONE SPELLING OF A <see cref="ContainerAnchor"/> (kb/Work PB1133, PB4320): <paramref name="member"/>
-    /// reached through the chain of containing instances (<see cref="RuntimeApi.OuterChain"/>) or through a containing
-    /// program's class. Every GLOBAL bridge (<c>ProgramEmitter</c>) is spelled here.</summary>
-    internal static string Anchored(ContainerAnchor anchor, string member) => anchor switch
-    {
-        ContainerAnchor.Instance i => RuntimeApi.OuterChain(i.Depth) + member,
-        ContainerAnchor.Static s => $"{s.ClassClrName}.{member}",
-    };
-
     // A Tier-B view's 1-based window start = the 0-based typed offset + 1.
     private static string RvOffset(RedefViewPlace v) => $"(int)({PositionRenderer.Render(v.Offset)} + 1)";
 

@@ -195,6 +195,16 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         }
     }
 
+    /// <summary>⛔ THE MEMBER FORMS THE TWO BACKING RENDERERS DECLARE (kb/Work PB6902): true when <paramref name="member"/> of a program whose data is <paramref name="data"/> is one
+    /// <see cref="EmitExternalBackings"/> or <see cref="EmitPointerBackings"/> declares as a PROPERTY: an EXTERNAL record's cell and backing, an ADDRESS-OF-taken record's backing,
+    /// a BASED root's deref cell and backing (each backing a by-reference property over its cell's <c>Ref</c>, each such cell computed on every read). Their other members,
+    /// an ADDRESS-OF-taken record's cell and a BASED root's data-address pointer, are fields, and so is every other member a GLOBAL bridge names. A contained program's GLOBAL
+    /// bridge reads the declaring program's member through this answer, so it names a field as a field and a property as its getter.</summary>
+    internal static bool DeclaresAsProperty(DataBindResult data, string member) =>
+        data.Linkage.ExternalBackings.Any(e => e.CellClrName == member || e.BackingClrName == member)
+        || data.StorageTier.AddressableBackings.Any(a => a.Backing == member)
+        || data.StorageTier.BasedBridges.Any(x => x.CellProp == member || x.Backing == member);
+
     /// <summary>The fresh <c>StorageCell</c> of an ADDRESS-OF-taken record — seeded with the SAME VALUE-honoring
     /// image expression the Tier-B stored backing uses (the based_pointer first-run lesson: a default image loses
     /// VALUE). ONE composer for the member's declaration and a method's per-activation re-seed.</summary>
