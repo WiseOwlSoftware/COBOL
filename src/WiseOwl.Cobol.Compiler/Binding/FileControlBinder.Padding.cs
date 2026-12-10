@@ -56,7 +56,7 @@ public sealed partial class FileControlBinder
                 ReportPaddingLiteral(dref.GetText(), "");
                 return new PaddingCharacterSpec { Literal = dref.GetText(), At = Edition.Cursor };
             }
-            return new PaddingCharacterSpec { DataName = _host.ClauseDataName(dref, "PADDING CHARACTER", _host.OperandSubscriptRule("", "")), At = Edition.Cursor };
+            return new PaddingCharacterSpec { DataName = _host.ClauseDataName(dref, "PADDING CHARACTER", _host.OperandSubscriptRule("", "\"Data-name-1 may be qualified.\" (ISO §2002:12.3.4.10.2 SR2) — the clause's own rule refuses no subscript, and WiseOwl COBOL does not yet read one on this operand", "", "")), At = Edition.Cursor };
         }
         var lit = clause.literal();
         using var at = Edition.At(lit);
