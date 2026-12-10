@@ -163,6 +163,18 @@ internal sealed class TypeReferenceWalk
         return walk;
     }
 
+    /// <summary>The prefix every path a build of this repository records stands under (<c>Directory.Build.props</c>' PathMap,
+    /// kb/Work PB6986): the checkout's root is written as <c>/_/</c>, so no build's bits name the directory it was built in.</summary>
+    internal const string BuildRoot = "/_/";
+
+    /// <summary>⛔ THE ONE MAP FROM A RECORDED PDB DOCUMENT PATH BACK TO THIS CHECKOUT (kb/Work PB6986): a path under
+    /// <see cref="BuildRoot"/> is the file at the same place under <see cref="TestRepo.Root"/>; any other path is returned
+    /// as it is.</summary>
+    internal static string SourceOf(string recorded) =>
+        recorded.StartsWith(BuildRoot, StringComparison.Ordinal)
+            ? TestRepo.At(recorded[BuildRoot.Length..].Split('/', StringSplitOptions.RemoveEmptyEntries))
+            : recorded;
+
     /// <summary>
     /// THE census's generated-document rule (<c>tools/ArchCensus/GeneratedCode.cs</c>, which a source generator's output
     /// also meets by its path under <c>obj</c>): a document is generated when its project-relative path has an
@@ -721,7 +733,7 @@ internal sealed class TypeReferenceWalk
                 return known;
             }
 
-            string path = pdb.GetString(pdb.GetDocument(d).Name);
+            string path = SourceOf(pdb.GetString(pdb.GetDocument(d).Name));
             string normalized = path.Replace('\\', '/');
             string root = projectDirectory.Replace('\\', '/').TrimEnd('/') + "/";
             string relative = normalized.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? normalized[root.Length..] : normalized;
