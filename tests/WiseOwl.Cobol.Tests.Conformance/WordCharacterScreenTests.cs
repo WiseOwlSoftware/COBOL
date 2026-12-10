@@ -286,8 +286,8 @@ public sealed class WordCharacterScreenTests
         Assert.True(cause < effect, string.Join('\n', errors));
     }
 
-    /// <summary>Two diagnoses of ONE word at ONE position read in the order the screen makes them, whichever arm reports them
-    ///: <c>CAFÉ€</c> at COBOL-85 draws the introduction gate for É (COBOL0900) and then the word-character
+    /// <summary>Two diagnoses of ONE word at ONE position read in the order the screen makes them, whichever arm reports them:
+    /// <c>CAFÉ€</c> at COBOL-85 draws the introduction gate for É (COBOL0900) and then the word-character
     /// error for € (COBOL2773), both at the word's position. The frontend arm (a failed parse's token stream) used to print
     /// them reversed, the second cause meeting the first it had just inserted; the binder arm (a parsed source's tree) never did.</summary>
     [Theory]

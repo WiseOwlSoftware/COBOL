@@ -2,12 +2,12 @@
 
 A row's `code-location` may be `docs/CONFORMANCE.md#DOC-A.1-19` (the §7 determination its evidence is) and its `notes` may
 spell `path#Symbol` for a document too (346 such anchors today, every one into docs/CONFORMANCE.md). The Unit test
-SpecTraceabilityInventoryDriftTests resolved every anchor by reading the file, which made CONFORMANCE.md a compiler-test
-input; the C# test now resolves a location into any file but a document, and this module resolves every location into a
-document, a bare one (`docs/FILES_DESIGN.md`) included, by the rule it used: the file exists, and the symbol, when there is
+SpecTraceabilityInventoryDriftTests resolves a location into any file but a document (a compiler test that read the
+file would make CONFORMANCE.md a compiler-test input), and this module resolves every location into a
+document, a bare one (`docs/FILES_DESIGN.md`) included, by this rule: the file exists, and the symbol, when there is
 one, is a whole identifier in its text (no identifier character on either side). The C# test skips a document's location
-before its File.Exists (the conformance statement is a rendered view a fresh checkout lacks: kb/Work PB5430), so a bare
-document location is judged here or by nothing (wave 20262031 review R1-1).
+before its File.Exists (the conformance statement is a rendered view a fresh checkout lacks), so a bare
+document location is judged here or by nothing.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def whole_word(symbol: str, text: str) -> bool:
 def anchor_findings(rows: list[dict], texts: dict[str, str], code_location_sep: str, prose_of,
                     document_kinds: tuple[str, ...] = (".md",)) -> list[str]:
     """Every location in a file the compiler test does not resolve (a code-location `X.md#Symbol` or a bare `X.md`, or an
-    anchor spelled in a row's prose) that names a missing file or a symbol that is no longer a whole identifier in it. `texts` is each such file's text
+    anchor spelled in a row's prose) that names a missing file or a symbol that is not a whole identifier in it. `texts` is each such file's text
     by path; `document_kinds` are the extensions this audit resolves and the Unit test does not (`tests/doc-facts/inventory-anchor-kinds.json`)."""
     out: list[str] = []
     checked = 0
@@ -61,7 +61,7 @@ def anchor_findings(rows: list[dict], texts: dict[str, str], code_location_sep: 
 
 
 def _inventory(root: Path) -> list[str]:
-    tree = schema.Tree(root)   # the tree this check is given: its inventory, its schema, its documents (review R1-4)
+    tree = schema.Tree(root)   # the tree this check is given: its inventory, its schema, its documents
     sch = schema.load_schema(tree)
     rows = inventory_view.inventory(schema=sch, tree=tree)
     resolved = tuple(json.loads(common.text(root, KINDS_PATH))["documentKinds"])
@@ -72,7 +72,7 @@ def _inventory(root: Path) -> list[str]:
 
 def _document_exists(root: Path, rel: str) -> bool:
     """Whether the tree holds the document: the conformance statement is its sources (its rendered view is not tracked,
-    and is absent in a fresh checkout such as CI's: kb/Work PB5430), any other document its own file."""
+    and is absent in a fresh checkout such as CI's), any other document its own file."""
     return (root / conformance_source.SOURCE_REL).is_dir() if rel == conformance_source.PATH_REL else (root / rel).is_file()
 
 

@@ -14,8 +14,8 @@ The index is a RENDERED VIEW (kb/Work PB3026; scripts/rendered_views.py): two pu
 would both rewrite a committed index's count line and collide, so the tree holds the tests and their summaries — the
 sources — and nothing here is compared with a copy on disk.
 
-Why (owner, 2026-09-25): 216 drift tests each carry their rule in their own <summary>, but no skill surfaced them, so
-agents learned each rule only by tripping it at the gate. The rule stays in ONE place — the test that enforces it — and
+Why: each drift test carries its rule in its own <summary>, and without an index agents learn each rule only by
+tripping it at the gate. The rule stays in ONE place — the test that enforces it — and
 this script derives the index and answers "which rules govern the file I am about to edit" from the tests themselves.
 
 A file is governed SPECIFICALLY by a drift test when the test names that file, or a directory at least SPECIFIC_DEPTH
@@ -28,22 +28,22 @@ A test that reads the COMMITTED TREE (tests/_shared/TrackedTree.cs) names no pat
 reads the tree only through a declared scope, `static readonly TreeScope Name = new(Under: [...], Except: [...],
 Kinds: [...]);` of string literals, and this index reads that declaration (`scopes_of`) and applies it exactly as the
 test does (`in_scope` mirrors `TreeScope.Holds`), so the test governs every file its scope holds — specifically when the
-prefix that holds the file is SPECIFIC_DEPTH segments deep, as a tree-wide sweep otherwise (kb/Work PB3531: the seven
-such classes were invisible here, and one stopped PB3523's landing). An Except entry is a directory the rule does not
+prefix that holds the file is SPECIFIC_DEPTH segments deep, as a tree-wide sweep otherwise.
+An Except entry is a directory the rule does not
 apply to, or ONE EXACT PATH: a file the scope sets aside BY NAME is the rule's OWNER (where its pattern may be written,
 or the test itself), so the class governs that file SPECIFICALLY too (`owners`): editing the owner edits the rule
-(PB3531 review R1-1: CatalogCoverageDriftTests owns tests/_shared/SpecClauseText.cs). `TrackedTreeScopeDriftTests` holds every
+(CatalogCoverageDriftTests owns tests/_shared/SpecClauseText.cs). `TrackedTreeScopeDriftTests` holds every
 declaration this reads equal to the value the compiler builds (`--scopes`), and every `TrackedTree.Files` call to a
 declared field of a drift test.
 
-A test that reads the tree through a HELPER CLASS names no path either (kb/Work PB3247: ConstantNameLiteralPositionDriftTests
-reads the corpus through SuiteManifest, and a golden governed no test). So the index reads every top-level type a drift test uses by name, in its own test project or
+A test that reads the tree through a HELPER CLASS names no path either (ConstantNameLiteralPositionDriftTests
+reads the corpus through SuiteManifest, so a golden would govern no test). So the index reads every top-level type a drift test uses by name, in its own test project or
 tests/_shared (`Sources`), and the test governs, transitively, every path those helpers name (`Sources.inherited`; the
 per-file query says `— through <helper>`). Those paths govern a changed file but never make a class a sweep
 (`is_sweep`). TestRepo's path helpers are read from tests/_shared/TestRepo.cs (`test_repo`), never copied here, and a
 suite test it names by a literal id governs that program specifically. `--self-test` fires each arm on a planted tree.
 
-A call's path is what its arguments SPELL (kb/Work PB3112, `path_expr`): string literals, `TestRepo.Root`, a class
+A call's path is what its arguments SPELL (`path_expr`): string literals, `TestRepo.Root`, a class
 constant (`const string` / `static readonly string`, never a local or a parameter), a collection expression, a nested
 `Path.Combine(..)` or `TestRepo.X(..)`, read with balanced parentheses and up to the first argument it cannot spell. A
 bare `Path.Combine("src", ..)` of a tree root reads that path too. A method that wraps one read (`Read(params string[]
@@ -56,7 +56,7 @@ Linux-only red to the landing's gate.
 A drift test that reads a REGISTER — a data file it names, such as the traceability inventory or docs/CONFORMANCE.md —
 and checks that the register's citations resolve is broken by a change that never touches the register: one that
 deletes a member a code-location names, renames a test a test-ref names, or deletes a file. `citing` answers that
-case (kb/Work PB3131; its caller, the gate's planner, was deleted with kb/Work PB4328, so today only this tool's
+case (only this tool's
 self-test reaches it): given what a diff removes (`removal_of`), the classes that govern each register citing it (`Citations.broken_by` reads the
 three citation shapes a register uses: a path, a path and member, a dotted name).
 """
@@ -68,7 +68,7 @@ import sys
 from dataclasses import dataclass
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 #: THE repo-root locator every test project shares. Its path helpers are READ FROM ITS SOURCE (`test_repo`), never
@@ -91,13 +91,13 @@ WITHIN_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+directory\s*
 #: The trees `s_suiteCases` files a test id under: `s_suiteCases = new(() => new[] { Suite("cases"), ... }`.
 CASE_TREES = re.compile(r"\bs_suiteCases\s*=\s*new\([^{]*\{([^}]*)\}")
 #: `X() => [Src("a", "b.cs"), .. Directory.GetFiles(Src("a", "c"), ..)]`, or `Y() => .. X() ..`: a helper with no argument
-#: that names a FIXED SET of sources (kb/Work PB6669: `ReportSectionSources`, the report section's driver and its parts'
+#: that names a FIXED SET of sources (`ReportSectionSources`, the report section's driver and its parts'
 #: folder): a call reads every path the prefix-helper calls of its body spell, and those of any set helper it calls.
 SET_HELPER = re.compile(r"\bpublic\s+static\s+(?:string|IReadOnlyList<string>)\s+(\w+)\(\s*\)\s*=>")
 PUBLIC_STRING = re.compile(r"\bpublic\s+static\s+string\s+(\w+)\s*\(")
 #: Where a test writes a repo path: a helper call `TestRepo.X(` (`X(` inside TestRepo itself: `BARE_CALL`) or a
 #: `Path.Combine(`. The arguments are read with balanced parentheses (`path_args`), never by a regex over them: an
-#: argument is itself a call (`TestRepo.Src(Path.Combine("WiseOwl.Cobol.Frontend", "Grammar"))`, kb/Work PB3112).
+#: argument is itself a call (`TestRepo.Src(Path.Combine("WiseOwl.Cobol.Frontend", "Grammar"))`).
 HELPER_OPEN = re.compile(r"\bTestRepo\.(\w+)\(")
 COMBINE_OPEN = re.compile(r"\bPath\.Combine\(")
 CALL_OPEN = re.compile(HELPER_OPEN.pattern + "|" + COMBINE_OPEN.pattern)
@@ -115,8 +115,8 @@ STRING_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 #: A C# type DECLARATION (one rule, two readers): its indent (group 1), its modifiers (group 2) and its name (group 3),
 #: matched only at a line start, so a comment (`// so a record is two trees`), a string ("record which of the two") or
 #: prose declares no type. Every test source uses a file-scoped namespace, so a TOP-LEVEL type (the helper classes a
-#: drift test may read the tree through, `Sources`, kb/Work PB3247) has no indent; a removed one, nested or not, is what
-#: a register's dotted citation can name (`declared_types`, kb/Work PB3131 review R1-1).
+#: drift test may read the tree through, `Sources`) has no indent; a removed one, nested or not, is what
+#: a register's dotted citation can name (`declared_types`).
 #: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from.
 _TYPE_MODIFIERS = csharp_modifiers.alternation(csharp_modifiers.TYPE)
 TYPE_DECL = re.compile(r"^([ \t]*)((?:" + _TYPE_MODIFIERS + r"[ \t]+)*)(?:class|struct|interface|enum|record(?:[ \t]+(?:struct|class))?)"
@@ -134,7 +134,7 @@ SUMMARY = re.compile(r"///\s*<summary>(.*?)</summary>", re.S)
 #: A drift class as a gate display name sees it: a partition `Family_P<k>` is the FAMILY, and an
 #: abstract base such as `FamilyDriftTestsBase` is no test, so neither matches.
 # A DECLARATION, which starts its line (attributes and modifiers before it): a `class XDriftTests {` a drift test PLANTS
-# inside a string literal, mid-line, declares no class of the assembly (kb/Work PB4325 review R1-4).
+# inside a string literal, mid-line, declares no class of the assembly.
 CLASS = re.compile(r"^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:" + _TYPE_MODIFIERS + r"\s+)*"
                    r"class\s+(\w*DriftTests)(?:_P\d+)?\b", re.MULTILINE)
 CREF = re.compile(r'<(?:see|seealso)\s+(?:cref|langword|href)="(?:[A-Z]:)?([^"]+)"\s*/>')
@@ -295,8 +295,8 @@ def rule_of(text):
 class Sources:
     """The test sources the index reads, once per run: TestRepo's helpers (`test_repo`), the conformance-suite test ids
     it resolves, and the top-level types every test source declares — the HELPER CLASSES a drift test may read the tree
-    through (kb/Work PB3247: ConstantNameLiteralPositionDriftTests reads the whole corpus through SuiteManifest and names
-    no path itself, so a golden it scans governed nothing and the gate left the class in leg 2)."""
+    through (ConstantNameLiteralPositionDriftTests reads the whole corpus through SuiteManifest and names
+    no path itself, so a golden it scans would govern nothing)."""
 
     def __init__(self, root=ROOT):
         self.root = root
@@ -386,7 +386,7 @@ class Sources:
         # A method that wraps one read, `static string Read(params string[] parts) => File.ReadAllText(TestRepo.At(parts))`,
         # spells the path at its CALLERS (`Read("src", "WiseOwl.Cobol.Compiler", "X.cs")`): a caller reads the wrapper's path
         # (what its body spells before the parameter) and its own arguments. The body's own read, a directory the
-        # callers narrow, is replaced by theirs (kb/Work PB3112: V59ImagePredicateDriftTests read CallEmitter.cs unseen).
+        # callers narrow, is replaced by theirs (else V59ImagePredicateDriftTests would read CallEmitter.cs unseen).
         wrapped, out = {}, []
         for w in WRAPPER.finditer(text):
             end = _statement_end(text, w.end())
@@ -560,8 +560,8 @@ def owners(scope):
 
 def index(root=ROOT, sources=None):
     """One row per drift test FILE: its class ("test", the first the file declares), every drift class the file declares
-    ("classes": a file whose cases were split into several classes or partitions is governed by each of them, kb/Work
-    PB4325 review R1-1), its file, rule, the paths it names ("paths"), the paths it reads only through a helper class
+    ("classes": a file whose cases were split into several classes or partitions is governed by each of them),
+    its file, rule, the paths it names ("paths"), the paths it reads only through a helper class
     ("through": {path: helper source}), its declared scopes and the calls that read a repo path of which no segment is
     spelled ("unresolved", `Sources.reads`)."""
     sources = sources or Sources(root)
@@ -634,18 +634,18 @@ def is_sweep(row):
             or any(segments(u) < SPECIFIC_DEPTH for sc in readable(row) for u in sc["under"]))
 
 
-# ── THE TRAITS THAT NAME THE HOST-ONLY WITNESSES AND THE TREE-WIDE SWEEPS (kb/Work PB3022, PB4395; DESIGN-test-build-ci.md
+# ── THE TRAITS THAT NAME THE HOST-ONLY WITNESSES AND THE TREE-WIDE SWEEPS (DESIGN-test-build-ci.md
 # §3.17.3) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Every Unit test class that drives the file-sharing layer's host types (src/WiseOwl.Cobol.Runtime/IO/Sharing/, HostFile)
 # from concurrent workers carries [Trait("Host", "ReFS")], and the classes that carry [Trait("Sweep", "tree")] are exactly
-# the tree-wide sweeps `is_sweep` classifies, in every test project. Since kb/Work PB4328 every gate runs the whole
+# the tree-wide sweeps `is_sweep` classifies, in every test project. Every gate runs the whole
 # population, so no gate reads the traits to choose a case: they name the two kinds for a reader (`dotnet test --filter
 # Host=ReFS` by hand, the review), and `--check` keeps the names true. Why the host tier exists: E: is ReFS and CI's
-# Windows runner NTFS, and they delete differently (the PB2917 sidecar-unlink race reproduced here in 20 of 7,200 probes and
+# Windows runner NTFS, and they delete differently (a sidecar-unlink race can reproduce here and
 # may never on NTFS). Membership is DERIVED from the sharing layer's declared types and the test's own concurrency, never
-# listed, so a new race witness without the trait is refused by name. Until kb/Work PB4395 a C# class of the compiler's test
-# assembly (HostWitnessTraitDriftTests) held both, reading the Unit assembly's compiled attributes and so seeing no other
-# project's sweeps; these rules read the sources, as the rest of this index does, and see every project.
+# listed, so a new race witness without the trait is refused by name. A rule that read a compiled assembly's attributes
+# would see no other project's sweeps; these rules read the sources, as the rest of this index does, and see every
+# project.
 
 #: The sharing layer whose types a race witness drives, and the host type outside it.
 SHARING_DIR = "src/WiseOwl.Cobol.Runtime/IO/Sharing"
@@ -658,10 +658,10 @@ HOST_TRAIT, SWEEP_TRAIT = ("Host", "ReFS"), ("Sweep", "tree")
 #: A worker started beside the test's own thread: the shape of a race witness.
 CONCURRENT_WORKER = re.compile(r"\bnew Thread\(|\bnew Barrier\(|\bTask\.Run\(|\bParallel\.")
 #: A type declaration and its name. ⛔ `record struct` and `record class` are ONE keyword pair: read as `record` alone
-#: they named a type `struct`, and every concurrent test that says "struct" became a race witness (kb/Work PB3533's
-#: `PhysicalFileIdentity`, the first `record struct` in the sharing layer this pattern reached).
+#: they would name a type `struct`, and every concurrent test that says "struct" would become a race witness
+#: (`PhysicalFileIdentity` is a `record struct` in the sharing layer).
 #: A `private` or `protected` nested type is read as no declaration: no test can name it, so its name (`Scope`, `Held`)
-#: is no mention of the sharing layer (the type modifiers less those two, kb/Work PB6170).
+#: is no mention of the sharing layer (the type modifiers less those two).
 _TYPE = (r"(?:" + csharp_modifiers.alternation(csharp_modifiers.TYPE - {"private", "protected"}) + r"\s+)*"
          r"(?:record\s+(?:class|struct)|class|struct|interface|enum|record)\s+(?P<name>\w+)")
 TYPE_DECLARATION = re.compile(r"^\s*" + _TYPE, re.MULTILINE)
@@ -836,7 +836,7 @@ def removal_of(path, removed, after):
 
 def data_files(rows):
     """The DATA files the drift tests read by name — every non-C# file a row's paths name exactly, and every JSON file under a
-    directory they name (the traceability inventory is one file per row, kb/Work PB4148) — each with the classes that
+    directory they name (the traceability inventory is one file per row) — each with the classes that
     govern it specifically: the registers that cite tree symbols (the inventory's code-locations and test-refs,
     docs/CONFORMANCE.md's pins) and the tests that check those citations resolve."""
     out = {}
@@ -930,7 +930,7 @@ class Citations:
         DOTTED NAME by removing a later segment from a file declaring the earlier one as a type, or by removing the
         type itself (or its file); a PATH by deleting the file it names, when every file it names is `gone` (the keys
         the change deletes) — resolved against the `tree` before the change, so `docs/README.md` is not broken by
-        deleting `docs/sub/README.md`, and a bare `test` or `Program` is no path at all (PB3131 review R1-1)."""
+        deleting `docs/sub/README.md`, and a bare `test` or `Program` is no path at all."""
         for n in sorted(removal.names):
             if (removal.path, n) in self.members:
                 return self.members[removal.path, n]
@@ -989,8 +989,8 @@ def tracked_tree(under=None):
 def citing(rows, removals, read=None, tree=None):
     """{drift class: (data file, citation)} for every data file (`data_files`) holding a citation one of `removals`
     breaks: the classes that govern that file specifically. A change that deletes a member, renames a test or deletes a file a
-    register cites breaks the register's check WITHOUT touching the register (kb/Work PB3131: four landings stopped in
-    CI's Linux unit leg on SpecTraceabilityInventoryDriftTests after a Windows gate that selected around it, before PB4328 made the gate run the whole population). `read`
+    register cites breaks the register's check WITHOUT touching the register (SpecTraceabilityInventoryDriftTests
+    fails on it). `read`
     (repo-relative path -> text) defaults to the tree; `tree` (the paths before the change, which a deleted file's
     path citation resolves against) defaults to the tracked tree plus the deleted paths."""
     read = read or (lambda p: (ROOT / p).read_text(encoding="utf-8", errors="replace"))
@@ -1053,7 +1053,7 @@ def self_test():
                                                   '    string Y => TestRepo.Src(["Proj", "Dir", .. parts]);\n'
                                                   '    string Z => Path.Combine(TestRepo.Root, "specs", "S.md");\n'
                                                   '    string W => Path.Combine([TestRepo.Root, "docs", "D", .. p]);'),
-            # kb/Work PB3112: a path spelled by a nested call, a class constant, a bare Path.Combine of a tree root, and
+            # A path spelled by a nested call, a class constant, a bare Path.Combine of a tree root, and
             # a method that wraps one read (its callers spell the path; one that only passes arguments on is no wrapper).
             "tests/P/SpelledDriftTests.cs": drift("SpelledDriftTests",
                                                   '    const string Owner = "Owner.cs";\n'
@@ -1076,9 +1076,9 @@ def self_test():
                                                       '    string A => Src("Dir", "A.cs");\n'
                                                       '    IEnumerable<string> B => names.Select(Src);'),
             "tests/P/BlindDriftTests.cs": drift("BlindDriftTests", '    string A(string tree) => TestRepo.At(tree);'),
-            # A file whose cases were split (kb/Work PB4325 review R1-1): a second class, a partitioned family (its
+            # A file whose cases were split: a second class, a partitioned family (its
             # display name is the family) and an abstract base, which is no test; and a class
-            # PLANTED in a string literal (review R1-4: TrackedTreeScopeDriftTests.cs), which is no class either.
+            # PLANTED in a string literal (TrackedTreeScopeDriftTests.cs), which is no class either.
             "tests/P/SplitDriftTests.cs": drift("SplitDriftTests", '    string A => TestRepo.Docs("OTHER.md");')
                                           + "public sealed class SplitSecondDriftTests { }\n"
                                           + "public abstract class SplitFamilyDriftTestsBase<T> { }\n"
@@ -1123,8 +1123,8 @@ def self_test():
               "NamesCaseDriftTests" in spec and "NamesCaseDriftTests" in
               {r["test"] for r in governing(rows, "conformance-suite/cases/1.2-Clause/g1.cob")[0]},
               by["NamesCaseDriftTests"]["paths"])
-        # A register directory a drift test names holds its TRACKED JSON files and nothing else (kb/Work PB4148 review
-        # R1-1: a cache or build output beside the rows is no register).
+        # A register directory a drift test names holds its TRACKED JSON files and nothing else (a cache or build output
+        # beside the rows is no register).
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
         from scratch_repo import ScratchRepo  # noqa: PLC0415  (scripts/: the one scratch-repository fixture)
         scratch = ScratchRepo.init(root / "regs-repo")

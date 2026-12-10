@@ -1,9 +1,9 @@
-"""conformance_1985.py — THE COBOL-85 CONFORMANCE STATEMENT'S COMPUTED PART: docs/CONFORMANCE.md section 9 (kb/Work PB4997,
-PB4885; DESIGN-spec-conformance-review.md section 10.2, slice 6).
+"""conformance_1985.py — THE COBOL-85 CONFORMANCE STATEMENT'S COMPUTED PART: docs/CONFORMANCE.md section 9
+(DESIGN-spec-conformance-review.md section 10.2, slice 6).
 
 `--std 85` claims the HIGH subset of ANSI X3.23-1985 (as amended by X3.23a-1989 and X3.23b-1993) and the highest level of
 each of its five optional modules (§1985:I.1.5.1, §1985:I.1.5.2; the owner's decision kb/Work PB4885, extended to the fifth
-optional module that Amendment 1 added by kb/Work PB4997). That claim is the frame, written once in
+optional module that Amendment 1 added). That claim is the frame, written once in
 `docs/conformance/9/index.md`. Everything the statement says the compiler MEETS is computed here from the 1985 rows and
 their chains, never typed: each rule's state is the inventory view's (`inventory_view.inventory(1985)`: a rule's own
 verdict, or, for a rule KEPT into ISO/IEC 1989:2023, its chain's), so the statement cannot claim a rule the view does not

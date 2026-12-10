@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A Format 2 (table) VALUE phrase's ELEMENT COUNT and its §2023:13.18.63.4 GR12 odometer walk must agree
-///. The count used to be absent, and a 64,000,000-element cap was the fill's only bound, so a
+/// ⛔ A Format 2 (table) VALUE phrase's ELEMENT COUNT and its §2023:13.18.63.4 GR12 odometer walk must agree.
+/// The count used to be absent, and a 64,000,000-element cap was the fill's only bound, so a
 /// phrase that violated §2023:13.18.63.3 SR23 ran to the cap before being rejected (about 30 s for a 26-line program).
 /// The count is a mixed-radix distance and the walk (<see cref="TableValueOdometer.Step"/>) is a carry chain: two
 /// statements of one order, so this class proves them equal over every tuple pair of a small table, and pins the

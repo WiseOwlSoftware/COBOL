@@ -29,8 +29,8 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// is literal-1 — "constant-name-1 may be used anywhere that a format specifies a literal of the class and category of
     /// constant-name-1" (ISO §2023:13.10.3 SR2), and §2023:13.10.2 specifies literal-1 here — so the entry is "as if literal-1 …
     /// were written" (§2023:13.10.4 GR1) and takes that literal's class, category and text (GR2), whatever its class: an
-    /// alphanumeric, national or boolean constant-name is no operand of arithmetic-expression-1, which refused it
-    ///, and a numeric one is a single numeric literal, "treated as a literal, not as an
+    /// alphanumeric, national or boolean constant-name is no operand of arithmetic-expression-1, which refused it,
+    /// and a numeric one is a single numeric literal, "treated as a literal, not as an
     /// arithmetic-expression" (§2023:13.10.3 SR1), so <c>AS K</c> keeps K's 0.25 where the expression form truncates
     /// (§2023:13.10.4 GR4). A word that closes a circular dependence is left to the arithmetic path, which reports it
     /// once (§2023:13.10.3 SR5). The caller restates only the entry's own name, GLOBAL and specification (the word, SR9's
@@ -169,8 +169,8 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// name is not a currently-defined constant — the shared compile-time evaluator's name-resolution callback.
     /// The CONSTANT-entry arithmetic path uses only the NUMERIC case (§2023:7.3.6.2 SR1b), so a non-numeric constant
     /// resolves to null and is rejected there, and so does a floating-point constant (§2023:7.3.6.2 SR1b — its
-    /// substituted literal is not fixed-point). A constant's <see cref="ConstantDef.Text"/> is its literal AS WRITTEN
-    ///, so its value is read the way the written literal's is: through the ONE numeric-literal
+    /// substituted literal is not fixed-point). A constant's <see cref="ConstantDef.Text"/> is its literal AS WRITTEN,
+    /// so its value is read the way the written literal's is: through the ONE numeric-literal
     /// normalizer in this program's DECIMAL-POINT mode (§2023:12.3.7.4 GR14a — already screened when the constant was
     /// bound, so no issue can arise here) and the ONE literal parser; it enters the expression in the edition's
     /// arithmetic mode at the evaluator.</summary>

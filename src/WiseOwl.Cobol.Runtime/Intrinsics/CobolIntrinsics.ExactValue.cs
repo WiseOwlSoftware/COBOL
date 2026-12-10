@@ -209,8 +209,8 @@ public static partial class CobolIntrinsics
     /// <summary>MOD (§2023:15.64.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
     /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), returned WHOLE for the receiver to round once
     /// (§2023:14.7.4.3), never cut to the SDIDI's 34 digits: the value is below the divisor's magnitude, which may be 62 digits, and the 34-digit
-    /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002
-    ///. A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002.
+    /// A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
     [GeneratedCodeCallable]
     public static CobolExact ModWhole(CobolExact a, CobolExact b)
     {
@@ -312,8 +312,8 @@ public static partial class CobolIntrinsics
     /// PRESENT-VALUE (0, P, 1 − P) = 0 for 1 and PRESENT-VALUE (3, 10^33 + 1, −4·10^33) = 0.3 for 0.25. A discount whose powers leave
     /// the wide form (many periods at a rate of many places) takes the same identity on the arbitrary-precision form (<see cref="PresentValueBig"/>).
     /// <para>⛔ A BINARY64 RATE OR AMOUNT (<see cref="TryBinary64Args"/>, kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b) takes the binary64 body
-    /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed
-    ///: the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
+    /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed:
+    /// the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact PresentValueExact(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {

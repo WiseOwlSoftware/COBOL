@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The landing lane's planted worlds (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5434): `world()` makes the scratch
+"""The landing lane's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `world()` makes the scratch
 directory every case of a process shares, `fresh` a coordination directory in it, `row` a survey row, `Fake` the planted survey,
 recording launcher and liveness oracle (no git, no GitHub, no process), `finish` the runner's own completion of an attempt and
 `wait_runners` the wait for every real runner to exit. No case and no expectation lives here."""
@@ -103,6 +103,6 @@ def finish(cdir: pathlib.Path, branch: str, rc: int, verdict: str, end_head: str
 
 def wait_runners(cdir: pathlib.Path) -> None:
     """Wait until every runner an attempt names has EXITED: bounded by the runner's own exit (its outcome is
-    written before it exits), never by a fixed wall-clock ceiling (kb/Work PB3022; PB3640 review R1-5)."""
+    written before it exits), never by a fixed wall-clock ceiling."""
     while any(runner_alive(a) for a in attempts(cdir)):
         time.sleep(0.2)

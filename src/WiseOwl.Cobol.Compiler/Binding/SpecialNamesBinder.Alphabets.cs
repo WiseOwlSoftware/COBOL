@@ -276,8 +276,8 @@ public sealed partial class SpecialNamesBinder
         if (def.NATIVE() is not null || def.STANDARD_1() is not null || def.STANDARD_2() is not null)
         {
             // One identity COLLATING SEQUENCE, three distinct CODED CHARACTER SETS (Table 6 + GR7 c/d: STANDARD-1/2
-            // are the 128 ISO/IEC 646 IRV characters; NATIVE is the whole native set) — the Phrase carries which
-            //; IsIdentity stays true, so no runtime carrier is emitted either way.
+            // are the 128 ISO/IEC 646 IRV characters; NATIVE is the whole native set) — the Phrase carries which;
+            // IsIdentity stays true, so no runtime carrier is emitted either way.
             _host.Symbols.Configuration.Declare(word, def.NATIVE() is not null ? AlphabetDef.Native
                 : new AlphabetDef(CodedSetClass.Alphanumeric, null, null, def.STANDARD_1() is not null ? "STANDARD-1" : "STANDARD-2"));
             return;
@@ -439,8 +439,8 @@ public sealed partial class SpecialNamesBinder
             if (entry.ALSO().Length > 0)
             {
                 // k6: operand-1 and every ALSO operand share ONE ordinal position; operand-1 is the position's
-                // first character (the CHAR() pick and the LOW-VALUE tie winner). ⛔ The advance is GUARDED
-                //: an all-duplicate ALSO group must not advance past an unoccupied position — GR7 k3
+                // first character (the CHAR() pick and the LOW-VALUE tie winner). ⛔ The advance is GUARDED:
+                // an all-duplicate ALSO group must not advance past an unoccupied position — GR7 k3
                 // admits no hole, and RepByPos would acquire one.
                 int before = repByPos.Count;
                 foreach (var op in operands) Assign(op.Characters[0], advance: false);

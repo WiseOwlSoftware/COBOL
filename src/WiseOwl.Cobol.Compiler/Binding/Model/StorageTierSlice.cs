@@ -57,8 +57,8 @@ public sealed class StorageTierSlice
     /// the string backing of an ADDRESS-OF cell on <see cref="StaticAddressableCells"/>, the cell property or backing of a BASED
     /// bridge whose address field is on <see cref="StaticBasedBridgeAddrs"/>); either way it is ONE copy per class (§2023:13.5.4 GR1) and C# reaches it through the CLASS name,
     /// never through an instance (CS0176). A contained program's reference to a container's member asks it, through
-    /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges
-    ///. A new static channel joins THIS predicate and nothing else.</summary>
+    /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges.
+    /// A new static channel joins THIS predicate and nothing else.</summary>
     public bool IsStaticMember(string csMember) =>
         _staticRootFields.Contains(csMember) || _staticBasedBridgeAddrs.Contains(csMember)
         || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember)

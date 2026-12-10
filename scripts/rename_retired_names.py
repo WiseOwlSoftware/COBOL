@@ -6,7 +6,7 @@
     python scripts/rename_retired_names.py --check      # the audit: exit 1 naming every retired name, 2 NOT RUN
     python scripts/rename_retired_names.py --self-test
 
-⛔ WHY (owner decision 2026-10-26, kb/Work PB3837): the product is WiseOwl COBOL (NuGet id WiseOwl.COBOL, the
+⛔ WHY (owner decision, kb/Work PB3837): the product is WiseOwl COBOL (NuGet id WiseOwl.COBOL, the
 executable `cobol`), and the code takes its name. The names of the two earlier products — the one this compiler was
 written as and the legacy byte engine it replaced — are RETIRED outside history: the projects, assemblies, solution and
 root namespace are WiseOwl.Cobol (`src/WiseOwl.Cobol.*`, `tests/WiseOwl.Cobol.Tests.*`, `WiseOwl.Cobol.sln`, namespace
@@ -109,7 +109,7 @@ RETIRED = re.compile(_ci(b"Cobol") + rb"(?:[._-]|\\+\.|\(\?!|\(\?:|\()?" + _ci(b
 #: The design documents' stems: each is a document in the tree, docs/<stem>.md once renamed (docs/<prefix>_<stem>.md
 #: before). Every OTHER upper-case word after the prefix is an environment variable (`<prefix>_HARNESS_LOG`), which
 #: takes WISEOWL_COBOL_, never a bare name; the self-test refuses a stem with no document, so a variable cannot be
-#: listed here and lose its prefix (kb/Work PB3837 review R1-1).
+#: listed here and lose its prefix.
 DOC_STEMS = (
     b"ARCHITECTURE", b"CONDITIONS_EXCEPTIONS_DESIGN", b"CONTROL_FLOW_DESIGN", b"DATA_MODEL_DESIGN", b"DESIGN",
     b"FILES_DESIGN", b"INTERPROGRAM_DESIGN", b"INTRINSICS_DESIGN", b"NUMERIC_DESIGN", b"OO_DESIGN", b"OO_SLICE_BRIEFS",
@@ -167,8 +167,8 @@ RULES: tuple[tuple[re.Pattern[bytes], bytes], ...] = (
     (re.compile(_OLD.lower()), b"wiseowl-cobol"),
     (re.compile(b"Cobolnet(?=[0-9])"), b"Cobol"),
     (re.compile(b"Cobolnet"), b"WiseOwlCobol"),
-    # prose naming the legacy byte ENGINE (deleted from main) names it the legacy engine, never the product (kb/Work
-    # PB3837 review R1-2); the name alone, which the repository and the project also carried, is the product's
+    # prose naming the legacy byte ENGINE (deleted from main) names it the legacy engine, never the product;
+    # the name alone, which the repository and the project also carried, is the product's
     (re.compile(rb"(?<=legacy )" + _LEGACY_PROSE + rb" "), b""),                        # the legacy <name> engine
     (re.compile(_LEGACY_PROSE + rb" \((the legacy [^)\r\n]*)\)"), rb"\1"),              # <name> (the legacy … engine)
     (re.compile(rb"(?<=legacy engine) \(" + _LEGACY_PROSE + rb"\)"), b""),              # the legacy engine (<name>)

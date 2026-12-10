@@ -18,7 +18,7 @@ TWO DEFECTS, one cause — the lists were left keyed to the printed page.
 
 THE FIX is to anchor the captions themselves. Every table and figure in the body carries a bold caption —
 `**Table 10 — …**`, `**Figure D.11 — …**` — so each gets an `<a id="table-10">` / `<a id="figure-d-11">`
-immediately above it, and the lists are rebuilt from those captions. The list can then no longer disagree with
+immediately above it, and the lists are rebuilt from those captions. The list cannot disagree with
 the document, because it is GENERATED FROM it rather than maintained beside it.
 
     python scripts/spec/link_table_figure_lists.py --report
@@ -34,7 +34,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC_MD = spec_pdf.markdown(2023)
 
 CAPTION = re.compile(r"^\*\*(Table|Figure) ([A-Z]?\.?[\d.]+) — (.+?)\*\*\s*$")

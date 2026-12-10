@@ -22,22 +22,22 @@ HOW. For every general format PRINTED IN THE STANDARD — all of them, not the s
     (`drawn_population`), which `sweep_figures.py --check` holds to the measured scan;
   * the grammar rules that spell the construct are its CLOSURE: the rules naming the construct's leading keyword,
     plus every rule reachable from them that NOTHING ELSE references. That closure is what makes helper rules
-    visible — `readAdvancingOnLock` never mentions READ, and a keyword-only scan could never have found PB331;
+    visible — `readAdvancingOnLock` never mentions READ, and a keyword-only scan could never find them;
   * a word printed WITHOUT an underline that a rule DEMANDS is reported — demanded by an alternative of the rule,
     or by a `( … )` group of it once the group is written (`examine`, `demanded`).
 
-⛔ A GROUP IS A SPELLING OF ITS OWN, NOT AN EXCUSE. Until 2026-10-25 every token inside an
-optional group counted as omittable, so `(FOR (ALPHANUMERIC | NATIONAL))?` hid a demanded FOR and the six optional
-words PB695 relaxed by hand (CURRENCY's WITH, CLASS's and SYMBOLIC's FOR, the switches' STATUS, IS, the collating
-FOR) all ran clean. And a construct whose keyword is itself optional (`[ USAGE IS ]`), or whose own rule carried
-one arm its format no longer prints (USE FOR DEBUGGING), anchored NO rule and was reported clean unexamined; such a
-construct now FAILS the run (`examine`'s anchoring, the population assertion).
+⛔ A GROUP IS A SPELLING OF ITS OWN, NOT AN EXCUSE. A token inside an optional group is not thereby omittable: if it
+were, `(FOR (ALPHANUMERIC | NATIONAL))?` would hide a demanded FOR and the optional words a grammar relaxes by hand
+(CURRENCY's WITH, CLASS's and SYMBOLIC's FOR, the switches' STATUS, IS, the collating FOR) would all run clean. And a
+construct whose keyword is itself optional (`[ USAGE IS ]`), or whose own rule carries one arm its format does not
+print (USE FOR DEBUGGING), would anchor NO rule and be reported clean unexamined; such a construct FAILS the run
+(`examine`'s anchoring, the population assertion).
 
-⛔ IT ASSERTS ITS OWN POPULATION, and that assertion is the point. Until 2026-09-05 this tool located its pages
-from the markdown's `#page-N` anchors; DE-PAGING DELETED THE ANCHORS, so it located 0 general formats, scanned
-0 pages, printed `0 candidate(s)` and exited 0 — a silently green gate over the whole grammar while READ, START
-and USE each rejected legal source. Every count below is now checked against the population it
-claims to have measured, and a shortfall is a NON-ZERO EXIT, never a clean zero.
+⛔ IT ASSERTS ITS OWN POPULATION, and that assertion is the point. The transcription carries no `#page-N` anchors, and
+a tool that located its pages from them would find 0 general formats, scan 0 pages, print `0 candidate(s)` and exit
+0 — a silently green gate over the whole grammar while READ, START and USE each reject legal source. Every count
+below is checked against the population it claims to have measured, and a shortfall is a NON-ZERO EXIT, never a
+clean zero.
 
 WHAT IT CANNOT DECIDE, and deliberately does not pretend to. A word may be required in one format and optional
 in another — `TO` is underlined in `ADD … TO` and bare in `SEND … TO`, and `KEY` is underlined in START's KEY
@@ -46,9 +46,8 @@ underlined ANYWHERE in the construct's formats, so it under-reports rather than 
 report still needs a human. It reports CANDIDATES, not findings.
 
 THE INVERSE CLASSES. The search above finds the grammar REJECTING legal source; the same join, run
-the other way, finds it ACCEPTING what no format prints — which no audit asked until PB755 (`LOCK ON?` beside an
-underlined ON), PB756 (`ALTERNATE RECORD?`) and PB1183 (`unstringIntoPhrase+` beside one printed INTO) were each
-found by hand:
+the other way, finds it ACCEPTING what no format prints (`LOCK ON?` beside an underlined ON, `ALTERNATE RECORD?`,
+`unstringIntoPhrase+` beside one printed INTO):
   * `required-word` — a word an alternative lets be LEFT OUT that the format demands wherever a word the
     alternative demands is written: underlined (§2023:5.2.2), in sequence with it, and held apart by no bracket
     (§2023:5.2.6.2) or choice indicator (§2023:5.2.6.4);
@@ -92,7 +91,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 #: The printed body band, borrowed from `render_figure` so the running header and the folio/licence footer can
 #: never enter a format's measured band when the format spills across a page break.
@@ -352,7 +351,7 @@ def _slots(alt: tuple[Elem, ...]) -> tuple[frozenset[str], ...]:
     CHOICE is ONE slot holding every word of its arms, because leaving the word out leaves the whole choice out
     (`demanded`'s deletion test). A required choice with an arm that writes no word (`(cobolWord | literal | IS)+`,
     `( integerOperand (LINE | LINES) … | integerOperand | … )`) fills no slot: the source chooses that arm and writes
-    none of the others' words, so no word of the choice is demanded of the alternative (kb/Work PB4929: the 1985
+    none of the others' words, so no word of the choice is demanded of the alternative (the 1985
     VALUE OF clause's `IS` and the PAGE clause's `LINE`/`LINES`). A one-arm group fills its arm's slots."""
     out: list[frozenset[str]] = []
     for e in alt:
@@ -409,8 +408,8 @@ def demanded(alts: tuple[tuple[Elem, ...], ...], omittable: bool) -> list[frozen
     * the unit is FLAT — every alternative only tokens, each written once or optional — and every spelling of the
       alternative with the word deleted is a spelling the UNIT accepts (`_flat_spellings`). That is the exact
       question, asked of the unit's whole language rather than of mandatory sequences, so it sees what they drop:
-      `(LIMIT IS? | IS | LIMITS ARE? | ARE)?` (§2023:13.18.39.2's all-plain `[ LIMIT IS | LIMITS ARE ]`, kb/Work
-      PB3751) demands nothing, because `LIMIT` without LIMIT is the group omitted and `LIMIT IS` without it is the
+      `(LIMIT IS? | IS | LIMITS ARE? | ARE)?` (§2023:13.18.39.2's all-plain `[ LIMIT IS | LIMITS ARE ]`)
+      demands nothing, because `LIMIT` without LIMIT is the group omitted and `LIMIT IS` without it is the
       `IS` arm — while `(LIMIT IS?)?` still demands LIMIT, since `IS` alone is no spelling it accepts.
     """
     seqs = [_slots(a) for a in alts]
@@ -605,7 +604,7 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
 
     ⛔ THIS IS WHY HELPER RULES ARE VISIBLE AT ALL. `readAdvancingOnLock` does not contain the word READ and
     `startWithLength` does not contain START, so a scan of "rules mentioning the keyword" can never see the very
-    rules that carry a statement's optional words — PB331's `ADVANCING ON LOCK` lived in one of them.
+    rules that carry a statement's optional words — READ's `ADVANCING ON LOCK` lives in one of them.
 
     "Exclusively reachable" is a STRUCTURAL test, not a hand-maintained exclusion list: a rule joins the closure
     only when EVERY rule that references it is already in the closure. `useOnTarget` (referenced by
@@ -628,8 +627,8 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
     return inside
 
 
-#: ⛔ A WORD THE GRAMMAR MUST DEMAND AND THE LANGUAGE STILL LETS YOU OMIT, recorded where the rule is (kb/Work
-#: PB3751). Some omissions only a later phase can see: §2023:13.18.63.2's `[ IN alphabet-name-1 ]` with IN left out is,
+#: ⛔ A WORD THE GRAMMAR MUST DEMAND AND THE LANGUAGE STILL LETS YOU OMIT, recorded where the rule is.
+#: Some omissions only a later phase can see: §2023:13.18.63.2's `[ IN alphabet-name-1 ]` with IN left out is,
 #: BY POSITION, one more literal operand (a constant-name, §2023:13.10.3 SR2), so the parser always takes it as one and
 #: the binder tells the alphabet from the constant by SYMBOL (§2023:8.3.2.2). The rule therefore writes `(IN cobolWord)?`
 #: and the language accepts the IN-less spelling all the same. The rule says so in a comment line of its own:
@@ -691,7 +690,7 @@ KINDS = {
     # §2023:5.2.2 with §2023:5.2.6: an underlined word no bracket or choice indicator holds apart from a word
     # the alternative demands, which the alternative lets be LEFT OUT (accepts what the format does not print)
     "required-word": "omissible in",
-    # §2023:5.2.7 (kb/Work PB2024, the PB1183 shape): a word no ellipsis repeats, which a rule lets be WRITTEN AGAIN
+    # §2023:5.2.7: a word no ellipsis repeats, which a rule lets be WRITTEN AGAIN
     "repeated-word": "repeatable in",
 }
 
@@ -757,14 +756,14 @@ def examine(gm: GrammarModel, keywords: dict[str, set[str]], keyword: str, plain
     (IDENTIFIER, INTEGERLIT …) are exempt by construction — see `keyword_spellings`.
 
     ⛔ THE TEST IS PER ALTERNATIVE, NOT PER RULE. An alternative is one way of writing the
-    construct, and a rule is several: `useStatement` carries the USE FOR DEBUGGING arm the 2023 format no longer
-    prints, so the whole-rule test disqualified the USE statement's own rule and the audit examined NOTHING of
+    construct, and a rule is several: `useStatement` carries the USE FOR DEBUGGING arm the 2023 format does not print,
+    so a whole-rule test would disqualify the USE statement's own rule and the audit would examine NOTHING of
     §2023:14.9.49.2 while reporting a clean run. The same test judges each group before its words are reported, so an
     extension phrase nobody prints cannot raise a candidate from a word it happens to share.
 
-    ⛔ AN EMPTY ANCHOR SET IS NOT A CLEAN CONSTRUCT. Before PB715 the anchor was "a rule DEMANDING the keyword", so
-    a construct whose keyword is itself optional (`[ USAGE IS ] { BINARY | … }`) anchored nothing and reported
-    nothing — that is how PB848's TO in the pointer usages went unreported. `ANCHORINGS` is tried in order, and a
+    ⛔ AN EMPTY ANCHOR SET IS NOT A CLEAN CONSTRUCT. An anchor that is "a rule DEMANDING the keyword" would leave
+    a construct whose keyword is itself optional (`[ USAGE IS ] { BINARY | … }`) anchored by nothing and reporting
+    nothing — a TO in the pointer usages would go unreported. `ANCHORINGS` is tried in order, and a
     construct none of them anchors comes back with `anchoring` "" for the caller to FAIL on.
     """
     toks = keyword_tokens(keyword, keywords, gm.tokens)

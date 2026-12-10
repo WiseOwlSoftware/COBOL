@@ -223,8 +223,8 @@ public static class ActivationDescriptions
     /// a figurative constant or an ALL literal an alphanumeric value of any category, ZERO also a numeric COMPUTE sender
     /// (§2023:8.8.1.1), and the §2023:14.9.25.3 SR5 / SR6 / SR7 senders read apart (SPACE; ZERO; an ALL literal of boolean
     /// characters); a
-    /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes
-    ///; an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
+    /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes;
+    /// an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
     /// noninteger row (it carries no compile-time integer guarantee, kb/Work PB1946); NULL a SET sender only. Null for a
     /// shape none of these names.</summary>
     public static ActivationDescription? OfValue(BoundOperand value) => value switch

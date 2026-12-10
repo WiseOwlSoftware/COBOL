@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """kept_liveness_model.py — THE EXECUTABLE MODEL of a transaction's LIVENESS BYTE across the give-back of the handle that
-holds it (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.8, 2.2.1.10; kb/Work PB3549).
+holds it (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.8, 2.2.1.10).
 
     python scripts/models/kept_liveness_model.py --self-test     # every interleaving of every row, then the watchdog
     python scripts/models/kept_liveness_model.py --rows          # run and print the rows
     python scripts/models/kept_liveness_model.py --rows --mutation dispose-leaves-bytes-to-close   # the race, shown
 
-WHY IT EXISTS. The owner's rule for a crash-consistent, multi-process design (2026-10-17): the design is checked by an
-executable model, and a timing failure is a failure. PB3549 was one: a run unit under commit control ended with its
+WHY IT EXISTS. The rule for a crash-consistent, multi-process design: the design is checked by an
+executable model, and a timing failure is a failure. One such failure: a run unit under commit control ended with its
 ROLLBACK refused, so its transaction stood in the file "as a death leaves it", and the next writable OPEN's dead-owner
 step (KeyedStore.RollBackDeadOwners) must roll it back. It did, except once in a parallel Linux unit run: the endpoint's
 disposal unlocked nothing (HandleRegionLocks.Dispose was a no-op) and the liveness byte was left to the CLOSE of the
@@ -45,7 +45,7 @@ THE INVARIANTS:
 A host that LASTINGLY cannot carry the lock is the documented Unknowable answer: nothing is rolled back on a guess, so I1 is
 asked only of transient answers (fewer ENOLCKs than LOCK_RECORD_ATTEMPTS), and I2 of every answer.
 
-ITS OWN WATCHDOG. --self-test also runs each named MUTATION (each a defect the protocol must not have: the one PB3549 found
+ITS OWN WATCHDOG. --self-test also runs each named MUTATION (each a defect the protocol must not have: the one described above
 and its siblings) and requires every row the mutation names RED under it; a model whose oracle or fault injector is
 weakened would stay GREEN, which proves nothing. `--mutations` runs that arm alone.
 """

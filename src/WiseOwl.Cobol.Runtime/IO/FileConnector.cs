@@ -306,8 +306,8 @@ public abstract class FileConnector
 
     /// <summary>The live state of the PHYSICAL FILE this connector is associated with — the ONE object that
     /// stands for the medium, held by EVERY connector opened through a registry, whatever its SELECT declared.
-    /// <para>⛔ EVERY connector, because the questions answered off it are not all record-locking questions
-    ///. Table 19 arbitrates every open over this state already (<c>st.Open[name]</c> records
+    /// <para>⛔ EVERY connector, because the questions answered off it are not all record-locking questions.
+    /// Table 19 arbitrates every open over this state already (<c>st.Open[name]</c> records
     /// every successful one, kb/Work PB321), and since kb/Work PB740 two CLAUSE-LESS connectors may share one
     /// physical file — so "this SELECT wrote a SHARING or LOCK MODE clause" cannot gate a rule about what the
     /// medium holds. <see cref="PhysicalFileTable.State.ReleaseGeneration"/> is such a rule: §2023:14.9.30.4 GR21c
@@ -318,8 +318,8 @@ public abstract class FileConnector
     /// current OPEN can SET record locks: a LOCK MODE clause under a sharing mode other than NO OTHER
     /// (<c>FileRegistry.RecordLocksSetUnder</c>, §2023:12.4.5.9.4 GR1 and GR3). A SHARING clause alone, a SHARING or RETRY
     /// phrase on the OPEN and the NO OTHER mode confer none. It is
-    /// what the release-ordinal mint a shared <c>OPEN EXTEND</c> numbers its appended records from reads
-    ///, and the gate is the record-locking one because the ordinal IS the lock identity:
+    /// what the release-ordinal mint a shared <c>OPEN EXTEND</c> numbers its appended records from reads,
+    /// and the gate is the record-locking one because the ordinal IS the lock identity:
     /// §2023:12.4.5.9.4 GR1b.2 leaves a clause-less connector's record locking to the implementor and this
     /// compiler's determination is <see cref="FileLockMode.None"/>, so there is no identity to
     /// mint and no whole-file measurement to pay for.
@@ -611,8 +611,8 @@ public abstract class FileConnector
     /// (<see cref="OpenOnce"/>, before the file lock and the organization's body): what this connector's CLOSE under commit control
     /// kept, if it was kept on another physical file than the one the path names now — the kept one removed or renamed away
     /// outside the run unit, and another made at the path or none — is handed to the registry, which keeps it
-    /// for the COMMIT, the ROLLBACK and the run unit's end as it keeps the state of a connector associated with another file
-    ///. A keyed connector's kept state carries its transaction; a sequential one's kept handle
+    /// for the COMMIT, the ROLLBACK and the run unit's end as it keeps the state of a connector associated with another file.
+    /// A keyed connector's kept state carries its transaction; a sequential one's kept handle
     /// carries none, its journal being the registry's, so it is given back.</summary>
     private protected virtual void RetireWhatWasKeptOfAnotherFile(FilePresence presence) { }
 
@@ -729,8 +729,8 @@ public abstract class FileConnector
     // Unsuccessful, its successful ones through ReadSucceeded or the START epilogue.
     // FilePositionInvalidationDriftTests keeps every READ and START entry free of a direct Status assignment.
 
-    /// <summary>⛔ THE ONE TERMINAL OF AN UNSUCCESSFUL READ OR START — the twin of <see cref="ReadSucceeded"/>
-    ///. ISO §2023:14.9.30.4 GR18 (READ) and §2023:14.9.41.4 GR7 (START) set the file position indicator to
+    /// <summary>⛔ THE ONE TERMINAL OF AN UNSUCCESSFUL READ OR START — the twin of <see cref="ReadSucceeded"/>.
+    /// ISO §2023:14.9.30.4 GR18 (READ) and §2023:14.9.41.4 GR7 (START) set the file position indicator to
     /// "no valid record position" on every unsuccessful execution, whatever the status, so the invalidation and
     /// the status assignment are one step here and never two steps at an exit that could drop the first.
     /// Assigns <see cref="Status"/> (its setter drops the '43' gate exactly once) and returns
@@ -789,8 +789,8 @@ public abstract class FileConnector
 
     // ── The pre-read record identity (ISO §2023:14.9.30.4 GR9/GR10 a)) ───────────────────────────────────────────
     //
-    // ⛔ EVERY ORGANIZATION CAN NAME THE RECORD ITS NEXT READ WOULD MAKE AVAILABLE, BEFORE THE READ COMMITS
-    //. GR9's record-operation-conflict check is asked of "the record identified for access",
+    // ⛔ EVERY ORGANIZATION CAN NAME THE RECORD ITS NEXT READ WOULD MAKE AVAILABLE, BEFORE THE READ COMMITS.
+    // GR9's record-operation-conflict check is asked of "the record identified for access",
     // and GR10 a) — "The file position indicator is unchanged" — can only hold if that check runs BEFORE the
     // position moves. §2023:14.9.30.4 GR13a says the same thing from the other side: the I-O status is updated
     // "and, IF the record operation conflict condition did not occur, the file position indicator is set."
@@ -1284,8 +1284,8 @@ public abstract class FileConnector
         // A DIRECTORY has the path's name (the probe answers Absent for one, HostFile.Probe): Unix refuses the creating handle with
         // EEXIST where Windows throws UnauthorizedAccessException, and both are §2023:14.9.27.4 GR3's '37' (review finding R2-1).
         catch (IOException e) when (HostFile.IsDirectoryInTheWay(e, HostPath)) { s = FileStatusCode.PermissionDenied; }
-        // The probe found the file PRESENT and the handle (FileMode.Open) found no file: another run unit removed it meanwhile
-        //. The OPEN is made again, its probe now finding what the removal left; if the attempts run out the status
+        // The probe found the file PRESENT and the handle (FileMode.Open) found no file: another run unit removed it meanwhile.
+        // The OPEN is made again, its probe now finding what the removal left; if the attempts run out the status
         // stands, §2023:9.1.13.6 GR1's '30'. A creating arm's handle is never refused as missing (CreateNew, OpenOrCreate), and an
         // OPEN that found the file absent or unobservable is not this race.
         catch (IOException e) when (presence is FilePresence.Present && HostFaultClassifier.IsRemoved(e))

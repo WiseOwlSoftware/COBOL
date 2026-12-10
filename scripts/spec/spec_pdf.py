@@ -1,4 +1,4 @@
-"""THE ONE EDITION TABLE OF THE SPEC TOOLS (kb/Work PB3208 for the PDFs, PB4815 for the editions).
+"""THE ONE EDITION TABLE OF THE SPEC TOOLS.
 
 The bought PDFs of the COBOL standard are licensed per copy, so they live in the PRIVATE submodule `specs-private/`, one
 per edition, each named after the public Markdown transcription of the same edition (`specs/ISO_COBOL_2023.md` ->
@@ -50,16 +50,16 @@ class Edition:
     folio_offset: int | None    # PDF page minus printed folio; None until measured from that edition's PDF
     body: str | None            # the line of the transcription that opens the body: everything before it is front matter
                                 # (the Preface and the acknowledgment); None while the edition has no transcription
-    pages: int                  # the PDF's page count, measured with PyMuPDF (2026-11-11, kb/Work PB5256): the whole book a
+    pages: int                  # the PDF's page count, measured with PyMuPDF (kb/Work PB5256): the whole book a
                                 # reconciliation ledger must cover before the edition counts as reconciled
 
 
-#: Each edition's files, named after its public transcription in specs/. 1985 is a scan (PB4812: 0 vector drawings and
-#: about 33 images on a general-format page), so its underlines, brackets, braces and choice bars exist only as pixels
-#: (PB4817 measures them); 2002 is a true vector PDF like 2023, with a true text layer: its underlines and
+#: Each edition's files, named after its public transcription in specs/. 1985 is a scan (0 vector drawings and
+#: about 33 images on a general-format page), so its underlines, brackets, braces and choice bars exist only as pixels;
+#: 2002 is a true vector PDF like 2023, with a true text layer: its underlines and
 #: brackets are line strokes, but its braces are Symbol-font glyphs in the text layer (U+F8F1..U+F8FE), not strokes.
 #: 2002's folio offset is 22, measured from the footer folio of each of its 859 arabic-numbered pages by the text-layer
-#: backend (transcribe_pdf.py text, PB4813). 2014 is a true vector PDF with a text layer like 2002; its folio
+#: backend (transcribe_pdf.py text). 2014 is a true vector PDF with a text layer like 2002; its folio
 #: offset, 24, is measured the same way from the footer folio of each of its 926 arabic-numbered pages (PDF 25 to 951).
 #: 1985's is measured when its run needs it, so a tool that needs it exits naming this table until then.
 EDITIONS: dict[int, Edition] = {
@@ -72,12 +72,12 @@ EDITIONS: dict[int, Edition] = {
 
 
 #: The side of a level-2 box, as a transcription that draws the boxes writes it (1985: a `║` at each end of each boxed
-#: block of prose, the Preface's notation note, and `║` columns in a general format, FIGURE-STYLE.md rule 9; kb/Work
-#: PB4850). It is notation, never part of a heading's number or title, so every reader of a heading skips it.
+#: block of prose, the Preface's notation note, and `║` columns in a general format, FIGURE-STYLE.md rule 9). It is
+#: notation, never part of a heading's number or title, so every reader of a heading skips it.
 BOX_SIDE = "║"
 
-#: The heading that opens PDF page N in a transcription that keeps its pages (`## Page N`: 1985 and 2002; 2023 dropped
-#: its pages). The ONE spelling every reader of a page uses (page_workunit, verify_publishable, sweep_figures, citation);
+#: The heading that opens PDF page N in a transcription that keeps its pages (`## Page N`: 1985 and 2002; 2023 does not).
+#: The ONE spelling every reader of a page uses (page_workunit, verify_publishable, sweep_figures, citation);
 #: multiline, so it finds a heading in a whole text and matches a single line alike.
 PAGE_HEADING = re.compile(r"^## Page (\d+)[ \t]*$", re.M)
 
@@ -92,7 +92,7 @@ def pages_of(text: str) -> dict[int, str]:
 
     The headings must run 1..N, each once, or this raises PageHeadingError naming the heading and its line: a
     duplicated heading would give page N the later copy's text and drop the earlier one, and a heading out of order
-    would cut a page in the wrong place (kb/Work PB5255 review R1-6). This is the ONE owner of that rule; every reader
+    would cut a page in the wrong place (kb/Work PB5255). This is the ONE owner of that rule; every reader
     of the pages, and page_count, takes it from here."""
     cuts = [(int(m.group(1)), m.start()) for m in PAGE_HEADING.finditer(text)]
     for k, (page, at) in enumerate(cuts, start=1):
@@ -139,7 +139,7 @@ def require_vector(edition: int, tool: str) -> None:
     """Exit unless `edition`'s general formats are vector strokes. A tool that reads underlines from a PDF page's drawings
     (`figure_extract.extract`) finds none in a scan, and would report every word un-underlined as a clean result.
 
-    A scan needs no second arm of such a tool (kb/Work PB4849, decided 2026-11-07: one mechanism per job). What the
+    A scan needs no second arm of such a tool (one mechanism per job). What the
     vector audits check of a printed figure (its underlines, its structure, its words) `scan_check` already proves of
     every scanned figure against the measured page, and one page's measurement is printed by `render_figure.py <page>
     --edition <edition>`. So the refusal names the check that covers the scan; `sweep_figures.self_test` proves that
@@ -253,7 +253,7 @@ _FITZ = re.compile(r"\bfitz\b")
 
 #: An import of PyMuPDF at a module's top level. CI's runners do not install PyMuPDF, so a tool that imports it there
 #: fails its `--help` and usage-error probes (standard_streams.py rule 3) before argparse runs; every tool imports it
-#: inside the function that opens the PDF (kb/Work PB4815's bounce of pull request #1237).
+#: inside the function that opens the PDF.
 _TOP_LEVEL_PYMUPDF = re.compile(r"^(?:import|from)\s+pymupdf\b")
 
 
@@ -278,7 +278,7 @@ def pymupdf_imports(repo: pathlib.Path = REPO) -> list[str]:
 
 
 def locator_copies(repo: pathlib.Path = REPO) -> list[str]:
-    """The drift sweep (kb/Work PB3208, CLAUDE.md rule 5): every tracked script under scripts/ but this one."""
+    """The drift sweep (CLAUDE.md rule 5): every tracked script under scripts/ but this one."""
     files = {p: t for p, t in _tracked_sources(repo, (".py", ".ps1", ".sh")).items() if p.startswith("scripts/")}
     return locator_copies_in(files)
 

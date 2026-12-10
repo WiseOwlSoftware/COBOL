@@ -16,8 +16,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The Annex A.4.2 (screen handling) REFUSAL, held from the three directions a negative golden cannot reach
-///.
+/// The Annex A.4.2 (screen handling) REFUSAL, held from the three directions a negative golden cannot reach.
+///
 ///
 /// <para>The negative corpus proves that each declined construct DRAWS its named diagnostic. It cannot prove
 /// (a) that every clause the grammar admits HAS a name — a clause added to <c>CobolScreen.g4</c> with no

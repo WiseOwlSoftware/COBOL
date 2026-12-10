@@ -13,9 +13,9 @@ decision in `<scratch>/review-w<wave>-<letter>.jsonl`, the verdict computed from
     python scripts/orchestrator/review_findings.py summary <file or directory>... # the measurement (PB3027 item 5)
     python scripts/orchestrator/review_findings.py --self-test
 
-WHY A RECORD AND A TOOL. Until PB3027 the review of finished work ran inside the lander, between its gates: review
-shards were 23 % of the enqueue units' subagent tokens on 2026-10-10 and sat on the landing's critical path, and every
-finding fixed in the train re-gated every cluster (kb/Work PB3015, its evidence table 6). The review now runs on the
+WHY A RECORD AND A TOOL. The review of finished work does not run inside the lander, between its gates: review
+shards there would take a large share of the enqueue units' subagent tokens and sit on the landing's critical path, and every
+finding fixed in the train would re-gate every cluster. The review runs on the
 BRANCH when its implementer returns DONE: ONE read-only `cobol-reviewer` (the `review` skill's branch form), inside the
 rolling wave or dispatched by hand for an attended branch. The reviewer cannot write in a git tree (its hook), and a
 kill can come at any moment, so every decision is a line on disk, appended through this tool the moment it is made:
@@ -29,13 +29,13 @@ kill can come at any moment, so every decision is a line on disk, appended throu
            round's LEADS, which the stamp writes into the report's `## Review findings` section and the reviewer
            returns, so the enqueue unit's clerk files them as notes (units/enqueue.md step 5).
 
-THE SEVERITY THRESHOLD (kb/Work PB3381, owner 2026-10-18: "We should not be holding finished work this long,
-continually postponing it"). `verdict --blocking` names the severities that block (default BLOCKING_DEFAULT:
+THE SEVERITY THRESHOLD (finished work is not held this long,
+continually postponed). `verdict --blocking` names the severities that block (default BLOCKING_DEFAULT:
 critical,high,medium). The rolling wave passes the default for every round a review finisher can still answer and
 BLOCKING_AT_CAP (critical,high) for the round after its last finisher: a medium finding blocks while a finisher can
 answer it and becomes a lead at the cap; a low or info finding never blocks; a critical or high one always does, and at
-the cap its FINDINGS stamp stays for the next wave's finisher. Wave 1118 measured why: PB3331's third whole-branch round
-turned one LOW finding (a test theory's length class) into a DECISION row, and the branch never landed. A finding
+the cap its FINDINGS stamp stays for the next wave's finisher. The cap exists because a third whole-branch round can
+turn one LOW finding (a test theory's length class) into a DECISION row, and the branch never lands. A finding
 recorded before SEVERITIES were required carries a free word (`minor`, `MAJOR`) and BLOCKS: an unknown severity is
 never waved through.
 
@@ -44,11 +44,11 @@ never waved through.
 the reader cannot drift. prune_worktrees.py lists a DONE branch WAITING TO LAND only under a CLEAN stamp at its tip;
 plan_wave.py plans a finisher for a FINDINGS stamp.
 
-UNANSWERED FINDINGS ARE READ FROM THIS FILE, NEVER FROM A REPORT (kb/Work PB3381 review R3-1). `last_verdict(file)` is
+UNANSWERED FINDINGS ARE READ FROM THIS FILE, NEVER FROM A REPORT. `last_verdict(file)` is
 the ONE answer to "does this group's branch carry unanswered blocking findings": the newest verdict the file records
 (its round, branch, head, verdict and `blocking`, the number of findings of a blocking severity under the thresholds
 that round used), `unanswered` when it is FINDINGS with blocking > 0, and `capped` when it is the round after the last
-review finisher (the severities it blocked on are BLOCKING_AT_CAP: ONE FINDINGS CASE, ONE OWNER, kb/Work PB3404).
+review finisher (the severities it blocked on are BLOCKING_AT_CAP: ONE FINDINGS CASE, ONE OWNER).
 The rolling wave reads it (the CLI's `last-verdict`, through one mechanical agent) to tell a predecessor capped at the
 round cap from one whose review finisher came back without answering, and prune_worktrees.py reads it (`unanswered()` over `findings_files()`) to hold
 a branch that carries another note's unanswered findings. The report stamp is only their human-readable rendering: a
@@ -57,8 +57,8 @@ SPLIT, STALLED, killed), so a hold read from the stamp let a successor reviewed 
 to main. A finisher that answers them is reviewed again and records its round's verdict here; nothing else changes
 what this file says.
 
-EVERY CONTENT PROBLEM IS A TEAR, AND A TORN FILE HOLDS EVERY BRANCH IT NAMES (kb/Work PB3381 review R4-1, R5-1,
-R6-1, R6-2). The survey finds the findings files BY NAME ONLY (findings_files: every `review-*.jsonl` where they live,
+EVERY CONTENT PROBLEM IS A TEAR, AND A TORN FILE HOLDS EVERY BRANCH IT NAMES.
+The survey finds the findings files BY NAME ONLY (findings_files: every `review-*.jsonl` where they live,
 and every file a report stamp names); it never opens one to decide whether it is one, so nothing the reader would hold
 is dropped before the reader sees it. The reader, `last_verdict`, is the ONE answer to both callers (the CLI's
 `last-verdict`, which the wave reads, and the survey's `unanswered`), and it reads a file as TORN when the file cannot
@@ -97,7 +97,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import reports  # noqa: E402  (the one reader of the stamp, and the one definition of a stamp line: PB3077)
+import reports  # noqa: E402  (the one reader of the stamp, and the one definition of a stamp line)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -124,11 +124,11 @@ TEXT = ("a non-empty string", lambda v: isinstance(v, str) and v != "")
 COMMIT = ("a commit sha", lambda v: isinstance(v, str) and SHA.fullmatch(v) is not None)
 TEXTS = ("a list of strings", lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v))
 VERDICTS = ("CLEAN", "FINDINGS")
-#: THE RECORD SCHEMA (kb/Work PB3381 review R6-2): every field each kind of record carries and the test its value
+#: THE RECORD SCHEMA: every field each kind of record carries and the test its value
 #: passes, the ONE statement of what a record is. The writers share it (`append` refuses to write a record that fails
 #: it) and so does the reader (`scan` reads a line that fails it as a TEAR). A field it does not name is allowed (a
-#: finding's `fix` or `dimension`); a verdict's `blocking` and `leads` are OPTIONAL (verdicts recorded before kb/Work
-#: PB3381's threshold carry neither) and tested when present. A finding's `severity` is any word: a file from before
+#: finding's `fix` or `dimension`); a verdict's `blocking` and `leads` are OPTIONAL (a verdict may carry neither,
+#: and they are tested when present). A finding's `severity` is any word: a file from before
 #: SEVERITIES carries free words (`minor`, `MAJOR`), which block (`blocks`); `finding` writes only SEVERITIES.
 SCHEMA = {
     "start": {"round": POSITIVE, "branch": TEXT, "head": COMMIT, "reviewer": TEXT, "at": TEXT},
@@ -259,7 +259,7 @@ def remedy(path: pathlib.Path, line: int | None) -> str:
 def load(path: pathlib.Path) -> list[dict]:
     """Every record, in order; [] when there is no file yet (round 1's `start` creates it). A torn file is an error,
     never read past or around: a lost finding would read CLEAN, and a record glued onto a torn line swallows the one
-    before it (review R5-1). The refusal names the repair, which the operator runs by hand (`repair`)."""
+    before it. The refusal names the repair, which the operator runs by hand (`repair`)."""
     if not os.path.lexists(path):
         return []
     s, _ = examine(path)
@@ -365,7 +365,7 @@ def rounds(path: pathlib.Path, branch: str | None = None) -> list[Round] | None:
 
 def append(path: pathlib.Path, rec: dict) -> dict:
     """Append one record. A torn file is refused BEFORE anything is written (`load`), so no record is ever glued onto a
-    torn line (review R5-1: a FINDINGS verdict that lost its newline, then the next `start` glued on, read as the CLEAN
+    torn line (a FINDINGS verdict that lost its newline, then the next `start` glued on, would read as the CLEAN
     round before it), and so is a record the reader would read as a tear (malformed: SCHEMA)."""
     load(path)
     rec = {**rec, "at": now()}
@@ -386,8 +386,8 @@ def start(path: pathlib.Path, rnd: int, branch: str, head: str, reviewer: str) -
     recs = load(path)
     if of_round(recs, rnd, "verdict"):
         raise RecordError(f"round {rnd} already has its verdict in {path}: a re-review of a new head is the next round")
-    # A round started and never finished (its reviewer was killed) is STARTED AGAIN by the next reviewer (kb/Work
-    # PB3608, the review lane's restart rule): a second `start` of the round, its recorded findings standing.
+    # A round started and never finished (its reviewer was killed) is STARTED AGAIN by the next reviewer
+    # (the review lane's restart rule): a second `start` of the round, its recorded findings standing.
     if rnd > 1 and not of_round(recs, rnd - 1, "verdict"):
         raise RecordError(f"round {rnd - 1} has no verdict in {path}: finish it (verdict) before round {rnd}")
     if not re.fullmatch(r"[0-9a-f]{7,40}", head):
@@ -471,8 +471,8 @@ def stamp(report: pathlib.Path, findings_file: pathlib.Path) -> str:
 
     A report that is not FINISHED (reports.Report.finished: DONE, or DISCHARGED with branch work) is REFUSED, a
     header with no status line among them: the branch survey never admits such a report, so a stamp on it would read as
-    a reviewed branch that nobody lands (kb/Work PB3181 shape 3: w1080f's header began with an empty line and no
-    `Status:`, the stamp went under line 0, and the reviewed, gate-GREEN branch sat in the DECISION rows)."""
+    a reviewed branch that nobody lands (a header that begins with an empty line and has no
+    `Status:` would take the stamp under line 0, and the reviewed, gate-GREEN branch would sit in the DECISION rows)."""
     verdicts = [r for r in load(findings_file) if r["kind"] == "verdict"]
     if not verdicts:
         raise RecordError(f"{findings_file} holds no verdict: run `verdict` first")
@@ -616,7 +616,7 @@ def finisher_due(v: dict | None) -> bool:
     """Does the reading `v` (`last_verdict`) hand its branch to a review finisher: FINDINGS with blocking findings, in a
     round a finisher can still answer (not `capped`: the round after the last finisher belongs to the next wave's
     finisher, `capped`'s rule)? THE one statement of it, read by the review lane (which starts that finisher the moment the
-    verdict is judged, kb/Work PB6578) and by the planner (which therefore plans none for the branch)."""
+    verdict is judged) and by the planner (which therefore plans none for the branch)."""
     return bool(v) and v["verdict"] == "FINDINGS" and bool(v["unanswered"]) and not v["torn"] and not v["capped"]
 
 
@@ -628,7 +628,7 @@ NAMED_FINDINGS = re.compile(r"^review-(?P<branch>.+)\.jsonl$")
 
 
 def findings_files(scratch: pathlib.Path, also: list[str | pathlib.Path] = ()) -> list[pathlib.Path]:
-    """Every branch review's findings file, BY NAME ONLY (kb/Work PB3381 review R6-1): every `review-*.jsonl` in the
+    """Every branch review's findings file, BY NAME ONLY: every `review-*.jsonl` in the
     coordination scratch `scratch` and in each directory directly under it (a wave's scratch, `<coord>/scratch/w<wave>`),
     plus each path in `also` (the files report stamps name, wherever a hand review put them), once each. Nothing is
     opened, read or parsed to decide what is one: a candidate's content is the reader's business (last_verdict), which
@@ -703,7 +703,7 @@ def self_test() -> int:
                           "## Reproduced?\n**Review:** below the header binds nothing\n", encoding="utf-8", newline="\n")
         check("arm: a finding before its round started is refused", refused(finding, f, 1, '{"file":"a"}'))
         start(f, 1, "b", "abc1234", "w9a-review-r1")
-        # kb/Work PB3608: a round started and never finished (its reviewer was killed) is started AGAIN, the findings
+        # a round started and never finished (its reviewer was killed) is started AGAIN, the findings
         # already recorded standing; the same read says what the file holds (`rounds`: one round, started, no verdict)
         check("arm: an unfinished round is started again by the next reviewer (a killed reviewer's restart)",
               not refused(start, f, 1, "b", "abc1234", "w9a-review-r1-again")
@@ -755,7 +755,7 @@ def self_test() -> int:
         check("arm: a FINDINGS stamp without its file does not parse",
               reports.parse_review("**Review:** FINDINGS 2 x abc1234") is None)
         check("arm: a placeholder does not parse", reports.parse_review("**Review:** pending") is None)
-        # kb/Work PB3181 shape 3: a report that is not FINISHED is refused and left untouched, never stamped under line 0
+        # a report that is not FINISHED is refused and left untouched, never stamped under line 0
         for name, body in (("w9b-PB2-report.md", "\n# w9 group B -- PB2\nBranch: b · head abc1234\n"),   # no status line
                            ("w9c-PB3-report.md", "Status: SPLIT\nBranch: b · HEAD: abc1234\n"),
                            ("w9d-PB4-report.md", "Status: DISCHARGED\nBranch: b · base abc1234 · head abc1234\n"),
@@ -828,7 +828,7 @@ def self_test() -> int:
         check("arm: the CLI passes --blocking to the verdict",
               main(["verdict", str(cli), "--round", "1", "--blocking", "critical,high"]) == 0
               and [r for r in load(cli) if r["kind"] == "verdict"][0]["blocking"] == ["critical", "high"])
-        # THE ONE READER OF UNANSWERED FINDINGS (kb/Work PB3381 review R3-1): the file's newest verdict, whatever any
+        # THE ONE READER OF UNANSWERED FINDINGS: the file's newest verdict, whatever any
         # report says. Expected results from the rule: no verdict reads None; a FINDINGS round with blocking findings
         # is unanswered at its head; a later CLEAN round answers it; a round started and never finished answers nothing.
         lv = tmp / "last" / "review-w9-l.jsonl"
@@ -850,7 +850,7 @@ def self_test() -> int:
         got = last_verdict(lv)
         check(f"arm: a later CLEAN round answers them: {got}",
               (got["round"], got["branch"], got["head"], got["verdict"], got["unanswered"]) == (2, "bL2", "def5678", "CLEAN", False))
-        # kb/Work PB3404: the round after the last review finisher passes BLOCKING_AT_CAP, and the verdict's own record of
+        # the round after the last review finisher passes BLOCKING_AT_CAP, and the verdict's own record of
         # the severities it blocked on says so: `capped` is true there and only there (a medium finding does not block it)
         cp = tmp / "cap" / "review-w9-m.jsonl"
         for k, sev, at_cap in ((1, "medium", False), (2, "high", True)):
@@ -905,7 +905,7 @@ def self_test() -> int:
         check("arm: a malformed line is an error for every writer's read, never skipped (a lost finding would read CLEAN)",
               refused(load, bad))
         bad.unlink()
-        # A TORN FILE HOLDS EVERY BRANCH IT NAMES (kb/Work PB3381 review R4-1, R5-1). Expected results from the Mythos
+        # A TORN FILE HOLDS EVERY BRANCH IT NAMES. Expected results from the Mythos
         # decision (the module docstring, A TORN FILE): a torn file reads TORN, held, never a verdict, its tear named
         # (file, line, byte offset, reason) with every branch and head it names; every writer refuses it BEFORE
         # writing, naming the repair; `repair` keeps a last record that only lost its newline and removes any other
@@ -921,7 +921,7 @@ def self_test() -> int:
                            "failure_scenario": "x"})
         low = json.dumps({"file": "x.py", "line": 2, "category": "c", "summary": "s", "severity": "low",
                           "failure_scenario": "x"})
-        # R4-1, the reviewer's probe: a capped round-3 FINDINGS, then a round-4 finding torn mid-append
+        # the reviewer's probe: a capped round-3 FINDINGS, then a round-4 finding torn mid-append
         tf = tmp / "torn" / "w1125" / "review-w1125-a.jsonl"
         for k in (1, 2, 3):
             start(tf, k, "bA", "a1a1a1a", f"w1125a-review-r{k}")
@@ -953,7 +953,7 @@ def self_test() -> int:
         v4 = verdict(tf, 4, BLOCKING_AT_CAP)
         check(f"arm: after `repair` the appends work again, and a later round answers the hold: {v4}",
               v4["verdict"] == "CLEAN" and unanswered(findings_files(tmp / "torn")) == [])
-        # R5-1, the reviewer's probe case 3: a FINDINGS verdict that lost only its newline. The next writer refuses
+        # the reviewer's probe case 3: a FINDINGS verdict that lost only its newline. The next writer refuses
         # (gluing its record on swallowed the verdict, and the round-4 reader read round 1 CLEAN); the reader holds
         sw = tmp / "swallow" / "review-w9-s.jsonl"
         start(sw, 1, "bS", "a1a1a1a", "w9s-review-r1")
@@ -981,7 +981,7 @@ def self_test() -> int:
               len(did) == 1 and did[0].startswith("kept: ") and sw.read_bytes() == whole
               and (v["round"], v["verdict"], v["unanswered"]) == (2, "FINDINGS", True))
         check("arm: after `repair` the next round starts", not refusal(start, sw, 3, "bS", "b2b2b2b", "w9s-review-r3"))
-        # kb/Work PB3608: the review lane mends an INTERRUPTED APPEND (the torn line is the file's last) and nothing else
+        # the review lane mends an INTERRUPTED APPEND (the torn line is the file's last) and nothing else
         ia = tmp / "interrupted" / "review-w9-i.jsonl"
         start(ia, 1, "bI", "a1a1a1a", "w9i-review-r1")
         finding(ia, 1, high)
@@ -1017,7 +1017,7 @@ def self_test() -> int:
         did = repair(mb)
         check(f"arm: `repair` shows the bytes that are not UTF-8 and removes their line: {did}",
               len(did) == 1 and did[0].startswith("removed (not UTF-8): b'") and mb.read_bytes() == intact)
-        # DISCOVERY (kb/Work PB3381 review R6-1, the Mythos decision's part 5). Expected results from the rule: a file
+        # DISCOVERY (the Mythos decision's part 5). Expected results from the rule: a file
         # is found BY NAME, never by its content, so each of these is LISTED by findings_files and reads TORN through
         # the one reader, the CLI and the survey agreeing (part 4), and the next file is still read. Each case is made
         # at the file's FIRST read: a read denied is pathlib's `open` raising PermissionError (where discovery opened
@@ -1102,7 +1102,7 @@ def self_test() -> int:
         check("arm: DISCOVERY `repair` refuses a file it cannot read (a directory in its place), changing nothing",
               "cannot mend a file it cannot read" in refusal(repair, disc / "review-w31-d.jsonl")
               and (disc / "review-w31-d.jsonl").is_dir())
-        # SCHEMA (kb/Work PB3381 review R6-2, the Mythos decision's part 3). Expected results from SCHEMA: a record
+        # SCHEMA (the Mythos decision's part 3). Expected results from SCHEMA: a record
         # missing any required field, or with any field of the wrong type, reads TORN (held), and the writers refuse
         # to write it; a field SCHEMA does not name is no tear, and the verdict reads exactly as written.
         base = [{"kind": "start", "round": 1, "branch": "bS", "head": "a1a1a1a", "reviewer": "w9-review-r1", "at": "t"},
@@ -1153,7 +1153,7 @@ def self_test() -> int:
                                   {"kind": "verdict", "round": 1, "branch": "b", "head": "a1a1a1a", "reviewer": "r",
                                    "verdict": "FINDINGS", "findings": 0})
               and not (tmp / "schema" / "review-w9-w.jsonl").exists())
-        # THE PROPERTY (kb/Work PB3381 review R5-1, the Mythos decision's exhaustive proof): a findings file of seven
+        # THE PROPERTY (the Mythos decision's exhaustive proof): a findings file of seven
         # records (round 1 CLEAN; round 2 a high finding and FINDINGS; round 3 started and CLEAN; "§" in the branch and
         # the summary), cut at EVERY byte offset k from 0 to its length, alone and with one well-formed record glued
         # on without a separating newline (a start, a CLEAN verdict). The expected readings come from the rule, never
@@ -1214,7 +1214,7 @@ def self_test() -> int:
         s = summary([tmp])
         check(f"arm: the summary measures findings per branch and the re-review rate: {s}",
               s["branches"] == 1 and s["findings_per_branch"] == 1.0 and s["re_review_rate"] == 1.0 and s["clean"] == 1)
-        # kb/Work PB3608 review R1-6: the review lane's own files are `review-<branch slug>.jsonl`, and a round it started
+        # the review lane's own files are `review-<branch slug>.jsonl`, and a round it started
         # again after a kill is measured from the restart, not from the killed reviewer's `start`.
         nf = tmp / "named" / "review-fix-self-test-wall-leads.jsonl"
         start(nf, 1, "fix-self-test-wall-leads", "a1a1a1a", "lane-1")

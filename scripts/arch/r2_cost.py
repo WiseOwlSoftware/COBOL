@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """r2_cost.py — what an R2 launch plan will spend, from the measured cost of earlier batches, against the quota left;
-and the split into launches that each fit (kb/Work PB2707; docs/rearchitecture/DESIGN-architecture-review.md §3 R2,
+and the split into launches that each fit (docs/rearchitecture/DESIGN-architecture-review.md §3 R2,
 "Sizing a batch").
 
-WHY. R2 batch 2 (13 shards x 5 dimensions = 65 pairs) was launched at 08:30 on 2026-10-08 with no estimate. By 10:02
-the account's session meter read 90 %, the operator stopped the batch, and the finders had finished 52 of 65 pairs
-while the skeptics (the only stage that decides anything) had not started: a batch that stops halfway pays its
-finders and decides nothing. So every batch is sized when it is written (`r2_inputs.py --batch`) and every launch
+WHY. A batch of 65 pairs (13 shards x 5 dimensions) launched with no estimate can exhaust the account's session meter
+with the finders 52 pairs through while the skeptics (the only stage that decides anything) have not started: a batch
+that stops halfway pays its finders and decides nothing. So every batch is sized when it is written (`r2_inputs.py --batch`) and every launch
 when it is made (`r2_collect.py --launch`), and one that cannot finish is refused with its estimate and the split
 the operator should launch instead, one call per part.
 
@@ -27,7 +26,7 @@ the transcripts record them. They become weekly points at the Opus rate (every R
 THE ROOM (`budget.py`'s estimate for the running account): the session's is the soft stop less the session spent
 less `--session-reserve` (what other work running beside the batch, such as the orchestrator loop, will spend); the
 week's is the headroom of the allowance (`--borrow-days` raises it, never assumed: it is 0 unless the owner
-granted days for that run, and none stands since 2026-11-11, kb/Work PB5357); a fresh session window holds the soft stop less the reserve.
+granted days for that run); a fresh session window holds the soft stop less the reserve.
 
 THE SPLIT. The shards, in the order given (the operator orders them, the small ones first), are packed greedily:
 the first part into the room left now (or, when not even its first shard fits now, into the next window), each

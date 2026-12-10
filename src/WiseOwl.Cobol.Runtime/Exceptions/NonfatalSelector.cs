@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
-// ⛔ The exception engine's own §2023:14.6.13.1.4 #3 callback contract, beside the DispatchResult protocol it answers
-//: a lower layer declares the contract it calls through, and the program ABI (ICobolProgram) and the
+// ⛔ The exception engine's own §2023:14.6.13.1.4 #3 callback contract, beside the DispatchResult protocol it answers:
+// a lower layer declares the contract it calls through, and the program ABI (ICobolProgram) and the
 // OO method prologue implement it from above.
 
 /// <summary>The §2023:14.6.13.1.4 #3 selection of ONE runtime element, seen from a RUNTIME raise site: the activation

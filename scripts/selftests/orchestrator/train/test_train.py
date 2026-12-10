@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the selection
-of the first N (no file rule, kb/Work PB6517), the bisection of a red train, the solo-landing refusal, a real build over a scratch repository (a conflicting
+of the first N (no file rule), the bisection of a red train, the solo-landing refusal, a real build over a scratch repository (a conflicting
 member DROPPED to the next train, its report SPLIT, the train's report, its record), the train and group records of landing_measure.py, and
 the shape of enqueue.py's refusal and of the survey's READY state.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train/test_train.py"""
@@ -125,7 +125,7 @@ def case_050_a_solo_landing_is_refused_while_ready_branches_wait(expect):
     expect.equal("a train, a --lane or --fix-first landing, and one the owner exempts (his words) pass",
                  (tr.solo_refusal("train-1", w, True, None, False), tr.solo_refusal("fix", w, False, None, True),
                   tr.solo_refusal("fix", w, False, "owner 2026-11-28: land it alone", False)), (None, None, None))
-    # kb/Work PB6500: an inert change lands alone; a refusal says who retries it, and when nothing will, gives the command
+    # An inert change lands alone; a refusal says who retries it, and when nothing will, gives the command
     orphan = tr.solo_refusal("notes-x", w, False, None, False, retried=False)
     expect.equal("an INERT change passes; a refusal of a branch no report names says NOTHING retries it and gives the "
                  "command; one a report names is retried by the landing lane",
@@ -300,8 +300,7 @@ def case_090_the_survey_names_a_ready_branch_and_carries_it_through_a_train(expe
 
 
 def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_them_again(expect):
-    # kb/Work PB6398 sibling, 2026-11-29 17:32: train 20261129T010941Z, released as w20262188t1-PB6224-report.md and not
-    # yet landed, was proposed again by `train.py plan`, both members.
+    # A train released as a report and not yet landed carries its members: `train.py plan` never proposes them again.
     d = scratch_dir("train-released-")
     a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
@@ -323,8 +322,8 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
 
 
 def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_wins(expect):
-    # kb/Work PB6501, 2026-11-29: SymbolTable train A was carried by two trains in turn, both refused exit 6 by
-    # code_read_landing.py; A re-reported READY at a new head and no train could take it ("carried by train ...").
+    # A train refused at enqueue (exit 6 by code_read_landing.py) releases its members: a member that re-reports READY
+    # at a new head can be taken by a train, and is never "carried by train ..." for a refused one.
     d = scratch_dir("train-refused-")
     a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
@@ -374,8 +373,8 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                  (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status),
                  (["b-a", "b-b"], [], "READY", "READY"))
     released("T10", 3, [tr.Ready("b-a", a2, "aaaa1111f", "operator"), ms[1]])
-    # The log as `enqueue.py land` writes it (branch review R1-1 of PB6401's train, the refused train log of land-lane
-    # attempt 001320): a PASSING landing_check.py prints an in-flight overlap warning naming src/A.cs, then the refusing
+    # The log as `enqueue.py land` writes it (the refused train log of a land-lane
+    # attempt): a PASSING landing_check.py prints an in-flight overlap warning naming src/A.cs, then the refusing
     # code_read_landing.py names src\B.cs. Only the refusing check's lines are evidence (`enqueue.refusing_output`).
     import enqueue  # noqa: PLC0415  (the writer of the landing's log and of its one reader)
     printed = {"orchestrator/landing_check.py": "⚠ landing check: edits src/A.cs#A.Run with worktree wf-x: this landing "
@@ -486,7 +485,7 @@ def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
 
 
 def case_135_a_red_self_test_names_no_culprit_so_it_blames_nobody(expect):
-    # kb/Work PB6401 branch review R1-1: a red self-test's line lists the inputs changed since its newest PASS and its
+    # A red self-test's line lists the inputs changed since its newest PASS and its
     # output a traceback through the code; A changed one input harmlessly, B broke the test. Neither line says who.
     from gate_host import Host  # noqa: PLC0415  (the real printer of the audit blocks)
     red_line = ("self-test scripts/selftests/orchestrator/train/test_train.py: RED (exit 1) in 30.0s — re-run: 2 input(s) "

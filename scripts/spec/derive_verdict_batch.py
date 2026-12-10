@@ -46,7 +46,7 @@ import sys
 from collections import Counter
 
 from inventory_schema import NEWEST, DerivedSelector, load_schema
-import inventory_view  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
+import inventory_view  # noqa: E402  (the one view of the inventory)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -124,7 +124,7 @@ def self_test() -> int:
             print(f"  SELF-TEST FAILED: {name} -> selected {got}, wanted {want}")
             rc = 1
 
-    # ── kb/Work R43 (2026-09-24): the LEAD-IN axis and the NOTE cut. Neither can be falsified against the live
+    # ── the LEAD-IN axis and the NOTE cut. Neither can be falsified against the live
     # catalog by the drift test alone — the lead-in arm selects the three §2023:9.3.6 exact-match criteria whichever
     # way a nested list is handled, and only one live row carries a NOTE that matters — so both are driven here.
     listed = [
@@ -196,7 +196,7 @@ def self_test() -> int:
             print(f"  SELF-TEST FAILED: {name} -> selected {got}, wanted {want}")
             rc = 1
 
-    # ── kb/Work PB284: the FORMAT-BAND axis. The live catalog cannot separate its three failure modes by itself —
+    # ── the FORMAT-BAND axis. The live catalog cannot separate its three failure modes by itself —
     # a missing `sections` gate, a subset test written as an intersection, and a band read as text — so they are
     # driven here against fabricated bands. A rule under "FORMATS 1 AND 2" also holds for format 1 and must stay out
     # of an arm that names format 2 alone; the same number in ANOTHER clause is another clause's format.
@@ -325,8 +325,8 @@ def main() -> int:
                 "verdict": sel.verdict,
                 # ⛔ EVERY OTHER FIELD IS CARRIED FORWARD, NEVER SYNTHESISED. A record that names a STATEMENT field
                 # (`editions`, `notes`, `derivation`) restates it, and one that CHANGES the verdict must restate
-                # `notes` (record_verdicts.validate, kb/Work PB3795), so a generator that filled only `verdict`
-                # would be refused. The two WITNESS fields MERGE since kb/Work PB959 (record_verdicts.
+                # `notes` (record_verdicts.validate), so a generator that filled only `verdict`
+                # would be refused. The two WITNESS fields MERGE (record_verdicts.
                 # `merged`), so carrying them forward is a no-op union — kept so the record reads whole, and
                 # because a selector that CHANGED a verdict would re-site `code-location` to exactly what it
                 # names here. Two of these are worth stating outright:

@@ -180,8 +180,8 @@ public sealed class UserWordDeclarationDriftTests
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordConfigurationNameUse\(")).Select(s => s.Name).Order());
     }
 
-    /// <summary>⛔ EVERY TYPE §2023:8.4.6.1 SAYS A CONFIGURATION SECTION DECLARES HAS A TABLE WHOSE RESOLUTIONS ARE USES
-    ///. §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
+    /// <summary>⛔ EVERY TYPE §2023:8.4.6.1 SAYS A CONFIGURATION SECTION DECLARES HAS A TABLE WHOSE RESOLUTIONS ARE USES.
+    /// §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
     /// referenced only by statements and entries either in that source element that contains a configuration section or
     /// in any source element contained within that source element</i>": a contained program and a method resolve names
     /// no declaration of their own announced, so each type's token in <c>NameClasses</c> is read as a configuration-section word and

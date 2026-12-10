@@ -3,15 +3,15 @@
 # Self-test for orchestrate.ps1 (steer), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: the operator steers the next unit through steer.ps1 only: the steer is validated,
 # outranks every handoff (a synthesized one included), is consumed by the unit it chose, and -Unit goes through it.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_steer.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_steer.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
 # 10. OPERATOR STEERING: steer.ps1 is the one path. Its handoff is validated, wins over a synthesized one
-# (the 2026-10-07 23:53 restart ran `resume` from a dead meter unit's synthesized handoff), survives a unit that ends while
+# (a restart would otherwise run `resume` from a dead meter unit's synthesized handoff), survives a unit that ends while
 # it is pending, is consumed by the unit it chose (which reads it as its previous handoff), and -Unit goes through it.
 $StopPs = Join-Path $Here 'stop.ps1'
 $SteerPs = Join-Path $Here 'steer.ps1'
@@ -53,7 +53,7 @@ Check '-Unit is a steer through steer.ps1' ($r.out -match "would run unit 'enque
 # only: never the machine-wide TEMP, where any other dry run on the host, or one killed earlier, was counted.
 $dryRuns = { param($c) @(Get-ChildItem (Join-Path $c 'scratch') -Directory -Filter 'dryrun-*').Count }
 Check 'a dry run leaves no steer behind' "$(Test-Path (Join-Path $r.coord 'handoff.operator.json')) $(& $dryRuns $r.coord)" 'False 0'
-# The killed dry run (PB2922's second arm): a process-tree kill skips the supervisor's `finally`, so its directory stays.
+# The killed dry run: a process-tree kill skips the supervisor's `finally`, so its directory stays.
 # The next start reaps it, and the check above stays green. The pid is one that has exited: a pwsh that printed its own.
 $r = Run-Orch 'drystale' 'good' @('-DryRun', '-Unit', 'enqueue') {
     param($c) $dead = & pwsh -NoProfile -Command '$PID'; $d = Join-Path $c "scratch/dryrun-$dead"

@@ -2,20 +2,20 @@
 """r2_collect.py — the ONE owner of the R2 review fleet's checkpoint format: it appends a decision for an agent,
 answers an agent's "what is already decided", builds the launch state of a (re)launch, and reads the checkpoint
 files FROM DISK to decide each finding, each pair's completeness, each null result and which upheld findings are one
-mechanism (kb/Work PB2560; docs/rearchitecture/DESIGN-architecture-review.md §3 R2; the R2 adversarial review's B2,
-B3, B5, B6 and the w1034 claim refuter's C2, C3).
+mechanism (docs/rearchitecture/DESIGN-architecture-review.md §3 R2; the R2 adversarial review's B2,
+B3, B5, B6).
 
-WHY. A Workflow script has no filesystem, and its in-memory return is lost with the run; the first R2 batch ran 13
-minutes with 8 Opus agents and everything was discarded. Every agent of `wf_r2_review.js` therefore APPENDS one JSON
+WHY. A Workflow script has no filesystem, and its in-memory return is lost with the run: a batch whose results live
+only in agent returns discards everything. Every agent of `wf_r2_review.js` therefore APPENDS one JSON
 line per decision the moment it is made, and this script — never the workflow's return — is the authority on what
-the batch found. The w1034 refuter then showed that per-AGENT skipping is not enough: the workflow rebuilt its state
-from what agents RETURNED, so a relaunch re-read a finisher's files, never re-ran the finisher, left its findings
-unverified forever, and re-decided findings whose skeptic chunks had moved; a finder that wrote findings and then
-returned nothing (turn cap, API error) orphaned them in a single run. So the state is PER PAIR, FROM DISK, and every
+the batch found. Per-AGENT skipping is not enough: a workflow that rebuilds its state
+from what agents RETURNED re-reads a finisher's files on relaunch, never re-runs the finisher, leaves its findings
+unverified forever, and re-decides findings whose skeptic chunks have moved; a finder that writes findings and then
+returns nothing (turn cap, API error) orphans them in a single run. So the state is PER PAIR, FROM DISK, and every
 agent asks `--status` what its PAIR (not its own file) has decided.
 
-THE LAUNCH (kb/Work PB2707). A workflow script cannot read a file, and batch 2's relaunch state was a 95,644-byte JSON
-line the operator had to transcribe by hand into six Workflow calls. So `--launch` writes the launch itself:
+THE LAUNCH. A workflow script cannot read a file, and a relaunch state is a JSON line of tens of kilobytes that an
+operator would have to transcribe by hand into several Workflow calls. So `--launch` writes the launch itself:
 `<batch dir>/launch.js` is the workflow template (`wf_r2_review.js`) with its plan line replaced by the PLAN, built
 here from disk, and the operator's whole call is `Workflow({scriptPath: "<batch dir>\\launch.js"})`, whatever the
 batch's progress. The plan carries only what is UNDECIDED: per pair with work left, the files no finder has read
@@ -61,7 +61,7 @@ DECISIONS.
     fewer than two votes agree: never filed. An upheld finding takes the CORRECTIONS of the skeptics that upheld it,
     each lens only for the fields it judged (site: files, sites, members, existing_note; rule: design_ref, wave_kind,
     severity; scenario: measurement, harm, spec_refs), and is validated again afterwards.
-  * ONE MECHANISM, ONE NOTE (C3; PB3259). Upheld findings are one mechanism, whichever finder, pair or dimension found
+  * ONE MECHANISM, ONE NOTE. Upheld findings are one mechanism, whichever finder, pair or dimension found
     them, only when they are of the same wave kind, name mostly the same members (at least MEMBER_SHARE of the EXACT
     member names of either; a type is not its member, and a finding with no member merges with nothing) and say the
     same thing (at least STATEMENT_SHARE of the words of their rule and target). A code SITE two findings share, or a
@@ -99,7 +99,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
-# the register's ONE definition of a harm `work.py next` ranks, and of the fix lane's wave kind (kb/Work PB3242)
+# the register's ONE definition of a harm `work.py next` ranks, and of the fix lane's wave kind
 from work import FINDING_HARMS, FIX_LANE_WAVE, HARM_FLAGS  # noqa: E402
 LENSES = ("site", "rule", "scenario")
 KINDS = ("finding", "lead", "defect")
@@ -114,13 +114,13 @@ TEMPLATE = REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_r2_rev
 # the template's one plan line, which `--launch` replaces with the plan (the line's own comment says so)
 PLAN_LINE = re.compile(r"^const A = args\b.*$", re.M)
 # `silent` qualifies a harm and is never one by itself: a defect filed with only `silent` sets no flag in HARM_FLAGS and
-# is invisible to `work.py next` (batch 1 of cd85e4901 filed one, PB2647, and `work.py check` refused it).
+# is invisible to `work.py next` (and `work.py check` refuses it).
 RANKED_HARMS = tuple(h for h in HARMS if h.replace("-", "_") in HARM_FLAGS)
 REQUIRED = ("id", "kind", "title", "rule", "scenario", "target", "files", "sites", "members", "census_ids",
             "design_ref", "wave_kind", "severity", "existing_note", "owner_question")
 # The reference is the LEADING token — a section of the approved §8 or the open note that plans the change; whatever
-# follows a non-word character is the finder's qualifier (`§8.3(2)`, `§8.4 (PB2291, PB2333)`, `§8.7 (R4 step 4); …`). (citation-audit: example)
-# Batch 1 of cd85e4901 lost ten upheld findings to the earlier exact-match form. A non-§8 section (`§5.1 (…)`) or prose (citation-audit: example)
+# follows a non-word character is the finder's qualifier (`§8.3(2)`, `§8.4 (a note id)`, `§8.7 (R4 step 4); …`). (citation-audit: example)
+# An exact-match form would lose upheld findings that carry a qualifier. A non-§8 section (`§5.1 (…)`) or prose (citation-audit: example)
 # (`later`) is still INVALID: the finding names no target the approved design or the register holds.
 DESIGN_REF = re.compile(r"^(§8(\.\d+)*|PB\d+)(\W.*)?$")
 # the fields each lens judges, so a skeptic's correction lands only where its lens looked
@@ -290,7 +290,7 @@ def pin_tracked(commit: str) -> set[str]:
     return set(ls.splitlines())
 
 
-# ── one mechanism, one note (the w1034 refuter's C3; kb/Work PB3259) ────────────────────────────────────────────────
+# ── one mechanism, one note ────────────────────────────────────────────────
 # A mechanism is the finder's RULE and TARGET statements carried by one set of members. Two findings are one mechanism
 # only when they say the same thing (their statements share words) of mostly the same members (the exact member
 # names, never a type and its member: a code SITE or a type that two defects both touch is not a shared mechanism).
@@ -348,8 +348,8 @@ def mechanisms(upheld: list[dict]) -> list[dict]:
 def corrected(rec: dict, stand: dict) -> tuple[dict, list]:
     """Apply the corrections of the skeptics that UPHELD the finding, each only to the fields its lens judged.
 
-    A field a skeptic returns as null is one it did NOT correct (batch 1 of cd85e4901: a site-lens skeptic corrected
-    `files` and returned `"sites": null`, which overwrote the finding's sites and crashed `mechanisms`), so null never
+    A field a skeptic returns as null is one it did NOT correct (a site-lens skeptic that corrects
+    `files` and returns `"sites": null` would overwrite the finding's sites and crash `mechanisms`), so null never
     replaces a value."""
     rec, applied = dict(rec), []
     for lens, v in sorted(stand.items()):
@@ -486,7 +486,7 @@ def plan_entry(slug: str, shard: str | None, dim: str, pair, votes, files=(), li
          "adjudicated": [i for i in ids if ADJUDICATION in votes.get(i, {})]}
     # SPLIT: all three lenses decided, not unanimously, no adjudication yet: work for the Opus refuter. A pair on the `old`
     # mix is never adjudicated (the workflow skips it, and collect decides its split findings by majority), so it has none
-    # (branch review R1-4: it would be listed as work left on every launch and no agent could clear it).
+    # (it would be listed as work left on every launch and no agent could clear it).
     e["split"] = [] if mix == "old" else [
         i for i in ids if ADJUDICATION not in votes.get(i, {}) and all(lens in votes.get(i, {}) for lens in LENSES)
         and len({votes[i][lens]["refuted"] for lens in LENSES}) > 1]
@@ -512,7 +512,7 @@ def mix_of(mix: str, index: int) -> str:
 
 
 def plan(out: Path, only: list[str] | None = None, mix: str = "new") -> dict:
-    """The next launch's PLAN, from disk (never from agent returns, the w1034 refuter's C2): the batch's settings, the
+    """The next launch's PLAN, from disk (never from agent returns): the batch's settings, the
     shards its pairs need, and one entry per pair with work left (of `only`'s shards, or the clone pass `global`)."""
     bf = out / "batch-args.json"
     if not bf.exists():

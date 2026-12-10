@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """queue_facts.py — THE ONE READER OF GITHUB'S FACTS ABOUT THE OPEN PULL REQUESTS INTO MAIN AND THE MERGE QUEUE
-(kb/Work PB3023, PB3527; DESIGN-orchestrator-loop.md section 4.9; DESIGN-test-build-ci.md section 3.17.2 step 3).
+(kb/Work PB3023; DESIGN-orchestrator-loop.md section 4.9; DESIGN-test-build-ci.md section 3.17.2 step 3).
 
     python scripts/orchestrator/queue_facts.py            # each open pull request into main, one line each
     python scripts/orchestrator/queue_facts.py --self-test
 
 Nothing else asks GitHub about a pull request's place in the queue. This docstring names no count of callers (a count
-rots, kb/Work PB3744): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers the
+rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers the
 branch survey (prune_worktrees.live_survey: ENQUEUED, NOT QUEUED, BOUNCED), the landing lane's queue watch (land_lane.py
-tick, kb/Work PB3527), which takes the facts the survey read on the same tick. No landing is held on a file another
-open pull request shares (owner, kb/Work PB5109).
+tick), which takes the facts the survey read on the same tick. No landing is held on a file another
+open pull request shares (the owner's rule).
 
 WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not be asked):
   - ONE GraphQL query: the merge queue's own entries on main (`mergeQueue(branch: "main")`, the queue's record of who
     is in it) and every OPEN pull request into main with its head commit, `isInMergeQueue`, `mergeStateStatus`, when
     auto-merge was enabled (`autoMergeRequest.enabledAt`), the newest RemovedFromMergeQueueEvent, whether a commit was
     pushed after it (the last 100 removal and commit timeline items: `headRefOid` is the CURRENT head, which every push
-    moves, so a removal is read against the head it was observed at, kb/Work PB3275), and the head commit's check-runs
+    moves, so a removal is read against the head it was observed at), and the head commit's check-runs
     with the workflow run of each;
   - the newest check-run of EVERY context on the head commit, read only from the NEWEST workflow run of each workflow
     there: an older run of the same workflow on the same head was superseded (a reopen's run cancels it), so its
@@ -26,8 +26,8 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
     until they end, so without them a long `audits` job read as no work running). Only while a check-run is
     UNRESOLVED (not COMPLETED) is its Actions job's own status asked of the REST jobs API (`actions/jobs/<id>`: for a
     GitHub Actions check-run the check-run id IS the job id). A check-run still in progress whose job has completed is
-    a PROPAGATION FAULT (PR #385, 2026-10-22: job `ci-gate` completed success at 18:46:46Z, its check-run on the head
-    commit stayed in_progress for 50 minutes, the queue empty, the merge state BLOCKED): `CheckRun.stuck`.
+    a PROPAGATION FAULT (job `ci-gate` completed success, its check-run on the head
+    commit stays in_progress, the queue empty, the merge state BLOCKED): `CheckRun.stuck`.
 `fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
 gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn).
@@ -37,7 +37,7 @@ for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which canc
 head commit no entry heads any more; an unreadable, absent or incomplete queue is None there too.
 A pull request is IN THE QUEUE when the queue's entries name it or GitHub says `isInMergeQueue`; one an entry names carries
 its place in the queue (`position`: the entries' own order), which the survey simulates the queue's builds in
-(git_merge.foresee_queue, kb/Work PB3723). Auto-merge on is NOT
+(git_merge.foresee_queue). Auto-merge on is NOT
 in the queue: it is GitHub's promise to queue the pull request once its required checks pass, and that promise is what
 PR #385 broke. Offline, unauthenticated, with no gh, or on any malformed answer the read is None: a non-observation,
 never a claim that nothing is open or queued (a job that cannot be read leaves that check-run's `job_status` empty, so
@@ -132,20 +132,20 @@ class PullRequest:
         """The queue removed it AT THIS HEAD and nothing has queued it again (not in the queue, auto-merge off, nothing
         pushed since): GitHub's reason. `head` is the pull request's CURRENT headRefOid, which every push moves, so the
         removal is read against the head it was observed at: a push after it is the fix, a head the queue has not seen,
-        and the branch reads by its report like an unpushed finisher tip (kb/Work PB3275 variant 3)."""
+        and the branch reads by its report like an unpushed finisher tip."""
         return '' if self.in_queue or self.auto_merge_at or self.pushed_since_removal else self.removed
 
     @property
     def conflicts(self) -> bool:
         """GitHub cannot create its merge commit (mergeStateStatus DIRTY): the branch conflicts with main, so neither
         auto-merge nor a re-run nor a reopen can queue it; only the branch can, by bringing main in (MANDATORY-PRACTICES
-        L12: a finisher). Read before the queue takes it (kb/Work PB3527 review R1-5)."""
+        L12: a finisher). Read before the queue takes it."""
         return not self.in_queue and self.merge_state == 'DIRTY'
 
     @property
     def red(self) -> CheckRun | None:
         """A required check that FAILED on the head before the queue took it: the pull request cannot enter the queue
-        until the branch changes (kb/Work PB3096's pre-queue red, PB3527)."""
+        until the branch changes."""
         return None if self.in_queue else next((c for c in self.checks if c.failed), None)
 
 
@@ -154,7 +154,7 @@ def _head_runs(commit: dict, required: tuple[str, ...]) -> tuple[list[CheckRun],
     Newest is the highest databaseId (a re-run's is newer), read only from the newest workflow run of each workflow on
     the commit: closing and reopening a pull request starts a new run of the workflow on the same head, which cancels
     the one in flight, and that cancelled run's `ci-gate` FAILS ("audits=cancelled"). Read as the head's, it turned a
-    branch with no defect BOUNCED until the new run's own `ci-gate` existed (kb/Work PB4052, PR #760). A check suite
+    branch with no defect BOUNCED until the new run's own `ci-gate` existed (PR #760). A check suite
     with no workflow run (another app's) is read as it is."""
     suites = [s for s in ((commit.get('checkSuites') or {}).get('nodes') or []) if isinstance(s, dict)]
 
@@ -223,7 +223,7 @@ def read(gh: Gh | None = None, required: tuple[str, ...] | None = None) -> dict[
         nodes = data['pullRequests']['nodes']
         entries = ((data.get('mergeQueue') or {}).get('entries') or {}).get('nodes') or []
         # The entries in the queue's own order (`position`, else the order GitHub listed them): a pull request's place in
-        # it is what a conflict between two queued heads is read against (git_merge.foresee_queue, kb/Work PB3723).
+        # it is what a conflict between two queued heads is read against (git_merge.foresee_queue).
         listed = [e for e in entries if isinstance(e, dict)]
         queued = {int((e.get('pullRequest') or {}).get('number') or 0): int(e.get('position') or i + 1)
                   for i, e in enumerate(listed)}
@@ -315,13 +315,13 @@ class BounceFetch:
 
 
 def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) -> BounceFetch:
-    """THE REDS OF A BOUNCE, where the gate reads their classes to run first (kb/Work PB3644, PB4328; gate_host.CI_BOUNCE_RESULTS): the test
+    """THE REDS OF A BOUNCE, where the gate reads their classes to run first (gate_host.CI_BOUNCE_RESULTS): the test
     results (TRX) of the newest FAILED merge-group run of `branch`'s open pull request, downloaded into `dest`. The
     queue's bounce lives in GitHub's CI run, never in a worktree, so a finisher's re-gate planned from local files alone
     ran the failed cases in the order of any other gate (the bounce's classes go first). Returns a BounceFetch: the line saying what `dest`
     now holds, and the run whose results it holds now (0: none of the newest failed run's). `dest` is REPLACED by the newest bounce's results, EMPTIED when the pull request has no failed
     merge-group run (a stale bounce's reds would mis-order the next plan), and LEFT AS IT WAS when GitHub cannot be
-    asked or the download fails (a non-observation changes nothing, kb/Work PB3716). The download goes into a sibling
+    asked or the download fails (a non-observation changes nothing). The download goes into a sibling
     staging directory (`<dest>.fetching`) that replaces `dest` only once it is whole, so a download that fails, or dies
     half-way, never takes `dest`'s files with it and never leaves a partial result in it. It orders the gate and never
     selects it, so a miss costs only the order."""

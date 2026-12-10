@@ -166,8 +166,8 @@ public sealed partial class SpecialNamesBinder
             // §2023:8.10 context-sensitive word the lexer does not tokenize, so it is asked through the group's
             // >>COBOL-WORDS map: a synonym of it is the word (§2023:7.3.10.4 GR2; kb/Work PB4572).
             // A SYMBOL a directive of the group withdrew (UNDEFINE, SUBSTITUTE) is no longer the word the phrase requires
-            // (GR3, GR4): the refusal names that cause, not an "expected SYMBOL" the same sentence's reader cannot satisfy
-            //.
+            // (GR3, GR4): the refusal names that cause, not an "expected SYMBOL" the same sentence's reader cannot satisfy.
+            //
             if (cur.PIC_STRING()?.GetText() is { } sym && !_host.CobolWords.Is(sym, "SYMBOL"))
                 Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, _host.CobolWords.RemovedBy("SYMBOL") is { } withdrawn
                     ? $"CURRENCY SIGN: PICTURE {sym}: " + WithdrawnWordNote.OfSyntax(withdrawn, "the WITH PICTURE SYMBOL phrase", "SYMBOL")

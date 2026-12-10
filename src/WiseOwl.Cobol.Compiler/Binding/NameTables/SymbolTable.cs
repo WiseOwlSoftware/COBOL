@@ -151,8 +151,8 @@ public sealed class SymbolTable
     /// survivors): <see cref="NearestDeclaring{T}"/> keeps the survivors of the nearest declaring source element, and that tier
     /// stands only when no declaration of ANOTHER class of §1985:X.1.3.8.2 GR1's set, reached by the written
     /// <paramref name="qualifiers"/>, is nearer (<see cref="NearestInNameSet"/>, kb/Work PB5975): "If the name is declared in
-    /// program B, the object in program B is the referenced object" (GR3a), whatever class B declares it as. A nearer report entry
-    ///, condition-name, file-name or report-name, index-name, cd-name,
+    /// program B, the object in program B is the referenced object" (GR3a), whatever class B declares it as. A nearer report entry,
+    /// condition-name, file-name or report-name, index-name, cd-name,
     /// constant-name or CAPACITY register leaves NO survivor; the caller then meets an unidentified reference and its own verdict
     /// says what the name is declared as (<see cref="Declarations.OtherThanData"/>, or the report entry's refusal,
     /// §2023:13.8.6.2.3), instead of using a container's GLOBAL item the nearer declaration hides.</summary>
@@ -306,8 +306,8 @@ public sealed class SymbolTable
             _ => NameKeys.WordOf(written) is { } word ? wanted.Resolve(this, written, key = word, reach, reportSite) : default,
         };
         if (answer.Symbol is null) return null;
-        // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
-        //; a probe uses nothing, and records no occurrence (below).
+        // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in;
+        // a probe uses nothing, and records no occurrence (below).
         if (wanted.Use is { } use && report) _data.Words.RecordConfigurationNameUse(written, key.Word, use);
         Entries.Record(ElementEntries.OneEntry(answer.Symbol, answer.Id), written, report);
         return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
@@ -329,8 +329,8 @@ public sealed class SymbolTable
     }
 
     /// <summary>Is <paramref name="name"/> a paragraph-name or section-name of the scope a reference is written in (the method's, else the
-    /// program's)? The procedure-names are a disjoint set of their own, so <see cref="Declarations.NearestDeclaration"/> never answers one
-    ///. A declaration question that chooses between two messages: no symbol answers.</summary>
+    /// program's)? The procedure-names are a disjoint set of their own, so <see cref="Declarations.NearestDeclaration"/> never answers one.
+    /// A declaration question that chooses between two messages: no symbol answers.</summary>
     internal bool DeclaresProcedureName(string name) => Procedures.Declares(name, _data.ActiveScope.Method);
 
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive

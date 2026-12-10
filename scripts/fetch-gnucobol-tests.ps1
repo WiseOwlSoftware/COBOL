@@ -17,13 +17,13 @@
         * tests/external/gnucobol-expectations.json  (independently-authored FACTS about cases:
           id -> classification + our §-cited rationale — never their source or their expected output)
 
-    A missing corpus is handled two ways, deliberately different (PB209/PB277): the adapter conformance
+    A missing corpus is handled two ways, deliberately different: the adapter conformance
     suite SKIPS with a loud notice rather than silently passing, while the population drift gate
     (scripts/corpus_sweep.py --self-test) FAILS — a gate that cannot see its population must not read as
     green. CI runs this script on demand (cached, pinned) so that gate measures everywhere.
 
-    ⛔ THREE RULES THIS SCRIPT EXISTS TO KEEP (kb/Work PB897 — it broke all three, and the resulting permanent
-    red turned that gate into one every agent was told to ignore, which is a gate that has stopped gating):
+    ⛔ THREE RULES THIS SCRIPT EXISTS TO KEEP (a script that breaks them leaves a permanent
+    red that turns the gate into one every agent is told to ignore, which is a gate that has stopped gating):
 
     1. NOTHING IS DELETED BEFORE THE REPLACEMENT EXISTS. The extraction lands in a staging directory beside
        the destination and is swapped in ONLY after tar succeeded AND the payload was verified. A failed
@@ -72,7 +72,7 @@ $ErrorActionPreference = 'Stop'
 $Version  = '3.2'
 $Archive  = "gnucobol-$Version.tar.xz"
 $Url      = "https://ftp.gnu.org/gnu/gnucobol/$Archive"
-# SHA256 established 2026-07-19 from the official GNU mirror. If this ever mismatches, STOP and
+# SHA256 established from the official GNU mirror. If this mismatches, STOP and
 # investigate before relaxing it — a changed hash on a released tarball is not a routine event.
 $Sha256   = '3bb48af46ced4779facf41fdc2ee60e4ccb86eaa99d010b36685315df39c2ee2'
 
@@ -89,7 +89,7 @@ function Write-FetchFailure {
     Write-Host "FETCH FAILED: $Reason"
 }
 
-# ── WHICH tar (PB897, fault 3) ────────────────────────────────────────────────────────────────────────────
+# ── WHICH tar ────────────────────────────────────────────────────────────────────────────
 # ⛔ "The tar on PATH" is not one program. Windows ships **bsdtar** (libarchive) at System32\tar.exe with
 # liblzma COMPILED IN; Git-for-Windows puts **GNU tar** earlier on PATH for anything launched from its shell,
 # and that build shells out to an `xz` binary it does not ship — `tar (child): xz: Cannot exec` — so it cannot
@@ -232,7 +232,7 @@ function Invoke-SelfTest {
         Assert-That 'the extracted payload is present' (Test-Path (Join-Path $dest 'tests/testsuite.src/SELFTEST.at'))
         Assert-That 'the replaced tree is gone' (-not (Test-Path (Join-Path $dest 'PRIOR.txt')))
 
-        # (2) ⛔ THE RULE-1 CHECK: a failing extraction must leave the corpus intact (PB897's fault 2).
+        # (2) ⛔ THE RULE-1 CHECK: a failing extraction must leave the corpus intact (the second rule).
         $ok2 = Invoke-CorpusExtraction -ArchiveDirectory $sandbox -ArchiveName 'broken.tar.xz' -Member 'selftest-1.0/tests' -Destination $dest
         Assert-That 'a corrupt archive is reported as a failure' (-not $ok2)
         Assert-That 'the PREVIOUS corpus survived the failed extraction' (Test-Path (Join-Path $dest 'tests/testsuite.src/SELFTEST.at'))
@@ -274,7 +274,7 @@ function Test-Archive {
 if ($Force -and (Test-Path $ArcPath)) { Remove-Item $ArcPath -Force }
 
 if (-not (Test-Archive)) {
-    # A transient network failure is not a verdict (kb/Work PB3140: CI fetches this on a cache miss, and a failed
+    # A transient network failure is not a verdict (CI fetches this on a cache miss, and a failed
     # fetch fails the job): three attempts, 15 s then 45 s apart. `-MaximumRetryCount` alone would not do: it retries
     # only an HTTP error status, never a connection that times out.
     $delays = @(15, 45)

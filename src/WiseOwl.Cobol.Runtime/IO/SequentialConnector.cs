@@ -217,8 +217,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// antecedent left
     /// a clause-less pair sharing a physical file writing through two buffers, where a mid-record flush of one
     /// buffer can split a record around the other's.</para>
-    /// <para>⛔ AND WHERE ANOTHER WRITER MAY BE ON THE FILE, THE ORDINAL IS COUNTED OFF THE MEDIUM, NOT MINTED
-    ///. The mint is one run unit's: a writer in ANOTHER run unit appends records this run unit
+    /// <para>⛔ AND WHERE ANOTHER WRITER MAY BE ON THE FILE, THE ORDINAL IS COUNTED OFF THE MEDIUM, NOT MINTED.
+    /// The mint is one run unit's: a writer in ANOTHER run unit appends records this run unit
     /// never counted, so after its first append the minted ordinal names a different record than every other run
     /// unit's READ calls by that number, and a record lock published under it (§2023:9.1.16, <i>"in the same or a
     /// different run unit"</i>) would guard the wrong record. A connector whose file lock admits another writer
@@ -790,8 +790,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// was MEASURED: a validated record size took six conforming programs of this repository's own corpus red,
     /// one of them into an infinite READ loop. <see cref="RecordLayoutNotice"/> is the one mechanism for the
     /// arithmetic case, and it leaves the I-O status alone.</para>
-    /// <para>⛔ AND ONE ATTRIBUTE THE PHYSICAL FILE ITSELF STATES: ITS ORGANIZATION, WHEN IT IS A KEYED STORE
-    ///. The questions above ask what THIS organization's format records; a relative or indexed
+    /// <para>⛔ AND ONE ATTRIBUTE THE PHYSICAL FILE ITSELF STATES: ITS ORGANIZATION, WHEN IT IS A KEYED STORE.
+    /// The questions above ask what THIS organization's format records; a relative or indexed
     /// store records its own organization in its meta pages (<see cref="IsKeyedStore"/>, the §2023:9.1.6
     /// attributes of kb/Work PB802), and §2023:12.4.5.10.3 GR1 says what that attribute means — <i>"The file
     /// organization is established at the time a physical file is created and cannot subsequently be
@@ -835,8 +835,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         _readOrdinal = 0;
         _startEstablished = false;
         // ⛔ CLEARED BY EVERY OPEN, so a COBOL-85 REVERSED opening cannot outlive itself: the phrase belongs to
-        // the OPEN statement that wrote it, and ReversedPhraseEffect re-establishes it AFTER this body runs
-        //. Without this, `OPEN INPUT F REVERSED. CLOSE F. OPEN INPUT F.` read backward.
+        // the OPEN statement that wrote it, and ReversedPhraseEffect re-establishes it AFTER this body runs.
+        // Without this, `OPEN INPUT F REVERSED. CLOSE F. OPEN INPUT F.` read backward.
         Reversed = false;
         _reversedRecordCount = 0;
         _reversedInapplicable = false;
@@ -966,8 +966,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     }
 
     /// <inheritdoc/>
-    /// <remarks>The sibling of <see cref="CloseCore"/>'s stream disposal, for the OPEN that never became one
-    ///. §2023:9.1.15 establishes a file lock on <i>"The SUCCESSFUL opening of a file"</i>, so a body
+    /// <remarks>The sibling of <see cref="CloseCore"/>'s stream disposal, for the OPEN that never became one.
+    /// §2023:9.1.15 establishes a file lock on <i>"The SUCCESSFUL opening of a file"</i>, so a body
     /// that opened its reader or writer and then failed — or threw into <c>FileConnector.Open</c>'s catch, where
     /// the result is '37' or '30' — shall not leave the handle behind: <c>Close()</c> answers '42' for a
     /// connector that is not open and would never dispose it. No arm reaches this state today; the override is
@@ -1260,8 +1260,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // are not in the implementor-defined character set defined for a line sequential file, the execution of
         // the WRITE statement is unsuccessful and the I-O status in the write file connector is set to '71'."
         // A property of the FILE, so it binds every entry point a WRITE reaches, tested on the raw record area ahead
-        // of any stream traffic: §2023:9.1.13.10 GR1 requires the record area (and the medium) to be left unchanged
-        //.
+        // of any stream traffic: §2023:9.1.13.10 GR1 requires the record area (and the medium) to be left unchanged.
+        //
         if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
         // Owner decision kb/Work R47 (Annex A.1 item 31): a record holding a character with no byte image in the file
         // coded character set is REFUSED, never written as '?' — the record sequential twin of the '71' above. Asked of
@@ -1933,8 +1933,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// been read up to that point: the logical offsets (both framings), the §2023:14.9.30.4 GR15 unread remainder, the
     /// REWRITE byte anchors (a START is not a READ, so §2023:14.9.35's "record being replaced" no longer exists),
     /// the §2023:9.1.16 record ordinal, which becomes <paramref name="ordinalBefore"/> so the next record read is
-    /// numbered correctly, and the physical file's release generation the emptied buffer now agrees with
-    ///. <see cref="StreamReader.DiscardBufferedData"/> is required: the reader buffers ahead
+    /// numbered correctly, and the physical file's release generation the emptied buffer now agrees with.
+    /// <see cref="StreamReader.DiscardBufferedData"/> is required: the reader buffers ahead
     /// of the base stream, so seeking the stream alone would keep serving stale characters.</summary>
     private void SeekToRecord(long byteOffset, long ordinalBefore)
     {

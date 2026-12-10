@@ -129,8 +129,8 @@ internal static class OverrideResolver
     /// element"; §2023:10.5 "A source element is a source unit excluding any contained source units", so a method-name (a
     /// METHOD-ID's own source element) and the object-class-name or interface-name of a definition containing it sit in
     /// different source elements, and an override or an implementation of a method spelled like the class keeps the
-    /// legality of the method it overrides or implements. Before this rule a class's OWN method was renamed alone
-    ///, so an override of an inherited method spelled like the class was refused (COBOL4213, retired)
+    /// legality of the method it overrides or implements. Before this rule a class's OWN method was renamed alone,
+    /// so an override of an inherited method spelled like the class was refused (COBOL4213, retired)
     /// and an implementation of a prototype spelled like the class failed in Roslyn (CS0535).</para>
     /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>), before any procedure binds an INVOKE
     /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>

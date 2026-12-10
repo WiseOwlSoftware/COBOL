@@ -469,8 +469,8 @@ public static partial class CobolEdit
             if (pos >= 0) { output[pos] = currencyChar; if (placedBy is not null) placedBy[pos] = char.ToUpperInvariant(currencyChar); }
         }
         // A FLOATING extended editing sign control symbol lands by the SAME rule 6 a) walk — Table 9 selects
-        // literal-2 on a negative value and literal-3 otherwise, the unspecified side being SR12c's spaces
-        //. Its other occurrences stay the digits pass 1 wrote.
+        // literal-2 on a negative value and literal-3 otherwise, the unspecified side being SR12c's spaces.
+        // Its other occurrences stay the digits pass 1 wrote.
         if (floatingChar1 && edits is not null)
             foreach (var e in edits)
             {
@@ -756,8 +756,8 @@ public static partial class CobolEdit
                 // currency goes "into the character position(s) immediately preceding" the first nonzero digit,
                 // and rule 6 makes the embedded symbols part of the string). The landed string is the FLOATING
                 // symbol's, never the embedded symbol's own: it stands immediately before the next position, and
-                // the slot's other characters, which GR14 still counts, hold the replacement space
-                //. DeEdit reads the same layout (LandedStringAt).
+                // the slot's other characters, which GR14 still counts, hold the replacement space.
+                // DeEdit reads the same layout (LandedStringAt).
                 int slot = RuleFor(pattern[i], edits)?.Width ?? 1;
                 sb.Append(' ', slot - 1).Append(LandedText(by, logical[i]));
                 continue;

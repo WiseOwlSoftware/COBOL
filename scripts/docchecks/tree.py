@@ -1,7 +1,7 @@
 """docchecks/tree.py — the byte-level facts about every tracked Markdown file.
 
-NulByteDriftTests swept the text kinds of src/, tests/ and conformance-suite/ for a NUL byte (kb/Work PB927: an agent's
-tool write once left NULs in a file), `.md` among them. A compiler test no longer reads a Markdown file, so the Markdown
+The sweep of the text kinds of src/, tests/ and conformance-suite/ for a NUL byte (an agent's tool write can leave
+NULs in a file) covers `.md` among them. A compiler test does not read a Markdown file, so the Markdown
 half of that sweep is HERE, over EVERY tracked `*.md` rather than the three trees. A file encoded as UTF-16 or UTF-32 holds
 NULs by construction; its byte-order mark says so, and it is set aside structurally.
 """
@@ -18,7 +18,7 @@ MIN_MARKDOWN = 500
 
 
 #: The tracked Markdown files that legitimately hold a NUL, each with why. A file is here only when no agent's tool write
-#: produced its bytes: RECORD DATA a program wrote and a report quotes byte for byte. A stale entry (the file no longer holds a
+#: produced its bytes: RECORD DATA a program wrote and a report quotes byte for byte. A stale entry (the file holds no
 #: NUL) is a finding, so the list cannot rot into a blanket exemption.
 EXEMPT = {
     "docs/rearchitecture/evidence/fleet-optimization/2026-10-21-differential-fuzz-overnight/report.md":

@@ -429,8 +429,8 @@ public static class HostFile
     /// share mode has to admit the access every outstanding handle already holds or the operating environment
     /// refuses it. A refusal here is a failure the COBOL statement never asked for — §2023:9.1.15 and §2023:14.9.27.4
     /// Table 19 had already ALLOWED the open, and the standard's only outcomes for an OPEN are an I-O status
-    /// (§2023:14.9.27.4 GR25 / §2023:9.1.13.6) — so it must never be manufactured by the runtime's own second handle
-    ///. <see cref="FileOptions.SequentialScan"/> because every one of these is a single
+    /// (§2023:14.9.27.4 GR25 / §2023:9.1.13.6) — so it must never be manufactured by the runtime's own second handle.
+    /// <see cref="FileOptions.SequentialScan"/> because every one of these is a single
     /// forward pass over the whole file.</summary>
     public static FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access) =>
         new(hostPath, mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);

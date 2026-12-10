@@ -3,7 +3,7 @@
 
 A printed page boundary was transcribed as a block of three things: a `<a id="page-N">` anchor, a running
 header, and a pair of `---` separators around them. De-paging removed the first two and left 769 of the third,
-so the document is strewn with horizontal rules that used to mark a page boundary and now mark nothing. They
+so the document is strewn with horizontal rules that sit where a page boundary was and mark nothing. They
 render as lines cutting through the prose, and 287 of them sit in pairs with nothing at all between.
 
 THEY ARE RESIDUE, NOT A CONVENTION, and the document says so itself: of 2,691 headings, 2,380 have no rule
@@ -31,7 +31,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC_MD = spec_pdf.markdown(2023)
 
 HEADING = re.compile(r"^#{1,6}\s")

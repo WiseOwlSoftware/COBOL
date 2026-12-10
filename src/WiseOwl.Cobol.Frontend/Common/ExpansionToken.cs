@@ -24,8 +24,8 @@ public sealed class ExpansionToken : CommonToken
     public DiagnosticRegion Region { get; }
 
     /// <summary>⭐ True when the CLIENT wrote this token, not the skeleton: the actual that stands where a formal stood, the name the
-    /// header and the END header are renamed to, and the externalized-name phrase of the EXPANDS entry or of an actual's specifier
-    ///. The client's text is a text of the group's own written tree, which the group's screens already walked, so
+    /// header and the END header are renamed to, and the externalized-name phrase of the EXPANDS entry or of an actual's specifier.
+    /// The client's text is a text of the group's own written tree, which the group's screens already walked, so
     /// the screens of an expansion's text skip it (<see cref="ClientWrittenTokens"/>): one fault of the client's is one report, at the
     /// place the client wrote it, and never again at the EXPANDS entry.</summary>
     public bool ClientWritten { get; init; }

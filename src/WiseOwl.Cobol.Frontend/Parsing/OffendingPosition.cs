@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE PARSE AT THE OFFENDING TOKEN — what every hint that infers a cause from parser state reads
-///. Every report but a failed adaptive prediction's stands AT its token, and there the parser's own
+/// <summary>⛔ THE PARSE AT THE OFFENDING TOKEN — what every hint that infers a cause from parser state reads.
+/// Every report but a failed adaptive prediction's stands AT its token, and there the parser's own
 /// expected set and rule stack answer. A failed prediction reports the token where every alternative died while the
 /// parser stays at the decision's FIRST token: after an open <c>IF … ELSE IF … END-IF</c> the dangling END-IF
 /// decision looks ahead through the following statements, so <c>IF LENGTH OF X = 30</c> failed at OF with the parser

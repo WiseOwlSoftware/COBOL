@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The inert lane's watch on a planted repository (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5397; kb/Work PB2878, PB4395): a command that reads or lists an inert path is RED naming it, one that reads only a READ path or code is GREEN and keeps its exit code, a tooling-lane module is RED though a bytecode cache of it exists, and a CODE_READS module is GREEN. The watch is inotify, so these arms run on Linux (CI's audits job and the Linux gate) and each case passes with its reason off it."""
+"""The inert lane's watch on a planted repository (DESIGN-orchestrator-loop.md section 16.2): a command that reads or lists an inert path is RED naming it, one that reads only a READ path or code is GREEN and keeps its exit code, a tooling-lane module is RED though a bytecode cache of it exists, and a CODE_READS module is GREEN. The watch is inotify, so these arms run on Linux (CI's audits job and the Linux gate) and each case passes with its reason off it."""
 import subprocess
 import sys
 

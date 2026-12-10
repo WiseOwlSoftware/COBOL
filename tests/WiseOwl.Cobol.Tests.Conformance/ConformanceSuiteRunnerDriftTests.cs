@@ -248,8 +248,8 @@ internal static class RunPyHarness
     }
 
     /// <summary>
-    /// run.py over the tests <paramref name="ids"/> of ONE edition's suite, within the budget of the work it does
-    ///: one harness unit for run.py itself and one per round of its at most
+    /// run.py over the tests <paramref name="ids"/> of ONE edition's suite, within the budget of the work it does:
+    /// one harness unit for run.py itself and one per round of its at most
     /// <see cref="ProcessesPerTest"/> processes per test. One observation per edition and partition, so a retry re-runs
     /// one partition's share of one edition and no observation covers the whole suite. Until PB3108 one run.py process
     /// ran every edition under one program's 120 s, and went RED on load alone at least eight times between 2026-10-18

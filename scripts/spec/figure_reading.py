@@ -2,9 +2,9 @@
 """Read a DRAWN general format back into the four things it carries, and compare two drawings of one format.
 
 WHY THIS EXISTS. The 1985 transcription's general formats were drawn by a model from the page image (the
-batch of PB4816), and each is now also REGENERATED from the measured page (`figure_raster` reads the scan, `render_figure`
+batch), and each is now also REGENERATED from the measured page (`figure_raster` reads the scan, `render_figure`
 draws it). Two independent drawings of one printed format either agree or one of them is wrong, and the four things a
-general format carries are what they must agree on (PB4812, FIGURE-STYLE.md):
+general format carries are what they must agree on (FIGURE-STYLE.md):
 
     grouping     the brackets (§2023:5.2.6.2: at most one of the options) and braces (§2023:5.2.6.3: exactly one) that hold a word
     bars         the choice indicators (§2023:5.2.6.4) that hold it
@@ -428,7 +428,7 @@ def emit_row(text: str, under: set) -> str:
 def restyle(lines: list[str], strict: bool = True) -> list[str]:
     """The batch's drawing of a format redrawn in the house style (FIGURE-STYLE.md), carrying the same words and the
     same four things and boxes (`compare` is asserted empty): what a refuter writes when the printed page bears the
-    batch's drawing out (`sweep_figures` verdict `drawn`, kb/Work PB4849). The words keep their rows and columns; only
+    batch's drawing out (`sweep_figures` verdict `drawn`). The words keep their rows and columns; only
     the notation changes:
     - rule 5: a bracket or brace two rows tall gains a blank middle row, the delimiters crossing it extended through it
       (a two-row brace's point goes there);
@@ -569,7 +569,7 @@ def self_test() -> int:
     diff = compare(bars, no_bars)
     check("lost choice bars are named", len(diff["bars"]) == 3, str(diff))
     # Enclosures that hold no word and underlined delimiters are named too (PDF page 321's boxed typed brackets read as
-    # bars and underlines; kb/Work PB4849).
+    # bars and underlines).
     diff = compare(["<u>GO</u> TO [procedure-name-1]"], ["<u>GO</u> TO │ <u>[</u> │ procedure-name-1 │ <u>]</u> │"])
     check("bars holding no word and underlined delimiters are named",
           diff["bars"] == ["bar: drawn 0, generated 2"] and diff["underlines"] == ["underlined delimiters: drawn 0, generated 2"]

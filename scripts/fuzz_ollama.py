@@ -6,27 +6,27 @@ GPU away and takes it back without losing a program.
     from fuzz_ollama import ollama_chat, PauseGate, lossless       # differential_fuzz.py's imports
     python scripts/fuzz_ollama.py --self-test                      # a stub Ollama over a local socket, then the unit cases
 
-⛔ A DEGENERATE REPLY IS CUT, NOT PAID FOR. The third overnight run (2026-10-22, nemotron-3.5-bolt, IQ2_XXS)
-lost 19 of its first 90 replies to the 6,000-token cap: data items WS-ARG1 … WS-ARG309, hundreds of lines differing only by
-a counter. `ollama_chat` therefore STREAMS the reply and feeds every piece to an `EnumerationWatch`; when the last
-DEGENERATE_LINES non-blank lines show at most DEGENERATE_FORMS distinct forms (a form is a line with its digit runs
-replaced by one mark), the harness closes the connection, which makes Ollama stop generating, and returns the reply cut
-KEPT_WINDOW_LINES lines into that window with `done_reason` "degenerate" (Ollama's own "token repeat limit reached" abort
-comes back as "aborted"; DEGENERATE_REASONS names both, so the report counts one failure shape).
-THE THRESHOLD IS MEASURED (2026-10-26), over the 44,737 DISTINCT replies the harness's five runs left on disk
+⛔ A DEGENERATE REPLY IS CUT, NOT PAID FOR. A small quantized model can fill the 6,000-token cap with data items WS-ARG1
+… WS-ARG309, hundreds of lines differing only by a counter. `ollama_chat` therefore STREAMS the reply and feeds every
+piece to an `EnumerationWatch`; when the last DEGENERATE_LINES non-blank lines show at most DEGENERATE_FORMS distinct
+forms (a form is a line with its digit runs replaced by one mark), the harness closes the connection, which makes Ollama
+stop generating, and returns the reply cut KEPT_WINDOW_LINES lines into that window with `done_reason` "degenerate"
+(Ollama's own "token repeat limit reached" abort comes back as "aborted"; DEGENERATE_REASONS names both, so the report
+counts one failure shape).
+THE THRESHOLD IS MEASURED over 44,737 DISTINCT replies kept on disk from five runs
 (conformance-suite/results/fuzz-*/programs/*.reply*.txt), counting a reply COMPLETE when it ends in a closed fence and holds a
 PROCEDURE DIVISION (309 replies are not): the longest run of consecutive lines with at most 3 forms is, over the complete
 programs, 146 lines, and 35 of them reach 100; of the 309 incomplete replies, 77 reach 150. So a 150-line window at 3 forms
 flags none of the 44,428 complete replies and 77 of the 309 that never completed; a window of 120 flagged one complete
 program and 100 flagged 35 (a complete program that lists 100 near-identical items is still a program). With four forms the
 150-line window flags 2 complete replies and with six, 3, so three forms it is. This class, run over the same replies, flags
-the same 0 and 77, reading 441,258 of those 77 replies' 829,824 characters before it cuts (53 %); PB3537's own repro,
-fz00088, is cut after 5,061 of its 10,540 characters.
+the same 0 and 77, reading 441,258 of those 77 replies' 829,824 characters before it cuts (53 %); the repro fz00088 is
+cut after 5,061 of its 10,540 characters.
 
 ⛔ A PAUSE LOSES NOTHING. The owner's GPU also plays games; scripts/fuzz_night.ps1 watches for one and, to
 free the GPU at once, ENDS Ollama's runner process. Every generation in flight then fails (`ollama HTTP 500: an error was
-encountered while running the model`, a refused connection, a stream cut mid-reply), and until PB3561 the harness recorded
-each as a terminal RUNNER_ERROR row (three programs at 22:05 on 2026-10-22). The protocol is a file, `<run dir>/PAUSE`:
+encountered while running the model`, a refused connection, a stream cut mid-reply), and the harness must not record
+each as a terminal RUNNER_ERROR row. The protocol is a file, `<run dir>/PAUSE`:
   - the wrapper CREATES it before it ends the runner, REWRITES it on every poll while the pause lasts (a lease: a PAUSE not
     rewritten for PAUSE_STALE_SECONDS belongs to a wrapper that died, so the run goes on and says so) and REMOVES it on resume.
     Only the wrapper's PAUSE is a lease: its first line starts LEASE_MARK ("lease:"). A PAUSE made by hand (an empty file
@@ -177,9 +177,9 @@ def repeat_abort(err: str) -> bool:
     """True when `err` is Ollama stopping a reply that fell into a repeating loop ('prediction aborted, token repeat limit
     reached'): the model's degenerate reply, not a failure of the server. The caller records the message as the reply and
     treats it as a reply with no program. A message that also names the runner's death is the runner's failure, never a
-    verdict on the model (one end-to-end run, 2026-10-26, recorded an aborted reply on a generation asked again after its
-    runner was ended; the message was not kept, so whether Ollama words a restart that way is unknown: this rule makes the
-    answer harmless, and the aborted reply's message is now the recorded reply)."""
+    verdict on the model (a generation asked again after its runner was ended can come back aborted; whether Ollama
+    words a restart that way is unknown, so this rule makes the answer harmless, and the aborted reply's message is the
+    recorded reply)."""
     return "prediction aborted" in err and not any(m in err for m in RUNNER_DEATH_MARKERS)
 
 
@@ -219,8 +219,8 @@ def ollama_chat(model: str, messages: list[dict[str, str]], temperature: float, 
     way: a 3000-token cap and fixed-form indentation), plus DEGENERATE (the harness cut an enumeration, `EnumerationWatch`)
     and ABORTED (Ollama's repeat limit). The reply is STREAMED, so `timeout` bounds the silence between two tokens, not the
     whole reply. `options` are the model's extra Ollama options (MODEL_OPTION_TYPES). A model that rejects the `think` field
-    is asked again without it (the 2026-10-03 spike). A model that thinks despite `think: false` (MiniMax M3.1 Flash on a
-    full-size prompt, 2026-10-20: 28,000 characters of thinking, every output token spent, empty content) is visible
+    is asked again without it. A model that thinks despite `think: false` (MiniMax M3.1 Flash on a
+    full-size prompt: 28,000 characters of thinking, every output token spent, empty content) is visible
     through the thinking length. Raises OllamaError for an Ollama failure (`runner_failed` says which kind)."""
     body: dict[str, Any] = {"model": model, "stream": True, "think": False, "keep_alive": keep_alive, "messages": messages,
                             "options": {**(options or {}), "temperature": temperature, "num_ctx": NUM_CTX,
@@ -416,8 +416,8 @@ class _StubOllama(http.server.BaseHTTPRequestHandler):
             self.server.behaviors[body["model"]](self, body)  # type: ignore[attr-defined]
         finally:
             # A COUNT of handlers that returned, never one shared flag: the previous request's handler can still be in this
-            # finally when the next request starts, and a flag it set after the next request cleared it read as the next
-            # handler's end (kb/Work PB3867: 1 run in 8 on Linux).
+            # finally when the next request starts, and a flag it set after the next request cleared it would read as
+            # the next handler's end.
             with self.server.handled_cv:  # type: ignore[attr-defined]
                 self.server.handled += 1  # type: ignore[attr-defined]
                 self.server.handled_cv.notify_all()  # type: ignore[attr-defined]
@@ -727,7 +727,7 @@ def self_test() -> int:
               and sum("unreadable" in s for s in said3) == 1 and read_pauses(run / "g3") == Pauses(1, 61.0, False),
               (first, second, third, said3, read_pauses(run / "g3")))
 
-        # ── lossless (kb/Work PB3561 item 1): the second gate's PAUSE is created by the first call's failure, as the wrapper
+        # ── lossless: the second gate's PAUSE is created by the first call's failure, as the wrapper
         # creates it before it ends the runner, and removed when the gate has polled once
         (run / "g2").mkdir()
         polls: list[float] = []
@@ -783,7 +783,7 @@ def self_test() -> int:
         call, calls = scripted(runner_down, second)
         check("lossless: a second runner failure outside a pause is terminal, after exactly one re-queue",
               outcome_of(call, requeues) is second and len(calls) == 2 and requeues == [runner_down])
-        # Review R1-1: a pause costs no retry budget, so a retry that a SECOND pause kills is asked again too
+        # A pause costs no retry budget, so a retry that a SECOND pause kills is asked again too
         requeues.clear()
         call, calls = scripted(runner_down, runner_down, ("reply", 1.0, "stop", 0), pause_on=(1, 2))
         check("lossless: a generation killed by a pause and again by a second pause is asked a third time and keeps its program "
@@ -801,7 +801,7 @@ def self_test() -> int:
         check("lossless: after a pause the second runner failure outside a pause is still terminal",
               outcome_of(call, requeues) is second and len(calls) == 3 and requeues == [runner_down] * 2, (calls, requeues))
 
-        # Review R1-3: only the wrapper's PAUSE is a lease; one made by hand holds until it is removed
+        # Only the wrapper's PAUSE is a lease; one made by hand holds until it is removed
         (run / "g4").mkdir()
         gate4 = PauseGate(run / "g4", poll=1.0, stale_after=60.0, now=lambda: clock[0], sleep=lambda _s: None, say=lambda _m: None)
         gate4.path.write_text("", encoding="utf-8", newline="\n")

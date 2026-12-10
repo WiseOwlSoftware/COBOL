@@ -96,7 +96,7 @@ def case_a_compile_count_that_disagrees_is_a_writer_failure(expect) -> None:
 
 
 def case_a_compile_that_wrote_no_image_is_no_writer_success(expect) -> None:
-    """kb/Work PB6953: a check-only compile (the continuity sweep's) has no tree and no image; the census counts it as its own outcome, never as Success."""
+    """a check-only compile (the continuity sweep's) has no tree and no image; the census counts it as its own outcome, never as Success."""
     no_tree = {"id": "nist-continuity/IC101A@2014", "population": "p", "compiles": 1, "tree": [None], "compare": [{}],
                "writers": {w: [_writer(status="CheckOnly") | {"image": False}] for w in ("csharp", "cecil", "srm")}, "nondeterministic": False}
     ok = _record("a", _tree({"Move": (4, 0)}, True), _entry())

@@ -402,8 +402,8 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
 
         /// <summary>A.1.2.3 GR30 and GR31: after the first statement referencing an input-output CD, or from the start when the MCS scheduled
         /// the run unit, a changed SYMBOLIC TERMINAL makes "the execution of any statement referencing cd-name-1 ... unsuccessful". "Changed" is of the CONTENT of the
-        /// data item, so the comparison is exact: lowercase and uppercase letters are equivalent in the words of the source text, not in an item's content
-        ///. The lock is the activation's (<paramref name="cd"/>), fixed by the first statement that references the CD, whatever its status.</summary>
+        /// data item, so the comparison is exact: lowercase and uppercase letters are equivalent in the words of the source text, not in an item's content.
+        /// The lock is the activation's (<paramref name="cd"/>), fixed by the first statement that references the CD, whatever its status.</summary>
         internal bool LockedTerminalChanged(CdActivation cd, CommunicationArea area, CommunicationFormat format)
         {
             string name = area.SourceName(format);

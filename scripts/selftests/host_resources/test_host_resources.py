@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The host-resource signatures, their judgement and the commit admission (kb/Work PB5697; scripts/host_resources.py).
-Every failure text is one run 000004-20261115T203340Z recorded (`host_resources.OBSERVED`); every commit reading is
+"""The host-resource signatures, their judgement and the commit admission (scripts/host_resources.py).
+Every failure text is one a real run recorded (`host_resources.OBSERVED`); every commit reading is
 injected, so no case exhausts the host."""
 import os
 import pathlib
@@ -103,7 +103,7 @@ def case_06_the_real_reading(expect):
 
 
 def case_07_a_starved_non_observation_is_the_hosts_and_only_its(expect):
-    """kb/Work PB6643: a harness non-observation whose both attempts ran on a host at least 90 % busy is the host's
+    """a harness non-observation whose both attempts ran on a host at least 90 % busy is the host's
     processor time, not a test red; on a host with processors to spare it stays a test red; and a CPU-starved run makes
     no commit symptom the host's."""
     starved = OBSERVED["starved-child"]
@@ -127,7 +127,7 @@ def case_07_a_starved_non_observation_is_the_hosts_and_only_its(expect):
 
 
 def case_08_the_csharp_texts_render_what_the_starved_row_matches(expect):
-    """kb/Work PB6643 (review lead R1-1): the starved-child row reads text two C# files write, tests/_shared/ProcessObserver.cs
+    """The starved-child row reads text two C# files write, tests/_shared/ProcessObserver.cs
     (the non-observation and its attempt lines) and tests/_shared/HostLoad.cs (the host's load). The message is rendered
     here from those files' own templates, so a reworded template reds this case, not a train."""
     import re

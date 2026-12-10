@@ -775,8 +775,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // representable, and <see cref="FreezeOdoExtent"/> freezes it.</para>
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
             return null;
-        // ⛔ AN ALPHANUMERIC-EDITED OR NATIONAL-EDITED SENDER IS HELD AS THE CHARACTERS IT CONTAINS, NEVER RE-EDITED
-        //. The identity copy into the intermediate is a MOVE, and a MOVE into an item whose PICTURE carries
+        // ⛔ AN ALPHANUMERIC-EDITED OR NATIONAL-EDITED SENDER IS HELD AS THE CHARACTERS IT CONTAINS, NEVER RE-EDITED.
+        // The identity copy into the intermediate is a MOVE, and a MOVE into an item whose PICTURE carries
         // insertion characters EDITS (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by") — so a
         // temp cloned WITH the sender's mask put the already-inserted blank or slash through the mask a second time, and
         // `MOVE SXE (PIC XBX, "A B") TO RX RX2` stored "A" in both receivers where GR1 moves "the content of the data

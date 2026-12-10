@@ -8,15 +8,12 @@
 # Exit 0 iff every witness holds. scripts/self_tests.py discovers it (every gate and CI's audits run it), and
 # scripts/guard-fast.sh and scripts/battery.sh run it before they measure.
 #
-# ⛔ "TWO GUARDS AGREE" WAS NEVER EVIDENCE THAT EITHER IS RIGHT. This script also ran an EQUIVALENCE PROOF that diffed
-# the retired serial guard's verdicts with guard-fast.sh's. Both shared every hole kb/Work/PB473 found in the COMPARE
-# arm, so the proof was green while a lost observation was scored `DIFF — REGRESSION!` on both sides; and it went red
-# for the serial guard's own shared directory, not for a difference in what a verdict means. What a
+# ⛔ "TWO GUARDS AGREE" IS NOT EVIDENCE THAT EITHER IS RIGHT: two guards that share a hole in the COMPARE arm agree
+# while a lost observation is scored `DIFF — REGRESSION!` on both sides. What a
 # verdict MEANS is asserted here, one rule at a time; what each program's verdict must BE is asserted against the
-# committed manifest by scripts/guard-nist-audit.sh. Every case below was proved RED against the pre-fix runner
-# before it was made green (`feedback_green_gates_arent_evidence` — reproduce with
-# `git show 148db6cd:scripts/guard-run-group.sh > /tmp/old.sh` and
-# `GUARD_GROUP_RUNNER=/tmp/old.sh bash scripts/guard-verify.sh --self-test`).
+# committed manifest by scripts/guard-nist-audit.sh. Every case below must go RED against a runner without its rule
+# (`feedback_green_gates_arent_evidence` — point GUARD_GROUP_RUNNER at such a runner and run
+# `bash scripts/guard-verify.sh --self-test`).
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 . "$ROOT/scripts/guard-compiler.sh"
@@ -43,7 +40,7 @@ witnesses() {
     trap 'rm -rf "$d"' RETURN
 
     local FR="$d/root" BIN="$d/bin"
-    # The runtime the group runner copies beside a program before running it. Since PB750 the guard's default
+    # The runtime the group runner copies beside a program before running it. The guard's default
     # compiler is WiseOwl COBOL, so the default runtime is WiseOwl.Cobol.Runtime; the witnesses stub that path.
     mkdir -p "$FR/tests/nist/output" "$FR/tests/nist/valid" "$FR/tests/nist/data" \
              "$FR/$(dirname "$GUARD_RUNTIME_DLL")" "$BIN"
@@ -159,7 +156,7 @@ SHIM
     want "discriminator: a wrong report with a REASON is a REGRESSION" \
          "DIFF — REGRESSION! (run exited 1: boom)" "$(run_case wrong 1 boom '')"
 
-    # ── THE COMPARE ARM (kb/Work/PB473). A comparison that could not be made is not a difference. ──
+    # ── THE COMPARE ARM. A comparison that could not be made is not a difference. ──
     want "a report that never appeared is NOT a regression" \
          "RUN NO-VERDICT (produced no report" "$(run_case absent 0 '' '')"
     want "a 0-byte report is NOT a regression" \
@@ -175,7 +172,7 @@ SHIM
     want "a timeout is NOT a regression" \
          "RUN NO-VERDICT (timeout/kill" "$(run_case wrong 124 '' '')"
 
-    # ── THE EXIT STATUS DECIDES BEFORE THE REPORT DOES (kb/Work PB3199; NistRunner fails a non-zero exit before it
+    # ── THE EXIT STATUS DECIDES BEFORE THE REPORT DOES (NistRunner fails a non-zero exit before it
     #    compares). A run that did not end normally is never a MATCH, however its report reads: a matching report used
     #    to rescue it here while the C# leg failed it. A row corpus.tsv declares TERMINATES is the other arm. ──
     want "a CORRECT report from a run that exited non-zero with a reason is a REGRESSION, not a MATCH" \
@@ -320,7 +317,7 @@ SHIM
     rm -f "$FR/tests/nist/valid/WT002A.txt" "$FR/tests/nist/valid/WT003A.txt"
 
     # ── THE CHAIN PREDECESSOR ARM. NistRunner fails a consumer whose declared predecessor does not
-    #    run to a normal end (`[chain p] run exit non-zero`); the group runner used to drop the predecessor's status
+    #    run to a normal end (`[chain p] run exit non-zero`); the group runner must not drop the predecessor's status
     #    and grade the consumer over whatever the predecessor left. The group here is the CONSUMER ALONE — the shape
     #    of a GUARD_TESTS subset naming only it, where the predecessor is not graded as a member and so cannot be
     #    seen to fail anywhere else. The manifest is a one-row stand-in (GUARD_CORPUS_TSV): WT002A <- WT001A. ──
@@ -364,7 +361,7 @@ SHIM
          "$(chain_case no '' '')"
     rm -f "$FR/tests/nist/valid/WT002A.txt" "$d/chain.tsv"
 
-    # ── THE WRITTEN-FILES ARM'S OWN FAILURE MODES (kb/Work PB804, branch review round 1). A grader that could not
+    # ── THE WRITTEN-FILES ARM'S OWN FAILURE MODES. A grader that could not
     #    ENUMERATE or COMPARE the files observed nothing, so it must say FILES NO-VERDICT and never score the run on
     #    an empty written set (an empty set reads as a pass for a program that has no golden directory). Each arm is
     #    driven through guard_files_apply itself with the failing step made to fail: a missing marker or run
@@ -410,7 +407,7 @@ SHIM
          "COMPILE FAILED — REGRESSION! (rc=1: syntax error at line 4)" "$(compile_case 1 'syntax error at line 4')"
 
     # ── THE TERMINATION ARM. A row corpus.tsv declares `TERMINATES EC-…` is scored on how its
-    #    run unit ENDS. CI run 37217227958 scored PB322's two such rows as `RUN NO-VERDICT (produced no report)` and
+    #    run unit ENDS. Two such rows must not score as `RUN NO-VERDICT (produced no report)` or
     #    `DIFF — REGRESSION! (run exited 1: …EC-I-O-LOGIC-ERROR…)` — the two shapes the first two cases fix.
     #    The guard runs at COBOL-85, whose report names the I-O status and no exception; the declared
     #    condition is pinned by its COBOL-85 status class: ST146A's 47 is EC-I-O-LOGIC-ERROR's 4x,
@@ -420,8 +417,8 @@ SHIM
     want "a declared termination with no report (NC401M's CI shape) is TERMINATES" \
          "WT001A: TERMINATES EC-I-O-LOGIC-ERROR (run exited 1" \
          "$(GUARD_TERMINATES="WT001A=EC-I-O-LOGIC-ERROR" run_case absent 1 "$abend" '')"
-    # ⛔ AND THE FILES THE RUN LEFT AT ITS ABNORMAL END ARE GRADED (kb/Work PB804, branch review round 1; the owner's
-    #    PB3353 requirement that the abnormal paths are covered as fully as the success paths). No report is separated
+    # ⛔ AND THE FILES THE RUN LEFT AT ITS ABNORMAL END ARE GRADED (the owner's
+    #    requirement that the abnormal paths are covered as fully as the success paths). No report is separated
     #    out: the print file is a written file like the rest, and the console output counts whenever it printed.
     local partial='FEATURE 1                FAIL\nFEATURE 2                FAIL\n NO TEST(S) FAILED\n'
     gold "wt001a.txt=$partial"
@@ -490,7 +487,7 @@ SHIM
          "$(GUARD_TERMINATES="WT002A=EC-I-O-LOGIC-ERROR" run_case correct 0 '' '')"
     gold
 
-    # ── THE EVIDENCE IS KEPT (PB473 item 4): a non-MATCH's work dir dies with its group. ──
+    # ── THE EVIDENCE IS KEPT: a non-MATCH's work dir dies with its group. ──
     rm -rf "$d/forensics"
     out="$(run_case wrong 0 '' '')"
     if [ -f "$d/forensics/WT001A/wt001a.txt" ] && [ -f "$d/forensics/WT001A/VERDICT.txt" ] \
@@ -620,7 +617,7 @@ PY
 }
 
 W_RC=0
-# ⛔ WHICH COMPILER THE GUARD DRIVES IS PART OF WHAT ITS VERDICTS MEAN (kb/Work/PB750), so the identity
+# ⛔ WHICH COMPILER THE GUARD DRIVES IS PART OF WHAT ITS VERDICTS MEAN, so the identity
 # watchdog is proven able to REFUSE in the same seconds-long phase as the evidence rules. Both are instruments;
 # neither is believed until it has been shown to fail. Its own output carries the ALL GREEN / FAILED line the
 # battery greps.
