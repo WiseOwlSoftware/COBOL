@@ -50,6 +50,11 @@
       "changedIn": 2023
     },
     {
+      "id": "algebraic-argument-in-arithmetic-range",
+      "vcrRow": "7.142",
+      "changedIn": 2014
+    },
+    {
       "id": "any-length-admits-value",
       "vcrRow": "7.130",
       "changedIn": 2014
@@ -146,7 +151,7 @@
     },
     {
       "id": "fixed-file-rewrite-counts-file-record-size",
-      "vcrRow": "7.142",
+      "vcrRow": "7.143",
       "changedIn": 2002
     },
     {

@@ -309,9 +309,10 @@ def _upsert(path: pathlib.Path, key: str, rec: dict) -> dict:
 def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, size: int | None = None,
                  fixes: int | None = None, members: list[str] | None = None, outcome: str | None = None,
                  bisect_gates: int | None = None, dropped: list[str] | None = None, tokens: int | None = None,
-                 at: str | None = None, own_gates: int | None = None) -> dict:
+                 at: str | None = None, own_gates: int | None = None, conflicted: list[str] | None = None) -> dict:
     """One TRAIN of the fix lane (kb/Work PB6357 item 1) in `<coord>/train-runs.jsonl`, an upsert on its id: `build` writes
-    it with the N in force (`n_cap`), the members built (`size`), the fixes they carry and the branches dropped; the gate's
+    it with the N in force (`n_cap`), the members built (`size`), the fixes they carry, the branches dropped and, of those,
+    the ones dropped because their merge conflicted (`conflicted`, conflicts_per_100's input); the gate's
     outcome (`green`|`red`), the `bisect_gates` a red cost and the implementers' `tokens` are patched in later. Its `gates`
     are the whole-population gates the train took, `own_gates` (the gate runs its own worktree recorded,
     `train.counted_gates`: a red fixed on the train branch and gated again is a gate too) + bisect_gates,
@@ -330,7 +331,7 @@ def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, si
         raise ValueError(f"train {train}: the first record names n_cap, size and fixes")
     return _upsert(path, "train", {"train": train, "at": at or now_iso(), "n_cap": n_cap, "size": size, "fixes": fixes,
                                    "members": members, "outcome": outcome, "bisect_gates": bisect_gates,
-                                   "dropped": dropped, "tokens": tokens, "own_gates": own_gates,
+                                   "dropped": dropped, "conflicted": conflicted, "tokens": tokens, "own_gates": own_gates,
                                    "gates": gates if (old or outcome) else None})
 
 
@@ -344,6 +345,27 @@ def record_group(cdir: pathlib.Path, group: str, notes: int, files: int, tokens:
             raise ValueError(f"{k} {v} must be at least 1")
     return _upsert(cdir / measured_params.GROUP_FILE, "group",
                    {"group": group, "at": at or now_iso(), "notes": notes, "files": files, "tokens": tokens, "cap": cap})
+
+
+def conflicts_per_100(recs: list[dict], trains: list[dict], since: dt.datetime | None = None) -> str:
+    """CONFLICTS PER 100 LANDINGS, the line `summary` prints for kb/Work PB6985 (the tooling review of 2026-12-09, change 2):
+    the partition holds work only on a shared MEMBER, so a conflict two branches make on one file is repaired when they
+    meet, by a finisher. Counted: the train members dropped because their merge conflicted (a train record's
+    `conflicted`) and the merge-queue bounces attributed to `conflict`, per 100 pull requests landed, over the records
+    enqueued (trains built) at or after `since`. The revert trigger: when this rate doubles against its value at
+    PB6985's landing, the member-only partition is reverted."""
+    if since is not None:
+        recs = [r for r in recs if r.get("enqueued") and iso_time(r["enqueued"]) >= since]
+        trains = [t for t in trains if t.get("at") and iso_time(t["at"]) >= since]
+    landed = sum(1 for r in recs if r.get("merged"))
+    bounced = sum((r.get("bounce_causes") or []).count("conflict") for r in recs if r.get("merged"))
+    measured = [t for t in trains if t.get("conflicted") is not None]
+    dropped = sum(len(t["conflicted"]) for t in measured)
+    if not landed:
+        return f"conflicts per 100 landings (kb/Work PB6985's revert trigger): {UNMEASURED} (no pull request has landed)"
+    return (f"conflicts per 100 landings (kb/Work PB6985's revert trigger: revert if it doubles): "
+            f"{100 * (bounced + dropped) / landed:.1f} ({dropped} train member(s) dropped on a merge conflict in "
+            f"{len(measured)} train(s) that record it, {bounced} conflict bounce(s), {landed} landing(s))")
 
 
 def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
@@ -1085,13 +1107,16 @@ ARMS = ("a record is a patch: later calls fill fields, the first enqueue time st
         "recorded once with its cause, a jump counted, and the landings its named runs hit first (kb/Work PB5483); an "
         "attempt that names no red, and a hold with no cause, are refused",
         "the landing driver's steps are recorded start and end, a wait between two steps of one cycle above a minute is "
-        "a DEFECT line and a wait between cycles is none, and summary prints them or says UNMEASURED (kb/Work PB6580)")
+        "a DEFECT line and a wait between cycles is none, and summary prints them or says UNMEASURED (kb/Work PB6580)",
+        "conflicts per 100 landings counts the train members dropped on a merge conflict and the conflict bounces of "
+        "landed pull requests since the window's start, ignores a train that does not record them, and says UNMEASURED "
+        "with no landing (kb/Work PB6985)")
 
 
 def _self_test(tmp: pathlib.Path) -> list[str]:
     fails: list[str] = []
     (patch_arm, refuse_arm, done_arm, gate_arm, complete_arm, summary_arm, freeze_arm, prequeue_arm,
-     stall_arm, stage_arm, red_arm, fix_arm, driver_arm) = ARMS
+     stall_arm, stage_arm, red_arm, fix_arm, driver_arm, conflict_arm) = ARMS
     path = tmp / FILE
     z = "2026-10-12T"
 
@@ -1518,6 +1543,18 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             and unmeasured == ["landing driver: no step recorded (UNMEASURED)"]
             and summ[0].startswith("landing driver: 3 step(s) recorded; 1 wait(s)") and summ[1:] == got):
         fails.append(f"{driver_arm}: gaps={got} since={late} unmeasured={unmeasured} summary={summ}")
+    landings = [{"pr": 1, "enqueued": f"{z}09:00:00+00:00", "merged": f"{z}10:00:00+00:00", "bounce_causes": ["conflict"]},
+                {"pr": 2, "enqueued": f"{z}09:00:00+00:00", "merged": f"{z}10:00:00+00:00", "bounce_causes": []},
+                {"pr": 3, "enqueued": f"{z}09:00:00+00:00", "merged": None, "bounce_causes": ["conflict"]},
+                {"pr": 4, "enqueued": f"{z}07:00:00+00:00", "merged": f"{z}08:00:00+00:00", "bounce_causes": ["conflict"]}]
+    trains = [{"train": "t1", "at": f"{z}09:30:00+00:00", "conflicted": ["b1", "b2"]},
+              {"train": "t2", "at": f"{z}09:40:00+00:00"},
+              {"train": "t0", "at": f"{z}06:00:00+00:00", "conflicted": ["b0"]}]
+    since = iso_time(f"{z}08:30:00+00:00")
+    rate, none = conflicts_per_100(landings, trains, since), conflicts_per_100([], trains)
+    if not (": 150.0 (2 train member(s) dropped on a merge conflict in 1 train(s) that record it, 1 conflict bounce(s), "
+            "2 landing(s))" in rate and UNMEASURED in none):
+        fails.append(f"{conflict_arm}: rate={rate!r} none={none!r}")
     return fails
 
 
@@ -1556,6 +1593,8 @@ def main(argv: list[str]) -> int:
             from clusters import notes_cap  # noqa: PLC0415  (the planner's group size, the pack cap's ceiling)
             for line in train_summary(d, rules, notes_cap(rules)):
                 print(line)
+            print(conflicts_per_100(read_all(d / FILE), measured_params.read(d / measured_params.TRAIN_FILE),
+                                    iso_time(a.since) if a.since else None))
             for line in driver_summary(d, iso_time(a.since) if a.since else None):
                 print(line)
             return 0

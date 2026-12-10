@@ -207,6 +207,9 @@ public sealed class EmitDeclarationRulesTests
         { "B12", "a by-reference return returns the local 'x', which ends with the call" },
         { "B12b", "the field 'n' of a value of this:R ends with the call" },
         { "B12c", "a by-reference return returns a Load, which is no ref of a place" },
+        { "B13", "a type pattern tests a value of type int, which is no reference" },
+        { "B13b", "a type pattern tests for the type int, which is no reference type" },
+        { "B13c", "a type pattern tests for the type this:Prog.Rec, which is no reference type" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -395,6 +398,14 @@ public sealed class EmitDeclarationRulesTests
         "B9d" => Wrap(b => b.Block(b.Return(b.IsNull(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), ActionT)))), ret: Bool),
         "B9e" => Wrap(b => b.Block(b.Return(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))))), ret: Bool, parameters: [new ParameterDecl("r", M("Prog.Rec"), Nullability.Oblivious, null) { Origin = EmitFamily.Display }],
             extraTypes: b => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Public)]),
+        // B13 (kb/Work PB6909): a type pattern is the CLI's isinst, an object reference tested for a reference type: never a value (CS8121), and never for a value type or a record
+        // struct, which C# would test by unboxing and the node does not state
+        "B13" => Wrap(b => b.Block(b.Return(b.IsPattern(b.Constant(Int, 1), b.OrPattern(b.TypePattern(Str), b.TypePattern(Obj))))), ret: Bool),
+        "B13b" => Wrap(b => b.Block(b.Return(b.IsPattern(b.Load(b.ParamAt(0, "o", Obj)), b.OrPattern(b.TypePattern(Str), b.TypePattern(Int))))), ret: Bool,
+            parameters: [new ParameterDecl("o", Obj, Nullability.Nullable, null) { Origin = EmitFamily.Display }]),
+        "B13c" => Wrap(b => b.Block(b.Return(b.IsPattern(b.Load(b.ParamAt(0, "o", Obj)), b.TypePattern(M("Prog.Rec"))))), ret: Bool,
+            parameters: [new ParameterDecl("o", Obj, Nullability.Nullable, null) { Origin = EmitFamily.Display }],
+            extraTypes: b => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Public)]),
         // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
@@ -424,7 +435,7 @@ public sealed class EmitDeclarationRulesTests
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.ProgramShell);
         var findings = new List<EmitTreeFinding>();
-        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment").CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
+        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment", new HashSet<string>(StringComparer.Ordinal)).CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
         Assert.Contains(findings, f => f.Message.Contains("B9: a null test of a value of type this:Prog.Rec, which no declaration of the module states a reference", StringComparison.Ordinal));
     }
 
@@ -550,6 +561,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B12", "CS8168")]
     [InlineData("B12b", "CS8170")]
     [InlineData("B12c", "CS8150")]
+    [InlineData("B13", "CS8121")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

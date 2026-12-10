@@ -587,13 +587,13 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// qualified and nothing more (READ: §1985:IX.4.5.3 SR3, §2002:14.8.29.2 SR11, §2014:14.9.29.2 SR10, §2023:14.9.30.3 SR12;
     /// START: §1985:VIII.4.7.3 SR2, §1985:IX.4.7.3 SR2, §2002:14.8.37.2 SR4, §2014:14.9.37.2 SR4, §2023:14.9.41.3 SR4), so a
     /// subscripted table element, a reference-modified slice and a special register are refused here, by the same screen the
-    /// file-control key clauses ask (<see cref="DataBinder.ScreenDataNameShape"/>). COBOL-2002 alone reads a data-name-n "including
-    /// qualification and subscription if needed" (§2002:5.1.3, kb/Work PB5602), so its integer-literal subscript passes and the
-    /// key identity compares the occurrence it selects. Until this screen, READ asked no shape question of data-name-1 at all:
+    /// file-control key clauses ask (<see cref="DataBinder.ScreenDataNameShape"/>). COBOL-2002 alone admits the subscript
+    /// (<see cref="SubscriptedClauseOperand.KeyPhrase"/>; §2002:5.1.3, kb/Work PB5602), so its integer-literal subscript passes and
+    /// the key identity compares the occurrence it selects. Until this screen, READ asked no shape question of data-name-1 at all:
     /// <c>READ IXF KEY IS IX-T (1)</c>, a table element over the prime key's positions in another record, compiled and read by
     /// the prime key.</summary>
     private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule) =>
-        DataBinder.ScreenDataNameShape(dref, face, ctx.Edition, subscriptRule, admitsSubscript2002: true);
+        DataBinder.ScreenDataNameShape(dref, face, ctx.Edition, subscriptRule, SubscriptedClauseOperand.KeyPhrase);
 
     /// <summary>The READ KEY phrase's own rule about the operand's shape, in the targeted edition's text.</summary>
     private string ReadKeyShapeRule => ctx.Edition.Edition.Cite(

@@ -1396,6 +1396,20 @@ only after its handle table is run down), and on POSIX it waits until no live me
 after the kill fails it loudly, naming the pid. A self-test that exits leaving processes of its tree running has them
 killed, and its output names them.
 
+⛔ **No process of a gate runs power-throttled** (kb/Work PB6992). Windows 11 applies EcoQoS (execution-speed throttling)
+to the processes of a session it judges background, which an agent's or the loop's session is, at any priority: measured on
+the 32-processor host at 8 % load, a busy child used 0.07 CPU-s a second at BelowNormal and 0.45 at Normal, against 0.99
+opted out; a running `audit_code_citations.py` 0.18 against 0.99. The opt-out is per process and a child does not inherit
+it (a grandchild of an opted-out child: 0.0). So `process_job` opts out the root of every ProcessJob before it resumes, and
+one sweep thread (`_Unthrottler`) opts out every later member of each held job, and every descendant of one by parent link (a process started with `CREATE_BREAKAWAY_FROM_JOB` leaves the job, not its parent: measured, the `java.exe` that `gen-grammar-diagrams.ps1` starts under a test host; a link is followed only when the process holding the parent's pid was created no later than the child, since a recorded parent pid outlives its process and is reused), as it appears; the gate, first thing,
+calls `process_job.unthrottle_tree`, which puts the gate process in a Job object that limits nothing (no kill on close,
+breakaway allowed) so the sweep reaches everything the gate starts, the build, the audits, the hosts and their orphans. A
+refusal is said on standard error, once per process, and changes nothing else: the opt-out decides how fast, never what a
+gate finds. The gate's `BelowNormal` priority stays: priority orders the gate behind interactive work, throttling only
+slowed it on an idle machine. `process_job.py --self-test` holds it (a root, a grandchild, the tree of `unthrottle_tree`, a descendant that is
+no member of the watched job reached by one sweep through its parent link (its parent joins the job after starting it, a shape that depends on no enclosing
+job's breakaway rule), a stale parent link not followed, and a control child outside every job that reports throttling allowed).
+
 **Proof.** `self_tests.py --self-test` (`fleet_arms`) runs the phase from four CONCURRENT simulated gates over one planted
 repository: a full run records; the gates on the unchanged tree re-run nothing; a changed input (a file read through a name
 built at run time, which only the trace sees) re-runs exactly its self-test in every gate, at most the budget's two at a
@@ -1892,7 +1906,15 @@ of one, and the longest pattern a path lies under wins:
   emits and what it reports, both in the case digest. Program BYTES, not C#: a change to the C# to assembly step (Roslyn's
   options, the reference set, the packager) changes them, and Roslyn's deterministic emit puts no output path in them (probed:
   one program compiled in two directories is byte-identical; two captures of the whole population differ only in the 7
-  clock readers).
+  clock readers). Nor do they depend on the CHECKOUT's path (kb/Work PB6986): a program's PDB records the MVID of each
+  assembly it is compiled against, and the PDB's hash is folded into the program's deterministic MVID, so a runtime whose
+  own bits named its checkout (the PDB path in its debug directory, the document paths in its PDB) made every program differ
+  per worktree, and a pass recorded in one worktree carried none of the suite's accept tests in another. `Directory.Build.props`
+  maps the checkout's root to `/_/` (`PathMap`) for every build, and `CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath`
+  holds it. The cost, taken on purpose: a stack trace and an IDE's navigation show `/_/src/...` in every configuration, since a
+  map in some configurations only would give those builds per-worktree bits again; a test that opens a recorded path maps it
+  back through `TypeReferenceWalk.SourceOf`, the one place (`TypeReferenceWalk` reads a PDB document's first comment through it;
+  `RecordedBuildPathTests` holds it).
 - `case`: `conformance-suite/cases/`, `conformance-suite/wiseowl/cases/`, `wiseowl/diagnostics/`, `wiseowl/options/`. A
   file there reaches a case as a file its entry names (staged byte for byte by `ConformanceSuiteRunner.Stage`, so in its
   digest), as library text its compile reads (so in its program digest), or through the generator into its entry.
@@ -1953,6 +1975,14 @@ reusing 17,042 compiles and making 1 in 6.5 s. The floor is the rest of Conforma
 matrix, the optional-word sweep) took 387.7 s of the 9,923 the seeded gate ran. Carrying them needs their own digest rule
 (their compiles are the oracle's too: NIST, the matrix and the sweep are enrolled; the hand-written theories compile inline
 source), which is the next lever after Unit.
+
+*Measured* (kb/Work PB6986, 2026-12-09, the verdicts of 52 gates on this host's worktrees). The test phase is Conformance's
+wall time (median 1,028 s; Unit 538 s and RepoDrift 198 s run beside it), and in an uncarried gate the suite's accept theory
+holds 64 % of Conformance's test-seconds (6,029 of 9,364 s), NIST 10 %, the refusal theory 2 %. Of the gates in which a pass
+stood at their harness key, every one in another worktree than the pass's carried the refusals alone (12,095 of 19,450
+carriable): 7,342 accept programs had a new program digest although 4 of their C# texts had changed, because the runtime's
+MVID named its checkout. With the checkout's path mapped, a program is one byte string in every worktree (probed: the
+runtime and three suite programs built and compiled in two directories are byte-identical).
 
 *The store of passed cases* is the pass store's own directory: `<git common dir>/cobol-build-store/conformance-cases/<harness
 key>.txt`, one case digest per line. A gate whose Conformance pass it records (EXACT, green, at a key that did not move)

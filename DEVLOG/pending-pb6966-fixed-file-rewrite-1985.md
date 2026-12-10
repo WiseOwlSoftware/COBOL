@@ -9,7 +9,7 @@ normative, lets a Format 1 file process only its one record size, so at 1985 the
 §2002:13.16.41.3 GR3 sizes every record by its description and the 1985 sentence moved to the informative annex
 (§2002:E.1.1.4.1), so from 2002 GR16 counts the description's size (PB1168's reading) and 2002 and later keep the 44.
 
-Fix: `DialectBehavior.FixedFileRewriteCountsFileRecordSize` (2002, VCR row 7.142, facts file regenerated) read by
+Fix: `DialectBehavior.FixedFileRewriteCountsFileRecordSize` (2002, VCR row 7.143, facts file regenerated) read by
 `WriteEmitter.RewriteLengthArg`, which sends the runtime's -1 (the file's fixed width, as WRITE) before 2002. After the fix
 `--std 85` prints 00 for both and reads back `XYZ       ` and `QQQQBBB   ` (the record area is shared, so the unwritten
 tail is what the READ left); `--std 2023` is unchanged (44, records as written).
