@@ -1892,7 +1892,12 @@ of one, and the longest pattern a path lies under wins:
   emits and what it reports, both in the case digest. Program BYTES, not C#: a change to the C# to assembly step (Roslyn's
   options, the reference set, the packager) changes them, and Roslyn's deterministic emit puts no output path in them (probed:
   one program compiled in two directories is byte-identical; two captures of the whole population differ only in the 7
-  clock readers).
+  clock readers). Nor do they depend on the CHECKOUT's path (kb/Work PB6986): a program's PDB records the MVID of each
+  assembly it is compiled against, and the PDB's hash is folded into the program's deterministic MVID, so a runtime whose
+  own bits named its checkout (the PDB path in its debug directory, the document paths in its PDB) made every program differ
+  per worktree, and a pass recorded in one worktree carried none of the suite's accept tests in another. `Directory.Build.props`
+  maps the checkout's root to `/_/` (`PathMap`) for every build, and `CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath`
+  holds it.
 - `case`: `conformance-suite/cases/`, `conformance-suite/wiseowl/cases/`, `wiseowl/diagnostics/`, `wiseowl/options/`. A
   file there reaches a case as a file its entry names (staged byte for byte by `ConformanceSuiteRunner.Stage`, so in its
   digest), as library text its compile reads (so in its program digest), or through the generator into its entry.
@@ -1953,6 +1958,14 @@ reusing 17,042 compiles and making 1 in 6.5 s. The floor is the rest of Conforma
 matrix, the optional-word sweep) took 387.7 s of the 9,923 the seeded gate ran. Carrying them needs their own digest rule
 (their compiles are the oracle's too: NIST, the matrix and the sweep are enrolled; the hand-written theories compile inline
 source), which is the next lever after Unit.
+
+*Measured* (kb/Work PB6986, 2026-12-09, the verdicts of 52 gates on this host's worktrees). The test phase is Conformance's
+wall time (median 1,028 s; Unit 538 s and RepoDrift 198 s run beside it), and in an uncarried gate the suite's accept theory
+holds 64 % of Conformance's test-seconds (6,029 of 9,364 s), NIST 10 %, the refusal theory 2 %. Of the gates in which a pass
+stood at their harness key, every one in another worktree than the pass's carried the refusals alone (12,095 of 19,450
+carriable): 7,342 accept programs had a new program digest although 4 of their C# texts had changed, because the runtime's
+MVID named its checkout. With the checkout's path mapped, a program is one byte string in every worktree (probed: the
+runtime and three suite programs built and compiled in two directories are byte-identical).
 
 *The store of passed cases* is the pass store's own directory: `<git common dir>/cobol-build-store/conformance-cases/<harness
 key>.txt`, one case digest per line. A gate whose Conformance pass it records (EXACT, green, at a key that did not move)
