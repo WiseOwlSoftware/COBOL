@@ -46,6 +46,8 @@ public sealed class RepositoryRecordConverseDriftTests
         ["TableValues"] = "a table's VALUE clauses: initial content (§2023:6.3)",
         ["ValueCopiedFrom"] = "the entry that wrote a VALUE clause (§2023:6.3: VALUEs are not recorded)",
         ["IndexNames"] = "INDEXED BY index-names (§2023:6.3: index names are not recorded)",
+        ["IndexNamesWritten"] = "the spelling a listing prints for each INDEXED BY index-name, which are not recorded",
+        ["WrittenName"] = "the spelling a listing prints for the entry's data-name, whose comparison spelling (Name) is recorded",
         ["DeclaredAt"] = "a source position of the publishing element",
         ["Property"] = "the PROPERTY clause of an object's data (ISO §2023:13.18.42), a class record's fact (slice 8), never a formal's",
     };

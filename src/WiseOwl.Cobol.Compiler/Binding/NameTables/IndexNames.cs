@@ -55,7 +55,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     internal void DeclareIndex(IndexDeclaration decl, OoMethodDataScope? method)
     {
         // The index-name's entry stands on its table's line ("an index-name stands on its table's entry", section 6.6).
-        entries.Enter(NameClass.Index, decl.Name, NameKeys.PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl);
+        entries.Enter(NameClass.Index, decl.Name, NameKeys.PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl, decl.WrittenName);
         if (method is null)
         {
             forest.AddOwnIndex(decl);

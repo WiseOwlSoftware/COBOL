@@ -186,7 +186,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         for (int k = 0; k < item.IndexNames.Count; k++)
         {
-            var decl = new IndexDeclaration(item.IndexNames[k], item, $"_IX_{item.Uid}" + (k == 0 ? "" : $"_{k}"));
+            var decl = new IndexDeclaration(item.IndexNames[k], item, $"_IX_{item.Uid}" + (k == 0 ? "" : $"_{k}"))
+            {
+                WrittenName = k < item.IndexNamesWritten.Count ? item.IndexNamesWritten[k] : null,
+            };
             item.Indexes.Add(decl);
             Symbols.Indexes.DeclareIndex(decl, NameScopeOf(item));
         }
@@ -1098,12 +1101,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         string baseWord = dref.cobolWord()?.GetText() ?? dref.GetText();
         var quals = new List<string>();
+        List<string>? qualsWritten = null;   // only where a qualifier is spelled otherwise than written
         foreach (var s in dref.dataReferenceSuffix())
             if (s.qualification()?.cobolWord() is { } q)
-                quals.Add(q.GetText());
+            {
+                string spelled = q.GetText(), written = CobolWordRule.WrittenSpelling(q, spelled);
+                if (!ReferenceEquals(written, spelled) && qualsWritten is null) qualsWritten = [.. quals];
+                quals.Add(spelled);
+                qualsWritten?.Add(written);
+            }
         var last = dref.Stop ?? dref.Start;
         return new WrittenDataName(baseWord, quals)
         {
+            NameAsWritten = dref.cobolWord() is { } word ? CobolWordRule.WrittenSpelling(word, baseWord) : null,
+            QualifiersAsWritten = qualsWritten,
             Line = dref.Start.Line,
             Column = dref.Start.Column,
             Length = last.Line == dref.Start.Line ? last.Column - dref.Start.Column + last.Text.Length : dref.Start.Text.Length,
@@ -1470,11 +1481,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Edition.Error(DiagnosticCatalog.UndefinedReference,
             $"{clauseFace} '{written}': the clause's data-name references no data item — "
               + (nonData is { } declared
-                  ? $"'{written}' {declared.DeclaredAs(written, name, Edition.Edition)} ({Edition.Edition.Quoted()})"
+                  ? $"'{written}' {declared.DeclaredAs(written, operand.SpelledName, Edition.Edition)} ({Edition.Edition.Quoted()})"
                   : Symbols.DeclaresDataNameSpelled(operand, Model.Scope.Program)
-                  ? $"'{name}' is declared, but not under the given qualifier{(quals.Count == 1 ? "" : "s")} "
+                  ? $"'{operand.SpelledName}' is declared, but not under the given qualifier{(quals.Count == 1 ? "" : "s")} "
                     + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness)"
-                  : $"no declaration in this source element gives the name '{name}' ({Edition.Edition.Quoted()})"));
+                  : $"no declaration in this source element gives the name '{operand.SpelledName}' ({Edition.Edition.Quoted()})"));
         return null;
     }
 
@@ -1743,6 +1754,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Level = 66,
             DeclaredAt = Edition.Cursor,
             CobolName = name,
+            WrittenName = CobolWordRule.WrittenSpelling(entry.dataName(), name),
             ClrName = DataItem.Sanitize(name),
             Renames = new RenamesInfo
             {
@@ -1770,7 +1782,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindCondition(Core.DataDescriptionEntryContext entry, DataItem parent, bool registerGlobal = true)
     {
         if (entry.dataName()?.GetText() is not { } name) return;
-        var cond = new Condition88 { Name = name, Parent = parent, DeclaredAt = new(entry.Start.Line, entry.Start.Column) };
+        var cond = new Condition88 { Name = name, WrittenName = CobolWordRule.WrittenSpelling(entry.dataName(), name), Parent = parent, DeclaredAt = new(entry.Start.Line, entry.Start.Column) };
         // §2023:13.18.63.3 SR25 — a format 3 VALUE clause under a CONSTANT RECORD entry (DataBinder.ValuePlacement,
         // the ONE placement screen; kb/Work PB551).
         ScreenConditionValuePlacement(name, parent);
@@ -2383,6 +2395,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Core.ObjectReferenceUsageContext? objectRefUsage = null;
         Core.OccursClauseContext? occursClause = null;   // its bounds bind after the item (BindTableBounds)
         var indexNames = new List<string>();
+        var indexNamesWritten = new List<string>();
         SignSpec? ownSign = null;
         bool justified = false, blankWhenZero = false;
         SynchronizedPhrase? synchronized = null;
@@ -2515,7 +2528,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitSameAsClause
                     // (recognition-based — SameAs is nulled by ExpandSameAs during bind, the TypeRefName
                     // pattern).
-                    sameAs = new WrittenDataName(san, [.. clause.SameAsQualifiers()]);
+                    sameAs = new WrittenDataName(san, [.. clause.SameAsQualifiers()])
+                    {
+                        NameAsWritten = clause.SameAsWordsWritten()[0],
+                        QualifiersAsWritten = [.. clause.SameAsWordsWritten().Skip(1)],
+                    };
                 else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
                 else if (clause.blankWhenZeroClause() is not null)
@@ -2648,8 +2665,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // PB1941): a bound may be a constant-name measuring an entry subordinate to this one.
                     occursClause = occ;
                     if (occ.INDEXED() is not null)
-                        foreach (var idxName in clause.IndexNames())
-                            indexNames.Add(idxName);
+                    {
+                        indexNames.AddRange(clause.IndexNames());
+                        indexNamesWritten.AddRange(clause.IndexNamesWritten());
+                    }
                 }
             }
 
@@ -3030,6 +3049,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Level = level,
             CobolName = isFiller ? null : cobolName,
+            WrittenName = isFiller ? null : CobolWordRule.WrittenSpelling(entry.dataName(), cobolName!),
             ClrName = csName,
             Pic = pic,
             // The profile above came from the USAGE, not from a PICTURE character-string — §2023:13.18.60.4 GR1 gives
@@ -3245,6 +3265,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Words.DeclareUserWord(idxName, UserWordKind.IndexName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
             item.IndexNames.Add(idxName);
         }
+        item.IndexNamesWritten.AddRange(indexNamesWritten);
         return item;
     }
 
