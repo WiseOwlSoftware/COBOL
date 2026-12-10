@@ -603,7 +603,7 @@ public sealed class StoreCoherenceTests
         var writer = Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories)
             .Where(f => Asks(f, "AdmitsAnotherWriter")).Select(ClassFile).Distinct().Order(StringComparer.Ordinal).ToList();
         Assert.Equal(["FileConnector.cs", "StoreHandle.cs"], runUnit);
-        Assert.Equal(["FileSupport.cs", "SequentialConnector.cs"], writer);
+        Assert.Equal(["HostFile.cs", "SequentialConnector.cs"], writer);
 
         foreach (var (sharing, handedOver) in new[]
                  { (FileSharing.NoOther, false), (FileSharing.ReadOnly, true), (FileSharing.AllOther, true) })

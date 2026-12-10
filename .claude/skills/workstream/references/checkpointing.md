@@ -2,7 +2,7 @@
 
 ## 1. Checkpoint to disk, never to a transcript
 
-| job | checkpoint | resume unit |
+| job | checkpoint | what a restart repeats at most |
 |---|---|---|
 | implementer (worktree) | `git commit -m "WIP checkpoint: …"` on the worktree branch **after every mechanism and every gate**, plus `<worktree>/STATUS.md` with `DONE` (per mechanism) · `NEXT` (the exact next step) · `BLOCKED` · `GATE` (last verdict lines + filter) · batch-file path · codes used | one mechanism |
 | workflow stage (adjudicate / refute / write / validate) | one JSON line per rule (or draft) appended to `<out>/<stage>-<slug>.jsonl` the moment it is decided; read-and-skip on start; the stage's whole result also written to `<out>/out-<slug>.json` | one rule |

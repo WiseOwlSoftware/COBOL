@@ -348,7 +348,7 @@ def answer_orphans(cdir: pathlib.Path, p: dict, now: float | None = None) -> lis
         nl = chr(10)
         path.write_text(
             f"# {q['slug']} - {', '.join(q['notes'])} - never started{nl}{nl}"
-            f"**Status:** NOT STARTED · **worktree:** none · **branch:** none · **HEAD:** none{nl}{nl}"
+            f"**Status:** {reports.NEVER_STARTED} · **worktree:** none · **branch:** none · **HEAD:** none{nl}{nl}"
             f"Written by progress.py at {when} (kb/Work PB5097): the dispatch was queued in wave {q['wave']}, the wave began and "
             f"then showed no act for more than {ORPHAN_IDLE_MIN} minutes with no group running, so its runner is gone and "
             f"will never start this group. No scratch directory, worktree, branch or report existed for it. Its notes are "

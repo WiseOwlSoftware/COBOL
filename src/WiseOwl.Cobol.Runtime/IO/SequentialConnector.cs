@@ -337,7 +337,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// seeks, and the sequential-access hint asks the host to evict what a seek comes back for.
     /// It carries <see cref="FileConnector.HostShare"/>, the posture the registry derived immediately before the
     /// OPEN body ran. The reader's buffer IS the connector's input-output areas (ISO §2023:12.4.5.14.3 GR1;
-    /// <see cref="HostFile.InputOutputAreaBuffer"/>) — the handle beneath it holds none.
+    /// <see cref="IoAreaSizing.InputOutputAreaBuffer"/>) — the handle beneath it holds none.
     /// <para>⛔ THE CHANNEL IS ALWAYS LATIN-1, ONE CHAR PER MEDIUM BYTE, and the reader NEVER sniffs a byte-order
     /// mark. A record's bytes are the record (§2023:14.9.30.4 GR13c) makes "the record" available;
     /// §2023:9.1.7.2 leaves a record sequential record's extent to what the implementor adds to the medium, and a
@@ -360,7 +360,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         try
         {
             r = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false,
-                HostFile.InputOutputAreaBuffer(InputOutputAreas), leaveOpen: CommitControlled);
+                IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), leaveOpen: CommitControlled);
         }
         catch
         {
@@ -378,7 +378,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// instead when the OPEN creates the file from an absent presence probe. The role
     /// decides plain-versus-repositioning from the posture; this decides the newline, the encoding and the
     /// buffer, once. The writer's buffer IS the connector's input-output areas (ISO §2023:12.4.5.14.3 GR1;
-    /// <see cref="HostFile.InputOutputAreaBuffer"/>) — the handle beneath it holds none — so a
+    /// <see cref="IoAreaSizing.InputOutputAreaBuffer"/>) — the handle beneath it holds none — so a
     /// connector that admits no other connector (<c>SHARING WITH NO OTHER</c>) releases its records to the medium as
     /// each area set fills, and one that may share the file with a reader or a writer at every release
     /// (<see cref="ReleaseRecord"/>, kb/Work PB1587).</summary>
@@ -406,7 +406,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         StreamWriter w;
         try
         {
-            w = new StreamWriter(stream, FileCharacterSet.Medium, HostFile.InputOutputAreaBuffer(InputOutputAreas), leaveOpen: CommitControlled)
+            w = new StreamWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), leaveOpen: CommitControlled)
                 { NewLine = _lineEnd };
         }
         catch
@@ -1179,14 +1179,14 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     public string Write(string image, int length, LinagePage? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
-        catch (IOException refused) { return Status = FileStatusCode.ForWriteFailure(refused); }   // '34' / '30'
+        catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30'
     }
 
     /// <summary>⛔ THE WRITE-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE, written at each of the three
     /// public entry points a record reaches the medium through — <see cref="Write"/>, <see cref="WriteAdvancing"/>
     /// and <see cref="Rewrite"/> — and nowhere below them. A host refusal to store the bytes is the file's
     /// externally-defined boundary when the host says the medium is exhausted (§2023:14.9.51.4 GR20 / §2023:9.1.13.6
-    /// item 3's '34' — <see cref="HostFile.IsMediumBoundary"/>; Annex A.1 item 108, DOC-A.1-108) and §2023:9.1.13.6
+    /// item 3's '34' — <see cref="HostFaultClassifier.IsMediumBoundary"/>; Annex A.1 item 108, DOC-A.1-108) and §2023:9.1.13.6
     /// item 1's '30' otherwise; before this, the <see cref="IOException"/> escaped the statement and killed the run
     /// unit. The writer BUFFERS (a flush per record is paid only when a sibling connector may read the file —
     /// <see cref="ReleaseRecord"/>), so the refusal surfaces on the WRITE whose record fills the buffer: that
@@ -1333,7 +1333,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         RecordExtents? extents = null)
     {
         try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
-        catch (IOException refused) { return Status = FileStatusCode.ForWriteFailure(refused); }   // '34' / '30' — see Write
+        catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30' — see Write
     }
 
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch — and the one
@@ -1694,7 +1694,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(RewriteRecord(image, length, extents, nationalRecord)); }
-        catch (IOException refused) { return Status = FileStatusCode.ForWriteFailure(refused); }   // '34' / '30' — see Write
+        catch (IOException refused) { return Status = HostFaultClassifier.WriteStatus(refused); }   // '34' / '30' — see Write
     }
 
     /// <summary>The body of <see cref="Rewrite"/>, inside its medium-boundary catch: the all-organization

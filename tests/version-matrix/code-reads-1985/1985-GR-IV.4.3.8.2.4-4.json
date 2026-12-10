@@ -2,64 +2,82 @@
  "rule-id": "1985-GR-IV.4.3.8.2.4-4",
  "rule-digest": "bb9c984476ba",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-006",
+  "pin": "6da090cffd3f20f5b2ecc6121d4fe20902a205e3",
+  "slice": "1985-f01",
   "sources": {
-   "reader": "c57a74a79da0c970db70b554914ff1ef6745cfd09743215e5e8ed2d6bd789656",
-   "refuter": "2736100c82b3bb50b0d7353a1e35a29ad639d5471a8043d50d0460a9dda1de2e"
+   "reader": "32255df801c6bd3f6bbd3ecd597ea640b42ecf11904ae31ec6bc2dfa8f845058",
+   "refuter": "0b4df9981290af30c8bfef9bae19a90d318b459fe6429e0104e7ade3f1963d6e"
   },
   "imported": {
-   "reader": "57cf07432a26e00f8439d961fdeab7074eba8625728a502f694fe6e0340bee7c",
-   "refuter": "19012f387ab8620bce5ee9f1ccb0be67138a7e113bf6e3178bca743a3f8e8b18"
+   "reader": "2286ee222442466a8abacd067b5fc62828d9e43388ea5621f0fd05fe18c576b9",
+   "refuter": "0313cce5682c6dc7ca25f15017c467807284af98f8b5f0c6fd24db8d0b886b05"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.3.8.2.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a subscript written data-name-2 {+|-} integer-2 or index-name-1 {+|-} integer-3 must select the occurrence whose number is the data item's value (or the index's occurrence number) incremented or decremented by the integer, in every dimension, for qualified data-names, signed/COMP data-names, condition-name subscripts and variable-occurrence tables; the forms outside the 1985 format (integer zero or signed, compound expressions) are another rule's refusal.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#PositionRead; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexCellOf; src/WiseOwl.Cobol.Frontend/Parsing/Cobol85OperandForms.cs#IsSubscript",
+  "requirement": "At 1985 a subscript written index-name-1 {+|-} integer-3 or data-name-2 {+|-} integer-2 must select the occurrence equal to the index's occurrence number or the data item's value incremented (+) or decremented (-) by the integer, for every integer numeric data-name usage and sign.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs#Render; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSubscriptPart; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenCobol85SubscriptDataNames",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSubscriptPart",
-    "switches": "ConstructRegistry check of subscript-arithmetic-expression-2002 for any subscript not a 1985 form (Cobol85OperandForms.IsSubscript); only refuses, the relative forms pass",
+    "switches": "subscript-arithmetic-expression-2002 (COBOL0900): at 85 refuses every subscript that is not integer-1, data-name-2 [+|- integer-2] or index-name-1 [+|- integer-3] (incl. +0/-0, data-name increment, chained operators)",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenCobol85SubscriptDataNames",
-    "switches": "ConstructRegistry.IsAvailable(subscript-arithmetic-expression-2002): at 85 refuses a data-name-2 with a scale (not an integer); no effect on evaluation",
+    "switches": "85 only: data-name-2 with a fractional digit is refused (SR5 description half)",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenIndexNameSubscriptShape",
+    "switches": "2002+ only (returns at 85, where the shape gate already refused): index-name as an arithmetic operand (COBOL1637)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition",
+    "switches": "nothing for the value: the 1985-legal forms bind through the same direct walk (PositionIndexCell / PositionItemRead / PositionBinary) at every edition; the edition is read only for diagnostic wording",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition/ConstructRegistry/CobolVersion in SubscriptBinder.cs and VersionConformancePass.cs; the evaluation (BindPosition -> PositionBinary Add/Subtract over PositionItemRead/PositionIndexCell) consults no edition",
-  "behaviour-differs-by-edition": "no: the evaluation is one arm; only the admission of non-1985 forms differs (85 refuses arithmetic-expression subscripts, 2023 admits them)",
-  "witnesses-cover": "part: the witness exercises only index-name + integer in one dimension; data-name +/- integer, index-name - integer, multi-dimension, condition-name, qualified data-name-2 and ODO tables are not exercised",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 1985 only an integer-literal increment of a single data-name or index-name is admitted (COBOL0900 on +0, a signed or data-name increment, chained operators, a fractional data-name); from 2002 the subscript is an arithmetic expression. The value of the 1985 forms is computed by the same code at every edition",
+  "witnesses-cover": "part: index_name_r7_windows covers index-name + 1 only; not index-name - integer, data-name +/- integer over DISPLAY/COMP/COMP-3/signed/separate-sign items, multiple dimensions or ODO",
   "probes": [
    {
     "class": "a,d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-006/c1a.cob",
-    "printed": "07 01 09 04 / 02 04 01 / 09 01 05 04 / 01 08 / 01 02 03 / 09 07 / 08 / 77 / 66",
-    "expected": "T(N+2)=7,T(N-4)=1,T(N+4)=9,T(N-1)=4 (N=5); SN=-1: T(SN+3)=2; COMP CN=3: 4,1; IX=4: 9,1,5,4; IX=9: 1,8; ODO DN=3: DT(1..3)=1 2 3; C(3,1)=9 C(2,3)=7 C(2,4)=8; receiving T(K+1)=77, T(IX+3)=66"
+    "file": "E:/COBOL-coord/scratch/finish-wf_b4c2565d-c5e-10/coderead/probes/gr4legal.cob",
+    "printed": "IX C +1 D -2 A / N C +2 E -1 B / NC-3 A NP+3 E / M+1 A LIT E +LIT B / IY D IY-1 C / SET M TO IX 3 / 2D H I B / ODO XY / PV BPV DPV X END (run gr4legal-002, exit 0)",
+    "expected": "TG=ABCDE, IX=3: T(IX)=C, T(IX+1)=D, T(IX-2)=A; N=3: C,E,B; COMP NC=4 -> A; COMP-3 NP=2 -> E; M=0 -> A; 2-dim G2=ABCD EFGH IJKL, RX=2 CX=1: C(RX,CX+3)=H, C(RX+1,CX)=I, C(RX-1,N-1)=B; ODO CNT=7 T(6)T(7)=XY; PERFORM VARYING IX 1,3,5 -> B D X"
+   },
+   {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/finish-wf_b4c2565d-c5e-10/coderead/probes/gr4signed.cob",
+    "printed": "N+2 A NS-1 E BIG+1 E / IX+4 E (run gr4signed-004, exit 0); with T(NV), NV PIC 9V9: COBOL0900 'the subscript NV, whose data-name NV is not an integer' (gr4signed-003)",
+    "expected": "N=-1: N+2=1 -> A; SIGN LEADING SEPARATE NS=6: NS-1=5 -> E; PIC 9(18) BIG=4: BIG+1=5 -> E; SET IX TO 5 then DOWN BY 4 -> IX=1, IX+4 -> E; NV is no integer (SR5), refused"
    },
    {
     "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-006/c1b.cob",
-    "printed": "COBOL0900 (requires COBOL-2002) for N + 0, IX - 0, N + 1 + 1, IX + 1.5, N * 1, 2 + N, F + 1 (F PIC 9V9), N + -1; at --std 2023 all compile and run",
-    "expected": "integer-2/3 is neither signed nor zero (§1985:III.2) and only data-name/index-name {+|-} integer is a 1985 relative form, so each is outside the 1985 format"
-   },
-   {
-    "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-006/c1c.cob",
-    "printed": "CN-OK / CN-IX-OK / 03; with T(UX + 1) (UX of another table) COBOL1961",
-    "expected": "condition-name T-SEVEN(N OF G1 + 2) true (T(7)=7), T-SEVEN(IX - 2) with IX=9 true, T(N IN G2 + 1)=T(2)=03; foreign index refused by SR3"
+    "file": "E:/COBOL-coord/scratch/finish-wf_b4c2565d-c5e-10/coderead/probes/gr4refuse.cob",
+    "printed": "--std 85: COBOL0900 on each of T(IX + N), T(N + M), T(IX + 1 + 1), T(N * 2), T(N + -1), T(IX - 1.0) (gr4refuse-001); T(IY - 0) also COBOL0900 (gr4legal-001). --std 2023: IX + N, IX + 1 + 1, IX - 1.0 refused COBOL1637; N + M, N * 2, N + -1 accepted (gr4refuse-002)",
+    "expected": "at 1985 integer-2/integer-3 is an unsigned nonzero integer literal (§1985:III.2) and the 2002 arithmetic-expression subscript is no 1985 form, so each is refused"
    }
   ],
   "citations": [
    {
+    "cite": "§1985:IV.4.3.8.2.4 GR2",
+    "check": "OK  §1985:IV.4.3.8.2.4 GR2  (4.3.8.2.4 General Rules)  the text is in GR2"
+   },
+   {
     "cite": "§1985:IV.4.3.8.2.4 GR4",
     "check": "OK  §1985:IV.4.3.8.2.4 GR4  (4.3.8.2.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:III.2",
+    "check": "OK  §1985:III.2  (2. DEFINITIONS)  the text is in the clause; it lies in p142"
    }
   ],
-  "notes": "The relative subscript is lowered as a PositionBinary over the data item's occurrence read or the index cell, the same code at every edition; 1985 only adds the shape gate (VisitSubscriptPart) and the integer screen of data-name-2. Every probed form selected the right occurrence, as sender, receiver and condition-name subscript.",
+  "notes": "The direct walk binds name {+|-} integer as PositionBinary over the index cell or the item's profile read (CobolPosition.Read de-scales through the item's NumProfile), so the arithmetic is exact for every probed usage and sign. The 1985 shape gate refuses every non-1985 relative form, including +0 per §1985:III.2.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,8 +90,8 @@
  "refuter": {
   "rule-id": "1985-GR-IV.4.3.8.2.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "r1a.cob at --std 85: data-name-2 PACKED-DECIMAL, BINARY, SIGN LEADING/TRAILING SEPARATE +/- integer -> 55 11 33 99 (T(5),T(1),T(3),T(9)); index of the inner dimension written in the outer position C(CX + 1, RX + 1) / C(CX, RX - 1) -> 07 01 (C(2,3), C(1,1)); 3-dimension relative indexing C3(AX + 1, BX - 2, CCX + 2)=214, C3(AX, BX - 1, CCX - 1)=121; MOVE 3 TO N T(N + 1) -> T(4)=03, T(2) untouched (§1985:VI.6.19.4 GR2 subscript evaluated before each receiver); SEARCH WHEN T(IX + 2) = 66 stops at IX=4; PERFORM VARYING IX with T(IX + 1). r1b.cob: PIC 9(18) and S9(18) data-name-2 with 18-digit integer-2 -> 55 99; DIVIDE 7 BY 2 GIVING N REMAINDER T(N + 1) -> T(4)=01 (new N); ADD 1 TO N T(N + 1) -> T(3)=34 (§1985:VI.6.4.6 left-to-right). r1c.cob: data-name-2 PIC 9P VALUE 10 (an integer, SR5) admitted, T(P1 + 2)=12, T(P1 - 9)=01. r1d.cob (class c): S(1) + 1, S(1), FUNCTION INTEGER(2) [+ 1], ZERO + 1 each COBOL0900 at 85; N + 1 OF G COBOL0001. cite.py: OK §1985:IV.4.3.8.2.4 GR4; OK §1985:IV.4.3.8.2.3 SR5; OK §1985:VI.6.19.4 GR2; OK §1985:VI.6.4.6 (GR2).",
+  "classes": "a,b,c,d,f",
+  "evidence": "g4legal2-002 (exit 0): qualified data-name-2 with leading-zero integer T(N OF GQ + 01)=D, T(N IN GR - 2)=D; T(IX - 005)=A, T(IX + 3)=I with IX=6. fself-001 (exit 0): MOVE 3 TO N T(N + 1) stores in T(4) (subscript evaluated after N changes, §1985:VI.6.19.4 GR2), ADD 2 TO N GIVING N T(N + 2) stores in T(5). g4later-001: subscripted data-name-2 T(TE(1)), function subscript, TE(2) + 1 refused COBOL0900 (not 1985 forms; SR5 data-name-2 only qualified). Unspaced T(IX+1) refused COBOL2993 ('+' is no 1985 separator). cite.py: OK §1985:IV.4.3.8.2.4 GR4; OK §1985:IV.4.3.8.2.3 SR5; OK §1985:VI.6.19.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
  }

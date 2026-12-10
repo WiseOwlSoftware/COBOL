@@ -84,6 +84,9 @@ def plant():
     # than one link of a chain; the owner's rule runs one (wave.links_per_chain, kb/Work PB3638), so the fixtures below,
     # which test the chains themselves, plan every link, and the PB3638 block tests the live value.
     RULES["wave"]["links_per_chain"] = 99
+    # The world's reports are each note's first attempts and the cases below test the arms they plan, so its notes are
+    # planned past any count of failed attempts; the PB6983 cases test the live examination count.
+    RULES["wave"]["examine_after_failed_attempts"] = 99
 
 
     TMP = scratch_dir("plan-wave-test-")
