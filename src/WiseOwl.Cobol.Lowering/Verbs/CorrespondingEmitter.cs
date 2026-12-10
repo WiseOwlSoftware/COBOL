@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -39,7 +40,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                     move.Emit(p.Move!);   // BOUND with the pair; never null for CorrVerb.Move
                 }
             }
-            if (!DeferredNodes(EmitMovePairs)) Deferred(EmitMovePairs);
+            Deferred(EmitMovePairs);
             return;
         }
         // ADD GR3 (§2023:14.9.2.4): target ← target + source. SUBTRACT GR3 (§2023:14.9.44.4): "data items in identifier-4
@@ -74,12 +75,23 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// flight. The shape is §2023:14.7.6's SIZE ERROR paragraph's: one latching flag, one dispatch after all pairs.</para>
     /// <para>Emitted only when EC-DATA-INCOMPATIBLE checking is enabled for this statement — with checking off
     /// no pair can raise, so the region would be pure overhead and the output stays byte-identical.</para>
+    /// <para>⛔ THE REGION IS EMIT-TREE NODES (kb/Work PB6894; <see cref="DeferralRegion"/>) wherever the unit lowers a tree: the implied statements are recorded as a run
+    /// (<see cref="CodeWriter.OpenStatements"/>) and are the <c>try</c>'s body, their nodes when every one is a node and otherwise the one hatch of their text
+    /// (<see cref="CodeWriter.StatementRun.CloseAsNodes"/>), until each pair's shape converts (kb/Work PB6894's lines; ADD and SUBTRACT CORRESPONDING's pairs are the
+    /// arithmetic family's text). The text below is the region of a unit that lowers no tree.</para>
     /// </summary>
     private void Deferred(Action emitPairs)
     {
         if (!ec.Enabled("EC-DATA-INCOMPATIBLE")) { emitPairs(); return; }
         var w = ctx.Writer;
         string pending = PendingName(ctx.Names.NextEc());
+        if (ctx.Tree is { } tree)
+        {
+            var run = w.OpenStatements();
+            emitPairs();
+            foreach (var statement in DeferralRegion(tree.Builder, pending, run.CloseAsNodes(tree.Builder))) w.Node(statement);
+            return;
+        }
         w.Line($"string? {pending} = null;");
         w.Line($"{RuntimeApi.Access.ExceptionStateDataIncompatibleDeferBegin}();");
         using (w.Block("try")) emitPairs();
@@ -87,29 +99,22 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         w.Line($"if ({pending} is not null) {RuntimeApi.Access.ExceptionStateDataIncompatibleError}({pending});");
     }
 
-    /// <summary>⛔ <see cref="Deferred"/>'s REGION AS EMIT-TREE NODES, for MOVE CORRESPONDING (kb/Work PB6894): the same §2023:14.7.6 GR6 shape, a <c>string</c> local that latches
-    /// the first deferred detail, <c>ExceptionState.DataIncompatibleDeferBegin</c>, the implied MOVEs in a <c>try</c> whose <c>finally</c> leaves the region
-    /// (<c>DataIncompatibleDeferEnd</c>), and one raise after it when a detail was latched (<c>DataIncompatibleError</c>, a <c>brtrue</c> null test). The implied MOVEs are
-    /// recorded as a run (<see cref="CodeWriter.OpenStatements"/>) and are the try's body: their nodes when every one is a node, else the one hatch of their text
-    /// (<see cref="CodeWriter.StatementRun.CloseAsNodes"/>), until each shape converts (kb/Work PB6894's lines). False, with nothing written, when EC-DATA-INCOMPATIBLE checking
-    /// is off for the statement or the unit lowers no tree; ADD and SUBTRACT CORRESPONDING keep <see cref="Deferred"/>'s text inside the arithmetic family's.</summary>
-    private bool DeferredNodes(Action emitPairs)
+    /// <summary>⛔ THE §2023:14.7.6 GR6 DEFERRAL REGION AS MOVE STATEMENT NODES (kb/Work PB6894; a CORRESPONDING statement is the Move family's, <c>EmitFamilies</c>): a
+    /// <c>string</c> local named <paramref name="pendingName"/> that latches the first deferred detail, <c>ExceptionState.DataIncompatibleDeferBegin</c>, the implied statements
+    /// <paramref name="pairs"/> in a <c>try</c> whose <c>finally</c> leaves the region (<c>DataIncompatibleDeferEnd</c>), and one raise after it when a detail was latched
+    /// (<c>DataIncompatibleError</c>, behind the <c>brtrue</c> null test the text's <c>is not null</c> compiles to).</summary>
+    private static ImmutableArray<EmitStmt> DeferralRegion(EmitBuilder b, string pendingName, ImmutableArray<EmitStmt> pairs)
     {
-        if (!ec.Enabled("EC-DATA-INCOMPATIBLE") || ctx.Tree is not { } tree) return false;
-        var w = ctx.Writer;
-        var b = tree.Builder;
-        string pendingName = PendingName(ctx.Names.NextEc());
-        var run = w.OpenStatements();
-        emitPairs();
-        var pairs = run.CloseAsNodes(b);
         using var family = b.Family(EmitFamily.Move);
         var pending = b.NewLocal(pendingName, Text);
-        w.Node(b.LocalDecl(pending, b.Constant(Text, null)));
-        w.Node(b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferBegin, null)));
-        w.Node(b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferEnd, null))))));
-        w.Node(b.If(b.IsNull(b.Load(b.LocalAt(pending)), negated: true),
-            b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleError, null, b.Load(b.LocalAt(pending)))))));
-        return true;
+        return
+        [
+            b.LocalDecl(pending, b.Constant(Text, null)),
+            b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferBegin, null)),
+            b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferEnd, null))))),
+            b.If(b.IsNull(b.Load(b.LocalAt(pending)), negated: true),
+                b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleError, null, b.Load(b.LocalAt(pending)))))),
+        ];
     }
 
     /// <summary>The name of the local that latches a CORRESPONDING statement's deferred EC-DATA-INCOMPATIBLE detail, from the unit's exception-check number.</summary>
