@@ -313,6 +313,7 @@ internal sealed class PlaceTree
         {
             MemberPlace m => StructCall(m.Path, AccessDir.Sending, member, count),
             DynTablePlace d => StructCall(d.Path, AccessDir.Sending, member, count),
+            PlaceDecorator d => throw Unbuilt($"the current-extent image of a {d.GetType().Name} over a variable-length group (a slice or an image view)"),
             _ => throw Unbuilt($"the current-extent image of a {inner.GetType().Name}"),
         };
     }

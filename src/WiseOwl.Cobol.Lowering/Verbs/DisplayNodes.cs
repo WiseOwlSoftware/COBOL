@@ -79,7 +79,7 @@ internal static class DisplayNodes
         BoundFieldOperand { Place: MemberPlace or DynTablePlace } field => Item(b, places, field.Place, form, comma),
         BoundComputedOperand { Expr: BoundLinageCounterRef { File.InstanceKeyField: null } counter } =>
             CounterRegister(b, counter, b.Call(RuntimeRefs.CobolFile.LinageCounter, null, b.Constant(Text, counter.File.CobolName))),
-        BoundComputedOperand { Expr: BoundReportCounterRef counter } => PlaceTree.TryBuild(() => places.ReportEngine(counter.Report.CsIndex, counter.Depth), out var engine)
+        BoundComputedOperand { Expr: BoundReportCounterRef counter } => PlaceTree.TryBuild(() => places.ReportEngine(counter.ReportIndex, counter.Depth), out var engine)
             ? CounterRegister(b, counter, b.Call(counter.IsPage ? RuntimeRefs.CobolReport.get_PageCounter : RuntimeRefs.CobolReport.get_LineCounter, engine))
             : null,
         _ => null,
