@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-XII.2.3-4",
  "rule-digest": "b75423703e1c",
- "test-ref": "conformance:cases/7.2.3-COPY/pb1353_replacing_operands_legal",
+ "test-ref": "conformance:cases/7.2.3-COPY/pb1353_replacing_operands_legal; conformance:cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
