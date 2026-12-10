@@ -3379,13 +3379,16 @@ Annex A.4.8 is CLAIMED. ISO/IEC 1989:2002 requires both clauses (§2002:3.1 make
 **Binding.** `FileModel.Format` (`RecordFormatKinds`: BIT, CHARACTER, NUMERIC, any combination, each once — `ChoiceIndicators`) is the FD clause; `DataItem.SelectWhen` (`SelectWhenSpec`) is the
 01-level clause, SR1 screened where the entry binds (`DataBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
 `Condition88` and screens FORMAT SR1 - SR3 and the RECORD clause rule (`COBOL7342`), SELECT WHEN SR2 - SR6 (`COBOL7343`), and the layouts it cannot plan (`COBOL7344`:
-a table with OCCURS DEPENDING ON or a dynamic table in a translated record, and a FORMAT file with no record description entry, whose items would be the READ INTO or
-WRITE FROM operand's, GR2 c). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;
+a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for, and a FORMAT file with no record
+description entry, whose items would be the READ INTO or WRITE FROM operand's, GR2 c). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;
 the external file connector's agreement of FORMAT clauses (GR12) by `ExternalFileConnectorRules`. A file is **translated by record plan** (`FileModel.TranslatesByRecord`) when
 it has a FORMAT clause, or SELECT WHEN clauses over a CODE-SET clause (§2023:13.18.13.3 SR3 lifts its all-DISPLAY rule for such a file, and GR4 converts item by item).
 
 **The plan.** `RecordPlans.Of(record)` lays a record description entry out as contiguous steps of its byte image (`RecordStep`: raw bytes, display text, zoned, national-numeric, numeric
-(binary/packed), float, bit run), every occurrence of a table a step of its own. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
+(binary/packed), float, bit run), every occurrence of a table a step of its own. An OCCURS DEPENDING ON table is planned at its maximum, each of its steps carrying a `RecordGuard`: the occurrence it
+is in and where the table's data item is (§2002:13.16.36.3 GR7). A WRITE puts the occurrences the data item's value reaches on the medium and no other; a READ restores them, reading the data item from the
+record it has restored, so that a table's data item lies in the entry in front of the table; a data item outside the entry (a working-storage item) is read by the WRITE through `RecordPlan.OutsideCount`,
+and a READ takes the occurrences the length of the record on the medium holds. The record area's record is as long as the occurrences it has. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
 alphabet and the selector's offset (`RecordFormat`, `FileRegistrationEmitter.EmitRecordFormatRegistration`); a file with several entries also registers the SELECT WHEN selector, the clauses' level-88
 conditions compiled in order over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays).
 
