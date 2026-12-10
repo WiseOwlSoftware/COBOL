@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
-/// <summary>What a written name resolved to as an INDEX-NAME (kb/Work PB919).</summary>
+/// <summary>What a written name resolved to as an INDEX-NAME.</summary>
 internal enum IndexRefOutcome
 {
     /// <summary>The spelling names no index-name visible here — resolve it as a data-name.</summary>
@@ -61,7 +61,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     {
         string name = written?.Name ?? WrittenSource.Of(dref);
         IReadOnlyList<string> qualifiers = written?.QualifierWords ?? [];
-        // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED (kb/Work PB1906): the one query of
+        // ⛔ A NAME DECLARED AS SOMETHING OTHER THAN A DATA ITEM IS NOT UNDEFINED: the one query of
         // what it IS. "Not defined" would send the user hunting a declaration that is right there.
         var nonData = data.Symbols.Declared.OtherThanData(name, qualifiers, data.ActiveScope);
         // kb/Work R32 — a SCREEN SECTION name. Since kb/Work PB260 the section itself is REFUSED (COBOL1560), so the
@@ -95,12 +95,12 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 + "and reference the data item");
             return;
         }
-        // ⛔ A DECLARED REPORT SECTION ENTRY IS NOT UNDEFINED EITHER (kb/Work PB1046). A printable item, a group entry or a
+        // ⛔ A DECLARED REPORT SECTION ENTRY IS NOT UNDEFINED EITHER. A printable item, a group entry or a
         // report group of this source element's reports — or of a container's GLOBAL report — is in no name table the
         // lookup above reads, so `MOVE PV TO W` and `DISPLAY DL` were told "no declaration gives the name" about names
         // the REPORT SECTION declares. The reference is refused for its position (§2023:13.8.6.2.3, §2023:13.15.3 SR7); the
         // admitted ones — a sum counter, resolved before name lookup, and a DETAIL group named by GENERATE — never get here.
-        // ⛔ AN AMBIGUOUS ORDINARY REFERENCE IS TOLD ITS AMBIGUITY FIRST (kb/Work PB3767): when the written qualifiers reach
+        // ⛔ AN AMBIGUOUS ORDINARY REFERENCE IS TOLD ITS AMBIGUITY FIRST: when the written qualifiers reach
         // SEVERAL data items, §2023:8.4.2.2.3 SR1 ("uniqueness shall be established through a sequence of qualifiers that precludes
         // any ambiguity of reference") is the rule the reference breaks whether or not a report entry spells the same, and the data-name candidates are the ones the programmer
         // can write more qualifiers to single out. The report entry is the verdict only when no ambiguity among data items
@@ -117,14 +117,14 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             ? ""
             : $" (counting {(count == 1 ? "a REPORT SECTION entry" : $"{count} REPORT SECTION entries")} of that spelling)";
         string msg;
-        // The uniqueness rule is the edition's own (kb/Work PB5627): §1985:IV.4.3.8.1 SRL2.1 below COBOL-2002.
+        // The uniqueness rule is the edition's own: §1985:IV.4.3.8.1 SRL2.1 below COBOL-2002.
         string rule = data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.1", "ISO §2023:8.4.2.2", y2002: "ISO §2002:8.4.1.1", y2014: "ISO §2014:8.4.1.1");
-        // ⛔ A DECLARED CONDITION-NAME (kb/Work PB567): one qualified by a data-name it is NOT subordinate to (`IS-A OF
+        // ⛔ A DECLARED CONDITION-NAME: one qualified by a data-name it is NOT subordinate to (`IS-A OF
         // H1`, H1 an unrelated record; `IS-A OF G1 OF S`, real ancestors in reversed order) is worded by the one
         // misqualified-condition text. Every other kind — an alphabet-name (kb/Work R38: GnuCOBOL's INSPECT CONVERTING
         // alphabet is an extension no edition admits), a constant-name (kb/Work PB3287: `ADDRESS OF C`), a type-name or
         // a type declaration's member (kb/Work PB1906, §2023:13.18.58.4 GR1/GR2) — identifies no data item (§2023:8.4.2.1).
-        // ⛔ BUT AT COBOL-85 A CONDITION-NAME THE QUALIFIERS ALSO REACH BESIDE A DATA ITEM IS THE AMBIGUITY ITSELF (kb/Work PB5972):
+        // ⛔ BUT AT COBOL-85 A CONDITION-NAME THE QUALIFIERS ALSO REACH BESIDE A DATA ITEM IS THE AMBIGUITY ITSELF:
         // condition-names, data-names and record-names are one disjoint set (§1985:IV.4.2.2.1.1), so the reference names neither.
         if (dataItems.ConditionNameCount > 0)
             msg = $"'{text}' does not uniquely identify a data item — {dataItems.ItemCount + reportEntries} data "
@@ -135,7 +135,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 + $"{rule} — qualification shall establish uniqueness; qualify the reference to single one out).";
         else if (nonData is { Kind: DeclarationKind.ConditionName })
             msg = MisqualifiedConditionText(text, name, qualifiers, data.Edition.Edition);
-        // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER (kb/Work PB6711): SPECIAL-NAMES declares it, but it names an
+        // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER: SPECIAL-NAMES declares it, but it names an
         // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
         else if (qualifiers.Count == 0 && dref.dataReferenceSuffix().Length == 0
                  && data.Symbols.Identify(dref.cobolWord(), NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
@@ -166,7 +166,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>⛔ THE ONE WORDING of a reference whose word is a DECLARED level-88 condition-name that the written
-    /// qualifiers do not reach (kb/Work PB567) — every site that finds no condition-name under the qualifiers says
+    /// qualifiers do not reach — every site that finds no condition-name under the qualifiers says
     /// this, and never "not defined". ISO §2023:13.16.3 SR23: "Each condition-name is subordinate to the data-name with
     /// which it is associated", and §2023:8.4.2.2.3 SR5: "The qualification of a condition-name may include the
     /// conditional variable with which the condition-name is associated, as well as by any name by which that
@@ -195,7 +195,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         + "declared in a source element nearer than the containing program whose GLOBAL condition-name "
         + $"'{name}' it hides ({NearerDeclarationRule(edition)}).";
 
-    /// <summary>⛔ THE ONE WORDING OF "THIS NAME IS HIDDEN HERE" (kb/Work PB5976, PB5980): what <paramref name="written"/> names in this
+    /// <summary>⛔ THE ONE WORDING OF "THIS NAME IS HIDDEN HERE": what <paramref name="written"/> names in this
     /// program (<see cref="DeclarationFact.Placed"/>), which GLOBAL name of a containing program it hides (<paramref name="globalKind"/>,
     /// "report-name" or "file-name") and the rule that makes the nearer declaration the referenced one. The report verbs' refusals
     /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>StatementValidation.ResolveFileWord</c>, the I-O-CONTROL
@@ -212,7 +212,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             "§1985:X.1.3.8.2 GR3a: \"If the name is declared in program B, the object in program B is the referenced object\"",
             "§2023:8.4.6.2.1 GR3a: \"If the name is declared in source element B, the item in source element B is the referenced item\"");
 
-    /// <summary>⛔ ISO §2023:13.7.3 SR4 FOR A DATA-NAME REFERENCE (kb/Work PB1249): the procedure division may reference a
+    /// <summary>⛔ ISO §2023:13.7.3 SR4 FOR A DATA-NAME REFERENCE: the procedure division may reference a
     /// linkage item "if, and only if" it is a header operand, under one, a redefinition or renaming of one, or BASED
     /// (<see cref="LinkageBinder.UnreferenceableLinkageRecord"/> is the decision). The reference still resolves, so the
     /// statement binds without a cascade; the compile fails here, once per written reference. The condition-name and
@@ -223,7 +223,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         ReportUnreferenceableLinkage(WrittenSource.Of(dref), record);
     }
 
-    /// <summary>⛔ THE SAME RULE FOR AN IMPLICIT REFERENCE (kb/Work PB5876). A reference is explicit or implicit, and "Such an
+    /// <summary>⛔ THE SAME RULE FOR AN IMPLICIT REFERENCE. A reference is explicit or implicit, and "Such an
     /// implicit reference occurs if and only if the data item contributes to the execution of the statement"
     /// (§1985:IV.4.4.1; §2002:8.4.4 the same sentence; §2023:8.4.5: "it contributes to, or is affected by, the execution of
     /// the statement"). The OCCURS DEPENDING ON object of a table on or beneath the operand contributes to every
@@ -320,7 +320,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// through qualification", so legal <c>Z IN X</c> (two Xs, exactly one holding a Z) resolves. Zero or several survivors is a
     /// resolution failure the caller reports (kb/Work R30).</para>
     /// <para>An UNQUALIFIED reference names the nearest declaring source element's items (§2023:8.4.6.2.1 GR3), kb/Work PB1047 /
-    /// PB1243), and a REPORT SECTION entry of the same spelling and element counts with them (kb/Work PB5775). Several is
+    /// PB1243), and a REPORT SECTION entry of the same spelling and element counts with them. Several is
     /// §2023:8.4.2.2.1's ambiguity (kb/Work R33): "Qualification of a user-defined name is required unless … 1) No other name has
     /// the identical spelling." Strict: null, and the caller's <see cref="ReportUnidentified"/> words it. <c>--permissive</c>: the
     /// traditional first-declared match through the ONE ambiguity verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>), warned
@@ -341,7 +341,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         return first;
     }
 
-    /// <summary>⛔ THE LOOKUP OF A WRITTEN NAME THAT NAMES A TABLE, REPORTED (kb/Work PB3287): <see cref="DataItemNamed"/>, then
+    /// <summary>⛔ THE LOOKUP OF A WRITTEN NAME THAT NAMES A TABLE, REPORTED: <see cref="DataItemNamed"/>, then
     /// the one §2023:8.4.2.2 report when no item is identified (<see cref="ReportUnidentified"/>) and the §2023:13.7.3 SR4 screen
     /// when one is (<see cref="ScreenLinkageReference"/>) — what <see cref="Identify"/> asks for every identifier, for the
     /// two references that name a TABLE and not a place (the SEARCH / SORT table operand and the table(ALL) intrinsic
@@ -360,7 +360,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         return item;
     }
 
-    /// <summary>⛔ THE DECLARATION AN UNQUALIFIED DATA-NAME NAMES, IN THE REFERENCE'S OWN SCOPE (kb/Work PB467) —
+    /// <summary>⛔ THE DECLARATION AN UNQUALIFIED DATA-NAME NAMES, IN THE REFERENCE'S OWN SCOPE —
     /// for the verbs whose operand is a <i>data-name</i> and whose rule is a predicate over the DECLARATION
     /// rather than over a storage place (SET ADDRESS OF / ALLOCATE's §2023:14.9.39.3 SR18 and §2023:14.9.3.3 SR1 based-item
     /// screen). It is <see cref="DataItemNamed"/> plus this resolver's own §2023:8.4.2.1 report, so such a verb
@@ -412,7 +412,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         string name = reference.Name;
         var qualifiers = reference.QualifierWords;
         // Every report about this written reference — the edition gate, the SR6 "not defined", the SR1 ambiguity, the
-        // §2023:13.7.3 SR4e linkage refusal — stands AT the written index-name (kb/Work PB4485), not at the SET / SEARCH /
+        // §2023:13.7.3 SR4e linkage refusal — stands AT the written index-name, not at the SET / SEARCH /
         // PERFORM / relation statement whose operand it is: the statement can carry several references, and the user
         // edits this one (the data-name's COBOL1639 already stands at its reference, PB4383).
         using var at = data.Edition.At(WrittenStart(writtenAt));
@@ -427,7 +427,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             ScreenLinkageIndex(one, name, qualifiers, writtenAt);
             return new IndexRef(IndexRefOutcome.Resolved, one);
         }
-        // R30 purity (kb/Work PB157): a probe never diagnoses, and of the several asks one written reference gets
+        // R30 purity: a probe never diagnoses, and of the several asks one written reference gets
         // (SET classifies its operand, then binds it) only the first committing one reports. The OUTCOME is the
         // same at every ask — only the report is once (wave 1073 review R1-1: a second ask that answered Failed
         // handed the backend the inert "1" as a SET receiver, CS0131).

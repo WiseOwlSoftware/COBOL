@@ -3,10 +3,9 @@
 #
 #   . "$(dirname "$0")/guard-verdict.sh"
 #
-# Caller: scripts/guard-run-group.sh, the one runner of NIST programs (scripts/guard-fast.sh's per-program worker;
-# kb/Work PB3383). The rules that turn evidence into a verdict live here, apart from the plumbing that gathers it,
-# so a second runner could never grow its own copy (`feedback_one_rule_one_place`): the retired serial guard and
-# the runner once carried two that had already drifted.
+# Caller: scripts/guard-run-group.sh, the one runner of NIST programs (scripts/guard-fast.sh's per-program worker).
+# The rules that turn evidence into a verdict live here, apart from the plumbing that gathers it,
+# so a second runner could never grow its own copy (`feedback_one_rule_one_place`), which would drift.
 #
 # ⛔ THE EVIDENCE RULES (plan §11 A12b; DESIGN-test-build-ci.md §3.10). A verdict about the COMPILER is produced
 # ONLY from an observation the harness actually made. The defect this closes is one sentence:
@@ -15,13 +14,13 @@
 #     else is COMPILE NO-VERDICT.
 #   · RUN — a program that was killed, timed out, or exited non-zero with NO diagnostic did not finish. Its
 #     report is a lost result, not a wrong answer: RUN NO-VERDICT.
-#   · COMPARE — ⭐ THE THIRD ARM, added 2026-09-04 (kb/Work/PB473). The compare used to read EVERY non-zero
-#     `diff` exit as "not this file", so four different ways of failing to OBSERVE anything — an absent report,
-#     `diff` itself failing (exit 2), a normalization that did not complete, a process substitution delivering
-#     short data — all arrived at `DIFF — REGRESSION!` beside the one case that is a genuine wrong answer.
-#     Battery #43's only red, IF141A, was manufactured exactly this way: the report was byte-identical to its
-#     golden and `cmp` proved it in the same shell the three `diff <(normalize …)` comparisons had just failed
-#     in. Reproduced 1 in 640 under the battery's own -P32 fan-out.
+#   · COMPARE — ⭐ THE THIRD ARM. The compare must not read EVERY non-zero
+#     `diff` exit as "not this file", since four different ways of failing to OBSERVE anything — an absent report,
+#     `diff` itself failing (exit 2), a normalization that does not complete, a process substitution delivering
+#     short data — would all arrive at `DIFF — REGRESSION!` beside the one case that is a genuine wrong answer.
+#     A red can be manufactured exactly this way: the report is byte-identical to its
+#     golden and `cmp` proves it in the same shell where the three `diff <(normalize …)` comparisons just failed
+#     (seen about 1 in 640 under a -P32 fan-out).
 # A NO-VERDICT is never MATCH and never REGRESSION — it is an explicit statement that the run learned nothing.
 # scripts/guard-nist-audit.sh treats it as a finding, and scripts/guard-fast.sh step 3b RE-OBSERVES it serially,
 # which is the one and only retry mechanism (re-taking a measurement that was never made discards no result).
@@ -53,7 +52,8 @@ if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ] || { [ "${BASH_VERSINFO[0]:-0}" -eq 4 ] &&
 fi
 
 # Where a non-MATCH's evidence is kept. The guard sets a RUN-SCOPED directory; this default is for a standalone
-# guard-run-group.sh invocation, named for that process (kb/Work PB2922: one fixed name was every run's on the host). Nothing is written here on a green run; guard_preserve names the directory when it writes.
+# guard-run-group.sh invocation, named for that process (one fixed name was every run's on the host). Nothing is written
+# here on a green run; guard_preserve names the directory when it writes.
 GUARD_FORENSICS="${GUARD_FORENSICS:-${TMPDIR:-/tmp}/nist-forensics.$$}"
 
 # One line of a log/diagnostic file, flattened for a verdict line. A verdict line is PARSED (by the audit and by
@@ -68,10 +68,10 @@ guard_first_line() {
 
 # The comparison normalization (the NIST acceptance basis), ONE rule in two languages: this and
 # NistRunner.Normalize (tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs), each held to every case of
-# tests/nist/normalization-cases.json (guard-verify.sh's parity witness and NistWrittenFilesTests; kb/Work PB5460).
+# tests/nist/normalization-cases.json (guard-verify.sh's parity witness and NistWrittenFilesTests).
 #   's/ *\r//g' FIRST: it drops every CR together with the spaces before it (CRLF golden vs LF program output on
 #   Linux; and a print stream's OVERPRINT, `marker   \rtext`, whose record sequential records are written whole, kb/Work
-#   PB2509: the spaces before the return strike nothing, as the trailing spaces of any line). It must precede
+#   the spaces before the return strike nothing, as the trailing spaces of any line). It must precede
 #   's/ *$//', which is a no-op while a trailing \r remains. Idempotent on Windows.
 #   's/ *\f/\f/g': the spaces before a FORM FEED go, for the same reason: a whole record's padding precedes the page
 #   eject an ADVANCING PAGE writes after it (SQ101M). The form feed itself STAYS — a page eject is not a line advance.
@@ -163,11 +163,11 @@ guard_output_verdict() {
         fi
     done
 
-    # ⛔ THE EXIT STATUS DECIDES BEFORE THE REPORT DOES (kb/Work PB3199). NistRunner fails a run that did not exit zero
-    # before it reads the report, and this arm used to score a matching report MATCH whatever the exit status was, so
-    # a run that crashed after writing its last line was green on this leg and red on the C# one. A matched report is
-    # a MATCH only from a run that ended normally; otherwise the RUN arm below decides, the report's match named. (A row
-    # corpus.tsv declares TERMINATES never reaches here: guard_termination_verdict scores it.)
+    # ⛔ THE EXIT STATUS DECIDES BEFORE THE REPORT DOES. NistRunner fails a run that did not exit zero
+    # before it reads the report, and this arm does not score a matching report MATCH whatever the exit status is, or
+    # a run that crashed after writing its last line would be green on this leg and red on the C# one. A matched report
+    # is a MATCH only from a run that ended normally; otherwise the RUN arm below decides, the report's match named. (A
+    # row corpus.tsv declares TERMINATES never reaches here: guard_termination_verdict scores it.)
     local matched="$GUARD_ACTUAL"
     if [ -n "$matched" ] && [ "$rrc" -ne 0 ]; then GUARD_ACTUAL=""; fi
 
@@ -177,11 +177,11 @@ guard_output_verdict() {
         # ⛔ THE ALLOWANCE COMES FROM THE GOLDEN, NOT FROM THE CONSTANT 0. This arm is reached only after a
         # candidate matched the golden byte-for-byte, so the output's footer IS the golden's footer: comparing
         # it to 0 was auditing the BASELINE, not the run. A golden may legitimately carry a failure (a CCVS defect: a test whose own expectation contradicts the
-        # standard) and scoring that as a regression would turn a CONFORMING compiler red; none does today (NC201A, the
-        # last, passes since kb/Work PB5101). Which goldens may carry one is not decided
-        # here: tests/nist/corpus.tsv declares them CCVS-DEFECT and CorpusManifestTests asserts that the
-        # declared set equals the goldens that actually carry a footer, in BOTH directions — so a golden cannot
-        # quietly acquire a failure, and this comparison cannot quietly stop noticing one.
+        # standard) and scoring that as a regression would turn a CONFORMING compiler red; none does today (NC201A
+        # included). Which goldens may carry one is not decided here: tests/nist/corpus.tsv declares them CCVS-DEFECT
+        # and CorpusManifestTests asserts that the declared set equals the goldens that actually carry a footer, in BOTH
+        # directions — so a golden cannot quietly acquire a failure, and this comparison cannot quietly stop noticing
+        # one.
         local fc ff ffexp
         fc=$(grep -c "FAIL\*" "$GUARD_ACTUAL" 2>/dev/null); fc=${fc:-0}
         ff=$(grep -oE "[0-9]+ TEST\(S\) FAILED" "$GUARD_ACTUAL" 2>/dev/null | grep -oE "^[0-9]+" | head -1); ff=${ff:-0}
@@ -233,7 +233,7 @@ guard_output_verdict() {
     return 0
 }
 
-# THE REPORT (kb/Work PB804).  guard_report_file RUN_DIR REPORT_NAME STDOUT_FILE  -> prints the path
+# THE REPORT.  guard_report_file RUN_DIR REPORT_NAME STDOUT_FILE  -> prints the path
 # A CCVS program's report is its print file, `<test>.txt` in the run directory; a DISPLAY-only program has no print
 # file and its report is its stdout. That is the whole discovery rule, shared with NistDifferentialTests (NistRunner):
 # the former candidate list (`<test>.txt`, `print-file.txt`, stdout, any of which could match) let a stream the
@@ -242,16 +242,16 @@ guard_report_file() {
     if [ -f "$1/$2" ]; then printf '%s' "$1/$2"; else printf '%s' "$3"; fi
 }
 
-# THE WRITTEN-FILES ARM (kb/Work PB804).  guard_files_apply TEST GOLDEN_DIR RUN_DIR MARKER REPORT_NAME STDOUT_FILE PROBLEMS_FILE
+# THE WRITTEN-FILES ARM.  guard_files_apply TEST GOLDEN_DIR RUN_DIR MARKER REPORT_NAME STDOUT_FILE PROBLEMS_FILE
 # The report is ONE file of the run, and grading only it left every other file a CCVS program writes outside the
 # evidence base: RW104A's report-writer output (xxxxx049.txt), the contents of the sequential, relative and indexed
-# files the SQ/RL/IX/ST programs write, the console output beside a print file. PB792 lost a report field's COLUMN 20
-# in xxxxx049.txt while rw104a.txt stayed byte-identical to its golden and the battery was green over it.
+# files the SQ/RL/IX/ST programs write, the console output beside a print file. A report field's COLUMN 20
+# can be lost in xxxxx049.txt while rw104a.txt stays byte-identical to its golden and the battery stays green.
 # So when the report MATCHED, every file the program WROTE — created or modified since MARKER, a file the caller
 # touched just before the run and after the compile and any predecessor — is compared BYTE-FOR-BYTE (a text file's
 # host newline aside, guard_canonical_into) with
 # GOLDEN_DIR/<name> (tests/nist/valid-files/<TEST>/), and the two sets must be EQUAL: a file written with no golden,
-# and a golden the program no longer writes, are as red as a different byte. The program's stdout counts as a written
+# and a golden the program does not write, are as red as a different byte. The program's stdout counts as a written
 # file named `(stdout)` beside a print file and after an abnormal end (no report), compared on the acceptance basis (drop CR and the spaces before it, strip per-line
 # trailing spaces, ignore trailing newlines) because a console's line ends are the host's.
 # This is the shell arm of NistOutputs.Grade (tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs); scripts/guard-verify.sh
@@ -345,14 +345,14 @@ guard_files_apply() {
     return 0
 }
 
-# THE TERMINATION ARM (kb/Work PB1955).  guard_termination_verdict TEST EC RRC ERRFILE RUN_TIMEOUT
+# THE TERMINATION ARM.  guard_termination_verdict TEST EC RRC ERRFILE RUN_TIMEOUT
 # For a row tests/nist/corpus.tsv declares `TERMINATES EC-…` (read through scripts/guard-population.sh), the
 # observation that counts is the run unit's END, not its report: the golden records a run that continued past a
 # fatal I-O status nothing covers, and WiseOwl COBOL's documented choice under ISO §2023:9.1.13.1 ends the run unit
 # there (Annex A.1 item 103). So the run must exit non-zero on the declared ending — the same two facts
 # NistDifferentialTests asserts for the row (CorpusManifest.AssertAbnormalEndNames). The guard compiles at the NIST
-# edition, COBOL-85, whose report names the I-O status and no exception (kb/Work PB6783), so the ending is read as
-# CorpusManifest reads an 85 run (kb/Work PB6787): an I-O status of the declared condition's COBOL-85 class
+# edition, COBOL-85, whose report names the I-O status and no exception, so the ending is read as
+# CorpusManifest reads an 85 run: an I-O status of the declared condition's COBOL-85 class
 # (guard_cobol85_status_class, scripts/guard-population.sh) and no `EC-` name. The evidence rules hold here as on every other arm: a timeout, a
 # signal, or a non-zero exit with nothing on stderr observed nothing, so none of them is scored.
 guard_termination_verdict() {
@@ -377,7 +377,7 @@ guard_termination_verdict() {
         GUARD_CLASS="no-verdict"
         GUARD_VERDICT="RUN NO-VERDICT (rc=$rrc with NO diagnostic — a failure with no reason is a lost result) — NOT SCORED"
     elif grep -q "EC-" "$errfile"; then
-        # COBOL-85 has no exception conditions: a report naming one is another edition's report (kb/Work PB6783).
+        # COBOL-85 has no exception conditions: a report naming one is another edition's report.
         GUARD_CLASS="regression"
         GUARD_VERDICT="DIFF — REGRESSION! (exited $rrc, but a COBOL-85 report names an EC- exception: $(guard_first_line "$errfile"))"
     elif grep -qE "I-O status ${class}[0-9]([^0-9]|\$)" "$errfile"; then
@@ -390,7 +390,7 @@ guard_termination_verdict() {
     return 0
 }
 
-# THE CHAIN-PREDECESSOR ARMS (kb/Work PB3385). A consumer's declared predecessors (corpus.tsv's chain-preds column) run
+# THE CHAIN-PREDECESSOR ARMS. A consumer's declared predecessors (corpus.tsv's chain-preds column) run
 # ungraded in the consumer's directory before it, to leave the files it reads; NistRunner FAILS the consumer when one
 # does not run to a normal end (`[chain p] run exit non-zero`, `[chain p] compile …`). A predecessor that did not
 # finish — or never compiled — leaves a partial file or none, so the consumer's report is no observation of the
@@ -439,9 +439,8 @@ guard_predecessor_compile_verdict() {
     return 0
 }
 
-# KEEP THE EVIDENCE on any non-MATCH (kb/Work/PB473 item 4). Attributing battery #43's red cost hours only
-# because the group's working directory had already been deleted by its own EXIT trap; the one artefact that
-# made attribution possible at all survived by accident. Nothing is copied on a green run.
+# KEEP THE EVIDENCE on any non-MATCH. Attributing a red costs hours when
+# the group's working directory has already been deleted by its own EXIT trap. Nothing is copied on a green run.
 #   guard_preserve TEST VERDICT FILE...
 guard_preserve() {
     local -

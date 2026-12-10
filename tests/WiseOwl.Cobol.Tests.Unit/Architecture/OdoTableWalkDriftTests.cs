@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE OCCURS DEPENDING TABLE BENEATH A GROUP IS FOUND BY ONE WALK (kb/Work PB6658). <c>DataItem.OdoTableBeneath</c> is the
+/// ⛔ THE OCCURS DEPENDING TABLE BENEATH A GROUP IS FOUND BY ONE WALK. <c>DataItem.OdoTableBeneath</c> is the
 /// walk; <c>OdoTableOnOrBeneath</c>, <c>HasOdoBeneath</c>, <c>HasOdoOnOrBeneath</c> and <c>HasOdoTableOfVariableLengthElements</c>
 /// are questions over it. Five walks once answered it — <c>OdoModel.TableUnder</c>, <c>FileModel.HasVaryingTableBeneath</c> and three
 /// in <c>DataItem</c> — and two disagreed about a REDEFINES subtree (<c>TableUnder</c> stepped into one, the others did not), so

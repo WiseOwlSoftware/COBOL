@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// routes through the ONE <c>EditionSeverityPolicy</c>: a word an edition ADDED to §2023:8.9 is <c>Removed</c> (error
 /// strict, warning permissive — the 0901 band contract), while a word reserved at this edition AND at every older
 /// one is <c>NotYetIntroduced</c>, an error on BOTH axes, and the parser's reservation gate therefore holds under
-/// <c>--permissive</c> too (kb/Work PB792).
+/// <c>--permissive</c> too.
 /// </summary>
 public sealed class ReservedWordPositionConformanceTests
 {
@@ -269,7 +269,7 @@ public sealed class ReservedWordPositionConformanceTests
         EditionHarness.AssertHasDiagnostic(diags02, "COBOL0901");
     }
 
-    // ── The KEYWORD slot that BORROWS cobolWord (kb/Work PB693) ─────────────────────────
+    // ── The KEYWORD slot that BORROWS cobolWord ─────────────────────────
 
     /// <summary>The VALIDATE-STATUS clause's ON phrase (ISO §2023:13.18.62.2). FORMAT, CONTENT and RELATION are
     /// UNDERLINED in the printed general format — KEYWORDS (§2023:5.2.2), not user-defined words — inside a CHOICE
@@ -320,7 +320,7 @@ public sealed class ReservedWordPositionConformanceTests
         EditionHarness.AssertNoDiagnostic(warnings, "COBOL0901");
     }
 
-    /// <summary>ONE occurrence of the word, ONE report (kb/Work PB693). A REFERENCE to a reservation-gated
+    /// <summary>ONE occurrence of the word, ONE report. A REFERENCE to a reservation-gated
     /// word cannot parse, so the §2023:8.9 answer comes from the syntax error's report (<c>CobolErrorStrategy</c>'s
     /// <c>ReservedWordUse</c>) rather than the bound-tree funnel — and ANTLR can raise TWO syntax errors on the one
     /// offending token (the prediction failure and the strategy's recovery message). Naming both printed the identical
@@ -348,9 +348,9 @@ public sealed class ReservedWordPositionConformanceTests
                                          && d.Contains("'FORMAT'", StringComparison.Ordinal)));
     }
 
-    // ── One reserved-word reference, one diagnostic (kb/Work PB3248) ───────────────────────────────────────────
+    // ── One reserved-word reference, one diagnostic ───────────────────────────────────────────
 
-    /// <summary>⛔ A REFERENCE TO A RESERVED VERB IS ONE §2023:8.9 VIOLATION, REPORTED ONCE (kb/Work PB3248, PB4208, PB4218). ISO §2023:8.3.2.1 SR1:
+    /// <summary>⛔ A REFERENCE TO A RESERVED VERB IS ONE §2023:8.9 VIOLATION, REPORTED ONCE. ISO §2023:8.3.2.1 SR1:
     /// "Reserved words shall not be used as user-defined words or system-names" — one occurrence breaks it once. RECEIVE
     /// and SEND (reserved at 85 and 2023) and VALIDATE (reserved from 2002) also BEGIN a statement, so the parser's
     /// recovery from the COBOL0901 used to resume AT the word, parse it as that statement and refuse the token after it:
@@ -383,7 +383,7 @@ public sealed class ReservedWordPositionConformanceTests
     [InlineData(2023, "PERFORM UNTIL VALIDATE W-X = 1 DISPLAY \"X\" END-PERFORM.", "VALIDATE")]
     [InlineData(2023, "PERFORM UNTIL W-N = 1 OR RECEIVE W-X = 1 DISPLAY \"X\" END-PERFORM.", "RECEIVE")]
     [InlineData(2023, "PERFORM WITH TEST AFTER UNTIL RECEIVE W-X = 1 DISPLAY \"X\" END-PERFORM.", "RECEIVE")]
-    // The verbs §2023:8.9 reserves at EVERY edition are the same misuse (kb/Work PB4208): CONTINUE and EXIT parse as a statement
+    // The verbs §2023:8.9 reserves at EVERY edition are the same misuse: CONTINUE and EXIT parse as a statement
     // of their own, so the recovery resumed at them and refused the token after (COBOL0001, then COBOL2269 at TO);
     // EVALUATE and IF open a construct and drew a third diagnostic. No cascade for any verb, at any edition.
     [InlineData(2023, "MOVE CONTINUE TO W-X.", "CONTINUE")]
@@ -397,7 +397,7 @@ public sealed class ReservedWordPositionConformanceTests
     [InlineData(2023, "IF CONTINUE = 1 DISPLAY \"X\" END-IF.", "CONTINUE")]
     [InlineData(2023, "COMPUTE W-N = MOVE + 1.", "MOVE")]
     // The word is the WHOLE left operand of an inline PERFORM's UNTIL condition, or the operand of another statement's
-    // phrase (kb/Work PB4218): deleting it cannot repair the condition, ANTLR's resynchronization stopped at the "1" (an
+    // phrase: deleting it cannot repair the condition, ANTLR's resynchronization stopped at the "1" (an
     // integer begins a TIMES phrase), and a false COBOL5506 "expected TIMES" followed the COBOL0901. The word is read as
     // the name it stood for, and the source goes on as written.
     [InlineData(2023, "PERFORM UNTIL RECEIVE = 1 DISPLAY \"X\" END-PERFORM.", "RECEIVE")]
@@ -445,7 +445,7 @@ public sealed class ReservedWordPositionConformanceTests
     /// SENTENCE. The recovery resumes at the verb when the statement it begins parses, so the source's one error is reported
     /// once; and the REPORT is the ordinary one for the parse at that token ("unexpected 'RECEIVE'", exactly what ADD or
     /// DISPLAY there draws), never COBOL0901, which says the verb was misused as a name (§2023:8.3.2.1 SR1), when the fault is the
-    /// missing receiver (PB4207). The last row is the arm's control: a reserved verb whose statement does NOT parse
+    /// missing receiver. The last row is the arm's control: a reserved verb whose statement does NOT parse
     /// (<c>ADD.</c>, the verb alone) or is cut short by the sentence's end where the word read as a name goes on (<c>MOVE W-Y.</c>,
     /// <c>DISPLAY RECEIVE W-X.</c>) stands for the operand, is refused as the name (COBOL0901) and consumed. Each
     /// row asserts exactly one diagnostic, at the verb's line.</summary>
@@ -455,7 +455,7 @@ public sealed class ReservedWordPositionConformanceTests
     [InlineData("IF W-N = 1 MOVE W-X TO", "SEND TO W-X FROM W-Y RETURNING W-N END-SEND", "END-IF.", "SEND", false)]
     [InlineData("MOVE W-X TO", "RESUME AT NEXT STATEMENT", "DISPLAY \"A\".", "RESUME", false)]
     [InlineData("MOVE W-X TO", "VALIDATE W-X", "DISPLAY \"A\".", "VALIDATE", false)]
-    // The verbs §2023:8.9 reserves at every edition are asked the same question (kb/Work PB4207, PB4208).
+    // The verbs §2023:8.9 reserves at every edition are asked the same question.
     [InlineData("MOVE W-X TO", "ADD 1 TO W-N", "DISPLAY \"A\".", "ADD", false)]
     [InlineData("MOVE W-X TO", "CONTINUE", "DISPLAY \"A\".", "CONTINUE", false)]
     [InlineData("MOVE W-X TO", "GOBACK", "DISPLAY \"A\".", "GOBACK", false)]
@@ -552,7 +552,7 @@ public sealed class ReservedWordPositionConformanceTests
     private static bool IsTheStatementsOwnRefusalAtThePeriod(string diagnostic)
         => diagnostic.Contains("COBOL5506", StringComparison.Ordinal) || diagnostic.Contains("COBOL0001", StringComparison.Ordinal);
 
-    /// <summary>⛔ A BARE VERB SENTENCE IS A PARAGRAPH HEADER ONLY WHERE THE PROGRAM NAMES THE WORD AS A PROCEDURE (kb/Work PB4283),
+    /// <summary>⛔ A BARE VERB SENTENCE IS A PARAGRAPH HEADER ONLY WHERE THE PROGRAM NAMES THE WORD AS A PROCEDURE,
     /// the same decision for a verb reserved at every edition (DISPLAY, READ, STOP) and one the edition gates (FREE, VALIDATE,
     /// RAISE, INVOKE). ISO §2023:8.3.2.1 SR1 ("Reserved words shall not be used as user-defined words or system-names") is broken by a USE
     /// of the word as a name, and <c>FREE.</c> alone shows none: it is the verb's statement lacking its operand, whose own report
@@ -637,7 +637,7 @@ public sealed class ReservedWordPositionConformanceTests
             $"expected the COBOL0901 at '{word}' on line 11 and the sentence's later fault ({laterFault}), got:\n{string.Join("\n", diags)}");
     }
 
-    // ── A reserved word in a procedure-name slot (kb/Work PB4206) ─────────────────────────────────────────────────
+    // ── A reserved word in a procedure-name slot ─────────────────────────────────────────────────
 
     /// <summary>⛔ A RESERVED VERB WRITTEN AS A PROCEDURE-NAME IS NAMED BY COBOL0901, IN EVERY PROCEDURE-NAME SLOT (kb/Work
     /// PB4206). A procedure-name is a user-defined word (ISO §2023:8.3.2.2; §2023:14.4.1 "A procedure-name is a word used to refer to
@@ -702,7 +702,7 @@ public sealed class ReservedWordPositionConformanceTests
         }
     }
 
-    /// <summary>⛔ A WORD RESERVED AT EVERY EDITION, WRITTEN AS A PROCEDURE-NAME, IS NAMED BY COBOL0901 (kb/Work PB4229). The
+    /// <summary>⛔ A WORD RESERVED AT EVERY EDITION, WRITTEN AS A PROCEDURE-NAME, IS NAMED BY COBOL0901. The
     /// PB4206 rule (§2023:8.3.2.1 SR1): "Reserved words shall not be used as user-defined words or system-names"; a procedure-name
     /// is a user-defined word, §2023:8.3.2.2) for the words that are no reservation-gated word: READ, DISPLAY, MOVE, STOP and the
     /// rest are keyword tokens no name slot can take, so the parse took the keyword reading and died after it —
@@ -754,15 +754,15 @@ public sealed class ReservedWordPositionConformanceTests
     }
 
     /// <summary>The header half of <see cref="AWordReservedAtEveryEdition_WrittenAsAProcedureName_IsNamedByCobol0901"/>: a
-    /// section DEFINED under a word reserved at every edition is that word used as a procedure-name, at the header
-    /// (kb/Work PB4229): <c>DISPLAY SECTION.</c> parsed as a DISPLAY of the word SECTION. A bare <c>READ.</c> is no such
+    /// section DEFINED under a word reserved at every edition is that word used as a procedure-name, at the header:
+    /// <c>DISPLAY SECTION.</c> parsed as a DISPLAY of the word SECTION. A bare <c>READ.</c> is no such
     /// header: it is also an incomplete READ statement, and keeps that report
     /// (<see cref="ABareVerbSentence_IsAnIncompleteStatement_NeverNamedCobol0901"/>).</summary>
     [Theory]
     [InlineData("DISPLAY SECTION.", "DISPLAY")]
     [InlineData("READ SECTION.", "READ")]
     // A word no statement begins with, written as a header after the division's last sentence, ends the paragraph list
-    // before the error is read; the division the parse completed last says where it stands (kb/Work PB4284).
+    // before the error is read; the division the parse completed last says where it stands.
     [InlineData("ZERO.", "ZERO")]
     [InlineData("FILLER.", "FILLER")]
     [InlineData("TALLYING.", "TALLYING")]
@@ -787,7 +787,7 @@ public sealed class ReservedWordPositionConformanceTests
             $"expected exactly one diagnostic, the COBOL0901 naming '{word}', got:\n{all}");
     }
 
-    /// <summary>The other readings stay theirs (kb/Work PB4229): a statement after PERFORM or THRU that is incomplete, and
+    /// <summary>The other readings stay theirs: a statement after PERFORM or THRU that is incomplete, and
     /// a receiving operand left out before the next statement, read with the verb as a procedure-name do NOT parse, so
     /// the fault the source holds keeps its own report and nothing names the verb.</summary>
     [Theory]
@@ -831,7 +831,7 @@ public sealed class ReservedWordPositionConformanceTests
     [InlineData(85, "READ.")]
     [InlineData(2023, "STOP RUN.\n       READ.")]       // where a paragraph header could stand, after STOP RUN
     [InlineData(85, "STOP RUN.\n       ADD.")]
-    // The verbs an edition reserves keep a paragraph-header reading beside the statement's, and report as the others do (kb/Work PB4494).
+    // The verbs an edition reserves keep a paragraph-header reading beside the statement's, and report as the others do.
     [InlineData(2023, "FREE.")]
     [InlineData(2023, "VALIDATE.")]
     [InlineData(2023, "ALLOCATE.")]
@@ -983,7 +983,7 @@ public sealed class ReservedWordPositionConformanceTests
             $"expected {expectedFaults} diagnostics, none on a line of {string.Join(",", legalLines)}, got:\n{string.Join("\n", diags)}");
     }
 
-    // ── A reserved word where no user-defined word stands is its keyword, misplaced (kb/Work PB4132) ──────────────
+    // ── A reserved word where no user-defined word stands is its keyword, misplaced ──────────────
 
     /// <summary>⛔ §2023:8.3.2.1 SR1) IS BROKEN BY A USE AS A USER-DEFINED WORD, SO COBOL0901 NAMES ONLY SUCH A USE (kb/Work
     /// PB4132). ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names." Where §2023:8.9

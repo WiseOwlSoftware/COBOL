@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO VARIADIC INTRINSIC EVALUATION ALLOCATES ITS ARGUMENT LIST (kb/Work PB2636). Every variadic body of the intrinsic runtime
+/// ⛔ NO VARIADIC INTRINSIC EVALUATION ALLOCATES ITS ARGUMENT LIST. Every variadic body of the intrinsic runtime
 /// takes <c>params ReadOnlySpan&lt;T&gt;</c>, so a written argument list rides a stack inline array and a constant scale list static
 /// data; a <c>params T[]</c> body made the compiler allocate an array per call, and the MAX / MIN / ORD-MAX / ORD-MIN arm emitted two
 /// explicit arrays per evaluation, one of them the compile-time-constant scales. This class refuses a <c>params</c> array in the

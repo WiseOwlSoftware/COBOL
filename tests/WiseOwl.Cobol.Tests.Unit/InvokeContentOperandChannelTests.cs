@@ -134,7 +134,7 @@ public sealed class InvokeContentOperandChannelTests
     /// <para>⚠ THAT LAST HALF USED TO READ "spills into further argument positions", and it did, because the
     /// §2023:8.9 reservation gate on <c>cobolWord</c> was silently INOPERATIVE for every hyphenated word: the
     /// generator emitted <c>userWordHere("B_AND")</c>, the ANTLR token name, into a predicate that looks its
-    /// argument up in <c>reserved-words.json</c> by SPELLING (kb/Work PB792). With the gate working the operand
+    /// argument up in <c>reserved-words.json</c> by SPELLING. With the gate working the operand
     /// list stops at the reserved word and the error strategy's §2023:8.9 report names it — the same sentence
     /// the funnel used to produce, now at the offending token.</para></summary>
     [Fact]

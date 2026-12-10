@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ TWO RUN UNITS SHARING A RELATIVE OR INDEXED FILE UNDER <c>SHARING WITH ALL OTHER</c> SEE EACH OTHER'S RECORD
-/// LOCKS AND KEEP EACH OTHER'S RECORDS (kb/Work PB2660). ISO §2023:9.1.16: <i>"While locked by a given file connector, a
+/// LOCKS AND KEEP EACH OTHER'S RECORDS. ISO §2023:9.1.16: <i>"While locked by a given file connector, a
 /// record is not accessible to another file connector in the same or a different run unit, except by the execution
 /// of a READ statement with the IGNORING LOCK phrase"</i>; §2023:9.1.13.8 GR1: <i>"I-O status = 51. The input-output
 /// statement is unsuccessful due to an attempt to access a record that is currently locked by another file
@@ -344,7 +344,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
     }
 
     /// <summary>The guard behind the arbitration fires when the arbitration is bypassed: a store being created while
-    /// another connector holds it is a loud defect, never a silent emptying (kb/Work PB754).</summary>
+    /// another connector holds it is a loud defect, never a silent emptying.</summary>
     [Fact]
     public void CreatingAStoreAnotherConnectorHolds_IsADefect()
     {
@@ -357,7 +357,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         Assert.Null(table.AttachCreated("pb754-host", file, new RelativeStore()).File);   // a store being created holds no file yet
     }
 
-    /// <summary>⛔ ONE STORE PER PHYSICAL FILE, NOT PER PATH (kb/Work PB3533): an attachment through a handle on another physical
+    /// <summary>⛔ ONE STORE PER PHYSICAL FILE, NOT PER PATH: an attachment through a handle on another physical
     /// file at the same path (the first removed or renamed away and another made there outside the run unit) gets a store of its
     /// own, and so does a creation there; the store of the file the path no longer names stays its holder's, whose detach leaves
     /// the path's entry alone. Where the host cannot tell a file (no identity on either side), the path decides as before.</summary>

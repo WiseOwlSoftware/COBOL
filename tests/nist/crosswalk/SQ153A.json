@@ -9,14 +9,32 @@
    ],
    "feature": "WRITE TO I-O FILE",
    "ansi": "VII-5, 1.3.5(4)G",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VII.4.7.1-p1",
+    "1985-FMT-VII.4.7.2",
+    "1985-GR-VII.4.7.4-1",
+    "1985-GR-VII.4.7.4-2",
+    "1985-GR-VII.4.7.4-3",
+    "1985-GR-VII.4.7.4-4",
+    "1985-GR-VII.4.7.4-5",
+    "1985-GR-VII.4.7.4-6",
+    "1985-GR-VII.4.7.4-7",
+    "1985-GR-VII.4.7.4-8",
+    "1985-GR-VII.4.7.4-9",
+    "1985-GR-VII.4.7.4-10",
+    "1985-GR-VII.4.7.4-11",
+    "1985-GR-VII.4.7.4-12",
+    "1985-GR-VII.4.7.4-13",
+    "1985-GR-VII.4.7.4-14",
+    "1985-GR-VII.4.7.4-15",
+    "1985-GR-VII.4.7.4-16",
+    "1985-GR-VII.4.7.4-17",
+    "1985-GR-VII.4.7.4-18",
     "1985-GR-VII.1.3.5-4",
     "1985-GR-VII.1.3.5-L2.4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test WRITE 02) executes WRITE SQ-FS4 (line 589); its reference VII-5, 1.3.5(4)G (VII 1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
   }
  ]
 }

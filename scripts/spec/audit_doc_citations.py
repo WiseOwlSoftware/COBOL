@@ -12,16 +12,16 @@ standard, and the clause NUMBER is never re-derived before it propagates." That 
 signature: the quoted text IS in the spec, and it is NOT in the clause the doc names.
 
 ⛔ A CITATION IS WRITTEN IN MORE THAN ONE ORDER, AND ASSUMING ONE OF THEM IS HOW THIS AUDIT ACCUSED FOUR CORRECT
-SITES (kb/Work PB379). The first version anchored on the § and took the next quote on the line — i.e. it could
+SITES. The first version anchored on the § and took the next quote on the line — i.e. it could
 read `§2023:15.39.1 "depends on the type of argument-1"` and nothing else. This repository also writes:
 
   · the POSTFIX form, `"depends on the type of argument-1" §2023:15.39.1,` — the citation follows what it supports.
-    Of PB379's six reported "misfilings" TWO were this: the prefix reading blamed whichever § happened to sit
-    nearest BEFORE the quote, which was the PREVIOUS quote's citation. Worse than the false positives was the
-    blind spot behind them — a quote cited in the postfix form was never checked against its clause AT ALL, so a
-    misfiling written that way was invisible. Reading both orders removed the false positives and put ~15 more
-    citations under the check.
-  · the TABLE form (kb/Work PB5938), `| 85-1 | "each compiler accepts …" | §1985:IV.7.1 |` — the quotation in one cell and its
+    The prefix reading blames whichever § happens to sit
+    nearest BEFORE the quote, which is the PREVIOUS quote's citation, so it reports false "misfilings". Worse than the
+    false positives is the blind spot behind them — a quote cited in the postfix form would never be checked against
+    its clause AT ALL, so a misfiling written that way would be invisible. Reading both orders removes the false
+    positives and puts the postfix citations under the check.
+  · the TABLE form, `| 85-1 | "each compiler accepts …" | §1985:IV.7.1 |` — the quotation in one cell and its
     citation in the next. Paired only when the quote cell holds ONE quotation and the citation cell ONE citation, and the
     cell before the quote cites nothing (that is the prefix form's). A doc whose quoted table rows pair with nothing is
     reported UNREAD, so a shape the audit cannot read is a red and not a silence.
@@ -34,7 +34,7 @@ THE ORDER RULE, then: the citation of a quoted fragment is the clause that FOLLO
 comma, a full stop, a `/` or `·` in a citation list) if there is one, else the nearest clause BEFORE it on the
 same line. A `§` that opens an aside instead of closing — `"…the NATIONAL phrase" (§2023:13.18.29 — and my first
 draft cited …)` — is deliberately not read as the quote's citation: it is a pointer at a construct the quote
-NAMES, and reading it as the source accused kb/Work PB15, which is correct.
+NAMES, and reading it as the source would accuse a note that is correct.
 
 ⚠ THE SIGNAL IS SHARP, NOT PERFECT, and the first run proved it — do not treat a hit as a defect without reading
 the line. `--find` reports the first clause containing the text, and a phrase can legitimately appear in several;
@@ -70,7 +70,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation_corpus  # noqa: E402
 import cite as cite_mod  # noqa: E402
-import citation  # noqa: E402  (the one citation format and its parser, kb/Work PB4887)
+import citation  # noqa: E402  (the one citation format and its parser)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -87,7 +87,7 @@ QUOTED = r'["“](?P<q>[a-z][^"”\n]{30,90})["”]'
 #: ⚠ `[^§"“\n]` between the clause and the quote — NOT `[^"“\n]`. A sentence may name two clauses before it
 #: quotes ("never the §2023:13.18.38 window — §2023:14.2.3 GR8 says …"), and the citation being made is the NEAREST one.
 #: The greedy form blamed the wrong clause and reported a CORRECT citation as misfiled.
-#: The citation itself is `citation.PATTERN`, the one citation pattern (kb/Work PB4887), read back by `_cited`.
+#: The citation itself is `citation.PATTERN`, the one citation pattern, read back by `_cited`.
 PAT = re.compile(citation.PATTERN + r'[^§"“\n]{0,80}' + QUOTED)
 
 #: FORM 2 — the citation FOLLOWS the quote and CLOSES it off: `"depends upon the argument types" §2023:15.18.1)`.
@@ -106,7 +106,7 @@ POST = re.compile(QUOTED + r'\s{0,2}[(\[]?(?:ISO\s+)?' + citation.PATTERN + r'(?
 #: Marks that a "quote" is elided, marked up, or otherwise not verbatim — never a checkable citation.
 #: ⚠ BOTH SPELLINGS OF THE ELLIPSIS, and the ASCII one was missing until the ELIDED arm measured its absence.
 #: `"minimum ... logical record size in bytes"` (`FixedFileAttributes.cs:34`) and `"the first reference ... in
-#: the run unit"` (`kb/Work/PB307`'s title) are authors marking an elision HONESTLY — exactly what `…` means
+#: the run unit"` (a note's title) are authors marking an elision HONESTLY — exactly what `…` means
 #: here — and the new arm reported both as defects because this tuple knew only U+2026. A convention that
 #: depends on which of two identical-looking characters the author typed is not a convention.
 NOT_VERBATIM = ("…", "...", ">", "*", "`")
@@ -120,7 +120,7 @@ NOT_VERBATIM = ("…", "...", ">", "*", "`")
 MARKER = "audit-doc-citations: names-misfilings"
 
 
-#: ⛔ THE ELIDED-QUOTATION ARM (kb/Work PB900). A quotation that `--find` locates NOWHERE lands in `absent`,
+#: ⛔ THE ELIDED-QUOTATION ARM. A quotation that `--find` locates NOWHERE lands in `absent`,
 #: which is the bucket this audit deliberately does not gate on: a doc quotes LABELS and paraphrases as well
 #: as spec text and nothing distinguishes them. But ONE shape inside that bucket IS decidable — a quotation
 #: that is the clause's OWN SENTENCE WITH WORDS DROPPED. `EmitterState.cs:29` and `ControlFlowEmitter.cs:70`
@@ -144,9 +144,9 @@ FLOOR_SEGMENTS = 3
 def _spec(edition: int) -> tuple[list[str], list]:
     """`edition`'s transcription as `cite.py` reads it — its lines and regions — loaded ONCE per process.
 
-    ⛔ ONE CHECKER, CALLED IN-PROCESS (kb/Work PB2525). Every pairing used to be checked by spawning `cite.py
-    --check` (and `--find`) as a fresh Python process that reloaded the standard: 843 processes, 75 of the audit's
-    79 s under cProfile, about 89 ms each, while the audit's own logic cost about 3 s. `cite.check` and
+    ⛔ ONE CHECKER, CALLED IN-PROCESS. A pairing is not checked by spawning `cite.py
+    --check` (and `--find`) as a fresh Python process that reloads the standard: that costs about 89 ms per pairing
+    (843 processes took 75 of the audit's 79 s), while the audit's own logic costs about 3 s. `cite.check` and
     `cite.find` are the very functions the `cite.py` CLI calls, so the ruling is the same code either way."""
     if edition not in _SPEC:
         _SPEC[edition] = cite_mod.load(edition)
@@ -201,7 +201,7 @@ def verdict_of(cited: citation.Citation, quote: str) -> tuple[str, str | int | N
     self-test re-implemented the MISFILED half beside it in four lines of its own — which is how the ELIDED arm
     could be added to `scan` and be invisible to `--self-test`: a gate arm nothing had ever seen fire
     (`feedback_green_gates_arent_evidence`). One ruling, two callers."""
-    # ⛔ THE CLAUSE HALF ONLY, ON PURPOSE (kb/Work PB5317): whether the quotation sits in the cited RULE (its ordinal, its
+    # ⛔ THE CLAUSE HALF ONLY, ON PURPOSE: whether the quotation sits in the cited RULE (its ordinal, its
     # sub-item) is `audit_code_citations.py` RESOLVE's ruling, made by the same `cite.resolve` over every citation of the
     # repository, quoted or not, so the two audits never report one wrong rule number twice.
     lines, regions = _spec(cited.edition)
@@ -233,8 +233,8 @@ def _checkable(cited: citation.Citation | None) -> citation.Citation | None:
 def _leaves_parenthesis(gap: str) -> bool:
     """Whether the text between a citation and the quote after it closes a bracket the citation stands inside: then the
     citation closes the sentence before it (`"..." (§1985:VII.2.12.3 SR1), and ... "may only be used ..." (SR2)`) and the
-    quote is another rule's, so the two are no prefix pairing (kb/Work PB5317 review round 1: RESOLVE read SR1 against
-    SR2's text, PB5312). It is that shape exactly: the bracket closes and the sentence goes on past a `,`, `;` or `.`; a
+    quote is another rule's, so the two are no prefix pairing (RESOLVE would read SR1 against
+    SR2's text). It is that shape exactly: the bracket closes and the sentence goes on past a `,`, `;` or `.`; a
     parenthetical citation the quote follows at once (`(§2023:14.9.14.4 GR5a) "whichever ..."`) stays a pairing. The rule
     and the sub-item labels written against the citation (`GR6 b) 1.`, `8) b)`) are part of it: their brackets close
     nothing."""
@@ -250,8 +250,7 @@ def _leaves_parenthesis(gap: str) -> bool:
 def names_another_rule(gap: str) -> bool:
     """Whether the text between a citation and the quote after it names another rule (`§1985:VI.6.19.4 GR3 puts ... and
     GR4 b moves it "as if ..."`): the quote is that rule's. The pairing still holds the CLAUSE (a bare `GR4` is the
-    citation's clause), so this audit keeps it; RESOLVE, which checks the rule, reads the citation without the quote
-    (kb/Work PB5317 review round 1, kb/Work PB5176)."""
+    citation's clause), so this audit keeps it; RESOLVE, which checks the rule, reads the citation without the quote."""
     return _ANOTHER_RULE.search(_OWN_LABELS.sub("", gap, count=1)) is not None
 
 
@@ -280,7 +279,7 @@ def _cells(line: str) -> list[tuple[int, int]]:
 
 
 def _table_pairs(line: str) -> dict[tuple[int, int], tuple[citation.Citation | None, str, str]]:
-    """THE TABLE FORM (kb/Work PB5938): a row writes a quotation in one cell and its citation in the NEXT, `| 85-1 | "each
+    """THE TABLE FORM: a row writes a quotation in one cell and its citation in the NEXT, `| 85-1 | "each
     compiler accepts …" | §1985:IV.7.1 | … |`. A cell separator is neither a space nor a closing bracket, so neither order
     above read it, and a design doc whose tables carry the quotations it rests on (DESIGN-listing.md: 16 rows) had not one
     of them checked. The reading is the unambiguous one only: the quote cell holds ONE quotation and the citation cell
@@ -332,8 +331,8 @@ def citations(line: str):
         found.setdefault(span, pair)
     for span in sorted(found):
         cited, quote, form = found[span]
-        # A quotation of fewer than `cite.MIN_WORDS` real words proves nothing about where it was taken from (kb/Work
-        # PB5317: the one rule of every edition), so it is no checkable quotation: its citation is RESOLVE's alone.
+        # A quotation of fewer than `cite.MIN_WORDS` real words proves nothing about where it was taken from (it may be
+        # the one rule of every edition), so it is no checkable quotation: its citation is RESOLVE's alone.
         if (cited is not None and not any(t in quote for t in NOT_VERBATIM)
                 and len(cite_mod.real_words(cite_mod.norm(quote))) >= cite_mod.MIN_WORDS):
             yield span[0], cited, quote, form
@@ -344,7 +343,7 @@ def scan(paths, elided_out: list | None = None):
     `elided_out`, when given, collects the ELIDED subset of `absent` — see `elided_window`. A finding names the
     citation in its edition form (`2023:14.9.7.3`, printed after a `§`).
 
-    ⛔ ONE VERDICT PER PAIRING, ONE REPORT PER SITE, and the two were conflated until PB379. Deduplicating the
+    ⛔ ONE VERDICT PER PAIRING, ONE REPORT PER SITE. Deduplicating the
     REPORT hid siblings: the `§2023:15.38.1 "depends on the type of argument-1"` pairing lives in three files, and a
     reader of the one reported line had no way to know the other two existed — precisely the sweep CLAUDE.md
     rule 4 demands, defeated by the tool. The ruling (`verdict_of`) is still made once per pairing, which is the
@@ -397,8 +396,8 @@ UNREAD_FLOOR_ROWS = 4
 
 def unread_docs(paths) -> list[tuple[str, int]]:
     """(file, rows) for every doc that has table rows quoting the standard beside a checkable citation (`readable_rows`),
-    at least `UNREAD_FLOOR_ROWS` of them, and yet pairs NOT ONE citation: a shape the audit cannot read is a red, never a silence (kb/Work PB5938: DESIGN-listing.md
-    read 0 of its 16 quoted rows while the audit counted the doc as scanned)."""
+    at least `UNREAD_FLOOR_ROWS` of them, and yet pairs NOT ONE citation: a shape the audit cannot read is a red, never
+    a silence (a design doc whose 16 quoted rows pair with nothing would otherwise count as scanned)."""
     out = []
     for doc in paths:
         try:
@@ -417,9 +416,9 @@ def unread_docs(paths) -> list[tuple[str, int]]:
 #: `feedback_prove_the_watchdog_fails`). Each line below is fed through the real `citations()` + `cite.py`, and
 #: each defect is paired with its REPAIRED twin, which must be silent. The postfix legs matter most: reading a
 #: second citation ORDER is a WIDENING, and a widening that has never been seen to fire is not a widening.
-#: ⛔ AND THE ARM EACH CASE IS ABOUT IS NAMED, not merely "a finding". `--self-test` used to assert a BOOLEAN,
-#: which is how the ELIDED arm was added to `scan` and driven by nothing: every existing case still passed, the
-#: self-test still printed PASS, and the new arm had never been seen to fire. A case now says WHICH ruling it
+#: ⛔ AND THE ARM EACH CASE IS ABOUT IS NAMED, not merely "a finding". `--self-test` does not assert a BOOLEAN,
+#: because an arm added to `scan` and driven by nothing would leave every existing case passing and the
+#: self-test printing PASS with the new arm never seen to fire. A case says WHICH ruling it
 #: expects, so an arm that stops firing fails the case that names it rather than falling through to another.
 SELF_TEST = [
     ("prefix, misfiled", "misfiled",
@@ -430,10 +429,10 @@ SELF_TEST = [
      'It "shall not be specified in the input or output procedure of a MERGE" (§2023:8.6.6), it says.'),
     ("postfix, correct", None,
      'It "shall not be specified in the input or output procedure of a MERGE" (§2023:14.9.7.3), it says.'),
-    # ⛔ THE ELIDED ARM'S OWN DEFECT (kb/Work PB900 arm B), verbatim as it shipped in `EmitterState.cs:29` and
+    # ⛔ THE ELIDED ARM'S OWN DEFECT, verbatim from `EmitterState.cs:29` and
     # `ControlFlowEmitter.cs:70`: the right clause, the right rule, and quotation marks around words the
-    # standard does not contain in that order — "and as yet" dropped out of the middle. `--check` FAILS on it,
-    # `--find` locates it nowhere, and for as long as it shipped both audits reported zero.
+    # standard does not contain in that order — "and as yet" dropped out of the middle. `--check` FAILS on it and
+    # `--find` locates it nowhere, so without the ELIDED arm both audits report zero.
     ("elided quotation", "elided",
      'an EXIT PERFORM targets (§2023:14.9.14.4 GR5a) "the most closely preceding, unterminated inline PERFORM"'),
     ("elided quotation, repaired", None,
@@ -450,7 +449,7 @@ SELF_TEST = [
      'the wordings differ ("depends on the type of argument-1" §2023:15.39.1, "depends upon the argument types" '
      '§2023:15.18.1) and a prose key found ten of twenty'),
     # ⛔ AND THE ASIDE, which is not a citation of the quote at all: §2023:13.18.29 is where GROUP-USAGE is defined,
-    # the quote is §2023:8.5.2.10's. Reading it as the source accused kb/Work PB15, which is correct.
+    # the quote is §2023:8.5.2.10's. Reading it as the source would accuse a note that is correct.
     ("postfix aside, not a citation", None,
      'a group of category national as one "described with a GROUP-USAGE clause with the NATIONAL phrase" '
      '(§2023:13.18.29 — and my first draft cited §2023:13.18.27)'),
@@ -458,18 +457,18 @@ SELF_TEST = [
     # correct citation as one level short.
     ("postfix with a rule designator", None,
      '"specified with the LOCALE phrase" (§2023:12.3.7.3 SR16g / SR17d) — of EITHER class'),
-    # ⛔ THE EDITION FORM (kb/Work PB4887) reads the same way, and a 1985 citation is checked against the 1985
+    # ⛔ THE EDITION FORM reads the same way, and a 1985 citation is checked against the 1985
     # transcription, its paragraph inside its own section.
     ("edition form, prefix, misfiled", "misfiled",
      'The COMMIT statement (§2023:8.6.6) "shall not be specified in the input or output procedure of a MERGE"'),
     ("edition form, postfix, correct", None,
      'It "shall not be specified in the input or output procedure of a MERGE" (§2023:14.9.7.3 SR2), it says.'),
-    # ⛔ A CITATION THAT CLOSES ITS OWN SENTENCE IS NOT THE NEXT QUOTE'S (`_leaves_parenthesis`, kb/Work PB5317 review
-    # round 1): read as a prefix pairing, 14.9.7.3 was blamed for EXIT PERFORM's words, which are §2023:14.9.14.4's.
+    # ⛔ A CITATION THAT CLOSES ITS OWN SENTENCE IS NOT THE NEXT QUOTE'S (`_leaves_parenthesis`):
+    # read as a prefix pairing, 14.9.7.3 would be blamed for EXIT PERFORM's words, which are §2023:14.9.14.4's.
     ("a citation closing its sentence, not the next quote's", None,
      'It "shall not be specified in the input or output procedure of a MERGE" (§2023:14.9.7.3 SR2), and EXIT PERFORM '
      '"the most closely preceding, and as yet unterminated, inline PERFORM" (GR5a)'),
-    # ⛔ THE TABLE FORM (kb/Work PB5938): the quotation in one cell, its citation in the next. A row whose citation is
+    # ⛔ THE TABLE FORM: the quotation in one cell, its citation in the next. A row whose citation is
     # the wrong clause is a misfiling like any other; the repaired twin is silent; a cell that quotes twice is
     # ambiguous and read as neither, and a citation in the cell BEFORE the quote keeps the order rule's prefix reading.
     ("table form, misfiled", "misfiled",
@@ -513,7 +512,7 @@ def self_test() -> int:
     print(f"  {'ok  ' if fires else 'FAIL'} fires   on a file WITHOUT the {MARKER!r} marker")
     print(f"  {'ok  ' if silent else 'FAIL'} silent  on the same file WITH it")
     ok &= fires and silent
-    # ⛔ THE RULING IS IN-PROCESS (kb/Work PB2525): a process spawned per pairing was 75 of the audit's 79 s. With
+    # ⛔ THE RULING IS IN-PROCESS: a process spawned per pairing was 75 of the audit's 79 s. With
     # process creation made to fail, every ruling must still come back — from the one standard loaded once.
     import subprocess
     spawned: list[str] = []

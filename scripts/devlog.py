@@ -15,10 +15,10 @@ header, `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`, followed by the body.
 file (kb/Work PB3029). The narrative a reader wants is RENDERED, never committed: `render` prints the README and then
 every entry, newest (highest number) first, by concatenating the files byte for byte; `DEVLOG.rendered.md` is the
 gitignored place to put it. Why one file per entry: two landings that both insert at the top of one file collide, and a
-merge queue bounces the second (owner 2026-10-11, kb/Work PB3015 Q2: "Yes, one file per entry"); CLAUDE.md rule 6 is
-unchanged in substance — one entry per landing on main, newest first, the only history.
+merge queue bounces the second ; CLAUDE.md rule 6 holds: one entry per landing on
+main, newest first, the only history.
 
-THE HISTORY (every entry of the monolithic DEVLOG.md, migrated byte for byte on 2026-10-11; DEVLOG/README.md names
+THE HISTORY (every entry of the monolithic DEVLOG.md, migrated byte for byte; DEVLOG/README.md names
 the range, written by the migration itself) is looser than the rule for new entries: early headers carry no time,
 some a `:` after the date, twelve a double-encoded dash; 1191a-1191d carry a letter; and twenty numbers were used
 twice (008-014, 171-185). Each file keeps its header exactly; a number used
@@ -32,13 +32,13 @@ whose body follows. `stamp <branch>` runs when the branch is enqueued: it alloca
 worktree. A branch that merged an unlanded predecessor (a continuation or successor, a review finisher) carries that
 predecessor's pending entry too and lands it, so `stamp` folds every pending entry into the ONE new entry, oldest
 first (one landing on main, one entry); a pending entry whose title is already a stamped entry of the tree (that
-predecessor landed on its own, reviewed CLEAN) is dropped, never folded a second time (kb/Work PB3693). THE STAMP IS ALL
-OR NOTHING (kb/Work PB3367): its git writes retry on `index.lock`, a failure puts the pending files back, resets the
+predecessor landed on its own, reviewed CLEAN) is dropped, never folded a second time. THE STAMP IS ALL
+OR NOTHING: its git writes retry on `index.lock`, a failure puts the pending files back, resets the
 index and prints git's own stderr (exit 3), and a stamp interrupted before its commit is completed by the next run.
 A stamped entry keeps its number for good: GitHub orders the merge queue
 AFTER the stamp (each pull request enters it when its own checks finish, and each merge group is built on every group
 ahead of it), so a landing stamped earlier can reach main after one stamped later, and a bounced branch that lands
-again lands under the number it was first given (kb/Work PB3123). `check` is the landing rule (owner 2026-10-08, kb/Work PB2605: it covers "Only commits landing on main"),
+again lands under the number it was first given. `check` is the landing rule (it covers only commits landing on main),
 run where every landing passes and on every pull request and merge group in CI.
 
 WHAT `check` REFUSES (exit 1), on the committed trees of <base> and <rev>, never an index or a working tree:
@@ -50,8 +50,7 @@ WHAT `check` REFUSES (exit 1), on the committed trees of <base> and <rev>, never
   - a new entry without the strict header, with a letter, or whose number is not above every number of the tree it
     was STAMPED on (the first parent of the commit in <base>..<rev> that added its file, which is `stamp`'s; <base>'s
     own entries when no commit in the range added it). Never "above <base>'s newest": a merge group is built on the
-    groups queued ahead of it, which may carry higher numbers stamped later (kb/Work PB3123; runs 38355538654 and
-    38360587401 bounced on that rule). Uniqueness is the item above: no two files hold one number;
+    groups queued ahead of it, which may carry higher numbers stamped later. Uniqueness is the item above: no two files hold one number;
   - a landing that deletes an entry <base> had: an entry FILE of <base> missing from <rev>, or, when <base> still has
     the monolithic DEVLOG.md (the one landing that migrates the log), a header line of it that no entry of <rev>
     carries, counted with multiplicity (the history repeats some headers).
@@ -73,7 +72,7 @@ import sys
 import time
 import unicodedata
 from standard_streams import ensure_utf8
-import git_batch  # (scripts/: one git process for many objects, kb/Work PB3582)
+import git_batch  # (scripts/: one git process for many objects)
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -148,8 +147,8 @@ def entry_problems(name: str, text: str) -> list[str]:
 
 # ── reading a tree: the working tree (render, stamp, next) or a commit (check) ──────────────────────────────────
 class GitError(Exception):
-    """A git call failed: carries the command, its exit code and git's OWN stderr (kb/Work PB3367: the capture used to
-    hide it, so a transient `index.lock` clash and a real fault read alike)."""
+    """A git call failed: carries the command, its exit code and git's OWN stderr (a capture that hid it would make a transient
+    `index.lock` clash and a real fault read alike)."""
 
 
 def _git(repo: pathlib.Path, *args: str, check: bool = False, inp: str | None = None) -> subprocess.CompletedProcess:
@@ -161,7 +160,7 @@ def _git(repo: pathlib.Path, *args: str, check: bool = False, inp: str | None = 
 
 
 #: The waits (seconds) between the attempts of a git call that met another git process's `index.lock`; the stamp's
-#: writes retry on that one cause only (kb/Work PB3367: a landing lost a green branch to one transient lock clash).
+#: writes retry on that one cause only (a transient lock clash must not lose a green branch).
 GIT_LOCK_WAITS = (0.2, 0.5, 1.0, 2.0, 4.0)
 _pause = time.sleep
 
@@ -189,8 +188,7 @@ def worktree_files(repo: pathlib.Path) -> dict[str, str]:
 
 def listing(repo: pathlib.Path, rev: str) -> dict[str, str] | None:
     """{path: blob id} of DEVLOG/'s files and the monolithic DEVLOG.md in commit `rev`'s tree, from ONE `git ls-tree` of
-    `<rev>^{commit}` (`git_batch.path_ids`; a name that is no commit fails it, so no separate `rev-parse --verify`: kb/Work
-    PB3582); None when `rev` names no commit."""
+    `<rev>^{commit}` (`git_batch.path_ids`; a name that is no commit fails it, so no separate `rev-parse --verify`); None when `rev` names no commit."""
     return git_batch.path_ids(repo, rev, [f"{DIR}/", MONOLITH])
 
 
@@ -255,7 +253,7 @@ def lint(files: dict[str, str], monolith: bool) -> list[str]:
     whose header disagrees with its name, two files holding one number. A pending entry is legal here (a branch
     carries one until its landing stamps it); `check` refuses it at the landing. `check` runs this on the landing's
     whole tree, so every landing (enqueue.py's checks, CI's merge group) holds the whole log to it; the self-test proves
-    it on planted trees and never reads the real one (kb/Work PB5227)."""
+    it on planted trees and never reads the real one."""
     reasons = []
     if monolith:
         reasons.append(f"the tree still has {MONOLITH}: the log is {DIR}/, one file per entry (kb/Work PB3025)")
@@ -271,8 +269,8 @@ def lint(files: dict[str, str], monolith: bool) -> list[str]:
 
 
 def new_entries(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, str]) -> list[str]:
-    """THE NEW ENTRIES OF A LANDING, the ONE definition (kb/Work PB3023 review R1-3): `check` refuses on it,
-    `range_check` reads each one's stamp floor by it (`stamp_floor`, kb/Work PB3123) and `enqueue.py` titles the pull
+    """THE NEW ENTRIES OF A LANDING, the ONE definition: `check` refuses on it,
+    `range_check` reads each one's stamp floor by it (`stamp_floor`) and `enqueue.py` titles the pull
     request from it (`landing_entries`). The entry files of `rev`, newest first, whose
     header line the base's history does not carry: its entry files and, on the landing that migrates the log, the
     header lines of its monolithic DEVLOG.md (`base_extra_headers`). Never a file-name test: the migrating landing adds
@@ -319,7 +317,7 @@ def check(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, st
         k = key_of(n)
         if k[1]:
             reasons.append(f"{DIR}/{n}: a new entry carries a plain number, never a letter")
-        # NUMBER ORDER IS STAMP ORDER, NOT MERGE ORDER (kb/Work PB3123). The number is allocated when the branch is
+        # NUMBER ORDER IS STAMP ORDER, NOT MERGE ORDER. The number is allocated when the branch is
         # enqueued, and GitHub orders the merge queue later, so a merge group may be built on a group that carries a
         # HIGHER number than its own. The rule is therefore the allocator's own guarantee: above every entry of the
         # tree the entry was stamped on, and unique on the landing's tree (`lint`: two files never hold one number).
@@ -330,7 +328,7 @@ def check(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, st
                            f"{DIR}/pending-<slug>.md again, first line `## <Title>`, and let `enqueue.py land` stamp it")
     gone = sorted(n for _, n in entries(base) if n not in rev)
     reasons += [f"{DIR}/{n} is on the base and the landing deletes it: the log is the only history" for n in gone]
-    # The base's monolith is history too (kb/Work PB3025, review R1-1): every header it holds, as many times as it holds
+    # The base's monolith is history too (kb/Work PB3025): every header it holds, as many times as it holds
     # it, must be the first line of an entry of rev, or the migrating landing has dropped an entry main had.
     dropped = collections.Counter(base_extra_headers) - collections.Counter(first_line(rev[n]) for _, n in entries(rev))
     reasons += [f"the base's {MONOLITH} holds `{h[:90]}`{f' ({c} times)' if c > 1 else ''} and the landing has no "
@@ -424,7 +422,7 @@ def pending_titles(wt: pathlib.Path) -> dict[str, str]:
 
 
 def half_stamp(wt: pathlib.Path) -> tuple[list[str], list[str]]:
-    """What an INTERRUPTED stamp leaves (kb/Work PB3367): ([numbered entry files the working tree has and HEAD's tree
+    """What an INTERRUPTED stamp leaves: ([numbered entry files the working tree has and HEAD's tree
     lacks], [pending files HEAD's tree has and the working tree lacks]). Both lists non-empty is the signature of a
     stamp that wrote the entry and removed the pending file but never committed; `run_stamp` completes it."""
     listed = listing(wt, "HEAD") or []
@@ -455,13 +453,13 @@ def stamp(wt: pathlib.Path, number: int, now: dt.datetime) -> tuple[str, str]:
 
     A branch normally carries ONE pending entry. A branch that merged an unlanded predecessor (a continuation or successor,
     a review finisher: MANDATORY-PRACTICES O2, I10) carries the predecessor's too, and lands it: the predecessor lands
-    THROUGH it (prune_worktrees.contained), so its landing is one landing on main and gets ONE entry (kb/Work PB2605).
+    THROUGH it (prune_worktrees.contained), so its landing is one landing on main and gets ONE entry.
     The entries are folded into that one, oldest first: the titles joined by `; `, each body under its own title.
     A pending entry whose title already has a stamped entry in the tree is the predecessor's that LANDED on its own and
-    main has since come in: it is dropped, never folded a second time (kb/Work PB3693; an entry that would leave the
+    main has since come in: it is dropped, never folded a second time (an entry that would leave the
     branch nothing to stamp is kept).
 
-    ALL OR NOTHING (kb/Work PB3367). Every git write retries on `index.lock`; the pending files are removed from disk
+    ALL OR NOTHING. Every git write retries on `index.lock`; the pending files are removed from disk
     only after the entry and the removals are staged, and any failure puts the tree back exactly as it was (the pending
     bytes restored, the index reset, the numbered file deleted) before it raises GitError with git's stderr, so a
     rerun stamps again instead of finding "no pending entry"."""
@@ -529,7 +527,7 @@ def finish_half_stamp(wt: pathlib.Path, strays: list[str], gone: list[str]) -> s
 
 
 #: `devlog.py stamp`'s exit when a git call failed and the stamp was rolled back (or could not be completed): transient
-#: by nature, so `enqueue.py land` ends the landing exit 2, which the landing lane retries once (kb/Work PB3367).
+#: by nature, so `enqueue.py land` ends the landing exit 2, which the landing lane retries once.
 EXIT_GIT = 3
 
 
@@ -663,7 +661,7 @@ def self_test() -> int:
     reasons, _ = check(b, monolith_headers(repo, mono_base), commit_files(repo, "HEAD")[0], False)
     ok("the migrating landing with a header changed in the split -> REFUSED (two new)", any("exactly one" in x for x in
                                                                                              reasons), reasons)
-    # review R1-1: main's monolith gained an entry after the branch split it; a landing that keeps the deletion instead
+    # main's monolith gained an entry after the branch split it; a landing that keeps the deletion instead
     # of re-running the migration carries its own new entry above main's newest, and must still be refused.
     scratch.git("checkout", "-q", "-B", "mono-newer", mono_base)
     scratch.write({MONOLITH: "# Log\n" + e("12", "main's newer") + e("11", "older") + e("10", "oldest")})
@@ -691,11 +689,10 @@ def self_test() -> int:
     except RangeError:
         ok("an unreadable revision -> NOT RUN (exit 2), never a pass", True)
 
-    # THE MERGE QUEUE STACKS (kb/Work PB3123). GitHub builds each queued pull request's merge group ON TOP of every
+    # THE MERGE QUEUE STACKS. GitHub builds each queued pull request's merge group ON TOP of every
     # group ahead of it, in an order it picks when each pull request's checks finish, and CI runs `check` on (the
-    # group's base, the group's head). Two branches stamped from one main (12, then 13) must pass in BOTH orders; until
-    # PB3123 the order 13-then-12 refused the 12 as "not above the base's newest entry 13" (runs 38355538654,
-    # 38360587401). The trees are built as the queue builds them: a merge commit of each branch onto the group ahead.
+    # group's base, the group's head). Two branches stamped from one main (12, then 13) must pass in BOTH orders; the
+    # order 13-then-12 must not refuse the 12 as "not above the base's newest entry 13". The trees are built as the queue builds them: a merge commit of each branch onto the group ahead.
     scratch.git("checkout", "-q", "main")
 
     def stamped_branch(name: str, at: str, edits: dict[str, str | None]) -> str:
@@ -765,7 +762,7 @@ def self_test() -> int:
                             "--coord", str(cdir)], capture_output=True, text=True, encoding="utf-8")
     ok("stamp: a branch with no pending entry is refused, nothing allocated", again.returncode != 0 and
        json.loads((cdir / "alloc.json").read_text(encoding="utf-8")).get("devlog") == 12, again.stdout + again.stderr)
-    # OVERTAKEN, KEPT (kb/Work PB3123): another landing, stamped 13 after `impl` took 12, reached main first (the queue
+    # OVERTAKEN, KEPT: another landing, stamped 13 after `impl` took 12, reached main first (the queue
     # ordered it ahead, or `impl` bounced); main is merged in and `impl` keeps its 12, which still passes the landing
     # rule: it is above every entry of the tree it was stamped on, and no other file holds it.
     scratch.git("checkout", "-q", "main")
@@ -778,7 +775,7 @@ def self_test() -> int:
     ok("an entry a later-stamped landing overtook on main keeps its number and passes check",
        not kept and "0012-pb9-the-fix-and-why.md" in names, "; ".join(kept) + repr(names))
     ok("next: the highest number in the tree", highest(names_in(wt)) == 13)
-    # FOLD (kb/Work PB3023 review R1-3): a successor that merged an unlanded predecessor carries both pending entries
+    # FOLD: a successor that merged an unlanded predecessor carries both pending entries
     # and lands both (the predecessor lands THROUGH it): ONE entry, the predecessor's first, each body kept
     scratch.git("checkout", "-q", "main")
     pred = root / "pred"
@@ -808,7 +805,7 @@ def self_test() -> int:
        and not any(n.startswith("pending-") for n in names) and not scratch.git("status", "--porcelain", cwd=succ)
        and not check(commit_files(repo, "main")[0], set(), *commit_files(repo, "succ"))[0],
        fold.stdout + fold.stderr + repr(names))
-    # ATOMIC STAMP (kb/Work PB3367): a git write that fails leaves the tree as it was, says why, and a rerun stamps.
+    # ATOMIC STAMP: a git write that fails leaves the tree as it was, says why, and a rerun stamps.
     def branch_with(name: str, entries: dict[str, str]) -> pathlib.Path:
         w = root / name
         scratch.git("worktree", "add", "-q", "-b", name, str(w), "main")
@@ -874,7 +871,7 @@ def self_test() -> int:
        due and cut_rc == 0 and scratch.git("log", "-1", "--format=%s", cwd=cut).startswith(f"DEVLOG {cut_number}:")
        and not scratch.git("status", "--porcelain", cwd=cut) and not stamp_due(cut)
        and json.loads((cdir / "alloc.json").read_text(encoding="utf-8")).get("devlog", 0) < cut_number, cut_out)
-    # a predecessor that LANDED on its own (its stamped entry is in the tree) is not folded again (kb/Work PB3693)
+    # a predecessor that LANDED on its own (its stamped entry is in the tree) is not folded again
     scratch.git("checkout", "-q", "main")
     scratch.write({f"{DIR}/0090-pb4-the-landed-predecessor.md": e("90", "PB4: the landed predecessor")})
     scratch.git("add", "-A")
@@ -898,12 +895,11 @@ def self_test() -> int:
        zone_abbrev(dt.datetime(2026, 10, 11, tzinfo=dt.timezone(dt.timedelta(hours=-7), "Pacific Daylight Time")))
        == "PDT")
 
-    # Two arms that lived here are elsewhere now (kb/Work PB5227). The PB2605 repro (no registered PreToolUse hook asks
-    # for a DEVLOG entry on a worktree WIP commit) is a property of the registered hooks, so it is held by
-    # scripts/hooks/tooling_check.py's self-test (`registered_hooks_leave_wip_commits_alone`). The lint of this repository's
-    # own DEVLOG/ was an audit of the real tree, and `check` already lints the whole tree at every landing (enqueue.py's
-    # landing checks and CI's merge group, `devlog.py check`); here it keyed this self-test on every entry file, so every
-    # landing re-ran it.
+    # Two properties are held elsewhere. That no registered PreToolUse hook asks for a DEVLOG entry on a worktree WIP
+    # commit is a property of the registered hooks, so scripts/hooks/tooling_check.py's self-test holds it
+    # (`registered_hooks_leave_wip_commits_alone`). The lint of this repository's own DEVLOG/ is an audit of the real
+    # tree, and `check` already lints the whole tree at every landing (enqueue.py's landing checks and CI's merge
+    # group, `devlog.py check`); keyed here, it would make this self-test depend on every entry file.
 
     scratch.git("worktree", "remove", "--force", str(wt))
     remove_tree(root)

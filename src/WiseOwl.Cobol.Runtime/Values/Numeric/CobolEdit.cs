@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// size of the item. Each subsequent occurrence of the currency symbol adds one" — kb/Work PB60 / AR-15.68.3-3).
 /// The core edits on the LOGICAL one-character-per-symbol image and <see cref="Materialize"/> maps that image to
 /// the physical one — the ONE place a symbol wider than one character position is written out, shared with the
-/// PICTURE EDITING literal of §2023:13.18.40.4 GR14 'es' (kb/Work PB491) — so neither multi-character string touches
+/// PICTURE EDITING literal of §2023:13.18.40.4 GR14 'es' — so neither multi-character string touches
 /// an editing rule; <c>commaMode</c> is DECIMAL-POINT IS COMMA (GR14 — the decimal and grouping
 /// separators EXCHANGE functionality; §2023:13.18.40.3 SR13: "the rules for the symbol period apply to the symbol
 /// comma, and the rules for the symbol comma apply to the symbol period", and §2023:13.18.40.6: "the precedence rules
@@ -85,7 +85,7 @@ public static partial class CobolEdit
     /// (<c>RenderFloat</c>) — because the set was previously spelled out at
     /// each site and the copies drifted to the pair {',', 'B'}, so <c>PIC ZZ/ZZ</c> and <c>PIC ZZ0ZZ</c> kept
     /// their insertion character where no significant numeric character stood to its left and <c>PIC ++/++9</c>
-    /// landed its sign four positions early (kb/Work PB490). <c>CobolEditSimpleInsertionDriftTests</c> fails if
+    /// landed its sign four positions early. <c>CobolEditSimpleInsertionDriftTests</c> fails if
     /// the consumers disagree again.</summary>
     public static ReadOnlySpan<char> SimpleInsertionSymbols => "B0/,";
 
@@ -213,21 +213,21 @@ public static partial class CobolEdit
         // not by the mask — and the landing position can be a simple insertion symbol EMBEDDED in the string
         // (rule 6: "part of the string"), whose own character is then NOT the one that lands: the symbol must
         // travel with the position, or Materialize writes the embedded symbol's string where the floating
-        // symbol's belongs (kb/Work PB4703).
+        // symbol's belongs.
         char[]? placedBy = wideCurrency || HasWideLiteral(edits) ? new char[pattern.Length] : null;
 
         // Pre-scan (on the full picture): fixed vs floating sign/currency — ONE occurrence is a fixed-insertion
         // character; TWO OR MORE form a floating string whose members are also digit positions (§2023:13.18.40.4).
         // The currency symbol is the program's CURRENCY SIGN PICTURE SYMBOL (ISO §2023:12.3.7.4 GR13; '$' per SR25).
         // ⛔ The digit-position count is MaskFacts' — the ONE derivation Format, TryFormat, MaskCapacity,
-        // MaskScale and DeEdit all read (kb/Work PB2639) — never a loop of this method's own.
+        // MaskScale and DeEdit all read — never a loop of this method's own.
         // ⛔ §2023:13.18.40.5 GR6, first sentence: "The currency symbol, the extended editing sign control
         // symbols, if specified, and the fixed editing sign control symbols '+' and '-' are used as the floating
         // insertion symbols" — character-1 under a FOR phrase is one of them, and rule 6's fourth paragraph
         // ("The second floating symbol represents the leftmost limit of the numeric data that may be stored in
         // the item") is what makes its repetitions digit positions, the floating string reserving ONE position
         // for the symbol itself. The rule that decided FLOATING was asked at bind, where the character-string
-        // is in hand, and travels on EditRule.Floating (kb/Work PB491).
+        // is in hand, and travels on EditRule.Floating.
         var facts = MaskFacts.Of(pattern, edits, currency);
         char currencyChar = facts.CurrencyChar;
         int plusCount = facts.Plus, minusCount = facts.Minus, currencyCount = facts.Currency;
@@ -240,7 +240,7 @@ public static partial class CobolEdit
 
         // Align the operand to the mask's scale (truncation — §2023:14.9.25 GR: excess fraction digits truncate) and
         // render the absolute digit string at the mask's capacity (excess INTEGER digits truncate high-order).
-        // ⛔ The widening is the STORE-CAP form (kb/Work PB639): the digits this mask could never show are
+        // ⛔ The widening is the STORE-CAP form: the digits this mask could never show are
         // dropped decimally BEFORE the multiply, so the high-order truncation two lines below is the LOW-ORDER
         // digits of the true value (§2023:14.6.8.2 GR5: a numeric-edited receiver takes "further alignment, zero fill or truncation"), not the low-order
         // digits of an Int128 wrap. MOVE 10^30 TO PIC Z(8)9.9(9) showed 123822295.304634368 for 0.000000000.
@@ -249,7 +249,7 @@ public static partial class CobolEdit
         if (digits.Length < effectiveDigitCount) digits = digits.PadLeft(effectiveDigitCount, '0');
         else if (digits.Length > effectiveDigitCount) digits = digits[^effectiveDigitCount..];
 
-        // ⛔ THE SIGN IS THE STORED VALUE'S, decided here once, from the digit string above (kb/Work PB3664).
+        // ⛔ THE SIGN IS THE STORED VALUE'S, decided here once, from the digit string above.
         // §2023:13.18.40.5 GR5: "Table 8, Results of fixed insertion editing, shows the character(s) produced by an
         // editing sign control symbol, depending on the value of the data item" — and Table 8's first column is
         // "Positive or zero value". §2023:14.9.25.4 GR6d sends a numeric-edited receiver to §2023:14.6.8.2 GR5: "further
@@ -296,7 +296,7 @@ public static partial class CobolEdit
             // FIXED INSERTION with an extended editing sign control symbol (rule 5, Table 8): the FOR form selects
             // Neg on a negative value, Pos otherwise (SR12c default = space). A FLOATING one (rule 6) is skipped
             // here and treated below exactly as a floating currency symbol is: its occurrences are DIGIT
-            // positions and the literal lands once, at the placement pass (kb/Work PB491).
+            // positions and the literal lands once, at the placement pass.
             if (RuleFor(pattern[i], edits) is { } rule)
             {
                 if (!rule.Floating)
@@ -372,7 +372,7 @@ public static partial class CobolEdit
         // ⛔ THE IMPLIED DECIMAL POINT ENDS THE WALK AS THE '.' DOES. Rules 6 a) and 7 a) both stop at "the decimal
         // point position", and 6 b) / 7 b) read a nonzero value as if the string "were defined only to the left of
         // the decimal point position"; V holds no character position, so the pattern has no symbol there and the
-        // position is carried as an index (kb/Work PB4799).
+        // position is carried as an index.
         int pointAt = ImpliedPointAt(picture);
         for (int i = 0; i < pattern.Length && suppressing; i++)
         {
@@ -433,9 +433,9 @@ public static partial class CobolEdit
         // fill keeping the actual decimal point — §2023:13.18.40.4 zero-suppression rules).
         // ⛔ "If the value is zero and the zero-suppression symbol is the symbol 'Z', all character positions of the
         // item will contain the character space" (§2023:13.18.40.5 GR7b) — the value is the one the item ENDS UP
-        // HOLDING — the STORED digit string, the very test the BLANK WHEN ZERO guard above reads (kb/Work PB566),
+        // HOLDING — the STORED digit string, the very test the BLANK WHEN ZERO guard above reads,
         // never the pre-truncation `scaled`: 1000 into PIC ***.** stores 00.00 (the high-order digits truncate,
-        // §2023:14.6.8.2 GR5 and is all asterisks, decimal point kept (kb/Work PB4515).
+        // §2023:14.6.8.2 GR5 and is all asterisks, decimal point kept.
         bool fullFieldBlanked = false;
         if (allIntegerSuppressed && digits.AsSpan().IndexOfAnyExcept('0') < 0 && !pattern.Contains('9'))
         {
@@ -469,8 +469,8 @@ public static partial class CobolEdit
             if (pos >= 0) { output[pos] = currencyChar; if (placedBy is not null) placedBy[pos] = char.ToUpperInvariant(currencyChar); }
         }
         // A FLOATING extended editing sign control symbol lands by the SAME rule 6 a) walk — Table 9 selects
-        // literal-2 on a negative value and literal-3 otherwise, the unspecified side being SR12c's spaces
-        // (kb/Work PB491). Its other occurrences stay the digits pass 1 wrote.
+        // literal-2 on a negative value and literal-3 otherwise, the unspecified side being SR12c's spaces.
+        // Its other occurrences stay the digits pass 1 wrote.
         if (floatingChar1 && edits is not null)
             foreach (var e in edits)
             {
@@ -503,7 +503,7 @@ public static partial class CobolEdit
     /// item and the object of the operation is a numeric or numeric-edited data item. The de-editing arm needs
     /// no separate answer: every digit position of an all-spaces image contributes zero, so <see cref="DeEdit"/>
     /// already yields exactly that zero — this predicate exists for the operations that do NOT de-edit by
-    /// default, today the relation condition (kb/Work PB509). An EMPTY image answers true vacuously: it has no
+    /// default, today the relation condition. An EMPTY image answers true vacuously: it has no
     /// character position that is not a space.</summary>
     [GeneratedCodeCallable]
     public static bool IsBlanked(string? image) => image is null || image.AsSpan().IndexOfAnyExcept(' ') < 0;
@@ -542,19 +542,19 @@ public static partial class CobolEdit
         // symbol used with FIXED insertion is unconditionally that wide; a FLOATING one renders its string at
         // exactly one occurrence, so its occurrences are tested against the string and the one that matches is
         // the landing (the others are digit positions, rule 6). This replaces the search-and-collapse pass that
-        // served the currency string alone and could not have served the editing literal at all (kb/Work PB491).
+        // served the currency string alone and could not have served the editing literal at all.
         int phys = 0;
         // Whether a DIGIT has been read at a digit position so far: rule 6 a) puts only spaces (and the landed sign)
         // before "the first nonzero numeric character in the item", so a '-' at an embedded character-1 whose literal
-        // is itself '-' is the landed sign while no digit precedes it and the literal once one does (kb/Work PB4514).
+        // is itself '-' is the landed sign while no digit precedes it and the literal once one does.
         bool digitSeen = false;
         // The extent of the mask's floating '+'/'-' string: only a character-1 INSIDE it (embedded, or immediately
-        // right of its last symbol) can hold the landed sign; one left of it always shows its literal (PB4621).
+        // right of its last symbol) can hold the landed sign; one left of it always shows its literal.
         var (signStart, signEnd) = facts.Plus + facts.Minus > 1 && edits is not null
             ? FloatingZone(pattern, facts.Plus > 0 ? '+' : '-', edits)
             : (-1, -1);
         // The floating strings whose whole landed text (a currency string, an extended sign control literal) can
-        // stand on a simple insertion symbol embedded in them (PB4703), and the sign of a floating extended
+        // stand on a simple insertion symbol embedded in them, and the sign of a floating extended
         // sign control symbol whose NEGATIVE text is blank: a blank cannot be read at a position, because every
         // suppressed position of the string is a space too, so the item is negative exactly when the POSITIVE
         // text never landed (rule 6 a: a nonzero value always lands one).
@@ -676,7 +676,7 @@ public static partial class CobolEdit
         string? currencyString = null)
     {
         var (capacity, fracDigits) = MaskCapacity(picture, edits, currency, commaMode);   // edits: PB2639
-        // ⛔ The capacity test may never look at a WRAPPED alignment (kb/Work PB639): a widening the Int128
+        // ⛔ The capacity test may never look at a WRAPPED alignment: a widening the Int128
         // carrier cannot form is further from zero than any mask can show (§2023:14.7.5 case 3), and the wrap can
         // land back inside `capacity` — a guard that silently passes exactly the magnitudes it exists to catch.
         if (!CobolNum.WideningFits(value, fracDigits - valueScale)) { image = string.Empty; return false; }
@@ -715,8 +715,8 @@ public static partial class CobolEdit
     /// <para>When a floating symbol never landed — §2023:13.18.40.5 GR6b's zero value, or a BLANK WHEN ZERO
     /// image — "all character positions will contain the space character", so the item's own width is still
     /// owed: the FIRST occurrence carries it, and every position is a space either way. This is the shape the
-    /// currency string had alone (kb/Work PB60), generalized so the EDITING literal of §2023:13.18.40.3 SR9 — up to
-    /// 50 characters, and Annex D.24's own examples — renders by the same mechanism (kb/Work PB491).</para>
+    /// currency string had alone, generalized so the EDITING literal of §2023:13.18.40.3 SR9 — up to
+    /// 50 characters, and Annex D.24's own examples — renders by the same mechanism.</para>
     /// </summary>
     private static string Materialize(string pattern, char[] logical, char[]? placedBy, EditRule[]? edits,
         char currency, string? currencyString, bool negative)
@@ -756,8 +756,8 @@ public static partial class CobolEdit
                 // currency goes "into the character position(s) immediately preceding" the first nonzero digit,
                 // and rule 6 makes the embedded symbols part of the string). The landed string is the FLOATING
                 // symbol's, never the embedded symbol's own: it stands immediately before the next position, and
-                // the slot's other characters, which GR14 still counts, hold the replacement space
-                // (kb/Work PB4703). DeEdit reads the same layout (LandedStringAt).
+                // the slot's other characters, which GR14 still counts, hold the replacement space.
+                // DeEdit reads the same layout (LandedStringAt).
                 int slot = RuleFor(pattern[i], edits)?.Width ?? 1;
                 sb.Append(' ', slot - 1).Append(LandedText(by, logical[i]));
                 continue;
@@ -813,7 +813,7 @@ public static partial class CobolEdit
     /// <summary>The mask's total digit-position capacity (9/Z/* plus floating-string members, less the ONE
     /// position the floating symbol itself occupies) and its fraction scale — the §2023:14.7.5 size-error bound. Both
     /// come from <see cref="MaskFacts"/>, the same facts <see cref="Format"/> renders from, so the bound and the
-    /// image cannot disagree (kb/Work PB2639). <paramref name="edits"/> is required: a FLOATING extended editing
+    /// image cannot disagree. <paramref name="edits"/> is required: a FLOATING extended editing
     /// sign control symbol is a digit position (§2023:13.18.40.5 GR6) only when the rules are in hand, and a
     /// caller with no PICTURE EDITING phrase says so with <c>null</c>. Public so the compiler can reuse the ONE
     /// canonical edited digit-position count for the HIGHEST/LOWEST-ALGEBRAIC PICTURE fold (§2023:15.43/§2023:15.58;
@@ -829,7 +829,7 @@ public static partial class CobolEdit
     /// <summary>The mask's fraction scale — digit positions right of the point (<c>V</c> or <c>.</c>). Public so
     /// the compiler can fold the working scale of an edited RECEIVER at emit time (a quotient/ROUNDED result must
     /// be computed and rounded AT this scale before editing, ISO §2023:14.7.4/§2023:14.7.7). <paramref name="edits"/> is
-    /// required for the reason <see cref="MaskCapacity"/>'s is (kb/Work PB2639).</summary>
+    /// required for the reason <see cref="MaskCapacity"/>'s is.</summary>
     public static int MaskScale(string picture, EditRule[]? edits, char currency = '$', bool commaMode = false)
     {
         if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13) — the comma IS the decimal position
@@ -847,7 +847,7 @@ public static partial class CobolEdit
     /// what makes this one method rather than two. The alphanumeric-edited mask holds only A X 9 B 0 / and
     /// character-1 (GR7 + Table 10's 'A X' row) and the national-edited mask only N B 0 / and character-1 (GR10 +
     /// the 'N' row), so "not an insertion symbol" IS "a data position" in both, while a symbol list has to name
-    /// 'N' in a second arm — the shape that left <c>PIC NNBNN</c> with no renderer at all (kb/Work PB492).</para>
+    /// 'N' in a second arm — the shape that left <c>PIC NNBNN</c> with no renderer at all.</para>
     /// <para>⛔ <paramref name="edits"/> is the same <c>EditRule[]</c> channel the numeric-edited path takes, and
     /// it is not optional in practice: GR7 and GR10 both name character-1 as a constituent, so
     /// <c>PIC XXTXX EDITING "T" IS ":"</c> renders <c>AB:CD</c> and <c>PIC NNTNN EDITING "T" IS N":"</c> renders
@@ -916,7 +916,7 @@ public static partial class CobolEdit
     /// string are part of the string", so the string runs from the first <paramref name="floatChar"/> through
     /// every following occurrence of it or simple insertion symbol (<see cref="TrySimpleInsertion"/>), and ends at
     /// the first other symbol. A simple insertion symbol LEFT of the first occurrence is not part of it and always
-    /// shows its own character (kb/Work PB4621). Returns the half-open range, <c>Start = -1</c> when the mask holds
+    /// shows its own character. Returns the half-open range, <c>Start = -1</c> when the mask holds
     /// no occurrence.</summary>
     private static (int Start, int End) FloatingZone(string pattern, char floatChar, EditRule[]? edits)
     {
@@ -934,7 +934,7 @@ public static partial class CobolEdit
     /// symbol's literal-2/literal-3) can stand on a simple insertion symbol embedded in it: its
     /// <see cref="FloatingZone"/> and the text it lands as on a negative (<c>Neg</c>) and a nonnegative
     /// (<c>Pos</c>) value. The floating <c>+</c>/<c>-</c> strings are not here: their landing is the one
-    /// character, read at the position (kb/Work PB4514, PB4621).</summary>
+    /// character, read at the position.</summary>
     private readonly record struct LandingZone(int Start, int End, string Neg, string Pos)
     {
         /// <summary>The landed text's width (SR12a: both texts occupy the same number of positions).</summary>

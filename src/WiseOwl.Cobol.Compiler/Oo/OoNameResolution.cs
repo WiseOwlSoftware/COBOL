@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name (kb/Work PB365), and the one REPORTER of its
+/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name, and the one REPORTER of its
 /// refusal: the compilation group's name table answers (<see cref="ObjectClassNames.Lookup"/>, then
 /// <see cref="ObjectClassNames.ParameterizedGround"/> and <see cref="ObjectClassNames.WhyUnresolved"/>) and this words the
 /// refusal with the caller's site, code and rule (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7: the
@@ -41,7 +41,7 @@ internal static class OoNameResolution
         string nameWritten = WrittenSource.Of(written);
 
         // A PARAMETERIZED definition is a skeleton, not a class or interface, so it is never in the table and a reference to
-        // it can never resolve (kb/Work PB759). Say which rule, rather than "not defined": the definition IS in the source.
+        // it can never resolve. Say which rule, rather than "not defined": the definition IS in the source.
         // ISO §2023:12.3.8.4 GR1 (class) and GR7 (interface) confine the name to the REPOSITORY paragraph, where its only use is
         // as an EXPANDS operand.
         if (names.ParameterizedGround(edition.Edition, name, nameWritten, ruleCitation) is { } ground)

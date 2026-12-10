@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT CHECK THAT KEEPS <see cref="Condition88.CopyOnto"/> EXHAUSTIVE (kb/Work PB555).
+/// ⛔ THE DRIFT CHECK THAT KEEPS <see cref="Condition88.CopyOnto"/> EXHAUSTIVE.
 /// <para>A level-88 condition-name is COPIED onto a different conditional variable in two places — a TYPEDEF
 /// clone (ISO §2023:13.18.58.4 GR1, "<i>the condition-names are part of the type</i>") and a SAME AS copy
 /// (§2023:13.18.49.4 GR2a) — and the copier used to be a hand-written field list at the call site. It copied the

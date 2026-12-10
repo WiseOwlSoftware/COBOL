@@ -28,17 +28,14 @@ internal sealed class ProgramClassEmitter
     private readonly ProgramEmitter _owner;
     private readonly DispatchState _dispatchState;
     private readonly EcState _ecState;
-    private readonly CallUnitState _callState;
     private readonly OoEmitter _oo;
     private readonly ActivatedFormalEmitter _formals;
 
-    internal ProgramClassEmitter(ProgramEmitter owner, DispatchState dispatchState, EcState ecState, CallUnitState callState,
-        OoEmitter oo, ActivatedFormalEmitter formals)
+    internal ProgramClassEmitter(ProgramEmitter owner, DispatchState dispatchState, EcState ecState, OoEmitter oo, ActivatedFormalEmitter formals)
     {
         _owner = owner;
         _dispatchState = dispatchState;
         _ecState = ecState;
-        _callState = callState;
         _oo = oo;
         _formals = formals;
     }
@@ -52,25 +49,14 @@ internal sealed class ProgramClassEmitter
     internal TypeDecl EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        _owner.BeginUnit(w, data, unit.Places, unit.Parent, QualifiedClassName(unit));
+        // The program's facts are built once, here, as the root of its unit's emission context (kb/Work PB6335): a containing
+        // program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a no-local-match (ISO §2023:14.9.49.4 GR4b),
+        // through the containing program's class.
+        _owner.BeginUnit(w, data, unit.Places, unit.Parent,
+            ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
+                outerClass: unit.Parent is { } parent ? QualifiedClassName(parent) : null),
+            QualifiedClassName(unit), referenceBridges: ReferenceBridges(unit));
         var places = _owner.Current.Places;
-        _callState.SelfPath = unit.RegistryKey;
-        _callState.ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null;
-        // §2023:8.8.4.8.4 GR1c forwarding (kb/Work PB165) — of this unit's own formals AND of every container formal it sees
-        // as a GLOBAL name, whose forward passes on the same carrier, presence and argument area (kb/Work PB2096).
-        _callState.Formals = [.. data.Linkage.Formals, .. unit.InheritedFormals];
-        _ecState.UnitHasF3 = unit.Bound.Declaratives?.Any(d => d.EcEntries is not null) ?? false;   // → __EcDispatch exists
-        _ecState.UnitHasF3Perform = unit.Bound.Ec?.HasF3Perform ?? false;   // → __EcPerform + the F3-frame interceptor (§2023:14.9.28)
-        _ecState.UnitHasF4 = unit.Bound.Declaratives?.Any(d => d.Eo is not null) ?? false;   // → __EcObjDispatch exists (EC-OO F4)
-        // §2023:7.3.21.4 GR1 — this program or function's automatic propagation (kb/Work PB1119), read at its fatal default.
-        _ecState.Propagation = AutomaticPropagation.Of(data.UnitChecking.AutomaticPropagation, inMethod: false);
-        // §2023:14.6.13.1.5 GR1 and GR2 (its EXIT or GOBACK arm) — this element's header RAISING census (kb/Work PB1121), read by every GOBACK /
-        // EXIT … RAISING LAST EXCEPTION and by the activator's pickup, PROPAGATE ON or not.
-        _ecState.PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(unit.RaisingObjects);
-        // A containing program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a
-        // no-local-match (ISO §2023:14.9.49.4 GR4b) — consumed by EmitDispatcher/EmitUseMachinery.
-        _dispatchState.OuterGlobalUse = ChainHasGlobalUse(unit.Parent);
-        _dispatchState.OuterClass = unit.Parent is { } parent ? QualifiedClassName(parent) : null;
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
         // group / redefined / addressed one) is laid over its argument's cell, and its crossing names the carrier it
@@ -126,32 +112,7 @@ internal sealed class ProgramClassEmitter
         // emitter shares (kb/Work PB111: a CLASS-ID with either clause used to be a CS0103 on its emitted methods).
         foreach (var member in ObjectComputerEmit.Members(b, data, classificationField: true)) w.Member(member);
 
-        foreach (var bridge in unit.Bridges)
-        {
-            // The container's member of the same name, reached through the bridge's anchor (kb/Work PB4320).
-            string target = PlaceRenderer.Anchored(bridge.Anchor, bridge.MemberClrName);
-            switch (bridge.Kind)
-            {
-                case CallBridgeKind.Presence:
-                    w.Member(GlobalPresence(unit, bridge, b));
-                    continue;
-                case CallBridgeKind.Cell:
-                    w.Line($"private StorageCell {bridge.MemberClrName} => {target};   // the cell behind a GLOBAL cell-backed item of a containing program (ISO §2023:13.18.27.4 GR2; kb/Work PB1009)");
-                    continue;
-            }
-            string type = bridge.Kind switch
-            {
-                CallBridgeKind.Index => "long",
-                CallBridgeKind.Backing => "string",
-                CallBridgeKind.Address => "ManagedPointer",
-                CallBridgeKind.ArgumentArea => $"{nameof(CellPointer)}?",
-                // The carrier's cell type is the formal's own crossing form — the ONE dispatch the container
-                // declares it with (a resident formal has no Place, so it classifies from its DataItem).
-                CallBridgeKind.Carrier => $"ManagedPointer<{ActivatedFormalEmitter.FormalCarrierType(bridge.Formal!, ActivationCrossing.Of(bridge.Formal!.Item))}>",
-                _ => bridge.Item!.Occurs is not null ? bridge.Item.EmitElementType() + "[]" : bridge.Item.EmitElementType(),
-            };
-            w.Line($"private ref {type} {bridge.MemberClrName} => ref {target};   // GLOBAL item of a containing program (ISO §2023:13.18.27.4 GR2 — container storage, contained visibility)");
-        }
+        foreach (var bridge in unit.Bridges) w.Member(bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b));
         _oo.EmitExternalBackings(data, w);
 
         // ONE DataEmitter per program class: it emits the data fields, and the same instance (its PhysicalModel memo
@@ -174,7 +135,7 @@ internal sealed class ProgramClassEmitter
             if (f.IsArea)
             {
                 if (f.Item.OmittedGuard is { } aog)
-                    w.Member(FormalPresence(b, aog.Presence, b.Load(AreaCarrier(b, data, self, f))));
+                    w.Member(FormalPresence(b, aog.PresenceName, b.Load(AreaCarrier(b, data, self, f))));
                 continue;
             }
             // The UNBOUND seed (ISO §2023:13.7.4 GR3 and GR5 — a linkage item referenced outside an activation that
@@ -206,7 +167,7 @@ internal sealed class ProgramClassEmitter
             // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
             // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
             if (f.Item.OmittedGuard is { } og)
-                w.Member(FormalPresence(b, og.Presence, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
+                w.Member(FormalPresence(b, og.PresenceName, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
                     RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference)));
         }
 
@@ -258,7 +219,7 @@ internal sealed class ProgramClassEmitter
         _owner.Current.Communication.EmitMembers(w);
         // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
         // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
-        // through SequentialIoEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
+        // through OpenCloseEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
         var closes = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in data.Files.Declared)
             // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
@@ -268,7 +229,7 @@ internal sealed class ProgramClassEmitter
             if (!file.IsExternal && !file.IsSortMerge)
             {
                 var close = w.OpenStatements();
-                _owner.Current.SeqIo.EmitImplicitClose(file);
+                _owner.Current.SeqIo.OpenClose.EmitImplicitClose(file);
                 closes.Add(close.Close());
             }
         w.Member(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));
@@ -328,23 +289,98 @@ internal sealed class ProgramClassEmitter
 
     /// <summary>A GLOBAL formal's omitted-argument presence in a contained program (ISO §2023:8.8.4.8.4 GR1; kb/Work PB971): <c>private bool P =&gt; __outer.P;</c>, the presence
     /// property of the program that declares the formal, reached through the chain of containing instances its anchor names (the <see cref="ContainerAnchor.Instance"/> arm
-    /// <c>PlaceRenderer.Anchored</c> spells for text). A presence member is an instance property, so a static anchor is a binder defect, refused here.</summary>
+    /// of <see cref="Anchored"/>). A presence member is an instance property, so a static anchor is a binder defect, refused here.</summary>
     private static PropertyDecl GlobalPresence(BoundUnit unit, CallBridge bridge, EmitBuilder b)
     {
-        if (bridge.Anchor is not ContainerAnchor.Instance { Depth: > 0 } anchor)
+        if (bridge.Anchor is not ContainerAnchor.Instance { Depth: > 0 })
             throw new InvalidOperationException($"the GLOBAL presence bridge '{bridge.MemberClrName}' is anchored {bridge.Anchor}: a presence member lives on a containing instance");
-        var type = new ModuleType(QualifiedClassName(unit));
-        EmitExpr receiver = b.Load(b.ThisAt(type));
-        var at = unit;
-        for (int depth = 0; depth < anchor.Depth; depth++)
+        var (_, declaring, receiver) = Anchored(unit, bridge, b);
+        var getter = new MethodRef(declaring, "get_" + bridge.MemberClrName, [], Flag, false, 0, MethodRole.Getter, [], false);
+        return b.Stamp(new PropertyDecl(bridge.MemberClrName, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(getter, receiver)))));
+    }
+
+    /// <summary>The members of <paramref name="unit"/>'s class that alias a containing program's storage by reference (<see cref="GlobalBridge"/>'s <c>ref</c> form): every
+    /// GLOBAL bridge but a formal's presence and a cell, each read and written by the unit's code as the variable its getter returns.</summary>
+    internal static IReadOnlySet<string> ReferenceBridges(BoundUnit unit) =>
+        unit.Bridges.Where(bridge => IsByReference(bridge.Kind)).Select(bridge => bridge.MemberClrName).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Whether a bridge of <paramref name="kind"/> aliases its member by reference: every member that holds storage; a presence is a <c>bool</c> computed per read
+    /// and a cell a <c>StorageCell</c> object, both aliased by value.</summary>
+    private static bool IsByReference(CallBridgeKind kind) => kind is not (CallBridgeKind.Presence or CallBridgeKind.Cell);
+
+    /// <summary>⛔ A GLOBAL ITEM'S BRIDGE IN A CONTAINED PROGRAM (ISO §2023:13.18.27.4 GR2: the storage stays the containing program's, the name is visible in the contained one;
+    /// kb/Work PB1009, PB4320, PB6902): a property of the contained program's class over the declaring program's member of the same name, reached through the bridge's anchor.
+    /// Every member but a cell is aliased by reference, <c>private ref T X =&gt; ref anchor.X;</c>, so a store through the bridge stores the container's storage; a cell is a
+    /// <c>StorageCell</c> object, aliased by value, <c>private StorageCell X =&gt; anchor.X;</c>, since an EXTERNAL or BASED item's cell is computed on every read. The declaring
+    /// program's member is a field or a property as the backing renderers declare it (<see cref="OoEmitter.BackingIsProperty"/>, <see cref="OoEmitter.CellIsProperty"/>): a field is
+    /// aliased by its address, a by-reference
+    /// property by the variable its getter returns, a cell property by its value.</summary>
+    private static PropertyDecl GlobalBridge(BoundUnit unit, CallBridge bridge, EmitBuilder b)
+    {
+        var (container, declaring, receiver) = Anchored(unit, bridge, b);
+        string name = bridge.MemberClrName;
+        bool isStatic = receiver is null;
+        // the container's member is a field, or a property where the backing renderers declare one
+        bool property = bridge.Kind switch
         {
-            at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL presence bridge '{bridge.MemberClrName}' is anchored {anchor.Depth} levels out of '{unit.Name}'");
+            CallBridgeKind.Backing => OoEmitter.BackingIsProperty(bridge.Item!.Class!),
+            CallBridgeKind.Cell => OoEmitter.CellIsProperty(container.Data, bridge.Item!.Class!),
+            _ => false,
+        };
+        if (bridge.Kind == CallBridgeKind.Cell)
+        {
+            var cell = RuntimeRefs.Types.StorageCell;
+            EmitExpr value = property
+                ? b.Call(new MethodRef(declaring, "get_" + name, [], cell, isStatic, 0, MethodRole.Getter, [], false), receiver)
+                : b.Load(b.FieldAt(receiver, new FieldRef(declaring, name, cell, isStatic)));
+            return b.Stamp(new PropertyDecl(name, cell, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(value))));
+        }
+        EmitType type = bridge.Kind switch
+        {
+            CallBridgeKind.Index => new PrimitiveType(Primitive.Int64),
+            CallBridgeKind.Backing => new PrimitiveType(Primitive.String),
+            CallBridgeKind.Address => RuntimeRefs.Types.ManagedPointer,
+            CallBridgeKind.ArgumentArea => RuntimeRefs.Types.CellPointer,
+            // the carrier's cell type is the formal's own crossing form, the one dispatch the container declares it with (a resident formal has no Place, so it classifies
+            // from its DataItem)
+            CallBridgeKind.Carrier => new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [ActivatedFormalEmitter.FormalCarrierTreeType(bridge.Formal!, ActivationCrossing.Of(bridge.Formal!.Item))]),
+            CallBridgeKind.Field => bridge.Item!.FieldTreeType(),
+            // a partial function over the open CallBridgeKind: a presence is GlobalPresence's and a cell is aliased by value above
+            _ => throw new InvalidOperationException($"the GLOBAL bridge '{name}' is of kind {bridge.Kind}, which no member form aliases by reference"),
+        };
+        var byRef = new ByRefType(type, EmitRefKind.Ref);
+        EmitPlace target = property
+            ? b.DerefAt(b.Call(new MethodRef(declaring, "get_" + name, [], byRef, isStatic, 0, MethodRole.Getter, [], false), receiver))
+            : b.FieldAt(receiver, new FieldRef(declaring, name, type, isStatic));
+        var nullability = bridge.Kind == CallBridgeKind.ArgumentArea ? Nullability.Nullable : Nullability.Oblivious;
+        return b.Stamp(new PropertyDecl(name, byRef, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
+    }
+
+    /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/> (kb/Work PB1133, PB4320): the program that declares <paramref name="bridge"/>'s member, its
+    /// class, and the receiver its instance member is read through, the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), or null for a
+    /// static member, which is reached through its class (a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
+    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b) => bridge.Anchor switch
+    {
+        ContainerAnchor.Instance { Depth: var depth } => OutTo(unit, bridge, depth, b),
+        ContainerAnchor.Static { Depth: var depth } => OutTo(unit, bridge, depth, null),
+    };
+
+    /// <summary>The containing program <paramref name="depth"/> levels out of <paramref name="unit"/> (1, the directly containing one), its class, and, when <paramref name="b"/>
+    /// builds it (an instance member), its instance, read through each class's <c>__outer</c> field in turn; a static member has no receiver.</summary>
+    private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) OutTo(BoundUnit unit, CallBridge bridge, int depth, EmitBuilder? b)
+    {
+        if (depth <= 0) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}': a bridge names a containing program's member");
+        var type = new ModuleType(QualifiedClassName(unit));
+        EmitExpr? receiver = b?.Load(b.ThisAt(type));
+        var at = unit;
+        for (int level = 0; level < depth; level++)
+        {
+            at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
             var outer = new ModuleType(QualifiedClassName(at));
-            receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, "__outer", outer, false)));
+            if (b is not null) receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, "__outer", outer, false)));
             type = outer;
         }
-        var getter = new MethodRef(type, "get_" + bridge.MemberClrName, [], Flag, false, 0, MethodRole.Getter, [], false);
-        return b.Stamp(new PropertyDecl(bridge.MemberClrName, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(getter, receiver)))));
+        return (at, type, receiver);
     }
 
     /// <summary>An AREA formal's carrier, the class's implicit data-address pointer (kb/Work PB2087): static on a static channel exactly as <c>OoEmitter.EmitPointerBackings</c>

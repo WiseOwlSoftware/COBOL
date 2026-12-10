@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""ci_workflow.py — ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE for the script self-tests (kb/Work PB3819, PB4395).
+"""ci_workflow.py — ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE for the script self-tests.
 
     from ci_workflow import jobs, job, steps     # a self-test under scripts/ (sys.path holds scripts/ for it)
     python scripts/ci_workflow.py --self-test
 
 The jobs under a workflow's top-level `jobs:` key, each job's steps and the comments between them, for every check that
 audits `.github/workflows/*.yml` (or a composite action's `steps:`). Ten C# drift classes once split the workflow their
-own way, and a workflow edit one reader tolerated another misread (kb/Work PB3819), so there is one reader. It is a port
+own way, and a workflow edit one reader tolerated another misread, so there is one reader. It is a port
 of the C# reader `tests/_shared/CiWorkflow.cs`, which the compiler's tests that still read a workflow keep until the
-pipeline's checks have all left the compiler's test assembly (kb/Work PB4395 item 1: they become the self-tests of the
+pipeline's checks have all left the compiler's test assembly (they become the self-tests of the
 scripts they check, and the C# reader is deleted with its last caller).
 
 The shape it reads is the one GitHub's workflow syntax gives these files: a top-level `jobs:` key; job ids two spaces
@@ -36,7 +36,7 @@ from standard_streams import ensure_utf8
 
 from standard_streams import ensure_utf8
 
-from standard_streams import ensure_utf8  # this directory's: the one UTF-8 switch for the standard streams (PB3637)
+from standard_streams import ensure_utf8  # this directory's: the one UTF-8 switch for the standard streams
 
 JOBS_KEY = re.compile(r"^jobs:[ \t]*(?:#.*)?$")
 JOB_HEADER = re.compile(r"^  (?P<id>[A-Za-z0-9_.-]+):[ \t]*(?:#.*)?$")
@@ -183,8 +183,8 @@ def jobs(workflow: str) -> list[Job]:
         header = JOB_HEADER.match(line)
         if header:
             # A comment indented deeper than the job key is the previous job's trailing body, not this job's banner:
-            # only the lines after the last such comment sit above this key at its own depth (kb/Work PB6837 review
-            # R3-1: a reset written as job a's last line was read as job b's).
+            # only the lines after the last such comment sit above this key at its own depth (a reset written
+            # as job a's last line is job a's, never job b's).
             split = _trailing_end(pending, indent(line))
             if jid is None:
                 split = 0  # before the first job there is no previous body: every comment is the banner
@@ -199,8 +199,8 @@ def jobs(workflow: str) -> list[Job]:
         pending = []
         body.append(line)
     if jid is not None:
-        # The last job's trailing comments, before a top-level key or the end of the file, are its body too (PB6837
-        # review R3-1 round 2: they were dropped, so a reset on the last job was ignored).
+        # The last job's trailing comments, before a top-level key or the end of the file, are its body too (a
+        # reset on the last job is read, not dropped).
         out.append(Job(jid, tuple(banner), tuple(body + pending[:_trailing_end(pending, JOB_KEY_INDENT)])))
     if not out:
         raise ValueError("the workflow's `jobs:` key holds no job")

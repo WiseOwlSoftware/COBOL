@@ -107,7 +107,7 @@ public sealed class AdmissionTests
     public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
     {
         EmitModule module = EmitTreeLoweringTests.Lowered();
-        // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted (kb/Work PB6939)
+        // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);
         Assert.Equal(EmitFamily.ProgramShell, Assert.Single(first.Reasons).Family);

@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A CURRENCY SIGN CLAUSE REFUSED FOR ITS CURRENCY STRING STILL NAMES ITS PICTURE SYMBOL (kb/Work PB1920). In the
+/// ⛔ A CURRENCY SIGN CLAUSE REFUSED FOR ITS CURRENCY STRING STILL NAMES ITS PICTURE SYMBOL. In the
 /// PICTURE SYMBOL form (ISO §2023:12.3.7.3 SR23: "literal-7 is the currency string and literal-8 is the associated currency
 /// symbol") the two operands carry rules of their own, so a literal-7 refused under SR18 (a figurative constant),
 /// SR23 a) (no non-space character), SR23 b) (a digit or one of + - , . *) or §2023:8.4.3.10.3 SR1 (NULL) leaves a valid

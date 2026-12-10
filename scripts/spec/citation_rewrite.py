@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """citation_rewrite.py - THE CANONICALIZER of citation designators: what `audit_code_citations.py --canonicalize` runs
-(kb/Work PB4976, PB6000; made safe for the text a program prints by kb/Work PB6035).
+(safe for the text a program prints).
 
     python scripts/spec/audit_code_citations.py --canonicalize <prefix>... [--dry-run] [--report <file.json>]
 
@@ -21,7 +21,7 @@ RESOLVE (`audit_code_citations.resolve_line`) refuses a designator written in no
   3. A designator followed by an interpolation hole or a `{0}` format item (`rule 9 {arm}))`), or ending a literal that
      is concatenated with more text, may be completed by text no reader can see: it is REFUSED.
 
-⛔ A STRING THE PROGRAM PRINTS CHANGES ONLY WITH EVERY EXPECTATION OF IT (kb/Work PB6035 (e)). A string literal of a C#
+⛔ A STRING THE PROGRAM PRINTS CHANGES ONLY WITH EVERY EXPECTATION OF IT. A string literal of a C#
 file under `src/` is message text: the compiler prints it, and goldens and tests quote it, usually by a fragment (`"SR14
 e)"`, `"rule 9 b)"`). Each such rewrite carries its TAIL, the designator's text from its rule on (`SR14 e)` -> `SR14e)`),
 and `_couple` rewrites every expectation that quotes the tail, or its stem without the label's closing parenthesis, in
@@ -29,12 +29,12 @@ the same run: the string literals of the C# tests (`tests/**/*.cs`) and the conf
 (`conformance-suite/wiseowl/diagnostics/*.json`). A tail is rewritten only when it means one thing: when two rewrites of
 it differ, when it also stands in a message string this run does not rewrite, or when a file no expectation reader
 reads quotes it, every rewrite of it is refused. A test's own string literal is never rewritten by itself (it is an
-expectation, or a test's input), and a generated file never (it is fixed where it is generated: kb/Work PB4976's
-construct-sources addendum); the Characterization snapshots of the emitted code are regenerated after a run that
+expectation, or a test's input), and a generated file never (it is fixed where it is generated); the
+Characterization snapshots of the emitted code are regenerated after a run that
 changes an emitter's text (`WISEOWL_COBOL_UPDATE_SNAPSHOTS=1`), and the report names them.
 
 Every designator a run leaves is a REFUSAL with its reason (`Refusal`); `audit_code_citations.py --write-baseline` writes
-that reason on the designator's baseline entry, so the debt that stays is debt that says why (kb/Work PB4976, PB6000).
+that reason on the designator's baseline entry, so the debt that stays is debt that says why.
 """
 from __future__ import annotations
 
@@ -48,10 +48,10 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import audit_code_citations as audit  # noqa: E402  (RESOLVE: its population, its refusal of the form, `canonical_of`)
-import citation  # noqa: E402  — THE one citation format and its parser (kb/Work PB4887)
+import citation  # noqa: E402  — THE one citation format and its parser
 import cite as cite_mod  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for csharp_lexer
-import csharp_lexer  # noqa: E402  — THE one C# lexer of the tooling (kb/Work PB5230 review R2-1)
+import csharp_lexer  # noqa: E402  — THE one C# lexer of the tooling
 
 REPO = audit.REPO
 #: Where a string literal is message text the compiler or the runtime prints.
@@ -310,7 +310,7 @@ def _refusal(site: _Site | str, closers: int) -> str | None:
 
 def _not_canonical(line: str, start: int, end: int, canonical: str) -> str | None:
     """Why the rewrite would leave a designator RESOLVE still refuses: the text after it continues the path it glued
-    (`SR12 a)2.,` read only to `a)` would be written `SR12a` + `2.,` = `SR12a2.,`, breakage 1 of kb/Work PB6035). A
+    (`SR12 a)2.,` read only to `a)` would be written `SR12a` + `2.,` = `SR12a2.,`). A
     rewrite is written only when its result reads as canonical in its own line. (citation-audit: example)"""
     after = line[:start] + canonical + line[end:]
     c = next(citation.scan(after[start:]), None)
@@ -339,8 +339,8 @@ def _why_no_form(loose: "citation.Loose") -> str:
 
 
 def _item_rule(c: "citation.Citation") -> str | None:
-    """An `item <n>` the catalog holds as a numbered rule, printed by one list alone, is cited by that rule (kb/Work
-    PB5449 item 4): the rule's citation, else None."""
+    """An `item <n>` the catalog holds as a numbered rule, printed by one list alone, is cited by that rule:
+    the rule's citation, else None."""
     if not (c.rule and cite_mod.ITEM.fullmatch(c.rule) and citation.transcription(c.edition) is not None):
         return None
     m = cite_mod.ITEM.fullmatch(c.rule)
@@ -464,7 +464,7 @@ def _blanked(text: str, spans) -> str:
 
 
 def _couple(plan: Plan, texts: dict[str, str]) -> None:
-    """Hold every message rewrite to its expectations (the module's doc, kb/Work PB6035 (e)): a fragment an expectation
+    """Hold every message rewrite to its expectations (the module's doc): a fragment an expectation
     quotes is rewritten there with its message, and only when it means one thing; else each rewrite of it is refused."""
     messages = [e for e in plan.edits if e.message]
     if not messages:

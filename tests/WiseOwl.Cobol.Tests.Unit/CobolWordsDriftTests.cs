@@ -43,7 +43,7 @@ public sealed class CobolWordsDriftTests
             .ToList();
     }
 
-    /// <summary>⛔ THE DERIVED RESERVATION GATE (kb/Work PB693). The set of <c>cobolWord</c> alternatives that
+    /// <summary>⛔ THE DERIVED RESERVATION GATE. The set of <c>cobolWord</c> alternatives that
     /// MUST carry <c>{userWordHere("W")}?</c>, computed here the way <c>gen-cobol-words.ps1</c> step 4b computes
     /// it: a name-slot word that ISO §2023:8.9 reserves at ANY edition. §2023:8.3.2.1 SR1 — "Reserved words shall not be
     /// used as user-defined words or system-names" — and <c>cobolWord</c> IS the user-defined-word slot, so an
@@ -51,7 +51,7 @@ public sealed class CobolWordsDriftTests
     /// <para>Recomputed from <c>reserved-words.json</c> rather than read off a flag ON PURPOSE: the gate used to
     /// be a hand-set <c>reservationGated</c> row property and fifty-one §2023:8.9-straddling words never got one, so
     /// this test would have been asserting the mistake against itself.</para>
-    /// <para>⛔ WITH NO EXCLUSION (kb/Work PB845). LENGTH, NATIONAL and BIT were exempt as "function names" and so
+    /// <para>⛔ WITH NO EXCLUSION. LENGTH, NATIONAL and BIT were exempt as "function names" and so
     /// were names in every slot at every edition; ISO §2023:8.3.2.1 SR5 names LENGTH among the intrinsic function names that
     /// may not be user-defined words, and NATIONAL and BIT are no §2023:8.11 names. The keyword-omitted <c>LENGTH (A)</c>
     /// parses through <c>reservedIntrinsicArgFn</c>, never through <c>cobolWord</c>.</para></summary>
@@ -84,7 +84,7 @@ public sealed class CobolWordsDriftTests
             + $"g4-only=[{string.Join(",", onlyG4)}] in-both-rules=[{string.Join(",", both)}]");
     }
 
-    /// <summary>⛔ THE §2023:8.3.2.1 INVARIANT (kb/Work PB693) — every name-slot word that ISO §2023:8.9 reserves at ANY
+    /// <summary>⛔ THE §2023:8.3.2.1 INVARIANT — every name-slot word that ISO §2023:8.9 reserves at ANY
     /// edition carries the reservation gate. "Reserved words shall not be used as user-defined words or
     /// system-names" (§2023:8.3.2.1 SR1) and <c>cobolWord</c> IS the user-defined-word slot, so an UNGATED
     /// admission of a reserved word lets an operand list absorb it: <c>MOVE "ZZ" TO FS</c> followed by a
@@ -93,7 +93,7 @@ public sealed class CobolWordsDriftTests
     /// <para>The gate was a hand-set <c>reservationGated</c> JSON flag; it is now DERIVED by
     /// <c>gen-cobol-words.ps1</c> step 4b from <c>reserved-words.json</c> (CLAUDE.md rule 5 — never a
     /// hand-maintained list where a structure belongs). This test recomputes the derivation independently.</para>
-    /// <para>⛔ AND THE GATE IS TOKEN-LEVEL, NEVER A PREDICATE (kb/Work PB655). A <c>{userWordHere("W")}?</c> on a
+    /// <para>⛔ AND THE GATE IS TOKEN-LEVEL, NEVER A PREDICATE. A <c>{userWordHere("W")}?</c> on a
     /// <c>cobolWord</c> alternative sits past the left edge of every enclosing decision, where ANTLR does not
     /// evaluate it — <c>SET P TO NULL</c> at 2002 then chose the wrong format. So: the derived set is EXACTLY
     /// <c>reservedGatedWord</c>, with no predicate and with the <c>gatedDeclaration</c> action the token-level gate
@@ -154,8 +154,8 @@ public sealed class CobolWordsDriftTests
         return parts[0] + string.Concat(parts.Skip(1).Select(p => char.ToUpperInvariant(p[0]) + p[1..])) + "Keyword";
     }
 
-    /// <summary>⛔ A GATED WORD A FORMAT SPELLS WHERE §2023:8.9 LEAVES IT FREE READS ITS KEYWORD THROUGH ONE GENERATED RULE
-    /// (kb/Work PB2623, PB3794). The token-level gate retypes EVERY occurrence of a declared free word to IDENTIFIER, so
+    /// <summary>⛔ A GATED WORD A FORMAT SPELLS WHERE §2023:8.9 LEAVES IT FREE READS ITS KEYWORD THROUGH ONE GENERATED RULE.
+    /// The token-level gate retypes EVERY occurrence of a declared free word to IDENTIFIER, so
     /// such a format's keyword position must accept the retyped spelling: <c>01 MESSAGE PIC 9.</c> then <c>CONTINUE
     /// AFTER MESSAGE RECEIVED</c> at 2023 was a parse error. The generated rules are exactly the
     /// <c>keywordWhereFree</c> rows, each of the one shape <c>TOKEN | {wordAhead("WORD")}? IDENTIFIER</c>, and each on a
@@ -233,7 +233,7 @@ public sealed class CobolWordsDriftTests
         Assert.Equal(["receivePhrase:MESSAGE", "lockPhrase:MULTIPLE"], BareTokenSpellings(grammar, tokens).ToArray());
     }
 
-    /// <summary>⛔ THE LEXER'S <c>IsKeywordWhereFree</c> SET IS THE ROWS' DETERMINATIONS, BOTH WAYS (kb/Work PB4174). The
+    /// <summary>⛔ THE LEXER'S <c>IsKeywordWhereFree</c> SET IS THE ROWS' DETERMINATIONS, BOTH WAYS. The
     /// COBOL5506 sentence (<c>AdmittedKinds</c>) keeps a keyword the §2023:8.9 table would hide at an edition when a format
     /// spells it there; that set is generated beside the keyword rules from the same <c>keywordWhereFree</c> rows, so
     /// it can neither miss a word whose keyword rule exists nor name one that has none.</summary>
@@ -327,7 +327,7 @@ public sealed class CobolWordsDriftTests
             $"RW-1: subscriptTrigger-only word(s) not 2023-reserved keywords: [{string.Join(",", rwViolations)}] — a stray user-word belongs in cobolWord too");
     }
 
-    /// <summary>⛔ NO LEXER TOKEN MAY COST THE USER A WORD ISO LEAVES FREE (kb/Work PB655). A word the lexer
+    /// <summary>⛔ NO LEXER TOKEN MAY COST THE USER A WORD ISO LEAVES FREE. A word the lexer
     /// tokenizes never reaches <c>IDENTIFIER</c>, so unless <c>cobolWord</c> admits its token it is refused as a
     /// user-defined word at EVERY edition — a raw COBOL0001, never a §2023:8.9 diagnostic. §2023:8.3.2.1 SR3 makes a §2023:8.10
     /// context-sensitive word a legal user-defined word outside its context, and a word §2023:8.9 does not reserve at
@@ -379,7 +379,7 @@ public sealed class CobolWordsDriftTests
 
         // §2023:4.2.10: "Documentation … shall specify any reserved words added for nonstandard extensions." CONFORMANCE.md's D-RW1
         // determination lists exactly cobol-words.json's extensionReserved words: held by scripts/docchecks/facts.py
-        // (reserved_word_findings), so no compiler test opens the Markdown (kb/Work PB4453).
+        // (reserved_word_findings), so no compiler test opens the Markdown.
     }
 
     private static HashSet<string> LoadExtensionReserved()

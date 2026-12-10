@@ -20,7 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -30,7 +30,7 @@ import coord  # noqa: E402
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
 from work import parse_frontmatter  # noqa: E402  (the ONE frontmatter reader, with its C# parity twin)
 from reports import FINISH_STATUSES, Report  # noqa: E402
-from inflight import LANDED_CLASSES, Claim, changed_files, collision, collision_set  # noqa: E402
+from inflight import LANDED_CLASSES, Claim, InFlight, changed_files, collision, collision_set, waits  # noqa: E402
 
 REPO = coord.REPO
 FIX_CLUSTERS = REPO / "tools" / "claude-skills" / "skills" / "agent-fleet" / "references" / "fix_clusters.py"
@@ -47,6 +47,28 @@ class Note:
     harm: int = 0
     frontier_model: str = ""  # `frontier_model:`, the frontier model its work runs on under the owner's per-dispatch
                               # approval (MANDATORY-PRACTICES P1; the planner holds it, kb/Work PB3941); "" for none
+    examined_attempts: int = 0  # the failed attempts its newest written diagnosis answered (examination, kb/Work PB6983)
+    retry_model: str = ""       # the model that diagnosis names for the retry; "" leaves the routing's own choice
+
+
+#: AN EXAMINATION (kb/Work PB6983): a line, at the start of a line, in the note's text or in one of its addenda (plain
+#: Markdown, work.read_addenda: an addendum carries no frontmatter), naming how many failed attempts the written diagnosis
+#: answered and, optionally, the model the retry runs on. The planner re-admits a note only while its failed attempts are
+#: no more than the examined count (plan_wave.examine_wait).
+EXAMINED_LINE = re.compile(r"^examined_attempts:[ \t]*(\d+)[ \t]*$", re.M)
+RETRY_MODEL_LINE = re.compile(r"^retry_model:[ \t]*(\S+)[ \t]*$", re.M)
+
+
+def examination(texts: Iterable[str]) -> tuple[int, str]:
+    """(the most failed attempts any written diagnosis answered, the retry_model that same text names) over a note's text
+    and its addenda, in name order; a later text wins a tie. (0, "") when no diagnosis was written."""
+    best, model = 0, ""
+    for text in texts:
+        if counts := [int(c) for c in EXAMINED_LINE.findall(text)]:
+            if max(counts) >= best:
+                best = max(counts)
+                model = m.group(1) if (m := RETRY_MODEL_LINE.search(text)) else ""
+    return best, model
 
 
 def harm_weights() -> dict[str, int]:
@@ -96,8 +118,10 @@ def load_notes(work_dir: pathlib.Path, harm_weights: dict[str, int]) -> dict[str
     for p in sorted(work_dir.glob("PB*.md")):
         text = p.read_text(encoding="utf-8", errors="replace")
         if n := note_of(text, p.stem, harm_weights):
+            addenda, _ = work.read_addenda(work_dir, p.name)   # a refused addendum is work.py check's to name
+            n.examined_attempts, n.retry_model = examination([text, *(t for _, t in addenda)])
             notes[n.id] = n
-        elif work.NOTE_FILE.match(p.name):   # a damaged note leaves the plan as silently as it left the register (PB3654)
+        elif work.NOTE_FILE.match(p.name):   # a damaged note leaves the plan as silently as it left the register
             raise SystemExit(f"⛔ {p.name}: unreadable as a work note — {work.unreadable_why(text)}: no plan is made on a "
                              f"register missing a note (python scripts/spec/work.py check)")
     return notes
@@ -107,8 +131,8 @@ def branch_lead_notes(reports: list[Report], notes: dict[str, Note], harm_weight
                       git: Callable[..., Any]) -> dict[str, Note]:
     """The lead notes of FINDINGS and unfinished (SPLIT, NOT STARTED) reports that main does not have, read from each
     report's own branch: an owner task files its note on its own branch (memory: owner-task-branch-needs-a-note), and
-    the planner reads main's register, so the review finisher of `license-product-name` (PB3146) was never planned
-    (kb/Work PB3150), nor was the finisher of a SPLIT branch that filed its lead the same way (kb/Work PB3699)."""
+    the planner reads main's register, so the review finisher of `license-product-name` was never planned,
+   nor was the finisher of a SPLIT branch that filed its lead the same way."""
     out: dict[str, Note] = {}
     for r in reports:
         if (r.lead in notes or r.lead in out or not r.branch
@@ -146,7 +170,7 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
     its lead and its dispatch group's (answered_notes), and a SPLIT or FINDINGS branch's finisher, which takes that
     branch's work, is planned for them too: left out, each would be planned again as a fresh cluster group that redoes
     the work the finisher cherry-picks (branch review R2-1). With answered_notes, the only readers of "the notes a
-    report answers" (kb/Work PB3473).
+    report answers".
 
     A note that a CONTAINED branch closes belongs to that branch, never to the branch that carries it. A same-file
     successor merges its predecessor's head, so the predecessor's terminal flip is in the successor's diff from main
@@ -155,7 +179,7 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
     predecessor's review finisher, while the survey held the successor for those same findings. Wave 1143 planned
     nothing that way (PB3489 behind fix-pb3504, kb/Work PB3508). The contained branch's own report decides the note,
     as plan()'s carrier rule already says (`branch_carrier`). `is_ancestor` is the local branches' graph's
-    (local_branches), never a `merge-base` per pair (kb/Work PB3582)."""
+    (local_branches), never a `merge-base` per pair."""
     unlanded = list(dict.fromkeys(r.branch for r in reports if r.branch and classify(r.branch) not in LANDED_CLASSES))
     closed = {b: closed_by_branch(b, git) for b in unlanded}
     for r in reports:
@@ -193,7 +217,7 @@ def ready_notes_view(status: str, view: pathlib.Path, work_dir: pathlib.Path | N
 
 def owing(text: str, flags: list[str]) -> str:
     """A note's text with `flags` set true and `process_only` false in its frontmatter (a line added where one is
-    absent): the planner's view of a prerequisite that owes a harmed note's harm (kb/Work PB4769)."""
+    absent): the planner's view of a prerequisite that owes a harmed note's harm."""
     head, sep, body = text.partition("\n---")
     lines = head.split("\n")
     for key, value in [*((f, "true") for f in flags), ("process_only", "false")]:
@@ -206,7 +230,7 @@ def owing(text: str, flags: list[str]) -> str:
 
 
 def fold_unsited(raw: Mapping[str, Any], notes: Mapping[str, Note]) -> dict[str, Any]:
-    """fix_clusters.py's output with every UNSITED note made a group of its own (kb/Work PB4566), the rule the campaign
+    """fix_clusters.py's output with every UNSITED note made a group of its own, the rule the campaign
     lane already follows (campaign_clusters: "a note declaring no site file is a group of its own"). fix_clusters
     resolves a site only against .agent-fleet.json's `src` and `ext` and lists the rest under `unsited`; the planner
     read `clusters` alone, so a ready defect sited in a data file (PB3600 on tests/version-matrix/constructs/, PB3957
@@ -253,16 +277,12 @@ def _merged(parts: list[Mapping[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _split_by_member(union: list[dict[str, Any]], notes_limit: int,
-                     is_held: Callable[[list[dict[str, Any]]], bool]) -> list[list[dict[str, Any]]]:
+def _split_by_member(union: list[dict[str, Any]], notes_limit: int) -> list[list[dict[str, Any]]]:
     """Split an oversize file-union BY MEMBER (pack_by_cost step 1): its clusters are joined into MEMBER UNITS (clusters
     whose claims meet by inflight.collision, transitively: same member, or a whole-file claim, stay together), and the units
     fill groups first-fit, the largest first, so a group is as full as the cap allows. A unit over the cap is a group of its
     own (a cluster is never split). Groups of one split share the file but, where the members are known, never a member.
-    A HELD unit (`is_held`: running work holds one of its members) never shares a group with a free one, held or free
-    alike filling only groups of their own kind (kb/Work PB6915): the planner parks every note of a held group, and a
-    first-fit bin put 33 free notes of wave 20262384 beside one held on another account's member, so it planned nothing.
-    Step 2's packing keeps the same rule (branch review R1-3)."""
+    The clusters are all FREE: running work holds none of their notes (without_held), so no bin can park one."""
     n = len(union)
     parent = list(range(n))
 
@@ -282,8 +302,7 @@ def _split_by_member(union: list[dict[str, Any]], notes_limit: int,
     bins: list[list[dict[str, Any]]] = []
     for unit in sorted(units.values(), key=lambda u: -sum(len(c["notes"]) for c in u)):
         size = sum(len(c["notes"]) for c in unit)
-        kind = is_held(unit)
-        home = next((b for b in bins if is_held(b) == kind and sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
+        home = next((b for b in bins if sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
         if home is None:
             bins.append(list(unit))
         else:
@@ -291,8 +310,7 @@ def _split_by_member(union: list[dict[str, Any]], notes_limit: int,
     return bins
 
 
-def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: int,
-                 held: Callable[[Claim], bool] = lambda _claim: False) -> list[dict[str, Any]]:
+def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: int) -> list[dict[str, Any]]:
     """THE FIX LANE'S GROUPING BY COST (kb/Work PB6357 item 2, owner correction 2026-11-28: "whatever best gets the work
     done at lowest cost"; kb/Work/PB6357/2026-11-28-grouping-by-cost.md). The clusters are the planner's units after
     declare_fix_lane (each carries its DECLARED claim, `files` and `members`). Two steps, in the order given:
@@ -304,9 +322,8 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
       2. THE PACKING. Groups of one AREA (the `area:` their notes share; never an empty one) merge, in order, while the
          union stays within `notes_limit` notes and `files_limit` files: fewer, larger groups while they stay reviewable,
          because the fixed cost per group (orientation, spec, build, report) dominates the fix.
-    `held(claim)` says RUNNING work holds a group's claim (plan_wave: `inflight.hold` over the in-flight work, a shared
-    member, kb/Work PB6517): a held group is never packed with another, since the planner parks every note of a held group
-    and a free group packed beside it would wait for work it shares no member with (branch review R1-3).
+    It takes only FREE clusters (without_held cut the notes running work holds before any grouping), so no group it
+    returns holds a note: a union of free claims holds nothing a free claim does not.
     `notes_limit` is never above what one implementer holds (notes_cap: the turn prediction is the diff estimate), and is
     the measured cap (measured_params.pack_cap). A cluster is never split (its notes ride on one file already)."""
     n = len(clusters)
@@ -317,9 +334,6 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
             parent[i] = parent[parent[i]]
             i = parent[i]
         return i
-
-    def is_held(g: list[dict[str, Any]]) -> bool:
-        return held(cluster_claim(_merged(g)))
 
     owner: dict[str, int] = {}
     for i, c in enumerate(clusters):
@@ -334,12 +348,12 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
         if sum(len(c["notes"]) for c in union) <= notes_limit:
             groups.append(union)
             continue
-        groups += _split_by_member(union, notes_limit, is_held)
+        groups += _split_by_member(union, notes_limit)
 
     packed: list[list[dict[str, Any]]] = []
     for g in groups:
         area = group_area(_merged(g))
-        host = next((h for h in packed if area and not is_held(g) and not is_held(h)
+        host = next((h for h in packed if area
                      and group_area(_merged(h)) == area
                      and sum(len(c["notes"]) for h_ in (h, g) for c in h_) <= notes_limit
                      and len(set().union(*(cluster_claim(c).files for h_ in (h, g) for c in h_))) <= files_limit), None)
@@ -350,15 +364,55 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
     return [_merged(g) if len(g) > 1 else g[0] for g in packed]
 
 
-def declare_fix_lane(clusters: list[dict[str, Any]], declared: Callable[[str], Claim], work_dir: pathlib.Path) -> None:
-    """Give each fix-lane cluster its collision set (kb/Work PB3242, PB3670): fix_clusters.py's `files` are the sites
+def declared_by_note(clusters: Iterable[Mapping[str, Any]], declared: Callable[[str], Claim],
+                     work_dir: pathlib.Path) -> dict[str, Claim]:
+    """{note: its DECLARED claim} (declared_sets, the one computation of what a note's text claims) for every note of
+    `clusters` whose kb/Work file exists; a note with no file is absent and claims what its primary file gives it."""
+    out: dict[str, Claim] = {}
+    for c in clusters:
+        for n in c["notes"]:
+            if (f := work_dir / f"{n['id']}.md").is_file():
+                out[n["id"]] = declared(f.read_text(encoding="utf-8", errors="replace"))
+    return out
+
+
+def declare_fix_lane(clusters: list[dict[str, Any]], declared: Callable[[str], Claim], work_dir: pathlib.Path
+                     ) -> dict[str, Claim]:
+    """Give each fix-lane cluster its collision set: fix_clusters.py's `files` are the sites
     its scored reading of the notes' prose found (every path and Type.Member a note mentions), which rank and group the
     lane's notes; the partition checks the notes' DECLARED sets plus the cluster's primary file instead
-    (collision_set), so a note that discusses a file it does not change never holds a group back."""
+    (collision_set), so a note that discusses a file it does not change never holds a group back. Returns each note's
+    declared claim (declared_by_note), which without_held reads for the one decision of what waits."""
+    by_note = declared_by_note(clusters, declared, work_dir)
     for c in clusters:
-        texts = [(work_dir / f"{n['id']}.md") for n in c["notes"]]
-        set_claim(c, collision_set(c["file"], [declared(f.read_text(encoding="utf-8", errors="replace"))
-                                               for f in texts if f.is_file()]))
+        set_claim(c, collision_set(c["file"], [by_note[n["id"]] for n in c["notes"] if n["id"] in by_note]))
+    return by_note
+
+
+def without_held(clusters: list[dict[str, Any]], by_note: Mapping[str, Claim], running: Mapping[str, InFlight]
+                 ) -> tuple[list[dict[str, Any]], dict[str, list[tuple[str, str]]]]:
+    """THE POPULATION CUT, before any grouping (the owner's rule: a shared FILE never holds work, only a shared MEMBER;
+    kb/Work PB4452, PB6517, PB6971): `(clusters of the notes that wait for nothing, {parked note: inflight.waits})`.
+    Each note is asked on its OWN claim (collision_set of its primary file and its own declared claim, `by_note`) against
+    the running work, so no grouping step downstream can park a note, as none sees one that waits. A cluster that loses
+    notes is rebuilt from the notes it keeps (its claim, its harm); one that loses all is dropped."""
+    out: list[dict[str, Any]] = []
+    parked: dict[str, list[tuple[str, str]]] = {}
+    for c in clusters:
+        kept = []
+        for n in c["notes"]:
+            own = collision_set(c["file"], [by_note[n["id"]]] if n["id"] in by_note else [])
+            if holders := waits(own, running, n["id"]):
+                parked[n["id"]] = holders
+            else:
+                kept.append(n)
+        if len(kept) == len(c["notes"]):
+            out.append(c)
+        elif kept:
+            rest = {**c, "notes": kept, "harm": sum(n["harm"] for n in kept)}
+            set_claim(rest, collision_set(c["file"], [by_note[n["id"]] for n in kept if n["id"] in by_note]))
+            out.append(rest)
+    return out, parked
 
 
 def cluster_claim(c: Mapping[str, Any]) -> Claim:
@@ -450,7 +504,7 @@ def campaign_clusters(view: dict[str, Any], notes: dict[str, Note], texts: dict[
 
 
 def lift_tiers(clusters: list[dict], deps: dict[str, list[str]]) -> None:
-    """Lower each cluster's `tier` to the lowest tier of every cluster that waits on it, in place (kb/Work PB3423).
+    """Lower each cluster's `tier` to the lowest tier of every cluster that waits on it, in place.
 
     plan() ranks the tier first and letters a dependent only after its blockers' groups, so a blocker's cluster must
     never rank after its dependent's. A NOTE's tier already satisfies that (work.cluster_order's effective tier), but a

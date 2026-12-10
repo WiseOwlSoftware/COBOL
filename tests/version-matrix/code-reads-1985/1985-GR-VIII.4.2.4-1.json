@@ -2,51 +2,56 @@
  "rule-id": "1985-GR-VIII.4.2.4-1",
  "rule-digest": "b4152c377ea4",
  "read": {
-  "pin": "d833c043c1c613df461cd1282fbc6a8ea304a612",
-  "slice": "1985-cx03",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-008",
   "sources": {
-   "reader": "92ecf562c2af788c008ad6864ecfbf193f990061e6b566ac876a4bd907021b00",
-   "refuter": "563817448a00ccf467459d57980321f42dc25d7215683aa4a2588a1858e9640b"
+   "reader": "54ba0ca8e3eee8cc623414bf790a6e8d3d56c6c8db53d9b14b6b92baa9797d01",
+   "refuter": "5b0c6cd27feae79493ae3acac17bc86c93b0edbcc3b4fc62a43f4d15a16241ff"
   },
   "imported": {
-   "reader": "711390f5227ef4e085f796f6a4d75e9bd5d8aaa07a5149b4367f99231ec76963",
-   "refuter": "577a44c7a7c1e8910147768bed7f40480d872ee603bf5bc39f0b2fe4c2c217ad"
+   "reader": "d28022e2ab0dc7138cc18e4f081528865d43cbd9a7537276c8b7bb9a62c20156",
+   "refuter": "ee74ceadc43c682b66e5947b8a7f0775c76346145c92503ea535c1b104f5694a"
   }
  },
  "reader": {
-  "verdict": "CONFORMS",
   "rule-id": "1985-GR-VIII.4.2.4-1",
-  "requirement": "A CLOSE of a relative file not in an open mode (never opened, already closed, closed WITH LOCK, or after a failed OPEN) is unsuccessful with I-O status 42 and the applicable USE procedure runs.",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitCloseStatement; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#IsOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|Dialect|CobolVersion|DialectLevel in FileConnector.cs, OpenModeMachine.cs, FileRegistry.cs Close members and SequentialIoEmitter.EmitClose: none on the not-open path (Modes.Transition(FileOperation.Close))",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witnesses at the edition; probes cover never-opened, closed twice, after CLOSE WITH LOCK, after failed OPEN",
-  "probes": [
+  "verdict": "CONFORMS",
+  "requirement": "A CLOSE of a relative file that is not in an open mode is unsuccessful with I-O status 42 (§1985:VIII.1.3.4), whether the file was never opened, is already closed, failed its OPEN, or is closed WITH LOCK. The CLOSE performs no closing action (no lock), and an applicable USE procedure runs.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+  "edition-consulted": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/closer-001",
-    "printed": "C-NEVER-OPEN FS=42; C-TWICE FS=42; C-AFTER-LOCK FS=42; O-MISS FM=35 then C-MISS FM=42; each with DECL-x 42",
-    "expected": "VIII.1.3.4 status 42, CLOSE of a file not in the open mode"
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: at 85 a successful CLOSE WITH LOCK locks the physical file; the '42' path skips it",
+    "same-arm-as-latest": false
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-reader/e_closenr-001; e_closereel-001; ok_closelock-001",
-    "printed": "COBOL1693 for NO REWIND and REEL on a relative file; WITH LOCK accepted",
-    "expected": "relative CLOSE format prints WITH LOCK alone"
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "IoStatus1985 projection; '42' is in the 1985 relative list and passes unchanged",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectBehavior in FileRegistry.cs and FileConnector.cs",
+  "behaviour-differs-by-edition": "no for the not-open CLOSE itself ('42' at every edition); the lock target differs only on a successful CLOSE WITH LOCK",
+  "witnesses-cover": "part: the witness closes a sequential file twice. It does not cover a relative file, a never-opened file, a failed OPEN, WITH LOCK or USE",
+  "probes": [
+   {
+    "class": "e,b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-008/src/clrel.cob",
+    "printed": "A-NEVER 42 / C-TWICE 42 / D-LOCK-NOTOPEN 42 / E-REOPEN 00 / E-READ AAAA / USE-RU 42 RR=00 / F-RR 00 RU 42 / G-OPEN-MISSING 35 / G-CLOSE 42 / H-OPEN-IO 00 / H-LOCK 00 / H-REOPEN 38",
+    "expected": "'42' for each not-open CLOSE; the failed CLOSE WITH LOCK locks nothing (reopen 00) and a successful one does (38); USE runs with '42'"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.2.4 GR1",
-    "check": "OK  §1985:VIII.4.2.4 GR1  the text is in the rule ('A CLOSE statement may only be executed for a file in an open mode')"
+    "check": "OK  §1985:VIII.4.2.4 GR1  (4.2.4 General Rules)  the text is in GR1"
    },
    {
     "cite": "§1985:VIII.1.3.4",
-    "check": "OK  §1985:VIII.1.3.4  the text is in the rule ('A CLOSE statement is attempted for a file not in the open mode')"
+    "check": "OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5b"
    }
   ],
-  "notes": "FileConnector.Close returns the OpenModeMachine transition refusal ('42') before any closing work, and the declarative fires. A CLOSE WITH LOCK leaves the file closed and locked, so a later OPEN answers 38.",
+  "notes": "CloseCell checks for a not-open file (Modes.Transition(Close) gives '42') before any closing action, and CloseWithLock locks only after a '0x' close. Relative connectors share this path with every organization.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -60,10 +65,8 @@
   "rule-id": "1985-GR-VIII.4.2.4-1",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_dd592772-57f-2/reread/work/cx03-refuter/runs/useatk-001: CLOSE RB RA with RB never opened and RA open -> FB=42 and RA closed (FA=00, re-OPEN 00, not 41); CLOSE RA RB -> FA=00 FB=42 (GR7 each file independently, in order); optional absent file closed twice -> second CLOSE 42; READ of a never-opened file with AT END -> 47 and the file-name USE runs. cite.py: OK §1985:VIII.4.2.4 GR7 ('the same as if a separate CLOSE statement had been written for each file-name-1').",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus: DialectBehavior.IoStatusValuesOutside1985Lists, at --std 85 the status the program sees goes through IoStatus1985.Report (a different arm from 2023); observed values are the 1985 ones, so no effect on the verdict"
-  ],
+  "evidence": "clx.cob at --std 85: an EXTERNAL relative file opened in the main program and closed in a separately compiled subprogram ('SUB-CLOSE 00'), then CLOSE in main -> 'X-CLOSE 42' (one shared connector, not in open mode). OPEN INPUT RB refused '41' because RA holds the physical file; CLOSE RB -> USE runs ('USE-RB 42') and 'B-CLOSE 42', with RA unaffected ('A-CLOSE 00'). OPEN after CLOSE WITH LOCK '38', then CLOSE -> 'L-CLOSE 42'. A second OPEN on an open file '41' leaves it open: 'A-CLOSE2 00'. clm.cob: an OPTIONAL relative file opened INPUT while absent ('05') is in an open mode, and its CLOSE gives 00. cite.py: OK §1985:VIII.4.2.4 GR1 'A CLOSE statement may only be executed for a file in an open mode'; OK §1985:VIII.1.3.4 '42. A CLOSE statement is attempted for a file not in the open mode'.",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

@@ -38,13 +38,12 @@ internal sealed class ProgramEmitter
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names (kb/Work PB2690)
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
-    private readonly CallUnitState _callState = new();
     private OoEmitter _oo = null!;
     private ProgramClassEmitter _programClasses = null!;
 
     /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
     /// of the compilation unit that contains this function"), captured once per <c>Lowerer.Lower</c> through the
-    /// injectable <see cref="Binding.Procedure.Verbs.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
+    /// injectable <see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
     /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
@@ -53,11 +52,11 @@ internal sealed class ProgramEmitter
     /// <param name="inputs">The compilation's ambient-input record (kb/Work PB985). The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
     /// reads the clock, so its output is a function of its inputs alone.</param>
-    internal ProgramEmitter(WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null)
+    internal ProgramEmitter(WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
     {
-        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs();
+        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Common.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.Verbs.IntrinsicBinder.CompileClock)),
+            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 
@@ -70,9 +69,10 @@ internal sealed class ProgramEmitter
     /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
-    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, string? selfType = null, string? unitType = null)
-        => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container), Containers(container), selfType, unitType);
+    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
+        string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null)
+        => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _oo,
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
     /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>
@@ -94,10 +94,10 @@ internal sealed class ProgramEmitter
     internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName)
     {
         _ecState.Active = comp.EcActive;
-        _oo = new OoEmitter(_dispatchState, _ecState, _callState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
+        _oo = new OoEmitter(_dispatchState, _ecState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
             comp.Imported, comp.Expansions);
-        _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _callState, _oo,
-            new ActivatedFormalEmitter(_atoms, _callState, _oo));
+        _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _oo,
+            new ActivatedFormalEmitter(_atoms, _oo));
         var units = comp.Units;
         var classes = comp.ClassUnits;
         bool anyFiles = comp.AnyFiles;
@@ -191,7 +191,7 @@ internal sealed class ProgramEmitter
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
             .ToList();
         new HostEntryEmitter(comp.SignEncoding, _atoms,
-            (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), unitType: entryClass)),
+            (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None, unitType: entryClass)),
             comp.Edition).Emit(comp.EntryUnits,
             units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(textTypes).Concat(ModuleNamespace.ReservedTypeNames), w);
         w.StartUnit("module trailer");

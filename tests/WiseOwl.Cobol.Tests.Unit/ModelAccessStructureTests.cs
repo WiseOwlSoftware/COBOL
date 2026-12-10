@@ -96,9 +96,9 @@ public sealed class ModelAccessStructureTests
         Assert.Equal(formal.CarrierField, carrierBridge.MemberClrName);
         Assert.Equal(new ContainerAnchor.Instance(1), carrierBridge.Anchor);
 
-        // A RECURSIVE container's static GLOBAL item: anchored at the container's CLASS.
+        // A RECURSIVE container's static GLOBAL item: anchored at the CLASS of the directly containing program.
         var staticBridge = Unit("PB4320D").Bridges.Single(b => b.Kind == CallBridgeKind.Field);
-        Assert.Equal(new ContainerAnchor.Static(Unit("PB4320C").ClassName), staticBridge.Anchor);
+        Assert.Equal(new ContainerAnchor.Static(1), staticBridge.Anchor);
         Assert.Matches(Identifier, staticBridge.MemberClrName);
 
         // The table-sort key: the member chain from the element down to K, as items.
@@ -221,7 +221,7 @@ public sealed class ModelAccessStructureTests
             Assert.Equal(redef.BackingLocal, seg.Local);
         }
 
-        // The AREA formal's backing is the class's member bridge over the argument's cell (kb/Work PB956), so its class
+        // The AREA formal's backing is the class's member bridge over the argument's cell, so its class
         // has no backing local and its window starts at the member.
         var area = roots.Single(r => r.CobolName == "L-F");
         Assert.True(area.Class!.IsCellBacked);

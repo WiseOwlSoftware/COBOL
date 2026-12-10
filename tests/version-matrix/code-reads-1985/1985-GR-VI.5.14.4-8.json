@@ -2,38 +2,38 @@
  "rule-id": "1985-GR-VI.5.14.4-8",
  "rule-digest": "a291b779b1d8",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-d",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-001",
   "sources": {
-   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
-   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
+   "reader": "ed6d97fa5d7f91ddd087fcf69da905703d27aa1ecbc67d77ddd308f139a2e790",
+   "refuter": "0c4846679b5d0f8a2e19e4c89223d3e297601201c422d556162e9d90c1effff7"
   },
   "imported": {
-   "reader": "a1ce7e6ef7def10270b4fd4daaa5b157e35a5f7e8887c6857129e5910869c379",
-   "refuter": "805269766d1abc77e20a9bbf987d6212cd4c2740b454d5f73fdfd57394db4bb3"
+   "reader": "cc6ace6fe05c462fd522e70bf5b9e9a44b03bcbdb553e11b2db0e5211eeb3f26",
+   "refuter": "11cb3ed22cd5eb75bbfe8e682c2bb7bb4a777cebfed6febfcbf4fe19e1ee72ec"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.14.4-8",
   "verdict": "CONFORMS",
-  "requirement": "A MOVE, or an input-output statement (READ, READ INTO, WRITE, REWRITE, RELEASE, RETURN, RETURN INTO, WRITE/RELEASE FROM) that references a group containing an index data item transfers the index item's stored representation unchanged, so the receiving index item holds the same occurrence number.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupImageCodec.cs#EmitImageMethods; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
+  "requirement": "At 1985, a MOVE or an input-output statement (WRITE, READ, READ INTO, REWRITE, RELEASE, RETURN) that references a group containing an index data item transfers that item's representation unchanged, so the occurrence number it holds survives the transfer (including through an alphanumeric intermediary and in an index item table).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ByteForm; src/WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs#EmitImageMethods; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupMove; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
   "edition-consulted": [],
-  "edition-search": "grep Edition|Has(|CobolVersion in MoveEmitter.cs, GroupImageCodec.cs, SequentialIoEmitter.cs, SortEmitter.cs and PicInfo.ByteForm: no edition comparison; USAGE INDEX's byte form (8-byte big-endian occurrence number, R40) is one arm for every edition",
+  "edition-search": "grep Edition|DialectLevel|CobolVersion in GroupMove.cs, GroupImageCodec.cs, PicInfo.cs ByteForm (only an unrelated NoValueClauseRule citation), MoveEmitter group arm: the index item's image (8-byte big-endian occurrence number) and the group image move are edition-free.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses exercise group MOVE and INTO/FROM transfers in general; none carries a USAGE INDEX leaf through a group MOVE, a file record, a relative file or a SORT record",
+  "witnesses-cover": "part: the seeded witnesses are 2023-namespace group-move and INTO cases; at 85 nothing exercised an index item through a group MOVE, an alphanumeric intermediary, WRITE/READ INTO on sequential and indexed files, or RELEASE/RETURN.",
   "probes": [
    {
-    "class": "d,e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/u1.cob",
-    "printed": "MOVE G->G abc 07 yz / VIA X abc 07 yz / READ INTO abc 07 yz / READ QQQ 03 yz / EOF / REL rel 05",
-    "expected": "the occurrence numbers 7, 7, 7, 3 and 5 survive group MOVE, MOVE through an alphanumeric item, sequential WRITE/READ/READ INTO and relative random WRITE/READ"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-001/src/ix1.cob",
+    "printed": "MOVE G 07 ABCD; VIA X1 04; VIA X2 09; W 00; READ INTO 06 PQRS; READ REC 06; IDX 08; SORT 1 05; SORT 2 03",
+    "expected": "each index item, SET from an index-name then moved/written/read/released/returned as part of a group, gives back the same occurrence number (7, 4, 9, 6, 6, 8, 5, 3)"
    },
    {
-    "class": "a,e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/u2.cob",
-    "printed": "RET bb 08 / RET aa 02 / ODO1 04 a / ODO2 06 b",
-    "expected": "RELEASE, RELEASE FROM, RETURN INTO and RETURN keep 8 and 2; a MOVE of an OCCURS DEPENDING group whose entries hold index items keeps 4 and 6"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-001/src/ix1.cob",
+    "printed": "VIA X1 04 / VIA X2 09",
+    "expected": "a group of OCCURS index items moved to PIC X(40) and back keeps both values"
    }
   ],
   "citations": [
@@ -42,7 +42,7 @@
     "check": "OK  §1985:VI.5.14.4 GR8  (5.14.4 General Rules)  the text is in GR8"
    }
   ],
-  "notes": "The index item has one pinned byte form (PicInfo.ByteForm, R40) used by every group image, record area and sort record, so a group transfer copies the bytes and the receiving index reads back the same occurrence number. No path consults the edition.",
+  "notes": "The rule has no refusal half; the index item's group image is its occurrence number as an 8-byte binary that the image codec writes and reads back verbatim, so group moves and record transfers never convert it. Elementary MOVE of an index item is another rule's refusal and was not probed here.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,41 +55,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.14.4-8",
   "refutation": "UPHELD",
-  "classes": "d,e",
-  "evidence": "src/ua.cob (runs/ua-002): INDEXED DYNAMIC file whose record holds USAGE INDEX; WRITE, WRITE FROM, READ INTO, REWRITE, START + READ NEXT, random READ, then MOVE record->X(18) group->group with index: printed '1 K01 d4 00 / 2 K02 f6 / 3 K01 h8 / 4 K01 h8' (TE(TI) after SET TI TO the transferred index item names the right occurrence each time). The reader's probes covered sequential, relative and sort; indexed with REWRITE/START was the gap and conforms. OK  §1985:VI.5.14.4 GR8 (no conversion of the index data item takes place).",
+  "classes": "c,e",
+  "evidence": "Probe ixA.cob at --std 85: the 1985 group-level USAGE INDEX form (05 GAX USAGE INDEX with 10 GA1. 10 GA2. subordinates) moved by group MOVE keeps 03 and 05 and the trailing PIC X; SORT USING/GIVING (implicit transfer through the SD record holding an index item) returns 1/04 and 2/07; relative DYNAMIC WRITE, REWRITE and READ of a record with an index item gives back 09. cite.py: OK §1985:VI.5.14.4 GR8 'no conversion of the index data item takes place'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupImageCodec.cs#EmitImageMethods",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs#EmitImageMethods",
-   "digest": "4e3e65e501b93303676bd4e1f63a7581ccf88e2ecb383994abb0aaf7242fae3a"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupMove",
-   "digest": "251fb26a17cd63688be0f6e1ef2225d601935d83a746040218a9bbc2bba4e64f"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
-   "digest": "98da111b791d67d006ca9ec18fdb2786961f16f6741fe1acf89c4dbf593ceb13"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitWrite",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
-   "digest": "b61a7a4f5e97c1c1bbe38e221c8dfeabc35d7b4ac6ddbfe39e22cd7ec97c3680"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
-   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
-   "digest": "ceb2baf4c3820e2893b6bfb5bd923c6f21a5ee59a1e361973348dd8178f8b1da"
-  }
- ]
+ }
 }

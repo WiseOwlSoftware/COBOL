@@ -17,7 +17,7 @@
 # Inputs (in-repo):
 #   tests/version-matrix/cobol-words.json    — the single declarative source (token / nameSlot / subscriptTrigger / note).
 #   tests/version-matrix/reserved-words.json — the §2023:8.9 per-edition reserved-word flags. Cross-check (RW-1/RW-2)
-#                                              AND, since kb/Work PB693, the SOURCE of the reservation gate:
+#                                              AND, since the SOURCE of the reservation gate:
 #                                              step 4b derives it here instead of reading a per-row flag.
 #   src/WiseOwl.Cobol.Frontend/WiseOwl.Cobol.Frontend.csproj — the <AntlrNamespace> property (single source of the generated-lexer namespace).
 #
@@ -65,13 +65,13 @@ foreach ($r in $rows) {
     if ($r.subscriptTrigger -isnot [bool]) { throw "token $($r.token): subscriptTrigger is not a boolean" }
     if (-not $r.nameSlot -and -not $r.subscriptTrigger) { throw "token $($r.token): in NEITHER set (a word must be in >=1 set)" }
     if (-not $seen.Add($r.token)) { throw "duplicate token: $($r.token)" }
-    # kb/Work PB693: the reservation gate is DERIVED below, never declared per row. A leftover flag is a second
+    # the reservation gate is DERIVED below, never declared per row. A leftover flag is a second
     # copy of data reserved-words.json already owns, and a per-row flag is exactly what rotted for UNLOCK and 50
     # siblings — reject it rather than let the two sources disagree silently.
     if ($r.PSObject.Properties['reservationGated']) {
         throw "token $($r.token): 'reservationGated' is no longer a JSON field (kb/Work PB693) — the gate is DERIVED from reserved-words.json; delete the flag"
     }
-    # The determination a gated word's keyword positions may carry: keywordWhereFree (kb/Work PB3794, step 5c's
+    # The determination a gated word's keyword positions may carry: keywordWhereFree (step 5c's
     # keyword rule).
     $kw = $r.PSObject.Properties['keywordWhereFree']
     if ($kw -and ($kw.Value -isnot [string] -or [string]::IsNullOrWhiteSpace($kw.Value))) {
@@ -162,23 +162,24 @@ $nameSlotReservedAll4 = @($nameSlotTokens | Where-Object {
     $e = $rwMap[(To-Word $_)]; $e -and $e.r85 -and $e.r2002 -and $e.r2014 -and $e.r2023
 })
 
-# ---- 4b. DERIVE THE RESERVATION GATE (kb/Work PB693 — CLAUDE.md rule 5: never a hand-maintained list where a
+# ---- 4b. DERIVE THE RESERVATION GATE (CLAUDE.md rule 5: never a hand-maintained list where a
 #          structure belongs). ISO 8.3.2.1 rule 1: "Reserved words shall not be used as user-defined words or
 #          system-names." cobolWord IS the user-defined-word slot, so a nameSlot word that ISO 8.9 reserves at
 #          edition E must not be admitted there at E — otherwise an operand list absorbs the word and the
 #          statement it begins vanishes (UNLOCK: `MOVE "ZZ" TO FS` + a period-less `UNLOCK F1` became a
-#          three-receiver MOVE, and legal 2002+ source was rejected).
-#          The gate USED to be a per-row `reservationGated` flag, added by hand for five words; fifty-one
-#          siblings with the same 8.9 straddle were never flagged and nothing could see it. Deriving the set
+#          three-receiver MOVE, and legal 2002+ source would be rejected).
+#          The gate is not a per-row `reservationGated` flag added by hand: siblings with the same 8.9
+#          straddle would go unflagged and nothing could see it. Deriving the set
 #          from the SAME reserved-words.json the funnel and reservedHere() read makes the next word automatic
 #          and leaves nothing to forget. IDENTIFIER is excluded structurally (it is the base user word, never
 #          a keyword token).
-#          ⛔ NO EXCLUSIONS (kb/Work PB845). LENGTH, NATIONAL and BIT used to be exempt as "intrinsic function
-#          names" (read off the functionName rule), on the ground that a cobolWord occurrence of one was the
-#          KEYWORD-OMITTED function reference. The premise was false twice: NATIONAL and BIT are not ISO 8.11 names
+#          ⛔ NO EXCLUSIONS. LENGTH, NATIONAL and BIT are not exempt as "intrinsic function
+#          names" (read off the functionName rule) on the ground that a cobolWord occurrence of one is the
+#          KEYWORD-OMITTED function reference. That premise is false twice: NATIONAL and BIT are not ISO 8.11 names
 #          at all, and 8.3.2.1 rule 5 names LENGTH among the intrinsic function names that may NOT be user-defined
-#          words. The exemption made the three words names in EVERY slot at every edition (`INDEXED BY LENGTH` and
-#          `CLASS NATIONAL IS "A" THRU "C"` compiled), and its entry-name reading refused `05 NATIONAL PIC N(3).`,
+#          words. An exemption would make the three words names in EVERY slot at every edition (`INDEXED BY LENGTH` and
+#          `CLASS NATIONAL IS "A" THRU "C"` would compile), and its entry-name reading would refuse `05 NATIONAL PIC
+# N(3).`,
 #          a conforming unnamed USAGE NATIONAL item. The keyword-omitted `LENGTH (A)` parses through
 #          reservedIntrinsicArgFn beside SIGN and SUM, outside cobolWord, so this gate knows no function names.
 
@@ -216,41 +217,40 @@ $gated = $gatedTokenSet
 $sep = ':'
 for ($i = 0; $i -lt $nameSlotTokens.Count; $i++) {
     $tok = $nameSlotTokens[$i]
-    # ⛔ A RESERVATION-GATED WORD IS NOT A cobolWord ALTERNATIVE AT ALL (kb/Work PB655). It used to be one,
-    # behind {userWordHere("W")}? — and ANTLR evaluates a semantic predicate only at the LEFT EDGE of the
+    # ⛔ A RESERVATION-GATED WORD IS NOT A cobolWord ALTERNATIVE AT ALL. As an alternative
+    # behind {userWordHere("W")}? it would fail, since ANTLR evaluates a semantic predicate only at the LEFT EDGE of the
     # decision it is predicting. cobolWord sits deep inside every reference, so for an ENCLOSING decision the
-    # gate was invisible: `SET P TO NULL` at 2002 chose the SET-to-identifier format on the strength of a NULL
-    # "name" the gate would then refuse, and the parse failed (feedback_left_edge_predicates). The gate is now
-    # TOKEN-LEVEL: the word stays its keyword token here, and ReservationGateRewriter (Frontend.LexAndParse)
-    # retypes it to IDENTIFIER — before the authoritative parse, where every prediction sees it — exactly when
-    # §2023:8.9 leaves it free at the compile edition AND the program DECLARES it (a reservedGatedWord definition
-    # slot). Its only grammar home is reservedGatedWord below.
-    # ⛔ NO PREDICATE ON ANY ALTERNATIVE (kb/Work PB6811). ANTLR's LL(1) analysis gives up on a decision as soon as one
+    # gate would be invisible: `SET P TO NULL` at 2002 chose the SET-to-identifier format on the strength of a NULL
+    # "name" the gate would then refuse, and the parse would fail. The gate is TOKEN-LEVEL: the word stays its keyword
+    # token here, and ReservationGateRewriter (Frontend.LexAndParse) retypes it to IDENTIFIER — before the authoritative
+    # parse, where every prediction sees it — exactly when §2023:8.9 leaves it free at the compile edition AND the
+    # program DECLARES it (a reservedGatedWord definition slot). Its only grammar home is reservedGatedWord below.
+    # ⛔ NO PREDICATE ON ANY ALTERNATIVE. ANTLR's LL(1) analysis gives up on a decision as soon as one
     # alternative's left edge reaches a semantic predicate, and every decision whose alternatives can begin with a name reaches
-    # this rule, so a predicate on its alternatives made ~1,000 of the parser's decisions adaptive (a third of the cold parse
-    # CPU, measured). The two questions the alternatives used to ask are answered where they belong:
-    #  - kb/Work PB805 + PB655, "is this word the next KEYWORD of what follows the operand list?": the loops whose body can begin
+    # this rule, so a predicate on its alternatives makes ~1,000 of the parser's decisions adaptive (a third of the cold
+    # parse CPU). The two questions the alternatives would ask are answered where they belong:
+    #  - "is this word the next KEYWORD of what follows the operand list?": the loops whose body can begin
     #    with a name and whose follow can hold one of these words carry the ONE `{!keywordContinuesHere()}?` at their body's
     #    left edge (CobolParserCoreBase.keywordContinuesHere names the loops' rule; OperandListKeywordDriftTests holds the set).
-    #  - kb/Work PB6018, "does a word that begins its fixed-form line in area A begin the next entry or header?": a separator
+    #  - "does a word that begins its fixed-form line in area A begin the next entry or header?": a separator
     #    period is missing there, and the token stream carries it (MissingPeriodStream), so no operand position asks.
     if ($gated.Contains($tok)) { continue }
     [void]$sb.AppendLine("    $sep $tok")
     $sep = '|'
 }
 [void]$sb.AppendLine('    ;')
-# ---- 5b. Emit reservedGatedWord — the SAME derived gate set, with NO predicate (kb/Work PB300/PB693/PB655) ----
+# ---- 5b. Emit reservedGatedWord — the SAME derived gate set, with NO predicate ----
 # A gated word is never a cobolWord (step 5). That is right for every REFERENCE slot, but a DECLARATION naming
 # the word must still PARSE, for two readers: where §2023:8.9 RESERVES it the funnel answers with the targeted
 # COBOL0901 ("'X' is a reserved word in COBOL-nnnn") instead of a raw COBOL0001 parse error that never names
 # the cause; where §2023:8.9 leaves it FREE this match IS the declaration ReservationGateRewriter looks for, and the
 # re-parse then sees the word as an IDENTIFIER everywhere. Every definition slot therefore offers this rule, and so
-# does procedureName, the one rule of every procedure-name slot, REFERENCES included (kb/Work PB4206): a statement
+# does procedureName, the one rule of every procedure-name slot, REFERENCES included: a statement
 # reading of the word (PERFORM RECEIVE as an inline PERFORM) otherwise wins and the error never falls at the word.
 # No predicate: a predicate is what could not steer prediction (step 5), and the token type alone is the fact.
-# That re-admission used to be a HAND-WRITTEN list of two words in CobolData.g4 (COMMIT/ROLLBACK) — so CRT and
-# CURSOR, gated by kb/Work PB301, never got their 0901 and nobody noticed; then the GATE ITSELF was a
-# hand-set flag and fifty-one §2023:8.9-straddling words never got one (PB693). Deriving BOTH halves from the ONE
+# That re-admission is not a HAND-WRITTEN list of words in CobolData.g4 (COMMIT/ROLLBACK), which would leave CRT and
+# CURSOR, gated by, without their 0901; nor is the GATE ITSELF a
+# hand-set flag, which would leave §2023:8.9-straddling words ungated. Deriving BOTH halves from the ONE
 # reserved-words.json makes the next gated word automatic (CLAUDE.md rule 5); CobolWordsDriftTests pins it.
 $gatedTokens = [System.Collections.Generic.List[string]]::new([string[]]$gated)
 $gatedTokens.Sort([System.StringComparer]::Ordinal)
@@ -275,10 +275,10 @@ for ($i = 0; $i -lt $gatedTokens.Count; $i++) {
 [void]$sb.AppendLine('    ;')
 
 # ---- 5c. Emit the KEYWORD RULES — the keyword position of a gated word a format spells where §2023:8.9 frees it ----
-# (kb/Work PB2623, PB3794.) The token-level gate retypes EVERY occurrence of a declared free word to IDENTIFIER, so
+# The token-level gate retypes EVERY occurrence of a declared free word to IDENTIFIER, so
 # a format that spells that word as a keyword AT AN EDITION WHERE §2023:8.9 LEAVES IT FREE meets an IDENTIFIER there:
-# `01 MESSAGE PIC 9.` then `CONTINUE AFTER MESSAGE RECEIVED` at 2023 was a parse error. The keyword position is where
-# the format spells the word, so it reads the keyword token OR the retyped spelling, recognized through the ONE
+# `01 MESSAGE PIC 9.` then `CONTINUE AFTER MESSAGE RECEIVED` at 2023 would be a parse error. The keyword position is
+# where the format spells the word, so it reads the keyword token OR the retyped spelling, recognized through the ONE
 # word-text predicate (wordAhead, so a >>COBOL-WORDS synonym steers it too). The rows carrying the
 # keywordWhereFree determination are the words this applies to; CobolWordsDriftTests re-derives the 2023 and §2023:8.10
 # members from the standard itself and holds the hand grammar to spelling each word ONLY through its rule.
@@ -291,7 +291,7 @@ foreach ($r in $keywordRows) {
     $word = To-Word $r.token
     # A word §2023:8.9 reserves at EVERY edition is never free: its one way to be freed, >>COBOL-WORDS UNDEFINE, withdraws
     # "any syntax requiring the use of the COBOL word" (ISO §2023:7.3.10.4 GR3), so no format position reads it as a keyword
-    # while a program declares it, and a keyword rule for it would accept what GR3 makes unavailable (kb/Work PB3957: ORDER).
+    # while a program declares it, and a keyword rule for it would accept what GR3 makes unavailable (ORDER).
     $e = $rwMap[$word]
     if ($e -and $e.r85 -and $e.r2002 -and $e.r2014 -and $e.r2023) {
         throw "token $($r.token): keywordWhereFree on a word §2023:8.9 reserves at every edition - no edition leaves it free, and >>COBOL-WORDS UNDEFINE withdraws the syntax that requires it (ISO §2023:7.3.10.4 GR3); drop the determination"

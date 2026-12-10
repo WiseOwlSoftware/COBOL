@@ -11,8 +11,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY MODE OF CobolLexer IS TOTAL, AND A LEXER ERROR IS A DIAGNOSTIC (LexerErrorListener), NEVER A CONSOLE LINE
-/// (kb/Work PB4233). PICMODE had no rule for the separator period, so <c>01 X PIC.</c> matched nothing there: ANTLR's default listener printed
+/// ⛔ EVERY MODE OF CobolLexer IS TOTAL, AND A LEXER ERROR IS A DIAGNOSTIC (LexerErrorListener), NEVER A CONSOLE LINE.
+/// PICMODE had no rule for the separator period, so <c>01 X PIC.</c> matched nothing there: ANTLR's default listener printed
 /// "token recognition error" on the console, the period was dropped, the mode stayed open, and the next line's
 /// <c>X(3)</c> became the picture of an entry the source left without one — the program compiled and ran. The front end
 /// now reports every lexer error into the compilation's diagnostics (<see cref="LexerErrorListener"/>, COBOL5704). The
@@ -35,7 +35,7 @@ public sealed class LexerTotalityDriftTests
         var (errors, tokens) = Lex(text);
         Assert.Empty(errors);
         int pic = tokens.FindIndex(t => t.Type == CobolLexer.PIC);
-        int dot = tokens[pic + 1].Type == CobolLexer.IS ? pic + 2 : pic + 1;   // the clause's optional IS (kb/Work PB5213)
+        int dot = tokens[pic + 1].Type == CobolLexer.IS ? pic + 2 : pic + 1;   // the clause's optional IS
         Assert.Equal(CobolLexer.DOT, tokens[dot].Type);
         // The mode ended with the period: the word after it is lexed in DEFAULT mode, not as a picture.
         Assert.True(dot + 1 >= tokens.Count || tokens[dot + 1].Type != CobolLexer.PIC_STRING,
@@ -67,7 +67,7 @@ public sealed class LexerTotalityDriftTests
     /// character-string is the separator space (kb/Work PB5867; §1985:IV.4.2.1 SR2, §2023:8.3.5 SR2: such a separator
     /// "may be used anywhere the separator space is used"), so the string is the one after it. The test is the following
     /// space: in <c>PIC ,999</c> and <c>PIC IS ,999</c> the comma is the string's first character, and a second IS with
-    /// its separator is still the character-string (kb/Work PB5213), which ends the mode.</summary>
+    /// its separator is still the character-string, which ends the mode.</summary>
     [Theory]
     [InlineData("01 X PIC, X(3).\n", "X(3)", new[] { "PIC", "X(3)", "." })]
     [InlineData("01 X PICTURE; 9(3).\n", "9(3)", new[] { "PICTURE", "9(3)", "." })]

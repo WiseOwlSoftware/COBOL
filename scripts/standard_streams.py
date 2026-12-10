@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""standard_streams.py — EVERY REPOSITORY PYTHON PROGRAM PUTS ITS STANDARD STREAMS IN UTF-8 AT STARTUP, IN ONE PLACE
-(kb/Work PB3637, PB1546).
+"""standard_streams.py — EVERY REPOSITORY PYTHON PROGRAM PUTS ITS STANDARD STREAMS IN UTF-8 AT STARTUP, IN ONE PLACE.
+
 
     from standard_streams import ensure_utf8         # every entry point: the FIRST statement of its __main__ block
     python scripts/standard_streams.py --check       # the rule below over every live tool, its --help probes included
@@ -13,8 +13,8 @@ Each script had its own copy of `sys.stdout.reconfigure(encoding="utf-8")` (126 
 stdout only, some stderr only), and in most of them the copy ran inside main() AFTER parse_args(), which prints --help
 and every usage error and exits before the copy is reached. ONE function, called first, replaces every copy.
 
-This is the scripts' counterpart of the compiler's src/WiseOwl.Cobol.Runtime/IO/StandardStreams.cs#EnsureUtf8 (kb/Work
-PB899), and it sits IN THE PROGRAM by the owner's direction (2026-10-10, kb/Work PB1546): "this would work if the
+This is the scripts' counterpart of the compiler's src/WiseOwl.Cobol.Runtime/IO/StandardStreams.cs#EnsureUtf8, and it
+sits IN THE PROGRAM by the owner's direction: "this would work if the
 compiler startup (plus likely test cases) set the console output encoding to UTF-8"; the environment variable alone does
 not do it. Measured: PYTHONIOENCODING=cp1252 beats PYTHONUTF8=1 for the standard streams, and a hand run from a shell
 carries neither, so only a call in the program holds whatever the launcher sets. The launchers that set PYTHONUTF8 or
@@ -24,19 +24,20 @@ Start-PyBackground) keep doing so, as "plus likely test cases" asks.
 THE RULE (--check), over every tracked .py file under live_tools.ROOTS:
   1. COPY    no file but this one reconfigures a standard stream's encoding or errors handler: a `reconfigure(` call
              (or a `python -c` string holding one) that passes `encoding=` or `errors=` or `**` keywords, on however
-             many lines it is written (read on the parse tree, kb/Work PB3822). A buffering-only call such as
+             many lines it is written (read on the parse tree). A buffering-only call such as
              `sys.stdout.reconfigure(line_buffering=True)` is no copy.
   2. ENTRY   a file with an `if __name__ == "__main__":` block imports ensure_utf8 from this module and calls it as that
              block's first statement; a file with no such block that runs code at import (a hook, a stand-alone
              self-test) calls it at module level before its first such statement. A module of definitions needs none.
   3. HELP    every file of 2 that builds an argparse parser prints `--help` (exit 0) and a usage error (exit 2) with no
              traceback while its stdout and stderr are encoded cp1252 (PYTHONIOENCODING=cp1252, PYTHONUTF8=0): run, not
-             read, because a scan cannot see a help text built another way (kb/Work PB2615). A parser that accepts
+             read, because a scan cannot see a help text built another way. A parser that accepts
              unknown options (`parse_known_args`) gets the --help probe only, since an unknown option would run it.
-             A probe has NO time limit (the owner's no-wall-clock rule, 2026-09-25): the self-test harness stops a
-             self-test still running after its HANG_AFTER_S and reports it HANG, never RED. A fixed limit per probe made
-             load a finding: 181 entry points probed 32 at a time on a host at its commit limit starved
-             `fuzz_batch.py --help` (0.7 s alone) past 120 s, and the self-test went RED (kb/Work PB6614 finisher).
+             A probe has NO time limit (the owner's no-wall-clock rule): the self-test harness stops a
+             self-test still running after its HANG_AFTER_S and reports it HANG, never RED. A fixed limit per probe
+             would make
+             load a finding: entry points probed many at a time on a host at its commit limit can starve
+             `fuzz_batch.py --help` (0.7 s alone) past any fixed limit, and the self-test would go RED.
 Not live, so not scanned: `docs/**/evidence/**` and `adjudication/**` hold frozen records (live_tools.py says why).
 """
 from __future__ import annotations
@@ -58,7 +59,7 @@ def _is_utf8(stream) -> bool:
 
 def ensure_utf8(line_buffering: bool = False) -> None:
     """Put stdin, stdout and stderr in UTF-8; with `line_buffering`, also flush stdout at every newline (a gate's log
-    that another process tails). IDEMPOTENT BY CONSTRUCTION (kb/Work PB3823): a stream already in the target state, as
+    that another process tails). IDEMPOTENT BY CONSTRUCTION: a stream already in the target state, as
     every stream is under UTF-8 mode (PEP 540) or after an earlier call, is not touched, so a second call is a no-op
     even after the stream was read (`TextIOWrapper.reconfigure` refuses to change the encoding then, with
     io.UnsupportedOperation). That refusal still propagates for a stream that is NOT yet UTF-8: a call that comes
@@ -127,7 +128,7 @@ def _runs_at_import(node) -> bool:
 
 
 def _copy_lines(tree) -> set[int]:
-    """The line of each COPY (rule 1) in a parsed file, however it is written (kb/Work PB3822): a call of `reconfigure`
+    """The line of each COPY (rule 1) in a parsed file, however it is written: a call of `reconfigure`
     (as `x.reconfigure(...)`, or a bare name bound to it) with an `encoding=` or `errors=` keyword or any `**`
     keywords, wrapped over any number of lines; and, in a string constant, the COPY_RE match, at the line it is on.
     A method bound to a name other than `reconfigure` and called through that name is not followed."""
@@ -317,7 +318,7 @@ def self_test(repo) -> int:
                                                            "S = '''a\nb.reconfigure(\nerrors='r')'''\n") if "COPY" in f],
            ["scripts/x.py:2", "scripts/x.py:5"])
 
-    # PB3823: a second call changes nothing, even after stdin was read, where reconfigure would refuse.
+    # A second call changes nothing, even after stdin was read, where reconfigure would refuse.
     def run_stdin(program: str, **env: str) -> tuple[int, str, str]:
         r = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(scripts)!r})\n{program}"],
                            input=b"a line\n", capture_output=True,
@@ -356,8 +357,8 @@ def self_test(repo) -> int:
             is_cli("import argparse\nargparse.ArgumentParser()\n"), is_cli("if __name__ == '__main__': pass\n")],
            [True, False, False])
 
-    # THE REAL TREE, all three rules, the probes RUN (kb/Work PB4395: until then ScriptStandardStreamsDriftTests, a
-    # compiler test, ran --check, so a change to any live script was a compiler change). A net over nothing is no net:
+    # THE REAL TREE, all three rules, the probes RUN (this self-test runs --check, never a compiler test, so a change to
+    # a live script is never a compiler change). A net over nothing is no net:
     # it must have read the live trees and probed their entry points.
     print("this tree (rules 1, 2 and 3, the --help and usage probes run):")
     found, files, clis = findings(repo)

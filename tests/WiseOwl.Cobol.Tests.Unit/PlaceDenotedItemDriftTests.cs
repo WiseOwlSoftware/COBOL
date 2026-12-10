@@ -11,8 +11,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY <c>Place</c> KIND HAS AN ADJUDICATED ANSWER TO "WHICH DATA ITEM DOES THIS REFERENCE DENOTE?"
-/// (kb/Work PB602).
+/// ⛔ EVERY <c>Place</c> KIND HAS AN ADJUDICATED ANSWER TO "WHICH DATA ITEM DOES THIS REFERENCE DENOTE?".
+///
 /// <para><see cref="Place.Item"/> answers what ISO §2023:13.18.45.4 GR1 calls the data ATTRIBUTES and the STORAGE
 /// AREA; <see cref="Place.DenotedItem"/> answers the other half of that same sentence — which data item the
 /// reference IS. A screen that asks the first where the rule asks the second gets the wrong answer for every
@@ -158,7 +158,7 @@ public sealed class PlaceDenotedItemDriftTests
             + "asking Place.DenotedItem (kb/Work PB602):\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ THE CODE GENERATOR ASKS AN OPERAND'S DESCRIPTION, NEVER ITS IDENTITY (kb/Work PB5335). Every rule of the
+    /// <summary>⛔ THE CODE GENERATOR ASKS AN OPERAND'S DESCRIPTION, NEVER ITS IDENTITY. Every rule of the
     /// form "shall be the data item …" is a binder screen; what the backend needs of a place is its attributes — PICTURE,
     /// length, profile, atoms, group members — which <see cref="Place.DescribedItem"/> answers. Asked of
     /// <see cref="Place.DenotedItem"/>, a non-THROUGH level-66 alias answered with its own entry, which has no members

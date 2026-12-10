@@ -1,8 +1,8 @@
-"""A GROUP OF A WAVE (kb/Work PB3728; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): its shape (Group:
+"""A GROUP OF A WAVE(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): its shape (Group:
 its kind, notes, primary file and claim, letter, successor link, tier), the model and the cost it is planned at
-(choose_model, group_cost, landing_cost; model_rules.json), the instruction a finisher or a continuation is given
+(choose_model, group_cost, landing_cost; model_rules.json), the failed attempts at a note (failed_attempts), the instruction a finisher or a continuation is given
 (finisher_pred, continuation_pred, branch_resume, replay_clause), the standing requirements of the campaigns its notes
-belong to (group_requirements, kb/Work PB3359), and its rendering as a groups.json entry and a spec body (as_group_json,
+belong to (group_requirements), and its rendering as a groups.json entry and a spec body (as_group_json,
 body_of, sites_text, unpartitioned, title_of), the format make_dispatch_specs.py reads.
 
 Its readers: the wave planner (plan_wave.py) and check_practices.py (group_requirements, campaign_requirements). In
@@ -15,7 +15,7 @@ import dataclasses
 import pathlib
 import re
 import sys
-from typing import TYPE_CHECKING, Any, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
 import coord  # noqa: E402  (agent_model: the implementer's default model, from its agent definition)
 import work  # noqa: E402  (tier_rank: the one tier order)
-from reports import Report  # noqa: E402
+from reports import NEVER_STARTED, Report  # noqa: E402
 from inflight import Claim  # noqa: E402
 from clusters import Note, cluster_claim  # noqa: E402
 from once_rule import without_repeats  # noqa: E402  (a pred states each sentence once: Group.absorb, join_preds)
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from prune_worktrees import Replay  # noqa: E402  (a type only: the survey's replay record, finisher_pred's input)
 
 def continuation_pred(reps: list[Report], shared: dict[str, list[str]]) -> str:
-    """The pred of a group planned ONTO finished branches whose files it meets (kb/Work PB2807; PB4396, one step per
+    """The pred of a group planned ONTO finished branches whose files it meets (PB4396, one step per
     file): merge each first (finisher_pred's merge rule: never a rebase, never a cherry-pick), so the work on those files
     is one line of history, orient from each report, and land ONCE: the dispatch ledger records the branches the group
     continues, and the branch survey holds each of them IN FLIGHT until the continuation lands it
@@ -68,7 +68,7 @@ class Group:
     joins: dict[str, tuple[Report, list[str]]] = dataclasses.field(default_factory=dict)   # {branch: (its finished
     #   report, the files it shares with the group)}: the finished branches the group is planned ONTO. The planner
     #   records them and close_pred states them in ONE continuation_pred once the group is final, because a clause
-    #   rendered per group would be rendered twice by the group that absorbs another (kb/Work PB4419)
+    #   rendered per group would be rendered twice by the group that absorbs another
 
     def join(self, report: Report, shared: list[str]) -> None:
         """Plan the group ONTO `report`'s finished branch, which shares `shared` files with it (kb/Work PB4396)."""
@@ -94,8 +94,8 @@ class Group:
             self.kind = "finisher"
 
     def close_pred(self, drain: bool) -> None:
-        """State, ONCE, the clauses that belong to the finished group rather than to any group it absorbed (kb/Work
-        PB4419): the CONTINUATION onto every finished branch it joined (continuation_pred) and, under --drain,
+        """State, ONCE, the clauses that belong to the finished group rather than to any group it absorbed:
+        the CONTINUATION onto every finished branch it joined (continuation_pred) and, under --drain,
         DRAIN_CLAUSE. The planner calls it when the group is final, so an absorbed group's pred carries neither and
         the joined pred cannot say either twice."""
         if self.joins:
@@ -132,31 +132,52 @@ def letters():
         yield s
 
 
-def attempts(nid: str, reports: list[Report]) -> int:
-    return sum(1 for r in reports if nid in r.notes)
+def failed_attempts(nid: str, reports: Iterable[Report], live: Callable[[Report], bool]) -> int:
+    """The failed attempts at a note (kb/Work PB6983): the reports naming it, as lead or as a rider of the group, that
+    ended without landing its remaining work. Its caller asks only about a note that is still open, so a report whose
+    branch landed counts too (a half landing). A NOT STARTED report (progress.answer_orphans: a queued dispatch whose
+    runner died before it began, no worktree, branch or work) attempted nothing, so it has nothing to diagnose and is no
+    attempt. `live(report)`: the report's work is still on its way to main (plan_wave.going_on), which is no attempt yet."""
+    return sum(1 for r in reports if nid in r.notes and r.status != NEVER_STARTED and not live(r))
 
 
-def choose_model(g: Group, notes: dict[str, Note], reports: list[Report], rules: dict[str, Any]) -> tuple[str, str]:
-    rt = rules["routing"]
-    ow = rt["opus_when"]
+
+def design_route(g: Group, notes: dict[str, Note], ow: Mapping[str, Any]) -> str | None:
+    """Why `routing.opus_when` sends the group to Opus, or None."""
     for f in [g.file, *g.files]:
         for pat in ow["file_patterns"]:
             if f and pat in f:
-                return "opus", f"design-heavy file {f} ({pat})"
+                return f"design-heavy file {f} ({pat})"
     for nid in g.notes:
         n = notes[nid]
         for pat in ow["area_patterns"]:
             if re.search(pat, n.area, re.I):
-                return "opus", f"{nid} area {n.area}"
+                return f"{nid} area {n.area}"
         for pat in ow["body_patterns"]:
             if re.search(pat, n.body):
-                return "opus", f"{nid}: an open design question ({pat})"
-        if attempts(nid, reports) >= ow["failed_attempts_at_least"]:
-            return "opus", f"{nid} already attempted {attempts(nid, reports)} times without landing"
-    model = coord.agent_model("cobol-implementer")
-    if model not in rt["allowed"]:
-        raise SystemExit(f"⛔ the model of .claude/agents/cobol-implementer.md, {model!r}, is not in model_rules.json routing.allowed")
-    return model, "default"
+                return f"{nid}: an open design question ({pat})"
+    return None
+
+
+def choose_model(g: Group, notes: dict[str, Note], rules: dict[str, Any]) -> tuple[str, str]:
+    """The group's model and why: Opus where `routing.opus_when` routes it, else the implementer's default; raised to the
+    `retry_model` a note's written diagnosis names when that one ranks higher in `routing.allowed` (cheapest first). A
+    retry follows a diagnosis (kb/Work PB6983), so the diagnosis, never a count of attempts, decides the retry's model."""
+    rt = rules["routing"]
+    allowed = rt["allowed"]
+    if why := design_route(g, notes, rt["opus_when"]):
+        model = "opus"
+    else:
+        model, why = coord.agent_model("cobol-implementer"), "default"
+        if model not in allowed:
+            raise SystemExit(f"⛔ the model of .claude/agents/cobol-implementer.md, {model!r}, is not in model_rules.json routing.allowed")
+    for nid in g.notes:
+        if retry := notes[nid].retry_model:
+            if retry not in allowed:   # the planner holds such a note (plan_wave.examine_wait): reaching here is a bug
+                raise SystemExit(f"⛔ {nid}'s examination names retry_model {retry!r}, not in model_rules.json routing.allowed")
+            if allowed.index(retry) > allowed.index(model):
+                model, why = retry, f"{nid}'s examination names retry_model {retry}"
+    return model, why
 
 
 def group_cost(model: str, n_notes: int, rules: dict[str, Any]) -> float:
@@ -170,10 +191,10 @@ def landing_cost(rules: dict[str, Any]) -> float:
     return c["landing_tokens"] / rules["calibration"]["tokens_per_point"][c["landing_model"]]
 
 
-#: THE SHARED RULES (kb/Work PB4419). A pred is two kinds of sentence: FACTS that name a branch, a note or a report, and
+#: THE SHARED RULES. A pred is two kinds of sentence: FACTS that name a branch, a note or a report, and
 #: RULES the builder writes the same for every branch. When one group takes in another (Group.absorb, kb/Work PB4396) its
 #: pred is joined with the other's, and a rule written once per pred is then written twice, which check_practices.py's
-#: once-check refuses (kb/Work PB3777). So a builder declares a rule with `shared_rule`, and join_preds states each
+#: once-check refuses. So a builder declares a rule with `shared_rule`, and join_preds states each
 #: declared rule ONCE, at the end, after every branch's facts; a rule so declared needs no second list, and the next
 #: builder's rule is stated once the day it is declared. A sentence a builder repeats WITHOUT declaring it is still
 #: stated once (join_preds drops a later copy), and the planner's drift test absorbs every kind of pred into every
@@ -196,12 +217,10 @@ FINISH_FIRST = "FINISH-FIRST: "   # the lead-in of a finisher's pred (a joined p
 
 #: The branch classes whose unlanded commits a finisher cherry-picks onto main (prune_worktrees.py: CHECK is an unlanded
 #: fix to existing files, UNLANDED a branch no other landed). finisher_pred appends UNLANDED_RULE for exactly these and the
-#: rule names exactly these, so a fact "is CHECK" is covered by the rule that says what to do with it (review R1-1 of wave
-#: 20261821 b: the rule said UNLANDED only).
+#: rule names exactly these, so a fact "is CHECK" is covered by the rule that says what to do with it.
 CARRIED_CLASSES = ("UNLANDED", "CHECK")
-#: Where a branch's fact says "cherry-pick ONLY those" (replay_clause, PB3170) the rules below take only those. A rule is
-#: stated at the END of a joined pred, after every fact, so it says itself that the restriction qualifies it (review R1-2
-#: of wave 20261821 b: the last instruction a finisher read said to pick all the commits).
+#: Where a branch's fact says "cherry-pick ONLY those" (replay_clause) the rules below take only those. A rule is
+#: stated at the END of a joined pred, after every fact, so it says itself that the restriction qualifies it.
 CHERRY_PICK_SCOPE = (
     "(all of them, unless the sentence above that names the branch restricts it to ONLY some commits, and then only those: the "
     "others land from the branch that replays them, and a second copy would land twice)")
@@ -219,7 +238,7 @@ HALF_RULE = shared_rule(
     "For each `status: half` note, read its record of the landed half and its kb/Work history before touching code, and "
     "finish the open half at its root.")
 #: How a finisher answers a branch review's findings (kb/Work PB3027): once per spec however many reviewed branches its
-#: pred names (PB4419, which found it first: two FINDINGS finishers of one file said it twice and the wave went RED).
+#: pred names (two FINDINGS finishers of one file would otherwise say it twice and the wave would go RED).
 FINDINGS_ANSWER = shared_rule(
     "Then answer EVERY finding of every branch review named in this spec by its id: fix it at its root (a regression "
     "test or golden with it) or answer `no_change_needed` with the reason, one line each in your report's "
@@ -236,7 +255,7 @@ DRAIN_CLAUSE = shared_rule(
 
 def join_preds(*preds: str) -> str:
     """Several preds as ONE instruction (Group.absorb, Group.close_pred): the facts of each in order, then every shared
-    rule any of them carries, once, in declaration order (kb/Work PB4419); a sentence stated twice that no builder
+    rule any of them carries, once, in declaration order; a sentence stated twice that no builder
     declared is stated once (once_rule.without_repeats)."""
     body = " ".join(p for p in preds if p)
     rules = [r for r in _SHARED if r in body]
@@ -246,7 +265,7 @@ def join_preds(*preds: str) -> str:
 
 
 def replay_clause(replay: "Replay | None") -> str:
-    """What a finisher is told when OTHER unlanded branches replay some of the branch's commits (kb/Work PB3170): take
+    """What a finisher is told when OTHER unlanded branches replay some of the branch's commits: take
     only the commits no outranking branch holds, because the branches that hold the rest are planned from and land them,
     and a second copy would land twice. Empty when nothing is replayed."""
     if not replay or not replay.by:
@@ -301,7 +320,7 @@ def title_of(g: Group) -> str:
 
 
 #: The heading of the section of a CAMPAIGN LEAD note that holds the requirements every group of the campaign must meet
-#: (kb/Work PB3359): the owner's standing instructions for the campaign, one bullet each. A prose section, not a
+#:: the owner's standing instructions for the campaign, one bullet each. A prose section, not a
 #: frontmatter list: a requirement is a sentence with commas, which the frontmatter list grammar (work._split_list,
 #: with its C# parity twin) splits on.
 REQUIREMENTS_HEADING = "## Standing requirements"
@@ -330,8 +349,8 @@ def requirements_text(campaign: str, requirements: Sequence[str]) -> str:
     """One campaign's requirements as a group's spec body states them: ONE OWNER REQUIREMENTS lead-in for the campaign,
     then each requirement numbered and carried verbatim, which is what check_practices.py looks for in every rendered
     spec. The lead-in is stated once per campaign, never once per requirement: a spec says each rule once
-    (once_rule.repeated_sentences, kb/Work PB3777), and a fixed prefix repeated before every one of a campaign's
-    requirements is the same sentence twice (review R1-1 of wave 20261709). The lead-in names its campaign in each of
+    (once_rule.repeated_sentences), and a fixed prefix repeated before every one of a campaign's
+    requirements is the same sentence twice. The lead-in names its campaign in each of
     its clauses, because the once-check splits at `;` and `:`: a clause that did not would repeat across two campaigns."""
     if not requirements:
         return ""
@@ -342,7 +361,7 @@ def requirements_text(campaign: str, requirements: Sequence[str]) -> str:
 def group_requirements(groups: Sequence[Group], cluster_of: Mapping[str, Any], notes_dir: pathlib.Path,
                        always: Sequence[str] = ()) -> list[dict[str, list[str]]]:
     """The standing requirements each group must meet, aligned with `groups`: `{campaign lead: requirements}`, {} for a
-    group no campaign binds (kb/Work PB3359, review R1-1). Keyed to MEMBERSHIP, never to the planning mode: a group is
+    group no campaign binds. Keyed to MEMBERSHIP, never to the planning mode: a group is
     bound by every campaign its notes' `cluster:` lists name (`cluster_of`: note id -> that list), so a fix-lane wave
     that plans a campaign member, or the finisher of a campaign branch, carries the requirement exactly as a
     `--cluster` wave does. `always` names campaigns that bind every group (the one a `--cluster` wave runs). A lead
@@ -366,7 +385,7 @@ def group_requirements(groups: Sequence[Group], cluster_of: Mapping[str, Any], n
 
 
 def unpartitioned(g: Group) -> str:
-    """The plan table's and the spec's naming of a group whose set is EMPTY (kb/Work PB3263, PB3670): no silence, and
+    """The plan table's and the spec's naming of a group whose set is EMPTY: no silence, and
     no hold either way."""
     return ("⚠ UNPARTITIONED (kb/Work PB3263, PB3670): no note of this group declares a file the partition covers (a "
             "site block's path under a campaign root) and no primary file was located, so it holds nothing and nothing "
@@ -376,7 +395,7 @@ def unpartitioned(g: Group) -> str:
 
 def sites_text(g: Group, limit: int = 8) -> str:
     """The group's sites as its spec names them: each file, with the members its notes claim there in parentheses (keep
-    your edits inside them: another group may hold the file's other members, kb/Work PB3670)."""
+    your edits inside them: another group may hold the file's other members)."""
     return ", ".join(f + (f" ({', '.join(g.members[f][:8])})" if f in g.members else "")
                      for f in g.files[:limit]) if g.files else "see the notes"
 
@@ -396,8 +415,8 @@ def body_of(g: Group, notes: dict[str, Note], requirements: Mapping[str, Sequenc
         tail += (f" {unpartitioned(g)} In your first checkpoint, give each note a `**Sites:**` paragraph naming the "
                  "files it changes and the members it changes in them (`path` (`Member`, ...)), so later plans "
                  "partition on them.")
-    # A declared set is a PREDICTION (kb/Work PB3640: PB3628's block named land_lane.py and its change also rewrote
-    # prune_worktrees.lifecycle, beside PB3275): the note's block must end the change naming what the change changed.
+    # A declared set is a PREDICTION (a block can name land_lane.py while its change also rewrites
+    # prune_worktrees.lifecycle): the note's block must end the change naming what the change changed.
     tail += (" SITES FOLLOW THE DIFF (kb/Work PB3640): when your diff changes a code file, or a member in one, that "
              "no note's `**Sites:**` paragraph names, add it to the paragraph of the note it serves in the same "
              "change, so a successor, a finisher and the next plan partition on what you really changed.")
@@ -425,8 +444,8 @@ def as_group_json(g: Group, wave: str, notes: dict[str, Note], codes: str,
            "files": ", ".join(f"`kb/Work/{i}.md`" for i in g.notes), "body": body_of(g, notes, requirements),
            # the standing requirements of the campaigns this group's notes belong to: {campaign lead: [requirement]}
            "requirements": {k: list(v) for k, v in requirements.items()},
-           # the group's file set as a LIST, which make_dispatch_specs.py records in the dispatch ledger (kb/Work PB3186),
-           # and the members it claims in them, {file: [names]} (a file absent is claimed whole; kb/Work PB3670)
+           # the group's file set as a LIST, which make_dispatch_specs.py records in the dispatch ledger,
+           # and the members it claims in them, {file: [names]} (a file absent is claimed whole)
            "file_set": sorted(g.files), "member_set": g.claim.member_lists()}
     if g.pred:
         out["pred"] = g.pred

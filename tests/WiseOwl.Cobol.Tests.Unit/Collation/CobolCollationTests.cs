@@ -205,7 +205,7 @@ public sealed class CobolCollationTests
     /// <summary>The overload set stays COLLAPSED (DESIGN-locale-facility §4.4.1's drift test): the comparison entries
     /// take a <c>char</c> pad (native) or the ONE <see cref="CobolCollation"/> — never a raw <c>ushort[]</c> or a
     /// concrete arm — and every collating slot of the sort / file / MAX-MIN / CHAR-ORD surface is carrier-typed.
-    /// <para>⛔ THE FIGURATIVE-AWARE TWINS ARE IN THE LIST TOO (kb/Work PB401). A §2023:8.3.3.6.4 GR2 variant is a
+    /// <para>⛔ THE FIGURATIVE-AWARE TWINS ARE IN THE LIST TOO. A §2023:8.3.3.6.4 GR2 variant is a
     /// different QUESTION, so it takes its own NAME — <c>CompareFig</c> beside <c>Compare</c>,
     /// <c>ThruMemberFig</c> beside <c>ThruMember</c> — and then owes the same collapsed pair of sequence
     /// channels. Adding it as a sixth <c>ThruMember</c> overload instead is what this test caught: the entry

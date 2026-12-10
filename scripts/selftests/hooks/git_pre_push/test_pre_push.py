@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The push-time licence-stamp scan (kb/Work PB6136), on planted pushes over scratch repositories: a stamp on an added
+"""The push-time licence-stamp scan, on planted pushes over scratch repositories: a stamp on an added
 line, and in a commit message, refused, naming the file, line and commit and never the matched text; the clean
 neighbour, a deletion and a stamp already on the remote passed; a ref selector scanned; a source git would read as an
 option refused; and the tracked `.githooks/pre-push` wrapper stopping a real `git push` while letting a clean one
@@ -62,8 +62,8 @@ def case_d_nothing_published(expect):
 
 
 def case_da_git_that_does_not_answer(expect):
-    """kb/Work PB6780: a git read that does not finish is no answer. Read as one, a timed-out `rev-parse --verify` dropped
-    the source as naming no commit and the scan returned [] (passed)."""
+    """a git read that does not finish is no answer. Read as one, a timed-out `rev-parse --verify` would drop
+    the source as naming no commit and the scan would return [] (pass)."""
     limit = P.GIT_LIMIT_S
     P.GIT_LIMIT_S = 1e-6   # no git finishes in a microsecond: every read times out
     try:
@@ -73,8 +73,8 @@ def case_da_git_that_does_not_answer(expect):
         expect("git's pre-push hook refuses a push whose git does not answer", code == 1 and "refused" in said, said)
     finally:
         P.GIT_LIMIT_S = limit
-    # the read that let a push through: git answers the scan's first reads and then stalls on the one that decides
-    # whether a source names a commit (before PB6780, None there dropped the stamped source and the scan returned [])
+    # the read that could let a push through: git answers the scan's first reads and then stalls on the one that decides
+    # whether a source names a commit (None there would drop the stamped source and the scan would return [])
     run = P.subprocess.run
 
     def stalls_on_verify(cmd, *args, **kwargs):
@@ -102,7 +102,7 @@ def case_e_already_on_remote(expect):
 
 
 def case_ea_shape_across_lines(expect):
-    # kb/Work PB6136 review R1-2: the reviewer's probe, an order number broken from its `order #` across a line break,
+    # an order number broken from its `order #` across a line break,
     # in one commit and completed by a later one against the unchanged first line; both found as the gate finds them
     order, number = "order " + "#\n", "1234" + "56\n"
     REPO.git("checkout", "-q", "-b", "split", CLEAN)
@@ -125,7 +125,7 @@ def case_ea_shape_across_lines(expect):
 
 
 def case_eb_annotated_tag_message(expect):
-    # kb/Work PB6136 review R1-3: an annotated tag's message is published by a tag push, `--tags` and `--follow-tags`
+    # an annotated tag's message is published by a tag push, `--tags` and `--follow-tags`
     REPO.git("tag", "-a", "v-stamped", "-m", "release " + STAMP, CLEAN)
     try:
         tag = REPO.git("rev-parse", "v-stamped")

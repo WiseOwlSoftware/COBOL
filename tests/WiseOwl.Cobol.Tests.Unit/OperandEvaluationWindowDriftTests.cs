@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE PENDING-LIST DRAIN HAS ONE OWNER, THE OPERAND-EVALUATION WINDOW (kb/Work PB6312; DESIGN-architecture-review §8.3).
 /// <para>Every step drained off <c>ProcedureBindState.PendingPreOps</c> is stamped an operand evaluation of the statement
-/// now binding, with its checking profile (kb/Work PB892, PB1432); a binder that drains the list itself must remember the
+/// now binding, with its checking profile; a binder that drains the list itself must remember the
 /// stamp by hand, and the one that forgets ships steps without either. So the only <c>DrainFrom</c> of the pre-op list or
 /// of <c>PropertyOps</c> is <c>OperandEvaluationWindow</c>'s, save the two hand-offs DESIGN-architecture-review §8.3 names, which stamp nothing:
 /// <c>SendingValueTemp.Positioned</c>'s reorder and the property prelude of
@@ -64,7 +64,7 @@ public sealed class OperandEvaluationWindowDriftTests
     [Fact]
     public void ArgumentOrder_MarksThroughTheWindow()
     {
-        // One mark type for the pair of lists: ArgumentOrder kept its own (int, int) tuple beside PendingMark (kb/Work PB6312).
+        // One mark type for the pair of lists: ArgumentOrder kept its own (int, int) tuple beside PendingMark.
         string order = CodeOf(Path.Combine(CompilerDir, "Binding", "Procedure", "ArgumentOrder.cs"));
         Assert.DoesNotMatch(@"\(int PreOps, int Properties\)|PropertyOps\.Mark\(", order);
         Assert.Contains("OperandEvaluationWindow.PendingMark before", order);

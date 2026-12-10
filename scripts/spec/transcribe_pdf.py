@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""transcribe_pdf.py - THE converter of a COBOL standard's PDF to Markdown (kb/Work PB4816; PB4812 and PB4813 run it).
+"""transcribe_pdf.py - THE converter of a COBOL standard's PDF to Markdown (the text-layer and scan backends run it).
 
 One restartable, edition-aware tool replaces the five scripts of the 2023 conversion (convert_pdf, fix_pages, retry_failed,
 build_links, validate_doc), which had a retired checkout's paths, a retired model and one synchronous call per page.
@@ -26,7 +26,7 @@ errors (`CLIENT_RETRIES`). A run that already exists (state.json, local.json, pa
 holds is ever resubmitted, and `status`, `check` and `assemble` call no API.
 
 THE KEY is read from the file `--api-key-file`: the key of the account `--api-account` names when the file holds one
-labeled key per account (api_key.read_api_key, kb/Work PB4916). It goes to the SDK client only and is never printed, logged
+labeled key per account (api_key.read_api_key). It goes to the SDK client only and is never printed, logged
 or written to state. Each batch record names the account that created it (`api_account`): a batch belongs to that
 account, so while one is uncollected a later command takes its account and refuses another (api_key.read_run_key), and
 once all are collected a run may bill another account (message_batches.BatchRun.load_key); `status` prints each
@@ -39,7 +39,7 @@ recorded in `local.json` with the error and the model, the run goes on, `status`
 nonzero. `pages <list> --local ANOTHER` retries them. `check` compares a
 page with the PDF's text layer (word recall and precision) and prints numbers only, never page text.
 
-TEXT-LAYER BACKEND (kb/Work PB4813). `text [PAGES]` converts pages of a PDF with a true text layer (2002, 2014) from that layer,
+TEXT-LAYER BACKEND. `text [PAGES]` converts pages of a PDF with a true text layer (2002, 2014) from that layer,
 with no model: text_layer.py reads the words with their fonts and positions and writes the headings, rules, notes, lists,
 tables and code the page sets, the standard's defects kept as printed. A general format is never typed from text: the text
 layer places it (text_layer.FIGURE_MARK: page, figure, its rows' tops) and the vector arm draws it there from the page's
@@ -49,7 +49,7 @@ with its folio, its figures, those left undrawn and what the text layer left amb
 failed, and `pages <list> --local MODEL` may read it, as may a page whose structure is ambiguous, only as a reading the
 page decides.
 
-A REPLY IS JUDGED BEFORE IT IS WRITTEN (kb/Work PB4917). A model that declines the task ends its turn normally, so a
+A REPLY IS JUDGED BEFORE IT IS WRITTEN. A model that declines the task ends its turn normally, so a
 `stop_reason` of `end_turn` does not make a reply a page. `collect` and `pages --local` ask `judge` of every reply: a
 first-person declining of the task or a sentence naming a summary (REFUSAL), or, where the page has a text layer, too few
 of its printed words (MIN_RECALL), records the page as failed with the reason and the model (`state.json`'s `failed`, or
@@ -87,12 +87,12 @@ import urllib.request
 from typing import Any, Callable, Iterable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import spec_pdf  # noqa: E402  (the one edition table, kb/Work PB4815)
-import text_layer  # noqa: E402  (the text-layer backend, kb/Work PB4813)
+import spec_pdf  # noqa: E402  (the one edition table)
+import text_layer  # noqa: E402  (the text-layer backend)
 import verify_publishable  # noqa: E402  (the stamp shapes of each edition)
 from message_batches import DEFAULT_MODEL, BatchRun, make_client, reply_text, usd, write_atomic  # noqa: E402  (THE batch state)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/
-from api_key import ACCOUNT_HELP  # noqa: E402  (THE help text of --api-account, kb/Work PB4916)
+from api_key import ACCOUNT_HELP  # noqa: E402  (THE help text of --api-account)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: Measured on the 1985 pilot: input tokens of one page image (2,576 px long edge, grayscale PNG), and the mean output.
@@ -130,7 +130,7 @@ GENERAL FORMATS (syntax diagrams) are the critical part. Draw each one inside <p
 - keep vertical alignment as printed; escape < as &lt; and > as &gt;.
 Output only the transcription."""
 
-#: The PARTS of each edition's assembly: (first PDF page, heading). Measured from the 1985 PDF's pages (kb/Work PB4812): the
+#: The PARTS of each edition's assembly: (first PDF page, heading). Measured from the 1985 PDF's pages: the
 #: front matter, the eighteen Sections of the standard, then the two amendments, each with its own pages and index.
 PARTS: dict[int, list[tuple[int, str]]] = {
     1985: [
@@ -156,7 +156,7 @@ PARTS: dict[int, list[tuple[int, str]]] = {
         (821, "AMENDMENT 1: INTRINSIC FUNCTION MODULE (ANSI X3.23a-1989)"),
         (907, "AMENDMENT 2: CORRECTION AMENDMENT (ANSI X3.23b-1993)"),
     ],
-    # Measured from the 2002 PDF's pages (kb/Work PB4813): the INCITS cover and the ISO front matter to the Introduction
+    # Measured from the 2002 PDF's pages: the INCITS cover and the ISO front matter to the Introduction
     # (roman folios), the sixteen clauses (folio 1 on PDF page 23), the eight annexes (Annex A on page 676), then the
     # bibliography and the index.
     2002: [
@@ -165,7 +165,7 @@ PARTS: dict[int, list[tuple[int, str]]] = {
         (676, "Annexes A to H"),
         (858, "Bibliography and index"),
     ],
-    # Measured from the 2014 PDF's pages (kb/Work PB5268): the INCITS cover (with the CODASYL acknowledgment on page 2)
+    # Measured from the 2014 PDF's pages: the INCITS cover (with the CODASYL acknowledgment on page 2)
     # and the ISO front matter to the Introduction (roman folios), the sixteen clauses (folio 1 on PDF page 25), the
     # seven annexes (Annex A on page 761, Annex G on 925), then the bibliography (page 926) and the index (927).
     2014: [
@@ -177,7 +177,7 @@ PARTS: dict[int, list[tuple[int, str]]] = {
 }
 
 #: A model that declined or summarised instead of transcribing says so: a first-person declining of the task (the 2002
-#: canary's "I can't transcribe this page verbatim ...", kb/Work PB4917), or a sentence naming a summary or an omission in
+#: canary's "I can't transcribe this page verbatim ..."), or a sentence naming a summary or an omission in
 #: place of the text. A standard never speaks in the first person, so "I" followed by a declining verb is never its text;
 #: a bare "In summary" is the standard's own prose (1985 page 93, 2023's Annex D) and is not a shape.
 REFUSAL = re.compile(
@@ -185,7 +185,7 @@ REFUSAL = re.compile(
     r"|\bI(?:['’]ve|\s+have)\s+(?:chosen\s+to\s+)?(?:summari[sz]ed?|omitted|left\s+out|paraphrased)\b"
     r"|copyrighted.*verbatim|rather\s+than\s+reproduc|\bhere\s+is\s+a\s+summary\b|\bsummary\s+of\s+(?:the|this)\s+page\b",
     re.I)
-#: The word-agreement arm (kb/Work PB4917): a page whose text layer holds at least MIN_LAYER_WORDS words and whose
+#: The word-agreement arm: a page whose text layer holds at least MIN_LAYER_WORDS words and whose
 #: transcription carries less than MIN_RECALL of them is a summary, whatever its tone. Measured on the 1985 run's 976
 #: pages (an OCR layer, the noisiest there is): one page of OCR-mangled table codes falls under it, every other page
 #: reads at 0.69 or more; a summary keeps a few dozen of a page's several hundred printed words.
@@ -314,7 +314,7 @@ def submit_pages(run: Run, st: dict[str, Any], client: Any, pdf: pathlib.Path, p
 def collect_batches(run: Run, st: dict[str, Any], client: Any, pdf: pathlib.Path) -> None:
     """Take every batch that has ENDED and is not yet collected; write each succeeded page once. A reply the page's `judge`
     refuses (a refusal, a summary) is recorded in `st["failed"]` with the reason and the model, and never written; `retry`
-    resubmits it (it has no file) and `pages --local` may convert it instead (kb/Work PB4917)."""
+    resubmits it (it has no file) and `pages --local` may convert it instead."""
     failed = st.setdefault("failed", {})
 
     def take(pno: int, message: Any, batch: dict[str, Any]) -> str | None:
@@ -489,7 +489,7 @@ def text_pages(run: Run, pdf: pathlib.Path, pages: list[int], replace: bool,
                read: Callable[[Any, int], text_layer.Layout] = text_layer.read_layout,
                opener: Callable[[pathlib.Path], Any] = open_pdf,
                drawer: Callable[[Any, int, tuple[float, float], int], list[str] | None] = draw_figure) -> list[int]:
-    """Convert named pages from the PDF's own text layer (text_layer.py; kb/Work PB4813), in page order. A page whose text
+    """Convert named pages from the PDF's own text layer (text_layer.py), in page order. A page whose text
     layer holds nothing to write (an image page), or whose stamp cannot be dropped, is recorded in local.json as failed and
     returned; each written page's provenance records the backend, its general formats awaiting the vector arm, what the text
     layer left ambiguous, and its folio. A General format clause open at the end of a page carries to the next: the first
@@ -558,7 +558,7 @@ def agreement(layer: str, markdown: str, edition: int) -> tuple[float, float, in
 
 
 def judge(text: str, layer: str | None, edition: int) -> str | None:
-    """Why a model's reply is NOT a transcription of its page, or None when it may be written (kb/Work PB4917). A reply that
+    """Why a model's reply is NOT a transcription of its page, or None when it may be written. A reply that
     ended its turn normally can still decline the task and summarise the page; both backends ask this before a page is
     written. Two arms: the refusal shape (REFUSAL), and, where the page has a text layer, word agreement with it."""
     m = REFUSAL.search(text)
@@ -683,7 +683,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = m
         out = pathlib.Path(a.out) if a.out else spec_pdf.markdown(a.edition)
         if not a.out and out.exists():
             # Once assembled, the transcription is the reconciled text (its Preface, its decided figures, its repairs
-            # against the rendered page: kb/Work PB4849, PB4850), which the raw pages do not carry. Re-assembling over
+            # against the rendered page), which the raw pages do not carry. Re-assembling over
             # it would discard all of that, so a re-assembly goes to a file of its own, to be compared with it.
             print(f"assemble: {out} exists and is the reconciled transcription; write the assembly elsewhere with --out")
             print("=== TRANSCRIBE ASSEMBLE: REFUSED ===")

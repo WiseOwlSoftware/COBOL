@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// The diagnostic CURSOR (kb/Work PB82): the RESULTANT-text position — the ANTLR token line (1-based) and column
+/// The diagnostic CURSOR: the RESULTANT-text position — the ANTLR token line (1-based) and column
 /// (0-based) — of the construct a walker is currently binding or validating. A sink that carries a cursor stamps
 /// it onto every diagnostic reported while it is set, so no report site passes a location and a new site cannot
 /// forget one. <see cref="Line"/> 0 is "no cursor" (a diagnostic about the compilation unit as a whole).
@@ -15,13 +15,13 @@ public readonly record struct DiagnosticCursor(int Line, int Column)
     /// <summary>True when a position is set (a positive line).</summary>
     public bool IsSet => Line > 0;
 
-    /// <summary>The <see cref="DiagnosticRegion"/> the construct sits in, null for the user's own text (kb/Work PB4469). It travels
+    /// <summary>The <see cref="DiagnosticRegion"/> the construct sits in, null for the user's own text. It travels
     /// with the position, so a diagnostic a post-build pass reports from a captured cursor is attributed exactly as one reported while
     /// the construct bound.</summary>
     public DiagnosticRegion? Region { get; init; }
 }
 
-/// <summary>⛔ THE TEXT OF AN EXPANSION, AND WHO ANSWERS FOR IT (kb/Work PB4469, PB4483). A parameterized class's expansion is the
+/// <summary>⛔ THE TEXT OF AN EXPANSION, AND WHO ANSWERS FOR IT. A parameterized class's expansion is the
 /// skeleton's tokens with the formals replaced (ISO §2023:12.3.8.4 GR5), and the group that asked for it binds that text to type its callers.
 /// A sink reads the region of the cursor to know which text a diagnostic is about. Two kinds of text, two rules:
 /// <list type="bullet">

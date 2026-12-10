@@ -778,12 +778,12 @@ GOBACK RETURNING/GIVING in a method stays unsupported (unchanged).
 `RAISING identifier-1`: GOBACK SR4 / EXIT SR5 force the identifier's DECLARED class (or superclass, or an interface
 it conforms to, with the SAME FACTORY presence) into the header list, and every object a typed reference holds
 conforms to its declared class (§2023:14.8), and an identifier-1 that is UNIVERSAL is refused (SR4d). So item 1 **always
-holds** for the operand and the binder discharges it at COMPILE time (`EcBinder.RaisingObjectMismatch`,
+holds** for the operand and the binder discharges it at COMPILE time (`RaisingBinder.RaisingObjectMismatch`,
 COBOL0849); no generated check follows the operand's staging.
 `RAISING LAST EXCEPTION` (kb/Work PB1121): the object it re-propagates is whatever the last exception status holds,
 its class known only at run time, so the static discharge cannot reach it. The emitted staging passes
 `ExceptionState.ExceptionObject is <census>` to `ExceptionState.SetPropagatingLast`, where `<census>` is the element's
-ONE header-RAISING list of C# types (`EcState.PdRaisingObjectCsTypes`, built from the binder's resolved `RaisingObject`s, kb/Work PB2403: each class entry's own type, a FACTORY OF entry's
+ONE header-RAISING list of C# types (`ElementEmissionScope.PdRaisingObjectCsTypes`, built from the binder's resolved `RaisingObject`s, kb/Work PB2403: each class entry's own type, a FACTORY OF entry's
 factory type, each interface entry's implementing types; `false` when the header names none). A miss stages the NAMED
 EC-OO-EXCEPTION instead of the object ("as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase"), which
 the activator raises only when checking for it is enabled there (§2023:14.9.18.4 GR1b). The same census serves item 3

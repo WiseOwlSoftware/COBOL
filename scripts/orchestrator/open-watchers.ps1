@@ -15,7 +15,7 @@ failure never touches the agents.
 
 .EXAMPLE
 pwsh -NoProfile -File scripts/orchestrator/open-watchers.ps1 -WorkflowDir <config dir>\projects\E--COBOL\<session>\subagents\workflows\wf_dcb48a76-667
-(<config dir>: `python scripts/orchestrator/account.py --field config_dir`, the session's account; kb/Work PB2479)
+(<config dir>: `python scripts/orchestrator/account.py --field config_dir`, the session's account)
 #>
 param(
     [string]$WorkflowDir = '',

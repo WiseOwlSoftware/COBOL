@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// POSITION-RULED directive sites (§2023:7.3.20.3 SR4 / §2023:7.3.22.3 SR4 / §2023:7.3.25.3 SR5 — WHERE a TURN / PUSH / POP was
 /// written, for the ONE lexical-containment predicate owner decision D20 requires — and the sites of every directive
 /// whose row carries a placement rule). A directive that gains behavior adds a member here — never a new
-/// positional parameter on Bind (kb/Work PB65).
+/// positional parameter on Bind.
 /// <para>The event lists are <see cref="DirectiveTimeline{T}"/>s: each event carries the line of the
 /// <c>&gt;&gt;POP</c> that revoked it (§2023:7.3.20 / §2023:7.3.22, kb/Work PB941), and the CobolWordsMap value already has
 /// the PUSH/POP history applied. ⛔ A NEW member is directive state and must be claimed by a

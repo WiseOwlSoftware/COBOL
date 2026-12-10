@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize the typographic look-alikes the transcription uses for the standard's own PUNCTUATION (kb/Work PB291).
+"""Normalize the typographic look-alikes the transcription uses for the standard's own PUNCTUATION.
 
 THE DEFECT. The PDF's text layer spells several of the standard's ASCII characters with look-alikes, and the
 transcription carried them over verbatim. They print identically to `-`, which is why they survived review, but
@@ -40,7 +40,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/spec, for the edition table
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC_MD = spec_pdf.markdown(2023)
 
 NB_HYPHEN, MINUS, EN_DASH = "‑", "−", "–"

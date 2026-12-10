@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// (COBOL1597-1617; see <c>docs/rearchitecture/evidence/PHASE-13-c5-perform-format3-DESIGN.md</c>). The version
 /// gate (COBOL0900, below 2023) is the VersionConformancePass's <c>VisitPerformStatement</c> arm — not here.
 /// </summary>
-internal sealed partial class EcBinder
+internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>Bind an inline PERFORM that carries a WHEN / FINALLY phrase or a LOCATION head (§2023:14.9.28 Format 3).
     /// imp-1 binds under the GR14 implicit-TURN overlay (the WHEN-named ECs enabled over its extent); imp-2/3/4
@@ -28,7 +28,7 @@ internal sealed partial class EcBinder
     /// (GR21).
     /// <para>The whole statement — imp-1, every handler and the FINALLY phrase — binds inside ONE
     /// <see cref="EnclosingConstruct.ExceptionCheckingPerform"/> frame, which is what §2023:14.9.14.3 SR8 and
-    /// §2023:14.9.14.4 GR4 ask about: an EXIT PERFORM written anywhere in it exits THIS PERFORM (kb/Work PB403).</para></summary>
+    /// §2023:14.9.14.4 GR4 ask about: an EXIT PERFORM written anywhere in it exits THIS PERFORM.</para></summary>
     public BoundStatement EcBindExceptionPerform(Core.PerformStatementContext p)
     {
         ctx.EcState.F3Perform = true;   // this unit installs the F3-frame interceptor (emitter gate — §2023:14.9.28)
@@ -171,7 +171,7 @@ internal sealed partial class EcBinder
                 // reject that used to raise it was lifted (see above). The match itself lives where §2023:14.9.28.4
                 // GR17 puts it, at the raise site, through the USE tiers ("The rules for determining a match are
                 // specified in General rules 3a to 3g of the USE statement"): ControlFlowEmitter emits this form
-                // as the GR3b arm whose test is ExceptionSelectionEmitter.OpenModeTest (kb/Work PB2723).
+                // as the GR3b arm whose test is ExceptionSelectionEmitter.OpenModeTest.
                 // Measured: a READ past end-of-file inside `PERFORM … WHEN EXCEPTION INPUT` runs the handler.
                 // What this arm contributes at BIND time is the GR14 overlay enable for EC-I-O over imp-1.
                 overlay.Add(("EC-I-O", null));   // enable EC-I-O checking over imp-1 for the eventual runtime
@@ -266,7 +266,7 @@ internal sealed partial class EcBinder
         return null;
     }
 
-    /// <summary>⛔ ONE REPORTER FOR EVERY CROSS-STATEMENT BAN (kb/Work PB1154): each statement of type
+    /// <summary>⛔ ONE REPORTER FOR EVERY CROSS-STATEMENT BAN: each statement of type
     /// <typeparamref name="TStmt"/> in <paramref name="region"/> that <paramref name="offends"/> is reported under
     /// <paramref name="rule"/> AT THAT STATEMENT. The bans run after imperative-statement-1 has bound, so the
     /// diagnostic cursor is back at the PERFORM — every ban used to print the PERFORM's line and column, and two
@@ -298,7 +298,7 @@ internal sealed partial class EcBinder
 
         // ── Region B (whole PERFORM) ──
         // ⛔ XS-EXIT-PERFORM-CYCLE (COBOL1604, §2023:14.9.14.3 SR8 sentence 2) IS NO LONGER CHECKED HERE, and its
-        // ExitCyclesOfThisPerform walker is gone (kb/Work PB403). SR8 is ONE syntax rule about the EXIT PERFORM
+        // ExitCyclesOfThisPerform walker is gone. SR8 is ONE syntax rule about the EXIT PERFORM
         // statement — "may be specified only in an inline or exception-checking PERFORM statement. The CYCLE
         // phrase shall not be specified within an exception-checking PERFORM statement" — and it is now enforced
         // WHOLE at the one site that binds that statement, ControlFlowBinder.BindExit, against the enclosing
@@ -316,15 +316,15 @@ internal sealed partial class EcBinder
             + "appear within an exception-checking PERFORM (ISO §2023:14.9.50.3 SR6)");
 
         // ── Region A (imperative-statement-1 only) ──
-        // XS-DELETE-FILE-MULTI (§2023:14.9.10.3 SR4) went LIVE with the Format-2 grammar (kb/Work PB134).
+        // XS-DELETE-FILE-MULTI (§2023:14.9.10.3 SR4) went LIVE with the Format-2 grammar.
         Ban<Core.DeleteFileStatementContext>(regionA, s => s.fileName().Length > 1,
             DiagnosticCatalog.ExceptionPerformDeleteFileMulti, "a DELETE FILE naming more than one file-name shall not "
             + "appear in imperative-statement-1 of an exception-checking PERFORM (ISO §2023:14.9.10.3 SR4)");
         Ban<Core.CloseStatementContext>(regionA, s => s.closeFilePhrase().Length > 1,
             DiagnosticCatalog.ExceptionPerformCloseMultiFile, "a multi-file CLOSE shall not appear in imperative-statement-1 "
             + "of an exception-checking PERFORM (ISO §2023:14.9.6.3 SR3)");
-        // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES
-        // (kb/Work PB330, PB417). "Identifier-1 shall be specified only once" and "An OPEN statement that
+        // ⛔ §2023:14.9.20.3 SR2 AND §2023:14.9.27.3 SR3 COUNT THE METAVARIABLE'S OCCURRENCES, NOT REPEATED VALUES.
+        // "Identifier-1 shall be specified only once" and "An OPEN statement that
         // specifies file-name-1 more than once" speak of the FORMAT TERM, which the general format repeats with
         // its ellipsis — the statement's own general rules use the same words for the multi-operand form:
         // §2023:14.9.20.4 GR3 "If more than one identifier-1 is specified in an INITIALIZE statement" and §2023:14.9.27.4
@@ -365,7 +365,7 @@ internal sealed partial class EcBinder
 
         // ── Region E (imperative-statement-5, the FINALLY phrase) ──
         // §2023:14.9.28.4 GR16: "There shall be no statements that include a transfer of control out of the PERFORM
-        // statement within imperative-statement-5" (kb/Work PB434). Every such statement is statically visible in
+        // statement within imperative-statement-5". Every such statement is statically visible in
         // the subtree: a GO TO (a procedure-name never lies inside a statement), an EXIT naming a paragraph,
         // section, program, method or function, a GOBACK, a NEXT SENTENCE, and a STOP RUN — "control is transferred
         // to the operating system" (§2023:14.9.42.4 GR6); §2023:14.6.3 names STOP beside EXIT PROGRAM and GOBACK as the

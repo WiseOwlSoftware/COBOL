@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The RECORD DELIMITER clause's operand and placement, at --std 85 and --std 2023 (kb/Work PB5844). The operand is
+/// The RECORD DELIMITER clause's operand and placement, at --std 85 and --std 2023. The operand is
 /// STANDARD-1 (declined, COBOL1778) or an implementor-name: §1985:VII.2.8.4 GR3 makes the method "that associated with
 /// implementor-name-1 by the implementor" and §2023:12.4.5.11.3 SR2 says "The implementor shall specify the names
 /// available for use as feature-name-1". The names are BINARY-SEQUENTIAL and LINE-SEQUENTIAL (docs/CONFORMANCE.md

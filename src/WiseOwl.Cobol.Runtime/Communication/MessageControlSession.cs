@@ -113,7 +113,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
                 return BadKey;
             }
         // §1985:XIV.3.2.4 GR1 and §1985:XIV.3.3.4 GR1 judge each occurrence by what the destination was when the statement began: every occurrence is judged
-        // first and the destinations are changed after, so a destination named twice that was connected is not "already disconnected" by its second occurrence (kb/Work PB5376).
+        // first and the destinations are changed after, so a destination named twice that was connected is not "already disconnected" by its second occurrence.
         bool unknown = false, already = false;
         var toChange = new List<DestinationEndpoint>();
         for (int i = 1; i <= count; i++)
@@ -202,7 +202,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
     internal string Send(CdActivation cd, CommunicationFormat format, string image, string? text, SendIndicator indicator) =>
         Statement(format, image, (area, dialogue, state) =>
         {
-            // GR31 binds every statement that references the CD, so the terminal is fixed before any status is decided (kb/Work PB5283).
+            // GR31 binds every statement that references the CD, so the terminal is fixed before any status is decided.
             if (format is CommunicationFormat.InputOutput && dialogue.LockedTerminalChanged(cd, area, format)) return Unknown;
             if (format is CommunicationFormat.Output && ValidCount(area) is null) return BadCount;
             int textLength = area.TextLength(format) ?? int.MaxValue;
@@ -262,7 +262,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
 
     /// <summary>The message this run unit is releasing to one occurrence of the DESTINATION TABLE. A destination named in two occurrences is a destination
     /// of the statement in each (§1985:XIV.3.6.4 GR6, docs/CONFORMANCE.md §3.3), so the key is the name and which occurrence of that name this is: two
-    /// occurrences hold two messages, each with a segment and message control of its own (kb/Work PB5288). The separator is a control character, which no
+    /// occurrences hold two messages, each with a segment and message control of its own. The separator is a control character, which no
     /// symbolic name holds (<see cref="MessageDefinitions"/>).</summary>
     private static string DestinationKey(CommunicationArea area, int occurrence)
     {
@@ -342,7 +342,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
         RecordProgress(dialogue, pending, format, state);
         if (format is CommunicationFormat.Input) area.SetQueuePath(pending.Path);
         var message = pending.Message;
-        // GR10: the symbolic name of a source "not known to the MCS" is reported as spaces (kb/Work PB5280).
+        // GR10: the symbolic name of a source "not known to the MCS" is reported as spaces.
         area.SetReceived(format, message.Date, message.Time, state.KnowsCommunicationTerminal(message.Source) ? message.Source : "", text.Length, endKey);
         return string.Concat(text, into.AsSpan(text.Length));
     }
@@ -402,8 +402,8 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
 
         /// <summary>A.1.2.3 GR30 and GR31: after the first statement referencing an input-output CD, or from the start when the MCS scheduled
         /// the run unit, a changed SYMBOLIC TERMINAL makes "the execution of any statement referencing cd-name-1 ... unsuccessful". "Changed" is of the CONTENT of the
-        /// data item, so the comparison is exact: lowercase and uppercase letters are equivalent in the words of the source text, not in an item's content
-        /// (kb/Work PB5381). The lock is the activation's (<paramref name="cd"/>), fixed by the first statement that references the CD, whatever its status.</summary>
+        /// data item, so the comparison is exact: lowercase and uppercase letters are equivalent in the words of the source text, not in an item's content.
+        /// The lock is the activation's (<paramref name="cd"/>), fixed by the first statement that references the CD, whatever its status.</summary>
         internal bool LockedTerminalChanged(CdActivation cd, CommunicationArea area, CommunicationFormat format)
         {
             string name = area.SourceName(format);

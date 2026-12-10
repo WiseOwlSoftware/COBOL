@@ -71,8 +71,8 @@ public sealed class ActivationStackTests
     }
 
     /// <summary>§2023:14.9.23.4 GR7b — the method arm: the emitted method prologue raises EC-OO-METHOD when checking for it is
-    /// enabled at the INVOKE; unchecked, no exception condition is raised (§2023:14.6.13.1.1) and the run unit terminates
-    /// (kb/Work PB6353). In both arms the recursion ends in a defined stop, never a crashed process.</summary>
+    /// enabled at the INVOKE; unchecked, no exception condition is raised (§2023:14.6.13.1.1) and the run unit terminates.
+    /// In both arms the recursion ends in a defined stop, never a crashed process.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

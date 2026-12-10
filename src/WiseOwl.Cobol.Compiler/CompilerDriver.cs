@@ -23,7 +23,7 @@ public static class CompilerDriver
     /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool)"/> from <c>--std</c> (defaulting to
     /// <see cref="Editions.EditionInfo.Latest"/>, owner decision DEVLOG 519; docs/VERSION_TEST_MATRIX_DESIGN.md §10 #2) and
     /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
-    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made (kb/Work PB6082). Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
+    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
     /// pre-removal semantics (the documented migration mode, VERSION_TEST_MATRIX_DESIGN §10 #1); strict (the default for every
     /// named <c>--std</c>) rejects them. Introduction gating is unaffected.</param>
     /// <param name="CopyPaths">Directories searched for COPY copybooks, in order.</param>
@@ -99,7 +99,7 @@ public static class CompilerDriver
         IReadOnlyList<string>? Suppress = null,
         bool ConformanceChecking = true)
     {
-        /// <summary>The edition, refused at the composition root when it names none (kb/Work PB6082): a
+        /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
         /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool)"/> re-reads its year.</summary>
         public Editions.EditionInfo Edition { get; init => field = Named(value); } = Named(Edition);
@@ -111,7 +111,7 @@ public static class CompilerDriver
         /// is the expansion's text and so cannot state the specifier that asked for it. Null for every compilation a user asks for.</summary>
         internal Binding.Model.ExpansionIdentity? PublishAs { get; init; }
 
-        /// <summary>Which tokens of the source the CLIENT wrote, for the compilation of an expansion's own assembly (kb/Work PB4721): the
+        /// <summary>Which tokens of the source the CLIENT wrote, for the compilation of an expansion's own assembly: the
         /// group that asked for the expansion screened them where it wrote them, so this compilation does not report one again at the
         /// EXPANDS entry. Every other compilation reads its own source, all of it its own.</summary>
         internal ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
@@ -126,7 +126,7 @@ public static class CompilerDriver
         /// <summary>The directory <see cref="OutputDll"/> is written in, where the runtime is deployed beside it and the default
         /// external repository is (DESIGN-external-repository §9.3). Null when the path names no file in a directory: a device
         /// such as <c>NUL</c> (which a POSIX shell's <c>/dev/null</c> becomes on Windows), a volume root, or an empty path.
-        /// <see cref="Compile"/> refuses such an output before anything else reads this (kb/Work PB4502).</summary>
+        /// <see cref="Compile"/> refuses such an output before anything else reads this.</summary>
         public string? OutputDirectory() =>
             OutputDll() is { } dll && !string.IsNullOrWhiteSpace(dll) ? Path.GetDirectoryName(Path.GetFullPath(dll)) : null;
 
@@ -169,11 +169,11 @@ public static class CompilerDriver
         /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
         public string? BackendReason { get; init; }
 
-        /// <summary>The compilation's AMBIENT inputs (kb/Work PB985): every file it read, every path it probed
+        /// <summary>The compilation's AMBIENT inputs: every file it read, every path it probed
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
         /// <see cref="Options"/> and the compiler's own bits these are EVERYTHING the output depends on — the
         /// dependency record an incremental build or a compiled-program cache keys on.</summary>
-        public Frontend.Pipeline.CompilationInputs Inputs { get; init; } = new();
+        public Frontend.Common.CompilationInputs Inputs { get; init; } = new();
 
         /// <summary>Every file this compilation WROTE, as full paths (the <c>.g.cs</c>, the assembly, the packaged
         /// runtime config and runtime) — empty when it wrote nothing.</summary>
@@ -212,10 +212,10 @@ public static class CompilerDriver
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
-        if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Pipeline.CompilationInputs(), listing: null);
-        var inputs = new Frontend.Pipeline.CompilationInputs { DigestsFiles = true };
+        if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Common.CompilationInputs(), listing: null);
+        var inputs = new Frontend.Common.CompilationInputs { DigestsFiles = true };
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
-            options.Edition, Binding.Procedure.Verbs.IntrinsicBinder.CompileClock,
+            options.Edition, Frontend.Common.CompilationInputs.CompileClock,
             request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options) ? OptionsSectionBuilder.Build(options) : []);
         var result = CompileCore(options, backend, inputs, facts);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
@@ -246,7 +246,7 @@ public static class CompilerDriver
 
     /// <summary>The front end the compilation of <paramref name="options"/> runs (the one construction, which the listing's
     /// no-work drift test reads): it records listing facts only when <paramref name="recordsListing"/>.</summary>
-    internal static Frontend.Pipeline.FrontendDriver NewFrontend(Options options, Frontend.Pipeline.CompilationInputs inputs, bool recordsListing)
+    internal static Frontend.Pipeline.FrontendDriver NewFrontend(Options options, Frontend.Common.CompilationInputs inputs, bool recordsListing)
     {
         var frontend = new Frontend.Pipeline.FrontendDriver
         {
@@ -274,7 +274,7 @@ public static class CompilerDriver
 
     /// <summary>The compilation itself, every return point of it; <paramref name="listing"/> collects the listing's facts, or is
     /// null when none is asked for.</summary>
-    private static Result CompileCore(Options options, CodeGenBackend backend, Frontend.Pipeline.CompilationInputs inputs,
+    private static Result CompileCore(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs inputs,
         WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
     {
         if (!inputs.FileExists(options.SourcePath))
@@ -347,7 +347,7 @@ public static class CompilerDriver
         };
         // ⛔ The >>COBOL-WORDS directive's SR3/SR4 verdict (COBOL1623, ISO §2023:7.3.10.3) is judged HERE, on the directive stage's map
         // and before the frontend gate: it needs no parse tree, so a program that also fails to parse reports it beside the parse
-        // errors instead of losing it behind them (kb/Work PB4586). A directive that fails SR3/SR4 on a program that parses
+        // errors instead of losing it behind them. A directive that fails SR3/SR4 on a program that parses
         // reaches the bind with the same diagnostics on the edition's sink, as before.
         Validation.CobolWordsCategoryPass.Run(frontend.Directives.CobolWordsMap, edition);
         // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend): the one list
@@ -375,7 +375,7 @@ public static class CompilerDriver
         }
         catch (Binding.Passes.DataDivisionRefused)
         {
-            // A data item past the size limit (COBOL7641) ends the binding there, before any pass narrows its size (kb/Work PB5695):
+            // A data item past the size limit (COBOL7641) ends the binding there, before any pass narrows its size:
             // the diagnostics reported so far are the answer.
             return new Result(Outcome.BindError, "", null, edition.Diagnostics, [.. feWarnings, .. edition.Warnings])
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };

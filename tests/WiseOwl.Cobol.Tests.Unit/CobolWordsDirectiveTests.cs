@@ -32,8 +32,8 @@ public sealed class CobolWordsDirectiveTests
         string text = ConditionalCompilationProcessor.Process(
             src, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob", std);
         // Then the site stage, which records the directive sites and consumes PUSH/POP into the ops the state stages
-        // replay (kb/Work PB1377) — and, after this stage has read the unit boundary with the group's own synonyms, the
-        // ONE judge of §2023:7.3.10.3 SR1's placement from the row's directivePlacement data (kb/Work PB1373).
+        // replay — and, after this stage has read the unit boundary with the group's own synonyms, the
+        // ONE judge of §2023:7.3.10.3 SR1's placement from the row's directivePlacement data.
         var lines = DirectiveLines.Read(text);
         var (sites, stackOps) = DirectiveSiteProcessor.Process(lines, bag, "t.cob");
         var (map, firstUnitLine) = CobolWordsDirectiveProcessor.Process(lines, bag, "t.cob", stackOps: stackOps);
@@ -365,7 +365,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains("(1,", note);   // at the directive's own line
     }
 
-    /// <summary>The control (kb/Work PB4360): a syntax error with no withdrawn word beside it draws no COBOL5926, and a
+    /// <summary>The control: a syntax error with no withdrawn word beside it draws no COBOL5926, and a
     /// withdrawn word used as the user-defined word it now is compiles.</summary>
     [Fact]
     public void ASyntaxErrorAwayFromTheWithdrawnWord_DrawsNoNote_AndTheWordIsAUserWord()
@@ -458,7 +458,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains(CompileErrors(SynonymProgram(directive, "R", "SYN")), e => e.Contains("COBOL0901"));
     }
 
-    /// <summary>The lexer's side of the same rule, which the overlay leaves alone (kb/Work PB4488): the synonym of a word the
+    /// <summary>The lexer's side of the same rule, which the overlay leaves alone: the synonym of a word the
     /// lexer has a token for IS that token, so MOVE's synonym stands where MOVE stands and is refused where a name is required.</summary>
     [Fact]
     public void ASynonymOfAWordTheLexerHasATokenFor_IsRefusedAsAName()
@@ -925,7 +925,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL1501"));
     }
 
-    [Fact] // GR3 — UNDEFINE an intrinsic; FUNCTION MAX(...) is no longer a function: COBOL5776 names the directive (kb/Work PB4309).
+    [Fact] // GR3 — UNDEFINE an intrinsic; FUNCTION MAX(...) is no longer a function: COBOL5776 names the directive.
     public void Intrinsic_Undefine_NoLongerAFunction()
     {
         var errors = CompileErrors(IntrinsicProgram
@@ -939,7 +939,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.Contains("§2023:7.3.10.4 GR3", refusal);
     }
 
-    [Fact] // The control (kb/Work PB4309): a name that is no intrinsic function at all keeps COBOL1501 with a directive in force.
+    [Fact] // The control: a name that is no intrinsic function at all keeps COBOL1501 with a directive in force.
     public void Intrinsic_Misspelled_StaysNotAnIntrinsicFunction()
     {
         var errors = CompileErrors(IntrinsicProgram
@@ -949,7 +949,7 @@ public sealed class CobolWordsDirectiveTests
         Assert.DoesNotContain(errors, e => e.Contains("COBOL5776"));
     }
 
-    [Theory] // Review r1 R1-1 (kb/Work PB4309): a RESERVED word the directive removed that never named a function
+    [Theory] // Review r1 R1-1: a RESERVED word the directive removed that never named a function
     [InlineData("UNDEFINE \"ACCEPT\"")]                  // GR3 — SR3 lets UNDEFINE name any reserved word
     [InlineData("SUBSTITUTE \"ACCEPT\" BY \"MYACCEPT\"")] // GR4 — the same for literal-4
     public void Intrinsic_RemovedReservedWordThatIsNoFunction_KeepsNotAnIntrinsicFunction(string directive)

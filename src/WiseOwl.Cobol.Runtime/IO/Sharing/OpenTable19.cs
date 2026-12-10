@@ -78,7 +78,7 @@ public enum ExistingSharingColumn
 /// new column cannot be added without the compiler naming the cells it owes. That is the property the previous
 /// shape lacked: the predicate chain's final <c>return false;</c> carried the comment <c>// (e) ALL OTHER</c> —
 /// the letter of the one sub-case it had NEVER implemented, attached to the fall-through that swallowed it, so
-/// every incoming OPEN OUTPUT was allowed to truncate a file another connector held open (kb/Work PB321).</para>
+/// every incoming OPEN OUTPUT was allowed to truncate a file another connector held open.</para>
 /// <para>The <i>"most restrictive"</i> in the column heading is realized by the caller, not here: the arbitration
 /// tests the incoming request against EVERY connector currently open on the physical file and is unsuccessful if
 /// any one of them yields <see cref="OpenSharingOutcome.UnsuccessfulOpen"/>, which is the same answer as looking
@@ -191,8 +191,8 @@ public static class Table19
     /// '61') against ONE connector already open on the same physical file? A plain lookup of
     /// <see cref="Cell(FileSharing, FileOpenMode, FileSharing, FileOpenMode)"/>: every connector, declared or
     /// defaulted, carries one of §2023:9.1.15's three modes (<see cref="FileRegistry.ImplementorDefaultSharing"/> gives
-    /// the clause-less ones theirs from the open mode), so there is no undetermined side to quantify over
-    /// (kb/Work PB322). §2023:9.1.13.9 item 1 e) — <i>"An attempt is made to open a physical file in the output mode
+    /// the clause-less ones theirs from the open mode), so there is no undetermined side to quantify over.
+    /// §2023:9.1.13.9 item 1 e) — <i>"An attempt is made to open a physical file in the output mode
     /// and the physical file is currently open by another file connector"</i> — is the Output rows of the table.</summary>
     public static bool Conflicts((FileSharing Sharing, FileOpenMode Mode) request,
                                  (FileSharing Sharing, FileOpenMode Mode) existing) =>

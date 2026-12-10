@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CLASS'S INHERITS LINEAGE AND AN INTERFACE'S INHERITS CLOSURE ARE EACH WALKED IN ONE PLACE (kb/Work PB6249):
+/// ⛔ A CLASS'S INHERITS LINEAGE AND AN INTERFACE'S INHERITS CLOSURE ARE EACH WALKED IN ONE PLACE:
 /// <c>OoClassSymbol.Lineage</c> (the class first, then each superclass depth-first in INHERITS-clause order, each class once;
 /// kb/Work PB5580) and <c>OoInterfaceSymbol.InheritedClosure</c>
 /// (nearest first, breadth-first in INHERITS-clause order). About a dozen sites once walked them by hand in three traversal
@@ -56,7 +56,7 @@ public sealed class InheritanceClosureDriftTests
             int inheritsSteps = InheritsStep.Matches(code).Count;
             if (rel == ClassHome)
             {
-                // Multiple inheritance (kb/Work PB5580): the lineage is a symbol worklist over Superclasses, not a .Base step.
+                // Multiple inheritance: the lineage is a symbol worklist over Superclasses, not a .Base step.
                 classHomeSeen = worklists > 0;
                 baseSteps = worklists = 0;
             }

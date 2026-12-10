@@ -4,7 +4,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Frontend.Common;
 
-/// <summary>Where a line of RESULTANT text came from (kb/Work PB82): the file it was read from and its 1-based
+/// <summary>Where a line of RESULTANT text came from: the file it was read from and its 1-based
 /// physical line in that file — the main source file, or a copybook incorporated by COPY (ISO §2023:7.2 text
 /// manipulation: the compiler compiles the resultant text; the user edits the source files). A LINE only: the column
 /// a resultant position stands at in that line is the <see cref="LineOrigin"/>'s to say.</summary>
@@ -16,17 +16,17 @@ public readonly record struct SourceOrigin(string File, int Line)
     public SourceLocation ToLocation(int column) => new(File, 0, Math.Max(Line - 1, 0), column);
 }
 
-/// <summary>One stretch of a resultant line piece (kb/Work PB1801): the characters from 0-based resultant column
+/// <summary>One stretch of a resultant line piece: the characters from 0-based resultant column
 /// <see cref="ResultColumn"/> up to the next span's came from <see cref="Origin"/>, the first of them at 0-based
 /// PHYSICAL column <see cref="SourceColumn"/> of that line and each next one a column further. A physical column is a
 /// CHARACTER POSITION of the line as the file holds it — before the line-entry stage expanded its tabs, so a TAB counts
-/// one, as in every editor, and a supplementary-plane character counts one (kb/Work PB2983), whereas a resultant column
+/// one, as in every editor, and a supplementary-plane character counts one, whereas a resultant column
 /// is a UTF-16 index of the resultant text, which is what the parser reports. The spans carry that conversion: the
 /// reference-format stage that bears them splits a span at each tab and at each supplementary-plane character, so within
 /// a span one resultant unit is exactly one physical position.
-/// <para><see cref="Layout"/> is where the stretch's text was WRITTEN, when that is not where it stands (kb/Work PB5313): the
+/// <para><see cref="Layout"/> is where the stretch's text was WRITTEN, when that is not where it stands: the
 /// words of a pseudo-text-2 that a COPY or REPLACE replacement places into the resultant text stand at the position of the
-/// text they replace — their <see cref="Origin"/>, which every diagnostic and EXCEPTION-LOCATION names (kb/Work PB1801) —
+/// text they replace — their <see cref="Origin"/>, which every diagnostic and EXCEPTION-LOCATION names —
 /// but each "begins in the same area of the resultant program as it appears in pseudo-text-2" (§1985:XII.2.4 GR9), so the
 /// reference-format area of the text is that of the place it was written. Null when the two are one place.</para></summary>
 public readonly record struct OriginSpan(int ResultColumn, SourceOrigin Origin, int SourceColumn, SourcePoint? Layout = null)
@@ -45,11 +45,11 @@ public readonly record struct OriginSpan(int ResultColumn, SourceOrigin Origin, 
 public readonly record struct SourcePoint(SourceOrigin Origin, int Column);
 
 /// <summary>
-/// THE ORIGIN OF ONE RESULTANT LINE PIECE (kb/Work PB1801): its spans in resultant-column order. The resultant text is
+/// THE ORIGIN OF ONE RESULTANT LINE PIECE: its spans in resultant-column order. The resultant text is
 /// not the text the user wrote — the fixed-form logical conversion drops positions 1–7 and joins a continuation line's
 /// text onto the latest logical line (§2023:6.5), COPY splices library text into a line, REPLACE substitutes text of another
 /// length (§2023:7.2) — so a resultant line maps to its source as a list of stretches, each at its own physical line and
-/// column, and the LINE that names the piece (<see cref="Origin"/>) is the origin of its FIRST stretch (kb/Work PB82).
+/// column, and the LINE that names the piece (<see cref="Origin"/>) is the origin of its FIRST stretch.
 /// The spans are born where the reference format reads the physical lines and carried by <see cref="OriginWriter"/>
 /// through every later stage; <see cref="Locate"/> is the one place a resultant column becomes a physical one.
 /// </summary>
@@ -74,10 +74,10 @@ public sealed class LineOrigin
         _spans = spans;
     }
 
-    /// <summary>The file and physical line that name this piece: those of its first stretch (kb/Work PB82).</summary>
+    /// <summary>The file and physical line that name this piece: those of its first stretch.</summary>
     public SourceOrigin Origin => _spans[0].Origin;
 
-    /// <summary>Whether a text stage OMITTED the line this piece stands for (kb/Work PB4412): the stage dropped it from the
+    /// <summary>Whether a text stage OMITTED the line this piece stands for: the stage dropped it from the
     /// resultant text, which holds an empty piece in its place — the lines of a false <c>&gt;&gt;IF</c> or <c>&gt;&gt;WHEN</c>
     /// branch (ISO §2023:7.3.16.4 GR 3). The compiler never read what the line holds, so a question about the line is asked of
     /// nothing: a diagnostic that explains a syntax error by the text of a line (<c>IMarginRCutLocator</c>) skips it. The
@@ -122,7 +122,7 @@ public sealed class LineOrigin
 }
 
 /// <summary>
-/// The RESULTANT-line → SOURCE-origin map of one compilation unit (kb/Work PB82, PB1801) — the <c>#line</c>-style table
+/// The RESULTANT-line → SOURCE-origin map of one compilation unit — the <c>#line</c>-style table
 /// the preprocessing chain builds (fixed-form continuation joins, conditional compilation, COPY expansion, REPLACE) and
 /// every user-facing position consumes: the parser's diagnostic positions, the binder's diagnostic cursor, and
 /// <c>FUNCTION EXCEPTION-LOCATION</c>'s line identifier. Internal anchors that must stay in RESULTANT space (the
@@ -163,7 +163,7 @@ public sealed class SourceLineMap
 
     /// <summary>The first RESULTANT line (1-based) whose origin is <paramref name="origin"/>, or 0 when no line of the map has it.
     /// What a position known only as a place the user wrote (a COPY statement's file and line) is placed at in the resultant text,
-    /// where the lines a statement leaves behind (the framing lines of its library text) keep its origin (kb/Work PB5482).</summary>
+    /// where the lines a statement leaves behind (the framing lines of its library text) keep its origin.</summary>
     public int ResultantLineOf(SourceOrigin origin)
     {
         if (_firstLineOf is null)
@@ -182,7 +182,7 @@ public sealed class SourceLineMap
     public bool IsOmitted(int line) => line >= 1 && line <= _origins.Length && _origins[line - 1].Omitted;
 
     /// <summary>THE diagnostic location of RESULTANT line <paramref name="line"/> (1-based) at 0-based resultant
-    /// <paramref name="column"/>: the physical file, line and column it came from (kb/Work PB1801), or
+    /// <paramref name="column"/>: the physical file, line and column it came from, or
     /// <paramref name="fallbackFile"/> at that same line and column when the line is outside the map.</summary>
     /// <remarks>A location inside the map keeps the resultant line it was located from and this map's <see cref="Frame"/>
     /// (<see cref="SourceLocation.ResultantLine"/>), so every diagnostic located here carries them with no reporter asking.</remarks>
@@ -205,7 +205,7 @@ public sealed class SourceLineMap
         line >= 1 && line <= _origins.Length ? _origins[line - 1].PointAt(column) : null;
 }
 
-/// <summary>Text under transformation together with its per-line origins (kb/Work PB82, PB1801): <see cref="Lines"/>
+/// <summary>Text under transformation together with its per-line origins: <see cref="Lines"/>
 /// has one entry per piece of <c>Text.Split('\n')</c> — the invariant every mapped stage preserves.</summary>
 public sealed class MappedText
 {
@@ -258,7 +258,7 @@ public sealed class MappedText
     }
 
     /// <summary>THE diagnostic location of character position <paramref name="pos"/> — the file, line and column the
-    /// user edits (kb/Work PB1801). Every preprocessing stage that reports at a position of its text asks this.</summary>
+    /// user edits. Every preprocessing stage that reports at a position of its text asks this.</summary>
     public SourceLocation LocateAt(int pos)
     {
         int k = LineIndexAt(pos);
@@ -293,9 +293,9 @@ public sealed class MappedText
 }
 
 /// <summary>Builds a <see cref="MappedText"/> from appended segments, each segment carrying the origins of its own
-/// line pieces (kb/Work PB82, PB1801). Every character written keeps the physical position it came from: a slice of a
+/// line pieces. Every character written keeps the physical position it came from: a slice of a
 /// mapped input carries the input's spans, rebased to the column it lands on, and text a stage writes itself (a REPLACE
-/// replacement, a COPY statement left in place) takes one stretch at the position it stands for, a character position per character (kb/Work PB3031). An output line piece is
+/// replacement, a COPY statement left in place) takes one stretch at the position it stands for, a character position per character. An output line piece is
 /// named by the origin of the FIRST content written into it, so a COPY statement's leading text, the copybook's lines,
 /// and the trailing remainder each keep their own file, line and column — the splice points of
 /// <c>ExpandCopiesOneLevel</c> and the replacements of <c>ApplyReplacements</c>.</summary>
@@ -315,7 +315,7 @@ public sealed class OriginWriter
     /// <paramref name="at"/> (<see cref="MappedText.PointAt"/>, one stretch), its characters a CHARACTER POSITION further
     /// each (<see cref="CharacterPositions"/>, §2023:6.1 GR1c): a supplementary-plane character is two resultant units and one
     /// position, so the span splits at its second unit exactly as the reference-format stage's <c>TextSite.Spans</c> does
-    /// for text it reads (kb/Work PB3031) — a column the parser reports inside the written text names the position the
+    /// for text it reads — a column the parser reports inside the written text names the position the
     /// programmer counts, whatever the characters.</summary>
     public void Append(ReadOnlySpan<char> s, LineOrigin at)
     {
@@ -333,8 +333,8 @@ public sealed class OriginWriter
         }
     }
 
-    /// <summary>Append <paramref name="written"/>, text written ELSEWHERE that this stage places at <paramref name="at"/>
-    /// (kb/Work PB5313): every piece originates at <paramref name="at"/>, as <see cref="Append"/>'s text does, and each
+    /// <summary>Append <paramref name="written"/>, text written ELSEWHERE that this stage places at <paramref name="at"/>:
+    /// every piece originates at <paramref name="at"/>, as <see cref="Append"/>'s text does, and each
     /// character is laid out where <paramref name="written"/> holds it (<see cref="OriginSpan.Layout"/>) — the words of a
     /// pseudo-text-2 a replacement places, which keep the areas they were written in (§1985:XII.2.4 GR9).</summary>
     public void AppendLaidOut(MappedText written, LineOrigin at)
@@ -387,7 +387,7 @@ public sealed class OriginWriter
     public MappedText Finish()
     {
         // The final piece (possibly empty after a trailing newline): an empty one is named by the empty input piece it was
-        // written for. A blank line between two directives is such a piece (kb/Work PB4412): named like the piece before it,
+        // written for. A blank line between two directives is such a piece: named like the piece before it,
         // it would be a line other than its own, and named by nothing, a line of no file, so a question about its omission
         // or its cut would have no answer. With no such piece it is named like the piece before it.
         _lines.Add(_spans.Count > 0 ? new LineOrigin([.. _spans])
@@ -415,7 +415,7 @@ public sealed class OriginWriter
 
     /// <summary>Write <paramref name="run"/> (no newline), text this stage composes: one stretch from the start of
     /// <paramref name="at"/>, each character a position further than the one before it, and the second unit of a
-    /// surrogate pair standing at its first unit's position (kb/Work PB3031). <paramref name="layout"/>, when given, is where
+    /// surrogate pair standing at its first unit's position. <paramref name="layout"/>, when given, is where
     /// the run was written (<see cref="AppendLaidOut"/>): each character is laid out at the place it holds there.</summary>
     private void WriteText(ReadOnlySpan<char> run, LineOrigin at, LineOrigin? layout)
     {

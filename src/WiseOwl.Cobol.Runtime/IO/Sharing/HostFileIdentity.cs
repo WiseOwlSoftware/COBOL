@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ WHICH PHYSICAL FILE A HANDLE OR A PATH REACHES, IN THE HOST'S OWN TERMS (kb/Work PB3533): the volume and the file's
+/// <summary>⛔ WHICH PHYSICAL FILE A HANDLE OR A PATH REACHES, IN THE HOST'S OWN TERMS: the volume and the file's
 /// number on it — <c>st_dev</c> and <c>st_ino</c> on Linux, the volume serial number and the 128-bit file id on Windows
 /// (<c>FILE_ID_INFO</c>, which ReFS needs: its file ids do not fit the 64-bit index). Two handles reach one physical file exactly
 /// when their identities are equal. A path names a file only at the instant it is asked: a file removed or renamed away and
@@ -25,7 +25,7 @@ internal readonly record struct PhysicalFileIdentity(ulong Volume, UInt128 File)
 /// <see cref="OfdRegionLocks"/> reads as well (<see cref="IsRegularFile"/>). Every answer is null where the host cannot give one:
 /// a process shape this binding was not written for (macOS, a 32-bit or other-architecture Linux), a libc without <c>statx</c>
 /// (before glibc 2.28), a file system that keeps no file ids, or a path that names nothing; the caller then knows the file by
-/// its path alone, as it did before (kb/Work PB2748).
+/// its path alone, as it did before.
 /// </summary>
 internal static class HostFileIdentity
 {

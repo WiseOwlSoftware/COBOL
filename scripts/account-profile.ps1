@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Seed (or repair) a named Claude account's config dir from the default account's, so a second account's session has the
-  same settings, plugins, skills, project memory and feature flags (kb/Work PB2480).
+  same settings, plugins, skills, project memory and feature flags.
 .DESCRIPTION
   What the dir must carry is DATA, in scripts/orchestrator/model_rules.json `accounts.seed`; this script asks
   scripts/orchestrator/account.py for the concrete plan (--seed-plan) and carries it out, then verifies it with the same
@@ -18,12 +18,12 @@
   Idempotent: a re-run repairs what is missing and changes nothing else. Run it while no session of that account is
   running (Claude Code rewrites .claude.json as it runs, and a concurrent write could be lost; a re-run repairs that).
 
-  CLAUDE IN CHROME under a second account (measured 2026-10-07): the native messaging host Chrome starts is
+  CLAUDE IN CHROME under a second account: the native messaging host Chrome starts is
   ~\.claude\chrome\chrome-native-host.bat, which runs `claude.exe --chrome-native-host` with no config dir, and the
   bridge it serves is the named pipe \\.\pipe\claude-mcp-browser-bridge-<Windows user name>: keyed by the WINDOWS USER,
   not by the Claude account or config dir. So one pairing serves a session of either account once its .claude.json has
   the flags above. What the browser shows is the claude.ai account the BROWSER is signed into, which may be the other
-  account. No unit reads the quota through the browser (kb/Work PB4749): the meter is the status line's cached
+  account. No unit reads the quota through the browser: the meter is the status line's cached
   rate_limits, read by budget.py.
 
 .EXAMPLE

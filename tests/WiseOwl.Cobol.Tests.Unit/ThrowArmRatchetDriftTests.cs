@@ -66,7 +66,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/OpenModeOperand.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ArgOmitted.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs"] = 1,
@@ -95,6 +95,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/Emit/OperandText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,   // partial functions: NumericDecode's node twin of its text arm (the text arm goes with Call), and Land over the host value's tree type (PB6912)
+        ["WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs"] = 1,   // partial function: a GLOBAL bridge's by-reference type over the open CallBridgeKind (a presence and a cell are aliased by value), PB6902
         ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 3,   // partial function: a host type kind the published record holds no member of (PB6912)
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeNodes.cs"] = 1,   // partial function: an attribute argument value is an object; a value the schema cannot hold is refused, as RepositoryAttributeRenderer's twin arm (PB6912)
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,

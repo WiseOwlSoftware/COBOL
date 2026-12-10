@@ -15,8 +15,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE USAGES BLANK WHEN ZERO NAMES ARE ONE SET, ASKED OF ONE PREDICATE, BY ITS SCREEN AND ITS PROMOTION ALIKE
-/// (kb/Work PB508). ISO §2023:13.18.8.3 SR2 ("The subject of the entry shall be implicitly or explicitly described as
+/// ⛔ THE USAGES BLANK WHEN ZERO NAMES ARE ONE SET, ASKED OF ONE PREDICATE, BY ITS SCREEN AND ITS PROMOTION ALIKE.
+/// ISO §2023:13.18.8.3 SR2 ("The subject of the entry shall be implicitly or explicitly described as
 /// usage display or usage national") is the clause's SCREEN, and §2023:13.18.8.4 GR2 ("If the subject of the entry is
 /// described by its picture character-string as category numeric, the BLANK WHEN ZERO clause defines the item as
 /// numeric-edited") is its PROMOTION. The promotion once spelled the pair as the single <c>Usage.Display</c> the

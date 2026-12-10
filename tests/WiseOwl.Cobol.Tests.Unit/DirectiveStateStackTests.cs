@@ -371,7 +371,7 @@ public sealed class DirectiveStateStackTests
     [Fact]
     public void EveryDirectiveResultsMember_IsClaimedByTheRegistry()
     {
-        // A directive whose state reaches the binder does so through a DirectiveResults member (kb/Work PB65). A
+        // A directive whose state reaches the binder does so through a DirectiveResults member. A
         // new member no entry claims is a new directive state PUSH/POP does not cover.
         var claimed = DirectiveStateRegistry.Entries.SelectMany(e => e.Products)
             .Concat(DirectiveStateRegistry.NotState).ToHashSet();

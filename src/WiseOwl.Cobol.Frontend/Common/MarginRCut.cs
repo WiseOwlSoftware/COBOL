@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// ordinary uses of the positions past margin R that remain are <see cref="IsSequenceNumber"/> and a file's identification
 /// tags (<see cref="FitsIdentificationArea"/>).</para>
 /// </summary>
-/// <param name="Column">The 0-based PHYSICAL column — the character position the file holds it at (kb/Work PB2983) — of the
+/// <param name="Column">The 0-based PHYSICAL column — the character position the file holds it at — of the
 /// first character past the program-text area, where the program text was cut: the column an editor shows and a
-/// <see cref="SourceLocation"/> names. It is NOT the position a message states (kb/Work PB4373): a tab of the line counts the
+/// <see cref="SourceLocation"/> names. It is NOT the position a message states: a tab of the line counts the
 /// positions it fills (DOC-A.1-157) and one column, so on a line holding a tab the column is less than the position.</param>
 /// <param name="LastProgramTextPosition">The 1-based POSITION of the last position of the program-text area, which the format
 /// fixes (72: <c>FixedFormLine.MarginR</c>) wherever the file holds it, and which is how a message names the margin. A
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// <param name="Text">The text from the margin to the last non-space character of the line.</param>
 /// <param name="HoldsProgramText">Whether the program-text area of the line holds any character that is not a space. False
 /// for a line whose ONLY text lies past margin R: the reference format reads it as blank, so a statement written there
-/// vanishes wholly and there is no token of the line to anchor a diagnostic to (kb/Work PB4372).</param>
+/// vanishes wholly and there is no token of the line to anchor a diagnostic to.</param>
 public readonly record struct MarginRCut(int Column, int LastProgramTextPosition, string Text, bool HoldsProgramText)
 {
     /// <summary>Positions in the COBOL-85 card-image IDENTIFICATION AREA, positions 73–80 — the area a program's name and a
@@ -37,7 +37,7 @@ public readonly record struct MarginRCut(int Column, int LastProgramTextPosition
     public const int IdentificationAreaWidth = 8;
 
     /// <summary>How many lines of one file must carry a tag-shaped word (<see cref="FitsIdentificationArea"/>) past margin R
-    /// for the positions to be read as a tag column and not as cut statements (kb/Work PB4372). A tag is a CONVENTION and
+    /// for the positions to be read as a tag column and not as cut statements. A tag is a CONVENTION and
     /// repeats; a cut is an accident of one line, and a word one line alone carries is indistinguishable from the tail of a
     /// statement, so the note stays (it says "may"). Shape cannot tell a lone tag from a lone one-word tail — only
     /// recurrence can — and this is the smallest recurrence there is.</summary>
@@ -56,7 +56,7 @@ public readonly record struct MarginRCut(int Column, int LastProgramTextPosition
     /// <summary>What was cut, as the ONE sentence both diagnostics that name a cut say it (the note beside a syntax error,
     /// <c>CobolErrorListener</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>; kb/Work
     /// PB2555, PB4999): where the program text ended, what lies past it and that the format ignored it (ISO §2023:6.3.1).
-    /// A line whose program-text area is blank has no "end" to name: all of its text lies past margin R (kb/Work PB4372). The
+    /// A line whose program-text area is blank has no "end" to name: all of its text lies past margin R. The
     /// rule it cites is the margin's own in <paramref name="edition"/> (§2023:6.3.1; §1985:IV.7.2 at COBOL-85: Area B "terminates
     /// immediately to the left of margin R"; kb/Work PB4950).</summary>
     public string AccountAt(EditionInfo edition)
@@ -66,7 +66,7 @@ public readonly record struct MarginRCut(int Column, int LastProgramTextPosition
                 ? Text[..CharacterPositions.IndexAt(Text, MaxDroppedShown)] + "..."
                 : Text;
             // The message counts POSITIONS, which a tab fills and a character is one of; the location beside it is the COLUMN
-            // the file holds the cut at (kb/Work PB4373), so a line whose two differ says so rather than state two margins.
+            // the file holds the cut at, so a line whose two differ says so rather than state two margins.
             string held = Column == LastProgramTextPosition
                 ? ""
                 : " (a tab counts the positions it fills, so the column this warning names, where the file holds the cut, is less than that)";
@@ -124,7 +124,7 @@ public readonly record struct LocatedMarginRCut(SourceLocation At, MarginRCut Cu
 }
 
 /// <summary>The question a diagnostic asks of the reference-format stage about a position of the resultant text: was the
-/// physical line that holds it cut at margin R (kb/Work PB2555)? Declared here, below both the parse and the stage that
+/// physical line that holds it cut at margin R? Declared here, below both the parse and the stage that
 /// knows (<c>FixedFormAreas</c>), so the syntax-error listener depends on neither.</summary>
 public interface IMarginRCutLocator
 {

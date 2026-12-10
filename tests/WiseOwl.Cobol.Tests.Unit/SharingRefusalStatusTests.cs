@@ -56,7 +56,7 @@ public sealed class SharingRefusalStatusTests
             byte[] before = File.ReadAllBytes(host);
             string status;
             var reg = new FileRegistry();
-            FileHarness.Register(reg, "F", host, org, sharing: null, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2 (kb/Work PB3479)
+            FileHarness.Register(reg, "F", host, org, sharing: null, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2
             using (new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
                 FileHarness.Open(reg, "F", mode);
@@ -100,8 +100,8 @@ public sealed class SharingRefusalStatusTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>The host classification itself, on a refusal MEASURED on this host rather than predicted for it
-    /// (kb/Work PB795): an outside handle's open against an exclusive one is a sharing refusal, and a missing
+    /// <summary>The host classification itself, on a refusal MEASURED on this host rather than predicted for it:
+    /// an outside handle's open against an exclusive one is a sharing refusal, and a missing
     /// directory is not.</summary>
     [Fact]
     public void TheHostsOwnSharingRefusal_IsClassifiedAsOne()
@@ -116,7 +116,7 @@ public sealed class SharingRefusalStatusTests
                 catch (IOException e) { refusal = e; }
             Assert.True(refusal is not null, "precondition: this host refused an outside reader of an exclusive handle. "
                 + HostCapability.Sharing.Because);
-            Assert.True(HostFile.IsSharingRefusal(refusal!), $"HResult 0x{refusal!.HResult:X8}: {refusal.Message}");
+            Assert.True(HostFaultClassifier.IsSharingRefusal(refusal!), $"HResult 0x{refusal!.HResult:X8}: {refusal.Message}");
 
             IOException? other = null;
             try
@@ -126,7 +126,7 @@ public sealed class SharingRefusalStatusTests
             }
             catch (IOException e) { other = e; }
             Assert.NotNull(other);
-            Assert.False(HostFile.IsSharingRefusal(other!), $"HResult 0x{other!.HResult:X8}: {other.Message}");
+            Assert.False(HostFaultClassifier.IsSharingRefusal(other!), $"HResult 0x{other!.HResult:X8}: {other.Message}");
         }
         finally { File.Delete(host); }
     }

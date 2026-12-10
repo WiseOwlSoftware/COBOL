@@ -10,12 +10,12 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The runtime's two MEDIUM boundaries, pinned where a COBOL golden cannot reach them (kb/Work PB1192, PB690).
+/// The runtime's two MEDIUM boundaries, pinned where a COBOL golden cannot reach them.
 /// <list type="bullet">
 /// <item>The externally-defined boundaries of ISO §2023:9.1.13.5 GR4 ('24', a relative or indexed file — Annex A.1
 /// item 107: the host's maximum file size and the keyed store engine's 2^32 pages, met at the statement whose pages the
 /// host refuses to grow the file for) and §2023:9.1.13.6 GR3 ('34', a sequential file — Annex A.1 item 108, the host
-/// medium's capacity, <see cref="HostFile.IsMediumBoundary"/>).</item>
+/// medium's capacity, <see cref="HostFaultClassifier.IsMediumBoundary"/>).</item>
 /// <item>The file coded character set of Annex A.1 item 31 (owner decision kb/Work R47): ISO/IEC 8859-1, with a
 /// strict encoding so an unrepresentable character can never become a silent <c>?</c>.</item>
 /// </list>
@@ -47,13 +47,13 @@ public sealed class FileBoundaryTests : IDisposable
     public void WriteFailure_MediumExhaustionIs34_AnyOtherFailureIs30()
     {
         foreach (int hr in new[] { unchecked((int)0x80070027), unchecked((int)0x80070070), unchecked((int)0x800700DF), unchecked((int)0x8007050F) })
-            Assert.Equal(FileStatusCode.PermanentBoundary, FileStatusCode.ForWriteFailure(new IOException("full", hr)));
+            Assert.Equal(FileStatusCode.PermanentBoundary, HostFaultClassifier.WriteStatus(new IOException("full", hr)));
         string unixExpected = OperatingSystem.IsWindows() ? FileStatusCode.PermanentError : FileStatusCode.PermanentBoundary;
         int quota = OperatingSystem.IsLinux() ? 122 : 69;
         foreach (int errno in new[] { 27, 28, quota })
-            Assert.Equal(unixExpected, FileStatusCode.ForWriteFailure(new IOException("errno", errno)));
-        Assert.Equal(FileStatusCode.PermanentError, FileStatusCode.ForWriteFailure(new IOException("io", unchecked((int)0x80131620))));
-        Assert.Equal(FileStatusCode.PermanentError, FileStatusCode.ForWriteFailure(new IOException("sharing", unchecked((int)0x80070020))));
+            Assert.Equal(unixExpected, HostFaultClassifier.WriteStatus(new IOException("errno", errno)));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("io", unchecked((int)0x80131620))));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("sharing", unchecked((int)0x80070020))));
     }
 
     /// <summary>§2023:14.9.51.4 GR20 end to end, on the one host medium that is full by construction: Linux's
@@ -83,7 +83,7 @@ public sealed class FileBoundaryTests : IDisposable
         c.Close();   // its own final flush is refused too: §2023:9.1.13.6 GR1's '30' through Close's catch
     }
 
-    /// <summary>§2023:9.1.13.6 GR1 on the READ side (kb/Work PB1512): a host failure while a sequential READ or
+    /// <summary>§2023:9.1.13.6 GR1 on the READ side: a host failure while a sequential READ or
     /// START FIRST/LAST reads the medium is the permanent error '30' — never an escaping IOException — and the
     /// unsuccessful READ leaves no valid file position, so the next sequential READ is '46' (§2023:14.9.30.4 GR18,
     /// §2023:9.1.13.7 GR6). The failure is produced by the host itself, measured per host: Linux refuses a read of
@@ -117,7 +117,7 @@ public sealed class FileBoundaryTests : IDisposable
             }
             Assert.False(c.Read(previous: false, out _));
             Assert.Equal(FileStatusCode.PermanentError, c.Status);
-            // §2023:9.1.13.1 (kb/Work PB1541): the '30' is a permanent error and REMAINS IN EFFECT for every later
+            // §2023:9.1.13.1: the '30' is a permanent error and REMAINS IN EFFECT for every later
             // statement, so the next READ answers it again — not GR21's '46', which would say the previous READ
             // merely left no valid position. (The failed READ still invalidated the position, §2023:14.9.30.4 GR18; it is
             // moot until a CLOSE ends the condition, DOC-A.1-105, and the next OPEN repositions.)
@@ -279,7 +279,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(["5=K005", "536870888=K888", "2147483647=K647"], Records(host));
     }
 
-    /// <summary>⛔ THE KEY RANGE'S STATUS IS THE EDITION'S (kb/Work PB5125). §2023:14.9.51.4 GR29b answers '34' for a key
+    /// <summary>⛔ THE KEY RANGE'S STATUS IS THE EDITION'S. §2023:14.9.51.4 GR29b answers '34' for a key
     /// below 1 or above the highest permitted number, and so does the 2014 text (§2014:14.9.47.3 GR26b); the 2002 text
     /// (§2002:14.8.47.3 GR29b) and §1985:VIII.1.3.4 GRL2.3c
     /// know only the write beyond the externally defined boundaries, '24', the invalid key condition. Below 2014 the attempt
@@ -533,7 +533,7 @@ public sealed class FileBoundaryTests : IDisposable
     }
 
     /// <summary>§2023:12.4.5.7.4 GR1 — "Each collating sequence is a fixed file attribute" — over the WHOLE native
-    /// repertoire (kb/Work PB1093): two sequences that order every Latin-1 character identically but U+0100 / U+0101
+    /// repertoire: two sequences that order every Latin-1 character identically but U+0100 / U+0101
     /// differently are different attributes, and the fingerprint says so (it hashed only U+0000–U+00FF before).</summary>
     [Fact]
     public void CollatingFingerprint_SeesADifferenceAboveLatin1()
@@ -546,7 +546,7 @@ public sealed class FileBoundaryTests : IDisposable
             FixedFileAttributes.Fingerprint(new AlphanumericCollation([0x100, 0x101], [0, 1], [0x100, 0x101], 2)));
     }
 
-    /// <summary>With no CODE-SET a line sequential file is UTF-8 text (kb/Work PB1760), so its character set is every
+    /// <summary>With no CODE-SET a line sequential file is UTF-8 text, so its character set is every
     /// Unicode scalar value from U+0020 in BOTH record-area classes: U+20AC, a surrogate PAIR and HIGH-VALUE (U+FFFF)
     /// are members; a C0 control and an unpaired surrogate (including a non-UTF-8 byte's U+DC80–U+DCFF escape) are
     /// not. A national area's characters reach it as UTF-16BE byte pairs.</summary>
@@ -563,7 +563,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.True(LineSequentialCharacterSet.HasCharacterOutside(new string([(char)0x00, (char)0x0A]), national: true, codeSet: null));
     }
 
-    /// <summary>The UTF-8 line codec (kb/Work PB1760): every member round-trips through the byte channel as its UTF-8
+    /// <summary>The UTF-8 line codec: every member round-trips through the byte channel as its UTF-8
     /// bytes; a byte that is not UTF-8 decodes to its U+DC80–U+DCFF escape (so the record keeps the byte and the READ
     /// reports '09'); a national area travels as its characters, not its pair bytes.</summary>
     [Fact]

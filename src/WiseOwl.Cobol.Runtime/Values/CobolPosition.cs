@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>Which ordinal-position rule a position read answers to: the Table 13 exception condition a non-integer
 /// position sets. The integrality test is one rule in two clauses: §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT
-/// for a subscript, §2023:8.4.3.3.4 GR5 names EC-BOUND-REF-MOD for a reference-modifier leftmost-position or length
-/// (kb/Work PB2645). The use is a TYPE argument of <see cref="CobolPosition{TUse}"/>, so the one read is specialized per
+/// for a subscript, §2023:8.4.3.3.4 GR5 names EC-BOUND-REF-MOD for a reference-modifier leftmost-position or length.
+/// The use is a TYPE argument of <see cref="CobolPosition{TUse}"/>, so the one read is specialized per
 /// use at JIT time and raises its own condition with no runtime dispatch.</summary>
 public interface IPositionUse
 {
@@ -59,14 +59,14 @@ public static class CobolPosition
     public static long Digits(long value) => value;
 
     /// <summary>The digit decode of a non-numeric item's characters — <see cref="CobolNum.DigitMagnitude"/>, the
-    /// extension COBOL0844's <c>--permissive</c> message promises (kb/Work PB170). Not a rule 2 read: the operand is
+    /// extension COBOL0844's <c>--permissive</c> message promises. Not a rule 2 read: the operand is
     /// not a numeric sending item, so there is no numeric class condition for its content to fail.</summary>
     [GeneratedCodeCallable]
     public static Occurrence Digits(string image) => Occurrence.Of(CobolNum.DigitMagnitude(image), 0);
 }
 
 /// <summary>
-/// ⛔ THE ONE NUMERIC POSITION READ (kb/Work PB2645): a numeric data item or an arithmetic expression used as an
+/// ⛔ THE ONE NUMERIC POSITION READ: a numeric data item or an arithmetic expression used as an
 /// ordinal position, for every use <typeparamref name="TUse"/> names. It was written twice, as
 /// <c>CobolTable.Occ</c>/<c>OccValue*</c> and <c>CobolString.RefModPosition</c>/<c>RefModValue*</c>, eight-overload
 /// twins that differed only in the condition they raised and that a drift test held together.
@@ -76,18 +76,18 @@ public static class CobolPosition
 /// wide tier, or the unsigned <c>ulong</c> / <see cref="UInt128"/> BINARY-CAPACITY containers of §2023:13.18.60.4
 /// GR12) at backend-compile time — kb/Work PB201's carrier set, which <c>PositionCarrierOverloadDriftTests</c> holds
 /// to the compiler's list. The profile carries both rules the read owes. (1) §2023:14.6.13.2 GR2: a position operand
-/// is item identification, which rule 1 names as checked even inside a class condition (kb/Work PB1117), so the
+/// is item identification, which rule 1 names as checked even inside a class condition, so the
 /// character-image arm is <see cref="CobolNum.ParseImageSending"/>, THE checked fixed-point sending read; the native
 /// arms cannot hold invalid content and pay nothing. (2) The integrality of §2023:8.4.2.3.4 GR1b and §2023:8.4.3.3.4
 /// GR5: the item's scale is <see cref="NumProfile.FractionDigits"/>, so a scaled item needs no second arity, and its
-/// VALUE, never its unscaled storage, is the ordinal (kb/Work PB41).</para>
+/// VALUE, never its unscaled storage, is the ordinal.</para>
 /// <para>Narrowing SATURATES (<see cref="CobolNum.Position(Int128)"/>): a position past <c>long.MaxValue</c> must stay
 /// out of range, or the range condition is lost to a wrap. The result is an <see cref="Occurrence"/>: the saturated
 /// <c>long</c> every accessor positions by, with the item's exact value riding along so the diagnostic names what the
-/// program holds (kb/Work PB2695, PB2938). The FLOAT carriers are deliberately absent: a float position routes to
+/// program holds. The FLOAT carriers are deliberately absent: a float position routes to
 /// the D18 §2023:15.4 temp, where the integrality rule is applied once, to the result.</para>
 /// <para><b>The expression intake</b> (<see cref="Value(Int128, int)"/>) is the statement pre-operation's, asked on
-/// the carrier the expression evaluated on (kb/Work PB1890), so the test reads the EXACT intermediate, never a copy
+/// the carrier the expression evaluated on, so the test reads the EXACT intermediate, never a copy
 /// stored at a fixed fraction width (which made <c>T(IX + 0.0000000001)</c> an integer). Three carriers, three names
 /// (an integer literal converts to both <c>Int128</c> and <c>double</c>). The result is the EXACT integer the
 /// 38-digit position temporary then holds (<see cref="CobolNum.PositionOfWide(Int128, int)"/>), not a <c>long</c>:

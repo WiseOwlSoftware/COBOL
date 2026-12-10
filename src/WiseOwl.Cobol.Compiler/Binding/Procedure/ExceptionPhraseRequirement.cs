@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE ONE ENFORCEMENT OF COBOL-85's MANDATORY EXCEPTION PHRASE</b> (kb/Work PB5076). Every I-O module of
+/// ⛔ <b>THE ONE ENFORCEMENT OF COBOL-85's MANDATORY EXCEPTION PHRASE</b>. Every I-O module of
 /// X3.23-1985 closes the syntax rules of READ, WRITE, REWRITE, DELETE and START with one rule of the same shape — "The
 /// INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is
 /// specified for file-name-1" (§1985:IX.4.5.3 SR7) — and qualifies it for REWRITE and DELETE by the access mode
@@ -74,7 +74,7 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
     /// cover every file (a DELETE, REWRITE or START of a file open in the mode raises its exception to that procedure), but
     /// EXTEND only a file that can be opened EXTEND (<see cref="FileModel.CanOpenExtend"/>; §1985:VIII.4.8.4 GR5: the procedure
     /// runs "for any file open in the extend mode"), so a keyed file's USE ... ON EXTEND procedure never excuses its phrase
-    /// (kb/Work PB5413).</summary>
+    ///.</summary>
     private bool HasApplicableUse(FileModel file)
     {
         foreach (var d in ctx.Table.Declaratives)
@@ -100,7 +100,7 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
         /// DELETE in sequential access mode (the phrase cannot be written, <see cref="IoPhraseAdmission.AdmitsInvalidKey"/>).
         /// A LINE SEQUENTIAL file is a file of the 1985 Sequential I-O module like any other: X3.23-1985 has no ORGANIZATION
         /// phrase for it, so at --std 85 one exists only by RECORD DELIMITER IS LINE-SEQUENTIAL, an implementor-name of
-        /// that module's own clause (kb/Work PB5844), and its READ owes the AT END phrase as a record sequential READ does.</summary>
+        /// that module's own clause, and its READ owes the AT END phrase as a record sequential READ does.</summary>
         public static bool TryGet(InvalidKeyVerb verb, FileModel file, out Rule rule)
         {
             rule = null!;

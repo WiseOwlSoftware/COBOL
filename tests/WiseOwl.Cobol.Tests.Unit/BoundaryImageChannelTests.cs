@@ -127,15 +127,15 @@ public sealed class BoundaryImageChannelTests
             string body = src[at..(src.IndexOf("};", at, StringComparison.Ordinal) + 2)];
             Assert.Contains("RedefViewPlace", body);
             Assert.Contains("OdoGroupPlace", body);
-            // ⛔ The capability is asked of the OPERAND (Place.ImageCapable), never of the declaring entry
-            // (kb/Work PB189): `group.Item.IsImageCapable` refused a subscripted dynamic-capacity-table ELEMENT —
+            // ⛔ The capability is asked of the OPERAND (Place.ImageCapable), never of the declaring entry:
+            // `group.Item.IsImageCapable` refused a subscripted dynamic-capacity-table ELEMENT —
             // an ordinary fixed-length group, §2023:8.5.1.12.1 — although its struct carries AsImage().
             Assert.Contains("group.ImageCapable", body);
             Assert.DoesNotContain("Item.IsImageCapable", body);
         }
     }
 
-    /// <summary>⛔ THE §2023:13.18.38.4 GR8 DIRECTION LAW IS WRITTEN ONCE (kb/Work PB202). GR8a and GR8b agree that a
+    /// <summary>⛔ THE §2023:13.18.38.4 GR8 DIRECTION LAW IS WRITTEN ONCE. GR8a and GR8b agree that a
     /// SENDING occurs-depending group uses only its current-count part; only a depending-INSIDE group as a
     /// RECEIVING operand takes the maximum. The ref-mod READ arm used to spell its own
     /// <c>OdoGroupPlace { DependingInside: false }</c> test and read the MAXIMUM image of a depending-inside group,
@@ -158,7 +158,7 @@ public sealed class BoundaryImageChannelTests
             Assert.Contains(arm, src);
     }
 
-    /// <summary>The BIT channel is a two-arm dispatch too (kb/Work PB173): a <c>BitImagePlace</c> without BOTH
+    /// <summary>The BIT channel is a two-arm dispatch too: a <c>BitImagePlace</c> without BOTH
     /// a <c>Read</c> arm and a <c>Write</c> arm is a runtime <c>Unhandled</c> throw, not a compile error — the
     /// <c>_ =&gt; throw Unhandled(p)</c> default swallows it. Assert the pair directly. (The units this place
     /// carries — BIT positions, §2023:8.4.3.3.4 GR5a — are why it is a separate type from
@@ -200,7 +200,7 @@ public sealed class BoundaryImageChannelTests
         // SEPARATE item and one position for both run-time-length shapes).
         Assert.DoesNotContain("r.Inner.Item.Pic is { Category: PicCategory.Boolean }", src);
         string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
-        // The figurative fill reads the slice's Table 2 CLASS (kb/Work PB442), through ClassOfPlace, which asks
+        // The figurative fill reads the slice's Table 2 CLASS, through ClassOfPlace, which asks
         // RefModPlace.Category — the OperandPic reader — so a bit-group slice is still class boolean.
         Assert.Contains("MoveClassifier.FillFor(fig, slice)", move);
         Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(receiver)", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));

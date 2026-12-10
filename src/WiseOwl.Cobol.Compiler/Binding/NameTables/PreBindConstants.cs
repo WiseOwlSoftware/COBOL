@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE READING OF A CONSTANT-NAME BEFORE ANY DATA DIVISION BINDS (kb/Work PB2588). An AS phrase's
+/// <summary>⛔ THE ONE READING OF A CONSTANT-NAME BEFORE ANY DATA DIVISION BINDS. An AS phrase's
 /// literal (§2023:8.3.2.2; <c>externalizedNamePhrase</c>) may be a constant-name (§2023:13.10.3 SR2), and three of its readers run
 /// before the constant entry it names is bound: the unit builder (PROGRAM-ID / FUNCTION-ID, <c>BinderDriver.MakeUnit</c>),
 /// the class table (CLASS-ID, INTERFACE-ID, METHOD-ID, a prototype method, <c>OoClassTableBuilder.Build</c>) and the OO
@@ -121,7 +121,7 @@ internal static class PreBindConstants
                 : ConstantOperandEvaluator.VariableStringValue(value, where));
         }
         // An operand written as ONE constant-name is that constant's literal-1 (§2023:13.10.3 SR2, §2023:13.10.4 GR1), whatever its
-        // class - the data bind's ConstantEntryBinder.ConstantLiteralOperand reading, so the two agree (kb/Work PB780).
+        // class - the data bind's ConstantEntryBinder.ConstantLiteralOperand reading, so the two agree.
         if (SoleOperand.DataRef(body.constantValue()?.arithmeticExpression()) is { } word
             && word.dataReferenceSuffix().Length == 0 && word.cobolWord() is { } spelled)
         {

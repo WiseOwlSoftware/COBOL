@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The storage window of a level-66 <c>RENAMES data-name-2 THROUGH data-name-3</c> entry and the record's parts that tile it
-/// (kb/Work PB96, PB986, PB6667). The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
+/// The storage window of a level-66 <c>RENAMES data-name-2 THROUGH data-name-3</c> entry and the record's parts that tile it.
+/// The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
 /// (§2023:13.18.45.4 GR2: "an alphanumeric group item" over the record's storage), so it reads and writes as one elementary
 /// alphanumeric item of the window's width.
 /// <para>⛔ EVERY OFFSET IS THE RECORD'S ONE OFFSET WALK (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>; kb/Work
@@ -60,7 +60,7 @@ internal sealed class RenamesWindowTiler
     /// overlays exactly as the redefined entry does (NC252A's <c>RDF8-5 THRU RDF8-6</c> lies inside a double redefinition of an
     /// OCCURS 36 table, and only those two views tile that window). Views are never counted twice because the tiling advances by
     /// what it covered.</para>
-    /// <para>⛔ A LEAF UNDER AN OCCURS GROUP LIVES ONCE PER OCCURRENCE OF THAT GROUP (kb/Work PB986). §2023:13.18.45.3 SR3 bars an
+    /// <para>⛔ A LEAF UNDER AN OCCURS GROUP LIVES ONCE PER OCCURRENCE OF THAT GROUP. §2023:13.18.45.3 SR3 bars an
     /// OCCURS only on the three NAMED operands, so a table may lie INSIDE the window, and its elementary items repeat at the
     /// GROUP's stride: S4 of <c>05 ST OCCURS 2. 10 S4 PIC X.</c> is two cells, one per ST. The walk carries the enclosing table
     /// groups, and each leaf contributes one RUN per combination of their occurrences that the window reaches (a run = the leaf's

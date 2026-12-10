@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// THE ONE LOOP THAT PATCHES A COMPILED MODULE'S BYTES (kb/Work PB4470, PB4460). A fixture that damages a library to make a
+/// THE ONE LOOP THAT PATCHES A COMPILED MODULE'S BYTES. A fixture that damages a library to make a
 /// refusal witness (a runtime version of another major, a renamed attribute argument, a redirected redefinition, a broken index
 /// row) replaces every occurrence of one byte string by another of the SAME length, so every offset of the assembly stays and
 /// the metadata still parses. <see cref="RuntimeVersionSkew.Patch"/> and the repository witnesses all call

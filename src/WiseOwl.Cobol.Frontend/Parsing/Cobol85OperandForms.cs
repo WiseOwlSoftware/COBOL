@@ -19,7 +19,7 @@ public enum Cobol85IntegerSign
 }
 
 /// <summary>
-/// ⛔ THE X3.23-1985 OPERAND FORMS, WRITTEN ONCE (kb/Work PB5074): the general-format <c>integer</c>, the literal rule "an
+/// ⛔ THE X3.23-1985 OPERAND FORMS, WRITTEN ONCE: the general-format <c>integer</c>, the literal rule "an
 /// unsigned integer", and the 1985 subscript. They are readings of the parse tree, so they live beside
 /// <see cref="GoToFormats"/>: the edition gate (<c>VersionConformancePass</c>) and the binders (<c>SubscriptBinder</c>,
 /// <c>SetBinder</c>, <c>ControlFlowBinder</c>) ask the same function, and neither layer reaches into the other.
@@ -79,7 +79,7 @@ public static class Cobol85OperandForms
     /// <summary>Whether a written subscript has one of the X3.23-1985 forms (§1985:IV.4.3.8.2.2): integer-1, positive if
     /// signed (§1985:IV.4.3.8.2.3 SR6), or a data-name or index-name optionally followed by + or - an unsigned nonzero
     /// integer (§1985:III.2). The data-name is never <see cref="IsSubscripted">subscripted</see> (SR5: "Data-name-2 may be
-    /// qualified"), so <c>ELEM (IE (2))</c> is an arithmetic expression, the 2002 form (kb/Work PB5564). The SHAPE half:
+    /// qualified"), so <c>ELEM (IE (2))</c> is an arithmetic expression, the 2002 form. The SHAPE half:
     /// <c>SubscriptBinder.ScreenCobol85SubscriptDataNames</c> asks the description half (SR5) of the subscripts this passes, so
     /// neither reports a subscript the other has.</summary>
     public static bool IsSubscript(Core.SubscriptItemContext item)
@@ -98,7 +98,7 @@ public static class Cobol85OperandForms
         };
     }
 
-    /// <summary>⛔ A SUBSCRIPTED DATA REFERENCE IS NO X3.23-1985 <c>data-name</c> (kb/Work PB5564): §1985:III.2, a 'data-name' in a
+    /// <summary>⛔ A SUBSCRIPTED DATA REFERENCE IS NO X3.23-1985 <c>data-name</c>: §1985:III.2, a 'data-name' in a
     /// general format "must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of
     /// the format", and the subscript's data-name-2 is permitted qualification only (§1985:IV.4.3.8.2.3 SR5). A subscript on
     /// the word or on any qualifier (<c>IE (2)</c>, <c>IE OF G (2)</c>) makes the written subscript an arithmetic expression,

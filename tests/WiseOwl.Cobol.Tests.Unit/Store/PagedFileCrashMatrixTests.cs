@@ -27,7 +27,7 @@ public sealed class PagedFileCrashMatrixTests
     /// <summary>The scenario every point-loop starts from: a store holding two records, CLOSEd (so durable), then opened
     /// by A (the run unit under test) and — when A shares the file (every sharing mode but NO OTHER) — by B (a live
     /// writer) and R (a live INPUT reader). A NO OTHER connector has no other run unit beside it: Table 19 refuses every
-    /// other opener (kb/Work PB833), so its scene has neither.</summary>
+    /// other opener, so its scene has neither.</summary>
     private sealed record Scene(MemoryPageMedium Medium, MemoryPageMedium.Handle HandleA, PagedFile A, PagedFile? B, PagedFile? Reader,
         MemoryPageMedium.Handle? HandleB = null, MemoryPageMedium.Handle? HandleR = null);
 
@@ -344,7 +344,7 @@ public sealed class PagedFileCrashMatrixTests
     {
         int reads = DryReads(path);
         // A CLOSE that owes no promotion only syncs (2.2.1.7): it reads no page, so it cannot meet a torn page 2 another
-        // run unit left (kb/Work PB3333) and there is no read to refuse.
+        // run unit left and there is no read to refuse.
         if (path == PagePath.CloseUnchanged)
         {
             Assert.Equal(0, reads);

@@ -35,11 +35,11 @@ import re
 import sys
 from typing import NamedTuple
 
-from spec_headings import GENERAL_FORMAT_TITLE   # THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE   # THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import figure_extract  # noqa: E402  (`split_fused` re-measures a fused word's underline)
 from figure_extract import GLYPH_PIECES  # noqa: E402  (the text layer's delimiter pieces: decoded where the words are read)
 from spec_headings import INTRODUCES_FORMAT  # noqa: E402  (THE sentence that introduces a general format)
@@ -57,7 +57,7 @@ PAREN_L   = ("╭", "│", "╰")        # curved like a brace, but POINTLESS �
 PAREN_R   = ("╮", "│", "╯")
 BAR       = "│"
 BRACE_EXT = "│"                    # a brace's straight run between hook and point
-# A BOX marks syntax unique to level 2 of a module in a scanned edition (1985: PDF pages 23 and 147; kb/Work PB4849).
+# A BOX marks syntax unique to level 2 of a module in a scanned edition.
 # It groups and chooses nothing, so it is a fourth family, drawn in DOUBLE lines to stay tellable from the three
 # single-line ones (FIGURE-STYLE.md rule 9). Only its two sides are drawn: a top or bottom rule would need a row that
 # is no printed line.
@@ -83,7 +83,7 @@ X_TOL = 2.0                           # how far apart two positions may be and s
 # the NEXT printed line, which the width bound alone merged: the `…` that repeats the argument INSIDE the
 # parentheses of an inline method invocation (folio 133, 3.6 pt below `object-class-name-1`) was drawn outside
 # them, and `THROUGH` (folio 619, 3.9 pt below `identifier-3`), `>> PUSH`, `CLASS IS`, `INVOKE` and
-# `[ BY CONTENT ]` were lifted off the point rows they are printed level with (kb/Work PB3530). See `cluster`.
+# `[ BY CONTENT ]` were lifted off the point rows they are printed level with. See `cluster`.
 ROW_TOL, LINE_GAP = 4.0, 3.5
 TOP_SLACK, BOTTOM_INSET = 2.0, 8.0    # how a stem's span maps onto rows of text — see `covers`
 # The least printed indent, in characters, that makes a line a continuation (`build`): 2002's DEPENDING ON line is
@@ -104,7 +104,7 @@ def cluster(values, tol, gap=None):
     `gap`, when given, ALSO ends a group at a step wider than it, inside the width. Narrowing the width instead
     is not equivalent: a width bound is anchored at a group's first value, so a narrower one moves where every
     later group begins: a 3.5 pt width redrew six more figures than the 3.5 pt gap does, tearing printed
-    lines such as `IS [ NOT ] =` and `CLOSE … UNIT` apart (kb/Work PB3530).
+    lines such as `IS [ NOT ] =` and `CLOSE … UNIT` apart.
     """
     keys = sorted(set(values))
     if not keys:
@@ -173,8 +173,8 @@ def split_fused(page, words):
         # The run is the one AT the word: its text, its column and the NEAREST height. Text and column alone are not
         # an identity, because one page can print the same fused text at the same x more than once: 2002's file
         # control entry sets the same ASSIGN brace, fused with its `...`, in Formats 3 and 4 of one page (PDF page 234,
-        # x 214.3 and 213.8; kb/Work PB5332, claim p234-1), and OCCURS Formats 1, 2 and 4 each print `}KEY IS` with
-        # the brace closer at x 151.3 (§2014:13.18.38.1, PDF page 370; kb/Work PB5331, claims p370-1 and p370-2). The
+        # x 214.3 and 213.8), and OCCURS Formats 1, 2 and 4 each print `}KEY IS` with
+        # the brace closer at x 151.3. The
         # first match re-measured the later format's hook from the earlier one's, which lifted its brace and the word
         # after it above its own figure.
         runs = []
@@ -196,7 +196,7 @@ def split_fused(page, words):
                    max(c["bbox"][3] for c in piece))
             # The fused word's underline state was measured over the hook AND the word, so the word is measured
             # again on its own: 2002 sets `BY` hard against MULTIPLY's closing brace (folio 482), and the hook's
-            # width left the underline under `BY` covering too little of the fused box to count (PB4813).
+            # width left the underline under `BY` covering too little of the fused box to count.
             out.append({"text": "".join(c["c"] for c in piece),
                         "x0": round(box[0], 1), "x1": round(box[2], 1), "y0": round(box[1], 1),
                         "underlined": False if is_glyph else figure_extract.is_underlined(box, rules)})
@@ -272,7 +272,7 @@ def place_rows(rowof, words, encl):
     enclosure holds, the words are drawn on the wrong side of their own delimiter: `FOR ALPHANUMERIC IS
     alphabet-name-1`, 1.5 pt below `CODE-SET` and 0.2 pt below the top hook of its `{ | FOR … | }` brace, was
     clustered with `CODE-SET` onto a row whose average lies ABOVE that hook, so the brace began a row lower and
-    drew its first alternative outside itself (kb/Work PB3530).
+    drew its first alternative outside itself.
 
     The words decide, never the average. Each word is constrained by every enclosure whose opener and closer
     lie on either side of it: it is HELD, and its row must lie inside the boundary, when it lies inside it, and
@@ -280,7 +280,7 @@ def place_rows(rowof, words, encl):
     that brace or the `.` after it, is constrained by nothing that pair draws. A row whose words' constraints
     agree stays WHOLE: it keeps its average when that satisfies them all, and otherwise moves to the nearest
     height of one of its own words that does. It is one printed line, and tearing it by an enclosure that holds
-    only some of its words broke `CODE-SET` off the point row of the brace it labels (the review of PB3530). A
+    only some of its words broke `CODE-SET` off the point row of the brace it labels. A
     row is split only where its words' constraints cannot all hold on one row, between neighbouring words in y
     order, so each part is again one row its words agree on; no figure of the standard needs that today, and
     the self-test holds the case. A word whose own constraints contradict each other is drawn where it is.
@@ -332,7 +332,7 @@ def rejoin_lines(rowof, words, encl):
     `cluster` bounds a row by its width from the row's FIRST height, so a line set a little unevenly can lose a word
     to the row above it. 2002's UNLOCK format sets `file-name-1` 1.4 pt below `UNLOCK` on one printed line, and the
     bracket beside them opens with `RECORD` 2.8 pt above `UNLOCK`: the row anchored at `RECORD` took `UNLOCK` and left
-    `file-name-1` a row of its own, so the two were drawn stacked, as alternatives (PDF page 566, kb/Work PB5332,
+    `file-name-1` a row of its own, so the two were drawn stacked, as alternatives (PDF page 566,
     reconciliation claim p566-1; 2023 prints the same UNLOCK format, §2023:14.9.47.2, and drew it the same way). A word no enclosure holds, on a row with a word some enclosure
     holds, is moved to the neighbouring row when that row holds only words no enclosure holds, lies nearer to it than
     any other word of its own row, and stays within ROW_TOL of it: it is that line's word, not the alternative's."""
@@ -364,7 +364,7 @@ def pair_glyphs(spans, row_of, label_x):
 
     Each piece is measured on its own, and on a scan the two pieces of one brace measure a row apart: their middle
     pieces disagreed by a row on the 1985 PDF pages 407, 426, 559 and 602, and page 407's closing brace ran a row short
-    of its opener (kb/Work PB4849; the four were corrected by hand from the page). The printed page draws one brace,
+    of its opener. The printed page draws one brace,
     pointing at the label set beside it, so:
       * the pair is found the way a reader matches parentheses, as `enclosures` finds it: a closer takes the nearest
         open piece of its family to its left whose rows overlap its own by half the shorter;
@@ -483,7 +483,7 @@ def build(page, lo, hi, extract, classify_page):
     # case: `LINE NUMBER IS` and `LINES ARE` sit left of the tall `{ integer-1 … / … integer-2 / ON NEXT PAGE }`
     # brace and inside its height, but they are ALTERNATIVES of the three-way brace beside it, a sibling group
     # with hooks of its own. Snapping them as labels lifted `LINE NUMBER IS` onto `integer-1`'s row, above its
-    # own brace's top hook, so the figure drew it as a prefix OUTSIDE the brace (kb/Work PB1221, PB3530).
+    # own brace's top hook, so the figure drew it as a prefix OUTSIDE the brace.
     #
     # A brace's OWN label is exempt, and that exemption is what keeps ACCEPT Format 3 right: `LINE NUMBER`
     # also sits outside its brace and inside its span, but on that brace's own point row, where it belongs.
@@ -541,7 +541,7 @@ def build(page, lo, hi, extract, classify_page):
     # And a stem spans only as far as the words it HOLDS. Its slack and inset admit a row by height alone, so a
     # row of an unrelated group alongside, falling inside that margin, was enclosed too: WRITE's
     # `{ | BEFORE / AFTER | }` choice bars end 11 pt below `mnemonic-name-1`, a row of the ADVANCING brace's
-    # next alternative, and drew down through it past their own brace (kb/Work PB3530). The rows between the
+    # next alternative, and drew down through it past their own brace. The rows between the
     # first and the last row holding a word between the pair's two stems are the span; a stem with no partner
     # keeps the rows its height admits.
     held_between = {id(st): (e.x_open, e.x_close) for e in encl for st in e.stems if st is not None}
@@ -606,7 +606,7 @@ def build(page, lo, hi, extract, classify_page):
     # Insert a spacer row between such a pair — which is also what the printed page does, giving each operand
     # its own row with the phrase label centred between (FIGURE-STYLE rule 5).
     #
-    # BOTH families count. This used to consider vector stems only, so a two-alternative BRACE — which is
+    # BOTH families count. Considering vector stems only would fail a two-alternative BRACE — which is
     # always glyph-drawn — came out two rows tall with no middle piece and therefore no POINT, losing the
     # §2023:5.2.6.3-vs-§2023:5.2.6.2 distinction the point exists to carry. `where encoding-phrase is:` on folio 276 is
     # the smallest case: two alternatives, one brace, and nowhere to put its point.
@@ -708,8 +708,8 @@ def build(page, lo, hi, extract, classify_page):
     # delimiter's margin and indents a line that CONTINUES the alternative above it: 2002's SD entry prints
     # `[ DEPENDING ON data-name-1 ]` 17.5 pt right of `IS VARYING IN SIZE …`, the alternative it belongs to (PDF
     # page 259). Packing starts every cell just past what occupies its own rows, so with nothing between it and the
-    # brace the continuation was drawn flush, as a fourth alternative (kb/Work PB5332, reconciliation claim
-    # p259-1). 2023 prints the same shape and drew it flush too: SPECIAL-NAMES' `IS literal-5 …` under `CLASS
+    # brace the continuation would be drawn flush, as a fourth alternative (reconciliation claim
+    # p259-1). 2023 prints the same shape and would draw it flush too: SPECIAL-NAMES' `IS literal-5 …` under `CLASS
     # class-name-1` (§2023:12.3.7.2) and the file control entry's `[ WITH DUPLICATES ] …` under `ALTERNATE RECORD
     # KEY` (§2023:12.4.5.1 Format 1). A cell is a continuation when the nearest earlier row holding a cell after the
     # SAME delimiter (the nearest one to its left) starts that cell CONTINUATION_INDENT characters or more further
@@ -775,7 +775,7 @@ def build(page, lo, hi, extract, classify_page):
         grid[r][c] = ch
 
     # Handedness comes from the stem's own FEET, which turn inward (`figure_geometry` measures the direction).
-    # It used to be inferred from a midpoint over nearby stems, and that fails in both directions: a page-wide
+    # It is not inferred from a midpoint over nearby stems, which fails in both directions: a page-wide
     # midpoint drew the closing bracket of a narrower lower group as an opening one (START's exception group),
     # and a midpoint over a y-bucket holding a single stem always made it closing (the RESERVE clause of the
     # file-control entry). The midpoint survives only as a fallback for a stem whose feet were not resolved.
@@ -872,7 +872,7 @@ BODY_TOP, BODY_BOTTOM = 60.0, 730.0     # inside the running header and the foli
 # 87 second-level headings (`4.1`, `5.2`, `6.3`, …) are typeset with the number alone on its line and the title
 # laid out separately, and requiring a title on the line dropped every one of them — including `5.2 General
 # formats`, the clause that DEFINES underlining. Measured over the whole standard: 87 such lines, all genuine
-# clause headings, none a numbered list item or a table cell (kb/Work PB332).
+# clause headings, none a numbered list item or a table cell.
 CLAUSE_HEADING = re.compile(r"^(?:\d+|[A-Z])(?:\.\d+)+(?:\s+\S|$)")   # an annex clause too: 2002's `A.2.1.1` (Annex A)
 FORMAT_LABEL = re.compile(r"^Formats?\s+\d+\b")
 
@@ -911,10 +911,10 @@ def headings(page):
     ⚠ THE BOLD TEST IGNORES SPANS THAT CARRY NO LETTERS OR DIGITS. Two headings — `7.3.23 REF-MOD-ZERO-LENGTH
     directive` and `15.78.2 General format` — end in a Symbol-font glyph that is not bold, and requiring EVERY
     span to be bold silently dropped both. `15.78.2` is a general format, so the drop was invisible right up to
-    the point where an audit asserted its own population (kb/Work PB332).
+    the point where an audit asserted its own population.
 
     A HEADING IS SET LARGER THAN THE PAGE'S BODY TEXT (`body_size`), never at a fixed size: 2023 sets its body at
-    10.7 pt and its headings at 11.7, 2002 its body at 9 and its headings at 10 (kb/Work PB4813), so a fixed
+    10.7 pt and its headings at 11.7, 2002 its body at 9 and its headings at 10, so a fixed
     11 pt found every 2023 heading and no 2002 one. A bold `Format N (by):` label is set at body size, so it is no
     heading in either edition.
     """
@@ -981,7 +981,7 @@ CONTINUATION_REACH = 6                  # how many pages back a general-format r
 def open_region(page) -> str | None:
     """The heading of the general-format region the previous page leaves OPEN, so this page opens still inside it;
     None when the page opens outside one. THE one walk-back that decides which clause owns a figure no heading on its
-    own page names (`find_figures` resolves every band's clause with it; kb/Work PB3211).
+    own page names.
 
     A region that runs over a page break leaves the continuation page with no heading of its own. The standard
     usually re-labels it (`Format 3 (screen):` opens page 607), but relying on the label alone would miss a
@@ -1042,7 +1042,7 @@ def find_figures(page, extract) -> list[Figure]:
             # name (§2002:A.1.1 "Communication section"), and its general format follows the sentence "The general
             # format of the communication section is shown below:". No clause there is titled General format, so the
             # figure was never located and stayed flattened prose that had lost both brackets, an ellipsis and its
-            # underlining (PDF page 677, kb/Work PB5332, reconciliation claim p677-1). In such a region only the run
+            # underlining (PDF page 677, reconciliation claim p677-1). In such a region only the run
             # that directly follows the introducing sentence is a figure; every other row stays prose.
             if not any(k == "prose" and introduces_format(ws) for _, k, ws in inside):
                 continue
@@ -1099,7 +1099,7 @@ def pad_band(lo: float, hi: float, above: float, below: float) -> tuple[float, f
 
 def figure_band(page, extract, lo: float, hi: float) -> tuple[float, float]:
     """The band of a figure another reader located (its rows' tops `lo` to `hi`): the text backend of
-    `transcribe_pdf.py`, whose page structure places a 2002 figure (kb/Work PB4813). The neighbours are the nearest
+    `transcribe_pdf.py`, whose page structure places a 2002 figure. The neighbours are the nearest
     body rows outside it, or the body's edges."""
     tops = [y for y, _, _ in page_rows(page, extract)]
     above = max((y for y in tops if y < lo - ROW_TOL), default=BODY_TOP)
@@ -1188,7 +1188,7 @@ p.lbl { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:
 def sheet_title(figure: Figure, folio: int) -> str:
     """The heading the sheet shows over a figure on printed `folio`: the clause `find_figures` resolved for THIS
     figure, so the sheet and the sweep (`figure_key`) name one clause. A page can carry two general-format regions,
-    so a title per page put a figure under its neighbour's clause (kb/Work PB3211).
+    so a title per page put a figure under its neighbour's clause.
 
     A continuation figure names the clause it continues: labelling those "(continued)" alone made them unfindable —
     the ASSIGN clause of the file-control entry could not be located in a sheet that contained it twice.
@@ -1237,7 +1237,7 @@ def sheet(doc, pages, out_path, extract, classify_page, folio_offset):
 
 def raster_page(args, doc) -> int:
     """A scanned edition's page: every figure the transcription draws on it, regenerated from the measured scan
-    (`sweep_figures.regenerated`, kb/Work PB4849), each followed by what the pairing of its words could not read."""
+    (`sweep_figures.regenerated`), each followed by what the pairing of its words could not read."""
     if args.band or args.sheet or args.bands_only:
         sys.exit(f"FATAL: the {args.edition} edition is a scan: its figures are found by the transcription's words, so "
                  "--band, --bands-only and --sheet do not apply; give the page alone")

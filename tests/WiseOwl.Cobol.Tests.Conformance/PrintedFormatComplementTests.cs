@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE COMPLEMENT OF A CLAUSE'S PRINTED GENERAL FORMATS IS REFUSED, AND REFUSED AT COMPILE TIME
-/// (kb/Work PB412, PB421).
+/// ⛔ THE COMPLEMENT OF A CLAUSE'S PRINTED GENERAL FORMATS IS REFUSED, AND REFUSED AT COMPILE TIME.
+///
 ///
 /// <para>Two grammar rules were written as the UNION of their clause's general formats with every element
 /// optional, and nothing subtracted the complement. What made each a defect was not the over-acceptance but the

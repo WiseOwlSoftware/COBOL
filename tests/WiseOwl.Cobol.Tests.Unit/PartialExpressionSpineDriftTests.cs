@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PARTIAL EXPRESSION IS A CONDITION WITH ITS LEFTMOST OPERAND MISSING — NOT A SECOND CONDITION LANGUAGE
-/// (kb/Work PB398).
+/// ⛔ A PARTIAL EXPRESSION IS A CONDITION WITH ITS LEFTMOST OPERAND MISSING — NOT A SECOND CONDITION LANGUAGE.
+///
 ///
 /// <para><b>ISO §2023:14.9.13.3 SR5</b> defines partial-expression-1 by its LEFT EDGE alone: "A selection object is a
 /// partial-expression if the leftmost portion of the selection object is a relational operator, a class condition
@@ -67,7 +67,7 @@ public sealed class PartialExpressionSpineDriftTests
         Assert.Equal(conditionTail, partialTail);
     }
 
-    /// <summary>⛔ THE SUCCEEDING TIERS ARE THE SAME MIRROR (kb/Work PB1390). Every connective's operand — at the OR,
+    /// <summary>⛔ THE SUCCEEDING TIERS ARE THE SAME MIRROR. Every connective's operand — at the OR,
     /// XOR and AND tier alike — is a SUCCEEDING tier whose leftmost element may be §2023:8.8.4.12's abbreviated relation
     /// ("any relation condition except the first may be abbreviated", §2023:8.8.4.12.1). They differ from the leading
     /// tiers in the leading element only, so their tails are extracted from the leading tiers and required
@@ -99,7 +99,7 @@ public sealed class PartialExpressionSpineDriftTests
             RuleBody("CobolExpressions.g4", "logicalAndExpression"));
         Assert.Equal("abbreviatedRelation | {logicalNotBeforeRelationalOperator()}? negatedAbbreviatedRelation | unaryLogicalExpression",
             RuleBody("CobolExpressions.g4", "succeedingCondition"));
-        // §1985:VI.6.3.3 GRL2.2's logical NOT wraps the SAME abbreviated relation, never a second spelling of it (kb/Work PB5123).
+        // §1985:VI.6.3.3 GRL2.2's logical NOT wraps the SAME abbreviated relation, never a second spelling of it.
         Assert.Equal("NOT abbreviatedRelation", RuleBody("CobolExpressions.g4", "negatedAbbreviatedRelation"));
     }
 
@@ -135,7 +135,7 @@ public sealed class PartialExpressionSpineDriftTests
     {
         var alts = RuleBody("CobolControlFlow.g4", "evaluateWhenItem")
             .Split('|', StringSplitOptions.RemoveEmptyEntries)
-            // Less the bracketed NOT? §2023:14.9.13.2 prints on five alternatives (kb/Work PB2722) — which ones carry it is
+            // Less the bracketed NOT? §2023:14.9.13.2 prints on five alternatives — which ones carry it is
             // EvaluateSelectionObjectArityDriftTests' rule; this one is about the ORDER of the shapes.
             .Select(a => Regex.Replace(a, @"\bNOT\?\s*", "").Trim()).Where(a => a.Length > 0).ToArray();
         int partial = Array.IndexOf(alts, "partialExpression");

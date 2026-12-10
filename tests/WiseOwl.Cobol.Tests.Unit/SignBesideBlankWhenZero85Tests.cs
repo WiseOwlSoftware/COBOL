@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The SIGN clause beside BLANK WHEN ZERO at --std 85 (kb/Work PB5790). §1985:VI.5.4.4 GR2 makes a numeric PICTURE written
+/// The SIGN clause beside BLANK WHEN ZERO at --std 85. §1985:VI.5.4.4 GR2 makes a numeric PICTURE written
 /// with BLANK WHEN ZERO "considered to be numeric edited", but the SIGN clause's subject rule asks the PICTURE: "may be
 /// specified only for a numeric data description entry whose PICTURE contains the character 'S'" (§1985:VI.5.12.3 SR1;
 /// the Report Writer's §1985:XIII.3.17.3 SR1, whose Table 1 of §1985:XIII.3.9.3 SR11 permits the two clauses together).

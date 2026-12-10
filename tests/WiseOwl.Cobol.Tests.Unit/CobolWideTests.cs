@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE EXACT WIDE INTERMEDIATE OF NATIVE ARITHMETIC (kb/Work PB1900): <see cref="CobolWide"/> carries a nested product
+/// ⛔ THE EXACT WIDE INTERMEDIATE OF NATIVE ARITHMETIC: <see cref="CobolWide"/> carries a nested product
 /// past the <see cref="Int128"/> carrier without rounding, so <c>A * B - C * D</c> over 21-digit operands is exact. Every
 /// expected value is computed by <see cref="BigInteger"/> — an independent arbitrary-precision oracle that the product
 /// code deliberately does not use (the runtime value model bans it, DESIGN §1.2 invariant 2).
@@ -139,7 +139,7 @@ public sealed class CobolWideTests
     [Fact]
     public void Prohibited_RaisesOnAnInexactTransfer_WhetherOrNotChecked()
     {
-        // §2023:14.7.4.3 GR7 keeps the resultant whether or not checking is enabled (kb/Work PB3990): the unchecked
+        // §2023:14.7.4.3 GR7 keeps the resultant whether or not checking is enabled: the unchecked
         // transfer used to land 0.1 as 0.
         CobolWide tenth = W(1);                                                      // 1 at scale 1 = 0.1
         foreach (bool checkedTransfer in new[] { true, false })

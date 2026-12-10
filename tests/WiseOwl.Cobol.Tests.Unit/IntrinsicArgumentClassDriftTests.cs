@@ -59,7 +59,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         return [.. rx.Matches(CatalogSource()).Select(m => m.Groups["n"].Value)];
     }
 
-    /// <summary>⛔ ONE DECLARATION OF AN ARGUMENT POSITION'S CLASS (kb/Work PB6475): the catalog row carries no argument-class
+    /// <summary>⛔ ONE DECLARATION OF AN ARGUMENT POSITION'S CLASS: the catalog row carries no argument-class
     /// column. The row's <c>ArgKinds</c> string was a second, unaudited declaration of what the <c>Verified</c> schema says,
     /// keyed by the same codes, and the two disagreed (BYTE-LENGTH "s" against §2023:15.14.3's any class; FIND-STRING's
     /// "sssii", its phrase words). A column re-added to the row would be that second copy again.</summary>
@@ -184,7 +184,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// ⚠ A claim about control flow is exactly the kind a comment cannot keep true. This asserts it instead: a
     /// binder that grows a new early return, or loses its screen call, fails HERE with the reason.
     /// </para>
-    /// <para>⛔ AND THE SCREEN IS NOW ONE TAIL (kb/Work PB6380): each phrase arm ends in <c>PhraseCall</c>, which screens the
+    /// <para>⛔ AND THE SCREEN IS NOW ONE TAIL: each phrase arm ends in <c>PhraseCall</c>, which screens the
     /// operands, resolves the §15.x.1 result type and builds the node, so an arm writes neither the screen nor the node. Every
     /// arm once wrote its own, and the drifts PB12, PB15 (twice) and PB247 were recorded. LENGTH and BYTE-LENGTH fold to a
     /// literal and build no call, so their arm screens directly.</para>
@@ -303,7 +303,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Pointer] = "category",
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.ProgramPointer] = "category",
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FunctionPointer] = "category",
-            // USAGE MESSAGE-TAG (kb/Work PB487, PB4740) — §2023:13.18.60.4 GR9 makes the class AND category of a message-tag
+            // USAGE MESSAGE-TAG — §2023:13.18.60.4 GR9 makes the class AND category of a message-tag
             // data item message-tag: PicCategory.MessageTag, whose ClassOfCategory row answers CobolClass.MessageTag, so
             // every screen over the lattice decides a message tag instead of failing open.
             [WiseOwl.Cobol.Compiler.Binding.Model.Usage.MessageTag] = "category",
@@ -334,7 +334,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// named non-set disposition (the negative-list Polymorphic, the no-argument None, the bespoke-owned Unscreened and
     /// NumericDataItem), or a row in <c>IntrinsicArgumentRules.NonOperandArgumentKinds</c> (a §2023:15.3 NAME type, resolved
     /// by the function's own binder). Without this, a new member is a declaration nothing reads and nothing can contradict
-    /// — the PB1 dead-column defect in its general form (kb/Work PB101, PB6475).
+    /// — the PB1 dead-column defect in its general form.
     /// </summary>
     [Fact]
     public void EveryArgClassMember_HasADisposition()
@@ -540,7 +540,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             // refined member the lattice reports for it. THIS is the witness kb/Work PB305 turns on.
             (CobolClass.NumericEditedDeEditing, new PicInfo(PicCategory.NumericEdited, Usage.Display, 3, 3, 0, false)),
             (CobolClass.National, new PicInfo(PicCategory.National, Usage.National, 4, 0, 0, false)),
-            // PIC ZZ9 USAGE NATIONAL — Table 2 splits the numeric-edited row on usage: class NATIONAL (kb/Work PB1128).
+            // PIC ZZ9 USAGE NATIONAL — Table 2 splits the numeric-edited row on usage: class NATIONAL.
             (CobolClass.NumericEditedNational, new PicInfo(PicCategory.NumericEdited, Usage.National, 3, 3, 0, false)),
             (CobolClass.Numeric, new PicInfo(PicCategory.Numeric, Usage.Display, 4, 4, 0, false)),
             (CobolClass.Boolean, new PicInfo(PicCategory.Boolean, Usage.Bit, 8, 0, 0, false)),
@@ -571,7 +571,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         i < s.Positions.Length ? s.Positions[i] : s.Tail;
 
     /// <summary>
-    /// ⛔ EVERY CROSS-ARGUMENT RULE ACCEPTS TWO OPERANDS OF ONE §2023:8.5.2.1 TABLE-2 CLASS (kb/Work PB305). This is
+    /// ⛔ EVERY CROSS-ARGUMENT RULE ACCEPTS TWO OPERANDS OF ONE §2023:8.5.2.1 TABLE-2 CLASS. This is
     /// the drift test the fix is paired with, and it is written over the SCHEMA TABLE and the whole
     /// <see cref="CobolClass"/> lattice rather than over a list of functions, so a new cross rule is swept the
     /// day its row is added and a new refined class member the day it is modelled.
@@ -642,7 +642,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <c>IntrinsicArgumentRules.ByClass</c> honest — a hand-edit back to a literal member list fails here.
     /// </summary>
     /// <remarks>
-    /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE (kb/Work PB658). The one kind that used to
+    /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE. The one kind that used to
     /// be exempt ('t', the NUMVAL / FORMATTED-* family) was a hand-listed CATEGORY set that admitted the edited items
     /// its own clauses ("of category alphanumeric or national", §2023:15.68.3 AR1) exclude. A category-worded position is
     /// now the derived class set plus an <c>ArgPredicateKind.CharacterCategory</c> predicate, so every kind is a
@@ -735,7 +735,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     }
 
     /// <summary>
-    /// ⛔ A CATEGORY PREDICATE STARTS IN THE EDITION WHOSE RULE SAYS CATEGORY (kb/Work PB5162). The 1989 intrinsic function
+    /// ⛔ A CATEGORY PREDICATE STARTS IN THE EDITION WHOSE RULE SAYS CATEGORY. The 1989 intrinsic function
     /// module words ORD's argument by CLASS — §1989:A.2.31.3 AR1 "must be class alphabetic or alphanumeric" — and the 1985
     /// alphanumeric class holds the numeric edited and alphanumeric edited categories (§1985:IV.4.3.3), so a row that carried
     /// §2023:15.70.3 AR1's category wording at every edition refused a one-character PIC Z item at <c>--std 85</c>. NUMVAL and
@@ -776,7 +776,7 @@ public sealed class IntrinsicArgumentClassDriftTests
 
     /// <summary>
     /// ⛔ EVERY OPERAND POSITION THAT §2023:15.6 TABLE 21 TYPES <c>Int</c> AND NOTHING ELSE IS KIND <c>'i'</c> IN THE VERIFIED
-    /// TABLE (kb/Work PB1420). §2023:8.4.3.2.3 SR11 ("A numeric function shall not be specified where an integer operand is
+    /// TABLE. §2023:8.4.3.2.3 SR11 ("A numeric function shall not be specified where an integer operand is
     /// required") is only as complete as the table of integer positions, and that table was HAND-MAINTAINED: RANDOM's
     /// seed (Table 21: <c>Int1</c>) and COMBINED-DATETIME's argument-1 were typed class-numeric, so a numeric function
     /// stood where an integer is required. The positions are DERIVED from the standard's own table now, so the next

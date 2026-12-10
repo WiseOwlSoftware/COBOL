@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The shape of land_lane.py's own code (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5434; kb/Work PB3310, PB3640 review
-R1-1 and R1-3, PB3714, PB5109): exit 13 is a wait, no shared file is one, and the conflict brief foresees the merge with git's dry
+"""The shape of land_lane.py's own code (DESIGN-orchestrator-loop.md section 16.2): exit 13 is a wait, no shared file is one, and the conflict brief foresees the merge with git's dry
 run and reads the outcome through the verdict line's one home. Read from the subject's whole code, which holds no case any more.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_source_shape.py"""
 from __future__ import annotations

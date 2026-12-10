@@ -65,5 +65,17 @@
   "evidence": "Read CobolDate#Format21 (yyyyMMddHHmmssff, then '+' when Offset >= 0 else '-', then |Offset.Hours| and |Offset.Minutes| as two digits each) and IntrinsicBinder#CompileClock (DateTimeOffset.Now, the local time with its local offset), read once per compilation by CompilationInputs#ReadCompilationTime. refute-1985-pb6839-a/src/v1.cob compiled and run twice at --std 85 (runs/v1-003, v1-004): WC 2026120615595328-0800 then 2026120615595534-0800 (a fresh stamp per compilation, nothing cached across compiles), CURRENT-DATE's offset (17:5) equal to the stamp's (OFS SAME: '-' and 0800 for this host behind GMT), the stamp not later than run time (ORDER OK), hundredths and offset digits numeric (DIGITS OK); a contained program returns the containing program's stamp (WB equal, RV2). The '+' arm (GMT and east of it) and a half-hour negative offset are verified only by reading Format21 (the host's zone cannot be changed from a probe; .NET on Windows ignores TZ); the code returns '+' for offset 0 as RV1 requires and keeps both parts positive. One reading, not decisive against the verdict: a host at UTC+14 would get '+1400', outside RV1's printed '00 through 13' range, which the 1989 text could not anticipate; the returned digits are the true offset. cite.py: OK  §1989:A.2.46.3 RV1 (2.46.3 Returned Values) the text is in RV1; OK  §1989:A.2.46.3 RV2 (2.46.3 Returned Values) the text is in RV2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs#ReadCompilationTime",
+   "to": "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadCompilationTime",
+   "digest": "98e283962f3ed13b10b7c005198ee0649af04ffedec2cafb9b7a01d0c1db513e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CompileClock",
+   "to": "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#CompileClock",
+   "digest": "cba02576702b75264e9dca2f62b03207b5db4349f803658f50c48cddf5b7eeeb"
+  }
+ ]
 }

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """selftest_cases.py — THE COLLECTOR A CASE FILE RUNS ITSELF WITH, and the one way it reaches its subject
-(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2; kb/Work PB5428, PB3726).
+(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2).
 
 A case file (`<root>/selftests/<path>/<name>/test_<world>.py`) holds one `case_<name>(expect)` function per case and ends
 
     if __name__ == "__main__":
-        ensure_utf8()                      # from standard_streams: the entry point's own first statement (kb/Work PB3637)
+        ensure_utf8()                      # from standard_streams: the entry point's own first statement
         sys.exit(selftest_cases.run(sys.modules[__name__]))
 
 `run` finds every `case_*` function the module defines and runs them in NAME order (the order the file keeps them in:

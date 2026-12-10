@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// stages again with that candidate read as the program text it is (<see cref="CommentEntryPins"/>), to a fixed point. Only
 /// the earliest is named because only it was decided on a text no pin still to come can change: the candidates after it
 /// were decided with it hidden, and a COPY statement in its paragraph may bring in the IDENTIFICATION DIVISION a later one
-/// stands in (kb/Work PB4487). What the resolver returns for a run that is about to be repeated is written the way the
+/// stands in. What the resolver returns for a run that is about to be repeated is written the way the
 /// conversion would have written it only so that the cursor reads on through the candidates.</para>
 /// <para>A text with no carrier passes through untouched, at the cost of one search.</para>
 /// </summary>

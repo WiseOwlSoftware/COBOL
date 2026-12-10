@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The lineage screen on a planted pair of editions (kb/Work PB5589; DESIGN-spec-conformance-review.md section 10.5): the
+"""The lineage screen on a planted pair of editions (DESIGN-spec-conformance-review.md section 10.5): the
 pending-clause diff and its flags (a judged clause by its judgment, an unjudged one fail-closed), each mechanism on its
 planted pair, an unplaced behaviour, the regression fixture's two expectations, a record's answers to the flags, and the
 committed document."""

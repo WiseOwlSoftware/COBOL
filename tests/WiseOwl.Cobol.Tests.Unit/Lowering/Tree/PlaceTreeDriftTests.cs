@@ -91,7 +91,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.True(census.Mismatches.Count == 0, census.Mismatches.Count + " places print differently:\n" + string.Join("\n", census.Mismatches.Take(20)));
         Assert.True(census.TypesChecked >= 1000, $"only {census.TypesChecked} places had their segment types checked");
         Assert.True(census.Compared >= 3000, $"only {census.Compared} places compared; the witness set stopped witnessing");
-        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), GroupValueStore })
+        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore })
             Assert.True(census.SegmentKinds.Contains(kind), $"no place of the witness set has a {kind}");
     }
 
@@ -150,7 +150,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
         var tree = new PlaceTree(b, Self.QualifiedName, unit.Data.StorageTier.StaticRootFields, unit.Data.StorageTier.StaticIndexCells,
-            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []));
+            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []), ProgramClassEmitter.ReferenceBridges(unit));
         var printer = new CSharpExprPrinter(Self.QualifiedName);
         string readText, writeText;
         string readTree, writeTree;
@@ -182,7 +182,11 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             census.Declined[e.Message[..Math.Min(80, e.Message.Length)]] = census.Declined.GetValueOrDefault(e.Message[..Math.Min(80, e.Message.Length)]) + 1;
             return;
         }
-        foreach (var segment in path.Segments) census.SegmentKinds.Add(segment.GetType().Name);
+        foreach (var segment in path.Segments)
+        {
+            census.SegmentKinds.Add(segment.GetType().Name);
+            if (segment is RootSegment { Guard: { } guard }) census.SegmentKinds.Add(guard.PassesCarrier ? "GuardedCarrierRoot" : "GuardedStorageRoot");
+        }
         if (item.IsAsIfElementary) census.SegmentKinds.Add(GroupValueStore);
         CheckTypes(census, program, item, path);
         foreach (var (text, built, node, what) in new (string, string, EmitNode, string)[] { (readText, readTree, readNode, "read"), (writeText, writeTree, writeNode, "write") })
@@ -228,7 +232,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 2));
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName });
+        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName }, new HashSet<string>());
         tree.Declare(counter, b.NewLocal(LocalNames.Of(counter), new PrimitiveType(Primitive.Int32)));
         tree.Declare(vector.Local, b.NewLocal(LocalNames.Of(vector.Local), new ArrayType(new PrimitiveType(Primitive.Int64))));
         var printer = new CSharpExprPrinter(Self.QualifiedName);

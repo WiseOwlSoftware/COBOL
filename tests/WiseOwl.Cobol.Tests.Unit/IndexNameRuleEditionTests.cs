@@ -6,8 +6,8 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>COBOL1637's citations name the clause of the edition compiled at, never the §2023 one at 2002 and 2014
-/// (kb/Work PB6488). The clauses were each checked with <c>scripts/spec/cite.py --check</c> in their own edition.</summary>
+/// <summary>COBOL1637's citations name the clause of the edition compiled at, never the §2023 one at 2002 and 2014.
+/// The clauses were each checked with <c>scripts/spec/cite.py --check</c> in their own edition.</summary>
 public sealed class IndexNameRuleEditionTests
 {
     [Theory]

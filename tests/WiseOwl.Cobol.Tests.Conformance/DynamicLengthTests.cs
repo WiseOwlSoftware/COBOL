@@ -70,7 +70,7 @@ public sealed class DynamicLengthTests
 
     /// <summary>§2023:13.18.19.3 SR2 — dynamic-length-structure-name-1 "shall correspond to a
     /// dynamic-length-structure-name specified in the DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES
-    /// paragraph" (kb/Work PB829). A declared name compiles; an undeclared one is COBOL2258. (It used to be
+    /// paragraph". A declared name compiles; an undeclared one is COBOL2258. (It used to be
     /// refused whether declared or not — COBOL1562, "not yet supported", retired — because the clause that
     /// declares one had no grammar.)</summary>
     [Fact]
@@ -204,7 +204,7 @@ public sealed class DynamicLengthTests
         EditionHarness.AssertHasDiagnostic(diag, "COBOL0900");
     }
 
-    // ── §2023:8.5.1.10.1 — THE MAXIMUM SIZE, and the implementor maximum it falls back to (kb/Work PB463) ──────
+    // ── §2023:8.5.1.10.1 — THE MAXIMUM SIZE, and the implementor maximum it falls back to ──────
 
     /// <summary>§2023:13.18.19.4 GR2 — "If the LIMIT phrase is not specified, the maximum number of characters that can
     /// be contained by the subject of the entry is implementor-defined." An item written WITHOUT the phrase is
@@ -274,7 +274,7 @@ public sealed class DynamicLengthTests
     {
         // The row's two spellings of the number are held to the facts file by scripts/docchecks/facts.py
         // (maximum_findings), and the facts file to the compiler by DocumentedFactsDriftTests: no compiler test opens
-        // the Markdown (kb/Work PB4453).
+        // the Markdown.
         Assert.Equal((long)CobolDynString.MaxLength, DocFacts.Number("dynamicLengthMaximum"));
     }
 }

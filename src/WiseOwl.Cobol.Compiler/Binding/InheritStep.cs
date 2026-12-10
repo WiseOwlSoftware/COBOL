@@ -67,7 +67,7 @@ internal static class InheritStep
         var data = binders.Of(unit).Data;
         // kb/Work PB971 — the formals' *-ARG-OMITTED guards, set BEFORE any contained program binds (a parent binds before
         // its children), so the GLOBAL bridge below can carry a guarded root's presence member.
-        EcBinder.MarkFormals(data.Linkage.Formals, kind, turn, editionYear);
+        OmittedArgumentBinder.MarkFormals(data.Linkage.Formals, kind, turn, editionYear);
 
         var bridgedMembers = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (anc, g, depth) in ContainerBridgedRootsOf(unit, binders))
@@ -82,7 +82,7 @@ internal static class InheritStep
             // anchor share one field — and a member declared twice is CS0102. The member names are unique along the
             // container chain (ReserveInheritedMemberNames), so equal names are the same member.
             var container = binders.Of(anc).Data;
-            foreach (var bridge in container.Linkage.GlobalBridgesOf(g, member => container.State.StorageTier.AnchorOf(anc.ClassName, member, depth)))   // consumed here, within this iteration
+            foreach (var bridge in container.Linkage.GlobalBridgesOf(g, member => container.State.StorageTier.AnchorOf(member, depth)))   // consumed here, within this iteration
                 if (bridgedMembers.Add(bridge.MemberClrName)) unit.Bridges.Add(bridge);
         }
 

@@ -126,7 +126,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.9.4 GR1/GR2: each accessor is invoked "as though" by an INVOKE, but it is written as an OPERAND of
         // the statement, so a condition it propagates resumes after THAT statement — the operand-activation mark
         // OperandEvaluationWindow.DrainPending gives a function reference (kb/Work PB892; §2023:14.9.33.4 GR2a.2). Its checking
-        // profile is EcBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
+        // profile is EcNameSetBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
         // BoundReceiverBrackets).
         var evaluations = ctx.Data.Procedure.OperandEvaluations;
         evaluations.Advance(evaluations.Current + pre.Count + post.Count + brackets.Sum(b => b.Open.Count + b.Close.Count));
@@ -577,7 +577,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.5.4 GR1) — identifier-5, never SR9's section item; bound by the OO identifier door, which reports.
         if (SoleOperand.OoIdentifier(arithCtx) is { } oo)
             return OoBindOoIdentifier(oo) is not BoundExprError;
-        if (boolCtx is { } bx) return host.Cond.BindBoolExpr(bx) is not BoundBoolError;
+        if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
             return ZeroLengthLiteralAdmitted(host.Expr.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
         // A parenthesized expression the boolean node held (Grouped) is arithmetic-expression-1 like any other.
@@ -1536,7 +1536,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // argument. The boolean arm used to refuse a NATIONAL formal "on purpose", where Table 16's boolean row says Yes.
         if (boolCtx is { } bx && (explicitContent || impliedContent))
         {
-            var bound = host.Cond.BindBoolExpr(bx);
+            var bound = host.Cond.Boolean.BindBoolExpr(bx);
             if (host.Params.ContentConformanceReason(formal, LiteralArg(null) with { ContentBool = bound }) is { } bErr)
             {
                 Err($"BY CONTENT boolean-expression argument '{WrittenSource.Of(bx)}' for formal "
@@ -2248,10 +2248,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// admitted positions and then rejected source sitting in one of them — a WHEN phrase of an exception-
     /// checking PERFORM, which a method body may contain today. SR5 has no method qualifier, so the method arm
     /// asks the SAME <c>PlacementRules.RefusedRaisingLastHere</c> screen the program arm asks, inside the shared
-    /// <c>EcBinder.EcBindRaising</c>; the declarative half of the position is simply never true in a method
+    /// <c>RaisingBinder.EcBindRaising</c>; the declarative half of the position is simply never true in a method
     /// until method declaratives land, which the one predicate already says without a second rule.</para></summary>
     private BoundRaising? OoBindMethodRaising(Core.RaisingPhraseContext? raising, EcRaiseSite site) =>
-        raising is null ? null : host.Ec.EcBindRaising(raising, raising.Start.Line, site);
+        raising is null ? null : host.Raising.EcBindRaising(raising, raising.Start.Line, site);
 
     /// <summary>EXIT METHOD (pre-2023 editions — REMOVED by 2023, Annex E.2; the <c>exit-method-window</c>
     /// registry row already flags 0900/0902 at the window edges): inside a method it is the method-return

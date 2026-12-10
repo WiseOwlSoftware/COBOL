@@ -1,4 +1,4 @@
-"""csharp_modifiers.py — THE C# MODIFIER VOCABULARY OF THE REPOSITORY'S TOOLS, BY POSITION (kb/Work PB6170).
+"""csharp_modifiers.py — THE C# MODIFIER VOCABULARY OF THE REPOSITORY'S TOOLS, BY POSITION.
 
     import csharp_modifiers as cs                         # scripts/ is on every tool's module path
     cs.TYPE, cs.MEMBER, cs.DECLARATION, cs.LOCAL_FUNCTION, cs.ACCESS, cs.ABSTRACT   # frozensets of words
@@ -82,7 +82,7 @@ def hand_lists(text: str) -> list[int]:
 
 def copies(repo: Path, readers: tuple[str, ...] = READERS) -> list[str]:
     """THE AUDIT over `repo`: every live tool (.py, .ps1, .psm1) but this module that spells a modifier list by hand, and
-    every one of `readers` that no longer reads the vocabulary at all."""
+    every one of `readers` that does not read the vocabulary at all."""
     import live_tools  # noqa: PLC0415  (only the audit lists the trees)
     bad = []
     for rel in live_tools.tracked(repo, (".py", ".ps1", ".psm1")):

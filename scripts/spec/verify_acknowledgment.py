@@ -23,8 +23,8 @@ exactly, and any difference fails loudly.
     python scripts/spec/verify_acknowledgment.py --self-test       # planted text, no PDF
 
 The acknowledgment's first and last words, the PDF page that prints it and the shape of the per-copy stamp to strip from
-that page are keyed by edition (ACKNOWLEDGMENT); an edition with no row exits naming that table, never borrowing 2023's
-(kb/Work PB4815).
+that page are keyed by edition (ACKNOWLEDGMENT); an edition with no row exits naming that table, never borrowing 2023's.
+
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ from typing import NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 
 class Acknowledgment(NamedTuple):
@@ -54,8 +54,8 @@ class Acknowledgment(NamedTuple):
 
 
 # The acknowledgment runs from the first paragraph to the end of the authorization sentence. The trademark
-# footnotes are attached to it and are carried too. Keyed by edition: 2002 prints none (PB4813). 1985 prints the CODASYL
-# grant on PDF page 3 (kb/Work PB4850): the same paragraphs as 2023 with the 1985 punctuation (no period after
+# footnotes are attached to it and are carried too. Keyed by edition: 2002 prints none. 1985 prints the CODASYL
+# grant on PDF page 3: the same paragraphs as 2023 with the 1985 punctuation (no period after
 # "therewith" or before "Such"), and the scan's text layer misreads "or" as "OI", drops the space in "1958, 1959" and
 # breaks two words at a line-end hyphen; the rendered page prints each as the second string of its pair.
 ACKNOWLEDGMENT: dict[int, Acknowledgment] = {
@@ -63,9 +63,9 @@ ACKNOWLEDGMENT: dict[int, Acknowledgment] = {
                          "programming manuals or similar publications.", r"Copyright by INCITS\..*?prohibited\.", "## Page 3",
                          ((" OI ", " or "), ("1958,1959", "1958, 1959"), ("copy- righted", "copyrighted"),
                           ("ex- tends", "extends"))),
-    # 2014 prints the grant and the paragraphs on its INCITS cover page, PDF page 2 (kb/Work PB5268), as true text: "OI"
+    # 2014 prints the grant and the paragraphs on its INCITS cover page, PDF page 2, as true text: "OI"
     # for "or", "1958,1959", "Translater" and the missing full stops after "therewith" and "specifications" are on the
-    # rendered page itself (looked at 2026-11-11), so they are the printed text and no misreading is listed.
+    # rendered page itself, so they are the printed text and no misreading is listed.
     2014: Acknowledgment(2, "COBOL is an industry language and is not the property of any company",
                          "programming manuals OI similar publications.", r"Copyright by INCITS\..*?prohibited\.",
                          "## Page 2"),

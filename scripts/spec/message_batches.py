@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""message_batches.py - THE restartable state of a run of Message Batches API requests (kb/Work PB4816, PB4886).
+"""message_batches.py - THE restartable state of a run of Message Batches API requests.
 
 Two spec tools bill the Message Batches API: the standard's transcriber (transcribe_pdf.py, one request per PDF page) and
 the edition audit's judge (audit_batch.py, one request per rule or claim). They share this one implementation of what makes
@@ -17,7 +17,7 @@ a run restartable with minimal loss, so neither carries a copy:
   - the API key goes to the SDK client only (`load_key`): each batch record names the account that created it
     (`api_account`), never a key. A batch belongs to that account and only its key reads the batch back, so while a batch
     is uncollected every command bills its account (api_key.read_run_key); once every batch is collected a run may bill
-    another account, so one pass can spend two accounts' credit (kb/Work PB4995).
+    another account, so one pass can spend two accounts' credit.
 
 A batch's MEMBERS are what its requests stand for: a page number for the transcriber (state key `pages`, custom id
 `p0012`), a request's custom id for the audit (state key `items`). The state key and the two conversions are the caller's,
@@ -34,15 +34,15 @@ import time
 from typing import Any, Callable, Generic, Iterable, TypeVar
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/
-from api_key import ApiKey, read_run_key  # noqa: E402  (THE reader of an API key file, kb/Work PB4816, PB4916)
+from api_key import ApiKey, read_run_key  # noqa: E402  (THE reader of an API key file)
 
-#: The model the 1985 pilot chose (2026-11-06): Sonnet 5.5 got the words right but drew general formats wrongly.
+#: The model the 1985 pilot uses: Sonnet 5.5 gets the words right but draws general formats wrongly.
 DEFAULT_MODEL = "claude-opus-5-5"
 #: Standard (non-batch) US dollars per million tokens, (input, output), by model; a batch costs half.
 STANDARD_PRICE_PER_MTOK: dict[str, tuple[float, float]] = {"claude-opus-5-5": (4.0, 20.0)}
 BATCH_DISCOUNT = 0.5
-#: THE PROMPT CACHE OF A BATCH (Anthropic's notice of 2026-11-08: a low cache hit rate on this account's direct API
-#: traffic). Every request of a pass shares its instructions, so they are a cached `system` block (`cached_system`). A
+#: THE PROMPT CACHE OF A BATCH (a low cache hit rate on direct API
+#: traffic is the cost it removes). Every request of a pass shares its instructions, so they are a cached `system` block (`cached_system`). A
 #: batch runs for minutes to hours and its cache hits are best-effort, so the entry lives an hour: a write of that TTL
 #: costs CACHE_WRITE_MULTIPLIER times the input price, and a read CACHE_READ_MULTIPLIER[model] times it.
 CACHE_TTL = "1h"
@@ -50,7 +50,7 @@ CACHE_WRITE_MULTIPLIER = 2.0
 CACHE_READ_MULTIPLIER: dict[str, float] = {"claude-opus-5-5": 0.05}
 #: The fewest requests that must share a block for caching it to pay: the first writes it at CACHE_WRITE_MULTIPLIER and
 #: each later one reads it, so n requests cost 2 + 0.05 (n - 1) times the input against n uncached: from 3 on (review
-#: w20261922c R1-3). A block fewer requests share is sent uncached.
+#: w20261922c. A block fewer requests share is sent uncached.
 CACHE_MIN_SHARERS = 3
 #: A reply's usage counts, in the order `usd` takes them (THE one reader of them: `usage_of`).
 USAGE_FIELDS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")

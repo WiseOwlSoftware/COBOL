@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""preflight.py - THE GATE'S PREFLIGHT, RUN BEFORE `READY` (kb/Work PB6889; DESIGN-test-build-ci.md section 3.14.15).
+"""preflight.py - THE GATE'S PREFLIGHT, RUN BEFORE `READY` (DESIGN-test-build-ci.md section 3.14.15).
 
     python scripts/preflight.py             # builds the gate's solution filter itself, then runs the classes
 
 The classes scripts/build_targets.json declares per test target as `preflight` (buildgraph `Graph.preflight`, the one
 source; there is no list here) are the cases whose red means a derived or pinned file is stale: an emitted-C# snapshot, the
 architecture-edges pin, the runtime ABI pin, the listing schema. The gate runs them first and ends RED in seconds when one
-is red; an implementer who reports READY without running them pays a whole gate and a fix round (PB6889: 4 of 6 branches on
-2026-12-07). This runs them the way the gate does, so the two cannot disagree:
+is red; an implementer who reports READY without running them pays a whole gate and a fix round.
+This runs them the way the gate does, so the two cannot disagree:
   * it BUILDS first (`Host.build`, the gate's incremental build), so the verdict is of the tree as it is now, never of
     binaries an earlier edit left; run it LAST, on the committed head;
   * each declaring assembly's host is the gate's own (`Host.run_host`: `dotnet test <built dll>`, the classes handed as the
@@ -15,15 +15,15 @@ is red; an implementer who reports READY without running them pays a whole gate 
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
     comparison into a re-record that passes);
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`).
-THE DRIFT CLASSES THAT GOVERN THE DIFF (kb/Work PB6922). Beside the declared classes it runs every drift class that governs a
+THE DRIFT CLASSES THAT GOVERN THE DIFF. Beside the declared classes it runs every drift class that governs a
 file the branch changes against its merge base with origin/main (`drift_rules.governed`, the per-file query: the tests that
 name the file and the tree-wide sweeps that scan it), each by its measured weight (tests/_shared/test-weights.json) at most
 GOVERNED_CLASS_WEIGHT_S, less GOVERNED_EXCLUDED. A census ratchet (a pinned count of throw arms, name comparisons, unrooted
 qualified names, catalogued members) is not named for the code it counts, so a targeted filter chosen by topic never picks
-it: PB6912's three checkpoints of 2026-12-08 each went RED at the gate on one (ThrowArmRatchet, CobolNameFold,
+it: a checkpoint goes RED at the gate on one (ThrowArmRatchet, CobolNameFold,
 EmitTreeShape, EmittedGlobalName, NameTableOwnership, RuntimeMemberNames), a whole gate and a fix round each. The heavy
 classes it leaves to the gate are printed by name.
-THE COMPILE-THROUGH CLASSES (kb/Work PB6936). When the diff changes a path the Conformance target READS that is not a suite
+THE COMPILE-THROUGH CLASSES. When the diff changes a path the Conformance target READS that is not a suite
 case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
 program differential's `case` class in build_targets.json), it also runs every Conformance class the
 built assembly LISTS, less the two suite theories (`gate_differential.CARRIED_THEORY`), whose cases the conversion
@@ -64,8 +64,8 @@ Runner = Callable[[str, dict[str, str], Path], int]
 
 PREFIX = "preflight-"
 
-#: The heaviest drift class the diff's run takes, by its measured weight (2026-12-08: of the 201 classes governing PB6912's
-#: step-4a diff, 200 weigh at most this, summing to about 600 s of class time, run in parallel across the four hosts).
+#: The heaviest drift class the diff's run takes, by its measured weight (measured: nearly every class a diff governs weighs at most this,
+#: summing to about 600 s of class time, run in parallel across the four hosts).
 GOVERNED_CLASS_WEIGHT_S = 100.0
 #: Governing classes the diff's run leaves to the gate, each with why.
 GOVERNED_EXCLUDED = {
@@ -135,7 +135,7 @@ def source_placer(rows: list[dict]) -> Callable[[str], tuple[str, str] | None]:
 
 #: The assembly whose compile-through classes a change it reads runs, and the program differential's class of an input
 #: whose effect is only the files a suite case names (build_targets.json `differential`), which no compile-through class
-#: reads: the one class that does not trigger them (review R1-1: the runtime, the harness and the build reach every
+#: reads: the one class that does not trigger them (the runtime, the harness and the build reach every
 #: program those classes run, and the oracle's digests leave the runtime out).
 COMPILE_ASSEMBLY = gate_differential.ASSEMBLY
 CASE_CLASS = "case"
@@ -143,7 +143,7 @@ CASE_CLASS = "case"
 
 def reaching_paths(paths: list[str], target: buildgraph.TestTarget) -> list[str]:
     """The `paths` `target` reads whose program differential class is not `case`: the compiler, the runtime, the harness,
-    the build, and every other input a compile-through class may read (kb/Work PB6936 review R1-1)."""
+    the build, and every other input a compile-through class may read."""
     diff = target.differential
     if diff is None:
         raise buildgraph.GraphError(f"{target.name} has no differential classification (scripts/build_targets.json)")
@@ -225,7 +225,7 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
               after_build: Callable[[], dict[str, tuple[str, ...]]] | None = None,
               say: Callable[[str], None] = print) -> tuple[int, str]:
     """(exit code, verdict line) over `declared`: assembly -> its classes. 2 when nothing is declared, 1 when red.
-    `after_build`: more classes read from the built assemblies (the compile-through listing, kb/Work PB6936); a listing
+    `after_build`: more classes read from the built assemblies (the compile-through listing); a listing
     that fails is RED. Each host's wall time is said (`say`)."""
     if not declared:
         return 2, "=== PREFLIGHT: NOT RUN - build_targets.json declares no preflight class: the read is broken ==="

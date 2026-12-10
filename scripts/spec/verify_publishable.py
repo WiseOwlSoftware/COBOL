@@ -18,28 +18,28 @@ and the acknowledgment's wording, is keyed by edition below, and an edition with
      part of the preface to any such publication". That request is the condition the transcription is published
      under.
 
-  3. **A transcription that keeps its pages agrees with its reconciliation ledger** (`LEDGER`, 1985: kb/Work PB4850):
+  3. **A transcription that keeps its pages agrees with its reconciliation ledger** (`LEDGER`):
      every page of the book compared (`book_pages` the transcription's page count, `pages_swept` every page of it, no
      page in `pages_unread`), every repair on its page, every claim decided, and each page's prose carrying exactly the
      level-2 box sides its marked boxes account for (`check_ledger`).
 
-  4. **Every gap in the printed folios holds a reconstruction, and every reconstruction stands in one** (owner
-     2026-11-09, kb/Work PB4952): editorial text between two notes that name the folios, the opening one its sources
+  4. **Every gap in the printed folios holds a reconstruction, and every reconstruction stands in one**: editorial text
+  between two notes that name the folios, the opening one its sources
      and confidence, accepted as editorial, and refused once its printed page is transcribed (`check_reconstructions`).
      No tool-harness markup leaked into the text (`HARNESS_TAG`).
 
-  5. **Its reserved-word list keeps the order the standard prints it in** (kb/Work PB5053, PB5060): every adjacent pair
+  5. **Its reserved-word list keeps the order the standard prints it in**: every adjacent pair
      of words in order, and the printed blank between letter groups where the transcription keeps the columns. The
      rules, the per-edition readers and the pairs kept as printed are `reserved_word_order.py`'s; an edition whose
      list has not been swept (2002) has no row there and is named, not checked.
 
-THE WHOLE TRACKED TREE, TOO (owner 2026-11-05: redact the stamp everywhere, history included). The repository is
-public, and a reconciliation agent once quoted the stamp, purchaser's name and order number included, into its ledger.
+THE WHOLE TRACKED TREE, TOO (the owner's rule: redact the stamp everywhere, history included). The repository is
+public, and a reconciliation agent could quote the stamp, purchaser's name and order number included, into its ledger.
 `check_tree` therefore reads EVERY tracked file, as the index holds it, for the personally identifying pieces of a stamp:
 an order number, a download date, and "Licensed to" followed by a name. It reads the index, not the working copy, so the
 per-machine `.claude/settings.local.json` is judged by what a commit would publish. The files no landing may carry
 (`coord.NEVER_WORK`, that settings file among them) are left out: a landing cannot change them, so no gate could ever turn
-a finding there GREEN; their published copies were redacted by the history rewrite of 2026-11-05.
+a finding there GREEN; their published copies are redacted by the history rewrite.
 
 DELIBERATELY RUNS WITHOUT THE PDF. `verify_acknowledgment.py` checks the acknowledgment WORD FOR WORD against the
 printed page, and needs the PDF to do it. This check needs to run in the public repository, where the PDF is
@@ -60,11 +60,11 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from cite import CORRECTION_NOTE  # noqa: E402  — ONE definition of what an editorial correction note looks like
-import cite  # noqa: E402  (THE reconstruction notes and their reader, kb/Work PB4952)
+import cite  # noqa: E402  (THE reconstruction notes and their reader)
 import citation  # noqa: E402  (THE printed folio of the 1985 structure)
-import heading_levels  # noqa: E402  (THE level of a 1985 heading, derived from the printed contents, kb/Work PB6057)
-import reserved_word_order  # noqa: E402  (THE order of a reserved-word list, kb/Work PB5060)
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import heading_levels  # noqa: E402  (THE level of a 1985 heading, derived from the printed contents)
+import reserved_word_order  # noqa: E402  (THE order of a reserved-word list)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import git_batch  # noqa: E402  (scripts/: one git process for many objects)
@@ -72,18 +72,18 @@ import git_batch  # noqa: E402  (scripts/: one git process for many objects)
 REPO = spec_pdf.REPO
 
 #: The reseller's per-copy stamp of each edition, in pieces (SHAPES, never a licensee's name or an order number), so a
-#: partial survival is caught as readily as the whole line. 1985: PB4812 records the stamp as "Licensed to ... order # ...";
-#: the first assembly of the adopted run then showed the model leaving
-#: the opening sentence and the licence-terms sentence behind on 14 pages (kb/Work PB4816, review R1-1), so those are pieces too.
-#: 2002: read from the 2002 PDF's own text layer (kb/Work PB4813). It prints one stamp line, the same on all 882 pages:
+#: partial survival is caught as readily as the whole line. 1985: the stamp reads "Licensed to ... order # ...";
+#: a model transcribing a page can leave the opening sentence or the licence-terms sentence behind, so those are pieces
+#: too.
+#: 2002: read from the 2002 PDF's own text layer. It prints one stamp line, the same on all 882 pages:
 #: the 1985 line's opening and licence-terms sentences, a store order reference whose number is longer than six digits
 #: (so 2023's `X_` shape, which needs a word boundary after six, misses it), and 2023's download date. Each shape matches
 #: that line on every page and no other line of the PDF.
-#: 2014: read from the 2014 PDF's own text layer (kb/Work PB5268). It prints one stamp line, the same on all 952 pages, of
+#: 2014: read from the 2014 PDF's own text layer. It prints one stamp line, the same on all 952 pages, of
 #: the 2002 line's shape: the reseller's opening sentence, `Licensed to` and a name, a store order reference whose number
 #: has seven digits, a download date and the two licence-terms sentences. Each shape of `_INCITS_STORE_STAMP` and
-#: `_INCITS_STORE_TREE` matches that line on every one of the 952 pages and no other line of the 2014 PDF (measured
-#: 2026-11-11), so the two editions name the one shape set measured on both PDFs; neither row falls back to the other's.
+#: `_INCITS_STORE_TREE` matches that line on every one of the 952 pages and no other line of the 2014 PDF, so the two
+#: editions name the one shape set measured on both PDFs; neither row falls back to the other's.
 _INCITS_STORE_STAMP: list[tuple[str, str]] = [
     (r"Copyright by INCITS", "per-copy licence stamp"),
     (r"Licensed to\b", "per-copy licence stamp"),
@@ -144,7 +144,7 @@ _TREE_PATTERNS: list[tuple[re.Pattern[str], str]] = []
 
 
 def text_stamp_hits(text: str) -> list[tuple[str, int]]:
-    """THE tree matcher (kb/Work PB6136): for each tree shape `text` holds, (what it is, the line of its first match).
+    """THE tree matcher: for each tree shape `text` holds, (what it is, the line of its first match).
     The text is searched WHOLE, never line by line, because a shape's whitespace run crosses a line break (`order #` on one line,
     its number on the next). The gate's tree check (`check_tree`) and the push-time scan (scripts/hooks/git_pre_push.py)
     both read a file through this function, so what the push passes, the gate passes."""
@@ -181,8 +181,8 @@ def check_tree(repo: pathlib.Path = REPO) -> list[str]:
 # Must be present. The acknowledgment's own opening words, and the preface framing that marks our editorial
 # matter as ours.
 #: Keyed by edition: an earlier edition's acknowledgment and Preface are worded by its own text (the 2002 PDF prints no
-#: CODASYL grant, PB4813), so its row is written from that text when its run begins, never borrowed from 2023's. 1985's
-#: rows are its PDF page 3's words, which are 2023's: the CODASYL acknowledgment did not change (kb/Work PB4850).
+#: CODASYL grant), so its row is written from that text when its run begins, never borrowed from 2023's. 1985's
+#: rows are its PDF page 3's words, which are 2023's: the CODASYL acknowledgment did not change.
 REQUIRED: dict[int, list[tuple[str, str]]] = {
     1985: [
         (r"\A# Preface\n", "the file must open with the Preface (PDF page 3: 'as part of the preface')"),
@@ -208,7 +208,7 @@ REQUIRED: dict[int, list[tuple[str, str]]] = {
          "the Preface must state that it is not part of the standard"),
         (r"^# Addendum", "the Addendum that lists every correction (check_corrections)"),
     ],
-    # 2014 prints the CODASYL grant and its paragraphs on its INCITS cover page, PDF page 2 (kb/Work PB5268), with the
+    # 2014 prints the CODASYL grant and its paragraphs on its INCITS cover page, PDF page 2, with the
     # printed defects the Preface keeps ("OI" for "or"). It has no corrections section yet: nothing is corrected.
     2014: [
         (r"\A# Preface\n", "the file must open with the Preface (PDF page 2: 'as part of the preface')"),
@@ -221,8 +221,9 @@ REQUIRED: dict[int, list[tuple[str, str]]] = {
         (r"NOT part of ISO/IEC 1989:2014",
          "the Preface must state that it is not part of the standard"),
     ],
-    # 2002 prints no acknowledgment and no reproduction grant; it is reproduced under the permission the owner confirmed
-    # on 2026-11-05 (kb/Work PB4813), which the Preface states without naming anyone.
+    # 2002 prints no acknowledgment and no reproduction grant; it is reproduced under the permission the owner
+    # confirmed,
+    # which the Preface states without naming anyone.
     2002: [
         (r"\A# Preface\n", "the file must open with the Preface"),
         (r"NOT part of ISO/IEC 1989:2002", "the Preface must state that it is not part of the standard"),
@@ -309,7 +310,7 @@ def check_corrections(text: str, edition: int) -> list[str]:
             for cid in ids[:1]:
                 flags.setdefault(cid, []).append((i + 1, paragraph))
             # A flag stands alone: a line right after it continues the blockquote (CommonMark's lazy continuation), so
-            # the text it carries would render inside the note and drop out of its own paragraph (kb/Work PB4972 R2-1).
+            # the text it carries would render inside the note and drop out of its own paragraph.
             # Inside a fenced block nothing is a blockquote, and the next line is the example's own code.
             if not fenced and j + 1 < addendum_at and lines[j + 1].strip():
                 failures.append(f"the flag at line {i + 1} is followed by text with no blank line: Markdown reads "
@@ -360,10 +361,10 @@ def check_corrections(text: str, edition: int) -> list[str]:
     return failures
 
 
-#: The reconciliation ledger of a transcription that keeps its pages (`## Page N`), by edition (kb/Work PB4850): every
+#: The reconciliation ledger of a transcription that keeps its pages (`## Page N`), by edition: every
 #: batch claim with its decision, every repair, and every level-2 box. 2023 dropped its pages; its reconciliation is
 #: LEDGER.json (merge_reconciliation.py) and its corrections the Addendum (check_corrections). An edition joins once every
-#: claim of its ledger is decided: 2002 by kb/Work PB5332, 2014 by kb/Work PB5331.
+#: claim of its ledger is decided.
 LEDGER: dict[int, str] = {1985: "docs/rearchitecture/spec-reconciliation/LEDGER-1985.json",
                           2002: "docs/rearchitecture/spec-reconciliation/LEDGER-2002.json",
                           2014: "docs/rearchitecture/spec-reconciliation/LEDGER-2014.json"}
@@ -385,7 +386,7 @@ def ledger_pages(ledger: dict) -> set[int]:
 
 
 def reconciled(edition: int, repo: pathlib.Path = REPO) -> bool:
-    """THE FACT that `edition`'s transcription is reconciled (kb/Work PB5256, branch review R1-4): its reconciliation ledger
+    """THE FACT that `edition`'s transcription is reconciled (kb/Work PB5256): its reconciliation ledger
     exists and records every page of the PDF (`spec_pdf.EDITIONS[edition].pages`) as compared. The ISO rule catalog
     records an unreconciled edition's findings instead of failing on them, and the inventory refuses to LINK an
     unreconciled edition into the lineage (`inventory_schema.link_errors`): its rule ids may still move."""
@@ -478,8 +479,8 @@ FOLIOS: dict[int, re.Pattern] = {1985: citation.FOLIO_85}
 
 
 def check_reconstructions(lines: list[str], edition: int) -> list[str]:
-    """⛔ EVERY GAP IN THE PRINTED FOLIOS HOLDS A RECONSTRUCTION, AND EVERY RECONSTRUCTION STANDS IN A GAP (owner
-    2026-11-09, kb/Work PB4952). Where the scan lacks printed pages the transcription holds editorial text between a
+    """⛔ EVERY GAP IN THE PRINTED FOLIOS HOLDS A RECONSTRUCTION, AND EVERY RECONSTRUCTION STANDS IN A GAP (the owner's
+    rule). Where the scan lacks printed pages the transcription holds editorial text between a
     `cite.RECONSTRUCTED` note and a `cite.RECONSTRUCTED_END` note naming the same folios; the opening note names its
     **Sources:** and its **Confidence:**, and each note stands alone (a line after it would render inside it). The folios
     a reconstruction names are exactly those the transcription's folio sequence skips where it stands, so a scan gap
@@ -665,7 +666,7 @@ def self_test() -> int:
         with contextlib.redirect_stdout(io.StringIO()):
             return fn(*args)
 
-    # kb/Work PB5256, branch review R1-4: an edition is reconciled when its ledger records every page of its PDF compared.
+    # An edition is reconciled when its ledger records every page of its PDF compared.
     import tempfile  # noqa: PLC0415
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -697,7 +698,7 @@ def self_test() -> int:
           len(quietly(check_stamp, ["order # 12"], 1985)) == 1 and quietly(check_stamp, [order_number], 1985) == [])
     check("1985 refuses the opening and the licence-terms sentences the model left behind (PB4816 review R1-1)",
           len(quietly(check_stamp, ["Copyright by INCITS.", "Single user license only. Copying and networking prohibited."], 1985)) == 3)
-    # An invented stamp of the 2002 shape (kb/Work PB4813), assembled so the tree check never reads it whole.
+    # An invented stamp of the 2002 shape, assembled so the tree check never reads it whole.
     long_order = "X_" + "9876543"
     planted_2002 = ("Copyright by INCITS. Licensed to " + "Ann Example.  ANSI store order # " + long_order + ". "
                     + download_date + ".  Single user license only. Copying and networking prohibited.")
@@ -716,7 +717,7 @@ def self_test() -> int:
           == ["missing: the Preface must state the permission the transcription is reproduced under"])
     check("2002 never borrows 2023's acknowledgment: a 2023 text lacks the 2002 Preface's statements",
           len(quietly(check_text, good, 2002)) >= 2)
-    # 2014 (kb/Work PB5268): the 2002 stamp's shape, measured on its own PDF, and the CODASYL acknowledgment in its Preface.
+    # 2014: the 2002 stamp's shape, measured on its own PDF, and the CODASYL acknowledgment in its Preface.
     check("2014 refuses every piece of its stamp, each once, the seven-digit order number included",
           len(quietly(check_stamp, [planted_2002], 2014)) == len(FORBIDDEN[2014])
           and quietly(check_stamp, [long_order], 2014) != [])
@@ -791,7 +792,7 @@ def self_test() -> int:
                          ("a ledger with an unread page is refused",
                           {"pages_unread": [{"page": 2, "reason": "blank render"}]})):
         check(name, len(quietly(check_ledger, planted_pages, dict(planted_ledger, **change))) == 1)
-    # kb/Work PB4952: a gap in the printed folios holds a reconstruction, and a reconstruction stands only in a gap.
+    # A gap in the printed folios holds a reconstruction, and a reconstruction stands only in a gap.
     opening = ("> ⚠ **RECONSTRUCTED — not printed in our copy (folios XIII-30 and XIII-31).** Planted. **Sources:** the "
                "siblings. **Confidence: low.**")
     closing = "> ⚠ **END RECONSTRUCTED (folios XIII-30 and XIII-31).** Printed again."
@@ -830,7 +831,7 @@ def self_test() -> int:
     check("the tree shapes of every edition are searched on every run",
           (r"\border\s*#\s*[A-Za-z_]*\d{4,}", "reseller order number") in tree_shapes()
           and (r"\bX_\d{6}\b", "reseller order number") in tree_shapes())
-    # kb/Work PB6136 review R1-2: THE tree matcher reads a file whole, so an order number broken across a line is found
+    # THE tree matcher reads a file whole, so an order number broken across a line is found
     # (on the line it starts), a binary file is skipped, and a clean text has no hit.
     split_order = "x\norder " + "#\n" + "1234" + "56\n"
     check("the tree matcher finds a shape that crosses a line break, on its first line, and skips a binary file",

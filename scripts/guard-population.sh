@@ -1,17 +1,17 @@
 #!/bin/bash
 # guard-population.sh — THE populations the NIST guards run, DERIVED from tests/nist/corpus.tsv.
 #
-# ⛔ WHY THIS FILE EXISTS (kb/Work PB898). A fact about the NIST rows that more than one guard script needs is read
+# ⛔ WHY THIS FILE EXISTS. A fact about the NIST rows that more than one guard script needs is read
 # from the manifest HERE, once, never copied into a script as a hand-written name list: the retired `scripts/guard.sh` once
 # carried the divergent set as a string that `scripts/guard-fast.sh` `sed`-extracted, and the copy drifted a
 # program (SQ212A) behind the manifest while the audit, reading the manifest itself, disagreed with both.
 #
-# ⛔ THE ONE FACT THE GUARDS STILL NEED: WHICH `divergent` ROWS TERMINATE (kb/Work PB1955). A `divergent` row whose
+# ⛔ THE ONE FACT THE GUARDS STILL NEED: WHICH `divergent` ROWS TERMINATE. A `divergent` row whose
 # note begins `TERMINATES EC-<name>` has a golden that records a run that CONTINUED past a fatal I-O status nothing
 # covers, which WiseOwl COBOL's documented choice under ISO §2023:9.1.13.1 ("The implementor may either continue or
 # terminate the execution of the run unit"; Annex A.1 item 103, docs/CONFORMANCE.md DOC-A.1-103) ENDS, so the run
-# must end naming that exception. Every other `divergent` row is compared with its golden like a green one (the
-# legacy engine's exemption list for them is retired with the engine, kb/Work PB2109). The marker is written down
+# must end naming that exception. Every other `divergent` row is compared with its golden like a green one
+# (there is no exemption list for them). The marker is written down
 # here ONCE for the shell (the two runners and the audit all ask this file) and once for C#
 # (CorpusRow.ExpectedTermination in tests/WiseOwl.Cobol.Tests.Conformance/CorpusManifest.cs); CorpusManifestTests holds
 # the two to the same grammar.
@@ -29,9 +29,9 @@ GUARD_CORPUS_TSV="${GUARD_CORPUS_TSV:-$GUARD_POPULATION_ROOT/tests/nist/corpus.t
 # grammar (CorpusRow.ExpectedTermination), and CorpusManifestTests asserts this literal against it.
 GUARD_TERMINATES_MARKER='^TERMINATES EC-[A-Z0-9-]+'
 
-# ⛔ THE COBOL-85 STATUS CLASS OF A DECLARED CONDITION (kb/Work PB6787). The guard compiles every program with `--nist`
+# ⛔ THE COBOL-85 STATUS CLASS OF A DECLARED CONDITION. The guard compiles every program with `--nist`
 # alone (scripts/guard-compile.sh), so at the NIST edition, COBOL-85, which has no exception conditions: the abnormal-end
-# report names the fatal I-O status and file and no `EC-` name (kb/Work PB6783). What pins the declared ending is the
+# report names the fatal I-O status and file and no `EC-` name. What pins the declared ending is the
 # status CLASS the condition corresponds to. The rule is written ONCE, in C# (CorpusManifest.Cobol85StatusClass:
 # §2023:9.1.13.1's first-digit correspondence over §1985:VII.1.3.5 p3's critical classes 3, 4 and 9); this is that rule
 # tabulated, `EC-NAME=DIGIT`, and CorpusManifestTests.Cobol85StatusClassTable_IsTheCSharpRule holds it equal to
@@ -82,14 +82,14 @@ guard_declared_termination() {
 
 # guard_chain_preds NAME [corpus.tsv] — NAME's declared chain predecessors (the chain-preds column, column 4) in run
 # order, space-joined; nothing for a program that declares none or has no row. The group runner runs them, in order,
-# in the program's own clean directory before the program, as NistRunner does (guard-run-group.sh; kb/Work PB3334).
+# in the program's own clean directory before the program, as NistRunner does (guard-run-group.sh).
 guard_chain_preds() {
     local corpus="${2:-$GUARD_CORPUS_TSV}"
     guard_manifest_present "$corpus" || return 1
     awk -F'\t' -v t="$1" '$1 == t && $1 !~ /^#/ { if ($4 != "-" && $4 != "") print $4; exit }' "$corpus"
 }
 
-# guard_nist_population [corpus.tsv] — THE NIST GUARD'S POPULATION, one name per line, sorted (kb/Work PB925, PB3383):
+# guard_nist_population [corpus.tsv] — THE NIST GUARD'S POPULATION, one name per line, sorted:
 # every row the golden suite asserts (status `green` or `divergent`, NistDifferentialTests' CorpusManifest.Green()),
 # plus every program such a row names as a chain predecessor, at any depth. A predecessor is in the population because
 # its consumer's directory runs it (guard-run-group.sh) from the program it compiled, so a `pending` predecessor (ST102A,
@@ -165,7 +165,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
     [ "$(guard_terminating "$gp_tmp/cmt.tsv")" = "NC101A=EC-I-O" ]; gp_assert "comment rows are not population" $?
     printf '# header\nNC101A\tNC\tgreen\t-\tvalid\t-\n' > "$gp_tmp/nodiv.tsv"
 
-    # (3) ⛔ THE PB1955 SHAPE. A TERMINATES row enters the TERMINATES set with its exception-name; a plain divergent
+    # (3) ⛔ THE TERMINATES SHAPE. A TERMINATES row enters the TERMINATES set with its exception-name; a plain divergent
     #     row beside it is untouched; a note that only MENTIONS the word, or spells the marker wrong, is a plain
     #     divergent row (CorpusManifestTests refuses the misspelling).
     printf 'NC401M\tNC\tdivergent\t-\tvalid\tTERMINATES EC-I-O-PERMANENT-ERROR - ISO 9.1.13.1: the run unit ends\n' > "$gp_tmp/term.tsv"
@@ -184,14 +184,14 @@ if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
     gp_assert "guard_declared_termination says nothing for an undeclared program" $?
     [ -z "$(GUARD_TERMINATES="" guard_declared_termination NC401M)" ]
     gp_assert "an empty GUARD_TERMINATES declares nothing" $?
-    # (3b) THE COBOL-85 STATUS CLASS (kb/Work PB6787): the permanent error is the 3x class, the logic error the 4x, and a
+    # (3b) THE COBOL-85 STATUS CLASS: the permanent error is the 3x class, the logic error the 4x, and a
     #      name with no class (EC-I-O, level 2) or only a prefix of a tabulated name is nothing.
     [ "$(guard_cobol85_status_class EC-I-O-PERMANENT-ERROR)" = "3" ]; gp_assert "EC-I-O-PERMANENT-ERROR is the 3x class" $?
     [ "$(guard_cobol85_status_class EC-I-O-LOGIC-ERROR)" = "4" ]; gp_assert "EC-I-O-LOGIC-ERROR is the 4x class" $?
     [ -z "$(guard_cobol85_status_class EC-I-O)" ]; gp_assert "EC-I-O has no COBOL-85 status class" $?
     [ -z "$(guard_cobol85_status_class EC-I-O-LOGIC)" ]; gp_assert "a prefix of a tabulated name has no class" $?
 
-    # (4) THE CHAIN PREDECESSORS (kb/Work PB3334 review round 2): a consumer's declared list, in run order, a chain
+    # (4) THE CHAIN PREDECESSORS : a consumer's declared list, in run order, a chain
     #     head's nothing, a comment row's nothing, and a missing manifest is loud.
     [ "$(guard_chain_preds IX115A)" = "IX109A" ]; gp_assert "guard_chain_preds reads IX115A's one declared predecessor" $?
     [ "$(guard_chain_preds ST103A)" = "ST101A ST102A" ]; gp_assert "guard_chain_preds keeps the declared run order" $?
@@ -201,7 +201,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
     guard_chain_preds C1 "$gp_tmp/absent.tsv" >/dev/null 2>&1
     [ $? -ne 0 ]; gp_assert "guard_chain_preds on a missing manifest returns non-zero" $?
 
-    # (5) THE POPULATION (kb/Work PB925, PB3383): the asserted rows, plus their declared predecessors at any depth, and
+    # (5) THE POPULATION: the asserted rows, plus their declared predecessors at any depth, and
     #     nothing else. The real manifest's answer equals an independent derivation over the same columns, and holds
     #     every asserted row; on a synthetic manifest a `pending` predecessor is in, a `pending` non-predecessor and a
     #     comment row are out, a predecessor's own predecessor is in, and a predecessor with no row is loud.

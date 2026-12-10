@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE ONE FOLD OF A WRITTEN RELATIONAL OPERATOR (kb/Work PB6334). The procedure division's conditions, the
+/// <summary>⛔ THE ONE FOLD OF A WRITTEN RELATIONAL OPERATOR. The procedure division's conditions, the
 /// START KEY phrase, the edition gate of the reverse START operators, the SEARCH ALL Format 2 equality screen and the
 /// compile-time directive relation (<c>&gt;&gt;IF</c>, <c>&gt;&gt;EVALUATE</c>) all read the grammar's one rule,
 /// <c>comparisonOperator</c>, and all ask THIS fold, which reads the rule's token TYPES. It lives in the Frontend, the
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 public static class RelationalOperators
 {
     /// <summary>The relation <paramref name="op"/> states. The grammar's <c>comparisonOperator</c> is the printed
-    /// alternative set of §2023:8.8.4.2.2 Format 1 and nothing wider (kb/Work PB1034), so each alternative leads with
+    /// alternative set of §2023:8.8.4.2.2 Format 1 and nothing wider, so each alternative leads with
     /// one relation token (<c>=</c>, <c>&lt;&gt;</c>, <c>&lt;=</c>, <c>&gt;=</c>, <c>&lt;</c>, <c>&gt;</c>, <c>EQUAL</c>,
     /// <c>GREATER</c> or <c>LESS</c>; the last two take <c>OR EQUAL</c> in their extended forms), and a <c>NOT</c>
     /// only before the first six; the fold is total over that set. A node with no relation token is not a <c>comparisonOperator</c> the

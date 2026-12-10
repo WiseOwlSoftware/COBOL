@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE FAULT-INJECTING HOST MEDIUM of docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12 (kb/Work PB3340): the
+/// ⛔ THE FAULT-INJECTING HOST MEDIUM of docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12: the
 /// <see cref="IHostMedium"/> a run unit's sequential files and their transaction journals are written through, over REAL files,
 /// which counts every operation that changes the medium — a create or open of a file it may write, a write, a sync
 /// (<see cref="FileStream.Flush(bool)"/> with <c>true</c>), a truncation, a removal, a directory sync, a holder published — and

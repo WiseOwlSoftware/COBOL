@@ -20,8 +20,8 @@ internal readonly struct FixedFormLine
     public const int SequenceAreaLength = 6;
 
     /// <summary>The 0-based position of the indicator area (position 7; ISO §2023:6.3.1: "The indicator area is the 7th
-    /// character position of a line"). It is also THE PHYSICAL COLUMN of every indicator character a diagnostic can name
-    /// (kb/Work PB2982): a tab of the sequence area (positions 1–6) or of position 7 fills through position 8
+    /// character position of a line"). It is also THE PHYSICAL COLUMN of every indicator character a diagnostic can name:
+    /// a tab of the sequence area (positions 1–6) or of position 7 fills through position 8
     /// (DOC-A.1-157), so an indicator that is not a space is never preceded by a tab, and positions are characters
     /// (<see cref="CharacterPositions"/>), so a supplementary-plane character in the sequence area does not move it
     /// either.</summary>
@@ -41,7 +41,7 @@ internal readonly struct FixedFormLine
     /// the program-text area at margin B into area A and area B (positions 12 to margin R); ISO/IEC 1989:2002 removed the
     /// split — the 2023 program-text area "begins in character position 8 and terminates with the character position
     /// immediately to the left of margin R" (ISO §2023:6.3.1) and has no area — so the areas matter only to a COBOL-85
-    /// reading: the comment-entry paragraph's end and the area-placement rules (kb/Work PB1494, PB3147).</summary>
+    /// reading: the comment-entry paragraph's end and the area-placement rules.</summary>
     public const int AreaAWidth = 4;
 
     /// <summary>The indicator-area character of a fixed continuation line (ISO §2023:6.2.2: a hyphen). The ONE spelling of it:
@@ -98,7 +98,7 @@ internal readonly struct FixedFormLine
     }
 
     /// <summary>The index in the line of the first character of <see cref="ProgramText"/> — where a resultant column of
-    /// the program text maps back to (kb/Work PB1801). A line too short to reach the area has its program text wholly
+    /// the program text maps back to. A line too short to reach the area has its program text wholly
     /// space-filled, read as if the line went on to position 8.</summary>
     public int ProgramTextIndex => HasProgramText ? _programTextAt : _programTextAt + SourceAreaStart - CharacterPositions.Count(_text);
 

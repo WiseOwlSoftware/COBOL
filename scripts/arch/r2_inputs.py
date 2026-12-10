@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """r2_inputs.py — the R2 review fleet's mechanical inputs, computed ONCE per pinned tree, and one self-contained input
-file per shard; plus the Workflow args of a batch (kb/Work PB2559; docs/rearchitecture/DESIGN-architecture-review.md
+file per shard; plus the Workflow args of a batch (docs/rearchitecture/DESIGN-architecture-review.md
 §5.4 and §3 R2; the R2 adversarial review's B4, N2, N3).
 
 WHY. The review skill's first step is "run the mechanical checks — they are free", and design §5.4 puts the semgrep
@@ -34,7 +34,7 @@ STEP_VERSION and what else it depends on — and reused only for the same key, s
 `--batch <label>` writes a batch's args to `<out>/batch-<label>/batch-args.json` (the shards in the order given, the
 dimensions, the stop files, the pin); the batch's checkpoint files go to that directory, `r2_collect.py --out
 <out>/batch-<label> --launch` plans each launch from them, and `r2_collect.py --out <out>/batch-<label>` decides
-them. A batch is SIZED first (kb/Work PB2707; `r2_cost.py`): one that cannot finish in the session's and the week's
+them. A batch is SIZED first (`r2_cost.py`): one that cannot finish in the session's and the week's
 room left is refused, nothing is written, and the estimate is printed with the batches to write instead (`<label>a`,
 `<label>b`, ... one command each: the first fits the room left now, each later one a fresh session window).
 
@@ -66,8 +66,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
 sys.path.insert(0, str(REPO / "scripts" / "semgrep"))
-import verify as semgrep_verify  # noqa: E402  (the one reader of a semgrep scan errors[]: PB4462)
-import coord  # noqa: E402  (THE coordination directory and the stop files, one definition: kb/Work PB3114)
+import verify as semgrep_verify  # noqa: E402  (the one reader of a semgrep scan errors[])
+import coord  # noqa: E402  (THE coordination directory and the stop files, one definition)
 import r2_collect  # noqa: E402  (the launch plan a batch is sized by)
 import r2_cost  # noqa: E402
 import r2_subsystems  # noqa: E402
@@ -94,7 +94,7 @@ def rel(path: str, root: Path) -> str | None:
 def cached(out: Path, step: str, key: dict, fn):
     """A mechanical step's result, recomputed unless `mech/<step>.json` was made for the same KEY (the pin, the step's
     version, and what else its result depends on). Keyed by the step name alone, a step cached before its code
-    changed was silently reused (the w1034 refuter: semgrep.json predated the fleet's final code)."""
+    changed would be silently reused (semgrep.json would predate the fleet's final code)."""
     f = out / "mech" / (step + ".json")
     if f.exists():
         have = json.loads(f.read_text(encoding="utf-8"))
@@ -132,8 +132,8 @@ def semgrep_stopped(errors, unread, pin: Path):
 def run_semgrep(pin: Path):
     """The invariant hits by file AND the files semgrep could not read at all. Every rule is text, so a hit inside a span
     semgrep reads only in part is reported, but a hit in a file its grammar rejects wholly is DROPPED, and a timeout or a
-    rule error is a rule that did not run: reading `results` alone told every R2 finder such a file had no invariant hit
-    (PB4462 review R1-1). The unreadable files come from a forced parse (`verify.unreadable_files`), so a file with no hit
+    rule error is a rule that did not run: reading `results` alone told every R2 finder such a file had no invariant hit.
+    The unreadable files come from a forced parse (`verify.unreadable_files`), so a file with no hit
     is named too; any other error stops the step."""
     cfg = pin / "scripts" / "semgrep" / "invariants.yml"
     r = semgrep_verify.scan(["--config", str(cfg), str(pin / "src")])   # no per-file limit, the whole scan bounded
@@ -171,17 +171,17 @@ def parse_warnings(text: str, root: Path):
 
 
 # The analyzer build runs ONE PROJECT AT A TIME, each cached as its own step (`mech/analyzers-<project>.json`), in
-# dependency order. Measured 2026-10-07 (w1034): with every rule on, csc on WiseOwl.Cobol.Compiler ran single-threaded past
+# dependency order. With every rule on, csc on WiseOwl.Cobol.Compiler ran single-threaded past
 # 2,000 CPU-seconds and 28 GB while the leaf projects took under a minute, so a whole-solution step held EVERY shard's
 # input hostage to the slowest project. Per project, a shard's input is written as soon as the projects holding its
 # files are measured, and the batch that needs only the leaves need not wait for the compiler.
 #
-# ⛔ THE MODERN-C# DIMENSION NEEDS THE IDE AND SYSLIB RULES (the w1034 refuter's C4). `AnalysisLevel=latest-all` turns
+# ⛔ THE MODERN-C# DIMENSION NEEDS THE IDE AND SYSLIB RULES. `AnalysisLevel=latest-all` turns
 # on every CA rule, but the code-style (IDE) rules keep their default severity (hidden or suggestion) and are never
 # printed as warnings, so batch 1's inputs held 284 CA warnings and ZERO IDE/SYSLIB ones while design §5.5's features
 # are exactly those rules. The analyzer tree therefore gets a `.globalconfig` (the SDK reads one at the tree root)
 # raising the rules below to warning, written AFTER the plain build (SYSLIB1045 is a generator analyzer, and the
-# pin's TreatWarningsAsErrors would fail that build). Measured on the pin 2026-10-07 (w1037s): WiseOwl.Cobol.Editions 4 s
+# pin's TreatWarningsAsErrors would fail that build). On the pin, WiseOwl.Cobol.Editions 4 s
 # and WiseOwl.Cobol.Runtime 6 s with the rules on, the same as without; Runtime then reports IDE0305, IDE0032, IDE0028,
 # IDE0300, IDE0290, IDE0078, IDE0306, IDE0330 and IDE0066. A DESIGN-architecture-review §5.5 feature with no rule here has no analyzer: a point
 # about it is a lead (N2). This table is the ONE place the mapping is written; each shard input carries it.
@@ -214,8 +214,8 @@ def project_order(tree: Path) -> list[str]:
     """Every C# project of the tree's solution, each after the projects it references (`<ProjectReference>`, the
     analyzer reference included): the analyzer step builds them one at a time with `--no-incremental`, so a project
     built before its reference fails on the reference's missing DLL. COMPUTED from `WiseOwl.Cobol.sln`, never listed:
-    the hand list missed WiseOwl.Cobol.Analyzers and WiseOwl.Cobol.Listing, both added after it was written, and the
-    analyzer build of the first project then failed (2026-11-24, pin 9e65164eb; kb/Work PB6171)."""
+    a hand list misses a project added after it was written, and the
+    analyzer build of the first project then fails."""
     sln = (tree / "WiseOwl.Cobol.sln").read_text(encoding="utf-8")
     paths = {m.group(1): tree / m.group(2).replace("\\", "/")
              for m in re.finditer(r'^Project\("[^"]*"\) = "([^"]+)", "([^"]+\.csproj)"', sln, re.M)}
@@ -260,8 +260,8 @@ def analyzer_worktree(commit: str, out: Path) -> Path:
         # builds each PROJECT, never the solution, because a reference resolves differently in the two: in a solution
         # build MSBuild assigns every in-solution reference the solution's configuration, so the analyzer project that
         # every src project references with SetConfiguration=Release is built as Debug only, while the analyzer step's
-        # project-alone build honours SetConfiguration and reads bin/Release, which then does not exist (CS0006;
-        # kb/Work PB6171). Built project by project, every reference is built where the analyzer step reads it.
+        # project-alone build honours SetConfiguration and reads bin/Release, which then does not exist (CS0006).
+        # Built project by project, every reference is built where the analyzer step reads it.
         for name in project_order(wt):
             proj = next(wt.glob("*/%s/%s.csproj" % (name, name)))
             r = subprocess.run(["dotnet", "build", str(proj), "-c", "Debug", "-nologo", "-nodeReuse:false", "-v:minimal"],
@@ -419,7 +419,7 @@ def perf_input():
         raise SystemExit("no performance baseline record under " + str(PERF_DIR))
     r = recs[-1].relative_to(REPO).as_posix()
     # No re-measuring command: a reviewer is read-only and builds nothing (the fleet's build hook refuses it while
-    # the fleet runs), and `perf_baseline.py --against` measures the checkout, not the pin (the w1034 refuter's C4).
+    # the fleet runs), and `perf_baseline.py --against` measures the checkout, not the pin.
     return {"baseline": r,
             "rule": "a performance claim needs a measurement ON THE PIN: a row of this baseline record, or a count at a "
                     "stated input size read from the pinned code (allocations per call, passes over a collection); "
@@ -522,7 +522,7 @@ def self_test():
         print(("PASS  " if cond else "FAIL  ") + name)
         ok = ok and cond
 
-    # project_order (kb/Work PB6171): computed from the solution, each project after what it references; a project the
+    # project_order: computed from the solution, each project after what it references; a project the
     # hand list never named (the analyzer project) is built first because the others reference it.
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
@@ -549,7 +549,7 @@ def self_test():
             arm("project_order refuses a reference cycle", "cycle" in str(e))
 
     # A fixture root only: parse_warnings compares path strings and nothing is read or written there. Under a drive or
-    # filesystem anchor, never a fixed name in the machine-wide temp directory (kb/Work PB2922).
+    # filesystem anchor, never a fixed name in the machine-wide temp directory.
     root = Path(Path.cwd().anchor) / "r2root"
     w =("%s\\src\\A\\X.cs(12,5): warning CA1822: Member 'F' does not access instance data [%s\\src\\A\\A.csproj]\n"
          "%s\\src\\A\\X.cs(12,5): warning CA1822: Member 'F' does not access instance data [%s\\src\\A\\A.csproj]\n"
@@ -621,7 +621,7 @@ def self_test():
         except SystemExit:
             arm("batch args refuse an unknown dimension", True)
         arm("batch args carry each file's lines, so a resumed pair can size its remainder", a["shards"][0]["fileLines"] == [3])
-        # PB2707: a new batch is sized as the plan of its first launch (every pair unread, the clone pass undone):
+        # a new batch is sized as the plan of its first launch (every pair unread, the clone pass undone):
         # 2 dimensions x 3 lines x (100 finder + 3 x 0.01 x 10,000 verdict) tokens + the 50,000-token clone pass
         b = {"session_soft_stop_pct": 97, "session_est_pct": 0.0, "headroom_pct": 50.0, "resume_at": None}
         est = r2_cost.size(r2_collect.plan_of(a, {}, {}), r2_cost.fixture_rules(), b, 0.0)
@@ -670,7 +670,7 @@ def main():
         return self_test()
     if not a.out:
         ap.error("--out is required")
-    if why := coord.fleet_stop_problem(a.stop_file):   # the fleet paths' one rule (kb/Work PB3114)
+    if why := coord.fleet_stop_problem(a.stop_file):   # the fleet paths' one rule
         ap.error(why)
     if a.batch:
         if not a.shards and not a.duplication:
@@ -680,7 +680,7 @@ def main():
         args = batch_args(a.out, [s.strip() for s in (a.shards or "").split(",") if s.strip()],
                           [d.strip() for d in a.dimensions.split(",") if d.strip()], str(pin), a.duplication, a.width,
                           a.stop_file, a.global_stop_file, a.batch)
-        # SIZED BEFORE IT IS WRITTEN (kb/Work PB2707): a batch that cannot finish in the room left is refused, with
+        # SIZED BEFORE IT IS WRITTEN: a batch that cannot finish in the room left is refused, with
         # its estimate and the batches to write instead, one command each
         est = r2_cost.size(r2_collect.plan_of(args, {}, {}), r2_cost.rules(), r2_cost.budget_from(a), a.session_reserve)
         flags = "".join((" --duplication" if a.duplication else "", " --width %d" % a.width if a.width != 8 else "",

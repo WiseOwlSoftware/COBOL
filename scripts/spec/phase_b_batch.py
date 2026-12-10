@@ -20,10 +20,9 @@ a self-contained file per subject and prints the slug list to paste into the wor
 ⚠ ALREADY-ADJUDICATED RULES ARE EXCLUDED automatically — a rule with a verdict in the inventory is not re-issued,
 so re-running after a partial batch is safe and resumable.
 
-⭐ EVERY FILE ALSO CARRIES A DOSSIER — the discovery the agent would otherwise repeat. Batch 8 (2026-09-01) spent
-574M cache-read tokens over 39 agents for 224 rows, and the bulk of each agent's ~120 turns was the SAME three
+⭐ EVERY FILE ALSO CARRIES A DOSSIER — the discovery the agent would otherwise repeat. Without it the bulk of each agent's turns is the SAME three
 greps: where is the grammar rule, where is the binder/emitter, where are the tests. That search has one answer per
-subject and it was being bought 39 times. The dossier computes it once, from the catalog's own `subject` field and
+subject and would be bought once per agent. The dossier computes it once, from the catalog's own `subject` field and
 the subject's clause numbers, and pastes it into every part file: grammar rules, citing source files, citing tests,
 the `docs/CONFORMANCE.md` determinations, the `kb/Work/` notes that already own these rows, and the citing
 `docs/DIAGNOSTICS.md` entries. **The agent's job becomes VERIFY, not SEARCH.** `--no-dossier` turns it off.
@@ -62,11 +61,11 @@ DEFAULT_OUT = REPO / "scratchpad" / "phase-b"
 # second one: the same format parsed in two places is CLAUDE.md rule 8's failure one level down — `spec_refs`
 # would grow a field here and not there, and the dossier would quietly stop seeing the notes that own its rows.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import citation  # noqa: E402  (THE citation format and its parser, kb/Work PB4887)
-import grammar_source  # noqa: E402  (THE reader of the grammar's rules, kb/Work PB3204)
-import conformance_source  # noqa: E402  (THE reader of docs/CONFORMANCE.md and its §7 register, kb/Work PB3209, PB5395)
+import citation  # noqa: E402  (THE citation format and its parser)
+import grammar_source  # noqa: E402  (THE reader of the grammar's rules)
+import conformance_source  # noqa: E402  (THE reader of docs/CONFORMANCE.md and its §7 register)
 import inventory_schema  # noqa: E402  (THE reader of the rule catalog)
-import inventory_view  # noqa: E402  (THE view of the inventory, kb/Work PB4992)
+import inventory_view  # noqa: E402  (THE view of the inventory)
 import work  # noqa: E402  (path must be set first)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -291,8 +290,7 @@ def dossier_sections(sections: list[str]) -> list[str]:
 
 def clause_pattern(sections: list[str]) -> re.Pattern:
     """The dossier's search for these clauses, written once and reused for source, tests, CONFORMANCE.md and
-    DIAGNOSTICS.md. The `§` arm is the 2023 citation's mark, `citation.MARK_2023` (the one citation format,
-    kb/Work PB4887), the same one `citation.clause_pattern` searches with.
+    DIAGNOSTICS.md. The `§` arm is the 2023 citation's mark, `citation.MARK_2023` (the one citation format), the same one `citation.clause_pattern` searches with.
 
     ⛔ `(?![0-9])` IS THE WHOLE POINT. `§2023:14.9.2` and `§2023:14.9.27` are different statements (STRING and OPEN), and a
     plain prefix match on the shorter one sweeps in every citation of the longer — the dossier for STRING would
@@ -456,7 +454,7 @@ def named(files, kws: list[str]) -> dict:
 def quotable_rules() -> tuple[dict, ...]:
     """Every ANTLR rule in the grammar, as {file, line, name, text}, with the comment block above it.
 
-    The rules are `grammar_source.read`'s — THE reader (kb/Work PB3204). This dossier's own line-by-line reader
+    The rules are `grammar_source.read`'s — THE reader. This dossier's own line-by-line reader
     ended a rule only at a line ENDING in `;`, so a `;` followed by a trailing comment (`methodDefinition`,
     `cceRelationOrBoolean`) ran the rule on into the next one and swallowed it: `methodName` and the DISPLAY
     directive's rule were missing from every dossier, and another rule's text was quoted in their place.
@@ -535,7 +533,7 @@ def conformance_statement() -> conformance_source.Conformance:
 def register_rows_by_line(conformance: conformance_source.Conformance) -> dict[int, str]:
     """`{line -> row key}` for the §7 Annex A.1 register (`DOC-A.1-<n>`) in this conformance statement.
 
-    ⛔ THE REGISTER HAS ONE READER, `conformance_source.Conformance.a1_rows_at` (kb/Work PB3209, PB5395). This dossier once
+    ⛔ THE REGISTER HAS ONE READER, `conformance_source.Conformance.a1_rows_at`. This dossier once
     kept its own pattern for "an A.1 row" — a first cell that is a bare number — written before §7 was re-keyed to
     `DOC-A.1-<n>`: it matched no §7 row at all and every row of §2's Annex A.3 table, so each dossier handed an
     adjudicator an A.3 item number labelled as an A.1 item and withheld the real one.
@@ -626,7 +624,7 @@ def register_for(sections: list[str]) -> dict:
 def build_dossier(sections: list[str], subject: str) -> dict:
     """THE ONE ENTRY POINT: a subject's clause numbers + its name in, its pre-computed discovery out.
 
-    Everything an adjudicating agent used to grep for, in the order it used to grep for it. Called once per
+    Everything an adjudicating agent greps for, in the order it greps for it. Called once per
     SUBJECT (not per part) and pasted into each of the subject's part files — a part-1 agent that could not see
     part-2's clause would otherwise get a dossier with holes in it.
     """
@@ -664,7 +662,7 @@ def dossier_counts(d: dict) -> dict:
 
 
 def self_test() -> int:
-    """The dossier's register tagging, on a planted CONFORMANCE.md (kb/Work PB3209): a §7 Annex A.1 row carries
+    """The dossier's register tagging, on a planted CONFORMANCE.md: a §7 Annex A.1 row carries
     its `DOC-A.1-<n>` key, and a §2 Annex A.3 row and a §8 derivation row citing the same clause carry none."""
     planted = (
         "# Conformance",

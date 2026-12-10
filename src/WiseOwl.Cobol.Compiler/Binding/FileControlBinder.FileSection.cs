@@ -279,7 +279,7 @@ public sealed partial class FileControlBinder
     /// an unnamed level-01 group over one FILLER of the RECORD clause's maximum size.</para>
     /// <para>⛔ IT IS SYNTHESIZED HERE, NOT WORKED AROUND AT THE CONSUMERS, and that is the whole fix. Before it,
     /// <see cref="FileModel.AreaRecord"/> answered null and FIVE consumers each carried their own null arm:
-    /// <c>SequentialIoEmitter.EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
+    /// <c>FileRegistrationEmitter.EmitFileRegistration</c> registered the connector only when the FD hosted a REPORT,
     /// <c>KeyedIoEmitter.EmitRegistration</c> returned outright, and the READ record-area store and implicit INTO
     /// move were both guarded on it — so every I-O verb on a legal record-description-less file either aborted the
     /// run unit ("file connector … was never registered") or, had registration alone been repaired, would have
@@ -502,7 +502,7 @@ public sealed partial class FileControlBinder
     /// <summary>⛔ THE ONE LINKER of each file's implicitly shared record area — §2023:13.18.33.4 GR3: "Multiple level 1
     /// entries subordinate to a FD or SD entry represent implicit redefinitions of the same area". Every record
     /// with a CHARACTER WINDOW becomes an implicit redefinition of the first such record (the FD and SD arms used
-    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="FileModel.IsOutOfLineRecord"/> — a
+    /// to spell this loop twice). An OUT-OF-LINE record (<see cref="RecordLayout.IsOutOfLineRecord"/> — a
     /// dynamic-length record, a variable-length group, a pointer-class record) is NOT linked: it has no window
     /// over the character area (§2023:8.5.1.10.3 lets its storage be "located elsewhere"; a pointer has no character
     /// image, CONFORMANCE.md A.1 item 216), and it shares the area at the transfer boundary instead
@@ -531,7 +531,7 @@ public sealed partial class FileControlBinder
         if (file.CharacterAnchor is not { } anchor) return;
         foreach (var record in file.Records)
             if (!ReferenceEquals(record, anchor) && record.RedefinesTarget is null
-                && !FileModel.IsOutOfLineRecord(record))
+                && !RecordLayout.IsOutOfLineRecord(record))
                 record.SetRedefinition(anchor, RedefinitionKind.ImplicitFileRecord);
     }
 

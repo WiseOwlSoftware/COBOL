@@ -23,7 +23,7 @@ public sealed record KeyedInvalidKey(
 /// <para>⛔ ONE ENUM FOR BOTH READ NODES. It was <c>KeyedReadKind</c>, reachable only from
 /// <see cref="BoundKeyedRead"/>, while the sequential-organization <c>BoundRead</c> had no direction member at
 /// all — so <c>READ … PREVIOUS</c> on a SEQUENTIAL file bound as a forward read and the COBOL0900 edition
-/// gate, which keyed on this enum, never fired (kb/Work PB334). Both nodes carry it now, and
+/// gate, which keyed on this enum, never fired. Both nodes carry it now, and
 /// <c>BoundIoPhraseConsumptionDriftTests</c> holds every READ phrase to a member the emitter reads; the edition
 /// gate keys on the parse fact (<c>VersionConformancePass.VisitReadDirection</c>, kb/Work PB353).</para>
 /// <para><see cref="Random"/> is unreachable on a sequential-organization file: §2023:12.4.5.5.2 SR2 ("The DYNAMIC
@@ -116,7 +116,7 @@ public sealed record BoundKeyedDeleteFile(
     /// file attributes are not checked"). The phrase parsed before this carrier existed and the binder dropped
     /// it, so GR18's distinction had no representation below the parse tree; with WiseOwl COBOL's validated
     /// fixed-file-attribute set EMPTY (kb/Work PB192, Annex A.1 item 50) the observable behaviour was right by
-    /// coincidence and would have gone silently wrong the moment anything was validated (kb/Work PB196).</summary>
+    /// coincidence and would have gone silently wrong the moment anything was validated.</summary>
     public bool Override { get; init; }
 }
 

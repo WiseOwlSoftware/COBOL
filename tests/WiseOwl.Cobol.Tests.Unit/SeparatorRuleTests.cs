@@ -9,15 +9,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The §2023:8.3.5 separator-context rules (kb/Work PB1394) and the §2023:8.3.3 content-repertoire rule of the prefixed literal
-/// formats (kb/Work PB1441), asked of source text lexed exactly as the front end lexes it. Every expectation is read off
+/// The §2023:8.3.5 separator-context rules and the §2023:8.3.3 content-repertoire rule of the prefixed literal
+/// formats, asked of source text lexed exactly as the front end lexes it. Every expectation is read off
 /// the rule it cites, never off the compiler: §2023:8.3.5 SR2 a comma or semicolon is a separator only when "immediately
 /// followed by a space"; 3) a period only "when followed by a space"; 5) "The opening delimiter shall be immediately
 /// preceded by a space, left parenthesis, or opening pseudo-text delimiter. The closing delimiter shall be immediately
 /// followed by one of the separators space, comma, semicolon, period, right parenthesis, or closing pseudo-text
 /// delimiter"; §2023:8.3.3.2.3 SR5 / §2023:8.3.3.5.3 SR4 / §2023:8.3.3.4.3 SR3 hexadecimal digits, §2023:8.3.3.4.3 SR2 '0' or '1'; and
-/// §2023:8.7.3 / §2023:8.7.4 (kb/Work PB1430): the concatenation operator '&amp;' and the invocation operator '::' "shall be
-/// immediately preceded and followed by a separator space"; and §2023:8.7.1 (kb/Work PB2017): the arithmetic operators "shall
+/// §2023:8.7.3 / §2023:8.7.4: the concatenation operator '&amp;' and the invocation operator '::' "shall be
+/// immediately preceded and followed by a separator space"; and §2023:8.7.1: the arithmetic operators "shall
 /// be preceded by a space and followed by a space except that no space is required between a left parenthesis and a unary
 /// operator or between a unary operator and a left parenthesis".
 /// </summary>
@@ -186,7 +186,7 @@ public sealed class SeparatorRuleTests
     }
 
     [Theory] // §2023:8.3.3.3.2 SR3: a comma that begins a literal after an operator character is the decimal point, never a missing
-             // separator — the operator's own §2023:8.7.1 violation is the one reported (kb/Work PB2017)
+             // separator — the operator's own §2023:8.7.1 violation is the one reported
     [InlineData("COMPUTE X = 1 *,1.\n")]
     [InlineData("COMPUTE X = 1 /,1.\n")]
     [InlineData("COMPUTE X = 1 **,1.\n")]

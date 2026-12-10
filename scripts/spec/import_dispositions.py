@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""THE IMPORT OF ADJUDICATED DISPOSITIONS into a content-keyed manifest (kb/Work PB5452; decision PB5448 point 3).
+"""THE IMPORT OF ADJUDICATED DISPOSITIONS into a content-keyed manifest.
 
-A disposition campaign (kb/Work PB5450 for 2023, PB5452 for 1985, PB5456 for 2002) writes, per slice of an edition's units of unnumbered
+A disposition campaign writes, per slice of an edition's units of unnumbered
 text, a READER's records (`<slice>.json`: one record per unit, keyed by clause, unit label, digest and order, its
 disposition SR/GR/AR/RV/DOC, `restates` with `rules`, `not-a-rule` with `class`, or `pending` with a `repair` or a
 `hold`) and an independent REFUTER's (`<slice>-refute.jsonl`, or `.json`: the attempt, `outcome` UPHELD or OVERTURNED,
@@ -28,7 +28,7 @@ failure of the run (nothing is written):
   - two refuter records of one unit in one slice that disagree.
 A `repair` or a `hold` leaves its unit pending (decided again on the repaired text or the corrected segmentation).
 
-THE BLOCKS (`dispose_blocks`, every edition's; kb/Work PB5452, PB5456): a clause whose numbered list the manifest's
+THE BLOCKS: a clause whose numbered list the manifest's
 `blocks` declares is decided whole, `rules` (with its `kind`: one row kind, or `{"items": {"1": "GR", ...}}`), `not-rules`
 or `units`. A slice's READER records of its blocks are `<slice>-blocks.json` (`{clause, disposition, kind?, reason, ...}`);
 their refuter records sit in the slice's refuter file, keyed `unit` = the clause; `--blocks <slice>` is a slice of
@@ -43,7 +43,7 @@ refused from then on.
 The committed refuter files are `<--into>/<slice>-refute.jsonl`, one record per line, a record's `unit` the unit's label
 on the tree now (the label it was read under kept as `unit_read` when a re-segmentation relabelled it).
 
-EVERY EDITION, ONE READING (kb/Work PB5456): the tree's units, the row id a unit takes and the content-keyed scan's
+EVERY EDITION, ONE READING: the tree's units, the row id a unit takes and the content-keyed scan's
 blocks come from `extract_rule_catalog.manifest_units(<edition>, ...)`: 1985's reader keyed as its manifest keys a
 clause (`§1985:IV.1`), an ISO edition's units (`units_by_locator`, 2002's margin paragraphs placed) by the bare clause
 number (`8.8.1.3.1.3`). The records key a unit the same way, and every edition's scan keeps the block key.
@@ -77,7 +77,7 @@ EDITIONS = (1985, 2002, 2023)
 
 
 def into(edition: int) -> str:
-    """Where an edition's committed refuter records live: beside its content-keyed manifest (kb/Work PB5452)."""
+    """Where an edition's committed refuter records live: beside its content-keyed manifest."""
     return f"docs/rearchitecture/spec-dispositions-{edition}"
 
 Key = tuple[str, str, int]   # (clause, digest, order): a unit's key on the tree (decision PB5448 point 3)
@@ -120,7 +120,7 @@ def corrected(rec: dict) -> dict:
 
 def judged_fields(rec: dict, reader: dict | None) -> dict:
     """What an UPHELD refuter record of a `restates` or `not-a-rule` reading is committed with beside its own fields: the
-    rule list or the class it upheld, the reader record's, when the record spells only the kind or none (kb/Work PB6036),
+    rule list or the class it upheld, the reader record's, when the record spells only the kind or none,
     so the dispositions audit can tell an entry edited after its refutation (`text_units.disposition_refusal`). A record
     whose kind is not its reader's judged something else and gains nothing."""
     read = (reader or {}).get("disposition")
@@ -229,7 +229,7 @@ def decide(units: dict[str, list[tuple[str, str, int]]], slices: list[tuple[str,
 def _resolve_chains(out: Outcome, row_id, catalog_ids: set[str] | None = None) -> None:
     """A `restates` naming the row of a unit this import disposes: when that unit is a row of the named kind, the id
     stands; when the unit is itself `restates`, its rules stand in its place (`restates` read transitively: the unit
-    states the same requirement as one that states the same requirement as they do, kb/Work PB5452), the replaced id
+    states the same requirement as one that states the same requirement as they do), the replaced id
     kept as `restated_via`; any other disposition of the named unit is refused. With `catalog_ids`, an id that is no
     unit's row here and no row of the catalog is refused: the rows the mint will make are exactly the catalog's and
     this import's, so a `restates` of a row of the same import is verified here, where its id first exists."""
@@ -315,7 +315,7 @@ def corrected_block(rec: dict) -> dict | None:
 def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
                    slices: list[tuple[str, list[dict], list[dict]]], path_of
                    ) -> tuple[dict[str, dict], dict[str, list[dict]], list[str]]:
-    """THE BLOCK DISPOSITIONS, every edition's (module docstring, THE BLOCKS; kb/Work PB5452, PB5456), pure: the new
+    """THE BLOCK DISPOSITIONS, every edition's, pure: the new
     `blocks` map, the block refuter records to commit by slice, and the refusals. `declared` is the manifest's `blocks`,
     `measured` the content-keyed scan's reading of each (clause => {..., digest}: THE BLOCK KEY), `slices` the
     campaign's in precedence order, each (name, its block reader records, its refuter records: a unit's are passed
@@ -392,7 +392,7 @@ def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
 
 
 def block_row_ids(blocks: dict[str, dict], measured: dict[str, dict], row_id) -> set[str]:
-    """The row ids the `rules` blocks of `blocks` mint (kb/Work PB5456): item n of a one-list block is the row
+    """The row ids the `rules` blocks of `blocks` mint: item n of a one-list block is the row
     `row_id(<its kind>, clause, n)`, the id the extraction writes (`extract_rule_catalog.rule_kind`, `rule_id`), for n up
     to the scan's `ordinals`. A `restates` may name such a row as it may a unit's of the same import (`decide`'s
     `catalog_ids`): 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides `rules`. A list
@@ -414,7 +414,7 @@ def clause_entries(clause: str, listed: list[dict], decided: dict[tuple[str, int
     """A clause's `paragraph-blocks` entries as the import writes them: each entry the manifest `listed`, in its order,
     replaced by the entry `decided` gives its key (digest, order). An entry no unit of the tree has is dropped only
     when a `--skip` key names it: a unit a rules block this import admits takes into a rule's text (a table a rule
-    prints, a list's closing tail: the 2002 mint's second pass, kb/Work PB5456) leaves the manifest with its record
+    prints, a list's closing tail: the 2002 mint's second pass) leaves the manifest with its record
     skipped; any other is a stale entry, and the import fails on it loudly rather than writing a manifest that keeps it."""
     retired = {(s["digest"], s.get("order", 0)) for s in skip if s["clause"] == clause}
     out = []

@@ -1118,7 +1118,7 @@ treated as an elementary national data item or an elementary bit data item, resp
 then say, so the SUBJECT'S CLASS selects §2023:8.8.4.2.9 / §2023:8.8.4.2.8 / §2023:8.8.4.2.7 for a group exactly as for an
 elementary item. The five:
 
-- `ConditionRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
+- `MembershipRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
   `GROUP-USAGE NATIONAL` 88 rendered a national image (`.AsNat()`) weighed on the ALPHANUMERIC table and answered
   the OPPOSITE of its elementary twin; a `GROUP-USAGE BIT` 88 lost §2023:8.8.4.2.8's right zero extension. The category
   is now classified ONCE in `RenderCondition88` (through `StringCategoryOf`, which reads `OperandPic`) and passed
@@ -1788,14 +1788,14 @@ DEPENDING ON object inside a table, or a REDEFINES storage tier the element walk
 **Strongly-typed group RELATIONS compare element by element (§2023:8.8.4.2.12; kb/Work PB1469).** "Each elementary item
 of the first operand is compared with the corresponding elementary item of the second operand, in accordance with
 the rules for comparison of elementary items and in the order in which the elementary items are specified." The ONE
-relation construction site (`ConditionBinder.CheckedRelational`) asks the ONE pair classifier (`RelationPair`,
+relation construction site (`RelationConditionBinder.CheckedRelational`) asks the ONE pair classifier (`RelationPair`,
 `Binding/RelationPairShape.cs`: Flat · StrongElementOrder · VariableLengthGroup) and LOWERS a same-type strong pair
 (`StrongGroupComparison`) into `BoundRelational`s between corresponding leaves, composed lexicographically
 (`a₁ < b₁ ∨ (a₁ = b₁ ∧ …)`, ending FALSE for a strict operator and TRUE for `<=`/`>=`; equality is the conjunction).
 Each leaf pair is therefore rendered by the SAME rule a relation written between those two items uses — algebraic
 for every numeric usage (float, signed DISPLAY, packed), the collating sequence for character leaves, identity for
 pointer leaves — so no leaf kind is special-cased and the next one is automatic. Leaves are reached by the shared
-`PlaceCursor` (lifted from INITIALIZE, `Binding/Procedure/PlaceCursor.cs`) from the operand's RESOLVED place, so a
+`PlaceCursor` (lifted from INITIALIZE, `Binding/Model/PlaceCursor.cs`) from the operand's RESOLVED place, so a
 subscripted strong group keeps its subscripts; a fixed OCCURS expands per occurrence, and an OCCURS DEPENDING
 occurrence beyond the minimum is guarded by `data-name-1 >= k` (§2023:13.18.38.4 GR8 — one count serves both operands:
 outside the group it is one item, inside it SR20 places it before the table so it was already compared equal).

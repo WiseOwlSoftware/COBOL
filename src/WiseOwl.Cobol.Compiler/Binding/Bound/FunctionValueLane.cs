@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ <b>WHICH CARRIER A NUMERIC FUNCTION'S RETURNED VALUE ARRIVES ON, ASKED AT BIND TIME</b> (kb/Work PB3268) — the
+/// ⛔ <b>WHICH CARRIER A NUMERIC FUNCTION'S RETURNED VALUE ARRIVES ON, ASKED AT BIND TIME</b> — the
 /// question the intermediate result item of ISO §2023:14.9.25.4 GR1 has to answer before the code generator has rendered
 /// anything: is the value a <b>binary64</b> (a COMP-2 intermediate keeps it whole and each receiver's own float
 /// landing quantizes it once, at its own scale), or an exact value (a fixed-point intermediate described by the
@@ -32,15 +32,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// cross-aligning call (SUM, RANGE, MEDIAN, MIDRANGE) is SDIDI-carried when <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/>
 /// says its aligned arguments may leave the <c>Int128</c> carrier (the digit bounds of the field and literal arguments
 /// are read here as the renderer reads them; an argument whose bound only the renderer's arithmetic knows is unproven
-/// here, where the renderer states it as unbounded (kb/Work PB4792) and may move the call off the <c>Int128</c> carrier:
+/// here, where the renderer states it as unbounded and may move the call off the <c>Int128</c> carrier:
 /// that difference moves a value between the two NON-binary64 carriers, which this question does not distinguish).
 /// What it cannot see is a run-time fact (a wide exact intermediate that overflows to the SDIDI, a
 /// data-dependent width): those only move a value between the two NON-binary64 carriers, which this question does not
 /// distinguish. Nor does it ask the wide form's work bound (<see cref="IntrinsicCarrierRules.WideWork"/>): a call the wide form cannot hold is
 /// formed on the run-time-scaled exact form, so it is exact either way (kb/Work PB6749, review R1-1: a prediction from the bound read
 /// argument facts that only the renderer knows for a nested call, and disagreed with it).
-/// This class keeps no function list of its own: the native SDIDI bodies and the selection set are <see cref="IntrinsicCarrierRules"/>'s, asked by name as the renderer asks them (kb/Work PB6311).
-/// <c>FunctionValueLaneDriftTests</c> pins those bodies against the backend's carrier-body table (kb/Work PB6267), and the
+/// This class keeps no function list of its own: the native SDIDI bodies and the selection set are <see cref="IntrinsicCarrierRules"/>'s, asked by name as the renderer asks them.
+/// <c>FunctionValueLaneDriftTests</c> pins those bodies against the backend's carrier-body table, and the
 /// <c>pb3268_function_value_lane_matrix</c> golden holds the whole prediction against the renderer's actual answer
 /// (a multi-receiver MOVE stores what the single-receiver MOVE stores) over a function × argument-shape matrix.</para>
 /// </summary>
@@ -88,7 +88,7 @@ internal static class FunctionValueLane
     /// <summary>⛔ THE CARRIER THE NATIVE RENDERER RETURNS A NUMERIC FUNCTION'S VALUE ON, as far as the kind is concerned, with its arguments
     /// read in the context the renderer gives them (<see cref="LaneContext.ArgumentContext"/>, kb/Work PB5893 reviews R2-1, R3-1) through the
     /// one lane walk (<see cref="NumericLanes.LaneOf(BoundOperand, LaneContext)"/>). The walk's call arm asks it and records the answer on
-    /// the node's lane (kb/Work PB6308); every other reader asks the walk.</summary>
+    /// the node's lane; every other reader asks the walk.</summary>
     internal static IntakeCarrier Of(BoundIntrinsicCall call, LaneContext ctx)
     {
         var sig = call.CarrierFacts;

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE §2023:4.2.10 REGISTER OF NONSTANDARD EXTENSIONS IS ONE TABLE, AND EVERYTHING THAT SAYS WHAT AN EXTENSION IS READS
-/// IT (kb/Work PB1525). ISO/IEC 1989:2023 §2023:4.2.10 owes the user three things — documentation that identifies the
+/// IT. ISO/IEC 1989:2023 §2023:4.2.10 owes the user three things — documentation that identifies the
 /// extensions for which support is claimed and specifies the reserved words added for them, and a compile-time
 /// warning mechanism that flags only syntactically distinguishable ones — and
 /// <see cref="NonstandardExtensionRegister"/> is where all three are answered. This class keeps the five places that
@@ -56,7 +56,7 @@ public sealed class NonstandardExtensionRegisterDriftTests
             $"extensionReserved [{string.Join(",", table.Order())}] != the register's ReservedWords [{string.Join(",", carried.Order())}]");
     }
 
-    /// <summary>The fourth consumer (kb/Work PB4239): <c>&gt;&gt;COBOL-WORDS</c>'s SR3 and SR4 ask the register whether a word
+    /// <summary>The fourth consumer: <c>&gt;&gt;COBOL-WORDS</c>'s SR3 and SR4 ask the register whether a word
     /// is reserved for an extension, by the keyword fold (basic letters only), so every row's every reserved word answers
     /// yes in any case, and a word written with an extended letter (U+0130 in COMP-İ) or a user word answers no.</summary>
     [Fact]
@@ -156,8 +156,8 @@ public sealed class NonstandardExtensionRegisterDriftTests
     public void TheDocumentation_ListsExactlyTheRegisterRows()
     {
         // §2023:3.2 is held to the facts file's nonstandardExtensionIds by scripts/docchecks/facts.py
-        // (extension_register_findings); the file is held to the register here, so no compiler test opens the Markdown
-        // (kb/Work PB4453).
+        // (extension_register_findings); the file is held to the register here, so no compiler test opens the Markdown.
+        //
         var documented = DocFacts.Load("compiler-facts.json").GetProperty("nonstandardExtensionIds").EnumerateArray()
             .Select(e => e.GetString()!).ToList();
         Assert.Equal(documented.Count, documented.Distinct(StringComparer.Ordinal).Count());

@@ -1,28 +1,27 @@
 #!/usr/bin/env python3
 """train_lane.py — THE LOOP'S TRAIN LANE: the whole train cycle of kb/Work PB6357, run by the loop with no operator step
-and no agent turn (kb/Work PB6398; docs/rearchitecture/DESIGN-orchestrator-loop.md section 17.6). Deterministic, no model.
+and no agent turn (docs/rearchitecture/DESIGN-orchestrator-loop.md section 17.6). Deterministic, no model.
 
     python scripts/orchestrator/train_lane.py step      # one step of the cycle (what every landing-lane tick runs,
-                                                        # so the landing driver's `land` step, kb/Work PB6580)
+                                                        # so the landing driver's `land` step)
     python scripts/orchestrator/train_lane.py status    # the train in flight, the hold, the last outcomes
 
-WHY. PB6357 lands READY branches only in trains: `enqueue.py land` refuses a non-train branch while a READY branch waits
-(exit 18, TRAIN WAITING), and the landing lane retries it only once none waits. Nothing in the loop started
-`train.py plan|build|release|bisect|record`, so every landing deadlocked behind the READY branches until an operator built
-a train by hand (2026-11-28: land-lane attempt 001286 on worktree-wf_cfb955a1-5a7-35, exit 18, four READY branches
-waiting). Now `land_lane.py tick` runs `step` every tick, under its tick lock and after its stops (a stop or the queue's
+WHY. READY branches land only in trains: `enqueue.py land` refuses a non-train branch while a READY branch waits
+(exit 18, TRAIN WAITING), and the landing lane retries it only once none waits. Without a step that starts
+`train.py plan|build|release|bisect|record`, every landing deadlocks behind the READY branches until an operator builds
+a train by hand. So `land_lane.py tick` runs `step` every tick, under its tick lock and after its stops (a stop or the queue's
 HALT starts nothing here either; a gate already running finishes), BEFORE it decides its landings, so a branch that a
-train just took is no longer waited on in the same tick.
+train just took is not waited on in the same tick.
 
 THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in flight):
   1. PLAN  no train in flight and no hold: the READY branches (`train.ready_branches`, less every branch a live train
            carries, `train.live_trains`: a train the operator built by hand is respected), of THIS account only
-           (owner.py, kb/Work PB6759: a READY branch another account owns, or whose owner cannot be read, is never a
-           member, and each one is said, once per step, with its owner or the remedy). A train is built when they
-           are at least N (`measured_params.train_n`), or a gate slot is free now (`gate_slot.GateSlots.state`: no
-           slot is the bottleneck, so waiting for more buys nothing), or the oldest READY report has waited
-           `model_rules.json` `train.max_wait_min`. Otherwise it waits, said each tick.
-  2. BUILD `train.select_train` and `train.build` (the branch `train-<id>`, its worktree, the gate's audits run on it first with each member an audit red names marked SPLIT and dropped, kb/Work PB6401, its `.pending` report) and the
+           (owner.py: a READY branch another account owns, or whose owner cannot be read, is never a
+           member, and each one is said, once per step, with its owner or the remedy). A train is built
+           when `train.train_due` says so: N of them (`measured_params.train_n`), or two or more, or ONE that has waited
+           `model_rules.json` `train.lone_wait_min` (`train.docs_lone_wait_min` when its diff is docs and kb only).
+           Otherwise it waits, said each tick.
+  2. BUILD `train.select_train` and `train.build` (the branch `train-<id>`, its worktree, the gate's audits run on it first with each member an audit red names marked SPLIT and dropped, its `.pending` report) and the
            train's record (`train.record_built`).
   3. GATE  ONE gate of the train's worktree: `pwsh scripts/build-local.ps1 -Priority BelowNormal` started DETACHED
            (scripts/detached.py) as a `landing`-class gate (COBOL_GATE_CLASS, gate_slot's service order: the train's gate
@@ -39,15 +38,15 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
            planner plans its finisher; it is no READY branch until a new report covers a new tip), `record --outcome red
            --bisect-gates K`, and the cycle ends: every other member is READY again and rides the next train. A member is
            named only by a gate that holds it and failed: one left by ELIMINATION (every half gated beside it GREEN) is
-           gated alone first, and GREEN there ends the search NOT REPRODUCED (kb/Work PB6487 addendum 2026-11-29):
+           gated alone first, and GREEN there ends the search NOT REPRODUCED:
            nobody is marked, the account is told to file the failure as a defect, and it is recorded red. A subset
-           member that is no longer READY (its branch moved) or a subset whose merge dropped a member ends the
+           member that is not READY (its branch moved) or a subset whose merge dropped a member ends the
            bisection the same way, with no red branch named, said and recorded red.
-  6. HUNG the gate's hang watchdog killed a test host that stopped making progress (kb/Work PB6487; scripts/gate_watchdog.py)
+  6. HUNG the gate's hang watchdog killed a test host that stopped making progress (scripts/gate_watchdog.py)
            and nothing else was red. A hang is a sample, not a test's verdict, so the train's own hang names nobody: it
            is bisected as a RED train is, but from an UNCONFIRMED start (`on_hung`, `train.bisect_next`), so a member is
            named only when a gate holding it hangs or reds again; a train of one is gated again alone. A hang that does
-           not come back (a main defect that hangs now and then, PB6486) ends NOT REPRODUCED and blames nobody, and a
+           not come back (a main defect that hangs now and then) ends NOT REPRODUCED and blames nobody, and a
            GREEN subset meanwhile lands its members. The code on the hung stacks (`hung[].paths`) goes to the history
            and the finisher as evidence and clears nobody: a stack sample holds only the frames on a test thread, never
            the code that made the wait (the compiler that emitted a blocking program, a child process).
@@ -59,7 +58,7 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
 Every outcome is appended to `<coord>/train-lane/history.jsonl`. `STARTED_BY` names, for each command a refusal, wait or
 train report tells an operator to run, the function of this lane that runs it: the drift test
 (scripts/selftests/orchestrator/train_lane) holds every such command to a starter reached from `step`, and `step` to
-being called by the landing lane's tick (kb/Work PB6398's second half).
+being called by the landing lane's tick.
 """
 from __future__ import annotations
 
@@ -75,7 +74,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
-import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own, kb/Work PB6759)
+import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 from reports import same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
@@ -98,7 +97,7 @@ HOLD_MIN = 60
 GATE_CLASS = "landing"
 GATE_COMMAND = "pwsh scripts/build-local.ps1 -Priority BelowNormal"
 
-#: THE COMMANDS THE LOOP'S REFUSALS AND WAITS NAME, and the function of this lane that runs each (kb/Work PB6398): the
+#: THE COMMANDS THE LOOP'S REFUSALS AND WAITS NAME, and the function of this lane that runs each: the
 #: drift test extracts every command the solo refusal, the train report's gate placeholder and `train.py build`'s
 #: summary tell an operator to run, and requires each here, its function reached from `step`, and that function's source
 #: calling what the command runs.
@@ -127,7 +126,7 @@ class Effects:
     """What the cycle reads and does outside its own state; `real_effects` is the loop's, a self-test plants each."""
     ready: Callable[[], list[train.Ready]]                       # the READY branches no live train carries, oldest first
     size: Callable[[], tuple[int, str]]                          # N in force and why
-    slot_free: Callable[[], tuple[bool, str]]                    # a gate slot is free now, and why (or why not)
+    docs_only: Callable[[train.Ready], bool]                     # the branch's diff is docs and kb only (train.branch_docs_only)
     build: Callable[[list[train.Ready], str], dict[str, Any]]    # -> {branch, worktree, head, base, members, dropped}
     launch: Callable[[str, pathlib.Path], int]                   # (worktree, log) -> the gate launcher's pid
     outcome: Callable[[dict[str, Any], float], tuple[str, str]]  # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail)
@@ -137,7 +136,7 @@ class Effects:
     record: Callable[..., None]                                  # (id, outcome=, bisect_gates=): train.record_outcome
     record_built: Callable[[str, int, list[train.Ready], dict[str, str]], None]
     notify: Callable[[str, str], None]                           # (subject, body) to the account's lane
-    hang: Callable[[dict[str, Any]], list[dict[str, Any]]]      # a HUNG gate's `hung` records (kb/Work PB6487)
+    hang: Callable[[dict[str, Any]], list[dict[str, Any]]]      # a HUNG gate's `hung` records
     now: Callable[[], float] = time.time
 
 
@@ -205,20 +204,13 @@ def plan(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
     ready = fx.ready()
     if not ready:
         return
-    n, why_n = fx.size()
+    n, _ = fx.size()
     chosen, _ = train.select_train(ready, n)
-    free, why_free = fx.slot_free()
     oldest_min = (t - min(r.report.path.stat().st_mtime for r in ready)) / 60
-    max_wait = float(coord.rules()["train"]["max_wait_min"])
-    if len(ready) >= n:
-        why = f"{len(ready)} READY branch(es) fill N={n} ({why_n})"
-    elif free:
-        why = f"{len(ready)} READY branch(es) and a gate slot is free ({why_free})"
-    elif oldest_min >= max_wait:
-        why = f"the oldest READY report has waited {oldest_min:.0f} min (train.max_wait_min {max_wait:.0f})"
-    else:
-        say(f"train lane: {len(ready)} READY branch(es) wait for N={n} or a free gate slot ({why_free}; the oldest "
-            f"{oldest_min:.0f} of {max_wait:.0f} min)")
+    why = train.train_due(ready, n, oldest_min, coord.rules()["train"], fx.docs_only)
+    if why is None:
+        say(f"train lane: {len(ready)} READY branch(es) wait for a second branch or the lone-branch bound "
+            f"(the oldest {oldest_min:.0f} min; train_due)")
         return
     tid = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(t))
     built = build_train(cdir, fx, say, chosen, tid)
@@ -292,10 +284,10 @@ def bisect_red(cdir: pathlib.Path, c: dict[str, Any], fx: Effects, say: Say, con
 
 
 def on_hung(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say: Say) -> None:
-    """Step 6: a HUNG gate (module doc; kb/Work PB6487). Its report is shelved and the train bisected as a RED one is, but
+    """Step 6: a HUNG gate (module doc). Its report is shelved and the train bisected as a RED one is, but
     the train's own hang starts the search UNCONFIRMED: no member is named until a gate holding it fails again. The code
-    on the hung stacks (`hung[].paths`) is the finisher's evidence, never a clearance (review R1-1 of train
-    20261130T054705Z): a sample holds only the frames on a test thread, not the code that made the wait (the compiler that
+    on the hung stacks (`hung[].paths`) is the finisher's evidence, never a clearance:
+    a sample holds only the frames on a test thread, not the code that made the wait (the compiler that
     emitted a blocking program, a child process)."""
     g = c["gate"]
     hangs = fx.hang(g)
@@ -369,7 +361,7 @@ def no_verdict(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, 
     if c.get("bisect") is not None:
         # The train itself already gated RED (on_red started this bisection): that outcome stands though the subset told
         # nothing, so it is recorded with the bisection's gates; a train whose FIRST gate gave no verdict keeps an
-        # outcome-less record, which measured_params.train_n counts as no sample (kb/Work PB6398 review R1-1).
+        # outcome-less record, which measured_params.train_n counts as no sample.
         fx.record(c["train"], outcome="red", bisect_gates=c["bisect_gates"])
     fx.shelve(g["id"], f"no verdict after {g['tries']} gates: {detail}")
     hold(cdir, t, f"{g['id']}'s gate gave no verdict {g['tries']} times: {detail}")
@@ -449,8 +441,8 @@ def launch_detached_gate(worktree: str, log: pathlib.Path) -> int:
 
 def foreign_skips(refused: dict[str, str]) -> list[str]:
     """One line for each READY report `train.ready_branches` refused because another account owns its branch or its
-    owner cannot be read (owner.py, kb/Work PB6759): said once per step, so no READY branch is passed over unsaid
-    (kb/Work PB6757). Never a member: the train lane trains only its own account's branches."""
+    owner cannot be read (owner.py): said once per step, so no READY branch is passed over unsaid.
+   Never a member: the train lane trains only its own account's branches."""
     return [f"train lane: {branch}: passed over, {why}" for branch, why in sorted(refused.items())
             if why.startswith(owner.FOREIGN_STATES)]
 
@@ -468,12 +460,6 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         for line in foreign_skips(refused):
             say(line)
         return got
-
-    def slot_free() -> tuple[bool, str]:
-        import gate_slot  # noqa: PLC0415
-        st = gate_slot.GateSlots.for_repo(repo).state()
-        free = len(st.held) < st.cap and not st.waiting
-        return free, f"{len(st.held)} of {st.cap} gate slot(s) held, {len(st.waiting)} waiting"
 
     def build(members: list[train.Ready], tid: str) -> dict[str, Any]:
         wt = repo / ".claude" / "worktrees" / f"{train.TRAIN_PREFIX}{tid}"
@@ -497,7 +483,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     return Effects(
         ready=ready,
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
-        slot_free=slot_free, build=build, launch=launch_detached_gate, outcome=gate_outcome,
+        docs_only=train.branch_docs_only, build=build, launch=launch_detached_gate, outcome=gate_outcome,
         release=lambda tid: train.release_train(tid, rdir).name,
         shelve=lambda tid, why: train.shelve(train.pending_report(tid, rdir), why),
         mark_red=mark_red,

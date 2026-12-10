@@ -5,10 +5,9 @@
     python scripts/spec/gen_ledger.py --out ledger.html     # write somewhere else
     python scripts/spec/gen_ledger.py --check               # render in memory, write nothing; non-zero if it cannot
 
-⭐ WHAT THE PAGE IS (kb/Work PB5994, owner 2026-11-20: the ledger "must be grossly out of date and likely needs
-replanning, relayout and rewriting"). The mission is four editions, 1985 first (owner 2026-11-15), and the ledger it
-replaces (kb/Work PB2912) measured one goal, 2023 v1.0, by the inventory's GAP, which counts neither the open notes nor
-the normative text with no catalog row. So the page is now, in this order:
+⭐ WHAT THE PAGE IS. The mission is four editions, 1985 first, so the ledger measures each edition and not one goal
+(2023 v1.0) by the inventory's GAP, which counts neither the open notes nor
+the normative text with no catalog row. So the page is, in this order:
 
   1. THE EDITIONS: one line per edition in the owner's order (`ORDER`: 1985, 2002, 2023, 2014), its verdict and the
      counts that block it, and the verdict line exactly as `edition_status.py --edition N` prints it;
@@ -22,7 +21,7 @@ the normative text with no catalog row. So the page is now, in this order:
 
 ⛔ ONE MEASURE, ONE FUNCTION (PB5994 decision 1). Everything the page says about an edition is `edition_status.py`'s:
 `edition_status.status` gives the parts and `edition_status.verdict` the verdict, and this file computes nothing about an
-edition a second way. Which editions a note blocks is its declared `editions:` field (`work.declared_editions`, kb/Work PB5995), and a branch's are its notes'. A
+edition a second way. Which editions a note blocks is its declared `editions:` field (`work.declared_editions`), and a branch's are its notes'. A
 part `edition_status` cannot measure is shown as not measured, and the edition is NOT COMPLETE.
 
 ⛔ NO FIGURE WITHOUT ITS INPUT (PB5994 decision 2, 3). The work in flight is `prune_worktrees.live_survey` (the branch
@@ -32,12 +31,12 @@ cannot read (no coordination directory, no telemetry, no network) is UNMEASURED 
 estimate. `--check` (the gate's rendered-views audit, CI's audits job) renders the page from the repository alone: the
 two live inputs are UNMEASURED there by construction, so the audit is offline and fast.
 
-⛔ REMOVED, NOT KEPT BESIDE IT (PB5994 decision 3, CLAUDE.md rule 4): the 2023-only v1.0 buckets and their lanes and
-estimate (`ledger_plan.py`, deleted), the GAP burn-down and its trend series (`<coord>/ledger-trend.json` is no longer
-read or written), the battery, the A.1/A.3/A.4 documentation posture, the suite and anchor counts.
+⛔ NO PARALLEL MEASURE (PB5994 decision 3, CLAUDE.md rule 4): the page carries no 2023-only v1.0 buckets, lanes or
+estimate, no GAP burn-down or trend series, no battery, no A.1/A.3/A.4 documentation posture, and no suite or
+anchor counts.
 
 The URL is the running Claude account's (an artifact belongs to the account that published it): `ledger_state.py` keeps
-one per account in the coordination directory, and this script prints it after a render (kb/Work PB2481). The page is
+one per account in the coordination directory, and this script prints it after a render. The page is
 stamped with the last commit that touched an input it reports (`STAMP_PATHS`), which `ledger_state.py` reads to say
 whether a publish is owed.
 """
@@ -58,7 +57,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "orchestrat
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import code_read_store  # noqa: E402  (the code-read stores' paths: an input of edition_status's part 2)
 import coord  # noqa: E402  (names the coordination directory)
-import edition_status  # noqa: E402  (THE measure of an edition, kb/Work PB5924)
+import edition_status  # noqa: E402  (THE measure of an edition)
 import inventory_schema  # noqa: E402  (the held editions' stores and the view's files)
 import spec_pdf  # noqa: E402  (the 1985 transcription: an input of edition_status's part 4)
 import work  # noqa: E402  (THE reader of the register)
@@ -69,18 +68,18 @@ DEFAULT_OUT = COORD_DIR / "ledger.html"
 TITLE = "WiseOwl COBOL Completion Ledger"
 CSS_PATH = REPO / "scripts" / "spec" / "data" / "ledger.css"
 
-#: THE OWNER'S ORDER of the editions (2026-11-15: 1985 first; 2014 after the other three).
+#: THE OWNER'S ORDER of the editions (1985 first; 2014 after the other three).
 ORDER = (1985, 2002, 2023, 2014)
 #: The window the landings are counted over.
 WINDOW_DAYS = 7
-#: A note id a branch name carries (`pb5449-mechanism`, `fix-PB5917`).
+#: A note id a branch name carries (`pb5449-mechanism`, `fix-PBnnnn`).
 BRANCH_NOTE = re.compile(r"(?i)(?<![a-z0-9])pb(\d+)")
 
 #: The paths whose CONTENT the page reports: it is stamped with the last commit that touched one, not with HEAD, so an
 #: unrelated commit cannot make a correct page look stale (ledger_state.py reads the same tuple). The inventory's stores
 #: and the files its view reads (part 1), the code-read stores (part 2), the register (part 3), the 1985 transcription
 #: and catalog (part 4: the catalog is one of the view's files). The view's files are the schema's (`view_files`) and the
-#: refuter records the register names (`refuter_files`), the list `inventory_schema.read_view_ahead` reads (kb/Work PB5374).
+#: refuter records the register names (`refuter_files`), the list `inventory_schema.read_view_ahead` reads.
 STAMP_PATHS = tuple(dict.fromkeys([
     *(ed.store for ed in inventory_schema.EDITIONS if ed.held),
     *inventory_schema.load_schema().view_files(),
@@ -161,7 +160,7 @@ def note_editions(items: list[dict]) -> dict[str, frozenset[int] | None]:
 
 def branch_of(name: str, state: str, why: str, lead: str | None, editions_of: dict[str, frozenset[int] | None]) -> Branch:
     """A survey row as the page shows it: the notes its report's lead and its name carry, and the editions those notes
-    declare (a branch's name is no declaration: kb/Work PB5995)."""
+    declare (a branch's name is no declaration)."""
     notes = tuple(dict.fromkeys([*([lead] if lead else []), *(f"PB{n}" for n in BRANCH_NOTE.findall(name))]))
     eds: set[int] = set()
     for n in notes:
@@ -314,7 +313,7 @@ def parts_html(ed: Edition) -> str:
 
 
 def subject(note: str, titles: dict[str, str]) -> str:
-    """A note's title without its leading id (`PB5917 - the ...`)."""
+    """A note's title without its leading id (`PBnnnn - the ...`)."""
     return titles.get(note, "").removeprefix(note).lstrip(" -—")
 
 

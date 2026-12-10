@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The collector and `subject` (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5428): `run` finds the `case_*`
+"""The collector and `subject` (DESIGN-orchestrator-loop.md section 16.2): `run` finds the `case_*`
 functions of a module and runs them in name order, FAILs an exception and a case that expects nothing, refuses a module
 with no case; `subject` finds a case file's subject by the layout rule; a case file run bare fails at its import."""
 import contextlib

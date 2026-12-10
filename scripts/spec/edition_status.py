@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IS EDITION N COMPLETE? A computed answer, never a claim (kb/Work PB5924).
+"""IS EDITION N COMPLETE? A computed answer, never a claim.
 
     python scripts/spec/edition_status.py --edition {1985,2002,2014,2023} [--json]
 
@@ -12,14 +12,14 @@ It measures four parts and prints a verdict line. An edition is COMPLETE only wh
      newest held edition has no store (its rows carry their own verdicts): that is said, and it counts 0.
   3. OPEN WORK NOTES that block the edition: every note of the register whose status is not terminal and whose
      declared `editions:` field names it (`work.declared_editions`, the field's one reader; what the field means and its
-     check are `work_editions.py`, kb/Work PB5995), by `work.load`, the one reader of the register. Each is HARM (a harm
+     check are `work_editions.py`), by `work.load`, the one reader of the register. Each is HARM (a harm
      flag set, not process_only), else QUESTION (kind analysis, adjudication or decision), else TOOLING (process_only),
      else OTHER; the first test that fits decides. A non-terminal note that declares no editions makes the part NOT
      MEASURED, naming it: a note the measure cannot place is never read as blocking nothing (a false COMPLETE).
   4. CATALOG PROSE HOLES: the printed paragraphs of the transcription's normative region in no catalog row at or under
      their locator and in no unit or block disposed on its UPHELD refuter record, with the deontic sentences among them
-     as a labelled floor and, while any is counted, why each is (`catalog_prose_holes`, kb/Work PB479's measure; its
-     per-edition table `READERS` reads 1985 and 2002, kb/Work PB6775).
+     as a labelled floor and, while any is counted, why each is (`catalog_prose_holes`; its
+     per-edition table `READERS` reads 1985 and 2002).
 
 A part that cannot be measured (an edition the inventory does not hold, a transcription the hole reader does not read) is
 NOT a zero: it prints `not measured` with why, and the verdict is NOT COMPLETE with that reason. Exit status 0 when
@@ -93,7 +93,7 @@ def inventory_part(year: int) -> Part:
 
 def inventory_count(rows: list[dict], bound: dict[str, int]) -> Part:
     """Part 1 from `rows` and the edition's `bound` (`inventory_view.pending`: what keeps its rule count a lower bound).
-    ⛔ A BOUNDED COUNT IS NEVER A ZERO (kb/Work PB5994 review R1-1): a clause pending adjudication holds rules no row
+    ⛔ A BOUNDED COUNT IS NEVER A ZERO: a clause pending adjudication holds rules no row
     counts yet, so each pending item adds to the part's count and the verdict names it beside the GAP; an edition whose
     GAP reaches 0 with clauses pending stays NOT COMPLETE."""
     gap = inventory_view.gaps(rows)

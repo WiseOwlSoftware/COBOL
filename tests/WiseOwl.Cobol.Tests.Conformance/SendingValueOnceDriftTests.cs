@@ -282,8 +282,8 @@ public sealed class SendingValueOnceDriftTests
         Assert.Equal("SAME", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
     }
 
-    /// <summary>⛔ THE INTERMEDIATE MUST BE ABLE TO HOLD WHAT IT IS THERE TO PRESERVE, IN EVERY ALPHABET
-    /// (kb/Work PB886). §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence — <c>MOVE a (b) TO temp / MOVE temp
+    /// <summary>⛔ THE INTERMEDIATE MUST BE ABLE TO HOLD WHAT IT IS THERE TO PRESERVE, IN EVERY ALPHABET.
+    /// §2023:14.9.25.4 GR1's equivalence is a RESULT equivalence — <c>MOVE a (b) TO temp / MOVE temp
     /// TO b</c> owes what <c>MOVE a (b) TO b</c> owes — so the one-receiver form (no intermediate) and the
     /// two-receiver form (an intermediate) must agree for EVERY usage a reference-modified sender can have. The
     /// capacity is counted in §2023:8.4.3.3.4 GR5a)'s positions ("If the usage of identifier-1 is bit, positions used
@@ -383,7 +383,7 @@ public sealed class SendingValueOnceDriftTests
     {
         string[] expected =
         [
-            nameof(BoundAddressOperand),    // no intermediate — a pointer value created at the reference (PB1021)
+            nameof(BoundAddressOperand),    // no intermediate — a pointer value created at the reference
             nameof(BoundAllLiteral),        // no intermediate — §2023:8.3.3.6.4 GR2 sizes it from the RECEIVER
             nameof(BoundBoolOperand),       // no intermediate — the §2023:8.8.2 boolean-expression channel
             nameof(BoundComputedOperand),   // §2023:15.4's temporary elementary data item
@@ -392,7 +392,7 @@ public sealed class SendingValueOnceDriftTests
             nameof(BoundFigurative),        // no intermediate — receiver-sized, and GR1's antecedent excludes it
             nameof(BoundNumericLiteral),    // no intermediate — a literal's value cannot change
             nameof(BoundOperandError),      // no intermediate — already diagnosed
-            nameof(BoundPredefinedNull),    // no intermediate — §2023:8.4.3.10.1 a predefined address, no storage (PB1427)
+            nameof(BoundPredefinedNull),    // no intermediate — §2023:8.4.3.10.1 a predefined address, no storage
             nameof(BoundStringLiteral),     // no intermediate — a literal's value cannot change
         ];
         var actual = typeof(BoundOperand).Assembly.GetTypes()

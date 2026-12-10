@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <para><b>Ownership.</b> The text members <c>PlaceRenderer.Read</c>, <c>PlaceRenderer.Write</c>, <c>PlaceRenderer.RenderPath</c> and <c>PositionRenderer.Render</c> stay until the
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
-/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition (kb/Work PB971: its presence flag is still C# text on the model, so no typed access to it exists), a
+/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
 /// window or view place, a decorator, a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
@@ -35,6 +35,9 @@ internal sealed class PlaceTree
     private static readonly MethodRef OccurrenceOfLiteral = RuntimeRefs.Occurrence.OfLiteral;
     private static readonly MethodRef DigitsOfString = RuntimeRefs.CobolPosition.Digits_String;
     private static readonly MethodRef DigitsOfLong = RuntimeRefs.CobolPosition.Digits_Int64;
+    private static readonly MethodRef OmittedRef = RuntimeRefs.OmittedFormal.Ref;
+    private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
     private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -45,19 +48,23 @@ internal sealed class PlaceTree
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
+    private readonly IReadOnlySet<string> _referenceBridges;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
     /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
-    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.</summary>
+    /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
+    /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
+    /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902).</summary>
     public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
-        IReadOnlyDictionary<string, string> profileOwners)
+        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges)
     {
         _b = builder;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
         _profileOwners = profileOwners;
+        _referenceBridges = referenceBridges;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
@@ -118,8 +125,7 @@ internal sealed class PlaceTree
     /// <summary>One step of a path. <see cref="AccessSegment"/> is closed, so a segment kind added to the model is a compile error here (CS8509) until it has its arm.</summary>
     private Access Step(Access at, AccessSegment segment, AccessDir dir) => segment switch
     {
-        RootSegment { Guard: not null } =>
-            throw Unbuilt("a root guarded by a *-ARG-OMITTED condition (kb/Work PB971; its presence flag is C# text on the model)"),
+        RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
         LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
@@ -138,10 +144,45 @@ internal sealed class PlaceTree
             _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
     };
 
-    private Access RootField(RootFieldSegment root)
+    /// <summary>A root guarded by a *-ARG-OMITTED condition (kb/Work PB971; §2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's
+    /// storage passed through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's
+    /// <c>ref</c> result is the place; a carrier-resident formal's root IS its carrier, which the guard passes through as a value (<see cref="OmittedFormalGuard.PassesCarrier"/>) and
+    /// the step to the carrier's value then reads. The text's own form, <c>PlaceRenderer.GuardedRoot</c>.</summary>
+    private Access Guarded(RootSegment root, OmittedFormalGuard guard)
     {
-        bool isStatic = _staticRootFields.Contains(root.MemberClrName);
-        return Placed(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, root.MemberClrName, StorageTypes.Of(root.Type), isStatic)), root);
+        var storage = root switch
+        {
+            RootFieldSegment field => RootField(field),
+            LocalRootSegment local => Placed(StorageOf(Local(local.Local)), root),
+        };
+        var type = StorageTypes.Of(root.Type);
+        var presence = Presence(guard.Presence);
+        var kind = _b.Constant(RuntimeRefs.Types.ActivatedElementKind, (int)guard.Kind);
+        var formal = _b.Constant(new PrimitiveType(Primitive.String), guard.FormalName);
+        if (guard.PassesCarrier)
+            return new Access(null, _b.Call(new MethodInstance(OmittedCarrier, [type]), null, Loaded(storage), presence, kind, formal), null, root.Type);
+        return Placed(_b.DerefAt(_b.Call(new MethodInstance(OmittedRef, [type]), null, _b.AddressOf(Place(storage, "a guarded root"), EmitRefKind.Ref), presence, kind, formal)), root);
+    }
+
+    /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
+    /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter. A method formal's presence is a parameter of the method, which no program
+    /// class's code names: the OO classes keep their text (no <see cref="TreeEmission"/>), so it refuses rather than print a name no tree declares.</summary>
+    private EmitExpr Presence(OmittedProbe presence) => presence switch
+    {
+        OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
+        OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO classes carry no tree)"),
+    };
+
+    private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
+
+    /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the
+    /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2). Both print as the member's name.</summary>
+    private EmitPlace Member(string name, EmitType type, IReadOnlySet<string> statics)
+    {
+        if (_referenceBridges.Contains(name))
+            return _b.DerefAt(_b.Call(new MethodRef(_self, "get_" + name, [], new ByRefType(type, EmitRefKind.Ref), false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))));
+        bool isStatic = statics.Contains(name);
+        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, isStatic));
     }
 
     /// <summary>The value a carrier holds: the getter of its <c>Value</c>, with the carrier kept as the receiver of the setter a store calls.</summary>
@@ -332,11 +373,7 @@ internal sealed class PlaceTree
 
     /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index IS its 1-based occurrence number), as a place: the field a position reads
     /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
-    public EmitPlace IndexCellPlace(string cell)
-    {
-        bool isStatic = _staticIndexCells.Contains(cell);
-        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic));
-    }
+    public EmitPlace IndexCellPlace(string cell) => Member(cell, Long, _staticIndexCells);
 
     private EmitExpr LocalPosition(PositionLocal l)
     {

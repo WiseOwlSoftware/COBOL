@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """reserved_word_order.py — a transcription's reserved-word list keeps the order the standard prints it in.
 
-WHY THIS EXISTS (kb/Work PB5053, PB5060). Each standard prints its reserved words as one alphabetical list, and the list
+WHY THIS EXISTS. Each standard prints its reserved words as one alphabetical list, and the list
 is the one part of a transcription where a slip is invisible to every other check: a word moved, doubled or put in the
 wrong column is still a word of the standard, so a count, a set comparison and a reconciliation of the page's words all
-pass. PB5053 found four such entries in the 2023 list (its Addendum, C16) with a one-off check of every adjacent pair;
-PB5060 ran the same check on the 1985 list and found the list in order and one layout slip, the blank line between the F
-and the G words lost where Amendment 2's FUNCTION was inserted. This is that check, kept, so the next slip is refused
+pass. A check of every adjacent pair finds such entries (the 2023 list's Addendum, C16) and a layout slip such as the blank line between the F
+and the G words where Amendment 2's FUNCTION is inserted. This is that check, so the next slip is refused
 at the gate (`verify_publishable.py` calls `check` for every edition that has a row in `LISTS`; the gate's SPEC
 CORRECTIONS audits run it).
 
@@ -18,7 +17,7 @@ pages 235 to 237, printed 205 to 207):
      `IDENTIFICATION`. That is the order of the characters' ASCII codes, so the comparison is Python's own. "Greater"
      also refuses a word entered twice.
   2. KEPT PAIRS. A pair the standard prints against rule 1 on purpose is named in the edition's row with its reason
-     and the correction record that decided it. A kept pair that is no longer adjacent in the list, or no longer
+     and the correction record that decided it. A kept pair that is not adjacent in the list, or not
      against the order, is refused: the row would then excuse nothing, or excuse the wrong thing.
   3. THE SPECIAL-CHARACTER WORDS (`+`, `>=`, ...) close the list: no word follows one. An entry that is neither a
      word in capital letters nor a special-character word (2023 printed `i-O`, its Addendum's C15) is refused.
@@ -28,7 +27,7 @@ pages 235 to 237, printed 205 to 207):
      separates two groups. The blank cells that only fill a column to the table's height are not entries.
 
 WHICH EDITIONS. 1985 and 2023 have a row. 2002 has none: its list waits for the reconciliation of the 2002
-transcription (kb/Work PB5060, the owner's 1985-before-2002 rule), and `check` says so instead of passing silently.
+transcription, and `check` says so instead of passing silently.
 
     python scripts/spec/reserved_word_order.py [--edition 1985|2002|2014|2023]
     python scripts/spec/reserved_word_order.py --self-test        # planted lists: no transcription, no PDF
@@ -43,7 +42,7 @@ import sys
 from collections.abc import Callable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// the H1 staleness class by construction.
 /// </summary>
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
-    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null, string? unitType = null)
+    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope unitElement, TreeEmission? tree = null, string? unitType = null)
 {
     /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, the class or interface an OO unit emits into,
     /// or a host entry's class, whose data <c>ProgramEmitter</c> emits with the entry class as its unit (kb/Work PB6882, the profile a seed names); null only where no unit is open,
@@ -70,6 +70,18 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     public Scoped<bool>.RestoreScope? InOperationArithmetic(WiseOwl.Cobol.Compiler.Binding.Bound.BoundExpr e) =>
         e.NativeArithmeticOperation is { } native ? NativeArithmeticOperation.Push(native) : null;
 
+    /// <summary>The method scope pushed over the unit's element (<see cref="EnterElement"/>).</summary>
+    private readonly Scoped<ElementEmissionScope> _element = new();
+
+    /// <summary>⛔ THE FACTS OF THE SOURCE ELEMENT WHOSE CODE IS NOW EMITTED (kb/Work PB6335): the method's, while
+    /// <c>OoEmitter.EmitMethod</c> emits its body, else the unit's own, which <c>ProgramEmitter.BeginUnit</c> made with this
+    /// context, so no fact of the element emitted before it can be read here.</summary>
+    public ElementEmissionScope Element => _element.Over(unitElement);
+
+    /// <summary>Emit the body of a source element nested in this unit, a method, under <paramref name="element"/> until the
+    /// returned scope is disposed, which restores every fact of the element it was entered over.</summary>
+    public Scoped<ElementEmissionScope>.RestoreScope EnterElement(ElementEmissionScope element) => _element.Push(element);
+
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>
     /// never list a method's LOCAL-STORAGE (it binds into the method's own <c>Binding.LocalRoots</c>), so the §2023:11.9.10.4
@@ -118,7 +130,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE
     /// per-compilation context the driver set it on. EVERY emitted <c>NumProfile</c>
     /// (<c>NumProfileTree.Of</c>) and every emitted signed class condition
-    /// (<c>ConditionRenderer.RenderClass</c>) states it, which is what makes the convention a property of the
+    /// (<c>ClassConditionRenderer.RenderClass</c>) states it, which is what makes the convention a property of the
     /// COMPILED PROGRAM rather than of the process: two programs of one run unit compiled under different options
     /// each read storage by their own convention, exactly as two vendors' programs do.</summary>
     public SignEncoding SignEncoding => Data.SignEncoding;

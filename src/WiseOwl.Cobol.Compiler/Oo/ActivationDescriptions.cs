@@ -124,7 +124,7 @@ public static class ActivationDescriptions
         {
             Shape = ActivationShape.Elementary,
             // §2023:8.5.2.1 Table 2's category name (match rule 3 c)'s coarse half; the PICTURE identity in
-            // ElementaryClauses separates every finer distinction), in the compiler's ONE spelling (kb/Work PB850).
+            // ElementaryClauses separates every finer distinction), in the compiler's ONE spelling.
             Category = ItemCategory.CategoryName(p),
             Usage = p.Usage.ToString(),
             Clauses = clauses,
@@ -223,8 +223,8 @@ public static class ActivationDescriptions
     /// a figurative constant or an ALL literal an alphanumeric value of any category, ZERO also a numeric COMPUTE sender
     /// (§2023:8.8.1.1), and the §2023:14.9.25.3 SR5 / SR6 / SR7 senders read apart (SPACE; ZERO; an ALL literal of boolean
     /// characters); a
-    /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes
-    /// (kb/Work PB3613); an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
+    /// intrinsic function its §2023:15.2 type's row, a numeric one a value a MOVE sends whose digits a plain-group formal takes;
+    /// an arithmetic expression a numeric value with no character image, which is no MOVE sender, of the
     /// noninteger row (it carries no compile-time integer guarantee, kb/Work PB1946); NULL a SET sender only. Null for a
     /// shape none of these names.</summary>
     public static ActivationDescription? OfValue(BoundOperand value) => value switch
@@ -238,7 +238,7 @@ public static class ActivationDescriptions
         BoundNumericLiteral n => Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(n).Heading),
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } ic } character =>
             Value(ActivationShape.Literal, CategoryName(ic.ResultCategory), MoveTable16.SenderPosition(character).Heading),
-        // ⛔ A NUMERIC FUNCTION'S VALUE IS A VALUE A MOVE SENDS, NOT AN ARITHMETIC EXPRESSION (kb/Work PB3613): §2023:15.4 puts the returned
+        // ⛔ A NUMERIC FUNCTION'S VALUE IS A VALUE A MOVE SENDS, NOT AN ARITHMETIC EXPRESSION: §2023:15.4 puts the returned
         // value in "a temporary elementary data item", and a function-identifier is a MOVE sending operand (§2023:14.9.25.4 GR1: "identifier-1 ... is a function-identifier"), so §2023:14.8.2.2
         // rule 2's "the same as for a MOVE statement with the argument as the sending operand" admits it opposite a plain-group formal,
         // where its digits are what GR4's move stores (docs/CONFORMANCE.md D-B4). It used to share the arithmetic expression's
@@ -267,7 +267,7 @@ public static class ActivationDescriptions
     public static ActivationDescription? OfFormal(OoFormal formal, OoClassTable? classes) =>
         Of(formal.Item, classes) is { } d ? With(d, formal.Optional, formal.ByValue) : null;
 
-    /// <summary>The description of an ADDRESS-IDENTIFIER argument (kb/Work PB1137): §2023:8.4.3.11.4 GR1 — "a unique data
+    /// <summary>The description of an ADDRESS-IDENTIFIER argument: §2023:8.4.3.11.4 GR1 — "a unique data
     /// item of class pointer and category data-pointer", restricted to its operand's type when that is a
     /// strongly-typed group or a restricted data-pointer (GR2, <see cref="StrongTypeModel.AddressOfRestriction"/>) —
     /// and §2023:8.4.3.13.4 GR1 a program-address-identifier one of category program-pointer, restricted by its prototype
@@ -357,7 +357,7 @@ public static class ActivationDescriptions
     /// pair-mode identity agree — held by
     /// <c>PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair</c>. A
     /// class pointer's USAGE clause carries its TO phrase, by what it names: a data-pointer's type identity, a program- or
-    /// function-pointer's prototype (kb/Work PB4107).</summary>
+    /// function-pointer's prototype.</summary>
     public static (string Clauses, string[] Phrases) ElementaryClauses(DataItem item)
     {
         var p = item.Pic!;
@@ -396,7 +396,7 @@ public static class ActivationDescriptions
     /// by <paramref name="p"/> (its own PICTURE, or a bit / national group's as-if one), given the PICTURE and LENGTH
     /// texts. ⛔ Invariant culture throughout: the key is compiled into the program and compared ordinally with a key
     /// another compilation built, and a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212 under sv-SE
-    /// (kb/Work PB3257).</summary>
+    ///.</summary>
     private static string ClausesOf(DataItem item, PicInfo p, string picture, string length)
     {
         string locale = p.LocaleEdit is { } le

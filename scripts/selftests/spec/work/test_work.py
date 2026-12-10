@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Cases of scripts/spec/work.py, the work register's one reader and its `check` (kb/Work PB3202): the frontmatter reader
+"""Cases of scripts/spec/work.py, the work register's one reader and its `check`: the frontmatter reader
 against `tests/version-matrix/work-frontmatter-cases.json`, a fixture directory read as a register, the `upstream` kind,
 addenda, the views, `process_only`, the site rules, the harm vocabulary, the frontier and running-limit fields, the
 topology and tiers, the R3 program's rules and the architecture edges file's removers.
 
 Every case reads a register and a tree it builds itself (a scratch register directory, a scratch git repository through
 scratch_repo), never the live kb/Work or the live tree: a rule held only against live state passes vacuously, or turns
-red on a commit that changed no rule, when that state moves (kb/Work PB3202, which moved these cases here from the wave
-planner's test file and converted work.py's in-file `--self-test`). The one exception is the harm vocabulary case,
+red on a commit that changed no rule, when that state moves. The one exception is the harm vocabulary case,
 whose subject IS the tree: the files that restate the vocabulary must agree with HARM_FLAGS.
 Run: python scripts/self_tests.py --only scripts/selftests/spec/work/test_work.py"""
 import contextlib
@@ -42,12 +41,12 @@ def _reading_view(file: str, text: str) -> dict:
     Absent and empty are deliberately the same answer for a list (`[]`) and for a scalar (`""`): the register's checks
     ask what a note SAYS, and a key that is missing says exactly as much as a key that is empty. What is NOT
     normalized away is `errors`: a malformed value is a third outcome, and collapsing it into "empty" is the
-    fail-open that `kb/Work/PB875` is about.
+    fail-open this case pins.
 
     `terminal` is what the DONE vocabulary (TERMINAL_STATUSES) makes of the status: the register's checks read DONE
-    through it, so it is compared like any field (kb/Work PB3196). `refusal` is what read_note says of a file that is
+    through it, so it is compared like any field. `refusal` is what read_note says of a file that is
     not a note: empty for an index or a README (skipped), the reason for a file NAMED like a note whose frontmatter
-    does not parse (kb/Work PB3654)."""
+    does not parse."""
     d, refusal = W.read_note(file, text)
     if d is None:
         return {"note": False, "id": "", "kind": "", "status": "", "terminal": False, "inventory_rows": [],
@@ -66,7 +65,7 @@ def _answers(fixture: dict) -> list[dict]:
 
 
 def _wrapped_list(text: str) -> bool:
-    """True when some line opens a `[` that does not close on the same line: the PB875 shape."""
+    """True when some line opens a `[` that does not close on the same line: the shape of a list wrapped over lines."""
     return any("]" not in line[line.index("["):] for line in text.splitlines() if "[" in line)
 
 
@@ -84,7 +83,7 @@ def _case_findings(fixture: dict, answers: list[dict]) -> list[str]:
 
 
 def _scalar_findings(fixture: dict) -> list[str]:
-    """The fixture's `scalars` against `_scalar` (kb/Work PB3812): the value and the error code of each, and a case for
+    """The fixture's `scalars` against `_scalar`: the value and the error code of each, and a case for
     every escape the reader defines (a character added to `_YAML_ESCAPES` stops this until a case states it)."""
     cases = fixture.get("scalars", [])
     bad = []
@@ -105,8 +104,8 @@ def _scalar_findings(fixture: dict) -> list[str]:
 
 def case_00_the_reader_agrees_with_its_fixture(expect):
     # ⛔ THE FIXTURE ASSERTS ITS OWN POPULATION. A run that measured no wrapped list, no malformed value and no non-note
-    # file would be green about nothing at all: precisely the state `work.py check` was in while `kb/Work/PB390` claimed
-    # four rows the gate could not see.
+    # file would be green about nothing at all: precisely the state in which `work.py check` would claim
+    # rows the gate could not see.
     fixture = _fixture()
     answers = _answers(fixture)
     expect.equal(f"parse_frontmatter answers every case of {FIXTURE_REL} as the fixture says", _case_findings(fixture, answers), [])
@@ -118,7 +117,7 @@ def case_00_the_reader_agrees_with_its_fixture(expect):
         "a file named like a note whose frontmatter does not parse": any(a["refusal"] for a in answers),
     }
     expect.equal("the fixture carries a case for each shape that once broke a reader", [w for w, ok in covered.items() if not ok], [])
-    # EVERY STATUS OF THE VOCABULARY, so the `terminal` answer is measured on each one (kb/Work PB3196): a status added
+    # EVERY STATUS OF THE VOCABULARY, so the `terminal` answer is measured on each one: a status added
     # to STATUSES or TERMINAL_STATUSES stops this until a case states what it is.
     expect.equal("the fixture carries a note of every status (the `terminal` answer is measured on each)",
                  sorted((W.STATUSES | set(W.TERMINAL_STATUSES)) - {a["status"] for a in answers if a["note"]}), [])
@@ -143,7 +142,7 @@ def case_02_the_scalar_reader_agrees_with_its_fixture(expect):
 
 
 def case_03_a_fixture_directory_read_as_a_register(expect):
-    # The fixture's files written into a directory and read as a register (kb/Work PB3654): `register_problems` and `load`
+    # The fixture's files written into a directory and read as a register: `register_problems` and `load`
     # refuse each file named like a note that does not parse, `check --work` counts the DIRECTORY's notes (it once checked
     # `kb/Work` whatever `--work` said, so the seam could not witness a refusal), and an index is skipped.
     fixture = _fixture()
@@ -205,7 +204,7 @@ def _upstream_note(**changes: str | None) -> bytes:
 
 
 def case_04_an_upstream_record_is_held_to_its_bar(expect):
-    # The `upstream` kind held to its own rules (kb/Work PB3838): a well-formed record passes `register_problems`, and each
+    # The `upstream` kind held to its own rules: a well-formed record passes `register_problems`, and each
     # way of failing the bar is reported by name.
     fence = "`" * 3
     long_block = fence + NL + NL.join("X" for _ in range(W.UPSTREAM_MAX_FENCE_LINES + 1)) + NL + fence
@@ -241,7 +240,7 @@ def case_04_an_upstream_record_is_held_to_its_bar(expect):
         ("a draft with no title", {"section_7": "body only"}, "does not open with its one-line `**Title:**"),
         ("a correction stated beside the text it contradicts",
          {"section_2": "Corrected: X. Where it differs, this paragraph governs."}, "apply the correction in place"),
-        # ⛔ THE FENCE SYNTAX THE GUARD MUST SEE (kb/Work PB3938): every way Markdown fences a block, so a program can
+        # ⛔ THE FENCE SYNTAX THE GUARD MUST SEE: every way Markdown fences a block, so a program can
         # hide in none of them, and the `## ` lines inside one are never read as the record's sections.
         ("a short repro in a tilde fence", {"section_0": f"~~~{NL}MOVE A TO B.{NL}~~~"}, ""),
         ("a testsuite-sized program in a tilde fence", {"section_0": long_block.replace("`", "~")}, "fenced block of"),
@@ -271,7 +270,7 @@ def case_04_an_upstream_record_is_held_to_its_bar(expect):
 
 def case_05_an_upstream_record_is_outside_our_work(expect):
     # the record is outside `actionable` and every cluster, an upstream_* field on another kind is refused, and the views
-    # list it under `upstream` and under no view of our work, whether or not it sets a harm flag (kb/Work PB3939, PB3799)
+    # list it under `upstream` and under no view of our work, whether or not it sets a harm flag (kb/Work PB3799)
     d = scratch_dir("work-upstream-views-")
     (d / "PB9100.md").write_bytes(_upstream_note())
     items = W.load(d)
@@ -359,12 +358,12 @@ def case_07_each_view_lists_the_notes_of_its_shape(expect):
         "PB9009": {"kind": "upstream", "process_only": "true", "upstream_status": "unreported"},
         "PB9010": {"blocked_by": "[PB9005]", "under_rejects": "true"},
         "PB9011": {"silent": "true"},
-        # a note held `blocked` passes its harm to its ready prerequisite; one held `owner` does not (PB4769)
+        # a note held `blocked` passes its harm to its ready prerequisite; one held `owner` does not
         "PB9012": {"status": "blocked", "wrong_answer": "true", "blocked_by": "[PB9013]"},
         "PB9013": {"process_only": "true"},
         "PB9014": {"status": "owner", "wrong_answer": "true", "blocked_by": "[PB9015]"},
         "PB9015": {"process_only": "true"},
-        # an owner-held link in a chain ends the walk: PB9017 is below undecided work (review R1-3)
+        # an owner-held link in a chain ends the walk: PB9017 is below undecided work
         "PB9016": {"wrong_answer": "true", "blocked_by": "[PB9018]"},
         "PB9018": {"status": "owner", "process_only": "true", "blocked_by": "[PB9017]"},
         "PB9017": {"process_only": "true"},
@@ -373,7 +372,7 @@ def case_07_each_view_lists_the_notes_of_its_shape(expect):
     notes.update({f"PB92{n:02d}": {flag: "true"} for n, flag in enumerate(W.HARM_FLAGS)})
     harmed = [f"PB92{n:02d}" for n in range(len(W.HARM_FLAGS))]
     want = {
-        # PB9002 is process_only with no harm of its own, but PB9003 (a crash) waits on it: it owes that harm (PB4769)
+        # PB9002 is process_only with no harm of its own, but PB9003 (a crash) waits on it: it owes that harm
         "next": sorted(["PB9001", "PB9002", "PB9010", "PB9013", *harmed]),
         "blocked": ["PB9003", "PB9004", "PB9012", "PB9014", "PB9016", "PB9018"],
         "unharmed": ["PB9007", "PB9011", "PB9015", "PB9017", "PB9018"],
@@ -394,7 +393,7 @@ def case_07_each_view_lists_the_notes_of_its_shape(expect):
 
 
 def case_08_process_only_on_compiler_sites_and_the_order_of_next(expect):
-    # `process_only` on a note whose sites are all compiler code (kb/Work PB3836)
+    # `process_only` on a note whose sites are all compiler code
     src = "**Sites:** `src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs` (`DataBinder.Bind`)"
     mixed = src + ", `tests/WiseOwl.Cobol.Tests.Unit/XTests.cs` (`XTests.Y`)"
 
@@ -428,7 +427,7 @@ def case_08_process_only_on_compiler_sites_and_the_order_of_next(expect):
 
 
 def case_09_an_open_note_of_a_checked_kind_needs_a_harm_flag(expect):
-    # Every kind in HARM_CHECKED_KINDS is refused open with no harm flag and no `process_only` (kb/Work PB4949), a harm flag
+    # Every kind in HARM_CHECKED_KINDS is refused open with no harm flag and no `process_only`, a harm flag
     # or `process_only: true` answers the refusal, and a decision is not held to it.
     def note(pb: str, kind: str, extra: str = "") -> bytes:
         return (f"---{NL}id: {pb}{NL}kind: {kind}{NL}status: open{NL}area: x{NL}closes_rows: []{NL}"
@@ -449,7 +448,7 @@ def case_09_an_open_note_of_a_checked_kind_needs_a_harm_flag(expect):
 # ── the harm vocabulary, the frontier model and the running limit ────────────────────────────────────────────────────
 
 def _harm_vocabulary_findings(repo) -> list[str]:
-    """The harm vocabulary written outside work.py agrees with HARM_LABELS (kb/Work PB3836): `.agent-fleet.json` weighs
+    """The harm vocabulary written outside work.py agrees with HARM_LABELS: `.agent-fleet.json` weighs
     exactly HARM_FLAGS, in rank order, each class strictly below the one before it (the planner and the branch survey rank
     on the weights, clusters.harm_weights); and no template that restates the vocabulary leaves a class out, so a harm
     class added to HARM_LABELS stops this until each restatement names it."""
@@ -497,7 +496,7 @@ def case_11_the_harm_vocabulary_check_can_fail(expect):
 
 
 def case_12_frontier_model_names_a_frontier_family_or_is_absent(expect):
-    # kb/Work PB3941: every family is accepted, and a value that is none (the alias `opus`, a dated id, a LIST such as
+    # Every family is accepted, and a value that is none (the alias `opus`, a dated id, a LIST such as
     # `[mythos]`, which must be refused by name rather than raise a TypeError that stops `work.py check`) is refused, so a
     # typo can never leave a frontier note unheld.
     expect("a frontier family is configured", bool(W.frontier_models()))
@@ -510,7 +509,7 @@ def case_12_frontier_model_names_a_frontier_family_or_is_absent(expect):
 
 
 def case_13_running_limit_min_belongs_to_a_lead_note(expect):
-    # kb/Work PB4944: a positive whole number on a cluster's lead note, refused anywhere else, and a campaign's limit is the
+    # A positive whole number on a cluster's lead note, refused anywhere else, and a campaign's limit is the
     # largest its notes' lead notes declare.
     field = W.RUNNING_LIMIT_FIELD
     lead = {"_file": "PB10.md", "id": "PB10", "cluster": ["PB10"], field: "150"}
@@ -548,7 +547,7 @@ def _topo() -> list[dict]:
 
 
 def case_14_whether_a_note_waits_is_derived_from_its_blockers(expect):
-    # kb/Work PB3389: work.waiting_on is the one reading, so a blocker that lands changes the dependent's answer with no edit
+    # work.waiting_on is the one reading, so a blocker that lands changes the dependent's answer with no edit
     # to the dependent
     topo = _topo()
     by_id = {i["id"]: i for i in topo}
@@ -565,8 +564,8 @@ def case_14_whether_a_note_waits_is_derived_from_its_blockers(expect):
     expect.equal("a cycle never reads as ready", [(r["id"], r["depth"], r["ready"]) for r in W.cluster_order(topo, "C")["notes"]],
                  [("T6", None, False), ("T7", None, False)])
     expect.equal("a scalar cluster is no member (no substring match)", [r["id"] for r in W.cluster_order(topo, "T3")["notes"]], ["T3"])
-    # kb/Work PB6129: a campaign's lead note is its umbrella and waits on the campaign's open members, never on a landed
-    # one, on itself or on a member that waits on it (PB2119 inside PB1754 was dispatched empty three times)
+    # A campaign's lead note is its umbrella and waits on the campaign's open members, never on a landed
+    # one, on itself or on a member that waits on it
     camp = [{"_file": "U1.md", "id": "U1", "status": "open", "blocked_by": [], "cluster": ["U0"]},
             {"_file": "U2.md", "id": "U2", "status": "open", "blocked_by": [], "cluster": ["U1"]},
             {"_file": "U3.md", "id": "U3", "status": "landed", "blocked_by": [], "cluster": ["U1"]},
@@ -590,7 +589,7 @@ def case_14_whether_a_note_waits_is_derived_from_its_blockers(expect):
 
 
 def case_15_topology_problems_names_each_shape_once(expect):
-    # `check` refuses a stored `blocked:` flag, which could only go stale (kb/Work PB3389), an unknown blocker, a cycle among
+    # `check` refuses a stored `blocked:` flag, which could only go stale, an unknown blocker, a cycle among
     # open notes and a cluster that is no list; and nothing else of this register
     rules = (("a stored flag", "`blocked:` is stored"), ("an unknown blocker", "blocked_by names 'nobody'"),
              ("a cycle", "cycle among open notes: T3 -> T4 -> T3"), ("a cycle", "cycle among open notes: T6 -> T7 -> T6"),
@@ -609,7 +608,7 @@ def _cycle_file(probs: list[str], ring: str) -> str:
 
 
 def _tiers() -> list[dict]:
-    """A note per tier shape (kb/Work PB3423): well-formed, two campaigns, zero, not a number, a scalar, a campaign named
+    """A note per tier shape: well-formed, two campaigns, zero, not a number, a scalar, a campaign named
     twice, a campaign the note is not in, an entry with no tier."""
     return [{"_file": f"U{k}.md", "id": f"U{k}", "status": "open", "blocked_by": [], "cluster": cl, "tier": t}
             for k, (t, cl) in enumerate([(["C:1"], ["C"]), (["C:12", "D:2"], ["C", "D"]), (["C:0"], ["C"]),
@@ -653,7 +652,7 @@ def _tree() -> ScratchRepo:
 
 
 def case_17_a_campaign_note_from_the_cutover_declares_its_sites(expect):
-    # an open note filed into a cluster from work.SITES_REQUIRED_FROM on declares a site block (kb/Work PB3263): a list of
+    # an open note filed into a cluster from work.SITES_REQUIRED_FROM on declares a site block: a list of
     # paths, or `**Sites:** none (why)`; an older note, a decision, a terminal note and a note in no cluster are exempt
     new = W.SITES_REQUIRED_FROM
     sited = [{"_file": f"PB{n}.md", "id": f"PB{n}", "kind": k, "status": s, "cluster": cl, "_body": b}
@@ -676,7 +675,7 @@ def case_17_a_campaign_note_from_the_cutover_declares_its_sites(expect):
 
 
 def case_18_a_glob_is_read_as_a_glob(expect):
-    # A SITE BLOCK THAT NAMES SOMETHING MUST DECLARE IT (kb/Work PB3721): a glob is a sweep over the tracked files it matches,
+    # A SITE BLOCK THAT NAMES SOMETHING MUST DECLARE IT: a glob is a sweep over the tracked files it matches,
     # claimed whole
     sweep = "**Sites:** every `scripts/spec/work*.py` that reads the register, and `scripts/spec/work.py` (`load`)."
     expect.equal("without a tree, a glob is read as a glob and claims no file",
@@ -716,7 +715,7 @@ def case_19_a_held_note_must_claim_what_its_block_names(expect):
 
 
 def case_20_a_governed_note_names_the_members_of_each_code_file(expect):
-    # R3's member rule as `check` enforces it (kb/Work PB3797): a governed note names each code file it changes WITH its
+    # R3's member rule as `check` enforces it: a governed note names each code file it changes WITH its
     # members or with `(whole: why)`, and a member the file does not declare is refused. The files are the scratch tree's,
     # read by the real unit readers (source_units for .py and .ps1).
     tree, here = _tree().path, "scripts/spec/work.py"
@@ -749,8 +748,8 @@ def case_20_a_governed_note_names_the_members_of_each_code_file(expect):
 
 
 def case_21_an_open_note_of_a_campaign_needs_its_block_whatever_its_id(expect):
-    # kb/Work PB3640: the campaign is the cluster a `tier:` entry names; wave 20261030 planned PB3628 and PB3275 side by side
-    # because PB3275, a PB1957 note filed before the cutover, had no block. The register holds no list of running campaigns.
+    # The campaign is the cluster a `tier:` entry names; an open campaign note with no block is refused whatever its id.
+    # The register holds no list of running campaigns.
     old = W.SITES_REQUIRED_FROM - 100
     camp = [{"_file": f"PB{n}.md", "id": f"PB{n}", "kind": k, "status": s, "cluster": cl, "tier": t, "_body": b}
             for n, k, s, cl, t, b in [
@@ -793,8 +792,8 @@ def _r3_verdicts(problems: list[str]) -> list[tuple[str, str]]:
 
 
 def case_22_the_r3_program_s_rules_each_refuse_their_own_shape(expect):
-    # The register's own checks of the R3 program (cluster PB2119), on a scratch tree and a planted register, never the live
-    # ones (kb/Work PB3202): a live plant on a file a rename then moves was refused for the wrong reason, and accepted by a
+    # The register's own checks of the R3 program, on a scratch tree and a planted register, never the live
+    # ones: a live plant on a file a rename then moves would be refused for the wrong reason, and accepted by a
     # test that took any message starting with the plant's id.
     tree = _tree().path
     gen, g4 = "src/P/Generated/Parser.cs", "src/P/Grammar/Parser.g4"
@@ -845,7 +844,7 @@ def _edges_notes() -> list[dict]:
 
 
 def case_23_the_edges_file_s_removers_are_open_notes_naming_their_rows(expect):
-    # kb/Work PB2417 review (R1-1, R1-2): the register's side of the architecture edges file's removers, on a planted file and
+    # The register's side of the architecture edges file's removers, on a planted file and
     # notes. The live file against the live register is `work.py check`'s, run by CI on every change to either.
     notes = _edges_notes()
     expect.equal("open notes whose Removes lines name their rows pass", W.edges_remover_problems(notes, _EDGES), [])
@@ -864,7 +863,7 @@ def case_23_the_edges_file_s_removers_are_open_notes_naming_their_rows(expect):
 
 
 def case_24_a_landed_remover_leaves_by_the_census_or_by_removedby(expect):
-    # PB2417 review R2-1, the PB4319 shape: a census-only row whose every remover landed can leave the file only through a
+    # A census-only row whose every remover landed can leave the file only through a
     # census recorded in the landing, so the refusal names that path and never "delete it from removedBy", which would leave
     # a row no note removes; a landed remover beside an open one, or a pair's, is deleted from removedBy.
     notes = _edges_notes()
@@ -883,7 +882,7 @@ def case_24_a_landed_remover_leaves_by_the_census_or_by_removedby(expect):
 
 
 def case_25_a_hold_written_in_prose_needs_a_holding_status(expect):
-    # kb/Work PB6183: an open note whose title (unquoted) or opening line says "NOT to be fixed now" is refused, since
+    # An open note whose title (unquoted) or opening line says "NOT to be fixed now" is refused, since
     # `waiting_on` reads only the status; `status: owner` answers it, and a title that QUOTES another note's hold does not trip it.
     def note(pb: str, status: str, title: str, body: str) -> bytes:
         return (f'---{NL}id: {pb}{NL}title: "{title}"{NL}kind: defect{NL}status: {status}{NL}area: x{NL}'

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ WHY THESE PROGRAMS MOVED (kb/Work PB248). <c>tests/conformance/2023/pb21_float_arg_integer_family</c> was
+/// ⛔ WHY THESE PROGRAMS MOVED. <c>tests/conformance/2023/pb21_float_arg_integer_family</c> was
 /// a STRICT positive golden whose header derived its legality as "a COMP-2 item is category numeric hence class
 /// numeric, and §2023:15.3's INTEGER type resolves through CLASS numeric — the integer-ness is a VALUE property, not
 /// a class the argument screen can reject on". That premise contradicts the landed PB40 reading of the SAME
@@ -339,7 +339,7 @@ public sealed class FloatIntegerArgumentPermissiveTests
     /// value depends on the integer keeps it or says it cannot — EC-ARGUMENT-FUNCTION, here handled by a declarative
     /// that resumes, so the receiver keeps its 9999 — while the two TOTAL functions whose answer is the same for every
     /// integer past a bound (TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1, FIND-STRING argument-3) still answer,
-    /// with checking ON, and raise nothing (kb/Work PB254). <c>M30</c> is the inside-the-carrier control: the
+    /// with checking ON, and raise nothing. <c>M30</c> is the inside-the-carrier control: the
     /// binary64 nearest 1.0E30 is the integer 1000000000000000019884624838656, whose remainder by 7 is 5.
     /// </summary>
     private const string Pb651PastTheCarrierProgram = """

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_host.py - THE REAL MACHINE THE GATE RUNS ON (kb/Work PB5433; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.5): git, the
+"""gate_host.py - THE REAL MACHINE THE GATE RUNS ON (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.5): git, the
 gate slot, the audit processes, the build, the listings, the test hosts and their one environment, the bounce results. `Host` is what
 `gate_fake_host.FakeHost` plants over; the driver (`gate.py`) holds the one gate that runs on it."""
 from __future__ import annotations
@@ -22,24 +22,24 @@ from typing import Callable
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import external_corpus  # noqa: E402
-import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN code-lane gate (kb/Work PB4333)
-import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN code-lane gate
+import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import printer_lanes  # noqa: E402  — THE printer lanes: which printer a change's own code runs, over which programs (kb/Work PB6855)
-import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971, PB6951)
+import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
 from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, this_platform  # noqa: E402
-import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
+import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import GateSlots, Slot  # noqa: E402
-import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run (kb/Work PB4007)
-import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one (kb/Work PB5098)
-import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG (kb/Work PB6487)
+import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
+import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
+import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG
 from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # noqa: E402
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
-import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds (kb/Work PB3644)
+import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds
 from gate_audits import AUDITS, AUDIT_PREREQUISITES, BASE_SCOPED, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
 
 
-#: ⛔ THE ONE ORDERING CHANNEL TO A TEST HOST (kb/Work PB4328): the path of a file of test class names, one per line, that
+#: ⛔ THE ONE ORDERING CHANNEL TO A TEST HOST: the path of a file of test class names, one per line, that
 #: the host's orderer runs FIRST (tests/_shared/Gate/GateOrderer.cs `GateOrderer.FirstVariable`, the same name). It orders, it
 #: never selects: a class it names that the assembly lacks is ignored, every other class still runs, and the population
 #: check proves both. Its prefix is a scrubbed one (test_population.is_scrubbed), so only this gate hands it to a host.
@@ -54,7 +54,7 @@ FIRST_CLASSES = "WISEOWL_COBOL_GATE_FIRST"
 ONLY_CASES = "WISEOWL_COBOL_GATE_ONLY"
 
 
-#: Where a merge-queue BOUNCE's test results land (kb/Work PB3644): `queue_facts.fetch_bounce_results`, the one GitHub
+#: Where a merge-queue BOUNCE's test results land: `queue_facts.fetch_bounce_results`, the one GitHub
 #: reader, downloads the failed merge-group run's trx files of this branch's pull request here, one subdirectory per
 #: artifact, and their red classes go first like the previous run's. No tool WRITES a trx file here, so it is no row.
 CI_BOUNCE_RESULTS = Path("TestResults/ci-bounce")
@@ -64,12 +64,12 @@ CI_BOUNCE_RESULTS = Path("TestResults/ci-bounce")
 #: every target's key (kb/Work PB5218), so a pass in it is never one of another configuration.
 GATE_CONFIGURATION = "Debug"
 
-#: THE GATE'S BUILD (kb/Work PB6824): the solution filter holding every project of WiseOwl.Cobol.sln but WiseOwl.Cobol.Benchmarks,
+#: THE GATE'S BUILD: the solution filter holding every project of WiseOwl.Cobol.sln but WiseOwl.Cobol.Benchmarks,
 #: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
 #: self-test pins it to the solution.
 GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
 
-#: A gated assembly's test processes in one gate, at most (kb/Work PB6824): its listing (`Host.listing`), its preflight host
+#: A gated assembly's test processes in one gate, at most: its listing (`Host.listing`), its preflight host
 #: and its population host (`Host.run_host`), each started on the built dll. `selftests/gate/test_host.py` pins it.
 HOST_STARTS_PER_ASSEMBLY = 3
 
@@ -78,20 +78,20 @@ LOCK_NAME = "cobol-gate.lock"
 
 
 #: The committed test weights (scripts/shard_weights.py writes them): what each host's hang window is read from
-#: (`gate_watchdog.window_for`, kb/Work PB6487).
+#: (`gate_watchdog.window_for`).
 WEIGHTS = Path("tests/_shared/test-weights.json")
-#: What samples a hung host's stacks (kb/Work PB6487; how PB6486 was found): one `report` per member of its tree.
+#: What samples a hung host's stacks : one `report` per member of its tree.
 STACK_TOOL = "dotnet-stack"
 #: How long one stack sample may take: a diagnostic of a tree already judged HUNG, never the judgement itself.
 STACK_SAMPLE_S = 120
 
 
-#: ⛔ THE WORK THAT RUNS BESIDE THE GATE'S CRITICAL PATH (`Gate._beside`, kb/Work PB2880, PB4326), each joined once before
+#: ⛔ THE WORK THAT RUNS BESIDE THE GATE'S CRITICAL PATH (`Gate._beside`), each joined once before
 #: the verdict: the audits, which read only the tree, beside the build and the test hosts; and, when the change touches tooling,
 #: the post-build self-tests, which read the built assemblies, beside the test hosts. A step that needs nothing the critical
 #: path is still making belongs here, not in a serial valley ahead of it.
 BESIDE = ("audits", "post_build_self_tests", "differential_capture")
-#: The oracle's host project (kb/Work PB4333): its built `digests` verb is the program differential's capture.
+#: The oracle's host project: its built `digests` verb is the program differential's capture.
 ORACLE_HOST = "tests/WiseOwl.Cobol.ArchOracle/"
 
 
@@ -103,10 +103,10 @@ def _no_slot(**kwargs) -> dict:
 
 
 def killed_by_signal(rc: int | None) -> int | None:
-    """The signal that ended a child, or None when it exited by itself (kb/Work PB6833): POSIX reports a signal as a negative
-    code, and a shell (Git Bash, WSL) reports it as 128 plus the number, which is how the gate of 2026-12-05 read a
-    SIGTERM (exit 143) as an ordinary RED with no word of the cause. A child that exits 130 on its own is read as signal 2
-    too: the name says `exit N` beside it, so the reader sees both."""
+    """The signal that ended a child, or None when it exited by itself: POSIX reports a signal as a negative
+    code, and a shell (Git Bash, WSL) reports it as 128 plus the number, which is how a
+    SIGTERM (exit 143) would read as an ordinary RED with no word of the cause. A child that exits 130 on its own is
+    read as signal 2 too: the name says `exit N` beside it, so the reader sees both."""
     if rc is None:
         return None
     if rc < 0:
@@ -122,10 +122,10 @@ def killed_line(what: str, rc: int, secs: float) -> str:
 
 
 class _Live:
-    """The audit processes of one `Host.audits()` call (kb/Work PB3061), so the first RED can stop the rest. `add` under
+    """The audit processes of one `Host.audits()` call, so the first RED can stop the rest. `add` under
     the lock stops a process that starts after `stop_all` ran, so no audit slips through the gap between its spawn and
     its registration; `stopped` holds the pids stopped, so their exits are reported STOPPED, never RED. Each is a
-    ProcessJob (scripts/process_job.py, kb/Work PB5098), so a stop kills its WHOLE tree, an orphaned grandchild included,
+    ProcessJob (scripts/process_job.py), so a stop kills its WHOLE tree, an orphaned grandchild included,
     which `taskkill /T` cannot reach."""
 
     def __init__(self) -> None:
@@ -139,7 +139,7 @@ class _Live:
             self.procs.add(p)
             if self.stopping.is_set() and p.popen.poll() is None:
                 self.stopped.add(p.pid)
-                p.kill()   # its whole tree, orphans included (kb/Work PB5098)
+                p.kill()   # its whole tree, orphans included
 
     def discard(self, p: process_job.ProcessJob) -> None:
         with self.lock:
@@ -164,7 +164,7 @@ class _Live:
             return len(running)
 
     def stopped_any(self) -> bool:
-        """Whether a stop KILLED a process (kb/Work PB5205): one was still running when `stop_all` ran, or was registered
+        """Whether a stop KILLED a process: one was still running when `stop_all` ran, or was registered
         after it. A stop that found every process already exited cut nothing short, so their results are whole."""
         with self.lock:
             return bool(self.stopped)
@@ -176,10 +176,10 @@ class HostTools:
     toolchain.env's version (`cause` None), else each failure, with `cause` the tag of the NOT RUN cause that stops the
     gate (gate_verdict.NOT_RUN_CAUSES): `toolchain` when a tool is absent (not on PATH) or reports another version, or
     the manifest cannot be read; `toolchain-unread` when nothing is shown absent or of another version but a tool's
-    version could not be read just now (it did not answer, could not start, or answered no version: kb/Work PB5616)."""
+    version could not be read just now (it did not answer, could not start, or answered no version)."""
     cause: str | None
     tools: str
-    #: The manifest the gate measured the host against (toolchain.Expected, kb/Work PB5459); None when it could not be read.
+    #: The manifest the gate measured the host against (toolchain.Expected); None when it could not be read.
     expected: toolchain.Expected | None = None
 
     @property
@@ -193,15 +193,15 @@ class Host:
     def __init__(self, repo: Path = REPO, gh: Callable[[list[str]], tuple[int, str, str]] | None = None):
         self.repo = repo
         self.gh = gh   # the GitHub CLI runner `queue_facts` takes (None: the real one); the self-test plants one
-        #: The test hosts this gate runs (`run_host`), registered so a RED audit can stop them (`stop_hosts`, kb/Work
-        #: PB4326): the audits run beside the hosts, not ahead of them.
+        #: The test hosts this gate runs (`run_host`), registered so a RED audit can stop them (`stop_hosts`):
+        #: the audits run beside the hosts, not ahead of them.
         self.hosts_live = _Live()
-        #: The hosts the hang watchdog found HUNG (`watched`, kb/Work PB6487), by file stem: each one's `gate_watchdog.Hang`.
+        #: The hosts the hang watchdog found HUNG (`watched`), by file stem: each one's `gate_watchdog.Hang`.
         self.hangs: dict[str, gate_watchdog.Hang] = {}
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
-        were running. The gate calls it when an audit that ran beside the hosts is RED (kb/Work PB4326)."""
+        were running. The gate calls it when an audit that ran beside the hosts is RED."""
         return self.hosts_live.stop_all()
 
     def git(self, *args: str) -> str:
@@ -214,23 +214,23 @@ class Host:
 
     def take_slot(self, label: str, say: Callable[[str], None], abandon: Callable[[], bool]) -> Slot:
         """A slot of the GATE pool: the builds and test hosts the cap rations. `abandon` is polled while the gate queues:
-        true withdraws its ticket and raises `QueueAbandoned` (kb/Work PB5322)."""
+        true withdraws its ticket and raises `QueueAbandoned`."""
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
 
     def peak_commit(self) -> int | None:
-        """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes, kb/Work PB5697):
+        """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes):
         the build and every test host, what the commit admission's threshold is measured from. None when no slot bound
         a job (POSIX, or no slot taken)."""
         return process_job.bound_peak_bytes()
 
     def record_growth(self, run: Path, tests_s: float, conformance: int) -> None:
-        """Keep this GREEN code-lane gate's test phase where the growth trigger reads it (scripts/gate_growth.py, kb/Work
-        PB4333): the run's verdict.json goes with its worktree, so a week of them is never on disk at once."""
+        """Keep this GREEN code-lane gate's test phase where the growth trigger reads it (scripts/gate_growth.py):
+        the run's verdict.json goes with its worktree, so a week of them is never on disk at once."""
         gate_growth.record(gate_growth.growth_dir(self.repo), run, self.repo.name, tests_s, conformance)
 
     def record_differential(self, run: Path, harness: str, stands: bool, carried: int, digested: int) -> None:
         """Keep what this gate's program differential carried where the growth report reads its carried fraction
-        (scripts/gate_growth.py, kb/Work PB6938)."""
+        (scripts/gate_growth.py)."""
         gate_growth.record_differential(gate_growth.growth_dir(self.repo), run, self.repo.name, harness, stands, carried,
                                         digested)
 
@@ -295,14 +295,14 @@ class Host:
         return buildgraph.tree_entries(self.repo, tree)
 
     def oracle_digests(self, out: Path, spawn: Spawn, handed: dict[str, str], only: Path | None = None) -> Path:
-        """THE PROGRAM DIFFERENTIAL'S CAPTURE (kb/Work PB4333; scripts/gate_differential.py): the built oracle host's
+        """THE PROGRAM DIFFERENTIAL'S CAPTURE (scripts/gate_differential.py): the built oracle host's
         `digests` verb over this build, in the environment a test host has (`scrubbed_env`), handed the suite the
         Conformance host is handed, with the compiled-program cache off (the capture observes the compiler); `only`: a
         file of the oracle ids to compile (one a line), else every compile. Returns `out`; raises OSError naming the
         failure."""
         host = self.built_assembly(self.repo / ORACLE_HOST, "WiseOwl.Cobol.ArchOracle")
         env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed, "WISEOWL_COBOL_COMPILE_CACHE": "off"}
-        # ⛔ IN THE TEST HOST'S WORKING DIRECTORY (kb/Work PB4333 F2): the default library searches the working directory
+        # ⛔ IN THE TEST HOST'S WORKING DIRECTORY: the default library searches the working directory
         # first (CopyProcessor), and VSTest starts the Conformance test host in its assembly's output directory, so the
         # capture compiles from there too, and its absent probes there are checked again at every reuse.
         with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
@@ -319,15 +319,15 @@ class Host:
 
     def test_output_dir(self, asm: str) -> Path:
         """The directory of `asm`'s BUILT test assembly (`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<project name>.dll`):
-        the working directory its test host runs in, measured 2026-11-16 by a probe test that wrote
-        `Environment.CurrentDirectory` during a run (kb/Work PB4333 R2-1: `tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0`).
+        the working directory its test host runs in
+        (`tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/net11.0`, as `Environment.CurrentDirectory` reports during a run).
         Raises OSError unless it is built."""
         project = self.repo / GATED_ASSEMBLIES[asm]
         return self.built_assembly(project, project.name).parent
     def built_assembly(self, project: Path, name: str) -> Path:
         """`<project>/bin/<GATE_CONFIGURATION>/<tfm>/<name>.dll`, `tfm` the one target framework this tree's
         Directory.Build.props names: never a glob over `bin/<configuration>/*`, which a worktree's output of an earlier
-        framework (its output directory left beside the current one after a framework move) made ambiguous and stopped the gate (kb/Work PB6951).
+        framework (its output directory left beside the current one after a framework move) made ambiguous and stopped the gate.
         Raises OSError unless that assembly is built."""
         tfm = toolchain.target_framework(self.repo / "Directory.Build.props")
         dll = project / "bin" / GATE_CONFIGURATION / tfm / f"{name}.dll"
@@ -339,7 +339,7 @@ class Host:
         return (self.repo / path[len("<repo>/"):] if path.startswith("<repo>/") else Path(path)).exists()
 
     def run_facts(self) -> str:
-        """WHAT A CARRIED CASE'S RUN READS THAT NO FILE OF THE TREE STATES (kb/Work PB4333 F3), for the differential's
+        """WHAT A CARRIED CASE'S RUN READS THAT NO FILE OF THE TREE STATES, for the differential's
         harness key: the .NET runtimes installed (a compiled program's runtimeconfig rolls forward to the newest 11.0
         patch, so a runtime update changes what every program runs on) and this process's locale. The product's
         environment variables are not among them: `product_clear_env` clears them from every test host."""
@@ -361,7 +361,7 @@ class Host:
                                            self.store(), stable=stable)
 
     def output_digest(self, generation: buildgraph.Generation) -> str | None:
-        """The digest of `generation`'s output directory NOW (None when it is no longer the declared outputs): what the
+        """The digest of `generation`'s output directory NOW (None when it is not the declared outputs): what the
         gate compares with the digest it keyed the dependents on, after their hosts ran."""
         try:
             return buildgraph.output_digest(generation.directory, self.graph().generated()[generation.target])[0]
@@ -373,7 +373,7 @@ class Host:
         return buildgraph.Store.for_repo(self.repo)
 
     def head_reflog(self) -> list[tuple[str, int]] | None:
-        """THIS WORKTREE'S HEAD REFLOG (kb/Work PB5205; `PassCarry.rederive`): (commit, Unix time HEAD moved to it), newest first;
+        """THIS WORKTREE'S HEAD REFLOG (`PassCarry.rederive`): (commit, Unix time HEAD moved to it), newest first;
         None when git cannot say. A linked worktree's HEAD reflog is its own."""
         try:
             text = self.git("log", "-g", "--date=unix", "--format=%H %gd", "HEAD")
@@ -402,8 +402,8 @@ class Host:
             return None
 
     def toolchain(self) -> HostTools:
-        """This host's tools against the manifest the change's MERGED tree carries (`toolchain.expected`, kb/Work PB4007,
-        PB5459; scripts/toolchain.py; HostTools): origin/main's toolchain.env unless the change moves it. The merge group
+        """This host's tools against the manifest the change's MERGED tree carries (`toolchain.expected`,
+        scripts/toolchain.py; HostTools): origin/main's toolchain.env unless the change moves it. The merge group
         runs exactly that manifest's versions, so a gate under any other toolchain, or one it cannot read, measures
         something CI may not run."""
         try:
@@ -418,13 +418,13 @@ class Host:
         return HostTools(None, toolchain.summary(want.manifest, "gate"), want)
 
     def measured_tree(self) -> str | None:
-        """THE TREE A GATE MEASURES (kb/Work PB3536): the git tree id of the WORKING TREE — every tracked file as it is on
+        """THE TREE A GATE MEASURES: the git tree id of the WORKING TREE — every tracked file as it is on
         disk, every untracked file git does not ignore, no ignored one — written through a private copy of the index,
         so the worktree's own index is never touched. A path coord.NEVER_WORK names is never work (the harness edits a
         TRACKED `.claude/settings.local.json` in every agent's worktree, and an agent may not commit it): it measures
         at HEAD's content whatever is on disk or staged, so a worktree whose only dirt is the harness's measures as its
-        commit's own tree, the tree a GATE-PENDING report's HEAD is checked against (reports.Report.gate_state;
-        review R1-2 of wave 1152). None when git cannot say (then nothing is reused)."""
+        commit's own tree, the tree a GATE-PENDING report's HEAD is checked against (reports.Report.gate_state).
+        None when git cannot say (then nothing is reused)."""
         try:
             index = Path(self.git("rev-parse", "--git-path", "index"))
             index = index if index.is_absolute() else self.repo / index
@@ -434,9 +434,9 @@ class Host:
                     # copy2, never copyfile: the copy keeps the index file's own mtime, which is git's RACY-GIT
                     # reference. An entry whose mtime is not older than the index file's is re-read by content,
                     # because an edit in that same timestamp unit (one whole second for Git for Windows) keeps
-                    # the size and the mtime the index cached. A fresh mtime on the copy made such an entry look
-                    # settled, and `add -A` then kept the cached blob for an edited file: under load, 13 of 200
-                    # same-second edits measured as the unedited tree (the merged-head gate of PB3536).
+                    # the size and the mtime the index cached. A fresh mtime on the copy would make such an entry look
+                    # settled, and `add -A` would keep the cached blob for an edited file, so a same-second edit
+                    # would measure as the unedited tree.
                     shutil.copy2(index, private)
                 env = {**os.environ, "GIT_INDEX_FILE": str(private)}
 
@@ -461,12 +461,12 @@ class Host:
 
     def _captured(self, cmd: list[str], spawn: Spawn, live: "_Live | None" = None) -> tuple[int | None, str, float]:
         """Run `cmd` under this interpreter to its end: (exit code, its output, seconds). With `live` — one `audits()`
-        call's registry (kb/Work PB3061) — the process is registered while it runs so the first RED can stop it; an
+        call's registry — the process is registered while it runs so the first RED can stop it; an
         exit code of None means STOPPED: it was stopped, or never started because the stop came first."""
         t = time.monotonic()
         if live is not None and live.stopping.is_set():
             return None, "", 0.0
-        # ⛔ A FILE, NEVER A PIPE (kb/Work PB5098): a pipe an orphaned grandchild still holds blocks its reader forever
+        # ⛔ A FILE, NEVER A PIPE: a pipe an orphaned grandchild still holds blocks its reader forever
         with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
             with process_job.ProcessJob.start([sys.executable, *cmd], cwd=self.repo, stdout=fh, stderr=subprocess.STDOUT,
                                               **spawn()) as p:
@@ -524,10 +524,10 @@ class Host:
         (`audit_prerequisites`, run first and in order) are ready, each in its gate form (`gate_form`: the self-tests
         reuse recorded PASSes, a CHANGE_SCOPED audit reads only `change`, the (base, measured tree) pair or None).
         Each audit's whole output is printed as one block when it finishes, so no two interleave.
-        ⛔ THE FIRST RED STOPS THE REST (kb/Work PB3061): the audits still running are stopped, process trees and all
+        ⛔ THE FIRST RED STOPS THE REST: the audits still running are stopped, process trees and all
         (`_Live.stop_all`), and reported STOPPED — never RED — so a red found in 23 s is the verdict in 23 s and not
         after the slowest audit (the self-tests: 5–9 min in every first gate of wave 1062). Returns the RED reasons in
-        AUDITS order; a hung self-test is `SELF-TESTS HANG`, never RED (kb/Work PB2914)."""
+        AUDITS order; a hung self-test is `SELF-TESTS HANG`, never RED."""
         if not_ready := self._prepared(spawn, say):
             return not_ready
         reds: dict[str, str] = {}
@@ -578,13 +578,12 @@ class Host:
         return ([] if rc == 0 else ["POST-BUILD SELF-TESTS RED"]), lines
 
     def fetch_corpus(self, spawn: Spawn, say: Callable[[str], None]) -> list[str]:
-        """The GnuCOBOL corpus when the worktree lacks it — THE one rule, scripts/external_corpus.py (kb/Work
-        PB2611), which battery.sh and every other caller apply too. Returns the RED reason, if any."""
+        """The GnuCOBOL corpus when the worktree lacks it — THE one rule, scripts/external_corpus.py, which battery.sh and every other caller apply too. Returns the RED reason, if any."""
         return external_corpus.ensure(self.repo, say,
                                       lambda cmd, cwd: subprocess.run(cmd, cwd=cwd, **spawn()).returncode)
 
     def build(self, spawn: Spawn) -> bool:
-        """The gate's build (kb/Work PB6824): the solution FILTER GATE_BUILD, every project of WiseOwl.Cobol.sln but the
+        """The gate's build: the solution FILTER GATE_BUILD, every project of WiseOwl.Cobol.sln but the
         Benchmarks project, which no gated target reads (about 10 s of every gate's build)."""
         return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
@@ -607,12 +606,12 @@ class Host:
         return "build-local: " + queue_facts.fetch_bounce_results(branch, self.repo / CI_BOUNCE_RESULTS, self.gh).line
 
     def preflight(self) -> dict[str, tuple[str, ...]]:
-        """THE GATE'S PREFLIGHT (kb/Work PB5872; scripts/build_targets.json, `buildgraph.Graph.preflight`): each test
+        """THE GATE'S PREFLIGHT (scripts/build_targets.json, `buildgraph.Graph.preflight`): each test
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
 
     def test_dll(self, asm: str) -> Path:
-        """`asm`'s BUILT test assembly, the one thing every gate host starts on (kb/Work PB6824): `dotnet test <dll>` runs
+        """`asm`'s BUILT test assembly, the one thing every gate host starts on: `dotnet test <dll>` runs
         vstest on the assembly with no MSBuild evaluation of the project, which `dotnet test <project> --no-build` repeats at
         each of an assembly's up to three starts (listing, preflight, population)."""
         return self.test_output_dir(asm) / f"{(self.repo / GATED_ASSEMBLIES[asm]).name}.dll"
@@ -621,17 +620,17 @@ class Host:
                  say: Callable[[str], None]) -> int:
         """One assembly's host: `dotnet test <built dll>` with a trx logger, its trx and its whole output in `run` (the run
         directory, `TestResults/build-local/<run>`, gate_runs.RUN_ROOT), `<name>.trx` and `<name>.log`, `name` being the
-        assembly's own for its population host and `preflight-<asm>` for its preflight host (kb/Work PB5872), under the
-        hang watchdog (`watched`, kb/Work PB6487)."""
+        assembly's own for its population host and `preflight-<asm>` for its preflight host, under the
+        hang watchdog (`watched`)."""
         cmd = ["dotnet", "test", str(self.test_dll(asm)), "--results-directory", str(run), "--logger", f"trx;LogFileName={name}.trx"]
         return self.watched(cmd, asm, run, env, spawn, name, say)
 
     def watched(self, cmd: list[str], asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
                 say: Callable[[str], None]) -> int:
         """Run the test host `cmd`, its output in `<run>/<name>.log`, and answer its exit code. The host is registered in
-        `hosts_live` while it runs as the root of a ProcessJob, so `stop_hosts` ends its whole tree, orphans included
-        (kb/Work PB4326, PB5098); a host that starts after the stop is killed at once and exits non-zero.
-        ⛔ THE HANG WATCHDOG (kb/Work PB6487; scripts/gate_watchdog.py) waits on it: a tree idle over its assembly's window
+        `hosts_live` while it runs as the root of a ProcessJob, so `stop_hosts` ends its whole tree, orphans included;
+       a host that starts after the stop is killed at once and exits non-zero.
+        ⛔ THE HANG WATCHDOG (scripts/gate_watchdog.py) waits on it: a tree idle over its assembly's window
         (`hang_window`) has its stacks sampled into `<run>/<name>.hang-stacks.txt` (`sample_stacks`), is recorded in `hangs`
         with the tests and code its stacks name, and is killed; its exit code is then the kill's. A window the weights cannot
         give leaves the host unwatched, said."""
@@ -712,21 +711,21 @@ def host_env(first: Path | None, observations: Path, only: Path | None = None,
     on (kb/Work PB5231; `Generations.handed`), so the host runs exactly that suite. The test harness's observation
     log (every retry and non-observation of a child process, tests/_shared/ProcessObserver.cs) goes to `observations`
     in the run directory, one per host, so a non-observation is read beside the host's own log instead of in one temp
-    file every gate on the host appends to (kb/Work PB3108)."""
+    file every gate on the host appends to."""
     order = {FIRST_CLASSES: str(first)} if first is not None else {}
     retry = {ONLY_CASES: str(only)} if only is not None else {}
     return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}),
             "WISEOWL_COBOL_HARNESS_LOG": str(observations)}
 
 
-#: THE PRODUCT'S OWN ENVIRONMENT VARIABLES (kb/Work PB4333 F3): what the compiler, the runtime and the CLI read
+#: THE PRODUCT'S OWN ENVIRONMENT VARIABLES: what the compiler, the runtime and the CLI read
 #: (WISEOWL_COBOL_SORT_MEMORY, _KEYCHECK, _CLOCK, WISEOWL_COBOL_COLLATION_DIR, WISEOWL_COBOL_CLDR_DIR, …, and the compiled-program cache's
 #: switch). A test that needs one sets it itself; the operator's shell never reaches a test host or the capture.
 PRODUCT_PREFIXES = ("COBOL", "WISEOWL_COBOL_")
 
 
 def product_clear_env() -> dict[str, str]:
-    """THE ONE ENVIRONMENT every test host and the program differential's capture start from (kb/Work PB4333 F3): the
+    """THE ONE ENVIRONMENT every test host and the program differential's capture start from: the
     scrubbed environment (`scrubbed_env`) less every product variable (PRODUCT_PREFIXES), so a pass, whole or per case,
     never stands for a run under an environment its key does not name. The gate adds its own channels after it."""
     return {k: v for k, v in scrubbed_env().items() if not k.upper().startswith(PRODUCT_PREFIXES)}

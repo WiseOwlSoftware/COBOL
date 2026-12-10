@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""temp_names.py — NO SCRIPT PUTS A FIXED NAME IN THE MACHINE-WIDE TEMP DIRECTORY (kb/Work PB2922).
+"""temp_names.py — NO SCRIPT PUTS A FIXED NAME IN THE MACHINE-WIDE TEMP DIRECTORY.
 
     python scripts/temp_names.py --check        # every tracked script under live_tools.ROOTS; exit 1 on a finding
     python scripts/temp_names.py --self-test    # the planted cases, then --check's scan of this tree
 
 ⛔ WHY. The machine-wide temp directory (TEMP/TMP on Windows, TMPDIR or /tmp elsewhere) is ONE directory for every
-checkout, gate, session and agent on the host. A fixed name there is one file for all of them. orchestrate.ps1's dry run
-wrote its steer to `orchestrate-dryrun-<pid>.handoff.operator.json` there, and its self-test counted every file of that
-shape: another dry run on the host, or one a process-tree kill left behind, turned four landings' SELF-TESTS audit RED in
-the same minute on 2026-10-16. A fixed name is a collision between runs whatever the load, and a leak that outlives
+checkout, gate, session and agent on the host. A fixed name there is one file for all of them. A dry run that
+wrote its steer to a fixed `orchestrate-dryrun.handoff.operator.json` there, with a self-test counting every file of
+that
+shape, would turn the SELF-TESTS audit RED for any landing while another dry run on the host, or one a process-tree
+kill left behind, exists. A fixed name is a collision between runs whatever the load, and a leak that outlives
 the run. The shapes that do not collide: a name the run makes unique (a guid, the process id, `mktemp`,
 `tempfile.TemporaryDirectory`), or a directory the CALLER owns (a coordination directory, a worktree's own scratch).
 
@@ -103,8 +104,8 @@ LINE_BREAK = "\n"
 def source_lines(text: str) -> list[str]:
     """The file's lines, split at LINE_BREAK only. `str.splitlines` also splits at U+2028, U+2029, form feed and the
     other Unicode breaks a string literal may hold (conformance-suite/harness/run.py's normalization cases hold two),
-    so its line numbers drift from the file's and a finding names the wrong line (kb/Work PB3176, branch review R2-1:
-    a line planted at run.py:862 was reported with the text of line 856)."""
+    so its line numbers drift from the file's and a finding names the wrong line (a line planted at run.py:862 is
+    reported with the text of line 856)."""
     return text.split(LINE_BREAK)
 
 
@@ -289,8 +290,8 @@ CASES = (
     ("a.sh", "TMP=\"${TMPDIR:-/tmp}\"", 1),
     ("a.sh", "curl -o /tmp/dotnet-install.sh https://example.invalid", 1),
     ("a.sh", "F=\"${F:-${TMPDIR:-/tmp}/nist-forensics}\"", 1),
-    # the environment-variable roots and the literal /tmp (review finding R1-1: render-spec-page.py wrote the fixed
-    # spec_p<N>.png into os.environ['TEMP'], and the Python arm modelled only tempfile.gettempdir())
+    # the environment-variable roots and the literal /tmp (a render-spec-page.py that writes a fixed
+    # spec_p<N>.png into os.environ['TEMP'] is a finding, though the Python arm models only tempfile.gettempdir())
     ("a.py", "import os\npages, dpi, out = [], 300, os.environ.get('TEMP', '.')", 1),
     ("a.py", "import os\np = os.path.join(os.environ.get('TEMP', '.'), 'spec_p1.png')", 1),
     ("a.py", "import os\nd = os.environ['TEMP']", 1),
@@ -335,7 +336,7 @@ def self_test() -> int:
     for path, source, want in CASES:
         found = scan(path, source)
         expect(f"{path} {source.splitlines()[0][:70]!r} -> {want} finding(s)", len(found), want)
-    # Review finding R2-1 (kb/Work PB3176): this scan kept its own copy of the live trees and missed the conformance
+    # This scan reads the live trees from live_tools.ROOTS, never a copy of its own, so it reaches the conformance
     # suite's harness, which the self-test runner and line_endings.py's WRITERS arm both read as live.
     reached = sorted(r for r in live_tools.ROOTS if any(p.startswith(r) for p in live_scripts(REPO)))
     expect("the scan reaches every live tree (live_tools.ROOTS), the conformance suite's harness among them",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: THE CONFLICT BRIEF: main and the branch both edit a file since their merge base (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
-section 16.2, kb/Work PB5434). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
+section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_conflict_brief.py"""
 from __future__ import annotations
@@ -33,7 +33,7 @@ def case_000_conflict_brief_git_s_dry_run_names_the_file_both(expect):
     global brief_reports, cbr, fixture_git, root
     root = fixtures.world()
 
-    # 17. THE CONFLICT BRIEF (kb/Work PB3640): main and the branch both edit scripts/x.py since their merge base;
+    # 17. THE CONFLICT BRIEF: main and the branch both edit scripts/x.py since their merge base;
     #     main also adds a file the branch never touches. The brief names the conflicted file, main's commit on it
     #     (and not the other file), the notes on both sides with their status and newest report.
     import git_merge  # noqa: PLC0415

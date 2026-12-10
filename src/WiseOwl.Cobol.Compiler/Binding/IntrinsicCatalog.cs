@@ -17,7 +17,7 @@ public enum IntrinsicType { Alphanumeric, Boolean, National, Numeric, Integer, I
 public enum IntrinsicArity { Fixed, OptionalTrailing, Variadic }
 
 /// <summary>The rational VALUE domain a §15.x.3 "The value of argument-1 shall be …" rule states for a §2023:15.4.1
-/// binary64-family row (kb/Work PB952). §2023:15.3 AR14
+/// binary64-family row. §2023:15.3 AR14
 /// makes a value outside it EC-ARGUMENT-FUNCTION, and the renderer screens it on the EXACT operand before the
 /// binary64 conversion (<c>CobolIntrinsics.DomainScaled</c> / <c>DomainDec</c> / <c>DomainReal</c>), because a
 /// correctly-rounded conversion moves a value across the bound. <c>IntrinsicArgumentDomainDriftTests</c> derives
@@ -58,7 +58,7 @@ public enum FunctionDeviceForm
 public enum IntrinsicBind { Runtime, Fold, Deferred }
 
 /// <summary>The number of character positions an alphanumeric or national function's returned value has, where its definition
-/// fixes it at compile time (kb/Work PB5425): "The number of character positions in this data item is specified in the function
+/// fixes it at compile time: "The number of character positions in this data item is specified in the function
 /// definition" (§1989:A.2.3 GR1 for the 1989 module's alphanumeric functions). <see cref="Positions"/> is a constant count (CHAR's
 /// one, CURRENT-DATE's 21), <see cref="OfArgument1"/> the length of argument-1 (LOWER-CASE, UPPER-CASE, REVERSE: "the same length
 /// as argument-1"); the default is neither, a length only the run time knows or one this table does not state, which every static
@@ -73,8 +73,8 @@ public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgum
 }
 
 /// <summary>
-/// One catalog row (deep-dive D2 — the SINGLE source of result-category truth). The row carries NO argument-class column
-/// (kb/Work PB6475): a function's §15.x.3 argument rules, position by position, are its ONE schema
+/// One catalog row (deep-dive D2 — the SINGLE source of result-category truth). The row carries NO argument-class column:
+/// a function's §15.x.3 argument rules, position by position, are its ONE schema
 /// (<c>IntrinsicArgumentRules.Verified</c>, an <c>ArgClass</c> per position), which the class screen, the binder's bespoke
 /// arms (the MAX/MIN polymorphism, the locale-name position) and the FLAG-NATIVE-ARITHMETIC pass all ask. The row's former
 /// <c>ArgKinds</c> character string was a second, unaudited declaration of the same fact keyed by the same codes, and the
@@ -84,12 +84,12 @@ public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgum
 /// the one <c>FromDouble</c>). <paramref name="DomainRule"/> is the COBOL-2023 rule of the row's <see cref="IntrinsicDomain"/>
 /// and <paramref name="DomainRule1989"/> the NUMBER of the 1989 amendment's rule (the <c>n</c> of §1989:A.2.x.3 ARn; the paragraph x is
 /// <see cref="IntrinsicCatalog.Paragraph1989"/>'s, never written here: kb/Work PB6345), the run-time screen's message citing the
-/// compilation's edition's through <c>IntrinsicCitations.DomainRule</c> (kb/Work PB6023); <c>IntrinsicArgumentDomainDriftTests</c>
+/// compilation's edition's through <c>IntrinsicCitations.DomainRule</c>; <c>IntrinsicArgumentDomainDriftTests</c>
 /// reads both from their texts. <paramref name="IntroducedIn"/>/<paramref name="RemovedIn"/> are the D8 edition
 /// window (85 = the 1989 Intrinsic Function Module amendment, part of the CCVS-85 corpus), enforced by the binder
 /// against <c>--std</c> with a per-edition diagnostic. <paramref name="ValueSource"/> says what fixes the returned value
 /// (<see cref="IntrinsicValueSource"/>; kb/Work PB5891).
-/// <para>⛔ THE ROW NAMES NO RUNTIME MEMBER (kb/Work PB2627). The function's identity is <paramref name="Name"/>, and every
+/// <para>⛔ THE ROW NAMES NO RUNTIME MEMBER. The function's identity is <paramref name="Name"/>, and every
 /// consumer keys on it: the bound layer's carrier rules (<c>IntrinsicCarrierRules</c>, <c>FunctionValueLane</c>) and the backend's
 /// arms (<c>IntrinsicRenderer</c>, <c>FunctionDeviceText</c>), which name each body they emit through the <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constants. A column spelled
 /// like a member name was a dispatch key that read as the body a function runs (MAX "ran MaxScaled" and emitted <c>MaxAt</c>) and
@@ -108,12 +108,12 @@ public readonly record struct IntrinsicSig(
     /// <summary>Is the function an intrinsic-function-name of the edition <paramref name="dialectLevel"/> — inside
     /// its D8 window [<see cref="IntroducedIn"/>, <see cref="RemovedIn"/>)? The REPOSITORY's <c>FUNCTION ALL
     /// INTRINSIC</c> list is the §2023:8.11 names OF THAT EDITION: Annex E.2 item 13 names seven functions whose names
-    /// it prohibits as user-defined words only from 2023 on (kb/Work PB1083).</summary>
+    /// it prohibits as user-defined words only from 2023 on.</summary>
     public bool IsDefinedAt(int dialectLevel) => Window.IsInForceAt(dialectLevel);
 
     /// <summary>The function's D8 edition window [<see cref="IntroducedIn"/>, <see cref="RemovedIn"/>): the availability and the
     /// verdict the binder's edition gate reports (COBOL1502 / COBOL1503, at the severity every windowed catalog shares) are the
-    /// window's, never a comparison written here (kb/Work PB2620).</summary>
+    /// window's, never a comparison written here.</summary>
     public EditionWindow Window => new(IntroducedIn, RemovedIn);
 
     /// <summary>The row's argument-domain rule (<see cref="Domain"/>) as the run-time screen's message cites it at <paramref name="edition"/>,
@@ -160,7 +160,7 @@ public readonly record struct IntrinsicSig(
         _ => PicCategory.Numeric,
     };
 
-    /// <summary>⛔ THE USAGE ISO §2023:15.2 GIVES A FUNCTION'S RESULT, in ONE place (kb/Work PB3665), asked by the category
+    /// <summary>⛔ THE USAGE ISO §2023:15.2 GIVES A FUNCTION'S RESULT, in ONE place, asked by the category
     /// that <see cref="CategoryOf"/> folds the §2023:15.2 type to. §2023:15.2 GR1 "Alphanumeric functions have an implicit usage
     /// display", 2) "Boolean functions have an implicit usage bit" and 3) "National functions have an implicit usage
     /// national"; 4) numeric, 5) integer and 6) index functions state NO usage (only an operational sign and the shape
@@ -175,7 +175,7 @@ public readonly record struct IntrinsicSig(
     };
 }
 
-/// <summary>⛔ WHAT FIXES A FUNCTION'S RETURNED VALUE (kb/Work PB5891): the type 6 classifier reads two references of a function as ONE
+/// <summary>⛔ WHAT FIXES A FUNCTION'S RETURNED VALUE: the type 6 classifier reads two references of a function as ONE
 /// term only when its arguments fix its value (<c>IntrinsicArgumentRules.SameTerm</c>), so <c>FUNCTION SQRT (N) - FUNCTION SQRT (N)</c>
 /// cancels and <c>FUNCTION RANDOM - FUNCTION RANDOM</c> does not. Every catalogued function is held to a reviewed source by
 /// <c>IntrinsicValueSourceDriftTests</c>, so a function added later states it.</summary>
@@ -236,7 +236,7 @@ public static class IntrinsicCatalog
     /// <summary>The catalog, by the function's name: a word the standard defines (<see cref="StandardWord"/>).</summary>
     private static readonly Dictionary<StandardWord, IntrinsicSig> Table = Build();
 
-    /// <summary>⛔ THE CITATION NUMBERING, BUILT ON FIRST USE AND PER EDITION (kb/Work PB6818): only a diagnostic's citation paragraph reads these maps, and only
+    /// <summary>⛔ THE CITATION NUMBERING, BUILT ON FIRST USE AND PER EDITION: only a diagnostic's citation paragraph reads these maps, and only
     /// for the one edition it cites, so a compile that cites none builds none, and one that cites builds that edition's map alone.</summary>
     private static class Numbering
     {
@@ -327,7 +327,7 @@ public static class IntrinsicCatalog
         // ── COBOL-2002 additions (every row binds Runtime or Fold; IntrinsicBindDriftTests holds it) ─────────
         // ABS is a 2002 function (ISO/IEC 1989:2002 Annex F.2 item 78 heads the new-function list with it), NOT a
         // 2014 one: every IntroducedIn below is held to the committed per-edition introduction lists by
-        // IntrinsicIntroductionDriftTests (kb/Work PB4296).
+        // IntrinsicIntroductionDriftTests.
         Add(new("ABS", IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime, false, 2002, Result: IntrinsicResultRule.IntegerFollowsArgument1, DeviceForm: FunctionDeviceForm.Argument));     // §2023:15.7.1
         Add(new("E", IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, true, 2002));                 // §2023:15.27
         Add(new("PI", IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime, true, 2002));               // §2023:15.73
@@ -346,7 +346,7 @@ public static class IntrinsicCatalog
         // representation), 2 bytes/position for NATIONAL (UTF-16, D-N1), the binary/packed StorageWidth,
         // 4/8 for the float trio, 8 for index/pointer/object-reference carriers. Runtime-length shapes
         // (ref-mod / ODO / ANY LENGTH) stay loud by name (§2023:15.14.4 RV2/r5, the LENGTH discipline).
-        Add(new("BYTE-LENGTH", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, false, 2002, DeviceForm: FunctionDeviceForm.Literal));   // §2023:15.14 (byte size ≠ FUNCTION LENGTH, D7); the runtime body serves the runtime-length shapes (PB61)
+        Add(new("BYTE-LENGTH", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold, false, 2002, DeviceForm: FunctionDeviceForm.Literal));   // §2023:15.14 (byte size ≠ FUNCTION LENGTH, D7); the runtime body serves the runtime-length shapes
         // CHAR-NATIONAL (§2023:15.16) — the national twin of CHAR: the character at the 1-based ordinal position of
         // the NATIONAL program collating sequence (native UTF-16 order; a non-native ALPHABET … FOR NATIONAL
         // sequence rides the CollateNat/__COLLATE_NAT channel, P10 Step 4). Result class national (§2023:15.16.1).

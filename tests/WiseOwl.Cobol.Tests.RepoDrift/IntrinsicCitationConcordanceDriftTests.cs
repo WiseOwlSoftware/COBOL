@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION CITES THE RULE OF THE EDITION IT RUNS AT (kb/Work PB6118, PB4950): every §2023:15
+/// ⛔ A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION CITES THE RULE OF THE EDITION IT RUNS AT (kb/Work PB4950): every §2023:15
 /// citation the binder spells goes through <see cref="IntrinsicCitations"/>, whose 2002 and 2014 counterparts are
 /// <see cref="IntrinsicCitationConcordance"/>, written by <c>scripts/spec/gen_intrinsic_citation_concordance.py</c> from the three
 /// transcriptions (a rule found by its wording). This class holds the three together: the table is what the generator prints now, no

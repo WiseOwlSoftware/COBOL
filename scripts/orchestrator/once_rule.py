@@ -1,4 +1,4 @@
-"""THE ONCE RULE: a dispatch spec states each rule once (kb/Work PB3777, PB4419).
+"""THE ONCE RULE: a dispatch spec states each rule once.
 
 The implementer's instruction file is read on every turn, so a sentence it states twice is paid for twice and can
 drift from its twin. `check_practices.py` holds every rendered spec to it (a SENTENCE of SENTENCE_MIN characters or
@@ -7,7 +7,7 @@ more, two words or more, whitespace collapsed, may not appear twice in one file)
 always writes. Both read the same sentences, so this module is the rule's ONE home: the unit, the test and the repair.
 
 A sentence is the text between the marks `. ! ? : ;` (a lone token is a path the spec names in two roles, never a rule:
-kb/Work PB4005, hence the two-word floor).
+hence the two-word floor).
 """
 from __future__ import annotations
 

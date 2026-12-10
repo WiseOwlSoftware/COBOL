@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""RE-KEY THE STORED UNIT DISPOSITIONS WHEN A UNIT'S KEY CHANGES (kb/Work PB6830), mechanically.
+"""RE-KEY THE STORED UNIT DISPOSITIONS WHEN A UNIT'S KEY CHANGES, mechanically.
 
-`text_units.digest` keys a unit; PB6830 changed the key of the units that `norm` could not tell apart (a row of symbols,
+`text_units.digest` keys a unit; its key tells apart the units that `norm` cannot (a row of symbols,
 two rows that differ by a symbol or a letter's case). Every record that holds such a key (a manifest entry of a unit of
 unnumbered text, a refuter record of it) is re-keyed here: the unit is found by its clause and label, its old key is the
 `norm`-only digest the stored record holds, and the entry takes the unit's key now and its order among the clause's units
@@ -30,7 +30,7 @@ EDITIONS = (1985, 2002, 2023)
 
 
 def norm_only(text: str) -> str:
-    """The key a unit had before PB6830: the digest of its `cite.norm` form alone."""
+    """The key a unit has under the digest of its `cite.norm` form alone."""
     return hashlib.sha1(norm(text.replace("\\", "")).encode("utf-8")).hexdigest()[:12]
 
 

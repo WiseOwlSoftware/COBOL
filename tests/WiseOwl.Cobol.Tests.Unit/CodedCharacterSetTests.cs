@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class CodedCharacterSetTests
 {
-    /// <summary>§2023:13.18.13.4 GR6's medium classification (kb/Work PB1542): an identity set SMALLER than the one-byte
+    /// <summary>§2023:13.18.13.4 GR6's medium classification: an identity set SMALLER than the one-byte
     /// record channel — STANDARD-1 / STANDARD-2 (GR7 c) and the ASCII code-name — carries its identity table so
     /// the connector can refuse what the set lacks; the whole-channel identity sets carry nothing; EBCDIC carries
     /// its 256-entry page; a literal-phrase alphabet and UTF-8 / UCS-4 stay the A.3 item 27 non-support.</summary>

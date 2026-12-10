@@ -83,7 +83,7 @@ public sealed class LocaleModuleNonSupportTests
         if (gated) Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("LOCALE phrase"));
         else Assert.DoesNotContain(errors, e => e.Contains("COBOL0900"));
         // Below 2014 the gate is the one report: the locale-name rule is the 2014 phrase's, not asked where the edition has no
-        // phrase (kb/Work PB6028).
+        // phrase.
         if (gated) Assert.DoesNotContain(errors, e => e.Contains("COBOL1664"));
         else Assert.Contains(errors, e => e.Contains("COBOL1664"));
     }

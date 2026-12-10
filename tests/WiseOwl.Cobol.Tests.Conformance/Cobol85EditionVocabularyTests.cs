@@ -6,14 +6,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ AT COBOL-85 A PROGRAM IS TOLD ABOUT THE 1985 TEXT, ONCE (kb/Work PB6023, PB6028).
+/// ⛔ AT COBOL-85 A PROGRAM IS TOLD ABOUT THE 1985 TEXT, ONCE.
 ///
-/// <para><b>Run time (PB6023).</b> A breach the run time reports at <c>--std 85</c> names the 1989 amendment's or the 1985
+/// <para><b>Run time.</b> A breach the run time reports at <c>--std 85</c> names the 1989 amendment's or the 1985
 /// standard's rule (<c>ExceptionEngine.EditionRule</c>), and a reference modification out of range terminates without
 /// naming EC-BOUND-REF-MOD, an exception-name COBOL-85 does not have (it has no exception conditions). The standard fixes no
 /// message text and a program cannot read it, so the termination surface is asserted here; from 2002 the text is unchanged.</para>
 ///
-/// <para><b>Compile time (PB6028).</b> A construct the edition lacks is refused once, by its edition gate (or by the rule that
+/// <para><b>Compile time.</b> A construct the edition lacks is refused once, by its edition gate (or by the rule that
 /// refused it), and no rule a later edition wrote about that construct speaks after it: the codes each program draws at 85
 /// are the whole set expected, and the later code still answers at the edition that has the rule.</para>
 /// </summary>

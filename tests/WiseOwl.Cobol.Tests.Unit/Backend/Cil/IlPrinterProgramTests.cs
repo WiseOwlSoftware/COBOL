@@ -81,7 +81,7 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
 
     /// <summary>The printer's sequence points (DESIGN-listing section 6.9; the plan's section 2.2; review lead R1-2 of wave 20262399): with a PDB, each reachable
     /// statement of the pilot (its <c>StatementScope</c>) has exactly one visible point, at its own source line, and nothing else is visible. The lines are the
-    /// statements' lines in <see cref="Source"/> (MOVE, MOVE, MOVE, DISPLAY, STOP RUN: lines 10 to 14); the DISPLAY after STOP RUN prints no IL (kb/Work PB6867) and so
+    /// statements' lines in <see cref="Source"/> (MOVE, MOVE, MOVE, DISPLAY, STOP RUN: lines 10 to 14); the DISPLAY after STOP RUN prints no IL and so
     /// no point. A printer whose <c>Visit(StatementScope)</c> stops marking its point leaves this list empty.</summary>
     [Theory]
     [MemberData(nameof(Writers.Names), MemberType = typeof(Writers))]

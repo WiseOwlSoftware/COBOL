@@ -68,7 +68,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 reportWriter.EmitReportMembers(w);      // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
                 return run.Close();
             },
-            FileRegistration: () => Text(() => seqIo.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
+            FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
             Activation: () => Text(() =>
             {
@@ -86,33 +86,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     {
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         int n = bound.Paragraphs.Count;
-        // Hooks are needed for the program's OWN declaratives (GR4a) — or, with none, for the outward GR4b walk
-        // to a containing program's GLOBAL declaratives (IC233A: the contained unit has no declaratives, yet its
-        // failing OPEN must fire the outer's USE GLOBAL).
-        dispatchState.UseDecls = bound.Declaratives is { Count: > 0 } || dispatchState.OuterGlobalUse;
-        // Exception-checking (Format-3) PERFORM handler context: the declarative count + the first appended handler
-        // pc let ControlFlowEmitter derive each handler's __useActive id (DeclCount + pc − base). Null base ⇒ no F3.
-        dispatchState.DeclCount = bound.Declaratives?.Count ?? 0;
-        dispatchState.F3HandlerBasePc = bound.F3HandlerBasePc;
-        dispatchState.UnitHasResume = bound.Ec?.HasResume ?? false;   // §2023:14.9.33.4 GR2b's PERFORM landing
-        // §2023:14.9.18.4 GR6 (kb/Work PB409): the GLOBAL declaratives' __useActive slots, so a GOBACK can ask at run
-        // time whether it is executing within one's RANGE. Empty for a program with no USE … GLOBAL, which keeps
-        // such a program's generated source byte-identical.
-        dispatchState.GlobalDeclIds = bound.Declaratives is { } gds
-            ? [.. Enumerable.Range(0, gds.Count).Where(i => gds[i].Global)]
-            : [];
-        // X3.23-1985 USE FOR DEBUGGING procedure-trigger facility (VCR Table 7 row 7.17): active when a
-        // procedure-subject debugging declarative was collected under WITH DEBUGGING MODE. Gates all debug
-        // scaffolding (zero-scaffolding invariant — a non-debug program is byte-identical).
-        dispatchState.DebugActive = bound.DebugSubjects is { Count: > 0 } || bound.DebugTargets is { Count: > 0 };
-        dispatchState.DebugByPc = (bound.DebugSubjects ?? []).ToLookup(s => s.SubjectPc);
-        dispatchState.DebugSectionRanges =
-        [
-            .. (bound.DebugSubjects ?? []).Select(s => (s.SectionStartPc, s.SectionEndPc)),
-            .. (bound.DebugTargets ?? []).Select(t => (t.SectionStartPc, t.SectionEndPc)),
-        ];
-        dispatchState.DebugUseProcedure = (bound.DebugSubjects ?? []).Any(s => s.SubjectPc < bound.EntryPc);
-
         var tree = ctx.Tree!;
         var b = tree.Builder;
         var self = tree.Self;
@@ -121,15 +94,15 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // never collide with a program's fields (e.g. a COBOL `01 N` and the paragraph count `__N`).
         members.Add(b.Stamp(new ConstDecl("__N", Visibility.Private, b.Constant(Int, n))));
         members.AddRange(doors.ProducerMembers());   // the ALTER and segment state, the report engines: their emitters' text
-        if (dispatchState.DebugActive) members.AddRange(DebugFields(bound, b));
+        if (ctx.Element.DebugActive) members.AddRange(DebugFields(bound, b));
         members.Add(Activate());
         // The machinery also emits for a declarative-FREE program whose statements carry enabled EC-I-O checking
         // (__IoCheckEc needs no declaratives to bridge status→EC and apply the fatal default) — gated so an
         // EC-free program's source is unchanged.
-        if (dispatchState.UseDecls || bound.Ec is { HasIoChecked: true } || bound.Ec is { HasF3Perform: true })
+        if (ctx.Element.UseDecls || bound.Ec is { HasIoChecked: true } || bound.Ec is { HasF3Perform: true })
             members.AddRange(doors.UseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
                 bound.Ec is { HasIoChecked: true }, bound.Ec is { HasF3Perform: true }));   // an F3 PERFORM needs __RunUse/__EcPerform even with no USE declaratives (§2023:14.9.28)
-        if (dispatchState.DebugActive) members.AddRange(EmitDebugRunner(b, self));
+        if (ctx.Element.DebugActive) members.AddRange(EmitDebugRunner(b, self));
         // The source element's paragraphs are [0..LastElementPc]; the unit's appended Format-3 handler pc-ranges
         // (above them, entered only through __RunUse) are the second case set.
         int last = LastElementPc(bound);
@@ -191,12 +164,12 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // A later CALL of an instance in its last-used state is not the first execution of that procedure: its entry is a
             // transfer of control with no causing statement of this program, so DEBUG-CONTENTS stays spaces (GR11) and DEBUG-LINE
             // names no statement (kb/Work PB5415). A fresh instance (first CALL, after a CANCEL, an INITIAL program) starts again.
-            if (dispatchState.DebugActive)
+            if (ctx.Element.DebugActive)
             {
                 var started = Field(b, self, DebugStartedField, Bool);
                 var cause = RuntimeRefs.Types.DebugCause;
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(started)),
-                    b.Block([Set(b, started, b.Constant(Bool, true)), .. dispatchState.DebugCauseNodes(b, self, "StartProgram")]),
+                    b.Block([Set(b, started, b.Constant(Bool, true)), .. dispatchState.DebugCauseNodes(ctx.Element, b, self, "StartProgram")]),
                     b.Block(
                         Set(b, Field(b, self, DispatchState.DebugCauseField, cause), b.Constant(cause, (int)DebugCause.Transfer)),
                         Set(b, Field(b, self, DispatchState.DebugFromField, Int), b.Constant(Int, DispatchState.NoDebugSource)),
@@ -352,7 +325,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // Each dispatch method owns its transfer label: a `goto` may not leave the C# member it is written in, and
         // an OO method's __MDispatch is a LOCAL FUNCTION (design SSOT §9.10), so the program's label is not in
         // scope there. Save/restore keeps a nested emission (a class unit emitted while a program is open) honest.
-        var savedXfer = dispatchState.BeginTransferScope(dispatchState.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer");
+        var savedXfer = dispatchState.BeginTransferScope(ctx.Element.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer");
         // §1985:XVI.1.4.3 (kb/Work PB5084): a call returns control to the caller's segment in its LAST-USED state, so the
         // caller's __seg is restored however the call ends, and every pc entered from another segment enters that segment.
         bool segmentEntry = dispatchState.SegmentEntry && !inMethod;
@@ -380,8 +353,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // section over its bounded pc range.
             // One procedure-name is one trigger (§1985:XV.3.2.4 GR3a): a section subject and the paragraph subject
             // of its first paragraph are two, the section first, each under its own name.
-            if (dispatchState.DebugActive)
-                foreach (var subj in dispatchState.DebugByPc[i].OrderByDescending(s => s.IsSection))
+            if (ctx.Element.DebugActive)
+                foreach (var subj in ctx.Element.DebugByPc[i].OrderByDescending(s => s.IsSection))
                     body.Add(b.Do(b.Call(RunDebugMethod(self!), This(b, self!),
                         b.Constant(Str, subj.SubjectName), b.Constant(Int, subj.SourceLine), b.Constant(Int, subj.SectionStartPc), b.Constant(Int, subj.SectionEndPc),
                         b.Constant(Int, subj.IsSection ? subj.SubjectPc : 0), b.Constant(Int, subj.IsSection ? subj.SubjectEndPc : -1))));
@@ -391,7 +364,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // Sequential fall-through into pc+1 is DEBUG-CONTENTS "FALL THROUGH"; DEBUG-LINE is
                 // this paragraph's LAST statement (the causing statement that fell through, DB101A
                 // FALL-THROUGH-TEST :403-407).
-                body.AddRange(dispatchState.DebugCauseNodes(b, self, "FallThrough", bound.Paragraphs[i].SourceLine));
+                body.AddRange(dispatchState.DebugCauseNodes(ctx.Element, b, self, "FallThrough", bound.Paragraphs[i].SourceLine));
                 body.Add(Set(b, b.LocalAt(pc), b.Constant(Int, i + 1)));   // the section completes: control leaves the switch
             }
             if (isHandler) dispatchState.RestoreF3Region(f3saved);
@@ -448,7 +421,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // An implicit transfer from the control mechanism of an iterative PERFORM (its second and later executions of the
         // range) enters the independent segment in its last-used state: the call starts in the range's own segment, so
         // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3; kb/Work PB5380). The segment table stays text, as above.
-        if (segmentEntry && dispatchState.DispatchName == "__Dispatch")
+        if (segmentEntry && ctx.Element.DispatchName == "__Dispatch")
         {
             AddRun(run, doors.SegmentLastUsed());
         }
@@ -631,7 +604,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             if (decls.Any(d => d.EcEntries is not null)) Member(ec.EmitDispatchSelector(decls, w, asLocal));
             if (decls.Any(d => d.Eo is not null)) ec.EmitObjDispatchSelector(decls, w, asLocal);   // F4 (EC-OO)
             if (hasIoChecked) Member(ec.EmitIoCheckEc(decls, w, asLocal));
-            if (ecState.UnitHasF3Perform) ec.EmitPerformInterceptor(w, asLocal);   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
+            if (ctx.Element.UnitHasF3Perform) ec.EmitPerformInterceptor(w, asLocal);   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
             if (selectors is not null) members.AddRange(selectors.Close());
             return members.ToImmutable();
         }
@@ -645,7 +618,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             RunUse: (body, ecModel) => LocalFunction($"{(ecModel ? "int" : "void")} __RunUse(int __id, int __startPc, int __endPc)", body),
             IoCheck: (body, ecInt) => LocalFunction($"{(ecInt ? "int" : "bool")} __IoCheck(string __f, bool __atEnd, bool __invKey)", body),
             RunUseCase: (i, ecInt) => Text(ecInt ? $"return {dispatchState.RunUseCall(i, decls[i].Range)};" : $"{dispatchState.RunUseCall(i, decls[i].Range)}; return true;"),
-            MethodDispatch: () => Text($"{dispatchState.DispatchName}(__startPc, __endPc);"));
+            MethodDispatch: () => Text($"{ctx.Element.DispatchName}(__startPc, __endPc);"));
         return UseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, new UseDoors(Selectors, local));
     }
 
@@ -692,7 +665,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 Nullability.Oblivious, false, Visibility.Private, body, [])));
         }
         members.AddRange(doors.Selectors());   // the exception-statements family's selectors (EmitUseMachinery)
-        if (!dispatchState.UseDecls) return members.ToImmutable();   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
+        if (!ctx.Element.UseDecls) return members.ToImmutable();   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
         // Under the EC model __RunUse RETURNS the declarative's resume action, and __IoCheck must HAND IT BACK
         // to the verb site — the old `__RunUse(…); return;` discarded it, so a Format-1 declarative's RESUME AT
         // procedure-name never transferred on the plain (non-EC-masked) path of any I-O verb (kb/Work PB141;
@@ -748,9 +721,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // inclusive directly containing source element", repeated outward). The declarative executes in the
             // DECLARING program's instance — its data (§2023:8.4.6.2) — via the container's __RunGlobalUse (whose
             // RESUME, if any, resolves in the DECLARING program's own dispatch, never this one's pc space).
-            if (dispatchState.OuterGlobalUse)
+            if (ctx.Element.OuterGlobalUse)
             {
-                if (self is null || dispatchState.OuterClass is not { } container)
+                if (self is null || ctx.Element.OuterClass is not { } container)
                     throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
                 var outer = new ModuleType(container);
                 var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [Str], Bool, false, 0), b.Load(Field(b, self, "__outer", outer)), file);
@@ -795,11 +768,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             EmitStmt Release() => Set(b, Slot(), b.Constant(Bool, false));
             var normal = b.Constant(Int, DispatchResult.Normal);
             // The void form belongs to an EC-FREE group (EmitUseMachinery picks it on !ecState.Active), and enabling
-            // EC-FLOW-USE checking anywhere makes the group EC-active by construction — EcBinder.EcWrap binds a
+            // EC-FLOW-USE checking anywhere makes the group EC-active by construction — EcNameSetBinder.EcWrap binds a
             // BoundEcChecked for it, which is EcFeatures.HasChecked. So the void arm provably cannot need the raise,
             // and skipping it there keeps a declarative-bearing EC-free program byte-identical (SSOT §18.16).
-            int decls = ecModel ? dispatchState.DeclCount : 0;
-            bool handlers = dispatchState.F3HandlerBasePc is not null;   // the id test is emitted only where handler slots exist; with none, every id is a declarative
+            int decls = ecModel ? ctx.Element.DeclCount : 0;
+            bool handlers = ctx.Element.F3HandlerBasePc is not null;   // the id test is emitted only where handler slots exist; with none, every id is a declarative
             EmitExpr IsDeclarative(int count) => b.Binary(BinaryOp.Less, Id(), b.Constant(Int, count));
             EmitStmt Decline() => ecModel ? b.Return(b.Constant(Int, DispatchResult.Normal)) : b.Return();
             var body = new List<EmitStmt>();
@@ -816,7 +789,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // §1985:XV.3.2.4 GR21: the USE procedure "that is to be executed" is a debug trigger of its own cause, 'USE PROCEDURE';
             // DEBUG-LINE is the statement that caused it (StatementEmitter records each statement's line). Only a declarative id is a
             // USE procedure: the exception-checking PERFORM's handler ranges share this invoker.
-            if (dispatchState.DebugActive)
+            if (ctx.Element.DebugActive)
             {
                 // The statement that raised the procedure is a debugging section's or not (§1985:XV.3.2.4 GR1): StatementEmitter records it with the line
                 // in a program with a debugging section on a USE procedure, the only one that can run for this cause.
@@ -825,7 +798,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                     Set(b, Field(b, self!, DispatchState.DebugCauseField, cause), b.Constant(cause, (int)DebugCause.UseProcedure)),
                     Set(b, Field(b, self!, DispatchState.DebugFromField, Int), b.Constant(Int, DispatchState.NoDebugSource)),
                     Set(b, Field(b, self!, DispatchState.DebugInSectionField, Bool), b.Load(Field(b, self!, DebugRaisedInSectionField, Bool))));
-                body.Add(handlers ? b.If(IsDeclarative(dispatchState.DeclCount), record) : record);
+                body.Add(handlers ? b.If(IsDeclarative(ctx.Element.DeclCount), record) : record);
             }
             if (ecModel)
             {

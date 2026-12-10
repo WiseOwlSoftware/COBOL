@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A WRITE WITHOUT THE ADVANCING PHRASE IS A WRITE WITH <c>AFTER ADVANCING 1 LINE</c>, IN EVERY STATE OF THE
-/// DEVICE (kb/Work PB1027). ISO/IEC 1989:2023 §2023:14.9.51.4 GR25: <i>"If the ADVANCING phrase is not used, automatic
+/// DEVICE. ISO/IEC 1989:2023 §2023:14.9.51.4 GR25: <i>"If the ADVANCING phrase is not used, automatic
 /// advancing shall be provided by the implementor to act as if the user has specified AFTER ADVANCING 1 LINE."</i>
 /// (checked: <c>cite.py --check 14.9.51.4 "If the ADVANCING phrase is not used, automatic advancing shall be
 /// provided by the implementor to act as if the user has specified AFTER ADVANCING 1 LINE"</c> is

@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHETHER A LEAF IS HELD IN A C# STRING IS ONE DECISION, AND EVERY CONSUMER READS IT (kb/Work PB3255).
+/// ⛔ WHETHER A LEAF IS HELD IN A C# STRING IS ONE DECISION, AND EVERY CONSUMER READS IT.
 /// </summary>
 /// <remarks>
 /// <para>

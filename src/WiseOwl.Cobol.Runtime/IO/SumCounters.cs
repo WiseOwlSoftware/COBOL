@@ -21,7 +21,7 @@ internal sealed class SumCounters(CobolReport report)
     /// counter's new content — <paramref name="Apply"/> takes the counter's current content (unscaled, at its own
     /// scale) and returns its content after adding the group's addends "consistent with the general rules of the
     /// ADD statement" (GR3; GR9 sums a group's addends together), evaluated by the SAME arithmetic renderer and
-    /// store funnel an ADD statement uses (kb/Work PB1686) — and the group's OWN UPON filter — GR7 c) 2)
+    /// store funnel an ADD statement uses — and the group's OWN UPON filter — GR7 c) 2)
     /// accumulates "whenever any GENERATE statement is executed for a detail referenced by the UPON phrase", and
     /// the phrase belongs to its group. Null = no UPON phrase (GR7 c) 1) — every GENERATE for this report).</summary>
     private readonly record struct SumTerm(Func<Int128, Int128> Apply, string[]? UponDetails)
@@ -30,7 +30,7 @@ internal sealed class SumCounters(CobolReport report)
         /// once with no UPON phrase (GR7 c) 1.), else once per appearance of the detail in the phrase — GR7: "It is
         /// permissible for the UPON phrase to contain two or more instances of data-name-2 that specify the same
         /// detail. When a GENERATE statement for such a detail is executed, the adding takes place as many times as
-        /// data-name-2 appears in the UPON phrase" (kb/Work PB1297). A membership test answered `UPON DET DET` with
+        /// data-name-2 appears in the UPON phrase". A membership test answered `UPON DET DET` with
         /// one addition.</summary>
         public int Fires(string? detailName)
         {
@@ -56,7 +56,7 @@ internal sealed class SumCounters(CobolReport report)
         /// a <c>long</c> — 18 digits — wrapped a 20-digit total modulo 2^64 or reported a false size error.</summary>
         public Int128 Value;
 
-        /// <summary>⛔ THE COUNTER'S CHARACTER CELL, held only while it is not its value's own image (kb/Work PB2553).
+        /// <summary>⛔ THE COUNTER'S CHARACTER CELL, held only while it is not its value's own image.
         /// The counter is a signed USAGE DISPLAY item (docs/CONFORMANCE.md A.4.11), so a procedure-division store of
         /// characters — through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
         /// identifier-1"), or a pre-2023 figurative fill — puts THOSE characters in it, a non-digit included, exactly
@@ -69,7 +69,7 @@ internal sealed class SumCounters(CobolReport report)
         public NumProfile ImageProfile;
 
         /// <summary>⛔ ISO §2023:13.18.54.4 GR1 — "Each entry containing a SUM clause establishes an independent sum
-        /// counter AND SIZE ERROR INDICATOR" (kb/Work PB1130). Set by an addition that is a size error (GR3);
+        /// counter AND SIZE ERROR INDICATOR". Set by an addition that is a size error (GR3);
         /// unset with the counter's reset — at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
         /// prints it or of its RESET level's control footing (GR2). While it is set the printable item is filled
         /// with spaces (GR4).</summary>
@@ -131,11 +131,11 @@ internal sealed class SumCounters(CobolReport report)
 
         /// <summary>The SUM entry's slot in <see cref="PrintedIn"/>'s presence snapshot — its full PRESENT WHEN
         /// chain (ISO §2023:13.18.41.4 GR3g / §2023:13.18.54.4 GR10); −1 = unconditional. The printable face reads its own
-        /// slot of the SAME snapshot, so the entry is printed exactly when it is reset (kb/Work PB1272).</summary>
+        /// slot of the SAME snapshot, so the entry is printed exactly when it is reset.</summary>
         public int PresentSlot { get; } = presentSlot;
     }
 
-    /// <summary>⛔ THE SUM COUNTERS, KEYED BY THE ENTRY — NEVER BY A SPELLING (kb/Work PB882). ISO §2023:13.18.54.4
+    /// <summary>⛔ THE SUM COUNTERS, KEYED BY THE ENTRY — NEVER BY A SPELLING. ISO §2023:13.18.54.4
     /// GR1: "Each entry containing a SUM clause establishes an independent sum counter and size error
     /// indicator." The identity is therefore the ENTRY, and the compiler hands it over as that entry's ORDINAL
     /// within its report description. It was a <c>Dictionary&lt;string, SumEntry&gt;</c> keyed by
@@ -177,7 +177,7 @@ internal sealed class SumCounters(CobolReport report)
     internal void AccumulateOnGenerate(string? detailName)
     {
         // Each addition is tested for size error (GR3): a size error leaves the counter as ADD ON SIZE ERROR leaves
-        // it, sets the entry's indicator, and raises EC-REPORT-SUM-SIZE (kb/Work PB1130). A detail named n times
+        // it, sets the entry's indicator, and raises EC-REPORT-SUM-SIZE. A detail named n times
         // in a term's UPON phrase is added n times, each addition its own GR3 test (GR7; kb/Work PB1297).
         for (int k = 0; k < _sums.Count; k++)
             foreach (var t in _sums[k].Terms)
@@ -187,7 +187,7 @@ internal sealed class SumCounters(CobolReport report)
                 // Each addition is its OWN ADD (GR3 — "Each addition is tested for size error"): the term's
                 // addends are evaluated afresh against the counter's current content, summed at the wider of
                 // their scales and stored once at the counter's scale, so an addend finer than the counter loses
-                // its extra digits only when the SUM is stored — never one addend at a time (kb/Work PB1686). A
+                // its extra digits only when the SUM is stored — never one addend at a time. A
                 // size error anywhere in that evaluation leaves the counter unchanged (§2023:14.7.5 GRL2.1).
                 for (int n = 0; n < times; n++)
                     Accumulate(k, t.Apply);
@@ -227,7 +227,7 @@ internal sealed class SumCounters(CobolReport report)
                 r.Target.Accumulate(r.SumId, r.Apply);
     }
 
-    /// <summary>⛔ A REPEATING ENTRY'S SUM COUNTER IS A TABLE (kb/Work PB1271). ISO §2023:13.18.54.4 GR8a adds each
+    /// <summary>⛔ A REPEATING ENTRY'S SUM COUNTER IS A TABLE. ISO §2023:13.18.54.4 GR8a adds each
     /// occurrence of a repeating addend "into the corresponding occurrence of the sum counter", so an entry that is
     /// subject to an OCCURS clause, a multiple LINE clause or a multiple COLUMN clause (§2023:13.18.38 Format 3;
     /// §2023:13.18.35.4 GR9 and §2023:13.18.14.4 GR12 make the latter two simple OCCURS levels) has one counter per
@@ -243,7 +243,7 @@ internal sealed class SumCounters(CobolReport report)
         int linear = 0;
         for (int k = 0; k < extents.Length; k++)
         {
-            Occurrence subscript = subscripts[k];   // the detail names its exact value, even past long (kb/Work PB2695)
+            Occurrence subscript = subscripts[k];   // the detail names its exact value, even past long
             long s = subscript.Value;
             if (!CobolTable.Permissible(s, extents[k]))
             {
@@ -295,7 +295,7 @@ internal sealed class SumCounters(CobolReport report)
     /// rules of the MOVE statement, to the printable item"). When it IS set, "an EC-REPORT-SUM-SIZE exception
     /// condition is set to exist and the printable item is filled with spaces": the raise happens here (>>TURN-
     /// gated, fatal), and the false answer makes the generated compose place spaces instead of the counter — an
-    /// outcome GR4 states unconditionally, checking or not (kb/Work PB1130).</summary>
+    /// outcome GR4 states unconditionally, checking or not.</summary>
     internal bool Presentable(int id)
     {
         // §1985:XIII.3.19.4 GR4 has no size error indicator: the counter is moved to the printable item by the rules of MOVE,
@@ -312,7 +312,7 @@ internal sealed class SumCounters(CobolReport report)
     /// in which it is printed". A RESET ON counter resets with its LEVEL instead (<see cref="ResetLevel"/>).
     /// An entry absent in THIS presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3g) /
     /// §2023:13.18.54.4 GR10): the compose reads the entry's printable face from the same snapshot, so the two halves
-    /// cannot disagree (kb/Work PB1272).</summary>
+    /// cannot disagree.</summary>
     internal void EndOfGroupSumReset(ReportGroup group)
     {
         foreach (var s in _sums)

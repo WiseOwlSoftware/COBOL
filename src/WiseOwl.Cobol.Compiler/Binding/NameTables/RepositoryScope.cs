@@ -29,7 +29,7 @@ internal sealed class RepositoryScope
     internal static readonly RepositoryScope Empty = new([], [], []);
 
     // Declared name → the EXTERNALIZED name the specifier's `AS literal-n` gives, or null when it wrote none (the containing
-    // definition's own name, too): null resolves by the declared word (kb/Work PB974).
+    // definition's own name, too): null resolves by the declared word.
     private readonly Dictionary<CobolName, string?> _classes;
     private readonly Dictionary<CobolName, string?> _interfaces;
     // The parameter-names of a containing PARAMETERIZED class or interface definition (its USING clause).
@@ -48,7 +48,7 @@ internal sealed class RepositoryScope
 
     /// <summary>Whether <paramref name="name"/> is a parameter-name of the parameterized class or interface definition this
     /// scope lies in (§2023:11.3.2 / §2023:11.6.2 `USING parameter-name-1`). Only the written skeleton has one: an expansion's
-    /// re-parsed text has its USING clause dropped and every formal replaced (kb/Work PB759).</summary>
+    /// re-parsed text has its USING clause dropped and every formal replaced.</summary>
     internal bool IsFormal(string name) => _formals.ContainsKey(NameKeys.Key(name));
 
     /// <summary>The parameter-name of the definition this scope lies in that <paramref name="name"/> spells: its declaration, the
@@ -66,7 +66,7 @@ internal sealed class RepositoryScope
     /// paragraph on the way out contributes (the reference's own source element first, then each containing one —
     /// §2023:12.3.4 GR1), and a class / interface definition contributes its own name. <paramref name="variables"/> is the
     /// group's &gt;&gt;DEFINE timeline, for a FROM constant-name written as a specifier's AS operand. The AS literals are read
-    /// in the spelling of <paramref name="dialectLevel"/>, the edition's (kb/Work PB2840).</summary>
+    /// in the spelling of <paramref name="dialectLevel"/>, the edition's.</summary>
     internal static RepositoryScope Build(RuleContext? site, DirectiveTimeline<CompilationVariableEvent> variables,
         int dialectLevel)
     {
@@ -119,7 +119,7 @@ internal sealed class RepositoryScope
 
     /// <summary>The class-specifiers and interface-specifiers (§2023:12.3.8.2) of the REPOSITORY paragraph directly in
     /// <paramref name="env"/> — with or without an EXPANDS phrase, whose object-class-name-1 / interface-name-2 is DECLARED
-    /// exactly as a plain specifier's is (kb/Work PB759). The one walk this scope and <see cref="OoExpansion"/> (a parameterized
+    /// exactly as a plain specifier's is. The one walk this scope and <see cref="OoExpansion"/> (a parameterized
     /// definition's own formals, §2023:11.3.3 SR8 / §2023:11.6.3 SR4) share.</summary>
     internal static IEnumerable<Core.RepositoryEntryContext> SpecifierEntries(Core.EnvironmentDivisionContext? env)
         => RepositoryEntries(env).Where(r => r.CLASS() is not null || r.INTERFACE() is not null);

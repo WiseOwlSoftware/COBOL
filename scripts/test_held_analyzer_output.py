@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-PLATFORM: windows — only Windows refuses to overwrite an image a live process has loaded; elsewhere the build never met the lock
-"""test_held_analyzer_output.py — A BUILD SUCCEEDS WHILE A LONG-LIVED PROCESS HOLDS THE SOURCE GENERATOR (kb/Work PB3674).
+"""test_held_analyzer_output.py — A BUILD SUCCEEDS WHILE A LONG-LIVED PROCESS HOLDS THE SOURCE GENERATOR.
 
     python scripts/test_held_analyzer_output.py
 
@@ -28,8 +28,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from standard_streams import ensure_utf8  # noqa: E402
 from scratch_repo import remove_tree, scratch_dir  # noqa: E402  (scripts/: the one scratch fixture)
-from standard_streams import ensure_utf8  # noqa: E402  (scripts/: every entry point's UTF-8 streams, kb/Work PB3637)
-from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-environment scrub, kb/Work PB1718)
+from standard_streams import ensure_utf8  # noqa: E402  (scripts/: every entry point's UTF-8 streams)
+from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-environment scrub)
 
 REPO = HERE.parent
 PROJECT = REPO / "src" / "WiseOwl.Cobol.Compiler.SourceGen" / "WiseOwl.Cobol.Compiler.SourceGen.csproj"

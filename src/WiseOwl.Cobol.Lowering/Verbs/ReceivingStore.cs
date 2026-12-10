@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE ELEMENTARY CHARACTER RECEIVING STORE — the ONE place the MOVE rules' store of a character string into an
 /// elementary alphanumeric or national receiving operand is decided, for every verb that transfers "according to
-/// the rules for the MOVE statement" (kb/Work PB871).
+/// the rules for the MOVE statement".
 /// <para>Two arms, and the second is why this class exists. A fixed-length receiver takes the string
 /// left-justified, space-filled or truncated on the right to its width (a JUSTIFIED one right-justified —
 /// §2023:14.9.25.4 GR6c). A DYNAMIC-LENGTH receiver takes it WHOLE: §2023:14.9.25.4 GR8 routes every MOVE into one through
@@ -44,7 +44,7 @@ internal static class ReceivingStore
     /// pairs and a USAGE BIT item's packed bits and takes every other string-backed item's bytes as they are. The ONE
     /// spelling of that test, asked by <see cref="SliceStorageArea"/>; <see cref="DecodedStorage"/>' decoding arms are
     /// its complement, pinned by <c>ReceivingStoreDriftTests.EveryStoreIntoABooleanItem_ConvertsItsCharacters</c>
-    /// (kb/Work PB3698).</summary>
+    ///.</summary>
     private static bool AreaHoldsCharacters(DataItem item) =>
         item.OperandPic is not { Usage: Usage.National or Usage.Bit };
 
@@ -61,11 +61,11 @@ internal static class ReceivingStore
     /// GR1 b) makes n "the length of the corresponding argument or returning item of the activating runtime
     /// element", never the one symbol its PICTURE spells. The ONE spelling, read by the
     /// MOVE store (<c>MoveEmitter</c>) and by <see cref="ExaminationSize"/>, so the size a statement examines and
-    /// the size it stores cannot disagree about the same receiver (kb/Work PB979).</summary>
+    /// the size it stores cannot disagree about the same receiver.</summary>
     public static string AnyLengthWidth(Place target) => $"{PlaceRenderer.Read(target)}.Length";
 
     /// <summary>⛔ THE ELEMENTARY STORAGE-AREA STORE — the receiving inverse of
-    /// <see cref="Emit.StorageImage.Of"/>, arm for arm (kb/Work PB1556). Every transfer that deposits
+    /// <see cref="Emit.StorageImage.Of"/>, arm for arm. Every transfer that deposits
     /// an item's STORAGE bytes into an elementary receiving area without converting the representation asks it:
     /// a GROUP MOVE into an elementary receiver (ISO §2023:14.9.25.4 GR4 — "there is no conversion of data from one
     /// form of internal representation to another") and a READ / RETURN that makes the record available in an
@@ -111,7 +111,7 @@ internal static class ReceivingStore
     }
 
     /// <summary>The STORAGE-AREA store into a REFERENCE-MODIFIED receiver — <see cref="StorageArea"/> for §2023:8.4.3.3.4
-    /// GR6's unique data item, whose length is a run-time value (kb/Work PB3512). A group MOVE into it is still GR4's:
+    /// GR6's unique data item, whose length is a run-time value. A group MOVE into it is still GR4's:
     /// "there is no conversion of data from one form of internal representation to another", so the slice's
     /// STORAGE takes the sending bytes and its characters are decoded from them exactly as a whole receiver of the
     /// same usage decodes its own (a NATIONAL slice's UTF-16BE pairs, a USAGE BIT slice's packed bits — design D-N8).
@@ -163,8 +163,8 @@ internal static class ReceivingStore
     /// half of <see cref="StorageArea"/> for every carrier that is not a native numeric cell: the representation decode
     /// of <see cref="DecodedStorage"/>, and for a BOOLEAN item the conversion of those decoded characters to boolean
     /// positions ('1' to one, every other character to zero — determination D-B5, kb/Work PB3666, PB3697). Asked by
-    /// <see cref="StorageArea"/> and by <c>MovedRecordBuilder.GroupRecord</c>, whose receiving record exists only as a value
-    /// (kb/Work PB2587), so a group move decodes its receiver one way whether the receiver is a place or a record, and a
+    /// <see cref="StorageArea"/> and by <c>MovedRecordBuilder.GroupRecord</c>, whose receiving record exists only as a value,
+    /// so a group move decodes its receiver one way whether the receiver is a place or a record, and a
     /// READ or RETURN into an elementary record area that no other description shares (§2023:14.9.30.4 GR13c); §2023:14.9.34.4
     /// GR3; <see cref="FileModel.AreaHasOneDescription"/>) rides the same store. A shared area (an EXTERNAL file's
     /// run-unit area too, §2023:13.18.22.4 GR4b) and an APPLY COMMIT restore
@@ -174,7 +174,7 @@ internal static class ReceivingStore
     /// national item's UTF-16BE pairs, a display item's characters); what the item then HOLDS is characters, and a
     /// boolean item holding a character other than '0' or '1' is content §2023:14.6.13.2 GR1 leaves undefined. D-B5 normalizes
     /// that content at every store, so a group move into <c>PIC 1(4) USAGE NATIONAL</c> agrees with the same move into
-    /// its reference-modified slice and with a display boolean (kb/Work PB3697). Converting the raw bytes before
+    /// its reference-modified slice and with a display boolean. Converting the raw bytes before
     /// decoding was the PB3666 review R1-1 defect (<c>N"101"</c> became three CJK characters). A USAGE BIT item is
     /// exempt: every bit pattern is a valid boolean value, so its decode is already '0' and '1'.</para></summary>
     public static string StorageCharacters(DataItem item, string area, string positions)
@@ -217,8 +217,8 @@ internal static class ReceivingStore
     /// rather than over a MOVE — ACCEPT format 1 (§2023:14.9.1.4 GR3/GR4: "the same size as the receiving data item"),
     /// and UNSTRING's examined size (<see cref="ExaminationSize"/>, which is this less a separate sign's position).
     /// ⛔ ACCEPT used to size its device window from the DECLARED width, so an ANY LENGTH receiver — whose PICTURE
-    /// is one symbol (§2023:13.18.2.3 SR1) — took ONE character of the record whatever argument it was bound to
-    /// (kb/Work PB1013), the same defect UNSTRING carried until PB979.
+    /// is one symbol (§2023:13.18.2.3 SR1) — took ONE character of the record whatever argument it was bound to,
+    /// the same defect UNSTRING carried until PB979.
     /// <list type="bullet">
     /// <item>a reference-modified receiver — §2023:8.4.3.3.4 GR6's unique data item, the evaluated slice's length;</item>
     /// <item>an occurs-depending group whose data-name-1 lies outside it — its CURRENT extent in characters

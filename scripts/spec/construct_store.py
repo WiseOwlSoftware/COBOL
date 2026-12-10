@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The version-matrix construct catalogue's STORE: one JSON file per construct, and the only Python that reads or writes them
-(kb/Work PB5110).
+ (kb/Work PB5110).
 
     python scripts/spec/construct_store.py --self-test
 
@@ -14,14 +14,14 @@ introducing standard where the document has no row (it covers the 2002 to 2023 d
 assertions until the owning roadmap phase lands and flips it active (the one pending mechanism, shared with the corpus
 discovery manifests). OPTIONAL `declined`: the code that refuses a construct of an optional element WiseOwl COBOL does not
 claim (Annex A.4.1) at and after `introducedIn`; such a row compiles at NO edition, its introduction gate
-(`expectDiagnostic`) refusing it below `introducedIn` (kb/Work PB5007; VERSION_TEST_MATRIX_DESIGN.md). Vendor-dialect
+(`expectDiagnostic`) refusing it below `introducedIn` (VERSION_TEST_MATRIX_DESIGN.md). Vendor-dialect
 constructs live in `vendor-constructs.json` (owner decision 2), never here.
 
-WHY ONE FILE PER CONSTRUCT (kb/Work PB5110, the owner's decision of 2026-11-10: "No custom merge drivers are required").
-The catalogue was one 4,000-line JSON file, and two branches that each ADDED a construct beside the same neighbour made git
-stop on a conflict whose answer was always "keep both". A merge driver answered that, and GitHub's merge queue, which runs
-plain git, could not run it, so a branch sharing the file with an open pull request had to wait. A catalogue of entries needs
-no driver when each entry is a file (the traceability inventory, `inventory_store.py`, found the shape first):
+WHY ONE FILE PER CONSTRUCT (kb/Work PB5110, the owner's decision: "No custom merge drivers are required").
+A catalogue in one JSON file makes two branches that each ADD a construct beside the same neighbour stop git on a
+conflict whose answer is always "keep both". A merge driver answers that, but GitHub's merge queue, which runs
+plain git, cannot run it, so a branch sharing the file with an open pull request would have to wait. A catalogue of
+entries needs no driver when each entry is a file (the traceability inventory, `inventory_store.py`, has the shape):
 
     tests/version-matrix/constructs/<construct-id>.json
 

@@ -5,14 +5,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A REFUSAL AT <c>--std 85</c> SPEAKS 1985 (kb/Work PB6851). Each program below is illegal at 85 and was already refused;
+/// ⛔ A REFUSAL AT <c>--std 85</c> SPEAKS 1985. Each program below is illegal at 85 and was already refused;
 /// the refusal named 2023's rule, 2023's rule number or a construct 1985 lacks. The 2023 controls pin that the 2023 wording is
 /// unchanged. Citations checked with <c>scripts/spec/cite.py --check</c>: §1985:VI.6.2.1 p2 ("Those identifiers and literals
 /// appearing in an arithmetic expression must represent either numeric elementary items or numeric literals"),
 /// §1985:VI.6.25.3 SR6 ("it must be described as an integer without the symbol 'P' in its PICTURE character-string"),
 /// §1985:VI.6.18.4 GR6 ("each properly matched occurrence of literal-1 is tallied (format 1) or replaced by literal-3 (format 2)").
-/// <para>The same refusals at <c>--std 2002</c> and <c>--std 2014</c> cite that edition's own rule, never the §2023 clause
-/// (kb/Work PB6488): §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8 ("it shall be described as an integer without the symbol 'P'
+/// <para>The same refusals at <c>--std 2002</c> and <c>--std 2014</c> cite that edition's own rule, never the §2023 clause:
+/// §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8 ("it shall be described as an integer without the symbol 'P'
 /// in its picture character-string"), §2002:14.8.21.3 GR19 and §2014:14.9.21.3 GR20 ("A format 4 INSPECT statement is
 /// interpreted and executed as though a format 2"), §2002:14.8.21.3 GR6 and §2014:14.9.21.3 GR7, §2002:8.8.4.1.6 ("determines
 /// whether or not the algebraic value of an arithmetic expression") and §2014:8.8.4.1.6.2 SR1 ("Arithmetic-expression-1 shall

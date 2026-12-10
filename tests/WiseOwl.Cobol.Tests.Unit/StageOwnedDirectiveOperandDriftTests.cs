@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A STAGE-OWNED DIRECTIVE OPERAND ENDS WHERE ITS GENERAL FORMAT ENDS (kb/Work PB1365). ISO §2023:7.3.3 SR3 (fixed form) and
+/// ⛔ A STAGE-OWNED DIRECTIVE OPERAND ENDS WHERE ITS GENERAL FORMAT ENDS. ISO §2023:7.3.3 SR3 (fixed form) and
 /// SR4 (free form): a compiler directive "may be followed only by space characters and an optional inline comment".
 /// <see cref="CompilerDirectiveCatalog.CheckOperand"/> enforces that centrally for every closed-word row, but a
 /// <see cref="DirectiveOperandForm.Stage"/> row is skipped by it BY DESIGN, so the stage that owns the operand must consume it

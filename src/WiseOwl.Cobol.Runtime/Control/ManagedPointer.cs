@@ -35,7 +35,7 @@ public abstract class ManagedPointer
         if (b is null || b.IsNull) return false;
         if (a is CellPointer wa && b is CellPointer wb)
             return ReferenceEquals(wa.Cell, wb.Cell) && wa.Offset == wb.Offset;
-        if (a is ForeignAddress fa && b is ForeignAddress fb) return fa.Image == fb.Image;   // the same unresolved eight positions (kb/Work PB4838)
+        if (a is ForeignAddress fa && b is ForeignAddress fb) return fa.Image == fb.Image;   // the same unresolved eight positions
         return ReferenceEquals(a, b);
     }
 
@@ -88,7 +88,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
         _overStorage = overStorage;
     }
 
-    /// <summary>⛔ A BY REFERENCE VIEW OF THE ARGUMENT'S STORAGE WHOSE STORE CAN CREATE STORAGE (kb/Work PB2690): a fixed
+    /// <summary>⛔ A BY REFERENCE VIEW OF THE ARGUMENT'S STORAGE WHOSE STORE CAN CREATE STORAGE: a fixed
     /// table of the formal opposite a dynamic-capacity table of the argument, where a store through an occurrence past the
     /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value AND the receiving
     /// references the activated element made in the fresh area the value was copied into (<see cref="Watch"/>), or null

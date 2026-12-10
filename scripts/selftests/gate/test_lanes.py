@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The lanes of a change (the toolchain, INERT, TOOLING, post-build self-tests) (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""The lanes of a change (the toolchain, INERT, TOOLING, post-build self-tests) (DESIGN-orchestrator-loop.md section 16.2)."""
 import json
 from test_population import (GATED_ASSEMBLIES, LINUX_GATE_RESULTS, Population, PopulationError,  # noqa: E402
                              UnreadableTrx, check as check_population, failed_results, list_population, not_passed, passed_cases,
@@ -140,8 +140,8 @@ def case_07_red_post_build_self_test_one_reads(expect):
 
 
 def case_08_post_build_self_test_terminated_from_outside_is_named(expect):
-    """kb/Work PB6833: the gate of 2026-12-05 read its post-build self-test's exit 143 (a SIGTERM) as `RED (exit 143)`, with
-    no word that the step was terminated rather than failed. The REAL `Host.built_self_tests` is run over a runner that
+    """A post-build self-test's exit 143 (a SIGTERM) is named as terminated from outside, not reported as a bare
+    `RED (exit 143)`. The REAL `Host.built_self_tests` is run over a runner that
     answers each shape of a signal's end."""
     class Runner:
         def __init__(self, rc):

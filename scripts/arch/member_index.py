@@ -1,42 +1,41 @@
 #!/usr/bin/env python3
 """member_index.py — the member index: a restructuring note's file set COMPUTED from the code, never hand-listed
-(kb/Work PB2118 Draft 8, J2; docs/rearchitecture/DESIGN-architecture-review.md §8.7 "the file-set partition").
+(docs/rearchitecture/DESIGN-architecture-review.md §8.7 "the file-set partition").
 
 WHY. A wave that moves or changes a symbol edits every file that uses it in the same change (CLAUDE.md rule 4: no
 alias, shim or forwarder), so those files are in its file set, and the file-set partition (the ONLY gate between a
-restructuring wave and the fix lane's trains; owner, PB2118 question 5) protects only what the set holds. Draft 7's
-PB2296 hand-listed 15 files and missed 16 callers (the seventh refuter, J2); `scripts/spec/where.py` maps spec clauses
-to files, not C# members to callers. This is the mechanism.
+restructuring wave and the fix lane's trains) protects only what the set holds. A hand-listed set misses callers;
+`scripts/spec/where.py` maps spec clauses to files, not C# members to callers. This is the mechanism.
 
 WHAT. The census's Roslyn host (`tools/ArchCensus --member-index`) runs the census's one semantic walk over every
 product and test project and writes, per symbol NAME (`Ns.Type.Member`, overloads merged), the authored files that
 use it — a type's entry also holds every file that uses any of its members — and, per type and per authored member
 (used or not), the files declaring it, and, for every type and member of the EMITTED SURFACE (the runtime generated
 programs call), the authored files that write its name as C# TEXT (`emitted`: the code generator's `catch
-(ProgramReturn)` binds no symbol; PB2118 Draft 9, the eighth refuter's K1).
+(ProgramReturn)` binds no symbol).
 This script records that at one commit as frozen evidence (`docs/rearchitecture/evidence/arch-census/<sha>.members.json.gz`,
 with every walked file's git blob id), and answers queries against the CURRENT tree:
 
-  * a note's SITES and NAMES, read by ONE reader, `scripts/spec/work.py` `note_sites` (kb/Work PB3242): the paths of
+  * a note's SITES and NAMES, read by ONE reader, `scripts/spec/work.py` `note_sites`: the paths of
     its site blocks (Code site / Site / Sites), and every name on its `**Moves or changes:**` line, its `r2_members:`
     line and every documentation id in a site block (`M:Ns.T.Member(...)`, the Delete notes' sites); never a path in
     its prose. PLUS every word of its target paragraph that is a member of a type the note names or its sites declare
-    (`Options` in PB2296's target is `DataBinder.Options`: a hand-listed line missed it, the eighth refuter's K1); a
+    (`Options` in a target is `DataBinder.Options`: a hand-listed line misses it); a
     RESTRUCTURING note (a `**Wave kind:**`) naming none falls back to every type DECLARED in the files and folders its
     sites name (a Move/rename note's folder, an Extract note's class files) — the conservative set; a fix-lane note
     naming none declares its sites only (its fix goes there; it renames nothing);
   * their CALLERS: the index's files for each name (a type with its nested types and declaring files; a member with
     its type's declaring files; the emitters writing either as text), plus, for a restructuring note, every tracked
     code file under a FOLDER a site names, on the current tree (a fix-lane note's folder site reserves nothing: never
-    a whole subsystem, kb/Work PB3670), plus DRIFT: every tracked `.cs` under src/ or tests/ whose blob differs from the
+    a whole subsystem), plus DRIFT: every tracked `.cs` under src/ or tests/ whose blob differs from the
     index's (or that is new since) is scanned for each KNOWN name's last segment as a whole word and included on a
     hit; files deleted since drop out. Drift widens the callers of a name the index KNOWS (an unknown name has none);
     it cannot see a type a landing ADDED (the index never named it), which is why the planner never plans on a stale
     index;
   * a name the index does not know is UNKNOWN and reported (a typo or a renamed member is a failure, not a smaller set).
 
-CURRENCY (the eighth refuter's K1 (3): PB833 added `IO/Sharing/OfdRegionLocks.cs` inside PB2251's site folder after
-the index was recorded, and the frozen index never saw it). Every index carries `treeKey`, the hash of the inputs it
+CURRENCY (a file a landing adds inside a note's site folder after the index was recorded is unknown to the frozen
+index). Every index carries `treeKey`, the hash of the inputs it
 was walked from (`tree_key`: the tracked C#, project and solution files under src/ and tests/, the host's own
 sources, and every tracked MSBuild file, which the walk boundary reads). `current()` returns the index whose key is the checkout's: a committed record, or one regenerated into a
 cache directory (the coordination directory's `member-index/`), or, with regeneration off, a REFUSAL. The planner
@@ -46,18 +45,18 @@ landing's ACTUAL diff with its declared set and with every in-flight branch (DES
 
   * its MEMBERS: the members its site blocks name in a file (`path#Member`, `path (`member`, …)`, work.NoteSites.members)
     for a site file that is no caller; the planner's partition meets on those, and on every other file whole
-    (inflight.collision, scripts/arch/source_units.py; kb/Work PB3670).
+    (inflight.collision, scripts/arch/source_units.py).
 
 Callers: `inflight.declared_sets` (the planner's collision and hold checks, the spec renderer's and the
-landing check's computed set, all on THE index of the tree: kb/Work PB3203) returns `note_file_set`'s `files` and
+landing check's computed set, all on THE index of the tree) returns `note_file_set`'s `files` and
 `members`, and
-`work.py check` fails an open PB2119 note whose names are unknown (on `load()`: the newest committed record, a check
+`work.py check` fails an open Delete-program note whose names are unknown (on `load()`: the newest committed record, a check
 bounded by time).
 
 Usage:
     python scripts/arch/member_index.py --record            # build WiseOwl.Cobol.sln, run the host, write the record for HEAD
     python scripts/arch/member_index.py --current --cache <dir>   # the index of this tree: found, or regenerated
-    python scripts/arch/member_index.py --note PB2296       # print a note's names, unknowns and computed file set
+    python scripts/arch/member_index.py --note <id>          # print a note's names, unknowns and computed file set
     python scripts/arch/member_index.py --self-test
 """
 from __future__ import annotations
@@ -75,7 +74,7 @@ from typing import Callable
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.append(str(Path(__file__).resolve().parents[1] / "spec"))
-import work  # noqa: E402  (note_sites: THE reader of a note's structured sites and names, kb/Work PB3242)
+import work  # noqa: E402  (note_sites: THE reader of a note's structured sites and names)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -83,10 +82,10 @@ RECORD_DIR = Path("docs/rearchitecture/evidence/arch-census")
 SUFFIX = ".members.json.gz"   # gzip: the index names every symbol (about 4.5 MB as text)
 HOST = Path("tools/ArchCensus")
 SCANNED_ROOTS = ("src/", "tests/")
-SCHEMA = 2   # 2: `emitted` (names written as C# text) and `treeKey` (PB2118 Draft 9)
+SCHEMA = 2   # 2: `emitted` (names written as C# text) and `treeKey`
 # What the walk reads, which tree_key hashes: the walked roots, the host, the solution, and EVERY tracked MSBuild file,
 # which census.walk_scope reads for THE WALK BOUNDARY (a C# project added outside the solution changes the key, so the
-# next index is regenerated and refuses it; kb/Work PB3201). A pathspec `*.csproj` matches at any depth.
+# next index is regenerated and refuses it). A pathspec `*.csproj` matches at any depth.
 KEY_INPUTS = ("src/", "tests/", "tools/ArchCensus/", "WiseOwl.Cobol.sln", "*.csproj", "*.props", "*.targets")
 KEY_EXTS = (".cs", ".csproj", ".props", ".targets", ".sln")
 FROZEN = ("⛔ FROZEN EVIDENCE — the member index of ONE commit, recorded by scripts/arch/member_index.py --record and "
@@ -142,14 +141,14 @@ def record(repo: Path = REPO, out_dir: Path | None = None) -> Path:
     work = Path(tempfile.mkdtemp(prefix="member-index-"))
     scope = census.walk_scope(repo)
     (work / "scope.json").write_text(json.dumps(scope), encoding="utf-8", newline="\n")
-    census.build_solution(repo, work)  # the solution and the analyzer at its pinned configuration (kb/Work PB2744)
+    census.build_solution(repo, work)  # the solution and the analyzer at its pinned configuration
     census.run_logged(["dotnet", "build", str(repo / HOST), "-c", "Release", "-o", str(work / "host"), "-v", "quiet"],
                       repo, work / "host-build.log")
     census.run_logged(["dotnet", str(work / "host" / "ArchCensus.dll"), "--solution", str(repo / "WiseOwl.Cobol.sln"),
                        "--scope", str(work / "scope.json"), "--member-index", str(work / "raw.json")], repo,
                       work / "host.log")
     raw = json.loads((work / "raw.json").read_text(encoding="utf-8"))
-    # Read: the work directory goes (kb/Work PB3194). A failed step above raised naming its log in it, which stays.
+    # Read: the work directory goes. A failed step above raised naming its log in it, which stays.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from scratch_repo import remove_tree  # noqa: PLC0415  (scripts/: the one scratch fixture)
     remove_tree(work)
@@ -181,7 +180,7 @@ def _records(repo: Path) -> list[dict]:
 def load(repo: Path = REPO) -> dict:
     """The newest committed index (by commit date), for the readers bounded by time that widen by drift (work.py
     check's unknown-name rule, `--note`); the planner, the spec renderer and the landing check read THE index of the
-    tree instead (inflight.IndexPolicy, kb/Work PB3203). A missing index is a refusal: a file set is never guessed."""
+    tree instead (inflight.IndexPolicy). A missing index is a refusal: a file set is never guessed."""
     found = _records(repo)
     if not found:
         raise SystemExit(f"⛔ no schema-{SCHEMA} member index under {RECORD_DIR}: run "
@@ -197,7 +196,7 @@ def current(repo: Path = REPO, cache_dir: Path | None = None, regenerate: bool =
             recorder: Callable[[Path, Path], Path] | None = None) -> dict:
     """THE index of this checkout's tree (tree_key): a committed or cached record with that key, else one regenerated
     into `cache_dir` (`recorder(repo, cache_dir)`, default `record`), else a refusal (StaleIndex). What the planner
-    plans on (PB2118 Draft 9, the eighth refuter's K1 (3))."""
+    plans on."""
     key = tree_key(repo)
     if key is None:
         raise StaleIndex("⛔ member index: src/, tests/, the host or an MSBuild file has uncommitted changes; an "
@@ -268,7 +267,7 @@ def types_declared_in(index: dict, paths: list[str]) -> list[str]:
 def target_names(text: str, index: dict, named: list[str], sites: tuple[str, ...]) -> list[str]:
     """The members a note's TARGET paragraph names: every capitalized word of it that is a member of a SUBJECT type
     (a type the note's names are members of, or are, or a type its `sites` declare). Mechanical, so a hand-listed Moves
-    line cannot leave out what the target says moves (PB2296's `Options`, the eighth refuter's K1 (1))."""
+    line cannot leave out what the target says moves (a target's `Options`)."""
     m = TARGET_PARA.search(text)
     if not m:
         return []
@@ -314,7 +313,7 @@ def note_names(text: str, index: dict, sites: work.NoteSites | None = None) -> t
 def folder_files(sites: tuple[str, ...], repo: Path = REPO) -> set[str]:
     """Every tracked CODE file (the campaign domain's, coord.CampaignDomain.partitioned) under a FOLDER among a note's
     `sites`, on the current tree: a file a landing added inside a site folder belongs to the note whatever the index
-    knew (PB2251's OfdRegionLocks.cs, the eighth refuter's K1)."""
+    knew."""
     folders = [p for p in sites if (repo / p).is_dir()]
     if not folders:
         return set()
@@ -336,7 +335,7 @@ def drifted_files(index: dict, repo: Path = REPO) -> dict[str, str]:
     or has an unstaged edit."""
     now = tracked_blobs(repo)
     edited = {p for p in git("diff", "--name-only", "--no-renames", "--", *SCANNED_ROOTS, cwd=repo).splitlines()
-              if p.endswith(".cs")}   # --no-renames: a moved file is drifted at both paths (PB2118 Draft 10, K1)
+              if p.endswith(".cs")}   # --no-renames: a moved file is drifted at both paths
     paths = {p for p, b in now.items() if index["blobs"].get(p) != b} | edited
     return {p: (repo / p).read_text(encoding="utf-8", errors="replace") for p in sorted(paths) if (repo / p).is_file()}
 
@@ -355,22 +354,22 @@ def callers(index: dict, names: list[str], repo: Path = REPO, drifted: dict[str,
 def note_file_set(text: str, repo: Path = REPO, index: dict | Callable[[], dict] | None = None,
                   drifted: dict[str, str] | Callable[[], dict[str, str]] | None = None) -> dict:
     """{sites, names, how, unknown, files, members, sited, index} of one note: its DECLARED set (DESIGN-architecture-review
-    §8.7; kb/Work PB3242, PB3670), what inflight.declared_sets returns and file_census_notes renders. `files` is its
+    §8.7), what inflight.declared_sets returns and file_census_notes renders. `files` is its
     structured sites (work.note_sites: the files they name, and, for a RESTRUCTURING note only, every tracked code file
     under a folder they name) plus every caller the index finds of the names it moves or changes. `members` is {file:
     the members its sites name in it} for the site files every mention of which names members (work.NoteSites.members)
     and that are no caller: the partition reads those by member and every other file whole (inflight.collision).
-    A FIX-LANE note's folder site reserves NOTHING (kb/Work PB3670): a fix changes files, and a folder named as where
-    to look (`Binding/`, `src/WiseOwl.Cobol.Runtime`) once reserved its whole subsystem (234 and 222 files for wave
-    20261032's groups A and B), holding every unrelated fix on any file under it. A restructuring note that moves or
-    renames a folder still claims every file in it, the ones a landing added since included (PB2251's
-    OfdRegionLocks.cs). Callers are reserved only for what a note MOVES, RENAMES or RE-SIGNS (its `**Moves or
+    A FIX-LANE note's folder site reserves NOTHING: a fix changes files, and a folder named as where
+    to look (`Binding/`, `src/WiseOwl.Cobol.Runtime`) would reserve its whole subsystem, holding every unrelated fix on
+    any file under it. A restructuring note that moves or
+    renames a folder still claims every file in it, the ones a landing added since included.
+    Callers are reserved only for what a note MOVES, RENAMES or RE-SIGNS (its `**Moves or
     changes:**`, `r2_members:` and documentation-id names; a restructuring note naming none, every type its sites
     declare): a body-only edit is a site member (`path#Member`), which reserves that member and no caller. The index
     (`index`, or a function returning it, called only when needs_index; default the newest committed record) is read
     only for a note that names what it moves or changes, or a restructuring note; `drifted` likewise (default
     drifted_files). A site member `repo`'s file does not declare (a stale, misspelt or prose name) claims that file
-    whole (work.note_sites `repo`, kb/Work PB3670 review R1-3)."""
+    whole (work.note_sites `repo`)."""
     sites = work.note_sites(text, repo=repo)
     restructuring = bool(sites.wave) and not sites.fix_lane
     files = {p for p in sites.paths if not (repo / p).is_dir()} | (folder_files(sites.paths, repo) if restructuring
@@ -396,7 +395,7 @@ def self_test() -> int:
     for f in ("src/A/Binder.cs", "src/A/Binder.Oo.cs", "src/A/Use.cs", "src/B/Emit.cs", "tests/T.cs", "src/A/Sym.cs"):
         (root / f).parent.mkdir(parents=True, exist_ok=True)
         (root / f).write_text("// " + f, encoding="utf-8", newline="\n")
-    # the members the site checks below name are declared in the file, as note_file_set requires (review R1-3)
+    # the members the site checks below name are declared in the file, as note_file_set requires
     (root / "src/A/Binder.cs").write_text(chr(10).join((
         "namespace N;", "class Binder", "{", "    void Pending() { }", "    class Inner", "    {", "        void X() { }",
         "    }", "}", "")), encoding="utf-8", newline="\n")
@@ -439,22 +438,22 @@ def self_test() -> int:
     check("fallback-file", note_names(move + "- `src/A/Binder.cs:12`", idx), (["N.Binder", "N.Binder.Inner"],
                                                                             "types declared in its sites"))
     check("fallback-folder", note_names(move + "- folder `src/A`", idx)[0], ["N.Binder", "N.Binder.Inner", "N.Sym"])
-    # a fix-lane note (no wave kind, no names) declares its sites only and never reads the index (PB3242): the
+    # a fix-lane note (no wave kind, no names) declares its sites only and never reads the index: the
     # callers of every type declared in its site would make every fix-lane group collide
     def no_index():
         raise AssertionError("a fix-lane note read the member index")
     fs = note_file_set("**Code site.** `src/A/Binder.cs#Pending` (the arm)", root, index=no_index, drifted=no_index)
     check("fix-lane-sites-only", (fs["files"], fs["names"], fs["index"]), (["src/A/Binder.cs"], [], None))
-    # ... and the member its site names is its claim in that file (kb/Work PB3670: the partition meets on members)
+    # ... and the member its site names is its claim in that file (the partition meets on members)
     check("site-member", fs["members"], {"src/A/Binder.cs": ["Pending"]})
     fs = note_file_set("**Sites:** `src/A/Binder.cs` (`Pending`, `Inner.X`) and `src/A/Sym.cs` (the flag arm)", root,
                        index=no_index, drifted=no_index)
     check("site-members-parenthesis", fs["members"], {"src/A/Binder.cs": ["Inner.X", "Pending"]})
-    # a `:line` suffix still names the members its parenthesis lists: R3's site form (review R1-1) ...
+    # a `:line` suffix still names the members its parenthesis lists: R3's site form ...
     fs = note_file_set("**Sites:** `src/A/Binder.cs:4` (`Binder.Pending`)", root, index=no_index, drifted=no_index)
     check("site-member-after-line", fs["members"], {"src/A/Binder.cs": ["Binder.Pending"]})
     # ... and a name the file does not declare (stale, misspelt, a local, prose) claims it whole, alone or beside a
-    # real member: the claim never shrinks to code no name matches (review R1-3)
+    # real member: the claim never shrinks to code no name matches
     for stale in ("(`Gone`)", "(`Pending`, `unpart`)"):
         fs = note_file_set(f"**Sites:** `src/A/Binder.cs` {stale}", root, index=no_index, drifted=no_index)
         check(f"site-member-undeclared {stale}", (fs["files"], fs["members"]), (["src/A/Binder.cs"], {}))
@@ -462,8 +461,8 @@ def self_test() -> int:
     fs = note_file_set("**Sites:** `src/A/New.cs` (`New.Go`)", root, index=no_index, drifted=no_index)
     check("site-member-new-file", fs["members"], {"src/A/New.cs": ["New.Go"]})
     # an R2 defect routed to the fix lane is a fix-lane note whatever `r2_members:` it carries: its members say where
-    # the defect lives, so neither they nor its site types are resolved (PB3242 branch review R1-2: the fix lane's plan
-    # once read, and regenerated, the index for these notes)
+    # the defect lives, so neither they nor its site types are resolved (the fix lane's plan
+    # reads and regenerates no index for these notes)
     r2_defect = (f"r2_members: N.Binder.Pending, N.Sym.Flag\n\n**Wave kind:** {work.FIX_LANE_WAVE}.\n\n"
                  "**Sites:**\n- `src/A/Binder.cs:10-20` (Binder.Pending)\n")
     fs = note_file_set(r2_defect, root, index=no_index, drifted=no_index)
@@ -472,7 +471,7 @@ def self_test() -> int:
     # drift: a file changed since the index that names a member is included; a deleted file drops out
     files, unknown = callers(idx, ["N.Sym.Flag"], root, drifted={"src/A/Use.cs": "x.Flag = 1;", "src/B/New.cs": "Flagged"})
     check("drift", (files, unknown), ({"src/A/Sym.cs", "src/B/Emit.cs", "src/A/Use.cs"}, []))
-    # drift widens KNOWN names only: an unknown name's last segment (a script's `main`) is a caller of nothing (PB3242)
+    # drift widens KNOWN names only: an unknown name's last segment (a script's `main`) is a caller of nothing
     check("drift-unknown", callers(idx, ["scripts.orchestrator.plan_wave.main"], root,
                                    drifted={"src/A/Use.cs": "static void main() {}"}),
           (set(), ["scripts.orchestrator.plan_wave.main"]))
@@ -492,15 +491,15 @@ def self_test() -> int:
     check("folder", "src/A/Added.cs" in folder_files(("src/A",), root), True)
     fs = note_file_set(move + "- folder `src/A/`", root, index=idx, drifted={})
     check("folder-declared", "src/A/Added.cs" in fs["files"] and "src/A" not in fs["files"], True)
-    # a FIX-LANE note's folder site reserves nothing (kb/Work PB3670): never a whole subsystem
+    # a FIX-LANE note's folder site reserves nothing: never a whole subsystem
     fs = note_file_set("**Sites:**\n- folder `src/A/`, `src/A/Sym.cs#Sym.Flag`", root, index=no_index, drifted=no_index)
     check("fix-lane-folder-reserves-nothing", (fs["files"], fs["members"]), (["src/A/Sym.cs"], {"src/A/Sym.cs": ["Sym.Flag"]}))
     # a GLOB site is a sweep over the tracked files it matches, each claimed whole, even beside a member of one of them
-    # (kb/Work PB3721): a fix-lane note that sweeps `src/A/*.cs` holds every group on those files, not on a folder
+    #: a fix-lane note that sweeps `src/A/*.cs` holds every group on those files, not on a folder
     fs = note_file_set("**Sites:**\n- every `src/A/Binder*.cs`, `src/A/Binder.cs#Pending`", root, index=no_index, drifted=no_index)
     check("glob-sweeps-whole", (fs["files"], fs["members"], fs["sites"]),
           (["src/A/Binder.Oo.cs", "src/A/Binder.cs"], {}, ["src/A/Binder.Oo.cs", "src/A/Binder.cs"]))
-    # a restructuring note's CALLER files are whole: what it moves is re-signed at every call site (kb/Work PB3670)
+    # a restructuring note's CALLER files are whole: what it moves is re-signed at every call site
     fs = note_file_set(move + "- `src/A/Sym.cs#Sym.Flag`\n\n**Moves or changes:** `N.Sym.Flag`", root, index=idx,
                        drifted={})
     check("re-signed-member-holds-callers", ("src/B/Emit.cs" in fs["files"], fs["members"]), (True, {}))
@@ -531,7 +530,7 @@ def self_test() -> int:
         check("landing-makes-stale", "no refusal", "refusal")
     except StaleIndex:
         check("landing-makes-stale", True, True)
-    # the key covers every MSBuild file the walk boundary reads (census.walk_scope; kb/Work PB3201): a project added
+    # the key covers every MSBuild file the walk boundary reads (census.walk_scope): a project added
     # outside src/ and tests/ changes it, so the next index is regenerated, and refuses that project, never served stale
     before = tree_key(root)
     (root / "tools/X").mkdir(parents=True)

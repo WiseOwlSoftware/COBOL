@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <c>tests/_shared/HarnessLog.cs</c> loses no line (kb/Work PB3194). Its appends were "best-effort": one that met another
+/// <c>tests/_shared/HarnessLog.cs</c> loses no line. Its appends were "best-effort": one that met another
 /// append on the file was dropped, so <c>ScratchDirectory.Remove</c>'s report of a directory it could not remove vanished
 /// when a parallel test class recorded at the same moment (the gate at 2df3d8fc8, run 000005: the RETRY lines of the
 /// process-observation tests landed beside it, the SCRATCH-LEFT line did not, and

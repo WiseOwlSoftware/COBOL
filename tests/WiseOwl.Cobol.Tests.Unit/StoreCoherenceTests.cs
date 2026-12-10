@@ -589,7 +589,7 @@ public sealed class StoreCoherenceTests
     /// WRITE. The files are counted by the CLASS they declare, so a partial class's second file (the sequential connector's
     /// commit-control half, <c>SequentialConnector.CommitControl.cs</c>, kb/Work PB3340) is its class's: its journal's lock test asks
     /// <see cref="FileLockPosture.AdmitsAnotherWriter"/> as the shared append stream does, while whether a kept handle of either
-    /// organization excludes every other open is asked once, by <c>FileConnector.KeptHandleExcludesEveryOpen</c> (kb/Work PB6525).</summary>
+    /// organization excludes every other open is asked once, by <c>FileConnector.KeptHandleExcludesEveryOpen</c>.</summary>
     [Fact]
     public void The_keyed_store_asks_about_any_run_unit_and_the_sequential_release_about_any_other_connector()
     {
@@ -603,7 +603,7 @@ public sealed class StoreCoherenceTests
         var writer = Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories)
             .Where(f => Asks(f, "AdmitsAnotherWriter")).Select(ClassFile).Distinct().Order(StringComparer.Ordinal).ToList();
         Assert.Equal(["FileConnector.cs", "StoreHandle.cs"], runUnit);
-        Assert.Equal(["FileSupport.cs", "SequentialConnector.cs"], writer);
+        Assert.Equal(["HostFile.cs", "SequentialConnector.cs"], writer);
 
         foreach (var (sharing, handedOver) in new[]
                  { (FileSharing.NoOther, false), (FileSharing.ReadOnly, true), (FileSharing.AllOther, true) })

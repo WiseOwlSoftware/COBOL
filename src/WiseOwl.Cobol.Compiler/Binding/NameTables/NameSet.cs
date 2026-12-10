@@ -45,7 +45,7 @@ internal enum NameSetClass
 internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope reports, InheritedGlobals inherited)
 {
     /// <summary>The classes of the name set a reference can be refused as naming when it names no data item, the ones
-    /// <see cref="Declarations.OtherThanData"/> asks <see cref="NearestInNameSet"/> for in a reference's scope (kb/Work PB6278). The
+    /// <see cref="Declarations.OtherThanData"/> asks <see cref="NearestInNameSet"/> for in a reference's scope. The
     /// other classes are answered by the data-name lookup itself (a data item, a report entry, a sum counter) or by their own one
     /// lookup (a CAPACITY register, <c>ReferenceResolver.CapacityRegisterFor</c>, <c>CapacityRegisterReferenceDriftTests</c>).</summary>
     internal const NameSetClass ReferenceableOtherThanData = NameSetClass.ConstantName | NameSetClass.IndexName
@@ -168,7 +168,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// NEARER, in another class?", is ONE question over the whole set: the nearest declaration of <paramref name="name"/> of the
     /// <paramref name="classes"/> asked, that the written <paramref name="qualifiers"/> reach, as a fact (its kind, its depth, its
     /// entry's line, and for a constant whether its entry was refused), or null when the set holds none.
-    /// <para>⛔ ONE ENUMERATION, TWO VIEWS OF IT (kb/Work PB6278). With <paramref name="referencedIn"/> null the answer ranks every
+    /// <para>⛔ ONE ENUMERATION, TWO VIEWS OF IT. With <paramref name="referencedIn"/> null the answer ranks every
     /// declaration of the set AS DECLARED: a declaration that its own nearer declaration hides is still in the set at its own depth
     /// (whatever hides it is nearer still, so no "nearer than" answer changes). Every narrowing asks it so — the data-name and
     /// condition-name tiers (<c>SymbolTable.NearestDeclaringData</c>, <c>SymbolTable.NearestDeclaringConditions</c>), the classes

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The gate's HANG WATCHDOG (kb/Work PB6487; scripts/gate_watchdog.py; DESIGN-test-build-ci.md section 3.14.16): a planted host
+"""The gate's HANG WATCHDOG (scripts/gate_watchdog.py; DESIGN-test-build-ci.md section 3.14.16): a planted host
 that blocks for ever, judged by the REAL watchdog over a real process tree (`Host.watched`), ends the gate HUNG naming the test its
 stacks show; the window comes from the committed weights; the watchdog's rule on planted readings; and the naming on the shape a
 real `dotnet-stack report` prints."""

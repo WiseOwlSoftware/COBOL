@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """turns_by_group_size.py — the turns a fix-lane agent spent against the number of notes its group carried: the
-measurement `model_rules.json` `wave.group_turns_source` cites (kb/Work PB3641, PB4396).
+measurement `model_rules.json` `wave.group_turns_source` cites (kb/Work PB4396).
 
-WHY. PB3611 raised the group cap from 5 to 8 notes on a fit computed by an untracked scratch script that counted the
-note ids in each REPORT's title: 188 of the 316 reports it read counted 0 notes (their titles name none), so the line
-rested on 128 reports, three notes and more on 12, and six on one; the source string then claimed a SPLIT onset at
-190 turns that the script never computed. A provenance string has to name a measurement anyone can re-run, so the
-measurement lives here, and it counts the notes where the planner wrote them: the first line of the group's DISPATCH
+WHY. A fit that counts the note ids in each REPORT's title is unreliable: most titles name none, so the line rests on
+a minority of the reports, with few groups of three notes or more. A provenance string has to name a measurement
+anyone can re-run, so the measurement lives here, and it counts the notes where the planner wrote them: the first line of the group's DISPATCH
 SPEC (`DISPATCH SPEC — wave <n> (<L>), <label>: PB…, PB…`, written by `make_dispatch_specs.py`).
 
 THE JOIN. A report in the coordination directory's reports directory (`coord.reports_dir()`) is named
@@ -15,7 +13,7 @@ letter carries its digit, `w1021b2-…`); its spec is `msg-w<wave>-<letter>.txt`
 three levels down: the wave's own scratch, or the operator's `op/`). A `w*-report.md` that is no group report (a train,
 refute or filing report) is left out and counted as such. A spec name found more than once with different note
 sets is AMBIGUOUS and left out (counted); a report with no spec, or no turns figure, is left out (counted). Every
-`w*-report.md` is therefore either joined or counted under exactly one cause (kb/Work PB3711). The turns
+`w*-report.md` is therefore either joined or counted under exactly one cause. The turns
 are the agent's own figure in its report header (`**turns:** ~N of 220`, `**turns:** about N`, `turns ~N` or
 `Turns used: about N`): an estimate the agent writes, never a transcript count, so the fit is a planning figure, not a cost.
 

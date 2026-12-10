@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ NO SOURCE OR CORPUS COMMENT STATES THE CLASS RULE ISO §2023:8.5.2.1 REFUTES (kb/Work PB1400): only an ALPHANUMERIC
+/// ⛔ NO SOURCE OR CORPUS COMMENT STATES THE CLASS RULE ISO §2023:8.5.2.1 REFUTES: only an ALPHANUMERIC
 /// group is class alphanumeric. The sweep reads every C# source under <c>src/</c> and <c>tests/</c> and every
 /// conformance-suite program, so it is a repository sweep and runs here (kb/Work PB5230); the diagnostic-spelling half
 /// of the guard, which reads the compiler's sources alone, is Unit's <c>ClassSpellingDriftTests</c>.
@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class ClassSpellingDriftTests
 {
-    /// <summary>The C# of the compiler and of its tests, and the conformance suite's COBOL programs, COMMITTED
-    /// (kb/Work PB3814): never a walk from the file system, which enters every running test host's <c>bin/</c> and
+    /// <summary>The C# of the compiler and of its tests, and the conformance suite's COBOL programs, COMMITTED:
+    /// never a walk from the file system, which enters every running test host's <c>bin/</c> and
     /// <c>obj/</c>.</summary>
     private static readonly TreeScope CSharpSources = new(Under: ["src/", "tests/"], Kinds: [".cs"]);
 

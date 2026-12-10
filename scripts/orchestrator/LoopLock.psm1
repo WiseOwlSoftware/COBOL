@@ -1,7 +1,7 @@
-# THE LOOP LOCK'S HOLDER (kb/Work PB6564): orchestrate.lock is {"pid", "started_at", "host"}, written by Take-Lock after the
+# THE LOOP LOCK'S HOLDER: orchestrate.lock is {"pid", "started_at", "host"}, written by Take-Lock after the
 # supervisor started. The lock is held only while the process with that id is the one that wrote it. A live process id is
-# not enough: Windows hands an exited supervisor's id to the next process, and on 2026-11-30 a bash started three hours
-# after the lock held PID 34788, so the restart refused to start behind a supervisor that no longer existed. The holder
+# not enough: Windows hands an exited supervisor's id to the next process, so a bash started hours
+# after the lock held that id would make the restart refuse to start behind a supervisor that does not exist. The holder
 # started no later than the lock's started_at; a process that started after it is a reused id, and the lock is stale.
 # coord.py loop_state applies the same rule for the Python readers (session probe, enqueue).
 
@@ -15,8 +15,8 @@ function Test-LoopLockHeld {
     $p = Get-Process -Id ([int]$Held.pid) -ErrorAction SilentlyContinue
     if (-not $p) { return $false }
     # ConvertFrom-Json (PowerShell 7) already turns Take-Lock's ISO text into a DateTime; printing that back to text and
-    # parsing it in the current culture drops the offset and reads 2026-12-01 as 12 January under en-GB (kb/Work PB6564
-    # review R1-1). A DateTime or DateTimeOffset is taken as it is; a string is parsed in the invariant culture only.
+    # parsing it in the current culture drops the offset and reads the first of December as 12 January under en-GB.
+    # A DateTime or DateTimeOffset is taken as it is; a string is parsed in the invariant culture only.
     $since = [DateTimeOffset]::MinValue
     $raw = $Held.started_at
     $parsed = $false

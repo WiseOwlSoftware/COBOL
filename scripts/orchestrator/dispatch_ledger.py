@@ -1,8 +1,8 @@
-"""THE DISPATCH LEDGER (`<coord>/inflight-groups.json`, kb/Work PB3728; docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.3; kb/Work PB3186): its one writer (record_dispatch, an upsert on wave and letter that keeps a re-rendered
-group's first `at`, kb/Work PB3392), the hold it puts on the notes of a dispatch no report has answered
-(held_by_dispatch, kb/Work PB2806, PB3311), the release of an aborted dispatch (release_dispatch), and the partition's
-measurement of every dispatched wave (partition_record, record_partition, partition_summary; kb/Work PB3670 item 5).
+"""THE DISPATCH LEDGER (`<coord>/inflight-groups.json`; docs/rearchitecture/DESIGN-orchestrator-loop.md
+section 16.3): its one writer (record_dispatch, an upsert on wave and letter that keeps a re-rendered
+group's first `at`), the hold it puts on the notes of a dispatch no report has answered
+(held_by_dispatch), the release of an aborted dispatch (release_dispatch), and the partition's
+measurement of every dispatched wave (partition_record, record_partition, partition_summary item 5).
 The ledger's READER is coord.ledger_groups (the coordination directory's), which the report reader needs below this
 module, to complete a report's notes (reports.answered_notes).
 
@@ -29,13 +29,13 @@ from groups import Group  # noqa: E402
 
 def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, Any]],
                     terminal: Callable[[str], bool], lane: str | None = None) -> list[dict[str, Any]]:
-    """THE writer of the dispatch ledger (kb/Work PB3186): UPSERT one wave's groups, keyed on (wave, letter), each
+    """THE writer of the dispatch ledger: UPSERT one wave's groups, keyed on (wave, letter), each
     `{"letter", "notes": [ids], "files": [repo-relative paths], "members"?: {path: [member names]}, "slug"?,
-    "continues"?: [branches], "overflow"?: [ids]}` (a file with no `members` entry is claimed whole, kb/Work PB3670;
+    "continues"?: [branches], "overflow"?: [ids]}` (a file with no `members` entry is claimed whole;
     `continues` and `overflow` are the chain's records, kb/Work PB4396: the branches the group continues and the
     notes a later link takes onto its branch), and return the entries written. A group
     recorded again (a re-rendered spec) replaces its notes, files and slug but KEEPS its `at`, the time of its FIRST
-    recording (kb/Work PB3392): `at` is the dispatch order (the landing check's last tie-break when it binds a branch
+    recording: `at` is the dispatch order (the landing check's last tie-break when it binds a branch
     to the ledger group that best covers its diff, `landing_check.best_group`) and the time `answers` bounds a report
     by, and a re-render is not a new dispatch (the Mythos lane's re-render of wave 1118's specs at 16:42, a wave dispatched about 05:00, had made the engine the LATER
     dispatch than wave 1126 C, 14:02). A group recorded under a key whose entry shares NO note with it is a DIFFERENT
@@ -43,8 +43,8 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
     every wave stays, except the entries whose notes are all terminal and the entries coord.ledger_groups does not read (the retired hand entries), which are
     dropped, so the ledger holds exactly the dispatched work still in flight (inflight_file_sets, source 3).
     `lane` is the mailbox lane that dispatched the wave (mailbox.account_lane: `operator` or `mythos`; None records
-    none): the stall reporter sends a stalled group's message to that lane's inbox (progress.post_stalls, kb/Work
-    PB4190). Like `at`, a group recorded again keeps the lane of its FIRST recording, so one lane's re-render of the
+    none): the stall reporter sends a stalled group's message to that lane's inbox (progress.post_stalls).
+    Like `at`, a group recorded again keeps the lane of its FIRST recording, so one lane's re-render of the
     other's specs does not take the group over.
     make_dispatch_specs.py calls it for every wave it renders, the planner's included; nothing else writes the
     ledger but release_dispatch."""
@@ -58,7 +58,7 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
 
     def stamp(k: int, g: dict[str, Any]) -> float:
         """The group's dispatch time: its entry's own when this is the same group recorded again (it shares a note
-        with the entry under its key, kb/Work PB3392), else this recording's."""
+        with the entry under its key), else this recording's."""
         was = earlier.get((str(wave), str(g["letter"]).upper()))
         if was is not None and isinstance(was.get("at"), (int, float)) and set(was.get("notes", [])) & set(g["notes"]):
             return was["at"]
@@ -77,7 +77,7 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
             # the chain's records (kb/Work PB4396), read by the branch survey (prune_worktrees.chain_links)
             **({"continues": list(g["continues"])} if g.get("continues") else {}),
             **({"overflow": list(g["overflow"])} if g.get("overflow") else {}),
-            # a CLAIM (kb/Work PB6792): an account's hold on notes it will dispatch, recorded before any dispatch
+            # a CLAIM: an account's hold on notes it will dispatch, recorded before any dispatch
             **({"claim": str(g["claim"])} if g.get("claim") else {})}
            for k, g in enumerate(groups) for claim in [Claim.of(g["files"], g.get("members"))]]
     coord.write_json(path, {"groups": keep + new})
@@ -102,7 +102,7 @@ def prune_stale(coord_dir: pathlib.Path, now: float | None = None) -> list[dict[
 
 
 def is_own_claim(entry: Mapping[str, Any], lane: str | None) -> bool:
-    """Whether a ledger entry is a CLAIM (`owner.py --claim`, kb/Work PB6792) of the lane asking: it holds the notes
+    """Whether a ledger entry is a CLAIM (`owner.py --claim`) of the lane asking: it holds the notes
     from every OTHER account's planner and renderer, and from none of the claimant's own, which dispatches them."""
     return bool(entry.get("claim")) and lane is not None and entry.get("lane") == lane
 
@@ -115,11 +115,11 @@ def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapp
     notes are not all terminal, and of another wave (a group of the wave being rendered is its own re-render, or the
     member-split sibling of an oversize union, which check_practices.py holds to the same rule). A shared NOTE refuses
     (one note is never worked twice at once), and so does a shared MEMBER (inflight.hold, the planner's own rule of a
-    hold, kb/Work PB4452, PB6517). A shared FILE does not: git merges independent edits to one file, and a real
-    conflict at landing is the conflict finisher's (the owner, 2026-11-30: "Only if the changes overlap will work be
-    needed"). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
+    hold). A shared FILE does not: git merges independent edits to one file, and a real
+    conflict at landing is the conflict finisher's (only if the changes overlap is work
+    needed). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
     overlap. Stale entries (prune_stale) are no entry. A CLAIM of `lane`, the dispatching account, is no entry either
-    (`is_own_claim`); another account's claim refuses as a dispatch does (kb/Work PB6792)."""
+    (`is_own_claim`); another account's claim refuses as a dispatch does."""
     out: list[str] = []
     live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave) and not is_own_claim(e, lane)
             and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]
@@ -140,10 +140,10 @@ def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: C
                      lane: str | None = None) -> dict[str, str]:
     """{open note: the dispatch holding it}: every note a dispatch-ledger group names (coord.ledger_groups, the entries
     inflight_file_sets reads as source 3) unless the note is terminal or the group is answered (`answers`: its own
-    report, by slug, written at or after the group's `at`; the predicate inflight_file_sets reads too, kb/Work
-    PB3311). Such a report answers the dispatch, and step 1 (awaiting landing) and step 2
+    report, by slug, written at or after the group's `at`; the predicate inflight_file_sets reads too).
+    Such a report answers the dispatch, and step 1 (awaiting landing) and step 2
     (finishers) govern its notes from then on; an unanswered group is still running, or was planned and not launched
-    (another session's wave waiting for the operator's GO), so its notes are not planned again (kb/Work PB2806: the
+    (another session's wave waiting for the operator's GO), so its notes are not planned again (the
     fix lane read no ledger, and wave 1044 re-planned seven of wave 1045's eight groups)."""
     held: dict[str, str] = {}
     for g in coord.ledger_groups(coord_dir):
@@ -157,7 +157,7 @@ def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: C
 
 
 def release_dispatch(coord_dir: pathlib.Path, selector: str) -> list[dict[str, Any]]:
-    """Drop the dispatch-ledger entries `selector` names (a wave `1040`, a group `1040a`, or a note id `PB2249`) and
+    """Drop the dispatch-ledger entries `selector` names (a wave `1040`, a group `1040a`, or a note id `PB<n>`) and
     return them. A wave entry never expires on a clock (an expired entry would release the files of a wave still
     running), so an ABORTED dispatch is released here, by hand, explicitly (the ninth refuter's N5). The rewrite keeps
     only what coord.ledger_groups reads."""
@@ -172,7 +172,7 @@ def release_dispatch(coord_dir: pathlib.Path, selector: str) -> list[dict[str, A
     return gone
 
 
-#: The partition's measurement (kb/Work PB3670 item 5): one JSON line per wave a plan dispatches, in the coordination
+#: The partition's measurement (item 5): one JSON line per wave a plan dispatches, in the coordination
 #: directory, read by `--partition-summary`.
 PARTITION_MEASURE = "partition-measure.jsonl"
 COLLISION_WAIT = "same-member collision with in-flight work "
@@ -180,11 +180,11 @@ COLLISION_WAIT = "same-member collision with in-flight work "
 
 def partition_record(wave: str, groups: Sequence[Group], waiting: Mapping[str, str],
                      collided: Mapping[str, Sequence[str]], at: float) -> dict[str, Any]:
-    """One wave's partition measurement (kb/Work PB3670 item 5): how many groups it planned, the pairs of them that
+    """One wave's partition measurement (item 5): how many groups it planned, the pairs of them that
     share a primary file and run side by side (different members: the case the member partition made possible), the
     notes a collision with in-flight work held and each one's reason (`held_by_collision`, prose for a person), WHAT
     each shared (`collided_on`: the files and `file#member`s of plan()'s `collided`, one per in-flight owner met, kept as
-    data so no reader parses the prose; kb/Work PB3695), and the notes the in-wave rule held (blockers or claim
+    data so no reader parses the prose), and the notes the in-wave rule held (blockers or claim
     meetings in two chains)."""
     by_file: dict[str, list[Group]] = {}
     for g in groups:
@@ -206,7 +206,7 @@ def record_partition(coord_dir: pathlib.Path, record: Mapping[str, Any]) -> None
 
 def partition_summary(coord_dir: pathlib.Path) -> list[str]:
     """Per day (UTC) of recorded waves: waves, groups planned, same-file pairs run side by side, notes held by a
-    collision with in-flight work, and the files those collisions named most (kb/Work PB3670 item 5: compare the day
+    collision with in-flight work, and the files those collisions named most (item 5: compare the day
     after the member partition with the day before; the landings' conflicts and their causes are landing_measure.py's
     bounce causes)."""
     path = coord_dir / PARTITION_MEASURE

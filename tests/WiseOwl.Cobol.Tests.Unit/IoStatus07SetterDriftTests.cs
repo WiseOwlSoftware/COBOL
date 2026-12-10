@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ I-O STATUS '07' HAS EXACTLY TWO SETTERS, THE ONE OPEN DISPATCH'S NO REWIND ARM AND THE ONE CLOSE DISPATCH, AND NO
-/// OTHER INPUT-OUTPUT STATEMENT, ORGANIZATION OR EMITTER WRITES IT, AT ANY EDITION (kb/Work PB1515). ISO §2023:9.1.13.2
+/// OTHER INPUT-OUTPUT STATEMENT, ORGANIZATION OR EMITTER WRITES IT, AT ANY EDITION. ISO §2023:9.1.13.2
 /// item 6: <i>"An OPEN or CLOSE statement is successfully executed but a CLOSE statement with the NO REWIND,
 /// REEL/UNIT, or FOR REMOVAL phrase or an OPEN statement with the NO REWIND phrase references a physical file on a
 /// non-reel/unit medium"</i>, and Annex E.2 item 16: <i>"The setting of I-O Status '07' is now restricted to the
@@ -66,7 +66,7 @@ public sealed class IoStatus07SetterDriftTests
             .ToList();
 
         // IoStatus1985 is no setter: it names the value in the 1985 sequential module's list, which the I-O status a
-        // COBOL-85 program is told is checked against (kb/Work PB5882); it assigns no connector's status.
+        // COBOL-85 program is told is checked against; it assigns no connector's status.
         Assert.Equal(
             ["FileRegistry.cs:CloseCell", "FileRegistry.cs:NoRewindPhraseEffect", "IoStatus1985.cs:IoStatus1985"],
             sites);
@@ -84,6 +84,6 @@ public sealed class IoStatus07SetterDriftTests
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        Assert.Equal(["FileStatus.cs:FileStatusCode"], spellings);
+        Assert.Equal(["FileStatusCode.cs:FileStatusCode"], spellings);
     }
 }

@@ -16,8 +16,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY ALTERNATIVE OF A CALL ARGUMENT IS NAMED BY THE ONE FORMAT-1 NARROWING, OR DECLARED PRINTED BY FORMAT 1
-/// (kb/Work PB3996). ISO §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c> or
+/// ⛔ EVERY ALTERNATIVE OF A CALL ARGUMENT IS NAMED BY THE ONE FORMAT-1 NARROWING, OR DECLARED PRINTED BY FORMAT 1.
+/// ISO §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c> or
 /// <c>BY CONTENT { identifier-2 } …</c>; Format 2 alone prints BY VALUE, OMITTED, arithmetic-expression-1,
 /// boolean-expression-1 and literal-2. The grammar parses the formats' shared <c>callArgument</c> wide, so a
 /// Format-2-only alternative reaches a binder arm that binds it. PB130 narrowed those spellings inside each arm,
@@ -39,7 +39,7 @@ public sealed class CallArgumentFormatDriftTests
     /// spelling and must be read by the classifier.</summary>
     private static readonly IReadOnlyDictionary<Type, string[]> Format1Prints = new Dictionary<Type, string[]>
     {
-        // callArgument and callByContent hold their operand in the ONE expressionArgument brace (kb/Work PB6437), each a
+        // callArgument and callByContent hold their operand in the ONE expressionArgument brace, each a
         // node the classifier must read (`BY CONTENT { identifier-2 }` and the bare identifier-2 live inside it).
         [typeof(CobolParserCore.CallArgumentContext)] = [],
         [typeof(CobolParserCore.CallByContentContext)] = [],
@@ -74,7 +74,7 @@ public sealed class CallArgumentFormatDriftTests
     }
 
     /// <summary>The parse-node accessors a rule context exposes: one per rule reference or token in its alternatives.
-    /// A repeated sub-rule has an array-returning accessor, so both shapes count (kb/Work PB407).</summary>
+    /// A repeated sub-rule has an array-returning accessor, so both shapes count.</summary>
     private static IEnumerable<string> Accessors(Type context) =>
         context.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .Where(m => (m.GetParameters().Length == 0

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""host_resources.py — WHAT THIS HOST CAN GIVE A GATE, AND HOW ITS RUNNING OUT SHOWS (kb/Work PB5697;
-docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.6).
+"""host_resources.py — WHAT THIS HOST CAN GIVE A GATE, AND HOW ITS RUNNING OUT SHOWS
+(docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.6).
 
     python scripts/host_resources.py            # this host's commit now, and what one gate needs to be admitted
     (its cases: scripts/selftests/host_resources/)
 
-⛔ WHY. Three whole-population gates at once, beside two probe fleets, exhausted this host's commit limit on 2026-11-15,
-and one gate reported 24 test failures that were the host's errors (ERROR_PAGEFILE_QUOTA on a CreateDirectory, an out
+⛔ WHY. Three whole-population gates at once, beside two probe fleets, can exhaust this host's commit limit,
+and a gate then reports test failures that are the host's errors (ERROR_PAGEFILE_QUOTA on a CreateDirectory, an out
 of memory loading CoreLib, a paging file too small to load hostfxr, and the empty outputs and torn reads that follow
-them). The gate said RED: its reader either gated again (a whole-population run spent) or hunted a defect that was not
+them). The gate says RED: its reader either gates again (a whole-population run spent) or hunts a defect that is not
 there. Two mechanisms answer it, and this module is the one home of the data both read:
 
   THE SIGNATURES (`SIGNATURES`, one table): a host error code or message that says the host, not the test, ran out.
@@ -52,7 +52,7 @@ RESOURCES = {
 }
 #: How a verdict line spells each resource (`Judgement.named`), one word per row of RESOURCES.
 RESOURCE_WORDS = {"commit": "commit limit", "memory": "memory", "cpu": "processor time"}
-#: The KIND of running out each resource is (kb/Work PB6643): a secondary symptom is evidence only beside a primary of its
+#: The KIND of running out each resource is: a secondary symptom is evidence only beside a primary of its
 #: own kind. The commit limit and memory are one kind (an empty output follows either); saturated processors make no
 #: process die before it writes, so a CPU-starved run says nothing about an empty output.
 RESOURCE_KIND = {"commit": "memory", "memory": "memory", "cpu": "cpu"}
@@ -76,7 +76,7 @@ def _sig(tag: str, resource: str, primary: bool, pattern: str, what: str) -> Sig
     return Signature(tag, resource, primary, re.compile(pattern, re.IGNORECASE | re.MULTILINE), what)
 
 
-#: ⛔ THE ONE TABLE of host-resource signatures (kb/Work PB5697). Each PRIMARY row is a Win32 error code, its HRESULT
+#: ⛔ THE ONE TABLE of host-resource signatures. Each PRIMARY row is a Win32 error code, its HRESULT
 #: (0x8007xxxx) or the system's own message text for it, exactly as a .NET process or the dotnet host prints it; each
 #: SECONDARY row a symptom observed in the same runs. A row is added only from a run that showed it: a guess from
 #: "empty output" alone would turn a real wrong answer into an unjudged case, so a secondary row never decides alone.
@@ -186,7 +186,7 @@ class Judgement:
 
 
 def judge(hosts: Iterable[HostEvidence]) -> Judgement:
-    """THE ONE JUDGEMENT of a run's failures against the host (kb/Work PB5697). A run is EXHAUSTED when any failed case or
+    """THE ONE JUDGEMENT of a run's failures against the host. A run is EXHAUSTED when any failed case or
     any red host's log shows a PRIMARY signature. Then a failed case showing a primary signature, or a secondary symptom
     of a resource some primary showed, is UNJUDGED (the host's, not the test's), and every other failed case is GENUINE; a red host whose red no case
     explains and whose log shows a primary signature is the host's whole. In a run with no primary signature every failed
@@ -205,7 +205,7 @@ def judge(hosts: Iterable[HostEvidence]) -> Judgement:
     whole: set[str] = set()
     unexplained: set[str] = set()
     for h in hosts:
-        # a secondary symptom is evidence only beside a primary of ITS KIND (RESOURCE_KIND, kb/Work PB6643)
+        # a secondary symptom is evidence only beside a primary of ITS KIND (RESOURCE_KIND)
         kinds = {RESOURCE_KIND[r] for r in seen}
         mine = sorted(c for c, t in h.failures.items()
                       if primaries(t) or any(RESOURCE_KIND[s.resource] in kinds for s in secondaries(t)))
@@ -221,12 +221,11 @@ def judge(hosts: Iterable[HostEvidence]) -> Judgement:
 
 # ── THE ADMISSION ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-#: ⛔ ONE WHOLE-POPULATION GATE'S PEAK COMMIT ON THIS HOST, MEASURED (kb/Work PB5697; DESIGN-test-build-ci.md section
+#: ⛔ ONE WHOLE-POPULATION GATE'S PEAK COMMIT ON THIS HOST, MEASURED (DESIGN-test-build-ci.md section
 #: 3.14.6): the most private commit a gate's whole process tree (the audits and self-tests beside it, its build and its
-#: test hosts) held at once, the same tree `tree_commit` reads of a holder. Measured 2026-11-15 PST by sampling each tree
-#: every 2 s: two whole-population gates from their slot to their GREEN verdicts, 7.5 GiB and 8.6 GiB (runs
-#: 000004-20261116T000125Z and 000004-20261116T000652Z, 12.1 GiB the two together); and the gate of this change's own branch
-#: (run 000001-20261116T004607Z, whole population with the script self-tests beside its test hosts), 12.1 GiB, of which
+#: test hosts) held at once, the same tree `tree_commit` reads of a holder. Measured by sampling each tree
+#: every 2 s: two whole-population gates from their slot to their GREEN verdicts, 7.5 GiB and 8.6 GiB; and a
+#: gate with the script self-tests beside its test hosts, 12.1 GiB, of which
 #: its slot-held job peaked at 7.6 GiB (`peak_commit_bytes`). Rounded up to 13 GiB. Every gate now records its slot-held
 #: job's peak (`peak_commit_bytes`, PeakJobMemoryUsed, scripts/process_job.py `bound_peak_bytes`), so a re-measurement
 #: reads the records.
@@ -399,7 +398,7 @@ def holder_pid(label: str) -> int | None:
 
 def admit(commit: Commit | None, holders: dict[str, int | None], need: int = GATE_NEED_BYTES,
           peak: int = GATE_PEAK_COMMIT_BYTES) -> Admission:
-    """THE ADMISSION RULE (kb/Work PB5697; the module docstring). `commit`: the host's reading (None: not Windows, open
+    """THE ADMISSION RULE(the module docstring). `commit`: the host's reading (None: not Windows, open
     by policy). `holders`: each slot holder's label and its tree's commit now (None: unreadable, so it is reserved at a
     whole `peak`: a holder whose use cannot be read is assumed to have it all still to commit). A gate is admitted when
     the free commit, less each holder's remaining reservation (`peak` less what it has committed already, never below 0),
@@ -426,7 +425,7 @@ def admit_now(labels: dict[int, str], reading: Callable[[], Commit | None] = rea
 
 # ── the evidence of each row ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-#: The failure texts of run 000004-20261115T203340Z (kb/Work PB5697), as its trx recorded them, one per signature row.
+#: The failure texts a host out of resources produces, as a trx records them, one per signature row.
 OBSERVED = {
     "pagefile-quota": "System.IO.IOException : Insufficient quota to complete the requested service. : "
                       "'E:\\Temp\\wiseowl-cobol-tests\\497224-22c513cfab4e\\refuse16bd865dfb74'.",

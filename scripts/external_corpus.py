@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""external_corpus.py — THE ONE RULE for obtaining the git-ignored GnuCOBOL corpus in a tree (kb/Work PB2611).
+"""external_corpus.py — THE ONE RULE for obtaining the git-ignored GnuCOBOL corpus in a tree.
 
     python scripts/external_corpus.py ensure [--repo <tree>]   # fetch when absent; exit 1 on a failed fetch
     python scripts/external_corpus.py --self-test    # the rule's arms, the fetch's own -SelfTest, the real scripts
 
-⚖ The corpus is GPL-3.0, never committed, and lives per WORKTREE (and per clone) in `tests/external/gnucobol/`
-(kb/Work PB209, PB277). `scripts/fetch-gnucobol-tests.ps1` is the fetch itself (pinned 3.2, sha256-verified,
-extraction staged so a failed fetch never empties the tree, PB897); THIS module is the rule every caller applies
+⚖ The corpus is GPL-3.0, never committed, and lives per WORKTREE (and per clone) in `tests/external/gnucobol/`.
+`scripts/fetch-gnucobol-tests.ps1` is the fetch itself (pinned 3.2, sha256-verified,
+extraction staged so a failed fetch never empties the tree); THIS module is the rule every caller applies
 around it:
 
   1. the corpus is PRESENT when its marker `tests/external/gnucobol/tests/testsuite.src` exists — then nothing runs;
@@ -15,9 +15,8 @@ around it:
      `EXTERNAL CORPUS FETCH FAILED, POPULATION UNMEASURED`: the population scripts/corpus_sweep.py's self-test and the
      GnuCOBOL differential measure is then unmeasured, and every red they show is attributable to it.
 
-⛔ WHY ONE MODULE. Battery #89 (2026-10-08) read NOT GREEN at a green tree because `scripts/battery.sh` had no fetch at
-all while the gate driver had one; the impact-map recorder, the Linux gate and the cloud session hook each carried a
-fourth, fifth and sixth spelling of the rule. Every caller now imports `ensure` (python) or runs `ensure` (shell), and
+⛔ WHY ONE MODULE. A battery that has no fetch while the gate driver has one reads NOT GREEN at a green tree, and
+a recorder, a Linux gate or a cloud session hook that spells the rule its own way drifts from the rest. Every caller imports `ensure` (python) or runs `ensure` (shell), and
 this module's `--self-test` fails when any other script invokes the fetch script directly. CI's two fetch steps are the
 one recorded exception: a fresh checkout never holds the corpus, and the step's own exit status is the red.
 
@@ -78,7 +77,7 @@ def ensure(tree: Path, say: Callable[[str], None] = print, run: Runner = _attach
     return []
 
 
-# ── the fetch's own gate (kb/Work PB897) ─────────────────────────────────────────────────────────────────────────
+# ── the fetch's own gate ─────────────────────────────────────────────────────────────────────────
 # The fetch carried three faults that together made the population gate RED in every fresh worktree, permanently: it
 # DELETED the corpus before an extraction it then failed to perform; it passed the archive as a drive-letter path, which GNU
 # tar reads as `host:path` and Windows' bsdtar accepts; and Git-for-Windows' GNU tar cannot read a `.tar.xz` at all. Which
@@ -89,7 +88,7 @@ def ensure(tree: Path, say: Callable[[str], None] = print, run: Runner = _attach
 # reads the individual check lines, since a self-test quietly reduced to its happy path would still print PASS. A missing
 # PowerShell is a LOUD failure, never a skip: pwsh is how CI runs the fetch, so a host without it cannot fetch either.
 
-#: The fetch self-test's named checks, each one of PB897's faults driven.
+#: The fetch self-test's named checks, each one fault of the fetch driven.
 FETCH_CHECKS = (
     "a .tar.xz fixture can be produced",                       # fault 3: some tar here speaks xz
     "a good archive extracts and swaps in",                    # fault 2, and fault 1 on a GNU-tar host
@@ -124,7 +123,7 @@ def tracked_scripts(repo: Path = REPO) -> list[str]:
 
 def fetch_invocations(repo: Path = REPO) -> tuple[set[str], list[str]]:
     """(the owners that name the fetch script outside a comment, every other script line that does): ONE fetch rule in
-    ONE place (kb/Work PB2611), so every gate, the battery, the Linux gate and the cloud hook obtain the corpus the same
+    ONE place, so every gate, the battery, the Linux gate and the cloud hook obtain the corpus the same
     way. Battery #89 read NOT GREEN at a green tree because battery.sh had no fetch while the gate driver had one."""
     name = FETCH_SCRIPT.name
     seen: set[str] = set()
@@ -199,7 +198,7 @@ def _self_test(root: Path) -> int:
     arm("a fetch that cannot start (no pwsh) is the named FETCH FAILED red, never a crash",
         reds == [FETCH_FAILED] and any("could not start" in s for s in said), f"{reds} {said}")
 
-    # THE FETCH ITSELF (kb/Work PB897, PB4395: until then ExternalCorpusFetchTests, a compiler test, held these three).
+    # THE FETCH ITSELF (not a compiler test such as ExternalCorpusFetchTests: it holds these three).
     out, rc = fetch_self_test()
     missing = [c for c in FETCH_CHECKS if c not in out]
     arm("the fetch's own -SelfTest passes and still drives each of PB897's faults, the failure branches included: the "

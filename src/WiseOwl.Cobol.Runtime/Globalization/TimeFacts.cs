@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// <see cref="MonetaryFacts"/>; <c>CobolLocale</c> (LOCALE-DATE, LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) formats only
 /// through it and never reads a <see cref="DateTimeFormatInfo"/> or <see cref="NumberFormatInfo"/> itself
 /// (<c>LocaleTextNormalizationDriftTests</c> keeps that true).
-/// <para>⚖ Why normalizing the PATTERN was not enough (kb/Work PB2764): .NET formats the pattern's <c>/</c> and
+/// <para>⚖ Why normalizing the PATTERN was not enough: .NET formats the pattern's <c>/</c> and
 /// <c>:</c> with the culture's own <see cref="DateTimeFormatInfo.DateSeparator"/> / <see cref="DateTimeFormatInfo.TimeSeparator"/>
 /// and its <c>tt</c> with the raw AM/PM designators. ICU puts U+200F RIGHT-TO-LEFT MARK in every ar-* date separator
 /// (28 cultures) and U+00A0 inside <c>a. m.</c> / <c>p. m.</c> of nine es-* / yrl-* cultures, so a pattern L10 had

@@ -2,16 +2,16 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (account), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: the account is a parameter (-ConfigDir, start-session.ps1) and account-profile.ps1 seeds a named account's config dir.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_account.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_account.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
-# 2b. the account is a parameter (kb/Work PB2479): -ConfigDir selects it, every child runs as exactly it (the variable
+# 2b. the account is a parameter: -ConfigDir selects it, every child runs as exactly it (the variable
 #     set for a named account, UNSET for the default one), the log and units.jsonl name it, an unknown dir is refused.
-#     ⛔ In a temp HOME (kb/Work PB5113): the accounts' REAL config dirs carry the status line's live meter
+#     ⛔ In a temp HOME: the accounts' REAL config dirs carry the status line's live meter
 #     (rate-limits.json, budget.py live_reading), so an account over its allowance made the supervisor hold until
 #     the next day and every gate's self-tests HANG an hour; these cases test the account, never its quota.
 $acctHome = Join-Path $Root 'acct-home'
@@ -37,7 +37,7 @@ $r = Run-Orch 'acctbad' 'good' @('-Unit', 'wave', '-ConfigDir', (Join-Path $Root
 Check 'an unknown config dir is refused' "$($r.code) $($r.runs)" '2 0'
 Check 'the refusal names the table' ($r.out -match 'not in model_rules.json accounts.list') $true
 } finally { $env:USERPROFILE = $savedProfile }
-# The account directories of the HOME this part runs in (the library's fixture HOME, kb/Work PB5155): start-session.ps1
+# The account directories of the HOME this part runs in (the library's fixture HOME): start-session.ps1
 # reads the same variable, where PowerShell's $HOME stays the one the process started with.
 $acct2 = Join-Path $env:USERPROFILE '.claude-acct2'
 
@@ -46,7 +46,7 @@ Check 'start-session.ps1 -ConfigDir starts that account' ($ss -match [regex]::Es
 $ss = (& pwsh -NoProfile -File (Join-Path (Split-Path $Here -Parent) 'start-session.ps1') -DryRun -ConfigDir (Join-Path $env:USERPROFILE '.claude')) -join ' '
 Check 'start-session.ps1 starts the default account with the variable unset' ($ss -match 'as account account1 \(CLAUDE_CONFIG_DIR unset\)') $true
 
-# 2c. account-profile.ps1 seeds a named account's config dir from the default one (kb/Work PB2480), in a temp HOME: the
+# 2c. account-profile.ps1 seeds a named account's config dir from the default one, in a temp HOME: the
 #     copies (a kept file, a completed directory), the memory junction, the Chrome flags with the rest of .claude.json
 #     untouched, never the credentials; a re-run changes nothing; the seed check fails before and passes after
 $ph = Join-Path $Root 'profile-home'

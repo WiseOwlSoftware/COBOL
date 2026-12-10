@@ -8,12 +8,12 @@ namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
 /// The <b>Compiler-directive words</b> of each edition — §2002:8.12, §2014:8.12 and §2023:8.12 — the ONE representation of the
-/// words "reserved in compiler directives" (kb/Work PB1366, PB5599). §2023:7.3.3 SR7 reserves each of them within the context
+/// words "reserved in compiler directives". §2023:7.3.3 SR7 reserves each of them within the context
 /// of a directive that specifies it, and §2023:7.3.11.3 SR1 / §2023:7.3.8.4.3 SR1 forbid any of them as a
 /// compilation-variable-name; before PB1366 no stage consulted the list, because the list had no representation in
 /// <c>src</c> at all, so <c>&gt;&gt;DEFINE OFF AS 1</c> and <c>&gt;&gt;IF LISTING IS DEFINED</c> were accepted.
 ///
-/// <para><b>One table, one edition window per word</b> (kb/Work PB5599). The three printed tables are not one list:
+/// <para><b>One table, one edition window per word</b>. The three printed tables are not one list:
 /// §2014:8.12 adds <c>&lt;&gt;</c>, FLAG-02 and MOVE-TO-SAME-NAME to §2002:8.12's, and §2023:8.12 adds 27 more (PUSH, POP,
 /// EQUATE, SUBSTITUTE, COBOL-WORDS, FLAG-14, DISPLAY, ...) and drops FLAG-85 and FLAG-NATIVE-ARITHMETIC. Every word
 /// therefore carries the first edition whose table prints it and the last one that does, so a name that is a directive
@@ -119,7 +119,7 @@ public static class CompilerDirectiveWords
     /// <summary>The citation of the syntax rule that forbids a compiler-directive word at <paramref name="site"/>, in the
     /// edition's own text: the DEFINE name rule is SR1 of §2002:7.2.9.2 / §2014:7.3.9.2 / §2023:7.3.11.3, the defined
     /// condition's is SR1 of §2002:7.2.7.3.2 / §2014:7.3.7.3.2 / §2023:7.3.8.4.3, and the TURN file-name rule is SR1 of
-    /// §2002:7.2.19.2 / §2014:7.3.20.2 / §2023:7.3.25.3 (kb/Work PB5599).</summary>
+    /// §2002:7.2.19.2 / §2014:7.3.20.2 / §2023:7.3.25.3.</summary>
     public static string Citation(int edition, Site site)
     {
         // No directive word is reserved below 2002, so a COBOL-85 site reads 2002's text; each text is written once.

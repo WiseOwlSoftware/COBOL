@@ -258,7 +258,7 @@
       "reason": "it builds a value that records the word as written (a descriptor, an analysis, a bound node) and resolves nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Model.StorageTierSlice.AnchorOf(string, string, int)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Model.StorageTierSlice.AnchorOf(string, int)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
@@ -278,7 +278,11 @@
       "reason": "its string is the text of a literal, a PICTURE character-string or a format string, which names nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder.ComparisonOperandOf(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ValueOperandContext?, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AbbreviatedConditionBinder.RefuseAbbreviationAfterBooleanRelation(string, System.Func<WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand>)",
+      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.RelationConditionBinder.ComparisonOperandOf(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ValueOperandContext?, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {

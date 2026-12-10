@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE LANDING CHECK OF THE CODE READS (kb/Work PB6056, PB6090; DESIGN-spec-conformance-review.md section 10.6.1;
+"""THE LANDING CHECK OF THE CODE READS (DESIGN-spec-conformance-review.md section 10.6.1;
 DESIGN-test-build-ci.md section 3.17.2): a landing may not move the code a stored code read names, nor change the rule text
 a stored code read covers.
 
@@ -8,32 +8,32 @@ a stored code read covers.
 `enqueue.py checks` runs it from the MERGED head's own tree (like `work.py check`), with `--rev <head> --base origin/main`.
 Exit 0 passes; exit 1 refuses, naming the rows and the remedy; any other exit is "could not run", never a pass.
 
-WHY (kb/Work PB6053, PB6056). A code read is evidence at its pin, and a read whose code moved is owed a RE-READ
-(`code_reads.moved_since`, kb/Work PB5863): the gate's CODE READS audit prints it as information and is never red for it,
+WHY. A code read is evidence at its pin, and a read whose code moved is owed a RE-READ
+(`code_reads.moved_since`): the gate's CODE READS audit prints it as information and is never red for it,
 because the tree moves and a read is not wrong for being old. But `edition_status.py` counts the same row as a term of its
 CODE READS part, so a landing that deletes or renames a member a read names re-opens the edition with every check green,
-and nothing told the lane that landed it (PB2635, 5 rows; PR #1946, 2 rows, on 2026-11-22). The audit audits one tree and
+and nothing tells the lane that landed it. The audit audits one tree and
 cannot know what main reads; the landing knows both trees, so the rule is here.
 
 THE RULE. The change from `--base` (origin/main) to `--rev` (the merged head) is refused when it moves a member a stored
-read of an older edition names (`code_reads.moved_by`: an entry that resolves in the base and no longer resolves at the
-head), WHATEVER that edition's status on main (kb/Work PB6056, decision 2026-11-22: a pass for an edition that does not
-read COMPLETE on main let un-resolved pins accumulate silently while the edition was open for unrelated reasons). A change
+read of an older edition names (`code_reads.moved_by`: an entry that resolves in the base and stops resolving at the
+head), WHATEVER that edition's status on main (a pass for an edition that does not
+read COMPLETE on main would let un-resolved pins accumulate silently while the edition is open for unrelated reasons). A change
 that carries the re-read (`code_reads.py import --replace`, whose record names members that resolve at the head) passes;
 so does a member moved that no read names. The refusal's remedy is the re-read of the named rows on the branch
 (`code_reads.py plan --edition YEAR`, a reader and a refuter, `import --replace`).
 
-ONE REVISION FOR BOTH (kb/Work PB6056 branch review R1-2). The store, the rows and the schema the reads are judged with are
+ONE REVISION FOR BOTH. The store, the rows and the schema the reads are judged with are
 read as committed at `--rev`, the same revision `moved_by` resolves the locations in, never from a working tree: an
 uncommitted edit of the store cannot change the verdict.
 
-A PURE MOVE NEEDS NO RE-READ (kb/Work PB6614). A member that moved with its text unchanged is kept by `code_reads.py resite`, which
+A PURE MOVE NEEDS NO RE-READ. A member that moved with its text unchanged is kept by `code_reads.py resite`, which
 re-points the read's entry and records it (`resited`); the check judges the head's records, whose entries then resolve, verifies every
 stored re-site against the read's pin, and asks a re-site this change records (one the base's record does not hold) its move at the head
 (`code_reads.resited_wrong`). A re-site main holds is an ordinary location: a later change to its member is judged like any other. The refusal says which rows are pure moves (one member of
 the files the change touched has the text the read saw) and which are owed the re-read.
 
-THE SECOND WAY, A CHANGED RULE TEXT (kb/Work PB6090). A read covers its row only while the row's `rule-digest` is the one the
+THE SECOND WAY, A CHANGED RULE TEXT. A read covers its row only while the row's `rule-digest` is the one the
 read recorded (`code_read_store.outcome`: otherwise `stale`, owed a read). A change that corrects a rule's catalog text changes
 the digest, so the stored read goes stale and `edition_status.py` gains a code-read term, again with every check green (PR #1953
 corrected six 1985 rules; 1985 gained 6 terms). The change from `--base` to `--rev` is also refused when a stored read that
@@ -42,7 +42,7 @@ decided its row on base (confirmed or contradicted) leaves the row owed a read a
 at the new text), and a branch that carries it passes. One check, one rule: the moved code and the changed text are the two
 ways a landing turns a read owed that no diff line shows.
 
-THE SWEEP OF `edition_status.py`'s OTHER TERMS (kb/Work PB6056) is in the note: the inventory GAP, the open notes and the
+THE SWEEP OF `edition_status.py`'s OTHER TERMS is in the note: the inventory GAP, the open notes and the
 catalog prose holes are changes a landing makes deliberately (a verdict, a filed note, an edited transcription), visible in
 its diff; the moved code is the one term an unrelated landing turns without touching any of them, so it is the one refused.
 """
@@ -70,7 +70,7 @@ Reads = Callable[[pathlib.Path, str], Iterable[tuple[code_reads.Context, Records
 #: (year, the repository root, the revision) -> the edition's context as committed at the revision; a self-test plants one.
 ContextAt = Callable[[int, pathlib.Path, str], code_reads.Context]
 #: What a refusal reports per edition: the rows whose read's code moved, the rows whose read's rule text changed, what a
-#: re-site would do for each moved row's entries (kb/Work PB6614), and each stored re-site that does not hold at the head.
+#: re-site would do for each moved row's entries, and each stored re-site that does not hold at the head.
 Found = tuple[list[code_reads.ReRead], list[tuple[str, str, str]], dict[str, list[code_reads.SiteOption]],
               list[tuple[str, str]]]
 
@@ -92,7 +92,7 @@ def context_at(year: int, root: pathlib.Path, rev: str) -> code_reads.Context:
 def stored_reads(root: pathlib.Path, rev: str, schema: inventory_schema.Schema | None = None,
                  context: ContextAt = context_at) -> Iterator[tuple[code_reads.Context, Records]]:
     """Every older held edition whose store holds a record at `rev`, with its context and those records, all as committed
-    at `rev` (`code_read_store.load_at`; never the working tree, R1-2). `schema` defaults to the commit's own."""
+    at `rev` (`code_read_store.load_at`; never the working tree). `schema` defaults to the commit's own."""
     tree = inventory_schema.Tree(root, rev)
     schema = schema or inventory_schema.load_schema(tree)
     for ed in schema.all_editions:
@@ -156,7 +156,6 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
         renamed = code_reads.renamed_paths(root, base, rev)
         change = code_reads.Change(before, renamed, code_reads.DeclaredRenames(root, base, rev, before, head, renamed))
         # The re-sites main already holds landed with their move proven; only the ones this change records are asked it again
-        # (kb/Work PB6614 review R1-1).
         base_records = {c.ed.year: r for c, r in reads(root, base)}
         for ctx, records in reads(root, rev):
             moved = code_reads.moved_by(ctx, records, head, before)

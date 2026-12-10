@@ -5,7 +5,7 @@
     python scripts/profile-test-parallelism.py --slowest <N> <run.trx>...
 
 The second form lists the N slowest individual TESTS across every trx it is given — `scripts/battery.sh` prints
-the five slowest of its three legs in the battery summary (DESIGN-test-build-ci.md §3.14.5, kb/Work PB1716), so
+the five slowest of its three legs in the battery summary (DESIGN-test-build-ci.md §3.14.5), so
 the next long pole is seen when it appears. It is a REPORT, never a wall-clock assertion (a timing ceiling flakes
 under load, and `NoWallClockAssertionDriftTests` forbids one), and it exits 0 whatever it finds; an unreadable trx
 is named in its output rather than failing the battery, whose leg verdicts already report a missing leg.
@@ -35,7 +35,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from test_population import UnreadableTrx, trx_root  # noqa: E402  (THE one trx reader, kb/Work PB3661)
+from test_population import UnreadableTrx, trx_root  # noqa: E402  (THE one trx reader)
 from standard_streams import ensure_utf8  # noqa: E402
 
 NS = {'t': 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
@@ -83,7 +83,7 @@ def main(argv: list[str]) -> int:
         root = trx_root(path)
     except UnreadableTrx as e:
         print(f'!! {e}', file=sys.stderr)
-        return 2   # the one input could not be read: a failure, like "no test results" below (review R1-2 of wave 20261104)
+        return 2   # the one input could not be read: a failure, like "no test results" below
 
     by_id = {}
     for ut in root.iter(f'{{{NS["t"]}}}UnitTest'):

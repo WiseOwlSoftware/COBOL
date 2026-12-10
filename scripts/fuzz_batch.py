@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""fuzz_batch.py — write a differential-fuzz run's programs as ONE Message Batch, then judge them locally (kb/Work PB4506).
+"""fuzz_batch.py — write a differential-fuzz run's programs as ONE Message Batch, then judge them locally.
 
     python scripts/fuzz_batch.py submit  --out DIR --count 6000 --api-key-file KEYFILE [--api-account NAME] [--model claude-sonnet-5-5] [--clauses ...] [--seed N]
     python scripts/fuzz_batch.py collect --out DIR --api-key-file KEYFILE [--api-account NAME] [--no-wait]
     python scripts/differential_fuzz.py --writer files --replies DIR/replies --out DIR/judged --cobol JUDGE
     python scripts/fuzz_batch.py --self-test
 
-WHY THREE STAGES (the owner, 2026-11-03: "I'm not sure why this is a serial task. We could generate, e.g. 6000 fuzz test
-programs, then compile/run them, then analyze"). differential_fuzz.py interleaves the stages per program because its first
-writer, a local model, often needed correction rounds. A Claude writer needed none in the 20-program calibration of
-2026-11-03 (0 of 20 refused by both compilers), so the programs are written all at once through the Message Batches API,
+WHY THREE STAGES (generate thousands of fuzz test programs, then compile and run them, then analyze).
+differential_fuzz.py interleaves the stages per program because its first writer, a local model, often needs correction
+rounds. A Claude writer needs few or none (a 20-program calibration had 0 of 20 refused by both compilers), so the programs are written all at once through the Message Batches API,
 which the API docs price at half the standard rate and which needs no client-side concurrency, and the judge then runs
 over the written programs with every core of this machine.
 
@@ -24,7 +23,7 @@ one per request that succeeded; an errored, canceled or expired request writes n
 RUNNER_ERROR naming why) and `DIR/collect.json` (the counts and the token totals).
 
 BILLING. The API key is read from `--api-key-file`, the key of the account `--api-account` names when the file holds more
-than one (`api_key.read_api_key`, kb/Work PB4916), and handed to the SDK client only; it is never printed or written.
+than one (`api_key.read_api_key`), and handed to the SDK client only; it is never printed or written.
 `batch.json` records the account's NAME (`api_account`): a batch belongs to the account that created it, so `collect` takes
 that account from the record, and refuses another (`api_key.read_run_key`). The system prompt of each clause family is marked for prompt caching, so the requests of one family share it.
 """
@@ -44,10 +43,10 @@ from standard_streams import ensure_utf8  # noqa: E402  (scripts/: UTF-8 standar
 
 import differential_fuzz as df  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent / "spec"))
-from message_batches import USAGE_FIELDS, cached_system, usage_of  # noqa: E402  (THE batch cache and usage reader, PB4998)
-from api_key import ACCOUNT_HELP, read_run_key  # noqa: E402  (THE reader of an API key file, kb/Work PB4816, PB4916)
+from message_batches import USAGE_FIELDS, cached_system, usage_of  # noqa: E402  (THE batch cache and usage reader)
+from api_key import ACCOUNT_HELP, read_run_key  # noqa: E402  (THE reader of an API key file)
 
-#: The default writer: the model of the 2026-11-03 calibration, chosen by the owner for the batch run.
+#: The default writer: the model the batch run is calibrated on.
 DEFAULT_MODEL = "claude-sonnet-5-5"
 #: Output tokens per program: thinking counts toward it, and a program of a few hundred lines fits well inside.
 MAX_TOKENS = 16000
@@ -126,11 +125,11 @@ def submit(a: argparse.Namespace, make_client: Callable[[str], Any] = anthropic_
               "in_order": a.in_order, "variations": VARIATIONS, "max_tokens": MAX_TOKENS,
               "plan": df.plan_entries(prefixes, a.seed, a.in_order, VARIATIONS, a.count)}
     # The directory and the record exist BEFORE the billed batch does, and the id is written and printed the moment it
-    # exists, so a failure after the create cannot lose the paid batch's id (review R1-3). The client is built first, so
+    # exists, so a failure after the create cannot lose the paid batch's id. The client is built first, so
     # a key that cannot be read leaves no record; a create the API REFUSED (the SDK's APIStatusError with a 4xx
     # status_code: a 401, a bad model, a malformed request) created no batch, so its record is removed and a retry can
-    # start (review R2-2). Every other failure may have created one, and its record stays: a dropped connection, a
-    # timeout, and a 5xx answer (review R3-1). The create is ONE attempt (`max_retries=0`, review R4-1): the SDK retries
+    # start. Every other failure may have created one, and its record stays: a dropped connection, a
+    # timeout, and a 5xx answer. The create is ONE attempt (`max_retries=0`): the SDK retries
     # 408, 409, 429 and every 5xx with no idempotency key, so after its retries the error caught here is only the LAST
     # answer, and a 429 after a 504 would "prove" no batch exists when the first attempt may have made one.
     client, record["api_account"] = client_for(a.api_key_file, a.api_account, make_client)
@@ -250,7 +249,7 @@ def self_test() -> int:
         retries_asked: list[int] = []
         fake = Obj(messages=Obj(batches=FakeBatches()))
         fake.with_options = lambda max_retries, c=fake: (retries_asked.append(max_retries), c)[1]
-        # kb/Work PB4916: a planted file of two labeled keys (invented labels); the fake client exists only for account2's key.
+        # a planted file of two labeled keys (invented labels); the fake client exists only for account2's key.
         keys = Path(tmp) / "keys.txt"
         keys.write_text("account1 (planted)\nsk-planted-batch-one\n\naccount2 (planted)\nsk-planted-batch-two\n",
                         encoding="utf-8", newline="\n")
@@ -287,7 +286,7 @@ def self_test() -> int:
             except SystemExit as e:
                 check(f"collect: {name} is refused before any client is built, naming no key",
                       len(makes) == 2 and "sk-planted" not in str(e))
-        # review R2-2: a create the API answered with an error made no batch, so its record goes and a retry can start; a
+        # a create the API answered with an error made no batch, so its record goes and a retry can start; a
         # create with no answer may have made one, so its record stays.
         class Refused(Exception):
             status_code = 401

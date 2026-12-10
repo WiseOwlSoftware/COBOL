@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """measured_params.py — THE TWO MEASURED PARAMETERS OF THE FIX LANE: the train size N and the group size cap
-(kb/Work PB6357, owner 2026-11-28: "N set by measurement, not fixed"; "make the cap a measured parameter, the way train N
-is, recorded by landing_measure.py").
+(kb/Work PB6357: N is set by measurement, not fixed, and the cap is a measured parameter, the way train N
+is, recorded by landing_measure.py).
 
 THE RECORDS (`landing_measure.py` writes them, this module reads them; both files in the coordination directory):
   train-runs.jsonl   one JSON object per TRAIN, keyed on `train`: {train, at, n_cap: the N in force when it was built,
@@ -57,7 +57,7 @@ def gates_per_fix(trains: Sequence[Mapping[str, Any]]) -> float | None:
 
 
 def predicted_gates_per_fix(p: float, n: int) -> float:
-    """The owner's model of gates per fix at red chance `p` per READY branch and train size `n` (PB6357): a train reds with
+    """The owner's model of gates per fix at red chance `p` per READY branch and train size `n` (kb/Work PB6357): a train reds with
     1-(1-p)^n and a red costs about log2(n) bisect gates."""
     return (1 + (1 - (1 - p) ** n) * math.log2(n)) / n if n > 1 else 1.0
 
@@ -66,8 +66,7 @@ def train_n(train_rules: Mapping[str, Any], trains: Sequence[Mapping[str, Any]])
     """-> (the train size N in force, why), from `model_rules.json` `train` and the train records (module docstring)."""
     n = trains[-1].get("n_cap", train_rules["n_start"]) if trains else train_rules["n_start"]
     # A sample is a train whose gate decided it: a built record with no outcome (still gating, or given up with no
-    # verdict, train_lane.no_verdict) says nothing about the red rate, and counted it would read as a pass (kb/Work PB6398
-    # review R1-1).
+    # verdict, train_lane.no_verdict) says nothing about the red rate, and counted it would read as a pass.
     at_n = [t for t in trains if t.get("n_cap") == n and t.get("outcome") in ("green", "red")][-train_rules["window"]:]
     if len(at_n) < train_rules["min_samples"]:
         return n, f"{len(at_n)} of {train_rules['min_samples']} trains measured at N={n}: it holds"

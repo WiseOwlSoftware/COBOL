@@ -156,7 +156,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // The statement's OWN value parts (fix-queue PB26) — the same completeness-by-construction technique
         // applied to the expression/operand/condition side of a statement instead of its nested statements.
         EmitOwnValueParts(sb, roots, allTypes);
-        // The state every node of the operand model holds (kb/Work PB6224): the walk a reference policy reads
+        // The state every node of the operand model holds: the walk a reference policy reads
         // (BoundReferences), so no consumer reads the tree's fields by reflection.
         EmitOperandWalk(sb, compilation, roots, allTypes);
         return sb.ToString();
@@ -238,7 +238,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         }
         sb.Append("        _ => Array.Empty<object>(),\n    };\n");
 
-        // ⛔ THE VALUE TREE'S OWN CHILD ENUMERATION (kb/Work PB6328): the value nodes each value node holds DIRECTLY, read
+        // ⛔ THE VALUE TREE'S OWN CHILD ENUMERATION: the value nodes each value node holds DIRECTLY, read
         // from every property by the very walk that reads a statement's, so the consumer that asks "does an operand
         // anywhere under this part carry X" recurses over THIS and keeps no hand-written switch with a `_ => false`
         // default. A leaf added tomorrow, or a new operand slot on an existing one, joins by existing.
@@ -299,7 +299,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
                 return;
             }
             // A list of a CONTAINER root's nodes (an INITIALIZE loop's body, a VALIDATE loop's steps): each element is walked
-            // THROUGH, as a single one is above (kb/Work PB6233).
+            // THROUGH, as a single one is above.
             if (containerRoots.FirstOrDefault(r => IsDerivedFrom(elem, r) || SymbolEqualityComparer.Default.Equals(elem, r))
                 is { } listRoot)
             {
@@ -568,7 +568,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// <summary>A non-Bound helper record in our assembly that transitively holds a value node — the value-side twin
     /// of <see cref="IsStatementBearing"/> (e.g. a Receiver holding a Place, a phrase record holding a condition). A member
     /// that holds a CONTAINER root's node (an <c>InitializeOccurrenceArm</c>'s action) bears what that container's walk
-    /// yields, so the record is walked too (kb/Work PB6233).</summary>
+    /// yields, so the record is walked too.</summary>
     private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> containerRoots,
         List<INamedTypeSymbol> roots) =>
         IsValueBearing(type, valueRoots, containerRoots, roots, new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default));
@@ -659,7 +659,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// <summary>A non-Bound helper record (in our assembly) that transitively holds statements — e.g. SizeErrorPhrase.
     /// Bound roots (Expr/Condition/Operand/…) are pruned (those hierarchies never contain statements); a visited set
     /// bounds the walk through cyclic data-model types (DataItem.Children → DataItem).
-    /// <para>⛔ A CONTAINER ROOT HOLDS NO NESTED STATEMENT, BY DECISION (kb/Work PB6233). The one container that holds a bound
+    /// <para>⛔ A CONTAINER ROOT HOLDS NO NESTED STATEMENT, BY DECISION. The one container that holds a bound
     /// statement is <c>InitializeAction</c>: an <c>InitializeStore</c>'s <c>BoundMove</c> is the implicit MOVE that IS the
     /// meaning of the one INITIALIZE statement (§2023:14.9.20.4 GR4), not a statement written inside it. Its validity is asked
     /// of the statement (§2023:14.9.20.3 SR4; <c>ImplicitMovePhrase.ValidityAskedByStatement</c>), and a walker recursing into
@@ -691,7 +691,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private static bool IsStatementLike(ITypeSymbol t, INamedTypeSymbol boundStatement) =>
         SymbolEqualityComparer.Default.Equals(t, boundStatement) || IsDerivedFrom(t, boundStatement);
 
-    /// <summary>⛔ THE MEMBERS A WALK READS (kb/Work PB6223): a tuple's ELEMENTS (a <c>ValueTuple</c> declares fields, no
+    /// <summary>⛔ THE MEMBERS A WALK READS: a tuple's ELEMENTS (a <c>ValueTuple</c> declares fields, no
     /// properties, so <see cref="InstanceProps"/> saw none and a value node held in a tuple, as
     /// <c>BoundCancel.Targets</c> holds its dynamic name, was invisible to every walk), otherwise the public instance
     /// properties. One enumeration for the statement walk and the value walk, so neither can skip a shape the other reads.</summary>
@@ -710,7 +710,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         t.GetMembers().OfType<IPropertySymbol>()
          .Where(p => !p.IsStatic && p.DeclaredAccessibility == Accessibility.Public && p.Parameters.Length == 0);
 
-    /// <summary>⛔ THE ONE COLLECTION RULE every walk this generator emits reads (kb/Work PB6224): a property or field declared
+    /// <summary>⛔ THE ONE COLLECTION RULE every walk this generator emits reads: a property or field declared
     /// <c>IReadOnlyList&lt;T&gt;</c>, <c>IEnumerable&lt;T&gt;</c> or <c>IReadOnlyCollection&lt;T&gt;</c> is a collection of
     /// <paramref name="element"/>, the shapes the bound tree declares its lists in. A concrete collection type (a <c>List&lt;T&gt;</c>, a
     /// set) is no collection here: the report description's mutable model declares those, and the walks do not enter it (kb/Work

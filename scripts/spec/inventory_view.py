@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """THE TRACEABILITY INVENTORY, AS A VIEW: an edition's catalog joined with its store, each rule's state computed
-(DESIGN-spec-conformance-review.md section 4, kb/Work PB4992).
+(DESIGN-spec-conformance-review.md section 4).
 
     python scripts/spec/inventory_view.py --check              # the gate audit: every held edition's view, refused or not
     python scripts/spec/inventory_view.py --summary            # each edition's rules, GAP and verdicts (the session probe)
     python scripts/spec/inventory_view.py --states [--edition Y]   # `JSON {rule-id: state}`, the C# view's parity witness
     python scripts/spec/inventory_view.py --self-test
 
-EACH FACT HAS ONE HOME (owner 2026-11-08: "We must eliminate redundant code and data. The new implementation should be as
+EACH FACT HAS ONE HOME (owner: "We must eliminate redundant code and data. The new implementation should be as
 if we originally architected it"). A rule's id, locator, kind, ordinal and subject are its edition's catalog's; its
 adjudication is its edition's store's (`inventory_store.py`, one file per adjudicated rule); its state (OK or GAP) is
 computed here and stored nowhere. `inventory(edition)` is the ONE view per edition, and every reader reads it: none opens a
@@ -19,17 +19,17 @@ store holds none) and its `state`: the newest edition's by `Schema.state_for`, a
 (`lineage.state_of`, against the next held edition's view). Rows come in the spec's order (section or locator, numeric
 parts numerically and Roman ones by value, then ordinal, then id).
 
-THE VIEW REFUSES (`View.problems`; `inventory()` raises them, naming each): a store file of a rule its catalog no longer
-has, a store file holding a field no store file holds (a catalog field or a state copied in), and a store file whose
+THE VIEW REFUSES (`View.problems`; `inventory` raises them, naming each): a store file of a rule its catalog
+does not have, a store file holding a field no store file holds (a catalog field or a state copied in), and a store file whose
 `rule-digest` is not its rule's text (an adjudication decided against other text: a positional sub-list id that shifted
 under it, kb/Work PB698). The store refuses a stray, misnamed or case-colliding file itself (`read_store`).
 
 A VIEW READS ONE TREE (`inventory_schema.Tree`): the working tree at a root (the repository's by default, another
 worktree's for `doc_audits.py --root`), or a commit. Every file the state rule reads (the schema and its editions, the
-catalog, the store, docs/CONFORMANCE.md's registers, the Annex A.2 list) is read from that tree (branch review R1-3, R1-4).
+catalog, the store, docs/CONFORMANCE.md's registers, the Annex A.2 list) is read from that tree.
 
 HISTORY. `inventory_at(rev)` is the view at a commit: that commit's store joined with that commit's catalog under that
-commit's schema and registers. A commit before PB4992 stored whole rows (the catalog's fields and the state beside the
+commit's schema and registers. A whole-row commit holds whole rows (the catalog's fields and the state beside the
 adjudication), and those are its rows as committed.
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ from typing import Any, NamedTuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lineage  # noqa: E402  (an older edition's change record and its state)
-import code_read_store  # noqa: E402  (the code reads' counts, summary's line of them: kb/Work PB5759)
+import code_read_store  # noqa: E402  (the code reads' counts, summary's line of them)
 from inventory_schema import (HELD, NEWEST, REGISTER_EXTRACT_REL, REPO, SCHEMA_REL, WORKING_TREE, Edition,  # noqa: E402
                               NotReadAhead, Schema, Tree, edition, edition_key_errors, load_schema, raw_schema, read_view_ahead,
                               refuter_files)
@@ -102,7 +102,7 @@ class Problem(NamedTuple):
     rule_id: str
     text: str
     drifted: bool = False
-    #: A row field the schema requires and the store does not decide (kb/Work PB4688): a record that decides it cures it.
+    #: A row field the schema requires and the store does not decide: a record that decides it cures it.
     row_field: bool = False
 
     def __str__(self) -> str:
@@ -150,7 +150,7 @@ def record_problems(ed: Edition, by_id: dict[str, dict[str, Any]],
 
 def row_field_problems(ed: Edition, rules: list[dict[str, Any]], records: dict[str, dict[str, Any]],
                        schema: Schema) -> list[Problem]:
-    """Each rule whose row fields (the schema's `row-fields`, kb/Work PB4688) its kind requires and the store does not
+    """Each rule whose row fields (the schema's `row-fields`) its kind requires and the store does not
     decide, or decides outside the field's rule: the validator DESIGN-conformance-suite.md section 6.1 says requires them."""
     return [Problem(rule["id"], f"row field: {why}", row_field=True) for rule in rules
             for why in schema.row_field_errors(rule["kind"], records.get(rule["id"], {}), ed.row_fields)]
@@ -217,16 +217,16 @@ def inventory(year: int | None = None, schema: Schema | None = None, tree: Tree 
 def inventory_at(rev: str, year: int | None = None, repo: pathlib.Path = REPO) -> list[Row] | None:
     """The held edition `year`'s view (the newest by default) as committed at `rev` of `repo` (spec order), or None when
     `rev` has no store of it: that commit's store joined with that commit's catalog under that commit's schema and
-    registers, so a change to any of them is seen as the change it is. A commit before PB4992 stored whole rows, which are
+    registers, so a change to any of them is seen as the change it is. A whole-row commit holds whole rows, which are
     its rows as committed. A record the view would refuse is history, not this reader's to refuse.
 
-    The store is located by the working tree's editions (a commit before the editions were the schema's has none to
+    The store is located by the working tree's editions (a commit whose schema lacks the editions has none to
     name it), and joined under the commit's own."""
     tree = Tree(repo, rev)
     records = store_at(tree, NEWEST if year is None else edition(year))
     if records is None:
         return None
-    if all("state" in r for r in records):      # a commit before PB4992: no record of the view's holds a state
+    if all("state" in r for r in records):      # whole rows: every record holds a state
         return spec_order(records)
     # Every other file the view reads at this commit, in two batches (a partial clone fetches each in one request); a file
     # the view reads that `read_view_ahead` did not is refused by name (`NotReadAhead`), never read as absent.
@@ -249,7 +249,7 @@ def check() -> int:
         v = view(year, schema)
         findings += [f"{year}: {p}" for p in v.problems]
         line = f"inventory {year}: {len(v.rows)} rules, {gaps(v.rows)} GAP"
-        # A row whose text a reconstruction holds (the catalog's `provisional`, kb/Work PB4952) is judged on text that is
+        # A row whose text a reconstruction holds (the catalog's `provisional`) is judged on text that is
         # not the standard's: the view says how many, and each such row carries the mark.
         if provisional := sum(1 for r in v.rows if r.get("provisional", "none") != "none"):
             line += f" ({provisional} provisional: a reconstruction's text, kb/Work PB4952)"
@@ -308,17 +308,17 @@ def gap_text(ed: Edition, rows: list[Row], schema: Schema, views: dict[int, list
 
 def edition_views(schema: Schema | None = None) -> dict[int, list[Row]]:
     """Every held edition's rows by year, newest first: each older edition's state is its chain's, evaluated at its own
-    edition (DESIGN-spec-conformance-review.md section 10.2, kb/Work PB4994). The one read behind every per-edition report."""
+    edition (DESIGN-spec-conformance-review.md section 10.2). The one read behind every per-edition report."""
     schema = schema or load_schema()
     return {year: inventory(year, schema) for year in sorted(HELD, reverse=True)}
 
 
 def pending(ed: Edition, tree: Tree = WORKING_TREE) -> dict[str, int]:
-    """What keeps `ed`'s rule count a LOWER BOUND (kb/Work PB5256, branch review R1-5), each by its count, all in
+    """What keeps `ed`'s rule count a LOWER BOUND, each by its count, all in
     `Edition.outside`, whose rules are not counted yet: the clauses its content-keyed manifest holds pending, the
-    rule-shaped headings no kind types and the units of unnumbered text awaiting a disposition (kb/Work PB5449,
+    rule-shaped headings no kind types and the units of unnumbered text awaiting a disposition (
     `pending-units`, a count); {} when the count is the whole denominator. THE one reading of the bound: `lower_bound`
-    prints it and `edition_status.inventory_part` counts it (kb/Work PB5994 review R1-1)."""
+    prints it and `edition_status.inventory_part` counts it."""
     out = ed.outside(tree)
     counts = {what: len(v) for v, what in ((out.get("pending-clauses", []), "clauses pending adjudication"),
                                            (out.get("untyped-headings", []), "rule-shaped headings untyped")) if v}
@@ -337,8 +337,8 @@ def lower_bound(ed: Edition, tree: Tree = WORKING_TREE) -> str:
 def summary() -> list[str]:
     """The session probe's lines: each held edition's rules and GAP count side by side (the burn-down metric), then each
     edition's adjudicated verdicts, the CONFORMS rows a spec-derived test would close, and, for an older edition with a
-    store of code reads, its reads by outcome and the KEPT rows still owed one (`code_read_store.view_line`, kb/Work
-    PB5759: a line of its own, which the session probe prints as it prints every line; it changes no row's state)."""
+    store of code reads, its reads by outcome and the KEPT rows still owed one (`code_read_store.view_line`) is
+    a line of its own, which the session probe prints as it prints every line; it changes no row's state)."""
     schema = load_schema()
     views = edition_views(schema)
     lines = ["invent : " + " | ".join(f"{year} {len(rows)} rules{lower_bound(schema.edition(year))} · "
@@ -454,7 +454,7 @@ def self_test() -> int:
     except SystemExit as e:
         named = str(e.code)
     ok("GR-9.9-1: adjudicates no rule" in named, "a refusal names each refused rule")
-    # The row fields (kb/Work PB4688): each rule of a kind the schema names carries them, decided and legal.
+    # The row fields: each rule of a kind the schema names carries them, decided and legal.
     sr = [{"id": "SR-4.2-1", "section": "4.2", "kind": "SR", "ordinal": 1, "sublist": None, "subject": "s", "text": "It shall be."},
           {"id": "DOC-A.1-1", "section": "A.1", "kind": "DOC", "ordinal": 1, "sublist": None, "subject": "d", "text": "Doc."}]
     sr_rec = {"rule-id": "SR-4.2-1", "rule-digest": rule_digest("It shall be."), "restricts": "yes", "restricts-by": "shall",
@@ -483,7 +483,7 @@ def self_test() -> int:
        and all(r["next"] == {} and "editions" not in r and r["state"] == "GAP" for r in rows85),
        "an older edition's row is located by its locator, a Roman part by its value, and carries next, not editions")
 
-    # The view at a commit: that commit's store, catalog and schema; and a commit before PB4992's whole rows as committed.
+    # The view at a commit: that commit's store, catalog and schema; and a whole-row commit's rows as committed.
     t = scratch_dir("inventory-view-")
     repo = ScratchRepo.init(t / "repo")
     repo.commit("pre-PB4992", {ed.store + "/GR-4.2-1.json": json.dumps(
@@ -493,7 +493,7 @@ def self_test() -> int:
     repo.write({ed.store + "/GR-4.2-1.json": None})
     write_store([adjudicated], repo.path / ed.store)
     # Every held edition's catalog is a file of the commit, as the schema it commits holds them (the state rule's
-    # `Schema.catalog` reads each, kb/Work PB5374); the older ones are empty here.
+    # `Schema.catalog` reads each); the older ones are empty here.
     repo.commit("the view", {ed.catalog: json.dumps({"rules": rules}), SCHEMA_REL: WORKING_TREE.text(SCHEMA_REL),
                              **{e.catalog: json.dumps({"rules": []}) for e in schema.all_editions
                                 if e.held and e.catalog != ed.catalog}})
@@ -503,7 +503,7 @@ def self_test() -> int:
        "a later commit's view joins its own catalog and store, its states computed under its own schema")
     ok(inventory_at("HEAD", 1985, repo.path) is None and inventory_at("no-such-rev", 2023, repo.path) is None,
        "a commit with no store of an edition has no view of it")
-    # Branch review R1-3: the state rule's other inputs (the registers' extract, the Annex A.2 list, the catalog's rule ids)
+    # Branch: the state rule's other inputs (the registers' extract, the Annex A.2 list, the catalog's rule ids)
     # are read as the commit has them, never from the working tree.
     at_schema = load_schema(Tree(repo.path, "HEAD"))
     undefined_rel = at_schema.derivation.undefined_list
@@ -517,7 +517,7 @@ def self_test() -> int:
        and list(at_schema.derivation.register) == ["DRV-GR-4.2-1"]
        and set(at_schema.catalog) == {"GR-4.10-1", "GR-4.2-1", "DOC-A.1-1"},
        "a commit's schema reads that commit's register extract, Annex A.2 list and catalog, not the working tree's")
-    # kb/Work PB5374 branch review R1-1: the refuter record file a §8 row names is an input of the view the schema does not
+    # branch: the refuter record file a §8 row names is an input of the view the schema does not
     # name, so a commit's read-ahead read it as absent and an UPHELD claude-signed argued row computed GAP at the commit.
     refute_rel = "adjudication/fixture/refute.jsonl"
     repo.commit("a refuted derivation", {
@@ -544,17 +544,17 @@ def self_test() -> int:
     ok(head.read_ahead([refute_rel, "no/such/file.json"]).files == {
         refute_rel: head.text(refute_rel), "no/such/file.json": None},
        "a read-ahead holds every path it was asked: a file the commit lacks as None")
-    # The merge-queue bounce of PB4992 (inert watch): the view, states included, opens no document. The conformance
-    # manifest's generator runs it inside the compiler tests, where a document is inert (kb/Work PB4453, PB4395). Asked of
-    # a FRESH interpreter whose hook is armed before the view is imported (review R4-1): in this one, earlier arms have
+    # The view, states included, opens no document. The conformance
+    # manifest's generator runs it inside the compiler tests, where a document is inert. Asked of
+    # a FRESH interpreter whose hook is armed before the view is imported: in this one, earlier arms have
     # already filled every lazy input, so a hook armed here could see nothing.
     opened = markdown_opened()
     ok(opened == [], f"the view and the state rule open no Markdown document (opened {opened[:3]})")
     planted = markdown_opened("import conformance_source; inventory_schema.Schema.register_items = "
                               "lambda self: set(conformance_source.load().a1_determinations())")
-    ok(any("docs/conformance/" in p.replace("\\", "/") for p in planted),   # the statement's sources (kb/Work PB5430)
+    ok(any("docs/conformance/" in p.replace("\\", "/") for p in planted),   # the statement's sources
        f"the probe sees a state input that reads the Markdown register (planted; opened {planted[:3]})")
-    # Branch review R2-1: a tree main never held (a WIP checkpoint whose schema predates `editions.of`) is refused by name.
+    # Branch: a tree main never held (a WIP checkpoint whose schema predates `editions.of`) is refused by name.
     old_raw = raw_schema()
     old_raw["editions"]["values"] = [e["spelling"] for e in old_raw["editions"].pop("of")]
     repo.commit("a WIP checkpoint", {SCHEMA_REL: json.dumps(old_raw)})

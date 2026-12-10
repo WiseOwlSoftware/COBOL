@@ -13,7 +13,7 @@ files and merges them into the edition's ledger and a human-readable report.
     python scripts/spec/merge_reconciliation.py --claim-key <compare file> <claim id>   # a claim and its key, from the FILE
     python scripts/spec/merge_reconciliation.py --self-test
 
-THE FILE IS THE RECORD (review R3-1). The workflow's agents run the two file commands: a compare agent returns
+THE FILE IS THE RECORD. The workflow's agents run the two file commands: a compare agent returns
 `--compare-summary`'s line for the file it wrote, and a verify agent takes its claim and the claim's key from
 `--claim-key`. So nothing the workflow counts or a verifier copies is what an agent retyped, and the key a verdict
 carries is computed from the very file this merge reads.
@@ -31,10 +31,10 @@ each makes its file INVALID, the merge names the file and the problem, exits 1 a
     claim's content fingerprint, `claim_key`, which the verifier copies from `--claim-key`), the claim's `page`
     and `kind`, and `verdict` {`real`: true or false, `reasoning`}. A verdict attaches to EXACTLY the claim its id names,
     once, and only when its `claim_key` is that claim's: an id is reused when a batch is re-run, so a verdict of an
-    earlier run whose claim the id no longer holds is refused by name, never attached and never ignored. A verdict
+    earlier run whose claim the id does not hold is refused by name, never attached and never ignored. A verdict
     naming no claim, or a second verdict for one claim, is invalid. A claim with no verdict is UNVERIFIED and stays
     open; it never takes another claim's verdict.
-THE RE-RUN RULE (review R2-1). A re-run batch's compare file replaces the earlier one under the same name, so the run
+THE RE-RUN RULE. A re-run batch's compare file replaces the earlier one under the same name, so the run
 on disk is the one that counts. Its earlier verify files are deleted with it (README, "Re-running a batch"); one left
 behind is refused unless it judged a claim identical in every field to one the new run holds, in which case it is a
 verdict on exactly that claim and attaches. The merge refuses rather than having the workflow delete files: a workflow
@@ -42,10 +42,10 @@ cannot see the disk, and an agent told to delete could delete a verdict that was
 Partial coverage is not an error: a batch with no compare file yet is UNSWEPT, and the report names those pages
 against the transcription's page count, so the merge is safe to run while agents are still working.
 
-THE EDITIONS (`EDITIONS`, one row each; an edition with no row exits naming the table, kb/Work PB4815):
+THE EDITIONS (`EDITIONS`, one row each; an edition with no row exits naming the table):
   2023  agents/ -> LEDGER.json + REPORT.md, the claims-and-verdicts shape its readers (spec-grammar-impact.js,
         REPAIR-PLAN.md) take. The 2023 sweep is complete; the row keeps it reproducible (`--check`).
-  2002  2002/ -> LEDGER-2002.json + 2002/REPORT.md, in the shape of LEDGER-1985.json (kb/Work PB4850, PB5255):
+  2002  2002/ -> LEDGER-2002.json + 2002/REPORT.md, in the shape of LEDGER-1985.json (kb/Work PB5255):
         `edition`, `about`, `book_pages` (the transcription's page count), `pages_swept` (the pages compared),
         `pages_unread` (with each reason), `claims`, `sweeps`, `boxes`. That is the shape verify_publishable.py's
         `check_ledger` holds a transcription that keeps its pages to. Each claim carries its `id`, the agent's report
@@ -53,12 +53,12 @@ THE EDITIONS (`EDITIONS`, one row each; an edition with no row exits naming the 
         decided REFUTED with the verifier's reason, a confirmed one is decided by its repair. A re-merge KEEPS each
         claim's decision, reason and edits (by its id) and the ledger's sweeps and boxes; a kept decision whose claim is
         gone or now says something else is refused, never dropped or moved.
-  2014  2014/ -> LEDGER-2014.json + 2014/REPORT.md, the same shape and rules as 2002 (kb/Work PB5268: its transcription
+  2014  2014/ -> LEDGER-2014.json + 2014/REPORT.md, the same shape and rules as 2002 (its transcription
         keeps its pages, `## Page N`, 1..952).
-  1985 has no row: its ledger was assembled from the Message Batches passes (kb/Work PB4850), never by this tool, and
+  1985 has no row: its ledger was assembled from the Message Batches passes, never by this tool, and
   merging over it would destroy its decisions.
 
-WHO WRITES THE LEDGER (review R1-3). A run's branch lands only its agent files, whose names never collide across runs
+WHO WRITES THE LEDGER. A run's branch lands only its agent files, whose names never collide across runs
 or accounts; the ledger is written once, by `--write` on the one branch that closes a set of runs, and `--check` proves
 the committed ledger is the merge of the files on that branch. The README states the procedure.
 """
@@ -76,7 +76,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 from reconcile_ranges import compact  # noqa: E402  (THE page-range spelling)
 from verify_publishable import RECONCILIATION  # noqa: E402  (THE path of every edition's reconciliation ledger)
 
@@ -90,11 +90,11 @@ FINDING_TEXT = ("kind", "pdf_says", "markdown_says", "why_it_matters")
 
 
 def claim_key(claim: dict) -> str:
-    """A claim's CONTENT identity (kb/Work PB5255 review R2-1): a fingerprint of its page and every text field
+    """A claim's CONTENT identity: a fingerprint of its page and every text field
     (FINDING_TEXT), two 32-bit FNV-1a hashes over the UTF-16 code units of those fields joined by U+001F, as 16 hex
     digits. An id (`p5-1`) is reused when a batch is re-run, so it cannot alone say which claim a verdict judged; this
     can. It is computed HERE ONLY, from the compare FILE: a verifier gets it from `--claim-key <file> <id>` (claim_of) and
-    copies it (review R3-1: a key computed from a compare agent's return value differed from the file's on one retyped
+    copies it: a key computed from a compare agent's return value differed from the file's on one retyped
     space). Agents retype long quotes inexactly (203 of 2023's 346 verify files differ from their claim in whitespace,
     escaping or length), so the key is copied, never the text compared. A verdict attaches only when its key is its
     claim's; a kept decision only when the ledger claim's key is the claim's."""
@@ -451,7 +451,7 @@ def read_compare(path: pathlib.Path) -> tuple[dict | None, list[str]]:
 
 
 def compare_summary(path: pathlib.Path) -> tuple[dict, bool]:
-    """What a compare FILE records, as the compare agent returns it (review R3-1): the file is the record, and the
+    """What a compare FILE records, as the compare agent returns it: the file is the record, and the
     agent's return value is this command's output, so the workflow counts what the file says, never what the agent
     retyped. One JSON line: the file, its batch, the pages checked and unread, the claim ids, and its problems."""
     doc, problems = read_compare(path)
@@ -463,7 +463,7 @@ def compare_summary(path: pathlib.Path) -> tuple[dict, bool]:
 
 
 def claim_of(path: pathlib.Path, cid: str) -> tuple[dict | None, str]:
-    """The claim `cid` of a compare FILE with its claim_key, or why there is none (review R3-1): the ONE source of the
+    """The claim `cid` of a compare FILE with its claim_key, or why there is none: the ONE source of the
     key a verifier copies is the file the merge will read, never a compare agent's return value, which can differ from
     its file by a retyped space and would have every verdict of the batch refused after its verifiers ran."""
     doc, problems = read_compare(path)
@@ -605,7 +605,7 @@ def self_test() -> int:
         rc, out = run("write", root)
         check("a kept decision whose claim now says something else is refused, never moved to the new claim",
               rc == 1 and "claim p5-1 is decided 'APPLIED' on another claim" in out)
-        # R2-2: the same quote under another kind is another claim; its own fresh verdict does not carry the decision.
+        #: the same quote under another kind is another claim; its own fresh verdict does not carry the decision.
         rekinded = {**claim, "kind": "missing-heading"}
         write(root / "2002" / "compare-p1-p12.json", compare(1, 12, [rekinded, twin]))
         write(root / "2002" / "verify-p5-1.json", verify(rekinded, True, "seen again"))
@@ -636,7 +636,7 @@ def self_test() -> int:
         except SystemExit as ex:
             check("an edition whose directory does not exist exits", "nothing to merge" in str(ex.code))
 
-    # R1-1: a page is swept only when its agent says it compared it.
+    #: a page is swept only when its agent says it compared it.
     refused("a compare file with pages_checked [] and no pages_unread is refused, never swept as its batch",
             {"compare-p1-p12.json": {"batch": list(range(1, 13)), "pages_checked": [], "findings": []}},
             "compare-p1-p12.json: `pages_unread` is missing")
@@ -662,7 +662,7 @@ def self_test() -> int:
             {"compare-p41-p42.json": compare(41, 42)}, "page(s) 41-42 are not in the transcription's 1..40")
     refused("an unreadable compare file is refused by name, never skipped",
             {"compare-p13-p14.json": "{not json"}, "compare-p13-p14.json: unreadable")
-    # R1-2: a verdict attaches to exactly the claim its id names, once.
+    #: a verdict attaches to exactly the claim its id names, once.
     refused("a finding with no id is refused",
             {"compare-p1-p12.json": compare(1, 12, [{k: v for k, v in claim.items() if k != "id"}, twin])},
             "finding 0 has id None, not p5-<n>")
@@ -673,7 +673,7 @@ def self_test() -> int:
             "verify-p9-1.json: `claim_id` 'p9-1' names no claim")
     refused("a second verdict for one claim is refused",
             {"verify-p5-1-again.json": verify(claim, False, "x")}, "a second verdict for claim p5-1")
-    # R2-1: an id is reused by a re-run; the verdict attaches only to the claim whose content it judged.
+    #: an id is reused by a re-run; the verdict attaches only to the claim whose content it judged.
     refused("a verdict left from an earlier run of a re-run batch is refused by name, never attached to the new p5-1",
             {"compare-p1-p12.json": compare(1, 12, [{**claim, "pdf_says": "{| ADVANCING |} lost its choice bars"},
                                                    twin])},
@@ -708,7 +708,7 @@ def self_test() -> int:
         by = {c["id"]: c for c in json.loads((root / "LEDGER-2002.json").read_text(encoding="utf-8"))["claims"]}
         check("a claim with no verdict of its own stays UNVERIFIED and undecided beside a refuted claim of its page and kind",
               by["p20-1"]["batch"] == "REFUTED" and by["p20-2"]["batch"] == "UNVERIFIED" and "decision" not in by["p20-2"])
-    # R3-1: the key a verifier copies, and what a compare agent returns, come from the compare FILE.
+    #: the key a verifier copies, and what a compare agent returns, come from the compare FILE.
     with tempfile.TemporaryDirectory() as tmp:
         f = pathlib.Path(tmp) / "compare-p1-p12.json"
         write(f, compare(1, 12, [claim, twin], unread=[(12, "blank render")]))

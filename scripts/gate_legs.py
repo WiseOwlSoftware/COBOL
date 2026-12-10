@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_legs.py - THE TEST POPULATIONS A GATE RUNS (kb/Work PB5411, PB4328, PB5099; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.5,
+"""gate_legs.py - THE TEST POPULATIONS A GATE RUNS (kb/Work PB5099; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.5,
 step 2): the plan of the retry, the listings, the classes that run first, the hosts and their heartbeat, the population check and the walls
 and concurrency the record reports. `Legs` is built over the `Generations` it hands the hosts, and never calls back into `Gate`."""
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Callable, NamedTuple
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
+import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import Heartbeat  # noqa: E402
 from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, not_passed, read_trx, red_cases, red_classes  # noqa: E402
 from gate_verdict import PREFLIGHT_PREFIX, HostRun, Outcome  # noqa: E402
@@ -45,10 +45,10 @@ class PreflightReading(NamedTuple):
 
 
 def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, hung: bool, log: str) -> PreflightReading:
-    """THE PREFLIGHT'S RED RULES, in one place (kb/Work PB5872, PB6889): the gate (`Legs.preflight`) and `scripts/preflight.py`
+    """THE PREFLIGHT'S RED RULES, in one place: the gate (`Legs.preflight`) and `scripts/preflight.py`
     both read a host's trx through it. RED is a failed case, a host red with no failed case, a trx that cannot be read, or a
     declared class that ran no case (a stale declaration fails loudly). A HUNG host with no failed case is no red of the
-    preflight: what it did not run it did not refuse (kb/Work PB6487). `log`: the host's log name, for the reason."""
+    preflight: what it did not run it did not refuse. `log`: the host's log name, for the reason."""
     try:
         ran = read_trx(trx).definitions if trx.is_file() else Counter()
         failed = sorted(red_cases([trx])) if trx.is_file() else []
@@ -70,7 +70,7 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
 
 
 class Legs:
-    """One gate's test populations over a host (kb/Work PB4328, PB5099, PB5218)."""
+    """One gate's test populations over a host (kb/Work PB5099)."""
 
     def __init__(self, host: Host, say: Callable[[str], None], generations: Generations,
                  heartbeat: Callable[[], Heartbeat] = Heartbeat, heartbeat_poll_s: float = 1.0):
@@ -81,7 +81,7 @@ class Legs:
 
     def plan(self, out: Outcome, run: Path, listings: dict[str, Counter], carry: Carry | None,
              todo: list[str], preflight: dict[str, tuple[str, ...]] | None = None) -> dict[str, Path | None]:
-        """THE RETRY AT EACH TARGET'S KEY (kb/Work PB5099, PB5218), LESS THE PREFLIGHT (kb/Work PB5872): per assembly of
+        """THE RETRY AT EACH TARGET'S KEY (kb/Work PB5099), LESS THE PREFLIGHT: per assembly of
         `todo`, the listed cases the carried passes (`carry`) do not cover and that are no case of a class the green
         preflight ran (`preflight`, by assembly), written one name per line to `<run>/only-<assembly>.txt` for the host's
         retry hook (ONLY_CASES). Returns, per assembly that has a case left, its retry file (None: its whole population,
@@ -146,11 +146,11 @@ class Legs:
         return listings
 
     def first(self, out: Outcome, run: Path, previous: Path | None) -> Path | None:
-        """THE CLASSES THAT RUN FIRST (kb/Work PB4328): every test class with a red case in this worktree's previous run
+        """THE CLASSES THAT RUN FIRST: every test class with a red case in this worktree's previous run
         (`previous`: the run `Gate.previous_run` found), its newest hand-run Linux gate (`LINUX_GATE_RESULTS`) or the merge-group run that bounced its
-        pull request (`CI_BOUNCE_RESULTS`, fetched first, kb/Work PB3644) — every source test_population.TRX_WRITERS
+        pull request (`CI_BOUNCE_RESULTS`, fetched first) — every source test_population.TRX_WRITERS
         names — written to
-        `<run>/first-classes.txt` for the hosts' orderer (FIRST_CLASSES); None when there is none. A source it cannot read is named on the console and kept in the run directory (kb/Work PB3661), and the
+        `<run>/first-classes.txt` for the hosts' orderer (FIRST_CLASSES); None when there is none. A source it cannot read is named on the console and kept in the run directory, and the
         gate goes on: this orders the run, it never selects it."""
         self.say(self.host.fetch_bounce_results())
         sources = [p for p in (previous, self.host.repo / LINUX_GATE_RESULTS,
@@ -191,10 +191,10 @@ class Legs:
         """The planned assemblies CONCURRENTLY, one host each, each printed through the one leg report
         (scripts/test_leg_report.py) in a fixed order whatever order they finished in. `plan` (`plan`, kb/Work PB5099,
         PB5218) names each assembly that runs: None for its whole population, a retry file for its cases not yet passed,
-        or a DEFERRED plan (kb/Work PB4333: the program differential's capture), called in that host's own thread once
+        or a DEFERRED plan (the program differential's capture), called in that host's own thread once
         the others have started, which returns one of those or NO_HOST; an assembly it does not name (up to date, or every
         case carried) starts no host. `prefix`: the hosts' file names in the run directory are `<prefix><assembly>`
-        (PREFLIGHT_PREFIX for the preflight's, kb/Work PB5872). Returns each host's run, in that fixed order; none when a
+        (PREFLIGHT_PREFIX for the preflight's). Returns each host's run, in that fixed order; none when a
         RED audit stopped them (`_audits`)."""
         asms = [a for a in GATED_ASSEMBLIES if a in plan]
 
@@ -217,10 +217,10 @@ class Legs:
             env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm))
             t = time.monotonic()
             rc = self.host.run_host(asm, run, env, spawn, f"{prefix}{asm}", self.say)
-            finished.append(asm)   # at the host's own return, not at pool.map's submission-order yield (R1-2)
+            finished.append(asm)   # at the host's own return, not at pool.map's submission-order yield
             return asm, rc, time.monotonic() - t, time.monotonic() - hosts_started
 
-        # THE HEARTBEAT (kb/Work PB5097): the hosts write only their own logs, so the gate's console log (the one the
+        # THE HEARTBEAT: the hosts write only their own logs, so the gate's console log (the one the
         # loop's progress report reads as the group's act) is silent from the line above to the verdict, 20 minutes and
         # more of a whole-population run. A line at every HEARTBEAT_S says the gate is alive and in its test phase.
         def beat() -> None:
@@ -247,14 +247,14 @@ class Legs:
             rc, wall, fin = results[asm]
             if rc is None:   # a deferred plan carried every case: no host ran, and the population check composes it
                 continue
-            # THE ONE RULE for what a host prints (kb/Work PB1573): a green host its verdict line, a red one its
+            # THE ONE RULE for what a host prints: a green host its verdict line, a red one its
             # COMPLETE output. Its exit code is the host's verdict: 0 green, anything else red.
             rep = subprocess.run([sys.executable, str(REPO / "scripts" / "test_leg_report.py"), "--name", f"{prefix}{asm}",
                                   "--log", str(run / f"{prefix}{asm}.log"), "--rc", str(rc)],
                                  capture_output=True, text=True, encoding="utf-8", errors="backslashreplace")
             for line in (rep.stdout + rep.stderr).splitlines():
                 self.say(line)
-            hang = self.host.hangs.get(f"{prefix}{asm}")   # killed by the hang watchdog (kb/Work PB6487)
+            hang = self.host.hangs.get(f"{prefix}{asm}")   # killed by the hang watchdog
             if hang is not None:
                 out.hung.append(hang.record())
             runs.append(HostRun(asm, rc, rep.returncode != 0 or hang is not None, round(wall, 1), round(fin, 1),
@@ -262,7 +262,7 @@ class Legs:
         return runs
 
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
-        """THE PREFLIGHT (kb/Work PB5872; owner 2026-11-16: "why ... are we waiting for a known red to appear, then handle
+        """THE PREFLIGHT (owner: "why ... are we waiting for a known red to appear, then handle
         the error?"): for each assembly of `todo` that declares preflight classes (scripts/build_targets.json,
         `Host.preflight`), one host, all CONCURRENTLY, each running exactly its declared classes (its retry file names each
         as `<class>.` and the truncation mark, so the host's one retry hook selects them without a listing). Returns the
@@ -272,7 +272,7 @@ class Legs:
         its hosts leaves the caller to see it (`hosts_live.stopped_any`). An assembly an earlier run of this worktree
         passed cases of at its key (`carry`, a RETRY, kb/Work PB5099) has no preflight host: that run ran its preflight,
         and the retry runs only what it did not pass; unless a host of it was red with no red case to explain it
-        (`carry.red_hosts`, review R1-1): that assembly runs whole again, its preflight first."""
+        (`carry.red_hosts`): that assembly runs whole again, its preflight first."""
         declared = {asm: classes for asm, classes in self.host.preflight().items()
                     if asm in todo and not (carry is not None and carry.passed.get(asm) and asm not in carry.red_hosts)}
         if not declared:
@@ -288,7 +288,7 @@ class Legs:
             return []
         reds: list[str] = []
         # its hosts' runs, each with its file stem, so a later carry reads a red one exactly as a population host's
-        # (`PassCarry.carry`'s red hosts, `red_explained`; review R1-1)
+        # (`PassCarry.carry`'s red hosts, `red_explained`)
         record: dict = {"classes": {a: list(c) for a, c in declared.items()}, "cases": {},
                         "hosts_s": {r.asm: r.wall_s for r in runs}, "red": [],
                         "runs": [{**vars(r), "name": f"{PREFLIGHT_PREFIX}{r.asm}"} for r in runs]}
@@ -309,7 +309,7 @@ class Legs:
     def check_populations(self, out: Outcome, listings: dict[str, Counter], run: Path, carry: Carry | None,
                           todo: list[str]) -> None:
         """Ran equals discovered, by name, per assembly of `todo` (scripts/test_population.py `check`): its trx and its
-        preflight's (kb/Work PB5872: the union, so a case both ran is RAN TWICE) against its listing, with the passes
+        preflight's (the union, so a case both ran is RAN TWICE) against its listing, with the passes
         `carry` brings (a RETRY, kb/Work PB5099: an assembly it ran nothing in has no trx and is all carried). A host that
         ran and wrote no trx is UNMEASURED, a RED. A target up to date is not checked here: its pass was proven exact when
         it was recorded."""
@@ -331,13 +331,13 @@ class Legs:
 
     @staticmethod
     def assembly_walls(out: Outcome) -> dict[str, float]:
-        """Per assembly, the seconds its host ran (kb/Work PB4326): what explains a slow test phase, the one the growth
-        trigger of kb/Work/PB4323.md §3.4 judges (`Gate._record_growth`, scripts/gate_growth.py), with `_concurrency`."""
+        """Per assembly, the seconds its host ran: what explains a slow test phase, the one the growth
+        trigger judges (`Gate._record_growth`, scripts/gate_growth.py), with `_concurrency`."""
         return {r.asm: r.wall_s for r in out.runs}
 
     @staticmethod
     def concurrency(out: Outcome) -> float | None:
-        """EFFECTIVE CONCURRENCY of the hosts (kb/Work PB4326): their wall seconds summed over the span they took. 3.0
+        """EFFECTIVE CONCURRENCY of the hosts: their wall seconds summed over the span they took. 3.0
         means the assemblies ran flat out side by side; near 1.0, one assembly's tail ran alone. None when no host
         ran."""
         span = out.timings.get("tests_s", 0.0)

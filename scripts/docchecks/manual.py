@@ -1,4 +1,4 @@
-"""docchecks/manual.py — the user manual (docs/manual/) against the compiler and against itself (kb/Work PB4453).
+"""docchecks/manual.py — the user manual (docs/manual/) against the compiler and against itself.
 
 The Unit test UserManualDriftTests and the Conformance test StopGobackExitCodeTests' page arm read the manual's Markdown.
 What is about the pages alone (frontmatter, links and headings) is checked here. What is about the compiler is checked
@@ -151,7 +151,7 @@ def program_findings(expected: dict[str, str], committed: dict[str, str]) -> lis
 
 
 def exit_example_findings(page: str, examples: list[dict]) -> list[str]:
-    """THE USER MANUAL'S EXIT STATUS EXAMPLES ARE THE PRODUCT'S (kb/Work PB1610): each example the page prints is also
+    """THE USER MANUAL'S EXIT STATUS EXAMPLES ARE THE PRODUCT'S: each example the page prints is also
     run by the Conformance test, so neither the page nor DOC-A.1-192's mapping can move without the other."""
     flat = page.replace("\r\n", " ").replace("\n", " ").replace("  ", " ")
     return [f"{RUN_UNITS_PAGE} no longer prints `{e['pageSpan']}`, the exit-status example the Conformance test runs"
@@ -160,9 +160,9 @@ def exit_example_findings(page: str, examples: list[dict]) -> list[str]:
 
 def obsolete_85_findings(page: str, constructs: dict[str, dict]) -> list[str]:
     """§1985:I.1.5.2.3 "Documentation associated with an implementation must identify all obsolete language elements in the
-    implementation" (kb/Work PB5986): the table under OBSOLETE_85_HEADING names, in code spans, exactly the construct rows whose
+    implementation": the table under OBSOLETE_85_HEADING names, in code spans, exactly the construct rows whose
     `obsoleteIn` is 85 (the warning COBOL0903 at `--std 85`), so a row marked obsolete at 85 without a line (or a line for a row
-    that no longer warns) is a finding, and the next obsolete element of the standard's list is documented the day its row is added."""
+    that does not warn) is a finding, and the next obsolete element of the standard's list is documented the day its row is added."""
     start = page.find(OBSOLETE_85_HEADING)
     if start < 0:
         return [f"{EDITIONS_PAGE} has no '{OBSOLETE_85_HEADING}' section"]

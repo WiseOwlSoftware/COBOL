@@ -160,8 +160,8 @@ public sealed partial class SequentialConnector : IJournalData
 
     /// <summary>The covered writer's stream over the kept handle (2.2.2.4): an OUTPUT re-open TRUNCATES it (after the capture,
     /// <see cref="BeginCoveredOpen"/>), an EXTEND re-open writes at its end, and a posture that admits another writer gets the
-    /// repositioning stream (<see cref="HostFile.WriteStreamOf"/>, the one decision). The handle's host mode is the presence probe's
-    /// (kb/Work PB3946, PB3635): <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe (an OUTPUT, or an EXTEND of
+    /// repositioning stream (<see cref="HostFile.WriteStreamOf"/>, the one decision). The handle's host mode is the presence probe's:
+    /// <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe (an OUTPUT, or an EXTEND of
     /// an absent OPTIONAL file), refusing a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose
     /// handle is <see cref="FileMode.Open"/> and refuses a file removed since, where creating it would adopt a file that was never
     /// there (the OPEN is made again, <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, whose handle of a
@@ -310,7 +310,7 @@ public sealed partial class SequentialConnector : IJournalData
             _writer = OpenWriter(FileMode.Append);   // over the handle just taken: HeldStream answers this OPEN's own
             if (!ResumeRunUnitFileLock()) refused = FileStatusCode.PermanentError;   // R5: the Table 19 column cannot be published again
         }
-        catch (IOException e) { refused = FileStatusCode.ForWriteFailure(e); }   // '34' / '30'
+        catch (IOException e) { refused = HostFaultClassifier.WriteStatus(e); }   // '34' / '30'
         catch (UnauthorizedAccessException) { refused = FileStatusCode.PermanentError; }
         finally
         {

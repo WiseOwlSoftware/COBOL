@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// representation implementor-defined — this implementation's representation is the OUTERMOST program's
 /// externalized identity (its per-run-unit-unique PROGRAM-ID name, §2023:8.4.6.3 SR3), resolved and activated
 /// through the ONE run-unit <see cref="ProgramTable"/> by its outermost table (never a second lookup path), and never
-/// re-resolved through the activator's scope as a CALL by name is: the address is the outermost program's (kb/Work PB6608). The default value IS the predefined NULL program address (§2023:8.4.3.10
+/// re-resolved through the activator's scope as a CALL by name is: the address is the outermost program's. The default value IS the predefined NULL program address (§2023:8.4.3.10
 /// GR3 — "guaranteed not to represent the address of any program": no program has a null name).
 /// </summary>
 [GeneratedCodeCallable]

@@ -9,8 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE LINKED SHARED HARNESS (<c>tests/_shared/</c>) KEEPS DESIGN-architecture-review.md section 8.2 RULES 1-3
-/// (kb/Work PB3200).
+/// ⛔ THE LINKED SHARED HARNESS (<c>tests/_shared/</c>) KEEPS DESIGN-architecture-review.md section 8.2 RULES 1-3.
+///
 ///
 /// <para><b>Why it needs its own rule.</b> <c>tests/Directory.Build.props</c> links every file of the folder into every
 /// test project, so rule 1's "project root namespace plus folder" names a different namespace for each project that
@@ -38,7 +38,7 @@ public sealed class SharedHarnessLayoutDriftTests
 
     private const string Folder = "tests/_shared/";
 
-    /// <summary>The shared harness's C# sources, COMMITTED (kb/Work PB3814): never a walk of the directory from the file
+    /// <summary>The shared harness's C# sources, COMMITTED: never a walk of the directory from the file
     /// system.</summary>
     private static readonly TreeScope SharedSources = new(Under: ["tests/_shared/"], Kinds: [".cs"]);
 

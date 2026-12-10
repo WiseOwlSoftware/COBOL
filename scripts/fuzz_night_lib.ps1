@@ -2,7 +2,7 @@
 # The logic of scripts/fuzz_night.ps1 that needs no GPU, no process table and no console: finding the game in a poll's GPU
 # load, the pause/resume state machine, and the three actions a pause takes (create PAUSE and end Ollama's runner; rewrite
 # PAUSE; remove PAUSE). Dot-sourced by fuzz_night.ps1 and by its self-test (test_fuzz_night.ps1), which drives every function
-# here with a stubbed counter feed (kb/Work PB3561 item 5). Every side effect is a parameter, so the self-test touches
+# here with a stubbed counter feed. Every side effect is a parameter, so the self-test touches
 # nothing real.
 
 # The name of the pause file in the run directory, as fuzz_ollama.py's PAUSE_FILE spells it (the self-test holds the two
@@ -83,7 +83,7 @@ function Start-FuzzPause {
     # The pause, in the order that loses nothing: PAUSE first (the harness's workers stop starting generations), a short
     # grace for a worker that was between its check and its request, and then the runner is ended at once (the model's
     # VRAM is free for the game). The generations in flight fail, see PAUSE, and are asked again after it (fuzz_ollama.py).
-    # `ollama stop` is not used: it waits for the generations in flight, which kept the GPU pegged for minutes on 2026-10-22.
+    # `ollama stop` is not used: it waits for the generations in flight, which keeps the GPU pegged for minutes.
     param([string]$PausePath, [string]$Game, [int]$GraceSeconds, [scriptblock]$EndRunner, [scriptblock]$Sleep, [scriptblock]$Say)
     Set-Content -Path $PausePath -Value "$($script:LeaseMark) paused for $Game" -Encoding utf8NoBOM
     & $Say "GAME detected: $Game -> PAUSE written ($PausePath); the runner ends in $GraceSeconds s"

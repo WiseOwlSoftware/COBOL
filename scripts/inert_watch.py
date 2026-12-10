@@ -1,4 +1,4 @@
-"""inert_watch.py — THE INOTIFY WATCH OF A WHOLE-POPULATION TEST RUN (kb/Work PB5398, PB2878, PB4395; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12): `watch` runs a command and reports any open of a path the classification (`lane_classification.py`) says no test reads, so the day a test starts reading an inert or tooling-lane path the change that made it read it is red. Linux only (inotify through ctypes: no package to install on a CI runner or in WSL); `inert_lane.py watch` is its command."""
+"""inert_watch.py — THE INOTIFY WATCH OF A WHOLE-POPULATION TEST RUN (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12): `watch` runs a command and reports any open of a path the classification (`lane_classification.py`) says no test reads, so the day a test starts reading an inert or tooling-lane path the change that made it read it is red. Linux only (inotify through ctypes: no package to install on a CI runner or in WSL); `inert_lane.py watch` is its command."""
 from __future__ import annotations
 
 import os

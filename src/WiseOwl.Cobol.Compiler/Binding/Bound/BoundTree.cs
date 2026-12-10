@@ -744,7 +744,7 @@ public closed record BoundOperand
     /// parentheses, so <c>(FUNCTION ABS(I2))</c> and <c>(LINAGE-COUNTER)</c> carry the same tree as the function-identifier and the
     /// register written sole, and <c>(B1)</c> the same field operand as <c>B1</c>; a screen that must tell identifier-1 from an
     /// expression (a class condition's subject, §2023:8.8.4.4.2) asks THIS, never the tree's shape. Set only by
-    /// <c>ConditionBinder.CompoundOperand</c>, <c>ConditionBinder.EnclosedBooleanOperand</c> and EVALUATE's boolean-expression
+    /// <c>RelationConditionBinder.CompoundOperand</c>, <c>BooleanExpressionBinder.EnclosedBooleanOperand</c> and EVALUATE's boolean-expression
     /// subject (<c>EvaluateSubjectBinder.BindSubjectValue</c>), the wrappers of an expression operand.</summary>
     public bool ExpressionAsWritten { get; init; }
 }
@@ -1907,7 +1907,7 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// multi-operand verb's resumption point is a PER-OPERAND boundary, never the end of the written statement. The
 /// compiler's resume protocol addresses STATEMENT SITES (a declarative's <c>-2</c> action falls out of the
 /// statement's own EC guard, EcEmitter's dispatch-result protocol), so the boundary exists exactly when each
-/// operand owns a site — and this node is that and nothing else. <c>EcBinder.EcWrap</c> DISTRIBUTES the
+/// operand owns a site — and this node is that and nothing else. <c>EcNameSetBinder.EcWrap</c> DISTRIBUTES the
 /// <see cref="BoundEcChecked"/> wrapper over <paramref name="Members"/>, which is what makes each member a site
 /// the <c>-2</c> action lands AFTER rather than past the whole verb (kb/Work PB419: a declarative that resumed
 /// NEXT STATEMENT out of the FIRST identifier-1 of <c>INITIALIZE A B</c> skipped B entirely — a silent wrong

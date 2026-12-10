@@ -2,7 +2,7 @@
 """Summarize the Claude Code telemetry otlp_sink.py recorded: tokens and cost per agent / skill / model.
 
     python scripts/telemetry/usage_report.py                  # today (UTC)
-    python scripts/telemetry/usage_report.py 2026-09-25 ...   # named days
+    python scripts/telemetry/usage_report.py <yyyy-mm-dd> ...   # named days
     python scripts/telemetry/usage_report.py --all
     python scripts/telemetry/usage_report.py --account-uuid <id> [day ...]   # one Claude account only
 

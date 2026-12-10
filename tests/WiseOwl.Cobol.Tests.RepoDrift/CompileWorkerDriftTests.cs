@@ -70,7 +70,7 @@ public sealed class CompileWorkerDriftTests
     [
         "tests/_shared/TestRepo.cs",                                                           // defines it
         "tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunnerDriftTests.cs",           // run.py's compile-server
-        "tests/WiseOwl.Cobol.Tests.Conformance/RotatingRealRuns.cs",                           // a few real runs per tree, through run.py's compile-server (kb/Work PB6829)
+        "tests/WiseOwl.Cobol.Tests.Conformance/RotatingRealRuns.cs",                           // a few real runs per tree, through run.py's compile-server
         "tests/WiseOwl.Cobol.Tests.Conformance/WindowsConsoleDeviceTests.cs",                  // one start per device case
         "tests/WiseOwl.Cobol.Tests.Unit/OemConsoleCli.cs",                                     // one start per console-bytes case
         "tests/WiseOwl.Cobol.Tests.Unit/CompileWorkerTests.cs",                                // the worker itself, and its cold twins

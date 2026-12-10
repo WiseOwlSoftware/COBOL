@@ -3,16 +3,16 @@
 
     python scripts/spec/lineage.py --self-test
 
-The design is DESIGN-spec-conformance-review.md §10.2 (owner, 2026-11-08). In short:
+The design is DESIGN-spec-conformance-review.md §10.2 (owner). In short:
 
 - Each edition has its own catalog and its own inventory store (`inventory_store.inventory_dir`). The 2023 store is the
   newest held edition's; an OLDER edition's row carries `next`, its one change record against the next HELD edition:
   `{"kind": "KEPT"|"CHANGED"|"REMOVED", "edition": <int>, "to": [<rule ids of that edition>], "bridge": <bool>,
   "reason": "<why>", "source": "<the audit run or adjudication that decided it>"}`, its `reason` omitted when it states
-  none (one stored form: an empty reason is refused, kb/Work PB4995). Its keys and its kinds are DATA, the
-  schema's `next` (`inventory_schema.ChangeRecord`, kb/Work PB4993): no code here spells a kind. A rule of the newer
+  none (one stored form: an empty reason is refused). Its keys and its kinds are DATA, the
+  schema's `next` (`inventory_schema.ChangeRecord`): no code here spells a kind. A rule of the newer
   edition that no older `to` names is NEW: derived, never written. `bridge` is true while an edition between the two is
-  not in the lineage (1985 straight to 2023 until 2002 and 2014 are transcribed, kb/Work PB4813, and until the 1985 to
+  not in the lineage (1985 straight to 2023 until 2002 and 2014 are transcribed, and until the 1985 to
   2002 records link the held 2002, kb/Work PB5256: `inventory_schema.Edition.linked`).
 - `status` is the rule's standing in its own edition: `normal`, archaic (§2023:4.2.12: still required, discouraged) or
   obsolete (§1985:I.1.5.2.3, §2023:4.2.13: still required, to be deleted at the next revision), a fact of the rule read
@@ -31,7 +31,7 @@ Each edition (its catalog, the catalog key that locates a rule, its store and th
 is the schema's `editions.of`, read as `inventory_schema.Edition`; this module is the one reader of the change record's
 shape (`next_errors`), the one definition of an older row's state (`state_of`) and of the band an older edition's chains
 derive for the next edition's rules (`band_drift`: a rule exists at the older edition exactly when a KEPT record carries
-into it, and the stored band token leaves the bands once the two agree, kb/Work PB4996). The view (`inventory_view.py`) joins
+into it, and the stored band token leaves the bands once the two agree). The view (`inventory_view.py`) joins
 each edition's catalog with its store through it and runs the audit, and `record_verdicts.py --edition` writes through
 it; nothing else spells the rules.
 """
@@ -67,7 +67,7 @@ def own_witness_refs(row: dict[str, Any], schema: Schema) -> list[str]:
     return schema.split(row.get("test-ref", "") or "", schema.test_ref_sep)
 
 
-#: An answer to a flag of the lineage screen (kb/Work PB5597, branch review R2-2 of PB5589): the flag's detail as the
+#: An answer to a flag of the lineage screen: the flag's detail as the
 #: screen gave it when the decision was read, and why the decision holds. Keyed to the flag's CONTENT, so a later,
 #: different question under the same trigger (another pending clause, another behaviour) is unanswered until read.
 ANSWER_KEYS = ("flag", "answer")
@@ -134,7 +134,7 @@ def next_errors(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[
     return errs
 
 
-#: THE TEXT A CHANGE RECORD WAS DECIDED AGAINST, on its targets' side (kb/Work PB5256, branch review R1-4). The record's own
+#: THE TEXT A CHANGE RECORD WAS DECIDED AGAINST, on its targets' side. The record's own
 #: rule carries its `rule-digest` (kb/Work PB698); its `to` rules are named by id alone, and an id moves when a corrected
 #: transcription renumbers its block (one rule a reconciliation restores to READ's general rules shifts the text under 26
 #: ids). So the record carries `digests`, each `to` rule's `rule-digest` when it was recorded (the writer stamps them,
@@ -150,7 +150,7 @@ def target_digests(to: Iterable[str], targets: dict[str, dict[str, Any]]) -> dic
 
 def stale_targets(nxt: dict[str, Any], to: list[str], targets: dict[str, dict[str, Any]]) -> list[str]:
     """Why the `to` side of the record `nxt` is stale or unstamped: a target with no digest, a digest of a rule it does
-    not name, or a target whose text is no longer the text its digest records."""
+    not name, or a target whose text is not the text its digest records."""
     if not to:
         return []
     digests = nxt.get("digests")
@@ -181,7 +181,7 @@ def chain_closed(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict
 
 
 def chain_verdict(row: dict[str, Any], schema: Schema, targets: dict[str, dict[str, Any]]) -> str:
-    """The verdict the chained (KEPT) `row` SHARES (kb/Work PB5865): the verdict every rule it carries into holds at the next
+    """The verdict the chained (KEPT) `row` SHARES: the verdict every rule it carries into holds at the next
     held edition; "" for a row that is not chained, one whose target is missing or holds no verdict of its own, or whose
     targets differ (the chain answers nothing). `targets` are the next held edition's rows by id."""
     if not chained(row, schema):
@@ -207,8 +207,8 @@ def derivation_refusals(row: dict[str, Any], ed: Edition, schema: Schema,
     check against its OWN edition's catalog. A derivation on a rule the row carries into is never read: it closes that
     rule at its own edition, and an arm can be true at one edition only (Annex A.2 lists the 2023 text; what this
     implementation reaches differs by `--std`). Asked by the state rule (`state_of`, `unwitnessed`), the writer
-    (`record_verdicts.validate`) and the audits (`audit_derivations.py`), so none of them reads the bounds twice
-    (kb/Work PB315). `targets` are the next held edition's rows by id, each with its state."""
+    (`record_verdicts.validate`) and the audits (`audit_derivations.py`), so none of them reads the bounds twice.
+   `targets` are the next held edition's rows by id, each with its state."""
     d = schema.derivation
     return [] if d is None else d.refusals(row, schema, chain_of(row, ed, schema, targets))
 
@@ -231,7 +231,7 @@ def state_of(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[str
     evidence (`own_evidence`), every other row's is its own (`Schema.state_for`). `targets` are the next held edition's
     rows by id, each with its own state.
 
-    ⛔ ONE RULE FOR EVERY OLDER EDITION (kb/Work PB5675; owner 2026-11-14: "2002 spec covers 2002 rules", 2026-11-15: "the
+    ⛔ ONE RULE FOR EVERY OLDER EDITION (owner: "2002 spec covers 2002 rules", "the
     same argument for the 2002 rules applies equally to the 1985 rules"). The chain says the requirement is the same; it
     does not show the compiler meets it at the older `--std`. So a chained row closes only when it carries a spec-derived
     test-ref of its OWN (`Schema.has_spec_derived_test`, the predicate a newest row closes on), which the LINEAGE READS
@@ -259,7 +259,7 @@ def new_rules(ed: Edition, rows: Iterable[dict[str, Any]], targets: dict[str, di
 
 class BandDrift(NamedTuple):
     """How far the stored bands of the next held edition's rules are from the positions the chains of edition `ed`
-    derive (`chain_bands`, DESIGN-spec-conformance-review.md section 10.2, kb/Work PB4996). The stored `ed` token leaves
+    derive (`chain_bands`, DESIGN-spec-conformance-review.md section 10.2). The stored `ed` token leaves
     the bands, and every reader takes the positions at `ed` from `chain_bands` alone, when all three are empty."""
     unstored: list[str]      # rules a chained record reaches whose stored band lacks `ed` or an edition the bridge spans
     unproven: list[str]      # rules whose stored band names `ed` that no chained record reaches
@@ -274,12 +274,12 @@ def spanned(ed: Edition, schema: Schema) -> list[str]:
 
 
 def chain_bands(ed: Edition, rows: Iterable[dict[str, Any]], schema: Schema) -> dict[str, tuple[str, ...]]:
-    """THE BAND RULE, its one definition (DESIGN-spec-conformance-review.md section 10.2, kb/Work PB4996): the band
+    """THE BAND RULE, its one definition (DESIGN-spec-conformance-review.md section 10.2): the band
     positions edition `ed`'s chains derive for the rules of the next held edition. A rule exists at `ed` exactly when a
     chained (KEPT) record of `rows` (edition `ed`'s) carries into it, and then at every edition the bridge spans as well
     (`spanned`); a CHANGED record proves no band (the newer rule's requirement is not the older one's). Each rule a
     chain reaches maps to those spellings; a rule absent from the result has no position at `ed` or between `ed` and
-    the next held edition. The conformance suite's band reader (S5, kb/Work PB4683) reads the positions below the next
+    the next held edition. The conformance suite's band reader (S5) reads the positions below the next
     held edition from here, and `band_drift` measures the stored bands against it."""
     proved = tuple(spanned(ed, schema))
     return {t: proved for r in rows if chained(r, schema) for t in (r["next"].get("to") or [])}
@@ -378,7 +378,7 @@ def self_test() -> int:
        and any("names 'X'" in e for e in errs(row(digests={"SR-13.18.38.3-1": "d1", "X": "d"})))
        and errs(row(kind="REMOVED", to=[], reason="gone")) == [],
        "a record naming `to` rules carries their digests and no other; a REMOVED record names none and carries none")
-    # The kinds are DATA (kb/Work PB4993): a kind the schema alone adds is validated by its flags, with no code change.
+    # The kinds are DATA: a kind the schema alone adds is validated by its flags, with no code change.
     split = copy.deepcopy(raw)
     split["next"]["kinds"]["SPLIT"] = {"meaning": "planted", "to": True, "reason": True, "chained": False}
     s_split = Schema(split)
@@ -555,7 +555,7 @@ def self_test() -> int:
     ok(band_drift(ed, [row()], {"SR-13.18.38.3-1": dict(targets["SR-13.18.38.3-1"], editions="85,2023")}, schema).unstored
        == ["SR-13.18.38.3-1"], "a bridged chain whose stored band skips an edition the bridge spans is unstored there")
 
-    # Branch review R1-1: an edition is the schema's `editions.of` and nothing else, so adding one there is the whole
+    # Branch: an edition is the schema's `editions.of` and nothing else, so adding one there is the whole
     # change: the order, the bridges, the newest edition, the band spelling and the store all follow, with no KeyError.
     unheld, held = copy.deepcopy(raw), copy.deepcopy(raw)
     unheld["editions"]["of"].append({"year": 2027, "spelling": "2027"})
@@ -682,16 +682,16 @@ def self_test() -> int:
 
 # -- the candidate pairing: where the adjudication of an edition's change records starts ----------------------------------
 
-#: WHAT THE PAIRING'S NORMALIZATION MAY ERASE, and nothing else (kb/Work PB5256, branch review R1-3): typography. A
+#: WHAT THE PAIRING'S NORMALIZATION MAY ERASE, and nothing else: typography. A
 #: Markdown escape (`1\)`), a typographic quote or dash (’ “ ” — –, read as ' " -), the ellipsis glyph (… read as ...),
 #: the delimiter of a list item's number or letter (`1.` and `1)`, `a.` and `a)`) and the runs of white space a line wrap
 #: leaves. It may NEVER erase a bracket, a brace, a choice bar, an ellipsis, an underline (`<u>`), a word, a letter's
 #: case, a number or any other character: the review found `cite.norm`, which keeps words only, pairing 2002's
 #: "{character-1} ..." (at least one character) with 2023's "[character-1] ..." (the zero-length literal), a change of
 #: meaning, so a general format's notation is part of the key like every other character.
-#: THE TRANSCRIPTION'S OWN MARKUP IS TYPOGRAPHY TOO (kb/Work PB5256, the merge of PB5268): a Markdown hard break (a
+#: THE TRANSCRIPTION'S OWN MARKUP IS TYPOGRAPHY TOO: a Markdown hard break (a
 #: backslash that ends a line, `'S'\` before the next dash item) is a line break, and a character entity (`&emsp;`, the
-#: indent of a dash item's wrapped line; `&lt;`) is that character's spelling. PB5268 split 2002's run-on dash lists into
+#: indent of a dash item's wrapped line; `&lt;`) is that character's spelling. split 2002's run-on dash lists into
 #: one item per line, each ending in a hard break, and 2002-SR-13.16.50.2-1 and 2002-GR-14.1.3-10 lost the exact 2023
 #: pairs whose words they still share; the 2023 transcription spells the same lists with no hard break.
 _TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'", "\u201c": '"', "\u201d": '"',
@@ -742,12 +742,12 @@ def candidates(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]])
 
 
 def unit_candidates(older: dict[str, list], newer: dict[str, list], newer_blocks: dict[str, dict]) -> dict[str, Any]:
-    """THE CANDIDATE OF A UNIT OF UNNUMBERED TEXT (decision PB5448 point 6; kb/Work PB5449, 2002): each unit of `older`
+    """THE CANDIDATE OF A UNIT OF UNNUMBERED TEXT: each unit of `older`
     (an edition's units by clause, text_units.Unit) whose shape and words, typography erased (`pairing_text`), are a unit's
     of `newer` (the next held edition's units by clause), with that unit's clause, label and disposition in `newer_blocks`
     (the newer edition's `paragraph-blocks`; `pending` when it has none yet). NO JUDGMENT, as `candidates`: a candidate is
     where the older unit's adjudication starts, decided like any disposition, its refuter record included ("2002 spec
-    covers 2002 rules", owner 2026-11-14). It is DERIVED when the older edition's dispositions are dispatched and never
+    covers 2002 rules", owner). It is DERIVED when the older edition's dispositions are dispatched and never
     stored in its manifest, since the newer edition's dispositions move while they are adjudicated (decision PB6779):
     `extract_rule_catalog.py --unit-candidates <year>` reads the units and writes it (this module reads no unit itself, so
     the conformance generator, which imports it, reaches no catalog reader)."""

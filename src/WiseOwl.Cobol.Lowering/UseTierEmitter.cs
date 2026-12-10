@@ -82,7 +82,7 @@ internal static class UseTierEmitter
         // the file open as it was: §1985:XIII.4.8.4 GR5b/GR5c, §2023:14.9.49.4 GR6c: "open in the output mode"; kb/Work PB5825),
         // else the mode the executing OPEN or CLOSE is scoped to ("in the process of being opened"). The runtime picks the one
         // mode from the set this unit declares (ExceptionSelectionEmitter.OpenModeSelected, the WHEN arms' too), so the switch stays single:
-        // where both modes have a procedure the text names no order, and the open mode's runs, as GnuCOBOL's does (kb/Work PB5878).
+        // where both modes have a procedure the text names no order, and the open mode's runs, as GnuCOBOL's does.
         int declared = ExceptionSelectionEmitter.DeclaredModes(decls.Where(Qualifies).Select(d => d.ModeIndex).OfType<int>());
         var modes = ImmutableArray.CreateBuilder<SwitchSection>();
         for (int i = 0; i < decls.Count; i++)
@@ -93,8 +93,8 @@ internal static class UseTierEmitter
         return tiers.ToImmutable();
     }
 
-    /// <summary><c>{ var __sel_u = CobolFile.UseSelected(__f); try { <paramref name="body"/> } finally { __sel_u.End(); } }</c>: the I-O status trace's selection scope
-    /// (kb/Work PB6883), naming the file <paramref name="file"/> whose status selected the procedure <paramref name="body"/> invokes, so the declarative's start names the file
+    /// <summary><c>{ var __sel_u = CobolFile.UseSelected(__f); try { <paramref name="body"/> } finally { __sel_u.End(); } }</c>: the I-O status trace's selection scope,
+    /// naming the file <paramref name="file"/> whose status selected the procedure <paramref name="body"/> invokes, so the declarative's start names the file
     /// and a declined invocation names nothing. The ONE builder of the scope: every file-name and open-mode case above and <c>__IoCheckEc</c>'s Format-3 tier
     /// (<see cref="EcEmitter"/>) take it from here.</summary>
     public static Block SelectionScope(EmitBuilder b, EmitExpr file, ImmutableArray<EmitStmt> body)

@@ -48,7 +48,7 @@ public sealed class ByteWindowResidueDriftTests
         // Character categories — one byte per position (the documented item-209 serialization).
         { "BWR01", "PIC X(4)", 4, true },
         { "BWR02", "PIC ZZZ9", 4, true },
-        // Every NUMERIC usage carries a pinned byte form since the Step D dissolution (kb/Work PB164):
+        // Every NUMERIC usage carries a pinned byte form since the Step D dissolution:
         // §2023:13.18.60.4 GR4 radix-2, GR11 BCD, the wave-2 IEEE pin.
         { "BWR03", "PIC S9(4) COMP", 2, true },
         { "BWR04", "PIC S9(3) COMP-3", 2, true },
@@ -67,7 +67,7 @@ public sealed class ByteWindowResidueDriftTests
         // (Place.NationalWindow / NationalImage.ReadWindow). The BYTES column is what proves it: an alias of
         // 2n is what the REDEFINES spelling needs and what §2023:14.9.3.4 GR3 allocates.
         { "BWR09", "PIC N(4)", 8, true },
-        // ⛔ AND THE OTHER FOUR SPELLINGS §2023:13.18.60.3 SR12 ADMITS — ROWS AT LAST (kb/Work PB646). The
+        // ⛔ AND THE OTHER FOUR SPELLINGS §2023:13.18.60.3 SR12 ADMITS — ROWS AT LAST. The
         // national-form NUMERIC, NUMERIC-EDITED and BOOLEAN forms used to be a comment here saying why they
         // could not be rows: `PictureAnalyzer` staged each loud at COBOL0899 before storage classification
         // ran, so the gate's arm for them was a derived answer nothing could contradict

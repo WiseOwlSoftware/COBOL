@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A RECEIVING OBJECT PROPERTY IS ACCESSED WHEN ITS STATEMENT REACHES IT — ONE CLAIM, ONE PLACEMENT (kb/Work PB2078).
+/// ⛔ A RECEIVING OBJECT PROPERTY IS ACCESSED WHEN ITS STATEMENT REACHES IT — ONE CLAIM, ONE PLACEMENT.
 /// ISO §2023:14.7.7 GR4b stores an arithmetic statement's result in each receiver "in the left-to-right order" with "Item
 /// identification for the receiving data items … done as each data item is accessed"; §2023:14.9.25.4 GR1 says the same of
 /// MOVE. A property is its data item's stand-in (§2023:8.4.3.9.4), so its GET and SET go around ITS access and store. The
@@ -119,7 +119,7 @@ public sealed class ReceiverBracketDriftTests
         for (int i = 0; i < lines.Length; i++)
         {
             string line = lines[i].Trim();
-            // GuardedStore names the receiver and its ROUNDED mode (kb/Work PB3990); ReceiverStore, the bracket funnel it
+            // GuardedStore names the receiver and its ROUNDED mode; ReceiverStore, the bracket funnel it
             // wraps, names the receiver (the one caller outside GuardedStore is the materialized single receiver). The store
             // closure takes the receiver as its store identifies it (`at`, DebugTriggerEmitter.IdentifiedAtStore, kb/Work PB5385).
             if (line.StartsWith("//") || line.StartsWith("///")) continue;

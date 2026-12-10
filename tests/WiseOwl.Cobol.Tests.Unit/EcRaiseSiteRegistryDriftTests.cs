@@ -71,7 +71,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
 
     /// <summary>The names raised at the ACTIVATION BOUNDARY, in the ACTIVATING element, for a name the propagation machinery
     /// chooses at RUN time (§2023:14.9.18.4 GR1b 3a, §2023:14.6.13.1.5 EXIT/GOBACK item 4). The activating statement carries its own
-    /// <see cref="EcCheckingProfile"/> (<c>EcBinder.StampActivators</c>), which answers for ANY catalogued name, so no
+    /// <see cref="EcCheckingProfile"/> (<c>EcNameSetBinder.StampActivators</c>), which answers for ANY catalogued name, so no
     /// statement declares these; the raise site is <c>ExceptionState.StageLastName</c> / <c>ConvertObjectPropagationToNamed</c>.
     /// The evidence that each is raised is the raise site itself (<c>Raised</c>), never the register: a test reads no
     /// <c>kb/</c> note (kb/Work PB2878: a register-only change runs no test leg). The notes that built the mechanisms are

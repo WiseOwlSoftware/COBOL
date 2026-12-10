@@ -1,10 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Frontend.Diagnostics;
 
-namespace WiseOwl.Cobol.Frontend.Pipeline;
+namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
 /// ⛔ THE ONE GATEWAY for every AMBIENT input a compilation reads — the files it opens, the paths it probes, the
@@ -64,43 +61,22 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <see cref="DigestsFiles"/> is set; empty otherwise.</summary>
     public IReadOnlyDictionary<string, string> FileDigests => _digests;
 
-    /// <summary>Read the text of a source or library text file, recording its full path. The bytes become characters in
-    /// <see cref="SourceTextDecoder"/> and nowhere else (docs/CONFORMANCE.md §7, Annex A.1 items 25 and 26; kb/Work
-    /// PB1397): a file read as ISO/IEC 8859-1 draws the warning COBOL5435 and a marked file that is not well-formed in its
-    /// encoding draws the error COBOL5434, both into <paramref name="diagnostics"/> naming the file and the byte offset,
-    /// at the start of that file. Returns null for the malformed file (its error is reported) and the text otherwise.</summary>
-    public string? ReadSourceText(string path, DiagnosticBag? diagnostics)
+    /// <summary>Read the bytes of a source or library text file and make them characters, recording its full path (and,
+    /// when <see cref="DigestsFiles"/> is set, its digest). The bytes become characters in <see cref="SourceTextDecoder"/>
+    /// and nowhere else (docs/CONFORMANCE.md §7, Annex A.1 items 25 and 26; kb/Work PB1397). What the reading found is
+    /// reported by <see cref="Diagnostics.SourceTextFindings.Read"/>, the one funnel every reader of a source or library
+    /// text goes through: this record holds no diagnostics (it is a common type, below the diagnostics layer; kb/Work
+    /// PB2407).</summary>
+    public DecodedSourceText ReadSourceText(string path)
     {
         byte[] bytes = ReadShared(path);
         var decoded = SourceTextDecoder.Decode(bytes);
         _filesRead.Add(Path.GetFullPath(path));
         if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
-        // The location names the file; the finding is once per file per bag, so a library text copied many times is one
-        // finding and not one per COPY.
-        var at = new SourceLocation(path, 0, 0, 0);
-        switch (decoded.Reading)
-        {
-            case SourceTextReading.Malformed:
-                ReportOnce(diagnostics, DiagnosticCatalog.SourceTextMalformedForItsMark.Code, DiagnosticSeverity.Error,
-                    $"the file begins with a {decoded.EncodingName} byte-order mark but is not well-formed {decoded.EncodingName}: the "
-                    + $"first byte it does not define is at offset {decoded.FaultOffset} — ISO §2023:8.1.3.2 GR1 (Annex A.1 item 25): a file "
-                    + "with a byte-order mark is read in exactly the encoding the mark names, and this implementation does not substitute a "
-                    + "character for a byte sequence that encoding does not define",
-                    at);
-                break;
-            case SourceTextReading.Latin1:
-                ReportOnce(diagnostics, DiagnosticCatalog.SourceTextReadAsLatin1.Code, DiagnosticSeverity.Warning,
-                    "the file has no byte-order mark and is not well-formed UTF-8 (the first byte that is not UTF-8 is at offset "
-                    + $"{decoded.FaultOffset}), so it is read as ISO/IEC 8859-1: each byte is the character with that code point — ISO "
-                    + "§2023:8.1.3.2 GR1 (Annex A.1 item 25)",
-                    at);
-                break;
-        }
-
-        return decoded.Text;
+        return decoded;
     }
 
-    /// <summary>The bytes of <paramref name="path"/>, read through a handle that SHARES READ, WRITE AND DELETE (kb/Work PB6076): a
+    /// <summary>The bytes of <paramref name="path"/>, read through a handle that SHARES READ, WRITE AND DELETE: a
     /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
     /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access was refused with
     /// "being used by another process" — the handle a <c>File.Move</c> that has just placed the file still holds after its name
@@ -117,13 +93,6 @@ public sealed class CompilationInputs : IRepositoryInputs
         return bytes.ToArray();
     }
 
-    private static void ReportOnce(DiagnosticBag? diagnostics, string code, DiagnosticSeverity severity, string message,
-        SourceLocation at)
-    {
-        if (diagnostics is not null && !diagnostics.Diagnostics.Any(d => d.Code == code && d.Location?.FileName == at.FileName))
-            diagnostics.Report(code, severity, message, at, default);
-    }
-
     /// <summary>Probe whether a FILE exists, recording the answer.</summary>
     public bool FileExists(string path)
     {
@@ -133,7 +102,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     }
 
     /// <summary>Probe whether a FILE exists and, when it does, return its path with the FINAL component spelled as the
-    /// directory entry spells it (kb/Work PB1680): on a case-insensitive file system <c>gr9dbook.CPY</c> finds
+    /// directory entry spells it: on a case-insensitive file system <c>gr9dbook.CPY</c> finds
     /// <c>gr9dbook.cpy</c>, and a diagnostic, a line map or a dependency record must name the file that was read, not
     /// the spelling that was probed. Where several entries differ only in case (a case-sensitive file system) the one
     /// that matches exactly is the file. Null when no such file exists; the probe is recorded as
@@ -187,6 +156,14 @@ public sealed class CompilationInputs : IRepositoryInputs
         _environment.Add(new EnvironmentRead(name, value));
         return value;
     }
+
+    /// <summary>The injectable compile-time clock for WHEN-COMPILED (§2023:15.99.3 RV2 — the COMPILATION timestamp;
+    /// deep-dive D6). One capture per COMPILATION (kb/Work PB120), shared by every unit of that compilation, which
+    /// the backend bakes into the generated source as a string constant. Never INVOKED directly: the one read is
+    /// <see cref="ReadCompilationTime"/>, which records that the compilation's output depends on the clock (kb/Work PB985).
+    /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (kb/Work PB2406: it
+    /// was the procedure binder's, and a delegate is no fact the backend input may hold).</summary>
+    public static Func<DateTimeOffset> CompileClock { get; internal set; } = () => DateTimeOffset.Now;   // set only by the unit tests (InternalsVisibleTo): no public mutable static
 
     /// <summary>THE compilation's one instant (DESIGN-listing.md section 5), once something has read it
     /// (<see cref="ReadCompilationTime"/>): the WHEN-COMPILED constant, the listing heading and DATE-COMPILED's replacement

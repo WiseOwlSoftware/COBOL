@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A local OTLP/HTTP-JSON receiver for Claude Code telemetry — no collector to install.
 
-Owner decision 2026-09-25 (tooling recommendation 5): record tokens and cost per agent, skill and model, replacing the
-hand-kept usage tally. Claude Code exports with
+Owner decision: record tokens and cost per agent, skill and model, in place of a hand-kept usage tally. Claude Code
+exports with
 
     CLAUDE_CODE_ENABLE_TELEMETRY=1  OTEL_METRICS_EXPORTER=otlp  OTEL_LOGS_EXPORTER=otlp
     OTEL_EXPORTER_OTLP_PROTOCOL=http/json  OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
@@ -12,7 +12,7 @@ hand-kept usage tally. Claude Code exports with
 POSTed body, one JSON line per export, to ~/.claude/telemetry/<UTC date>.jsonl (`OUT_DIR`).
 `python scripts/telemetry/usage_report.py` summarizes it.
 
-The sink is per MACHINE, never per account (kb/Work PB2479): one listener on the one port receives every account's
+The sink is per MACHINE, never per account: one listener on the one port receives every account's
 export, so OUT_DIR is deliberately NOT the account's config dir. Each event names its account (`user.account_uuid`),
 and a consumer that needs one account filters on it (`usage_report.py --account-uuid`, `budget.py`).
 

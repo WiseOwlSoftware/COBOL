@@ -73,7 +73,7 @@ public sealed class CobolLiteralTests
     [InlineData("'IT''S'", false)]
     [InlineData("\"\"", false)]            // zero-length (§2023:8.3.3.1)
     [InlineData("NX\"\"", false)]
-    [InlineData("\"A\"&\"B\"", false)]     // no single literal (kb/Work PB71)
+    [InlineData("\"A\"&\"B\"", false)]     // no single literal
     [InlineData("NAME", false)]
     [InlineData("N", false)]
     [InlineData("", false)]

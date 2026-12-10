@@ -34,7 +34,7 @@ public static class BackendNames
         BackendId.CSharp => "csharp",
         BackendId.CilSrm => "srm",
         BackendId.CilCecil => "cecil",
-        // An enum switch cannot exclude an unnamed value (CS8524), so this arm is over an open domain (kb/Work PB6169).
+        // An enum switch cannot exclude an unnamed value (CS8524), so this arm is over an open domain.
         _ => throw new ArgumentOutOfRangeException(nameof(backend), backend, "a back end with no name"),
     };
 
@@ -56,7 +56,7 @@ public static class BackendNames
 }
 
 /// <summary>Per-compilation backend inputs (DESIGN-codegen-backend §2.2): what EVERY backend reads, so none of it is one
-/// target's (kb/Work PB4272). The C# back end's <c>.g.cs</c> is that back end's own artifact, always written.</summary>
+/// target's. The C# back end's <c>.g.cs</c> is that back end's own artifact, always written.</summary>
 /// <param name="OutputPath">The output assembly path (the backend creates the directory).</param>
 /// <param name="AssemblyName">The emitted assembly's simple name: the output file's base name (<c>CompilerDriver</c>
 /// passes <c>Path.GetFileNameWithoutExtension(OutputPath)</c>), which names the module namespace <c>Cobol.&lt;S&gt;</c>
@@ -71,14 +71,14 @@ public static class BackendNames
 /// directory (DESIGN-listing.md section 6.9). A PDB that named documents by full path would make the assembly's bytes depend on where the
 /// source tree lies (the PE names its PDB by a hash of the PDB's content), and identical source must compile to an identical assembly in
 /// any directory. Null: full paths.</param>
-/// <param name="Inputs">The compilation's ambient-input record (kb/Work PB985) — a backend that reads anything
+/// <param name="Inputs">The compilation's ambient-input record — a backend that reads anything
 /// outside the bound tree (the WHEN-COMPILED clock) reads it through this, so the record stays complete.</param>
 /// <param name="RepositoryReferences">The assemblies of the external repository the generated code names a type of — every one a
 /// class (later an interface, a skeleton or an expansion) was imported from (DESIGN-external-repository §10.2), in the order
 /// they were first needed; the backend references them beside the framework and the runtime. NOT the framework reference set,
 /// which every back end reads from <see cref="AssemblyPackager.ReferenceAssemblyPaths"/>. Null: none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
-    bool EmitPdb = true, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? Inputs = null,
+    bool EmitPdb = true, WiseOwl.Cobol.Frontend.Common.CompilationInputs? Inputs = null,
     IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null);
 
 /// <summary>The outcome of one backend emission (DESIGN-codegen-backend §2.2).</summary>
@@ -92,7 +92,7 @@ public sealed record BackendOptions(string OutputPath, string AssemblyName, Edit
 /// <param name="PdbPath">The portable PDB written beside the assembly, as a full path, when <see cref="BackendOptions.EmitPdb"/>
 /// asked for one and the emission succeeded; null otherwise. The listing's object-code map reads it (DESIGN-listing.md section 6.9).</param>
 /// <param name="OutputFiles">EVERY file the emission wrote, as full paths — the intermediate source, the assembly
-/// and whatever packaging deployed beside it (kb/Work PB985): the complete output set a build cache must store
+/// and whatever packaging deployed beside it: the complete output set a build cache must store
 /// and restore, stated by the component that wrote it rather than re-derived by the caller.</param>
 /// <param name="Library">The assembly is a library — the group has no main program (DESIGN-external-repository §7.2) —
 /// so a host loads it and nothing launches it.</param>

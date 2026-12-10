@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE GRAMMAR SHAPE THAT MAKES THE NEXT FORMAT AUTOMATIC, HELD TRUE (kb/Work PB412, PB421).
+/// ⛔ THE GRAMMAR SHAPE THAT MAKES THE NEXT FORMAT AUTOMATIC, HELD TRUE.
 ///
 /// <para>Two defects in one wave had the same shape: a grammar rule spelled the UNION of its clause's printed
 /// general formats instead of one alternative per format, and the complement — every shape the formats do not
@@ -156,7 +156,7 @@ public sealed class PrintedFormatAlternativeDriftTests
         Assert.Equal(formats, TopLevelAlternatives(RuleBody("moveStatement")));
     }
 
-    /// <summary>⛔ THE MIRROR DIRECTION, AND THE ONE THAT REJECTS LEGAL SOURCE (kb/Work PB402, PB407). The
+    /// <summary>⛔ THE MIRROR DIRECTION, AND THE ONE THAT REJECTS LEGAL SOURCE. The
     /// standard prints <c>LAST EXCEPTION</c> in three general formats — §2023:14.9.14.2 Format 2 (EXIT PROGRAM,
     /// canonical PDF page 653), §2023:14.9.18.2 (GOBACK, page 661) and §2023:14.9.38.2 Format 2 (SEND, page 756) — and on
     /// all three, rendered and measured, RAISING and LAST carry underline rectangles while the EXCEPTION after
@@ -195,16 +195,16 @@ public sealed class PrintedFormatAlternativeDriftTests
     /// grammar rule's authority rather than on its own page's
     /// (feedback_a_real_clause_can_answer_a_different_question). It is excluded HERE by spelling, not by
     /// judgement: the statement rule writes the two words with the statement keyword SET in front of them, and
-    /// this test pins that spelling so the exclusion is visible rather than accidental. ⛔ MEASURED, not assumed
-    /// (kb/Work PB937): the Format 13 figure on canonical PDF page 761 carries a vector underline rule under EVERY
+    /// this test pins that spelling so the exclusion is visible rather than accidental. ⛔ MEASURED, not assumed:
+    /// the Format 13 figure on canonical PDF page 761 carries a vector underline rule under EVERY
     /// word — SET, LAST, EXCEPTION, TO and OFF — so its EXCEPTION is required and the rule's all-required spelling
     /// is the printed one.</summary>
     [Fact]
     public void TheSetLastExceptionStatement_IsADistinctFigureAndIsNotSweptHere()
         => Assert.Matches(@"SET\s+LAST\s+EXCEPTION\s+TO\s+OFF", RuleBody("setLastExceptionStatement"));
 
-    /// <summary>⛔ A PRINTED OUTER REPETITION IS A NAMED PHRASE RULE, NEVER AN INLINE <c>( … )+</c> GROUP
-    /// (kb/Work PB450).
+    /// <summary>⛔ A PRINTED OUTER REPETITION IS A NAMED PHRASE RULE, NEVER AN INLINE <c>( … )+</c> GROUP.
+    ///
     ///
     /// <para>§2023:14.9.39.2 prints an outer ellipsis on four of the SET statement's formats — 3 (switch-setting),
     /// 4 (condition-setting), 6 (attribute) and 7 (data-pointer-assignment, where the repeated unit is the

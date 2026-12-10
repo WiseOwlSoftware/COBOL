@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""capture_oracle.py — capture the architecture review's behavior-neutrality oracle (kb/Work PB2116;
-docs/rearchitecture/DESIGN-architecture-review.md §4 items 1 and 2).
+"""capture_oracle.py — capture the architecture review's behavior-neutrality oracle
+(docs/rearchitecture/DESIGN-architecture-review.md §4 items 1 and 2).
 
 For every compile the file-driven suites perform — the conformance corpus (positive goldens at their edition, every
 negative fixture at each edition its `*> reject-at:` header names), the NIST CCVS golden run and its INV-1 continuity
@@ -11,7 +11,7 @@ code, severity, line, column and message). The population and the compiles are t
 option builders the theories call, and `ArchOracleDriftTests` holds every row source enrolled. This script only builds
 and runs `tests/WiseOwl.Cobol.ArchOracle` (the process that hosts that code outside xunit) and writes the manifest.
 
-THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4.2, §4 item 3). The same population and the
+THE PARSE KIND (--parse; DESIGN-architecture-review.md §4.2, §4 item 3). The same population and the
 same compiles, observed instead at the front end's one preparation of every reading (CobolTokenStream, through
 IReadingObserver): each case's token streams (type, channel, offsets, line, column, text, the last lexer's errors and its
 final mode) and the shape of every parse tree its compile built. The oracle of every grammar and lexer wave. Its capture
@@ -28,7 +28,7 @@ OUTPUT
                                               assembly the same compile wrote, without its PDB and MVID (kb/Work PB6856);
                                               both come from the ONE compile, none is made twice
 
-NOTHING IS COMMITTED (kb/Work PB3107). A capture is a pure function of its commit (DETERMINISM, below), so the baseline a
+NOTHING IS COMMITTED. A capture is a pure function of its commit (DETERMINISM, below), so the baseline a
 change is compared against is the capture of that change's own BASE commit, which scripts/arch/compare_oracle.py makes
 on demand. A committed baseline could describe only the tree it was recorded on, and GitHub's merge queue lands a pull
 request on a tree no branch ever recorded (its group is built on every group ahead of it), so every committed baseline
@@ -57,7 +57,7 @@ import time
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971, PB6951)
+import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
 
 REPO = Path(__file__).resolve().parents[2]
 HOST_PROJECT = REPO / "tests" / "WiseOwl.Cobol.ArchOracle" / "WiseOwl.Cobol.ArchOracle.csproj"
@@ -88,7 +88,7 @@ def commit_state() -> tuple[str, bool]:
 
 
 def host_dll(configuration: str) -> Path:
-    """The built host at this tree's one target framework (never a glob over `bin/<configuration>/*`: kb/Work PB6951)."""
+    """The built host at this tree's one target framework (never a glob over `bin/<configuration>/*`)."""
     dll = HOST_PROJECT.parent / "bin" / configuration / toolchain.target_framework(REPO / "Directory.Build.props") / "WiseOwl.Cobol.ArchOracle.dll"
     if not dll.is_file():
         sys.exit(f"capture_oracle: expected a built WiseOwl.Cobol.ArchOracle.dll at {dll}, found none "

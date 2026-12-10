@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""case_collisions.py — NO TWO TRACKED PATHS DIFFER ONLY IN LETTER CASE (kb/Work PB5694).
+"""case_collisions.py — NO TWO TRACKED PATHS DIFFER ONLY IN LETTER CASE.
 
     python scripts/case_collisions.py --check        # exit 1 naming every colliding pair (the gate's audit, CI's too)
 
-⛔ WHY (kb/Work PB5694). Two landings of 2026-11-15 each created a conformance case directory for §2002:8.4.2.2 with
+⛔ WHY. Two landings can each create a conformance case directory for §2002:8.4.2.2 with
 its own casing, `8.4.2.2@2002-FUNCTION-IDENTIFIER` and `8.4.2.2@2002-Function-identifier`. Git stores both. A
 case-insensitive checkout (Windows, macOS) folds them into one directory, and a case-sensitive one (Linux, CI) keeps
 two. A test-ref, a generator path or a `Pinned by` cell spelled one way then names a different set of files on each
 operating system, and no test fails on either. A colliding pair is a fact about the committed tree, so it gets a check
 over the whole committed tree, here, the way conflict_markers.py checks for markers. It is an audit and not a test,
-for kb/Work PB2878's reason: a test that reads every tracked path would make every path one that a test reads.
+for a reason a kb/Work decision records: a test that reads every tracked path would make every path one that a test reads.
 
 THE RULE. Each tracked path (`git ls-files`, the index, where both spellings can sit together even on a checkout
 that holds only one), and each directory above it, is a NAME. Two different names collide when `fold` maps them to

@@ -48,7 +48,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in SetFormatSelection.Receivers(sc.setReceivingIdentifier()))
         {
             if (host.Expr.ResolveReceiving(dref) is not { } place)
-                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral (kb/Work PB236, PB881)
+                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             string name = place.Item.CobolName ?? WrittenSource.Of(dref);
             var pic = place.Item.Pic;
 
@@ -112,7 +112,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
             // SR32: FLOAT-INFINITY / FLOAT-NOT-A-NUMBER / FLOAT-NOT-A-NUMBER-SIGNALING take "a data item
             // described with a STANDARD floating-point usage" — §2023:3.166's float-binary-32/-64/-128 and §2023:3.167's
             // float-decimal-16/-34 and nothing else. The two families come from the ONE place they are written
-            // down (UsageFamilies), so a future member is admitted here automatically (kb/Work PB174).
+            // down (UsageFamilies), so a future member is admitted here automatically.
             if (place is RefModPlace || pic is not { } fpic
                 || !(UsageFamilies.IsStandardBinaryFloat(fpic.Usage) || UsageFamilies.IsStandardDecimalFloat(fpic.Usage)))
             {

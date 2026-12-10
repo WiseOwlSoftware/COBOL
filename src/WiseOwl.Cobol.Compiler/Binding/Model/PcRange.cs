@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="IsEmpty"/>; nothing decodes the pair arithmetically.
 /// </summary>
 /// <remarks>
-/// <para>⛔ <b>EMPTINESS CANNOT BE DERIVED FROM THE PAIR, AND THAT IS THE WHOLE REASON THIS TYPE EXISTS</b>
-/// (kb/Work PB440). A section with ZERO paragraphs is legal COBOL (§2023:14.4.2 — "a section header followed by zero,
+/// <para>⛔ <b>EMPTINESS CANNOT BE DERIVED FROM THE PAIR, AND THAT IS THE WHOLE REASON THIS TYPE EXISTS</b>.
+/// A section with ZERO paragraphs is legal COBOL (§2023:14.4.2 — "a section header followed by zero,
 /// one, or more successive paragraphs"), and it resolves to <c>(s, s−1)</c>. An INVERTED THRU range —
 /// procedure-name-2 physically PRECEDING procedure-name-1, reached by a GO TO, which §2023:14.9.28.4 GR6 explicitly
 /// permits ("There is no necessary relationship between procedure-name-1 and procedure-name-2") and NIST NC102A
@@ -51,10 +51,10 @@ public readonly record struct PcRange
     /// control phrase still executes in full (GR8/GR9/GR10/GR13), with a body that does nothing, and no transfer
     /// of control takes place (GR5). The dispatcher must never be asked to run such a range — its return test
     /// (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) cannot fire on it, so it would run to the end of the pc
-    /// space (kb/Work PB440).</summary>
+    /// space.</summary>
     public bool IsEmpty { get; }
 
-    /// <summary>⛔ THE LEXICAL SPAN, STORED — NEVER DERIVED FROM <see cref="Start"/>/<see cref="End"/> (kb/Work PB3254).
+    /// <summary>⛔ THE LEXICAL SPAN, STORED — NEVER DERIVED FROM <see cref="Start"/>/<see cref="End"/>.
     /// The lowest pc of the text this range covers. The pair is the RETURN-ADDRESS pair of a composed THRU, so it
     /// forgets the far end of each operand: <c>INPUT PROCEDURE IS S-B THRU S-A</c> over SECTIONS with S-A (A1, A2)
     /// physically before S-B (B1, B2, B3) is <c>(B1, A2)</c>, and <c>min(Start, End)..max(Start, End)</c> is
@@ -97,11 +97,11 @@ public readonly record struct PcRange
     /// the first named procedure to the last, in whichever physical order the two stand. Never <c>Start &lt;= pc &lt;=
     /// End</c> read as a numeric interval — for a legal INVERTED THRU range (§2023:14.9.28.4 GR6, <see cref="End"/> physically
     /// before <see cref="Start"/>) that interval is the empty set, which is how a MERGE written inside an inverted
-    /// SORT input procedure escaped its prohibition (kb/Work PB812). The EMPTY range has no paragraph.
+    /// SORT input procedure escaped its prohibition. The EMPTY range has no paragraph.
     /// <para>This is the LEXICAL model, and it is the right one for a syntax rule. §2023:14.9.40.4 GR10 defines the RANGE of
     /// a sort procedure by the statements EXECUTED as the result of a transfer of control (a PERFORM out of the procedure
     /// and back extends it beyond any span of the text), but GR10 attaches its own consequence to that dynamic range —
-    /// the EC-SORT-MERGE-ACTIVE exception condition, raised at run time (kb/Work PB1036) — and a paragraph reached from
+    /// the EC-SORT-MERGE-ACTIVE exception condition, raised at run time — and a paragraph reached from
     /// both inside and outside the procedure is not "in" it for the syntax rules. No reachability walk replaces this
     /// method (kb/Work PB812's determination). A rule that IS about execution (§2023:14.9.28.3 SR8's "under") builds its
     /// closure in <c>ProcedureReach.Closure</c>, seeded from <see cref="SpannedPcs"/>.</para></summary>

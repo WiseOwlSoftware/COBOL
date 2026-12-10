@@ -87,5 +87,12 @@
   "evidence": "refute-1985-105/src/g3cd.cob at --std 85 (g3cd-001) tests the CD arms the reader did not run, two 01 records each under CD FOR OUTPUT and CD FOR I-O (formats 2 and 3, which 85 has and 2014+ dropped). It printed OB=ABC OC=DEF and XB=GHIJ XC=KLMN. Under CD FOR INPUT with SYMBOLIC QUEUE IS QN (defined by the CD), the records share the area with each other and with the CD's own field: IB=QUEUE1 IC=QUEUE2 QN=QUEUE1QUEUE2, and after MOVE to QN, IA=ZZZ. g6a: two 01 under an EXTERNAL FD share one area. Grep of Dialect|Edition in FileControlBinder.FileSection.cs: the DialectLevel reads at lines 289, 406 and 428 are RECORD/BLOCK CONTAINS rules, not the linker. The RD exclusion has nothing a program can observe (report groups are not MOVE targets), so it was not probed. cite.py: OK §1985:VI.5.3.4 GR3; OK §1985:XIV.2.2.3 SR9; OK §1985:XIV.2.2.3 SR14.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsOutOfLineRecord",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsOutOfLineRecord",
+   "digest": "bcec313576bfd2d8f236ae11bf1a46702edf1d2fbf226cd08ad5aa69cb4db497"
+  }
+ ]
 }

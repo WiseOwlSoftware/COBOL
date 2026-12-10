@@ -38,7 +38,7 @@ internal sealed class InheritSignClausesPass : IDescriptionCompletion
     /// <see cref="PictureAnalyzer.Analyze"/> at entry bind) wins outright. Runs BEFORE the REDEFINES
     /// classification pass because a SEPARATE sign occupies its own character position (§2023:13.18.52.4 GR6a) — it
     /// widens the item's image, which feeds the class-max width.
-    /// <para>⛔ THE TYPE DECLARATIONS TOO (kb/Work PB3682), as <see cref="UsageInheritancePass.Run"/>: a template and a subject
+    /// <para>⛔ THE TYPE DECLARATIONS TOO, as <see cref="UsageInheritancePass.Run"/>: a template and a subject
     /// of one declaration are one description to the §2023:8.5.3.1 comparison, so the template's leaves take the group's SIGN as
     /// its subject's do. A pointer restricted to a STRONG type compares the declaration's TEMPLATE form with the subject's:
     /// `01 TG TYPEDEF STRONG SIGN IS LEADING SEPARATE. 05 A PIC S9(3).` left the template's leaf at the default sign, so

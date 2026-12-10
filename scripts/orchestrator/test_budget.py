@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for budget.py: the week and day boundaries, fixed UTC instants read here in America/Los_Angeles across a
-daylight saving change (kb/Work PB4746), the anchor, the token-to-point
-conversion, each of the four decisions, borrowing, --record, and the ACCOUNT (kb/Work PB2478): each account's own
+daylight saving change, the anchor, the token-to-point
+conversion, each of the four decisions, borrowing, --record, and the ACCOUNT: each account's own
 weekly reset, readings and telemetry.
 Run: python scripts/orchestrator/test_budget.py   (no submodule, no build, no telemetry sink)."""
 import copy
@@ -71,12 +71,12 @@ def source(events):
     return lambda since, until: list(events)
 
 
-# 1. the week starts Sunday 03:00 Los Angeles (2026-10-04 is a Sunday)
+# 1. the week starts Sunday 03:00 Los Angeles (Oct 4 is a Sunday)
 check("week start, Sunday after 03:00", budget.week_start(at(2026, 10, 4, 14), RESET1), at(2026, 10, 4, 3))
 check("week start, Sunday before 03:00", budget.week_start(at(2026, 10, 4, 2), RESET1), at(2026, 9, 27, 3))
 check("week start, Wednesday", budget.week_start(at(2026, 10, 7, 9), RESET1), at(2026, 10, 4, 3))
-# DST ends 2026-11-01 at 02:00: the reset is a fixed instant (Sunday 10:00 UTC, kb/Work PB4746), so from then on it is
-# 02:00 Pacific, not 03:00 (owner 2026-11-05: account 1's /usage "Resets Nov 8, 2am")
+# DST ends Nov 1 at 02:00: the reset is a fixed instant (Sunday 10:00 UTC), so from then on it is
+# 02:00 Pacific, not 03:00 (account 1's /usage reads "Resets Nov 8, 2am")
 check("week start across DST", budget.week_start(at(2026, 11, 1, 12), RESET1), at(2026, 11, 1, 2))
 check("week start after DST", budget.week_start(at(2026, 11, 5, 9), RESET1), at(2026, 11, 1, 2))
 
@@ -94,7 +94,7 @@ check("mythos family", fam, {"mythos": 160_000})
 p, _ = budget.points([ev(at(2026, 10, 5, 10), "claude-sonnet-5-5", out=1_000_000)], at(2026, 10, 5, 10), at(2026, 10, 5, 23), cal)
 check("event at the anchor instant is excluded", p, 0.0)
 
-# 3. decisions. Monday 2026-10-05 12:00 is day 2: allowance 28.6
+# 3. decisions. Monday Oct 5 12:00 is day 2: allowance 28.6
 now = at(2026, 10, 5, 12)
 reading = {"noted_at": at(2026, 10, 5, 9).isoformat(), "account": "account1", "weekly_pct": 20.0, "session_pct": 10.0,
            "session_reset": at(2026, 10, 5, 13).isoformat()}
@@ -111,7 +111,7 @@ r = budget.estimate(now, [reading], source([ev(at(2026, 10, 5, 10), "sonnet", ou
 check("borrowing a day turns hold-day into go/hold-session", r["allowance_pct"], 42.9)
 
 r = budget.estimate(now, [reading], source([ev(at(2026, 10, 5, 10), "opus", out=32_000_000)]), FIXTURE, A1, borrow_days=6)
-check("stop-week at the cap", (r["decision"], r["allowance_pct"]), ("stop-week", 97.0))  # the cap is model_rules.json weekly_cap_pct (owner 2026-10-07 09:40, kb/Work R69 section 6)
+check("stop-week at the cap", (r["decision"], r["allowance_pct"]), ("stop-week", 97.0))  # the cap is model_rules.json weekly_cap_pct (kb/Work R69 section 6)
 # 6b. the owner's dated cap override (kb/Work PB3305): it lifts the cap inside its window and is inert from `until` on
 over = source([ev(at(2026, 10, 5, 10), "opus", out=32_000_000)])
 lifted = accounts.Account(name=A1.name, config_dir=A1.config_dir, explicit=True, weekly_reset=RESET1, quota=A1.quota,
@@ -123,7 +123,7 @@ lapsed = accounts.Account(name=A1.name, config_dir=A1.config_dir, explicit=True,
 r = budget.estimate(now, [reading], over, FIXTURE, lapsed, borrow_days=6)
 check("a dated override is inert at its `until`", (r["decision"], r["allowance_pct"]), ("stop-week", 97.0))
 
-hot = dict(reading, session_pct=95.0)  # the soft stop is 97 (owner 2026-10-07 09:40)
+hot = dict(reading, session_pct=95.0)  # the soft stop is 97
 r = budget.estimate(now, [hot], source([ev(at(2026, 10, 5, 10), "sonnet", out=1_000_000)]), FIXTURE, A1)
 check("hold-session at the soft stop", (r["decision"], r["resume_at"]), ("hold-session", at(2026, 10, 5, 13).isoformat()))
 
@@ -165,8 +165,8 @@ r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--accoun
                    capture_output=True, text=True)
 check("CLI: an account the table lacks is refused", r.returncode, 2)
 
-# 7. two accounts (kb/Work PB2478). Account 2's week resets Saturday 17:00 UTC, 10:00 Los Angeles in daylight saving time
-#    (2026-10-10 is a Saturday).
+# 7. two accounts. Account 2's week resets Saturday 17:00 UTC, 10:00 Los Angeles in daylight saving time
+#    (Oct 10 is a Saturday).
 check("account 2 week start, Saturday after 10:00", budget.week_start(at(2026, 10, 10, 11), RESET2), at(2026, 10, 10, 10))
 check("account 2 week start, Saturday before 10:00", budget.week_start(at(2026, 10, 10, 9), RESET2), at(2026, 10, 3, 10))
 check("account 2 week start, Sunday", budget.week_start(at(2026, 10, 11, 4), RESET2), at(2026, 10, 10, 10))
@@ -180,7 +180,6 @@ check("Saturday-10:00 reset: account 2's new week", (r["anchor"], r["weekly_est_
       (None, 0.0, 1, "go"))
 check("Saturday-10:00 reset: the week start", dt.datetime.fromisoformat(r["week_start"]), at(2026, 10, 10, 10))
 # the reset is a fixed instant (Saturday 17:00 UTC): after daylight saving time ends it is 09:00 Pacific, not 10:00
-# (owner 2026-11-05: "The reset moved to 09:00 AM")
 r = budget.estimate(at(2026, 11, 7, 9, 30), [], source([]), FIXTURE, A2)
 check("after DST ends the reset is 09:00 Pacific", dt.datetime.fromisoformat(r["week_start"]), at(2026, 11, 7, 9))
 r = budget.estimate(sat, [dict(r2, account="account1")], source([]), FIXTURE, A1)
@@ -213,10 +212,10 @@ capped = accounts.Account(name="account2", config_dir=A2.config_dir, explicit=Tr
 r = budget.estimate(wed, mix, source(evs), FIXTURE, capped, borrow_days=6)
 check("a per-account cap is the account's own", (r["decision"], r["allowance_pct"]), ("stop-week", 1.0))
 
-# 8. THE LIVE CALIBRATION against the meter it was refit to (kb/Work PB2478, model_rules.json calibration.source):
+# 8. THE LIVE CALIBRATION against the meter it was refit to (model_rules.json calibration.source):
 #    account 2 read week 0 % / session 0 % at 13:34 PDT and week 6 % / session 24 % at 14:54, with its own telemetry
 #    counting 9,481,140 Opus, 108,118 Sonnet and 646,023 Haiku tokens between. At 14:54 the estimate must agree with the
-#    meter and GO; the 2026-10-04 constants (the FIXTURE) made it 25 points and a 127 % session and HELD the loop.
+#    meter and GO; the FIXTURE constants would make it 25 points off and a 127 % session, and HOLD the loop.
 r0 = {"noted_at": at(2026, 10, 7, 13, 34).isoformat(), "account": "account2", "weekly_pct": 0.0, "session_pct": 0.0,
       "session_reset": at(2026, 10, 7, 15, 9).isoformat()}
 spend = [ev(at(2026, 10, 7, 14, 0), "claude-opus-5-5", inp=282_339, out=2_091_032, cw=7_107_769, cr=401_354_268, who=UUID2),
@@ -231,7 +230,7 @@ check("live calibration: the 14:54 reading does not hold the loop", r["decision"
 r = budget.estimate(meter, [r0], source(spend), FIXTURE, A2)
 check("the 2026-10-04 constants held it (the defect)", r["decision"], "hold-session")
 
-# kb/Work PB4505: the status line's live reading. Each account reads its OWN config dir's rate-limits.json; a file older
+# The status line's live reading. Each account reads its OWN config dir's rate-limits.json; a file older
 # a missing file is the quiet case, a malformed or weekly-less one is reported; a missing five_hour row (an Ultra plan) is 0.
 now = at(2026, 11, 3, 12, 30)
 tap = {"measured_at": (now - dt.timedelta(minutes=2)).astimezone(dt.timezone.utc).isoformat(), "session_id": "s",
@@ -250,7 +249,7 @@ live, problem = budget.live_reading(A1)
 check("live: a file with no seven_day row is reported", (live, bool(problem)), (None, True))
 (A1.config_dir / budget.LIVE_FILE).unlink()
 
-# review R1-5: current() takes a fresh live reading as the newest anchor, and only the estimated account's file.
+# current() takes a fresh live reading as the newest anchor, and only the estimated account's file.
 cdir = TMP / "coord-live"
 cdir.mkdir(exist_ok=True)
 (cdir / "readings.json").write_text(json.dumps([{"noted_at": at(2026, 11, 2, 9, 0).isoformat(), "account": "account1",
@@ -265,7 +264,7 @@ try:
     (A1.config_dir / budget.LIVE_FILE).write_text(json.dumps(tap), encoding="utf-8", newline="\n")
     anchored = budget.current("account1", now=now, coord_dir=str(cdir), telemetry_dir=tdir)
     other = budget.current("account2", now=now, coord_dir=str(cdir), telemetry_dir=tdir)
-    # PB5229: a 44-minute-old reading anchors, with and without telemetry after it; last week's reading does not.
+    # A 44-minute-old reading anchors, with and without telemetry after it; last week's reading does not.
     aged = dict(tap, measured_at=(now - dt.timedelta(minutes=44)).astimezone(dt.timezone.utc).isoformat())
     (A1.config_dir / budget.LIVE_FILE).write_text(json.dumps(aged), encoding="utf-8", newline="\n")
     old44 = budget.current("account1", now=now, coord_dir=str(cdir), telemetry_dir=tdir)
@@ -297,8 +296,8 @@ check("current PB5229: a reading measured after now is reported with both times,
 check("current PB5229: the note names the source and age", budget.anchor_note(old44, now),
       " (anchored on the status line's 29 % of 44 min ago + telemetry since)")
 
-# kb/Work PB6806: a figure the status line still showed bounds the estimate. 2026-12-05: 83 % measured at 22:40, still
-# shown at 08:00 the next morning, while the telemetry term added 14 points: the estimate read 96.9 % and work stopped.
+# A figure the status line still shows bounds the estimate: 83 % measured at 22:40, still
+# shown at 08:00 the next morning, while the telemetry term adds 14 points: the estimate would read 96.9 % and work would stop.
 now = at(2026, 11, 3, 12, 30)
 m_at, s_at = now - dt.timedelta(hours=10), now - dt.timedelta(minutes=5)
 heavy = [ev(now - dt.timedelta(hours=h), "claude-opus-5-5", out=2_000_000, who=UUID1) for h in range(1, 10)]

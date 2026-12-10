@@ -13,8 +13,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CONSTANT-NAME STANDS WHEREVER A FORMAT SPECIFIES A LITERAL, AND THE GRAMMAR PROVES IT POSITION BY POSITION
-/// (kb/Work PB780). ISO §2023:13.10.3 SR2: "Except in a compiler directive, constant-name-1 may be used anywhere that a
+/// ⛔ A CONSTANT-NAME STANDS WHEREVER A FORMAT SPECIFIES A LITERAL, AND THE GRAMMAR PROVES IT POSITION BY POSITION.
+/// ISO §2023:13.10.3 SR2: "Except in a compiler directive, constant-name-1 may be used anywhere that a
 /// format specifies a literal of the class and category of constant-name-1." Its subject is every literal position of
 /// every general format, so no sample of programs can show it holds; fourteen positions refused a constant-name while
 /// the literal control passed (the w1033 adjudication), in two kinds: a grammar slot written as the bare literal rule
@@ -72,7 +72,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
         ["residueLiteral"] = ErrorProduction,
     };
 
-    /// <summary>The error production's word run and its literal tokens (kb/Work PB3373, PB3390) are no format:
+    /// <summary>The error production's word run and its literal tokens are no format:
     /// ClosedFormatPass refuses the whole run by name, so nothing in it binds and no literal is specified there.</summary>
     private const string ErrorProduction =
         "the error production of a closed clause list (CobolExpressions.g4#unrecognizedClause and its data division form "

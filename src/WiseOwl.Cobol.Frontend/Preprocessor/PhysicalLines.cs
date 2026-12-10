@@ -7,7 +7,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// THE LINE-ENTRY STAGE of the reference-format pipeline (kb/Work PB1800): the one place where decoded source or
+/// THE LINE-ENTRY STAGE of the reference-format pipeline: the one place where decoded source or
 /// library text becomes LINES, so that the four determinations ISO §2023:6.1 leaves to the implementor are each written
 /// exactly once and every later stage (the Auto format detector, the directive scan, the fixed-form and free-form
 /// converters) reads the same lines.
@@ -24,8 +24,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// R55: the tab is an input-medium positioning control, not a character of the literal; <c>X"09"</c> is how a
 /// program puts a TAB in data). No tab survives this stage, so no later stage has a tab rule. A line that held a tab
 /// or a supplementary-plane character keeps a <see cref="ColumnMap"/> from each expanded index to the character
-/// position the file holds it at, which is the ONE column unit every diagnostic is named in (kb/Work PB2983).</item>
-/// <item><b>Archive markers</b> (kb/Work PB1803): the NIST CCVS archive-control lines <c>*HEADER,…</c> and
+/// position the file holds it at, which is the ONE column unit every diagnostic is named in.</item>
+/// <item><b>Archive markers</b>: the NIST CCVS archive-control lines <c>*HEADER,…</c> and
 /// <c>*END-OF,…</c> that delimit members of <c>newcob.val</c> are blanked — and ONLY when the CCVS dialect is on
 /// (<c>--nist</c>), because they are never valid COBOL and in any other compilation a column-7 <c>R</c> or a free-form
 /// word must be diagnosed, not discarded. A marker becomes an EMPTY line, so the line numbering is untouched.</item>
@@ -116,7 +116,7 @@ public readonly record struct PhysicalLine(int Number, string Text, ColumnMap? C
 {
     /// <summary>The 0-based physical column — the character position the file holds it at — of the character at 0-based
     /// index <paramref name="index"/> of <see cref="Text"/>: the ONE conversion from an expanded index to the column a
-    /// diagnostic and a source map name (kb/Work PB1801, PB2983).</summary>
+    /// diagnostic and a source map name.</summary>
     public static int ColumnOf(ColumnMap? columns, int index) => columns is null ? index : columns.ToPhysical(index);
 }
 
@@ -154,7 +154,7 @@ public sealed class ColumnMap
 
     /// <summary>The inverse of <see cref="ToPhysical"/>: the 0-based index of the expanded line at which the character
     /// position <paramref name="physical"/> of the physical line begins — the first index that maps to it, so a character
-    /// after a tab is found where its own expanded text begins, not inside the spaces the tab filled (kb/Work PB5503).</summary>
+    /// after a tab is found where its own expanded text begins, not inside the spaces the tab filled.</summary>
     public int ToExpanded(int physical)
     {
         int end = _toPhysical.Length - 1;   // the expanded length

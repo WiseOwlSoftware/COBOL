@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fuzz_history.py — THE CUMULATIVE RECORD OF THE DIFFERENTIAL-FUZZ NIGHTS AND THE PAGE RENDERED FROM IT (kb/Work PB4006).
+"""fuzz_history.py — THE CUMULATIVE RECORD OF THE DIFFERENTIAL-FUZZ NIGHTS AND THE PAGE RENDERED FROM IT.
 
     python scripts/fuzz_history.py render [--out <file.html>]     # the page AND FUZZ-LEDGER.md, one ledger version
     python scripts/fuzz_history.py mark-published [--page <html>] # after publishing main's version to the Artifact
@@ -46,7 +46,7 @@ REPO = HERE.parent
 HISTORY = REPO / "conformance-suite" / "fuzz-history.json"
 #: A run directory the harness named itself, `fuzz-<its local start, yyyymmdd-hhmmss>` (differential_fuzz.py, fuzz_night.ps1).
 #: A run directory is otherwise ANY name (`--out`, `-RunDir`), so this pattern finds harness-named runs in a note's prose and
-#: is used for nothing else: no recorded night's date is read from its run id (kb/Work PB5371).
+#: is used for nothing else: no recorded night's date is read from its run id.
 RUN_ID = re.compile(r"fuzz-(?P<date>\d{8})-\d{6}")
 
 #: Display order and colour token of every verdict an adjudicator may write (design §4.1); the test holds this list equal
@@ -68,7 +68,7 @@ def local_date(started: object, tz: datetime.tzinfo | None = None) -> str:
     """The calendar date of the instant `started` (run.json's ISO time, which carries its zone) on the clock of `tz`; None is
     this host's zone, and the host that ran a night is the one that records it. run.json writes UTC, whose own date is the
     NEXT day for every night that starts in the evening west of Greenwich. A value that is no zoned ISO time is refused: a
-    date is never guessed (kb/Work PB5371)."""
+    date is never guessed."""
     try:
         at = datetime.datetime.fromisoformat(started)
     except (TypeError, ValueError):
@@ -130,10 +130,10 @@ def defects_of(items: list[dict], run_id: str) -> list[str]:
 FINDING_KINDS = {"compiler": "compiler bug", "harness": "test-harness bug", "settled": "question settled, no bug",
                  "retired": "not a bug after all"}
 
-#: The product's code: a defect whose declared sites reach under it is a compiler bug (kb/Work PB4010).
+#: The product's code: a defect whose declared sites reach under it is a compiler bug.
 PRODUCT_ROOT = "src/"
 
-#: The fuzz defects filed before `fuzz_triage.py history` required a site block, with what each one is (kb/Work PB4010).
+#: The fuzz defects filed before `fuzz_triage.py history` required a site block, with what each one is.
 #: A CLOSED record, never extended: a defect not named here must declare its sites, and `finding_kind` refuses one that
 #: does not. Their landings predate the src/ rename, so no site block could be backfilled from them.
 LEGACY_KINDS = {**dict.fromkeys(("PB3490", "PB3523"), "harness"),
@@ -182,7 +182,7 @@ def finding_kind(it: dict) -> str:
 
 def unrecorded_runs(history: dict, items: list[dict]) -> list[tuple[dict, str]]:
     """(run, note id) for every finding whose `source` names a fuzz run the history holds no night for (an aborted or
-    shortened run, kb/Work PB4010) and no night already lists: the testing found it, so the page counts it. Such a run has
+    shortened run) and no night already lists: the testing found it, so the page counts it. Such a run has
     no record, so it is found by the name the harness gives a run (`RUN_ID`), which states its date."""
     recorded = {n["run_id"] for n in history["nights"]}
     listed = {d for n in history["nights"] for d in n["defects"]}
@@ -203,7 +203,7 @@ def unrecorded_runs(history: dict, items: list[dict]) -> list[tuple[dict, str]]:
 
 
 def from_fuzzing(it: dict) -> bool:
-    """A GnuCOBOL record the fuzzing produced: its `source` names the fuzz triage or the upstream-harvest plan (PB3838).
+    """A GnuCOBOL record the fuzzing produced: its `source` names the fuzz triage or the upstream-harvest plan.
     `work.py` retires an upstream record only when the matter has ended upstream (`UPSTREAM_DONE`): fixed upstream or a
     duplicate of a ticket upstream are still bugs the testing found, so they count; declined is the one ending in which
     GnuCOBOL's maintainers do not accept it as a bug, so it does not."""
@@ -348,7 +348,7 @@ def night_label(n: dict) -> str:
 def night_date(n: dict) -> str:
     """The local date the run started on: the `date` its record carries, written when the night was recorded (`run_stats`)
     or, for a run with no record, read from its harness-given name (`unrecorded_runs`). It is never cut out of a run id,
-    which is any directory name: Night 10, `fuzz-batch-3000-20261103`, was shown as "batc-h--30" (kb/Work PB5371). A record
+    which is any directory name: Night 10, `fuzz-batch-3000-20261103`, was shown as "batc-h--30". A record
     without one stops the render."""
     try:
         return datetime.date.fromisoformat(n["date"]).isoformat()
@@ -627,7 +627,7 @@ def write_markdown(ctx: dict, artifact: str | None, root: pathlib.Path | None = 
     return out
 
 
-# ── keeping the Artifact and FUZZ-LEDGER.md in sync (owner 2026-10-28, kb/Work PB4010) ──────────────────────────────
+# ── keeping the Artifact and FUZZ-LEDGER.md in sync ──────────────────────────────
 # The two are ONE rendering: `write_ledger` draws both from one context and stamps both with the same LEDGER VERSION, a
 # digest of the content alone (the Markdown and its charts drawn with an empty stamp), so it names what the page shows,
 # never when it was drawn. The Artifact is published from main's FUZZ-LEDGER.md only: `mark-published` refuses a page
@@ -681,7 +681,7 @@ def default_page(coord_override: str | None = None) -> pathlib.Path:
 def resolve_main(repo: pathlib.Path = REPO) -> str | None:
     """The ONE commit id origin/main names right now, or None when there is no origin/main. Every read of main in one
     `status` (the key, the archive, the ledger text) goes by this id, never by the name: a fetch that lands between two
-    reads by name would pair one main's key with another main's content (kb/Work PB5939 review R1-2)."""
+    reads by name would pair one main's key with another main's content."""
     out = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "-q", f"{MAIN_REF}^{{commit}}"],
                          capture_output=True, text=True, encoding="utf-8")
     return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else None
@@ -755,7 +755,7 @@ def verify() -> dict:
 
 
 #: What `main_verdict` extracts from origin/main: everything the render reads, code included, so no working-tree file of
-#: the checkout running `status` (an edit, an untracked note, a stale script) reaches the answer (reviews R3-1 to R6-2).
+#: the checkout running `status` (an edit, an untracked note, a stale script) reaches the answer.
 MAIN_EXTRACT = ("scripts", "kb/Work", "conformance-suite/fuzz-history.json", "FUZZ-LEDGER.md")
 
 
@@ -772,7 +772,7 @@ def extract_main(dest: pathlib.Path, paths: tuple[str, ...] = MAIN_EXTRACT, repo
 
 
 #: The verdict, kept by what it is a function of, in the clone's git directory (never the tree): `status` runs at every
-#: session start and, unkept, spent 4-6 s of it re-extracting a main that had not moved (kb/Work PB5939).
+#: session start and, unkept, spent 4-6 s of it re-extracting a main that had not moved.
 VERDICT_CACHE = "fuzz-ledger-verdict.json"
 
 

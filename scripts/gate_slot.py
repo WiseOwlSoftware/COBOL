@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — the long-hold arm compares a holder process's real start time with the clock
-"""gate_slot.py — THE CROSS-WORKTREE GATE CAP: one FIFO counting semaphore per repository (kb/Work PB1708, PB1720),
-and THE SHARED GATE SETTING, the cap, that every gate reads from the same place (kb/Work PB2514).
+"""gate_slot.py — THE CROSS-WORKTREE GATE CAP: one FIFO counting semaphore per repository (kb/Work PB1708),
+and THE SHARED GATE SETTING, the cap, that every gate reads from the same place.
 
     python scripts/gate_slot.py run [--label TEXT] -- <command> [args…]   # take a slot, run it inside
     python scripts/gate_slot.py status                                   # the setting, every slot, the queue
@@ -15,7 +15,7 @@ takes a SLOT before it builds and holds it through its last leg, so at most N of
 or test at once, repository-wide; the gate has one shape, a landing's included (kb/Work PB3022). The battery and CI
 never take a slot (DESIGN-test-build-ci.md §3.14.6). Its callers are the gate driver `scripts/gate.py`,
 and `scripts/orchestrator/enqueue.py`, which runs the landing's
-Linux gate row under `run` (kb/Work PB3104).
+Linux gate row under `run`.
 
 THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up by guessing whether a pid is alive:
   slots    N lock files `<git common dir>/cobol-gate-slots/<k>.lock`, each held by an exclusive OS lock (LockFile on
@@ -25,12 +25,12 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            is LIVE while its file is locked, so a waiter that dies leaves the queue by itself. A waiter may take a free
            slot only when no live ticket is served before it: a gate that finishes and re-gates at once queues BEHIND
            everyone already waiting instead of winning every race by polling first.
-  classes  THE SERVICE ORDER (kb/Work PB3103, PB4888): a ticket has a CLASS, one of GATE_CLASSES in service order:
+  classes  THE SERVICE ORDER: a ticket has a CLASS, one of GATE_CLASSES in service order:
            `landing` (`ticket-<seq>-landing.lock`: a gate `enqueue.py land` starts, which sets COBOL_GATE_CLASS=landing for
            it), `fix` (`ticket-<seq>-fix.lock`: the re-gate of a branch already through a review round, which a review or
-           gate finisher marks with COBOL_GATE_CLASS=fix, owner 2026-11-07) or `implementer` (`ticket-<seq>.lock`, every
+           gate finisher marks with COBOL_GATE_CLASS=fix, owner) or `implementer` (`ticket-<seq>.lock`, every
            other gate). Every live ticket of an earlier class is served before every ticket of a later one, and each class
-           in ticket order, so a branch one fix away from CLEAN no longer queues behind a new group's first gate (a fix
+           in ticket order, so a branch one fix away from CLEAN does not queue behind a new group's first gate (a fix
            round is 86 % gate time, 14 of its 40 minutes a wait for a slot). The cap is the same for every class, so the
            machine's total gate load does not change.
   the tree The slot is held by the holder's whole PROCESS TREE. On Windows the holder puts itself into a Job object
@@ -46,29 +46,28 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            why) and read by every gate and by `status`. ⛔ The cap is a property of the SLOT DIRECTORY, never of a process: while
            each gate read N from its own environment (the deleted WISEOWL_COBOL_GATE_SLOTS), gates started with different
            N shared one FIFO queue, and a cap-1 gate at its head waited for slot 1 while slot 3 stood free, blocking
-           every cap-3 gate behind it (kb/Work PB2514, 2026-10-07 16:13 PDT). A waiter re-reads the cap on every
+           every cap-3 gate behind it. A waiter re-reads the cap on every
            poll, so a raise frees the queue at once. A setting may carry an expiry (`--until`, an ISO time with its
            UTC offset); once it passes, the CODED DEFAULT is in force again with no one acting. `clear` removes a
            setting, so its coded default is in force at once.
   holds    `holds.json` beside the slots: every released hold's duration per kind (`hold_kind`), under `holds.lock`. `status`
-           marks a held slot older than HOLD_LONG_FACTOR times the median of its kind's recorded holds `LONG HOLD`
-           (kb/Work PB3310): a hung gate keeps its slot for as long as its process lives, and nothing named it. The flag
+           marks a held slot older than HOLD_LONG_FACTOR times the median of its kind's recorded holds `LONG HOLD`:
+          a hung gate keeps its slot for as long as its process lives, and nothing named it. The flag
            is advice, derived from the gates' own history; this tool never stops a holder.
-  commit   THE COMMIT ADMISSION (kb/Work PB5697; scripts/host_resources.py `admit`). A waiter at the head of the queue
+  commit   THE COMMIT ADMISSION (scripts/host_resources.py `admit`). A waiter at the head of the queue
            with a slot free takes it only when the host's free COMMIT (the commit limit, RAM plus the paging files, less
            the commit charge), less what each holder may still commit up to one gate's measured peak, covers that peak
            plus a margin (host_resources.GATE_NEED_BYTES, the one statement of the threshold). Otherwise it gives the
            slot back and WAITS at the head, saying why, and `status` prints the reading and whether a gate would be
-           admitted now. Three whole-population gates beside two probe fleets ran this host out of commit on 2026-11-15
+           admitted now. Three whole-population gates beside two probe fleets ran this host out of commit
            and gave 24 false reds: the cap counts gates, the admission reads what the host can hold, so the cap stays
            safe whatever else (a probe fleet, the kernel's file caches) has committed. It is not a second cap: with room
            for every gate it never waits.
-  defaults THE OWNER'S DECISION, coded here and nowhere else (2026-10-10): the cap is DEFAULT_SLOTS = 3. A setting
-           exists only to depart from it. (The implementer scope `leg1|whole` and the LIGHT pool are gone: every gate
-           runs the whole population, kb/Work PB4328, and the light pool's one user, the inert lane's Linux half, left
-           with kb/Work PB4327.)
+  defaults THE OWNER'S DECISION, coded here and nowhere else: the cap is DEFAULT_SLOTS = 3. A setting
+           exists only to depart from it. (The implementer scope `leg1|whole` and the LIGHT pool do not exist: every
+           gate runs the whole population, and the inert lane's Linux half uses no light pool.)
 
-  child    THE HOST-WIDE CHILD BUDGET (kb/Work PB6807; `ChildSlots`): a second, finer pool in the same directory, one slot per
+  child    THE HOST-WIDE CHILD BUDGET (`ChildSlots`): a second, finer pool in the same directory, one slot per
            PROCESSOR, that every leaf child process the test assemblies and `conformance-suite/harness/run.py` start holds
            for its life, whatever gate, test host or partition starts it. The gate pool counts WHOLE GATES and orders them;
            this one counts compiler and program processes and orders nothing (a plain counting semaphore: no ticket, no
@@ -100,10 +99,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-import host_resources  # this directory's: the commit a gate needs and this host's reading of it (kb/Work PB5697)
-import process_job  # this directory's: the one Job object a slot holder's process tree is bound into (kb/Work PB5098)
-import sharedfile  # this directory's: the one Windows share-retry rule for the settings file (kb/Work PB2564)
-from detached import kill_tree, pid_alive  # this directory's: the one tree kill and the one liveness probe (PB4008)
+import host_resources  # this directory's: the commit a gate needs and this host's reading of it
+import process_job  # this directory's: the one Job object a slot holder's process tree is bound into
+import sharedfile  # this directory's: the one Windows share-retry rule for the settings file
+from detached import kill_tree, pid_alive  # this directory's: the one tree kill and the one liveness probe
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -113,23 +112,23 @@ SETTINGS_LOCK = "settings.lock"
 SETTINGS_SCHEMA = 1
 _SLOT_FILE = re.compile(r"(\d+)\.lock")
 
-# ⛔ THE OWNER'S DECISION (2026-10-10 10:20 PDT, kb/Work PB2514): "Cap 3 permanently" — at most three implementer
+# ⛔ THE OWNER'S DECISION: "Cap 3 permanently" — at most three implementer
 # gates build or test at once, repository-wide. The measurement it was decided against (DESIGN §3.14.6, kb/Work
-# PB1720; evidence impact-map-pb1708/m13): the lander's whole-Conformance leg with N implementer gates running, builds
+# evidence impact-map-pb1708/m13): the lander's whole-Conformance leg with N implementer gates running, builds
 # included, on the shared 32-core host, every gate cold, the lander at Normal and the implementers at BelowNormal,
-# 2026-09-29: quiet 143.1 / 135.8 / 133.6 s; N=1 1.24x and 1.30x; N=2 1.58x and 1.52x; N=3 1.56x. Only N=1 stayed
-# within 1.25x, but at cap 1 implementer gates waited 62 % of their wall time (the w1033 survey); the owner chose the
-# throughput. Re-measured for the whole-population gate (kb/Work PB4328, 2026-11-01, quiet box, compile cache off):
-# one gate's three populations (2026-11-01, before RepoDrift was split out) 247 s; three whole gates started together 503 s each, 2.04x, so three gates finish
+# quiet 143.1 / 135.8 / 133.6 s; N=1 1.24x and 1.30x; N=2 1.58x and 1.52x; N=3 1.56x. Only N=1 stayed
+# within 1.25x, but at cap 1 implementer gates waited 62 % of their wall time; the owner chose the
+# throughput. Measured for the whole-population gate (quiet box, compile cache off):
+# one gate's three populations 247 s; three whole gates started together 503 s each, 2.04x, so three gates finish
 # in 503 s where one-at-a-time takes 741 s, and cap 3 stays.
 DEFAULT_SLOTS = 3
 DEFAULT_POLL_S = 1.0
-#: THE GATE'S HEARTBEAT (kb/Work PB5097): while a gate waits for a slot or runs its tests, its console log gets a line at
+#: THE GATE'S HEARTBEAT: while a gate waits for a slot or runs its tests, its console log gets a line at
 #: least this often, so a gate with nothing else to say is not silent. The loop's progress report reads that log (the
 #: gate's output is redirected into the group's scratch directory) as an act of the group, and calls a group a STALL after
 #: `progress.STALL_IDLE_MIN` (20 minutes) without one; `progress.self_test` holds the two apart, two beats to the stall.
 HEARTBEAT_S = 120.0
-#: THE GATE CLASSES (kb/Work PB3103, PB4888), IN SERVICE ORDER: a gate `enqueue.py land` starts is a LANDING gate (it sets
+#: THE GATE CLASSES, IN SERVICE ORDER: a gate `enqueue.py land` starts is a LANDING gate (it sets
 #: CLASS_ENV=landing for its gate), the re-gate of a branch already through a review round is a FIX gate (a review or gate
 #: finisher sets CLASS_ENV=fix: its branch is one fix away from CLEAN), every other gate an IMPLEMENTER gate. A ticket of
 #: an earlier class is served before every ticket of a later one, ticket order within each class; the cap is the same for
@@ -144,11 +143,11 @@ GATE_CLASSES = (LANDING, FIX, IMPLEMENTER)
 
 @dataclass(frozen=True)
 class Pool:
-    """ONE SLOT POOL (kb/Work PB3724): its name, its directory under the slot directory ("" is the slot directory itself),
+    """ONE SLOT POOL: its name, its directory under the slot directory ("" is the slot directory itself),
     the name `set-<name>` and `clear` know its cap by, and that cap's coded default. A pool has its own slots, tickets,
     hold history AND settings file: its cap is the `cap` key of the `settings.json` in its own directory.
     ⛔ A pool's settings never go in another pool's file: every worktree reads the gate pool's `settings.json` with ITS
-    OWN copy of this script and refuses a key it does not know (review R1-1 of PB3724), so a key a newer script adds
+    OWN copy of this script and refuses a key it does not know, so a key a newer script adds
     there breaks every gate that has not merged main yet."""
     name: str
     subdir: str
@@ -274,7 +273,7 @@ def git_common_dir(repo: Path = REPO) -> Path:
     every linked worktree, where the gate's shared state lives (the slots, the timings store). Read from the checkout's
     own pointer files (`.git`: a directory in the main checkout, a `gitdir:` file in a linked worktree whose
     `commondir` names the shared directory), never by running git: a git on Linux cannot read the Windows path a
-    Windows worktree's `.git` file holds, so `run.py` under WSL from a worktree failed here (kb/Work PB6845)."""
+    Windows worktree's `.git` file holds, so `run.py` under WSL from a worktree failed here."""
     marker = Path(repo) / ".git"
     if marker.is_dir():
         return marker.resolve()
@@ -293,7 +292,7 @@ def slot_dir(repo: Path = REPO) -> Path:
     return git_common_dir(repo) / SLOT_DIR_NAME
 
 
-# ── the shared settings (kb/Work PB2514, PB2515) ─────────────────────────────────────────────────────────────────
+# ── the shared settings (kb/Work PB2515) ─────────────────────────────────────────────────────────────────
 
 
 def parse_until(text: str) -> dt.datetime:
@@ -348,7 +347,7 @@ class GateSettings:
     @classmethod
     def read(cls, directory: Path) -> "GateSettings":
         path = directory / SETTINGS_FILE
-        text = sharedfile.read_text(path)  # every gate polls it each second: the share retry (PB2564)
+        text = sharedfile.read_text(path)  # every gate polls it each second: the share retry
         if text is None:
             return cls(directory)
         try:
@@ -447,7 +446,7 @@ _TICKET = re.compile(r"ticket-(\d+)(?:-(" + "|".join(c for c in GATE_CLASSES if 
 
 def gate_class_from_env() -> str:
     """The waiting gate's CLASS: the one the process that started it names in CLASS_ENV (`landing`: `enqueue.py land`;
-    `fix`: a review or gate finisher, kb/Work PB4888), else `implementer`. Any other value stops the gate with the reason,
+    `fix`: a review or gate finisher), else `implementer`. Any other value stops the gate with the reason,
     as malformed settings do."""
     value = os.environ.get(CLASS_ENV, "").strip() or IMPLEMENTER
     if value not in GATE_CLASSES:
@@ -475,9 +474,9 @@ def _remove_ticket_file(path: Path) -> None:
         pass
 
 
-# ── how long a slot is held (kb/Work PB3310) ───────────────────────────────────────────────────────────────────
+# ── how long a slot is held ───────────────────────────────────────────────────────────────────
 
-#: ⛔ A HUNG GATE HOLDS A SLOT FOR AS LONG AS IT LIKES (the OS releases only a DEAD holder's lock): on 2026-10-16 a Linux
+#: ⛔ A HUNG GATE HOLDS A SLOT FOR AS LONG AS IT LIKES (the OS releases only a DEAD holder's lock): a Linux
 #: gate whose WSL clone had been deleted under it held one of the three slots for 6 h 40 min, a third of the machine's
 #: landing capacity, and the operator's peer session noticed it, not a tool. Every released hold therefore records how
 #: long it lasted, per KIND (`hold_kind`), in `holds.json` beside the slots, and `status` flags a held slot older than
@@ -577,7 +576,7 @@ class Slot:
     pool: str = GATE_POOL.name
 
     def spawn_kwargs(self, **kwargs) -> dict:
-        """`subprocess` keyword arguments that keep a child inside the slot for as long as it lives, and no longer.
+        """`subprocess` keyword arguments that keep a child inside the slot for exactly as long as it lives.
 
         * Linux: the slot's descriptor in `pass_fds` (on Windows the job already holds the whole tree).
         * Both: the child's environment (`env` if given, else this process's) with PERSISTENT BUILD SERVERS off —
@@ -624,19 +623,19 @@ class SlotState:
     held: dict[int, str]
     waiting: list[tuple[int, str, str]]
     held_s: dict[int, float] = field(default_factory=dict)       # seconds each held slot has been held
-    holds: dict[str, list[float]] = field(default_factory=dict)  # recorded hold durations per kind (kb/Work PB3310)
+    holds: dict[str, list[float]] = field(default_factory=dict)  # recorded hold durations per kind
     holds_problem: str = ""                                      # why the hold history could not be read, else ""
     pool: Pool = GATE_POOL
-    admission: host_resources.Admission | None = None            # whether one more gate is admitted now (kb/Work PB5697)
+    admission: host_resources.Admission | None = None            # whether one more gate is admitted now
 
 
 class QueueAbandoned(Exception):
     """The caller's `abandon` predicate turned true while it waited in the queue (`GateSlots.acquire`): its ticket was
-    withdrawn and no slot was taken (kb/Work PB5322)."""
+    withdrawn and no slot was taken."""
 
 
 class Heartbeat:
-    """When a waiting process owes its log a line (kb/Work PB5097): `due()` is true once `interval_s` has passed since the
+    """When a waiting process owes its log a line: `due()` is true once `interval_s` has passed since the
     last line (`mark()`, or the `due()` that answered true), by the injected `clock`, so a test steps time instead of
     waiting on it."""
 
@@ -656,9 +655,9 @@ class Heartbeat:
 
 
 class GateSlots:
-    """One POOL of the repository's gate cap (kb/Work PB3724): N slots, served in SERVICE order (every ticket of an earlier
-    class first, ticket order within each class; kb/Work PB3103, PB4888). N is read from the pool's settings on every poll, never fixed
-    per process (kb/Work PB2514). `root` is the slot directory; the pool's own slots, tickets, hold history and settings
+    """One POOL of the repository's gate cap: N slots, served in SERVICE order (every ticket of an earlier
+    class first, ticket order within each class). N is read from the pool's settings on every poll, never fixed
+    per process. `root` is the slot directory; the pool's own slots, tickets, hold history and settings
     are in `directory`, the root itself for the gate pool and a subdirectory for any other."""
 
     def __init__(self, root: Path, poll_s: float = DEFAULT_POLL_S, pool: Pool = GATE_POOL,
@@ -666,7 +665,7 @@ class GateSlots:
                  admission: Callable[[dict[int, str]], host_resources.Admission] = host_resources.admit_now):
         """`heartbeat` makes the clock of one wait's heartbeat (`acquire`); a test passes one with a stepped clock.
         `admission` answers whether one more gate may take a slot, given the held slots' labels (the module docstring's
-        commit admission, kb/Work PB5697); a test injects the host's reading."""
+        commit admission); a test injects the host's reading."""
         self.root, self.poll_s, self.pool, self.heartbeat = root, poll_s, pool, heartbeat
         self.admission = admission
         self.directory = root / pool.subdir if pool.subdir else root
@@ -753,7 +752,7 @@ class GateSlots:
         queue at once. `gate_class` defaults to the environment's (`gate_class_from_env`: `enqueue.py land` marks its
         gate a landing one, a review or gate finisher its re-gate a fix one), so a gate takes the next free slot ahead of
         every waiting gate of a later class.
-        ⛔ A WAITER THAT KNOWS IT HAS NOTHING TO RUN LEAVES (kb/Work PB5322): `abandon`, polled before every attempt, turns
+        ⛔ A WAITER THAT KNOWS IT HAS NOTHING TO RUN LEAVES: `abandon`, polled before every attempt, turns
         true when the caller's verdict is already decided (the gate's queued audits ended RED). The ticket is then
         withdrawn like a dead waiter's, the slot is never taken, and `QueueAbandoned` is raised: a gate that kept its
         place only to find that out held up every ticket behind it and its worker for the whole wait (66 min measured)."""
@@ -775,10 +774,10 @@ class GateSlots:
                 got = None
                 held_now = self._held() if ahead == 0 else {}
                 if ahead == 0 and any(k not in held_now for k in range(cap)):
-                    # ⛔ THE COMMIT ADMISSION (kb/Work PB5697): with a slot free, the host is asked FIRST, and the slot is
+                    # ⛔ THE COMMIT ADMISSION: with a slot free, the host is asked FIRST, and the slot is
                     # taken only once it can hold one more gate. A refused waiter never touches the slot: taking it and
                     # giving it back on every poll showed the waiter HOLDING it to any reader in between (another gate
-                    # found the pool full; the PB5697 self-test arm read `held={0: 'C'}` on a CI runner, kb/Work PB5943).
+                    # would find the pool full, and a self-test arm would read `held={0: 'C'}`).
                     admitted = self.admission(held_now)
                     if admitted.ok:
                         got = self._try_slot(label, cap)
@@ -802,8 +801,8 @@ class GateSlots:
                     if ahead == 0:
                         say(f"gate-slot: next in line; all {cap} slot(s) of the {self.pool.name} pool are held, and this "
                             "gate takes the first one released")
-                # WHY A LATER TICKET IS AHEAD (kb/Work PB3724): a ticket numbered after this one is served first only when
-                # its class is served before this one's (PB3103, PB4888); say so once per such ticket, so a count that
+                # WHY A LATER TICKET IS AHEAD: a ticket numbered after this one is served first only when
+                # its class is served before this one's; say so once per such ticket, so a count that
                 # rises while the gate waits reads as the rule working, not as a defect.
                 for s_, c_, l_ in tickets_ahead:
                     if s_ > seq and s_ not in told:
@@ -812,7 +811,7 @@ class GateSlots:
                         say(f"gate-slot: ticket {s_} ({c_}) was taken after ticket {seq} ({gate_class}) and is served "
                             f"first: {c_} gates go ahead of {gate_class} gates (service order {' > '.join(GATE_CLASSES)}; "
                             "kb/Work PB3103, PB4888)")
-                if beat.due():   # a queue that does not move writes nothing above: 26 minutes of silence were measured (PB5097)
+                if beat.due():   # a queue that does not move writes nothing above: 26 minutes of silence were measured
                     say(f"gate-slot: still waiting, {ahead} ahead (ticket {seq}, cap {cap}, {gate_class}; "
                         f"{time.monotonic() - start:.0f} s in the queue)")
                 time.sleep(self.poll_s)
@@ -858,7 +857,7 @@ class GateSlots:
 
     def state(self) -> SlotState:
         """EVERY slot file is probed, not only those below the cap: a slot taken under an earlier, higher cap is still
-        a running gate, and hiding it hid two of three holders from the operator (kb/Work PB2514)."""
+        a running gate, and hiding it hid two of three holders from the operator."""
         settings = self.settings()
         held_s: dict[int, float] = {}
         held = self._held(held_s)
@@ -871,7 +870,7 @@ class GateSlots:
                          problem, self.pool, self.admission(held))
 
 
-# ── the host-wide child budget (kb/Work PB6807) ──────────────────────────────────────────────────────────────────
+# ── the host-wide child budget ──────────────────────────────────────────────────────────────────
 
 CHILD_SUBDIR = "child-slots"
 #: Names the directory a process takes its child slots from, instead of this repository's (a test's own throwaway
@@ -937,8 +936,8 @@ class ChildSlot:
 
 
 class ChildSlots:
-    """⛔ THE HOST-WIDE CHILD BUDGET (kb/Work PB6807): ONE counting semaphore per machine over the child processes the test
-    assemblies and `conformance-suite/harness/run.py` start, sized to the processors. Measured 2026-12-05: one Conformance
+    """⛔ THE HOST-WIDE CHILD BUDGET: ONE counting semaphore per machine over the child processes the test
+    assemblies and `conformance-suite/harness/run.py` start, sized to the processors. Unbounded, one Conformance
     test host ran 31 run.py processes, each `--jobs 8`, which held 203 `cobol.exe` on 32 processors at 100% CPU, because every
     partition sized its own parallelism and nothing bounded the sum; a second gate doubled it.
 
@@ -1090,7 +1089,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
 
 
 def _cmd_child_run(args: argparse.Namespace) -> int:
-    """Hold ONE child slot around a command (the host-wide child budget, kb/Work PB6807): for a script that starts a leaf
+    """Hold ONE child slot around a command (the host-wide child budget): for a script that starts a leaf
     child outside run.py and the test harness."""
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
@@ -1117,7 +1116,7 @@ def _print_pool(st: SlotState) -> None:
     for seq, gate_class, label in st.waiting:
         print(f"  ticket {seq} ({gate_class}): waiting — {label or '(no label)'}")
     if st.admission is not None:
-        # THE COMMIT ADMISSION (kb/Work PB5697): why a first ticket waits with a slot free, said where the operator looks.
+        # THE COMMIT ADMISSION: why a first ticket waits with a slot free, said where the operator looks.
         free = len(st.held) < st.cap
         print(f"gate-slot: commit admission {'OPEN' if st.admission.ok else 'WAITS'} — {st.admission.why}"
               + ("" if st.admission.ok or not free or not st.waiting else
@@ -1210,7 +1209,7 @@ class _Proc:
 
     def kill(self) -> None:
         """Kill the holder's whole tree: the job does it on Windows, the session's process group on Linux (the one tree
-        kill, detached.kill_tree, which fails loudly on a holder that leads no group: kb/Work PB4072)."""
+        kill, detached.kill_tree, which fails loudly on a holder that leads no group)."""
         if IS_WINDOWS:
             if self.p.poll() is None:
                 self.p.kill()
@@ -1230,12 +1229,11 @@ def _wait_until(predicate: Callable[[], bool], what: str) -> None:
 def self_test() -> int:
     from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415
     # ⛔ HERMETIC: the self-test builds its OWN repositories, and a git hook exports GIT_DIR and GIT_INDEX_FILE, under
-    # which every `git init`/`commit`/`worktree add` once acted on the caller's REAL repository (measured 2026-09-29,
-    # wave 72 group G, kb/Work PB1719); dropping the variables from this process also covers the gate children the
-    # arms start.
+    # which every `git init`/`commit`/`worktree add` act on the caller's REAL repository; dropping the variables from
+    # this process also covers the gate children the arms start.
     isolate()
     # The arms test the queue, never this host's commit: this process and every child it starts read a planted roomy
-    # reading (kb/Work PB5697), and the `commit_admission` arm drives the admission itself.
+    # reading, and the `commit_admission` arm drives the admission itself.
     os.environ[host_resources.PLANTED_READING] = f"{1 << 50}:0"
     me = str(Path(__file__).resolve())
     py = sys.executable
@@ -1260,7 +1258,7 @@ def self_test() -> int:
 
     def inproc(repo: Path, *argv: str) -> subprocess.CompletedProcess:
         """`main(argv)` in THIS process, its output captured: the same CLI path as `cli` without an interpreter start
-        per call (the self-test is a long pole of the gate's self-test phase, kb/Work PB2882)."""
+        per call (the self-test is a long pole of the gate's self-test phase)."""
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             rc = main([*argv, "--repo", str(repo)])
@@ -1333,7 +1331,7 @@ def self_test() -> int:
         def class_order() -> None:
             # Two gates of each class queue, interleaved, behind one holder at cap 1: the landing gates (marked as
             # enqueue.py marks its gate: CLASS_ENV=landing) are served first, then the fix gates (a review or gate
-            # finisher's re-gate, CLASS_ENV=fix, kb/Work PB4888), then the implementer gates, each class in ticket
+            # finisher's re-gate, CLASS_ENV=fix), then the implementer gates, each class in ticket
             # order, and `status` lists the queue in that service order. A bad class value stops a gate.
             go, log = root / "landing.go", root / "landing.order"
             h = gate(main_repo, "H", hold(go))
@@ -1455,9 +1453,9 @@ def self_test() -> int:
             assert h.finish() == 0 and w.finish() == 0
 
         def shared_cap() -> None:
-            # kb/Work PB2514: a gate queued at the HEAD under cap 1 and one behind it. The cap is raised to 3 from a
+            # a gate queued at the HEAD under cap 1 and one behind it. The cap is raised to 3 from a
             # LINKED worktree; both must take a slot while the first holder still holds slot 1. A per-process cap
-            # left the head waiting for slot 1 and the one behind it blocked by the head (head-of-line).
+            # would leave the head waiting for slot 1 and the one behind it blocked by the head (head-of-line).
             repo, wt = make_repo("cap")
             go = root / "cap.go"
             h = gate(repo, "H", hold(go))
@@ -1524,8 +1522,8 @@ def self_test() -> int:
             assert a.finish() == 0 and b.finish() == 0
 
         def coded_defaults() -> None:
-            # The owner's decisions of 2026-10-10 (kb/Work PB2514, PB2515), with NO settings file: three gates hold a
-            # slot at once and a fourth queues under cap 3; status names no scope and no light pool (kb/Work PB4328).
+            # The owner's decisions (kb/Work PB2515), with NO settings file: three gates hold a
+            # slot at once and a fourth queues under cap 3; status names no scope and no light pool.
             repo = bare_repo
             d = slot_dir(repo)
             assert not (d / SETTINGS_FILE).exists(), "the defaults arm must start with no settings file"
@@ -1562,7 +1560,7 @@ def self_test() -> int:
             assert r.returncode == 2 and "unknown setting" in r.stderr, f"clear slots: {r.stdout}{r.stderr}"
 
         def long_holds() -> None:
-            # kb/Work PB3310: a slot held far past the median of its kind's recorded holds is FLAGGED by `status`,
+            # a slot held far past the median of its kind's recorded holds is FLAGGED by `status`,
             # never killed, and the limit comes from the gates' own recorded holds.
             kinds = {"enqueue wt-a: Linux gate (pid 7, 2026-10-24 10:00:00)": "Linux gate",
                      "gate E:\\COBOL\\wt (pid 8, since 2026-10-24 10:00:00, run x)": "gate",
@@ -1603,7 +1601,7 @@ def self_test() -> int:
             assert hung.finish() == 0
 
         def withdrawn() -> None:
-            # kb/Work PB5322: a queued waiter whose `abandon` turns true leaves the queue AT ONCE (its ticket gone, the slot
+            # a queued waiter whose `abandon` turns true leaves the queue AT ONCE (its ticket gone, the slot
             # never taken, the queue behind it served), and one whose `abandon` stays false still waits for its slot.
             repo, _ = make_repo("withdrawn")
             go = root / "withdrawn.go"
@@ -1634,13 +1632,13 @@ def self_test() -> int:
             assert h.finish() == 0 and late.finish() == 0, "the queue behind the withdrawn ticket was not served"
 
         def commit_admission() -> None:
-            # kb/Work PB5697: a first ticket with a slot free WAITS while the admission refuses (the host's reading
+            # a first ticket with a slot free WAITS while the admission refuses (the host's reading
             # injected, never the host exhausted), keeps no slot while it waits, says why, and takes the slot the moment
             # the admission opens; status says WAITS with the reason.
             repo, _ = make_repo("commit")
             slots, room, told = GateSlots.for_repo(repo, 0.05), [False], []
             slots.admission = lambda held: host_resources.Admission(room[0], f"planted: room {room[0]}, {len(held)} held")
-            # kb/Work PB5943: a refused waiter never TAKES the slot, not even for an instant (taking it and giving it back
+            # a refused waiter never TAKES the slot, not even for an instant (taking it and giving it back
             # each poll let a reader see it held: this arm read `held={0: 'C'}` on a CI runner). Count the takes, never
             # sample the state, so the arm is exact and not a race.
             takes_refused: list[int] = []
@@ -1679,8 +1677,8 @@ def self_test() -> int:
             res[0].release()
 
         def passer_explained() -> None:
-            # kb/Work PB3724: a waiting gate whose "k ahead" count RISES says why (a fix ticket taken after its own is
-            # served first, PB3103, PB4888), and the gate next in line says what it waits for.
+            # a waiting gate whose "k ahead" count RISES says why (a fix ticket taken after its own is
+            # served first), and the gate next in line says what it waits for.
             repo, _ = make_repo("passed")
             go, log = root / "passed.go", root / "passed.order"
             h = gate(repo, "H", hold(go))
@@ -1702,7 +1700,7 @@ def self_test() -> int:
             assert order == ["L", "W"], f"the fix gate was not served first: {order}"
 
         def heartbeat() -> None:
-            # kb/Work PB5097: a gate whose place in the queue does not move still writes a line at every heartbeat. The
+            # a gate whose place in the queue does not move still writes a line at every heartbeat. The
             # clock is the arm's own (100 s a reading, a beat every 300 s), so no wall-clock limit decides the count.
             repo, _ = make_repo("heartbeat")
             go = root / "heartbeat.go"
@@ -1725,7 +1723,7 @@ def self_test() -> int:
             assert not t.is_alive() and h.finish() == 0, "the queue was not served after the heartbeat arm"
 
         def child_budget() -> None:
-            # kb/Work PB6807: the host-wide child budget is a counting semaphore. Cap 2: two holders (threads of THIS process
+            # the host-wide child budget is a counting semaphore. Cap 2: two holders (threads of THIS process
             # included: POSIX locks do not exclude them, the in-process claim does), a third waits and takes the first slot
             # released; a wait is written to the ledger the supervisor named; a holder in ANOTHER process counts; a killed one
             # frees its slot.

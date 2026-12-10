@@ -31,7 +31,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
     public PassFacility Serves => PassFacility.Always;
 
     /// <summary>The SUBJECT rules of BLANK WHEN ZERO and JUSTIFIED — what the elementary item they are written on
-    /// may BE (kb/Work PB507). Runs after <c>UsageInheritancePass</c> and <see cref="CheckPictureRequiredPass.Run"/>, because
+    /// may BE. Runs after <c>UsageInheritancePass</c> and <see cref="CheckPictureRequiredPass.Run"/>, because
     /// §2023:13.18.8.3 SR2 reads the usage the subject is "implicitly or explicitly described as", and §2023:13.18.60.4 GR1
     /// inheritance supplies the implicit half: <c>01 G COMP. 05 A PIC 999 BLANK WHEN ZERO.</c> violates SR2 as
     /// surely as the direct spelling.

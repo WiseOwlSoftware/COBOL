@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// The half of <see cref="FileHarness"/> that reaches the runtime's INTERNAL surface (kb/Work PB3472). The class
+/// The half of <see cref="FileHarness"/> that reaches the runtime's INTERNAL surface. The class
 /// itself is <c>tests/_shared/FileHarness.cs</c>, linked into every test project; the region host
 /// (<c>HostRegionLocks</c>) is visible to the Unit assembly only (the runtime's <c>InternalsVisibleTo</c>), so the
 /// store-mutex probe is declared here, in the same partial class, and only the Unit project has it.

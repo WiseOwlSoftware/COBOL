@@ -39,12 +39,12 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     {
         foreach (var root in binder.State.Forest.Roots.Where(r => r.IsBased))
         {
-            // A rejected class keeps its RejectReason — and the rejection is a BIND-TIME diagnostic now
-            // (kb/Work PB151): the bare continue left BasedPointerField null and every ALLOCATE/ADDRESS
+            // A rejected class keeps its RejectReason — and the rejection is a BIND-TIME diagnostic now:
+            // the bare continue left BasedPointerField null and every ALLOCATE/ADDRESS
             // reference crashed at RUN time on a program that compiled clean, while the EXTERNAL twin
             // (CallMakeExternal) always diagnosed the identical failure at bind — the two-arm shape. What the
             // shared byte cell still cannot carry is a national or pointer-class leaf; every numeric byte form
-            // rides it (kb/Work PB164) and so does every boolean position, USAGE BIT packing included
+            // rides it and so does every boolean position, USAGE BIT packing included
             // (kb/Work PB231 — the interpolated RejectReason names the actual leaf).
             if (binder.ForceStringCanonical(root, "BASED item") is not { } cls)
             {
@@ -59,7 +59,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             binder.State.StorageTier.AddBasedBridge(cls.BackingClrName, cls.BackingCellClrName, addr, cls.Width);
         }
 
-        // ⛔ A FORMAL WHOSE STORAGE IS AN AREA IS LAID OVER ITS ARGUMENT'S CELL (kb/Work PB2087). ISO §2023:14.2.3 GR8: "If the
+        // ⛔ A FORMAL WHOSE STORAGE IS AN AREA IS LAID OVER ITS ARGUMENT'S CELL. ISO §2023:14.2.3 GR8: "If the
         // argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the
         // same storage area as the argument." A non-resident formal — a group, a formal another LINKAGE entry REDEFINES,
         // a formal whose ADDRESS OF is taken (CallBindLinkage) — is therefore described exactly as a BASED item is: its
@@ -87,7 +87,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // decision that the storage must be addressable belongs here, where the storage is declared. (A name the
         // contained program also declares locally shadows the global one; forcing the global's cell anyway is
         // harmless — it changes where the value lives, never what it is.)
-        // ⛔ A UNIT WITH NO GLOBAL NAME HAS NO CONTAINED PROGRAM TO ASK ABOUT (kb/Work PB4302): both claim loops below keep a
+        // ⛔ A UNIT WITH NO GLOBAL NAME HAS NO CONTAINED PROGRAM TO ASK ABOUT: both claim loops below keep a
         // contained head only when it resolves among this unit's GLOBAL roots (ResolveStorageClaimHead's contained arm, then
         // `Linkage.GlobalRoots.Contains(root)`), so a unit that declares none can claim nothing from any program it contains — and
         // the question is not asked of them, instead of resolving every contained operand to throw it away.
@@ -113,7 +113,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             binder.State.StorageTier.ClaimAddressableCell(cls);
         }
 
-        // ⛔ AN ITEM PASSED BY REFERENCE LIVES IN A CELL (kb/Work PB2087, PB2089) — the activating half of §2023:14.2.3 GR8.
+        // ⛔ AN ITEM PASSED BY REFERENCE LIVES IN A CELL — the activating half of §2023:14.2.3 GR8.
         // An argument whose storage is a cell crosses with its AREA (CobolArg.Area: the cell and the offset the argument
         // begins at), and an area formal is laid over exactly those positions, so the two elements share ONE storage
         // area for the whole activation. EVERY item named as a BY REFERENCE operand is claimed by the same forcer ADDRESS
@@ -132,7 +132,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // own name is no user function (kb/Work PB3121: this test used to admit it whatever the unit's kind).
         bool IsUserFunction(string fn) => binder.Symbols.Prototypes.DeclaresFunctionPrototype(fn);
         // §2023:8.4.6.8: a REPOSITORY program-prototype-name or a containing PROGRAM definition's own name; a CALL without the AS
-        // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode (kb/Work PB3227). This is
+        // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode. This is
         // THIS element's scope; a contained program's CALL also sees its own name and those of the contained programs between it
         // and this element, which the scan itself records (StorageClaimScan.AskedWord.NamesContainingProgram, review R1-1).
         bool IsProgramPrototype(string word) => binder.Symbols.Prototypes.DeclaresPrototypeName(word, function: false);
@@ -148,7 +148,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         foreach (var (written, invoke, slotsOnly, method, contained) in operands)
         {
             if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is not { } hit) continue;
-            // ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS CROSSES ONLY AS AN AREA (kb/Work PB1940): a strongly-typed group
+            // ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS CROSSES ONLY AS AN AREA: a strongly-typed group
             // with an object-reference or pointer leaf has no character image, so its BY CONTENT record (§2023:14.2.3 GR9) is
             // a detached copy of its area and a CALL's RETURNING delivery (§2023:14.6.5) is a store into its receiver's area.
             // Either needs the operand in a cell; every other BY CONTENT operand or RETURNING receiver crosses as a value.
@@ -163,7 +163,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (binder.ForceStringCanonical(root, "BY REFERENCE operand") is { } cls) binder.State.StorageTier.ClaimAddressableCell(cls);
         }
 
-        // ⛔ THE ACTIVATED HALF FOR A RETURNING ITEM WHOSE VALUES RIDE MANAGED SLOTS (kb/Work PB1940): a strongly-typed
+        // ⛔ THE ACTIVATED HALF FOR A RETURNING ITEM WHOSE VALUES RIDE MANAGED SLOTS: a strongly-typed
         // group with an object-reference or pointer leaf is delivered as its AREA (§2023:14.6.5 — "the content of the data item
         // referenced by that RETURNING phrase"; CobolArgAdapt.StoreReturnArea), its characters and its references into the
         // receiver's area, so the item itself lives in a cell.
@@ -214,18 +214,18 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// (<see cref="StorageClaimScan.AddressTargets"/> — the head name + its OF/IN qualifiers, for EVERY operand shape: a
     /// subscripted operand forces the same containing record, the occurrence displacement being a bind-time offset over
     /// the ONE cell, never separate storage).
-    /// <para>⛔ IT ASKS THE IDENTIFIER'S OWN RULE, NOT A STATEMENT (kb/Work PB239). It used to recognize only a
+    /// <para>⛔ IT ASKS THE IDENTIFIER'S OWN RULE, NOT A STATEMENT. It used to recognize only a
     /// SET Format-7 sender, so the day a second surface took the identifier — the CALL argument §2023:14.9.4.3
     /// SR3/SR4 name — its record would have been left off cell storage and the bind would have refused it.
     /// Every surface now spells the identifier through the ONE <c>dataAddressIdentifier</c> rule, so every one
     /// of them is forced here by construction. The receiving <c>ADDRESS OF data-name-1</c> of SET Format 7 is a
-    /// different rule (<c>setToReceiver</c>) and is never forced: it names a BASED item (kb/Work PB450).
+    /// different rule (<c>setToReceiver</c>) and is never forced: it names a BASED item.
     /// </para></summary>
     private static IEnumerable<(WrittenQualifiedName Written, OoMethodSymbol? Method)> PtrScanAddressOfTargets(DataBinder binder, Core.ProgramUnitContext program)
     {
         // A CLASS unit's statements live in its METHODS' procedure divisions — the synthetic unit OoDriver
         // binds carries the data divisions only — so each method body is scanned and its targets carry the
-        // method whose scope resolves them (kb/Work PB956).
+        // method whose scope resolves them.
         if (binder.Oo.IsClassUnit)
         {
             foreach (var m in binder.Oo.BoundMethods)

@@ -8,8 +8,8 @@ ENTIRELY by typography, it is the first thing a transcription loses, and a gramm
 that lost it will reject legal COBOL.
 
 It has already produced real compiler bugs: `ON` in SIZE ERROR and ON EXCEPTION (DEVLOG 1041), `FROM`, `AFTER`,
-`SECONDS` and `TO` in the MCS statements (DEVLOG 1042), `ON` in READ … ADVANCING ON LOCK (kb/Work PB331), and
-`WITH` in START … WITH LENGTH plus `AFTER`/`PROCEDURE` in USE (kb/Work PB332). Each was found by hand. This
+`SECONDS` and `TO` in the MCS statements (DEVLOG 1042), `ON` in READ … ADVANCING ON LOCK, and
+`WITH` in START … WITH LENGTH plus `AFTER`/`PROCEDURE` in USE. Each was found by hand. This
 automates the search.
 
 HOW. For every general format PRINTED IN THE STANDARD — all of them, not the statements alone:
@@ -19,25 +19,25 @@ HOW. For every general format PRINTED IN THE STANDARD — all of them, not the s
     its own heading to the NEXT clause heading, across a page break when it takes one;
   * the words in that band are measured — underlined or not — from the PDF's vector rectangles; a SCANNED edition
     (1985) has no vector layer, so its formats are read from the transcription's own decided drawings instead
-    (`drawn_population`), which `sweep_figures.py --check` holds to the measured scan (kb/Work PB4849);
+    (`drawn_population`), which `sweep_figures.py --check` holds to the measured scan;
   * the grammar rules that spell the construct are its CLOSURE: the rules naming the construct's leading keyword,
     plus every rule reachable from them that NOTHING ELSE references. That closure is what makes helper rules
-    visible — `readAdvancingOnLock` never mentions READ, and a keyword-only scan could never have found PB331;
+    visible — `readAdvancingOnLock` never mentions READ, and a keyword-only scan could never find them;
   * a word printed WITHOUT an underline that a rule DEMANDS is reported — demanded by an alternative of the rule,
     or by a `( … )` group of it once the group is written (`examine`, `demanded`).
 
-⛔ A GROUP IS A SPELLING OF ITS OWN, NOT AN EXCUSE (kb/Work PB715). Until 2026-10-25 every token inside an
-optional group counted as omittable, so `(FOR (ALPHANUMERIC | NATIONAL))?` hid a demanded FOR and the six optional
-words PB695 relaxed by hand (CURRENCY's WITH, CLASS's and SYMBOLIC's FOR, the switches' STATUS, IS, the collating
-FOR) all ran clean. And a construct whose keyword is itself optional (`[ USAGE IS ]`), or whose own rule carried
-one arm its format no longer prints (USE FOR DEBUGGING), anchored NO rule and was reported clean unexamined; such a
-construct now FAILS the run (`examine`'s anchoring, the population assertion).
+⛔ A GROUP IS A SPELLING OF ITS OWN, NOT AN EXCUSE. A token inside an optional group is not thereby omittable: if it
+were, `(FOR (ALPHANUMERIC | NATIONAL))?` would hide a demanded FOR and the optional words a grammar relaxes by hand
+(CURRENCY's WITH, CLASS's and SYMBOLIC's FOR, the switches' STATUS, IS, the collating FOR) would all run clean. And a
+construct whose keyword is itself optional (`[ USAGE IS ]`), or whose own rule carries one arm its format does not
+print (USE FOR DEBUGGING), would anchor NO rule and be reported clean unexamined; such a construct FAILS the run
+(`examine`'s anchoring, the population assertion).
 
-⛔ IT ASSERTS ITS OWN POPULATION, and that assertion is the point. Until 2026-09-05 this tool located its pages
-from the markdown's `#page-N` anchors; DE-PAGING DELETED THE ANCHORS, so it located 0 general formats, scanned
-0 pages, printed `0 candidate(s)` and exited 0 — a silently green gate over the whole grammar while READ, START
-and USE each rejected legal source (kb/Work PB332). Every count below is now checked against the population it
-claims to have measured, and a shortfall is a NON-ZERO EXIT, never a clean zero.
+⛔ IT ASSERTS ITS OWN POPULATION, and that assertion is the point. The transcription carries no `#page-N` anchors, and
+a tool that located its pages from them would find 0 general formats, scan 0 pages, print `0 candidate(s)` and exit
+0 — a silently green gate over the whole grammar while READ, START and USE each reject legal source. Every count
+below is checked against the population it claims to have measured, and a shortfall is a NON-ZERO EXIT, never a
+clean zero.
 
 WHAT IT CANNOT DECIDE, and deliberately does not pretend to. A word may be required in one format and optional
 in another — `TO` is underlined in `ADD … TO` and bare in `SEND … TO`, and `KEY` is underlined in START's KEY
@@ -45,10 +45,9 @@ phrase and bare in its INVALID KEY phrase. This tool matches at CONSTRUCT granul
 underlined ANYWHERE in the construct's formats, so it under-reports rather than over-reports, and what it does
 report still needs a human. It reports CANDIDATES, not findings.
 
-THE INVERSE CLASSES (kb/Work PB2024). The search above finds the grammar REJECTING legal source; the same join, run
-the other way, finds it ACCEPTING what no format prints — which no audit asked until PB755 (`LOCK ON?` beside an
-underlined ON), PB756 (`ALTERNATE RECORD?`) and PB1183 (`unstringIntoPhrase+` beside one printed INTO) were each
-found by hand:
+THE INVERSE CLASSES. The search above finds the grammar REJECTING legal source; the same join, run
+the other way, finds it ACCEPTING what no format prints (`LOCK ON?` beside an underlined ON, `ALTERNATE RECORD?`,
+`unstringIntoPhrase+` beside one printed INTO):
   * `required-word` — a word an alternative lets be LEFT OUT that the format demands wherever a word the
     alternative demands is written: underlined (§2023:5.2.2), in sequence with it, and held apart by no bracket
     (§2023:5.2.6.2) or choice indicator (§2023:5.2.6.4);
@@ -82,17 +81,17 @@ from typing import Callable, NamedTuple
 
 # The grammar is SPLIT ACROSS MANY FILES — CobolParserCore.g4 plus Grammar/Core/*.g4. An earlier version of this
 # script read only the root file and therefore scanned a fraction of the rules, reporting a reassuring "3
-# candidates" that was an artifact of not looking. `grammar_source` is THE reader of all of them (kb/Work PB3204):
+# candidates" that was an artifact of not looking. `grammar_source` is THE reader of all of them:
 # it excludes the build-time COPIES under obj/, blanks comments and actions, and refuses an empty population.
-import figure_options                            # which delimiters hold each printed word (kb/Work PB2024)
+import figure_options                            # which delimiters hold each printed word
 import grammar_source
-from spec_headings import GENERAL_FORMAT_TITLE   # THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE   # THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 #: The printed body band, borrowed from `render_figure` so the running header and the folio/licence footer can
 #: never enter a format's measured band when the format spills across a page break.
@@ -352,7 +351,7 @@ def _slots(alt: tuple[Elem, ...]) -> tuple[frozenset[str], ...]:
     CHOICE is ONE slot holding every word of its arms, because leaving the word out leaves the whole choice out
     (`demanded`'s deletion test). A required choice with an arm that writes no word (`(cobolWord | literal | IS)+`,
     `( integerOperand (LINE | LINES) … | integerOperand | … )`) fills no slot: the source chooses that arm and writes
-    none of the others' words, so no word of the choice is demanded of the alternative (kb/Work PB4929: the 1985
+    none of the others' words, so no word of the choice is demanded of the alternative (the 1985
     VALUE OF clause's `IS` and the PAGE clause's `LINE`/`LINES`). A one-arm group fills its arm's slots."""
     out: list[frozenset[str]] = []
     for e in alt:
@@ -385,7 +384,7 @@ def _flat_spellings(alt: tuple[Elem, ...], drop: int | None = None) -> set[tuple
 def demanded(alts: tuple[tuple[Elem, ...], ...], omittable: bool) -> list[frozenset[str]]:
     """Per alternative of ONE spelling unit (a rule body, or a group's body): the tokens it DEMANDS once present.
 
-    ⛔ THIS IS THE ONE TEST, applied at every nesting level (kb/Work PB715). §2023:8.3.2.4.3 asks of each word whether it
+    ⛔ THIS IS THE ONE TEST, applied at every nesting level. §2023:8.3.2.4.3 asks of each word whether it
     may be omitted WHILE ITS PHRASE IS PRESENT, so a group is judged as a unit of its own and never written off:
     `(FOR (ALPHANUMERIC | NATIONAL))?` may be omitted whole, but once written it demands FOR, and the audit that
     marked every token of an optional group omittable could never report that FOR.
@@ -397,11 +396,11 @@ def demanded(alts: tuple[tuple[Elem, ...], ...], omittable: bool) -> list[frozen
       is a printed choice where one arm is not underlined. Neither is a word the parser demands;
     * deleting it leaves a sequence a SIBLING alternative spells EXACTLY. `performLocationPhrase : WITH LOCATION |
       {is2023()}? LOCATION` writes the two spellings of one optional word as two arms, so WITH is mandatory in the
-      first and the unit still accepts `LOCATION` (kb/Work PB695). ⚠ The comparison is on the ORDERED SEQUENCE,
+      first and the unit still accepts `LOCATION`. ⚠ The comparison is on the ORDERED SEQUENCE,
       never on the required SET: with sets, `switchOnClause : ON STATUS IS cobolWord | ON IS? cobolWord` would
       subsume its own IS and hide a real rejection of `ON STATUS condition-name-1`. The sequence is of SLOTS
       (`_slots`): a required choice is deleted whole, so `cobolWord+ (IS | ARE) integerOperand+` beside
-      `cobolWord+ (IS | ARE)? integerLiteral+` demands neither IS nor ARE (kb/Work PB4929);
+      `cobolWord+ (IS | ARE)? integerLiteral+` demands neither IS nor ARE;
     * the unit is OMITTABLE (an optional group, or a rule referenced only with `?`/`*`) and the alternative IS the
       word, alone: `(TIMES)?`, or `timesKeyword : TIMES ;` used as `timesKeyword?`, already permits `OCCURS 5` —
       the token is the optional unit. Contrast `startWithLength : WITH LENGTH …` used as `(startWithLength)?`:
@@ -409,8 +408,8 @@ def demanded(alts: tuple[tuple[Elem, ...], ...], omittable: bool) -> list[frozen
     * the unit is FLAT — every alternative only tokens, each written once or optional — and every spelling of the
       alternative with the word deleted is a spelling the UNIT accepts (`_flat_spellings`). That is the exact
       question, asked of the unit's whole language rather than of mandatory sequences, so it sees what they drop:
-      `(LIMIT IS? | IS | LIMITS ARE? | ARE)?` (§2023:13.18.39.2's all-plain `[ LIMIT IS | LIMITS ARE ]`, kb/Work
-      PB3751) demands nothing, because `LIMIT` without LIMIT is the group omitted and `LIMIT IS` without it is the
+      `(LIMIT IS? | IS | LIMITS ARE? | ARE)?` (§2023:13.18.39.2's all-plain `[ LIMIT IS | LIMITS ARE ]`)
+      demands nothing, because `LIMIT` without LIMIT is the group omitted and `LIMIT IS` without it is the
       `IS` arm — while `(LIMIT IS?)?` still demands LIMIT, since `IS` alone is no spelling it accepts.
     """
     seqs = [_slots(a) for a in alts]
@@ -436,7 +435,7 @@ def demanded(alts: tuple[tuple[Elem, ...], ...], omittable: bool) -> list[frozen
 
 
 class Arm(NamedTuple):
-    """One alternative of a spelling unit as the INVERSE classes read it (kb/Work PB2024): what it demands once
+    """One alternative of a spelling unit as the INVERSE classes read it: what it demands once
     written, and which of the tokens it names may be left out, or written again, while it is."""
     demands: frozenset[str]         # `demanded`'s answer for this alternative
     omits: frozenset[str]           # tokens it lets be left out: a `?`/`*` token, the words of a `?`/`*` group or
@@ -446,7 +445,7 @@ class Arm(NamedTuple):
 
 
 class Unit(NamedTuple):
-    """A group inside an alternative, judged as a spelling of its own once it is present (kb/Work PB715)."""
+    """A group inside an alternative, judged as a spelling of its own once it is present."""
     text: str                       # the group's normalized source, e.g. `(FOR (ALPHANUMERIC | NATIONAL))?`
     demands: frozenset[str]         # the tokens it demands once written
     arms: tuple[Arm, ...]           # each of its alternatives, for the inverse classes
@@ -466,7 +465,7 @@ def _certain(alt: tuple[Elem, ...]) -> frozenset[str]:
     of the choice's alternatives write. `_mandatory` counts each arm of a required choice as demanded (whichever is
     chosen is), which is the question an optional word asks; whether a printed format SPELLS the alternative is another
     question, and it asks this: `REWRITE (recordName | FILE fileName)` is the spelling of the 1985 `REWRITE
-    record-name-1`, a format that prints no FILE (kb/Work PB4849)."""
+    record-name-1`, a format that prints no FILE."""
     out: set[str] = set()
     for e in alt:
         if e.optional:
@@ -605,7 +604,7 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
 
     ⛔ THIS IS WHY HELPER RULES ARE VISIBLE AT ALL. `readAdvancingOnLock` does not contain the word READ and
     `startWithLength` does not contain START, so a scan of "rules mentioning the keyword" can never see the very
-    rules that carry a statement's optional words — PB331's `ADVANCING ON LOCK` lived in one of them.
+    rules that carry a statement's optional words — READ's `ADVANCING ON LOCK` lives in one of them.
 
     "Exclusively reachable" is a STRUCTURAL test, not a hand-maintained exclusion list: a rule joins the closure
     only when EVERY rule that references it is already in the closure. `useOnTarget` (referenced by
@@ -628,8 +627,8 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
     return inside
 
 
-#: ⛔ A WORD THE GRAMMAR MUST DEMAND AND THE LANGUAGE STILL LETS YOU OMIT, recorded where the rule is (kb/Work
-#: PB3751). Some omissions only a later phase can see: §2023:13.18.63.2's `[ IN alphabet-name-1 ]` with IN left out is,
+#: ⛔ A WORD THE GRAMMAR MUST DEMAND AND THE LANGUAGE STILL LETS YOU OMIT, recorded where the rule is.
+#: Some omissions only a later phase can see: §2023:13.18.63.2's `[ IN alphabet-name-1 ]` with IN left out is,
 #: BY POSITION, one more literal operand (a constant-name, §2023:13.10.3 SR2), so the parser always takes it as one and
 #: the binder tells the alphabet from the constant by SYMBOL (§2023:8.3.2.2). The rule therefore writes `(IN cobolWord)?`
 #: and the language accepts the IN-less spelling all the same. The rule says so in a comment line of its own:
@@ -638,13 +637,13 @@ def closure(refs: dict[str, frozenset[str]], anchors: set[str]) -> set[str]:
 #: it names must be declared in a `src/**/<Type>*.cs` file, and a full run in which a marker matched no candidate
 #: fails — a grammar change that dropped the demand leaves a dead marker, and a dead marker would hide the next one.
 #: The member's BEHAVIOUR is the goldens' and the drift tests' to pin (TrailingInPhraseDriftTests for this one).
-#: The inverse classes (kb/Work PB2024) record the mirror decision the same way, with their own class name: a
+#: The inverse classes record the mirror decision the same way, with their own class name: a
 #: `?` the grammar keeps although the page underlines the word, because a later phase refuses the omission, is
 #:     // audit:required-word <WORD> decided-by <Type>.<Member>
 #: and a repetition a later phase refuses is `audit:repeated-word`. One marker grammar, one check, for all three.
 #: A line may name several words one member decides (`audit:repeated-word CAPACITY FROM TO decided-by …`); each is
 #: a decision of its own, and each must match a candidate.
-#: ⛔ AN EDITION GATE IS A LATER PHASE TOO, AND IT DECIDES ONE EDITION'S FORMAT (kb/Work PB4929). §1985:VII.4.6.2
+#: ⛔ AN EDITION GATE IS A LATER PHASE TOO, AND IT DECIDES ONE EDITION'S FORMAT. §1985:VII.4.6.2
 #: underlines USE's AFTER and the 2002 format does not, so the grammar writes `AFTER?` for 2002 on and the version
 #: pass refuses the omission at --std 85: the candidate exists in the 1985 run alone, and a marker every run read
 #: would be dead in the 2023 one. Such a marker names its editions after the member,
@@ -688,10 +687,10 @@ def member_declared(type_name: str, member: str, src: pathlib.Path = REPO / "src
 KINDS = {
     # §2023:8.3.2.4.3: a word printed without an underline, which a rule spelling the construct DEMANDS (rejects legal source)
     "optional-word": "required in",
-    # §2023:5.2.2 with §2023:5.2.6 (kb/Work PB2024): an underlined word no bracket or choice indicator holds apart from a word
+    # §2023:5.2.2 with §2023:5.2.6: an underlined word no bracket or choice indicator holds apart from a word
     # the alternative demands, which the alternative lets be LEFT OUT (accepts what the format does not print)
     "required-word": "omissible in",
-    # §2023:5.2.7 (kb/Work PB2024, the PB1183 shape): a word no ellipsis repeats, which a rule lets be WRITTEN AGAIN
+    # §2023:5.2.7: a word no ellipsis repeats, which a rule lets be WRITTEN AGAIN
     "repeated-word": "repeatable in",
 }
 
@@ -714,7 +713,7 @@ class Examination(NamedTuple):
 #: How a construct's rules are found, tried in this order; the first that anchors any rule is the one used.
 #: "demanding": the rules with an alternative that DEMANDS the anchor keyword and spells the format. A rule that
 #: only mentions the keyword optionally is another construct's phrase wherever a rule demanding it exists:
-#: `valueClauseFalsePhrase : WHEN? SET? TO? FALSE …` is the VALUE clause's, never the SET statement's (kb/Work PB2024).
+#: `valueClauseFalsePhrase : WHEN? SET? TO? FALSE …` is the VALUE clause's, never the SET statement's.
 #: "named": the rules with an alternative that names the anchor keyword, demanded or optional, and spells the
 #: format — `usageClause : (USAGE IS?)? usageKeyword …` writes USAGE only inside an optional group and
 #: `fileStatusClause : FILE? STATUS …` only as an optional token, and each is still its construct's own rule.
@@ -724,7 +723,7 @@ class Examination(NamedTuple):
 #: "choosing": the rules with an alternative that demands the anchor keyword and whose CERTAIN words the format prints
 #: (`Spelling.certain`): of a required choice, only what every arm writes. A format that prints one arm of a choice
 #: whose other arm a later edition added is spelled by it: the 1985 `REWRITE record-name-1` by `rewriteStatement :
-#: REWRITE (recordName | FILE fileName) …`, whose FILE arm is 2002's (kb/Work PB4849). It is tried last, because a
+#: REWRITE (recordName | FILE fileName) …`, whose FILE arm is 2002's. It is tried last, because a
 #: format printing one keyword of a choice is the construct of every rule offering that keyword: the 2023 INVALID
 #: clause's `INVALID WHEN` would anchor the VALUE clause's `(VALID | INVALID) (WHEN condition)?` too.
 ANCHORINGS = ("demanding", "named", "enclosing", "choosing")
@@ -756,15 +755,15 @@ def examine(gm: GrammarModel, keywords: dict[str, set[str]], keyword: str, plain
     STATUS clause never prints; `channelClause` demands CHANNEL, which the standard never prints). Operand tokens
     (IDENTIFIER, INTEGERLIT …) are exempt by construction — see `keyword_spellings`.
 
-    ⛔ THE TEST IS PER ALTERNATIVE, NOT PER RULE (kb/Work PB715). An alternative is one way of writing the
-    construct, and a rule is several: `useStatement` carries the USE FOR DEBUGGING arm the 2023 format no longer
-    prints, so the whole-rule test disqualified the USE statement's own rule and the audit examined NOTHING of
+    ⛔ THE TEST IS PER ALTERNATIVE, NOT PER RULE. An alternative is one way of writing the
+    construct, and a rule is several: `useStatement` carries the USE FOR DEBUGGING arm the 2023 format does not print,
+    so a whole-rule test would disqualify the USE statement's own rule and the audit would examine NOTHING of
     §2023:14.9.49.2 while reporting a clean run. The same test judges each group before its words are reported, so an
     extension phrase nobody prints cannot raise a candidate from a word it happens to share.
 
-    ⛔ AN EMPTY ANCHOR SET IS NOT A CLEAN CONSTRUCT. Before PB715 the anchor was "a rule DEMANDING the keyword", so
-    a construct whose keyword is itself optional (`[ USAGE IS ] { BINARY | … }`) anchored nothing and reported
-    nothing — that is how PB848's TO in the pointer usages went unreported. `ANCHORINGS` is tried in order, and a
+    ⛔ AN EMPTY ANCHOR SET IS NOT A CLEAN CONSTRUCT. An anchor that is "a rule DEMANDING the keyword" would leave
+    a construct whose keyword is itself optional (`[ USAGE IS ] { BINARY | … }`) anchored by nothing and reporting
+    nothing — a TO in the pointer usages would go unreported. `ANCHORINGS` is tried in order, and a
     construct none of them anchors comes back with `anchoring` "" for the caller to FAIL on.
     """
     toks = keyword_tokens(keyword, keywords, gm.tokens)
@@ -811,12 +810,12 @@ def examine(gm: GrammarModel, keywords: dict[str, set[str]], keyword: str, plain
                     # LOCATED by, so the anchor rule demands it by construction and reporting it is circular. It
                     # reaches `plain` whenever the printed format leaves the head word un-underlined — folio 604
                     # does exactly that to CONTINUE, whose whole format is `CONTINUE [ AFTER … SECONDS ]` with
-                    # rules under AFTER and SECONDS only (kb/Work PB695).
+                    # rules under AFTER and SECONDS only.
                     if w != keyword and w.replace("-", "_") in said:
                         report("optional-word", w, rule, group)
             if layout is None:
                 continue
-            # ⛔ THE INVERSE CLASSES (kb/Work PB2024), judged per ALTERNATIVE of every unit: a word the alternative
+            # ⛔ THE INVERSE CLASSES, judged per ALTERNATIVE of every unit: a word the alternative
             # lets be left out (or written again) that the printed format demands wherever a word the alternative
             # demands is written (or prints outside every portion an ellipsis repeats). Underlining alone cannot
             # decide it, since a bracket or choice indicator legitimately makes an underlined word omissible
@@ -1038,7 +1037,7 @@ def self_test() -> int:
           Format("7.3.16.2", "7.3.16", "IF directive", "IF").directive
           and not Format("14.9.19.2", "14.9.19", "IF statement", "IF").directive)
 
-    # ---- the inverse classes (kb/Work PB2024), on formats measured off the printed page (figure_options) ----
+    # ---- the inverse classes, on formats measured off the printed page (figure_options) ----
     def run_printed(rules: str, keyword: str, case) -> Examination:
         layout = figure_options.fixture(case)
         norm = {w.text.replace("-", "_") for w in layout.words if RESERVED.match(w.text)}
@@ -1063,7 +1062,7 @@ def self_test() -> int:
     once = run_printed(compute.format("COMPUTE IDENTIFIER+"), "COMPUTE", figure_options.COMPUTE)
     check("…while choice indicators license `(… SIZE ERROR …)*` and their NOT, and a bracket the scope terminator",
           not once.candidates and once.anchoring == "demanding", once)
-    # ---- a scanned edition: its formats read from the transcription's decided drawings (kb/Work PB4849) ----
+    # ---- a scanned edition: its formats read from the transcription's decided drawings ----
     planted = ["## Page 9001", "### 4.6 THE REWRITE STATEMENT", "#### 4.6.1 Function", "Prose.", "#### 4.6.2 General Format",
                "<pre>", "<u>REWRITE</u> record-name-1 [ <u>FROM</u> identifier-1 ]", "</pre>", "## Page 9002",
                "<pre>", "[ <u>END-REWRITE</u> ]", "</pre>", "### 4.7 THE FILE DESCRIPTION ENTRY",
@@ -1098,7 +1097,7 @@ def self_test() -> int:
                      {w.replace("-", "_") for w in plain_r | under_r}, set, layout)
     check("…while a choice whose every arm writes a word demands them all, so the format printing one arm is "
           "anchored by `choosing`", worded.anchoring == "choosing" and worded.anchors == {"rewriteStatement"}, worded)
-    # ---- a required choice is ONE slot, and one with a wordless arm is none (kb/Work PB4929) ----
+    # ---- a required choice is ONE slot, and one with a wordless arm is none ----
     value_of = demanded(parse_body("VALUE OF (cobolWord | literal | IS)+"), False)
     check("PB4929: a required choice with a wordless arm demands none of its words (1985 `VALUE OF … [IS]`)",
           value_of == [frozenset({"VALUE", "OF"})], value_of)
@@ -1177,7 +1176,7 @@ def drawn_formats(lines: list[str], edition: int) -> list[tuple[Format, list[lis
     heading, with the title of the construct it belongs to (the nearest heading numbered as its parent).
 
     The composite skeleton (1985 PDF pages 195-232) reprints the module formats under no such heading, so it is not
-    read twice. A figure read here is held to the measured scan by `sweep_figures.py --check` (kb/Work PB4849)."""
+    read twice. A figure read here is held to the measured scan by `sweep_figures.py --check`."""
     import bisect
     import sweep_figures as S
     anchor = spec_pdf.edition_data(DRAWN_ANCHOR, edition, "construct-title anchors (audit_grammar_optional_words."
@@ -1212,7 +1211,7 @@ _STATEMENT_TITLE = re.compile(r"\bSTATEMENT\b")
 
 def construct_of(f: Format) -> tuple[str, str]:
     """The construct a scanned edition's format is one printing of (`drawn_population`). ⛔ THE 1985 STANDARD PRINTS ONE
-    CONSTRUCT ONCE PER MODULE THAT USES IT, each module a subset or a part (kb/Work PB4929): §1985:VIII.2.6.3 GR1, "The
+    CONSTRUCT ONCE PER MODULE THAT USES IT, each module a subset or a part: §1985:VIII.2.6.3 GR1, "The
     RERUN clause for the Relative I-O module is a subset of the RERUN clause for the Sequential I-O module", so the
     Relative page underlines ON while the Sequential page brackets it; the Inter-Program Communication module prints
     `EXIT PROGRAM` beside the Nucleus's bare `EXIT`; the Relative READ prints INVALID KEY, the Indexed READ `KEY IS`.
@@ -1227,7 +1226,7 @@ def construct_of(f: Format) -> tuple[str, str]:
 
 
 def drawn_population(edition: int) -> Population:
-    """A scanned edition's formats (kb/Work PB4849): a scan has no vector layer to measure, so each is read from its
+    """A scanned edition's formats: a scan has no vector layer to measure, so each is read from its
     decided drawing in the transcription (`drawn_formats`, `figure_options.read_drawn`), which `sweep_figures.py --check`
     holds to the measured page. A format is read together with every other printing of its construct (`construct_of`),
     as one band of a vector edition holds every format of its clause."""
@@ -1388,7 +1387,7 @@ def main() -> int:
     # ---- ⛔ THE POPULATION ASSERTION ----------------------------------------------------------------------
     # Every count above is checked against the population it claims to have measured. A tool that measured
     # NOTHING must never be able to print a clean zero: that is precisely how this one stayed green while three
-    # statements rejected legal COBOL (kb/Work PB332).
+    # statements rejected legal COBOL.
     print(f"\n{sum(candidates.values())} candidate(s) — "
           + "   ".join(f"{k}: {candidates[k]}" for k in KINDS)
           + " — CONFIRM each against the rendered page before editing the grammar"

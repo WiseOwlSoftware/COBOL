@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>How a SET-family AMOUNT landed — the answer to §2023:14.9.39.4's single recurring question, "does
 /// arithmetic-expression-n evaluate to an integer", plus the one extra answer a typed carrier has to be able to
-/// give. It names NO exception condition: the condition is the FORMAT's, never the amount's (kb/Work PB465).</summary>
+/// give. It names NO exception condition: the condition is the FORMAT's, never the amount's.</summary>
 public enum SetAmountLanding
 {
     /// <summary>The amount evaluates to an integer and that integer is in <c>whole</c>.</summary>
@@ -31,8 +31,8 @@ public enum SetAmountLanding
 /// operand is unchanged) and only the exception-condition NAME differing. kb/Work PB459 wrote the test once for
 /// the three INDEX formats inside <see cref="CobolIndex"/>; the data-pointer format (GR19) kept its own copy in
 /// <see cref="CobolPtr"/>, and that copy had a MAGNITUDE guard folded into it — so <c>SET P UP BY</c> an integral
-/// 1.0E19 set EC-SIZE-ADDRESS, a condition whose antecedent is false, and aborted the run unit on legal COBOL
-/// (kb/Work PB465). The test is therefore hoisted out of both: the integrality DECISION lives here and is
+/// 1.0E19 set EC-SIZE-ADDRESS, a condition whose antecedent is false, and aborted the run unit on legal COBOL.
+/// The test is therefore hoisted out of both: the integrality DECISION lives here and is
 /// carrier-neutral, and each format maps the outcome to its own condition next to its own range rule.</para>
 ///
 /// <para><b>It raises nothing.</b> A raise needs the format's exception-condition name, and naming one here
@@ -41,7 +41,7 @@ public enum SetAmountLanding
 ///
 /// <para><b>Outside SET.</b> §2023:14.9.41.4 GR14 asks the same integrality question of a START statement's WITH LENGTH
 /// arithmetic-expression-1 ("does not evaluate to a positive nonzero integer …"), so <c>IO.StartKeyLength</c> lands
-/// through here too and maps <see cref="SetAmountLanding.NotAnInteger"/> onto START's own '23' leg (kb/Work PB357).
+/// through here too and maps <see cref="SetAmountLanding.NotAnInteger"/> onto START's own '23' leg.
 /// </para>
 /// </summary>
 public static class SetAmount
@@ -59,8 +59,8 @@ public static class SetAmount
     /// 100), and its VALUE is <paramref name="scaled"/> × 10^−<paramref name="scale"/>: "the symbol 'P' specifies
     /// the location of an assumed decimal point when that point is not within the number that appears in the data
     /// item" (ISO §2023:13.18.40.4 GR14). Handing back the stored digits moved <c>SET IX UP BY</c> such an item by 1,
-    /// not 100, and fed the same wrong count to SET pointer UP BY, SET capacity and START … WITH LENGTH
-    /// (kb/Work PB2697). That widening is the one way an exact amount can be an integer too large for the
+    /// not 100, and fed the same wrong count to SET pointer UP BY, SET capacity and START … WITH LENGTH.
+    /// That widening is the one way an exact amount can be an integer too large for the
     /// <see cref="Int128"/> carrier, so it is the one way this lane answers
     /// <see cref="SetAmountLanding.BeyondCarrier"/> — decided before the multiply by the shared
     /// <see cref="CobolNum.WideningFits"/>, so the product can never wrap.</para></summary>
@@ -108,7 +108,7 @@ public static class SetAmount
 
     /// <summary>The NATIVE-FLOAT lane: the integrality test runs on the <c>double</c> ITSELF. An emitter-side
     /// <c>(long)(double)</c> narrowing truncates the fraction the test is looking for and wraps the magnitude
-    /// the range rule rejects, so the double travels intact to here (kb/Work PB151, PB459, PB465).</summary>
+    /// the range rule rejects, so the double travels intact to here.</summary>
     public static SetAmountLanding Land(double amount, out Int128 whole)
     {
         whole = Int128.Zero;

@@ -94,6 +94,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#Success",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+   "digest": "09f17924c71e6281f22514c06ce47cb78a89edbb072fa25fb65e15cb38bc9299"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#Successful",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#Successful",
    "digest": "b4d153b23ec1d1eca6644a2b4d32fb1ccb421aebd9db266727a921f996bd0574"

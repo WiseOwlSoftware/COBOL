@@ -5,7 +5,7 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE LINUX HOST OF <see cref="RunUnitFileLock"/> (kb/Work PB833): each column is one byte of the physical file,
+/// ⛔ THE LINUX HOST OF <see cref="RunUnitFileLock"/>: each column is one byte of the physical file,
 /// published as a SHARED open-file-description lock through a read-only descriptor of its own
 /// (<see cref="OfdRegionLocks"/>), at <c>2^62 +</c> the column's <see cref="RunUnitFileLock.WireNumber"/>. Publishing
 /// first and then asking <c>F_OFD_GETLK</c> — which never reports a lock the asking description holds itself — is what

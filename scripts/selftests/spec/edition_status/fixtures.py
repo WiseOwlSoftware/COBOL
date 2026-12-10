@@ -1,4 +1,4 @@
-"""The planted sources, register notes and 1985 transcription the edition status cases build (kb/Work PB5924): no case
+"""The planted sources, register notes and 1985 transcription the edition status cases build: no case
 reads the real register."""
 import json
 
@@ -64,7 +64,7 @@ The compiler must have been built in some year long ago.
 """
 
 
-#: A 1985 transcription whose paragraphs a manifest disposes (kb/Work PB6001): one prose paragraph per clause, a clause
+#: A 1985 transcription whose paragraphs a manifest disposes: one prose paragraph per clause, a clause
 #: whose `(n)` list a not-rules block holds (twice: one block's record read other text), a table in HTML markup with its
 #: caption below, a figure's caption, and the page's repeated section title.
 DISPOSED_1985 = """## Page 1
@@ -117,7 +117,7 @@ Figure 1: The caption of a figure printed in the clause
 """
 
 
-#: A 1985 clause headed "Examples" (§1985:VI.6.18.5's shape, kb/Work PB6001): a preamble, a label, a fenced code display
+#: A 1985 clause headed "Examples" (§1985:VI.6.18.5's shape): a preamble, a label, a fenced code display
 #: whose lines are long enough to be sentences, and a result table.
 EXAMPLES_1985 = """## Page 1
 
@@ -156,7 +156,7 @@ def planted_text(edition, root, rows, text):
     return root
 
 
-#: A 2002 transcription in the shape text_layer.py writes it (kb/Work PB6775): `## Page N` markers, numbered clause
+#: A 2002 transcription in the shape text_layer.py writes it: `## Page N` markers, numbered clause
 #: headings, `1\)` rule ordinals, a NOTE inside a prose clause, a table under its caption, a general format's `<pre>`, an
 #: in-clause group label, a clause of the frame (clause 5, outside the normative region) and a clause whose numbered
 #: list the content-keyed manifest holds as a block.

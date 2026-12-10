@@ -28,7 +28,7 @@ public sealed partial class DataBinder
         // ONE list in PHRASE ORDER — ISO §2023:13.18.38.4 GR3 "If more than one data-name-2 is specified, they are
         // specified in descending order of significance", which is what §2023:14.9.37.3 SR11 is a rule about. Splitting
         // the phrase into per-direction lists would lose the relative order of a mixed
-        // `ASCENDING KEY IS A B DESCENDING KEY IS C`. The name AND ITS QUALIFIERS (kb/Work PB1018): §2023:13.18.38.3 SR3
+        // `ASCENDING KEY IS A B DESCENDING KEY IS C`. The name AND ITS QUALIFIERS: §2023:13.18.38.3 SR3
         // confines data-name-2 to the OCCURS entry or an entry subordinate to it, but two subordinates may share the
         // name, and then `K OF B` is the only thing that says which one is the key (§2023:8.4.2.2.3 SR1). The capture
         // used to keep the base word alone, and the lookup took the first K under the table.
@@ -36,7 +36,7 @@ public sealed partial class DataBinder
         foreach (var kc in occ.occursKeyClause())
         {
             bool descending = kc.DESCENDING() is not null;
-            // SCREENED first (kb/Work PB885): §2023:13.18.38.3 SR2 "Data-name-1 and data-name-2 shall not be
+            // SCREENED first: §2023:13.18.38.3 SR2 "Data-name-1 and data-name-2 shall not be
             // subscripted" and SR5 "Data-name-2 shall be specified without the subscripting normally required" —
             // a written subscript used to be dropped here in silence. A refused key is not recorded: the
             // refusal is the verdict, and a key named by its written spelling would only draw a second one.
@@ -87,13 +87,13 @@ public sealed partial class DataBinder
         var bounds = occ.integerOperand();
         int max = maxBound ?? 0;
         // Format 2 is `OCCURS integer-1 TO integer-2 … DEPENDING …` (§2023:13.18.38 general formats); `OCCURS n
-        // DEPENDING` without TO was REFUSED by NarrowToDataDivisionFormats (kb/Work PB1265) and binds here, under
+        // DEPENDING` without TO was REFUSED by NarrowToDataDivisionFormats and binds here, under
         // that failed compile, with minimum 1 only so the rest of the entry still binds. Min feeds only the SR16
         // check and the later EC-BOUND-ODO bounds — allocation is ALWAYS Max (§2023:8.5.1.8).
         int min = !depending ? max
             : bounds.Length > 1 ? IntegerOperands.IntegerOperandValue(bounds[0], where) ?? 1
             : 1;
-        // data-name-1 — a QUALIFIED-DATA-NAME through the ONE data-name-n capture (kb/Work PB885). The whole
+        // data-name-1 — a QUALIFIED-DATA-NAME through the ONE data-name-n capture. The whole
         // reference's GetText() stood here: `DEPENDING ON CNT OF G1` became the undefined name `CNTOFG1` (legal
         // source rejected), and `DEPENDING ON WS-TE (2)` drew "not defined" instead of §2023:13.18.38.3 SR2.
         WrittenDataName? dependingOperand = null;
@@ -109,8 +109,8 @@ public sealed partial class DataBinder
         return spec;
     }
 
-    /// <summary>⛔ THE DATA DIVISION'S OCCURS CLAUSE IS FORMAT 1, 2 OR 4 — NARROWED HERE FROM THE GRAMMAR'S SUPERSET
-    /// (kb/Work PB1265). <c>occursClause</c> parses every phrase of every format optionally and Format 4's phrases in
+    /// <summary>⛔ THE DATA DIVISION'S OCCURS CLAUSE IS FORMAT 1, 2 OR 4 — NARROWED HERE FROM THE GRAMMAR'S SUPERSET.
+    /// <c>occursClause</c> parses every phrase of every format optionally and Format 4's phrases in
     /// any order and number, so that the refusal can name the rule; the report section narrows the same parse to
     /// Format 3 (<c>ReportSectionBinder.cs#ReportOccursOf</c>), and this is the other arm. ISO §2023:13.18.38.2:
     /// <list type="bullet">
@@ -174,7 +174,7 @@ public sealed partial class DataBinder
                 + Edition.Edition.CiteRule("§1985:VI.5.8.2", "§2023:13.18.38.2") + ")");
     }
 
-    /// <summary>⛔ §2023:13.18.38.3 SR29 (kb/Work PB1264): "The implementor shall specify a maximum permissible value for
+    /// <summary>⛔ §2023:13.18.38.3 SR29: "The implementor shall specify a maximum permissible value for
     /// integer-4 and integer-5. Their values shall not exceed this maximum value." The maximum is the highest
     /// permissible occurrence number of a dynamic-capacity table, <c>CobolDynTable.MaxOccurrences</c>
     /// (docs/CONFORMANCE.md DOC-A.1-60), and a FROM / TO value above it is refused HERE — it used to compile and
@@ -215,7 +215,7 @@ public sealed partial class DataBinder
     /// <summary>Is <paramref name="item"/> described in the data division of a CONTAINING program rather than this unit's own
     /// (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21: data-name-1 "shall reference a data item that is described in the
     /// same data division")? A contained program's binder inherits its containers' GLOBAL names before the OCCURS DEPENDING
-    /// resolve (<see cref="InheritContainerGlobalData"/>), so data-name-1 can resolve to one (kb/Work PB5797).</summary>
+    /// resolve (<see cref="InheritContainerGlobalData"/>), so data-name-1 can resolve to one.</summary>
     internal bool IsDescribedInContainer(DataItem item) =>
         State.Inherited.DataRoots.Any(r => ReferenceEquals(r.Root, item.Root));
 
@@ -237,7 +237,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     /// <summary>The link may be recorded.</summary>
     public bool Admitted => !NotInteger && !Subscripted && !InTableRange;
 
-    /// <summary>⛔ §2023:13.18.38.3 SR20 over the record's STORAGE AREA, not its entry (kb/Work PB1261). The range is
+    /// <summary>⛔ §2023:13.18.38.3 SR20 over the record's STORAGE AREA, not its entry. The range is
     /// byte positions — from the table's first to its record's last — and a byte position belongs to an AREA, which
     /// more than one record description can describe: §2023:13.18.33.4 GR3, "Multiple level 1 entries subordinate to a FD
     /// or SD entry represent implicit redefinitions of the same area", and a level-1 REDEFINES. Such records share
@@ -247,8 +247,8 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     /// <para>Within ONE record, leaf order IS byte order for the canonical storage, so the counter must lie strictly
     /// before the table: its LAST leaf, for data-name-1 "occupies" every byte position of its own extent, and a GROUP
     /// data-name-1 has no leaf of its own — one that contains the table (DEPENDING ON the record that holds it)
-    /// occupies every byte of the range, and the test that looked for data-name-1 itself among the leaves passed it
-    /// (kb/Work PB3510). Across the records of one area the counter's byte window is compared with the table's:
+    /// occupies every byte of the range, and the test that looked for data-name-1 itself among the leaves passed it.
+    /// Across the records of one area the counter's byte window is compared with the table's:
     /// its offset in its own record against the table's offset and its record's extent (the table at its maximum,
     /// §2023:8.5.1.8 — the allocation every record of the area is described against).</para></summary>
     private static bool DependingInsideTableRange(DataItem table, DataItem dep)

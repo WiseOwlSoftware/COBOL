@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doc_audits.py — THE DOCUMENTATION AUDITS: what the Markdown says is checked HERE, never by a compiler test (kb/Work PB4453).
+"""doc_audits.py — THE DOCUMENTATION AUDITS: what the Markdown says is checked HERE, never by a compiler test.
 
     python scripts/doc_audits.py --check            # every check, over the committed tree (the gate's audit, CI's too)
     python scripts/doc_audits.py --write-register   # regenerate tests/version-matrix/conformance-register.json
@@ -7,10 +7,10 @@
     python scripts/doc_audits.py --write-manual     # regenerate tests/doc-facts/manual-programs/ from the user manual
     python scripts/doc_audits.py --self-test
 
-⛔ WHY (owner 2026-11-02, kb/Work PB4453: "There is no compelling reason a compiler change needs to read an markdown
-note"). Some thirty Unit and Conformance classes read docs/CONFORMANCE.md, VERSION_CHANGE_REFERENCE.md, the user manual,
-the README and the design docs, so a one-word edit to a document made the whole population run (about 13 minutes, a build
-and three assemblies) to learn nothing about the compiler. A document cannot change what the compiler does; it can only
+⛔ WHY. There is no compelling reason a compiler change needs to read a Markdown note. A compiler test that reads
+docs/CONFORMANCE.md, VERSION_CHANGE_REFERENCE.md, the user manual, the README or the design docs makes a one-word edit
+to a document run the whole population (about 13 minutes, a build and three assemblies) to learn nothing about the
+compiler. A document cannot change what the compiler does; it can only
 disagree with a fact, and the fact is one of three things:
   1. another document or a script's data (a README summarizing a register, the VCR's anchors against the construct catalogue):
      a check HERE, over the Markdown alone;
@@ -22,7 +22,7 @@ disagree with a fact, and the fact is one of three things:
      by this script and held fresh by a check HERE, so a change to the datum reaches the tests and a change to the prose
      around it does not.
 `inert_lane.py` classifies every `*.md` and `docs/` no script self-test reads as INERT (the audits run, no test does; one
-a self-test reads is the tooling lane, kb/Work PB6899), `check` of that module holds
+a self-test reads is the tooling lane), `check` of that module holds
 every compiler test to opening no Markdown file, and the Linux inotify watch proves it on every merge group. The one
 Markdown file a test reads is the ISO text itself, the oracle (CLAUDE.md rule 1), a READ entry of that classification.
 

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The StorageForm agreement HARNESS — the bind-and-check half, held in ONE non-generic type so the crafted
 /// cases, the sixteen NIST-corpus partitions and <see cref="StringCarrierDriftTests"/> share it rather than duplicating it.
-/// <para>⛔ WHAT IT CHECKS (kb/Work PB3255): every elementary item the binder reaches is classified (it has a
+/// <para>⛔ WHAT IT CHECKS: every elementary item the binder reaches is classified (it has a
 /// <see cref="StorageForm"/>), and its form agrees with the ONE carrier decision — a leaf is
 /// <see cref="DataItem.IsStringCarrier"/> exactly when its form holds characters (<see cref="StorageForm.CharImage"/>, a
 /// Tier-B window, a DYNAMIC LENGTH string, or a dynamic table of one). The two are written by different code: the form by
@@ -54,7 +54,7 @@ internal static class StorageFormEquivalence
     /// <summary>Bind one .cob file and return (divergences, parsed-ok). A program that fails the FRONTEND (parse /
     /// missing COPY) is skipped (parsed-ok=false) — it exercises no StorageForm.</summary>
     /// <param name="nistTestName">A NIST CCVS program is read as the NIST harness reads it (<c>--nist</c>): its
-    /// column-7 letters are CCVS conventions only in that dialect (kb/Work PB1494), never §2023:6.2.2 indicators.</param>
+    /// column-7 letters are CCVS conventions only in that dialect, never §2023:6.2.2 indicators.</param>
     internal static (List<string> Divergences, bool Ok) Analyze(string path, int dialect, string? nistTestName = null)
     {
         if (Bind(path, dialect, nistTestName) is not { } results) return ([], false);
@@ -71,7 +71,7 @@ internal static class StorageFormEquivalence
         var diags = new DiagnosticBag();
         var frontend = new FrontendDriver
         {
-            // A NIST CCVS program is fixed form; a crafted source is a test's own text (kb/Work PB1757).
+            // A NIST CCVS program is fixed form; a crafted source is a test's own text.
             InitialFormat = nistTestName is null ? TestSourceFormat.Inline : InitialReferenceFormat.Fixed,
             DialectLevel = dialect, NistTestName = nistTestName,
         };

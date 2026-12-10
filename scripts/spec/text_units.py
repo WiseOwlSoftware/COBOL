@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE UNITS OF UNNUMBERED TEXT, for every edition (kb/Work PB5449, decision PB5448).
+"""THE UNITS OF UNNUMBERED TEXT, for every edition (decision PB5448).
 
 A numbered rule is a row of the rule catalog; the standard also states rules as prose with no number, as a rule
 block's lead-in, and in tables. Decision PB5448 makes the MARGIN PARAGRAPH the unit of that text, a table's unit
@@ -19,11 +19,11 @@ THE SEGMENTATION (design point 1):
     after the list that continues by the rule above is that unit's closing tail (§2023:14.7.5).
   - A numbered item of a prose clause is a unit of its own, keyed by its printed number; its lettered items and indented
     lines are its text. An item starts at its own marker, after a blank line or on the line after the item before it
-    when its number is the list's next (the 1985 PDF prints a list one item per line, page 152; kb/Work PB5998). A
+    when its number is the list's next (the 1985 PDF prints a list one item per line, page 152). A
     clause's first list labels its items by number; its m-th list by `L<m>.<n>`, the form a rule block's later list
     has. A tail after a numbered list joins the colon unit that leads the list, never the last item.
   - A NOTE or an EXAMPLE stays inside the unit it follows, except one printed after a table, which is a unit of its own
-    labelled after every other paragraph (kb/Work PB6831); a general format and code (`<pre>`, a fence) are no unit,
+    labelled after every other paragraph; a general format and code (`<pre>`, a fence) are no unit,
     and neither is a figure's caption ("Figure 1 — Fixed-form reference format", `FIGURE_CAPTION`). A DATA DISPLAY,
     a display that holds values and no word (§2002:D.2.1's `(<U0041>,<U0061>);` pairs, printed in a fixed-pitch face),
     is text: the text of the item or paragraph it is printed under, or a unit of its own (`data_display`).
@@ -32,7 +32,7 @@ THE SEGMENTATION (design point 1):
     caption prints (`citation.TABLE_NUMBER`: `12`, an annex's `A.1`), else its position in the clause. A header printed
     on two rows (a head spanning columns over the heads below it, §2002:8.8.4.2.3 Table 6) is read as one, and a NOTE
     printed across a table's width is no row (`table_units`).
-  - A TABLE PRINTED ACROSS PAGES is ONE table (kb/Work PB5998, PB5456): a part with the number and the header of a
+  - A TABLE PRINTED ACROSS PAGES is ONE table: a part with the number and the header of a
     table already read continues it, its rows numbered on (§1989:A.2.4's Table 1); so does a part with no caption of its
     own printed right after the table on a later page (nothing but blank lines between) under the same header or under
     none (the transcription's empty header row: §2002:6.1.1, 8.9, 8.10, C.2.1). A row the page break cuts, its first
@@ -75,8 +75,7 @@ LEADS = re.compile(r":[*\s]*$")
 #: A continuation opens in lowercase (design point 1): `and`, `or`, `unless`, `where` and every other word that carries
 #: a broken sentence on. A capital opens a sentence, even a continuation word's ("Unless otherwise specified, item
 #: identification is done ..." after the list item "reference modification", §2002:14.5.4: a paragraph the page prints
-#: at the block's margin, which a case-blind test joined to the item and so hid from the margin measurement; kb/Work
-#: PB5456).
+#: at the block's margin, which a case-blind test joined to the item and so hid from the margin measurement).
 CONTINUES = re.compile(r"^[a-z]")
 #: A dash list item ("— a STOP statement"), and a lettered item ("a)", "a.", "b\\)").
 DASH_ITEM = re.compile(r"^\s*[—–-]\s+\S")
@@ -85,17 +84,17 @@ LETTERED_ITEM = re.compile(r"^\s*[a-z]\\?[.)]\s")
 NUMBERED_ITEM = re.compile(r"^(?:\\?\((?P<p>\d+)\\?\)|(?P<n>\d+)\\?[.)])\s+\S")
 #: The mark of a paragraph that is a NOTE printed after a table (`segment`).
 AFTER_TABLE = "after-table"
-#: An informative NOTE or EXAMPLE: it stays inside the unit it follows (but a table's: kb/Work PB6831).
+#: An informative NOTE or EXAMPLE: it stays inside the unit it follows (but a table's).
 INFORMATIVE = re.compile(r"^\s*(?:\*\*)?(?:NOTE|EXAMPLE)S?\b")
 #: A table line, and the caption that names a table ("**Table 12 — Procedural statements**").
 TABLE_LINE = re.compile(r"^\s*\|")
 TABLE_RULE = re.compile(r"^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$")
 CAPTION = re.compile(rf"^\s*(?:\*\*)?Table\s+(?P<t>{citation.TABLE_NUMBER})\b")
 #: A figure's caption ("Figure 1 — Fixed-form reference format", an annex's "Figure E.3 — ..."): a short title with no
-#: sentence stop, no text of any unit (kb/Work PB5456: §2002:6.2's was read as its paragraph p2). The one reading, which
+#: sentence stop, no text of any unit (§2002:6.2's is no paragraph p2). The one reading, which
 #: the prose-holes measure also takes (catalog_prose_holes.NO_PROSE "caption").
 FIGURE_CAPTION = re.compile(r"^\s*(?:\*\*)?Figure\s+(?:[A-Z]\.)?\d+\s+[—–-]\s+[^.]*$")
-#: A table the transcription holds in HTML markup (the 1985 text prints sixteen so, kb/Work PB6001): `<table>` to
+#: A table the transcription holds in HTML markup (the 1985 text prints sixteen so): `<table>` to
 #: `</table>`, each `<tr>` a row and each `<td>`/`<th>` a cell. It is read as a `|` table is (`html_rows`), so the two
 #: markups have ONE table reading.
 HTML_TABLE_OPEN, HTML_TABLE_CLOSE = re.compile(r"^\s*<table\b"), re.compile(r"</table>\s*$")
@@ -109,7 +108,7 @@ FENCE = re.compile(r"^\s*>?\s*```")
 
 
 def display_mask(lines: list[str]) -> list[bool]:
-    """THE DISPLAYS OF A TEXT, ONE READING (kb/Work PB6001): for each line, whether it lies in a display that holds no
+    """THE DISPLAYS OF A TEXT, ONE READING: for each line, whether it lies in a display that holds no
     unit text, its opening and closing lines included: a general format or code (`<pre …>` … `</pre>`, or a ``` fence,
     either closed by `</pre>` or a bare fence, as `segment` reads them) or an HTML table (`<table>` … `</table>`). A
     DATA DISPLAY's lines between its opening and closing lines are text (`data_display`). The readers that must agree
@@ -148,7 +147,7 @@ WORD = re.compile(r"\b[A-Za-z]{2,}\b")
 
 
 def data_display(lines: list[str]) -> set[int]:
-    """THE DATA DISPLAYS of a text (kb/Work PB5456): the 0-based indexes of the lines between the opening and closing
+    """THE DATA DISPLAYS of a text: the 0-based indexes of the lines between the opening and closing
     lines of each `<pre>` or fenced display that holds values and no word (`WORD`, its character references decoded):
     §2002:D.2.1 and D.2.2 print their case mappings, `(<U0041>,<U0061>);(<U0042>,<U0062>);`, in a fixed-pitch face, the
     normative data of the clause, never a general format, code or a figure (each of which holds a word). Their lines are
@@ -191,11 +190,11 @@ class Unit:
     table: str = ""            # the table's number (printed, `citation.TABLE_NUMBER`, or its position when it prints none)
     table_kind: str = ""       # entries, matrix or data (a table unit's)
     #: Every 1-based line whose text the unit holds (its own lines, never a display or a held list among them): where a
-    #: measure finds the unit a printed line is in (catalog_prose_holes, kb/Work PB6001). Not part of its identity.
+    #: measure finds the unit a printed line is in (catalog_prose_holes). Not part of its identity.
     lines: tuple[int, ...] = dataclasses.field(default=(), compare=False)
     #: Keyed on its `exact_form` (`mark_exact`: another unit of its clause has its words and not its symbols or case).
     exact: bool = dataclasses.field(default=False, compare=False)
-    #: A NOTE printed after a table (`segment`, kb/Work PB6831): the paragraph is no margin paragraph of a rule's text.
+    #: A NOTE printed after a table (`segment`): the paragraph is no margin paragraph of a rule's text.
     after_table: bool = dataclasses.field(default=False, compare=False)
 
     @property
@@ -215,7 +214,7 @@ class Unit:
 
 
 def exact_form(text: str) -> str:
-    """A unit's text with its symbols and its case, only typography gone (kb/Work PB6830): the escaping backslash and the
+    """A unit's text with its symbols and its case, only typography gone: the escaping backslash and the
     underline markup dropped, a dash folded to `-`, spacing squashed. What `cite.norm` cannot say of a row of symbols
     (§2002:13.16.38.5 Table 12 row 4, `+ | | | | |`) or of two rows that differ by a symbol or a letter's case."""
     return re.sub(r"\s+", " ", cite._UNDERLINE.sub(" ", text.replace("\\", "")).translate(cite._DASHES)).strip()
@@ -225,7 +224,7 @@ def digest(text: str, exact: bool = False) -> str:
     """The key of a unit's text: the digest of its `cite.norm` form, so typography and spacing never move it and any
     change of words does (design point 3). A unit whose text holds no word (`norm` is empty) is keyed on its
     `exact_form` as is a unit flagged `exact` (`mark_exact`): the digest of the empty string said nothing about the
-    text (kb/Work PB6830)."""
+    text."""
     form = norm(text.replace("\\", ""))
     if exact or not form:
         return hashlib.sha1(exact_form(text).encode("utf-8")).hexdigest()[:12]
@@ -234,7 +233,7 @@ def digest(text: str, exact: bool = False) -> str:
 
 def mark_exact(units: list[Unit]) -> list[Unit]:
     """The units of one clause with `exact` set on each whose `cite.norm` digest another unit of the clause shares with a
-    DIFFERENT text (kb/Work PB6830): two table rows that differ by a symbol (§2002:8.7.1's `+` and `-` rows, whose words
+    DIFFERENT text: two table rows that differ by a symbol (§2002:8.7.1's `+` and `-` rows, whose words
     are the same) or a letter's case (§2002:6.1.1's `D` and `d` indicators) took one key, told apart by their order alone.
     A unit with no such partner keeps its `norm` digest, as does a text repeated verbatim (its order tells its copies
     apart), so no other stored key moves."""
@@ -259,7 +258,7 @@ def ends_sentence(text: str) -> bool:
 
 
 def caption_number(line: str) -> str | None:
-    """THE ONE READING OF A TABLE CAPTION (kb/Work PB6015): the number of the table `line` captions ("**Table 12 -
+    """THE ONE READING OF A TABLE CAPTION: the number of the table `line` captions ("**Table 12 -
     Procedural statements**", "Table 2: Error Key Values", an annex's "Table A.1 — Communication status key conditions":
     `citation.TABLE_NUMBER`, so "12" or "A.1"), or None. A caption is a short title, never a sentence: the
     prose that names a table ("Table 2 shown below points to the appropriate presentation rules ...") is no caption, so
@@ -286,14 +285,15 @@ CONTINUED = re.compile(r"\(continued\)[*\s]*$", re.I)
 def continued_caption(line: str) -> bool:
     """Does caption `line` (`caption_number` reads one) caption a later part of a table printed before it? A table
     continued across pages repeats its caption with "(Continued)" on each part, and every part is the one table
-    (cite.py#_resolve_table; kb/Work PB6022 review R2-1)."""
+    (cite.py#_resolve_table)."""
     return caption_number(line) is not None and CONTINUED.search(line.strip().strip("║").strip()) is not None
 
 
 def open_at_end(text: str) -> bool:
     """Does `text` stop where no paragraph can, inside a parenthesis it opened and did not close? The 1985 text breaks a
-    sentence there across a page ("... (see page VI-127," / page 247: "The SET Statement). The implementor defines ...";
-    kb/Work PB5998). A trailing comma alone is no such stop: Annex B.3's data lines of 2023 end in one at every wrap."""
+    sentence there across a page ("... (see page VI-127," / page 247: "The SET Statement). The implementor defines
+    ...").
+    A trailing comma alone is no such stop: Annex B.3's data lines of 2023 end in one at every wrap."""
     return text.count("(") > text.count(")")
 
 
@@ -306,7 +306,7 @@ def continues(prev: str, line: str) -> bool:
 
 
 def cut_paragraph(body: list[str]) -> bool:
-    """Is a paragraph whose lines are `body`, printed last on its page, cut by the page break (kb/Work PB5456)? It is
+    """Is a paragraph whose lines are `body`, printed last on its page, cut by the page break? It is
     when its own running text stops there: it ends no sentence, leads no list and its last line is no list item (a dash
     list ends without a stop, §2002:7.1's "— constant entries specifying a FROM phrase" before page 52). The candidate on
     the next page continues it, whatever it opens with (§2002:8.8.4.2.3's "The order of precedence of logical operators
@@ -323,7 +323,7 @@ def _cells(line: str) -> list[str]:
 def _continues(whole: list[tuple[int, str]], part: list[tuple[int, str]]) -> bool:
     """Does table `part`, printed on the page after table `whole` with nothing but blank lines between and no caption
     of its own, continue it? It does under the same header, or under none: the transcription writes a page's part
-    whose header the page does not print again under an empty header row of as many cells (kb/Work PB5456)."""
+    whose header the page does not print again under an empty header row of as many cells."""
     head = _rows(part)[0][1] if _rows(part) else ""
     cells = _cells(head)
     return _header(part) == _header(whole) or (not any(cells) and len(cells) == len(_cells(_rows(whole)[0][1])))
@@ -363,8 +363,8 @@ def table_kind(header: list[str], body: list[list[str]]) -> str:
 
 
 def html_rows(block: list[tuple[int, str]]) -> list[tuple[int, str]]:
-    """An HTML table's rows as `|` table lines, each on the line its `<tr>` opens: the one table reading of both markups
-    (kb/Work PB6001). Its first row is its header, as a `|` table's is; a cell's inner markup is kept, as a `|` cell's."""
+    """An HTML table's rows as `|` table lines, each on the line its `<tr>` opens: the one table reading of both markups.
+   Its first row is its header, as a `|` table's is; a cell's inner markup is kept, as a `|` cell's."""
     text, starts, at = "", [], 0
     for no, line in block:
         starts.append((at, no))
@@ -383,10 +383,10 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
     """The units of a clause's unnumbered text. `lines` is (line number, text) of the clause's body, its page furniture
     already removed by the edition's reader (a removed line is simply absent). `held`: the item marker of the numbered
     lists that are no unit, or None when every numbered item at the margin is a unit of its own (a prose clause's,
-    design point 1). A list is held PER LIST, by its marker, never per clause (kb/Work PB6001): a content-keyed block
+    design point 1). A list is held PER LIST, by its marker, never per clause: a content-keyed block
     disposition holds the list its scan measured (the edition's rule ordinal), and another list of the clause, printed
     in another marker, is units; a rule's own text holds every list (`after_rule`, `NUMBERED_ITEM`). `page(line)`: the
-    PDF page a line is printed on, where the edition's text keeps its pages (kb/Work PB5456): a table part or a
+    PDF page a line is printed on, where the edition's text keeps its pages: a table part or a
     paragraph a page break cuts is read on across it (module docstring); None reads no page break."""
     paras: list[list] = []         # [kind, first line, [text lines], number or table data, [line numbers]]
     lead: int | None = None        # the paragraph that leads the open numbered list
@@ -484,7 +484,7 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
             continue
         if (t := caption_number(line)) is not None:
             # A caption printed right below a table that had none above names it (the 1985 text captions its tables
-            # below them: "Table 2: Page Heading Group Presentation Rules Table", kb/Work PB6001), unless another table
+            # below them: "Table 2: Page Heading Group Presentation Rules Table"), unless another table
             # of the clause has that number; it is still the caption of a part printed after it (a table continued
             # across pages, its caption below each part: §1989:A.2.4).
             if uncaptioned is not None and paras and paras[-1] is uncaptioned \
@@ -502,7 +502,7 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
         at = int(n.group("p") or n.group("n")) if n else 0
         if n and (fresh or (in_item and at == number + 1)):
             # An item starts at its own marker: after a blank line, or on the next line when its number is the open
-            # list's next (the 1985 PDF prints a list one item per line, page 152; kb/Work PB5998).
+            # list's next (the 1985 PDF prints a list one item per line, page 152).
             if not lists or at != number + 1:
                 lists += 1
             in_item, fresh, number = True, False, at
@@ -546,7 +546,7 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
                 fresh = False
                 continue
             # A NOTE after a table is no text of the table (a row takes none): it is a paragraph of its own, so some
-            # unit holds it (kb/Work PB6831). Its label is numbered after every other paragraph's, so that no
+            # unit holds it. Its label is numbered after every other paragraph's, so that no
             # paragraph's label, which keys its row id, shifts.
             lead = None
             paras.append(["paragraph", no, [s], AFTER_TABLE if INFORMATIVE.match(line) and prev else None, [no]])
@@ -576,27 +576,27 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
         else:
             units += table_units(extra, body, cut)
     if twice := sorted(lab for lab, k in Counter(u.label for u in units).items() if k > 1):
-        # Two units of one label would mint one row id twice (kb/Work PB5998): an unresolvable segmentation fails.
+        # Two units of one label would mint one row id twice: an unresolvable segmentation fails.
         raise ValueError(f"units of one clause share the labels {', '.join(twice)} (text from line {lines[0][0]}): "
                          "two tables of one number with different headers, or a list the segmentation cannot number")
     return mark_exact(units)
 
 
 def after_rule(lines: list[tuple[int, str]]) -> list[Unit]:
-    """THE CANDIDATE MARGIN PARAGRAPHS a numbered rule's text holds (design point 4; kb/Work PB5449 item 3). `lines` is the
+    """THE CANDIDATE MARGIN PARAGRAPHS a numbered rule's text holds (design point 4). `lines` is the
     rule's text as `segment` takes it, its first line the rule's opening with its ordinal removed. The rule's own
     paragraph is the first that `segment` returns, its lettered and dash items, indented lines, NOTEs and continuations
     included by the segmentation's own rules; every LATER paragraph is a candidate (its label is provisional), whose
     printed level, measured on the PDF (`measure_margin_levels.py`), says whether it continues the rule (a level below
     the margin) or is a margin paragraph of the clause (level 0, a unit). A table or a numbered item in a rule's text
     stays the rule's: every list is held (`NUMBERED_ITEM`), and so is a NOTE printed after a table (informative, never a
-    margin paragraph: kb/Work PB6831)."""
+    margin paragraph)."""
     return [u for u in segment(lines, held=NUMBERED_ITEM) if u.shape == "paragraph" and not u.after_table][1:]
 
 
 @dataclasses.dataclass(frozen=True)
 class BlockParagraph:
-    """A paragraph of a rule block that is no numbered rule (kb/Work PB5449 item 3), in every edition's reader: a LEAD-IN,
+    """A paragraph of a rule block that is no numbered rule, in every edition's reader: a LEAD-IN,
     before the block's first rule (`follows` empty), or a paragraph after a rule, inside the text the catalog gives that
     rule (`follows` names it: 1985's `(9)` or `L2.(3)`, an ISO edition's `SR9` or `GRL2.3`). `order` keys it among the
     clause's paragraphs after a rule whose digest is equal, as a unit is keyed (`keyed`); `page` is the PDF page its
@@ -654,7 +654,7 @@ def _header(table: list[tuple[int, str]]) -> list[str]:
 
 
 def second_header(header: list[str], row: list[str]) -> bool:
-    """Is `row`, a table's first body row, the second row of its header (kb/Work PB5456)? A head spanning columns over
+    """Is `row`, a table's first body row, the second row of its header? A head spanning columns over
     heads printed below it leaves the cells after it empty in the transcription's one header row, and the column a
     head spans down both rows ("Given the following element:", §2002:8.8.4.2.3 Table 6) leaves the second row's first
     cell empty: a header whose first cell is printed and a later one empty, over a row whose first cell is empty."""
@@ -710,7 +710,7 @@ def tables_named(text: str) -> set[str]:
 ROW_KINDS = ("SR", "GR", "AR", "RV", "DOC")
 PENDING, RESTATES, NOT_A_RULE = "pending", "restates", "not-a-rule"
 #: The closed vocabulary of `not-a-rule`, each with a mechanical test (decision PB5448 point 3). `informative` (kb/Work
-#: PB6840) is a NOTE or EXAMPLE that is a unit of its own (a NOTE printed after a table, kb/Work PB6831).
+#: PB6840) is a NOTE or EXAMPLE that is a unit of its own (a NOTE printed after a table).
 NOT_A_RULE_CLASSES = ("lead-in", "cross-reference", "data", "informative")
 #: The one verbal form an `informative` unit is NOT guarded on (kb/Work PB6840): in a NOTE or EXAMPLE "may" says what can
 #: happen ("the actual color ... may be affected by"), never a permission, since ISO/IEC Directives Part 2 keeps
@@ -720,7 +720,7 @@ INFORMATIVE_UNGUARDED = r"\bmay\b"
 DISPOSITIONS = ROW_KINDS + (PENDING, RESTATES, NOT_A_RULE)
 
 
-#: THE BLOCK DISPOSITION that decides a content-keyed clause UNIT BY UNIT (kb/Work PB5452, PB6001): neither `rules` (its
+#: THE BLOCK DISPOSITION that decides a content-keyed clause UNIT BY UNIT: neither `rules` (its
 #: numbered list admitted whole) nor `not-rules` (its list kept out whole), but its whole text, every list included,
 #: segmented into units wherever the clause lies, each disposed in `paragraph-blocks` like any other. It is the block a
 #: refuter overturned whose rule sentences are no item of its list (§1985:III.2's glossary) or whose list holds both
@@ -740,7 +740,7 @@ def decided(blocks: dict[str, dict]) -> dict[str, dict[tuple[str, int], dict]]:
 
 def carved_lines(units: dict[str, list[Unit]], margin: list[BlockParagraph], blocks: dict[str, dict],
                  span) -> frozenset[int]:
-    """THE CARVE, every edition's (decision PB5448 point 4; kb/Work PB5452 for 1985, PB5456 for the ISO editions): the
+    """THE CARVE, every edition's (decision PB5448 point 4): the
     1-based lines of every DECIDED margin paragraph, a unit of `units` that `margin` (the paragraphs after a rule printed
     at the block's margin) holds and whose disposition in `blocks` (a `paragraph-blocks` map) is not pending. Those lines
     leave the text of the rule they follow, so the paragraph's words are counted once: in its own row, or nowhere when it
@@ -758,14 +758,14 @@ def carved_lines(units: dict[str, list[Unit]], margin: list[BlockParagraph], blo
     return frozenset(out)
 
 
-#: The outcome a refuter record must carry for a disposition to stand (kb/Work PB5374's form: the refuter tried to state
+#: The outcome a refuter record must carry for a disposition to stand (the refuter tried to state
 #: the obligation the unit imposes that the named rules, or nothing, do not, and failed).
 UPHELD = "UPHELD"
 #: The closed pointer grammar of a `cross-reference` unit: every sentence is "See <target>." or "<subject> is/are
 #: specified/described/defined in <target>." (decision PB5448 point 3). A target is an ISO locator with an optional title
 #: ("8.4.6, Scope of names"), or, as the 1985 text points, one or more printed pages each with the title of what it
-#: names ("page VI-11, The OBJECT-COMPUTER Paragraph, and page VI-13, The SPECIAL-NAMES Paragraph"; kb/Work PB5998).
-#: The 1985 text's own phrasings of a page target are part of the grammar (kb/Work PB5452; every one read in the 1985
+#: names ("page VI-11, The OBJECT-COMPUTER Paragraph, and page VI-13, The SPECIAL-NAMES Paragraph").
+#: The 1985 text's own phrasings of a page target are part of the grammar (every one read in the 1985
 #: units its refuters upheld as pure pointers): a paragraph named before its page ("See paragraph 4.4.2, Explicit and
 #: Implicit Transfers of Control, page IV-25."), a part named by where it begins ("defined in the glossary beginning on
 #: page III-1"), a footnote's marker before "See" and its purpose after the target ("\* See page XIII-25, LINE NUMBER
@@ -811,7 +811,7 @@ class Context:
     3): the catalog's row ids (a `restates` names existing rules); the shape set (`openings` of every row's text); the
     edition's verbal forms (`verbal_forms`); whether a catalog row's text names a unit's clause or table (a `data` unit is
     a row's input only when one does); whether a cross-reference's target resolves (a locator; a printed page only when
-    it prints the title the pointer gives, kb/Work PB5998); and the refuter records a file holds (`records(path)`, JSON
+    it prints the title the pointer gives); and the refuter records a file holds (`records(path)`, JSON
     lines, None when the tree has no such file)."""
     row_ids: set[str]
     shapes: set[str]
@@ -906,7 +906,7 @@ def guard_refusal(u: Unit, ctx: Context, cls: str = "") -> str | None:
 def keyed_to(r: dict, clause: str, e: dict) -> bool:
     """Is refuter record `r` a record of the entry `e` of `clause`? By THE KEY (design point 3): its clause, its digest and
     its order (a record that states none read the first unit of its text, order 0), never by the unit's label, which a
-    repair before it in the clause moves (kb/Work PB6001: §1985:XIII.3.10.7's p3 became p2 when its HTML table became a
+    repair before it in the clause moves (§1985:XIII.3.10.7's p3 is p2 once its HTML table is a
     table unit, its words and its record unchanged). A block's record names its clause as its `unit`."""
     return (r.get("clause", r.get("unit")) == clause and r.get("digest") == e.get("digest")
             and r.get("order", 0) == e.get("order", 0))
@@ -927,7 +927,7 @@ def spelled(text: str) -> tuple[str, str, frozenset[str]]:
 
 def judged(r: dict) -> tuple[str, str, frozenset[str]]:
     """THE DISPOSITION A REFUTER RECORD JUDGED: its kind, class and rules, from the record's own `class` and `rules` (the
-    import writes the reader record's beside an UPHELD record that spells only the kind, kb/Work PB6036) or else as its
+    import writes the reader record's beside an UPHELD record that spells only the kind) or else as its
     `disposition` spells them (`spelled`)."""
     kind, cls, rules = spelled(r.get("disposition", ""))
     return kind, r.get("class") or cls, frozenset(r.get("rules") or ()) or rules
@@ -1056,11 +1056,11 @@ def block_refusals(declared: dict[str, dict], ctx: Context, required: bool,
     """The same question one level up (decision PB5448 point 3): a content-keyed `blocks` entry disposed `not-rules` (a
     whole numbered list kept out of the denominator) names an UPHELD refuter record of its clause (`refuted`, keyed by
     `unit` = the clause and `digest` = the entry's `digest`). `required` is the manifest's own `not-rules-refuted`:
-    false until the step that refutes the edition's blocks (2023 PB5450, 1985 PB5452) sets it, so a record already
+    false until the step that refutes the edition's blocks (2023 PB5450, 1985) sets it, so a record already
     given is held to its form and a missing one is refused only from then on. `measured` is the content-keyed scan's
     reading of the text (clause => {..., digest}): an entry whose `digest` is not the one the text has now was refuted
-    against other text, and is refused (kb/Work PB5452). Every edition's scan keeps that digest, the BLOCK KEY (an ISO
-    edition's `extract_rule_catalog.unharvested_rule_blocks`, kb/Work PB5456). `declared` is keyed as the manifest keys
+    against other text, and is refused. Every edition's scan keeps that digest, the BLOCK KEY (an ISO
+    edition's `extract_rule_catalog.unharvested_rule_blocks`). `declared` is keyed as the manifest keys
     a clause, the key its records name (an ISO edition's bare clause number); `label(clause)` prints it."""
     out = []
     for clause, info in declared.items():
@@ -1075,7 +1075,7 @@ def block_refusal(clause: str, info: dict, records, now: str | None) -> str | No
     """Why the `not-rules` block `info` of `clause` does not stand on its refuter record, or None: the record is missing or
     not UPHELD (`record_refusal`, the record keyed by the clause and the block's digest), or the text now digests to
     `now`, not the digest its record read. THE ONE TEST of a block's record: the dispositions audit (`block_refusals`)
-    and the prose-holes measure (catalog_prose_holes, kb/Work PB6001) both ask it."""
+    and the prose-holes measure (catalog_prose_holes) both ask it."""
     why = record_refusal({"unit": clause, "digest": info.get("digest"), "refuted": info.get("refuted")}, None, clause,
                          records)
     if why is None and now is not None and now != info.get("digest"):
@@ -1106,7 +1106,7 @@ def regenerated(units: dict[str, list[Unit]], blocks: dict[str, dict], title) ->
 
 
 def moves(units: dict[str, list[Unit]], blocks: dict[str, dict], row_id) -> list[tuple[str, str]]:
-    """THE MOVES of a regeneration (decision PB5448 point 4; kb/Work PB5449 item 6), read BEFORE `regenerated` relabels
+    """THE MOVES of a regeneration (decision PB5448 point 4), read BEFORE `regenerated` relabels
     `blocks`: for every DECIDED row unit (a `ROW_KINDS` disposition) whose text is where it was (its digest and order)
     and whose label moved, because a repair split, joined or re-levelled a paragraph before it, (its row's old id, its
     new id), in the order of the manifest. `row_id(kind, clause, label)` spells the edition's id. The regeneration hands

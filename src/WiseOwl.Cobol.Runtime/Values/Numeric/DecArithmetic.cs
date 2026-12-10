@@ -4,8 +4,8 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE ARITHMETIC AN INTRINSIC FUNCTION'S EQUIVALENT ARITHMETIC EXPRESSION IS EVALUATED IN on the <see cref="CobolDec"/>
-/// carrier — the ONE parameter that makes a decimal body (<c>CobolIntrinsics.*Dec</c>) one of the two standard models
-/// (kb/Work PB5575):
+/// carrier — the ONE parameter that makes a decimal body (<c>CobolIntrinsics.*Dec</c>) one of the two standard models:
+///
 /// <list type="bullet">
 ///   <item><b>The standard-decimal intermediate data item</b> (<see cref="Sdidi"/>; §2023:8.8.1.5.2, and the 2014 STANDARD-DECIMAL
 ///         mode): each operation's result rounded to 34 digits with the INTERMEDIATE ROUNDING mode, <see cref="Mode"/>.</item>
@@ -39,7 +39,7 @@ public readonly struct DecArithmetic
     public bool StandardIntermediate { get; }
 
     /// <summary>The rounding the argument of FUNCTION INTEGER takes where an equivalent arithmetic expression names that function, or
-    /// null where it is not rounded (kb/Work PB6069). Under ARITHMETIC IS STANDARD from 2014 a standard intermediate data item that "is
+    /// null where it is not rounded. Under ARITHMETIC IS STANDARD from 2014 a standard intermediate data item that "is
     /// the argument of a function and there is no equivalent arithmetic expression defined for the rules of the function" is rounded to
     /// 31 digits (§2014:8.8.1.3.1.3.1 situation 2), and the 2014 INTEGER function has none; §2002:15.34.3 RV1 says that "argument-1 is not
     /// rounded" (<c>DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic</c>). The SDIDI rounds no argument.</summary>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gate_reuse.py - WHAT A RECORDED RUN LETS THIS GATE REUSE (kb/Work PB5411, PB3536, PB5099, PB5205, PB5218; docs/rearchitecture/DESIGN-orchestrator-loop.md
+"""gate_reuse.py - WHAT A RECORDED RUN LETS THIS GATE REUSE (PB5099, PB5218; docs/rearchitecture/DESIGN-orchestrator-loop.md
 section 16.5, step 2): the facets of a pass, the earlier runs whose passes this run carries, the passes recorded in the store, and the
 re-derivation of a run's evidence from its own files. `PassCarry` returns what it found and never calls back into `Gate`."""
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Callable
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
+import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from test_population import GATED_ASSEMBLIES, PopulationError, UnreadableTrx, check as check_population, failed_results, passed_cases, parse_listing  # noqa: E402
 from test_leg_report import verdict_of  # noqa: E402  — THE reader of a host's verdict line
 from gate_verdict import HOST_PASSED, PREFLIGHT_PREFIX, Outcome, audit_reasons, result_outcomes  # noqa: E402
@@ -26,7 +26,7 @@ from gate_runs import ORIGINAL_VERDICT_FILE, SCHEMA_WHOLE, VERDICT_FILE, read_re
 
 @dataclass
 class Rederived:
-    """WHAT A RUN'S OWN ON-DISK EVIDENCE PROVES (kb/Work PB5205; `PassCarry.rederive`): the record it re-derives (None when
+    """WHAT A RUN'S OWN ON-DISK EVIDENCE PROVES (`PassCarry.rederive`): the record it re-derives (None when
     refused), what it found, and every reason it refused, each naming what is missing."""
     record: dict | None
     found: list[str]
@@ -46,16 +46,16 @@ class Carry:
 
 class PassCarry:
     """What a recorded run lets this gate reuse: THE GATE'S REUSE RULE, ITS COMPOSITION RULE PER TARGET, the passes recorded
-    in the store and a re-derivation (kb/Work PB3536, PB5099, PB5205, PB5218)."""
+    in the store and a re-derivation (kb/Work PB5099)."""
     def __init__(self, host: Host, run_root: Path, say: Callable[[str], None],
                  now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc)):
         self.host, self.run_root, self.say, self.now = host, run_root, say, now
 
     def reusable(self, current: Path, out: Outcome) -> tuple[Path, dict] | None:
-        """THE GATE'S REUSE RULE (kb/Work PB3536; the self-test reuse rule of kb/Work PB2914/PB3022 extended to the
+        """THE GATE'S REUSE RULE (the self-test reuse rule of kb/Work PB3022 extended to the
         gate): the newest earlier run of this worktree whose verdict file is GREEN (exit 0) for THIS tree — measured at
         its start and unchanged at its end — against THIS base, under THIS host's toolchain (kb/Work PB5218), written by a gate that runs the whole population (record
-        schema 5 on, kb/Work PB4328: an older record may be a `LEG 1 ONLY` one). None when the tree could not be measured or
+        schema 5 on: an older record may be a `LEG 1 ONLY` one). None when the tree could not be measured or
         no run qualifies: a RED is never reused, and another tree (a landing's merged head) always runs."""
         if not out.tree:
             return None
@@ -80,12 +80,12 @@ class PassCarry:
         return {"platform": self.host.platform(), "configuration": GATE_CONFIGURATION, "toolchain": toolchain}
 
     def carry(self, current: Path, out: Outcome, todo: list[str]) -> Carry | None:
-        """THE GATE'S COMPOSITION RULE, PER TARGET (kb/Work PB5099, owner 2026-11-09: "if only one test failed, any retry
+        """THE GATE'S COMPOSITION RULE, PER TARGET (kb/Work PB5099, owner: "if only one test failed, any retry
         should test only that one case"; kb/Work PB5218): for each assembly in `todo` (a target the store does not show up
         to date), what the earlier runs of THIS WORKTREE passed at ITS key. An earlier run counts when it is a full-lane
         run that measured its own tree (a RED one included, its trx are its results; a REUSED record ran nothing); its trx
         of an assembly count when it recorded that assembly's key as this one and that key did not move while it ran
-        (its tree did not change, or its `keys_end` names the same key: kb/Work PB4333).
+        (its tree did not change, or its `keys_end` names the same key).
         `_tested` then runs only the listed cases those passes do not cover. The per-case evidence stays in this worktree's
         run directories in stage 1 (kb/Work PB5218): the store holds whole-target passes only. None when no run
         qualifies."""
@@ -100,14 +100,14 @@ class PassCarry:
                     or not rec.get("tree") or not rec.get("tree_end")):
                 continue
             keys = rec.get("keys") if isinstance(rec.get("keys"), dict) else {}
-            # A run whose tree moved while it ran counts for a target whose KEY did not (kb/Work PB4333): its recorded key
+            # A run whose tree moved while it ran counts for a target whose KEY did not: its recorded key
             # at the end tree equals its key at the start.
             still = keys if rec["tree_end"] == rec["tree"] else (
                 rec.get("keys_end") if isinstance(rec.get("keys_end"), dict) else {})
             found = {}
             try:
                 for asm in todo:
-                    # its population's trx and its preflight's (kb/Work PB5872: a target the preflight ran whole has no
+                    # its population's trx and its preflight's (a target the preflight ran whole has no
                     # population trx at all)
                     trxs = [f for f in (p / f"{asm}.trx", p / f"{PREFLIGHT_PREFIX}{asm}.trx") if f.is_file()]
                     if keys.get(asm) == out.keys.get(asm) and still.get(asm) == keys.get(asm) and trxs:
@@ -119,8 +119,8 @@ class PassCarry:
                 runs.append(p.name)
                 for asm, names in found.items():
                     passed[asm] |= names
-                # every host of the run, its population's (`runs`) and its preflight's (`preflight.runs`, kb/Work PB5872
-                # review R1-1), each read by its own file stem: a red the cases do not explain reruns the whole assembly
+                # every host of the run, its population's (`runs`) and its preflight's (`preflight.runs`),
+                # each read by its own file stem: a red the cases do not explain reruns the whole assembly
                 pre = rec.get("preflight") if isinstance(rec.get("preflight"), dict) else {}
                 hosts = [r for r in [*(rec.get("runs") or []), *(pre.get("runs") or [])] if isinstance(r, dict)]
                 red_hosts |= {r["asm"] for r in hosts
@@ -129,7 +129,7 @@ class PassCarry:
         return Carry(runs, passed, red_hosts=red_hosts) if runs else None
 
     def end_keys(self, out: Outcome) -> dict[str, str]:
-        """EACH TARGET'S KEY AT THE END TREE (kb/Work PB4333): `out.keys` itself when the tree did not move; else the keys
+        """EACH TARGET'S KEY AT THE END TREE: `out.keys` itself when the tree did not move; else the keys
         at `out.tree_end`, a generated dependency's digest read from the store at ITS key there (so a generator whose
         inputs moved has no digest and its dependents no key). A target whose key cannot be resolved is left out, and
         records nothing; {} when the end tree is unknown or git cannot say."""
@@ -144,7 +144,7 @@ class PassCarry:
         return got
 
     def record_passes(self, out: Outcome, run: Path, assemblies: list[str], generated: dict[str, str]) -> None:
-        """RECORD WHAT WAS PROVEN (kb/Work PB5218, PB4333): each assembly whose host was green (or that ran no host because
+        """RECORD WHAT WAS PROVEN (kb/Work PB5218): each assembly whose host was green (or that ran no host because
         its carried passes covered it), whose population check was EXACT and whose KEY did not move while the gate ran
         (`out.keys_end`, its key at the end tree, equals `out.keys`) gets its pass in the store at its key. A red, a
         partial or an unmeasured population records nothing, and neither does a target one of whose declared inputs
@@ -158,7 +158,7 @@ class PassCarry:
             if pop is None or not pop.exact or k is None or any(r.asm == asm and r.red for r in out.runs):
                 continue
             if out.keys_end.get(asm) != k:
-                # ⛔ ITS INPUTS MOVED WHILE IT RAN (kb/Work PB4333): the pass is keyed to the target's inputs, and they are
+                # ⛔ ITS INPUTS MOVED WHILE IT RAN: the pass is keyed to the target's inputs, and they are
                 # not the ones it started on, so it proves neither key.
                 self.say(f"build-local: {asm}'s pass is NOT recorded: its key moved while it ran ({k[:12]} at the start, "
                          f"{str(out.keys_end.get(asm) or 'unresolved')[:12]} at the end)")
@@ -174,8 +174,8 @@ class PassCarry:
             out.recorded.append(asm)
 
     def rederive(self, run: Path) -> Rederived:
-        """RE-DERIVE A RUN'S POPULATION EVIDENCE FROM ITS OWN FILES (kb/Work PB5205; owner 2026-11-10: "We better not be
-        running all those tests again, when only the self tests failed to run"). A gate before PB5205, or one an audit
+        """RE-DERIVE A RUN'S POPULATION EVIDENCE FROM ITS OWN FILES (owner: "We better not be
+        running all those tests again, when only the self tests failed to run"). A gate before or one an audit
         stopped, may have left complete, green test results under a record that says `populations: {}` and
         `tree_end: null`, which `carry` cannot use. This proves from the run directory and the worktree what such a record
         could not say, and refuses, naming what is missing, unless ALL of it holds:
@@ -185,16 +185,16 @@ class PassCarry:
             own `Passed!  - Failed: 0, Passed: P, Skipped: S, Total: T` line, and its trx is COMPLETE against that line (T
             results, P Passed, S NotExecuted and nothing else: `result_outcomes`, the results that line counts). A host
             that never finished has no such line; a short trx, too few results. A GREEN preflight's host of an assembly
-            (kb/Work PB5872) is held to the same proof, and an assembly the preflight ran whole has no population host;
+            is held to the same proof, and an assembly the preflight ran whole has no population host;
           * EVERY REASON IS AN AUDIT'S (`audit_reasons`): a host-level or population reason is never re-derived;
           * THE TREE DID NOT MOVE while it ran: it measured HEAD's own tree (`tree` equals `head_tree`, so nothing
             uncommitted), HEAD's reflog puts HEAD at the recorded head when the run started (`run_started`: its
             `gate.pid`, written before the tree was measured) and records no move from then to the last host's last
-            write. THE RESIDUE (kb/Work PB5205 review R1-2), named in the record: an uncommitted edit made while the run
+            write. THE RESIDUE, named in the record: an uncommitted edit made while the run
             ran and undone at ANY time before this re-derivation is in no reflog, where the live gate, which measures
             `tree_end` after its hosts, would have refused it;
           * each target's key is computed from its RECORDED tree and toolchain (`Host.target_keys`), a dependent one on the
-            generated output the RUN recorded it was handed (`_rederived_keys`, kb/Work PB5231 review R2-2): refused when
+            generated output the RUN recorded it was handed (`_rederived_keys`, kb/Work PB5231): refused when
             the store now records another digest there, and that assembly REFUSED (never stored or carried) when the run
             predates the hand-off.
         Then the record gains `tree_end` (its tree), `keys`, `audit_reds` and `rederived` (when, the evidence, the
@@ -220,7 +220,7 @@ class PassCarry:
         if not host_tools.matched or tools != rec.get("toolchain"):
             refusals.append(f"the toolchain it recorded ({rec.get('toolchain')}) is not this host's ({tools})")
         hosts = {r.get("asm"): r for r in rec.get("runs") or [] if isinstance(r, dict)}
-        # THE PREFLIGHT'S HOSTS (kb/Work PB5872): a GREEN preflight's host of an assembly is one of its hosts, held to the
+        # THE PREFLIGHT'S HOSTS: a GREEN preflight's host of an assembly is one of its hosts, held to the
         # same proof, and an assembly it ran whole has no population host at all.
         pre = rec.get("preflight") if isinstance(rec.get("preflight"), dict) else {}
         pre_ran = set(pre.get("hosts_s") or {}) if pre.get("verdict") == "GREEN" else set()
@@ -319,7 +319,7 @@ class PassCarry:
         return Rederived(new, found, [], level, stored)
 
     def _rederived_keys(self, rec: dict, refusals: list[str]) -> tuple[dict[str, str] | None, dict[str, str]]:
-        """THE KEYS A RE-DERIVED RUN STANDS AT (kb/Work PB5231 review R2-2): each assembly's key at the run's RECORDED
+        """THE KEYS A RE-DERIVED RUN STANDS AT (kb/Work PB5231): each assembly's key at the run's RECORDED
         tree and toolchain, a dependent one keyed on the output digest the RUN ITSELF recorded (`generated`: the suite
         its host was handed and ran), never the digest the store holds now. Where the store's record at that generated
         key holds another digest, the run is refused (`refusals`), naming both. A run that recorded no generation of a
@@ -382,9 +382,9 @@ class PassCarry:
 
     @staticmethod
     def red_explained(run: Path, stem: str) -> bool:
-        """WHETHER A RED HOST'S RED IS THE CASES ITS TRX NAMES (kb/Work PB5099, review R1-1 and R2-1): the host whose files
-        in `run` are `<stem>.log` and `<stem>.trx` (an assembly's population host, or `preflight-<assembly>`, kb/Work
-        PB5872) printed a `Failed!` verdict whose Failed count equals the trx's Failed results, and there is at least
+        """WHETHER A RED HOST'S RED IS THE CASES ITS TRX NAMES (kb/Work PB5099): the host whose files
+        in `run` are `<stem>.log` and `<stem>.trx` (an assembly's population host, or `preflight-<assembly>`)
+        printed a `Failed!` verdict whose Failed count equals the trx's Failed results, and there is at least
         one. Then a retry of those cases tests everything the red was about. Any other red (no verdict line, a count the
         trx does not account for, a crash after the last result, a cleanup failure) has a host-level cause no case
         carries, and the assembly runs whole again."""

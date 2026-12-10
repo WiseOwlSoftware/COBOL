@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The public-API baselines' rules on planted baselines (DESIGN-orchestrator-loop.md section 16.9, kb/Work PB5396): a symbol
-listed twice (RS0025, kb/Work PB3694), an Unshipped baseline out of order, the fixer that puts it in order without losing or
+"""The public-API baselines' rules on planted baselines (DESIGN-orchestrator-loop.md section 16.9): a symbol
+listed twice (RS0025), an Unshipped baseline out of order, the fixer that puts it in order without losing or
 adding a line, and the audit over a planted repository, RED on each of the two breaches and GREEN on the ordered tree."""
 import sys
 

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (P2.9 — removed = error strict / warning permissive, obsolete = warning always; never a local
 /// <c>if(permissive)</c>).
 /// <para>ONE instance serves the whole compilation — the main source AND every copybook, which is library text read
-/// by the same §2023:6.5 walker (kb/Work PB1640) — so a once-per-compilation gate fires once, not once per file. The FILE
+/// by the same §2023:6.5 walker — so a once-per-compilation gate fires once, not once per file. The FILE
 /// is therefore an argument of each report, never state of the instance.</para>
 /// </summary>
 public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive, DiagnosticBag diagnostics)
@@ -27,13 +27,13 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         _floatingDebuggingFlagged, _hiddenDebuggingSectionFlagged;
 
     /// <summary>The debugging lines (physical file and line) the §2023:6.5 walk passed over because a literal awaited its
-    /// continuation (kb/Work PB2490): comment lines when their source unit says no WITH DEBUGGING MODE, which is not known
+    /// continuation: comment lines when their source unit says no WITH DEBUGGING MODE, which is not known
     /// until the whole text is read, and then <see cref="OnSourceDebuggingLines"/> reports the ones it turns out are source.</summary>
     private readonly Dictionary<SourceOrigin, int> _debuggingLinesBetweenLiteralParts = [];   // each line's indicator column
 
     /// <summary>The floating comment indicators <see cref="SurvivingFloatingComments"/> found in the text the text stages finished
     /// with, held until <see cref="ReportSurvivingFloatingComments"/> learns which lines the program compiles as comment
-    /// (kb/Work PB5588).</summary>
+    ///.</summary>
     private readonly List<SurvivingFloatingComment> _survivingFloatingComments = [];
 
     /// <summary>One <c>*&gt;</c> that survived the text stages: the line of the text the lexer reads it on (what the debugging
@@ -43,7 +43,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     private EditionInfo Edition => EditionInfo.Of(dialectLevel, permissive);
 
     /// <summary>Whether the edition has compiler directive lines (<see cref="EditionInfo.HasCompilerDirectives"/>), which decides
-    /// whether a line that begins <c>&gt;&gt;</c> is a directive line or text (kb/Work PB5803).</summary>
+    /// whether a line that begins <c>&gt;&gt;</c> is a directive line or text.</summary>
     public bool HasCompilerDirectives => Edition.HasCompilerDirectives;
 
     private static Common.SourceLocation At(string file, int line, int column = 0) =>
@@ -52,7 +52,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>Whether the floating comment indicator <c>*&gt;</c> is a comment in FIXED form at this edition: it is a
     /// COBOL-2002 introduction (row <c>floating-comment-indicator-2002</c>), and COBOL-85 has no such indicator —
     /// <c>*&gt;</c> there is "Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY'"
-    /// (§1985:III, "Text-word"), an ordinary text-word of the text COPY and REPLACE read (kb/Work PB5470). Free form is
+    /// (§1985:III, "Text-word"), an ordinary text-word of the text COPY and REPLACE read. Free form is
     /// itself a 2002 introduction, reached below 2002 only by the documented <c>--source-format free</c> extension, whose
     /// one comment is the floating one, so it always reads it (<see cref="LogicalLineBuilder"/>).
     /// The ONE answer to the question, asked by the §2023:6.5 conversion that removes comments.</summary>
@@ -90,7 +90,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>Whether <see cref="ReportSurvivingFloatingComments"/> will report an ERROR for the same <paramref name="commentTextLines"/>:
     /// a noted <c>*&gt;</c> exists only where the edition has no such indicator (row <c>floating-comment-indicator-2002</c>
     /// NotYetIntroduced, always an error), so any one that is program text is. Asked before the lex and parse finish, whose
-    /// word-character screen runs only for a compilation the binder will not see (kb/Work PB3845).</summary>
+    /// word-character screen runs only for a compilation the binder will not see.</summary>
     internal bool HasProgramTextFloatingComment(IReadOnlySet<int> commentTextLines)
         => _survivingFloatingComments.Any(c => !commentTextLines.Contains(c.TextLine));
 
@@ -133,7 +133,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
 
     /// <summary>ISO/IEC 1989:2002 clause 7.2.2 SR8 d) — COBOL8092: a compiler directive written on a debugging line, reported at
     /// the directive indicator. A 2002 rule: the 2014 and 2023 texts have no debugging line to forbid it on, and COBOL-85 has no
-    /// directive (kb/Work PB5701).</summary>
+    /// directive.</summary>
     public void OnDirectiveOnDebuggingLine(string file, int line, int column)
     {
         // The debugging line is OBSOLETE (in force, warned) only in the 2002 window of the debugging-indicator row, the one edition
@@ -145,7 +145,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     }
 
     /// <summary>A debugging line written between the parts of a continued literal, passed over by the logical conversion
-    /// as it would a comment line (kb/Work PB2490). Whether it is one is decided later, per source unit, by
+    /// as it would a comment line. Whether it is one is decided later, per source unit, by
     /// <c>DebuggingLineRewriter</c>; <see cref="OnSourceDebuggingLines"/> reports it if the unit's mode makes it source.</summary>
     public void NoteDebuggingLineBetweenLiteralParts(string file, int line, int indicatorColumn)
         => _debuggingLinesBetweenLiteralParts[new SourceOrigin(file, line)] = indicatorColumn;
@@ -165,8 +165,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                     At(origin.File, origin.Line, indicatorColumn), default);
     }
 
-    /// <summary>A fixed-form CONTINUATION line (a hyphen in the indicator area) whose text begins in area A
-    /// (kb/Work PB3168): X3.23-1985 continues an entry in area B and requires "Area A of a continuation line [to] be
+    /// <summary>A fixed-form CONTINUATION line (a hyphen in the indicator area) whose text begins in area A:
+    /// X3.23-1985 continues an entry in area B and requires "Area A of a continuation line [to] be
     /// blank"; ISO/IEC 1989:2002 removed the areas (§2023:6.3.1), so it is the <c>fixed-form-text-in-area-a-2002</c> row's
     /// text-in-area-A rule applied to the one line the area pass cannot place by a token — a continued literal's tail
     /// is no token's start. Every such line is reported, at the first character of its text.</summary>
@@ -274,13 +274,13 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
 
     /// <summary>§2023:7.3.3 SR1 — COBOL2696: a continuation line (a fixed-form hyphen in column 7, or the line after a
     /// floating literal continuation indicator) follows a compiler directive line. It is not joined: the directive
-    /// stays what its own line says, and the continuation line is dropped (kb/Work PB1360).</summary>
+    /// stays what its own line says, and the continuation line is dropped.</summary>
     public void OnDirectiveContinued(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DirectiveContinued.Code,
             "this line continues the compiler directive on the line above; a compiler directive shall be specified on "
             + "one line (ISO §2023:7.3.3 SR1)", At(file, line, column), default);
 
-    /// <summary>§2023:6.1 SR3a — COBOL2653: a free-form line of more than 255 character positions (kb/Work PB1496).
+    /// <summary>§2023:6.1 SR3a — COBOL2653: a free-form line of more than 255 character positions.
     /// Every such line is reported, at the first position past the limit; it is then read in full.</summary>
     public void OnFreeFormLineTooLong(string file, int line, int positions)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FreeFormLineTooLong.Code,
@@ -288,8 +288,8 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             + $"{LogicalLineConverter.FreeFormMaxPositions} (a tab counts the positions it advances over, DOC-A.1-157)",
             At(file, line, LogicalLineConverter.FreeFormMaxPositions), default);
 
-    /// <summary>§2023:6.3.3 / §2023:6.2.2 — COBOL2616: the indicator area holds a character that is not a fixed indicator
-    /// (kb/Work PB1494). Every such line is reported; it is then read as a source line.</summary>
+    /// <summary>§2023:6.3.3 / §2023:6.2.2 — COBOL2616: the indicator area holds a character that is not a fixed indicator.
+    /// Every such line is reported; it is then read as a source line.</summary>
     public void OnInvalidIndicator(string file, int line, Rune indicator)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FixedIndicatorInvalid.Code,
             $"the indicator area (column 7) holds '{indicator}', which is not a fixed indicator: "
@@ -325,10 +325,10 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// The <c>&gt;&gt;SOURCE FORMAT</c> directive's operand check and row check (ISO §2023:7.3.24; registry row
     /// <c>source-format-directive-2002</c>). This stage consumes the line only where the edition has compiler
     /// directives (2002 on, <c>EditionInfo.HasCompilerDirectives</c>); below that the line is ordinary text
-    /// (kb/Work PB5803) and the conditional-compilation driver emits the COBOL0900 introduction gate, so the row check
-    /// here passes in every case it is reached (kb/Work PB725).
+    /// and the conditional-compilation driver emits the COBOL0900 introduction gate, so the row check
+    /// here passes in every case it is reached.
     /// Every occurrence is reported — a format switch is not a once-per-file fact like the continuation gates.
-    /// <para>The OPERAND is checked here for the same reason and from the same row (kb/Work PB794): §2023:7.3.24.2
+    /// <para>The OPERAND is checked here for the same reason and from the same row: §2023:7.3.24.2
     /// admits FIXED or FREE and nothing else, and this is the only stage that sees the line. One producer
     /// (COBOL1911) for every directive whose operand is a closed word set.</para>
     /// </summary>

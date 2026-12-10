@@ -8,7 +8,7 @@ how `CSharpEmitter` stops being a god class.
 `CodeGenBackend`/`RoslynBackend` seam, the source-generated exhaustive bound-tree visitor, the immutable
 `EmitContext` + `ReceiverContext` parameter (save/restore re-entrant public render entries), the typed `RuntimeApi`
 façade, cached framework references, the `AssemblyPackager` split, the dissolved emitter god class (`CSharpEmitter`
-is a thin bind-host facade until P9), the backend-neutral **structural `Place`** (§2.3 — rendered by
+is deleted: `Lowerer.Lower` answers the `EmitModule`), the backend-neutral **structural `Place`** (§2.3 — rendered by
 `Lowering/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
 the SINGLE-channel `IntrinsicRenderer` (§2.5 — the static evaluator is deleted; FUNCTION args parse as real expressions and render through the ONE
 expression renderer). OUTSTANDING: the `Emit/`→`Roslyn/` renderer consolidation + the `NumericRenderer`→
@@ -130,7 +130,7 @@ a LIBRARY: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no `runtimeconfig.j
 `library`), reached through its host entries and, from a COBOL CALL, through the sibling probe's `EnsureRegistered()`.
 `BackendArtifact.Library` / `CompilerDriver.Result.Library` carry it, and `cobol --run` refuses a library.
 
-**Deterministic PE (kb/Work PB120, §2023:15.99.3 RV3):** `RoslynBackend.Compile` sets `deterministic: true` — the COFF `TimeDateStamp` is a content hash and the MVID is content-derived, so the generated object code provides NO compilation date and time and §2023:15.99.3 RV3's “if provided in … the generated object code” condition is not engaged (there is no listing facility either; the only compilation time a produced program carries is WHEN-COMPILED's own baked constant). Identical source + references → a byte-identical assembly (the module name embeds the output FILE name, so “identical” includes the output name). The WHEN-COMPILED stamp itself is COMPILATION-scoped, not process-scoped: `ProgramEmitter` captures it once per `EmitBound` through the injectable `IntrinsicBinder.CompileClock` seam and threads it via `EmitContext.WhenCompiledStamp`, so a container and its contained units bake the SAME constant (§2023:15.99.3 RV2) while each successive compilation in a long-lived process gets its own.
+**Deterministic PE (kb/Work PB120, §2023:15.99.3 RV3):** `RoslynBackend.Compile` sets `deterministic: true` — the COFF `TimeDateStamp` is a content hash and the MVID is content-derived, so the generated object code provides NO compilation date and time and §2023:15.99.3 RV3's “if provided in … the generated object code” condition is not engaged (there is no listing facility either; the only compilation time a produced program carries is WHEN-COMPILED's own baked constant). Identical source + references → a byte-identical assembly (the module name embeds the output FILE name, so “identical” includes the output name). The WHEN-COMPILED stamp itself is COMPILATION-scoped, not process-scoped: `ProgramEmitter` captures it once per `EmitBound` through the injectable `CompilationInputs.CompileClock` seam and threads it via `EmitContext.WhenCompiledStamp`, so a container and its contained units bake the SAME constant (§2023:15.99.3 RV2) while each successive compilation in a long-lived process gets its own.
 
 ---
 
@@ -497,8 +497,8 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   `EmitContext`. Move `FieldEmitter`→`Lowering/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
   green after each verb group.
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `Backend.CSharp/` root) +
-  `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState`/
-  `CallUnitState` typed state model (`EmitterState.cs`). `FieldEmitter` is split five ways — the physical-field
+  `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState` run-unit state
+  (`EmitterState.cs`) beside the per-element `ElementEmissionScope` (kb/Work PB6335). `FieldEmitter` is split five ways — the physical-field
   model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout since kb/Work PB6279: a
   field's initializer is `FieldInitializer`'s (asked where the field is written), so the layout sits below the VALUE
   recipe (`ValueInitializer`), the image initializer, the group-area slicer and `FieldInitializer`, and the `DataEmitter`
@@ -508,8 +508,8 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   cyclic edges (verbs↔Statements↔Ec, KeyedIo↔SeqIo). Emission reads ZERO bind-host session state — `OoEmitter` takes
   `comp.Interfaces`/`comp.InterfaceData`/`comp.Imported` off the immutable compilation (no class table: the binder writes every
   OO answer into the bound data, kb/Work PB2403) and reads the per-unit set through
-  `ProgramEmitter.Current`. `CSharpEmitter` survives as the thin bind-host facade until P9 — a deviation from this
-  doc's "CSharpEmitter is gone" end-state. The §3 guard's whitelist is the three remaining
+  `ProgramEmitter.Current`. `CSharpEmitter` is gone, as this doc's end-state says (its last emit-entry shim and the
+  factory's bind-host parameter were deleted by kb/Work PB2290). The §3 guard's whitelist is the three remaining
   expression/condition renderers (`NumericRenderer`, `ConditionRenderer`, `OperandText`), which route at the P9
   `Roslyn/` consolidation; `IntrinsicRenderer` routed at Step 12 and left the whitelist
   (the `CobolRounding.`/`CobolPassMode.` typed-enum accesses are excluded — their emitted forms route
