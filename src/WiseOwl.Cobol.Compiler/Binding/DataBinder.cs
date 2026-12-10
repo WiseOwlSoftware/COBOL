@@ -1277,7 +1277,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
                     $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal; the clause identifies one data "
                     + "item, fixed when the program is compiled. The clause's data-name-n may be subscripted ("
-                    + edition.Edition.CiteRule("", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
                     + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and WiseOwl COBOL "
                     + "requires each subscript to be an integer literal (docs/conformance, D-CLAUSE-SUBSCRIPT)");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition);
