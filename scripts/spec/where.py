@@ -16,7 +16,7 @@ import argparse, collections, pathlib, re, sys
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import citation  # noqa: E402  (the one citation format and its parser, kb/Work PB4887)
+import citation  # noqa: E402  (the one citation format and its parser)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -30,7 +30,7 @@ def main():
     a = ap.parse_args()
     try:
         cited = citation.parse(a.clause) if a.clause.startswith('§') else citation.Citation(2023, a.clause)
-    except citation.CitationError as e:  # the parser's reason, as cite.py and citation.py print it (review R1-3)
+    except citation.CitationError as e:  # the parser's reason, as cite.py and citation.py print it
         print(f'FAIL: {e}')
         return 1
     if cited.edition != 2023:

@@ -7,11 +7,11 @@
     python scripts/spec/audit_derivations.py --json       # one machine-readable line for the C# gate
     python scripts/spec/audit_derivations.py --self-test  # prove every check here can FAIL
 
-WHY THIS EXISTS. `kb/Work/PB386` (owner, 2026-09-03) admits a determination in `docs/CONFORMANCE.md` §8 in place
+WHY THIS EXISTS. `kb/Work/PB386` admits a determination in `docs/CONFORMANCE.md` §8 in place
 of §1(c)'s covering test, for a rule that carries NO OBSERVABLE OBLIGATION. Its second stated cost is that the
 determination be **checkable, not a free-text escape hatch, or the GAP metric becomes cheaper to move than the
 work it stands for** — and its first is that `Schema.state_for` and its C# twin `DerivedState` learn the evidence
-kind in the SAME change set, because `kb/Work/PB315` is the note recording what happens when they do not.
+kind in the SAME change set, because an evaluator that lags the other disagrees with it on the same row.
 
 This script is both of those costs, on the Python side:
 
@@ -28,7 +28,7 @@ This script is both of those costs, on the Python side:
   · `--parity` evaluates `tests/version-matrix/derivation-parity-cases.json`, the fixture the C# gate evaluates
     too. Both engines must produce the same `state` AND the same refusal CODES for every case; comparing codes
     rather than a boolean is the point, because two evaluators refusing one row for two different reasons look
-    identical under "it was refused" — which is exactly what PB315's disagreement hid behind.
+    identical under "it was refused" — which is exactly how a disagreement between the two evaluators hides.
 """
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ def parity_findings(fixture: dict, answers: list[dict]) -> list[str]:
 
 def live_findings(schema, views: dict[int, list[dict]]) -> tuple[list[str], list[str]]:
     """Every live row that CLAIMS a derivation, and every reason one of them does not stand. `views` are EVERY held
-    edition's rows by year (kb/Work PB5374, `inventory_view.edition_views`), each row judged at its own edition by the
+    edition's rows by year (`inventory_view.edition_views`), each row judged at its own edition by the
     one predicate (`lineage.derivation_refusals`): a chained row of an older edition under its chain, against the next
     held edition's rows (kb/Work PB5822)."""
     claimed, findings = [], []

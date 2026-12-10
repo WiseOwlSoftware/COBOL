@@ -223,7 +223,7 @@ def case_076_a_red_no_subset_reproduces_names_nobody(expect):
 
 
 def case_077_a_hang_is_bisected_whatever_code_its_stacks_name(expect):
-    # review R1-1 of train 20261130T054705Z: b-a's compiler change makes a program that blocks in the runtime, so the
+    # b-a's compiler change makes a program that blocks in the runtime, so the
     # stacks name only src/WiseOwl.Cobol.Runtime/ and the test assembly; the stacks never clear a member
     w = World(["b-a", "b-b"])
     w.hangs = [HANG]
@@ -241,7 +241,7 @@ def case_077_a_hang_is_bisected_whatever_code_its_stacks_name(expect):
 def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
     w = World(["b-solo"])
     w.hangs = [HANG]
-    w.verdicts = ["HUNG"]                 # the train of one hangs once (a main defect that hangs now and then, PB6486)
+    w.verdicts = ["HUNG"]                 # the train of one hangs once (a main defect that hangs now and then)
     w.run_out()
     tid = w.built[0][0]
     expect.equal("a train of one that hung is gated again alone; GREEN there: released (it lands), NOT REPRODUCED, nobody "
@@ -395,7 +395,7 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
            tick_src.index("if why:") < tick_src.index("step_trains(") < tick_src.index("candidates("))
     expect("its step is the train lane's real one, which runs `step`",
            "train_lane.real_step" in inspect.getsource(land_lane.step_trains) and "step" in _calls(tl.real_step))
-    import landing_driver  # noqa: PLC0415  (the one runner of the landing lane's tick, kb/Work PB6580)
+    import landing_driver  # noqa: PLC0415  (the one runner of the landing lane's tick)
     land_step = dict(landing_driver.cycle_steps(Path("c"), Path("r"), []))["land"]
     expect("the landing driver's `land` step ticks the landing lane, so the train lane steps within its cycle",
            Path(land_step[1]).name == "land_lane.py" and "tick" in land_step)

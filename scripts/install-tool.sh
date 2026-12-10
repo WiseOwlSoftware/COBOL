@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install-tool.sh — ⛔ THE ONE WAY THIS REPOSITORY INSTALLS A TOOL FROM ITS PUBLISHER (kb/Work PB3308, PB4007;
+# install-tool.sh — ⛔ THE ONE WAY THIS REPOSITORY INSTALLS A TOOL FROM ITS PUBLISHER (
 # scripts/toolchain_audit.py; DESIGN-test-build-ci.md §1.4).
 #
 # Usage: install-tool.sh --version <tool>             print the version toolchain.env names for <tool>
@@ -21,11 +21,11 @@
 #
 # Why an exact version, and never "the newest" (`dotnet-install --channel 10.0`, actions/setup-dotnet's `10.0.x`, a
 # runner image's preinstalled tool): "the newest" is resolved at job time, through a redirect, so two runs of one commit
-# can build with two toolchains, and a redirect that fails fails every job. From about 18:50Z on 2026-10-25 the .NET
-# aka.ms redirect pointed at a storage origin answering `409 PublicAccessNotPermitted`, and every code merge group
-# failed `Setup .NET 10` while builds.dotnet.microsoft.com served the same file. And a runner image's
-# tool is whatever the image carries: CI's Windows Python was the image's 3.12 while every local host ran 3.14, and a
-# self-test that was correct on every local leg went red in a merge group.
+# can build with two toolchains, and a redirect that fails fails every job: the .NET
+# aka.ms redirect can point at a storage origin answering `409 PublicAccessNotPermitted`, and every code merge group
+# then fails `Setup .NET 10` while builds.dotnet.microsoft.com serves the same file. And a runner image's
+# tool is whatever the image carries: CI's Windows Python can be the image's 3.12 while every local host runs 3.14, and a
+# self-test that is correct on every local leg can go red in a merge group.
 set -uo pipefail
 
 # The manifest: every <TOOL>_VERSION this script installs. setup-env.sh carries its block in place of this line.
@@ -49,7 +49,7 @@ tool_version() {
 # tool_spec <tool>: this host's release of <tool>, as TOOL_V (the version), TOOL_FEEDS (the publisher's bases, in
 # order), TOOL_ASSET (the file to download), TOOL_PATH (its path under a feed), TOOL_SUMS (the path, under the same feed,
 # of the checksum file that names it), TOOL_ALGO (sha256 or sha512) and TOOL_EXE (the executable the install provides).
-# Each asset name is the publisher's own (checked against its release on 2026-10-28). The host is bash's own OSTYPE and
+# Each asset name is the publisher's own. The host is bash's own OSTYPE and
 # HOSTTYPE (linux-gnu or msys, x86_64 or aarch64). A non-zero return names a host no release serves.
 tool_spec() {
   local tool="$1" os arch ext exe="" triple

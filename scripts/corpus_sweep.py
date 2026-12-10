@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """THE reachability instrument: ask a shape-question of EVERY COBOL program the project tests against.
 
-⛔ WHY THIS SCRIPT EXISTS — PB209. "A corpus-wide mechanical scan found ZERO programs with <shape>" was, until
-2026-08-31, a `find … -name '*.cob'` typed at a shell. Run over `tests/external/gnucobol/` that glob finds
-**two files**, because the 1,323 GnuCOBOL programs live as `AT_DATA` heredocs inside 36 `.at` autotest wrappers.
-Two waves therefore shipped new bind-time REJECTIONS on a blast radius stated as empty, and the very next
-differential found both shapes in the corpus the sweep was named after — one of them in a case whose title is
-literally "REDEFINES: with OCCURS" (§2023:13.18.44.3 SR5 s.1 → COBOL1701; §2023:13.18.63.3 SR13 s.2 → COBOL1702).
+⛔ WHY THIS SCRIPT EXISTS. "A corpus-wide mechanical scan found ZERO programs with <shape>" cannot be a
+`find … -name '*.cob'` typed at a shell: run over `tests/external/gnucobol/` that glob finds **two files**, because
+the 1,323 GnuCOBOL programs live as `AT_DATA` heredocs inside 36 `.at` autotest wrappers. A new bind-time REJECTION
+whose blast radius is stated as empty on that scan ships blind, and the differential then finds the shapes in the
+corpus the sweep is named after — one of them in a case whose title is literally "REDEFINES: with OCCURS"
+(§2023:13.18.44.3 SR5 s.1 → COBOL1701; §2023:13.18.63.3 SR13 s.2 → COBOL1702).
 
 Three rules follow from that, and they are the design:
 
@@ -24,7 +24,7 @@ Three rules follow from that, and they are the design:
 ⚖ LICENSING: the GnuCOBOL corpus is GPL-3.0 and lives only in the git-ignored `tests/external/gnucobol/`.
 Program TEXT is held in memory and matched; it is never written out. Hits are reported by our own coordinate
 (case id + member name) plus the group's short factual title — citable identification, the nominative use any
-write-up of the suite would make (owner decision 2026-07-19).
+write-up of the suite would make.
 
 Usage:
     python scripts/corpus_sweep.py                                  # the census — what a sweep would read
@@ -105,7 +105,7 @@ def verify_population(src: str, baseline: str) -> tuple[bool, str, dict]:
 
     Non-tautological on purpose: the left side is recomputed live from the `.at` wrappers, the right side is
     the COMMITTED per-case baseline the differential writes. They can only agree while the sweep is really
-    reading the corpus the gate compiles — which is exactly the claim PB209 found to be false.
+    reading the corpus the gate compiles — which is exactly the claim a glob over the corpus gets wrong.
     """
     try:
         cases = gx.differential_cases(src)
@@ -239,17 +239,16 @@ def main(argv: list[str] | None = None, tree: str = ROOT) -> int:
 
 # ── the self-test: the gate that keeps "the corpus" one population ─────────────────────────────────────────
 #
-# Until kb/Work PB4395 a C# class of the compiler's test assembly (ExternalCorpusPopulationDriftTests) ran this
-# instrument, so a change to it, to the extractor or to the fetch was a compiler change only a build could check. The
+# This instrument is not a C# class of the compiler's test assembly (ExternalCorpusPopulationDriftTests): a change to
+# it, to the extractor or to the fetch is not a compiler change that only a build could check. The
 # INVARIANT arm compares two sides produced independently, one read live from the corpus and one written by the
 # differential and committed, so their agreement is evidence rather than a tautology; the EMPTIED arm is not a formality
 # (a check observed only passing is indistinguishable from one that inspects nothing, and "inspects nothing, reports a
-# clean zero" is exactly PB209). A corpus that cannot be obtained is a LOUD failure, never a skip: a missing population is
+# clean zero" is exactly the glob's failure). A corpus that cannot be obtained is a LOUD failure, never a skip: a missing population is
 # not an empty one. The census arms run on a planted tree, so this self-test reads the compiler's test corpora only
 # through the external corpus and the committed baseline.
 
-#: ⛔ THE ARMS scripts/external_corpus.py's self-test must declare (DESIGN-test-build-ci.md §3.14.4 arm (3); kb/Work
-#: PB2611, PB4395). Held here, in the corpus family's other script, because a list in the file it checks would satisfy
+#: ⛔ THE ARMS scripts/external_corpus.py's self-test must declare (DESIGN-test-build-ci.md §3.14.4 arm (3)). Held here, in the corpus family's other script, because a list in the file it checks would satisfy
 #: a source search by itself; scripts/self_test_arms.py `DECLARED` is the register it belongs in.
 EXTERNAL_CORPUS_ARMS = (
     'a present corpus runs NO fetch and is not red',

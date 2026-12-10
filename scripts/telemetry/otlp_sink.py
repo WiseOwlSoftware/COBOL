@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A local OTLP/HTTP-JSON receiver for Claude Code telemetry — no collector to install.
 
-Owner decision 2026-09-25 (tooling recommendation 5): record tokens and cost per agent, skill and model, replacing the
-hand-kept usage tally. Claude Code exports with
+Owner decision: record tokens and cost per agent, skill and model, in place of a hand-kept usage tally. Claude Code
+exports with
 
     CLAUDE_CODE_ENABLE_TELEMETRY=1  OTEL_METRICS_EXPORTER=otlp  OTEL_LOGS_EXPORTER=otlp
     OTEL_EXPORTER_OTLP_PROTOCOL=http/json  OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — a report file's modification time (the real clock) is compared with the ledger entry's dispatch time
 """Cases of dispatch_ledger's in-flight overlap refusal and stale pruning (kb/Work PB6357 item 2): a group that shares a
-note or a MEMBER with another dispatch still running is refused, and one that shares only a FILE is not (kb/Work PB4452,
-PB6517: git merges independent edits to one file); a dispatch a report answered is finished work (the group continues it),
+note or a MEMBER with another dispatch still running is refused, and one that shares only a FILE is not (git merges independent edits to one file); a dispatch a report answered is finished work (the group continues it),
 a terminal note is no overlap, a group of the same wave is its own re-render, and an entry older than 7 days is pruned (and
 holds nothing). Plus inflight.hold, the planner's matching rule, and the absence of any file-level hold.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/dispatch_ledger/test_overlap.py"""
@@ -96,7 +95,7 @@ def case_050_the_hold_text_says_member(expect):
 
 
 def case_060_a_claim_holds_a_note_from_the_other_account_and_never_from_its_own(expect):
-    # kb/Work PB6792: account 2's loop dispatched PB6789 after acknowledging account 1's MAILED claim; a claim is a
+    # a dispatch of a note another account has MAILED a claim on is refused; a claim is a
     # ledger entry both accounts' planners and renderers read
     import owner  # noqa: PLC0415
     d = _ledger([])
@@ -145,7 +144,7 @@ def _refusal(call) -> str:
 
 
 def case_065_a_dispatch_its_report_answered_refuses_no_claim(expect):
-    # the review's R2-4: the planner holds nothing for an answered dispatch, so the claim check reads the reports too
+    # the planner holds nothing for an answered dispatch, so the claim check reads the reports too
     import owner  # noqa: PLC0415
     d = _ledger([_entry("50", "a", ["PB1"], ["src/A.cs"], at=time.time() - 3600)])
     for e in coord.ledger_groups(d):
@@ -162,7 +161,7 @@ def case_065_a_dispatch_its_report_answered_refuses_no_claim(expect):
 
 
 def case_070_a_claim_is_no_dispatch_to_the_progress_report(expect):
-    # the review's R1-1: progress read a claim as NOT STARTED and mailed "release it", which would undo the claim
+    # progress must not read a claim as NOT STARTED and mail "release it", which would undo the claim
     import owner  # noqa: PLC0415
     import progress  # noqa: PLC0415
     d = _ledger([])

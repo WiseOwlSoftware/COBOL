@@ -10,12 +10,12 @@
     python scripts/orchestrator/landing_measure.py freeze
     python scripts/orchestrator/landing_measure.py --self-test
 
-WHY. The owner authorized the landing-pipeline redesign on measurements (kb/Work PB3015; evidence
-docs/rearchitecture/evidence/fleet-optimization/2026-10-11-pipeline-measurement-2026-10-10.md) and the redesign is
+WHY. The landing-pipeline redesign rests on measurements (evidence
+under docs/rearchitecture/evidence/fleet-optimization/) and the redesign is
 judged by the same instrument that found the problem: changes landed per hour and minutes per landing, before and
-after (DESIGN-test-build-ci.md §3.17.5). This script replaced `train_measure.py`, whose record is a train (clusters,
-first run, attribution minutes) — a unit that no longer exists once a finished branch is one pull request in GitHub's
-merge queue (kb/Work PB3024). The retired file's records are the "before" column of `summary`.
+after (DESIGN-test-build-ci.md §3.17.5). Its unit is a landing: a finished branch is one pull request in GitHub's
+merge queue (kb/Work PB3024), not a train (clusters, first run, attribution minutes) as in the retired `train_measure.py`.
+The retired file's records are the "before" column of `summary`.
 
 THE RECORD, one JSON object per pull request in `<coord>/landing-measurements.jsonl` (outside every git worktree,
 scripts/orchestrator/coord.py), built up by PATCHES: each `record` call sets only the fields it names, and the others
@@ -37,8 +37,8 @@ stay as an earlier call left them, because no single tool sees the whole life of
   pre_queue_reds the pull request's OWN runs (event `pull_request`, its head branch) that FAILED before the queue took
                 it: a red there never reaches a merge group, so `bounces` cannot see it; `complete`
                 counts them, and a branch with no pull-request run at all stays null (UNMEASURED), never 0
-  stalls        the pull request was handed to the queue but was NOT in it past the landing lane's grace (kb/Work
-                PB3527): one entry per stalled read of the lane's queue watch, {read: its number, 1 first, cause: one
+  stalls        the pull request was handed to the queue but was NOT in it past the landing lane's grace:
+                one entry per stalled read of the lane's queue watch, {read: its number, 1 first, cause: one
                 of STALL_CAUSES, act: what the watch did (one of STALL_ACTS), ok: whether GitHub took it, at}. A stall
                 is not a bounce: `bounces` counts failed merge-group runs, which `complete` re-reads from GitHub, and a
                 stalled pull request never reached a merge group (the lane writes them, `record_stall`)
@@ -55,18 +55,18 @@ stay as an earlier call left them, because no single tool sees the whole life of
                 causes hit first: every other pull request whose `reds` hold a run the fix names
   ci_wall_s     the successful merge-group run's wall time (`complete`)
   local_gate_s  the seconds of every local gate the landing worktree ran (the sum of its verdict.json `timings.wall_s`)
-  landing_gate_runs  how many of those gates the LANDING ran itself (`enqueue.py land`): 0 since kb/Work PB4331 (the
-                landing gates nothing; the merge group is the first run of the merged tree), 0 or 1 under the rule of
-                2026-10-23 that preceded it (kb/Work PB3612: 1 when bringing main in changed a file the branch also
+  landing_gate_runs  how many of those gates the LANDING ran itself (`enqueue.py land`): 0 (the
+                landing gates nothing; the merge group is the first run of the merged tree), 0 or 1 in a record made under the
+                earlier rule (kb/Work PB3612: 1 when bringing main in changed a file the branch also
                 changed, or a lane gated nowhere else); null for a landing recorded before that rule or by hand, and
                 `summary` says so
 A field never observed stays null and `summary` says how many landings lack it: a MISSING observation is not a zero.
 
 `summary` prints the after column (this file) beside the before column (the retired train records, then the frozen
-2026-10-10 evidence): changes landed per hour, median and p90 minutes DONE → on main per change, bounces per landing
+evidence): changes landed per hour, median and p90 minutes DONE → on main per change, bounces per landing
 and their causes, pull-request reds before the queue per landing, merge-group CI wall, local gate minutes. `freeze` copies the retired train file under
 docs/rearchitecture/evidence/fleet-optimization/ together with the first after-summary (it refuses until a pull request
-has landed), after which `summary` reads the tracked copy and the coordination directory's file is no longer needed.
+has landed), after which `summary` reads the tracked copy and the coordination directory's file is not needed.
 """
 from __future__ import annotations
 
@@ -99,14 +99,14 @@ EVIDENCE_MD = EVIDENCE_DIR / "2026-10-11-pipeline-measurement-2026-10-10.md"
 WORKFLOW = "build-and-test.yml"
 SCHEMA = 1
 CAUSES = ("cluster-defect", "load-timing", "conflict", "infrastructure")
-#: Why the landing lane's queue watch read a pull request as stalled (land_lane.py, kb/Work PB3527): a required
-#: check-run that never resolved although its job completed (PR #385, 2026-10-22), the checks resolved but the pull
-#: request still not in the queue, or the pull request no longer open with the branch not on main.
+#: Why the landing lane's queue watch read a pull request as stalled (land_lane.py): a required
+#: check-run that never resolved although its job completed, the checks resolved but the pull
+#: request still not in the queue, or the pull request not open with the branch not on main.
 STALL_CAUSES = ("stuck-check-run", "not-queued", "closed")
 #: What the watch did on that read: re-ran the stuck check's run, closed, reopened and re-queued the pull request, or
 #: alerted the operator (the read after the last remedy; it acts no more).
 STALL_ACTS = ("rerun", "requeue", "alert")
-#: THE CLASS OF A MERGE-QUEUE RED (kb/Work PB4271, PB4331; the rule of CLAUDE.md Testing), the record's vocabulary: the landing lane
+#: THE CLASS OF A MERGE-QUEUE RED (the rule of CLAUDE.md Testing), the record's vocabulary: the landing lane
 #: decides it (land_lane.classify_red) by comparing the failed run's red cases with the branch's GREEN gate record.
 #: INFRA: no test failed, or the run timed out. RUNNER: every red case ran GREEN in that record (or the record is the
 #: inert lane's). MERGE: a red case is not in the branch's population at its head. GENUINE: a red case the gate listed
@@ -122,7 +122,7 @@ PIPELINE_CLASSES = (INFRA, RUNNER)
 HOLD_FOR_FIX = "hold-for-fix"
 RED_ACTS = ("requeue", "finisher", HOLD_FOR_FIX)
 STAMPS = ("dispatched", "done", "review_clean", "enqueued", "merged")      # in the order a landing passes them
-#: THE OWNER'S FIX-CYCLE BAR (kb/Work PB3638, 2026-10-24: "As an individual developer, I can make a bug fix, compile it
+#: THE FIX-CYCLE BAR (kb/Work PB3638: "As an individual developer, I can make a bug fix, compile it
 #: to ensure it compiles cleanly, and run various local tests to ensure it's working, all within 10-15 mins"): a simple
 #: fix reaches the merge queue within about 30 minutes of its dispatch and merges about 15 minutes later. `summary`
 #: prints each stage's median and p90 and marks a span whose median exceeds its budget OVER, which is a defect filed
@@ -135,7 +135,7 @@ UNMEASURED = "UNMEASURED"
 #: and by the last trains' landers; the commits stay in main's history, so the measurement still reads them.
 TRAILER_REPORT = re.compile(r"^Report:[ \t]*(\S[^\r\n]*?)[ \t]*$", re.M)
 
-#: The 2026-10-10 evidence's figures that the train records cannot give (the lander minutes in gates and in the former
+#: The frozen evidence's figures that the train records cannot give (the lander minutes in gates and in the former
 #: direct-push landing plus CI, the CI wall; "push-main + CI" is the frozen evidence's own label). Typed from the frozen evidence file; `self_test` re-reads that file and fails when a
 #: figure here is not in its text, so none of them is remembered.
 EVIDENCE = {"lander_minutes": 567, "gate_minutes": 233, "gate_pct": 41, "push_ci_minutes": 94, "push_ci_pct": 16.5,
@@ -273,14 +273,14 @@ def record(path: pathlib.Path, patch: dict) -> dict:
 
 def record_stall(path: pathlib.Path, pr: int, branch: str, read: int, cause: str, act: str, ok: bool,
                  at: str | None = None) -> dict:
-    """One stalled read of the landing lane's queue watch on pull request `pr` (kb/Work PB3527; `stalls` above)."""
+    """One stalled read of the landing lane's queue watch on pull request `pr`(`stalls` above)."""
     return record(path, {"pr": pr, "branch": branch,
                          "stalls": [{"read": read, "cause": cause, "act": act, "ok": ok, "at": at or now_iso()}]})
 
 
 def record_red(path: pathlib.Path, pr: int, branch: str, run: int, cls: str, why: str, act: str, ok: bool,
                at: str | None = None, cases: tuple[str, ...] | list[str] = (), cause: str = "") -> dict:
-    """One merge-queue red of pull request `pr`, classified by the landing lane (kb/Work PB4271, PB4331; `reds` above):
+    """One merge-queue red of pull request `pr`, classified by the landing lane (`reds` above):
     the failed run, its class, why, and what the lane did. A PIPELINE_CLASSES red is filed against the pipeline here, as
     the `infrastructure` bounce cause, since no finisher is woken to name it; `complete` re-counts the bounces later.
     `cases`: the red test cases (the cause's key when `cause` is not given); `cause`: a kb/Work note id (kb/Work PB5483)."""
@@ -314,7 +314,7 @@ def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, si
     it with the N in force (`n_cap`), the members built (`size`), the fixes they carry and the branches dropped; the gate's
     outcome (`green`|`red`), the `bisect_gates` a red cost and the implementers' `tokens` are patched in later. Its `gates`
     are the whole-population gates the train took, `own_gates` (the gate runs its own worktree recorded,
-    `train.counted_gates`: a red fixed on the train branch and gated again is a gate too, kb/Work PB6398) + bisect_gates,
+    `train.counted_gates`: a red fixed on the train branch and gated again is a gate too) + bisect_gates,
     `own_gates` 1 when not counted, so `train_summary` states gates per fix."""
     if outcome not in (None, "green", "red"):
         raise ValueError(f"--outcome {outcome!r} is not green or red")
@@ -510,13 +510,13 @@ def after_figures(recs: list[dict]) -> dict:
 
 
 def red_causes(red: dict) -> list[str]:
-    """THE ONE KEY OF A CAUSE (kb/Work PB5483, review R1-5), read by the per-cause figures and the hold alike: each red test
+    """THE ONE KEY OF A CAUSE (kb/Work PB5483), read by the per-cause figures and the hold alike: each red test
     case of one red is a cause (the failing test is the cause's identity across pull requests); a red with no case is
     keyed by its named kb/Work note, and a red that names neither (an INFRA red: no test failed) has no cause."""
     return list(red.get("cases") or []) or ([str(red["cause"])] if red.get("cause") else [])
 
 
-#: The releases of a hold (kb/Work PB5483, review R1-1), one JSON object per line in `<coord>/hold-releases.jsonl`:
+#: The releases of a hold (kb/Work PB5483), one JSON object per line in `<coord>/hold-releases.jsonl`:
 #: {case, by: one of RELEASED_BY, reason, at}. A FIX-FIRST release is not written here: it is read from the landing
 #: records themselves (a merged landing whose `fix_first` names a failed run of the cause).
 RELEASES = "hold-releases.jsonl"
@@ -537,20 +537,20 @@ def record_release(path: pathlib.Path, case: str, by: str, reason: str, at: str 
     return rel
 
 
-#: THE MOST RED CASES A FLAKE HAS (kb/Work PB5483 review R2-1). A red of at most this many failing cases is keyed per case
+#: THE MOST RED CASES A FLAKE HAS (kb/Work PB5483). A red of at most this many failing cases is keyed per case
 #: (a re-queue opens each case as a cause, and the red is held when ANY of its cases is open). A red of more is no flake:
 #: many tests that ran GREEN at the branch's gate failing at once is a Linux, Release or runner difference or a broken
 #: runner, so it opens no cause, is never held, and the landing lane sends it to a finisher instead of re-running it
 #: (land_lane.bounce_step).
 FLAKE_CASES = 3
-#: The notes attached to a hold after it began (review R2-3), one JSON object per line in `<coord>/hold-notes.jsonl`:
+#: The notes attached to a hold after it began, one JSON object per line in `<coord>/hold-notes.jsonl`:
 #: {case, note, at}. The landing lane re-resolves a hold with no note on every read (land_lane.open_causes_now), so a
 #: note filed AFTER the hold is attached, and its landing then releases the hold.
 HOLD_NOTES = "hold-notes.jsonl"
 
 
 def keyed(red: dict) -> list[str]:
-    """The causes one red can open or advance (review R2-1): its cases when it is flake-sized (FLAKE_CASES), else none."""
+    """The causes one red can open or advance: its cases when it is flake-sized (FLAKE_CASES), else none."""
     causes = red_causes(red)
     return causes if len(causes) <= FLAKE_CASES else []
 
@@ -567,11 +567,11 @@ def record_hold_note(path: pathlib.Path, case: str, note: str, at: str | None = 
 
 def open_causes(recs: list[dict], releases: list[dict], names: list[dict] = ()) -> dict[str, dict]:
     """THE CAUSES THE LANDING LANE HAS RE-RUN OR HELD AND NO FIX HAS RELEASED (kb/Work PB5483; land_lane.bounce_step),
-    read IN TIME ORDER (review R1-2): each cause with {since: its first re-queue after its last release, requeued,
+    read IN TIME ORDER: each cause with {since: its first re-queue after its last release, requeued,
     held_at: its first hold since then or None, notes: the kb/Work notes its holds name or were attached later (`names`,
     HOLD_NOTES), runs}. A cause is OPENED only by a re-queue of a flake-sized red (`keyed`), one per case: the case
     itself went through the re-run. A held red advances only the open causes among its cases and opens nothing (review
-    R2-1: the tests that merely co-failed with the held one are not held). A release covers only the reds BEFORE it, so a
+    the tests that merely co-failed with the held one are not held). A release covers only the reds BEFORE it, so a
     red of the same case after a fix is a new cause: one re-queue, then a hold. A release is a recorded one (RELEASES:
     the operator's, or a note the lane read `landed` on origin/main) or a merged landing whose fix-first attempt names a
     failed run of the cause, at its `merged` time."""
@@ -617,7 +617,7 @@ def requeued_unfixed(recs: list[dict], releases: list[dict]) -> frozenset[str]:
 
 
 def before_figures(trains: list[dict]) -> dict | None:
-    """The before column from the retired train records (batched gating, the policy in force on 2026-10-10) and the
+    """The before column from the retired train records (batched gating) and the
     frozen evidence. A train's minutes (lander start → push) are a FLOOR for DONE → main: the implementers' wait for a
     lander is not in them."""
     rs = [r for r in trains if r.get("gating") == "batched"]
@@ -759,22 +759,21 @@ def done_times(branch: str, reports_dir: pathlib.Path, not_after: str, git: Git,
     known). The time is git's, never a file's: the committer time of the HEAD commit a DONE implementer report names
     (the implementer's last commit, minutes before its report). A report file's time is NOT used, because the branch
     review rewrites the report it stamps (review_findings.py stamp, kb/Work PB3027) and a finisher's re-review re-stamps
-    its own, so a file time is the LAST rewrite, never the finish (review finding R1-1 of PB3028's branch).
+    its own, so a file time is the LAST rewrite, never the finish.
 
     The changes are found from two seeds, each a DONE report (reports.parse_report: its status, lead note and HEAD):
       - a report whose header names `branch` (the implementer's own branch, queued as it is);
       - a report a commit in `upstream..HEAD` names on its `Report:` line: each cluster commit of a lander's train
-        carries one (the retired train applier wrote it), and no implementer report names that train's branch
-        (review finding R1-2).
+        carries one (the retired train applier wrote it), and no implementer report names that train's branch.
     A change is one LEAD note: its time is the earliest of every DONE report with that lead whose HEAD is an ancestor
     of the seed's HEAD — so a review finisher's branch, which merged its predecessor's (kb/Work PB3027, I10), keeps the
     first implementer's finish, and the review and finisher wait is inside DONE → on main. (A branch REBASED onto main
     rewrites its predecessor's commits; the chain then ends at the finisher's own report.) A report whose HEAD commit
     is after `not_after` (the queue) is no DONE of this landing, and a lander's report (status LANDED) is no seed.
     A report whose HEAD is already on `upstream` is a change that LANDED before this one: it is neither a seed nor in
-    a chain (review finding R1-1 of PB3028's finisher). The merge queue merges with method MERGE (ruleset-main.json),
+    a chain. The merge queue merges with method MERGE (ruleset-main.json),
     so every landed branch head is an ancestor of main and of every branch cut after it; without this a later landing
-    under a reused lead note (PB2426 had seven separate records landings; PB3024 lands in phases) would take the FIRST
+    under a reused lead note (a lead note that lands in several records or phases) would take the FIRST
     landing's finish as its DONE. plan_wave's branch survey applies the same rule: an ancestor of origin/main landed."""
     import reports  # noqa: PLC0415  (THE report reader: status, lead and HEAD are parsed in one place)
     reps = [r for r in reports.load_reports(reports_dir) if r.finished and r.head]
@@ -900,7 +899,7 @@ def record_enqueued(path: pathlib.Path, worktree: pathlib.Path, branch: str, pr:
 def complete(path: pathlib.Path, gh: Gh, only: int | None = None, say: Say = print) -> int:
     """Complete every record with no `merged` time (or the one pull request `only`) from GitHub: `mergedAt`, the count
     of failed merge-group runs of the pull request (bounces), the count of its own failed `pull_request` runs on its head
-    branch (pre_queue_reds, kb/Work PB3096) and the successful merge-group run's wall (CI wall). Returns 0 when every
+    branch (pre_queue_reds) and the successful merge-group run's wall (CI wall). Returns 0 when every
     record asked about was read, 2 when GitHub could not be asked."""
     recs = [r for r in read_all(path) if (only is None and not r.get("merged")) or r["pr"] == only]
     if only is not None and not recs:
@@ -1131,7 +1130,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             pass
     if len(read_all(path)) != 1 or read_all(path)[0]["bounces"] is not None:
         fails.append(f"{refuse_arm}: a refused patch changed the file: {read_all(path)}")
-    # done_times: git's commit time of each DONE report's HEAD, never the file's time (review findings R1-1, R1-2)
+    # done_times: git's commit time of each DONE report's HEAD, never the file's time
     rd = tmp / "reports"
     rd.mkdir()
 
@@ -1207,7 +1206,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             or early["dispatched"] is not None or late["review_clean"] is not None
             or stage_times("zz", srd, sc, None, t("09:40")) != {"dispatched": None, "review_clean": None}):
         fails.append(f"{stage_arm}: {st} / {early} / {late}")
-    # kb/Work PB3710: enqueued 09:40 (CLEAN 09:20), a bounce, a re-review CLEAN at 10:00, re-enqueued 10:10: the same
+    # enqueued 09:40 (CLEAN 09:20), a bounce, a re-review CLEAN at 10:00, re-enqueued 10:10: the same
     # landing, still waiting since 09:40, so the re-review is out of order against the record and is not written
     commits["abcdef12"] = t("09:00")
     again = sc / "enqueued.jsonl"
@@ -1226,7 +1225,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
         fails.append(f"{stage_arm}: a re-enqueue after a re-review: first {first}, second {second}")
     # the same for DONE: b170 is first enqueued at 05:00 with no DONE report (its report's HEAD is committed 06:00),
     # bounces, is finished after that enqueue and re-enqueued at 07:00: the finish follows the first enqueue, is no
-    # DONE of this landing, and used to make `done` follow `enqueued` so the record was refused (review finding R1-1)
+    # DONE of this landing, and would make `done` follow `enqueued` so the record is refused
     redone = sc / "redone.jsonl"
     d1 = record_enqueued(redone, tmp / "no-worktree", "b170", 93, rd, enqueued=t("05:00"), git=fake_git())
     try:
@@ -1375,7 +1374,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             or r893["bounce_causes"] != ["infrastructure"] or r893["bounces"] != 1 or not red_refused \
             or "2 red(s): INFRA 1, MERGE 1; 1 re-queued by the landing lane" not in red_text:
         fails.append(f"{red_arm}: {r893} refused={red_refused}\n{red_text}")
-    # held reds and fix-first attempts (kb/Work PB5483): pull request 901 meets the flake PB5478 twice (re-queued, then
+    # held reds and fix-first attempts (kb/Work PB5483): pull request 901 meets a flake twice (re-queued, then
     # held), 902 meets it once; the fix, pull request 903, jumps the queue naming the two runs of 901
     held = tmp / "held.jsonl"
     flake = ("Unit.FlakyCase",)
@@ -1402,10 +1401,10 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     unfixed_after = requeued_unfixed(read_all(held), [])
     record_red(held, 905, "b905", 43560000000, RUNNER, "another", "requeue", True, "2026-11-13T05:00:00Z",
                cases=("Unit.Other",))
-    # review R1-2: a red of the fixed case AFTER the fix merged is a new cause: open again, its next red held
+    # a red of the fixed case AFTER the fix merged is a new cause: open again, its next red held
     record_red(held, 906, "b906", 43570000000, RUNNER, "a new flake", "requeue", True, "2026-11-13T06:00:00Z", cases=flake)
     reopened = requeued_unfixed(read_all(held), [])
-    # review R1-1: a cause fixed the ordinary way (no fix-first) is released by a recorded release (the note landed, or
+    # a cause fixed the ordinary way (no fix-first) is released by a recorded release (the note landed, or
     # the operator), which covers only the reds before it
     rel = tmp / RELEASES
     record_release(rel, "Unit.Other", NOTE_LANDED, "PB9 is landed on origin/main", "2026-11-13T07:00:00Z")
@@ -1422,13 +1421,13 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             or released != frozenset() or not release_refused:
         fails.append(f"{fix_arm}: unfixed {unfixed_before} -> {unfixed_after}, ledger {ledger_before}, reopened "
                      f"{reopened}, released {released}, release refused {release_refused}")
-    # review R1-5: ONE key: a red of cases {A, B} and a red of {A} count A twice, never "A, B" apart
+    # ONE key: a red of cases {A, B} and a red of {A} count A twice, never "A, B" apart
     keyed = after_figures([patch_record(None, {"pr": 950, "branch": "b950", "reds": [
         {"run": 1, "class": RUNNER, "act": "requeue", "cases": ["A", "B"], "at": "2026-11-13T01:00:00Z"},
         {"run": 2, "class": RUNNER, "act": HOLD_FOR_FIX, "cases": ["A"], "at": "2026-11-13T02:00:00Z"}]})])
     if keyed["reds"]["by_cause"] != {"A": {"requeued": 1, "held": 1}, "B": {"requeued": 1, "held": 0}}:
         fails.append(f"{fix_arm}: per-cause keys {keyed['reds']['by_cause']}")
-    # review R2-1: a held red opens nothing for the tests that merely co-failed; a red too big for a flake opens nothing
+    # a held red opens nothing for the tests that merely co-failed; a red too big for a flake opens nothing
     many = [patch_record(None, {"pr": 960, "branch": "b960", "reds": [
         {"run": 11, "class": RUNNER, "act": "requeue", "cases": ["X"], "at": "2026-11-13T01:00:00Z"},
         {"run": 12, "class": RUNNER, "act": HOLD_FOR_FIX, "cases": ["X", "Z0", "Z1"], "cause": "PB7",
@@ -1436,7 +1435,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
         {"run": 13, "class": RUNNER, "act": "requeue", "cases": [f"W{i}" for i in range(FLAKE_CASES + 1)],
          "at": "2026-11-13T03:00:00Z"}]})]
     co_failed = open_causes(many, [])
-    # review R2-3: a note attached after the hold is the hold's note
+    # a note attached after the hold is the hold's note
     attached = open_causes(many, [], [{"case": "X", "note": "PB8", "at": "2026-11-13T04:00:00Z"},
                                       {"case": "Z0", "note": "PB9", "at": "2026-11-13T04:00:00Z"}])
     if set(co_failed) != {"X"} or co_failed["X"]["held_at"] != "2026-11-13T02:00:00Z" or co_failed["X"]["requeued"] != 1 \

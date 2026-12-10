@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""live_tools.py — THE ONE LIST OF THE TREES WHOSE TRACKED SCRIPTS ARE LIVE TOOLS (kb/Work PB3176, branch review R2-1).
+"""live_tools.py — THE ONE LIST OF THE TREES WHOSE TRACKED SCRIPTS ARE LIVE TOOLS.
 
 A live tool is a script the gates, the loop or a session run against this tree. These readers need the same answer:
   scripts/self_tests.py    discovers every self-test under ROOTS and runs it in every gate and in CI;
@@ -7,15 +7,15 @@ A live tool is a script the gates, the loop or a session run against this tree. 
   scripts/temp_names.py    holds every script under ROOTS to no fixed name in the machine-wide temp directory;
   scripts/scratch_repo.py  its audit holds every self-test under ROOTS to the one scratch-repository fixture;
   scripts/standard_streams.py  holds every Python file under ROOTS to the one UTF-8 switch for its streams;
-  scripts/test_population.py  its trx-writer audit and its trx-reader audit (the one trx reader, PB3661) read every
+  scripts/test_population.py  its trx-writer audit and its trx-reader audit (the one trx reader) read every
                            live tool.
   scripts/spec/schema_readers.py  holds every Python file under ROOTS to the inventory schema's one reader.
-Each kept its own copy until PB3176: when the conformance suite's harness (conformance-suite/harness/, whose generator is
-a gate audit; kb/Work PB3174) joined the self-test runner and the WRITERS arm, the temp-name audit's copy stayed at
+Each kept its own copy until when the conformance suite's harness (conformance-suite/harness/, whose generator is
+a gate audit) joined the self-test runner and the WRITERS arm, the temp-name audit's copy stayed at
 scripts/ and .claude/, so a fixed temp name committed in the harness passed every gate. A tree added here reaches all
 of them at once. And each kept its own `git ls-files` LISTING of the trees (seven spellings, each with its own suffix
-filter and its own missing-file rule) until PB3821: `tracked` is the one listing, and `copies` (run over the real tree
-by this file's self-test, kb/Work PB4395) holds every reader to it.
+filter and its own missing-file rule) until `tracked` is the one listing, and `copies` (run over the real tree
+by this file's self-test) holds every reader to it.
 
 Not live: `docs/**/evidence/**` and `adjudication/**` hold frozen records that never run against the tree, and
 `tools/claude-skills` is a submodule with its own repository and its own checks.
@@ -61,7 +61,7 @@ OWN_LISTING = re.compile(r"ls-files[^\]\)]*(?<!\w)(?:live_tools\.|LIVE_)?ROOTS\b
 
 
 def copies(repo: Path, readers: tuple[str, ...] = READERS) -> list[str]:
-    """THE AUDIT OF THE ONE LIST over `repo`: every reader that no longer lists the trees through `tracked(` or declares
+    """THE AUDIT OF THE ONE LIST over `repo`: every reader that does not list the trees through `tracked(` or declares
     its own tuple, and every live Python file but this one that spells the `git ls-files` listing over the trees itself
     (the net, so a reader `READERS` does not name is caught too)."""
     bad: list[str] = []
@@ -116,7 +116,7 @@ def self_test() -> int:
     here = Path(__file__).resolve().parents[1]
     expect("this repository's own tools are listed, this file among them", THIS in tracked(here, (".py",)), True)
 
-    # THE ONE LIST, HELD (kb/Work PB4395: until then SelfTestDiscoveryDriftTests, a compiler test, held it, so a change
+    # THE ONE LIST, HELD (until then SelfTestDiscoveryDriftTests, a compiler test, held it, so a change
     # to any live script was a compiler change).
     planted = ScratchRepo.init(base / "copies")
     planted.commit("readers", {

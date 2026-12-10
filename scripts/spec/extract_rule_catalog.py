@@ -26,9 +26,9 @@ reported as a PARSE GAP rather than silently dropped.
 Usage:
     python scripts/spec/extract_rule_catalog.py                 # write the 2023 catalog + print the summary
     python scripts/spec/extract_rule_catalog.py --check         # parse only; non-zero exit if gaps exist
-    python scripts/spec/extract_rule_catalog.py --edition 2002 [--check]  # the 2002 catalog (kb/Work PB5256)
-    python scripts/spec/extract_rule_catalog.py --edition 1985 --check   # the 1985 arm (rule_catalog_1985.py, kb/Work
-                                                                         # PB4886): counts and findings, writes nothing
+    python scripts/spec/extract_rule_catalog.py --edition 2002 [--check]  # the 2002 catalog
+    python scripts/spec/extract_rule_catalog.py --edition 1985 --check   # the 1985 arm (rule_catalog_1985.py):
+                                                                         # counts and findings, writes nothing
     python scripts/spec/extract_rule_catalog.py --self-test     # the ISO arm on planted text, a correction applied
 
 THE ISO EDITIONS ARE ONE EXTRACTION OVER A TABLE (kb/Work PB5256). ISO/IEC 1989:2002 and ISO/IEC 1989:2023 are built
@@ -39,9 +39,9 @@ sections, modules, levels and level-2 boxes, two amendments), so its arm is its 
 which shares this module's heading rules, kind table, content-keyed scan and standing lists; `--edition` takes the
 edition from spec_pdf's one table, and an edition with no arm here (2014) exits naming the table.
 
-WHAT IT CANNOT READ IS A FINDING, NEVER A GUESS (owner 2026-11-10: "If it cannot be resolved, there is a problem/bug").
+WHAT IT CANNOT READ IS A FINDING, NEVER A GUESS (the owner's rule: "If it cannot be resolved, there is a problem/bug").
 Each is a `Finding` naming its kind, clause, line and PDF page, counted by kind (`FINDING_KINDS`). A reconciled edition
-holds none (`--check` fails on any); an unreconciled one (2002, kb/Work PB4813) records them in its catalog for the
+holds none (`--check` fails on any); an unreconciled one (2002) records them in its catalog for the
 reconciliation, and `--check` fails when they change. THE STABILITY RULE (`IsoEdition.rule_id`): an id is its clause,
 kind and printed number, so regenerating after a correction keeps every id whose clause and number did not change.
 """
@@ -70,18 +70,18 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import inventory_schema  # noqa: E402  (each edition's catalog path: the schema's `editions.of`, the one home)
 import citation  # noqa: E402  (each edition's regions: the standing lists' sections and headings)
-import element_standing  # noqa: E402  (THE standing of a rule, from the edition's lists; kb/Work PB4993)
-import text_units  # noqa: E402  (THE units of unnumbered text and their dispositions, every edition; kb/Work PB5449)
-#: The manifest's key for the PROSE clauses admitted as one-row-per-paragraph (kb/Work PB284 part 3 / PB479).
+import element_standing  # noqa: E402  (THE standing of a rule, from the edition's lists)
+import text_units  # noqa: E402  (THE units of unnumbered text and their dispositions, every edition)
+#: The manifest's key for the PROSE clauses admitted as one-row-per-paragraph.
 PARAGRAPH_BLOCKS = "paragraph-blocks"
 
 # A numbered section heading, e.g. "## 8.4.3.13.3 Syntax rules" or "### 14.9.28.4 General rules".
 HEADING = re.compile(r"^#{2,6}\s+(?P<num>\d+(?:\.\d+)*)\s+(?P<title>.+?)\s*$")
 PAGE = re.compile(r"^##\s+Page\s+(\d+)\s*$")
-# Any markdown heading — used to CLOSE a rule block (see the loop). Annex headings carry no section number.
+# Any markdown heading — it CLOSES a rule block (see the loop). Annex headings carry no section number.
 ANY_HEADING = re.compile(r"^#{1,6}\s+\S")
 # A GENERAL-FORMAT DIAGRAM in the transcription. Every diagram is a `<pre style="line-height:1">` block today; the
 # fenced (also inside a `>` blockquote, as §2023:7.3.23.2 still is) and `$$` forms are the transcription's earlier
@@ -115,7 +115,7 @@ def furniture(year: int) -> re.Pattern[str]:
 # ⛔ THE IN-CLAUSE GROUP LABEL — the standard's run-in sub-heading INSIDE a rule list ("SEQUENTIAL FILES",
 # "RELATIVE FILES", "FORMAT 3", "ALL FORMATS", "FORMATS 1, 2 AND 4", "CLASS SPECIFIER"). It scopes the rules that
 # follow it and is NEITHER a heading NOR rule prose, which is exactly the pair of mistakes this project made with
-# it (fix-queue PB689):
+# it:
 #   · read as a HEADING it TRUNCATES the block. `specs/ISO_COBOL_2023.md` rendered nine of them as `## FORMAT n` /
 #     `## SEQUENTIAL FILES`; the block scan closes at any heading, so §2023:14.9.51.4 (WRITE) contributed 16 of its 42
 #     general rules and the traceability inventory's denominator — the number v1.0 is defined against (D13) —
@@ -142,19 +142,19 @@ GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*)\s*$")
 # and it re-parses the rule's text as block syntax, which ate the leading `>` of eight rules. The backslash is
 # optional here so the catalog reads both forms: this regex is the DENOMINATOR of the P14 traceability
 # inventory, and a silent zero-rule extraction would read as "no rules in this clause" rather than as a break.
-# ⛔ The DELIMITER FORM (")" vs ".") is captured because it is load-bearing (fix-queue PB39): §2023:15.68.3 writes its
-# top-level rules `1\)` … and wrote its nested list `1.` … at column 0, and the form — not any arithmetic on the
-# ordinals — is what separated them. DEVLOG 1167 proved every ordinal-only heuristic wrong on that clause. (PB55
-# has since indented that list at its printed level; the form rule stays the segmenter's evidence for the next.)
+# ⛔ The DELIMITER FORM (")" vs ".") is captured because it is load-bearing: §2023:15.68.3 writes its
+# top-level rules `1\)` … and writes its nested list `1.` … at column 0, and the form — not any arithmetic on the
+# ordinals — is what separates them. Every ordinal-only heuristic is wrong on that clause. (The transcription
+# indents that list at its printed level; the form rule stays the segmenter's evidence for the next.)
 ORDINAL = re.compile(r"^(?P<n>\d+)\\?(?P<form>[.)])\s+(?P<text>.*)$")
 
 # An INDENTED numbered item inside a rule's body — the standard's nested lists ("GR 4 a) 1. 2. 3. …").
 #
-# ⛔ THE ROW SHAPE, DECIDED FOR THE WHOLE CATALOG BY THE OWNER (kb/Work PB55, 2026-08-08, "THE RULE IS THE
+# ⛔ THE ROW SHAPE, DECIDED FOR THE WHOLE CATALOG BY THE OWNER ("THE RULE IS THE
 # UNIT"): **one row per TOP-LEVEL numbered rule of a rule block; every sub-item — lettered `a)`, or numbered
 # under one, at any depth — is FOLDED into its parent rule's text and is addressed by CITATION PATH, never by a
-# row of its own.** The transcription prints every nested list at its MEASURED level — the 23 page-break tails
-# by kb/Work PB698, the 51 lists it had flattened whole (152 fragment rows) by PB55 — and the shape is held two
+# row of its own.** The transcription prints every nested list at its MEASURED level — page-break tails and whole
+# lists alike — and the shape is held two
 # ways: a flattened TAIL is folded here and reported (below), and a flattened WHOLE list, which no markdown
 # evidence can tell from a peer list, fails `--check` unless the PDF measurement `measure_sublist_levels.py`
 # recorded in `data/sublist-levels.json` puts it at the block's own margin. A sub-list that survives is a PEER
@@ -166,10 +166,10 @@ ORDINAL = re.compile(r"^(?P<n>\d+)\\?(?P<form>[.)])\s+(?P<text>.*)$")
 #     sub-item NOTHING in citability;
 #   · `scripts/spec/audit_catalog_coverage.py` states the invariant outright in `printed_ordinals`: "Sub-items
 #     ('a)', indented '1.') are not column-0 and are not counted; they are part of their parent rule."
-# A row whose text cannot be read without its parent is not a rule but a FRAGMENT — the row once at
-# `SR-14.9.41.3-L2.2` read "It has the same class, category, and usage as that record key.", whose subject and
-# referent both live in the item above it. That is the same silent-false-confidence class as PB689's
-# contamination, in the other direction.
+# A row whose text cannot be read without its parent is not a rule but a FRAGMENT — a row at
+# `SR-14.9.41.3-L2.2` would read "It has the same class, category, and usage as that record key.", whose subject and
+# referent both live in the item above it. That is the same silent-false-confidence class as group-label contamination,
+# in the other direction.
 #
 # The transcription flattened the TAIL of some nested lists onto column 0 at a PAGE BREAK (§2023:14.9.41.3 SR6b.2)
 # and 3. are printed indented under b) on PDF page 785 / folio 755 — the ordinal glyph measured at x0 115.05 on
@@ -177,9 +177,9 @@ ORDINAL = re.compile(r"^(?P<n>\d+)\\?(?P<form>[.)])\s+(?P<text>.*)$")
 # measured on the PDF and REPAIRED in the transcription by PB698, so this arm catches nothing today and is a
 # net for the next one. Such a tail is EVIDENCE the segmenter needs: a column-0 ordinal that CONTINUES
 # the most recent indented run, and does NOT continue the innermost open level, is that nested list's tail, so it
-# is buffered into the parent rule exactly as its indented siblings are — the indentation accident can no longer
+# is buffered into the parent rule exactly as its indented siblings are — the indentation accident cannot
 # decide what a row IS. Every one is REPORTED (fatal under `--check`) so the transcription gets repaired rather
-# than quietly worked around, which is the same posture `heading_labels` takes for PB689's group labels.
+# than quietly worked around, which is the same posture `heading_labels` takes for its group labels.
 INDENTED_ORDINAL = re.compile(r"^\s+(?P<n>\d+)\\?[.)]\s")
 
 # The rule-block kinds the standard uses. Intrinsic functions use argument/returned-value rules instead of SR/GR.
@@ -200,7 +200,7 @@ INDENTED_ORDINAL = re.compile(r"^\s+(?P<n>\d+)\\?[.)]\s")
 #   §2023:5.3.2  "The rules of the PICTURE clause specified in 13.18.40.6, Precedence rules, are syntax rules."
 # (both validated with `scripts/spec/cite.py --check`). So this is the SAME defect class as the pluralisation
 # above — a heading spelling the map did not know — not a change to what the denominator MEANS. 17 rules, all
-# core PICTURE editing: 15 GR + 2 SR. Owner decision 2026-07-30.
+# core PICTURE editing: 15 GR + 2 SR (the owner's decision).
 # §2023:5.3 "Rules" itself stays OUT and is the reason the two above come in: it is the clause that DEFINES the
 # taxonomy (§2023:5.3.1–5.3.3 is prose about what syntax and general rules are) and carries no numbered rules of its
 # own, so there is nothing there to extract.
@@ -209,8 +209,8 @@ INDENTED_ORDINAL = re.compile(r"^\s+(?P<n>\d+)\\?[.)]\s")
 # this table too, its PICTURE "Editing Rules" and "Precedence Rules" being the same rules; a 1985 paragraph of another
 # name is typed by its row in UNHARVESTED_OF[1985] (spec-unharvested-rule-blocks-1985.json), never by a second table.
 #
-# ⛔ 2002's "Rounding rules" AND BARE "Rules" ARE GENERAL RULES, the kind 2023 gives each paired clause (kb/Work PB5332,
-# the design owner's decision of 2026-11-11: type them, never adjudicate them away). §2002:5.2.2: "A general rule
+# ⛔ 2002's "Rounding rules" AND BARE "Rules" ARE GENERAL RULES, the kind 2023 gives each paired clause
+# (the design owner's decision: type them, never adjudicate them away). §2002:5.2.2: "A general rule
 # defines or clarifies the meaning or relationship of meanings of an element or set of elements." The three conditions
 # headed "Rules" (§2002:8.8.4.1.4.2 condition-name, 8.8.4.1.5.2 switch-status, 8.8.4.1.6.2 sign) are 2023's §2023:8.8.4.5.3,
 # 8.8.4.6.3 and 8.8.4.7.4, each headed "General rule(s)"; §2002:8.8.1.3.1.3 "Rounding rules" (when a standard intermediate
@@ -260,7 +260,7 @@ def kind_of(title: str) -> str | None:
 
 
 #: The title of a clause that PRINTS a construct's general format is `spec_headings.GENERAL_FORMAT_TITLE`: THE one
-#: definition, shared with every script that asks the question (kb/Work PB284: the sibling copies kept missing the
+#: definition, shared with every script that asks the question (a sibling copy would miss the
 #: one clause, §2023:14.9.7.2, that spells the noun "General forms").
 
 #: A clause title that only INTRODUCES its construct and carries no block of its own ("14.9.7.1 General").
@@ -288,9 +288,9 @@ def unharvested_rule_blocks(lines: list[str], titles: dict[str, str],
                             ) -> dict[str, dict]:
     """Every clause whose BODY carries an ascending ``N)`` list that this extractor does not harvest.
 
-    ⛔ THE THIRD INSTANCE OF ONE DEFECT CLASS, AND THE FIRST DETECTOR THAT CAN SEE IT (fix-queue PB29).
-    The denominator has been short twice — 3,790 → 3,846 (heading spellings the literal map did not know) →
-    3,861 (§2023:13.18.40.5/.6, typed by §2023:5.3) — and both fixes extended a HEADING-keyed guard. ``RULE_SHAPED``
+    ⛔ ONE DEFECT CLASS, AND THE DETECTOR THAT SEES IT.
+    The denominator comes up short when a heading spells no kind the literal map knows, or when a clause is typed only
+    by §2023:5.3 (§2023:13.18.40.5/.6), and a HEADING-keyed guard cannot see the rest. ``RULE_SHAPED``
     reports a heading containing the word "rule" that ``KINDS`` cannot resolve, which is exactly why it cannot
     see this one: §2023:8.8.1.2 is headed *"Native, standard-binary, and standard-decimal arithmetic"* and its seven
     numbered rules sit under ordinary prose. A guard keyed on what a block is CALLED can never find a block that
@@ -361,13 +361,13 @@ def ordinal_shape(body: list[str], ordinal: re.Pattern[str] = ORDINAL) -> dict |
     return {"ordinals": ordinals, "lists": lists, "longest": longest} if ordinals else None
 
 
-#: THE COMMITTED MANIFEST of the content-keyed scan, per edition (kb/Work PB29; the 1985 arm's, PB4886; 2002's,
-#: PB5256). Each carries the same shape: `blocks`, a clause (an ISO edition: its number; 1985: its citation,
+#: THE COMMITTED MANIFEST of the content-keyed scan, per edition.
+#: Each carries the same shape: `blocks`, a clause (an ISO edition: its number; 1985: its citation,
 #: `§1985:VI.6.4.2`, since the base text and Amendment 1 both have an `A.2.1`) ⇒ its measured shape, its `disposition`
 #: (`rules` with its `kind`, `not-rules` with `why`, or `pending`, never a decision) and the reason.
 UNHARVESTED_OF = {year: REPO / "docs" / "rearchitecture" / f"spec-unharvested-rule-blocks{'' if year == 2023 else f'-{year}'}.json"
                   for year in (1985, 2002, 2023)}
-#: THE STANDING LISTS of an edition, held once as data (kb/Work PB4993; element_standing.py): each catalog rule's
+#: THE STANDING LISTS of an edition, held once as data (element_standing.py): each catalog rule's
 #: `status` is read from them, by the one call every arm makes (`element_standing.apply`). 1985's is the obsolete list
 #: of §1985:C.1; 2002's are the archaic list of §2002:G.1 and the obsolete list of §2002:G.2; 2023's are the archaic
 #: list of §2023:F.1 and the obsolete list of §2023:F.2.
@@ -425,7 +425,7 @@ def kinds_of(kind: str | dict) -> set[str]:
 def unharvested_report(measured: dict[str, dict], declared: dict[str, dict], manifest: pathlib.Path,
                        label: str = "§") -> tuple[list[str], int]:
     """THE CONTENT-KEYED CHECK's report, for every edition: the scan's `measured` clauses against the committed manifest's
-    `declared` ones. Returns the lines and the number of drifts (a clause measured and undeclared, declared and no longer
+    `declared` ones. Returns the lines and the number of drifts (a clause measured and undeclared, declared and not
     measured, or measured with another ordinal count), each of which fails `--check`. `label` prefixes a manifest key
     where it prints (`§2023:` for an ISO edition's bare clause numbers; 1985's keys are citations already)."""
     added, removed, changed = unharvested_drift(measured, declared)
@@ -452,7 +452,7 @@ def unharvested_report(measured: dict[str, dict], declared: dict[str, dict], man
 
 
 def unharvested_drift(measured: dict[str, dict], declared: dict[str, dict]) -> tuple[list[str], list[str], list[str]]:
-    """The clauses the scan measured and the manifest does not declare, declared and no longer measured, and measured
+    """The clauses the scan measured and the manifest does not declare, declared and not measured, and measured
     with another ordinal count: the content-keyed check's three drifts, each sorted."""
     return (sorted(set(measured) - set(declared)), sorted(set(declared) - set(measured)),
             sorted(s for s in set(measured) & set(declared) if measured[s]["ordinals"] != declared[s]["ordinals"]))
@@ -460,14 +460,14 @@ def unharvested_drift(measured: dict[str, dict], declared: dict[str, dict]) -> t
 
 def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dict[str, dict],
               margin: list | None = None) -> dict[str, list]:
-    """THE UNITS OF UNNUMBERED TEXT of an ISO edition's normative region (kb/Work PB5449, decision PB5448 point 1), by
+    """THE UNITS OF UNNUMBERED TEXT of an ISO edition's normative region (decision PB5448 point 1), by
     clause, in the order of the text: every clause of `ed.normative` but a general format's is segmented by
     text_units.segment, with the edition's page furniture removed.
 
     ⛔ WHAT LIES IN A ROW'S TEXT IS NO UNIT. A clause whose numbered scan yields rows contributes only its LEAD-IN, the
     text before its first column-0 ordinal (the rows' text runs from that ordinal to the clause's end), and its MARGIN
     PARAGRAPHS: `margin` holds the paragraphs after a rule that the margin-level data measures at the block's margin
-    (level 0, `measure_margin_levels.at_margin`, kb/Work PB5449 item 3), each a unit numbered on after the clause's own
+    (level 0, `measure_margin_levels.at_margin`), each a unit numbered on after the clause's own
     (text_units.numbered_on), and while pending also still in its rule's text (decision PB5448 point 4). An edition
     whose paragraphs after a rule are not measured (`IsoEdition.margins_measured`) gives none, so they stay in their
     rules' text. A clause whose numbered list a content-keyed `blocks` disposition holds
@@ -483,8 +483,8 @@ def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dic
     for r in rules:
         named.setdefault(r["section"], set()).update(text_units.tables_named(r["text"]))
     out: dict[str, list] = {}
-    # The page of each line: a table part or a paragraph a page break cuts is read on across it (text_units.segment;
-    # kb/Work PB5456). A transcription that keeps no pages (2023) reads one page throughout, so no break.
+    # The page of each line: a table part or a paragraph a page break cuts is read on across it (text_units.segment).
+    # A transcription that keeps no pages (2023) reads one page throughout, so no break.
     pages = page_of(lines)
     for clause, title, start, end in citation.iso_regions(lines):
         if not ed.normative(clause) or GENERAL_FORMAT_TITLE.fullmatch(title.strip()) or clause in ed.conventions:
@@ -542,7 +542,7 @@ def band_formats(label: str) -> list[int]:
     ⛔ A band that is not about formats ("SEQUENTIAL FILES", "ALL FORMATS", "CLASS SPECIFIER") names none and
     returns [] — "ALL FORMATS" is a band on its own, but it scopes a rule to no particular format, which is what
     an empty list says. The numbers are the clause's OWN (PRESENT WHEN's FORMAT 2 is not ACCEPT's), so a reader
-    that keys on them must also key on the rule's section (kb/Work PB284, `formats` in the inventory schema).
+    that keys on them must also key on the rule's section (`formats` in the inventory schema).
     """
     if not re.match(r"FORMATS?\b", label):
         return []
@@ -567,7 +567,7 @@ class IsoEdition:
     """THE STRUCTURE FACTS OF AN ISO-STRUCTURED EDITION, the one place they differ (kb/Work PB5256). ISO/IEC 1989:2002
     and ISO/IEC 1989:2023 are built alike: numbered clauses, a general format and Syntax and General rules per construct,
     Argument and Returned value rules per intrinsic function, an implementor-defined list in an annex, archaic and
-    obsolete lists in another. Measured on 2026-11-11, the 2023 extraction read the 2002 text unchanged into 2,990 rows
+    obsolete lists in another. The 2023 extraction reads the 2002 text unchanged into 2,990 rows
     with 13 findings, every one of them a fact below or a transcription defect: so the extraction is ONE (`extract`)
     and what differs is this data. The 1985 standard is not built like this (Roman sections, modules and levels, boxes,
     two amendments): its reader is rule_catalog_1985.py, which shares the heading rules, the kind table, the
@@ -605,10 +605,10 @@ class IsoEdition:
     normative_annexes: str = ""
     #: The clause of the intrinsic functions, where a rule is an argument or a returned-value rule (§2023:5.3.1).
     function_clause: str = "15"
-    #: Are the paragraphs after a numbered rule measured on the PDF (kb/Work PB5449 item 3, decision PB5448 point 4)? Then
+    #: Are the paragraphs after a numbered rule measured on the PDF (decision PB5448 point 4)? Then
     #: `scripts/spec/data/margin-levels-<year>.json` records each one's printed level (measure_margin_levels.py), a
     #: level-0 paragraph is a unit, and a paragraph the data does not hold fails `--check`. 2002's are (its PDF's text
-    #: layer gives each line's position); 2023's are not yet, and stay in their rules' text (kb/Work PB5449, 2023's part).
+    #: layer gives each line's position); 2023's are not, and stay in their rules' text.
     margins_measured: bool = False
 
     def normative(self, clause: str) -> bool:
@@ -713,7 +713,7 @@ def toc_pattern(form: str, rule_annexes: str = "") -> re.Pattern[str]:
 TOC_TABLES = re.compile(r"^#{1,6}\s+Tables\s*$")
 
 
-#: THE TABLE. A new ISO edition is one row here, from its own text (kb/Work PB4815: never another edition's row).
+#: THE TABLE. A new ISO edition is one row here, from its own text (never another edition's row).
 ISO: dict[int, IsoEdition] = {
     2023: IsoEdition(
         year=2023, rule_annexes="", doc_list="A.1",
@@ -826,21 +826,21 @@ class IsoCatalog:
     #: The units of unnumbered text, by clause (`iso_units`): the manifest's `paragraph-blocks` disposes of each.
     units: dict[str, list] = dataclasses.field(default_factory=dict)
     #: The rule blocks' lead-in paragraphs and the paragraphs after a rule (text_units.BlockParagraph): the margin-level
-    #: measurement's calibration and candidates (measure_margin_levels.py, kb/Work PB5449 item 3).
+    #: measurement's calibration and candidates (measure_margin_levels.py).
     leads: list = dataclasses.field(default_factory=list)
     after: list = dataclasses.field(default_factory=list)
     #: A paragraph after a rule the margin-level data does not hold, and a record no paragraph has
     #: (measure_margin_levels.refusals): `--check` fails on any.
     margin_levels: list[str] = dataclasses.field(default_factory=list)
     #: The content-keyed scan's clauses (`unharvested_rule_blocks`: clause => {title, shape, digest}): the BLOCK KEY a
-    #: block disposition is written and refuted against (import_dispositions.dispose_blocks, kb/Work PB5456).
+    #: block disposition is written and refuted against (import_dispositions.dispose_blocks).
     measured: dict[str, dict] = dataclasses.field(default_factory=dict)
 
 
 def manifest_of(ed: IsoEdition, root: pathlib.Path = REPO) -> tuple[dict[str, dict], dict[str, dict]]:
     """The content-keyed manifest of `ed` in the tree at `root`: its declared `blocks`, and the dispositions of its units
     of unnumbered text (`paragraph-blocks`: clause ⇒ {title, why?, units: [{unit, digest, order, disposition, ...}]},
-    kb/Work PB5449; `_comment` documents the key and is not a clause)."""
+    `_comment` documents the key and is not a clause)."""
     path = root / ed.unharvested.relative_to(REPO)
     if not path.exists():
         return {}, {}
@@ -849,7 +849,7 @@ def manifest_of(ed: IsoEdition, root: pathlib.Path = REPO) -> tuple[dict[str, di
 
 
 #: The manifest's switch that makes a `not-rules` block without an UPHELD refuter record a refusal (text_units.
-#: block_refusals): DATA, set by the step that refutes the edition's blocks (2023 kb/Work PB5450, 1985 PB5452).
+#: block_refusals): DATA, set by the step that refutes the edition's blocks.
 NOT_RULES_REFUTED = "not-rules-refuted"
 
 
@@ -931,7 +931,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     margin and the standing lists at `standing` (the edition's, by default). Pure but for the standing lists' and the
     citations' reads: `--self-test` drives it on planted text. `cite` validates each row's citation against the
     edition's committed transcription, which a planted text is not. `margin_levels` is the edition's margin-level data
-    (`margin_levels_of`: the printed level of every paragraph after a rule, kb/Work PB5449 item 3), or None for an
+    (`margin_levels_of`: the printed level of every paragraph after a rule), or None for an
     edition whose paragraphs after a rule are not measured yet (`IsoEdition.margins_measured`). `standings` False reads
     no standing list and gives no row its `status`: the units' reader (`iso_reading`) needs neither, and the tests that
     run cite.py must not open the lists, which the inert lane classes as read by no test."""
@@ -967,12 +967,12 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     cur: tuple[str, str] | None = None           # (section-number, kind) of the block being read
     buf: list[str] = []
     # The open rule's lines as (1-based line, text), its first with its ordinal removed: where its paragraphs after the
-    # rule are read (text_units.paragraphs_after, kb/Work PB5449 item 3). `rule_bodies` holds each flushed rule's, by
+    # rule are read (text_units.paragraphs_after). `rule_bodies` holds each flushed rule's, by
     # clause, as (its designator, its lines).
     buf_lines: list[tuple[int, str]] = []
     rule_bodies: dict[str, list[tuple[str, list[tuple[int, str]]]]] = {}
     # Each numbered rule's row beside its lines: where the carve rewrites the text of a rule a decided margin paragraph
-    # leaves (kb/Work PB5456, below).
+    # leaves (below).
     row_lines: list[tuple[dict, list[tuple[int, str]]]] = []
     ordinal = 0
     # A rule block can contain MORE THAN ONE numbered list — the standard restarts numbering under an unheaded
@@ -981,21 +981,21 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     # carried the WRONG verdict forward on every inventory refresh. Track the sub-list and qualify the id.
     #
     # ⛔ SEGMENTATION IS DECIDED BY THE DELIMITER FORM AND THE INDENTED-RUN EVIDENCE, NEVER BY ORDINAL ARITHMETIC
-    # ALONE (fix-queue PB39, DEVLOG 1167). The old rule — "an ordinal that goes backwards opens a sub-list, and
-    # the sub-list never returns to its parent" — filed 326 top-level rules under sub-list ids the standard does
+    # ALONE. A rule such as "an ordinal that goes backwards opens a sub-list, and
+    # the sub-list never returns to its parent" files top-level rules under sub-list ids the standard does
     # not use (SR-12.3.7.3-L7.18 for what the standard calls "§2023:12.3.7.3 syntax rule 18"). The mechanism, read
     # from the transcription itself:
     #   · whatever delimiter form a run opened with is that level's form; a change of form opens a NEST
-    #     (§2023:15.68.3 as PB39 found it: `1\)..5\)`, nested `1...7.`, then `6\) 7\)` returning to the top level);
+    #     (§2023:15.68.3: `1\)..5\)`, nested `1...7.`, then `6\) 7\)` returning to the top level);
     #   · EXCEPT that the transcription also drifts form mid-run — §2023:13.18.40.3 writes SR 1-5 as `N.` and SR 6-37
     #     as `N\)` — so an ordinal that STRICTLY CONTINUES an open level's run (n == last+1) belongs to that
     #     level regardless of form, preferring a form-matched level when two continue with the same n (§2023:9.3.6);
     #   · EXCEPT that a column-0 ordinal continuing the most recent INDENTED run is the flattened TAIL of that
     #     nested list, not a rule (§2023:14.9.13.4 GR4a: `1\.-3\.` indented, `4.-6.` at column 0; §2023:15.30.3 RV2b).
     #     ⛔ That case never reaches `place()` any more — it is decided in the scan loop by `flattened_tail`
-    #     and BUFFERED INTO THE PARENT RULE (fix-queue PB698). It used to open a sub-list here, which gave 27
-    #     sub-item FRAGMENTS rows of their own across 14 clauses while every other sub-item in the standard was
-    #     folded, so an indentation accident at a page break was deciding what a row IS.
+    #     and BUFFERED INTO THE PARENT RULE. Opening a sub-list here would give sub-item FRAGMENTS rows of their own
+    #     while every other sub-item in the standard is folded, so an indentation accident at a page break would
+    #     decide what a row IS.
     # A stack of open levels [form, sublist-index, last-ordinal] implements this; `levels[0]` is the block's top
     # level (sublist 1, plain ids). An ordinal none of these cases explains (`explained`) is NO RULE: it stays in the
     # text of the rule it interrupts and is a finding (kb/Work PB5256: §2002:15.16.2's table cell "00 through 99."
@@ -1125,7 +1125,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         # shortening it, which is the more dangerous direction because it looks like thoroughness.
         if running.match(line) or furn.match(line):
             continue
-        # ⛔ AN IN-CLAUSE GROUP LABEL IS NOT A BLOCK BOUNDARY AND IS NOT RULE TEXT (fix-queue PB689). It is
+        # ⛔ AN IN-CLAUSE GROUP LABEL IS NOT A BLOCK BOUNDARY AND IS NOT RULE TEXT. It is
         # skipped in ONE place, before both the heading branch and the buffering branch, so the truncation and
         # the contamination cannot come back independently. Only inside an open block: outside one, an all-caps
         # heading is a document division ("## BIBLIOGRAPHY") and must keep terminating nothing.
@@ -1144,15 +1144,15 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
             flush()
             num, title = m.group("num"), m.group("title")
             # ⛔ A CLAUSE MAY BE A RULE BLOCK WITHOUT ITS HEADING SAYING SO, AND THAT IS DECLARED IN DATA, NOT
-            # HERE (fix-queue PB29). §2023:8.8.1.2 is headed "Native, standard-binary, and standard-decimal
-            # arithmetic" and carries seven numbered rules, two of which PB28 proved the compiler violates —
+            # HERE. §2023:8.8.1.2 is headed "Native, standard-binary, and standard-decimal
+            # arithmetic" and carries seven numbered rules —
             # §2023:5.3.1 settles that they ARE rules ("Except for intrinsic functions, rules are categorized as
             # syntax rules and general rules", validated with cite.py). Adding such titles to KINDS would be a
             # hand-maintained list of prose headings, which is the shape this project keeps deleting; the
             # ADMITTED set lives in the edition's content-keyed manifest beside the reason each was admitted, and
             # the same file's `pending` rows are the worklist of clauses nobody has judged yet.
             # An EXCLUDED block is outside the denominator whatever its title types it as: §2023:5.3 and §2002:5.2,
-            # headed "Rules", define the taxonomy and carry no rule (KINDS types a bare "Rules" heading, PB5332).
+            # headed "Rules", define the taxonomy and carry no rule (KINDS types a bare "Rules" heading).
             k = None if num in ed.excluded_blocks else kind_of(title) or admitted.get(num)
             levels, next_sublist, last_indented, cur_sublist = [], 2, 0, 1
             band = ""
@@ -1213,15 +1213,15 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
             buf_lines.append((line_no, line))
     flush()
 
-    # ---- THE UNITS OF UNNUMBERED TEXT, and the rows a disposition makes of them (kb/Work PB5449, decision PB5448) ---
+    # ---- THE UNITS OF UNNUMBERED TEXT, and the rows a disposition makes of them (decision PB5448) ---
     # Every margin paragraph, numbered prose item and table unit of the normative region is segmented ONCE
     # (`iso_units`, text_units.segment); the content-keyed manifest's `paragraph-blocks` holds each unit's disposition,
     # keyed by its text's digest (text_units.audit refuses a unit without one and one without its unit). A unit whose
-    # disposition is a row kind is a row of the catalog, as one row per numbered rule is a rule block's (kb/Work PB284
-    # part 3: §2023:9.1.16 to 9.1.18 state record locking as running prose); a pending unit is outside the denominator
+    # disposition is a row kind is a row of the catalog, as one row per numbered rule is a rule block's
+    # (§2023:9.1.16 to 9.1.18 state record locking as running prose); a pending unit is outside the denominator
     # and counted (`catalog_document`'s `outside-denominator`).
     paragraph_defects: list[str] = []
-    # THE PARAGRAPHS AFTER A RULE (kb/Work PB5449 item 3, decision PB5448 point 4): every later paragraph a numbered
+    # THE PARAGRAPHS AFTER A RULE (decision PB5448 point 4): every later paragraph a numbered
     # rule's text holds is a candidate margin paragraph; the margin-level data, measured on the edition's PDF
     # (measure_margin_levels.py), makes each it prints at the block's margin (level 0) a unit of the clause, and holds
     # every candidate to the data. While pending, such a unit ALSO stays in its rule's text (design point 4).
@@ -1276,9 +1276,9 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     # "verify this diagram against the grammar rule that implements it".
     #
     # ⛔ A ROW IS A FORMAT THE CLAUSE PRINTS, NOT A HEADING THAT SAYS "General formats" (kb/Work PB1536 Q2). The
-    # scan used to emit a row for ANY heading so titled, and §2023:5.2 — the description-techniques clause ABOUT
-    # general formats, whose only body is its own sub-clause §2023:5.2.1 — manufactured FMT-5.2: a GAP row whose
-    # "text" was a bare anchor, which no grammar rule could ever implement. So a candidate heading yields a row
+    # scan must not emit a row for ANY heading so titled: else §2023:5.2 — the description-techniques clause ABOUT
+    # general formats, whose only body is its own sub-clause §2023:5.2.1 — would manufacture FMT-5.2: a GAP row whose
+    # "text" is a bare anchor, which no grammar rule could ever implement. So a candidate heading yields a row
     # only when its body carries what §2023:5.2.1 says a general format IS: a diagram, or the numbered-and-named
     # "Format N" labels of a multi-format construct ("the general format is separated into multiple formats that
     # are numbered and named" — cite.py --check 5.2.1 → OK). A candidate without either is one of two shapes,
@@ -1397,7 +1397,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         else:
             flush_a1()
 
-    # THE CARVE (kb/Work PB5456; decision PB5448 point 4): a DECIDED margin paragraph leaves the text of the rule it
+    # THE CARVE (decision PB5448 point 4): a DECIDED margin paragraph leaves the text of the rule it
     # follows, as a 1985 one does (`text_units.carved_lines`, the one carve of every edition), so its words are counted
     # once: in its own row (made above), or nowhere when it is `restates` or `not-a-rule`. A pending one stays.
     if carved := text_units.carved_lines(units, margin, paragraph_blocks, lambda _clause, u: u.lines):
@@ -1474,7 +1474,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     if dupes:
         sys.exit(f"✗ FATAL: {len(dupes)} DUPLICATE rule id(s) — the inventory key is not unique: {dupes[:10]}")
 
-    # ⛔ THE SEGMENTATION DRIFT GUARD (fix-queue PB39). Every column-0 ordinal must be EXPLAINED — a level
+    # ⛔ THE SEGMENTATION DRIFT GUARD. Every column-0 ordinal must be EXPLAINED — a level
     # continuation, a nested-list tail behind an indented run, a same-form restart, or a list opening at 1.
     # An unexplained ordinal means the transcription carries a list shape the segmenter has never seen; guessing
     # at it is how 326 rules got ids the standard does not use. Zero on the whole 2023 transcription — proven to
@@ -1486,8 +1486,8 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         say("   Read the clause (and the printed page): a defect of the transcription, or a list shape the segmenter "
             "has never seen.")
 
-    # ⛔ THE TRANSCRIPTION DEFECT PB689 WAS BUILT ON, REPORTED RATHER THAN ABSORBED IN SILENCE. The extractor no
-    # longer LOSES rules to a heading-ified group label, but a transcription that prints one is still wrong
+    # ⛔ A HEADING-IFIED GROUP LABEL IS REPORTED RATHER THAN ABSORBED IN SILENCE. The extractor does not
+    # LOSE rules to one, but a transcription that prints one is still wrong
     # against the page (body type, not a heading) and still misleads every human reader and every other tool
     # that keys on headings. Demote it to a plain line in the transcription.
     if labels_ := [f for f in findings if f.kind == "heading-label"]:
@@ -1495,7 +1495,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
             "rules in five clauses (PB689):")
         say("\n".join(f"      {f}" for f in labels_))
 
-    # ⛔ THE SAME POSTURE FOR PB698's DEFECT: the extractor no longer lets a flattened nested-list tail become a
+    # ⛔ THE SAME POSTURE FOR A FLATTENED TAIL: the extractor does not let a flattened nested-list tail become a
     # row, but a transcription that outdents one still makes `cite.py` report the WRONG printed path (§2023:14.9.41.3
     # SR6 b) 2. and 3. both resolved to "6) b) 1." while the printed page indents them under b)), and a wrong
     # citation path is the one thing CLAUDE.md rule 1 exists to prevent. Repair the indentation on the page.
@@ -1503,11 +1503,11 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         say(f"\n⛔ {len(tails)} nested-list TAIL item(s) transcribed at COLUMN 0 — folded into the parent rule here (PB698):")
         say("\n".join(f"      {f}" for f in tails))
 
-    # ⛔ A SUB-LIST IS A ROW FAMILY ONLY WHEN THE PRINTED PAGE SAYS SO (kb/Work PB55, "THE RULE IS THE UNIT").
+    # ⛔ A SUB-LIST IS A ROW FAMILY ONLY WHEN THE PRINTED PAGE SAYS SO ("THE RULE IS THE UNIT").
     # A column-0 list that restarts at 1 is either a PEER list the standard prints at the block's own margin
     # (§2023:14.7.5's "The size error condition exists in the following cases:") — rules of their own — or a NESTED
     # list the transcription flattened, which is its parent rule's body. The markdown cannot tell the two apart:
-    # 51 nested lists sat at column 0 and held 152 fragment rows until PB55 measured every one on the PDF. So
+    # A flattened nested list at column 0 holds fragment rows unless it is measured on the PDF. So
     # every sub-list must be RECORDED in the edition's sub-list data as measured at level 0; one that is not is a
     # flattened nested list (indent it at its printed level) or a new peer list (measure it with
     # `measure_sublist_levels.py --write`, which needs the PDF). The PDF never reaches CI; the measurement does.
@@ -1563,8 +1563,8 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
         find("standing", f"§{ed.year}", int(m.group(1)) if m else 0, d)
 
     # A ROW IS CITED SO THAT ITS TEXT CAN BE CHECKED: every row's citation must name a region of the
-    # transcription (`citation.validate`, the reader `cite.py --check` uses), and a citation names ONE rule (kb/Work
-    # PB4969): two numbered rules sharing one would make either's verdict the other's.
+    # transcription (`citation.validate`, the reader `cite.py --check` uses), and a citation names ONE rule:
+    # two numbered rules sharing one would make either's verdict the other's.
     if ed.edition_rows and cite:
         for r in rules:
             if (why := citation.validate(citation.parse(r["citation"]))) is not None:
@@ -1675,7 +1675,7 @@ def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0) ->
                            "blocks": cat.blocks, "parse_gaps": cat.parse_gaps}
     if not ed.reconciled:
         doc["findings"] = [f.as_json() for f in cat.findings]
-    # WHAT THE COUNT LEAVES OUT (kb/Work PB5256, branch review R1-5): the manifest's clauses awaiting a disposition and the
+    # WHAT THE COUNT LEAVES OUT: the manifest's clauses awaiting a disposition and the
     # rule-shaped headings no kind types hold rules the denominator does not count yet, so `rule_count` is a lower bound
     # while either is non-empty, and every reader that prints the count prints this beside it (`Edition.outside`).
     # The units of unnumbered text awaiting a disposition are outside it the same way: counted, so the
@@ -1688,7 +1688,7 @@ def catalog_document(ed: IsoEdition, cat: IsoCatalog, units_pending: int = 0) ->
     return doc
 
 
-#: Where a regeneration writes the MOVE BATCH of the adjudicated rows it renumbered (kb/Work PB5449 item 6): a local
+#: Where a regeneration writes the MOVE BATCH of the adjudicated rows it renumbered: a local
 #: file the operator applies with record_verdicts.py in the same change (the view refuses the moved records until then).
 MOVE_BATCH = REPO / "TestResults" / "rule-moves"
 
@@ -1750,10 +1750,10 @@ def main_iso(ed: IsoEdition, args: argparse.Namespace) -> int:
               "catalog for the reconciliation, and --check fails only when they change)")
 
     # ⛔ THE COMMITTED CATALOG IS THIS RUN'S OUTPUT, OR IT IS STALE. The inventory, every drift
-    # test and every derived-verdict selector read the COMMITTED catalog, never the transcription; three landings
-    # (PB1221, PB1374, PB351+PB1146+PB937) corrected general-format text in specs/ISO_COBOL_2023.md without regenerating it, and the
-    # catalog carried the old text of FMT-7.3.15.2, FMT-13.18.35.2 and FMT-14.9.38.2 until PB55's rebuild found it.
-    # `--check` compared the transcription with the manifests and never with the file it writes.
+    # test and every derived-verdict selector read the COMMITTED catalog, never the transcription; a correction of
+    # general-format text in specs/ISO_COBOL_2023.md made without regenerating it leaves the catalog carrying the old
+    # text (FMT-7.3.15.2, FMT-13.18.35.2, FMT-14.9.38.2). So `--check` compares the transcription with the manifests
+    # and with the file it writes.
     doc = catalog_document(ed, cat, text_units.pending(paragraph_blocks))
     stale: list[str] = []
     if ed.catalog.exists():
@@ -1795,8 +1795,8 @@ def units_1985(lines: list[str], root: pathlib.Path = REPO):
     cat = rule_catalog_1985.parse(lines, manifest_blocks(root / UNHARVESTED_OF[1985].relative_to(REPO)))
     # THE UNITS OF UNNUMBERED TEXT: segmented by the ISO arm's one segmentation, disposed in the
     # manifest's `paragraph-blocks` (a regeneration enters a new unit pending), audited, and counted outside.
-    # A paragraph after a rule is a unit when the margin-level data measures it at the block's margin (kb/Work PB5449
-    # item 3, measure_margin_levels.py), and every such paragraph is held to the data.
+    # A paragraph after a rule is a unit when the margin-level data (measure_margin_levels.py) measures it at the block's
+    # margin, and every such paragraph is held to the data.
     levels = measure_margin_levels.load(1985, root)
     after = rule_catalog_1985.block_paragraphs(lines, cat.rules)[1]
     cat.margin_levels = measure_margin_levels.refusals(after, levels)
@@ -1809,7 +1809,7 @@ def units_by_locator(edition: int, lines: list[str], root: pathlib.Path = REPO) 
     """THE UNITS OF UNNUMBERED TEXT of `edition`, by bare locator, as its catalog's mint reads them: 1985 (and Amendment
     1's `§1989:` clauses) through `units_1985`, an ISO edition through its extraction (`iso_reading`: its units with its
     margin paragraphs, which only the rule scan places), each reading the catalog from the text as its mint does. A
-    citation's extent is read from them (cite.rule_book, kb/Work PB6014): a row minted from a unit holds exactly its
+    citation's extent is read from them (cite.rule_book): a row minted from a unit holds exactly its
     unit's lines, and no row holds a line another unit holds."""
     source = citation.SOURCE_EDITION.get(edition, edition)
     if source == 1985:
@@ -1826,8 +1826,8 @@ def manifest_units(edition: int, lines: list[str], root: pathlib.Path = REPO
                    ) -> tuple[dict[str, list], Callable[[str, str, str], str], dict[str, dict]]:
     """THE UNITS AN EDITION'S CONTENT-KEYED MANIFEST DISPOSES, keyed as its `paragraph-blocks` keys them, with the row id
     a unit of a kind takes (`row_id(kind, clause, label)`, the id its mint writes) and the content-keyed scan's reading of
-    the manifest's blocks (clause => {..., digest}: THE BLOCK KEY, every edition's, kb/Work PB5456): what the
-    dispositions' importer (import_dispositions.py, kb/Work PB5452, PB5456) reads, the one call for every edition.
+    the manifest's blocks (clause => {..., digest}: THE BLOCK KEY, every edition's): what the
+    dispositions' importer (import_dispositions.py) reads, the one call for every edition.
     1985's manifest keys a clause in the edition form (`§1985:IV.1`, Amendment 1's `§1989:A.2`), read by `units_1985`;
     an ISO edition's by its bare clause number, read by its extraction (`iso_reading`, margin paragraphs placed)."""
     if edition == 1985:
@@ -1854,7 +1854,7 @@ def unit_candidates_of(year: int) -> dict[str, Any]:
 
 
 def main_1985(args: argparse.Namespace) -> int:
-    """The 1985 arm (kb/Work PB4886; DESIGN-spec-conformance-review.md §10): the 1985 document's own structure, read by
+    """The 1985 arm (DESIGN-spec-conformance-review.md §10): the 1985 document's own structure, read by
     rule_catalog_1985.py. `--check` prints the counts and the findings and writes nothing; otherwise the catalog is
     written to its schema path. Either way a committed catalog that differs from this run is reported, and fails `--check`."""
     import rule_catalog_1985  # noqa: PLC0415  (it imports this module's heading rules; only the 1985 arm needs it)
@@ -1879,7 +1879,7 @@ def main_1985(args: argparse.Namespace) -> int:
         cat = rule_catalog_1985.parse(lines, manifest_blocks(UNHARVESTED_OF[1985]), carved)
         cat.margin_levels, cat.margin_tally = read.margin_levels, read.margin_tally
     minted = rule_catalog_1985.mint(cat, lines, units, blocks, after)
-    # THE AMENDMENTS' ATTRIBUTION, once every row exists (a change may name a minted row; kb/Work PB5093).
+    # THE AMENDMENTS' ATTRIBUTION, once every row exists (a change may name a minted row).
     rule_catalog_1985.attribute(cat, lines)
     rule_catalog_1985.cite_check(cat)
     cat.standing = element_standing.apply(cat.rules, "locator", lines, citation.regions_1985(lines), STANDING_OF[1985])
@@ -1893,8 +1893,8 @@ def main_1985(args: argparse.Namespace) -> int:
     for line in rule_catalog_1985.summary(cat):
         print(line)
     doc = {"generated_from": spec.relative_to(REPO).as_posix(), "rule_count": len(cat.rules), "blocks": len(cat.blocks)}
-    # A clause whose content-keyed disposition awaits a decision (a `not-rules` block its refuter overturned, kb/Work
-    # PB5452) is outside the count as the ISO arm's are (`pending-clauses`).
+    # A clause whose content-keyed disposition awaits a decision (a `not-rules` block its refuter overturned)
+    # is outside the count as the ISO arm's are (`pending-clauses`).
     pending_clauses = [c for c, v in cat.declared.items() if v.get("disposition") == "pending"]
     if cat.pending_units or pending_clauses:
         doc[OUTSIDE] = ({"pending-clauses": pending_clauses} if pending_clauses else {}) | {PENDING_UNITS: cat.pending_units}
@@ -2085,7 +2085,7 @@ def self_test() -> int:
         ok([(f.clause, f.line) for f in unseen] == [("§2002:14.8.91", 5)],
            f"a clause 2002's table of contents lists and the transcription never heads is a finding at its TOC line, and "
            f"the list of tables is no clause ({[str(f) for f in unseen]})")
-        # kb/Work PB5332: 2002's 'Rounding rules' and bare 'Rules' headings are general rules; the taxonomy clause headed
+        # 2002's 'Rounding rules' and bare 'Rules' headings are general rules; the taxonomy clause headed
         # 'Rules' stays out (excluded); a typed block whose one rule is printed unnumbered is admitted as a paragraph row.
         typed = (PLANTED_2002.replace("##### 5.2.1 Syntax rules", "#### 5.2 Rules\n\nRules are categorized.\n\n##### 5.2.1 Syntax rules")
                  + "\n## Page 302\n\n###### 8.8.1.3.1.3 Rounding rules\n\n1\\) When compared.\n\n2\\) When moved.\n\n"
@@ -2112,7 +2112,7 @@ def self_test() -> int:
               extract(ed, annex.splitlines(), {}, annexed, set(), standing, cite=False).rules if r["section"] == "A"]
         ok(a1 == [("2002-GR-A-p1", "§2002:A p1", 640)],
            f"an annex's own unit is a row on its page, though the annex's title is no numbered heading (kb/Work PB5456: {a1})")
-        # kb/Work PB5449: the units are the text no row holds. A typed block's LEAD-IN is a unit and its numbered rules
+        # The units are the text no row holds. A typed block's LEAD-IN is a unit and its numbered rules
         # are not; a unit with no disposition entry is refused (fatal under --check) until a regeneration enters it
         # pending, and a pending unit makes no row.
         led = typed.replace("###### 8.8.4.1.6.2 Rules\n\n", "###### 8.8.4.1.6.2 Rules\n\nThe sign condition reads:\n\n")
@@ -2122,10 +2122,10 @@ def self_test() -> int:
            and any(f.kind == "paragraph-admission" and "no disposition entry" in str(f) for f in bare.findings)
            and not any(r.get("shape") for r in bare.rules),
            f"a typed block's lead-in is its one unit, an undisposed unit is refused, and it makes no row ({lead})")
-        # kb/Work PB5449 item 3, 2002: a paragraph after a rule. The rule scan holds each rule's lines; a column-0
+        # 2002: a paragraph after a rule. The rule scan holds each rule's lines; a column-0
         # paragraph after rule 2 is a candidate, the indented one after rule 1 continues it and is none. The margin-level
         # data decides: level 0 makes it a pending unit numbered after the lead-in, still in its rule's text; a candidate
-        # the data does not hold is refused; a decided margin paragraph leaves its rule's text (the carve, kb/Work PB5456).
+        # the data does not hold is refused; a decided margin paragraph leaves its rule's text (the carve).
         glued = "When rounded, the digits are as specified in 14.6.3."
         after_text = led.replace("1\\) When compared.\n\n2\\) When moved.\n",
                                  "Rounding occurs as follows:\n\n1\\) When compared.\n\n   with no rounding.\n\n"

@@ -6,7 +6,7 @@
     python scripts/rename_diagnostic_prefix.py --check      # the audit: exit 1 naming every old-prefix line, 2 NOT RUN
     python scripts/rename_diagnostic_prefix.py --self-test
 
-⛔ WHY (owner decision 2026-10-23, kb/Work PB3575, "COBOL####"; restated 2026-10-26 ~10:55 PDT): every diagnostic
+⛔ WHY (owner decision, kb/Work PB3575, "COBOL####"): every diagnostic
 the compiler reports carries ONE prefix, COBOL, in ONE number space. The parser's series (COBOL0001, COBOL0100-0107,
 COBOL0200-0201, COBOL0300-0313) already used it, and the rest of the compiler's codes (COBOLNET0710 and up) keep
 their numbers, so no code is renumbered and the two series cannot collide (none of the renamed codes is below 0400).
@@ -46,7 +46,7 @@ landing check `enqueue.py checks` runs on the MERGED head with the merged head's
 that still spells a code with the old prefix outside EXCEPT is RED, naming each line, so a branch that merged main
 without converting itself is red before its build, never in a golden's diff; and a branch cut before this rename that
 merges main CLEANLY (a new note citing an old-prefix code conflicts with nothing) is refused at its landing, exit 6, a
-finisher's, never first in the merge group's CI (PB3575 review R1-1, the CI invariant). It is the SAME rules, asked as a
+finisher's, never first in the merge group's CI (the CI invariant). It is the SAME rules, asked as a
 question: a line is an offender exactly when a rewrite would change it, so the rename and its guard cannot disagree.
 It is an audit rather than a tree-sweeping Unit test for the reason scripts/conflict_markers.py is:
 a test that reads every tracked file makes every path one a test reads, and the inert lane could then skip nothing.
@@ -95,8 +95,8 @@ RULES: tuple[tuple[re.Pattern[bytes], bytes], ...] = (
     # parse layer's `twin` of a catalogue descriptor)
     (re.compile(rb"COBOLNET(?=`?(?: |-)(?:code|codes|Code|diagnostic|diagnostics|class|twin|twins)\b)"), b"COBOL####"),
     # code that BUILDS a code from its number: an interpolation hole (`$"COBOLNET{n}"`, `f"COBOLNET{first:04d}"`) or a
-    # concatenation (`"COBOLNET" + code`). PB3575 review R1-2: a negative assertion built this way
-    # (`AssertNoDiagnostic(diag, "COBOLNET" + code)`) searches for a prefix the compiler no longer prints, so it passes
+    # concatenation (`"COBOLNET" + code`). A negative assertion built this way
+    # (`AssertNoDiagnostic(diag, "COBOLNET" + code)`) searches for a prefix the compiler does not print, so it passes
     # whatever the compiler emits.
     (re.compile(rb"COBOLNET(?=\{)"), b"COBOL"),
     (re.compile(rb"([\"'])COBOLNET(?=\1\s*\+)"), rb"\1COBOL"),
@@ -117,7 +117,7 @@ OLD_CODE = re.compile(rb"COBOLNET([0-9]{4})")
 
 #: ⛔ A witness the traceability inventory records as RETIRED keeps the spelling it was retired under: the mark
 #: (`retired-witness: <ref>`, `inventory_schema.RETIRED_WITNESS_MARK`: the schema defines it and its one reader reads it,
-#: never a second parse of the JSON here, kb/Work PB6098) is what lets
+#: never a second parse of the JSON here) is what lets
 #: `audit_witness_loss.py` excuse the loss of `<ref>`, so re-spelling the ref would turn a recorded retirement back into
 #: an unexcused loss. The rename re-spelled 14 witnesses (test names and one anchor that carried a code); they went
 #: through `record_verdicts.py` as a batch that retired the old spelling, never as a hand edit of the inventory.
@@ -219,7 +219,7 @@ def self_test() -> int:
          "a band, hyphenated or not"),
         (f"docs/{old}_DESIGN.md, CALL \"{old}\" USING, HELLO FROM {old}.",
          f"docs/{old}_DESIGN.md, CALL \"{old}\" USING, HELLO FROM {old}.", "a name that is no diagnostic prefix stays"),
-        # PB3575 review R1-2: the shapes that build a code or match the prefix in the compiler's output
+        # the shapes that build a code or match the prefix in the compiler's output
         (f'AssertNoDiagnostic(diag, "{old}" + code); x = \'{old}\'+n',
          "AssertNoDiagnostic(diag, \"COBOL\" + code); x = 'COBOL'+n", "a concatenation that builds a code"),
         ('$"expected ' + old + '{mk.Groups[1].Value}" f"' + old + '{first:04d}-' + old + '{last:04d}"',

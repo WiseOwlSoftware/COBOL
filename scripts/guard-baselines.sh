@@ -4,11 +4,10 @@
 # usage: bash scripts/guard-baselines.sh [<valid-dir>] [<corpus.tsv>]
 # exits with the NUMBER of failures (0 = clean), and prints one `=== ERROR: … ===` line per failure.
 #
-# ⛔ WHY IT IS ITS OWN FILE. the retired serial `guard.sh` and `guard-fast.sh` each carried a byte-similar copy of this
-# loop — `guard-fast.sh`'s comment even said "parity with guard.sh" — and when kb/Work PB436 gave ONE golden a
-# declared, spec-derived CCVS failure it taught `guard-verdict.sh`'s comparison arm about the allowance and
-# NEITHER copy of this one. The Windows gate never runs these bash legs, so the train was green locally and
-# the CI Guard job was red on `NC201A.txt has 1 FAIL*` (landing train 36). One rule, one place.
+# ⛔ WHY IT IS ITS OWN FILE. Two copies of this loop would drift: a golden with a declared, spec-derived CCVS failure
+# taught to `guard-verdict.sh`'s comparison arm and to one copy of this loop but not the other would
+# leave the Windows gate, which never runs these bash legs, green while the CI Guard job is red on
+# `NC201A.txt has 1 FAIL*`. One rule, one place.
 #
 # The three things a baseline must not be, and the one thing it may be:
 #   (1) 0 bytes — it would match an empty or crashed run vacuously;
@@ -73,7 +72,7 @@ for f in "$VALID"/*.txt; do
     fi
 done
 
-# ⛔ THE COMPLEMENT. A declaration that no longer describes anything is how an allowance rots into a hole.
+# ⛔ THE COMPLEMENT. A declaration that describes nothing is how an allowance rots into a hole.
 for d in $DECLARED; do
     found=0
     for c in $CARRYING; do [ "$c" = "$d" ] && found=1; done

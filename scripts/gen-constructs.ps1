@@ -64,12 +64,12 @@ foreach ($r in $rows) {
         if ($r.directiveOperand.form -eq 'stage' -and [string]::IsNullOrWhiteSpace($r.directiveOperand.owner)) { throw "row '$($r.id)': a stage-owned operand needs an owner" }
         if ($r.directiveOperand.form -eq 'words' -and @($r.directiveOperand.choice).Count -eq 0 -and -not $r.directiveOperand.directiveName) { throw "row '$($r.id)': a words operand needs a choice or a directiveName alternative" }
         # An implementor-defined NAME position (§2023:7.3.9.2's call-convention-name-1) is not a column: its admissible
-        # words are the names the implementor DEFINES, which belong in the row's choice (kb/Work PB1383 — a column
-        # admitting "any COBOL word" accepted names that select nothing).
+        # words are the names the implementor DEFINES, which belong in the row's choice (a column
+        # admitting "any COBOL word" would accept names that select nothing).
         if ($null -ne $r.directiveOperand.userWord) { throw "row '$($r.id)': directiveOperand.userWord is not a column — list the implementor-defined names in choice (kb/Work PB1383)" }
     }
     elseif ($null -ne $r.directiveOperand) { throw "row '$($r.id)' carries directiveOperand but no directiveWords" }
-    # A directive's PLACEMENT rule (kb/Work PB1377/PB1378/PB1065) — where §2023:7.3 says it may not be written — is data on
+    # A directive's PLACEMENT rule — where §2023:7.3 says it may not be written — is data on
     # the same row, so the stage that judges the rule shape is written once and a new directive with the same
     # restriction is one field here.
     if ($null -ne $r.directivePlacement) {

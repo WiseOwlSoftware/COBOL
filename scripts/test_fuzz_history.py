@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""test_fuzz_history.py — the self-test of scripts/fuzz_history.py and `fuzz_triage.py history` (kb/Work PB4006;
-docs/rearchitecture/DESIGN-differential-fuzz.md §6, §7).
+"""test_fuzz_history.py — the self-test of scripts/fuzz_history.py and `fuzz_triage.py history`
+(docs/rearchitecture/DESIGN-differential-fuzz.md §6, §7).
 
     python scripts/test_fuzz_history.py          # no build, no git, no network
 
@@ -97,7 +97,7 @@ ITEMS = [
     {"id": "PB9006", "kind": "defect", "status": "retired", "area": "arithmetic", "title": "PB9006 — RETIRED — x", "source": OLD},
     {"id": "PB9007", "kind": "upstream", "status": "open", "title": "y", "source": "the owner decision PB1",
      "upstream_project": "GnuCOBOL", "filed": "2026-10-27"},
-    # a harness bug filed under tests/: its declared sites, never its area, decide (kb/Work PB4010 R2-1)
+    # a harness bug filed under tests/: its declared sites, never its area, decide
     {"id": "PB9008", "kind": "defect", "status": "landed", "area": "tests/conformance", "title": "PB9008 — harness",
      "source": OLD, "_body": "**Sites:** `scripts/differential_fuzz.py#classify`"},
     # a diagnostic defect no user program sees (process_only) is still a compiler bug when its sites are the product's
@@ -105,7 +105,7 @@ ITEMS = [
      "title": "PB9009 — message", "source": OLD, "_body": "**Sites:** `src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs`"},
     # a note from before sites were required: only the closed LEGACY_KINDS record classifies it (patched in below)
     {"id": "PB9010", "kind": "defect", "status": "landed", "area": "codegen", "title": "PB9010 — legacy", "source": OLD},
-    # a compiler bug from a run the history holds no night for (kb/Work PB4010 R2-2)
+    # a compiler bug from a run the history holds no night for
     {"id": "PB9011", "kind": "defect", "status": "landed", "area": "codegen", "title": "PB9011 — short run",
      "source": f"the aborted run {SHORT}", "_body": "**Sites:** `src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs`"},
     # a GnuCOBOL record retired because the bug is fixed upstream was still a bug the fuzzing found: it counts
@@ -115,11 +115,11 @@ ITEMS = [
     # upstream state, work.py's UPSTREAM_DONE)
     {"id": "PB9014", "kind": "upstream", "status": "retired", "title": "w", "source": f"the triage of {RUN}",
      "upstream_project": "GnuCOBOL", "upstream_status": "declined", "filed": "2026-10-28"},
-    # one retired as a duplicate of a ticket upstream is still a bug the fuzzing found: it counts (review R1-1)
+    # one retired as a duplicate of a ticket upstream is still a bug the fuzzing found: it counts
     {"id": "PB9015", "kind": "upstream", "status": "retired", "title": "v", "source": f"the triage of {RUN}",
      "upstream_project": "GnuCOBOL", "upstream_status": "duplicate", "filed": "2026-10-28"},
 ]
-#: A site block naming only a member declares no path (review R1-1): nothing classifies it, so it is refused, never guessed.
+#: A site block naming only a member declares no path: nothing classifies it, so it is refused, never guessed.
 MEMBER_ONLY = {"id": "PB9012", "kind": "defect", "status": "open", "area": "binding", "title": "PB9012 — members",
                "source": "filed by hand",
                "_body": "**Sites:** `DataBinder.Bind`"}
@@ -216,7 +216,7 @@ def main() -> int:
         expect("MARKDOWN writes the ledger and its charts", (root / "FUZZ-LEDGER.md").read_text(encoding="utf-8") == md
                and len(written) == 4)
 
-        # SYNC: the Artifact and FUZZ-LEDGER.md are one rendering with one ledger version (owner 2026-10-28, PB4010)
+        # SYNC: the Artifact and FUZZ-LEDGER.md are one rendering with one ledger version (the owner's rule)
         art = hist["artifact"]
         version = fh.ledger_version(ctx, art)
         expect("SYNC equal content renders equal bytes (the tracked file carries no time)",
@@ -250,7 +250,7 @@ def main() -> int:
                and "REGENERATE OWED" in status["regenerate"] and "REGENERATE OWED" in status["unversioned"]
                and "boom" in status["unrenderable"], status)
         expect("SYNC status renders main only when the Artifact already shows main's version", asked == [], asked)
-        # status reads origin/main's COMMITTED tree, never the checkout's (reviews R3-1 to R6-2): an edit, an untracked
+        # status reads origin/main's COMMITTED tree, never the checkout's an edit, an untracked
         # note or a checkout behind main cannot reach the answer.
         repo = ScratchRepo.init(root / "repo")
         repo.commit("base", {"kb/Work/PB1.md": "committed\n", "scripts/x.py": "committed\n", "elsewhere.txt": "no\n",
@@ -282,7 +282,7 @@ def main() -> int:
         repo.git("update-ref", f"refs/remotes/{fh.MAIN_REF}", "HEAD")
         expect("SYNC an error verdict is never kept", fh.main_verdict(repo.path, lambda _r, _c: {"error": "boom"}) == {"error": "boom"}
                and fh.main_verdict(repo.path, compute)["version"] == "v3", calls)
-        # R1-2: main moves between the key's read and the content's read; the verdict must be kept under the id it was
+        # Main moves between the key's read and the content's read; the verdict must be kept under the id it was
         # computed from, never the key of one main and the content of another.
         repo.commit("moves before the race", {"scripts/z.py": "z\n"})
         repo.git("update-ref", f"refs/remotes/{fh.MAIN_REF}", "HEAD")

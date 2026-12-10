@@ -59,7 +59,7 @@ import sys
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 # A COBOL reserved word as printed in a general format: uppercase, digits and hyphens.
 RESERVED = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$")
@@ -82,10 +82,10 @@ def page_slices(md_lines):
     return _require_page_anchors(out)
 
 
-# ⛔ PAGES WERE REMOVED FROM THE TRANSCRIPTION (2026-07-27). This audit buckets the Markdown by page anchor to
+# ⛔ THE TRANSCRIPTION HAS NO PAGE ANCHORS. This audit buckets the Markdown by page anchor to
 # compare it against the corresponding PDF page, and with the anchors gone it finds nothing — which it would
 # otherwise report as a clean run. A silent all-clear is the one failure this directory exists to prevent, so
-# it stops instead. Figures are now GENERATED from the printed page and `sweep_figures.py --check` proves it
+# it stops instead. Figures are GENERATED from the printed page and `sweep_figures.py --check` proves it
 # exactly, which supersedes this audit for anything figure-shaped; re-keying it onto the clause structure is
 # what it needs to live on for the rest.
 def _require_page_anchors(figs):

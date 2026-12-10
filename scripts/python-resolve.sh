@@ -6,18 +6,17 @@
 # the same floor for build-local.ps1, and scripts/toolchain_audit.py holds every gate script on one of the two.
 #
 #
-# WHY THIS EXISTS. The gates spelled the interpreter `python3`. On the Windows dev box that name is
-# the Microsoft Store APP-EXECUTION ALIAS once the real CPython install sits on PATH only as `python` (the 2026-09-24
-# CPython 3.14 PATH change): it EXISTS, so `command -v python3` finds it, and it RUNS, printing "Python was not
-# found" and exiting non-zero. Battery #87's phase −1 therefore ran none of its four citation audits and reported four
-# ⛔ lines whose cause was not the tree, and guard-fast's leg reporter would have turned green legs red for the same
-# reason. A name on PATH is not an interpreter, so each candidate is PROBED by running it.
+# WHY THIS EXISTS. A bare `python3` is not a reliable name. On the Windows dev box it can be the Microsoft Store
+# APP-EXECUTION ALIAS when the real CPython install sits on PATH only as `python`: it EXISTS, so `command -v python3`
+# finds it, and it RUNS, printing "Python was not found" and exiting non-zero. A gate that took it would run none of its
+# citation audits and report ⛔ lines whose cause is not the tree, and guard-fast's leg reporter would turn green legs
+# red for the same reason. A name on PATH is not an interpreter, so each candidate is PROBED by running it.
 #
 # Candidates in order: an explicit $PYTHON (the override), `python3` (Linux CI, WSL, macOS), `python` (Windows).
-# The probe accepts EXACTLY the interpreter toolchain.env names (PYTHON_VERSION; kb/Work PB4007): CI and every local
-# host run the same Python, so an interpreter of another version is not this repository's, however new. (It was a
-# floor, 3.12, while CI's Windows jobs ran the runner image's 3.12 and every local host 3.14, and a self-test correct
-# on every local leg went red in a merge group.)
+# The probe accepts EXACTLY the interpreter toolchain.env names (PYTHON_VERSION): CI and every local
+# host run the same Python, so an interpreter of another version is not this repository's, however new. (A floor
+# instead of an exact version would let a self-test correct on every local leg go red in a merge group on another
+# version.)
 # Nothing runnable ⇒ exit non-zero, loudly: a gate that cannot run its checks is RED, never silently skipped.
 __py_want="$(sed -n 's/^PYTHON_VERSION=\([0-9.]*\)$/\1/p' "$(dirname "${BASH_SOURCE[0]}")/../toolchain.env" 2>/dev/null)"
 PY=""

@@ -4,8 +4,8 @@
 # supervisor ensures the landing driver for as long as it lives, unit or no unit: through a failure
 # backoff (the same Wait-Until a budget hold sleeps in), on its own -LandLaneSeconds period, never once STOP exists, and
 # never at -LandLaneSeconds 0; and it ticks no lane itself (the driver runs them).
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_lane.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_lane.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot

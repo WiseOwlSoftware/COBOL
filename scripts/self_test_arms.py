@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """self_test_arms.py — ⛔ EVERY PIPELINE SELF-TEST STILL DECLARES THE ARMS ITS DESIGN REQUIRES (DESIGN-test-build-ci.md
-section 3.14.4 arm (3); kb/Work PB1721, PB2882, PB4395).
+section 3.14.4 arm (3)).
 
     python scripts/self_test_arms.py --self-test     # the planted arms, then every DECLARED script and the WIRING
 
@@ -9,19 +9,16 @@ evidence. So each script below must still DECLARE every arm named here: its sour
 literals joined first, so a label wrapped over two lines still counts). `EXACT` scripts declare exactly their arms, in
 order, through `arm("<label>"` calls, and count them in their ALL GREEN line.
 
-⛔ WHY HERE (kb/Work PB4395, owner 2026-11-01): until then each list was a C# class in the compiler's test assembly
-(GateLegDriftTests arm (3), GateSlotDriftTests, TestLegReportDriftTests, PerfBaselineSelfTestDriftTests,
-LandingMeasureDriftTests, ReviewLaneDriftTests, HeldAnalyzerOutputDriftTests, GitBatchDriftTests,
-CitationAuditSelfTestDriftTests, SelfTestDiscoveryDriftTests, SelfTestFixtureDriftTests) reading a script's text through
-`SelfTestArmSource`, so every change to one of these scripts was a compiler change that only a build could check. The
+⛔ WHY HERE: a list of a script's arms held as a C# class in the compiler's test assembly, reading the script's text,
+would make every change to one of these scripts a compiler change that only a build could check. The
 lists are the pipeline's, and so is this check: it runs in the tooling lane, with the self-tests, and reads only the
 scripts it names.
 
 THE LOOP'S WIRING (`WIRING`): the same kind of fact about the code no self-test runs, the supervisor's starting of the
-review lane and the enqueue unit's reading of it (until kb/Work PB4395 ReviewLaneDriftTests), held as patterns a
+review lane and the enqueue unit's reading of it, held as patterns a
 PowerShell function, a Markdown step or a whole file must and must not hold. The compiler's own generators and
 extractors (scripts/arch/census.py, scripts/spec/derive_verdict_batch.py) keep their C# lists: a compiler test checks
-their output (kb/Work PB4395 item 2).
+their output.
 """
 from __future__ import annotations
 
@@ -30,7 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import selftest_layout  # noqa: E402  (this directory's: where a converted subject's cases live, kb/Work PB5428)
+import selftest_layout  # noqa: E402  (this directory's: where a converted subject's cases live)
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -41,7 +38,7 @@ ADJACENT_LITERALS = re.compile(r"""["']\s*\n\s*f?["']""")
 ARM_CALL = re.compile(r"""^\s*arm\((?:"(?P<d>[^"]+)"|'(?P<s>[^']+)')""", re.MULTILINE)
 ALL_GREEN = re.compile(r"ALL GREEN — (?P<n>\d+) arms")
 
-#: The scripts whose self-test must declare exactly their arms, in order (the gate cap's FIFO arms, kb/Work PB1720).
+#: The scripts whose self-test must declare exactly their arms, in order (the gate cap's FIFO arms).
 EXACT = frozenset({"scripts/gate_slot.py"})
 
 #: ⛔ THE ARMS each script's self-test must declare.
@@ -315,15 +312,15 @@ DECLARED: dict[str, tuple[str, ...]] = {
         '("prefix, misfiled", "misfiled"', '("postfix, misfiled", "misfiled"', '("elided quotation", "elided"',
         '("elided quotation, repaired", None', '("paraphrase, not an elision", "absent"',
         'fires   on a file WITHOUT', 'silent  on the same file WITH it',
-        'in-process: every ruling made with no process spawned',  # kb/Work PB2525
+        'in-process: every ruling made with no process spawned',
         '("1985, misfiled", "misfiled"',  # a 1985 citation checked against the 1985 transcription
     ),
     'scripts/spec/cite.py': (
         'fires EMPTY-NEEDLE (check)', 'fires EMPTY-NEEDLE (find)', 'pins 14.7.7 2) bare', 'pins 14.9.8.4 1) b)',
         'accepts the PRINTED form (C6)', 'fires on a wrong clause',
         'reads the transcription of the edition the citation names (2002)', 'an edition whose transcription is absent exits naming it',
-        'fires on a 1985 paragraph of the wrong section',  # kb/Work PB4887
-        # kb/Work PB5317: every part of a citation, in every edition, and the catalog's boundaries anchored
+        'fires on a 1985 paragraph of the wrong section',
+        # every part of a citation, in every edition, and the catalog's boundaries anchored
         '1985: GR99 fails', '1985: a real quotation under the wrong ordinal (GR10) fails', '1985: the right ordinal passes',
         '1985: a one-character quotation fails', '1985: a paragraph with no general rules cited GR1 fails',
         '1985: a sub-item', '2023: GR99 fails', '2023: a real quotation under the wrong ordinal fails',
@@ -333,21 +330,21 @@ DECLARED: dict[str, tuple[str, ...]] = {
         '2002 catalog mode: a clause with no general rules', '2002 catalog mode: a catalog row the transcription does not carry',
         '2002: GR99 fails', '2002: the wrong ordinal fails', '2014 LABEL MODE: GR6c',
         'every row of every held catalog is anchored',
-        # kb/Work PB5446: one designator grammar; kb/Work PB5059: --find reads the amendments
+        # one designator grammar; --find reads the amendments
         'every designator the suggester can print parses', 'a sub-item of a restarted list is suggested',
         '--find --edition 1985 searches the amendments',
     ),
-    # THE ONE CITATION PARSER (kb/Work PB4887 item 5): every edition, every locator shape and each rejection.
+    # THE ONE CITATION PARSER every edition, every locator shape and each rejection.
     'scripts/spec/citation.py': (
         'rejects an unknown edition', 'rejects a 1985 locator without its section', 'rejects a Roman locator for 2023',
         'refuses a bare citation, naming the edition form it lacks', '2023 phantom refused',
         '1985 paragraph outside its section is refused', '1985 printed page validates', '1985 appendix paragraph validates',
         '2002 validates against its transcription once it exists', 'scan flags an unknown edition',
-        'the 1985 universe ends at the first amendment',  # kb/Work PB5059
+        'the 1985 universe ends at the first amendment',
     ),
     # THE RUNNER: the planted-tree arms are the "a failing self-test turns the gate red" proof,
     # the fleet arms the reuse, the machine-wide budget and the hang detector; the real-tree arms the net and the entry
-    # points (until kb/Work PB4395, SelfTestDiscoveryDriftTests). The `({planted})` arm runs once per planted unreadable
+    # points (until, SelfTestDiscoveryDriftTests). The `({planted})` arm runs once per planted unreadable
     # script, so both stay planted.
     'scripts/self_tests.py': tuple("arm: " + a for a in (
         "a script that only PASSES --self-test to another is not",
@@ -383,8 +380,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all",
         "THE REAL TREE: no gate entry point runs one of the {len(tests)} discovered self-tests by hand",
     )) + ('("broken.py", ', '("latin1.py", '),
-    # THE SCRATCH-REPOSITORY FIXTURE: an arm for each guarantee and each audit arm (until kb/Work
-    # PB4395, SelfTestFixtureDriftTests).
+    # THE SCRATCH-REPOSITORY FIXTURE: an arm for each guarantee and each audit arm.
     'scripts/scratch_repo.py': (
         "isolation: a caller's GIT_DIR never reaches a fixture command",
         "isolate() drops git's repository-selection variables from this process",
@@ -414,13 +410,12 @@ DECLARED: dict[str, tuple[str, ...]] = {
 
 #: ⛔ THE LOOP'S WIRING, which no self-test runs: (file, scope, the patterns the scope must hold, the patterns it must
 #: not), each pattern a regular expression. A scope is `function <Name>` (a PowerShell function, to the next one), `step
-#: <n>` (a Markdown unit's numbered step, to the next one) or "" (the whole file); a scope the file no longer has is a
-#: finding. Until kb/Work PB4395 these were ReviewLaneDriftTests in the compiler's test assembly (kb/Work PB3608;
-#: DESIGN-orchestrator-loop.md section 4.9.1): the loop's review lane reviews and finishes BESIDE the landing lane, both
-#: run by the landing driver (kb/Work PB6580: its `review` step right after its `land` step, on the survey that step
+#: <n>` (a Markdown unit's numbered step, to the next one) or "" (the whole file); a scope the file lacks is a
+#: finding (DESIGN-orchestrator-loop.md section 4.9.1): the loop's review lane reviews and finishes BESIDE the landing lane, both
+#: run by the landing driver (its `review` step right after its `land` step, on the survey that step
 #: wrote), which the supervisor starts with `landing_driver.py ensure` as a BACKGROUND process from `Start-DriverCall`,
 #: passing the launch of -ClaudeExe and -ReviewAgents, and never waits for (the event loop reads the unit's stream,
-#: ticks the startup watchdog and checks STOP: kb/Work PB2590); `-ReviewAgents 0` gives the driver no review step; and
+#: ticks the startup watchdog and checks STOP; `-ReviewAgents 0` gives the driver no review step; and
 #: the enqueue unit's step 2 reads the lane and starts no reviewer (two reviewers would race for one branch). The lane's
 #: own decisions are review_lane.py's self-test's (DECLARED above); the driver's are test_landing_driver.py's.
 WIRING: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
@@ -452,7 +447,7 @@ def scope_of(text: str, scope: str) -> str | None:
 
 
 def wiring_findings(root: Path = REPO, wiring=WIRING) -> list[str]:
-    """Every file of `wiring` that is missing, every scope it no longer has, every pattern its scope no longer holds and
+    """Every file of `wiring` that is missing, every scope it lacks, every pattern its scope lacks and
     every one it holds that it must not."""
     bad: list[str] = []
     for rel, scope, holds, lacks in wiring:
@@ -476,7 +471,7 @@ def joined(source: str) -> str:
 
 def findings(root: Path = REPO, declared: dict[str, tuple[str, ...]] = DECLARED,
              exact: frozenset[str] = EXACT) -> list[str]:
-    """Every script that is missing, every arm a script no longer declares, and an EXACT script whose arm calls are not
+    """Every script that is missing, every arm a script does not declare, and an EXACT script whose arm calls are not
     its list in order or whose ALL GREEN count is not their number."""
     bad: list[str] = []
     for rel, arms in declared.items():
@@ -486,7 +481,7 @@ def findings(root: Path = REPO, declared: dict[str, tuple[str, ...]] = DECLARED,
             continue
         tests = selftest_layout.tests_dir_of(rel)
         if tests is not None and (root / tests).is_dir():
-            # a CONVERTED subject (kb/Work PB5428, DESIGN-orchestrator-loop.md section 16.2): each arm is the name of a
+            # a CONVERTED subject (DESIGN-orchestrator-loop.md section 16.2): each arm is the name of a
             # `case_` function of its tests directory, and a deleted case is a finding as a deleted arm is
             cases = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / tests).glob("test_*.py")))
             bad += [f"{rel}: its tests directory {tests} no longer defines the case {a!r} (a deleted case still exits 0)"

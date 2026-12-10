@@ -1,36 +1,38 @@
 #!/usr/bin/env python3
-"""work_inventory.py — THE WORK REGISTER AGAINST THE TRACEABILITY INVENTORY (kb/Work PB245, PB2878; the two halves of
+"""work_inventory.py — THE WORK REGISTER AGAINST THE TRACEABILITY INVENTORY (the two halves of
 the invariant that keeps the burn-down and the register the same list).
 
     python scripts/spec/work_inventory.py --self-test     # the checks against a register built to break each one
 
 `work.py check` calls :func:`problems` on the live register, so these are AUDITS: they run in the gate's audit phase
 beside the build and the legs, in CI's `audits` job in every merge group and in the battery — on a change that touches only `kb/` as on
-any other, and with no build. They were two Unit drift tests (ClosesRowsBackLinkDriftTests, DefectiveRowCoverageDriftTests)
-that read every `kb/Work/` note through a C# twin of `work.py`'s frontmatter reader, which made every note a test input:
-no register-only change could skip the test legs (the inert lane, DESIGN-test-build-ci.md §3.18). The twin, its parity
-fixture's second engine and the `work.py parity` comparison went with them: the register has ONE reader, `work.py`'s.
+any other, and with no build. They are no Unit drift tests: a C# twin of `work.py`'s frontmatter reader reading every
+`kb/Work/` note would make every
+note a test input, and no register-only change could skip the test legs (the inert lane, DESIGN-test-build-ci.md §3.18).
+The register has ONE reader, `work.py`'s.
 
 THE INVARIANT, in two directions:
 
-  COVERAGE (the registration wave of 2026-08-31). Every inventory row whose verdict is DEFECTIVE is claimed, in
+  COVERAGE. Every inventory row whose verdict is DEFECTIVE is claimed, in
   `inventory_rows`, by a LIVE note (a status that is not terminal); and every `inventory_rows` claim names a rule-id the
   inventory has, in ANY edition it holds: a rule-id names its edition (the catalogs' ids are unique
   across editions, `Schema.catalog`), so a claim resolves against every held edition's view, each joined from that
   edition's catalog (`inventory_view.edition_views`), and a 1985 or 2002 defect note claims its open rows as a 2023 note
-  does. COVERAGE is asked of every held edition's rows alike (kb/Work PB5094's second half, 2026-11-21): a defective
+  does. COVERAGE is asked of every held edition's rows alike: a defective
   1985 or 2002 row is claimed in a live note's `inventory_rows`, never only in its prose, where no check sees it.
   `tests/version-matrix/inventory/` says which spec rules the compiler does not yet
-  implement correctly, `kb/Work/` says what is left to do, and nothing held them together: measured 2026-08-31, of 138
-  rows verdicted PARTIAL / NOT-IMPLEMENTED / DIVERGES, 131 were invisible to `work.py next`. The link is the NOTE→ROW
+  implement correctly, `kb/Work/` says what is left to do, and without this check nothing holds them together: a row
+  verdicted PARTIAL / NOT-IMPLEMENTED / DIVERGES that no note claims is invisible to `work.py next`. The link is the
+  NOTE→ROW
   direction on purpose: a note that lands keeps naming its rows, so a landed note whose rows were never re-verdicted turns
   this red, which is the event most worth failing on and the one a prose scrape of the rows' `notes` cannot see.
 
-  BACK-LINK (owner decision 2026-09-19, kb/Work PB245). Every `kind: defect` note that has LANDED names the rows it
+  BACK-LINK. Every `kind: defect` note that has LANDED names the rows it
   closed in `closes_rows`, or says why it closed none (`closes_rows: []` AND a `closes_rows_reason:` sentence), and every
-  row it names is one the inventory calls closed today. The GAP denominator counted closed work as open for months —
-  thirteen of fourteen §15 rows closed CONFORMS on first re-measurement, on mechanisms seven landings had already shipped
-  — until the back-link was made DATA rather than a habit. The reason must be a sentence, not a token: this can stop
+  row it names is one the inventory calls closed today. The back-link is DATA, not a habit: without it the GAP
+  denominator counts
+  closed work as open, a row staying GAP on a mechanism a landing has already shipped. The reason must be a sentence,
+  not a token: this can stop
   SILENCE and does not grade prose.
 
 WHAT IS NOT CHECKED, decided: the rule-id-shaped tokens in a note's BODY. A note's prose argues about
@@ -66,7 +68,7 @@ MIN_REASON_LENGTH = 20
 #: The spellings that say nothing, for the ones that squeeze past the floor.
 VACUOUS_REASONS = ("n/a", "na", "none", "nothing", "tbd", "todo", "unknown", "-", "no rows", "not applicable")
 
-#: The smallest populations at which the checks mean anything. Measured on the live tree 2026-10-24: 2,901 notes, 4,214
+#: The smallest populations at which the checks mean anything. The live tree holds thousands of notes and
 #: rows; these floors are far below them, so they catch a register or an inventory that FAILED TO LOAD, not a small one.
 MIN_NOTES, MIN_OBLIGED_NOTES, MIN_ROWS, MIN_CLOSES_CLAIMS = 100, 50, 1000, 100
 
@@ -99,7 +101,7 @@ def obliged(note: Note, terminal: Collection[str]) -> bool:
 
 
 def landed_notes_that_say_nothing(notes: Iterable[Note], terminal: Collection[str]) -> list[str]:
-    """Landed defect notes that say NOTHING about what they closed — the silence PB245 is about."""
+    """Landed defect notes that say NOTHING about what they closed."""
     return [f"{n['_file']}: status {n.get('status')} and no `closes_rows` — name the inventory rows this landing "
             "re-verdicted, or write `closes_rows: []` with a `closes_rows_reason:` saying why it closed none. A landing "
             "that records neither is how fourteen §15 rows held the GAP open on mechanisms seven landings had already "
@@ -165,8 +167,8 @@ def population_findings(notes: list[Note], rows: list[Row], defective: Collectio
         out.append("the register claims almost no closed rows — the `closes_rows` key this check reads is gone; "
                    "re-derive it with scripts/spec/backfill_closes_rows.py")
     # The fields the coverage check reads, asked for themselves: an inventory at GAP 0 (the v1.0 goal) has no defective
-    # row, and may have no claim on one, so "some row is defective" and "some note claims a row" were never the
-    # observations (kb/Work A11, 2026-11-05).
+    # row, and may have no claim on one, so "some row is defective" and "some note claims a row" are not the
+    # observations.
     if not any(isinstance(n.get("inventory_rows"), list) for n in notes):
         out.append("no work note carries an `inventory_rows` key — the frontmatter key this check reads is gone")
     if not defective:
@@ -192,7 +194,7 @@ def held_rows(schema: Any) -> list[Row]:
     """THE ROWS THE REGISTER IS CHECKED AGAINST: every held edition's view, each joined from its own
     catalog, so an open row with no store file is a row (a claim on it resolves), and every edition's defective rows are
     held claimed."""
-    import inventory_view  # noqa: PLC0415  (the one view of the inventory, kb/Work PB4992)
+    import inventory_view  # noqa: PLC0415  (the one view of the inventory)
 
     return [r for rows in inventory_view.edition_views(schema).values() for r in rows]
 
@@ -236,7 +238,7 @@ def self_test() -> int:
                  row("GR-1.1-4", "DOCUMENTED-NON-SUPPORT", "OK"),
                  # ⛔ A RESOLVING VERDICT IS NOT A CLOSED ROW: `state` is computed from the verdict AND its evidence, so a
                  # CONFORMS row whose covering test is missing still counts toward the GAP, and the GAP counting closed
-                 # work as open is the entire harm kb/Work/PB245 measured.
+                 # work as open is the entire harm the back-link exists to prevent.
                  row("GR-1.1-5", "CONFORMS", "GAP")]
 
     # ── back-link, half one: a landed defect that says nothing ───────────────────────────────────────────────────

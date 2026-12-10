@@ -1,4 +1,4 @@
-"""THE ONE DEFINITION of what a "general format" clause heading looks like (kb/Work PB284, branch review round 1).
+"""THE ONE DEFINITION of what a "general format" clause heading looks like.
 
 The standard heads 321 clauses "General format(s)" and exactly ONE "General forms" (§2023:14.9.7.2, the COMMIT statement).
 Seven scripts and four tests each carried their own regex for the heading, and keyed on "format" alone: the extractor
@@ -8,7 +8,7 @@ needs to ask "is this a general-format heading" imports it from here, the C# tes
 ``SpecClauseText.GeneralFormatHeading``, and a regex or substring test of the heading written anywhere else fails one
 of the two halves of the no-copy sweep: this module's ``--self-test`` for every tracked Python script under scripts/
 (``private_copies``), ``CatalogCoverageDriftTests.NoCompilerOrTestSource_SpellsTheGeneralFormatHeadingItself`` for the
-C# under src/ and tests/ (kb/Work PB4395 item 1: a fact about the scripts lives in a script's self-test).
+C# under src/ and tests/ (a fact about the scripts lives in a script's self-test).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import spec_pdf  # noqa: E402  (the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (the one edition table)
 
 #: The noun phrase, both nouns, singular and plural. Compose it; never re-type it.
 GENERAL_FORMAT_NOUN = r"general\s+(?:formats?|forms?)"

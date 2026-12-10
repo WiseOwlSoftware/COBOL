@@ -5,7 +5,7 @@ Watch one Workflow subagent in this terminal tab: read-only, spends no tokens, s
 
 .DESCRIPTION
 The tab's half of watching (docs/rearchitecture/DESIGN-orchestrator-loop.md section 13): it waits for the transcript to
-appear, titles the tab from the agent's sibling meta.json (`impl-X-PB1407` -> "X PB1407 (sonnet)"), switches the
+appear, titles the tab from the agent's sibling meta.json (`impl-X-<note>` -> "X <note> (sonnet)"), switches the
 console to UTF-8, and runs watch_agent.py, the renderer that follows the file. If the renderer exits unexpectedly it
 is restarted, so a renderer fault never closes the tab; Ctrl+C ends it.
 

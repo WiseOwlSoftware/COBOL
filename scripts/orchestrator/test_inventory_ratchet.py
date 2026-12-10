@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for inventory_ratchet.py: a fabricated reopen and a fabricated GAP rise are RED, the marker excuses
 exactly the rows it names, and the command line over planted commits of a scratch repository is GREEN, RED and excused
-as planted (kb/Work PB5227: it read the real repository, and every gate re-ran it).
+as planted (it read the real repository, and every gate re-ran it).
 Run: python scripts/orchestrator/test_inventory_ratchet.py   (no submodule, no build)."""
 import pathlib
 import subprocess

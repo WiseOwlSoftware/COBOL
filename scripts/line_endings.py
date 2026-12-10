@@ -7,11 +7,10 @@
     python scripts/line_endings.py --fix-writers    # give every Python text-mode write the check names `newline="\\n"`
     python scripts/line_endings.py --self-test
 
-⛔ WHY (owner 2026-10-11 ~12:35 PDT: "We should probably standardize on a single line-ending format. CRLF vs others
-keeps biting us"). The object database was already LF for 15,234 of 15,500 tracked text files, but `core.autocrlf=true`
-checked every one of them out CRLF on Windows, so a Windows gate and a Linux gate read DIFFERENT BYTES from the same
-commit; CRLF'd shell and Workflow scripts could not run at all (kb/Work PB1732, the `.gitattributes` history). Since
-PB3029, `.gitattributes` opens with `* text=auto eol=lf`: git stores LF and checks out LF on every OS. Attributes alone do
+⛔ WHY: a single line-ending format. The object database is LF, but `core.autocrlf=true` would check every tracked
+text file out CRLF on Windows, so a Windows gate and a Linux gate would read DIFFERENT BYTES from the same commit, and
+CRLF shell and Workflow scripts could not run at all. `.gitattributes` opens with
+`* text=auto eol=lf`: git stores LF and checks out LF on every OS. Attributes alone do
 not keep it so — a text file git's heuristic calls binary (it holds a lone CR) is stored as-is, a Windows tool that writes
 CRLF leaves a CRLF working tree behind it until the next checkout, and a commit made outside git (an API upload) bypasses
 the attributes — so this check holds the rule, in four arms:
@@ -20,13 +19,13 @@ the attributes — so this check holds the rule, in four arms:
                (`auto` or set) WITH `eol=lf`, as git itself resolves them (`git check-attr --stdin -z text eol`, one
                process, `attributes`): the rule every checkout's bytes rest on, so a Windows checkout of an LF blob is LF
                and CI needs no Windows sweep. Any other combination is a finding naming the file and what git says for it:
-               a narrower rule that unsets or changes `eol` (`*.cob -eol`, review R1-4), or one that leaves `text`
+               a narrower rule that unsets or changes `eol` (`*.cob -eol`), or one that leaves `text`
                unspecified. The same `git check-attr` answer decides which files are byte-exact for every other arm.
   INDEX       no tracked TEXT file's staged blob holds a CR. A file is TEXT unless `.gitattributes` declares it
                byte-exact (`-text` / `binary`, each with its reason there) or it holds a NUL (an encoding fixture, an
                archive): a lone CR in a file nobody declared is the accident this arm exists for.
   WORKING TREE the same rule over the checkout's bytes, which are what a Windows gate compiles and compares. A checkout
-               made before PB3029 is CRLF throughout: `--fix` rewrites it once, then re-states the index entries the
+               that is CRLF throughout (an autocrlf checkout): `--fix` rewrites it once, then re-states the index entries the
                rewrite made stale (`refresh_index`), so `git status` reads every rewritten file clean.
   WRITERS      every text-mode write in a live Python tool (under `live_tools.ROOTS`, the harness among them) states
                `newline=`: Python on Windows otherwise translates each "\\n" to CRLF, so a generator run on Windows
@@ -38,8 +37,7 @@ the attributes — so this check holds the rule, in four arms:
 Explicitly byte-exact files are exempt from every arm: the pinned Unicode/CLDR inputs (content-addressed by SHA-256)
 and a conformance fixture whose lone CRs are its subject.
 
-⛔ TWO POPULATIONS, ONE RULE (kb/Work PB5225; owner 2026-11-10: "Why do we need line_endings.py --check? We long ago
-standardized on LF and the GitHub configuration should enforce that."). The attributes miss the three cases above, so the
+⛔ TWO POPULATIONS, ONE RULE (kb/Work PB5225). The attributes miss the three cases above, so the
 rule stays; but a file already on main was checked when it landed, and the sweep read all 35,241 tracked files in every
 gate (13.2 s measured). So the rule is applied to two populations:
   THE CHANGE   `--check --base B --tree T`: the gate's LINE ENDINGS audit (gate.py CHANGE_SCOPED), handed the change's
@@ -51,8 +49,8 @@ gate (13.2 s measured). So the rule is applied to two populations:
                live Python files among them.
                A change that edits a CLASSIFIER (a `.gitattributes` at any level, this file, or a module of this
                directory it imports: `classifiers`, derived from this file's own imports) re-classifies files it does
-               not list: removing a `-text` line makes a file with a lone CR a TEXT file without touching it (review
-               R1-3). Such a change runs THE SWEEP instead, and says why. So the change form needs no attribute check
+               not list: removing a `-text` line makes a file with a lone CR a TEXT file without touching it.
+               Such a change runs THE SWEEP instead, and says why. So the change form needs no attribute check
                over the whole tree: the attributes of a file the change does not list change only through a classifier.
   THE SWEEP    `--check` alone: every tracked text file and every live Python file. CI's Linux `audits` job runs it once
                per merge group, the backstop for a commit made outside git's attributes (an API upload) that no branch's
@@ -60,7 +58,7 @@ gate (13.2 s measured). So the rule is applied to two populations:
                the blobs this sweep read, LF on every OS while ATTRIBUTES holds, and main changes only through a merge
                group, so a Windows-job or nightly sweep would re-read bytes already read.
 The residue the change form cannot see: a CRLF rewrite of an UNCHANGED file that was then staged (`git add` records the
-CRLF size against the LF blob, so `-m` no longer lists it). The sweep and `--fix` find it.
+CRLF size against the LF blob, so `-m` does not list it). The sweep and `--fix` find it.
 """
 from __future__ import annotations
 
@@ -150,7 +148,7 @@ def scan_tree(root: Path) -> tuple[int, list[str], list[str], list[str]]:
     return checked, attribute_findings(attrs), in_index, in_tree
 
 
-# ── the ATTRIBUTES arm (kb/Work PB5225, review R1-4) ─────────────────────────────────────────────────────────────
+# ── the ATTRIBUTES arm (kb/Work PB5225) ─────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
 class Attributes:
@@ -188,7 +186,7 @@ def attribute_findings(attrs: dict[str, Attributes]) -> list[str]:
     return [f"{path} (text={a.text} eol={a.eol})" for path, a in sorted(attrs.items()) if not a.lf]
 
 
-# ── the classifiers: a change to one runs the sweep (review R1-3) ────────────────────────────────────────────────
+# ── the classifiers: a change to one runs the sweep ────────────────────────────────────────────────
 
 #: The file that declares the attributes every arm classifies a path by, at any level of the tree.
 ATTRIBUTES_FILE = ".gitattributes"
@@ -214,7 +212,7 @@ def _local_imports(module: Path) -> frozenset[Path]:
 
 @functools.cache
 def classifiers() -> frozenset[str]:
-    """THE CHECK'S CLASSIFICATION INPUTS (review R1-3), as repository paths: this file and every module of its
+    """THE CHECK'S CLASSIFICATION INPUTS, as repository paths: this file and every module of its
     directory it imports at module level (`live_tools`: the WRITERS arm's trees; `lane_classification`: the change's listing),
     derived from its own source, so a classifying module it starts to import is one automatically. With
     ATTRIBUTES_FILE at any level, an edit to one re-classifies files a change does not list, so `check` sweeps."""
@@ -394,8 +392,8 @@ def add_newline(source: str) -> tuple[str, int]:
 
     The keyword goes right after the last TOKEN before the call's closing parenthesis. A comment, a blank line or a
     comment line between that token and the parenthesis is not a token, so the keyword never lands inside a comment
-    (review finding R1-1: the textual look-back this replaced appended it after a trailing `# ...`). Insertions are
-    made last first, so no position moves. The rewrite is re-scanned before it is returned: one that no longer parses
+    (a textual look-back would append it after a trailing `# ...`). Insertions are
+    made last first, so no position moves. The rewrite is re-scanned before it is returned: one that does not parse
     (SyntaxError) or that leaves a writer unstated (ValueError) raises, so `--fix-writers` never writes a file or
     reports a change it did not make."""
     calls = writer_calls(source)
@@ -450,20 +448,20 @@ def refresh_index(root: Path) -> int:
     blob's, so `git status` reads it clean. Returns how many entries were re-stated.
 
     WHY: the index caches each file's stat data, the CRLF checkout's SIZE among it. When the bytes are rewritten to LF
-    (by `--fix`, or a generator writing LF over a CRLF checkout) the size no longer matches, and git's `ie_modified`
+    (by `--fix`, or a generator writing LF over a CRLF checkout) the size does not match, and git's `ie_modified`
     trusts a size mismatch on an entry with a nonzero recorded size as DATA CHANGED without comparing content: `git
     status --porcelain` lists the file ` M` while `git diff` is empty, `git update-index --refresh` answers "needs
     update", and enqueue.py's dirty-tree check refuses the landing (kb/Work PB3029, 15,179 files on one worktree).
     Only an entry whose working-tree content, cleaned by its attributes (`git hash-object --stdin-paths`), IS the
     staged blob AND whose working-tree mode IS the staged mode is re-stated (`git update-index`, which re-hashes to the
     same blob and records the file's current mode): a file with a real edit, or with an unstaged mode change (`chmod
-    +x` under `core.filemode`), stays modified and is never staged (branch review R3-2). Both sides come from ONE
+    +x` under `core.filemode`), stays modified and is never staged. Both sides come from ONE
     `git diff-files --raw`: its source side is the index entry, its destination mode is the working tree's as git
     itself reads it (so `core.filemode false` reports the index mode, and no mode is ever compared there)."""
     raw = git(root, "diff-files", "--raw", "--no-abbrev", "-z", binary=True).stdout.decode("utf-8").split("\0")
     records = [(info.lstrip(":").split(), path) for info, path in zip(raw[0::2], raw[1::2])]
     # mid-merge a conflicted path has a `U` record AND an `M` record against ours: re-stating it would put ours at
-    # stage 0 and silently resolve the conflict (branch review R5-1), so every path with a `U` record is skipped
+    # stage 0 and silently resolve the conflict, so every path with a `U` record is skipped
     unmerged = {path for fields, path in records if fields[-1:] == ["U"]}
     staged: dict[str, str] = {}
     for fields, path in records:  # fields: src mode, dst mode, src sha, dst sha, status
@@ -627,7 +625,7 @@ def self_test() -> int:
         status = git(root, "status", "--porcelain", binary=True).stdout.decode("utf-8")
         expect("after --fix git status lists only the real edit, unstaged", status, " M lf.txt\n")
         scratch.git("checkout", "--", "lf.txt")
-        # Branch review R3-2: `git update-index` records the working tree's MODE too, so re-stating an entry whose
+        # Branch `git update-index` records the working tree's MODE too, so re-stating an entry whose
         # content is the staged blob but whose mode is not STAGED an unstaged `chmod +x` (Linux, core.filemode true).
         # Planted portably: the index says 100755 and the checkout (no exec bit; Git for Windows reads every file so)
         # says 100644 — the same mismatch from the other side; the index must come out of --fix untouched.
@@ -640,7 +638,7 @@ def self_test() -> int:
         expect("--fix never re-states an entry whose working-tree mode differs from the index's (no mode is staged)",
                (refresh_index(root), git(root, "ls-files", "-s", "mode.sh").stdout), (0, before))
         scratch.git("reset", "-q", "--", "mode.sh")
-        # Branch review R5-1: mid-merge, `git diff-files --raw` gives a conflicted path a `U` record AND an `M` record
+        # Branch mid-merge, `git diff-files --raw` gives a conflicted path a `U` record AND an `M` record
         # against ours, so re-stating it would put ours at stage 0 and silently resolve the conflict. Planted as a
         # modify/delete conflict; --fix must leave both of its stages.
         (root / "conflict.txt").write_bytes(b"base" + LF)
@@ -721,7 +719,7 @@ def self_test() -> int:
                (check(root, (base, scratch.git("rev-parse", "HEAD^{tree}"))), check(root)), (0, 1))
 
     with tempfile.TemporaryDirectory() as d:
-        # Review R1-3 and R1-4: a change to a CLASSIFIER sweeps the whole tree, and ATTRIBUTES reads every file's own
+        # A change to a CLASSIFIER sweeps the whole tree, and ATTRIBUTES reads every file's own
         # resolution, so a narrower rule that unsets `eol` is refused wherever it is
         root = Path(d)
         scratch = ScratchRepo.init(root, options=("-c", "core.autocrlf=false"))
@@ -817,7 +815,7 @@ def self_test() -> int:
            [4, 6, 10, 11, 12, 13, 14, 19, 23, 29, 30, 31, 33, 37, 40, 46])
     fixed, n = add_newline(planted)
     expect("--fix-writers changes every finding", n, 16)
-    # Review finding R1-1: the keyword follows the last argument TOKEN, so a comment after it stays a comment.
+    # Review finding the keyword follows the last argument TOKEN, so a comment after it stays a comment.
     expect("--fix-writers never writes the keyword into a comment",
            [fixed.splitlines()[k] for k in (34, 37, 41, 45)],
            ["    'w', newline=\"\\n\",  # the mode", "    'd', encoding='utf-8', newline=\"\\n\"  # enc",

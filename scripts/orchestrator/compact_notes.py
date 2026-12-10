@@ -5,7 +5,7 @@
     python scripts/orchestrator/compact_notes.py --self-test
 
 ⛔ WHY. A finding, lead or landing paragraph added to a note after it is filed is a NEW FILE beside it
-(`kb/Work/PB5083/2026-11-10-confirm-85.md`, scripts/spec/work.py `read_addenda`), so two branches never edit one file for an
+(`kb/Work/<id>/<yyyy-mm-dd>-<slug>.md`, scripts/spec/work.py `read_addenda`), so two branches never edit one file for an
 append and plain git merges both. One file per entry keeps the file count growing, so this command folds the addenda back into
 the note itself (the file becomes `work.fold_text`: the note, then each addendum, which is exactly what `work.read_notes`
 already returns for it, so the fold leaves the rendered note text unchanged). It can never create a merge conflict, because it
@@ -185,7 +185,7 @@ def self_test() -> int:
         folds, held = plan(repo.path, work_dir, busy_files(repo.path, git, [], coord_dir=root / "coord"))
         check(folds == ["PB9101.md", "PB9102.md"] and not held, f"a quiet registry folds both notes with addenda ({folds}, {held})")
 
-        # AN IN-FLIGHT TOUCH HOLDS: a pull request head that adds an addendum to PB9101, and a worktree that edits PB9102's.
+        # AN IN-FLIGHT TOUCH HOLDS: a pull request head that adds an addendum to one note, and a worktree that edits another's.
         repo.git("checkout", "-q", "-b", "pr-branch")
         repo.commit("an open pull request adds an addendum", {"kb/Work/PB9101/2026-11-12-d.md": "**D.** four" + chr(10)})
         pr_sha = repo.git("rev-parse", "HEAD")
@@ -199,7 +199,7 @@ def self_test() -> int:
         wt.write({"kb/Work/PB9102/2026-11-10-c.md": None})
         repo.git("worktree", "remove", "--force", str(root / "wt"))
         repo.git("branch", "-D", "topic")
-        # a touch on ANOTHER note leaves this one free: only PB9101 is held by the pull request
+        # a touch on ANOTHER note leaves this one free: only the note the pull request touches is held
         folds, held = plan(repo.path, work_dir, busy_files(repo.path, git, [("PR #1", pr_sha)], coord_dir=root / "coord"))
         check(folds == ["PB9102.md"] and list(held) == ["PB9101.md"], f"a touch on one note holds only that note ({folds}, {held})")
 

@@ -2,9 +2,9 @@
 """THE LINEAGE SCREEN: which candidate pairs of an older edition are FLAGGED, because their identical words are known to
 govern something else in the older edition.
 
-    python scripts/selftests/spec/lineage_screen/test_screen.py   # its cases (the case layout, kb/Work PB5428)
+    python scripts/selftests/spec/lineage_screen/test_screen.py   # its cases (the case layout)
     python scripts/spec/lineage_screen.py --write [YEAR]       # docs/rearchitecture/spec-lineage-screen-<year>.json
-    python scripts/spec/lineage_screen.py --check [YEAR]       # stale, a table that no longer fits, a lost fixture pair:
+    python scripts/spec/lineage_screen.py --check [YEAR]       # stale, a table that does not fit, a lost fixture pair:
                                                                # RED; a stored record a flag now asks anew: owed
     python scripts/spec/lineage_screen.py --measure YEAR --labels 'GLOB'   # each trigger against labelled sample reads
 
@@ -86,7 +86,7 @@ def committed(year: int) -> dict[str, Any] | None:
 
 
 #: What is wrong with a decision's answer to one flag (`answer_problems`): no answer, an answer to the flag as it read
-#: before the screen changed it (keyed by the flag's content, kb/Work PB5597, branch review R2-2 of PB5589), or an answer
+#: before the screen changed it (keyed by the flag's content), or an answer
 #: to a trigger that does not flag the pair.
 UNANSWERED, CHANGED_FLAG, STRAY = "unanswered", "flag changed", "stray answer"
 
@@ -128,7 +128,7 @@ def unanswered(rows: Iterable[dict[str, Any]], screen: dict[str, Any] | None) ->
 
 
 def owed_records(rows: Iterable[dict[str, Any]], screen: dict[str, Any] | None) -> list[str]:
-    """A STORED record the screen now asks a question it did not answer (kb/Work PB5597, branch review R2-1 of PB5589):
+    """A STORED record the screen now asks a question it did not answer:
     the writer refused every unanswered flag when the record was written (`unanswered`, asked by change-batch and by
     record_verdicts.py), so a stored record's unanswered, changed or stray flag is a change of the screen since (a new
     behaviour, a new trigger, a judgment that moved). It is OWED a re-read, listed by `--check` as the table's owed
@@ -703,7 +703,7 @@ def label_findings(s: Screen, marks: dict[str, dict[str, str]], got: list[dict[s
 
 
 def table_errors(s: Screen) -> list[str]:
-    """Why the judgment table no longer fits the texts: a judgment of a clause that is identical or not pending, a
+    """Why the judgment table does not fit the texts: a judgment of a clause that is identical or not pending, a
     judgment with no why, a behaviour placed that did not change in the window, or a `caught` fixture pair unflagged. (What
     the table does not yet judge is `undecided`: flagged fail-closed, printed, never red.)"""
     errs = []

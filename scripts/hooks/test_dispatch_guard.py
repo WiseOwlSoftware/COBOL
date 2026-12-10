@@ -44,7 +44,7 @@ PASSES, REFUSED = 0, 2   # the hook's two answers; any other exit code is the ho
 
 
 def answer(payload: object, env: dict) -> int:
-    """The hook's exit code for one call (kb/Work PB5112 review R1-4: a case that only asked "was it refused?" counted a
+    """The hook's exit code for one call (kb/Work PB5112 a case that only asked "was it refused?" counted a
     crash, exit 1, as a pass, and three planted mutants survived)."""
     r = subprocess.run([sys.executable, str(HOOK)], input=payload if isinstance(payload, str) else json.dumps(payload),
                        capture_output=True, text=True, timeout=180, env=env)

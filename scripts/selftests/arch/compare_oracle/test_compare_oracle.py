@@ -71,7 +71,7 @@ def case_a_conversion_is_accepted_only_with_its_il_and_diagnostics_unchanged(exp
 
 
 def case_a_conversion_moved_tree_must_hold_a_node_of_the_converted_families(expect) -> None:
-    """kb/Work PB6871, review R1-2: a tree that moved for another reason cannot hide in the conversion's count."""
+    """A tree that moved for another reason cannot hide in the conversion's count."""
     with tempfile.TemporaryDirectory() as td:
         old = _manifest(Path(td, "old"), {"a": ["c1", "d1", "t1", _h("i1")], "b": ["c2", "d2", "t2", _h("i2")]}, "emit")
         new = _manifest(Path(td, "new"), {"a": ["c1", "d1", "t1x", _h("i1"), "Perform,Display"], "b": ["c2", "d2", "t2x", _h("i2"), "Move"]}, "emit")
@@ -89,7 +89,7 @@ def case_a_conversion_moved_tree_must_hold_a_node_of_the_converted_families(expe
 
 
 def case_a_families_column_is_metadata_in_every_mode(expect) -> None:
-    """kb/Work PB6871, review R2-2: two captures that differ only in the families column are IDENTICAL, in every mode."""
+    """Two captures that differ only in the families column are IDENTICAL, in every mode."""
     with tempfile.TemporaryDirectory() as td:
         old = _manifest(Path(td, "old"), {"x": ["c1", "d1", "t1", _h("i1"), "Move"]}, "emit")
         new = _manifest(Path(td, "new"), {"x": ["c1", "d1", "t1", _h("i1"), "Perform"]}, "emit")
@@ -180,7 +180,7 @@ def case_conversion_needs_a_real_il_hash_on_both_sides(expect) -> None:
 
 
 def case_presentation_needs_a_real_il_hash_on_both_sides(expect) -> None:
-    """kb/Work PB6856, review R1-1: two equal IL values that are not hashes (null: no assembly written; a placeholder such as the
+    """Two equal IL values that are not hashes (null: no assembly written; a placeholder such as the
     old "clock") compare nothing, so a C# change beside them is CSHARP, never PRESENTATION."""
     with tempfile.TemporaryDirectory() as td:
         old = _manifest(Path(td, "old"), {"n": ["c1", "d1", "t1", "-"], "k": ["c2", "d2", "t2", "clock"],

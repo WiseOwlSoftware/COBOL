@@ -117,7 +117,7 @@ Figure 1: The caption of a figure printed in the clause
 """
 
 
-#: A 1985 clause headed "Examples" (§1985:VI.6.18.5's shape, kb/Work PB6001): a preamble, a label, a fenced code display
+#: A 1985 clause headed "Examples" (§1985:VI.6.18.5's shape): a preamble, a label, a fenced code display
 #: whose lines are long enough to be sentences, and a result table.
 EXAMPLES_1985 = """## Page 1
 

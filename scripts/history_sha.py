@@ -1,10 +1,10 @@
-"""Translate a commit SHA from before the history rewrite of 2026-11-05 to its commit today.
+"""Translate a commit SHA from before the repository's history rewrite to its commit now.
 
-WHY. On 2026-11-05 the owner had the repository's whole history rewritten (git filter-repo) to remove the reseller's per-copy
-licence stamp — the purchaser's name and order number — that had been committed with the spec work. Every commit from the first
-such one onward got a new SHA. The current tree's citations were moved to the new SHAs in the same landing, but a SHA in an old
-commit's files, in a pull request, in a gate record or in a mailbox message still names the old commit. This tool reads the
-rewrite's own commit map, `docs/history/commit-map-2026-11-05.txt` (old new, one pair per line, written by filter-repo), and
+WHY. The repository's whole history is rewritten (git filter-repo) to remove the reseller's per-copy licence stamp —
+the purchaser's name and order number — that the spec work carried. Every commit from the first such one onward has a
+new SHA. The current tree's citations name the new SHAs, but a SHA in an old commit's files, in a pull request, in a
+gate record or in a mailbox message still names the old commit. This tool reads the rewrite's own commit map,
+`docs/history/commit-map-*.txt` (old new, one pair per line, written by filter-repo), and
 answers for a full SHA or any unique prefix.
 
     python scripts/history_sha.py <old-sha-or-prefix> [...]

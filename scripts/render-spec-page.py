@@ -17,7 +17,7 @@ import tempfile
 from standard_streams import ensure_utf8
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spec'))
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

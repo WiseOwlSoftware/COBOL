@@ -7,10 +7,10 @@
 WHY. Claude Code hands its status line command a JSON record on stdin at every refresh, and that record carries
 `rate_limits`: `five_hour` and `seven_day` (and the per-model weekly rows), each `{used_percentage, resets_at}` with
 `resets_at` in epoch seconds. That is the meter the claude.ai usage page shows, and nothing else in a session can read
-it: the orchestrator used to open the usage page in a browser (the owner, 2026-11-03: "The statusline plugin reads the
-current weekly quota. Why can't you read it however the statusline does?").
+it: the orchestrator needs no browser on the usage page: the tap reads the
+current weekly quota the way the status line does.
 
-WHEN THE NUMBERS WERE MEASURED, NOT WHEN THEY WERE SEEN (branch review R1-1). Claude Code updates `rate_limits` only when
+WHEN THE NUMBERS WERE MEASURED, NOT WHEN THEY WERE SEEN Claude Code updates `rate_limits` only when
 its session gets an API response, but the status line re-runs every `refreshInterval` seconds even while the session is
 idle. So the time the tap runs says nothing about the numbers' age: an idle session repeats hours-old figures every ten
 seconds, and spend since then (another session's, or a headless `claude -p` fleet's, which has no status line) is not in
@@ -75,7 +75,7 @@ def tap(raw: bytes, directory: Path, now: datetime | None = None) -> bool:
         path = directory / FILE_NAME
         # Only a file that does not exist yet means "no history". Any other failure to read it (on Windows, a read that
         # overlaps another session's rename is refused) skips this refresh: starting from an empty history would stamp an
-        # idle session's old figures as measured now and drop every other session (review R2-1). The next refresh tries again.
+        # idle session's old figures as measured now and drop every other session The next refresh tries again.
         try:
             text = path.read_text(encoding="utf-8")
         except FileNotFoundError:
