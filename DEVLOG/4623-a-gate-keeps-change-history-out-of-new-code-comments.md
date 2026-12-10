@@ -1,4 +1,4 @@
-## A gate keeps change history out of new code comments
+## Entry 4623 — 2026-12-10 07:17 PST — A gate keeps change history out of new code comments
 
 The sweep of PB6973 left 5,778 marks in about 124 files that open branches also touch, and main kept receiving new ones.
 `scripts/comment_history.py` gains `added [--rev REV] [--base BASE]`, which judges a change instead of the tree: it takes
@@ -17,3 +17,4 @@ file and line; an old mark on an untouched line, beside a changed code line, and
 reworded old comment is RED; a verbatim quotation of the standard in quotation marks is GREEN while the code's own past
 tense is RED; a CRLF file keeps git's line numbers; a file kind the scanner does not read and a path outside the three
 roots are not judged. The gate and landing self-tests count the new audit and check.
+
