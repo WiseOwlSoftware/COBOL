@@ -120,7 +120,7 @@ internal sealed class ActivatedFormalEmitter
         };
 
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form.
-    /// Native AND Managed carry the formal's OWN cell type (kb/Work R12): a wide or unsigned numeric
+    /// Native AND Managed carry the formal's OWN cell type: a wide or unsigned numeric
     /// formal gets its own carrier-typed cell, never a <c>ManagedPointer&lt;long&gt;</c> its carrier-typed reads could
     /// not compile against, and a pointer/object-reference formal gets its own cell, never a
     /// <c>ManagedPointer&lt;string&gt;</c> SPACE IMAGE that every reference to it would be a Roslyn CS1503 against. A

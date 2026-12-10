@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// an inline invocation, and a per-site push would be three arms of one dispatch.
 ///
 /// ⛔ OMITTING THE METHOD IS NOT "conformant": §2023:15.65.4 RV3/r4 do not make the returned form for method-id
-/// elements implementor-defined, and neither cited rule governs. r3 is about a
+/// elements implementor-defined: neither r3 nor r4 governs. r3 is about a
 /// runtime element that is NOT a COBOL runtime element; a COBOL method is one. r4 is about the FORM of the name
 /// and explicitly lists "method-id" among the forms an implementor may return — which presumes the element is on
 /// the stack. Meanwhile r5 names "an INVOKE statement" as an activation mechanism outright. Omitting the method

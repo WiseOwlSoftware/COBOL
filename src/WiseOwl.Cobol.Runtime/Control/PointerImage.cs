@@ -37,9 +37,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// disjoint but for a chance of about n/2^30 per token (n the bases the reading process imaged), so a token of another process is a
 /// <see cref="ForeignAddress"/> in practice, never a live reference. A pointer's image is therefore stable for the run unit and not
 /// across runs, as a machine address is not under address-space randomization.
-/// The token is stable for the run unit and never reused, and it DECODES BACK (owner decision):
+/// The token is stable for the run unit and never reused, and it DECODES BACK:
 /// a FILE carries the 8-position token of a pointer leaf and READ, RETURN and SORT GIVING restore the same reference within
-/// the run unit). The inverse is <see cref="DataPointerOf"/> / <see cref="ProgramPointerOf"/> / <see cref="FunctionPointerOf"/>, answered from the run unit's
+/// the run unit. The inverse is <see cref="DataPointerOf"/> / <see cref="ProgramPointerOf"/> / <see cref="FunctionPointerOf"/>, answered from the run unit's
 /// <see cref="SlotImageTable"/>, which records every base this run unit imaged. A token that table does not hold — one a file
 /// brought in from another run unit, or from a program that wrote it with other bases — is NOT read as NULL: it is a
 /// <see cref="ForeignAddress"/> (a program- or function-pointer carries the reserved name <see cref="ForeignName"/>) that
@@ -80,7 +80,7 @@ public static class PointerImage
     /// carries the life the image was taken in and a dereference of a freed cell still trips (§2023:13.18.5.4 GR4).
     /// <para>⛔ BOUNDED: a static cell re-seeded at every CANCEL lives as many lives as a batch makes CALLs, so the bases of
     /// ENDED lives are dropped the first time the cell is imaged in its current life, and both lookups are hashed. A pointer into an ended life is not a
-    /// valid address of storage (§2023:13.18.5.4 GR4), and the run unit's table drops that life's entry too, so its token decodes to nothing; a
+    /// valid address of storage (§2023:13.18.5.4 GR4), and the run unit's table drops that life's entry too, so its token does not decode to it; a
     /// dangling pointer imaged again after the drop takes a fresh base, which the next life's drop removes in turn.</para>
     /// Every member runs under <see cref="s_lock"/>.</summary>
     private sealed class CellLives

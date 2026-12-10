@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE STATEMENTS OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.3;
+/// ⛔ THE STATEMENTS OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.3):
 /// one node per statement format (<see cref="BoundSendToServer"/>, <see cref="BoundSendResponse"/>, <see cref="BoundReceiveMessage"/>),
 /// each carrying its exception phrases, built once the statement's syntax rules have been asked. The screens run in the design's order: the name shape of
 /// every data-name operand (COBOL2024), SEND SR1 (literal-1), SEND SR4 and RECEIVE SR1 (message-tag items), RECEIVE SR3 (integer numeric), SEND SR3 and

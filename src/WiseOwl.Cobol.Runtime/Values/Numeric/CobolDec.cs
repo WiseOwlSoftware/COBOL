@@ -1027,7 +1027,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         // ⛔ THE PRE-SCALE MAY EXCEED 10^38 AND MUST STILL BE APPLIED IN FULL (a quotient that is too small otherwise):
         // a short numerator over a long denominator wants scaleUp = 34 + digits(den) − digits(num) + 1, up to 73
         // for a 1-digit numerator and a 38-digit denominator. A multiplier CAPPED at 10^38 while the
-        // result exponent still subtracted the UNCAPPED scaleUp would be wrong:  `100000 / 123456789012345678901234567890`
+        // result exponent still subtracted the UNCAPPED scaleUp would be wrong: `100000 / 123456789012345678901234567890`
         // (scaleUp 59) would answer 0 under STANDARD-DECIMAL where 8.1E-25 is owed — wrong by 10^(scaleUp − 38).
         // ScaledQuotient applies it in full, in two exact steps.
         UInt128 num = UAbs(a.Sig);
