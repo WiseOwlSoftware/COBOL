@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para><b>Content.</b> The operators combine per-position with the natural bit logic; a position outside
 /// {'0','1'} is undefined-result territory (§2023:14.6.13.2 GR1) and is treated as boolean zero here — which is
 /// what "the result of the reference is undefined" licenses while checking is OFF. Under checking the condition
-/// is raised at the SENDING READ instead, by <see cref="Sending"/> (kb/Work PB230).</para>
+/// is raised at the SENDING READ instead, by <see cref="Sending"/>.</para>
 /// </remarks>
 [GeneratedCodeCallable]
 public static class CobolBool
@@ -123,7 +123,7 @@ public static class CobolBool
         if (n == 0 || k <= 0) return v;
         if (circular) { k %= n; if (k == 0) return v; }
         else if (k >= n) return new string('0', n);
-        var edit = new ImageEdit(v);   // the one copy-on-write edit (kb/Work PB6251)
+        var edit = new ImageEdit(v);   // the one copy-on-write edit
         var arr = edit.Buffer;
         for (long it = 0; it < k; it++)
         {
@@ -143,7 +143,7 @@ public static class CobolBool
         return edit.ToImage();
     }
 
-    /// <summary>⚖ DETERMINATION D-B5 (docs/CONFORMANCE.md §3; kb/Work PB3666) — the characters a boolean data item
+    /// <summary>⚖ DETERMINATION D-B5 (docs/CONFORMANCE.md §3) — the characters a boolean data item
     /// RECEIVES from a character sender. ISO §2023:14.6.8.6 transfers the data "after any necessary conversion, into the
     /// corresponding boolean positions of the receiving data item", §2023:3.21 makes a boolean character "the value zero
     /// or one", and no rule converts any other character: the standard leaves it to the implementor (§2023:14.6.13.2 GR1)
@@ -197,7 +197,7 @@ public static class CobolBool
     public static bool EqualAll(string? concrete, string bits) =>
         Equal(concrete, Fill(bits, (concrete ?? "").Length));
 
-    // ── The ITEM-WIDTH-carrying value (ISO §2023:14.9.8.4 GR3; kb/Work PB589) ─────────────────────────────────────
+    // ── The ITEM-WIDTH-carrying value (ISO §2023:14.9.8.4 GR3) ─────────────────────────────────────
     // "The number of boolean positions in the value resulting from the evaluation of boolean-expression-1 is the
     // number of boolean positions in the largest boolean item referenced in the expression." The largest ITEM is
     // a RUN-TIME quantity whenever an item's length is: a reference-modified operand B(1:N) or B(K:) is the
@@ -273,7 +273,7 @@ public static class CobolBool
 }
 
 /// <summary>A boolean value paired with the positions of the largest boolean ITEM its expression referenced — the
-/// carrier of ISO §2023:14.9.8.4 GR3's result width through the <see cref="CobolBool"/> operators (kb/Work PB589). The
+/// carrier of ISO §2023:14.9.8.4 GR3's result width through the <see cref="CobolBool"/> operators. The
 /// width rides BESIDE the bits because it is a run-time quantity whenever an operand's length is (a
 /// reference-modified slice, a boolean function's temporary item); <see cref="CobolBool.ToItemWidth"/> applies it.</summary>
 /// <param name="Bits">The '0'/'1' value (D-B1), with §2023:8.8.2 rules 9/10's lengths.</param>

@@ -12,9 +12,8 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE KEY OF <see cref="CompiledProgramCache"/> IS COMPLETE (kb/Work PB985 obligation 2;
-/// <c>DESIGN-test-build-ci.md</c> §3.12). A cache whose key omits one compiler input returns a STALE program — a
-/// green verdict about code that no longer exists — so every input axis is flipped here and each flip must MISS:
+/// ⛔ THE KEY OF <see cref="CompiledProgramCache"/> IS COMPLETE (<c>DESIGN-test-build-ci.md</c> §3.12). A cache whose key omits one compiler input returns a STALE program — a
+/// green verdict about code that does not exist in the tree under test — so every input axis is flipped here and each flip must MISS:
 /// every <see cref="CompilerDriver.Options"/> property (found by reflection, so a new option is covered the day it
 /// ships), the source text, a copybook's text, a copybook that newly SHADOWS the one found, a directive's
 /// environment variable, the compiler's own bits, and the clock (never stored). The one input deliberately NOT keyed
@@ -90,7 +89,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     }
 
     /// <summary>A stored blob that does not decode (torn, or a Brotli decoder that could not allocate on a host out of
-    /// commit, kb/Work PB5697) is a MISS that compiles for real, never a crash of the case that asked: run
+    /// commit) is a MISS that compiles for real, never a crash of the case that asked: run
     /// 000004-20261115T203340Z crashed four cases on "Decoder ran into invalid data".</summary>
     [Fact]
     public void ABlobThatDoesNotDecode_Misses_AndCompilesForReal()
@@ -117,7 +116,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     }
 
     /// <summary>A hit into a directory an earlier compile deployed the runtime into leaves the compiler's own runtime image as it
-    /// was (review pb6823-perf R1-2): the hit deploys the runtime by the compiler's rule and never writes the deployed file in
+    /// was: the hit deploys the runtime by the compiler's rule and never writes the deployed file in
     /// place, and that file shares no bytes with the image, so even a write through it in place changes only itself.</summary>
     [Fact]
     public void AHitIntoADirectoryHoldingTheRuntime_LeavesTheCompilersRuntimeImageUnchanged()
@@ -468,7 +467,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         }
     }
 
-    /// <summary>⛔ NO BUILD RECORDS ITS CHECKOUT PATH (kb/Work PB6986; <c>Directory.Build.props</c>' PathMap, DESIGN-test-build-ci.md
+    /// <summary>⛔ NO BUILD RECORDS ITS CHECKOUT PATH (<c>Directory.Build.props</c>' PathMap, DESIGN-test-build-ci.md
     /// §3.12): every assembly of the compiler's closure and the runtime every program is compiled against names its PDB, and its PDB
     /// names its documents, under <c>/_/</c>, never under this checkout's directory. A path there makes the deterministic MVID a
     /// function of the directory: the runtime's MVID then differs per worktree, every emitted program records it, and one

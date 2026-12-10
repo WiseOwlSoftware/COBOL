@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE VALUE-CLAUSE LITERAL SCREEN (ISO §2023:13.18.63.3, the VALUE clause's syntax rules; kb/Work PB6464): the one
+/// ⛔ THE VALUE-CLAUSE LITERAL SCREEN (ISO §2023:13.18.63.3, the VALUE clause's syntax rules): the one
 /// service that decides whether a literal written in a VALUE clause fits the category, range and size of the item it
 /// initializes or names a condition of, and returns the literal text that gets STORED. Every format reaches it — the
 /// data description entry's format 1 and format 2 (table) literals, the level-88 literals and THROUGH ranges, the
@@ -45,21 +45,20 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// number, read through the one numeric-literal split.</summary>
     private static bool IsNumericLiteralForm(string text) => NumericLiteral.TryParse(text, out var parts) && !parts.IsFloating;
 
-    /// <summary>⛔ THE ONE DIGIT-CAPACITY SCREEN OF A PICTURE (ISO §2023:13.18.40.3 SR14, kb/Work PB1687): "For data items of
+    /// <summary>⛔ THE ONE DIGIT-CAPACITY SCREEN OF A PICTURE (ISO §2023:13.18.40.3 SR14): "For data items of
     /// category numeric, and for fixed-point data items of category numeric-edited, the number of digit positions
     /// described by character-string-1 shall range from 1 through 31" — and COBOL-85's own limit is 18
     /// (<see cref="EditionContext.CheckDigitCapacity"/>). It is measured against DIGIT POSITIONS, not the '9' count (a
     /// numeric-edited <c>Z(11)9(8)</c> is 19 positions and <c>Z(35)</c> is 35), and the floating-point form's
-    /// capacity is SR15's 1..36 significand digits, checked by the analyzer (kb/Work PB66 — DigitPositions is 0
+    /// capacity is SR15's 1..36 significand digits, checked by the analyzer (DigitPositions is 0
     /// there). A report group entry's PICTURE is "the same clause" as a data description entry's (§2023:13.15.4 GR2), so
-    /// both binders ask it HERE (kb/Work PB1687: the report entry binder never asked, and `PIC 9(20) SUM …` compiled
-    /// at COBOL-85).
+    /// both binders ask it HERE; a report entry's `PIC 9(20) SUM …` is refused at COBOL-85 too.
     /// <para>⛔ THE SCREEN'S DOMAIN IS NAMED POSITIVELY: an ANALYSED picture
     /// (<see cref="PicInfo.AnalyzedCategory"/> is null for a recovery profile, whose picture was already rejected) of
     /// category numeric or fixed-point numeric-edited, and a WRITTEN one — the callers pass only an entry that carries
     /// a PICTURE clause, so a PICTURE-less usage (INDEX, the pointers: category numeric, no digit position, no PICTURE
-    /// for SR14 to speak of) is out of the domain by construction. The screen used to be skipped on
-    /// <c>DigitPositions &gt; 0</c>, so the very count SR14's lower bound forbids was the one that skipped the
+    /// for SR14 to speak of) is out of the domain by construction. The screen is not gated on
+    /// <c>DigitPositions &gt; 0</c>, which would let the very count SR14's lower bound forbids skip the
     /// check.</para></summary>
     internal void ScreenPictureDigitCapacity(PicInfo pic, string what)
     {
@@ -85,7 +84,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// <see cref="ValidateValueCategory"/> directly, SR2's CLASS half only, so `01 W PIC 9(2). 88 C-BIG VALUE
     /// 12345.` compiled clean at every edition (a condition-name that can never be true) while its format-1 twin
     /// `01 W2 PIC 9(2) VALUE 12345.` was COBOL1625. SR2 and SR3 open "ALL FORMATS" and speak of "all literals
-    /// in the VALUE clause", so the third arm of the dispatch PB208 unified now takes the same funnel, with the
+    /// in the VALUE clause", so the third arm of the dispatch takes the same funnel, with the
     /// CONDITIONAL VARIABLE's picture as the subject whose range the literal must fit (§2023:13.18.63.4 GR19 gives the
     /// condition-name its conditional variable's characteristics). The funnel's one SIZE rule below stays dark
     /// for it, because <see cref="ValueSubject.ForConditionName"/> carries no size. The report
@@ -110,18 +109,18 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // initializer path (ValueInitializer → EmitText.UnscaledDigitsAtScale) does NO high-order modulo and NO
         // unsigned-magnitude, so absent this bind-time gate an out-of-range / wrong-sign VALUE silently seeds an
         // out-of-range native field (COBOL1625). A NUMERIC-EDITED subject's numeric literal rides the same check
-        // (SR6 — converted per the MOVE rules "such that no truncation of digits or sign is required"; kb/Work PB97).
+        // (SR6 — converted per the MOVE rules "such that no truncation of digits or sign is required").
         if (!overCapacity && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
             ValidateNumericValue(pic, raw, where);
         // (⛔ ALL of §2023:13.18.63.3 SR6 — the literal-FORM rule AND the edition on which a numeric literal became
         // writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached from
         // ValidateValueCategory above, which is the funnel EVERY format's literal passes through: the item VALUE
-        // (formats 1 and 2), the level-88 set (format 3) and the group-level VALUE. It used to be split, and the
-        // split WAS the defect — see that method's remarks; D21/PB66, kb/Work PB97 + PB921.)
+        // (formats 1 and 2), the level-88 set (format 3) and the group-level VALUE. One funnel, not a split —
+        // see that method's remarks; D21.)
         // (⛔ The SIZE sentences of §2023:13.18.63.3 SR4 are ValidateValueCategory's, for EVERY category they reach:
-        // the alphanumeric item AND the numeric-edited item, at every edition. The numeric-edited arm used to
-        // sit here behind a hard-coded `DialectLevel >= 2023`, a second copy of the rule with an edition axis
-        // the sentence does not have, kb/Work PB4610.)
+        // the alphanumeric item AND the numeric-edited item, at every edition. The numeric-edited arm does not
+        // sit here behind a hard-coded `DialectLevel >= 2023`, which would be a second copy of the rule with an edition axis
+        // the sentence does not have.)
         return raw;
     }
 
@@ -135,7 +134,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// clause, numeric-edited items and numeric literals. It is now permitted to allow numeric-edited data items
     /// to be assigned values specified as numeric literals." A COBOL-2023 addition, so below 2023 a numeric-edited
     /// VALUE required an alphanumeric or national edited-image literal (§2023:13.18.63.3 SR7). EVERY numeric literal
-    /// is gated, the literal zero (<c>0</c>, <c>0.0</c>) included (kb/Work PB3566, overturning PB921's reading): the
+    /// is gated, the literal zero (<c>0</c>, <c>0.0</c>) included: the
     /// last sentence of SR6, "the integer and decimal forms of the literal zero may also be specified for either
     /// format", separates the fixed-point from the floating-point formats INSIDE the 2023 permission and is no
     /// all-edition exemption, and the one zero a numeric-edited item had before 2023 was the FIGURATIVE constant
@@ -162,7 +161,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// the DATA-ITEM formats rather than as excluding the condition-name one, and the edition axis is applied to
     /// format 3 as well. That choice is edition-neutral below 2023 — both readings reject there, which is the
     /// half this fix closes — and at 2023 it takes the reading that does not reject source. Recorded as a
-    /// determination on kb/Work PB921 so it can be revisited with an owner decision rather than rediscovered.</para></summary>
+    /// determination so it can be revisited with an owner decision rather than rediscovered.</para></summary>
     /// <param name="pic">The SUBJECT's picture — the screen asks the category itself rather than trusting a
     /// caller to have asked, because "is this subject numeric-edited" is half the rule.</param>
     /// <param name="raw">The folded literal text, as the one literal-position reader returned it. A literal that
@@ -179,7 +178,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// <summary>⛔ THE §2023:13.18.63.3 VALUE-OPERAND SCREEN — the ONE place that decides whether a VALUE clause's
     /// literal may seed its subject, for EVERY subject the rules name: an elementary item, a condition-name's
     /// conditional variable, and a GROUP carrying a group-level VALUE. Returns the raw VALUE text
-    /// to STORE — the input unchanged, or (kb/Work PB94, --permissive only) the representable numeric rewrite of a
+    /// to STORE — the input unchanged, or (--permissive only) the representable numeric rewrite of a
     /// class-mismatched literal on a numeric subject.
     ///
     /// <para><b>Why a group subject enters HERE rather than a second screen.</b> SR4, SR5 and SR10 each say "the
@@ -193,9 +192,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// those same three rules restated for it. Writing it twice is how the two answers drift.</para>
     ///
     /// <para>⚠ <b>Reached through <see cref="ScreenValueLiteral"/></b> for the item VALUE of formats 1 and 2,
-    /// the level-88 literals of format 3 and the report-section literals of format 4 (kb/Work
-    /// PB586 — the first called here directly and the second not at all, and that is how SR2's range half never
-    /// reached either), and directly by exactly one other kind of site: the
+    /// the level-88 literals of format 3 and the report-section literals of format 4 (a literal that
+    /// skipped the funnel would never reach SR2's range half), and directly by exactly one other kind of site: the
     /// group-level VALUE (<c>CheckGroupValueDeclarationsPass</c>). A NEW direct caller inherits only ONE of SR2's
     /// two halves — the CLASS half here, never the RANGE half <see cref="ValidateNumericValue"/> carries —
     /// so route it through the funnel unless its subject cannot be of category numeric at all, which is the
@@ -207,17 +205,17 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// CLASS rule over "the item" / "the subject of the entry", and sentences 2–3 are a SIZE rule that names only
     /// two subjects — "an elementary item" (bounded by "an <b>explicit</b> PICTURE clause") and a group item
     /// (bounded by "the size of the group item"). A CONDITION-NAME is neither, so it carries no size and the size
-    /// arms below stay dark for it (kb/Work PB598; the derivation is on
-    /// <see cref="ValueSubject.ForConditionName"/>). Passing the CONDITIONAL VARIABLE's size here was a measured
-    /// rejection of legal source: `01 XV PIC X. 88 XC VALUE "cd".`</para></summary>
+    /// arms below stay dark for it (the derivation is on
+    /// <see cref="ValueSubject.ForConditionName"/>). Passing the CONDITIONAL VARIABLE's size here would reject
+    /// legal source: `01 XV PIC X. 88 XC VALUE "cd".`</para></summary>
     /// <param name="subject">Which of §2023:13.18.63.3's three subjects this VALUE clause has, and the size — if any —
     /// its SR4/SR5/SR10 size sentences measure the literal against. Built ONLY by
     /// <see cref="ValueSubject.ForElementary"/>, <see cref="ValueSubject.ForGroup"/> or
     /// <see cref="ValueSubject.ForConditionName"/>, each of which states its size rule with its citation.</param>
     internal string ValidateValueCategory(PicInfo pic, string raw, string where, ValueSubject subject)
     {
-        // ⛔ THE LITERAL'S CLASS COMES FROM THE ONE CLASSIFIER (CobolLiteral.ClassOf — kb/Work PB71): the former
-        // raw-text tests (`raw[1] is '"'`) refused the Format-2 hexadecimal spellings NX"…" / BX"…" (§2023:8.3.3.5.2 /
+        // ⛔ THE LITERAL'S CLASS COMES FROM THE ONE CLASSIFIER (CobolLiteral.ClassOf): raw-text
+        // tests (`raw[1] is '"'`) would refuse the Format-2 hexadecimal spellings NX"…" / BX"…" (§2023:8.3.3.5.2 /
         // §2023:8.3.3.4.2 — the SAME class as N"…" / B"…") and every `ALL literal` figurative, whose class is
         // literal-1's (§2023:8.3.3.6.3 SR2 / §2023:14.9.25.4 GR7 Table 17). `ALL "AB"` (an alphanumeric literal-1) stays
         // illegal for a national or boolean item; `ALL SPACES` / `ALL ZEROS` is the figurative WORD (legal).
@@ -237,7 +235,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         bool isAllQuoted = allLit is LiteralClass.Alphanumeric;
         // Formats 1-5 — the KEYWORD figuratives, each of which admits the optional word ALL, both in the spelling
         // the parse tree glues ("ALLSPACES") and in the one it preserves. The word table is FigurativeConstants'
-        // (it was written out a second time here, and its ALL strip a fifth time, kb/Work PB461).
+        // (it is not written out a second time here).
         bool isZeroWord = figOp.Kind is 'Z';
         bool isNationalFigurative = figOp.Kind is not null;
         // ⛔ SR6's EDITION half, asked HERE rather than at one caller, so it reaches every VALUE format this
@@ -246,13 +244,13 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         ScreenNumericEditedNumericLiteral(pic, raw, where);
         // §2023:8.3.3.6.3 SR1a's ALL half: a numeric subject restricts its VALUE literals to numeric
         // ones (§2023:13.18.63.3 SR2), so ZERO is admitted only WITHOUT the ALL phrase. Classify carries the written
-        // ALL (it used to strip it, so ALL ZEROS read as ZERO here). The edition edge is the gate's (VCR 7.28).
+        // ALL (so ALL ZEROS is not read as ZERO here). The edition edge is the gate's (VCR 7.28).
         if (pic.Category is PicCategory.Numeric && isZeroWord && figOp.BeginsWithAll)
             FigurativeAssociation.GateAllZeroAsNumeric(Edition.Edition, Edition.Sink,
                 $"{where} (VALUE ALL {raw.Trim()[3..].TrimStart()})");   // the parse text glues the two words
         switch (pic.Category)
         {
-            // ── The numeric literal's FORM vs the subject's (kb/Work PB97; the floating-point form is ISO §2023:8.3.3.3.3):
+            // ── The numeric literal's FORM vs the subject's (the floating-point form is ISO §2023:8.3.3.3.3):
             //    a FIXED-POINT numeric subject takes a floating-point literal at its EXACT value (§2023:8.3.3.3.3 GR5 —
             //    significand × 10^exponent; SR2's "numeric ... representable exactly", checked on the expanded text
             //    downstream by ValidateNumericValue) — the raw text is REWRITTEN to that fixed-point value here, once,
@@ -265,7 +263,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 return NumericLiteral.TryExpandFloatingPoint(raw, out string expanded) ? expanded : raw;
             //    A numeric literal (either form) seeding a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 subject shall be
             //    "a permissible value within the range indicated by ... the USAGE clause" (§2023:13.18.63.3 SR2) — the
-            //    receiver's binary form (kb/Work PB99: a value beyond it became an overflowing C# double literal, CS0594).
+            //    receiver's binary form (a value beyond it would become an overflowing C# double literal, CS0594).
             //    A literal whose form SR2/SR3/SR4 refused is not judged again for its value.
             case PicCategory.Numeric when isNumeric && pic.IsFloat
                 && SpecialNamesBinder.FloatingFormIssue(raw, Edition.Edition.Year) is NumericLiteral.FloatingLiteralIssue.None
@@ -278,7 +276,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    §2023:13.18.63.3 SR6 — a numeric-edited subject's numeric literal shall be of ITS form: "literals for
             //    fixed-point formats shall be specified as fixed-point, while literals for floating-point formats
             //    shall be specified as floating-point, though the figurative constant ZERO or ZEROES and the integer
-            //    and decimal forms of the literal zero may also be specified for either format" (D21/PB66). The rule
+            //    and decimal forms of the literal zero may also be specified for either format" (D21). The rule
             //    reaches formats 1, 2 and 4 of the VALUE clause — this funnel serves the item VALUE and the level-88 set.
             case PicCategory.NumericEdited when isFloatLit && !pic.IsFloatEdited:
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a floating-point "
@@ -339,7 +337,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
                     + "literal may seed only a data item of its own category (ISO §2023:13.18.63.3 SR5/SR10)");
                 break;
-            // ── kb/Work PB94 — §2023:13.18.63.3 SR2: a NUMERIC subject takes numeric literals (and figurative ZERO) only.
+            // ── §2023:13.18.63.3 SR2: a NUMERIC subject takes numeric literals (and figurative ZERO) only.
             //    A digits-only alphanumeric literal (or a digits-only ALL "literal" repeated to the digit width) is
             //    the representable vendor leniency: error strict, warning + the number under --permissive; a
             //    character figurative (SPACE / QUOTE / HIGH-VALUE / LOW-VALUE) is stored as ZERO under --permissive
@@ -377,8 +375,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    left-justified, as MOVE would store them): error strict, warning + that store under --permissive.
             //    On a GROUP subject there is no such store — §2023:13.18.63.4 GR5 deposits the operand's CHARACTERS
             //    over the group area and a numeric literal has none, so SR13 sentence 1's "shall be of the same
-            //    category as the group item" is an error on both axes (kb/Work PB206; measured on c86e0bf1:
-            //    `01 GN VALUE 1234. 05 N1 PIC X(2). 05 N2 PIC X(2).` compiled clean and seeded SPACES).
+            //    category as the group item" is an error on both axes (`01 GN VALUE 1234. 05 N1 PIC X(2). 05 N2 PIC X(2).` is refused, not seeded as SPACES).
             case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw) && subject.IsGroup:
                 Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is numeric "
                     + "but the subject is an alphanumeric group item — a group-level VALUE literal shall be of the "
@@ -447,7 +444,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// signed literal only for "a numeric-edited data item with a representation of a sign". A fixed-point edited
     /// picture's stored span is its DIGIT POSITIONS (9 / Z / * / the floating-insertion digit positions) at the
     /// MASK's scale (the '.' or V, P-scaled — <c>CobolEdit.MaskScale</c>, the same scale every edited store aligns
-    /// to); a FLOATING-POINT numeric-edited picture (D21/PB66) holds a literal iff its significand's nonzero digit
+    /// to); a FLOATING-POINT numeric-edited picture (D21) holds a literal iff its significand's nonzero digit
     /// run fits the mask's significand digits and its normalized exponent lies within the exponent field's range
     /// (<c>CobolEdit.FloatMask</c>, the ONE parser of the form).</para></summary>
     /// <remarks>
@@ -475,7 +472,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // A numeric literal of either form, split by the one reader: the floating-point form of
         // §2023:8.3.3.3.3 reaches only a floating-point numeric-edited subject here, or a literal whose exponent SR3 has
         // already refused (ValidateValueCategory expands any other to its exact value first, and leaves that one as
-        // written, kb/Work PB6467: it is asked nothing more, one fault, one verdict). Figurative words, quoted
+        // written: it is asked nothing more, one fault, one verdict). Figurative words, quoted
         // alphanumeric, and national/boolean literals are validated on their own paths and are out of scope here.
         if (!NumericLiteral.TryParse(raw, out var literal)) return;
         if (!literal.TryExponent(out int exp10) || Math.Abs((long)exp10) > NumericLiteral.WidestExponent) return;
@@ -493,7 +490,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // significand's own sign symbol is, CobolEdit.FloatMask.SigSign.)
         bool signBearing = pic.IsFloatEdited ? CobolEdit.FloatMask.Parse(mask, pic.DecimalPointIsComma).SigSign != '\0'
             // A format-2 (LOCALE) item has no mask: its sign representation is the picture's '+' (§2023:13.18.40.4
-            // GR18 — Signed carries it; PB64 T6). Reading the empty mask here falsely rejected a legal negative
+            // GR18 — Signed carries it). Reading the empty mask here would falsely reject a legal negative
             // VALUE on a '+'-bearing format-2 picture.
             : pic.LocaleEdit is not null ? pic.Signed
             : pic.HoldsSign;
@@ -513,7 +510,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         int highLitExp = exp10 - litScale + (last - firstNonZero); // exponent of the most-significant nonzero digit
         int lowLitExp = exp10 - litScale + (last - lastNonZero);   // exponent of the least-significant nonzero digit
 
-        // A FLOATING-POINT numeric-edited subject (SR6, D21/PB66): the nonzero digit run is the significand the mask
+        // A FLOATING-POINT numeric-edited subject (SR6, D21): the nonzero digit run is the significand the mask
         // must hold whole (no truncation of digits), and the value normalizes to a leading-nonzero significand
         // (§2023:14.6.8.4 GR1) whose exponent shall fit the exponent field: value = 0.d1d2… × 10^(highLitExp + 1) →
         // E = highLitExp + 1 − (integer significand digits).
@@ -533,7 +530,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // SR2 (ISO §2023:13.18.63.3, ISO_COBOL_2023.md:22906): the literal shall be a permissible value in the PICTURE range,
         // representable without truncation of a leading or trailing nonzero digit. Compare the literal's nonzero
         // digit-exponent span against the subject's stored-digit exponent span [-Scale, Digits-Scale-1] —
-        // StoredShapeOf, the ONE fixed-point (digits, scale) geometry (kb/Work PB155 lifted it so the §2023:14.7.7
+        // StoredShapeOf, the ONE fixed-point (digits, scale) geometry (the §2023:14.7.7
         // composite aligns on the same shape).
         var (storedDigits, storedScale) = StoredShapeOf(pic);
         int lowStoredExp = -storedScale;
@@ -569,7 +566,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// digit positions, P excluded because P scales and stores nothing), or locale-edited format 2
     /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
     /// exist in format 2). The scale is <see cref="PicInfo.ReceiverScale"/>, the ONE receiver-scale rule, never a
-    /// second spelling of it here (kb/Work PB2163's sibling sweep). The ONE (digits, scale) shape the §2023:13.18.63.3
+    /// second spelling of it here. The ONE (digits, scale) shape the §2023:13.18.63.3
     /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on. Callers exclude floating-point forms
     /// first (<see cref="PicInfo.IsFloat"/> / <see cref="PicInfo.IsFloatEdited"/> — no fixed decimal
     /// alignment exists for them).</summary>
@@ -627,7 +624,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// §2023:13.18.63.3 SR18–SR23 and the §2023:13.18.63.4 GR12–GR16 resolution — is NOT here and cannot be: those rules are
     /// written against the entry's ANCESTORS ("or superordinate to that entry"), and <see cref="DataItem.Parent"/>
     /// is assigned by <c>BindEntries</c> only AFTER this returns. They are the post-forest
-    /// <c>ResolveTableValues</c> pass (Passes/ResolveTableValuesPass.cs; kb/Work PB505).</para></summary>
+    /// <c>ResolveTableValues</c> pass (Passes/ResolveTableValuesPass.cs).</para></summary>
     internal void ScreenTableValueLiterals(DataItem item, string where)
     {
         if (item.TableValues is not { Count: > 0 } specs) return;

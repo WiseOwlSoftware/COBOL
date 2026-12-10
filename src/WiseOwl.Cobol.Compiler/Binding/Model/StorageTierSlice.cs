@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The STORAGE-TIER facts of ONE bound unit (ISO §2023:13.5.4 GR1 static data, §2023:14.6.2.3.2 initial state, §2023:13.18.5 BASED and
-/// ADDRESS OF; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296 M6): the four STATIC channels that
+/// ADDRESS OF; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): the four STATIC channels that
 /// say which emitted class members are ONE copy per class, and the cell backings and bridges the pointer pass forces (a
 /// backing or bridge whose cell or address field is on a static channel is itself static, derived by
 /// <see cref="IsStaticMember"/> rather than held on a channel). A value
@@ -30,12 +30,12 @@ public sealed class StorageTierSlice
     /// <c>RecordStructEmitter</c> to add the <c>static</c> modifier. ONE producer: a RECURSIVE-and-not-INITIAL unit's (incl.
     /// every FUNCTION's, §2023:8.6.6) WORKING-STORAGE roots + Tier-B backings (<see cref="RouteStaticUnitStoragePass.Run"/> —
     /// §2023:13.5.4 GR1 static data, ONE last-used copy across all activations, §2023:14.6.2.3.3). A method has no WORKING-STORAGE to put
-    /// here (§2023:13.5.3 SR1, kb/Work PB1308).</summary>
+    /// here (§2023:13.5.3 SR1).</summary>
     public IReadOnlySet<string> StaticRootFields => _staticRootFields;
 
-    /// <summary>The BASED bridge address fields of a RECURSIVE unit's static WORKING-STORAGE (kb/Work PB154 — §2023:14.6.2.3.2
-    /// action 5): the `__addr_X` field emits STATIC and `__ResetStatics` sets it back to NULL, where the old routing REJECTED
-    /// legal `01 X BASED.` in a RECURSIVE program outright.</summary>
+    /// <summary>The BASED bridge address fields of a RECURSIVE unit's static WORKING-STORAGE (§2023:14.6.2.3.2
+    /// action 5): the `__addr_X` field emits STATIC and `__ResetStatics` sets it back to NULL, so legal
+    /// `01 X BASED.` in a RECURSIVE program is accepted.</summary>
     public IReadOnlySet<string> StaticBasedBridgeAddrs => _staticBasedBridgeAddrs;
 
     /// <summary>The ADDRESS-OF cell fields of a RECURSIVE unit's static WORKING-STORAGE: the record's
@@ -67,7 +67,7 @@ public sealed class StorageTierSlice
     /// <summary>The string backing of a static ADDRESS-OF cell, and the deref cell property and backing of a static BASED
     /// bridge, are DERIVED members: <c>OoEmitter.PointerBackings</c> declares each static exactly when the cell or the
     /// address field it reads is on a static channel, so they are static members too (a GLOBAL bridge of one reached through
-    /// <c>__outer</c> was CS0176, kb/Work PB6905).</summary>
+    /// <c>__outer</c> would be CS0176 otherwise).</summary>
     private bool IsViewOfStaticCell(string csMember) =>
         _addressableBackings.Any(b => b.Backing == csMember && _staticAddressableCells.Contains(b.CellField))
         || _basedBridges.Any(b => (b.Backing == csMember || b.CellProp == csMember) && _staticBasedBridgeAddrs.Contains(b.AddrField));
@@ -112,10 +112,9 @@ public sealed class StorageTierSlice
     internal void AddBasedBridge(string backing, string cellProp, string addrField, int width) =>
         _basedBridges.Add((backing, cellProp, addrField, width));
 
-    /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL: the field used to
-    /// carry an ad-hoc <c>_cell_{NAME}</c> spelling that only this list knew, so a place builder could not reach the cell to
-    /// address the area's MANAGED SLOTS. It is now <see cref="RedefinesClass.BackingCellClrName"/>, the ONE name every cell
-    /// surface uses and <c>PlaceBuilder.BuildCellPath</c> resolves.</summary>
+    /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL: the field is
+    /// <see cref="RedefinesClass.BackingCellClrName"/>, the ONE name every cell surface uses and
+    /// <c>PlaceBuilder.BuildCellPath</c> resolves, so a place builder reaches the cell to address the area's MANAGED SLOTS.</summary>
     internal void ClaimAddressableCell(RedefinesClass cls) => Claim(cls);
 
     /// <summary>⛔ THE LATE DOOR: record the cell of a compiler temporary a PROCEDURE binder minted (a user-defined function's

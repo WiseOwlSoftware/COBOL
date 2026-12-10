@@ -376,7 +376,8 @@ driver produced them (code, severity, line, column and message, as the driver fo
 compilation read the compile clock. **Portability:** the repository root and each scratch directory are written
 `<repo>` and `<scratch>` with forward slashes, line endings are LF, and a compilation that read the compile clock has
 its WHEN-COMPILED stamp masked. The capture also runs with every `COBOL*` variable scrubbed, the compiled-program
-cache off (the oracle observes the compiler, never a stored result), and the repository root as its working
+cache off (the oracle observes the compiler, never a stored result; its `digests` verb, the program differential's capture,
+alone goes through the store, DESIGN-test-build-ci.md section 3.14.13), and the repository root as its working
 directory. Two captures of one commit are therefore identical, and so are the Windows and Linux captures of it: a
 COPY text found by a case-insensitive probe is named by the file's own directory-entry spelling
 (`CompilationInputs.LocateFile`, so `K1FDA.cpy` on both), and the manifest records no platform.

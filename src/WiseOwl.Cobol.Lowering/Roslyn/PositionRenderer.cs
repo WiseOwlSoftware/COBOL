@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE ONE RENDERING OF A <see cref="Position"/> (kb/Work PB2151; DESIGN-binder-bound-tree.md §3.9.3) — a typed
+/// ⛔ THE ONE RENDERING OF A <see cref="Position"/> (DESIGN-binder-bound-tree.md §3.9.3) — a typed
 /// subscript, reference-modifier position, offset or ordinal to the C# <c>long</c> expression that computes it. Every
 /// reader of a position field renders through here, so the text of a position is decided in exactly one place.
 /// <para>Only the code generator calls it: no binder code renders a position, and no carrier of the place model
@@ -32,10 +32,10 @@ internal static class PositionRenderer
     };
 
     /// <summary>A data item read as a position, through the runtime read whose overload set holds the item's carrier. The
-    /// binder admits the read from the item's description (<c>PositionBinder.HasDirectRead</c>, kb/Work PB6301); the carrier
+    /// binder admits the read from the item's description (<c>PositionBinder.HasDirectRead</c>); the carrier
     /// is this backend's choice, so this backend checks it against the overloads the read declares
     /// (<see cref="RuntimeApi.PositionReadCarriers"/>, <see cref="RuntimeApi.PositionDigitsCarriers"/>) and fails loud on a
-    /// carrier the text could not bind (kb/Work PB201's CS1503), rather than emit C# that does not compile.</summary>
+    /// carrier the text could not bind (CS1503), rather than emit C# that does not compile.</summary>
     private static string ItemRead(PositionItemRead r)
     {
         var carriers = r.Form is PositionReadForm.Digits ? RuntimeApi.PositionDigitsCarriers : RuntimeApi.PositionReadCarriers;
@@ -54,7 +54,7 @@ internal static class PositionRenderer
     }
 
     /// <summary>A term's one-based index, tested against the range its <see cref="OffsetTerm.Bound"/> carries (ISO §2023:8.4.2.3.4 GR2,
-    /// §2023:13.18.38.4 GR7; kb/Work PB5762, PB5605) — the window's twin of the <c>CobolTable.At</c> a table step renders.</summary>
+    /// §2023:13.18.38.4 GR7) — the window's twin of the <c>CobolTable.At</c> a table step renders.</summary>
     private static string RenderIndex(OffsetTerm t) => t.Bound is { } b
         ? RuntimeApi.WindowSubscript(Render(t.Index), b.Highest, b.Odo is { } o ? (PlaceRenderer.CountRead(o.Depending), o.MinOccurs, o.MaxOccurs) : null)
         : Render(t.Index);

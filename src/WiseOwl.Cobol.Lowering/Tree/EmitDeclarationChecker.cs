@@ -325,7 +325,7 @@ internal static class EmitDeclarationChecker
     private static bool IsPartCharacter(char c) => IsLetterCharacter(c) || char.GetUnicodeCategory(c) is UnicodeCategory.DecimalDigitNumber
         or UnicodeCategory.ConnectorPunctuation or UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.Format;
 
-    /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705; review r2 R2-2 and PB6882 review R1-6), apart from the runtime's metadata so it is testable: for each base
+    /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705), apart from the runtime's metadata so it is testable: for each base
     /// member (<c>Base|Member(parameters)</c>) that two or more interfaces of the set give a default body, the pairs of givers neither of which inherits the other, unless
     /// <paramref name="ownImplementation"/> says the type implements the member itself (explicitly, or by a public instance member), which is then the most specific one.</summary>
     internal static IEnumerable<(string Member, string First, string Second)> AmbiguousDefaults(IReadOnlyDictionary<string, List<string>> givers, Func<string, string, bool> inherits,
@@ -365,7 +365,7 @@ internal static class EmitDeclarationChecker
         _ => false,
     };
 
-    /// <summary>⛔ D11 over a type argument (PB6882 review R1-4): the first <see cref="NullableType"/> in <paramref name="t"/> that annotates a value type, or null. C# reads
+    /// <summary>⛔ D11 over a type argument: the first <see cref="NullableType"/> in <paramref name="t"/> that annotates a value type, or null. C# reads
     /// <c>long?</c> as <c>Nullable&lt;long&gt;</c>, another type, while an IL printer drops the annotation as the metadata it is for a reference, so the two back ends would disagree;
     /// the tree states <c>Nullable&lt;T&gt;</c> as that generic instance, and an annotation only over a reference type.</summary>
     internal static NullableType? NullableValueArgument(IReadOnlyDictionary<string, TypeDecl> types, EmitType t) => t switch
@@ -540,9 +540,9 @@ internal static class EmitDeclarationChecker
             bool ImplementsItself(string key, InterfaceMember member) =>
                 Explicitly(key, member) || (ImplicitMethod(member)?.Visibility ?? ImplicitProperty(member)?.Visibility) == Visibility.Public;
 
-            // an interface member a derived interface of the set gives a body (C#: `interface IProg : ISel { int ISel.D(string s) => -1; }`) is implemented by default (review R1-1)
+            // an interface member a derived interface of the set gives a body (C#: `interface IProg : ISel { int ISel.D(string s) => -1; }`) is implemented by default
             // by signature (an overload's default releases that overload alone); two interfaces of the set that each give one and neither inherits the other make the
-            // member ambiguous (CS8705; an AmbiguousImplementationException at run time, review r2 R2-2), unless the type implements the member itself (PB6882 review R1-6)
+            // member ambiguous (CS8705; an AmbiguousImplementationException at run time), unless the type implements the member itself
             var byDefault = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             foreach (string k in closure.Keys.OrderBy(k => k, StringComparer.Ordinal))
                 foreach (string d in RuntimeInterfaceMembers.DefaultBodiesOf(k))
