@@ -64,12 +64,12 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#CharacterWithoutByteImage",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#CharacterWithoutByteImage",
-   "digest": "3008e03f8c4157ecd564943bf4c83c8d0f2eb06ca8b00dbba987f83c7010c207"
+   "digest": "fc0d0df1e15a3cbb0e1bdb35b41dac37359afdfbd9744c25fc3699279285f632"
   },
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#LinageValueViolation",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#LinageValueViolation",
-   "digest": "7436235623a97243f3ae543ac4e135befef27c7ee9b51e6db4c20b6ebd8e81cf"
+   "digest": "073534935d29b6f79384290e475021d51e16565399e053aeefdd3db5140ddb86"
   }
  ]
 }

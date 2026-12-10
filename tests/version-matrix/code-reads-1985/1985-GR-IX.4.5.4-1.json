@@ -84,7 +84,7 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#ReadNotOpenForInput",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#ReadNotOpenForInput",
-   "digest": "43b4958738f26f54ecb2cb84b88c86fcd586a7cd9129ba92eddbd236551704d3"
+   "digest": "52867252d23157f162c8ac42708a9eb80e7a14148ddb2b0c9b7deb2f786554e7"
   }
  ]
 }

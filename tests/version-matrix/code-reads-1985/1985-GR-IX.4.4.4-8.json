@@ -68,7 +68,7 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#FixedAttributeConflict",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
-   "digest": "18ea06fdfb5deb122bdfc45e19737960419c91ebea2d980a29a7c4fee9e1567a"
+   "digest": "469fa0aa1d428aaf13f6b6f58f713d2bbb0f86b74728b4dd26c8854ac0585817"
   }
  ]
 }

@@ -108,7 +108,7 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordSizeViolation",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordSizeViolation",
-   "digest": "8bdab2b4e904784f3dd6be4396ed02423cb3a0c70a062631c72e181d1b650095"
+   "digest": "e5bfcb57cf351a90349779a71aaf7670cd4a9c0b5cbd77f14e4c4ba9dc294b9e"
   }
  ]
 }

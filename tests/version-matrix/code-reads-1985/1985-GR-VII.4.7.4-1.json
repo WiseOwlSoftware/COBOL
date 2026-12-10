@@ -68,7 +68,7 @@
   {
    "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#WriteNotOpenForOutput",
    "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#WriteNotOpenForOutput",
-   "digest": "21abd87763d774534db9b0d7677a58235cc645b6497f9b314aecf7cea7d65fbb"
+   "digest": "7fde75393b3ae98a0ec4fa85fb48c538e72fe920f5e0aaa6e15acdaba26f15df"
   }
  ]
 }
