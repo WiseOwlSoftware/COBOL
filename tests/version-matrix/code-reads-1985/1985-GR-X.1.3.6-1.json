@@ -2,55 +2,60 @@
  "rule-id": "1985-GR-X.1.3.6-1",
  "rule-digest": "12ce1df18e0f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-139",
+  "pin": "c4598e57ab4016610181a7d21efd7cb3abdd9891",
+  "slice": "1985-pb6974",
   "sources": {
-   "reader": "8b7eb4b4f4c233fc9bfb0a7a1fdbe7fe8a3325f9bd89535c63f50860cc39bd1f",
-   "refuter": "f4df25706caf73949493e1a6a03355d84423508379155471e02b2451d758c4dc"
+   "reader": "4b6f21d145666ad71916976bb8f163c468a5aadce8499f7158f22d02a39628df",
+   "refuter": "7b7cf4c62dabea88ef12195b2d65648299106e6a480e54412b12337b7e33937d"
   },
   "imported": {
-   "reader": "389ffc4b6dffa8e81727f98ea455ee85931b6f67055289e0e66d077434ebf323",
-   "refuter": "de26c3635d1b11ed5007775d0e5a53518af7fbe75353e794d0fa920fe9d9c6a4"
+   "reader": "22362ce6b86e0a4c60c936f9c2827c2b5b5c6e0d125ec2df07bd06c0aa578177",
+   "refuter": "c6c5a9e2ee4918f573e10fa896413af355adcd17119f74b8507d161935b14dbb"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.1.3.6-1",
   "verdict": "CONFORMS",
-  "requirement": "Every program of the run unit that describes an external Working-Storage record (any record-name match, its own subordinate descriptions, or a complete REDEFINES of it per X.4.5.4 GR2) references one and the same storage, whether the programs are contained, siblings or separately compiled; group and elementary items, COMP and variable-occurrence items included.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell",
+  "requirement": "At 85, every program of the run unit that describes an external data record (a level-01 working-storage EXTERNAL record, or a record of an EXTERNAL FD per X.1.3.4) references the ONE run-unit copy of its data content through whatever subordinate names and shape it describes; a program that does not describe it has no reference to it.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#ExternalBackings; src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs#ExternalCellSeed; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
-    "switches": "construct value-clause-linkage-file-external-2002: a VALUE clause on an EXTERNAL item is refused at 85 (X.4.5.3 SR3) and admitted from 2002; refusal side only, not the sharing path",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement",
+    "switches": "admits or refuses the EXTERNAL clause by level and section (ClausePlacementRules carries a Sentence1985 quotation); only the cited sentence differs by edition, the admitted population (level-01 working-storage, FD) reaching CallBindExternalAndGlobal is the same",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs#Entries",
+    "switches": "value-clause-linkage-file-external-2002 and externalized-name-as-2002 refuse VALUE on an EXTERNAL item and EXTERNAL AS literal at 85 (COBOL0900); a 1985 front-end arm, the sharing mechanism is not switched",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitExternalClause",
-    "switches": "construct external-type-declaration-2023 (STRONG TYPEDEF EXTERNAL); unreachable for a plain 1985 EXTERNAL record",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CheckExternalizedNameUniqueness",
+    "switches": "Edition.Cite selects the §1985:X.4.5.3 SR2 or §2023:13.18.22.3 SR2 diagnostic text only",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|CobolVersion|Dialect|Constructs over LinkageBinder, DataBinder.ClausePlacement, OoEmitter, Runtime/Control/ExternalTable and ConstructRegistry.g.cs (external rows: external-type-declaration-2023, externalized-name-as-2002, value-clause-linkage-file-external-2002); the binding, cell emission and runtime table are edition-free",
-  "behaviour-differs-by-edition": "no: the sharing is the same; only the refusal of VALUE on an EXTERNAL item and the AS phrase differ (later-edition additions)",
-  "witnesses-cover": "part: g85_bf31_04 shares one DISPLAY record between a program and two contained programs; not a separately compiled sibling, a REDEFINES of the whole external record, COMP or variable-occurrence subordinate items, or a contained program of a separately compiled program",
+  "edition-search": "grep of LinkageBinder.cs, OoEmitter.cs, ProgramClassEmitter.cs, DataEmitter.cs, ExternalTable.cs, ExternalStore.cs for Edition|CobolVersion|Dialect|Year: the bind-to-runtime cell path (CallMakeExternal -> CallExternalBacking -> OoEmitter.ExternalBackings -> ExternalStore.Cell) consults no edition; grep of src/WiseOwl.Cobol.Editions for 'external' found only the two COBOL0900 constructs.",
+  "behaviour-differs-by-edition": "no: the sharing mechanism is edition-blind; only VALUE on EXTERNAL and the AS phrase (absent from 1985) are refused at 85 by a front-end construct gate",
+  "witnesses-cover": "part: g85_bf31_04 covers nested programs sharing one WS external record under different subordinate names; FD EXTERNAL record areas, ODO/COMP/COMP-3/refmod content and the refusal of a non-describing program's reference are not exercised",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-139/x1ext.cob",
-    "printed": "SUB ABC -1234 3T1T2T3 / SUB REDEF ABC 3T1T2T3 / INNER HE/LLO / MAIN XYC -1233 T1T3 WOLLO",
-    "expected": "sibling X1SUB (different subordinate names, COMP, ODO table in MAIN's view) and its contained X1INNER see and change the one external storage; X1SUB's 01 REDEFINES of the whole external record aliases it (X.4.5.4 GR2)"
+    "class": "a,d,f",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_12a71ea2-48a-5/out/work-1985-pb6974/src/p1share.cob",
+    "printed": "A CNT=05 NUM=-999999999999999999 PK=-12345.67 / A TAB1=AAA TAB5=EEE / MAIN CNT=05 NUM=-999999999999999998 PK=-12345.68 / MAIN TAB1=AAA TAB3=CCC / B REFMOD=AAA LAST=EEE / MAIN TAB2=BBB CNT=02",
+    "expected": "each program sees the others' stores to the one record: ODO table, S9(18) COMP at its largest negative, COMP-3, refmod at both ends through a redefinition, a subscript computed from the shared ODO object"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-139/x1ext.cob",
-    "printed": "EXT-B elementary PIC X(5) in MAIN described as a group of two items in X1INNER: INNER HE/LLO, MAIN WOLLO",
-    "expected": "group against elementary description of the same external record share storage"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_12a71ea2-48a-5/out/work-1985-pb6974/src/p3fdext.cob",
+    "printed": "SUB FAILED OPEN STATUS=35 / SUB SF A=SEQREC N=0001 / SUB RLF-KEY=0003 / SUB RLF=REL003 / SUB RLF 9 INVALID / MAIN SF-REC=SEQREC0002 / MAIN RLF-REC=REL003",
+    "expected": "FD EXTERNAL record areas (sequential; relative random) are one area: MAIN sees the record SUB read and updated; a failed OPEN of an internal file leaves them alone"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-139/x1val.cob",
-    "printed": "error COBOL0900: a data-item or table VALUE clause ... on an EXTERNAL item requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "X.4.5.3 SR3: VALUE must not be used on an EXTERNAL entry"
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_12a71ea2-48a-5/out/work-1985-pb6974/src/p4refuse.cob",
+    "printed": "COBOL1639 'EA-1' is not defined (non-describing program); COBOL2404 for EXTERNAL at level 05 and in LINKAGE; COBOL0900 for VALUE on EXTERNAL and for EXTERNAL AS at 85",
+    "expected": "only a describing program may reference the record; 1985 has no VALUE on EXTERNAL (X.4.5.3 SR3) and no AS phrase"
    }
   ],
   "citations": [
@@ -59,19 +64,19 @@
     "check": "OK  §1985:X.1.3.6 GR1  (1.3.6 Sharing Data)  the text is in GR1"
    },
    {
-    "cite": "§1985:X.4.5.4 GR2",
-    "check": "OK  §1985:X.4.5.4 GR2  (║4.5.4 General Rules║)  the text is in GR2"
+    "cite": "§1985:X.1.3.4",
+    "check": "OK  §1985:X.1.3.4  (1.3.4 External Objects and Internal Objects)  the text is in the clause; it lies in p7"
    },
    {
-    "cite": "§1985:X.4.5.3 SR3",
-    "check": "OK  §1985:X.4.5.3 SR3  (║4.5.3 Syntax Rules║)  the text is in SR3"
+    "cite": "§1985:X.4.5.1",
+    "check": "OK  §1985:X.4.5.1  (║4.5.1 Function║)  the text is in the clause; it lies in p1"
    }
   ],
-  "notes": "Each describer's external record is re-based onto one run-unit StorageCell keyed by the upper-folded record name (ExternalTable.Cell), so every describer aliases one image regardless of its subordinate layout. Probed with programs in one source file (siblings and contained); a run unit assembled from separately compiled object files on disk was not probed, as the same runtime table serves both.",
+  "notes": "Every describer's record is re-based (CallMakeExternal) onto a run-unit ExternalStore cell keyed by the record name, or by the FD name for an EXTERNAL FD's record area; ProgramClassEmitter.EmitProgramClass emits the cell property and the by-ref backing through OoEmitter.ExternalBackings (OoEmitter.EmitTypeHalf is the OO arm and is unreachable at 85, so it is not named). The probes print the same at --std 85 and --std 2023.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p1share prints identically at --std 2023",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -80,16 +85,9 @@
  "refuter": {
   "rule-id": "1985-GR-X.1.3.6-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Read §1985:X.1.3.6, X.4.5.1-X.4.5.4 and X.2.4.1. The reader did not probe a separately compiled describer: sep/p2sub.cob compiled alone at --std 85 (runs/p2sub-001), its p2sub.dll put beside p2main.cob (runs/p2main-001): P2SUB (01 REDEFINES of the whole external record, X.4.5.4 GR2) printed 'SUB SEES MAINXX +0010', MAIN then 'MAIN AFTER SUB +0015 SUBSET' and its 88 under the external item 'MAIN 88 SUB TRUE' (X.4.5.3 SR3 second sentence: the 88 VALUE is admitted at 85); contained INITIAL P2INI describing EXT-R: 'INI 1 +0016 SUBSET' / 'INI 1 +0017 INITXX' (LOC reinitialized each call, the external data not: X.2.4.1 GR1 covers internal data only); after CANCEL P2SUB the next call 'SUB SEES INITXX +0017' (external storage survives CANCEL). p2g.cob (runs/p2g-001): a GLOBAL EXTERNAL record used by a contained program through the global name, redescribed locally in lower case by a doubly contained program, and an elementary EXTERNAL item described as a group elsewhere: 'H GLOBAL AAA 123 EXT WW/WW', 'I OWN AAA124', 'G III 999 WWZZ', one storage throughout. Class c: p2as.cob 'EXTERNAL AS \"OTHERNAME\"' refused at 85 with COBOL0900 (AS externalized-name requires COBOL-2002). cite.py: 'OK  §1985:X.1.3.6 GR1 ... the text is in GR1'; 'OK  §1985:X.4.5.3 SR3 ... the text is in SR3'; 'OK  §1985:X.2.4.1 GR1 ... the text is in GR1'; 'OK  §1985:X.4.5.4 GR2 ... the text is in GR2'.",
+  "classes": "a,b,c,d,e,f",
+  "evidence": "Every code-location member exists at the tree (c4598e57ab): LinkageBinder.cs#CallBindExternalAndGlobal L477, #CallMakeExternal L627, ProgramClassEmitter.cs#EmitProgramClass L49 (calls _oo.ExternalBackings L116), OoEmitter.cs#ExternalBackings L134, DataEmitter.cs#ExternalCellSeed L147, ExternalStore.cs#Cell L15/L19, ExternalTable.cs#Cell L31/L40. The reshaped backing emits a PropertyDecl cell (`ExternalStore.Cell(name, seed)`, keyed by the externalized name, ExternalTable first-reference-creates) and a by-ref backing `ref cell.Ref`; the generated rsub.g.cs shows `_scell_SHR => ExternalStore.Cell(\"SHR\", ...)` / `ref _scell_SHR.Ref`. The DescribeExternals check (WantsExternalDescribes) needs an EC-EXTERNAL >>TURN, absent at 85, so it never runs on the 1985 path; the compile-time ExternalRecordDescriptionRules is the GR2 size agreement, not this rule. Probes at --std 85 (runs under refute-1985-pb6974/runs): rsub-001+rmain-001 SEPARATELY COMPILED (rsub.dll compiled alone, rmain calls it dynamically through a data-name): RSUB sees MAIN's CNT=0007 TXT=ABCDEF PK=-00500, MAIN sees T1=SUB T2=SET PK=-00501 under its own subordinate names, also through a complete REDEFINES (ALL4=0007); fsub-003+fmain-002 separately compiled EXTERNAL FD with two implicit-redefinition records in one describer and one in the other: FSUB SEES B=PRESETDATA, FMAIN AREA=KKKKEC0002, and the shared connector reads back both records; rglob-003 EXTERNAL GLOBAL ODO record seen by a non-describing nested program through its global name (X.1.3.6 (2)), redescribed with a fixed OCCURS by a nested program and as PIC X(18) by a SIBLING program after END PROGRAM: all print one record (S3 SEES N25AAABBBCCCDDDEEE); ridx-001 USAGE INDEX, edited, SIGN LEADING SEPARATE, JUSTIFIED and INDEXED BY across two describers all share. Refusals: ODO object not external (COBOL2788 §1985:VI.5.8.3 SR8) and not global under GLOBAL (SR9), LINE SEQUENTIAL refused at 85 (COBOL0900). cite.py: OK §1985:X.1.3.6 (it lies in GR1); OK §1985:X.1.3.4 (p2: 'References to an external object from different programs using separate descriptions of the object are always to the same object').",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
-   "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
-  }
- ]
+ }
 }
