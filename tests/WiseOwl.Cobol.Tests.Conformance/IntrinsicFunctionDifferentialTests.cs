@@ -496,7 +496,7 @@ public sealed class IntrinsicFunctionDifferentialTests
 
     [Theory]
     [InlineData("\"     \", 16, 10")]         // AR-15.12.3-2 — DIGITLESS: a value-keyed guard would fabricate "0"
-    [InlineData("\"  FF\", 16, 10")]          // §2023:15.12.3 r2 — a LEADING space is content, not padding
+    [InlineData("\"  FF\", 16, 10")]          // §2023:15.12.3 AR2 — a LEADING space is content, not padding
     [InlineData("\"ff\", 16, 10")]            // §2023:15.12.3 AR2 + §2023:8.1.3.1 Table 1 — lowercase is not a basic letter
     public void BaseConvert_InvalidDigits_EcArgumentDefault_2023(string args)
         // Checking OFF: EC-ARGUMENT-FUNCTION is set and the §2023:15.3 default (zero-length) stands — the receiver
@@ -510,7 +510,7 @@ public sealed class IntrinsicFunctionDifferentialTests
         // §2023:15.3 + §2023:14.6.13.1.6 — EC-ARGUMENT-FUNCTION is FATAL under enabled checking: the run terminates.
         var (ok, _, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(Program("01 R PIC X(10).",
             ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\n    MOVE FUNCTION BASECONVERT(\"  FF\", 16, 10) TO R.\n    DISPLAY R."));
-        Assert.False(ok, "a leading space in argument-1 violates §2023:15.12.3 AR2 and must be fatal under checking");
+        Assert.False(ok, "a leading space in argument-1 violates §2023:15.12.3 r2 and must be fatal under checking");
         Assert.Contains("EC-ARGUMENT-FUNCTION", detail);
     }
 
