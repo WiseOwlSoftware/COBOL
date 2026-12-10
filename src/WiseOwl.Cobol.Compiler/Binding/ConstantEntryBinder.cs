@@ -58,14 +58,14 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// SR8 — kb/Work PB1368): the conditional-compilation driver records every DEFINE in the resultant line frame, PUSH/POP
 /// revoke as they do for every directive state, and the binder receives it through <c>DirectiveResults</c>. That
 /// timeline IS ordered: §2023:7.3.11.4 GR1 scopes a definition to the text that follows the DEFINE.
-/// <para>⛔ THE CONSTANT ENTRIES THEMSELVES ARE NOT ORDERED (kb/Work PB1231). No clause of §2023:13.10 or §2023:8.4 makes a
+/// <para>⛔ THE CONSTANT ENTRIES THEMSELVES ARE NOT ORDERED. No clause of §2023:13.10 or §2023:8.4 makes a
 /// reference follow the constant entry it names, and §2023:13.10.3 SR4/SR5 — a length or a value "shall not be dependent,
 /// directly or indirectly, upon the value of constant-name-1" — could not be broken if one had to. So every entry is
 /// DECLARED before anything binds (<see cref="DeclareDataEntries"/>), <c>SymbolTable.Identify</c> binds one on demand,
 /// a re-entry is the reported cycle, and a length phrase may measure an item described later
 /// (<see cref="ConstantLengthOperand.LengthOperandItem"/>; the record-order half is <c>DataBinder.EntryOrder.cs</c>). It used to be filled
 /// in declaration order, and every reference that preceded its entry was refused as undefined.</para>
-/// <para>⛔ ONE JOB PER TYPE (kb/Work PB6446): this binder DECLARES the entries, binds each in order or on demand and reports a
+/// <para>⛔ ONE JOB PER TYPE: this binder DECLARES the entries, binds each in order or on demand and reports a
 /// cycle; the operand of an entry is evaluated by <see cref="ConstantOperandEvaluator"/> (AS literal-1, AS
 /// arithmetic-expression-1, FROM) and <see cref="ConstantLengthOperand"/> (LENGTH OF, BYTE-LENGTH OF), which it constructs; an
 /// integer constant-name in an <c>integer-n</c> position or a PICTURE repetition is read by <see cref="IntegerOperandConstants"/>
@@ -73,11 +73,11 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// </summary>
 internal sealed class ConstantEntryBinder(DataBinder owner)
 {
-    /// <summary>The AS and FROM operands' evaluator (kb/Work PB6446): it asks this binder whether a constant-name operand closes
+    /// <summary>The AS and FROM operands' evaluator: it asks this binder whether a constant-name operand closes
     /// a cycle, and which constant a bare reference names.</summary>
     private ConstantOperandEvaluator Operands => field ??= new ConstantOperandEvaluator(owner, ClosesConstantCycle, ConstantOf);
 
-    /// <summary>The LENGTH OF / BYTE-LENGTH OF operand's reader (kb/Work PB6446).</summary>
+    /// <summary>The LENGTH OF / BYTE-LENGTH OF operand's reader.</summary>
     private ConstantLengthOperand Length => field ??= new ConstantLengthOperand(owner);
 
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
@@ -90,7 +90,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     private ConstantDef? ConstantNamed(Antlr4.Runtime.ParserRuleContext written, bool report) =>
         owner.Symbols.Identify(written, NameClasses.Constant, report)?.Symbol;
 
-    // ── Declaration before binding (kb/Work PB1231) ──────────────────────────────────────────────────────────────
+    // ── Declaration before binding ──────────────────────────────────────────────────────────────
 
     /// <summary>Every constant entry declared in this binder, its methods' included, by its body — how an in-order walk
     /// finds the declaration it has reached.</summary>
@@ -137,7 +137,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     }
 
     /// <summary>Declare one constant entry in the source element being bound — the method whose data is being bound,
-    /// else this unit (kb/Work PB3164) — once, whichever walk reaches it first. A local declaration SHADOWS a
+    /// else this unit — once, whichever walk reaches it first. A local declaration SHADOWS a
     /// container's GLOBAL constant of the same name from here on (§2023:8.4.6; kb/Work PB1009), whether or not its own bind
     /// succeeds.</summary>
     private DeclaredConstant DeclareConstant(Antlr4.Runtime.ParserRuleContext entry, Core.LevelNumberContext level,
@@ -196,7 +196,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 d.State = ConstantBindState.Finished;
                 return;
             }
-            owner.Words.DeclareUserWord(name, UserWordKind.ConstantName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            owner.Words.DeclareUserWord(name, UserWordKind.ConstantName);   // §2023:8.3.2.2 — the one declaration funnel
         }
         if (name is null) { d.State = ConstantBindState.Finished; return; }
 
@@ -229,7 +229,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // defines for comparing written text (§2023:7.2.3.4 GR9c), COPY REPLACING — separators collapse to a space, COBOL
         // words compare without regard to case), so `AS 5` / `AS 05` / `AS +5` are three specifications. The two
         // entries are compared whichever binds first (an entry may now be bound on demand, out of source order).
-        // ⚠ DETERMINATION (kb/Work PB1009): SR9's "duplicates another constant-name" is read within one source element
+        // ⚠ DETERMINATION: SR9's "duplicates another constant-name" is read within one source element
         // — a contained program's own declaration SHADOWS a container's GLOBAL constant of the same name
         // (DeclareConstant drops the inherited one), never a cross-element obligation to repeat its specification.
         // So the entries compared are those of the entry's own element (d.Method): a METHOD is a source element of its

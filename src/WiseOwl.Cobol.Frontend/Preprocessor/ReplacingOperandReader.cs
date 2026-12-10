@@ -326,7 +326,7 @@ internal static class ReplacingOperandReader
     /// go. Pseudo-text-2 is PLACED, and its separator space is part of what it places
     /// (§1985:XII.2.3 SR4 "zero, one, or more text words" between the delimiters; §1985:XII.2.4 GR10, spaces being
     /// introduced "only between text words where there already exists a space"): the separators beside each of its
-    /// delimiters place as one space, so <c>== ==</c> places a space and <c>====</c> nothing (kb/Work PB6963).</summary>
+    /// delimiters place as one space, so <c>== ==</c> places a space and <c>====</c> nothing.</summary>
     private static MappedText PseudoTextContent(StatementCursor c, int from, int to, bool placed)
     {
         int start = from, end = to;

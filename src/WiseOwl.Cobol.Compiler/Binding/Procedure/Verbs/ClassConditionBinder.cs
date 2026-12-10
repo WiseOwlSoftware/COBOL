@@ -31,7 +31,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// <see cref="ClassConditionModel"/>'s table in its own order (category rules before usage rules, so an
     /// operand breaking both is reported against the rule that speaks about its category). The FIRST broken
     /// rule is reported and the screen stops: one condition, one diagnostic.
-    /// <para>⛔ IT USED TO BE THE BOOLEAN-CATEGORY SCREEN ONLY (kb/Work PB571). After the strong-group arm it
+    /// <para>⛔ IT USED TO BE THE BOOLEAN-CATEGORY SCREEN ONLY. After the strong-group arm it
     /// read <c>if (pic is not { Category: PicCategory.Boolean }) return;</c> — so SR1's class list was never
     /// asked of ANY operand, and <c>IF IX IS NUMERIC</c> over a USAGE INDEX item compiled clean and printed
     /// TRUE. An index data item's storage profile carries category NUMERIC (the occurrence number is a number),
@@ -52,7 +52,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // §2023:8.8.4.4.2 prints identifier-1: an operand written as an arithmetic expression — an operator, a sign or
         // enclosing parentheses: `(N) IS NUMERIC`, `(FUNCTION ABS(N)) IS NUMERIC`, `(LINAGE-COUNTER) IS NUMERIC`
         // (kb/Work PB1935 binds each as the expression it is) — would answer from its decoded value instead of the
-        // item's characters. ⛔ ASKED OF THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE (kb/Work PB4763, PB4712): the
+        // item's characters. ⛔ ASKED OF THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE: the
         // expression binder drops grouping parentheses, so the tree of `(FUNCTION ABS(N))` is the function-identifier's
         // own. A function-identifier (also one folded at bind time, BoundNumericLiteral { FunctionValue: true }) and a counter register written SOLE are identifiers whose value is computed
         // (§2023:8.5.2.12 items 3-7; kb/Work PB1401) and stay admitted. A literal or figurative constant is no identifier either
@@ -82,7 +82,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
         // category §2023:8.4.3.3.4 GR6 gives it — a numeric item's slice alphanumeric (national when the usage is national) — so
         // `IF NUM (1:2) IS ALPHABETIC` is not an SR4 violation and `IF NUM (1:2) IS NEAREST-TO-ZERO` IS an SR6
         // one (kb/Work PB823, whose renderer half reads the same reader).
-        // ⛔ EVERY OPERAND SHAPE IS CLASSIFIED, NOT ONLY A DATA-ITEM REFERENCE (kb/Work PB1401). §2023:8.5.2.12 items
+        // ⛔ EVERY OPERAND SHAPE IS CLASSIFIED, NOT ONLY A DATA-ITEM REFERENCE. §2023:8.5.2.12 items
         // 3–7 make LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER and every numeric / integer function a category-numeric
         // data item, and they bind as COMPUTED operands; the screen used to hand them a null category, so SR4–SR6
         // failed open over them and `IF FUNCTION UPPER-CASE(A) IS NEAREST-TO-ZERO` reached a renderer that has no
@@ -96,21 +96,21 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             // §2023:15.2 items 1–3: an alphanumeric function has "an implicit usage display", a boolean function "an
             // implicit usage bit", a national function "an implicit usage national"; items 4–5 give a numeric or
             // integer function none, and SR3's function sentence covers it by type below. The §2023:15.2 usage by type is
-            // the ONE IntrinsicSig.ImplicitUsageOf (kb/Work PB3665), asked here as STRING SR1 and INSPECT SR2 ask it.
+            // the ONE IntrinsicSig.ImplicitUsageOf, asked here as STRING SR1 and INSPECT SR2 ask it.
             BoundComputedOperand { Expr: BoundIntrinsicCall ic } => IntrinsicSig.ImplicitUsageOf(ic.ResultCategory),
             _ => null,
         };
         // A function the binder FOLDED (FUNCTION LENGTH (X5), a constant function) is still a function-identifier: the rule asks
-        // the operand as written, and a folded one is BoundNumericLiteral { FunctionValue: true } (kb/Work PB5476, PB1398), a
+        // the operand as written, and a folded one is BoundNumericLiteral { FunctionValue: true }, a
         // numeric function by its type (§2023:15.2), so §1985:VI.6.3.1.2 GR5 refuses it as it refuses FUNCTION NUMVAL ("1").
         // The third lowering, FUNCTION LENGTH of a variable-length group, is BoundComputedOperand { FunctionValue: true, Expr: BoundBinary }
-        // (IntrinsicBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape (kb/Work PB3678).
+        // (IntrinsicBinder.VariableLengthGroupSum): the binder's FunctionValue statement is read, never the tree shape.
         bool function = op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true } or BoundNumericLiteral { FunctionValue: true };
         // The edition's rule set: §1985:VI.6.3.1.2 at COBOL-85, §2023:8.8.4.4.3 (worded so from the 2002 text) after.
         var rules = alt.RulesAt(ctx.Edition.DialectLevel);
-        // §1985:VI.6.3.1.2's NUMERIC bar reads two more facts of the operand's own DESCRIPTION (kb/Work PB5122): an item
+        // §1985:VI.6.3.1.2's NUMERIC bar reads two more facts of the operand's own DESCRIPTION: an item
         // described as alphabetic, and a group holding an elementary item described with an operational sign.
-        // ⛔ ALPHABETIC IS A CATEGORY OF THE OPERAND AS REFERENCED (kb/Work PB5881), read off the ONE operand classifier
+        // ⛔ ALPHABETIC IS A CATEGORY OF THE OPERAND AS REFERENCED, read off the ONE operand classifier
         // (MoveTable16.SenderPosition: Table16Operand.Of(Place) for a data item), whose alphabetic rider keeps a
         // reference-modified alphabetic item alphabetic: the slice has "the same class and category as that defined for the
         // data item referenced by data-name-1" (§1985:IV.4.3.8.4.4 GR5; only numeric, numeric edited and alphanumeric
@@ -149,7 +149,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// and the §2023:8.8.4.4.4 GR3a coded-set class — and a second copy is five chances for the spellings to
     /// diverge. It WAS copied: <c>EvaluateBinder.SubjectAsCondition</c> carried its own kind decode over its
     /// own grammar rule, so the EVALUATE subject had no BOOLEAN, no class-name and no alphabet-name arm and
-    /// offered an ALPHANUMERIC one the general format does not print (kb/Work PB590).
+    /// offered an ALPHANUMERIC one the general format does not print.
     /// <para><paramref name="operand"/> is a thunk so the operand is bound only on the arms that reach it: the
     /// LOCALE refusal reports a rule about the CLASS-NAME and must not also drag the operand's own diagnostics
     /// into the same statement.</para></summary>
@@ -175,7 +175,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             : cls.IN_ARITHMETIC_RANGE() is not null ? ClassConditionModel.InArithmeticRange
             : cls.NEAREST_TO_ZERO() is not null ? ClassConditionModel.NearestToZero
             : null;
-        // ⛔ A KEYWORD ALTERNATIVE IS ITS KEYWORD ONLY WHERE §2023:8.9 RESERVES THE WORD (kb/Work PB655). BOOLEAN (2002)
+        // ⛔ A KEYWORD ALTERNATIVE IS ITS KEYWORD ONLY WHERE §2023:8.9 RESERVES THE WORD. BOOLEAN (2002)
         // and the seven 2014 words used to be unreachable here below their edition because the reservation gate
         // was a cobolWord PREDICATE and cobolWord comes first; the gate is token-level now, so a DECLARED class of
         // that spelling arrives as an IDENTIFIER, and a keyword token that still reaches this rule at an edition
@@ -204,15 +204,15 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
     /// <c>evaluateWhenItem</c>'s <c>valueOperand</c> and <c>partialComparison</c>'s <c>classConditionName</c> both match
     /// one word. <see cref="AnalyzeBareOperand"/> has already resolved the word to a class-name or alphabet-name
     /// (<see cref="BareOperandForm.ClassName"/>); SR8 then splices the selection subject in, exactly as for the
-    /// <c>IS</c>-led spelling, and the ONE user-word class body binds it (kb/Work PB843).</summary>
+    /// <c>IS</c>-led spelling, and the ONE user-word class body binds it.</summary>
     public BoundCondition BindPartialClassName(Core.CobolWordContext word, AbbreviatedConditionBinder.PartialSubjectOperand subject) =>
         BindUserWordClassCondition(word, not: false, () => subject.Content);
 
     /// <summary>The §2023:8.8.4.4.2 alternatives that are USER-DEFINED WORDS — alphabet-name-1 and class-name-1 — over
     /// an operand the caller names. One body for the written <c>classConditionName</c> spelling and the bare EVALUATE
-    /// object (kb/Work PB843), so the LOCALE refusal, the operand screens and the undeclared-name diagnostic
+    /// object, so the LOCALE refusal, the operand screens and the undeclared-name diagnostic
     /// cannot drift between them. <paramref name="written"/> is the word as written, one token: the class-name or alphabet-name
-    /// it identifies through the symbol table is a §2023:8.3.2.2 use in that source element (kb/Work PB3153).</summary>
+    /// it identifies through the symbol table is a §2023:8.3.2.2 use in that source element.</summary>
     internal BoundCondition BindUserWordClassCondition(Antlr4.Runtime.ParserRuleContext written, bool not,
         System.Func<BoundOperand> operand)
     {
@@ -245,7 +245,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx)
             // ISO/IEC 1989:2002 Annex F.2 item 16: "The content of a data item can be tested against the coded
             // character set named as alphabet-name" — a COBOL-2002 introduction (class-condition-alphabet-name-2002;
             // kb/Work PB4305). The gate stands at the alphabet-name's own word, not at the enclosing IF / WHEN
-            // statement (kb/Work PB4485).
+            // statement.
             using (ctx.Edition.At(written))
                 ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.ClassConditionAlphabetName2002,
                     $"the class condition testing the alphabet-name '{wordWritten}'");

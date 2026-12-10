@@ -35,7 +35,7 @@ internal sealed class ProgramEmitter
     // collaborator emitters receive explicitly. The per-unit/per-statement mutation discipline is documented
     // on each; NameAllocator is ONE per run unit so unique-name sequences span units (Step 9a).
     private readonly NameAllocator _names = new();
-    private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names (kb/Work PB2690)
+    private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
     private OoEmitter _oo = null!;
@@ -45,11 +45,11 @@ internal sealed class ProgramEmitter
     /// of the compilation unit that contains this function"), captured once per <c>Lowerer.Lower</c> through the
     /// injectable <see cref="WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
-    /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
+    /// second sentence). Per-compilation, NOT per-process: a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
     private readonly Lazy<string> _whenCompiledStamp;
 
-    /// <param name="inputs">The compilation's ambient-input record (kb/Work PB985). The WHEN-COMPILED capture reads
+    /// <param name="inputs">The compilation's ambient-input record. The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
     /// reads the clock, so its output is a function of its inputs alone.</param>
     internal ProgramEmitter(WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
@@ -113,8 +113,8 @@ internal sealed class ProgramEmitter
         var header = new EmitBuilder();
         using (header.Family(EmitFamily.ProgramShell))
         {
-            // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name generated from a COBOL word may spell
-            // (kb/Work PB3270); ImportedTypeNameDriftTests reads this list.
+            // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name generated from a COBOL word may spell;
+            // ImportedTypeNameDriftTests reads this list.
             var imports = ImmutableArray.CreateBuilder<ImportDecl>();
             ImportDecl Import(string name) => header.Stamp(new ImportDecl(name));
             imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier (numeric design D1)
@@ -170,7 +170,7 @@ internal sealed class ProgramEmitter
             .Concat(comp.Interfaces.Select(i => i.ClrName))
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
             .ToList();
-        // A record's object-reference field names them too (kb/Work PB6939), by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
+        // A record's object-reference field names them too, by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
         // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
         // assembly and reserve no name here (kb/Work PB6927; an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
         // runtime's type (CarrierTypes, kb/Work PB6947), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
@@ -206,7 +206,7 @@ internal sealed class ProgramEmitter
         w.StartUnit("module trailer");
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
-        _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
+        _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once
         return w.ToModule(assemblySimpleName, ooTypes);
     }
 

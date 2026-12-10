@@ -32,7 +32,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// expression (§2023:13.18.64) captured on this unit's report models — once per unit bind, through the ONE
     /// <c>ConditionBinder</c> / expression binder. Each DISTINCT condition context binds exactly once (an
     /// entry's condition appears in every subordinate chain — the memo keeps diagnostics single-shot).
-    /// <para>⛔ EVERY CLAUSE OPERAND IS A PER-EVALUATION WINDOW (kb/Work PB4517). These clauses bind BEFORE the first
+    /// <para>⛔ EVERY CLAUSE OPERAND IS A PER-EVALUATION WINDOW. These clauses bind BEFORE the first
     /// statement and outside every statement, yet a function-identifier, a function-bearing subscript or an inline
     /// invocation in them registers an operand-evaluation step (a user-function activation, a §2023:15.4 subscript temporary
     /// store) on the statement-scoped pending list. Undrained, the FIRST procedure statement hoisted those steps, so the
@@ -56,7 +56,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             string scopeKey = ctx.Refs.VaryingScope is { } scope
                 ? string.Join(",", scope.Where(v => ReportGroupRules.HasWord(c, v.Name)).Select(v => v.Uid)) : "";
             // A condition §2023:13.15.3 SR16 refused at data bind was reported there, under its rule; binding it would word
-            // the same report-section reference again under §2023:13.8.6.2.3 (kb/Work PB4226).
+            // the same report-section reference again under §2023:13.8.6.2.3.
             if (!memo.TryGetValue((c, scopeKey), out var b))
                 memo[(c, scopeKey)] = b = ctx.Data.State.Reports.PresentWhenRefused(c)
                     ? BoundFailure.Refused<BoundConditionError>(ctx.Edition, "a PRESENT WHEN condition refused by ISO §2023:13.15.3 SR16")
@@ -100,7 +100,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         ctx.Refs.VaryingScope = null;
         // The RD CODE clause's identifier-1 (§2023:13.18.12.2): the place the engine reads at each body group (GR3), through
         // the same ONE sending-operand resolution a SOURCE identifier takes. Asked only of a base item the data phase
-        // resolved (ReportSectionBinder.ResolveReportCode): an unresolved or ambiguous one was reported there, once (kb/Work PB4226).
+        // resolved (ReportSectionBinder.ResolveReportCode): an unresolved or ambiguous one was reported there, once.
         if (r.Code is { Reference: { } codeRef, Item: not null } code)
         {
             using var at = ctx.Edition.At(codeRef);
@@ -116,7 +116,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                     BindPresentWhen(f.PresentWhenCtxs, f.PresentWhen, f.PresentCounters, Bind);
                     // §2023:13.18.64.2 writes FROM/BY as plain arithmetic-expression-1/-2, and the RW VARYING is on NEITHER
                     // index clause's list (§2023:13.18.38.3 SR7 names only PERFORM's and SEARCH's VARYING; §2023:13.18.60.3 SR10
-                    // names no VARYING) — so both screens apply (kb/Work PB215). A counter's expressions may name the
+                    // names no VARYING) — so both screens apply. A counter's expressions may name the
                     // counters of the entries above it, and its BY the counters of its own entry (§2023:13.18.64.3 SR3),
                     // so each binds with exactly those in scope — once, whichever field reaches the counter first.
                     foreach (var use in f.Varyings)
@@ -140,7 +140,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             }
         // The SOURCE operand of an entry with NO printable item has no field to be bound by, and a rolled total still adds
         // it (§2023:13.18.54.4 GR6; §2023:13.18.53.4 GR3 — "the SOURCE clause causes no action, except where the entry is referred
-        // to by means of a SUM clause"), so every recorded occurrence binds its own (kb/Work PB1294). Each entry's
+        // to by means of a SUM clause"), so every recorded occurrence binds its own. Each entry's
         // PRESENT WHEN chain binds here too: GR11 asks whether data-name-1 is "declared to be absent". (A SUM entry's
         // occurrence shares its counter's chain, bound below.)
         foreach (var o in r.ItemOccurrences)
@@ -183,7 +183,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                     }
             // The SUM clause's own ROUNDED phrase (§2023:13.18.54.2's trailing rounded-phrase) — §2023:13.18.54.4 GR4
             // computes the counter's delivery to the printable item "according to the general rules for the
-            // COMPUTE statement with the ROUNDED phrase". Same §2023:14.7.4 reader as SOURCE's (kb/Work PB852).
+            // COMPUTE statement with the ROUNDED phrase". Same §2023:14.7.4 reader as SOURCE's.
             s.Rounding = host.Expr.RoundingOf(s.Rounded);
         }
     }
@@ -191,7 +191,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <summary>Bind a PRESENT WHEN chain (§2023:13.18.41.2 Format 1), each condition with the VARYING counters it may name:
     /// §2023:13.18.64.3 SR2 lets a counter be referenced "only within the current entry or a subordinate entry", so a
     /// condition written on entry E sees the counters among <paramref name="counters"/> that E or an entry enclosing E declares —
-    /// not those of an entry subordinate to E, which the chain reaches only because it is composed with E's (kb/Work PB5624).</summary>
+    /// not those of an entry subordinate to E, which the chain reaches only because it is composed with E's.</summary>
     private void BindPresentWhen(List<Core.ConditionContext> ctxs, List<BoundCondition> bound,
         IReadOnlyList<ReportVaryingUse> counters, Func<Core.ConditionContext, BoundCondition> Bind)
     {
@@ -240,7 +240,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// (§2023:13.18.53.3 SR5) — §2023:13.18.53.4 GR2's implicit COMPUTE — binds through the same <c>BindExpr</c> a
     /// procedure-division reference takes (the kb/Work PB482 argument: a subscript may be an index-name or an
     /// expression and has no value at data bind), and the ROUNDED phrase resolves through the ONE §2023:14.7.4
-    /// rounding-mode reader (kb/Work PB852).</para>
+    /// rounding-mode reader.</para>
     /// <para><paramref name="printable"/> is the entry's printable item — the implicit MOVE's receiving operand
     /// (§2023:13.18.53.4 GR1) — or null for an entry that defines none (no COLUMN clause: §2023:13.18.53.4 GR3, "the SOURCE
     /// clause causes no action", so SR2's "the printable item as the receiving operand" has no receiver).</para></summary>
@@ -274,12 +274,12 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <summary>A SOURCE identifier-1 as the implicit MOVE's sending operand (§2023:13.18.53.4 GR1): a data reference through
     /// the ONE operand binder a MOVE's sender takes, a function-identifier as a sending item of its function's category
     /// (§2023:15.2) and an inline method invocation, object-view or SELF / SUPER as the temporary it references
-    /// (§2023:8.4.3.1.2) — the forms <c>ReportSectionBinder.SourceIdentifierOf</c> classifies as identifier-1 (kb/Work PB5240).</summary>
+    /// (§2023:8.4.3.1.2) — the forms <c>ReportSectionBinder.SourceIdentifierOf</c> classifies as identifier-1.</summary>
     private BoundOperand SourceIdentifierOperand(Antlr4.Runtime.ParserRuleContext identifier) => identifier switch
     {
         Core.DataReferenceContext dref => host.Expr.FieldOperand(dref),
         // Not IntrinsicOperand: a numeric function here is already the 85 SOURCE row's (report-source-expression-2002, asked by
-        // VersionConformancePass.GateReportSourceFunctions), so the placement screen would report the one operand twice (kb/Work PB5108).
+        // VersionConformancePass.GateReportSourceFunctions), so the placement screen would report the one operand twice.
         Core.FunctionCallContext fc => IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(fc), functionValue: true),
         _ => host.Oo.OoIdentifierOperand(identifier),
     };
@@ -312,7 +312,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         return (value, host.Window.DrainPerEvaluation(mark));
     }
 
-    /// <summary>⛔ THE SOURCE CLAUSE'S identifier-1 RULES THAT NEED ITS BOUND ITEM (kb/Work PB1293), reported under
+    /// <summary>⛔ THE SOURCE CLAUSE'S identifier-1 RULES THAT NEED ITS BOUND ITEM, reported under
     /// COBOL2770 and returned as "refused" so the operand is neither bound nor reported twice.
     /// <list type="bullet">
     /// <item>ISO §2023:13.18.53.3 SR8 — "Identifier-1 shall not reference a variable-length group", asked of every
@@ -339,8 +339,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         // §2023:14.9.25.3 SR1's sending half is part of "a MOVE statement is valid": an index, message-tag, object or
         // pointer identifier-1 is refused, printable entry or not. At COBOL-85 the authority is the MOVE's own SR4 that SOURCE SR2
         // imports ("conforms to the rules for sending items in the MOVE statements", §1985:XIII.3.18.3 SR2 → §1985:VI.6.19.3 SR4),
-        // not §1985:VI.5.14.3 SR5, which limits Procedure Division statements and so does not reach a Report Section clause
-        // (kb/Work PB5774, PB6075); from 2002 the data-division clause is an explicit reference no list of contexts names
+        // not §1985:VI.5.14.3 SR5, which limits Procedure Division statements and so does not reach a Report Section clause;
+        // from 2002 the data-division clause is an explicit reference no list of contexts names
         // (§2023:13.18.60.3 SR10 with §2023:8.4.5; kb/Work PB5188).
         if (MoveTable16.SenderClassRefusal(operand, ctx.Edition.Edition, procedureDivisionStatement: false) is { } classRefusal)
         {
@@ -398,7 +398,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             ctx.Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"RD '{report.Name}': the entry '{o.Family.Name}' is the data-name-1 of "
                 + "a SUM clause, but the operand of its SOURCE or VALUE clause is not a number a sum counter can add "
                 + "(ISO §2023:13.18.54.4 GR6 — the value added is that of the operand; GR3 — added by the ADD statement's rules)");
-        // The SOURCE operand's own steps (kb/Work PB4517) run again at the rolled addition: GR6 adds "the value of the
+        // The SOURCE operand's own steps run again at the rolled addition: GR6 adds "the value of the
         // operand" when the entry's group is processed, which is an evaluation of its own.
         return value is not null && o.Source?.Steps is { } steps ? new BoundUdfEvaluatedExpr(steps, value) : value;
     }
@@ -409,7 +409,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     {
         BoundFieldOperand { Place: var place } when IntrinsicArgumentRules.IsArithmeticOperandClass(operand) => new BoundNumRef(place),
         BoundNumericLiteral literal => new BoundNumLiteral(literal.Text),
-        // A function-identifier written as identifier-1 (kb/Work PB5240) is a number only when its result is numeric.
+        // A function-identifier written as identifier-1 is a number only when its result is numeric.
         BoundComputedOperand computed when IntrinsicResultType.OperandCategory(computed) is PicCategory.Numeric => computed.Expr,
         BoundFigurative { Kind: 'Z' } => new BoundNumLiteral("0"),
         _ => null,
@@ -466,7 +466,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{verb.Word} '{rn.GetText()}': report-name-1 shall be defined by a report "
                     + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
                     + HidingOfReportName(rn.GetText()));
-            ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names (kb/Work PB6388)
+            ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names
             if (RejectContainedReportFile(r, $"{verb.Word} {r.Name}", verb.Contained) is { } notGlobal) return notGlobal;
             members.Add(bindOne(this, r));
         }
@@ -509,15 +509,15 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             if (RejectContainedReportFile(summary, $"GENERATE {name}", ContainedReportRule.GenerateReport) is { } notGlobal) return notGlobal;
             // Summary reporting (GR2). §1985:XIII.3.20.4 GR11: a report with exactly one detail report group processes the
             // statement "as though a GENERATE data-name statement were being executed" for it, so the subtotalling designated
-            // for that detail (SUM ... UPON) is performed though the detail is not printed (kb/Work PB5249).
+            // for that detail (SUM ... UPON) is performed though the detail is not printed.
             var detailGroups = summary.Groups.Where(g => g.Kind == ReportGroupKindModel.Detail).ToList();
             return Presenting(new BoundGenerate(summary, null, detailGroups is [{ Name: not null } only] ? only : null));
         }
         // SR1's data-name form, through the ONE funnel: it owns the qualified spelling ("It may be qualified by
-        // a report-name") AND the §2023:8.4.2.2.3 SR1 ambiguity this loop used to resolve by writing order (PB365).
+        // a report-name") AND the §2023:8.4.2.2.3 SR1 ambiguity this loop used to resolve by writing order.
         string where = $"GENERATE {name}{(qualifier is null ? "" : $" OF {qualifier}")}";
         var match = ReportGroupResolution.Resolve(ctx.Data, operand, where, out var report, out var group, NameReach.Visible);
-        // Ambiguous is already refused (COBOL1920): stop there, bind nothing on a guessed group (kb/Work PB5542).
+        // Ambiguous is already refused (COBOL1920): stop there, bind nothing on a guessed group.
         if (match == ReportGroupResolution.Match.Ambiguous) return BoundRejected.Reported(ctx.Edition);
         if (match == ReportGroupResolution.Match.Found)
         {
@@ -531,12 +531,12 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             return Presenting(new BoundGenerate(report!, group, null));
         }
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
-        // caller") — so this is the report, never a deferral (kb/Work PB909).
+        // caller") — so this is the report, never a deferral.
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1")}) "
             + "nor a report description entry (SR2)" + (qualifier is null ? HidingOfReportName(name) : ""));
     }
 
-    /// <summary>⛔ §1985:X.1.3.8.2 GR3a IN A REPORT VERB'S REFUSAL (kb/Work PB5976): when the word a report-name position names is a
+    /// <summary>⛔ §1985:X.1.3.8.2 GR3a IN A REPORT VERB'S REFUSAL: when the word a report-name position names is a
     /// containing program's GLOBAL report-name that a nearer declaration of the spelling hides
     /// (<see cref="Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
     /// programmer looking at the container's RD does not read it as wrong; empty otherwise. One wording for INITIATE, GENERATE and
@@ -575,7 +575,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// the runtime half, GR2 — the report engine's one-shot flag).</summary>
     public BoundStatement BindSuppress(Core.SuppressStatementContext stmt)
     {
-        // The containing declarative comes from the ONE bind-position probe (kb/Work PB403) — SUPPRESS's
+        // The containing declarative comes from the ONE bind-position probe — SUPPRESS's
         // §2023:14.9.45.3 SR1 is a placement rule like §2023:14.9.14.3 SR2 and §2023:14.9.33.3 SR1/SR2, and each of them used to
         // walk ctx.Table.Declaratives itself. Ranges are disjoint, so "the declarative containing the cursor,
         // if it is a USE BEFORE REPORTING one" is the same set as the old "first declarative that has a report
@@ -589,19 +589,19 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         return new BoundSuppress(report, group);
     }
 
-    /// <summary>⛔ THE ONE CHECK of the rule the three report-driving verbs each restate (kb/Work PB369): "If
+    /// <summary>⛔ THE ONE CHECK of the rule the three report-driving verbs each restate: "If
     /// report-name-1 is defined in a containing program, the file description entry associated with report-name-1
     /// shall contain a GLOBAL clause" — §2023:14.9.21.3 SR2 (INITIATE), §2023:14.9.46.3 SR2 (TERMINATE), §2023:14.9.16.3 SR4
     /// (GENERATE report-name) and the file half of §2023:14.9.16.3 SR3 (GENERATE data-name). The report itself is
     /// visible only because it is GLOBAL (<see cref="ReportScope.Visible"/>); the statement drives output to
     /// its FILE, which a contained program may reference only when the FD is GLOBAL too (§2023:13.18.27.3 SR3). Null
     /// when the statement may proceed — the report is this unit's own, or its file is GLOBAL.
-    /// <para>The rule begins at 2002 (kb/Work PB5080): §2002:14.8.20.2 SR2 (INITIATE), §2002:14.8.42.2 SR2 (TERMINATE),
+    /// <para>The rule begins at 2002: §2002:14.8.20.2 SR2 (INITIATE), §2002:14.8.42.2 SR2 (TERMINATE),
     /// §2002:14.8.15.2 SR3/SR4 (GENERATE) carry it word for word. The 1985 statements have only "Report-name-1 must be
     /// defined by a report description entry" (§1985:XIII.4.4.3 SR1, §1985:XIII.4.7.3 SR1), and a global name may be
     /// referenced by every contained program without describing it again (§1985:X.4.6.4 GR2), so a 1985 compilation
     /// asks nothing here.</para>
-    /// <para>The message cites the rule of the edition compiled (kb/Work PB5139): <paramref name="rule"/> holds the verb's
+    /// <para>The message cites the rule of the edition compiled: <paramref name="rule"/> holds the verb's
     /// rule in each edition that has it.</para></summary>
     private BoundStatement? RejectContainedReportFile(ReportModel report, string where, ContainedReportRule rule) =>
         ctx.Edition.Edition.Has(2002) && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
@@ -627,11 +627,11 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             : throw new InvalidOperationException("the contained-report file rule begins at COBOL-2002 (kb/Work PB5080)");
     }
 
-    /// <summary>ISO §2023:14.9.49.3 SR10 (kb/Work PB363): "The GENERATE, INITIATE, or TERMINATE statements shall not
+    /// <summary>ISO §2023:14.9.49.3 SR10: "The GENERATE, INITIATE, or TERMINATE statements shall not
     /// appear in a paragraph within a USE BEFORE REPORTING procedure." ONE guard read by all three verbs, over the
     /// ONE bind-position probe SUPPRESS's converse rule (§2023:14.9.45.3 SR1) reads, so the three cannot drift apart.
     /// The rule is lexical ("appear in a paragraph"); the same question asked of a statement REACHED through a
-    /// PERFORM at run time is §2023:14.9.49.4 GR10's EC-FLOW-REPORT (kb/Work PB326). Null when the statement may
+    /// PERFORM at run time is §2023:14.9.49.4 GR10's EC-FLOW-REPORT. Null when the statement may
     /// proceed.</summary>
     private BoundStatement? RejectInBeforeReporting(string verb) =>
         ctx.Enclosing.InBeforeReportingProcedure
@@ -642,16 +642,16 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.49.3 SR10") + ")")
             : null;
 
-    /// <summary>ISO §2023:14.9.49.3 SR11 (kb/Work PB363): "A USE BEFORE REPORTING procedure shall not alter the value of
+    /// <summary>ISO §2023:14.9.49.3 SR11: "A USE BEFORE REPORTING procedure shall not alter the value of
     /// any control data item." Asked of one BOUND statement, through the ONE store classification
     /// (<see cref="BoundStores.StoresInto"/>), by <c>StatementBinder.BindStatement</c> for every statement bound in a
     /// USE BEFORE REPORTING procedure — so every verb that can store is covered by the classification's
     /// totality, never by a per-verb list here.
     /// <para>"Alter the value" is read over the storage the control data item occupies: a store into the item, into
     /// a group that contains it, into an item subordinate to it (a MOVE to the record that holds the control
-    /// field alters the field), or into a REDEFINES or RENAMES that shares a byte with it (kb/Work PB5808). A store the
+    /// field alters the field), or into a REDEFINES or RENAMES that shares a byte with it. A store the
     /// statement makes through a file connector without naming the item is a store too: a READ into the record area that
-    /// holds the control data item, a FILE STATUS, RELATIVE KEY or DEPENDING ON item (kb/Work PB5885). A statement that stores
+    /// holds the control data item, a FILE STATUS, RELATIVE KEY or DEPENDING ON item. A statement that stores
     /// into SELECTED items of the group it names (MOVE, ADD and SUBTRACT CORRESPONDING; INITIALIZE) is asked for those items, not
     /// for the group (<see cref="StoreView.Storage"/>, kb/Work PB5890): INITIALIZE G REPLACING NUMERIC DATA leaves an alphanumeric
     /// control data item of G unaltered, as a CORRESPONDING statement leaves one with no corresponding item. A CALL BY REFERENCE
@@ -686,7 +686,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         return true;
     }
 
-    /// <summary>§1985:XIII.3.20.3 SR5, its USE half (kb/Work PB5424): "In control footing, page heading, page footing, and
+    /// <summary>§1985:XIII.3.20.3 SR5, its USE half: "In control footing, page heading, page footing, and
     /// report footing report groups, SOURCE clauses and associated USE statements must not reference any of the following"
     /// — a group containing a control data item, an item subordinate to one, a redefinition or renaming of part of one —
     /// and in page heading and page footing groups the control data-names themselves. Asked by
@@ -738,7 +738,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// integer data item may appear"; SR3 removes LINE-COUNTER, and only LINE-COUNTER, from the receiving side,
     /// which <c>ExpressionBinder.ResolveReceiving</c> screens before it reaches here). Null when the reference
     /// does not resolve to a report — the qualification diagnostic has then already been raised, exactly as on
-    /// the sending side, because BOTH directions ask <see cref="CounterResolver.ReportOf"/> (kb/Work PB429).</summary>
+    /// the sending side, because BOTH directions ask <see cref="CounterResolver.ReportOf"/>.</summary>
     public Place? CounterPlace(Core.DataReferenceContext dref) =>
         ctx.Refs.Counters.ReportOf(dref) is { } report
             ? new ReportPageCounterPlace(report.CsIndex, report.PageCounterRegister, ctx.Data.State.Reports.Depth(report))

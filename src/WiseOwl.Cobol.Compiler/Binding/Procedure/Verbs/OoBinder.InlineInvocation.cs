@@ -26,9 +26,9 @@ using Core = CobolParserCore;
 /// storage, so §2023:14.9.23.3 SR9 cannot make it BY REFERENCE. True only for the inline form's bare arguments,
 /// where no passing phrase exists to say so; an INVOKE spells the mode itself.</param>
 /// <param name="Address">The operand is an ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier Format 9) — §2023:14.9.23.3 SR9
-/// names it for identifier-3 and SR19 makes it a SENDING operand (kb/Work PB1021).</param>
+/// names it for identifier-3 and SR19 makes it a SENDING operand.</param>
 /// <param name="Self">The operand is the predefined object reference SELF (§2023:8.4.3.8; kb/Work PB1137) — identifier-5
-/// of the INVOKE statement, identifier-2 of the inline form (kb/Work PB1425) — never a receiving operand.</param>
+/// of the INVOKE statement, identifier-2 of the inline form — never a receiving operand.</param>
 internal readonly record struct InvocationArg(
     bool ByValueWritten,
     bool ByReferenceWritten,
@@ -43,7 +43,7 @@ internal readonly record struct InvocationArg(
     bool Self = false)
 {
     /// <summary>The INVOKE statement's <c>invokeArgument</c> reading (§2023:14.9.23.2). A KEYWORD-LESS expression
-    /// (kb/Work PB1135) has no BY phrase to say it is BY CONTENT, so — like the inline form's bare argument —
+    /// has no BY phrase to say it is BY CONTENT, so — like the inline form's bare argument —
     /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6a 2 implies
     /// BY CONTENT. Written with a phrase, the phrase says so and <c>Expression</c> stays false.
     /// <para>⛔ EACH ARGUMENT IS READ ALONE: AN INVOKE BY PHRASE IS NOT TRANSITIVE (kb/Work PB5465, re-verdicted not a defect).
@@ -55,7 +55,7 @@ internal readonly record struct InvocationArg(
     public static InvocationArg OfInvokeArgument(Core.InvokeArgumentContext a)
     {
         bool keywordLess = a.VALUE() is null && a.REFERENCE() is null && a.CONTENT() is null;
-        // BY CONTENT and the keyword-less arms write the ONE `expressionArgument` brace (kb/Work PB6437); BY VALUE and BY
+        // BY CONTENT and the keyword-less arms write the ONE `expressionArgument` brace; BY VALUE and BY
         // REFERENCE write their own operands on this node. The alternatives are exclusive, so each shape is read from
         // whichever holds it.
         var operand = a.expressionArgument();
@@ -68,7 +68,7 @@ internal readonly record struct InvocationArg(
         // universal path alike), and it is what `Ref` has always meant.
         // A BY REFERENCE receivingIdentifier that is no data reference never gets here: OoBindInvoke refuses it first.
         var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? SoleOperand.DataRef(arith) : null);
-        // SELF is identifier-5 under BY CONTENT, BY VALUE or no phrase (kb/Work PB1137), and it arrives as the sole
+        // SELF is identifier-5 under BY CONTENT, BY VALUE or no phrase, and it arrives as the sole
         // primary of the expression arm (the identifier tier, kb/Work PB1425) — recovered here, once, like `Ref`.
         bool self = IsSoleSelf(arith);
         return new(
@@ -90,7 +90,7 @@ internal readonly record struct InvocationArg(
     /// one; what survives as an expression genuinely has no storage.</summary>
     public static InvocationArg OfInlineArgument(Core.ArgumentContext a)
     {
-        var operand = a.expressionArgument();   // the ONE operand brace INVOKE's BY CONTENT shares (kb/Work PB6437)
+        var operand = a.expressionArgument();   // the ONE operand brace INVOKE's BY CONTENT shares
         bool self = IsSoleSelf(operand?.arithmeticExpression());
         return new(
             ByValueWritten: false, ByReferenceWritten: false, ByContentWritten: false,
@@ -176,7 +176,7 @@ internal sealed class InvocationSite
 }
 
 /// <summary>
-/// ⛔ <b>THE §2023:8.4.3.1.2 FORMAT 4 IDENTIFIER</b> (kb/Work PB428) — <c>{object-class-name-1 | identifier-1} ::
+/// ⛔ <b>THE §2023:8.4.3.1.2 FORMAT 4 IDENTIFIER</b> — <c>{object-class-name-1 | identifier-1} ::
 /// literal-1 [ ( arguments ) ]</c>, §2023:8.4.3.4.
 ///
 /// <para><b>What it binds to, and why nothing new was invented.</b> §2023:8.4.3.4.4 GR1 writes the semantics out as
@@ -204,7 +204,7 @@ internal sealed class InvocationSite
 /// <c>functionCall</c> (§2023:8.4.3.1.2 Format 1), whose exclusion §2023:8.4.3.2.3 SR1 words identically, and no purely
 /// RECEIVING rule admits either — <c>InlineMethodInvocationOperandDriftTests</c> keeps that true of the .g4. But
 /// four of those rules are MIXED-ROLE: the arithmetic TO / FROM / BY / INTO operand is a receiver in Format 1 and
-/// a sender in Format 2 (kb/Work PB134), so there the rule is a BIND-time check — the ONE
+/// a sender in Format 2, so there the rule is a BIND-time check — the ONE
 /// <c>ArithmeticOperandRole</c> classification every arithmetic verb's Format-1 screen asks (kb/Work PB1142;
 /// pinned by <c>ArithmeticOperandRoleDriftTests</c>). This binder still never has to re-derive it.</para>
 /// </summary>
@@ -280,7 +280,7 @@ internal sealed partial class OoBinder
             var activation = chained is { } prev
                 ? OoBindInstanceInvoke(site, prev, methodName, receiverText)
                 : OoBindByReceiver(site, term!, methodName);
-            // Through a parameter-name (kb/Work PB2937): the method, and so the description of the temporary it returns,
+            // Through a parameter-name: the method, and so the description of the temporary it returns,
             // is each expansion's; the statement is the expansion's too (the funnel keeps BoundDeferredToExpansion).
             if (activation is BoundDeferredToExpansion deferred)
                 return BoundFailure.Carry<BoundExprError>(deferred.Construct, unbuilt: false);
@@ -306,7 +306,7 @@ internal sealed partial class OoBinder
         return new BoundNumRef(place);
     }
 
-    // ── THE DIAGNOSTIC-FREE PROBE OF THE METHODS AN INVOCATION ACTIVATES (kb/Work PB4868, PB4893) ─────────────────────
+    // ── THE DIAGNOSTIC-FREE PROBE OF THE METHODS AN INVOCATION ACTIVATES ─────────────────────
 
     /// <summary>⛔ THE METHODS AN INLINE METHOD INVOCATION ACTIVATES, SELECTED WITHOUT BINDING OR REPORTING ANYTHING, so a
     /// statement-level question may ask it (<c>StatementBinder.NamesGatedMessageTag</c>, kb/Work PB4868, PB4893) as
@@ -430,7 +430,7 @@ internal sealed partial class OoBinder
 
     /// <summary>The universal half of §2023:8.4.3.4.3 SR2 — "Identifier-1 shall be of class object; neither the predefined
     /// object reference NULL nor a universal object reference shall be specified" — asked of ONE receiver, the
-    /// written first one or a chained segment's temporary alike (kb/Work PB1429), so the two can never disagree.
+    /// written first one or a chained segment's temporary alike, so the two can never disagree.
     /// Null when the receiver is not a universal object reference; otherwise the reported refusal.</summary>
     private BoundExpr? RefuseUniversalInlineReceiver(DataItem receiver, string written)
     {

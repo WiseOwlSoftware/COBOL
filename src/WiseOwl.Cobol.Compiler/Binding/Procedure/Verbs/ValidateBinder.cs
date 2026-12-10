@@ -244,7 +244,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     private int _loopVar;   // program-unique loop-counter ordinal
 
-    /// <summary>The next per-occurrence loop counter of the unit, by its identity (kb/Work PB4321): the backend names it.</summary>
+    /// <summary>The next per-occurrence loop counter of the unit, by its identity: the backend names it.</summary>
     private MethodLocal NextLoopVar() => new StatementLocal(StatementLocalRole.ValidateOccurrence, _loopVar++);
 
     /// <summary>The cursor at <paramref name="child"/>, an immediate subordinate of <paramref name="cur"/>'s item, with <paramref name="key"/> the
@@ -479,7 +479,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
 
         // An unresolvable reference was reported by the resolver (an undefined name, a subscript on a non-table item). A shape the
-        // resolver DEFERS is reported here, never dropped (kb/Work PB6395): the statement is a series of implicit VALIDATEs (GR3)
+        // resolver DEFERS is reported here, never dropped: the statement is a series of implicit VALIDATEs (GR3)
         // and a member left out of it would validate the others and skip this one, so it fails the compile like every other
         // part of an operand this stage cannot validate. A special register is no "data item described in the file, linkage,
         // local-storage, or working-storage section" (SR1), so that deferral is SR1's refusal; a reference-modified operand

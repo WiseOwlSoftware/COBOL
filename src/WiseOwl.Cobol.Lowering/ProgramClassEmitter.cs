@@ -49,7 +49,7 @@ internal sealed class ProgramClassEmitter
     internal TypeDecl EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        // The program's facts are built once, here, as the root of its unit's emission context (kb/Work PB6335): a containing
+        // The program's facts are built once, here, as the root of its unit's emission context: a containing
         // program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a no-local-match (ISO §2023:14.9.49.4 GR4b),
         // through the containing program's class.
         _owner.BeginUnit(w, data, unit.Places, unit.Parent,
@@ -60,14 +60,14 @@ internal sealed class ProgramClassEmitter
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
         // group / redefined / addressed one) is laid over its argument's cell, and its crossing names the carrier it
-        // is FILLED from when the argument has no cell (kb/Work PB2087) — a variable-length group formal's is its
-        // §2023:8.5.1.12 component carrier (kb/Work PB2094).
+        // is FILLED from when the argument has no cell — a variable-length group formal's is its
+        // §2023:8.5.1.12 component carrier.
         var formals = data.Linkage.Formals
             .Select(f =>
             {
                 // A CARRIER-RESIDENT formal has no Place (its storage IS the carrier's Value), so it is classified from its
                 // own DataItem; a non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
-                // stages the existing loud — an unresolvable formal must not acquire a silently-typed cell (kb/Work PB663).
+                // stages the existing loud — an unresolvable formal must not acquire a silently-typed cell.
                 Place? place = f.CarrierResident ? null : places.Of(f.Item);
                 var crossing = f.CarrierResident ? ActivationCrossing.Of(f.Item)
                     : place is null ? CallCrossing.Text
@@ -78,7 +78,7 @@ internal sealed class ProgramClassEmitter
 
         var b = _owner.Current.Ctx.Tree!.Builder;
         using var shell = b.Family(EmitFamily.ProgramShell);
-        // The members in declaration order (kb/Work PB6902, PB6939): ONE run of members holds the class body, each member node written into it where it stands
+        // The members in declaration order (kb/Work PB6902): ONE run of members holds the class body, each member node written into it where it stands
         // (CodeWriter.Member) and each stretch an emitter still writes as text recorded in place between them (a class-body door), so the class is written in the
         // order it always was and a blank line before a member is that member's trivia.
         var run = w.OpenMembers();
@@ -99,7 +99,7 @@ internal sealed class ProgramClassEmitter
         }
         // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
         w.Member(Field("__asCalled", flag));
-        // The guard's storage duration IS the connector's scope (kb/Work PB168): §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
+        // The guard's storage duration IS the connector's scope: §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
         // enters the INITIAL state (for a non-INITIAL unit's static data that is cases 1 to 3), and §2023:14.6.2.3.3 keeps them LAST-USED otherwise. A RECURSIVE unit's
         // fresh per-activation instances therefore share ONE registration (static; __ResetStatics returns it to false on the initial-state cases), while an INITIAL
         // or canceled unit re-registers per fresh instance.
@@ -120,7 +120,7 @@ internal sealed class ProgramClassEmitter
         // the physical model again for every program (DeepNestingTests pins one model per program; kb/Work PB2671).
         var dataEmitter = new DataEmitter(_owner.Current.Ctx);
         dataEmitter.Emit();
-        // BASED bridges + ADDRESS-OF cells — the ONE renderer the OO type-half shares (kb/Work PB956). AFTER the
+        // BASED bridges + ADDRESS-OF cells — the ONE renderer the OO type-half shares. AFTER the
         // data fields: a RECURSIVE unit's cell is STATIC, and C# runs static field initializers in TEXTUAL order,
         // so a cell declared above the NumProfile fields its seed image reads encoded every numeric leaf through a
         // still-default profile — the type initializer threw (measured: a RECURSIVE program's ADDRESS-OF-taken
@@ -131,7 +131,7 @@ internal sealed class ProgramClassEmitter
         foreach (var (f, _, crossing, carrier) in formals)
         {
             // An AREA formal's carrier IS its class's implicit data-address pointer, which PointerBackings
-            // declared above with the class's deref bridge (kb/Work PB2087); only its presence member is its own.
+            // declared above with the class's deref bridge; only its presence member is its own.
             if (f.IsArea)
             {
                 if (f.Item.OmittedGuard is { } aog)
@@ -149,7 +149,7 @@ internal sealed class ProgramClassEmitter
             // space image read as binary or packed data is a nonzero, invalid value — and EMPTY for a
             // dynamic-length item (§2023:14.6.2.3.2 GRL2.7: "The length of each dynamic-length elementary item that is
             // specified without a VALUE clause is set to zero"). A variable-length carrier seeds EMPTY — a
-            // space image of its collapsed width would be a wrong-shaped value, not a benign one (kb/Work PB204).
+            // space image of its collapsed width would be a wrong-shaped value, not a benign one.
             var value = ActivatedFormalEmitter.FormalCarrierTreeType(f, crossing);
             var cell = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [value]);
             string carrierNote = $"LINKAGE formal #{f.Position + 1} — the caller-storage carrier (ISO §2023:13.7.1; design D1)";
@@ -164,7 +164,7 @@ internal sealed class ProgramClassEmitter
             // the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8; kb/Work PB2089)
             if (f.KeepsArgumentArea)
                 w.Member(b.Stamp(new FieldDecl(f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, Nullability.Nullable, false, false, Visibility.Private, [])));
-            // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
+            // The presence member every guarded reference to this formal reads: Uid-keyed, so
             // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
             if (f.Item.OmittedGuard is { } og)
                 w.Member(FormalPresence(b, og.PresenceName, b.Convert(b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, f.CarrierField, cell, false))),
@@ -208,7 +208,7 @@ internal sealed class ProgramClassEmitter
             var end = ImmutableArray.CreateBuilder<EmitStmt>();
             foreach (string cell in instanceCells)
                 end.Add(b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, cell, RuntimeRefs.Types.StorageCell, false))), why)));
-            // a canceled or returned-INITIAL element's APPLY COMMIT clause (kb/Work PB3338): the transactions' text
+            // a canceled or returned-INITIAL element's APPLY COMMIT clause: the transactions' text
             var retire = w.OpenStatements();
             _owner.Current.Transactions.EmitRetire(w);
             if (retire.Close() is { Recording.IsEmpty: false } retired) end.Add(retired);
@@ -219,7 +219,7 @@ internal sealed class ProgramClassEmitter
         _owner.Current.Communication.EmitMembers(w);
         // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
         // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
-        // through OpenCloseEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
+        // through OpenCloseEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does.
         var closes = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in data.Files.Declared)
             // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
@@ -257,7 +257,7 @@ internal sealed class ProgramClassEmitter
         {
             w.Member(EmitRunGlobalUse(unit, b));
         }
-        // The Format-2 half of §2023:14.9.49.4 GR4 (kb/Work PB369): per visible report, the selector its GENERATE
+        // The Format-2 half of §2023:14.9.49.4 GR4: per visible report, the selector its GENERATE
         // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
         _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit, w);
 
@@ -356,7 +356,7 @@ internal sealed class ProgramClassEmitter
         return b.Stamp(new PropertyDecl(name, byRef, nullability, false, Visibility.Private, b.Block(b.Return(b.AddressOf(target)))));
     }
 
-    /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/> (kb/Work PB1133, PB4320): the program that declares <paramref name="bridge"/>'s member, its
+    /// <summary>⛔ THE ONE FORM OF A <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, its
     /// class, and the receiver its instance member is read through, the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), or null for a
     /// static member, which is reached through its class (a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
     private static (BoundUnit Container, ModuleType Declaring, EmitExpr? Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b) => bridge.Anchor switch
@@ -383,7 +383,7 @@ internal sealed class ProgramClassEmitter
         return (at, type, receiver);
     }
 
-    /// <summary>An AREA formal's carrier, the class's implicit data-address pointer (kb/Work PB2087): static on a static channel exactly as <c>OoEmitter.PointerBackings</c>
+    /// <summary>An AREA formal's carrier, the class's implicit data-address pointer: static on a static channel exactly as <c>OoEmitter.PointerBackings</c>
     /// declares it (<see cref="StorageTierSlice.StaticBasedBridgeAddrs"/>).</summary>
     private static FieldPlace AreaCarrier(EmitBuilder b, DataBindResult data, ModuleType self, LinkageFormal f)
     {
@@ -422,8 +422,8 @@ internal sealed class ProgramClassEmitter
         var flag = new PrimitiveType(Primitive.Boolean);
         EmitExpr File() => b.Load(b.ParamAt(0, "__f", str));
         // Both GLOBAL tiers come from the ONE UseTierEmitter the two local selectors use, and both are
-        // edition-invariant — the determination is written there (kb/Work PB344).
-        // ⛔ __RunUse CAN NEVER HAND A RESUME ACTION BACK HERE, SO THERE IS NOTHING TO DISCARD (kb/Work PB1160).
+        // edition-invariant — the determination is written there.
+        // ⛔ __RunUse CAN NEVER HAND A RESUME ACTION BACK HERE, SO THERE IS NOTHING TO DISCARD.
         // Every declarative this selector can run is a GLOBAL one (globalOnly). A RESUME written in it is
         // refused (§2023:14.9.33.3 SR2), and a RESUME in a procedure it PERFORMs is executed "within the scope of
         // execution of a global declarative", which ISO §2023:14.9.33.4 GR1 makes "the equivalent of the execution

@@ -129,7 +129,7 @@ public sealed class ArithmeticOperandClassTests
         Assert.Equal("SUB=B\nREFMOD=BC", output.Trim().Replace("\r\n", "\n"));
     }
 
-    /// <summary>⛔ THE GROUP CARRIER AT A POSITION OPERAND (kb/Work PB201) — the shape the sibling test
+    /// <summary>⛔ THE GROUP CARRIER AT A POSITION OPERAND — the shape the sibling test
     /// above could not reach, because a group is not a <c>string</c> field. The <c>--permissive</c> message
     /// promises to decode "its digit characters as an unsigned integer"; the emitted C# handed
     /// <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> the group's per-program <c>record struct</c> instead (backend CS1503) and, for a
@@ -171,7 +171,7 @@ public sealed class ArithmeticOperandClassTests
         Assert.Equal(got.Split('\n')[0]["WS=".Length..], got.Split('\n')[1]["BASED=".Length..]);
     }
 
-    /// <summary>The index DATA item, the arm the private category switch never had (kb/Work PB170). §2023:8.5.2.1
+    /// <summary>The index DATA item, the arm the private category switch never had. §2023:8.5.2.1
     /// Table 2 puts it in class INDEX and §2023:13.18.60.3 SR10's closed reference list — "a SEARCH or SET statement,
     /// a relation condition, an intrinsic function argument" — has no arithmetic-operand and no subscript entry,
     /// so BOTH shapes below are illegal. Measured on 02c72682: both compiled clean under STRICT, and
@@ -232,7 +232,7 @@ public sealed class ArithmeticOperandClassTests
         Assert.Contains("COBOL0844", detail + output);
     }
 
-    /// <summary>⛔ ONE SOURCE DEFECT, ONE DIAGNOSTIC (kb/Work PB220). The token renderer's fast path used to run
+    /// <summary>⛔ ONE SOURCE DEFECT, ONE DIAGNOSTIC. The token renderer's fast path used to run
     /// its §2023:8.8.1.1 screen INSIDE the token loop, and the loop's exits to the D18 materializer are
     /// ORDER-DEPENDENT: a later token with no case arm — <c>**</c> — abandons the fast path AFTER the earlier
     /// name was screened, and D18 then re-binds the same operand through the expression binder, which screens it
@@ -257,8 +257,8 @@ public sealed class ArithmeticOperandClassTests
         Assert.Equal(permissive, ok);   // the leniency still decides acceptance; only the COUNT changed
     }
 
-    /// <summary>⛔ §2023:13.18.38.3 SR7 GETS ONE LANE POSTURE PER SLOT KIND, AND BOTH ROUTES TO THE SAME SLOT AGREE
-    /// (kb/Work PB219). A reference-modification bound is an ARITHMETIC position (§2023:8.4.3.3.3 SR4), so it takes
+    /// <summary>⛔ §2023:13.18.38.3 SR7 GETS ONE LANE POSTURE PER SLOT KIND, AND BOTH ROUTES TO THE SAME SLOT AGREE.
+    /// A reference-modification bound is an ARITHMETIC position (§2023:8.4.3.3.3 SR4), so it takes
     /// R29's disposition: strict rejects with the r7 citation, <c>--permissive</c> warns and computes the
     /// occurrence number. Before this, the token renderer's fast path carried R16's IDENTIFIER-slot posture
     /// (an unconditional Error) while its OWN D18 route carried R29's — so under <c>--permissive</c>
@@ -331,7 +331,7 @@ public sealed class ArithmeticOperandClassTests
         else Assert.Contains("§2023:13.18.38.3 SR7", message, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ A PROBE'S PLACE IS NOT A BOUND PLACE (kb/Work PB221). <c>Refs.Probe</c> is a
+    /// <summary>⛔ A PROBE'S PLACE IS NOT A BOUND PLACE. <c>Refs.Probe</c> is a
     /// type-discriminating sniff and is documented as side-effect-free, which means it applies NO position
     /// screen — so a caller that commits the probe's Place into the bound tree silently loses every screen.
     /// Four did. Measured before the fix on this same tree: <c>CALL "S" USING BY CONTENT E(XE)</c> with
@@ -354,7 +354,7 @@ public sealed class ArithmeticOperandClassTests
         EditionHarness.AssertHasDiagnostic(moveErrors, "COBOL0844");
     }
 
-    /// <summary>⛔ THE REFUSAL NAMES THE CLASS §2023:8.5.2.1 GIVES THE OPERAND (kb/Work PB1400). The refusal of a group as an
+    /// <summary>⛔ THE REFUSAL NAMES THE CLASS §2023:8.5.2.1 GIVES THE OPERAND. The refusal of a group as an
     /// arithmetic operand was always right; the reason it gave was not — "group item … (class alphanumeric, ISO §2023:8.5)"
     /// for EVERY group, and "class alphanumeric" for every reference-modified operand. ISO §2023:8.5.2.1: "a bit group item
     /// has class and category boolean — a national group item has class and category national"; §2023:8.5.2.5 GR3 and

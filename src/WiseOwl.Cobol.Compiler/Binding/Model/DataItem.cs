@@ -94,7 +94,7 @@ public sealed class DataItem
     /// <summary>The CLR name of this item's member or field — the same for every backend (kb/Work PB4265;
     /// DESIGN-backend-abstraction §1.2): <see cref="CsNames.Allocate"/>d at bind time in the item's scope (its group's
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.
-    /// <para>⛔ It is a NAME, never an access expression, for every item (kb/Work PB4320): a carrier-resident formal
+    /// <para>⛔ It is a NAME, never an access expression, for every item: a carrier-resident formal
     /// keeps its own name, and the carrier its storage is reached through is <see cref="ResidentCarrier"/>.</para></summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "identity — re-uniquified among the clone's NEW siblings")]
@@ -115,7 +115,7 @@ public sealed class DataItem
         "resolved post-build by DataBinder.ResolveRestrictedPrototypes in the copy's OWN scope (the prototype names resolve through the unit that declares the copy), after every clone exists")]
     internal RestrictedPrototype? RestrictedPrototype { get; set; }
 
-    /// <summary>⛔ WHAT A RESTRICTED PROGRAM- OR FUNCTION-POINTER MAY CONTAIN (kb/Work PB2464): the identity of its
+    /// <summary>⛔ WHAT A RESTRICTED PROGRAM- OR FUNCTION-POINTER MAY CONTAIN: the identity of its
     /// <see cref="RestrictedPrototype"/>'s signature, set post-build by <c>PrototypeSignatures.StampContentRestrictions</c>
     /// once every forest's <see cref="RestrictedPrototype"/> is resolved. ISO §2023:13.18.60.4 GR25 / GR26 bound such a pointer's
     /// contents by SIGNATURE
@@ -146,7 +146,7 @@ public sealed class DataItem
     /// whose NOTE excludes "a record that is entirely a bit group") or its national positions (<see cref="ImageWidth"/>
     /// of a national group counts national POSITIONS — only an enclosing ALPHANUMERIC group doubles them to the
     /// storage characters they occupy). A pure function of the children, exactly as the width members are.</summary>
-    public PicInfo? AsIfPic => Renames is { IsAlias: true, From: { } renamed } ? renamed.AsIfPic   // §2023:13.18.45.4 GR1: ALL of data-name-2's attributes (kb/Work PB2502)
+    public PicInfo? AsIfPic => Renames is { IsAlias: true, From: { } renamed } ? renamed.AsIfPic   // §2023:13.18.45.4 GR1: ALL of data-name-2's attributes
         : GroupUsage switch
     {
         GroupUsage.Bit => new PicInfo(PicCategory.Boolean, Usage.Bit, BitLayout.ExtentBits(this), Digits: 0, Scale: 0, Signed: false),
@@ -166,10 +166,10 @@ public sealed class DataItem
     /// <summary>A group that OPERATES as an elementary boolean / national item — GR1b/GR2b (a bit / national group);
     /// false for an alphanumeric group and for every elementary item. The MOVE classifier's, the emitter's and the
     /// comparison's "is this a group operation?" test is <c>IsGroup &amp;&amp; !IsAsIfElementary</c>.</summary>
-    public bool IsAsIfElementary => Renames is { IsAlias: true, From: { } renamed } ? renamed.IsAsIfElementary   // GR1: the no-THROUGH alias of a bit / national group is one (kb/Work PB2502)
+    public bool IsAsIfElementary => Renames is { IsAlias: true, From: { } renamed } ? renamed.IsAsIfElementary   // GR1: the no-THROUGH alias of a bit / national group is one
         : Pic is null && GroupUsage is not GroupUsage.None;
 
-    /// <summary>ONE answer to "is this a group operation?" (kb/Work PB3613): a group that is NOT a bit / national group acting
+    /// <summary>ONE answer to "is this a group operation?": a group that is NOT a bit / national group acting
     /// as an elementary item (<see cref="IsAsIfElementary"/>) - the receiver or sender of §2023:14.9.25.4 GR4's unconverted group
     /// move, and the formal a BY CONTENT value crosses into as that move (CALL, INVOKE and the binder that routes them).</summary>
     public bool IsPlainGroup => IsGroup && !IsAsIfElementary;
@@ -209,8 +209,8 @@ public sealed class DataItem
     /// <c>usageClause</c> and adjudicated it THERE, where a group header has no PICTURE — so all three arms
     /// fell through and the phrase was dropped WHOLESALE: <c>01 GRP USAGE PACKED-DECIMAL WITH NO SIGN.
     /// 05 EG PIC 9(4).</c> MEASURED 3 bytes (the SIGNED layout) against 2 for the elementary spelling, and
-    /// <c>05 W1 PIC S9(4).</c> under the same header compiled clean where §2023:13.18.40.3 SR31 forbids the 'S'
-    /// (kb/Work PB570). Carrying the clause fact here lets the ONE §2023:13.18.60.4 GR1 walk adjudicate BOTH
+    /// <c>05 W1 PIC S9(4).</c> under the same header compiled clean where §2023:13.18.40.3 SR31 forbids the 'S'.
+    /// Carrying the clause fact here lets the ONE §2023:13.18.60.4 GR1 walk adjudicate BOTH
     /// spellings through one site (<c>DescriptionInheritance.ApplyEffectiveNoSign</c>).</para></summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "the WITH NO SIGN phrase of the USAGE clause (ISO §2023:13.18.60.2) — it travels with the clause it is part of")]
@@ -238,7 +238,7 @@ public sealed class DataItem
     /// travels with the PICTURE through a TYPE copy — §2023:13.18.57.4 GR3: "that implicit PICTURE clause becomes part
     /// of the description of the subject of the entry", still implicit — so a TYPE subject's own VALUE over a
     /// VALUE-implied template is screened for its CLASS but not for a size no explicit clause indicated
-    /// (kb/Work PB1300).</summary>
+    ///.</summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "the provenance of the copied PICTURE (ISO §2023:13.16.3 SR9; §2023:13.18.57.4 GR3 — the implicit PICTURE becomes part of the subject's description) — travels with Pic")]
     public bool PicIsValueImplied { get; set; }
@@ -316,7 +316,7 @@ public sealed class DataItem
     /// COBOL1702 TWICE, both anchored at X's one declaration. Without this fact it is unrecoverable at
     /// screen time — the merge has already happened and the text is indistinguishable.</para>
     ///
-    /// <para>⛔ AN ENTRY, NOT A FLAG (kb/Work PB2517). "The source already answered for it" is a statement about
+    /// <para>⛔ AN ENTRY, NOT A FLAG. "The source already answered for it" is a statement about
     /// one PREDICATE, and only the source can say whether that predicate held there: §2023:13.18.63.3 SR1 ("shall not
     /// be a strongly-typed group item") is false of a TYPEDEF STRONG template's group — a template is not a typed
     /// item (§2023:8.5.3.1) — and becomes true only when a TYPE reference composes it. A flag could only suppress the
@@ -339,7 +339,7 @@ public sealed class DataItem
         "the STRONG phrase OF the TYPEDEF clause (ISO §2023:13.18.58.2) — excluded with it; a subject's carried strength is StrongType")]
     public bool TypedefStrong { get; init; }
 
-    /// <summary>⛔ THE ONE ANSWER TO "is data defined using this TYPE DECLARATION strongly typed?" (kb/Work PB1301).
+    /// <summary>⛔ THE ONE ANSWER TO "is data defined using this TYPE DECLARATION strongly typed?".
     /// A declaration's own STRONG phrase, or — for a declaration whose own description is a TYPE clause
     /// (<c>01 S2 TYPEDEF TYPE S.</c>) — the strength that clause composed into it (<see cref="StrongType"/>, set
     /// when the declaration is completed): ISO §2023:13.18.57.4 GR1 makes a TYPE clause's effect "as though the data
@@ -349,7 +349,7 @@ public sealed class DataItem
     public bool DeclaresStrongType => IsTypedef && (TypedefStrong || StrongType);
 
     /// <summary>"Subordinate to a TYPE DECLARATION that includes the STRONG phrase" — §2023:13.18.60.3 SR14's second arm, and
-    /// §2023:13.16.3 SR24g)'s second arm, which are the same words and so are ONE predicate (kb/Work PB183, PB488).
+    /// §2023:13.16.3 SR24g)'s second arm, which are the same words and so are ONE predicate.
     /// ⛔ The test is the DECLARATION-side <see cref="DeclaresStrongType"/> of an enclosing TYPEDEF template root, NOT the
     /// post-expansion <see cref="StrongType"/>: both rules say "subordinate to a type declaration that includes the STRONG
     /// phrase", and screening the TEMPLATE — which <c>DataBinder.ConformanceForest</c> visits once and whose clones it
@@ -370,7 +370,7 @@ public sealed class DataItem
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
     /// referenced in any TYPE clause in the source unit"). Written by <c>TypeExpansion.ExpandType</c>, which every TYPE
-    /// clause passes through (kb/Work PB1476).</summary>
+    /// clause passes through.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }
@@ -378,7 +378,7 @@ public sealed class DataItem
     /// <summary>The entry a TYPE / SAME AS copy reproduced this subordinate from (<c>TypeExpansion.CloneItem</c>, and
     /// <c>TypeExpansion.CloneRenamesOnto</c> for a level-66 entry of the type), or null for a written entry. Followed to its end it names the WRITTEN definition the copy stands for — the
     /// identity ISO §2023:8.4.2.2.1 SR4 asks about ("any other definition of the name"), so a reference to the one
-    /// copy of a type member is not made ambiguous by the member's own declaration (kb/Work PB1476).</summary>
+    /// copy of a type member is not made ambiguous by the member's own declaration.</summary>
     [DescriptionCopy(DescriptionCopyKind.None, "the copy's provenance — identity, written by CloneItem itself")]
     public DataItem? ClonedFrom { get; set; }
 
@@ -401,7 +401,7 @@ public sealed class DataItem
     /// effect is "as though" the description "had been coded in place"). A copy's own <see cref="DeclaredAt"/> is its
     /// template member's, so a fault of PLACEMENT (the section it lands in, the entries that follow it, the record it
     /// joins) born at the reference is positioned at this entry, where the user can edit it, and not at the type
-    /// declaration, which is legal on its own (kb/Work PB1629).</summary>
+    /// declaration, which is legal on its own.</summary>
     public DataItem ReferenceSite
     {
         get
@@ -415,12 +415,12 @@ public sealed class DataItem
     /// <summary>True when this item is a member a TYPE or SAME AS clause copied in under <paramref name="site"/> (the
     /// entry that wrote the clause, <see cref="ReferenceSite"/>). A fact about such a member that involves ONLY members of
     /// that one copy is a fact of the copied DECLARATION, which reports it where it is written, so the reference must not
-    /// report it a second time at a legal entry (kb/Work PB1629). A fact that involves the site itself or anything outside
+    /// report it a second time at a legal entry. A fact that involves the site itself or anything outside
     /// the copy is a fact of the PLACEMENT, and the site reports it.</summary>
     public bool IsCopiedUnder(DataItem site) => !ReferenceEquals(this, site) && ReferenceEquals(ReferenceSite, site);
 
     /// <summary>The clause that tells the user which entry to edit when a diagnostic's subject is a member the entry
-    /// copied in (kb/Work PB1629): empty for an entry the programmer wrote, else the TYPE or SAME AS subject the
+    /// copied in: empty for an entry the programmer wrote, else the TYPE or SAME AS subject the
     /// diagnostic is positioned at (<see cref="ReferenceSite"/>).</summary>
     public string ViaReference =>
         ReferenceSite is var site && !ReferenceEquals(site, this)
@@ -458,12 +458,12 @@ public sealed class DataItem
     public bool HasGlobalClause { get; init; }
 
     /// <summary>The value of the EXTERNAL clause's <c>AS literal-1</c>, when the entry writes one; null when it
-    /// does not (kb/Work PB511). ISO §2023:13.18.22.4 GR5: <i>"Literal-1, if specified, is the name of the file
+    /// does not. ISO §2023:13.18.22.4 GR5: <i>"Literal-1, if specified, is the name of the file
     /// connector or record that is externalized to the operating environment. If literal-1 is not specified,
     /// the externalized name of the file connector or record is the name specified in the file description
     /// entry or the data-name format of the entry-name clause, respectively."</i> So this field IS the rule's
     /// first sentence and the null case IS its second — the default is applied by the ONE reading of GR5,
-    /// <see cref="ExternalClauseName.Of"/>, which the file description entry asks too (kb/Work PB2724). The literal
+    /// <see cref="ExternalClauseName.Of"/>, which the file description entry asks too. The literal
     /// is NOT case-folded: a COBOL word is case-insensitive and is uppercased for the key, but a literal is
     /// its own character-string and §2023:8.3.2.2 2) leaves the operating-environment mapping to the implementor,
     /// which this compiler defines as the literal verbatim.</summary>
@@ -482,20 +482,20 @@ public sealed class DataItem
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
     /// record joins a file, so the record answers the FD half of the external and global attributes itself
-    /// (<see cref="HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it (kb/Work PB3212).</summary>
+    /// (<see cref="HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact of the record's PLACEMENT under a file description entry (ISO §2023:13.18.22.4 GR4b, §2023:13.18.27.4 GR1), never of a described entry a TYPE or SAME AS clause copies")]
     public FileModel? RecordOfFile { get; internal set; }
 
     /// <summary>Whether this item belongs to a FILE SECTION record (its root is an FD's or an SD's record description entry):
     /// the placement test of §2023:13.18.49.3 SR6, §2023:13.18.57.3 SR8 and §2023:13.18.60.3 SR15, and the section fact
-    /// §2023:13.4.4 GR1 keys the initial state on (kb/Work PB1241). It is the one section fact, <see cref="Section"/> (the
+    /// §2023:13.4.4 GR1 keys the initial state on. It is the one section fact, <see cref="Section"/> (the
     /// root's, so a subordinate answers its record's), which the I-O-CONTROL placement rules read too, never a second
     /// answer off <see cref="RecordOfFile"/>: a record of a repeated file description entry is in the file section though
     /// it joins no file (kb/Work PB3212 review R1-2).</summary>
     public bool IsInFileSectionRecord => Section is EntrySection.File;
 
-    /// <summary>⛔ THE ONE TEST OF THE EXTERNAL ATTRIBUTE (kb/Work PB5427, PB3212): whether the record this item belongs to is an
+    /// <summary>⛔ THE ONE TEST OF THE EXTERNAL ATTRIBUTE: whether the record this item belongs to is an
     /// external data item. ISO §2023:8.6.3: a working-storage record "is given the external attribute by the presence of the
     /// EXTERNAL clause in its data description entry", a record that references an external type is external too
     /// (§2023:13.18.22.4 GR3, <see cref="ExternalFromType"/>), and the records of an <c>FD … IS EXTERNAL</c> file are external
@@ -504,7 +504,7 @@ public sealed class DataItem
     public bool HasExternalAttribute =>
         Root is var root && (root.HasExternalClause || root.ExternalFromType || root.RecordOfFile is { IsExternal: true });
 
-    /// <summary>⛔ THE ONE TEST OF A GLOBAL NAME (kb/Work PB3212): whether the record this item belongs to, and so this item, is a
+    /// <summary>⛔ THE ONE TEST OF A GLOBAL NAME: whether the record this item belongs to, and so this item, is a
     /// global name. ISO §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name
     /// described with a GLOBAL clause is a global name. All data-names and screen-names subordinate to a global name are
     /// global names" — the record's own GLOBAL clause, or its file description's (§2023:13.18.27.4 GR1).</summary>
@@ -534,12 +534,12 @@ public sealed class DataItem
     /// type, kb/Work PB3212). Two file-referencing items are the SAME corresponding external item iff their identities are equal,
     /// so a same-named item at other character positions of the record is another item (kb/Work PB5857: an external record is
     /// storage the run unit's programs share, and two programs that took the relative record number from different characters
-    /// shared a file connector undetected), and a differently named item at the same positions is the same item (kb/Work PB6771).
-    /// <para>⛔ THE NAMES OF THE GROUPS BETWEEN THE RECORD AND THE ITEM ARE NO PART OF IT (kb/Work PB5888). Each program describes
+    /// shared a file connector undetected), and a differently named item at the same positions is the same item.
+    /// <para>⛔ THE NAMES OF THE GROUPS BETWEEN THE RECORD AND THE ITEM ARE NO PART OF IT. Each program describes
     /// the subordinate entries of an external record its own way, so long as the record-name and the size agree
     /// (§1985:X.4.5.4 GR2; §2023:13.18.22.4 GR1 speaks only of a runtime element "that describes the same record as external"), so a group named GA in one program and GB in
     /// another is no difference in the item: while the whole dotted name path was the identity, <c>EXT-KEYS.GA.REL-KEY</c> and
-    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. NO NAME BELOW THE RECORD IS PART OF IT EITHER (kb/Work PB6771): the rule speaks of "that same external data item"
+    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. NO NAME BELOW THE RECORD IS PART OF IT EITHER: the rule speaks of "that same external data item"
     /// (§1985:VIII.2.4.4 GR8) and "References to an external object from different programs using separate descriptions of the
     /// object are always to the same object" (§1985:II.6.2.2.2), so the item is the storage (record, offset, width), and a program that
     /// names the same characters <c>RRN</c>, or reaches them through a REDEFINES of the record, names the same item. The usage and
@@ -550,7 +550,7 @@ public sealed class DataItem
     /// kb/Work PB5888 review R1-1): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity() => ExternalItemIdentity([]);
 
-    /// <summary>⛔ THE EXTERNAL RECORD WHOSE STORAGE THIS ITEM OCCUPIES (kb/Work PB6741): this item's own record when that record has the
+    /// <summary>⛔ THE EXTERNAL RECORD WHOSE STORAGE THIS ITEM OCCUPIES: this item's own record when that record has the
     /// external attribute (<see cref="HasExternalAttribute"/>), else, for a record described by a written REDEFINES of an external
     /// record, the external record at the end of the REDEFINES chain; null when the storage is not external. A program may describe
     /// the complete external record again by a REDEFINES (§1985:X.4.5.4 GR2), and "a data item … is external if the storage associated
@@ -599,7 +599,7 @@ public sealed class DataItem
     /// <summary>Whether this item is, or is subordinate to, a CONSTANT RECORD (ISO §2023:13.18.15.3 SR2 — "neither the data
     /// item described by the subject of the entry nor any data item subordinate to [it] shall be specified as a receiving
     /// data item"). The flag lives on the level-01 root (<see cref="IsConstantRecord"/>); this walk covers the subtree
-    /// (kb/Work PB1262, PB1418).</summary>
+    ///.</summary>
     public bool IsWithinConstantRecord
     {
         get
@@ -697,7 +697,7 @@ public sealed class DataItem
     public void DeferTableBounds() => TableBoundsPending = true;
 
     /// <summary>The bounds of the table <see cref="DeferTableBounds"/> left pending, evaluated: the allocated count and
-    /// the structured description together (kb/Work PB1941). Every other item gets both from its initializer.</summary>
+    /// the structured description together. Every other item gets both from its initializer.</summary>
     public void BindTableBounds(int? occurs, OccursSpec? spec)
     {
         _occurs = occurs;
@@ -715,7 +715,7 @@ public sealed class DataItem
     /// (static image width, fixed-array init) where a dynamic table must NOT be treated as a fixed run.</summary>
     public bool IsTable => Occurs is not null || IsDynamicTable || TableBoundsPending;
 
-    /// <summary>⛔ §2023:8.4.2.3.3 SR2'S ADMISSION TEST, AND NOT <see cref="IsTable"/> (kb/Work PB877). SR2: "If a
+    /// <summary>⛔ §2023:8.4.2.3.3 SR2'S ADMISSION TEST, AND NOT <see cref="IsTable"/>. SR2: "If a
     /// subscript is specified, the data description entry describing qualified-data-name-1 or the conditional
     /// variable associated with qualified-condition-name-1 shall contain an OCCURS clause <b>or shall be
     /// subordinate to a data description entry that contains an OCCURS clause</b>." <see cref="IsTable"/> answers
@@ -773,7 +773,7 @@ public sealed class DataItem
     public List<string> IndexNames { get; } = [];
 
     /// <summary>The index-name DECLARATIONS this item's INDEXED BY phrase makes — one per <see cref="IndexNames"/>
-    /// entry, each with its own cell (kb/Work PB919), minted when the item is registered in its scope
+    /// entry, each with its own cell, minted when the item is registered in its scope
     /// (<c>DataBinder.RegisterIndexes</c>). Empty for an unregistered TYPEDEF template.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "identity: each copy's INDEXED BY names are re-declared with their OWN cells when the copy is registered")]
@@ -791,7 +791,7 @@ public sealed class DataItem
     /// sites are deleted; <c>StorageFormPass</c> computes the decision ONCE from the collected facts. NULL-Storage
     /// (i.e. pre-group-tail) reads answer <c>false</c>, exactly the flag's early value for every legal read (the
     /// bind-time early consumers use <see cref="IReadsEarly{T}.RecordedSoFar"/> of <see cref="DataBindState.ImageForcedItems"/> instead).</para>
-    /// <para>⛔ A PER-OCCURRENCE QUESTION, like <see cref="Carrier"/> (kb/Work PB1939, PB2004): for an OCCURS
+    /// <para>⛔ A PER-OCCURRENCE QUESTION, like <see cref="Carrier"/>: for an OCCURS
     /// DYNAMIC elementary item it asks the ELEMENT's form inside <see cref="Model.StorageForm.DynamicTable"/>, the
     /// same answer a fixed-OCCURS item gives for each of its occurrences — every reader of it (the numeric
     /// pipeline over a <c>DynTablePlace</c>, the table codec's element decode) holds one occurrence.</para>
@@ -836,11 +836,11 @@ public sealed class DataItem
     public IReadOnlyList<DataItem> Children => _children;
     private readonly List<DataItem> _children = [];
 
-    /// <summary>⛔ THE SUBORDINATES THAT OCCUPY STORAGE OF THEIR OWN (kb/Work PB6659): <see cref="Children"/> in source order, without
+    /// <summary>⛔ THE SUBORDINATES THAT OCCUPY STORAGE OF THEIR OWN: <see cref="Children"/> in source order, without
     /// an entry that REDEFINES, which overlays its target and adds no storage ("Storage association for the subject of the entry starts at
     /// the first bit of the data item referenced by data-name-2", §2023:13.18.44.4 GR1). Decided on <see cref="RedefinesTargetName"/>, the
     /// written clause, so it answers the same before the REDEFINES pass links <see cref="RedefinesTarget"/> as after it; an unresolved
-    /// REDEFINES is demoted by clearing that name (kb/Work PB93), so it occupies storage here as everywhere. Every walk over a group's
+    /// REDEFINES is demoted by clearing that name, so it occupies storage here as everywhere. Every walk over a group's
     /// storage reads this, never its own copy of the filter.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a view of Children, the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a); nothing of its own to copy")]
@@ -875,8 +875,8 @@ public sealed class DataItem
         "rebuilt by CloneConditionOnto — a clone's condition-names ARE globally registered where a template's are not (ISO §2023:13.18.58.4 GR1)")]
     public List<Condition88> Own88s { get; } = [];
 
-    /// <summary>Where this item's data description entry begins — the diagnostic cursor captured when it was bound
-    /// (kb/Work PB82), so a POST-BUILD pass (REDEFINES / RENAMES resolution, ODO, ANY LENGTH, TYPE expansion, …)
+    /// <summary>Where this item's data description entry begins — the diagnostic cursor captured when it was bound,
+    /// so a POST-BUILD pass (REDEFINES / RENAMES resolution, ODO, ANY LENGTH, TYPE expansion, …)
     /// can position its diagnostics at the entry: <c>using var _ = Edition.At(item);</c>. Default (unset) for a
     /// synthetic item (a debug register, a subscript-segment temp); a TYPE / SAME AS clone carries its template's.</summary>
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
@@ -897,7 +897,7 @@ public sealed class DataItem
     public DataItem? RedefinesTarget { get; private set; }
 
     /// <summary>Which construct makes this item share <see cref="RedefinesTarget"/>'s storage — a written REDEFINES
-    /// clause or one of the two implicit redefinitions of the file section (kb/Work PB836). A rule about the
+    /// clause or one of the two implicit redefinitions of the file section. A rule about the
     /// REDEFINES CLAUSE screens only <see cref="RedefinitionKind.Clause"/>; the storage layout reads the target
     /// whatever the kind. Written ONLY through <see cref="SetRedefinition"/>, together with the target, so the two
     /// facts cannot disagree.</summary>
@@ -935,7 +935,7 @@ public sealed class DataItem
         "a level-66 entry is not a subordinate (it rides Renames66) and is part of no entry description")]
     public RenamesInfo? Renames { get; set; }
 
-    /// <summary>The item whose attributes and storage are this item's (kb/Work PB5477): the item itself, or — for a no-THROUGH
+    /// <summary>The item whose attributes and storage are this item's: the item itself, or — for a no-THROUGH
     /// level-66 alias — the item it renames (§2023:13.18.45.4 GR1: "all of the data attributes of data-name-2 become the data
     /// attributes of data-name-1 and the storage area occupied by data-name-2 becomes the storage area occupied by data-name-1";
     /// §1985:VI.5.11.4 GR2). The model-layer reading of <see cref="Renames"/> a reference-resolution reader asks instead of
@@ -943,7 +943,7 @@ public sealed class DataItem
     public DataItem AttributeItem => Renames is { IsAlias: true, From: { } renamed } ? renamed : this;
 
     /// <summary>True for a level-66 entry: it owns no field of its own name, so a reader that names a field cannot name it and
-    /// the entry's place is composed by the one item-to-place builder (kb/Work PB1380, PB5477).</summary>
+    /// the entry's place is composed by the one item-to-place builder.</summary>
     public bool OwnsNoField => Renames is not null;
 
     /// <summary>The redefines class (shared-storage equivalence class) this item belongs to, or null if it stands
@@ -958,7 +958,7 @@ public sealed class DataItem
         "the same classifier's stored-member verdict")]
     public bool IsCanonical { get; set; } = true;
 
-    /// <summary>⛔ THE TIER-A (ALIAS) VIEW RULE, written once (kb/Work PB6141): the canonical member this item forwards to
+    /// <summary>⛔ THE TIER-A (ALIAS) VIEW RULE, written once: the canonical member this item forwards to
     /// when it is a non-canonical member of a <see cref="RedefinesTier.Alias"/> class, else null. A Tier-A view owns no
     /// field, local or physical slot; every reference to it renders its canonical's typed field, which is the one storage
     /// area (§2023:13.18.44.4 GR1). Every non-canonical item of an Alias class is a member, because the classifier admits
@@ -989,7 +989,7 @@ public sealed class DataItem
     /// as if the formal parameter occupies the same storage area as the argument", so the item has no storage member of
     /// its own. Every access path rooted here starts at the carrier's root and steps through
     /// <see cref="CarrierValueSegment"/> (<c>PlaceBuilder.AddRoot</c>), so the access is structure,
-    /// <see cref="ClrName"/> stays a name (kb/Work PB4320) and no C# local's name sits on the model (kb/Work PB4380;
+    /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model (kb/Work PB4380;
     /// DESIGN-backend-abstraction §1.3 L7, L8). Set by <c>LinkageBinder.CallBindLinkage</c> and
     /// <c>OoDataBinder.BindMethodData</c>.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
@@ -1042,7 +1042,7 @@ public sealed class DataItem
     public SelectWhenSpec? SelectWhen { get; set; }
 
     /// <summary>The subject of a TYPE clause whose type-name describes a GROUP item — ISO §2023:13.18.57.4 GR2d: "the
-    /// subject of the entry is aligned as though it were a level 1 item" (kb/Work PB1569). Set by
+    /// subject of the entry is aligned as though it were a level 1 item". Set by
     /// <c>TypeExpansion.ExpandType</c>, the one place the TYPE clause takes effect.
     /// <para>The only placement the standard gives a level-1 item that a subordinate does not have is bit alignment:
     /// §2023:8.5.1.6.3 — "a level 1 bit group are at the first bit of a byte", where a same-level successor of a bit item
@@ -1061,7 +1061,7 @@ public sealed class DataItem
         "ISO §2023:13.18.57.4 GR2d — the TYPE clause's level-1 alignment of a group-typed subject; SAME AS (§2023:13.18.49.4 GR1) copies data-name-1's description, TYPE clause included, and GR1 of the TYPE clause excludes the template's alignment")]
     public bool AlignedAsLevelOne { get; set; }
 
-    /// <summary>The PROPERTY clause as written on this entry (ISO §2023:13.18.42), or null (kb/Work PB1273). Set by
+    /// <summary>The PROPERTY clause as written on this entry (ISO §2023:13.18.42), or null. Set by
     /// <c>DataBinder.BindEntry</c>, which also asks §2023:13.18.42.3 SR1's placement; the clause's other syntax rules are
     /// asked of THIS item — never of a name lookup — by the clause-placement table (SR3's elementary half, §2023:13.16.3
     /// SR21) and <c>OoDataBinder.BindPropertyClauses</c> (SR2, SR3's qualification half, SR4, SR5, SR6), which then
@@ -1097,7 +1097,7 @@ public sealed class DataItem
     /// implementor maximum, NOT "no maximum". Meaningful only when <see cref="IsDynamicLength"/> is set.
     /// <para>⛔ It used to be the LIMIT phrase with <c>-1</c> meaning "no phrase", and the receiving/resize helpers
     /// special-cased that sentinel by skipping their clamp — so an unbounded item's SET SIZE request of 2³²+k wrapped
-    /// to k and one past <see cref="int.MaxValue"/> threw out of generated code (kb/Work PB463). "No LIMIT clause" and
+    /// to k and one past <see cref="int.MaxValue"/> threw out of generated code. "No LIMIT clause" and
     /// "no maximum" are different facts; one field never again holds both.</para></summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "the LIMIT phrase of the DYNAMIC LENGTH clause (ISO §2023:13.18.19.4 GR2), riding it")]
@@ -1111,7 +1111,7 @@ public sealed class DataItem
     /// to read the OCCURS maximum a dynamic table does not have.</summary>
     public int VariableComponentMax => OccursSpec is { IsDynamic: true } dynamic ? dynamic.MaxCapacity : DynMaxSize;
 
-    /// <summary>⛔ THE IMAGE UNIT OF AN ITEM'S DATA (kb/Work PB3441): how many image characters one of its character
+    /// <summary>⛔ THE IMAGE UNIT OF AN ITEM'S DATA: how many image characters one of its character
     /// positions occupies in the image of the group that holds it - a variable-length group's current-extent image (what
     /// DISPLAY shows and LENGTH counts), its carrier components, a record image and a cell's component slots. One for an
     /// alphanumeric item (and group), <see cref="PicInfo.BytesPerPosition"/> (two, UTF-16BE, D-N1) for a national item and
@@ -1122,8 +1122,8 @@ public sealed class DataItem
     public int ImageUnit => Pic?.BytesPerPosition
         ?? PicInfo.BytesPerPositionOf(GroupUsage is GroupUsage.National ? Usage.National : Usage.Display);
 
-    /// <summary>The maximum size of a variable-length component in the unit a cell's component SLOT holds it in
-    /// (kb/Work PB3441): <see cref="VariableComponentMax"/> for a dynamic-capacity table (occurrences), and for a
+    /// <summary>The maximum size of a variable-length component in the unit a cell's component SLOT holds it in:
+    /// <see cref="VariableComponentMax"/> for a dynamic-capacity table (occurrences), and for a
     /// dynamic-length item its maximum size in IMAGE CHARACTERS (<see cref="DynMaxSize"/> positions of
     /// <see cref="ImageUnit"/> each), because the slot of a national item holds its UTF-16BE image and a store into
     /// it truncates the image on the right at the item's maximum size (§2023:8.5.1.10.4). A layout of the same group divides it
@@ -1134,7 +1134,7 @@ public sealed class DataItem
     /// SR2 — dynamic-length-structure-name-1), or null when the clause names none and the structure is the
     /// implementor's (SR3). Its PREFIXED length field is one of <see cref="DynMaxSize"/>'s §2023:8.5.1.10.1 candidates, and
     /// two corresponding items describe the same DYNAMIC LENGTH clause only when they name the same structure
-    /// (§2023:8.5.3.1). Meaningful only when <see cref="IsDynamicLength"/> is set (kb/Work PB829).</summary>
+    /// (§2023:8.5.3.1). Meaningful only when <see cref="IsDynamicLength"/> is set.</summary>
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "dynamic-length-structure-name-1 of the DYNAMIC LENGTH clause (ISO §2023:13.18.19.2), riding it")]
     public DynamicLengthStructure? DynStructure { get; set; }
@@ -1188,11 +1188,11 @@ public sealed class DataItem
     };
 
     /// <summary>The elementary leaves of <paramref name="item"/> (itself when elementary), in source order: an elementary
-    /// item ends the walk down its branch. A static of the item, not of a binder (kb/Work PB6449), so a pass reads it
+    /// item ends the walk down its branch. A static of the item, not of a binder, so a pass reads it
     /// without a DataBinder.</summary>
     public static IEnumerable<DataItem> LeavesOf(DataItem item)
     {
-        // An explicit stack, never a recursive iterator, as in DescendantsOf (kb/Work PB4302).
+        // An explicit stack, never a recursive iterator, as in DescendantsOf.
         var pending = new Stack<DataItem>();
         pending.Push(item);
         while (pending.Count > 0)
@@ -1211,7 +1211,7 @@ public sealed class DataItem
     }
 
     /// <summary>⛔ EVERY DATA ITEM OF <paramref name="item"/>'S TREE A DATA-NAME CAN REFERENCE: <see cref="SelfAndDescendantsOf"/>
-    /// with each item's level-66 entries after it (kb/Work PB5801). A level-66 entry is a data item of its own — "all of the
+    /// with each item's level-66 entries after it. A level-66 entry is a data item of its own — "all of the
     /// data attributes of data-name-2 become the data attributes for data-name-1" (§1985:VI.5.11.4 GR2; §2002:13.16.43.3 GR1 and
     /// §2023:13.18.45.4 GR1 add its storage) — so a clause that may name a data item may name it, but it rides <see cref="Renames66"/>, not
     /// <see cref="Children"/>, and a walk of the storage tree never meets it. A set of items a reference can resolve to is
@@ -1234,7 +1234,7 @@ public sealed class DataItem
     /// §2023:13.18.44.4 GR1 itself uses ("Storage association … starts at the first BIT of the data item referenced by
     /// data-name-2 and continues over an area sufficient to contain the number of BITS required"). For every
     /// byte-aligned item it is simply <c>8 × <see cref="ClassOffset"/></c>; it DIFFERS only for a
-    /// <c>USAGE BIT</c> member that §2023:8.5.1.6.3 places at a bit position inside a shared byte (kb/Work PB203).
+    /// <c>USAGE BIT</c> member that §2023:8.5.1.6.3 places at a bit position inside a shared byte.
     /// Same single writer and same meaningfulness condition as <see cref="ClassOffset"/>.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "the same walk's bit-unit twin (ISO §2023:13.18.44.4 GR1)")]
@@ -1308,7 +1308,7 @@ public sealed class DataItem
     /// edition introduction gate, COBOL0900) fires on it. An item of the compilation's own sources, a same-file
     /// function's RETURNING item or a same-file class's property included, is not imported: its entry is walked by
     /// the gate. The one fact a statement binder asks to know whether the gate has already refused a compile that names
-    /// the item (kb/Work PB4837).</summary>
+    /// the item.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "where the model item was read from, a fact of the model's own source and not a description clause; "
         + "CompilerTemps.Create carries it to a temporary explicitly")]
@@ -1321,11 +1321,11 @@ public sealed class DataItem
     /// is the LITERAL form of its value (§2023:15.4.1 leaves the representation to the implementor), so the temporary's
     /// character image is that literal form — never the zero-padded digits of the implementor's wide description,
     /// which made <c>MOVE FUNCTION INTEGER(N) TO A B</c> store <c>0000</c> where <c>MOVE FUNCTION INTEGER(N) TO A</c>
-    /// stores <c>3</c> (kb/Work PB1007). Read by <c>OperandText</c>'s field image, the ONE text reader.
+    /// stores <c>3</c>. Read by <c>OperandText</c>'s field image, the ONE text reader.
     /// <para>The value is the DECIMAL SEPARATOR that literal form is written with — the materializing unit's, the
     /// comma under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14 a: "the character written in numeric literals to represent
     /// the decimal separator shall be the comma"), else the period — and <see langword="null"/> for every item that
-    /// is not such a temporary (kb/Work PB2507). One field, not a flag plus a mode, so the temporary cannot say
+    /// is not such a temporary. One field, not a flag plus a mode, so the temporary cannot say
     /// "function value" without saying how to spell it.</para></summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a synthesized-temp discrimination (kb/Work PB1007, PB2507), set on the materialized temp, not a data description clause")]
@@ -1333,14 +1333,14 @@ public sealed class DataItem
 
     /// <summary>The FIXED DIGITS of the returned value's item when this <see cref="FunctionValueSeparator"/> temporary holds a function
     /// whose item has them whatever its value (DATE-OF-INTEGER's eight, DAY-OF-INTEGER's seven: <c>FunctionDeviceForm.FixedDigits</c>),
-    /// <see langword="null"/> for every other temporary (kb/Work PB4124). A function argument held for ISO 8.4.3.2.4 GR2's order is
+    /// <see langword="null"/> for every other temporary. A function argument held for ISO 8.4.3.2.4 GR2's order is
     /// described by this, as the unheld call is, never by the intermediate's own digits.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a synthesized-temp discrimination (kb/Work PB4124), set on the materialized temp, not a data description clause")]
     public int? FunctionDeviceDigits { get; internal set; }
 
     /// <summary>⛔ THIS FLOATING-POINT TEMPORARY HOLDS AN IMPLEMENTOR-DEFINED APPROXIMATION, NOT A FLOATING-POINT DATA
-    /// ITEM'S CONTENT (kb/Work PB1606): the binary64 intermediate result item a statement freezes a float-family
+    /// ITEM'S CONTENT: the binary64 intermediate result item a statement freezes a float-family
     /// function's returned value into (<c>SendingValueTemp</c>, §2023:14.9.25.4 GR1's "temp"). A binary64 cell cannot say
     /// which of the two it holds, and the two read differently: a float data item by its exact value, an approximation by
     /// its shortest round-trip decimal (<c>NumX.Approximate</c>, docs/CONFORMANCE.md). GR1 makes `MOVE a TO temp / MOVE
@@ -1358,7 +1358,7 @@ public sealed class DataItem
     /// profile on its header until <c>UsageInheritancePass</c> sheds it (§2023:13.18.60.4 GR1, "and not to the
     /// group itself") — and a pass that runs BEFORE it and asks "is this a group?" gets false. The description copies
     /// (TYPE, SAME AS) run first and ask <see cref="HasSubordinates"/>, which is true of the entry whatever header it
-    /// still carries (kb/Work PB3682).</para></summary>
+    /// still carries.</para></summary>
     public bool IsGroup => Pic is null && Children.Count > 0;
 
     /// <summary>True when the entry has subordinate entries — a group ENTRY, whatever profile its header still holds
@@ -1385,7 +1385,7 @@ public sealed class DataItem
     /// §2023:13.18.49.4 GR1/GR2 give it the REFERENCED entry's description. The exclusion bites for the SR9 synthesis, which
     /// runs BEFORE <c>ExpandTypesPass</c>, so a TYPE subject's own VALUE never implies a PICTURE of its own
     /// (<c>01 W TYPE U VALUE "QRSTUV".</c> takes U's size). By the time the SR8 guard runs, every reference — a TYPEDEF
-    /// template member's included, since each declaration is completed as a declaration (kb/Work PB1302) — is expanded, or
+    /// template member's included, since each declaration is completed as a declaration — is expanded, or
     /// refused and given a recovery profile.</para></summary>
     public bool IsPictureLessLeaf =>
         Pic is null && !HasSubordinates && Level is not (66 or 88) && TypeRefName is null && SameAs is null;
@@ -1400,7 +1400,7 @@ public sealed class DataItem
     /// <see cref="PicIsUsageSynthesized"/>, which the usage walk sheds). Equal to <see cref="IsGroup"/> once that walk has
     /// run; before it, true of `01 G USAGE BINARY-LONG. 05 E.` where <see cref="IsGroup"/> is false. The group-kind
     /// classifier (<c>ItemCategory.GroupKindsOf</c>) asks this, so a pass that precedes the walk — the SAME AS expansion's
-    /// §2023:13.18.49.4 GR3 / GR5 ancestor transfer — sees the enclosing group as the group it is (kb/Work PB3682).</summary>
+    /// §2023:13.18.49.4 GR3 / GR5 ancestor transfer — sees the enclosing group as the group it is.</summary>
     public bool IsGroupEntry => Children.Count > 0 && (Pic is null || PicIsUsageSynthesized);
 
     /// <summary>True for an elementary item (has a PICTURE).</summary>
@@ -1474,7 +1474,7 @@ public sealed class DataItem
             ? Pic is { IsStringCarrier: true } or { HasImageByteForm: true }
             : IsGroup && Children.All(c => c.IsImageCapable);
 
-    /// <summary>⛔ THE ONE-WAY TRANSFER IMAGE capability (kb/Work PB244): true when this item's STORAGE can be
+    /// <summary>⛔ THE ONE-WAY TRANSFER IMAGE capability: true when this item's STORAGE can be
     /// rendered as characters for a consumer that sends them OUT and never reads them back into the group nor
     /// compares them — the DISPLAY transfer (ISO §2023:14.9.11.4 GR1/GR4/GR6) and a MOVE's sending group (§2023:14.9.25.4
     /// GR4). It is <see cref="IsImageCapable"/> widened by exactly ONE leaf kind: a class pointer/object leaf
@@ -1501,7 +1501,7 @@ public sealed class DataItem
         ElementImageCapable
         || (IsElementary ? SlotWindow.CarriedBySlot(this) : IsGroup && Children.All(c => c.TransferImageCapable));
 
-    /// <summary>⛔ THE FILE RECORD IMAGE capability (kb/Work PB4838): <see cref="IsImageCapable"/> widened by exactly the leaf kinds
+    /// <summary>⛔ THE FILE RECORD IMAGE capability: <see cref="IsImageCapable"/> widened by exactly the leaf kinds
     /// whose positions hold a TOKEN that decodes back (<see cref="SlotWindow.CarriesTokenImage"/>: a pointer of the three
     /// categories and a message tag) - the capability of a record a FILE carries. The owner decided (2026-11-06) that a file
     /// holds a pointer or message-tag leaf as its 8-position token and that READ, RETURN and SORT GIVING restore the reference it
@@ -1527,11 +1527,11 @@ public sealed class DataItem
     /// a nested scalar variable-length group; a fixed-OCCURS table of variable-length group elements; an OCCURS
     /// DEPENDING table of them). This is the §2023:14.9.11.4 GR7 documented DISPLAY format's gate (kb/Work PB164 — A.1
     /// item 57), FUNCTION LENGTH's (§2023:15.50.4 RV7) AND the gate of every statement that carries the group whole as a
-    /// COMPONENT CARRIER: the §2023:14.8.2.2 / §2023:14.8.3.2 activation-boundary crossing (kb/Work PB204), the §2023:14.9.25.4 GR9
+    /// COMPONENT CARRIER: the §2023:14.8.2.2 / §2023:14.8.3.2 activation-boundary crossing, the §2023:14.9.25.4 GR9
     /// MOVE and the §2023:8.8.4.2.17 comparison. ONE capability, because they need exactly the same thing — every
     /// component's extent known to the group's own struct (the OCCURS DEPENDING count arrives as the <c>__odo</c>
     /// parameter of its methods).
-    /// <para>⛔ A DYNAMIC-CAPACITY TABLE OF VARIABLE-LENGTH ELEMENTS IS IN (kb/Work PB2496). It was once an image-only
+    /// <para>⛔ A DYNAMIC-CAPACITY TABLE OF VARIABLE-LENGTH ELEMENTS IS IN. It was once an image-only
     /// shape (a second capability, <c>CurrentImageCapable</c>, admitted it to DISPLAY and LENGTH alone), because the
     /// carrier's component for a dynamic table was its occurrences' concatenated images, which cannot be split back into
     /// elements that each hold components of their own — and MOVE, comparison and CALL were a run-time loud on source
@@ -1539,7 +1539,7 @@ public sealed class DataItem
     /// as their own carriers (<c>VarComponent.Elements</c>), so the one-way image and the carrier admit exactly the same
     /// groups and are one capability. (Since the R40 INDEX pin no LEAF KIND excludes a group — only the shapes here
     /// do.)</para>
-    /// <para>⛔ A RECORD IS THE SAME CAPABILITY (kb/Work PB2497). A file or sort record — WRITE, REWRITE, RELEASE, READ,
+    /// <para>⛔ A RECORD IS THE SAME CAPABILITY. A file or sort record — WRITE, REWRITE, RELEASE, READ,
     /// RETURN, a sort or indexed key — once asked a narrower one that refused an OCCURS DEPENDING table of
     /// variable-length elements, because a record read back is decomposed by a component layout and its length cannot
     /// say how many occurrences it holds. The record's extent table states the count (the number of components it
@@ -1553,7 +1553,7 @@ public sealed class DataItem
     /// forbids. It is a pure declared-shape fact, so the data model is where it belongs.</para></summary>
     public bool CurrentExtentImageCapable => ComposesCurrentExtent(transfer: false);
 
-    /// <summary>⛔ THE ONE-WAY CURRENT-EXTENT IMAGE capability (kb/Work PB3358): <see cref="CurrentExtentImageCapable"/> widened
+    /// <summary>⛔ THE ONE-WAY CURRENT-EXTENT IMAGE capability: <see cref="CurrentExtentImageCapable"/> widened
     /// by exactly the leaf kind <see cref="TransferImageCapable"/> widens <see cref="IsImageCapable"/> by - a class
     /// pointer/object leaf, which contributes its <see cref="ByteWidth"/> positions (a pointer's storage image, an object's
     /// reserved placeholder; CONFORMANCE.md A.1 items 56 and 214, D-SLOT) - so a STRONG variable-length group holding one has
@@ -1564,23 +1564,23 @@ public sealed class DataItem
     /// law's fixed-image test (<see cref="CurrentExtentComposes"/>), exactly as <see cref="TransferImageCapable"/> and
     /// <see cref="IsImageCapable"/> differ in one leaf kind; the consumers that only SEND characters out - DISPLAY and
     /// FUNCTION LENGTH - ask this, every consumer that reads the image back asks <see cref="CurrentExtentImageCapable"/>.</para>
-    /// <para>⛔ ONE LAW FOR THE CELL AREA TOO (kb/Work PB3273, PB3139): the cell area holds a reference in a managed slot
+    /// <para>⛔ ONE LAW FOR THE CELL AREA TOO: the cell area holds a reference in a managed slot
     /// beside the group's variable-length components (<c>StorageCell</c>'s component slots), so the host entry's area
     /// (<c>PublishedRecordEmitter</c>, <c>HostEntryEmitter</c>) carries a group exactly when its members compose with the
     /// references set aside - the same member law, so there is one
     /// and never a second. For a group holding no reference this and <see cref="CurrentExtentImageCapable"/> are one.</para></summary>
     public bool CurrentExtentTransferImageCapable => ComposesCurrentExtent(transfer: true);
 
-    /// <summary>⛔ THE ONE QUESTION "is this group a message area that holds message tags?" (kb/Work PB4744): the group holds at least one managed slot and every
+    /// <summary>⛔ THE ONE QUESTION "is this group a message area that holds message tags?": the group holds at least one managed slot and every
     /// slot it holds is a message tag. A pointer or object-reference slot is no case - SEND SR3 and RECEIVE SR2 refuse them in a message area, and their groups keep the
     /// one-way image alone. Asked by <see cref="CurrentExtentMessageImageCapable"/>, the gate of a variable-length group's carrier methods (<c>RecordStructEmitter</c>:
     /// a variable-length message area decomposes through <c>FromContiguousImage</c>, whose tags decode their token positions, kb/Work PB4957).</summary>
     public bool HoldsOnlyMessageTagSlots =>
         SlotWindow.MembersOf(this) is var slots && slots.Any() && slots.All(ItemCategory.IsMessageTag);
 
-    /// <summary>A variable-length group whose current extent composes with its message tags set aside (kb/Work PB4744): the message area a SEND sends as its one-way
+    /// <summary>A variable-length group whose current extent composes with its message tags set aside: the message area a SEND sends as its one-way
     /// <c>CurrentImage()</c> and a RECEIVE stores by <c>FromContiguousImage</c>, whose <c>FromVarImage</c> decodes a tag's token positions; the tags travel as slots beside
-    /// the image, and the RECEIVE resolves each token of the sending run unit against them (kb/Work PB4957). It stands beside <see cref="CurrentExtentImageCapable"/> (a tag has no inverse in the image, so that capability stays false) - the gate of the
+    /// the image, and the RECEIVE resolves each token of the sending run unit against them. It stands beside <see cref="CurrentExtentImageCapable"/> (a tag has no inverse in the image, so that capability stays false) - the gate of the
     /// carrier methods <c>RecordStructEmitter</c> emits and of <c>PlaceRenderer.WriteVarGroupContiguous</c>.</summary>
     public bool CurrentExtentMessageImageCapable => HoldsOnlyMessageTagSlots && CurrentExtentTransferImageCapable;
 
@@ -1596,7 +1596,7 @@ public sealed class DataItem
             .All(c => CurrentExtentComposes(c, transfer));
 
     /// <summary>⛔ THE ONE MEMBER LAW of <see cref="CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
-    /// <see cref="CurrentExtentTransferImageCapable"/> (kb/Work PB244, PB2496, PB3358): can the
+    /// <see cref="CurrentExtentTransferImageCapable"/>: can the
     /// group's own struct compose <paramref name="c"/>'s CURRENT extent, as an image and as the components of its
     /// carrier? The arms are the member kinds <c>GroupImageCodec.VarParts</c> classifies, so the gate and the composer
     /// cannot disagree about a member.
@@ -1608,7 +1608,7 @@ public sealed class DataItem
     /// instance method, and data-name-1 may live outside the group) is exactly the parameter.</item>
     /// <item>A dynamic-length elementary item (its current content IS its image).</item>
     /// <item>A dynamic-capacity table of image-capable elements, or of elements that are themselves variable-length
-    /// groups the law admits (kb/Work PB2496): the carrier holds such a table as one NESTED component, its occurrences'
+    /// groups the law admits: the carrier holds such a table as one NESTED component, its occurrences'
     /// own carriers (§2023:14.6.9.2 moves "Correspondingly numbered elements … according to the rules of the MOVE
     /// statement"), and its image is each occurrence's own current image up to the current capacity (§2023:8.5.1.9.1).</item>
     /// <item>A nested SCALAR variable-length group. ⛔ Discriminated by <c>!IsDynamicTable</c>, NOT by
@@ -1625,7 +1625,7 @@ public sealed class DataItem
     /// all of them at an activation boundary ("the maximum length is used", §2023:14.8.2.2), and a receiver takes every
     /// occurrence it has from whatever the carrier holds - the ones past the carried components are the
     /// §2023:14.9.25.4 GR9b excess part.
-    /// A member holding USAGE BIT items composes on the first arm too (kb/Work PB3030): its OCCURS DEPENDING table is
+    /// A member holding USAGE BIT items composes on the first arm too: its OCCURS DEPENDING table is
     /// counted in BITS (§2023:8.5.1.6.3), and its current image is the ceiling of those bits in characters
     /// (<c>OdoModel.GeometryOf</c>, the unit the composer reads). A member that CONTINUES a same-level bit run (an
     /// OCCURS DEPENDING bit table directly after a bit item) composes there too: its characters are the run's, so the
@@ -1647,7 +1647,7 @@ public sealed class DataItem
     internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
         c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
 
-    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP (kb/Work PB6658): the first occurs-depending table
+    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP: the first occurs-depending table
     /// among <paramref name="g"/>'s STRICT subordinates in the order written, REDEFINES subtrees aside, or null; every other
     /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
     /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
@@ -1664,7 +1664,7 @@ public sealed class DataItem
         return null;
     }
 
-    /// <summary>⛔ THE ONE "can this item cross an activation boundary as an image?" predicate (kb/Work PB204):
+    /// <summary>⛔ THE ONE "can this item cross an activation boundary as an image?" predicate:
     /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
     /// through its <c>AsVarImage</c>/<c>FromVarImage</c> current-extent codec. §2023:14.8.2.2 / §2023:14.8.3.2 admit BOTH
     /// (the second subject to §2023:8.5.1.12 compatibility — <see cref="VariableLengthCompatibility"/>), so a screen
@@ -1704,12 +1704,12 @@ public sealed class DataItem
     /// <para>⛔ A group's unit is its class's: an ALPHANUMERIC group counts a national position as the
     /// <c>NationalImage.BytesPerNational</c> storage characters it occupies, a <c>GROUP-USAGE NATIONAL</c> group counts
     /// national positions (§2023:13.18.29.4 GR2b). The rule — redefining children, the bit walk, the national unit — is
-    /// written ONCE, in <see cref="RecordLayout.ImageWidth"/> (kb/Work PB1665); this member is that answer.</para></summary>
+    /// written ONCE, in <see cref="RecordLayout.ImageWidth"/>; this member is that answer.</para></summary>
     public int ImageWidth => RecordLayout.ImageWidth(this);
 
     /// <summary>⛔ <b>ISO §2023:8.5.4's STEM, AS A STRUCTURE</b> — "A zero-length item is a data item or a literal
     /// whose minimum length is zero and whose length at runtime is zero." This is the FIRST half, the only half
-    /// a description can answer; the second is a run-time test the emitter writes (kb/Work PB896).
+    /// a description can answer; the second is a run-time test the emitter writes.
     /// <para>The clause then enumerates nine shapes, four of which are GROUPS — item 1 "a group data item
     /// containing only an occurs-depending table in which the number of occurrences is zero", item 2 "a group
     /// data item containing only a subordinate zero-length item", item 5 a zero-character-position
@@ -1823,7 +1823,7 @@ public sealed class DataItem
     /// = 8 (the 64-bit managed carrier). WiseOwl COBOL has no SYNCHRONIZED physical padding, so a group carries no
     /// implicit-filler bytes (§2023:15.14.4 RV3 is satisfied vacuously).</summary>
     /// <remarks>The rule is <see cref="RecordLayout.ExactByteWidth"/>, the one size computation, in 64 bits, narrowed by
-    /// <see cref="RecordLayout.ItemSize"/> (kb/Work PB5695): a no-THROUGH level-66 alias of a GROUP item is as wide as the group it
+    /// <see cref="RecordLayout.ItemSize"/>: a no-THROUGH level-66 alias of a GROUP item is as wide as the group it
     /// renames (§2023:13.18.45.4 GR1), a bit-bearing subtree is LAID OUT, not summed (D19/PB43), and any other group sums its storage
     /// children's bytes times their occurrences.</remarks>
     public int ByteWidth => RecordLayout.ItemSize(RecordLayout.ExactByteWidth(this));
@@ -1832,7 +1832,7 @@ public sealed class DataItem
     /// POINTER, PROGRAM-POINTER, FUNCTION-POINTER, OBJECT REFERENCE (§2023:13.18.60.4 GR23, GR24 and GR26 leave each
     /// pointer's "alignment, size, and representation" to the implementor) — and so the width of the unique pointer
     /// item an address-identifier creates
-    /// (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), which the LENGTH / BYTE-LENGTH folds read (kb/Work PB1060).</summary>
+    /// (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), which the LENGTH / BYTE-LENGTH folds read.</summary>
     internal const int PointerByteWidth = 8;
 
     /// <summary>An elementary item's byte width — the per-usage pinned widths documented on <see cref="ByteWidth"/>.</summary>
@@ -1864,7 +1864,7 @@ public sealed class DataItem
         }
     }
 
-    /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF (kb/Work PB3255): true when this ELEMENTARY item (one occurrence of
+    /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF: true when this ELEMENTARY item (one occurrence of
     /// it) is held in a C# <see cref="string"/> — its PICTURE/USAGE is a string carrier (<see cref="PicInfo.IsStringCarrier"/>:
     /// alphanumeric, numeric-edited, national, boolean) or it is a numeric leaf the binder stores as its character image
     /// (<see cref="StoreAsImage"/>). <see cref="Carrier"/> answers <see cref="CarrierKind.String"/> for an elementary item exactly when
@@ -1895,7 +1895,7 @@ public sealed class DataItem
     /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for
     /// every backend: <see cref="IdentifierCharacters"/>, then a leading character an identifier cannot start with (a
     /// digit) gets an underscore prefix. The result may spell a C# keyword (<c>int</c>): a name a module declares is
-    /// <see cref="CsNames.Allocate"/>d from it in a scope that refuses one (kb/Work PB4265), and the base is a valid
+    /// <see cref="CsNames.Allocate"/>d from it in a scope that refuses one, and the base is a valid
     /// identifier part, so a prefix or suffix joined to it (<c>_redef_</c>, <c>_Record</c>) never breaks it — the
     /// <c>@</c> escape this used to append made <c>_redef_@int</c>.
     /// </summary>
@@ -1912,7 +1912,7 @@ public sealed class DataItem
     /// identifier, and at COBOL 2023 gave two different words (dotless i, final sigma) one.</summary>
     public static string WordIdentifier(string cobolWord) => Sanitize(CobolNames.UpperFold(cobolWord));
 
-    /// <summary>The characters of a COBOL word as C# identifier characters, by an INJECTIVE mapping (kb/Work PB2839): two
+    /// <summary>The characters of a COBOL word as C# identifier characters, by an INJECTIVE mapping: two
     /// different words never give one identifier, so <c>METHOD-ID. A-B</c> and <c>METHOD-ID. A_B</c> (two COBOL words
     /// since the underscore joined the word characters; ISO §2023:8.3.2.1) are two C# members, and modules <c>PAY-ROLL</c> and
     /// <c>PAY_ROLL</c> two namespaces. The mapping, character by character:

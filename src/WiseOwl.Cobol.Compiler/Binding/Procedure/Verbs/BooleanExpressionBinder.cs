@@ -42,7 +42,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             ctx,
             leaf: BindBoolOperandValue,
             // The fold CLEARS IsAllLiteral: `B-NOT ALL B"1"` no longer "consists solely of the ALL literal"
-            // and is not itself the first operand rule 5 names (kb/Work PB157).
+            // and is not itself the first operand rule 5 names.
             not: inner => inner is BoundBoolAll all ? new BoundBoolAll(FlipBits(all.Bits)) : new BoundBoolNot(inner),
             binary: MakeBoolBinary,
             shift: BindBoolShiftSuffix);
@@ -62,7 +62,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
                  : suf.B_SHIFT_RC() is not null ? BoolShiftKind.RightCircular
                  : suf.B_SHIFT_L() is not null ? BoolShiftKind.Left
                  : BoolShiftKind.Right;
-        if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO — a disjoint §2023:8.8.2 operand (kb/Work PB157)
+        if (operand is BoundBoolAll { IsAllLiteral: true })   // NOT figurative ZERO — a disjoint §2023:8.8.2 operand
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "the first operand of a boolean shift operation shall not be the "
                 + "figurative constant ALL literal (ISO §2023:8.8.2 SR5)");
         var count = host.Expr.BindExpr(suf.arithmeticExpression());
@@ -81,7 +81,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     {
         if (left is BoundBoolAll { IsAllLiteral: true } && right is BoundBoolAll { IsAllLiteral: true })
             // Rule 4 restricts the Format-6 ALL literal, not figurative ZERO — `ZERO B-AND ALL B"1"` has ONE
-            // ALL-literal operand and is legal (kb/Work PB157).
+            // ALL-literal operand and is legal.
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "both operands of a boolean operator shall not be ALL literals "
                 + "(ISO §2023:8.8.2 rule 4)");
         return new BoundBoolBinary(left, op, right);
@@ -103,7 +103,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // (LiteralScreen.GateFormat, kb/Work PB5416).
             return new BoundBoolLiteral(bl.Value);
         // The predefined NULL is no boolean operand and a boolean expression is no §2023:8.4.3.10.3 SR1 context: the ONE
-        // SR1 refusal (COBOL2576), through the literal mapping that owns it (kb/Work PB1427).
+        // SR1 refusal (COBOL2576), through the literal mapping that owns it.
         if (nn?.predefinedNull() is not null && host.Expr.NonNumericLiteralOperand(nn) is BoundOperandError nullErr)
             return BoundFailure.Carry<BoundBoolError>(nullErr.Feature, nullErr.IsUnbuilt);
         if (nn?.figurativeConstant() is { } fig)
@@ -113,7 +113,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // reader, classed by §2023:8.8.3.3 GR1 — kb/Work PB71, PB1627). The routing predicate IsBooleanValueOperand
             // asked the SAME fold diagnostic-free, so the route and the reported class cannot disagree.
             if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, ctx.Edition) is { Category: PicCategory.Boolean } literal1)
-                return new BoundBoolAll(literal1.Value, IsAllLiteral: true);   // the ONE Format-6 construction site (kb/Work PB157)
+                return new BoundBoolAll(literal1.Value, IsAllLiteral: true);   // the ONE Format-6 construction site
             // kb/Work PB1029 — this refusal carried no diagnostic (`COMPUTE B = B B-AND SPACE` compiled clean and
             // aborted the run unit); it is the §2023:8.8.2 operand list's figurative half, reported as its siblings are.
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{ConcatFolder.Spelling(fig)}' is not a valid boolean operand — the only figurative "
@@ -152,12 +152,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // written where constant-name-1 is written" (§2023:13.10.4 GR1), and it "may be used anywhere that a format
             // specifies a literal of the class and category of constant-name-1" (§2023:13.10.3 SR2). A boolean constant IS
             // the boolean literal of §2023:8.8.2's operand list; any other alias (a numeric or string constant, a
-            // symbolic-character) is a literal §2023:8.8.2 does not list, named for what it is below (kb/Work PB3191).
+            // symbolic-character) is a literal §2023:8.8.2 does not list, named for what it is below.
             var alias = host.Expr.LiteralAliasOf(dref);
             if (alias?.Constant is { Category: PicCategory.Boolean } boolConstant) return new BoundBoolLiteral(boolConstant.Text);
             if (alias is null)
             {
-                // The resolver's own answer when it built no place (kb/Work PB1030) — never the 1511 default below,
+                // The resolver's own answer when it built no place — never the 1511 default below,
                 // which told a user whose name was undefined (already COBOL1639) that it was "not a boolean operand".
                 if (host.Expr.ResolveSending(dref) is var r && r.Place is not { } p) return r.BoolError(ctx.Edition);
                 // THE ONE category reader (D20/PB79): a ref-mod view's category (GR6), else the item's own picture or a
@@ -204,7 +204,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         var nn = vo.nonNumericLiteral();
         if (QuotedLiteral.In(nn) is { Class: LiteralClass.Boolean }) return true;
         if (nn?.figurativeConstant() is { } fig
-            && ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, report: null) is { Category: PicCategory.Boolean }) return true;   // ALL B"…" (kb/Work PB71, PB1627)
+            && ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, report: null) is { Category: PicCategory.Boolean }) return true;   // ALL B"…"
         // A concatenation expression whose class is boolean (§2023:8.8.3.3 GR1) routes through the boolean channel
         // like the equivalent single B"…" literal it folds to (GR3). ClassOf is diagnostic-free — the fold
         // (and its SR diagnostics) happens exactly once, on the bind path this predicate selects.
@@ -246,7 +246,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// or the containing function first): a USER-DEFINED function whose RETURNING item is category boolean (§2023:8.4.3.2.4
     /// GR1: the temporary's category IS the RETURNING item's; kb/Work PB1419), else a catalogued BOOLEAN-typed
     /// intrinsic (§2023:15.2 type 2, today BOOLEAN-OF-INTEGER; kb/Work PB68).
-    /// <para>⛔ THE NAME IS THE ONE <see cref="FunctionWord"/> READING OF THE TOKEN (kb/Work PB1928, PB1372). This used to
+    /// <para>⛔ THE NAME IS THE ONE <see cref="FunctionWord"/> READING OF THE TOKEN. This used to
     /// re-resolve the WRITTEN text through <c>CobolWords.Resolve</c>, which reads a word the <c>&gt;&gt;COBOL-WORDS</c>
     /// directive removed as null, so a boolean user function named by an UNDEFINE'd word bound as a function but was
     /// not routed as a boolean operand (`IF FUNCTION SUM(3)` refused as "a function reference" while the relation form
@@ -274,7 +274,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     private static int? StaticBoolCallWidth(BoundBoolCall c) =>
         c.Call.Sig.Name == "BOOLEAN-OF-INTEGER" && c.Call.Args.Count == 2
         && c.Call.Args[1] is BoundNumericLiteral { Text: { } t }
-        // THE ONE integer-literal reader (kb/Work PB1579): an int.TryParse read an 11-digit length as "runtime" and
+        // THE ONE integer-literal reader: an int.TryParse read an 11-digit length as "runtime" and
         // the length-1 tests failed open; saturated, it is a static width that is not 1.
         && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(t, out int w) ? w : null;
 
@@ -282,7 +282,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// reference-modified operand is the §2023:8.4.3.3.4 GR5 unique data item of the SLICE's positions
     /// (<see cref="RefModPlace.StaticLength"/>) — never its inner item's full length, which is what the deleted
     /// <c>RefModLen</c> substituted for an unknown slice (kb/Work PB589: `IF B(1:N)` over a PIC 1(8) item was
-    /// rejected by SR1 as an 8-position operand). OperandPic — a bit group's as-if 1(m) (kb/Work PB157).</summary>
+    /// rejected by SR1 as an 8-position operand). OperandPic — a bit group's as-if 1(m).</summary>
     private static int? StaticBoolRefLength(BoundBoolRef r) =>
         r.Place is RefModPlace rm ? rm.StaticLength(rm.StaticInnerPositions) : r.Place.Item.OperandPic?.Length;
 
@@ -310,12 +310,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     {
         BoundBoolLiteral l => l.Bits.Length == 1,
         // A run-time-length slice fails OPEN, exactly as a run-time-length function result does below: SR1 is a
-        // syntax rule and its length is unknowable at compile time (kb/Work PB589).
+        // syntax rule and its length is unknowable at compile time.
         BoundBoolRef r => StaticBoolRefLength(r) is { } len ? len == 1 : r.Place is RefModPlace,
         BoundBoolBinary b => BoolExprAllLengthOne(b.Left) && BoolExprAllLengthOne(b.Right),
         BoundBoolNot n => BoolExprAllLengthOne(n.Operand),
         BoundBoolShift s => BoolExprAllLengthOne(s.Operand),   // shift preserves length (rule 9)
-        BoundBoolCall c => (StaticBoolCallWidth(c) ?? 1) == 1,   // a runtime-length result fails open (kb/Work PB68)
+        BoundBoolCall c => (StaticBoolCallWidth(c) ?? 1) == 1,   // a runtime-length result fails open
         BoundBoolAll => true,   // positionless — materializes to the sibling's length
         _ => true,              // error nodes already reported
     };
@@ -342,7 +342,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             carry.BooleanRelation = true;
             // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
             // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
-            // written here too they drew a second diagnostic for one fault (kb/Work PB6330).
+            // written here too they drew a second diagnostic for one fault.
             return cond.Relation.WrittenRelational(left, op, right);
         }
         // A bare boolean expression ⇒ a simple boolean condition (§2023:8.8.4.3).
@@ -363,7 +363,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// class boolean" a boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.
     /// Asked of THE ONE category reader (<see cref="IntrinsicResultType.OperandCategory"/>, total over boolean expressions,
     /// boolean literals, boolean items and their reference-modified views, bit groups (§2023:13.18.29.4 GR1a) and boolean-result
-    /// functions), never re-derived here (kb/Work PB6330). Figurative ZERO answers no category there, which is right: it is boolean
+    /// functions), never re-derived here. Figurative ZERO answers no category there, which is right: it is boolean
     /// only BY CONTEXT (§2023:8.3.3.6.4 GR4: <c>N = ZERO</c> over a numeric item is a general relation, <c>B = ZERO</c> a boolean
     /// one), so it does not make a relation boolean by itself.</summary>
     internal static bool IsBooleanClassOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
@@ -372,7 +372,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// between a genuine boolean expression and a bare operand parsed through the booleanExpression rule. The
     /// token set is <see cref="BooleanOperatorTokens"/>, the ONE list the parser's look-ahead predicates and the
     /// introduction gate read too: it named only B-AND / B-OR / B-XOR / B-NOT, so a SHIFT-only expression
-    /// (<c>IF A B-SHIFT-L 1 = B"1000"</c>) was taken for a bare operand and refused (kb/Work PB1412).</summary>
+    /// (<c>IF A B-SHIFT-L 1 = B"1000"</c>) was taken for a bare operand and refused.</summary>
     internal static bool HasBoolOp(Antlr4.Runtime.Tree.IParseTree t) => BooleanOperatorTokens.ContainsOperator(t);
 
     /// <summary>ISO §2023:8.8.2 rules 9 and 10 — the number of boolean positions the RESULT of a boolean expression
@@ -389,7 +389,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     internal static int? BoolResultLength(BoundBoolExpr e) => e switch
     {
         BoundBoolLiteral l => l.Bits.Length,
-        BoundBoolRef r => StaticBoolRefLength(r),              // null for a run-time-length slice (kb/Work PB589)
+        BoundBoolRef r => StaticBoolRefLength(r),              // null for a run-time-length slice
         BoundBoolNot n => BoolResultLength(n.Operand),
         BoundBoolShift s => BoolResultLength(s.Operand),      // r9 — the FIRST item's positions
         BoundBoolBinary b => LargerOf(BoolResultLength(b.Left), BoolResultLength(b.Right)),   // r10
@@ -401,7 +401,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// <summary>r10's "the larger item referenced" with a positionless operand contributing nothing.</summary>
     private static int? LargerOf(int? a, int? b) => a is null ? b : b is null ? a : System.Math.Max(a.Value, b.Value);
 
-    /// <summary>⛔ A BOOLEAN OPERAND ENCLOSED IN PARENTHESES, as a relation or EVALUATE operand (kb/Work PB1464):
+    /// <summary>⛔ A BOOLEAN OPERAND ENCLOSED IN PARENTHESES, as a relation or EVALUATE operand:
     /// §2023:8.8.2 lists "a boolean expression enclosed in parentheses" as a boolean expression, so <c>(BW)</c> — or a
     /// parenthesized boolean function — IS the boolean operand it encloses, in the boolean relation of §2023:8.8.4.2.2
     /// Format 2. It used to be read as the arithmetic expression the grammar's parenthesized primary spells, and
@@ -413,7 +413,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         if (vo?.arithmeticExpression() is not { } whole || ConditionBinder.ConditionOperandExpression(vo) is not { } enclosed
             || ReferenceEquals(whole, enclosed) || !IsBooleanValueOperand(vo))
             return null;
-        // ExpressionAsWritten: the enclosed item's own operand carries no trace of the parentheses (kb/Work PB4763).
+        // ExpressionAsWritten: the enclosed item's own operand carries no trace of the parentheses.
         return SoleOperand.DataRef(enclosed) is { } enclosedRef ? host.Expr.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
             : new BoundBoolOperand(BindBoolOperandValue(vo)) { ExpressionAsWritten = true };
     }

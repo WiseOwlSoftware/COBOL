@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// resolved the node to (<see cref="ResolvedOperands"/>, kb/Work PB6388), never a name. Design SSOT:
 /// <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
-internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk (kb/Work PB82)
+internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // the cursor follows the walk
 {
     private readonly FlagState _flag;
     private readonly IDiagnosticSink _sink;
@@ -47,7 +47,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     // It then reads the ROLE off the resolved object: the FileModel's Linage, the ReportModel's HasVarying, a DataItem
     // that IS (reference identity) some visible file's FileStatusItem. The pass used to rebuild the binder's unit, method,
     // OPTIONS and declarative scopes and resolve every operand a second time, and each scope rule it missed was a landed
-    // defect of its own (PB1952, PB3288, PB4119, PB5932); a scope rule the binder learns is now this pass's the day it lands.
+    // defect of its own (kb/Work PB5932); a scope rule the binder learns is now this pass's the day it lands.
     private readonly ResolvedOperands _resolved;
     // The procedure state of the source element whose text the walk is in (the binder's record of it: its files, its
     // configuration, the OPTIONS paragraph in effect for its body and its own USE declaratives), entered as the walk enters
@@ -179,7 +179,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
 
     public override object? VisitInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx) => VisitElement(ctx, null);
 
-    /// <summary>A method is a source element of its own (kb/Work PB1952): its statements are read with ITS procedure state —
+    /// <summary>A method is a source element of its own: its statements are read with ITS procedure state —
     /// its own OPTIONS paragraph (§2023:11.9.4 GR1) and its own USE declaratives over its class half's files.</summary>
     public override object? VisitMethodDefinition(CobolParserCore.MethodDefinitionContext ctx) => VisitElement(ctx, ctx);
 
@@ -256,7 +256,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <c>&gt;&gt;TURN</c> of FLAG-02 b), known only by its resultant-text line: the warning is positioned AT that line
     /// (column 0, the directive's own start — the form <c>TurnState.Build</c> positions its directive diagnostics
     /// in). Without a position the warning carried no location and two identical unlocated warnings collapsed into one
-    /// (kb/Work PB1376).</summary>
+    ///.</summary>
     private void FlagAtLine(FlagOption option, int line, string where)
     {
         using var _ = _sink.At(line, 0);
@@ -299,7 +299,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
             // REEL the SAME phrase as UNIT ("The words REEL and UNIT are equivalent"), so a CLOSE written with
             // REEL specifies the UNIT phrase and flags identically. The old predicate deliberately excluded
             // REEL on a misreading of GR4 c — a second consumer of one parse node breaking a spelling
-            // equivalence the semantic consumer kept (kb/Work PB141).
+            // equivalence the semantic consumer kept.
             if (opt.REEL() is not null || opt.UNIT() is not null || (opt.NO() is not null && opt.REWIND() is not null))
             {
                 Flag(FlagOption.Flag02IoStatus07, ctx.Start.Line, "the CLOSE WITH NO REWIND / UNIT statement");
@@ -557,7 +557,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     //    EC-RANGE-INDEX, so it is NOT flagged. A receiver is an index-name iff its base name is in the current unit's
     //    INDEXED BY registry (ForestSlice.IndexNames); a data-name / pointer / capacity / dynamic-length receiver of
     //    the SHARED SET-TO / SET-UP/DOWN grammar (Formats 5/10/14/16) is intrinsically excluded (never an index-name). ──
-    //    The one setToStatement rule carries every SET … TO shape (kb/Work PB4231); Format 1's is the one whose sender is
+    //    The one setToStatement rule carries every SET … TO shape; Format 1's is the one whose sender is
     //    the arithmetic arm and which spells no ADDRESS phrase (a NULL sender and Format 7's spelling are never Format 1).
     public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
     {
@@ -703,7 +703,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
 
     /// <summary>The source text of an alphanumeric (<c>"…"</c> or hexadecimal <c>X"…"</c>, §2023:8.3.3.2) or national
     /// (§2023:8.3.3.5) literal operand — the three tokens whose VALUE is a character string a detector reads — else null.
-    /// The class is the one <see cref="QuotedLiteral"/> reader's (kb/Work PB2725): every quoted literal but a boolean one.</summary>
+    /// The class is the one <see cref="QuotedLiteral"/> reader's: every quoted literal but a boolean one.</summary>
     private static string? CharacterLiteralText(CobolParserCore.NonNumericLiteralContext literal)
         => QuotedLiteral.In(literal) is { Class: not LiteralClass.Boolean } quoted ? quoted.Written : null;
 

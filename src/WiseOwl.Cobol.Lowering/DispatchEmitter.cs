@@ -126,7 +126,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // belong to the program's entry, not the run-unit Main; a fresh instance after CANCEL / an
             // INITIAL activation re-registers — ISO §2023:14.6.2.3.2). For a UnitStaticWs unit the guard is
             // STATIC — one registration per run unit, §2023:14.6.2.3.3 last-used across recursive activations,
-            // reset only on the initial-state cases via __ResetStatics (kb/Work PB168). Run-unit CloseAll
+            // reset only on the initial-state cases via __ResetStatics. Run-unit CloseAll
             // lives in the runtime RunMain boundary.
             if (ctx.Data.Files.Declared.Count > 0)
             {
@@ -135,7 +135,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // there); report-engine CONSTRUCTION assigns per-INSTANCE fields and takes its own instance
                 // guard below. There is no THIRD thing to guard any more: the LINAGE operand values and the
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
-                // nothing per-activation is installed on a connector at all (kb/Work PB673).
+                // nothing per-activation is installed on a connector at all.
                 var registered = Field(b, self, "__filesRegistered", Bool, isStatic: ctx.Data.UnitStaticWs);
                 var registration = doors.FileRegistration();
                 var register = new List<EmitStmt> { Set(b, registered, b.Constant(Bool, true)) };
@@ -163,7 +163,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // X3.23-1985: the FIRST execution of the first nondeclarative procedure is DEBUG-CONTENTS "START PROGRAM".
             // A later CALL of an instance in its last-used state is not the first execution of that procedure: its entry is a
             // transfer of control with no causing statement of this program, so DEBUG-CONTENTS stays spaces (GR11) and DEBUG-LINE
-            // names no statement (kb/Work PB5415). A fresh instance (first CALL, after a CANCEL, an INITIAL program) starts again.
+            // names no statement. A fresh instance (first CALL, after a CANCEL, an INITIAL program) starts again.
             if (ctx.Element.DebugActive)
             {
                 var started = Field(b, self, DebugStartedField, Bool);
@@ -326,7 +326,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // an OO method's __MDispatch is a LOCAL FUNCTION (design SSOT §9.10), so the program's label is not in
         // scope there. Save/restore keeps a nested emission (a class unit emitted while a program is open) honest.
         var savedXfer = dispatchState.BeginTransferScope(ctx.Element.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer");
-        // §1985:XVI.1.4.3 (kb/Work PB5084): a call returns control to the caller's segment in its LAST-USED state, so the
+        // §1985:XVI.1.4.3: a call returns control to the caller's segment in its LAST-USED state, so the
         // caller's __seg is restored however the call ends, and every pc entered from another segment enters that segment.
         bool segmentEntry = dispatchState.SegmentEntry && !inMethod;
         int count = bound.Paragraphs.Count;   // the class's __N in a method: one pc space
@@ -390,7 +390,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         }
         loop.Add(b.Commented(b.LocalDecl(atExit, b.Binary(BinaryOp.Equal, Pc(), ExitPc())), "captured before the body overwrites __pc"));
         loop.Add(b.Switch(Pc(), sections.ToImmutable(), b.Block(Set(b, b.LocalAt(pc), b.Constant(Int, count)))));
-        // The ONE dispatcher exit (kb/Work PB405): every statement that transfers control out of a
+        // The ONE dispatcher exit: every statement that transfers control out of a
         // paragraph body sets __pc and jumps HERE, so no lowered C# container (an inline PERFORM's loop,
         // a GO TO … DEPENDING switch) can capture the jump the way a bare `break` was captured, and the
         // paragraph's fall-through epilogue — which is BEFORE this label, inside the case — can no longer
@@ -403,7 +403,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         loop.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.LocalAt(atExit)), b.Binary(BinaryOp.Equal, Pc(), b.Binary(BinaryOp.Add, ExitPc(), b.Constant(Int, 1)))),
             b.Block(b.Return(Pc()))));
         // ⛔ CONTROL THAT RUNS PAST THE ELEMENT'S LAST PARAGRAPH WITHOUT COMPLETING THIS CALL'S RANGE EXECUTES
-        // THE IMPLICIT GOBACK (kb/Work PB3511). §2023:14.6.3: "There is also no next executable statement after the
+        // THE IMPLICIT GOBACK. §2023:14.6.3: "There is also no next executable statement after the
         // last statement in a source element when the procedure in which it appears is not being executed under
         // the control of some other COBOL statement … an implicit GOBACK statement without any optional phrases
         // is executed." A nested call (an out-of-line PERFORM, a SORT/MERGE procedure, a __RunUse) whose range
@@ -573,7 +573,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// after an unsuccessful I-O status not covered by the statement's own AT END / INVALID KEY phrase, run at
     /// most ONE declarative — file-scoped first, then the open-mode scope incl. a file in the process of being
     /// opened).
-    /// <para>⛔ THE ONE SELECTION-MACHINERY EMITTER for a program AND an OO method (kb/Work PB1010): a program's members are declarations of its class
+    /// <para>⛔ THE ONE SELECTION-MACHINERY EMITTER for a program AND an OO method: a program's members are declarations of its class
     /// (returned); a method whose own declaratives (§2023:14.2.2 SR10 admits them) or Format-3 PERFORM give it a selection scope is <paramref name="asLocal"/>, so every
     /// member below becomes a LOCAL FUNCTION of the emitted method, its body the same nodes behind a header the method's text declares (kb/Work PB6907: the node set has no local
     /// function) — capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures reference) and
@@ -676,7 +676,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // procedure-name never transferred on the plain (non-EC-masked) path of any I-O verb (kb/Work PB141;
         // RESUME NEXT STATEMENT survived only because discarding −1 happens to mean fall-through). An EC-free
         // build keeps the void form byte-identical.
-        // ⛔ THE HOOK REPORTS WHETHER A PROCEDURE RAN (kb/Work PB993). Every explicit I-O statement treats "no
+        // ⛔ THE HOOK REPORTS WHETHER A PROCEDURE RAN. Every explicit I-O statement treats "no
         // declarative applied" and "a declarative completed normally" alike — both fall through — but the SORT/MERGE
         // implicit transfers do not: MERGE's rules turn on "an applicable USE procedure that completes normally"
         // (§2023:14.9.24.4 GR7a, GR12 a)/b)). So the EC-model form answers -3 (no procedure) apart from -1 (ran,
@@ -711,7 +711,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             };
             // The GR3a/GR5 file-name tier and the GR3b/GR6b–e open-mode tier are rendered by the ONE
             // UseTierEmitter that __IoCheckEc and __RunGlobalUse also use. Both tiers are EDITION-INVARIANT —
-            // the determination is written once, on UseTierEmitter itself (kb/Work PB344). Its cases are nodes (kb/Work PB6908).
+            // the determination is written once, on UseTierEmitter itself. Its cases are nodes (kb/Work PB6908).
             // A case runs its declarative through __RunUse: `return __RunUse(…);` under the EC model, else `__RunUse(…); return true;`. An OO method's __RunUse is a local
             // function, which no node names (kb/Work PB6907), so there the case is a run of its text.
             ImmutableArray<EmitStmt> Run(int i)
@@ -744,7 +744,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // function) — so the ONE body serves both scopes. ecModel = the int RESUME-returning form (an EC-model group) vs the void form;
         // inMethod = the method-local form, whose EXIT/GOBACK signal is MethodReturn; useActive is the guard array, the program
         // class's field or the method's local.
-        // ⛔ THE GUARD IS THE RAISE SITE (kb/Work PB368). §2023:14.9.49.4 GR2's sole normative content is
+        // ⛔ THE GUARD IS THE RAISE SITE. §2023:14.9.49.4 GR2's sole normative content is
         // the condition, not the decline: "During the execution of a USE procedure, if a statement raises an
         // exception condition that would cause the execution of a USE procedure that had previously been activated
         // and had not yet returned control to the activating entity, the EC-FLOW-USE exception condition is set to
@@ -842,11 +842,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                             // EXIT PROGRAM / GOBACK (and an automatic propagation's return) leave the declarative by the element's
                             // return signal — a completion that is not normal (§2023:14.6.13.1.2 GR1) that the §2023:14.9.40.4 GR17 question
                             // below never sees. The filter asks it on the way out and declines (CobolSort.UseProcedureExited):
-                            // another element's active SORT is then terminated once this activation has returned (kb/Work PB1177).
+                            // another element's active SORT is then terminated once this activation has returned.
                             UseProcedureExitFilter(b, Scope, inMethod, handlers ? IsDeclarative(decls) : null),
                         ],
                         b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release(), Restore())));
-                    // ⛔ §2023:14.9.40.4 GR17 (kb/Work PB1177): "If a USE procedure invoked while a format 1 SORT statement is
+                    // ⛔ §2023:14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is
                     // active does not complete normally, the SORT statement is terminated." A declarative invoked by a
                     // statement of the SORT's INPUT or OUTPUT PROCEDURE is in that procedure's range (GR10, GR13) and runs
                     // below the procedure's nested dispatch, so no raise site can jump to the statement's end. The question
@@ -873,7 +873,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             }
             else
             {
-                // The EC-free __RunUse's activation record of a declarative (kb/Work PB6883): the EC model opens one to answer
+                // The EC-free __RunUse's activation record of a declarative: the EC model opens one to answer
                 // §2023:14.6.13.1.2 GR1; an EC-free group opens it too, so the I-O status trace (IoStatusTrace) knows whether the run
                 // unit is inside a USE procedure when it goes on, whatever the edition. Every id of an EC-free group is a declarative.
                 var token = b.NewLocal("__tok", Int);
@@ -881,7 +881,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 var leave = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release());
                 // An EC-FREE group's declarative completes not normally only by EXIT PROGRAM / GOBACK / STOP — RESUME and
                 // the fatal-in-scope mark are EC-model facts — and the first two are §2023:14.9.40.4 GR17's question when another
-                // element's SORT is active (kb/Work PB1177). GR17 arrives with the 2002 exception model, so a 1985 program's
+                // element's SORT is active. GR17 arrives with the 2002 exception model, so a 1985 program's
                 // void form keeps its shape.
                 body.Add(ctx.Data.DialectLevel >= 2002
                     ? b.Try(b.Block(Dispatch()), [UseProcedureExitFilter(b, Scope, inMethod, null)], leave)
@@ -892,7 +892,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     }
 
     /// <summary>The declining exception filter a declarative's <c>__RunUse</c> puts on its element's return signal —
-    /// <c>MethodReturn</c> in a method, <c>ProgramReturn</c> otherwise — for §2023:14.9.40.4 GR17 (kb/Work PB1177): an EXIT
+    /// <c>MethodReturn</c> in a method, <c>ProgramReturn</c> otherwise — for §2023:14.9.40.4 GR17: an EXIT
     /// PROGRAM, EXIT METHOD or GOBACK leaves the declarative not normally (§2023:14.6.13.1.2 GR1), and
     /// <c>CobolSort.UseProcedureExited</c> records it when another element's format 1 SORT is active, which is then
     /// terminated once this activation has returned. <paramref name="idTest"/> limits it to DECLARATIVE ids.</summary>

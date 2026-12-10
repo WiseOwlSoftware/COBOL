@@ -133,7 +133,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// §1985:VII.4.3.4 GR10 ignores it, so the file reads forward (<see cref="_reversedInapplicable"/>), and so does a
     /// line-delimited medium, whose form positions no record by its ordinal (<see cref="RecordCodec.PositionsByOrdinal"/>): a
     /// COBOL-85 sequential file whose RECORD DELIMITER IS LINE-SEQUENTIAL clause chose the line delimiter as its
-    /// length-determination method (kb/Work PB6965). A file whose ORGANIZATION clause writes LINE SEQUENTIAL is screened by
+    /// length-determination method. A file whose ORGANIZATION clause writes LINE SEQUENTIAL is screened by
     /// COBOL2210 at bind time.</para></summary>
     internal void PositionReversed()
     {
@@ -1565,7 +1565,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
-            // area's width, except for a variable-length record (kb/Work PB981) and for a Format 2 RECORD clause whose
+            // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
             // integer-3 exceeds every description, which sizes the file's records (kb/Work PB6070, RecordArea.RecordMax).
             bool truncated = line.Length > Area.MaxRecordSize;
             if (truncated)

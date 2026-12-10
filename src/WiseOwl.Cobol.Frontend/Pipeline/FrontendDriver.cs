@@ -52,7 +52,7 @@ public sealed partial class FrontendDriver
     /// group is fixed form". See <see cref="Preprocessor.InitialReferenceFormat"/>.</summary>
     public Preprocessor.InitialReferenceFormat InitialFormat { get; init; } = Preprocessor.InitialReferenceFormat.Fixed;
 
-    /// <summary>The compilation's AMBIENT-INPUT record (kb/Work PB985): the source read, every copybook probe and
+    /// <summary>The compilation's AMBIENT-INPUT record: the source read, every copybook probe and
     /// read, every environment variable a directive consulted. A driver that must record reads it makes BEFORE the
     /// front end (the source-existence probe, the NIST copy library) passes its own instance here.</summary>
     public CompilationInputs Inputs { get; init; } = new();
@@ -91,7 +91,7 @@ public sealed partial class FrontendDriver
     /// <summary>Add a directory to the COPY copybook search path.</summary>
     public void AddCopySearchPath(string path) => _copySearchPaths.Add(path);
 
-    /// <summary>The RESULTANT-line → source-origin map of the last parsed source (kb/Work PB82): built by the
+    /// <summary>The RESULTANT-line → source-origin map of the last parsed source: built by the
     /// preprocessing chain (fixed-form continuation joins, conditional compilation, COPY, REPLACE — the stages that
     /// change line counts), consulted by every user-facing position: the parser's diagnostic locations (via
     /// <see cref="CobolErrorListener"/>), the binder's diagnostic cursor and <c>FUNCTION EXCEPTION-LOCATION</c>'s
@@ -106,11 +106,11 @@ public sealed partial class FrontendDriver
     public DirectiveResults Directives { get; private set; } = DirectiveResults.None;
 
     /// <summary>Where each position of the last parsed source stands with respect to the areas of a fixed-form line
-    /// (kb/Work PB3147) — its resultant-line map composed with the reference-format map of every text it read, the main
+    /// — its resultant-line map composed with the reference-format map of every text it read, the main
     /// source and each copybook — for the COBOL-85 area-placement rules (<c>AreaPlacementPass</c>).</summary>
     public FixedFormAreas Areas { get; private set; } = FixedFormAreas.None;
 
-    /// <summary>The text-name and library-name each COPY statement of the last parsed source wrote as a COBOL word (kb/Work PB5482):
+    /// <summary>The text-name and library-name each COPY statement of the last parsed source wrote as a COBOL word:
     /// below COBOL-2002 they are user-defined words of the program, which the binder asks the one-type-per-word rule of
     /// (<c>UserWordDeclarations.DeclareUserWord</c>; §1985:IV.4.2.2.1.1).</summary>
     public IReadOnlyList<CopyNameUse> CopyNames { get; private set; } = [];
@@ -125,7 +125,7 @@ public sealed partial class FrontendDriver
         // encoding is COBOL5434 and ends the compilation here, an unmarked non-UTF-8 file is read as ISO/IEC 8859-1 with COBOL5435.
         if (SourceTextFindings.Read(Inputs, sourcePath, diagnostics) is not { } raw) return null;
 
-        // ISO §2023:14.9.28.4 GR14 (kb/Work PB1004, PB1066): "An implicit PUSH ALL … is assumed at the end of
+        // ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL … is assumed at the end of
         // imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL". ALL is
         // EVERY pushable directive (§2023:7.3.22.4 GR2), and each stage of the front end holds its own share of that state
         // BEFORE the parse that can place the two ops: the reference-format normalizer holds the SOURCE FORMAT in force,
@@ -162,11 +162,11 @@ public sealed partial class FrontendDriver
             var listed = new ListedPass(trace, formats, RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
                 textClasses);
             // A debugging line the §2023:6.5 walk passed over as a comment between the parts of a literal, and that the unit's
-            // WITH DEBUGGING MODE makes source, is a source line there (kb/Work PB2490).
+            // WITH DEBUGGING MODE makes source, is a source line there.
             referenceFormatGates.OnSourceDebuggingLines(
                 sourceDebuggingLines.Select(t => passLineMap.Origin(t.Line)).OfType<SourceOrigin>());
             // The COBOL-85 `*>` the text stages left in the text, judged now that the debugging comment treatment has said which
-            // of it is comment (kb/Work PB5588).
+            // of it is comment.
             referenceFormatGates.ReportSurvivingFloatingComments(commentLines, diagnosticsBeforeLexing);
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || formats.Values.Any(f => f.DirectiveLines.Count > 0);
@@ -196,7 +196,7 @@ public sealed partial class FrontendDriver
                 }
                 var (finalDiagnostics, finalDirectives, finalLineMap, finalListed) = firstFailure ?? (passDiagnostics, directives, passLineMap, listed);
                 foreach (var d in finalDiagnostics.Diagnostics) diagnostics.Add(d);
-                diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is (kb/Work PB1538)
+                diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
                 LineMap = finalLineMap;
                 Listed(finalListed);
                 Directives = finalDirectives.WithStackOps([]);
@@ -259,7 +259,7 @@ public sealed partial class FrontendDriver
             // The run's trace for the source listing, beside its bag (DESIGN-listing.md section 4.4); none without a listing.
             var trace = RecordsListing ? new TextStageTrace() : TextStageTrace.None;
             // ONE reference-format diagnostics per run: the main source and every copybook report through it, so a
-            // once-per-compilation gate (the obsolete column-7 hyphen) fires once however many files use it (kb/Work PB1640).
+            // once-per-compilation gate (the obsolete column-7 hyphen) fires once however many files use it.
             var referenceFormatGates = new ReferenceFormatDiagnostics(DialectLevel, Permissive, passDiagnostics);
             var (normalized, referenceFormats) = Normalize(raw, sourcePath, referenceFormatGates, formatOps, pins);
             var (processed, directives, encounters, formats, programText, copyNames) =
@@ -283,7 +283,7 @@ public sealed partial class FrontendDriver
     private static partial System.Text.RegularExpressions.Regex EndPerformWord();
 
     /// <summary>The RESULTANT line of the END-PERFORM phrase that closes an exception-checking PERFORM the parse could not
-    /// read it of (kb/Work PB1066) — 0 when it cannot be found. The phrase is unreadable exactly when the reference format
+    /// read it of — 0 when it cannot be found. The phrase is unreadable exactly when the reference format
     /// §2023:14.9.28.4 GR14's implicit POP ALL would restore is still the wrong one for it (the handler's &gt;&gt;SOURCE
     /// FORMAT left in force reads a free-form <c>END-PERFORM</c> as a sequence area), so only the PHYSICAL text can still
     /// say where it is: the first line after the one that ends imperative-statement-1 that holds the word outside a
@@ -331,16 +331,16 @@ public sealed partial class FrontendDriver
         ReferenceFormatDiagnostics referenceFormatGates, ImplicitFormatOps implicitOps, CommentEntryPins pins)
     {
         // The normalizer's line-entry stage (PhysicalLines, kb/Work PB1800) reads the raw text: terminators, tabs and —
-        // under --nist only (PB1803) — the line-count-preserving archive-marker strip all happen there.
+        // under --nist only — the line-count-preserving archive-marker strip all happen there.
         // The edition-aware overload carries the fixed-form continuation gates (VCR rows 2/94, W3): only the
         // column-aware pass can see the col-7 indicator, so the per-edition obligations emit HERE. Mapped (kb/Work
         // PB82): a fixed-form continuation JOINS physical lines, and the map records which line each output came from.
         var text = LogicalLineConverter.NormalizeToFreeFormMapped(raw, referenceFormatGates, sourcePath,
             InitialFormat.InitialFixed(), out var formats, ccvsIndicators: NistTestName is not null,   // kb/Work PB1494
-            implicitOps: implicitOps.For(sourcePath),   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in the source (kb/Work PB1066)
-            pins: pins,   // the comment-entry candidates a previous run proved to be program text (kb/Work PB4281)
-            recordsDiscarded: RecordsListing,   // the comments and comment-entries it discards, for the listing (kb/Work PB5949)
-            inclusion: CommentEntryPins.SourceText);   // … in the source text, the run's first text (kb/Work PB4487)
+            implicitOps: implicitOps.For(sourcePath),   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in the source
+            pins: pins,   // the comment-entry candidates a previous run proved to be program text
+            recordsDiscarded: RecordsListing,   // the comments and comment-entries it discards, for the listing
+            inclusion: CommentEntryPins.SourceText);   // … in the source text, the run's first text
         return (text, formats);
     }
 
@@ -362,16 +362,16 @@ public sealed partial class FrontendDriver
         // COPY runs BEFORE NIST substitution so placeholders inside copied library text are substituted.
         var copy = new CopyProcessor(_copySearchPaths, diagnostics,
             dialectLevel: DialectLevel, permissive: Permissive, inputs: Inputs, ccvsIndicators: NistTestName is not null,
-            implicitFormatOps: formatOps,   // library text's share of GR14's implicit PUSH/POP ALL (kb/Work PB1066)
-            referenceFormatGates: referenceFormatGates,   // library text reports through the compilation's reference-format gates (PB1640)
-            commentEntryPins: pins,   // library text reads the candidates a previous run proved to be program text as such (PB4281)
+            implicitFormatOps: formatOps,   // library text's share of GR14's implicit PUSH/POP ALL
+            referenceFormatGates: referenceFormatGates,   // library text reports through the compilation's reference-format gates
+            commentEntryPins: pins,   // library text reads the candidates a previous run proved to be program text as such
             trace: trace);   // the source listing's record of each COPY statement (DESIGN-listing.md section 4.4)
         copy.RegisterReferenceFormat(sourcePath, referenceFormats);
         var manipulated = ConditionalCompilationProcessor.Manipulate(normalized, copy, LeftDirectives,
             diagnostics, sourcePath, DialectLevel, Permissive, Inputs, implicitOps);
         // The --nist CCVS placeholder substitution is the first text stage after COPY (so placeholders in library text are
         // substituted). A placeholder and its substitute differ in length, so it is a MAPPED stage like every other that
-        // changes columns (kb/Work PB2986): the line map below is built from ITS output.
+        // changes columns: the line map below is built from ITS output.
         var mapped = NistTestName is { } nist ? NistPreprocessor.Process(manipulated.Text, nist) : manipulated.Text;
 
         // From here on the text is in its FINAL line frame: the directive stages below read it through ONE directive-line
@@ -425,7 +425,7 @@ public sealed partial class FrontendDriver
         var (cobolWordsMap, firstUnitLine) = CobolWordsDirectiveProcessor.Process(directiveLines, diagnostics, sourcePath, lineMap,
             stackOps, compilationVariables);
         // §2023:7.3.10.3 SR1's placement rule, judged against the boundary that stage reads with the group's own synonyms
-        // (kb/Work PB1373) — for the COBOL-WORDS directive itself and for a PUSH / POP naming it.
+        // — for the COBOL-WORDS directive itself and for a PUSH / POP naming it.
         DirectiveSiteProcessor.JudgeFirstUnitPlacement(directiveSites, firstUnitLine, diagnostics, sourcePath, lineMap);
 
         // ⛔ THE COMMENT-ENTRY DECISION (docs/CONFORMANCE.md D-CE2; kb/Work PB4281): a COBOL-85 comment-entry paragraph the
@@ -436,10 +436,10 @@ public sealed partial class FrontendDriver
         // CommentEntryResolutionOrderDriftTests keeps the order. Line-count preserving (the MappedText asserts it).
         var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, EditionInfo.Of(DialectLevel, Permissive), referenceFormatGates);
         var lineOrigins = resolved.Text.Lines;
-        // ⛔ COBOL-85 HAS NO FLOATING COMMENT INDICATOR (kb/Work PB5470): its fixed-form conversion left `*>` in the text as an
+        // ⛔ COBOL-85 HAS NO FLOATING COMMENT INDICATOR: its fixed-form conversion left `*>` in the text as an
         // ordinary text-word for COPY and REPLACE to read, so what survives to here is the 2002 introduction. It is NOTED here and
         // refused once, in Parse, after the debugging comment treatment: a debugging section's and a debugging line's text is
-        // compiled as comment lines without WITH DEBUGGING MODE, and a comment line holds any character (kb/Work PB5588).
+        // compiled as comment lines without WITH DEBUGGING MODE, and a comment line holds any character.
         SurvivingFloatingComments.Note(resolved.Text, referenceFormatGates);
 
         // >>LEAP-SECOND (ISO §2023:7.3.17): the ON/OFF toggles the binder folds at each compilation unit's first line — the
@@ -460,14 +460,14 @@ public sealed partial class FrontendDriver
     /// then TURN, PROPAGATE, REF-MOD-ZERO-LENGTH, FLAG-02 / FLAG-14 / FLAG-85 / FLAG-NATIVE-ARITHMETIC, COBOL-WORDS, LEAP-SECOND). A new directive
     /// with behavior is one entry here plus its stage.
     /// <para>PUSH and POP are here for their POSITION and their OPS: §2023:7.3.22.3 SR4 and §2023:7.3.20.3 SR4 are rules
-    /// about WHERE they are written, and only the final line frame can say (kb/Work PB595), and
+    /// about WHERE they are written, and only the final line frame can say, and
     /// <see cref="Preprocessor.DirectiveSiteProcessor"/> records each as a <see cref="DirectiveStackOp"/> that the
     /// later state-holding stages replay through the ONE <see cref="DirectiveStateStack"/> (§2023:7.3.20 / §2023:7.3.22,
     /// kb/Work PB941). The driver applies them too, in encounter order, to the state IT holds (DEFINE and the
     /// running FLAG options) before leaving the line.</para>
     /// This set answers WHICH STAGE OWNS THE LINE and nothing else: every word in it is also a
     /// <c>CompilerDirectiveCatalog</c> row, and the EDITION question was already answered by the driver before the
-    /// line reached these stages (kb/Work PB725), which is why none of them takes a dialect any more.
+    /// line reached these stages, which is why none of them takes a dialect any more.
     /// <c>CompilerDirectiveCatalogDriftTests</c> asserts the subset relation.</summary>
     public static readonly IReadOnlySet<string> LeftDirectives = new HashSet<string>(CobolKeywords.Comparer)
     {
@@ -497,14 +497,14 @@ public sealed partial class FrontendDriver
         // group has no directive.
         var retypes = TokenRetypes.None with { CobolWords = cobolWordsMap };
         var edition = EditionInfo.Of(DialectLevel, Permissive);
-        // ⛔ A '(' AFTER A RESERVED WORD IS A SUBSCRIPT ONLY IF THE PROGRAM DECLARES THE WORD (kb/Work PB1669): the lexer
+        // ⛔ A '(' AFTER A RESERVED WORD IS A SUBSCRIPT ONLY IF THE PROGRAM DECLARES THE WORD: the lexer
         // decides it at lex time, and under --permissive the only thing that tells the legacy table `B-OR (1)` from the
         // operator in `IF BZ B-OR (BW)` is whether the program declares B-OR — a finding of the PARSE. So the first
         // attempt lexes with no word declared; a parse that finds a declaration that changes which '(' open a SUBSCRIPT
         // (TokenRetypes.LexesDifferentlyFrom) is run again with those words declared. Each attempt declares at least one
         // more word of a finite set, so it ends; nearly every program parses once. Only the last attempt's diagnostics
         // describe the source.
-        // The loop is CobolTokenStream's one re-lex loop (kb/Work PB2735).
+        // The loop is CobolTokenStream's one re-lex loop.
         var (parse, attemptDiagnostics) = CobolTokenStream.UntilLexStable(retypes, edition, attemptRetypes =>
         {
             var bag = new DiagnosticBag();
@@ -523,25 +523,25 @@ public sealed partial class FrontendDriver
         string text, string sourcePath, CobolWordsMap cobolWordsMap, TokenRetypes retypes, EditionInfo edition,
         bool priorErrors, DiagnosticBag diagnostics, FixedFormAreas areas, ReferenceFormatDiagnostics gates)
     {
-        // FIRST: a fixed-form debugging line is source or comment per its unit's WITH DEBUGGING MODE clause (kb/Work PB1705);
+        // FIRST: a fixed-form debugging line is source or comment per its unit's WITH DEBUGGING MODE clause;
         // every reader after this one sees only the lines that are source. A line inside an open PICTURE or subscript
         // region is the exception the rewriter cannot settle on tokens (the lexer skipped its text in that mode), so
-        // each such line that IS source has its carrier blanked and the text is lexed again (kb/Work PB1913); the loop
+        // each such line that IS source has its carrier blanked and the text is lexed again; the loop
         // ends when none is left, at most once per debugging line. `text` then IS the text every later reader
         // offsets into (the §2023:8.3.5 / §2023:13.18.40.3 rules below, the fragment re-parses of the tree's regions).
         // The debugging lines that stay SOURCE: the region lines blanked on the way (their marker is gone from the final
-        // stream) and the final stream's own (kb/Work PB2490).
+        // stream) and the final stream's own.
         var sourceDebuggingLines = new List<IToken>();
-        // The final stream's reading (kb/Work PB6243): each lex attempt's replaces the last, so nothing of a discarded lex survives.
+        // The final stream's reading: each lex attempt's replaces the last, so nothing of a discarded lex survives.
         var reading = DebuggingLineReading.None;
         LexerErrorListener lexErrors = null!;
-        // Where the final lexer met each inline comment, for the source listing only (kb/Work PB5949).
+        // Where the final lexer met each inline comment, for the source listing only.
         List<(int Line, int Column)>? commentStarts = null;
         bool debuggingSectionsAreComments = ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002);
         // The stream every later step reads: the debugging-line step settles each lex's lines (a source region line's carrier
         // blanked and the text lexed again), then ZERO beside an operator and the §2023:8.9 reservation gate's retype of the
         // words the program declares where the edition frees them (kb/Work PB655; the >>COBOL-WORDS retype the lexer applied
-        // itself), in CobolTokenStream's one order (kb/Work PB2735).
+        // itself), in CobolTokenStream's one order.
         (var tokens, text) = CobolTokenStream.Prepare(text, edition, retypes,
             errors: () => lexErrors = new LexerErrorListener(),
             debuggingLines: (lexed, lexedText) =>
@@ -558,7 +558,7 @@ public sealed partial class FrontendDriver
             rewriteZero: true, CobolTokenStream.Retype.WholeText,
             setup: lexer => lexer.CommentStarts = commentStarts = RecordsListing ? [] : null);
         // A USE FOR DEBUGGING section the mode makes comment is still a use of the obsolete Debug module (§1985:p.XVII-86 (obsolete list item 18)): no
-        // parse or bind sees it, so the one place that knows of it says so (kb/Work PB5986).
+        // parse or bind sees it, so the one place that knows of it says so.
         // The header's RESULTANT position goes through the map's one conversion: a fixed-form resultant line has lost the sequence
         // and indicator areas, so its raw column is not the physical one (kb/Work PB5986, review R1-1).
         if (reading.HiddenSections is [var hiddenSection, ..] && LineMap.Origin(hiddenSection.Line) is not null)
@@ -569,27 +569,27 @@ public sealed partial class FrontendDriver
         // The COBOL-85 `*>` gate reports after this stage (Parse), yet its error keeps the binder from running like any prior
         // error, so the word-character screen below must know of it now (kb/Work PB5588, review R1-1).
         priorErrors |= gates.HasProgramTextFloatingComment(reading.CommentLines);
-        // Only the LAST lexer's errors describe the text the parse reads (kb/Work PB4233): an earlier one lexed a debugging
+        // Only the LAST lexer's errors describe the text the parse reads: an earlier one lexed a debugging
         // line's carrier this loop has since blanked.
         lexErrors.ReportInto(diagnostics, sourcePath, LineMap);
         // ISO §2023:4.2.14 — each embedded precompiler block (EXEC … END-EXEC) becomes the one token that stands for what its
         // precompiler writes, BEFORE every reader of the stream: the screens below skip its text, which is another
-        // language, and every prediction of the parse sees the token (kb/Work PB4341). A no-op for a source with none.
+        // language, and every prediction of the parse sees the token. A no-op for a source with none.
         var embeddedBlocks = EmbeddedBlockReading.Read(tokens,
             () => ParseCopyOf(tokens.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean);
 
         // ISO §2023:13.18.40.3 SR7 — decided from the characters PICMODE delimited, once per PICTURE clause of every
-        // entry kind (kb/Work PB569). Reported through the listener's typed screen entry (kb/Work PB6254) so it is located
+        // entry kind. Reported through the listener's typed screen entry so it is located
         // exactly like a parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
         var screens = new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition);
-        // ISO §2023:6.3.5 SR1 / §2023:6.4.2 — a literal its line ends inside (kb/Work PB3245), FIRST: it is why whatever else its line
+        // ISO §2023:6.3.5 SR1 / §2023:6.4.2 — a literal its line ends inside, FIRST: it is why whatever else its line
         // and the next draw is drawn, and a parse it breaks never reaches the bind-time literal walk.
         ReportTokenScreens(text, tokens.GetTokens(), edition, screens.Report);
 
         // The parser needs the map as well as the lexer and the rewriter: its text predicates (LOCALE, ORDER,
         // CLASSIFICATION, ATTRIBUTE, the LC_ categories) recognize §2023:8.9/§2023:8.10 words the lexer deliberately does
         // not tokenize, so only CobolWordsMap.Resolve can reach them — kb/Work PB250.
-        // ⛔ BOTH AXES, not just the year (kb/Work PB693). The parser's <c>Edition</c> is the single source its
+        // ⛔ BOTH AXES, not just the year. The parser's <c>Edition</c> is the single source its
         // predicates read, and the reservation gate (<c>userWordHere</c>) asks the PERMISSIVE axis: the migration
         // mode must keep a §2023:8.9-reserved word usable as a user-defined word so the funnel can WARN instead of
         // the parse dying. Setting only DialectLevel left Permissive false for every real compile, so
@@ -597,15 +597,15 @@ public sealed partial class FrontendDriver
         // exists for. Every other stage of this pipeline is already handed `Permissive`; the parser was the gap.
         var parser = NewParser(tokens, edition, cobolWordsMap, areas);
 
-        // ⛔ THE TOKEN-LEVEL §2023:8.9 GATE (kb/Work PB655): the ONE loop both front ends share —
+        // ⛔ THE TOKEN-LEVEL §2023:8.9 GATE: the ONE loop both front ends share —
         // ReservationGateRewriter.ParseToFixpoint re-parses until no newly declared free gated word remains.
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
         var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
             bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition)).Tree;
 
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4 — each separator period the reference format shows forgotten before an area-A
-        // opening, reported once at the opening, after the foreign run it ends refused by name (kb/Work PB4301), and placed among
-        // the parse's reports by position (kb/Work PB6811, PB6011, PB6018).
+        // opening, reported once at the opening, after the foreign run it ends refused by name, and placed among
+        // the parse's reports by position.
         if (parser.MissingPeriods > 0)
         {
             var missingPeriods = new DiagnosticBag();
@@ -616,7 +616,7 @@ public sealed partial class FrontendDriver
         }
 
         // ISO §2023:4.2.14 — each embedded precompiler block, reported once at its EXEC and placed among the parse's reports by
-        // position (kb/Work PB4341); a source that holds one did not parse, whatever the parse's own errors.
+        // position; a source that holds one did not parse, whatever the parse's own errors.
         if (embeddedBlocks.Any)
         {
             var blockReports = new DiagnosticBag();
@@ -626,8 +626,8 @@ public sealed partial class FrontendDriver
         }
 
         // ISO §2023:8.7.1 — the arithmetic operators' own separator context, decided from the characters beside each operator
-        // the PARSE TREE found (only the tree says binary, unary or no operator at all) and reported the same way
-        // (kb/Work PB2017). The two operator clauses that need no tree (§2023:8.7.3, §2023:8.7.4) were asked with the rest above.
+        // the PARSE TREE found (only the tree says binary, unary or no operator at all) and reported the same way.
+        // The two operator clauses that need no tree (§2023:8.7.3, §2023:8.7.4) were asked with the rest above.
         ReportArithmeticOperatorScreen(text, tree, edition, screens.Report);
 
         // ISO §2023:8.3.2.1 / §2023:8.1.3.2 GR4 / Annex B.3 — the characters of every COBOL word the lexer produced. The binder driver
@@ -635,9 +635,9 @@ public sealed partial class FrontendDriver
         // (CompilerDriver.Compile): a parse that FAILED, and equally a parse that succeeded beside a separator, PICTURE or
         // preprocessor error. A word the grammar cannot use is exactly why a parse may have failed (it dies at the NEXT
         // token), so for a compilation the binder will not see, the lexer's whole stream is screened here and the cause is
-        // named beside the error (kb/Work PB3845). The tree, partial as it may be, only says which tokens are a comment-entry's
+        // named beside the error. The tree, partial as it may be, only says which tokens are a comment-entry's
         // text rather than words. Placed after every other reader of the stream so the bag holds all of this attempt's errors.
-        // ⛔ A CAUSE READS BEFORE ITS EFFECT (kb/Work PB4131): the screen needs the parse that failed, so it reports last, yet the
+        // ⛔ A CAUSE READS BEFORE ITS EFFECT: the screen needs the parse that failed, so it reports last, yet the
         // word it names is why the parser died at the NEXT token. It reports into a bag of its own and is placed among the parse's
         // reports by source position, a tie going to the cause (DiagnosticBag.AddBeforeEffects) — the one place, for every
         // diagnosis the screen makes.
@@ -649,12 +649,12 @@ public sealed partial class FrontendDriver
             diagnostics.AddBeforeEffects(screened.Diagnostics, parseStart);
         }
 
-        // ISO §2023:6.3.1 — a token the margin cut in two is read short, and a program that still parses means something else
-        // (kb/Work PB4999). Asked AFTER the parse so a syntax error's own margin-R note (COBOL5788) has named its line already,
+        // ISO §2023:6.3.1 — a token the margin cut in two is read short, and a program that still parses means something else.
+        // Asked AFTER the parse so a syntax error's own margin-R note (COBOL5788) has named its line already,
         // and placed among the parse's reports by position like the other causes (DiagnosticBag.AddBeforeEffects).
         diagnostics.AddBeforeEffects(MarginRCutScreen.Warnings(tokens.GetTokens(), tree, areas, diagnostics.Diagnostics, edition), parseStart);
 
-        // §1985:VI.7.3, the two rules of the debugging-line presentation (kb/Work PB5212). A COBOL-85 rule: the later editions
+        // §1985:VI.7.3, the two rules of the debugging-line presentation. A COBOL-85 rule: the later editions
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
         if (DialectLevel < 2002)
         {
@@ -669,7 +669,7 @@ public sealed partial class FrontendDriver
         }
 
         // The source listing's classes of the text (DESIGN-listing.md section 7.2): the final stream, as the parse read it, at the
-        // edition in force and with the group's reserved words (kb/Work PB5949). Nothing without a listing.
+        // edition in force and with the group's reserved words. Nothing without a listing.
         var textClasses = commentStarts is null ? null
             : SourceTextClassifier.Classify(tokens.GetTokens(), tree, commentStarts, text, edition.Year,
                 ReservedWordSet.Compose(cobolWordsMap));
@@ -691,7 +691,7 @@ public sealed partial class FrontendDriver
     /// DEBUGGING MODE, and the program is parsed again with them HIDDEN as comment lines; <see cref="ReportDebuggingLinesBreakingTheProgramAsSource"/>:
     /// the lines of a unit without the mode, read as source). A program that no longer parses is COBOL7061 at the last debugging line
     /// before the first syntax error (the one whose change left what the error found), or at the first when none precedes it
-    /// (kb/Work PB5212, PB5466, PB5990).</summary>
+    ///.</summary>
     private void ReportDebuggingLinesBreakingTheProgram(CobolParserCore.CompilationUnitContext tree, IList<IToken> tokens,
         List<IToken> sourceLines, TokenRetypes retypes,
         EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas, DiagnosticBag diagnostics)
@@ -722,8 +722,8 @@ public sealed partial class FrontendDriver
     }
 
     /// <summary>The syntax rules decided from the token stream and its text, before any parse: a literal its line ends inside
-    /// (§2023:6.3.5 SR1 / §2023:6.4.2, kb/Work PB3245) FIRST, the PICTURE separator period and the §2023:8.3.5 separator contexts
-    /// (kb/Work PB1394). ONE pipeline: the main parse and the as-source reading of a hidden debugging line (kb/Work PB5990) both
+    /// (§2023:6.3.5 SR1 / §2023:6.4.2, kb/Work PB3245) FIRST, the PICTURE separator period and the §2023:8.3.5 separator contexts.
+    /// ONE pipeline: the main parse and the as-source reading of a hidden debugging line both
     /// run it, so a refusal that applies to source applies to a debugging line taken as source.</summary>
     private static void ReportTokenScreens(string text, IList<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
     {
@@ -734,18 +734,18 @@ public sealed partial class FrontendDriver
     }
 
     /// <summary>The §2023:8.7.1 arithmetic operators' own separator context, decided from the characters beside each operator the
-    /// PARSE TREE found (kb/Work PB2017), and the §1985:VI.6.3 condition operators' (kb/Work PB5989). The tree-level twin of <see cref="ReportTokenScreens"/>, run by the main parse and by the
-    /// as-source reading of a hidden debugging line (kb/Work PB5990).</summary>
+    /// PARSE TREE found, and the §1985:VI.6.3 condition operators'. The tree-level twin of <see cref="ReportTokenScreens"/>, run by the main parse and by the
+    /// as-source reading of a hidden debugging line.</summary>
     private static void ReportArithmeticOperatorScreen(string text, CobolParserCore.CompilationUnitContext tree, EditionInfo edition,
         Action<ScreenViolation> report)
     {
         foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, tree, edition)) report(v);
         // §1985:VI.6.3.1.1 / §1985:VI.6.3.2 — the relational operators' and the logical connectives' separator context, the same
-        // way, at the editions that state it (kb/Work PB5989).
+        // way, at the editions that state it.
         foreach (var v in SeparatorRule.ConditionOperatorViolations(text, tree, edition)) report(v);
     }
 
-    /// <summary>§1985:VI.7.3, the other direction of "with or without" (kb/Work PB5990): the stream parsed clean with the
+    /// <summary>§1985:VI.7.3, the other direction of "with or without": the stream parsed clean with the
     /// <paramref name="hiddenLines"/> (the debugging lines of a unit without WITH DEBUGGING MODE, which are comment lines) as
     /// they stand; here <paramref name="text"/> is lexed again with every debugging line SOURCE
     /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), and a program that no longer parses is COBOL7061 at the last
@@ -794,20 +794,20 @@ public sealed partial class FrontendDriver
         var parser = CobolTokenStream.Parser(tokens, edition, cobolWordsMap);
         var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));
-        // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each (kb/Work PB6811).
+        // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each.
         (parser.AreaAOpenings, parser.MissingPeriods) = MissingPeriodStream.InsertInto(tokens, openings);
         return parser;
     }
 
     /// <summary>Does the token list parse with no syntax error as it stands, and where is its first one? Asked by <see cref="EmbeddedBlockReading.Read"/> of an
-    /// EXEC only the grammar can classify (kb/Work PB4381): one whole parse, the gate's loop included, of a COPY of the
+    /// EXEC only the grammar can classify: one whole parse, the gate's loop included, of a COPY of the
     /// stream (the loop retypes the tokens it is handed) into a bag nothing reads.</summary>
     private (bool Clean, IToken? Offender, CobolParserCore.CompilationUnitContext Tree) ParseCopyOf(IList<IToken> tokens, TokenRetypes retypes, EditionInfo edition,
         CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas)
     {
         var copy = new CommonTokenStream(new ListTokenSource(tokens.Select(t => (IToken)new CommonToken(t)).ToList()));
         // Filled up front, as the driver's own stream is: the parser's error recovery reads the tokens AHEAD of the offender by
-        // index (ReadingParses), and a lazily fetched stream has not fetched them (kb/Work PB5466).
+        // index (ReadingParses), and a lazily fetched stream has not fetched them.
         copy.Fill();
         var parser = NewParser(copy, edition, cobolWordsMap, areas);
         var parse = ReservationGateRewriter.ParseToFixpoint(parser, copy, retypes, new DiagnosticBag(),

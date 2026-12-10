@@ -24,7 +24,7 @@ THE MECHANISM.
     gate_slot's own job works.
   * POSIX: the root leads a new session (`start_new_session`); `kill` is `killpg(SIGKILL)` and `alive` probes the group.
   * Windows: no process of the tree is execution-speed throttled (EcoQoS): the root opts out before it resumes, and
-    every later member when the sweep (`_Unthrottler`) finds it in the job (kb/Work PB6992). `unthrottle_tree` does the
+    every later member when the sweep (`_Unthrottler`) finds it in the job. `unthrottle_tree` does the
     same for the calling process and everything it starts (the gate).
   * Both: `kill` returns only once EVERY member is gone, so the caller may then delete the files the tree held
     (`ProcessJob.kill`); a member that outlives the bound fails it loudly, naming the pid.
@@ -286,7 +286,7 @@ def _job_pids(job) -> list[int]:
 
 
 class _Unthrottler:
-    """⛔ NO PROCESS OF A WATCHED TREE IS EXECUTION-SPEED THROTTLED (kb/Work PB6992). Windows 11 applies EcoQoS to the
+    """⛔ NO PROCESS OF A WATCHED TREE IS EXECUTION-SPEED THROTTLED. Windows 11 applies EcoQoS to the
     processes of a session it judges background, and the opt-out is per process: a child does not inherit it. Measured
     on the 32-processor host at 8 % load: a busy BelowNormal child used 0.07 CPU-s a second, 0.99 opted out; at Normal
     0.45 against 0.99; a grandchild of an opted-out child, 0.0. So one thread sweeps the process list of every watched
@@ -723,7 +723,7 @@ def _self_test() -> int:
             check("cpu_seconds of a sleeping tree is far below a busy one's", slept is not None and slept < spent, True)
 
     if IS_WINDOWS:
-        # THE OPT-OUT OF POWER THROTTLING (kb/Work PB6992): the root before it resumes, a grandchild by the sweep. The
+        # THE OPT-OUT OF POWER THROTTLING: the root before it resumes, a grandchild by the sweep. The
         # control is a child started outside every watched job, which reports throttling allowed: the query
         # discriminates. The waits are hang bounds, never a judgement on speed.
         def settled(pid: int) -> bool:

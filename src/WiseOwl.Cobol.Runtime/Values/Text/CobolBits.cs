@@ -97,7 +97,7 @@ public static class CobolBits
     [GeneratedCodeCallable]
     public static string WriteWindow(string image, int startBit, string bits)
     {
-        var edit = new ImageEdit(image);   // the one copy-on-write edit (kb/Work PB6251)
+        var edit = new ImageEdit(image);   // the one copy-on-write edit
         Blit(edit.Chars, startBit, bits, bits.Length);
         return edit.ToImage();
     }
@@ -165,7 +165,7 @@ public static class CobolBits
     /// <summary>The inverse of <see cref="Strided"/>'s padding: the filler positions between the <paramref name="count"/>
     /// occurrences of a <paramref name="width"/>-bit table laid <paramref name="stride"/> bits apart, read from the table's
     /// unpacked <paramref name="carrier"/> starting at <paramref name="at"/>, one gap after another — the occurrences'
-    /// own positions are <see cref="Slice"/>d out by the caller; this is what lies between them (kb/Work PB3564).</summary>
+    /// own positions are <see cref="Slice"/>d out by the caller; this is what lies between them.</summary>
     [GeneratedCodeCallable]
     public static string StridePads(string carrier, int at, int width, int stride, int count)
     {

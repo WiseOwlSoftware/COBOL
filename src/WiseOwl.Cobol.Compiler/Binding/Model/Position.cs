@@ -81,7 +81,7 @@ public closed record Position
                 return false;
             case PositionItemRead { Item.Pic: { } pic } read:
                 // The carrier-bound fact PicInfo.UnscaledDigitBound states: a BinaryCapacity item owns its whole container
-                // range, values past its PICTURE digits legal, so the PICTURE alone undercounts it (kb/Work PB6662).
+                // range, values past its PICTURE digits legal, so the PICTURE alone undercounts it.
                 // Trailing P positions scale the VALUE the subscript reads by 10^P on top of the unscaled magnitude.
                 bound = DigitsBound(read.Form == PositionReadForm.Digits
                     ? pic.Length
@@ -91,7 +91,7 @@ public closed record Position
                 return Bound(g.Inner, out bound);
             case PositionNegate n:
                 // A negation of a value past the host's long is arithmetic the long cannot do: -long.MinValue wraps to
-                // itself, and a negated saturation names a value the program never held (kb/Work PB2938).
+                // itself, and a negated saturation names a value the program never held.
                 return Bound(n.Operand, out bound) || bound > long.MaxValue;
             case PositionBinary b:
                 bool exceeds = Bound(b.Left, out Int128 l) | Bound(b.Right, out Int128 r);
@@ -124,7 +124,7 @@ public closed record Position
 /// <summary>A compile-time integer: an integer literal, an integer constant-name's value, a folded term.</summary>
 public sealed record PositionConstant(long Value) : Position;
 
-/// <summary>⛔ A compile-time integer PAST THE HOST'S <c>long</c> (kb/Work PB2938): an integer literal or constant-name of
+/// <summary>⛔ A compile-time integer PAST THE HOST'S <c>long</c>: an integer literal or constant-name of
 /// 20 or more digits used as a subscript or a reference-modifier position. It is out of every table's and item's range
 /// whatever the table or item (ISO §2023:8.4.2.3.4 GR2, §2023:8.4.3.3.4 GR5), but the value the program wrote is what the
 /// diagnostic must name, so the node keeps it exactly, signed, instead of the <c>long</c> clamp a
@@ -189,7 +189,7 @@ public sealed record PositionGroup(Position Inner) : Position;
 /// named by <paramref name="PointerField"/> (a C# member) currently points into its storage cell, read at run time.</summary>
 public sealed record PositionPointerOffset(string PointerField) : Position;
 
-/// <summary>The component-ordinal twin of <see cref="PositionPointerOffset"/> (kb/Work PB2094): the ordinal of the first
+/// <summary>The component-ordinal twin of <see cref="PositionPointerOffset"/>: the ordinal of the first
 /// cell component the pointer named by <paramref name="PointerField"/> (a C# member) currently addresses, read at run
 /// time (<c>CellPointer.DynBase</c>). A class laid over storage through its data-address pointer — a BASED item, an
 /// AREA formal (§2023:14.2.3 GR8) — numbers its components from it, as its character window is displaced by the offset.</summary>

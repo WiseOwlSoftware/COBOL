@@ -26,7 +26,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// <see cref="ScreenFormatOf"/>. ⚠ This comment used to read "its syntax does not parse under the Format-1
     /// rule, so nothing silently degrades", and that was exactly wrong: <c>ACCEPT screen-name-1</c> is the
     /// MINIMAL format-3 statement and is token-identical to the format-1 device ACCEPT, so it parsed, bound,
-    /// and read device input into a screen record with no diagnostic anywhere (kb/Work PB260).</para>
+    /// and read device input into a screen record with no diagnostic anywhere.</para>
     /// The receiver resolves like any other (qualified / subscripted / ref-modified).</summary>
     public BoundStatement BindAccept(Core.AcceptStatementContext ac)
     {
@@ -57,13 +57,13 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 + $"may reference one ({ctx.Edition.Edition.Contexts()}); SET a data item to it first ({ctx.Edition.Edition.Cite("§1985:VI.6.23.1", "§2023:14.9.39")})");
         }
 
-        // ⛔ THE RECEIVING CHOKEPOINT, NOT THE SENDING RESOLVER (kb/Work PB429). ACCEPT's operand is the
+        // ⛔ THE RECEIVING CHOKEPOINT, NOT THE SENDING RESOLVER. ACCEPT's operand is the
         // statement's RECEIVER (§2023:14.9.1.4 GR6 — the transfer is "in accordance with the rules of the MOVE
         // statement"), so it asks ExpressionBinder.ResolveReceiving, where the receiver-side rules are written
         // down once: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and SR3 refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a
         // constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT.
         if (host.Expr.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
-            return new BoundUnsupported("ACCEPT receiving operand");   // the chokepoint reported it — not a deferral (kb/Work PB236)
+            return new BoundUnsupported("ACCEPT receiving operand");   // the chokepoint reported it — not a deferral
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
         bool temporal = ac.acceptSource() is { } tsrc && tsrc.cobolWord() is null;
@@ -123,7 +123,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (kind is AcceptKind.Device) return new BoundAccept(target, kind) { HasEndTerminator = endTerm };
 
         // ⛔ §2023:14.9.1.4 GR6 — "transferred to the data item specified by identifier-2 ACCORDING TO THE RULES FOR THE
-        // MOVE STATEMENT" — IS A MOVE, SO IT IS BOUND AS ONE (kb/Work PB887). GR7–GR12 name the sender: a conceptual
+        // MOVE STATEMENT" — IS A MOVE, SO IT IS BOUND AS ONE. GR7–GR12 name the sender: a conceptual
         // "unsigned elementary integer data item of usage display" of 6/8/5/7/8/1 digits. It is materialized as
         // exactly that item (a compiler temp the emitter fills from the clock, once) and the transfer is
         // MoveBinder.BindMoveOf's implicit MOVE, which the emitter renders with MoveEmitter like every other move.
@@ -175,7 +175,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     {
         string name = mnemonic.GetText();
         if (MnemonicDevice(mnemonic, name, "ACCEPT FROM", "14.9.1.3", "§1985:VI.6.5.3 SR1", DeviceCapability.Input, "capable of input") is null)
-            return BoundRejected.Reported(ctx.Edition);   // reported — not a deferral (kb/Work PB236)
+            return BoundRejected.Reported(ctx.Edition);   // reported — not a deferral
         return new BoundAccept(target, AcceptKind.Device);
     }
 
@@ -188,7 +188,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         return false;
     }
 
-    /// <summary>The classes a DISPLAY operand shall not present (kb/Work PB148): §2023:14.9.11.3 SR1 excludes
+    /// <summary>The classes a DISPLAY operand shall not present: §2023:14.9.11.3 SR1 excludes
     /// class message-tag, object and pointer — the old fall-through printed a pointer's
     /// ManagedPointer.ToString() and an object's CLR text; §2023:13.18.60.3 SR10's closed list keeps an index DATA
     /// item out of DISPLAY — the old numeric arm printed a zero-digit EMPTY image for it; and the
@@ -250,7 +250,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// its operand is no screen-name — or null when it holds none. Only the screen format prints [NOT] ON EXCEPTION, so
     /// the statement is Format 1, which prints none: the phrase "may be syntactically associated" with no statement
     /// open here (ISO §2023:14.5.3.3), the parser having given it to this one only because no enclosing statement may take
-    /// it and a screen-name is a declaration fact it cannot see (kb/Work PB1528). The statement-format shape COBOL2269,
+    /// it and a screen-name is a declaration fact it cannot see. The statement-format shape COBOL2269,
     /// the parse layer's code for an unowned phrase, and never the screen refusal COBOL1707: a device ACCEPT / DISPLAY
     /// with an exception phrase is not the declined module, and claiming that module would not make it legal.</summary>
     private static string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
@@ -293,7 +293,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 Core.DataReferenceContext dref => host.Expr.FieldOperand(dref),
                 // DISPLAY FUNCTION … (ISO §2023:8.4.4.1 — an identifier includes a function-identifier; §2023:14.9.11.2).
                 Core.FunctionCallContext fc => host.Intrinsic.IntrinsicOperand(fc),
-                // §2023:14.9.11.3 SR1's operand-1 is an identifier: §2023:8.4.3.1.2 Format 4 too (kb/Work PB428).
+                // §2023:14.9.11.3 SR1's operand-1 is an identifier: §2023:8.4.3.1.2 Format 4 too.
                 Core.InlineMethodInvocationContext imi => host.Oo.OoInlineInvocationOperand(imi),
                 _ => null,
             };
@@ -306,7 +306,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
                 continue;
             }
-            // The operand-class gate (kb/Work PB148) — every operand shape, literals and intrinsic results
+            // The operand-class gate — every operand shape, literals and intrinsic results
             // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6).
             if (host.Expr.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
             {

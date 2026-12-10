@@ -5,7 +5,7 @@ using System.Buffers;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ <b>THE ONE COPY-ON-WRITE EDIT OF A CHARACTER IMAGE</b> (kb/Work PB6251). The string carrier is immutable, so a write
+/// ⛔ <b>THE ONE COPY-ON-WRITE EDIT OF A CHARACTER IMAGE</b>. The string carrier is immutable, so a write
 /// that changes some positions of an n-character image yields a new image; every splice kernel of the carrier (a
 /// reference-modified store, an image window, a national or bit window, a boolean shift, INSPECT REPLACING and CONVERTING)
 /// edits through this one working copy. The copy is a POOLED buffer, so the edit allocates exactly the one n-character

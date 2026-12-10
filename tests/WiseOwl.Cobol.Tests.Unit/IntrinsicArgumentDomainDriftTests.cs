@@ -96,7 +96,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
         Assert.True(problems.Count == 0, "IntrinsicSig.Domain disagrees with the standard:\n  " + string.Join("\n  ", problems));
     }
 
-    /// <summary>At COBOL-2002 and COBOL-2014 the screen's message cites the edition's own rule (kb/Work PB6632, PB4950): the numbered
+    /// <summary>At COBOL-2002 and COBOL-2014 the screen's message cites the edition's own rule (kb/Work PB4950): the numbered
     /// rule of the function's <c>15.m.2 Arguments</c> subclause that says "The value of argument-1 shall be …" the same domain, read
     /// from that edition's transcription, never the 2023 rule.</summary>
     [Theory]

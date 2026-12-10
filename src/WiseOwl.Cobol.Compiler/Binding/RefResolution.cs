@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>What the reference resolver answered for one written data reference — exactly one of three things
-/// (kb/Work PB1030).</summary>
+///.</summary>
 public enum RefOutcome
 {
     /// <summary>The reference denotes storage: <see cref="RefResolution.Place"/> is set.</summary>
@@ -48,7 +48,7 @@ public static class DeferredShapes
     };
 }
 
-/// <summary>⛔ THE REFERENCE RESOLVER'S ANSWER, CLOSED (kb/Work PB1030). The resolver used to answer
+/// <summary>⛔ THE REFERENCE RESOLVER'S ANSWER, CLOSED. The resolver used to answer
 /// <c>Place?</c>, and a null meant one of three incompatible things — the name identifies nothing (reported), the
 /// source is otherwise wrong (sometimes reported), or the shape is legal and not built (never reported) — so every
 /// caller guessed, and they guessed differently: one site reported its own "unresolvable" error on top of the

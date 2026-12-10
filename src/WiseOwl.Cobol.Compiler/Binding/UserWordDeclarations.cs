@@ -58,7 +58,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <summary>Record one <c>FUNCTION … INTRINSIC</c> specifier's members in the REPOSITORY membership
     /// <see cref="RepositoryIntrinsicSpecifier"/> reads: <c>ALL</c> (§2023:12.3.8.3 SR13) or each listed name (SR12) by
     /// its CANONICAL name (an EQUATE / SUBSTITUTE synonym names its intrinsic), so every spelling of the function is
-    /// a member (kb/Work PB1083). The one writer of that membership — a program's REPOSITORY loop and a
+    /// a member. The one writer of that membership — a program's REPOSITORY loop and a
     /// parameterized definition's (<see cref="DeclareParameterNames"/>) both come here.</summary>
     internal void AddRepositoryIntrinsics(Core.RepositoryEntryContext re)
     {
@@ -69,7 +69,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
 
     /// <summary>Declare a PARAMETERIZED class or interface definition's parameter-names (§2023:11.3.2 / §2023:11.6.2
     /// <c>USING parameter-name-1</c>) through the one funnel, <see cref="DeclareUserWord"/>, within the scope of that
-    /// definition's own REPOSITORY paragraph (kb/Work PB1744). <c>OoExpansion</c> replaces every formal by its actual
+    /// definition's own REPOSITORY paragraph. <c>OoExpansion</c> replaces every formal by its actual
     /// before the class table exists, so an expansion's binder sees only the actual, and the binder that binds the
     /// definition as itself (<c>OoDriver.BindParameterized</c>, kb/Work PB2051) declares its REPOSITORY entries but not
     /// the USING clause's words. The formal's own spelling was therefore never asked §2023:12.3.8.3 SR12 ("Intrinsic-function-
@@ -89,7 +89,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
 
     /// <summary>⛔ §1985:IV.4.2.2.1.1: a COPY statement's text-name and library-name are user-defined words, each of a disjoint set of
     /// its own, and "All user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these
-    /// disjoint sets" (kb/Work PB5482). The preprocessor resolves them, so they reach no declaration of the tree; they are
+    /// disjoint sets". The preprocessor resolves them, so they reach no declaration of the tree; they are
     /// announced here, through the ONE funnel (<see cref="DeclareUserWord"/>), BEFORE any other declaration of the unit, so a
     /// data-name, an index-name, a paragraph-name or any other word spelled like one is the second declaration and is refused at
     /// its own place (COBOL2692), and a text-name that is also a library-name at the COPY statement.</summary>
@@ -117,7 +117,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// <summary>⛔ THE ONE REFUSAL OF A SECOND UNQUALIFIABLE DECLARATION (ISO §2023:8.4.2.1; kb/Work PB3216): "In order to use a
     /// resource, a statement shall contain a reference that uniquely identifies that resource", and an alphabet-name, a
     /// class-name, a locale-name, an ordering-name, a dynamic-length-structure-name, a mnemonic-name, a switch's
-    /// condition-name, a cd-name or a report-name (kb/Work PB5307) has no qualifier to tell two declarations apart. The first declaration stands (every registry
+    /// condition-name, a cd-name or a report-name has no qualifier to tell two declarations apart. The first declaration stands (every registry
     /// keeps it); the second is reported here, once per declaration, under one descriptor. Asked by
     /// <see cref="DeclareUserWord"/> for every kind in <see cref="UserWordKinds.DeclaredUnqualifiable"/> and, for a
     /// switch's condition-names (whose type is shared with the qualifiable level-88 entries), by
@@ -133,7 +133,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
             + $"two declarations apart, so no reference to it could uniquely identify one ({EditionInfo.Designated(data.Edition.Edition.Citation())})");
     }
 
-    /// <summary>⛔ THE ONE RECORDER of a reference to a name a configuration section declares (kb/Work PB3153): every
+    /// <summary>⛔ THE ONE RECORDER of a reference to a name a configuration section declares: every
     /// <see cref="SymbolTable.Identify"/> of a configuration-section name with <c>report: true</c> (the mnemonic-names
     /// <c>Procedure.MnemonicRegistry</c> resolves included: they are the symbol table's too), lands here. §2023:8.3.2.2 counts a USE ("<i>a given user-defined word may be
     /// used as only one type of user-defined word</i>"), and a contained program or a method resolves names its
@@ -149,7 +149,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     }
 
     /// <summary>⛔ §2023:8.3.2.2: "<i>With the exception of section-names, paragraph-names, and level-numbers, each
-    /// user-defined word shall contain at least one basic letter or extended letter</i>" (kb/Work PB1403). The lexer
+    /// user-defined word shall contain at least one basic letter or extended letter</i>". The lexer
     /// cannot ask it — a paragraph-name <c>1-2</c> is legal and a letterless word is the same IDENTIFIER token — so it
     /// is asked here, at the ONE declaration funnel, for every type not in <see cref="UserWordKinds.MayBeLetterless"/>:
     /// <c>01 1-2 PIC X</c> compiled and ran. A letter is a basic letter or an extended letter — Annex B.1 makes every
@@ -196,7 +196,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     }
 
     /// <summary>⛔ THE ONE ANSWER to "does the REPOSITORY paragraph in scope identify this word as an
-    /// intrinsic-function-name?" (kb/Work PB1083) — asked by the declaration screen (<see cref="DeclareUserWord"/>),
+    /// intrinsic-function-name?" — asked by the declaration screen (<see cref="DeclareUserWord"/>),
     /// the keyword-omitted function reference (<c>IntrinsicBinder.KeywordOmittedFunction</c>) and the subscript
     /// renderer's function detection (<c>PositionBinder.IsFunctionBearing</c>), which used to ask
     /// <c>IntrinsicCatalog.TryGet(written word)</c> three times over and so ignored both halves below.
@@ -231,7 +231,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// (an EQUATE / SUBSTITUTE synonym names its canonical intrinsic; an UNDEFINE'd or SUBSTITUTE'd-away name names
     /// none: §2023:7.3.10.4 GR2-GR4) and inside its function's D8 edition window (the §2023:8.11 list is the targeted
     /// edition's)? The one answer the REPOSITORY membership and <c>IntrinsicBinder.KeywordOmittedFunction</c> both
-    /// ask (kb/Work PB1083).</summary>
+    /// ask.</summary>
     internal bool TryIntrinsicOfThisCompilation(FunctionWord word, out IntrinsicSig sig)
     {
         sig = default;

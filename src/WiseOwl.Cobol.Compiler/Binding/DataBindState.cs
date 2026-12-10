@@ -124,7 +124,7 @@ public sealed class DataBindState
     /// <see cref="DataItem.Storage"/>.</summary>
     public FactSet<DataItem> ImageForcedItems { get; }
 
-    /// <summary>ELEMENTARY items a CHARACTER CHANNEL can write (kb/Work PB992), appended at UsageCollected by
+    /// <summary>ELEMENTARY items a CHARACTER CHANNEL can write, appended at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> beside <see cref="WholeGroupReferenced"/> and promoted by
     /// <c>StorageFormPass</c> exactly as a whole-referenced group's leaves are. A channel that delivers CHARACTERS rather
     /// than a value — §2023:14.9.25.4 GR4's group move into an elementary receiver, and §2023:14.2.3 GR8's shared storage between a
@@ -153,7 +153,7 @@ public sealed class DataBindState
 
     /// <summary>⛔ THE per-TYPE runtime carriers of the THROUGH ranges' <c>IN alphabet-name-1</c> phrase (ISO §2023:14.7.8 GR2 —
     /// "the collating sequence used for range evaluation is the collating sequence defined by that alphabet"), one per
-    /// ALPHABET the phrase resolves to (kb/Work PB3214). Appended by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> in the
+    /// ALPHABET the phrase resolves to. Appended by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> in the
     /// entry walk (a level-88 VALUE THROUGH range) and while the procedure division binds (an EVALUATE WHEN range), and read
     /// whole by code generation through <see cref="DataBindResult.RangeCollations"/>, in the order the carriers were made
     /// (<see cref="RangeCollationId.Ordinal"/>). Identity-keyed: the binder makes one carrier per alphabet definition.</summary>

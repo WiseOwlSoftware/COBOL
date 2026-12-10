@@ -27,7 +27,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         string name = FileKeyExpr(wr.File);
         string image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
-        // ⛔ ONE CALL FOR EVERY WRITE SHAPE (kb/Work PB683). §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
+        // ⛔ ONE CALL FOR EVERY WRITE SHAPE. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
         // WRITE — single locking releases the connector's prior lock, WITH LOCK locks the record written — and
         // both are ALL FILES rules, so the ADVANCING phrases are the statement's PRESENTATION shape and travel
         // as an argument, never as a choice of runtime entry. This used to be a three-arm dispatch whose two
@@ -35,26 +35,26 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // parameter, so `WRITE R AFTER ADVANCING 1 LINE WITH LOCK RETRY 5 TIMES` — one legal statement of
         // §2023:14.9.51.2's Format 1, which prints the ADVANCING phrase, the retry-phrase and the WITH LOCK bracket
         // together — silently dropped both phrases. UNCONDITIONAL: the decision is made where the OPEN's own
-        // SHARING phrase is visible (§2023:9.1.15), and the runtime body governs every connector (kb/Work PB669).
+        // SHARING phrase is visible (§2023:9.1.15), and the runtime body governs every connector.
         // Status lands on the connector either way.
         var (retryKind, retryAmount) = io.RenderRetry(wr.Retry);
         string lenArg = io.VaryingLengthArg(wr.File) ?? "-1";
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
-        // clause (kb/Work PB1195): held in a local so the statement and the store after it see the SAME record.
+        // clause: held in a local so the statement and the store after it see the SAME record.
         string? released = io.Released.BeginReleasedRecord(wr.File, wr.Record, ref image);
         // §2023:14.9.51.4 GR21 / GR22 key the line sequential strip, fill and character set on RECORD-NAME-1's category,
-        // so the statement carries it (kb/Work PB1191). The image sent is record-name-1's own on a line sequential
+        // so the statement carries it. The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
         w.Line($"{RuntimeApi.FileWriteShared(name, image, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), retryKind, retryAmount, io.Registration.LinageArg(wr.File), AdvanceArg(wr), RecordAreaImage.SendExtents(wr.Record), FileModel.IsNationalRecord(wr.Record.Item), io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase))};");
         io.Released.EndReleasedRecord(wr.File, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
-        // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase (kb/Work PB691). Taken HERE, before
+        // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase. Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
         // header below: a declarative or a phrase body may operate on this same connector and move its status.
         // It reads the CONNECTOR rather than capturing the entry's return value — that is exactly what §2023:9.1.14
         // means by "the I-O status of the file connector associated with the statement", and it keeps the
         // snapshot independent of which runtime entry the write rendered. Emitted ONLY when the forbidden phrase
         // is present, so the legal Format-1 WRITE renders byte-for-byte as before.
-        // ⛔ THE END-OF-PAGE PHRASES NEED THE SAME SNAPSHOT, AND FOR A STRONGER REASON (kb/Work PB526): they are
+        // ⛔ THE END-OF-PAGE PHRASES NEED THE SAME SNAPSHOT, AND FOR A STRONGER REASON: they are
         // guarded on SUCCESSFUL COMPLETION. §2023:14.9.51.4 GR27 — "When an end-of-page condition occurs, the WRITE
         // statement is successful and then the following actions take place" — and GR28 — "If, during the
         // SUCCESSFUL EXECUTION of a WRITE statement with the NOT END-OF-PAGE phrase, the end-of-page condition
@@ -76,7 +76,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // §2023:9.1.14 final-rule item 1 completion that the declarative must still see.
         // The END-OF-PAGE phrase travels as the hook's condition-phrase flag: §2023:14.9.51.4 GR27 c)/d) run the
         // exception-checking PERFORM's WHEN or the USE declarative for GR27 a)'s EC-I-O-EOP / -OVERFLOW only
-        // "If the END-OF-PAGE phrase is not specified" (kb/Work PB854). NOT END-OF-PAGE alone does not count —
+        // "If the END-OF-PAGE phrase is not specified". NOT END-OF-PAGE alone does not count —
         // it is GR28's arm for the ABSENCE of the condition.
         var hook = io.EmitUseHook(wr.File, "WRITE", atEndHandled: wr.AtEop is not null);
         // END-OF-PAGE branches (ISO §2023:14.9.51.4 GR27b/GR28): an end-of-page WRITE is SUCCESSFUL — the branch runs
@@ -106,7 +106,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     /// phrase, whose <c>-1</c> line count is ADVANCING PAGE and whose kind is the §2023:14.9.51.4 GR25 e)/f)
     /// PLACEMENT the binder already decided. ⛔ There was a third arm for COBOL-2023's combined form carrying a
     /// SECOND amount; §2023:14.9.51.2 prints one operand and GR25 a) defines one advance, so the combination is a
-    /// placement (present, then advance) and renders through the Before arm (kb/Work PB712).</summary>
+    /// placement (present, then advance) and renders through the Before arm.</summary>
     private string AdvanceArg(BoundWrite wr)
     {
         if (wr.Advancing is { } adv)
@@ -148,18 +148,18 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         string image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed runtime
         // entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
-        // and the GR12 lock discipline. Unconditional (kb/Work PB683), and the runtime body governs every
-        // connector, opted in or not (kb/Work PB669). The status lands on the connector either way.
+        // and the GR12 lock discipline. Unconditional, and the runtime body governs every
+        // connector, opted in or not. The status lands on the connector either way.
         var (retryKind, retryAmount) = io.RenderRetry(rw.Retry);
         string rwLenArg = RewriteLengthArg(rw, io.VaryingLengthArg(rw.File));
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
-        // clause: held in a local so the statement and the store after it see the SAME record (kb/Work PB1195).
+        // clause: held in a local so the statement and the store after it see the SAME record.
         string? released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
-        // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement (kb/Work PB1191).
+        // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         w.Line($"{RuntimeApi.FileRewriteShared(FileKeyExpr(rw.File), image, rwLenArg, SequentialIoEmitter.RuntimeRecordLock(rw.Lock), retryKind, retryAmount, RecordAreaImage.SendExtents(rw.Record), FileModel.IsNationalRecord(rw.Record.Item), io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase))};");
         io.Released.EndReleasedRecord(rw.File, rw.Record, released, rwLenArg, RuntimeApi.FileStatus(FileKeyExpr(rw.File)));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
-        // the USE hook — the WRITE arm above carries the full reasoning (kb/Work PB691).
+        // the USE hook — the WRITE arm above carries the full reasoning.
         string? rst = null;
         if (rw.InvalidKey is not null)
         {
@@ -172,7 +172,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
     }
 
     /// <summary>The C# <c>int</c> expression for an ADVANCING line count (a literal or a numeric data-name), narrowed
-    /// only through the saturating <c>RuntimeApi.HostInt32</c> / <c>HostInt32Literal</c> (kb/Work PB1033): a cast wrapped
+    /// only through the saturating <c>RuntimeApi.HostInt32</c> / <c>HostInt32Literal</c>: a cast wrapped
     /// a 10-digit count, and a literal past <c>int</c> was CS0221. A count past the carrier advances
     /// 2,147,483,647 lines — docs/CONFORMANCE.md §3 "Integer operands and host carriers".</summary>
     private string LinesExpr(BoundOperand lines) => lines switch

@@ -28,7 +28,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         var objects = phrase.evaluateWhenItem();
         ScreenObjectCount(phrase, objects.Length, slots.Length);
         var terms = new List<BoundCondition>();
-        // ⛔ THE COUNT IS A SYNTAX RULE, SCREENED ABOVE — this clamp is pure RECOVERY (kb/Work PB399).
+        // ⛔ THE COUNT IS A SYNTAX RULE, SCREENED ABOVE — this clamp is pure RECOVERY.
         // It used to be `if (i >= subjects.Length) return new BoundUnsupported(…)`: a defensive index
         // guard wearing a rule's clothes, which delivered §2023:14.9.13.3 SR2 as a run-time abort in the
         // MORE-objects direction and not at all in the FEWER-objects direction, where the loop simply
@@ -37,7 +37,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // above, an over- or under-long phrase has already failed the compile; binding the pairs the
         // programmer DID write keeps the rest of the statement's diagnostics flowing instead of
         // truncating the bind at the first bad phrase.
-        // ⛔ …AND THE SURPLUS OBJECTS ARE STILL THE PROGRAM'S OWN OPERANDS (kb/Work PB4446). SR2 says the
+        // ⛔ …AND THE SURPLUS OBJECTS ARE STILL THE PROGRAM'S OWN OPERANDS. SR2 says the
         // COUNT is wrong; it says nothing about an object that has no subject to pair with, whose reference
         // faults (§2023:8.4.2.1, §2023:8.4.2.3.3 SR2 …) are independent syntax-rule violations that §2023:4.2.2 owes an
         // indication, so each is bound standalone by its own Table 15 row and contributes no term.
@@ -53,7 +53,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Whether a selection object references a function anywhere in its operands (subscripts and reference modifiers
-    /// included): the evaluation whose time a program can observe (kb/Work PB5183).</summary>
+    /// included): the evaluation whose time a program can observe.</summary>
     private static bool ReferencesAFunction(Core.EvaluateWhenItemContext item) =>
         Antlr4.Runtime.Tree.Trees.FindAllRuleNodes(item, Core.RULE_functionCall).Count > 0;
 
@@ -107,7 +107,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         return false;
     }
 
-    /// <summary>⛔ AN OBJECT WITH NO SUBJECT TO PAIR WITH (kb/Work PB4446): the written objects past the subject count of
+    /// <summary>⛔ AN OBJECT WITH NO SUBJECT TO PAIR WITH: the written objects past the subject count of
     /// a phrase that breaks §2023:14.9.13.3 SR2. <see cref="ScreenObjectCount"/> has reported the count, so the object has
     /// no pair, no Table 15 verdict and no term; its operands are bound standalone
     /// (<see cref="BindObjectOperandsStandalone"/>) so their own faults are reported.</summary>
@@ -118,7 +118,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         BindObjectOperandsStandalone(item, AnalyzeObjectBare(item), mark);
     }
 
-    /// <summary>⛔ THE OPERANDS OF A SELECTION OBJECT THAT HAS NO PAIR TO BE BOUND AS (kb/Work PB4446) — the object of a
+    /// <summary>⛔ THE OPERANDS OF A SELECTION OBJECT THAT HAS NO PAIR TO BE BOUND AS — the object of a
     /// pair Table 15 (§2023:14.9.13.3 SR10) refused, and a surplus object of an SR2 breach. The refusal, or the missing
     /// subject, ends the PAIR's checks: the SR7 a) relation checkpoint, a TRUE/FALSE word bound as a condition (the
     /// COBOL2318 cascade <see cref="ScreenPairing"/> exists to prevent), and a partial-expression's splice of a subject
@@ -162,7 +162,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// Table 15's own axes through the SAME bare-operand classifier, and SR6 then decides a boolean operand's
     /// kind from the OTHER side of the pair, because that is what SR6 says: "The classification of some
     /// selection subjects or selection objects is changed for a particular WHEN phrase".
-    /// <para>⛔ ONE FUNCTION, NOT TWO (kb/Work PB400). The subject and the object used to be classified by two
+    /// <para>⛔ ONE FUNCTION, NOT TWO. The subject and the object used to be classified by two
     /// independently written methods, and every difference between them was a Table-15 asymmetry: the object
     /// method recognised a switch-status condition-name and the subject method did not, so
     /// <c>EVALUATE W-ON WHEN TRUE</c> was refused as identifier × TRUE-or-FALSE while the level-88 spelling in
@@ -195,7 +195,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             o = EvaluateObjectOperand.Condition;
         // SR6 b) — its MIRROR, and the arm that did not exist: a TRUE/FALSE object makes a one-boolean-character
         // boolean SUBJECT condition-1. Without it `EVALUATE BW WHEN TRUE` bound TRUE as a standalone condition
-        // and the emitted program died at run time on conforming source (kb/Work PB400).
+        // and the emitted program died at run time on conforming source.
         else if (o is EvaluateObjectOperand.TrueOrFalse && s is EvaluateSubjectOperand.BooleanExpression
             && IsOneBooleanCharacter(subjectBare.BooleanLength))
             s = EvaluateSubjectOperand.Condition;
@@ -224,13 +224,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     private static bool IsOneBooleanCharacter(int? length) => length is null or 1;
 
     /// <summary>ISO §2023:14.9.13.3 SR10 — screen the pairing against Table 15 BEFORE binding it, so an invalid
-    /// combination is a compile-time diagnostic rather than the run-time fault it used to be (kb/Work PB47).
+    /// combination is a compile-time diagnostic rather than the run-time fault it used to be.
     /// <para>⚠ The classifier still abstains — a null on either side means NO diagnostic — but only where it
     /// genuinely cannot name the shape (a bare operand that is none of identifier, literal or arithmetic
-    /// expression). Neither the PARTIAL-EXPRESSION row (kb/Work PB398) nor the BOOLEAN rows are abstentions: SR6
+    /// expression). Neither the PARTIAL-EXPRESSION row nor the BOOLEAN rows are abstentions: SR6
     /// names a boolean operand's kind from the other side of the pair, and <see cref="ClassifyPair"/> implements
-    /// that rule instead of declining to answer it (kb/Work PB400), for a boolean item, literal or an
-    /// operator-bearing boolean expression alike (kb/Work PB1412).</para>
+    /// that rule instead of declining to answer it, for a boolean item, literal or an
+    /// operator-bearing boolean expression alike.</para>
     /// <para>Returns false when the pairing is invalid and has been reported: the caller binds none of the PAIR's
     /// checks, because every further diagnostic the pair would draw is the same mistake read a second time
     /// (<c>EVALUATE BW WHEN TRUE</c> over a wide boolean item drew COBOL1634 and then COBOL2318 "'TRUE' is used
@@ -254,7 +254,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>ISO §2023:14.9.13.3 SR2 — "The number of selection objects within each set of selection objects shall
     /// be equal to the number of selection subjects." A SYNTAX rule, so a compile-time diagnostic (§2023:4.2.2), and
-    /// an EQUALITY, so BOTH directions (kb/Work PB399).
+    /// an EQUALITY, so BOTH directions.
     /// <para>⛔ IT LIVES BESIDE <see cref="ScreenPairing"/> AND NOT INSIDE THE PAIRING LOOP, because that is the
     /// difference between a rule and an index guard. The loop can only notice the direction in which it runs out
     /// of SUBJECTS; the other direction — fewer objects than subjects — is invisible to it by construction, and
@@ -272,7 +272,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             + "does not test — " + ctx.Edition.Edition.Cite("§1985:VI.6.13.3 SR6c", "SR7 c") + ")");
     }
 
-    /// <summary>⛔ THE ONE ADMISSIBILITY SCREEN OVER A RANGE-EXPRESSION'S PAIR OF OPERANDS (kb/Work PB399) —
+    /// <summary>⛔ THE ONE ADMISSIBILITY SCREEN OVER A RANGE-EXPRESSION'S PAIR OF OPERANDS —
     /// ISO §2023:14.9.13.3 SR4, "The two operands in a range-expression shall be of the same class and shall not be
     /// of class boolean, message-tag, object, or pointer", and SR9, "Neither identifier-3 nor identifier-4 shall
     /// reference a variable-length group". Both are SYNTAX rules, so both are compile-time (§2023:4.2.2).
@@ -330,7 +330,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                     + "category, so alphabetic and alphanumeric are two classes)");
             }
         }
-        // ⛔ A FIGURATIVE END ABSTAINS FROM TableTwoClassOf BUT IS NOT CLASS-FREE (kb/Work PB5796): SPACE, QUOTE,
+        // ⛔ A FIGURATIVE END ABSTAINS FROM TableTwoClassOf BUT IS NOT CLASS-FREE: SPACE, QUOTE,
         // HIGH-VALUE and LOW-VALUE are character values (§2023:8.3.3.6.4 GR1; §1985:IV.4.2.2.2.3 — nonnumeric literals,
         // category alphanumeric by §1985:IV.4.2.2.2.1.3 GR3), so `SPACE THRU 9` and `1 THRU HIGH-VALUE` join two
         // classes exactly as `"A" THRU 9` does. Only ZERO also stands for the numeric value 0 and so pairs with any class (§2023:8.3.3.6.4 GR4: "The zero format represents the numeric value '0'").
@@ -402,15 +402,15 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.13.3 SR5 — the object's leftmost portion is a relational operator, a class condition without the
         // identifier, or a sign condition without its operand. The GRAMMAR decides it (that is what SR5 is: a
         // statement about the written form's left edge), so this row needs no symbol resolution — and with it
-        // Table 15's Partial-expression row stops being a lookup no operand can reach (kb/Work PB398).
+        // Table 15's Partial-expression row stops being a lookup no operand can reach.
         if (item.partialExpression() is not null) return EvaluateObjectOperand.PartialExpression;
         if (item.condition() is { } c)
             // SR5 again, where the grammar's `condition` claimed the object: its leftmost simple condition is a
-            // BARE class-name / alphabet-name, i.e. "a class condition without the identifier" (kb/Work PB843).
+            // BARE class-name / alphabet-name, i.e. "a class condition without the identifier".
             return host.Cond.LeadingBareClassWord(c) is not null ? EvaluateObjectOperand.PartialExpression
                 : EvaluateObjectOperand.Condition;
         // §2023:14.9.13.2's [NOT] boolean-expression-2 (Table 15's Boolean-expression ROW) before SR6 reclassifies it by
-        // its result length (kb/Work PB1412).
+        // its result length.
         if (BooleanOperatorBearing(item) is not null) return EvaluateObjectOperand.BooleanExpression;
         return BareOperand(item) is { } vo ? EvaluateOperands.BareOperandKind(vo, bare) : null;
     }
@@ -418,7 +418,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     private BoundCondition BindWhenItem(EvaluateSubjectBinder.SubjectSlot slot, Core.EvaluateWhenItemContext item)
     {
         var subject = slot.Node;
-        // ⛔ CLASSIFY ONCE, THEN BIND FROM THAT CLASSIFICATION (kb/Work PB400). The screen used to run its own
+        // ⛔ CLASSIFY ONCE, THEN BIND FROM THAT CLASSIFICATION. The screen used to run its own
         // resolution and the bind path a second, identical one — so a level-88 whose reference is ambiguous
         // reported §2023:8.4.2.2 twice, and the two could disagree about what the operand IS with nothing to catch it.
         // The mark precedes the classification because a boolean-expression OBJECT is bound BY it (the one analysis,
@@ -428,7 +428,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // ⛔ AN INVALID PAIR ENDS THE PAIR'S CHECKS: one Table 15 diagnostic, not that and every secondary one the same
         // pair would draw (the SR7 a) relation checkpoint, a TRUE/FALSE word bound as a condition). The pair's value is
         // moot — the compile has failed — so it is the constant false.
-        // ⛔ IT DOES NOT END THE OBJECT'S OWN (kb/Work PB4446): the object's operands still draw their own reference and
+        // ⛔ IT DOES NOT END THE OBJECT'S OWN: the object's operands still draw their own reference and
         // expression faults (§2023:4.2.2), bound standalone by their own row.
         if (!ScreenPairing(pair, item))
         {
@@ -444,7 +444,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // — a VALUE SUBJECT is evaluated ONCE "at the beginning of the execution of the EVALUATE statement"
         //   (§2023:14.9.13.4 GR3) and now IS: the slot binds it once and materializes its value into the
         //   implementor's intermediate result item, so a subject activation hoists to statement scope exactly
-        //   as the rule describes (kb/Work PB394);
+        //   as the rule describes;
         // — a CONDITION SUBJECT (§2023:14.9.13.4 GR3 e, "assigned a truth value") is the same: the slot binds the
         //   condition once and, where more than one arm reads it, materializes its TRUTH value into a
         //   one-position boolean intermediate (SendingValueTemp.MaterializeTruth — the condition→boolean bridge,
@@ -469,7 +469,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             // which for a constant object IS the subject condition or its negation.
             if (item.booleanLiteral() is { } objWord)
                 return objWord.TRUE_() is not null ? subjCond : new BoundNot(subjCond);
-            // ⛔ TABLE 15 ALSO ADMITS Condition × Condition, AND IT IS THE SAME ANALYSIS (kb/Work PB400). The
+            // ⛔ TABLE 15 ALSO ADMITS Condition × Condition, AND IT IS THE SAME ANALYSIS. The
             // Condition ROW is 'Y' under BOTH the Condition and the TRUE-or-FALSE column, and GR4 a) 3. and
             // a) 4. state the analysis in one shared sentence — "If the truth value of the selection subject
             // and selection object match, the result of the analysis is true. If they do not match, the result
@@ -490,7 +490,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         }
 
         // ⛔ TRUE-or-FALSE × TRUE-or-FALSE (Table 15's two 'Y' cells for the words) IS A CONSTANT, AND NO CONDITION
-        // IS BOUND FOR IT (kb/Work PB1668). §2023:14.9.13.4 GR3f gives the subject word its truth value, GR4 a) 4. makes
+        // IS BOUND FOR IT. §2023:14.9.13.4 GR3f gives the subject word its truth value, GR4 a) 4. makes
         // the pair "true" exactly when the two truth values match — so `EVALUATE TRUE WHEN TRUE` is true and
         // `EVALUATE FALSE WHEN TRUE` is false. The object's word used to go through BindCondition, whose bare-word
         // arm is not a condition (§2023:8.8.4.2.1) and refused conforming source through the COBOL2319 net.
@@ -536,20 +536,20 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // compared N different values (measured: WHEN OTHER selected where WHEN = 1 was the answer), while the
         // residue stage meant to refuse the shape never fired. The class shape reads CONTENT (see
         // PartialSubjectOperand), so an in-place data item is handed over un-materialized for it.
-        // ⛔ THREE PARSES, ONE ARM (kb/Work PB843): the grammar's partialExpression; a BARE class-name /
+        // ⛔ THREE PARSES, ONE ARM: the grammar's partialExpression; a BARE class-name /
         // alphabet-name object — SR5's "class condition without the identifier" in the one spelling the grammar
         // cannot tell from identifier-2; and a `condition` whose LEFTMOST leaf is that bare word (`WHEN MY-CLASS
         // AND …`). The classifier named all three PartialExpression, the last two by their resolved symbol.
         if (pair.Object is EvaluateObjectOperand.PartialExpression)
         {
-            // ⛔ THE EDITION GATE STANDS ON THIS ONE ARM, NOT ON A PARSE ALTERNATIVE (kb/Work PB5179): the three parses
+            // ⛔ THE EDITION GATE STANDS ON THIS ONE ARM, NOT ON A PARSE ALTERNATIVE: the three parses
             // above are one selection-object form, which the COBOL-85 object list (§1985:VI.6.13.2: ANY, a condition,
             // TRUE, FALSE, or [NOT] an identifier, literal or arithmetic expression) does not print and ISO/IEC
             // 1989:2002 Annex F.2 item 48 adds ("A partial expression may now be used as a selection object").
             using (ctx.Edition.At(item))
                 ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.EvaluatePartialExpression2002,
                     $"the partial expression '{WrittenSource.Of(item)}' as an EVALUATE selection object");
-            // The subject's operand node is null for a boolean-EXPRESSION subject (PB1412), which has none; it is a
+            // The subject's operand node is null for a boolean-EXPRESSION subject, which has none; it is a
             // subject all the same (Table 15's Partial-expression row is 'Y' under the Boolean-expression column).
             var subjOp = slot.BareValueOperand;
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
@@ -594,7 +594,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             // then "execution proceeds as if the range of values were empty". The EC is a property of the RANGE's
             // CLASS, exactly as the collating sequence one sentence above it is — never of the written FORM of its
             // ends.
-            // ⛔ THIS GATE USED TO READ `lo is BoundStringLiteral{…} && hi is BoundStringLiteral` (kb/Work PB401),
+            // ⛔ THIS GATE USED TO READ `lo is BoundStringLiteral{…} && hi is BoundStringLiteral`,
             // which raised the exception ONLY where a reader of the source can already see the inversion and NEVER
             // in the run-time case §2023:14.7.8 GR2's own "in the collating sequence in effect at runtime" is written for:
             // `EVALUATE X WHEN WS-M THRU WS-A` set nothing while `EVALUATE X WHEN "M" THRU "A"` over the identical
@@ -627,7 +627,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         if (BooleanOperatorBearing(item) is not null && pair.ObjectBare.Boolean is { } objectBoolean)
             return host.Window.AttachPerEvaluation(
                 host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
-        // An address-identifier object (kb/Work PB1060): "selection-subject = selection-object" over two data
+        // An address-identifier object: "selection-subject = selection-object" over two data
         // items of class pointer — §2023:8.8.4.2's pointer relation, screened by the ONE relation checkpoint.
         if (item.addressIdentifier() is { } oai)
         {
@@ -649,9 +649,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     private readonly record struct BoundRangeObject(BoundOperand Lo, BoundOperand Hi, CollatingClass Class, RangeCollationId? Collation);
 
     /// <summary>⛔ THE ONE BINDING OF A RANGE-EXPRESSION'S OPERANDS AND PHRASE — for the pair that compares against it
-    /// and for the object a refused or surplus pairing binds standalone (kb/Work PB4446), so the range's own syntax
+    /// and for the object a refused or surplus pairing binds standalone, so the range's own syntax
     /// rules cannot be asked on one path and not the other. Null when SR4 / SR9 refused the range (reported once).
-    /// <para>⛔ SR4 + SR9 BEFORE THE CLASS IS ASKED (kb/Work PB399). CollatingSelection.ForComparison's own remark says
+    /// <para>⛔ SR4 + SR9 BEFORE THE CLASS IS ASKED. CollatingSelection.ForComparison's own remark says
     /// the message-tag / object / pointer categories "never reach here" — and they DID, by this route, because nothing
     /// screened the range's operands: a pointer pair answered ALPHANUMERIC, turned EC-RANGE-INVALID checking on, and had
     /// the emitter order raw addresses. The screen makes that remark true again, one phase earlier.</para>
@@ -659,13 +659,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// is what BOTH of §2023:14.7.8's halves are keyed on: GR1 (numeric) is algebraic, names no sequence and sets no
     /// exception; GR2 (alphanumeric or national) has the sequence, the IN alphabet-name-1 phrase AND the EC. Two
     /// separately-written tests of one antecedent is how the two halves of GR2 came to disagree about the same
-    /// range (kb/Work PB401).</para>
+    /// range.</para>
     /// <para>§2023:14.9.13.2's range-expression ends `[ IN alphabet-name-1 ]`, and §2023:14.7.8 GR2 makes that alphabet THE
     /// collating sequence the range is evaluated in — overriding the no-phrase arm's "defined by the implementor"
     /// default, which for this compiler is the PROGRAM COLLATING SEQUENCE. The SR3 screens and the carrier registration
     /// are the ONE resolver §2023:14.7.8's opening sentence asks for ("This specification applies to THROUGH phrases
     /// specified in the VALUE clause and the EVALUATE statement"), so the VALUE clause's identical phrase reaches the
-    /// same code (kb/Work PB398).</para></summary>
+    /// same code.</para></summary>
     private BoundRangeObject? BindRangeObject(Core.ValueRangeContext range)
     {
         var lo = EvaluateOperands.BindValueOperand(host, range.valueOperand(0));
@@ -683,12 +683,12 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// then "if literal-3 or identifier-3 is of class national"), and §2023:14.9.13.3 SR4 already requires the two to be
     /// of the same class — so the pair has one class to have. It is COMPUTED BY THE CALLER and passed in, because
     /// the EC gate one line below keys on the SAME antecedent and the two must not be able to disagree
-    /// (kb/Work PB401).</para></summary>
+    ///.</para></summary>
     private RangeCollationId? RangeAlphabet(Core.CobolWordContext? word, CollatingClass rangeClass) =>
         word is null ? null : ctx.Data.SpecialNames.TryResolveRangeAlphabet(word, rangeClass, "an EVALUATE WHEN THROUGH range");
 
     /// <summary>The range's right-hand operand and its <c>IN alphabet-name-1</c> word, with the one ambiguity the
-    /// grammar cannot settle settled by SYMBOL (kb/Work PB843). §2023:14.9.13.3 SR3 admits the phrase over identifiers
+    /// grammar cannot settle settled by SYMBOL. §2023:14.9.13.3 SR3 admits the phrase over identifiers
     /// ("the literals or identifiers specified in the THROUGH phrase"), but <c>IN</c> is also the qualification
     /// connective, so over an identifier-4 the parser's greedy <c>dataReferenceSuffix*</c> loop takes
     /// <c>WS-HI IN AL</c> as a qualified reference and the phrase is never seen.
@@ -698,7 +698,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     /// so a trailing <c>IN word</c> that names a declared alphabet IS the phrase, and the reference is bound without
     /// it. Only the LAST suffix, only the <c>IN</c> spelling (the phrase prints no <c>OF</c>) and only a bare word
     /// (the phrase takes no subscript) can be it; any other qualifier keeps its qualification reading.</para>
-    /// <para>⛔ THE ARGUMENT HOLDS WITHIN ONE SOURCE ELEMENT ONLY (kb/Work PB3153). A contained program or a method
+    /// <para>⛔ THE ARGUMENT HOLDS WITHIN ONE SOURCE ELEMENT ONLY. A contained program or a method
     /// also sees the alphabet-names its container declares, and "a source element's reference to such a name, even
     /// when it is a different type of user-defined word, is to the item which that source element describes"
     /// (§2023:8.4.6.1): over an inherited alphabet GRP, <c>HI IN GRP</c> with the element's own group GRP is a qualified
