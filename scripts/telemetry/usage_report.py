@@ -63,6 +63,17 @@ def events(files):
                             yield a
 
 
+def total_cost(files, account=None):
+    """(events, cost in USD) of the `api_request` events in `files`, one account's only when `account` is given."""
+    n, usd = 0, 0.0
+    for a in events(files):
+        if account is not None and str(a.get(ACCOUNT_ATTR) or "-") != account:
+            continue
+        n += 1
+        usd += num(a.get("cost_usd"))
+    return n, usd
+
+
 def main(argv):
     only = None
     if "--account-uuid" in argv:
