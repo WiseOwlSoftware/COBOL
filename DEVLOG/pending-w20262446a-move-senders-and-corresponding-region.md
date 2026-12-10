@@ -12,8 +12,10 @@ sender's value as de-editing establishes it (§2023:14.9.25.4 GR6d.1; `CobolEdit
 The probe's run output is byte-identical before and after; the printed C# loses only the trailing default arguments the printer drops.
 
 **PB6894, MOVE CORRESPONDING.** Under EC-DATA-INCOMPATIBLE checking the implied MOVEs run inside §2023:14.7.6 GR6's deferral region, which was text because the
-tree had no `Try`. It has one now, and `CodeWriter.OpenStatements`/`CloseAsNodes` records the pairs as nodes, so `CorrespondingEmitter.DeferredNodes` builds the
-region as Move statement nodes; ADD and SUBTRACT CORRESPONDING keep the text inside the arithmetic family's.
+tree had no `Try`. It has one now, and `CodeWriter.OpenStatements`/`CloseAsNodes` records the pairs as nodes, so `CorrespondingEmitter.Deferred` builds the region
+as Move statement nodes (`DeferralRegion`) for every CORRESPONDING verb; a pair still on text, such as ADD and SUBTRACT CORRESPONDING's arithmetic, is the one hatch
+in the `try` body. The first shape put the run in a new member, and the preflight's `UnconvertedCSharpRatchetDriftTests` refused it (a member that opens a run is a
+raw-text site, and the list takes no new member): the run now opens in the listed `Deferred(Action)` and the nodes come from a static builder.
 
 **Register.** PB6892 is `landed`: DisplayNodes landed in 64b4203335 and every shape it refused is a line of PB6895. The stale `blocked_by` of PB6886 (PB6872) and
 PB6894 (PB6873) are cleared, both blockers being landed. PB6874 was re-probed (SET pointer TO ADDRESS OF and SET ADDRESS OF a based item are still text: their
