@@ -135,8 +135,8 @@ def letters():
 def failed_attempts(nid: str, reports: Iterable[Report], live: Callable[[Report], bool]) -> int:
     """The failed attempts at a note (kb/Work PB6983): the reports naming it, as lead or as a rider of the group, that
     ended without landing its remaining work. Its caller asks only about a note that is still open, so a report whose
-    branch landed counts too (a half landing). `live(report)`: the report's work is still going on (its branch IN
-    FLIGHT, its gate running), which is no attempt yet."""
+    branch landed counts too (a half landing). `live(report)`: the report's work is still on its way to main
+    (plan_wave.going_on), which is no attempt yet."""
     return sum(1 for r in reports if nid in r.notes and not live(r))
 
 

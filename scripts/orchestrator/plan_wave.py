@@ -576,18 +576,29 @@ def examine_line(waiting: Mapping[str, str]) -> str:
             if ids else "")
 
 
+def going_on(s: PlanState, r: Report) -> bool:
+    """The report's work is still on its way to main, so it is no failed attempt yet (kb/Work PB6983): its branch is IN
+    FLIGHT by its own lifecycle (`owned`), its gate still runs, or it is a FINISHED or READY report on a branch neither
+    landed nor abandoned (awaiting its train, its review or its landing; a review finisher answering its FINDINGS
+    continues that attempt). A SPLIT, NOT STARTED or gate-ended report stopped short: a finisher of it is a retry."""
+    if (r.branch and r.branch in s.owned) or r.gate_state == "RUNNING":
+        return True
+    unlanded = bool(r.branch) and r.branch not in s.abandoned and s.classify(r.branch) not in LANDED_CLASSES
+    return unlanded and not unfinished(r)
+
+
 def examine_wait(s: PlanState, nid: str) -> str | None:
     """Why the lead `nid` waits for a written diagnosis (kb/Work PB6983), or None when it may be planned: its failed
     attempts (groups.failed_attempts, over every report, an abandoned branch's included) reached
     `wave.examine_after_failed_attempts` and exceed the attempts its newest examination answered
     (clusters.examination), or that examination names a retry_model outside `routing.allowed`. A report whose work
-    is still going on (its branch IN FLIGHT by its own lifecycle, `owned`, or its gate running) is no attempt yet."""
+    is still going on is no attempt yet (going_on)."""
     n = s.notes[nid]
     allowed = s.rules["routing"]["allowed"]
     if n.retry_model and n.retry_model not in allowed:
         return (f"{EXAMINE_WAIT}kb/Work/{nid}'s examination names retry_model {n.retry_model!r}, not one of "
                 f"routing.allowed {allowed}: correct it (a frontier model is the note's frontier_model field)")
-    k = failed_attempts(nid, s.reports, lambda r: bool(r.branch and r.branch in s.owned) or r.gate_state == "RUNNING")
+    k = failed_attempts(nid, s.reports, lambda r: going_on(s, r))
     if k < s.rules["wave"]["examine_after_failed_attempts"] or k <= n.examined_attempts:
         return None
     seen = f" ({n.examined_attempts} examined)" if n.examined_attempts else ""

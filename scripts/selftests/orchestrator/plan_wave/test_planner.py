@@ -4345,6 +4345,12 @@ def case_239_pb6983_an_examination_readmits_and_the_next_failure_stops_it_again(
                   again["waiting"].get("PB10", "").startswith(pw.EXAMINE_WAIT), "attempted 3 time(s)" in
                   again["waiting"].get("PB10", ""), "(2 examined)" in again["waiting"].get("PB10", "")),
                  (False, True, True, True))
+    on_way = _report_on("PB10", "worktree-wf_ccc-4", "w1015c")   # DONE on an unlanded branch: awaiting its landing
+    pipe = pw.plan(nx, CLUSTERS, HALF, reports + [on_way, third],
+                   lambda b: {**CLASS, "worktree-wf_ccc-4": "UNLANDED"}.get(b, "ABSENT"), UNLANDED, _examine_rules(),
+                   budget_points=100)
+    expect.equal("PB6983: a finished report on an unlanded branch (awaiting landing, or its review) is no attempt yet",
+                 "attempted 3 time(s)" in pipe["waiting"].get("PB10", ""), True)
     live = run(nx, reports + [third], owned={"worktree-wf_ccc-3"})
     expect.equal("PB6983: a report whose branch is still IN FLIGHT is no attempt yet",
                  ("PB10" in {i for g in live["groups"] for i in g.notes}, "PB10" in live["waiting"]), (True, False))
