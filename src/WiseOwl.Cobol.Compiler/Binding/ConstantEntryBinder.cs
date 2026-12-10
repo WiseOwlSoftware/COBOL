@@ -27,7 +27,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// <list type="bullet">
 /// <item><c>ExpressionBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
 /// mappings every verb consumes (MOVE/DISPLAY sources, relations, PERFORM TIMES, arithmetic);</item>
-/// <item><c>SubscriptBinder.ResolveSubscriptName</c> — subscript positions (§2023:13.10.3 SR2: an integer
+/// <item><c>PositionBinder.ResolveSubscriptName</c> — subscript positions (§2023:13.10.3 SR2: an integer
 /// constant-name stands where the format specifies an integer);</item>
 /// <item><see cref="IntegerOperandConstants.IntegerOperandValue"/> — every integer-n position (the OCCURS bounds, the report-writer LINE, COLUMN,
 /// NEXT GROUP, PAGE and STEP integers, RESERVE, BLOCK CONTAINS, RECORD CONTAINS, DYNAMIC LENGTH LIMIT, PICTURE LOCALE
@@ -333,7 +333,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     private static string WrittenSpecification(Core.ConstantValueContext cv)
     {
         var tokens = new List<Antlr4.Runtime.IToken>();
-        SubscriptBinder.CollectLeafTokens(cv.dataReference() ?? (IParseTree)cv, tokens);
+        WrittenListReader.CollectLeafTokens(cv.dataReference() ?? (IParseTree)cv, tokens);
         string written = string.Join(' ', tokens.Select(t => t.Text));
         return cv.LENGTH() is not null ? "LENGTH OF " + written
             : cv.constantByteLengthWord() is not null ? "BYTE-LENGTH OF " + written
