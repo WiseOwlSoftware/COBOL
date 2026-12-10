@@ -123,6 +123,8 @@ if IS_WINDOWS:
     _k32.SetProcessInformation.restype = wintypes.BOOL
     _k32.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]
     _k32.GetProcessInformation.restype = wintypes.BOOL
+    _k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.c_void_p] * 4
+    _k32.GetProcessTimes.restype = wintypes.BOOL
     _k32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
     _k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     _k32.Process32FirstW.argtypes = [wintypes.HANDLE, wintypes.LPVOID]
@@ -239,15 +241,40 @@ def _children() -> dict[int, list[int]]:
         _k32.CloseHandle(snap)
 
 
-def _descendants(roots: set[int], kids: dict[int, list[int]]) -> set[int]:
+def _created(pid: int) -> int | None:
+    """Windows: process `pid`'s creation time (FILETIME ticks), or None when it cannot be read (it exited, or it is
+    refused): a process whose birth cannot be read is never walked into."""
+    handle = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not handle:
+        return None
+    try:
+        times = [ctypes.c_ulonglong() for _ in range(4)]
+        if not _k32.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+            return None
+        return times[0].value
+    finally:
+        _k32.CloseHandle(handle)
+
+
+def _descendants(roots: set[int], kids: dict[int, list[int]], created=None) -> set[int]:
     """`roots` and every process below them in `kids` (a parent's pid, a child's: a child that left its parent's job is
-    still its child)."""
+    still its child). A recorded parent pid outlives its process and is reused, so a link is followed only when the
+    process now holding the parent's pid was created no later than the child (`created`, `_created` by default): a child
+    born before it is a dead parent's, not this one's."""
+    created = created or _created
     seen, todo = set(roots), list(roots)
     while todo:
-        for child in kids.get(todo.pop(), ()):
-            if child not in seen:
-                seen.add(child)
-                todo.append(child)
+        parent = todo.pop()
+        born = None
+        for child in kids.get(parent, ()):
+            if child in seen:
+                continue
+            born = created(parent) if born is None else born
+            child_born = created(child)
+            if born is None or child_born is None or child_born < born:
+                continue
+            seen.add(child)
+            todo.append(child)
     return seen
 
 
@@ -724,12 +751,64 @@ def _self_test() -> int:
         child = subprocess.Popen(sleeper, stdin=subprocess.DEVNULL)
         try:
             check("unthrottle_tree opts out a child started by plain subprocess", settled(child.pid), True)
-            # A child that broke away from every job is still its parent's: the sweep walks parent links too.
-            check("the sweep's walk finds a child by its parent, outside the job's list",
-                  child.pid in _descendants({os.getpid()}, _children()), True)
+            check("the sweep's walk finds a child by its parent", child.pid in _descendants({os.getpid()}, _children()),
+                  True)
+            # A RECORDED PARENT PID OUTLIVES ITS PROCESS AND IS REUSED: a process that holds a pid now, but was created
+            # after a process recording that pid as its parent, is not that process's parent. Here this process stands
+            # as the parent of `child` with a birth AFTER the child's, so the walk must not follow it.
+            births = {os.getpid(): (_created(child.pid) or 0) + 1, child.pid: _created(child.pid)}
+            check("a pid holder created after a process that names it as parent is not walked into",
+                  child.pid in _descendants({os.getpid()}, {os.getpid(): [child.pid]}, births.get), False)
+            check("control: the same link with the parent born first is walked",
+                  child.pid in _descendants({os.getpid()}, {os.getpid(): [child.pid]},
+                                            {os.getpid(): 0, child.pid: births[child.pid]}.get), True)
         finally:
             child.kill()
             child.wait()
+        # A DESCENDANT THAT IS NO MEMBER OF THE WATCHED JOB (the java.exe gen-grammar-diagrams.ps1 starts with
+        # CREATE_BREAKAWAY_FROM_JOB) is reached by its parent link. Breakaway is refused under an enclosing job that
+        # forbids it (every ProcessJob, so the gate's runner), so the arm makes the same shape another way that runs
+        # everywhere: the parent joins a fresh job AFTER starting its child, and job membership is inherited only at a
+        # process's creation. One sweep of an Unthrottler watching that job alone must reach the child; the members
+        # alone (`_job_pids`) would miss it.
+        with tempfile.TemporaryDirectory(prefix="process-job-walk-") as d:
+            kidfile, script = os.path.join(d, "kid"), os.path.join(d, "parent.py")
+            with open(script, "w", encoding="utf-8", newline="\n") as f:
+                f.write("import os, subprocess, time\n"
+                        f"c = subprocess.Popen({sleeper!r}, stdin=subprocess.DEVNULL)\n"
+                        f"open({kidfile + '.tmp'!r}, 'w', encoding='utf-8').write(str(c.pid))\n"
+                        f"os.replace({kidfile + '.tmp'!r}, {kidfile!r})\n"
+                        "time.sleep(600)\n")
+            parent = subprocess.Popen([sys.executable, script], stdin=subprocess.DEVNULL)
+            late, kid = _k32.CreateJobObjectW(None, None), None
+            try:
+                _check(late)
+                bound = time.monotonic() + 30   # a hang bound, never a judgement on speed
+                while not os.path.exists(kidfile) and parent.poll() is None and time.monotonic() < bound:
+                    time.sleep(0.05)
+                with open(kidfile, encoding="utf-8") as f:
+                    kid = int(f.read())
+                handle = _k32.OpenProcess(_PROCESS_TERMINATE | _PROCESS_SET_QUOTA, False, parent.pid)
+                _check(handle)
+                try:
+                    _check(_k32.AssignProcessToJobObject(late, handle))
+                finally:
+                    _k32.CloseHandle(handle)
+                members = _job_pids(late)
+                check("control: the late-joined job lists the parent and not its earlier child",
+                      (parent.pid in members, kid in members), (True, False))
+                walker = _Unthrottler()
+                walker._jobs[late] = set()
+                walker.sweep()
+                check("one sweep opts out a descendant that is no member of the watched job, by its parent link",
+                      kid in walker._jobs[late], True)
+            finally:
+                if kid is not None:
+                    subprocess.run(["taskkill", "/F", "/PID", str(kid)], capture_output=True, check=False)
+                parent.kill()
+                parent.wait()
+                if late:
+                    _k32.CloseHandle(late)
 
     check("no job bound yet: bound_peak_bytes is None", bound_peak_bytes(), None)
     if IS_WINDOWS:
