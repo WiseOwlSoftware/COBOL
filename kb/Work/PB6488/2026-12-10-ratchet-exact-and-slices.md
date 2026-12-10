@@ -6,12 +6,12 @@ This file stands beside the note (CLAUDE.md rule 8). Kind: decision. The note st
 Three other types declared a method of that name taking an edition and one rule: `EcRaiseSite.Cite(edition, rule, sub)`,
 `SpecialNamesBinder`'s `LiteralPhraseRules.Cite`/`CiteRule(edition, item)` and `CommunicationBinder`'s private `Cite(rule)`. Their
 two-argument calls counted as two-arm calls they are not (the 2026-12-09 examination's cause). Renamed to `Citation` and
-`DesignatedCitation`, every caller moved; the baseline falls from 679 to 663 with no citation changed. A new fact,
+`DesignatedCitation`, every caller moved; the baseline falls from 679 to 663 with no citation changed, and to 662 once `IndexNameRule.AdmitsIndexNameOnly` passes its per-edition text as its 2002 and 2014 arms (kb/Work PB6504, landed here). A new fact,
 `OnlyEditionInfo_DeclaresACiteMethod`, refuses any other declaration of those names, so the scan stays exact.
 
 **The sweep, in counted slices.** Each slice is one landing: it fills every two-arm call of its files with the 2002 and 2014
 clauses (`y2002:`, `y2014:`, each checked with `scripts/spec/cite.py --check`, or `CiteByChain` once the lineage links those
-editions), lowers `Baseline` by exactly its count, and leaves no two-arm call in its files. Counts at this branch (663 in all):
+editions), lowers `Baseline` by exactly its count, and leaves no two-arm call in its files. Counts at this branch (662 in all):
 - **S1, report writer:** `Binding/ReportSectionBinder.cs` (78), `Procedure/Verbs/ReportWriterBinder.cs` (8): 86.
 - **S2, statement validation:** `Binding/Validation/*` (62; `StatementValidation.cs` 52).
 - **S3, procedure verbs A (string, inspect, sort, merge):** `StringUnstringBinder.cs` (33), `SortMergePhraseBinder.cs` (19),

@@ -25,7 +25,7 @@ public sealed class TwoArmCiteRatchetDriftTests
 
     /// <summary>The two-arm <c>EditionInfo</c> calls on the tree. Only ever lowered: a change that fills a site lowers it in
     /// the same change, and one that removes a call for another reason lowers it too.</summary>
-    private const int Baseline = 663;
+    private const int Baseline = 662;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
@@ -53,7 +53,7 @@ public sealed class TwoArmCiteRatchetDriftTests
     /// <summary>A method named <c>Cite</c>, <c>CiteRule</c>, <c>CiteByChain</c> or <c>CiteRuleByChain</c> declared anywhere but
     /// <c>EditionInfo</c>.</summary>
     private static readonly Regex OtherDeclaration = new(
-        @"^\s*(?:(?:public|internal|private|protected|static|sealed|override|virtual)\s+)+[\w<>?,\s\[\]]+?\s+(?:Cite|CiteRule|CiteByChain|CiteRuleByChain)\s*\(",
+        @"^\s*(?:(?:public|internal|private|protected|static|sealed|override|virtual|abstract|new|partial)\s+)*(?!(?:return|await|throw|yield|else|case|var)\b)[\w.]+(?:<[\w<>?,.\s\[\]]*>)?\??(?:\[\])?\s+(?:Cite|CiteRule|CiteByChain|CiteRuleByChain)\s*[<(]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Multiline);
 
     /// <summary>⛔ THE SCAN NAMES <c>EditionInfo</c>'s CALLS BY THEIR METHOD NAME, so no other type may declare one.
@@ -86,6 +86,12 @@ public sealed class TwoArmCiteRatchetDriftTests
     [InlineData("        private string CiteRule(SyntaxRule rule) =>", true)]
     [InlineData("    public string Citation(EditionInfo edition, char item) => edition.Cite(", false)]
     [InlineData("        string cite = site.Citation(ctx.Edition.Edition, EcRaiseRule.Object);", false)]
+    [InlineData("    string Cite(EditionInfo e, Rule r);", true)]  // an interface member declares no modifier
+    [InlineData("    IReadOnlyList<string> CiteRule(EditionInfo e) => [];", true)]
+    [InlineData("    string? Cite<T>(T rule)", true)]
+    [InlineData("        return Cite(edition, rule);", false)]
+    [InlineData("        string s = edition.Cite(\"a\", \"b\");", false)]
+    [InlineData("    /// the formats Cite(x) admits", false)]
     public void TheDeclarationScan_FindsADeclaration(string line, bool expected) => Assert.Equal(expected, OtherDeclaration.IsMatch(line));
 
     [Theory]
