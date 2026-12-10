@@ -12,7 +12,7 @@ import sys  # noqa: E402
 import coord  # noqa: E402
 import work  # noqa: E402
 from reports import load_reports  # noqa: E402
-from inflight import InFlight, collision, hold  # noqa: E402
+from inflight import InFlight, hold  # noqa: E402
 from clusters import load_notes, notes_cap  # noqa: E402
 from scratch_repo import scratch_dir  # noqa: E402
 
@@ -34,9 +34,10 @@ def rules_capped(rules, n):
     return out
 
 
-def collided(mine, busy):
-    """The whole-file collision hits as text, each '<owner> (<what they share>)'."""
-    return [f"{o} ({h})" for o, theirs in sorted(busy.items()) if (h := collision(mine, theirs))]
+def sharing(mine, busy):
+    """The owners whose claim shares a FILE with `mine`, as text, each '<owner> (<the first shared file>)': what an
+    in-flight set covers (a shared file is no meeting, inflight.hold)."""
+    return [f"{o} ({min(fs)})" for o, theirs in sorted(busy.items()) if (fs := mine.files & theirs.files)]
 
 
 def note(nid, status="open", area="runtime", rows=0, body="", wrapped=False):
