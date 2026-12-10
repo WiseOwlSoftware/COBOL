@@ -43,7 +43,7 @@ def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str
 class World:
     """Planted effects: READY branches, a gate pool, a gate whose verdict is RED exactly when it holds a red member."""
 
-    def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, slot_free: bool = True, age_min: float = 0):
+    def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, docs: frozenset[str] = frozenset(), age_min: float = 30 * 24 * 60):
         self.d = scratch_dir("train-lane-")
         self.cdir = self.d / "coord"
         self.cdir.mkdir()
@@ -54,7 +54,7 @@ class World:
             # the report's age is set on the lane's own clock: a shifted clock (the clock proof) moves both
             os.utime(rep.path, (self.t - age_min * 60, self.t - age_min * 60))
             self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, "operator"))
-        self.red, self.n, self.free = set(red), n, slot_free
+        self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
         self.built: list[tuple[str, list[str]]] = []
         self.launched: list[str] = []
@@ -95,7 +95,7 @@ class World:
 
         return tl.Effects(
             ready=lambda: [r for r in self.readies if r.branch not in self.gone],
-            size=lambda: (self.n, "planted"), slot_free=lambda: (self.free, "planted pool"), build=build,
+            size=lambda: (self.n, "planted"), docs_only=lambda r: r.branch in self.docs, build=build,
             launch=lambda wt, log: self.launched.append(wt) or 4242, outcome=outcome, release=release,
             shelve=lambda tid, why: self.shelved.append(tid), mark_red=mark_red,
             record=lambda tid, **f: self.records.append((tid, f["outcome"], f["bisect_gates"])),
@@ -123,18 +123,18 @@ def case_010_nothing_ready_plans_nothing(expect):
                  (w.built, w.launched, tl.read_cycle(w.cdir), w.said), ([], [], None, []))
 
 
-def case_020_a_few_young_branches_wait_while_every_gate_slot_is_busy(expect):
-    w = World(["b-a", "b-b"], slot_free=False)
+def case_020_one_young_ready_branch_waits_for_a_second(expect):
+    w = World(["b-a"], age_min=5)
     w.step()
-    expect.equal("fewer than N, no slot free, the oldest young: it waits, and says why", (w.built, tl.read_cycle(w.cdir)), ([], None))
-    expect("the wait is said, naming N and the pool", any("wait for N=20" in s and "planted pool" in s for s in w.said), w.said)
+    expect.equal("one READY branch, the oldest report young: no train, no cycle", (w.built, tl.read_cycle(w.cdir)), ([], None))
+    expect("the wait is said, naming the lone-branch bound", any("wait for a second branch" in s for s in w.said), w.said)
 
 
-def case_030_a_free_gate_slot_builds_the_train_and_starts_its_one_gate(expect):
-    w = World(["b-a", "b-b"])
+def case_030_two_ready_branches_form_a_train_and_start_its_one_gate(expect):
+    w = World(["b-a", "b-b"], age_min=0)
     w.step()
     c = tl.read_cycle(w.cdir)
-    expect.equal("a free slot: the train is built of every READY branch, recorded with the N in force, and ONE gate started",
+    expect.equal("two READY branches: the train is built of both, recorded with the N in force, and ONE gate started",
                  (len(w.built), w.built[0][1], w.built_records[0][1:], len(w.launched)), (1, ["b-a", "b-b"], (20, 2), 1))
     expect.equal("the cycle holds the train and its gate at the built head", (c["members"], c["gate"]["head"].startswith("c0ffee"),
                                                                               c["gate"]["tries"], c["bisect"]), (["b-a", "b-b"], True, 1, None))
@@ -143,13 +143,47 @@ def case_030_a_free_gate_slot_builds_the_train_and_starts_its_one_gate(expect):
     expect.equal("while its gate runs, a step changes nothing", (len(w.built), len(w.launched), tl.read_cycle(w.cdir) == c), (1, 1, True))
 
 
-def case_040_a_full_train_or_an_old_wait_builds_even_with_every_slot_busy(expect):
-    w = World(["b-a", "b-b"], n=2, slot_free=False)
+def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
+    rules = tl.coord.rules()["train"]
+    lone, docs = rules["lone_wait_min"], rules["docs_lone_wait_min"]
+    w = World(["b-a"], age_min=lone - 1)
     w.step()
-    expect.equal("N READY branches fill the train: built with no free slot", len(w.built), 1)
-    w = World(["b-a"], slot_free=False, age_min=24 * 60)
+    expect.equal("one minute inside train.lone_wait_min: it waits", len(w.built), 0)
+    w = World(["b-a"], age_min=lone + 1)
     w.step()
-    expect.equal("the oldest READY report has waited past train.max_wait_min: built with no free slot", len(w.built), 1)
+    expect.equal("past train.lone_wait_min: the lone branch goes, and the why names the bound",
+                 (len(w.built), "lone_wait_min" in tl.read_cycle(w.cdir)["why"]), (1, True))
+    w = World(["b-a"], age_min=24 * 60 * 30)
+    w.step()
+    expect.equal("a branch that has waited a month goes: no wait is unbounded", len(w.built), 1)
+    expect("the docs-only bound is longer than the code bound, both finite", 0 < lone < docs, (lone, docs))
+
+
+def case_045_a_full_train_builds_at_once(expect):
+    w = World(["b-a", "b-b", "b-c"], n=3, age_min=0)
+    w.step()
+    expect.equal("N READY branches fill the train", (len(w.built), "fill N=3" in tl.read_cycle(w.cdir)["why"]), (1, True))
+
+
+def case_047_docs_only_branches_batch_into_one_landing(expect):
+    docs = tl.coord.rules()["train"]["docs_lone_wait_min"]
+    lone = tl.coord.rules()["train"]["lone_wait_min"]
+    w = World(["b-doc"], docs=frozenset({"b-doc"}), age_min=lone + 1)
+    w.step()
+    expect.equal("one docs-only branch past the code bound still waits for a batch", len(w.built), 0)
+    w = World(["b-doc"], docs=frozenset({"b-doc"}), age_min=docs + 1)
+    w.step()
+    expect.equal("past train.docs_lone_wait_min it goes", len(w.built), 1)
+    w = World(["b-d1", "b-d2", "b-d3"], docs=frozenset({"b-d1", "b-d2", "b-d3"}), age_min=0)
+    w.step()
+    expect.equal("three young docs-only branches are ONE train and ONE gate, not three", (w.built[0][1], len(w.launched)),
+                 (["b-d1", "b-d2", "b-d3"], 1))
+    w = World(["b-doc", "b-code"], docs=frozenset({"b-doc"}), age_min=0)
+    w.step()
+    expect.equal("a docs-only branch beside a code branch rides its train", w.built[0][1], ["b-doc", "b-code"])
+    expect.equal("docs_only judges a diff: kb, DEVLOG and docs only, never empty",
+                 (train.docs_only(["kb/Work/PB1.md", "DEVLOG/pending-x.md", "docs/a.md"]), train.docs_only(["kb/a.md", "src/a.cs"]),
+                  train.docs_only([]), train.docs_only(["scripts/docs/x.py"])), (True, False, False, False))
 
 
 def case_050_a_green_train_is_released_and_recorded(expect):

@@ -126,8 +126,10 @@ gathering"; "use this new rolling functionality as it reduces context and token 
 
 An implementer runs NO whole-population gate: its targeted tests and the cheap audits, then `python scripts/gate.py --audits-only` (the gate's own
 audit set, kb/Work PB6401) GREEN at its head, then `READY`. THE LOOP RUNS THE TRAIN (kb/Work PB6398,
-`scripts/orchestrator/train_lane.py`, stepped by every landing-lane tick; design section 17.6): it plans a train when READY branches wait and N are
-waiting, a gate slot is free, or the oldest has waited `train.max_wait_min`; builds it (`train.py build`: the first N READY branches, whatever files they share (kb/Work PB6517),
+`scripts/orchestrator/train_lane.py`, stepped by every landing-lane tick; design section 17.6): it plans a train when `train.train_due` says so (kb/Work PB6981,
+the one rule): N READY branches, or two or more, or ONE that has waited `train.lone_wait_min` (40 min), or
+`train.docs_lone_wait_min` (120 min) when its diff is only kb/, DEVLOG/ and docs/; a free gate slot builds no train, and a
+docs-only branch rides any train the others build; builds it (`train.py build`: the first N READY branches, whatever files they share (kb/Work PB6517),
 N from `measured_params.train_n`, merged into `train-<id>` in its own worktree, a member whose merge conflicts turned SPLIT under
 `## Train merge CONFLICT` so a finisher resolves it; then the gate's audits
 on the merged train, each member whose changed path a red audit names turned SPLIT (`mark_red`) and the train rebuilt without it, a red no member

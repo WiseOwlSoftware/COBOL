@@ -19,7 +19,7 @@ public static class Lowerer
     /// (<see cref="BoundCompilation.PublishesSignatures"/>, DESIGN-external-repository §9.1; kb/Work PB4319). Where a statement's file is named relative
     /// to is each printer's option (<c>BackendOptions.DocumentRoot</c>; kb/Work PB6939), not the tree's. In a test host
     /// (<see cref="Tree.EmitTreeChecker.TestHostSwitch"/>) the module is checked in throwing mode before any back end prints it (the plan's D7).</summary>
-    internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null)
+    internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
     {
         using var holes = Tree.EmitHole.Begin();     // the table of the converted nodes the emitters' text stands for (Tree.EmitHole)
         var module = new ProgramEmitter(inputs).Emit(comp, assemblySimpleName);
