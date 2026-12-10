@@ -110,7 +110,7 @@ public sealed class ImplicitStatementSeriesDriftTests
     [Fact]
     public void EcWrap_DistributesTheCheckedWrapperOverTheSeriesMembers()
     {
-        string code = CodeOf(Path.Combine(VerbsDir, "EcBinder.cs"));
+        string code = CodeOf(Path.Combine(VerbsDir, "EcNameSetBinder.cs"));
 
         Assert.Matches(
             new Regex(@"bound is BoundImplicitSeries\s+\w+[\s\S]{0,400}?new BoundEcChecked\("),

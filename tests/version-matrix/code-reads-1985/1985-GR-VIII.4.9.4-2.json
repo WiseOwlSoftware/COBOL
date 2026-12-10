@@ -2,45 +2,66 @@
  "rule-id": "1985-GR-VIII.4.9.4-2",
  "rule-digest": "f16a06844dec",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-030",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-010",
   "sources": {
-   "reader": "6a54b92703dd89d91d8c2c8249243252dc12c32561af6395a54c23c9404933b8",
-   "refuter": "7153369b207d74fd7316f2cab1a1f5813e4a99b184d1b7973a87bc2b7478b0dc"
+   "reader": "b6689eb2a5f39fa59725ac3f5ca06c43c02084102199b5a5edf4ceaab31bc809",
+   "refuter": "567bf11988a5087ecea442e2157f9418ba669b7775957ec6527dc9aec3d7ac58"
   },
   "imported": {
-   "reader": "f8169f13e6a90b78a60d1138c52997a2de2a59cfb9bc66a968bf12a54a0f4905",
-   "refuter": "b767d74ccd540da440408391f1e6b3323d689ac82f551b3be275efeb1eed94bf"
+   "reader": "0fac45dea87f8a86535735bf90f7ca0383b30dba9f9bbee140f1e97358de4142",
+   "refuter": "dfd039e0e6e4719d0a9dd20c4b1e97ee1a778789292e4381172875e4049ceb48"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VIII.4.9.4-2",
   "verdict": "CONFORMS",
-  "requirement": "After a successful relative WRITE whose file is named in a SAME RECORD AREA clause, the released logical record must remain available in record-name-1 (every record of its FD) and as the record of every other file of that clause (sequential or relative peers, any record shape); without the clause the area's content is not defined and is not observable.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
-  "edition-consulted": [],
-  "edition-search": "grep EditionContext|Edition.Year|CobolVersion|DialectBehavior|ConstructRegistry in KeyedIoEmitter.cs, SequentialIoEmitter.cs (BeginReleasedRecord/EndReleasedRecord/SentRecordImage) and FileModel.SameRecordAreaPeers: none on this path; the shared record area is one backing at every edition.",
+  "requirement": "After a successful relative-file WRITE (sequential, random or dynamic access) the record area's content is undefined unless the file is in a SAME RECORD AREA clause; if it is, the written record stays available as a record of the written file and of every other file of that clause, including variable-length (out-of-line) and differently structured peer records.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#SentRecordImage; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#ReleasedRecordNeedsAlsoAvailable; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+    "switches": "only the citation text of the SAME-clause operand diagnostics (Edition.Edition.CiteRule 1985 vs 2023); the recorded membership and LinkSameRecordArea are edition-free",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "ctx.Data.DialectLevel passed to the relative connector (status-code arms), not to the record-area store",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry|DialectLevel in ReleasedRecordEmitter.cs, KeyedIoEmitter.cs EmitWrite/EmitRewrite, WriteEmitter.cs, FileModel.cs (SameRecordAreaPeers, OutOfLineRecordsOfArea) and FileControlBinder.IoControl.cs: the release and also-available path has no edition arm; the 1985-only COBOL6826 (§1985:VIII.4.9.3 SR3, INVALID KEY required) is a neighbouring syntax rule.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness uses two sequential files; a relative record-name-1, a relative peer, a second record description of the relative FD and a failed WRITE are not exercised",
+  "witnesses-cover": "part: l1c37_write_same_record_area covers a SEQUENTIAL file with a fixed peer; no relative-file WRITE, no out-of-line peer, no failed WRITE",
   "probes": [
    {
-    "class": "d,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-030/p2sra.cob",
-    "printed": "W1 00 SRC ABCD1234 / RREC ABCD|1234 RREC2 ABCD1234 / SREC AB|CD1234 TREC ABCD1234 / W2 00 ED   5.00 / RREC2   5.00   SREC   |5.00   / W3 00 LOW     |LOW     |low / W4 INV / W4 22 DUPLDUPL DUPLDUPL / T 00 12345678 1234|5678 / R2 00   5.00   / R3 00 LOW",
-    "expected": "the record released by a RANDOM relative WRITE stays in both record descriptions of its FD and in the sequential (SREC) and relative (TREC) peers of SAME RECORD AREA; a WRITE by the sequential relative peer is visible in RELF's records; the failed WRITE leaves the area as it was"
+    "class": "a,d,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p1relwr.cob",
+    "printed": "ST=00 RK=01 / ID=5ABCDEFGHIJK / RA=5ABCDEFGHIJK / RC=5ABCDE/FGHIJK / SBX=GHIJK / CNT=5 EL5=E / RA2=ZZZZZZYYYYYY RC2=ZZZZZZ/YYYYYY / RA3=QQQQQQRRRRRR / RC DUP INVALID / RA4=DUPDUPDUPDUP / F1=5ABCDEFGHIJK / F2=ZZZZZZYYYYYY (same at --std 2023)",
+    "expected": "a sequential-access relative WRITE FROM leaves the record available in RA, in the relative peer RC (6|6), in the sequential peer SB (COMP, scaled and X fields) and in its ODO record (count 5, element 5 = E); a random WRITE through the peer RC is visible in RA; a duplicate WRITE (22) takes INVALID KEY"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-010/src/p4samerr.cob",
+    "printed": "COBOL6827 for WRITE RA-REC FROM RA-REC and for FROM RB-REC (the SAME RECORD AREA peer)",
+    "expected": "§1985:VIII.4.9.3 SR1 refuses an identifier-1 that shares record-name-1's storage, the peer included"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.9.4 GR2",
     "check": "OK  §1985:VIII.4.9.4 GR2  (4.9.4 General Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:VII.2.13.4 GR2",
+    "check": "OK  §1985:VII.2.13.4 GR2  (2.13.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "The records of a SAME RECORD AREA share one character backing, so the 'also available' half holds by construction; BeginReleasedRecord/EndReleasedRecord add a store only for an out-of-line record, which no 1985 record shape is.",
+  "notes": "KeyedIoEmitter.EmitWrite sends the relative WRITE through ReleasedRecordEmitter.BeginReleasedRecord and EndReleasedRecord, the same mechanism the sequential WriteEmitter uses. The character peers share one backing, and the out-of-line peers get a store on a successful status. No edition arm on the path.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "same output as at 85",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -49,31 +70,9 @@
  "refuter": {
   "rule-id": "1985-GR-VIII.4.9.4-2",
   "refutation": "UPHELD",
-  "classes": "a,d,e",
-  "evidence": "rsra.cob at --std 85: SAME RECORD AREA FOR a RANDOM relative file (RECORD VARYING 3 TO 12 DEPENDING ON RLEN, record with OCCURS 1 TO 5 DEPENDING ON), a sequential file whose record also has an ODO, and an indexed file. WRITE RREC (RLEN 7) -> 00: RREC2 [3AABBCC     ], SREC [3AABBCC] SCNT 3 SITEM(3) CC, IREC/IKEY see the same bytes; WRITE RREC2 (RLEN 3) -> 00, RREC/SREC [1ZZ]. So an ODO record (the one 1985 variable shape) shares the one backing and the indexed peer is reached too. FileModel.IsOutOfLineRecord covers dynamic-length and pointer records only, none of which 1985 has; no edition site on the path (grep EditionContext|Edition|DialectBehavior in SequentialIoEmitter Begin/EndReleasedRecord and FileModel.SameRecordAreaPeers: none). cite.py: OK §1985:VIII.4.9.4 GR2 'also available to the program as a record of other files'.",
+  "classes": "a,c,d,e",
+  "evidence": "r3sd.cob at --std 85: WRITE RA-REC '7ABCDEFGHIJK' gives 'SF=7AB/CDEFGHIJK', 'SFODO=7 EL7=G', 'SFW=7 WEL9=I' (ODO with WORKING-STORAGE count), 'RAODO=7 EL7=G' (own file's ODO record); WRITE RA-ODO (record-name-1 out of line, count 4) gives 'RA2=4WWWQEFGHIJK', 'SF2=4WW/WQEFGHIJK', 'SFODO2=4 EL4=Q' (bytes past the 5-character released record keep the area's prior content, which the rule leaves undefined). r5ext: EXTERNAL file in the clause refused per SR2. cite: OK  §1985:VIII.4.9.4 GR2  (4.9.4 General Rules)  the text is in GR2",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
-   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
-   "digest": "fb7c178d5a292ddc76a9f9077412c8427a8602a148a6d0ef3492fca4b03da302"
-  }
- ]
+ }
 }

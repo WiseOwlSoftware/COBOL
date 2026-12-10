@@ -244,7 +244,7 @@ internal sealed class ProgramClassEmitter
         _owner.Current.Communication.EmitMembers(w);
         // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
         // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
-        // through SequentialIoEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
+        // through OpenCloseEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
         var closes = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var file in data.Files.Declared)
             // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
@@ -254,7 +254,7 @@ internal sealed class ProgramClassEmitter
             if (!file.IsExternal && !file.IsSortMerge)
             {
                 var close = w.OpenStatements();
-                _owner.Current.SeqIo.EmitImplicitClose(file);
+                _owner.Current.SeqIo.OpenClose.EmitImplicitClose(file);
                 closes.Add(close.Close());
             }
         w.Member(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));

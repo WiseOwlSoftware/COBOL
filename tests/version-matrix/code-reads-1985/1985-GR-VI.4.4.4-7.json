@@ -2,50 +2,55 @@
  "rule-id": "1985-GR-VI.4.4.4-7",
  "rule-digest": "0f987780057c",
  "read": {
-  "pin": "c55b046b5400d69830b43d3051c00fda31420c9f",
-  "slice": "1985-pb6902",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-001",
   "sources": {
-   "reader": "d0b14d21adecd3b2f8f254a0f9d25f7af652e2b25ae9234b2dd1e126210935c9",
-   "refuter": "f89909c01f28b8ba107ff6e02b4375b073b9929f699e3096ebb3df88aed16c88"
+   "reader": "ed6d97fa5d7f91ddd087fcf69da905703d27aa1ecbc67d77ddd308f139a2e790",
+   "refuter": "0c4846679b5d0f8a2e19e4c89223d3e297601201c422d556162e9d90c1effff7"
   },
   "imported": {
-   "reader": "253b642c1e0fa6cff39868c902c0a1cca5aac7dc2bc7ad56e7082269e6bf6197",
-   "refuter": "f1319b33c0f504340cf215af58864766c935416f13ad38bc3193dd4ed7923e1b"
+   "reader": "a35233a687b9f1a7e8e377cb5e94771f761fd24ff5e6728483db4154015b3ae2",
+   "refuter": "886bb567c5071ccd8fd52892b0bf4ad7fb248c69694c8ea6f76838ea5532324c"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.4.4-7",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the program collating sequence decides every nonnumeric comparison in (a) relation conditions, including numeric-integer against nonnumeric, groups, padded unequal lengths, figuratives and abbreviated combined forms, (b) condition-name conditions on nonnumeric conditional variables, and (c) the control-break equality test a CONTROL clause implies, while numeric comparisons stay numeric.",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArgFor; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderRelationalCore; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderCondition88; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderStringMembershipTest; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members; src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs#Node",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|CobolVersion|\\.Year over ConditionRenderer.cs, EmitCore.cs, ObjectComputerEmit.cs, CollationEmit.cs and CollatingModel.cs#ForComparison: none; the comparison-class choice and the __COLLATE argument are the same code at every edition.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f06_01 covers a, b and c with one-character alphanumeric operands; numeric-against-numeric (must not collate), numeric-integer against nonnumeric, edited items, EVALUATE, NOT/abbreviated forms and a group or multi-level CONTROL are not exercised",
+  "requirement": "At 1985, when OBJECT-COMPUTER names a PROGRAM COLLATING SEQUENCE, every nonnumeric comparison of a relation condition (item, literal, group, numeric display against alphanumeric, ALL literal, abbreviated combined, space-padded unequal lengths), of a condition-name condition, and of the CONTROL-break test of a report description entry must use that sequence, including ALSO-equal characters; numeric comparisons are unaffected; contained programs inherit it.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArg; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArgFor; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderRelationalCore; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#RenderCondition88; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitProgramCollatingSequenceClause",
+    "switches": "refuses the 2002 alphabet-name-2 / FOR ALPHANUMERIC / FOR NATIONAL forms at 85 (Constructs.ProgramCollatingNational2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating",
+    "switches": "ConstructRegistry row for the national forms and the diagnostic citation (§1985:VI.4.5.4 GR4 vs §2023); the single-name IS form resolves the alphabet the same way at every edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|CobolVersion|DialectLevel in EmitCore.cs CollateArg/CollateArgFor, CollatingModel.cs, ConditionRenderer.cs, MembershipRenderer.cs, ReportWriterEmitter.cs: the comparison emission is edition-free; only the clause's surface is gated.",
+  "behaviour-differs-by-edition": "no: the comparison path is identical; 85 only refuses the later FOR ALPHANUMERIC/NATIONAL and alphabet-name-2 forms.",
+  "witnesses-cover": "part: g85_f06_01 covers item-to-item relations, ALSO equality, an 88 THRU range, a CONTROL break and a contained program; not exercised by it: literal-literal, numeric display vs alphanumeric, unequal-length padding, group, abbreviated combined, ALL literal, reference-modified operand, multi-value 88, numeric 88 (unaffected), NOT =.",
   "probes": [
    {
     "class": "d",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01.cob",
-    "printed": "EXPECT MATCH (relation, 88 range, CONTROL K->Q no break, Q->Z break)",
-    "expected": "all three consumers follow REV"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-001/src/pcs1.cob",
+    "printed": "LIT A>B YES; AB<A YES; N5>Z YES; N5>N3 YES; G>BA YES; ABBR YES; RM YES; ALLK YES; 88K YES; 88AZ NO; 88NV YES; KNEQ NO; AND YES (plus COBOL7609 warning on the literal-only relation)",
+    "expected": "under ALPHABET REV IS \"Z\" \"B\" \"A\" \"K\" ALSO \"Q\": all as printed (B<A, space after the listed characters so AB < A, numeric display vs Z nonnumeric, K=Q)"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/g7_digits.cob",
-    "printed": "NUM 5<7 YES; NUM -.5<7 YES; NUM 5<LIT7 YES; ALN 5>7 YES; MIX 5>7 YES; EDT 5>7 YES; 88NUM 3 YES; 88ALN 3 YES; EVAL YES; NOT< YES (EXPECT MATCH)",
-    "expected": "ALPHABET R IS \"9\" THRU \"0\": numeric comparisons stay numeric; alphanumeric, numeric-integer vs alphanumeric, and edited comparisons are nonnumeric and reverse the digits; 88 \"5\" THRU \"1\" holds \"3\""
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-001/src/pcs2.cob",
+    "printed": "COBOL0900 the PROGRAM COLLATING SEQUENCE national surface (FOR forms) requires COBOL-2002",
+    "expected": "refused at 85: §1985 format has only the single-name IS form"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/p5_ebcdic.cob",
-    "printed": "G>A YES; A<ALL0; EVAL A OTHER; ABBREV OK",
-    "expected": "group and figurative ALL operands collate under EBCDIC"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/w20262408a/reread/out/work-1985-pb6902/src/g7_ctl.cob",
-    "printed": "GEN A1 3; GEN C1 3; GEN C1 4; CF-N; GEN C2 4; CF-N; CF-G; TERM; CF-N; CF-G (EXPECT MATCH)",
-    "expected": "ALPHABET R IS \"A\" ALSO \"B\" ALSO \"C\": group control A1->C1 is no break; numeric minor control 3->4 breaks; C1->C2 is a major break with the minor footing first"
+    "class": "e",
+    "file": "<tree>/conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01.cob",
+    "printed": "EXPECT: MATCH (CONTROL break suppressed K->Q, fires Q->Z, contained program inherits)",
+    "expected": "as the .out"
    }
   ],
   "citations": [
@@ -54,7 +59,7 @@
     "check": "OK  §1985:VI.4.4.4 GR7  (4.4.4 General Rules)  the text is in GR7"
    }
   ],
-  "notes": "Every nonnumeric consumer takes ', __COLLATE' through EmitCore.CollateArgFor, which the PB6902 rewrite still names through ObjectComputerEmit.ProgramCollation, so the declaration and its readers agree. Numeric operands get no collation argument, as GR7 limits the sequence to nonnumeric comparisons.",
+  "notes": "The alphanumeric program collation is one emitted object (ObjectComputerEmit.ProgramCollation) passed to every nonnumeric relation, 88 membership test and report control-break compare through CollateArgFor; numeric comparisons get none. Every probed form matched the text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +72,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.4.4.4-7",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "E:/COBOL-coord/scratch/w20262408a/reread/out/refute-1985-pb6902/src/x7_also.cob, ALPHABET R IS \"A\" ALSO \"B\" \"9\" THRU \"0\" (runs/x7_also-001), tests relation conditions the reader did not: SEARCH ALL WHEN key = 'B' finds the 'A' entry (SALL FOUND 1); a serial SEARCH WHEN = 'B' finds it as well; 'AA' = 'BB' YES; 'AA' = ALL 'B' YES; alphanumeric '5' > integer literal 7 YES (digits reversed); the 88 VALUE 'A' with content 'B' YES; PERFORM UNTIL B = 'A' runs 0 times; and the abbreviated combined condition 'B = \"A\" AND NOT < \"A\"' gives YES. Every result follows the sequence. cite.py: OK §1985:VI.4.4.4 GR7 'Explicitly specified in condition-name conditions'.",
+  "classes": "c,d",
+  "evidence": "Probes at --std 85: pcA.cob (ALPHABET REV IS \"Z\" THRU \"R\" \"Q\" ALSO \"K\" \"B\" \"A\"): EVALUATE subject THRU range (EV1 OTHER), EVALUATE TRUE/condition subject (A>B T), PERFORM UNTIL with chars outside the alphabet (unspecified follow all specified: PU 1), unequal-length space padding ('AB' > 'ABQ' YES), literal THRU/ALSO, SEARCH WHEN (SRCH Z), 88 THRU on elementary and on a REDEFINES of a group, NOT and NOT < forms, abbreviated combined on a group: all per the sequence. pcB.cob (ALPHABET EB IS EBCDIC): '1'>'A' YES, 'a'<'A' YES, numeric DISPLAY vs alphanumeric compares nonnumerically (N>A YES) while numeric-numeric stays numeric (N<5 YES), 88 'A' THRU 'Z' on '1' NO. cite.py: OK §1985:VI.4.4.4 GR7 'Explicitly specified in relation conditions'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

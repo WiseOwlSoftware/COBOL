@@ -137,10 +137,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     {
         if (item.valueRange() is { } range) _ = BindRangeObject(range);
         else if (item.addressIdentifier() is { } address) _ = host.Ptr.AddressIdentifierOperand(address, "an EVALUATE selection object");
-        else if (item.partialExpression() is { } partial) host.Cond.BindPartialOperandsStandalone(partial);
+        else if (item.partialExpression() is { } partial) host.Cond.Abbreviated.BindPartialOperandsStandalone(partial);
         else if (item.condition() is { } cond)
         {
-            if (host.Cond.LeadingBareClassWord(cond) is not null) host.Cond.BindPartialOperandsStandalone(cond);
+            if (host.Cond.LeadingBareClassWord(cond) is not null) host.Cond.Abbreviated.BindPartialOperandsStandalone(cond);
             else _ = host.Cond.BindCondition(cond);
         }
         // ANY, TRUE and FALSE have no operand; an operator-bearing boolean expression was bound by the resolution.
@@ -555,14 +555,14 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
                 return host.Cond.Refused("EVALUATE TRUE/FALSE paired with a value WHEN object");
             var content = slot.InPlaceValue is BoundFieldOperand inPlace ? inPlace : subjValue;
-            var spliced = new ConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
+            var spliced = new AbbreviatedConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
             var objMark = host.Window.Mark;
             var partialCond = item.partialExpression() is { } partial
-                ? host.Cond.BindPartialExpression(partial, spliced)
+                ? host.Cond.Abbreviated.BindPartialExpression(partial, spliced)
                 : item.condition() is { } leadingClass
-                    ? host.Cond.BindPartialExpression(leadingClass, spliced)
+                    ? host.Cond.Abbreviated.BindPartialExpression(leadingClass, spliced)
                 : pair.ObjectBare.ClassWord is { } classWord
-                    ? host.Cond.BindPartialClassName(classWord, spliced)
+                    ? host.Cond.Class.BindPartialClassName(classWord, spliced)
                     : host.Cond.Refused($"EVALUATE partial-expression '{WrittenSource.Of(item)}'");
             return host.Window.AttachPerEvaluation(partialCond, objMark);
         }
@@ -614,32 +614,32 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 && RelationPair.Classify(left, hi) is RelationPairShape.Flat;
             if (flatRange && (collation is not null || ecApplies))
                 return host.Window.AttachPerEvaluation(
-                    host.Cond.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),
+                    host.Cond.Relation.CheckedRangeMembership(left, lo, hi, checkInvalid: ecApplies, collation),
                     objMark);
             return host.Window.AttachPerEvaluation(new BoundLogical(LogicalOperator.And,
-                [host.Cond.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), host.Cond.CheckedRelational(left, RelationalOperator.LessOrEqual, hi)]),
+                [host.Cond.Relation.CheckedRelational(left, RelationalOperator.GreaterOrEqual, lo), host.Cond.Relation.CheckedRelational(left, RelationalOperator.LessOrEqual, hi)]),
                 objMark);
         }
         // boolean-expression-2 (§2023:14.9.13.4 GR4a.6): "selection-subject [NOT] = selection-object" with the object a
         // boolean expression — the boolean relation of §2023:8.8.4.2.2 Format 2, built through the ONE relation checkpoint
-        // exactly as the IF form `subject = A B-AND C` is (ConditionBinder.BindPrimaryBoolean). The expression was bound
+        // exactly as the IF form `subject = A B-AND C` is (BooleanExpressionBinder.BindPrimaryBoolean). The expression was bound
         // ONCE, by the classification, so this reads that node.
         if (BooleanOperatorBearing(item) is not null && pair.ObjectBare.Boolean is { } objectBoolean)
             return host.Window.AttachPerEvaluation(
-                host.Cond.CheckedRelational(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
+                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, new BoundBoolOperand(objectBoolean)), classifyMark);
         // An address-identifier object (kb/Work PB1060): "selection-subject = selection-object" over two data
         // items of class pointer — §2023:8.8.4.2's pointer relation, screened by the ONE relation checkpoint.
         if (item.addressIdentifier() is { } oai)
         {
             var objMark = host.Window.Mark;
-            return host.Window.AttachPerEvaluation(host.Cond.CheckedRelational(left, RelationalOperator.Equal,
+            return host.Window.AttachPerEvaluation(host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal,
                 host.Ptr.AddressIdentifierOperand(oai, "an EVALUATE selection object")), objMark);
         }
         if (BareOperand(item) is { } v)
         {
             var objMark = host.Window.Mark;
             return host.Window.AttachPerEvaluation(
-                host.Cond.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v)), objMark);
+                host.Cond.Relation.CheckedRelational(left, RelationalOperator.Equal, EvaluateOperands.BindValueOperand(host, v)), objMark);
         }
         return host.Cond.Refused($"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
