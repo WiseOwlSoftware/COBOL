@@ -14,9 +14,10 @@
       *> rec 1: DR=100 (as read). REWRITE R80 after X into column 1: '00', and
       *>   columns 81-100 are written back as read (A..A Z), never spaces.
       *> rec 2: DR=110, more bytes than the record replaced:
-      *>   §2023:14.9.35.4 GR17 b) '44', the line unchanged.
-      *> rec 3: DR=90, fewer bytes: GR17 c) the record is space filled to the
-      *>   replaced record's 100 and replaces it, '00': X, C x79, the D x10 of
+      *>   §2023:14.9.35.4 GR17b '44', the line unchanged.
+      *> rec 3: DR=90, fewer bytes: §2023:14.9.35.4 GR17c, the record is
+      *>   space filled to the replaced record's 100 and replaces it, '00':
+      *>   X, C x79, the D x10 of
       *>   columns 81-90 as read, then spaces in 91-100.
       *> Read back: each line whole (FS=00 DR=100).
       *> Each '44' runs the USE procedure (§2023:14.9.49.4), which displays the

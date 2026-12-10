@@ -226,7 +226,7 @@
    "verdict": "none"
   },
   "pb6070_rewrite_line_sequential_past_description": {
-   "inputs": "919540c1c3d9",
+   "inputs": "37321b58573f",
    "verdict": "resume"
   },
   "pb6070_rewrite_record_relative_past_description": {
