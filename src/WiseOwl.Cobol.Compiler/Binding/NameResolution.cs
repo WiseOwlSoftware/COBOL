@@ -82,6 +82,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         }
         if (!refs.ReportOnce(dref)) return;
         string text = WrittenSource.Of(dref);
+        // The name printed back is the programmer's spelling: `name` is the comparison key, which stands a character the edition does not fold
+        // for a private-use one (CobolNames.EditionSpelling, kb/Work PB6176).
+        string spelled = written is { } w ? WrittenSource.Of(w.Head) : name;
+        IReadOnlyList<string> spelledQualifiers = written is { } wq ? [.. wq.Qualifiers.Select(WrittenSource.Of)] : qualifiers;
         // ⛔ A DECLARED INDEX-NAME (kb/Work PB1266 — the resolver-level twin of SetBinder's PB388 screen): `ADD 1 TO IX`
         // and `CALL "P" USING IX` put an index-name in an identifier position. §2023:13.18.38.3 SR7 closes the list of
         // contexts an index-name may appear in, and this position is not one, so the reference is refused for the
@@ -129,12 +133,12 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (dataItems.ConditionNameCount > 0)
             msg = $"'{text}' does not uniquely identify a data item — {dataItems.ItemCount + reportEntries} data "
                 + $"declaration{(dataItems.ItemCount + reportEntries == 1 ? "" : "s")} and {dataItems.ConditionNameCount} "
-                + $"condition-name{(dataItems.ConditionNameCount == 1 ? "" : "s")} of '{name}' match"
+                + $"condition-name{(dataItems.ConditionNameCount == 1 ? "" : "s")} of '{spelled}' match"
                 + (qualifiers.Count == 0 ? "" : " the written qualifiers")
                 + " (§1985:IV.4.2.2.1.1: condition-names, data-names and record-names are one disjoint set, and "
                 + $"{rule} — qualification shall establish uniqueness; qualify the reference to single one out).";
         else if (nonData is { Kind: DeclarationKind.ConditionName })
-            msg = MisqualifiedConditionText(text, name, qualifiers, data.Edition.Edition);
+            msg = MisqualifiedConditionText(text, spelled, spelledQualifiers, data.Edition.Edition);
         // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER: SPECIAL-NAMES declares it, but it names an
         // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
         else if (qualifiers.Count == 0 && dref.dataReferenceSuffix().Length == 0
@@ -144,7 +148,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         else if (nonData is { } declared)
             msg = $"'{text}' {declared.DeclaredAs(text, name, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
-            msg = $"'{text}' is not defined — no declaration in this source element gives the name '{name}', so "
+            msg = $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
                 + $"the statement's reference identifies no resource ({data.Edition.Edition.Quoted()}). Check the spelling, or declare the item.";
         else if (qualifiers.Count == 0)
             msg = $"'{text}' does not uniquely identify a data item — {counts.Declared + reportEntries} declarations share the "
@@ -154,12 +158,12 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         {
             int matches = counts.Reached + reportEntries;
             msg = matches > 1
-                ? $"'{text}' does not uniquely identify a data item — {matches} declarations of '{name}'"
+                ? $"'{text}' does not uniquely identify a data item — {matches} declarations of '{spelled}'"
                   + $"{ReportEntriesWording(reportEntries)} match "
                   + $"the written qualifiers ({rule} — qualification shall establish uniqueness; write "
                   + "further qualifiers to single one out)."
-                : $"'{text}' does not uniquely identify a data item — '{name}' is declared, but not under the "
-                  + $"given qualifier{(qualifiers.Count > 1 ? "s" : "")} ({string.Join(" OF ", qualifiers)}) "
+                : $"'{text}' does not uniquely identify a data item — '{spelled}' is declared, but not under the "
+                  + $"given qualifier{(qualifiers.Count > 1 ? "s" : "")} ({string.Join(" OF ", spelledQualifiers)}) "
                   + $"({rule} — qualification shall establish uniqueness).";
         }
         data.Edition.Error(DiagnosticCatalog.UndefinedReference, msg);

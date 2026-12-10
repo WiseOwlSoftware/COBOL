@@ -35,7 +35,7 @@ engine's deletion was the `PB2108` cluster (landed), implemented from the plan's
   by ONE rule for every plan (kb/Work PB2807, PB4452): a group is HELD by RUNNING work only when a member of one
   matches a member of the other on a file both hold (`inflight.hold`, through `classify_inflight`); a shared file
   or a whole-file claim holds nothing, and git's merge at landing is the authority on a real conflict. A group
-  meeting only FINISHED branches is planned as their continuation (it merges them first, `inflight.collision`). The
+  sharing a member only with FINISHED branches is planned as their continuation (it merges them first, `inflight.hold`). The
   in-flight work comes from worktrees, unlanded branches and the dispatch ledger, which only
   `make_dispatch_specs.py` writes, never a branch classification. The landing check never stops a ready
   branch for another whose edits meet it by member: it names that branch, which merges main after (first ready lands,

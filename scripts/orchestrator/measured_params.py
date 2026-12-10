@@ -18,8 +18,8 @@ THE TRAIN SIZE N (`train_n`). The owner's model: with p the chance a READY branc
 by a quarter, within [`n_min`, `n_max`]; a new N has no trains at it yet, so it holds until min_samples trains have
 measured it. The same trains give no move twice.
 
-THE GROUP CAP (`pack_cap`). plan_wave.py packs related file-unions into one group up to `wave.pack_notes_cap` notes
-(`wave.pack_files_cap` files), never past what one implementer holds (clusters.notes_cap, the `limit`). The cap in force
+THE GROUP CAP (`pack_cap`). plan_wave.py packs related member units into one group (clusters.pack_by_cost), and has
+fix_clusters.py cut its clusters, up to `wave.pack_notes_cap` notes (`wave.pack_files_cap` files), never past what one implementer holds (clusters.notes_cap, the `limit`). The cap in force
 is the one the measured tokens per fix recommend: over the groups recorded at each size (at least `wave.pack_min_samples`
 of a size), the size with the lowest MEDIAN tokens per fix, the larger on a tie; when that is the cap in force itself
 (nothing larger was ever measured) the cap tries one more, up to `limit`. With too few samples it is the rule's start.

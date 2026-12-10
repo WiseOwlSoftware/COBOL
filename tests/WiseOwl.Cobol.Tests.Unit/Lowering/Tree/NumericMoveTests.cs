@@ -37,6 +37,9 @@ public sealed class NumericMoveTests
                01 U USAGE BINARY-DOUBLE UNSIGNED.
                01 S1 COMP-1.
                01 WI PIC S9(20).
+               01 BF FLOAT-BINARY-64 VALUE 2.5.
+               01 ED PIC -ZZ9.99 VALUE "-12.50".
+               01 U16 PIC 9(30) COMP-5.
                PROCEDURE DIVISION.
                MAIN-PARA.
                    MOVE A TO B.
@@ -57,6 +60,14 @@ public sealed class NumericMoveTests
                    MOVE B TO F.
                    MOVE WI TO F.
                    MOVE F TO B.
+                   MOVE BF TO A.
+                   MOVE F TO E.
+                   MOVE S1 TO F.
+                   MOVE F TO S1.
+                   MOVE ED TO A.
+                   MOVE ED TO E.
+                   MOVE ED TO F.
+                   MOVE A TO U16.
                    STOP RUN.
         """;
 
@@ -67,13 +78,13 @@ public sealed class NumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The seventeen MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the one other stays a line of text.</summary>
+    /// <summary>The twenty-five MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the one other stays a line of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(17, nodes.Count);
+        Assert.Equal(25, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -87,7 +98,9 @@ public sealed class NumericMoveTests
     /// (§2023:14.9.25.4 GR6d.3.b); an alphanumeric sender is its characters read as an unsigned integer (GR6d.3, checked by GR6d.1, kb/Work PB6886); a floating-point
     /// item of the receiver's own usage is copied on its carrier without change (GR6c); a floating-point receiver takes a fixed-point sender's algebraic value (GR6d.4), a
     /// binary64 one correctly rounded (an integer converted by C#, an <c>Int128</c> one by its explicit operator), a binary32 one in one rounding and checked; a numeric-edited receiver takes the sender's value edited by
-    /// its mask (GR6, §2023:14.6.8.2 GR5); two run-time identifications keep GR1's order through a local.</summary>
+    /// its mask (GR6, §2023:14.6.8.2 GR5); a floating-point sender of another usage gives its value (GR6d.2), checked for a standard floating-point usage (§2023:14.6.13.2 GR3),
+    /// landed at a fixed-point or edited receiver's scale with truncation (§2023:14.6.8.2 GR4) and stored into a floating-point receiver as it is, a binary32 one checked
+    /// (GR6d.4.a); a numeric-edited sender gives the value de-editing establishes (GR6d.1); two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheReceiversStore()
     {
@@ -111,6 +124,14 @@ public sealed class NumericMoveTests
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(A), 2));",
             "F = (double)((double)(B));",
             "F = (double)((double)(WI));",   // an Int128 integer through Int128's explicit operator to double
+            "B = (long)(CobolNum.Store(CobolFloat.ToScaledUnchecked((double)(F), 0, CobolRounding.Truncation), 0, _P_",
+            "A = (long)(CobolNum.Store(CobolFloat.ToScaledUnchecked(CobolFloat.Sending((double)(BF)), 2, CobolRounding.Truncation), 2, _P_",
+            "E = CobolEdit.Format(CobolFloat.ToScaledUnchecked((double)(F), 2, CobolRounding.Truncation), 2, \"ZZ9.99\");",
+            "F = (double)((double)(S1));",
+            "S1 = CobolFloat.StoreSingleChecked((double)(F));",
+            "A = (long)(CobolNum.Store(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, _P_",
+            "E = CobolEdit.Format(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2, \"ZZ9.99\");",
+            "F = (double)(CobolFloat.ScaledToDouble(CobolEdit.DeEdit(ED, \"-ZZ9.99\"), 2));",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -155,13 +176,13 @@ public sealed class NumericMoveTests
         Assert.Contains($"GN = (long)(CobolNum.Store((Int128)(LN), 0, global::{module.Declaration.Namespace}._PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
-    /// <summary>A floating-point sender into a fixed-point receiver is not the class: it stays the text its emitter writes (the float lane of <c>NumericRenderer</c>, kb/Work
-    /// PB6886 states why).</summary>
+    /// <summary>An unsigned 16-byte binary receiver is not the class: it stays the text its emitter writes (its <c>unchecked</c> <c>UInt128</c> reinterpretation has no node form,
+    /// kb/Work PB6886 states why).</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
         var (recorded, _) = Lower();
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("B = ", StringComparison.Ordinal));
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("U16 = unchecked((UInt128)(", StringComparison.Ordinal));
     }
 
     private const string EditedSource = """

@@ -96,6 +96,37 @@ public sealed class IntrinsicArgumentDomainDriftTests
         Assert.True(problems.Count == 0, "IntrinsicSig.Domain disagrees with the standard:\n  " + string.Join("\n  ", problems));
     }
 
+    /// <summary>At COBOL-2002 and COBOL-2014 the screen's message cites the edition's own rule (kb/Work PB6632, PB4950): the numbered
+    /// rule of the function's <c>15.m.2 Arguments</c> subclause that says "The value of argument-1 shall be …" the same domain, read
+    /// from that edition's transcription, never the 2023 rule.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void EveryDomainRule_CitesTheRuleOfTheEditionInForce(int year)
+    {
+        string spec = File.ReadAllText(year == 2002 ? TestRepo.Specs("ISO_COBOL_2002.md") : TestRepo.Specs("ISO_COBOL_2014.md")).Replace("\r\n", "\n");
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
+        var problems = new List<string>();
+        int checkedRows = 0;
+        foreach (string name in Row.Matches(src).Select(m => m.Groups["n"].Value))
+        {
+            Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"catalog row {name} not resolvable");
+            if (sig.Domain is IntrinsicDomain.None) continue;
+            Assert.True(IntrinsicCatalog.Paragraph(year, name) is not null, $"{name}: COBOL-{year} defines the function, so the catalog numbers its clause");
+            int m = IntrinsicCatalog.Paragraph(year, name)!.Value;
+            var rules = Regex.Match(spec, @"\n#{4,6} 15\." + m + @"\.2 Arguments\n(.*?)\n#{3,6} 15\.", RegexOptions.Singleline);
+            var valueRule = Regex.Match(rules.Success ? rules.Groups[1].Value : "", @"\n(\d+)\\?\) The value of argument-1 shall be ([^\n]*)");
+            string expected = valueRule.Success && DomainOf(valueRule.Value) == sig.Domain
+                ? $"ISO §{year}:15.{m}.2 AR{valueRule.Groups[1].Value}"
+                : $"(no rule of §{year}:15.{m}.2 states the domain {sig.Domain})";
+            string cited = sig.DomainRuleAt(EditionInfo.Of(year));
+            if (cited != expected) problems.Add($"{name}: cites \"{cited}\", but the {year} rule is {expected}");
+            checkedRows++;
+        }
+        Assert.True(checkedRows >= 7, $"only {checkedRows} rows carry a domain — the catalog shape changed; fix the scanner, do not lower the floor.");
+        Assert.True(problems.Count == 0, $"the domain screen's COBOL-{year} citation disagrees with the {year} text:\n  " + string.Join("\n  ", problems));
+    }
+
     [Fact]
     public void EveryCatalogDomain_NamesARuntimeScreen()
     {

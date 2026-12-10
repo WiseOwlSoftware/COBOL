@@ -131,6 +131,7 @@ from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
+import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says
 
 
@@ -857,6 +858,18 @@ def rederive_main(run: Path, dry_run: bool) -> int:
     return 0
 
 
+def unthrottled() -> None:
+    """⛔ NO PROCESS OF A GATE RUNS POWER-THROTTLED (kb/Work PB6992; `process_job.unthrottle_tree`): Windows applies
+    EcoQoS to a background session's processes, and an audit measured 0.18 CPU-s a second throttled against 0.99 opted out.
+    The opt-out is per process, so the gate opts itself and everything it starts out before any audit or host starts. A
+    refusal is said, and the gate runs on: it changes how fast the gate is, never what it finds."""
+    try:
+        process_job.unthrottle_tree()
+    except OSError as e:
+        print(f"=== gate: the opt-out of power throttling FAILED ({e}); this gate's processes may run throttled "
+              "(kb/Work PB6992) ===", flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", help="the change's cut point (default: git merge-base HEAD origin/main)")
@@ -879,6 +892,7 @@ def main() -> int:
                     "implementer's READY, and the train's pre-check (kb/Work PB6401)")
     args = ap.parse_args()
     if args.audits_only:
+        unthrottled()
         return audits_only(Host(), args.base)
     if args.audit_shape:
         return audit_shape_main()
@@ -890,6 +904,7 @@ def main() -> int:
         print(line, flush=True)
         return code
     if args.run:
+        unthrottled()
         return Gate(Host(), REPO / RUN_ROOT, base=args.base, run_dir=Path(args.run)).run().exit_code
     gate = Gate(Host(), REPO / RUN_ROOT, base=args.base)
     return launch_and_follow(gate.new_run, lambda run: [sys.executable, str(Path(__file__).resolve()), "--run",
