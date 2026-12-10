@@ -21,6 +21,22 @@
 no COPY or REPLACE statement, so the branch's only compiler change (`ReplacingOperandReader`, `StatementCursor`) is never
 reached and the compiled program is the one main compiles.
 
+**Again at the finisher's gate, and beside it on another branch.** The finisher's gate of the same branch merged with
+origin/main e43fa0d3c2 (run `000001-20261210T094444Z` of `wf_455e4a24-d9a-1`, head 9cea64f632) went RED on the same two
+cases: the 2023 run of this case TimedOut twice at 120000 ms (7.0 s and 5.8 s of processor time, host 61 % busy, durable
+flush median 393.4 ms on the first attempt) at 10:36-10:41Z, its 2002 and 2014 runs passing in 36.1 s and 31.0 s; and
+AnalyzerBuildsOnce, this time its `git add -A` TimedOut twice at 120 s with 0.5-0.6 s of processor time (PB6641). In the
+same window the concurrent gate of `wf_12a71ea2-48a-7` (run `000001-20261210T094126Z`, another branch) ran this case's 2023
+form in 1 min 44.8 s, within its budget by seconds, while the earlier gates of the day ran it in 8-35 s. The run time is the
+host's, not the branch's.
+
+**Its cost alone.** Compiled at 2023 on the branch's build (`run_probe.py`, the case behind a `>>SOURCE FORMAT IS FREE`
+line) the program prints the expected nine lines and takes 11.7-16.4 s of wall time and 9.7-11.2 s of its own processor
+time over three runs, the heaviest single program of the suite by an order of magnitude: three chains each recursing to the
+stack check. The whole `ConformanceSuiteTests_P22` class run alone passes 648/648, this case in 9.4 s. Under a gate it
+received 5-8 s of processor time in 120 s with a third of the host idle, so it spent most of the attempt waiting, not starved of
+CPU.
+
 **Lead for the root cause.** This case differs from the NIST sightings: its three chains each recurse until the stack check
 refuses an activation, about 100,000 activations deep on the 384 MiB run-unit stack (`ActivationStack.RunUnitThreadStackBytes`,
 DESIGN-runtime-library §2.1). Every garbage collection during the descent walks the whole managed stack, so the run's cost
