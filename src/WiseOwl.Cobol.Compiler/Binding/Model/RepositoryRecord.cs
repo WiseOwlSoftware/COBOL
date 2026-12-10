@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (<c>WiseOwl.Cobol.Runtime.Repository</c>'s enums, §2023:6.2 rule 1), so the attribute renderer and the reader are pure
 /// transcriptions of it and the ONE translation between the compiler's own types and what is persisted is
 /// the binder's <c>RepositoryCodec.Of</c> and its inverse <c>RepositoryCodec.Decode</c>.
-/// <para>It is MODEL data (kb/Work PB4319): the binder writes each published unit's record at the end of the bind
+/// <para>It is MODEL data: the binder writes each published unit's record at the end of the bind
 /// (<c>RepositoryPublication.Publish</c>) and the bound compilation carries it (<see cref="BoundUnit.Record"/>,
 /// <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a backend transcribes a value and
 /// never runs the encoder (DESIGN-codegen-backend §2.2).</para>
@@ -71,7 +71,12 @@ internal sealed record RepositoryRecord(
 /// graph as externalized identities (§2023:6.4), its object properties and its methods. For an interface, <paramref name="Implements"/>
 /// is the INHERITS list (ISO §2023:11.6.2) and the class-only facts are their defaults.</summary>
 /// <param name="Final">CLASS-ID … IS FINAL (ISO §2023:11.3.4 GR3).</param>
-/// <param name="BaseIdentity">The superclass's externalized name (ISO §2023:11.3.4 GR2; the standard class BASE included), or null.</param>
+/// <param name="Superclasses">The superclasses' externalized names (ISO §2023:11.3.4 GR2; the standard class BASE included), in the order
+/// the INHERITS clause writes them; empty for a root class and an interface.</param>
+/// <param name="Carried">The class is carried as a copy by a class of its compilation (<c>OoClassSymbol.IsCarried</c>; kb/Work PB5580).</param>
+/// <param name="SuperSearches">The method names an unqualified SUPER in the class's object methods searches for (ISO §2023:8.4.3.8.4 GR3;
+/// <c>OoClassSymbol.UnqualifiedSuperSearches</c>; kb/Work PB5580).</param>
+/// <param name="FactorySuperSearches">The same for the class's factory methods.</param>
 /// <param name="Implements">The interfaces the object IMPLEMENTS (ISO §2023:11.8.2), or an interface INHERITS, in the order written.</param>
 /// <param name="FactoryImplements">The interfaces the factory IMPLEMENTS (ISO §2023:11.4.2), in the order written.</param>
 /// <param name="FactoryType">The CLR type name of the class's factory (§2023:6.2 "Anchoring": the factory is its own type), or
@@ -80,8 +85,13 @@ internal sealed record RepositoryRecord(
 /// <param name="Methods">The methods: the object methods, then the factory methods, each in roster order.</param>
 /// <param name="ClrName">The simple name of the CLR type that carries the unit (its metadata name, never an attribute argument, like
 /// <see cref="MethodRecord.ClrName"/>): the type an importer names in its generated code, in the module's namespace (§2023:4.5).</param>
-internal sealed record ClassRecord(bool Final, string? BaseIdentity, RecordList<string> Implements, RecordList<string> FactoryImplements,
-    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName);
+/// <param name="EmittedBase">The externalized name of the superclass whose emitted types the class's derive from, when that is not
+/// the first superclass (<c>OoClassSymbol.EmittedBase</c>; kb/Work PB5580): which classes of its lineage the class's module emitted
+/// as copies, and so which type of its derivation renders a method a SUPER in an importing module reaches.</param>
+internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> SuperSearches,
+    RecordList<string> FactorySuperSearches, RecordList<string> Implements, RecordList<string> FactoryImplements,
+    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName,
+    string? EmittedBase = null);
 
 /// <summary>One object property (ISO §2023:8.13 "the object properties of the source unit"; §2023:13.18.42): its name, the externalized
 /// name its accessors carry (ISO §2023:12.3.8.4 GR2), the half it belongs to and which accessors it has.</summary>
@@ -195,7 +205,7 @@ internal sealed record OccursRecord(int Min, int Max, string? Depending, int? De
 /// the record's own tables (§2023:6.2 rule 4); <see cref="DigitPositions"/> is <c>PicInfo</c>'s nullable backing.
 /// </summary>
 internal sealed record PicRecord(
-    RepositoryCategory Category, RepositoryUsage Usage, int Length, int Digits, int Scale, bool Signed, string SignKind,
+    RepositoryCategory Category, RepositoryUsage Usage, int Length, int Digits, int Scale, bool Signed, NumericSign SignKind,
     bool IsRecovery, string? RestrictedTypeName, int? RestrictedTypeDeclaration, string? RestrictedPrototypeName,
     int? RestrictedPrototype, bool PackedNoSign, bool FloatLittleEndian, bool IsFloatEdited, string? EditMask,
     string? CurrencyString, RepositoryLiteralClass? CurrencyClass, bool IsAlphabetic, int? DigitPositions,
@@ -203,7 +213,7 @@ internal sealed record PicRecord(
     ObjectReferenceKind ObjectRefKind, string? ObjectRefName, string? ObjectRefIdentity, bool ObjectRefFactory,
     bool ObjectRefOnly, bool ObjectRefFormal);
 
-/// <summary><c>PictureClauseIdentity</c> by value (kb/Work PB1166).</summary>
+/// <summary><c>PictureClauseIdentity</c> by value.</summary>
 internal sealed record PictureClauseRecord(string CharacterString, string? CurrencyString, bool? DecimalPointIsComma, string? Editing);
 
 /// <summary><c>CobolEdit.EditRule</c> by value (a PICTURE EDITING phrase's resolved rule).</summary>

@@ -46,7 +46,7 @@ internal enum NonReceivableForm
     LineCounter,
 }
 
-/// <summary>⛔ THE ONE TABLE OF RECEIVING-OPERAND PROHIBITIONS BY IDENTIFIER FORM (kb/Work PB1551). Before it, the
+/// <summary>⛔ THE ONE TABLE OF RECEIVING-OPERAND PROHIBITIONS BY IDENTIFIER FORM. Before it, the
 /// rules lived in three places that disagreed: the receiving chokepoint named EXCEPTION-OBJECT, LINAGE-COUNTER and
 /// LINE-COUNTER; SET Format 5 and INVOKE RETURNING named the object-view (each with its own message); and NULL, SELF,
 /// SUPER and the address-identifiers reached no rule at all — a receiving slot that took only a data reference refused
@@ -94,10 +94,10 @@ internal static class ReceivingOperandForms
             "LINAGE-COUNTER shall not be referenced as a receiving operand ("
             + edition.CiteRule("§1985:VII.1.3.7", "§2023:8.4.3.14.3 SR2") + "); only the "
             + "input-output control system may change its value ("
-            + edition.CiteRule("§1985:VII.1.3.7)", "§2023:13.18.34.4 GR7b")),
+            + edition.CiteRule("§1985:VII.1.3.7", "§2023:13.18.34.4 GR7b") + ")"),
         [NonReceivableForm.LineCounter] = new(DiagnosticCatalog.ReportLineCounterReceiving, (_, edition) =>
             "LINE-COUNTER shall not be referenced as a receiving operand ("
-            + edition.CiteRule("§1985:XIII.1.2.3", "§2023:8.4.3.15.3 SR3") + ")"),
+            + edition.CiteRuleByChain("§2023:8.4.3.15.3 SR3") + ")"),
     }.ToFrozenDictionary();
 
     /// <summary>The form of a <c>nonReceivableIdentifier</c> — the grammar's superset of the formats above that a
@@ -110,7 +110,7 @@ internal static class ReceivingOperandForms
         : n.functionAddressIdentifier() is not null ? NonReceivableForm.FunctionAddress
         : NonReceivableForm.ProgramAddress;
 
-    /// <summary>The form of an OO identifier written as the sole primary of an expression (<c>ConditionBinder.SoleOoIdentifier</c>)
+    /// <summary>The form of an OO identifier written as the sole primary of an expression (<c>SoleOperand.OoIdentifier</c>)
     /// where the position makes it a receiving operand without a receiving grammar slot — CALL Format 1's keyword-less
     /// identifier-2 under the prevailing BY REFERENCE (§2023:14.9.4.3 SR5 "specified or implied"). Null for an inline method
     /// invocation, a computed format whose exclusion is not a row here (see <see cref="NonReceivableForm"/>).</summary>

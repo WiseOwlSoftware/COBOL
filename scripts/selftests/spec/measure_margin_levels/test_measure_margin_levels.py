@@ -4,8 +4,11 @@ the 1985 reader's candidates (a lead-in, a paragraph after a rule, a boxed one, 
 stay the rule's), the level of a printed line against a page's margin (the margin is the leftmost shared edge, never
 the commonest; a first line left of the indent continues the text), the data held to the text without the PDF (a
 paragraph the data does not record and a record no paragraph has, each refused), and a level-0 paragraph becoming a
-unit numbered after the clause's lead-ins; and (kb/Work PB5998) the best match deciding a level when a sibling's line
-matches too, and the page readings of the paragraphs the measurement cannot place, held to the text and the data."""
+unit numbered after the clause's lead-ins; and the best match deciding a level when a sibling's line
+matches too, and the page readings of the paragraphs the measurement cannot place, held to the text and the data; and
+(kb/Work PB5449 item 3, 2002) the ISO editions' reader for each edition that measures, the typeset PDF's margin read from
+its layout by page parity (a page of rule text prints no line at the margin), and the committed 2002 data and reading
+holding the 2002 transcription."""
 import sys
 
 import selftest_cases
@@ -144,6 +147,78 @@ def case_05_a_page_reading_places_what_the_measurement_cannot(expect):
                  [p.unit.text for p in after])
     expect.equal("the tally names a read continuation", M.tally([{"level": M.READ_CONTINUES}]),
                  {"read on the page: continues the rule": 1})
+
+
+class _Page:
+    """A planted PDF page: `get_text("words")` gives each (x0, y, text) as a PyMuPDF word tuple."""
+    def __init__(self, lines):
+        self.lines = lines
+
+    def get_text(self, _kind):
+        return [(x, y, x + 10, y + 10, word, 0, 0, i)
+                for x, y, text in self.lines for i, word in enumerate(text.split())]
+
+
+class _Doc:
+    def __init__(self, pages):
+        self.pages = pages
+        self.page_count = len(pages)
+
+    def __getitem__(self, i):
+        return self.pages[i]
+
+
+def case_06_a_typeset_pdf_reads_its_margin_from_its_layout(expect):
+    # kb/Work PB5449 item 3, 2002: an even page's text block starts at 56.7 pt, an odd page's at 73.7 (the rule labels).
+    # Page 3 (odd) prints only rule text at the hanging indent (§2002:13.16.38.3 GR13's symbols, page 339), so its own
+    # leftmost shared edge is the indent; page 2 (even) prints a table's legend left of its margin (page 222's Table 7).
+    rule = "1) A rule printed at the block's margin with its label"
+    pages = [_Page([(73.7, 100, rule), (91.7, 112, "its text continuing at the hanging indent of the rule")]),
+             _Page([(56.7, 100, rule), (48.5, 130, "Legend: a table's legend printed left of the margin"),
+                    (48.5, 142, "Legend: and its second line, also left of the margin"),
+                    (74.7, 160, "When the ALPHABET clause is specified, at the rule's indent")]),
+             _Page([(91.7, 100, "N Each symbol 'N' represents a national character position"),
+                    (91.7, 112, "P The symbol 'P' specifies the location of an assumed point")])]
+    doc = _Doc(pages)
+    expect.equal("the layout's margin by page parity, from the rule labels", M.layout_margins(doc, (60, 750)),
+                 {1: 73.7, 0: 56.7})
+    layout = M.margins(2002, doc, (60, 750))
+    vis3 = M._visual_lines(pages[2], 60, 750)
+    expect.equal("2002 reads a page of rule text against the layout: the symbols continue the rule (level 1)",
+                 M.level_of([(3, round(vis3[0][0] - layout(3, vis3), 1), 1.0, 60)], 0.0), 1)
+    vis2 = M._visual_lines(pages[1], 60, 750)
+    expect.equal("a legend left of the margin does not move it: the paragraph is at the rule's indent",
+                 M.level_of([(2, round(74.7 - layout(2, vis2), 1), 1.0, 60)], 0.0), 1)
+    expect.equal("1985's scan reads each page's own margin (the page-3 symbols would wrongly read level 0)",
+                 M.margins(1985, doc, (60, 750))(3, vis3), 91.7)
+    expect.equal("the bands", (M.BAND_OF[1985][0], M.BAND_OF[2002]), (40, (60, 750)))
+
+
+def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
+    expect.equal("1985 and every ISO edition whose margins are measured have a reader; 2023 is not measured yet",
+                 sorted(M.READERS), [1985, 2002])
+    leads, after = M.READERS[2002]()
+    recorded = M.load(2002)
+    expect.equal("no refusal of the committed 2002 data and reading", M.refusals(after, recorded, M.readings(2002)), [])
+    expect.equal("nothing left to read on the page", M.unread(recorded), [])
+    expect("the lead-ins calibrate", len(leads) > 0)
+    margin = M.at_margin(after, recorded)
+    got = {(p.clause, p.follows, p.unit.text[:30]) for p in margin}
+    # Since the 2002 mint every admitted rule block's margin is measured: the paragraphs read on pages
+    # 144 and 589-590 stay at the margin, and so does a capitalized sentence after a list item (§2002:14.5.4's
+    # "Unless otherwise specified", which the case-blind continuation join used to fold into item 7).
+    expect.equal("the 2002 margin paragraphs read on pages 144 and 589-590, and §2002:14.5.4's after GR7",
+                 sorted(got & {("15.2", "AR13", "The evaluation of an ALL subsc"),
+                               ("15.2", "AR13", "The rules for a function may p"),
+                               ("15.2", "AR13", "When ALL is specified as a sub"),
+                               ("15.2", "AR13", "When the definition of a funct"),
+                               ("8.8.1.3.1.3", "GR3", "When a standard intermediate d"),
+                               ("14.5.4", "GR7", "Unless otherwise specified, it")}),
+                 [("14.5.4", "GR7", "Unless otherwise specified, it"), ("15.2", "AR13", "The evaluation of an ALL subsc"),
+                  ("15.2", "AR13", "The rules for a function may p"), ("15.2", "AR13", "When ALL is specified as a sub"),
+                  ("15.2", "AR13", "When the definition of a funct"), ("8.8.1.3.1.3", "GR3", "When a standard intermediate d")])
+    expect.equal("every recorded level-0 paragraph is a margin paragraph, and none else",
+                 len(margin), sum(1 for e in recorded.values() if e.get("level") == 0))
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>What ONE operand of a SET statement IS, as the seventeen general formats of ISO §2023:14.9.39.2
 /// distinguish operands. One member per brace the printed formats write, so a format's admissibility is a SET of
-/// these and never a scalar "the category of operand zero" (kb/Work PB449).
+/// these and never a scalar "the category of operand zero".
 /// <para>The members are properties of the ITEM (§2023:8.5.2.1 Table 2's class and category, §2023:13.18.38's index-name,
 /// §2023:13.18.38.3 SR30's register), so the same classification answers for a RECEIVING operand — which is what
 /// selects the format — and for a SENDING one, which §2023:14.9.39.2 constrains in each format's own sending brace
@@ -30,7 +30,7 @@ internal enum SetOperandKind
     /// <summary>An integer data item (§2023:14.9.39.3 SR1's second alternative, <see cref="PicInfo.IsIntegerDescription"/>).</summary>
     IntegerItem,
     /// <summary>A resolvable data item that is none of the above — admitted by Format 1's <c>identifier-1</c>
-    /// BRACE and refused by its SR1 CATEGORY rule, which is a screen of its own (kb/Work PB212), not a format
+    /// BRACE and refused by its SR1 CATEGORY rule, which is a screen of its own, not a format
     /// selection question. Selection therefore treats it as a Format-1 receiver.</summary>
     OtherDataItem,
     /// <summary>An OCCURS DYNAMIC CAPACITY register — data-name-2, §2023:14.9.39.3 SR29 (Format 14).</summary>
@@ -48,7 +48,7 @@ internal enum SetOperandKind
     /// <summary>A message-tag data item — data-name-4 / data-name-5 (Format 17, §2023:14.9.39.3 SR35 "Data-name-4
     /// and data-name-5 shall be message-tag data items"). §2023:13.18.60.4 GR9 makes the class and category of such
     /// an item message-tag, which no other printed receiving brace names — so it selects Format 17 and nothing
-    /// else, and Format 17 is a DECLINED facility that is refused by name (kb/Work PB453).</summary>
+    /// else, which this implementation provides and <c>SetPointerBinder.BindMessageTagSet</c> binds.</summary>
     MessageTag,
 }
 
@@ -56,7 +56,7 @@ internal enum SetOperandKind
 /// shared — and so must be told apart semantically — appear here; the formats a reserved word already
 /// discriminates (3 switch, 4 condition, 6 attribute, 11/12 locale, 13 last-exception, 15 content) are chosen in
 /// <c>SetBinder.BindSet</c> by their own alternative.
-/// <para>⛔ FORMAT 17 IS ONE OF THEM (kb/Work PB453, PB4740): <c>SET MT-A TO MT-B</c> / <c>SET MT-A TO NULL</c> select
+/// <para>⛔ FORMAT 17 IS ONE OF THEM: <c>SET MT-A TO MT-B</c> / <c>SET MT-A TO NULL</c> select
 /// it by the message-tag operand's category, so the message-tag rules (§2023:14.9.39.3 SR35) speak, and no other format's
 /// screen does — a rule about a format the program is not.</para></summary>
 internal enum SetFormat
@@ -117,7 +117,7 @@ internal enum SetDirections
 /// format's identity into its receiving brace; the sending brace is then constrained by that format's own syntax
 /// rules (SR9 for Format 5, SR17/SR20/SR21 for the carriers). Routing on the sender is what let <c>SET U TO 5</c>
 /// — an object-reference receiver with a literal sender — escape every operand rule and abort at run time
-/// (kb/Work PB456): the re-route's precondition was "the sender is exactly one bare data reference", so it
+///: the re-route's precondition was "the sender is exactly one bare data reference", so it
 /// declined, and nothing stood behind it. The ONE case where the sender still decides is the one where the
 /// receiving brace says nothing: Format 1's <c>identifier-1</c> admits any identifier, so a receiving list can
 /// select Format 1 while the SENDER is of a category Format 1's own sending brace cannot hold —
@@ -147,7 +147,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// single machine instruction over a mask where it would otherwise allocate a <c>HashSet</c> per statement.
     /// <para><see cref="IntroducedIn"/> is the first edition (85/2002/2014/2023, the <see cref="EditionInfo"/> year)
     /// whose general-format list prints this format; the diagnostics name only the rows the compiled edition has
-    /// (kb/Work PB4954). Formats 5, 7, 9 and 10 begin at 2002 (§2002:14.8.35.1 prints them; the registry rows
+    ///. Formats 5, 7, 9 and 10 begin at 2002 (§2002:14.8.35.1 prints them; the registry rows
     /// <c>set-object-reference-2002</c>, <c>set-program-pointer-2002</c>, <c>pointer-arithmetic-2002</c>), Format 8 at
     /// 2014 (<c>set-function-pointer-2014</c>), Format 14 at 2014 (<c>occurs-dynamic-2014</c>: Annex E compares only
     /// 2014 with 2023 and lists no SET Format 14), Formats 16 and 17 at 2023 (VERSION_CHANGE_REFERENCE row 60;
@@ -169,7 +169,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// <summary>A row's wording where the 1985 standard also prints that format: §1985:VI.6.23.2 prints only
     /// Format 1 (index assignment) and Format 2 (index arithmetic) as receiver-taking SET formats — its Formats 3 and 4 are the
     /// switch and condition-name statements, chosen by their own alternative — so a row with none has no 1985 form, and
-    /// a program compiled below 2002 is told about the rows that do (kb/Work PB4939).</summary>
+    /// a program compiled below 2002 is told about the rows that do.</summary>
     /// <param name="Brace">The receiving brace as §1985:VI.6.23.2 prints it.</param>
     /// <param name="Rule">The syntax or general rule that governs the operands it admits.</param>
     private readonly record struct RowAt1985(string Brace, string Rule);
@@ -178,14 +178,14 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     private string FormatsClause => ctx.Edition.Edition.Cite("§1985:VI.6.23.2", "ISO §2023:14.9.39.2");
 
     /// <summary>The row's format exists in the compiled edition: <see cref="Row.IntroducedIn"/> is the first edition
-    /// whose general-format list prints it (kb/Work PB4954).</summary>
+    /// whose general-format list prints it.</summary>
     private bool InEdition(Row row) => ctx.Edition.Edition.Has(row.IntroducedIn);
 
     /// <summary>The row's receiving brace in the governing edition's words. A row the edition lacks is never named
     /// in <see cref="ReportNoFormat"/>'s list, but <see cref="ReportNotAdmitted"/> and
     /// <see cref="ReportNotSoleReceiver"/> name the SELECTED row, and selection reads the operands' kinds, not the
     /// edition: a refused declaration still binds its item, and an item the edition declares can select a format the
-    /// edition does not print. Both are reached (kb/Work PB5015): a dynamic-length item is declarable from 2014
+    /// edition does not print. Both are reached: a dynamic-length item is declarable from 2014
     /// (registry <c>dynamic-length-item-2014</c>) while Format 16 begins at 2023, so <c>SET D N TO 5</c> at
     /// <c>--std 2014</c> selects Format 16; and a CAPACITY register declared at 2002 (refused COBOL0900, still bound)
     /// selects Format 14, which begins at 2014. The brace is then labelled with the edition that introduced it
@@ -231,7 +231,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             [SetOperandKind.ObjectReference],                                           "ISO §2023:14.9.39.3 SR8",
             "Format 5's receiving operand is identifier-3, an item of class object permitted as a receiving item", 2002),
         // Format 17 (message-tag). §2023:14.9.39.3 SR35 makes BOTH its operands message-tag data items, so the kind
-        // names this row from either side and `SET N TO MT` is Format 17 just as `SET MT TO N` is; SetBinder's
+        // names this row from either side and `SET N TO MT` is Format 17 just as `SET MT TO N` is; SetPointerBinder's
         // BindMessageTagSet refuses the operand that is not one.
         new(SetFormat.F17, SetDirections.To,     [SetOperandKind.MessageTag],
             [SetOperandKind.MessageTag],                                                "ISO §2023:14.9.39.3 SR35",
@@ -244,9 +244,9 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
                 "§1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4")),
         // ⛔ LAST, AND DELIBERATELY WIDE. Format 1's brace is `{ index-name-1 | identifier-1 } …`: the BRACE
         // admits any identifier and SR1 ("a data item of class index or an integer data item") is a CATEGORY
-        // screen over it, not a selection question. That screen is its own open item (kb/Work PB212); putting it
-        // here would make a missing screen look like a missing FORMAT and would change the diagnostic every
-        // non-integer Format-1 receiver draws.
+        // screen over it, not a selection question: SetIndexBinder.ScreenIndexAssignmentReceiver asks it once Format 1
+        // is chosen. Putting it here would make a failed screen look like a missing FORMAT and would
+        // change the diagnostic every non-integer Format-1 receiver draws.
         new(SetFormat.F1,  SetDirections.To,
             [SetOperandKind.IndexName, SetOperandKind.IndexDataItem, SetOperandKind.IntegerItem, SetOperandKind.OtherDataItem],
             [],
@@ -262,7 +262,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         Formats.Select(f => (f.Format, f.Dir, f.Admits, f.SendsOnly));
 
     /// <summary>Each row's introducing edition and whether it carries 1985 wording, for the drift test that pins the
-    /// two together (kb/Work PB4954).</summary>
+    /// two together.</summary>
     internal static IEnumerable<(SetFormat Format, int IntroducedIn, bool HasWording1985)> RowEditions =>
         Formats.Select(f => (f.Format, f.IntroducedIn, f.At1985 is not null));
 
@@ -284,7 +284,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         // receiving operand" (COBOL2196, reported by OoBindSetObjectRef — the SAME code the general receiving
         // chokepoint draws, because it is the same rule; kb/Work PB922).
         // ⚠ Its three siblings never reach this classifier: NULL, SELF and SUPER are grammar TOKENS, which a SET
-        // receiving list parses as a `nonReceivableIdentifier` (kb/Work PB1551), and SetBinder.BindSet refuses every
+        // receiving list parses as a `nonReceivableIdentifier`, and SetBinder.BindSet refuses every
         // such receiver by its own rule (§2023:8.4.3.7.3 SR1 / §2023:8.4.3.8.3 SR2, the receiving chokepoint's form table)
         // before a format is selected. EXCEPTION-OBJECT is the one spelled as an ordinary word.
         if (ctx.Refs.IsExceptionObjectRegister(dref)) return SetOperandKind.ObjectReference;          // §2023:8.4.3.6.3 SR2
@@ -297,7 +297,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// <summary>What a RESOLVED data item is, as §2023:14.9.39.2's braces distinguish operands — the half of
     /// <see cref="KindOf"/> that needs no reference, so a sender that IS an item without being written as a data
     /// reference (the temporary a function-identifier or an inline invocation returns — §2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1) is
-    /// classified by the SAME table as one that is (kb/Work PB1929).</summary>
+    /// classified by the SAME table as one that is.</summary>
     private static SetOperandKind KindOfItem(DataItem item, PicCategory? operandCategory)
     {
         if (item.IsDynamicLength) return SetOperandKind.DynamicLength;                                // SR33
@@ -413,7 +413,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// receiving brace admits these operands, so the statement is refused rather than executed as Format 1/2
     /// arithmetic (kb/Work PB449 — <c>SET WS-N UP BY 4</c> over <c>PIC 9(4)</c> ran, and answered 5).</summary>
     /// <param name="amount">The sending/amount operand AS WRITTEN. ⛔ Never a U+2026 ellipsis: the diagnostic
-    /// renderer transliterates it to ASCII, and the user then reads a statement nobody wrote (kb/Work PB388).</param>
+    /// renderer transliterates it to ASCII, and the user then reads a statement nobody wrote.</param>
     public void ReportNoFormat(IReadOnlyList<Core.DataReferenceContext> receivers,
                               IReadOnlyList<SetOperandKind> kinds, SetDirections dir, string amount)
     {
@@ -421,7 +421,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
         string what = string.Join("; ", receivers
             .Select((r, i) => $"'{WrittenSource.Of(r)}' is {Describe(kinds[i])}")
             .Distinct());
-        // Only the formats the compiled edition prints are named (kb/Work PB4954): a row introduced later is absent.
+        // Only the formats the compiled edition prints are named: a row introduced later is absent.
         string braces = string.Join("; ", Formats
             .Where(f => (f.Dir & dir) != 0 && InEdition(f)).Select(BraceOf));
         ctx.Edition.Error(DiagnosticCatalog.SetNoFormatAdmitsReceiver,
@@ -453,7 +453,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
     /// <summary>COBOL2112 for a receiving list that is not the SOLE receiver of a format whose printed receiving
     /// operand carries NO ellipsis — Format 14's <c>data-name-2</c> and Format 16's <c>data-name-3</c> are each ONE
     /// operand (§2023:14.9.39.2), so a second receiver means the statement is not that format either.
-    /// <para>⛔ ORDER-FREE (kb/Work PB3225). The selection chose this format as the NEAREST row for any list that
+    /// <para>⛔ ORDER-FREE. The selection chose this format as the NEAREST row for any list that
     /// holds one of its operands, in any position, so the list may also hold operands the format does not admit
     /// at all. The verdict never depends on where they stand: an operand the brace does not admit is named first
     /// (the syntax rule the program broke — SR29 / SR33), and only a list of admitted operands is refused for its

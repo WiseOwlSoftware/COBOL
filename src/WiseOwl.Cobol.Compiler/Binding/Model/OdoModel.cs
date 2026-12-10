@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>ONE data-name-2 of an OCCURS KEY phrase (ISO §2023:13.18.38) together with the direction word that governs
 /// it: the key's name and its IN/OF qualifiers AS WRITTEN (innermost first, a <see cref="WrittenDataName"/> only the symbol table
 /// resolves: docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 3"), and the direction.
-/// <para>⛔ THE QUALIFIERS ARE PART OF THE KEY (kb/Work PB1018). §2023:13.18.38.3 SR3 confines data-name-2 to "the entry
+/// <para>⛔ THE QUALIFIERS ARE PART OF THE KEY. §2023:13.18.38.3 SR3 confines data-name-2 to "the entry
 /// containing the OCCURS clause or an entry subordinate to" it, but it does not make the name unique there: a table
 /// element <c>E</c> holding <c>A.K</c> and <c>B.K</c> must write <c>KEY IS K OF B</c>, and §2023:8.4.2.2.3 SR1 makes that
 /// qualification the ONLY thing that says which K is the key. This record used to carry the bare name with a
@@ -47,7 +47,7 @@ public sealed class OccursSpec
     /// §2023:8.5.1.9.1 GR2 says "it may have an unlimited capacity". ⚠ NOT <see cref="ExpectedMax"/> (<c>TO integer-5</c>):
     /// §2023:13.18.38.4 GR17 makes that only "the expected capacity of the table", and a SET past it sets EC-BOUND-SET and
     /// still grows the table (§2023:14.9.39.4 GR30), so it bounds nothing. Reading <see cref="Max"/> here gave every dynamic
-    /// table a maximum of zero (kb/Work PB2833).</summary>
+    /// table a maximum of zero.</summary>
     public int MaxCapacity => IsDynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences : Max;
 
     /// <summary>The <c>DEPENDING ON data-name-1</c> operand as written, or <see langword="null"/> for a fixed (Format 1) table.
@@ -59,7 +59,7 @@ public sealed class OccursSpec
     /// <summary>The resolved data-name-1 item — set by the post-build <c>OdoResolvePass</c> pass
     /// (data-name-1 may legally be declared anywhere outside the span the table starts, §2023:13.18.38.3 SR20, so
     /// resolution must wait for the complete forest).
-    /// <para>⛔ ONLY AN ADMITTED data-name-1 IS RECORDED (kb/Work PB3510): an integer (§2023:13.18.38.3 SR17), so an
+    /// <para>⛔ ONLY AN ADMITTED data-name-1 IS RECORDED: an integer (§2023:13.18.38.3 SR17), so an
     /// ELEMENTARY item, not subscripted (SR2) and outside the table's range (SR20); a data-name-1 any of them refuses
     /// leaves this <see langword="null"/>, as an undefined one does. A consumer that resolves data-name-1's place
     /// therefore never meets a group, and so never wraps the group that holds this table again (the resolver's
@@ -131,7 +131,7 @@ public static class OdoModel
     /// key data-name identifies no unique item within the table. Empty for a table with no KEY phrase, which is
     /// exactly the §2023:14.9.37.3 SR7 condition ("The OCCURS clause associated with identifier-1 shall contain the KEY
     /// phrase"). The resolution itself is <c>OccursKeyResolvePass</c>'s, done ONCE after the forest is
-    /// built (kb/Work PB1018); every consumer — SEARCH ALL and the table SORT — reads it here.</summary>
+    /// built; every consumer — SEARCH ALL and the table SORT — reads it here.</summary>
     public static List<DataItem?> KeyItems(DataItem table) =>
         table.OccursSpec is { } spec
             ? spec.ResolvedKeys.Count == spec.Keys.Count ? spec.ResolvedKeys : [.. spec.Keys.Select(_ => (DataItem?)null)]
@@ -147,21 +147,7 @@ public static class OdoModel
     /// with any subscripts required to uniquely identify the data item"). −1 when <paramref name="item"/> is not
     /// within <paramref name="table"/>.</summary>
     public static int SubscriptPositionOf(DataItem item, DataItem table) =>
-        item.SubscriptLevels().IndexOf(table);   // outermost first — SR3's order, from the ONE walk (kb/Work PB877)
-
-    /// <summary>The occurs-depending table among <paramref name="group"/>'s STRICT descendants, or
-    /// <see langword="null"/>. At most one exists in a legal program: §2023:13.18.38.3 SR22 makes it the unique trailing
-    /// variable part of its record, and SR1(b)/SR10 forbid nesting it under another OCCURS — both validated by
-    /// <c>OdoResolvePass</c>, so a first-match scan is exact.</summary>
-    public static DataItem? TableUnder(DataItem group)
-    {
-        foreach (var c in group.Children)
-        {
-            if (c.OccursSpec is { DependingOperand: not null }) return c;
-            if (TableUnder(c) is { } nested) return nested;
-        }
-        return null;
-    }
+        item.SubscriptLevels().IndexOf(table);   // outermost first — SR3's order, from the ONE walk
 
     /// <summary>True when <paramref name="item"/> is <paramref name="ancestor"/> itself or lies within its
     /// subtree (the GR8a/GR8b "data item that describes the group" containment test).</summary>
@@ -176,7 +162,7 @@ public static class OdoModel
     /// (ISO §2023:13.18.38.4 GR8). The fixed prefix is everything before the table in the group's emitted image — exact
     /// because the table is the record's trailing storage (SR22, enforced at bind).
     /// <para>⛔ <b>THE EXTENT IS COUNTED IN THE GROUP'S OWN POSITION UNIT, WHICH IS BITS WHEN THE SUBTREE HOLDS A
-    /// USAGE BIT LEAF</b> (kb/Work PB173). <c>fixed + occ × elem</c> is only an identity in a unit where each
+    /// USAGE BIT LEAF</b>. <c>fixed + occ × elem</c> is only an identity in a unit where each
     /// occurrence starts where the previous one ended, and §2023:8.5.1.6.3's shared-byte runs break that in CHARACTERS:
     /// for <c>05 BT PIC 1(3) OCCURS 1 TO 4 DEPENDING ON N</c> the per-occurrence CHARACTER width rounds 3 bits up
     /// to 1, so three occurrences measured as 3 characters occupy 9 bits = 2 — and the fixed prefix computed as
@@ -240,7 +226,7 @@ public static class OdoModel
         return holder;
     }
 
-    /// <summary>⛔ THE ONE <see cref="OdoTail"/> OF A TABLE OF FIXED-IMAGE ELEMENTS (kb/Work PB3030): <see cref="GeometryOf"/>
+    /// <summary>⛔ THE ONE <see cref="OdoTail"/> OF A TABLE OF FIXED-IMAGE ELEMENTS: <see cref="GeometryOf"/>
     /// over the <paramref name="holder"/> (<see cref="ImageHolder"/>), as the runtime states it — one occurrence's
     /// width and the maximum count in the holder's unit, and for a table counted in BITS the bits of fixed material
     /// sharing its first character and the unit (§2023:8.5.1.6.3: a bit occurrence may share a byte, so the table's

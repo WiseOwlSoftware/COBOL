@@ -9,8 +9,8 @@ C# programs call. Upholds the HARD INVARIANTS (typed-native only; spec-first; ba
 pattern; four-editions-in-one; JSON/XML out of scope).
 
 Cross-dimension dependency: the *compiler-side* references to this runtime (~60 runtime members) are funnelled
-through ONE typed `RuntimeApi` façade in the emitter (`CodeGen/Roslyn/RuntimeApi.cs`, a `nameof`-anchored static
-class); the raw-string references still in `CodeGen/Emit/*` migrate onto it incrementally. Several renames/namespace
+through ONE typed `RuntimeApi` façade in the emitter (`Lowering/Roslyn/RuntimeApi.cs`, a `nameof`-anchored static
+class); the raw-string references still in `Lowering/Emit/*` migrate onto it incrementally. Several renames/namespace
 moves below are cheap because that façade exists; where a reference has not yet migrated onto it, the migration keeps
 the emitted surface byte-stable (see Migration).
 
@@ -964,8 +964,11 @@ after any later crash.)
    version 5 since kb/Work PB1099) is `StoreFormat.Foreign` and its OPEN answers '39' exactly as a format-3 file does today
    (CLAUDE.md rule 4; the paged format's meta pages carry the magic at offset 32 with version 6, so neither reader can
    take the other's file for its own, and `MetaPage.Describes` answers the existing `Foreign` arm).
-2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule; `IoAreaSizing.InputOutputAreaBytes` is
-   already 4 096) and the size the measurements were taken at. It is a format constant, not a per-file choice: one size makes
+2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule) and the size the measurements were taken
+   at. It is a WIRE value, written as the literal `PageHeader.PageSize = 4096`: the §2023:12.4.5.14.3 GR1 input-output area
+   (`IoAreaSizing.InputOutputAreaBytes`, DOC-A.1-164) is also 4 096 today, but it is an implementor tunable and the page size
+   once aliased it, so retuning the area would have moved every page of every store file (kb/Work PB6543;
+   `StorePageSizeDriftTests` pins both). It is a format constant, not a per-file choice: one size makes
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
@@ -1100,7 +1103,14 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
 - **Keys are BYTES in the file's channel character set** — the same `FileCharacterSet.Medium` bytes the frame payload carries
   (kb/Work PB690; one byte per character position, CODE-SET conversion applied, 2.2.1.5) — and the tree compares them through a
   KEY ORDER chosen once per tree at OPEN (`IKeyOrder`): ORDINAL bytes for a native collating sequence, WEIGHTED (decode, then
-  the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one, NUMERIC for a relative record
+  the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one — a
+  positional WEIGHTED order (ordinal under a CODE-SET, or a standard-comparison sequence) compares the bytes through one
+  256-entry weight table built at construction from the one decoding rule, with no string per comparison (kb/Work PB6552),
+  and a locale-based one decodes a key into a stack buffer through the same one-byte decoding and finds its collation key in
+  the sequence's key cache by its characters (`CollationKeyCache`'s span lookup), so a cached key costs no string either; a
+  search's probe is converted ONCE (`IKeyOrder.Prepare`: the locale order's probe decoded and keyed, the composite and holdings
+  orders wrapping their part's; null for an order that compares the bytes as they are), and each comparison of the descent
+  or of the bounded walk then looks up the stored key alone — NUMERIC for a relative record
   number (stored as 8 bytes big-endian, so ordinal byte order IS numeric order and the ordinal comparer serves), and COMPOSITE
   for an alternate tree (the key's order, then the 8-byte big-endian ordinal). A START's partial key (§2023:14.9.41.4 GR17b sets its
   length, c) and d) truncate each stored key to it, e) compares them by §2023:8.8.4.2.7's equal-length rule) is a
@@ -1579,7 +1589,7 @@ their places; what each does changes:
   removed or renamed away and another made there outside the run unit, which Linux permits under an open handle — gets a store
   of its own: the path's entry becomes the new file's, the old store stays its connectors' alone, and `Detach` is by store, so
   their CLOSEs leave the new entry alone. COMMIT and ROLLBACK tell a file's transaction by its store, never its path
-  (`FileRegistry.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
+  (`TransactionCoordinator.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
   binding was not written for, such as macOS; a file system with no file ids; a store opened with no file), the path decides,
   as before. **The Table 19 arbitration and the record-lock table (`PhysicalFileTable`) are keyed by the physical file too** (kb/Work
   PB3576): a `State` knows the identity of the file it stands for (`State.Identity`, learned from the first connector handle opened
@@ -1822,7 +1832,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   error — exactly the condition item 8 names, *"a fatal exception condition for a file subject to an active APPLY COMMIT
   clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **Files are committed one at a time, in the
   order of the run unit's open stores, each by its own slot write:** the order is the place `StoreTable` stamps on each file's
-  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `FileRegistry.TransactionHolders` whoever holds the
+  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `TransactionCoordinator.TransactionHolders` whoever holds the
   transaction - a live connector or the state a CLOSE under commit control kept and the registry retired - so neither the
   connectors' registration order nor the order of the registry's collections decides it (kb/Work PB3494, review finding
   R1-2). A COMMIT refused at file i leaves the files before i
@@ -1992,7 +2002,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   there are active APPLY COMMIT clauses"*, and *"In both cases all file and record locks are then released"* — the rollback
   first). A connector with no writable handle (an INPUT connector: its handle is read-only, and Linux refuses it an exclusive
   lock) cannot run the dead-owner step through its own handle, so it runs it through ANOTHER, opened for the purpose and closed
-  with the step (`KeyedConnector.SettleDeadOwnersBeside`): a scratch store of the organization is adopted through a new
+  with the step (`DeadOwnerSettle.Settle`, which `KeyedConnector.SettleDeadOwnersBeside` composes; kb/Work PB6431): a scratch store of the organization is adopted through a new
   read/write handle (R6 and its fence) under the exclusive store mutex taken through that handle, `RollBackDeadOwners` runs, and
   the store's CLOSE promotes. The run unit's own store is untouched: its next coherent entry reads page 2 and adopts what the
   step wrote. Two places, nothing between them: (1) **the OPEN** (`KeyedConnector.SettleDeadOwnersOfTheOpen`, after the attach
@@ -2158,7 +2168,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   connector** (kb/Work PB3484, PB3494). A connector that leaves the registry holding it - displaced by the re-registration of its
   element after a CANCEL (`CloseDisplaced`), or dropped with its object (`CloseAndDrop`) - or that an ASSIGN USING associates with ANOTHER
   physical file (§2023:12.4.5.3 GR3 b: the association is made at the OPEN, `FileRegistry.Associate`) hands its `KeptFile` to the registry
-  (`KeyedConnector.RetireKept` through its `KeptSink`, `FileRegistry.Retire`; `FileRegistry._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
+  (`KeyedConnector.RetireKept` through its `KeptSink`, `TransactionCoordinator.Retire`; `TransactionCoordinator._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
   GR5: a canceled element's APPLY COMMIT clause stays active until a COMMIT or ROLLBACK deactivates it; §2023:14.9.7.4 GR3 applies the
   changes of the files of the active clauses, and the changes the connector made to the first file stay changes to a file the clause
   names, whichever file it is associated with next) - `TransactionHolders` finds its transaction (one per physical file), and
@@ -2169,7 +2179,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   the store, the restoring trees bound to that store (`KeptFile.Restoring`: the connector's `Restoring` is bound to the store it is
   attached to when asked, never to its field), the physical-file state and the table to detach from. The element's NEXT
   activation, or the connector's association with the same file again, OPENs what the retired state holds as a re-OPEN would:
-  `FileRegistry.ReclaimRetired` hands the kept state to the connector of the
+  `TransactionCoordinator.Reclaim` hands the kept state to the connector of the
   same name, organization and physical file under commit control (`KeyedConnector.InheritKept`) at its OPEN, so its own run unit's kept handle never
   refuses it '61' (§2023:9.1.13.9 GR1 owes '61' only against a file open by another file connector; the kept file lock is against other run units). Before this the dropped connector's handle, file lock and transaction were beyond every
   COMMIT, ROLLBACK and run-unit end, and the file lock lasted as long as the process; and before PB3494 a connector associated with
@@ -2231,7 +2241,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   normally, is refused before it touches the medium and its caller rolls back again, so the abnormal ending's refused
   file-only ROLLBACK is retried by the implicit CLOSE and, still refused, left to the dead-owner step; a store left with no
   writable handle refuses COMMIT and ROLLBACK ('30') rather than answering them. The rule is the run unit's registry's, ONE
-  place for every storage engine (`FileRegistry.CommitHolder` over the set of owed transactions; the sequential journal's
+  place for every storage engine (`TransactionCoordinator.CommitHolder` over the set of owed transactions; the sequential journal's
   too, 2.2.2.7, review finding R1-3 of kb/Work PB3340): a refused ROLLBACK, and a COMMIT that left the transaction
   UNACKNOWLEDGED or reversed and not yet rolled back, each make it owed (a COMMIT refused before its decision does not: the
   transaction is intact, and a declarative's retry may commit it), and only a ROLLBACK that completes, or the transaction's
@@ -2272,12 +2282,12 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   and before a RESUME transfers control or DOC-A.1-103 ends the run unit (`CobolFile.RollbackOnFatal`); never on a SORT
   or MERGE implicit transfer (item 2) nor after an ON EXCEPTION phrase that processes the condition (item 1). It is the
   ROLLBACK statement's general rules, so in a SORT input or output procedure it raises EC-FLOW-ROLLBACK (§2023:14.9.36.4 GR2;
-  every input-output statement on a file under commit control declares the condition, `EcBinder.NodeKindRaises`); its
+  every input-output statement on a file under commit control declares the condition, `StatementRaiseDeclarations.NodeKindRaises`); its
   own refusal is not told to the program, and `TransactionControl.HasStatusItem` is a question that stores nothing (the
   refusal recorded whether a FILE STATUS item was told). `Item8RollbackSiteDriftTests` pins the one site. The statement's
   node carries the files of its own element's clause under commit control (`BoundCommitRollback.Files`, read from
   `ApplyCommitModel.CommitControlledFiles`, the one statement of "a declined SEQUENTIAL operand is absent"), and they are
-  its I-O files (`EcBinder.IoFilesOf`), so EC-I-O checking for one of them raises EC-I-O-PERMANENT-ERROR through
+  its I-O files (`StatementRaiseDeclarations.IoFilesOf`), so EC-I-O checking for one of them raises EC-I-O-PERMANENT-ERROR through
   `__IoCheckEc` exactly as at any input-output statement; a refused file of ANOTHER element has no file description
   here, so its condition is declared with no file and only a directive naming no file enables it
   (`SequentialIoEmitter.EmitForeignFileIoCheck`); a container's GLOBAL file the element CAN name (`BoundCommitRollback.ForeignFiles`)
@@ -3093,7 +3103,7 @@ whose write succeeded (item 8's rollback, F intact, no litter).
 
 **2.2.2.6 COMMIT — decided by one durable write, answered by its sync, in 2.2.1.10's three regions.** For every physical file
 on which the run unit has a transaction, sequential and keyed alike in the one order of the run unit's open files
-(`FileRegistry.Commit`, PB3337): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
+(`TransactionCoordinator.Commit`, PB3337): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
 `fsync`), so every append and overwrite since the last COMMIT is durable, and F's DIRECTORY is synced, so a file the
 transaction created or removed is created or removed on the medium too (a created file whose directory entry was never synced
 is absent after a power loss, and a removed one is back); (2) THE DECISION: the record `D C` is appended and the journal
@@ -3148,7 +3158,7 @@ the owner's next ROLLBACK, and its termination path, run the sequence again befo
 program's, or the implicit one of a normal termination — is REFUSED ('30', item 8's ROLLBACK following), never applied: the
 half-run restore a refused step leaves (F truncated by a capture's restore, images written back without the truncation to L)
 is never made permanent, and the before file is never retired under it (the keyed rule of 2.2.1.10 (5), held in the one
-place, `FileRegistry.CommitHolder`; review finding R1-3, witness `unit:SequentialCommitControlTests`
+place, `TransactionCoordinator.CommitHolder`; review finding R1-3, witness `unit:SequentialCommitControlTests`
 `A_transaction_whose_rollback_the_medium_refused_is_never_committed`). A handle the owner's rollback opened for the purpose
 (no covered connector holds F) is closed whatever the rollback did, so a refused rollback never leaves one to refuse its own
 retry's START `A` removal (review finding R1-5); a kill leaves it to the next entry. **F shorter than L** (review finding
@@ -3229,7 +3239,7 @@ capture, its WRITEs are appends); the EC-FLOW conditions of §2023:9.1.18.7 are 
 `docs/CONFORMANCE.md`'s commit row states it when PB3340 lands). §2023:12.4.5.10.3 GR2 makes a line sequential record *"terminated
 by an implementor-defined line delimiter"* and nothing else, so its two changes are the two the journal already undoes: an
 append (truncated by L) and an in-place same-span overwrite (GR17 c), the image of the line's bytes at its anchor
-`_lastLineStart`, length `_lastLineBytes`). A print file's WRITE ADVANCING arm and a LINAGE file's margins and form feeds are
+`LineRecordCodec.LastStart`, length `LineRecordCodec.LastBytes`). A print file's WRITE ADVANCING arm and a LINAGE file's margins and form feeds are
 appends. The byte-order mark of a UTF-8 line sequential file (DOC-A.1-115) is written at creation and is part of the before
 file or lies below L, never inside a record. Nothing in the journal is organization-specific but the ordinal a record names
 (a line's ordinal is its line number, as `_readOrdinal` counts it), which is why one journal serves the three framings and the
@@ -3360,7 +3370,7 @@ handle once the kept one is given back (`FileRegistry.DeleteCovered`, the sequen
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
 creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation as before (its handle, its
 liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
-uncommitted changes and their UNDO pages included. **ROLLBACK** (`FileRegistry.RollbackKeyed`, under the entry mutex)
+uncommitted changes and their UNDO pages included. **ROLLBACK** (`TransactionCoordinator.RollbackKeyed`, under the entry mutex)
 restores the before file (2.2.2.7 step 1) through a writable handle the run unit already holds on the file (a host with
 mandatory share modes refuses any other beside it, so a covered re-OPEN takes a read-write handle while a replaced journal
 stands, `KeyedConnector.HandleAccess`), else one opened for the purpose; then, BEFORE the journal's `D R` (the
@@ -3369,16 +3379,16 @@ its in-memory transaction forgotten, the file adopted again through a writable h
 on it, which rolls back the captured transaction: its liveness byte went with the handle the verb gave back, so its owner
 reads as dead, exactly as a dead run unit's does (a death before the `D R` leaves the journal open, and the next settle and
 the next writable OPEN's dead-owner step do the same); a file no store of the run unit holds is adopted through a store made
-for that alone. **COMMIT** (`FileRegistry.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
+for that alone. **COMMIT** (`TransactionCoordinator.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
 stands now — a transaction that lived in a file the capture removed ended with the removal (`KeyedStore.ForgetTransaction`,
 run when the DELETE FILE's removal lands, `KeptHandleGiveBack.Removed`), and a store left with no writable file is REFUSED, never
 forgotten (branch review R1-1: a store without its handle is not a removed file) — and only then decides the journal (2.2.2.6), so a death between the two leaves the journal
 open and the next entry restores the last COMMIT; the decision `D C` makes the replacement permanent, the captured
-transaction going with the before file. The keyed transaction and the journal are ONE holder of `FileRegistry.TransactionHolders`
+transaction going with the before file. The keyed transaction and the journal are ONE holder of `TransactionCoordinator.TransactionHolders`
 (the journal's), in the journal's place in the order of the open files. **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
 absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) begins the journal with START `A` before the
 handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file, every handle of the run unit
-on it given back first (`FileRegistry.KeyedJournalData.Release`) — **a connector still OPEN on it included** (branch review
+on it given back first (`TransactionCoordinator.KeyedJournalData.Release`) — **a connector still OPEN on it included** (branch review
 R1-2: §2023:14.9.36.4 GR3 restores the state that had no file, with no implementor latitude, and leaves the open mode as it is, the
 sequential organization's rule of 2.2.2.7). The open connector's keyed transaction is rolled back, then it leaves the file
 (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column suspended,
@@ -3461,7 +3471,7 @@ recorded in docs/CONFORMANCE.md beside DOC-A.1-75.
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing (kb/Work PB3350)
 
 ⛔ **STATUS.** IMPLEMENTED (kb/Work PB3350, in the SORT and file I/O campaign PB3353; designed 2026-10-19 by the Mythos lane,
-PB3426) in `IO/FrameIndex.cs`, `RecordFraming.CountFrames` and `SequentialConnector._frameIndex`. It replaced
+PB3426) in `IO/FrameIndex.cs`, `RecordFraming.CountFrames` and the RECORD VARYING record form's index (`VaryingRecordCodec`, `IO/RecordCodec.cs`). It replaced
 `RecordFraming.FrameStarts`' `List<long>` — one offset per frame of a RECORD VARYING file, kept for the life of the OPEN by
 `SequentialConnector._varyingStarts` and built in full only to be counted by `CountRecords` — with one walk that yields a
 COUNT and a SPARSE index, so no consumer holds O(records) memory. The members: `FrameIndex.Observe` (the forward walk feeds
@@ -3517,7 +3527,7 @@ existing PREVIOUS and REVERSED cases stay byte-identical.
 §1985:VII.2.12.4 GR2 requires the implementor to provide at least one of the clause's seven forms; the form provided is d, `RERUN ON implementor-name-1 EVERY integer-1
 RECORDS OF file-name-2`, because it applies to every organization and access and needs no reel device. The determination (the device, the line written, what "processed"
 counts, the failure status, the six forms not provided) is docs/CONFORMANCE.md section 3.11. The shape is RESERVE's: a property of the I-O-CONTROL paragraph told to the
-connector right after registration. `FileControlBinder.RecordRerunRecords` keeps the clause on `FileModel.RerunRecords`; `SequentialIoEmitter.EmitAreaRegistrations`, the one
+connector right after registration. `FileControlBinder.RecordRerunRecords` keeps the clause on `FileModel.RerunRecords`; `FileRegistrationEmitter.EmitAreaRegistrations`, the one
 call site every registering arm makes, emits `CobolFile.RegisterRerunRecords(file, every, device, file-name)`; the connector holds a `RerunRecordsPoint`. **One count, one
 writer:** `FileConnector.RecordProcessed(status)` is asked at the terminal of every READ (through `ReadSucceeded`, the one terminal of a successful read of every
 organization), WRITE, WRITE ADVANCING, REWRITE and DELETE (the public entries of the sequential connector, the success returns of the relative and indexed ones). A status of
@@ -3824,5 +3834,10 @@ Each step is a commit with its own DEVLOG entry and a guard-fast/greenfield-suit
 4. **Namespace granularity:** deferred to G8 with the flip itself (§2.8's sub-namespaced layout remains the
    plan of record; the folders already mirror it).
 5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
-6. **Sequential connector split:** KEPT UNIFIED (line- + record-sequential + LINAGE in one
-   `SequentialConnector`) — the shared position/framing state makes a split net-negative.
+6. **Sequential connector split:** line- and record-sequential stay in one `SequentialConnector` (the shared
+   position/framing state); the LINAGE logical page is its own type, `LinageControl`, which the connector owns and which
+   moves the device only through the connector's travel primitives, and the record forms of the read channel are
+   `RecordCodec` (`IO/RecordCodec.cs`: a line, a RECORD VARYING frame, a fixed block, one class each, chosen from the
+   organization first and the RECORD VARYING clause second), which owns the walk of one physical record, the read
+   position, the REWRITE anchors and the record count, holds no reader and sets no status (kb/Work PB2306;
+   DESIGN-architecture-review §8.3).

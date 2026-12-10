@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the margins the page contains; §2023:14.9.51.4 GR25g then repositions an ADVANCING PAGE write to the next logical
 /// page instead of emitting a form feed. Under the counter-only reading GR4 and GR5 had no content at all, and
 /// `LINES AT TOP` / `LINES AT BOTTOM` changed no byte of the output for the whole life of the connector while
-/// every test here stayed green (kb/Work PB523). The <c>Bytes_*</c> tests below close that hole: they assert the
+/// every test here stayed green. The <c>Bytes_*</c> tests below close that hole: they assert the
 /// BYTES of the produced file through <see cref="WiseOwlCobolCompiler.CompileRunAndReadFile"/>, and a counter-only
 /// implementation cannot pass one of them.</para>
 /// </summary>
@@ -81,7 +81,7 @@ public sealed class LinageConformanceTests
     /// <summary>Compile-and-run, then assert the EXACT bytes the program left on the medium. The expected string
     /// is written with explicit <c>\r\n</c> for every LINE END (a margin line, a page-fill line, an ADVANCING
     /// line, a record's delimiter), which this helper maps to the bytes the file's SHAPE ends its lines with — the
-    /// three-way mapping of docs/CONFORMANCE.md DOC-A.1-146 (c′) (kb/Work PB1664): a LINE SEQUENTIAL file and a
+    /// three-way mapping of docs/CONFORMANCE.md DOC-A.1-146 (c′): a LINE SEQUENTIAL file and a
     /// file with a LINAGE clause end them with the HOST newline (DOC-A.1-114; kb/Work PB1540), and any other
     /// record sequential print stream — one written with an ADVANCING phrase — ends them with a line feed on
     /// every host. A lone <c>\r</c> (ADVANCING 0's overprint) and <c>\f</c> (ADVANCING PAGE) are controls, not
@@ -124,7 +124,7 @@ public sealed class LinageConformanceTests
         """;
 
     [Fact]
-    // ⛔ THE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL PAGE, ON THE MEDIUM (kb/Work PB523).
+    // ⛔ THE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL PAGE, ON THE MEDIUM.
     // FD: LINAGE IS 2 LINES LINES AT TOP 3 LINES AT BOTTOM 2. Derivation, entirely from §2023:13.18.34.4:
     //   GR1  logical page size = 3 + 2 + 2 = 7 lines ("the sum of the values referenced by each phrase except
     //        the FOOTING phrase"), so page 1 is physical lines 1-7 and — GR8, "each logical page is contiguous
@@ -248,7 +248,7 @@ public sealed class LinageConformanceTests
             "AAAA\r\nBBBB\r\n\r\n");
 
     [Fact]
-    // The other half of the split (kb/Work PB864): the LAST write is AFTER-placed (GR25 f) — advance, then
+    // The other half of the split: the LAST write is AFTER-placed (GR25 f) — advance, then
     // present), so its line is still open at CLOSE and CLOSE terminates exactly that one line. A BEFORE write
     // earlier in the file does not change the answer: the question CLOSE asks is about the CURRENT line.
     public void Bytes_AfterAdvancingLast_CloseTerminatesTheOpenLineOnce()
@@ -708,7 +708,7 @@ public sealed class LinageConformanceTests
             """), "PLAIN-NOT-EOP\nLC=002");
 
     [Fact]   // SR18 with the NOT-first pair (§2023:14.9.51.2's choice indicators, COBOL-2023): the pair still carries the
-             // END-OF-PAGE phrase, so it is rejected whichever phrase is written first (kb/Work PB578).
+             // END-OF-PAGE phrase, so it is rejected whichever phrase is written first.
     public void Sr18_AdvancingPageWithNotFirstEopPair_IsRejected()
     {
         var (ok, diags) = EditionHarness.Compile(Program("LINAGE IS 5 LINES", "", """
@@ -839,7 +839,7 @@ public sealed class LinageConformanceTests
     [Fact]   // GR6 b) 1 at the OPEN: the page size is read "at the completion of an OPEN statement with the
              // OUTPUT phrase" (GR6 b) 1), so a zero there is a violation of the OPEN — status '90', counter 0 —
              // and NOT a process kill. Before kb/Work PB526 this exact program died with an unhandled
-             // System.InvalidOperationException out of SequentialConnector.EvaluateLinage.
+             // System.InvalidOperationException out of the LINAGE page evaluation (now LinageControl.EvaluateLinage).
     public void Gr6b1_PageSizeZeroAtOpenOutput_IsTheLinageStatus_AndExecutionContinues()
         => AssertSpec(ViolationProgram("LINAGE IS WS-SZ LINES", "01 WS-SZ PIC 9(3) VALUE 0.", """
                 OPEN OUTPUT LPF.

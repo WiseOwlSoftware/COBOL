@@ -6,11 +6,12 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The compiler-directive roster is derived, not hand-kept (kb/Work PB725) — these tests are what keeps
+/// The compiler-directive roster is derived, not hand-kept — these tests are what keeps
 /// "derived" true.
 ///
 /// <para>The defect they close: <c>ConditionalCompilationProcessor</c> carried a flat
@@ -89,7 +90,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     /// <summary>
     /// The clause a row cites is the clause the spec puts the directive in. The PUSH/POP pairing is the reason
     /// this is a test and not a reading: §2023:7.3.20 is POP and §2023:7.3.22 is PUSH, the reverse of the order the old
-    /// code comment listed them in (kb/Work PB725).
+    /// code comment listed them in.
     /// </summary>
     [Fact]
     public void EveryRow_CitesItsOwnClause()
@@ -162,7 +163,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     }
 
     /// <summary>At COBOL-85 the reference-format stage does not consume a <c>&gt;&gt;SOURCE FORMAT</c> line: COBOL-85 has no
-    /// compiler directive lines, so the line is text where COPY or REPLACE pseudo-text holds it (kb/Work PB5803), and the
+    /// compiler directive lines, so the line is text where COPY or REPLACE pseudo-text holds it, and the
     /// conditional-compilation driver gates it — COBOL0900 — like every sibling directive. At 2002 the stage consumes it
     /// and the driver never sees it.</summary>
     [Fact]
@@ -184,7 +185,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.DoesNotContain(ok.Diagnostics, d => d.Code == "COBOL0900");
     }
 
-    // ── The OPERAND column (kb/Work PB794) ───────────────────────────────────────────────────────────────────
+    // ── The OPERAND column ───────────────────────────────────────────────────────────────────
     //
     // The defect these close: the recognition point had an EDITION column and no OPERAND column, so SEVEN
     // directive lines that violate their own printed general format compiled in silence (>>SOURCE FORMAT
@@ -234,7 +235,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         // Stage-owned operands are a different mechanism with their own per-stage codes (0718 TURN, 1622 FLAG,
         // 1623 COBOL-WORDS, 1619 the conditional-compilation expressions) — not this producer's subject, EXCEPT for
         // PRESENCE: a row that requires an operand (DISPLAY's, §2023:7.3.12.2) has it checked here whoever reads the
-        // content (kb/Work PB807).
+        // content.
         foreach (var row in ConstructRegistry.Entries
                      .Where(e => e.DirectiveOperand is { } o && (o.Form != DirectiveOperandForm.Stage || o.OperandRequired)))
         {
@@ -264,7 +265,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         _ => null,
     };
 
-    /// <summary>ISO §2023:7.2.1 (kb/Work PB1363): "compiler directives" shall be "syntactically correct in the initial source
+    /// <summary>ISO §2023:7.2.1: "compiler directives" shall be "syntactically correct in the initial source
     /// text and library text", and the false path of an IF directive is part of it — so the operand column is a
     /// property of the directive line, not of the branch the line is in. Derived from the same rows as the test above:
     /// each malformed operand, written inside an OMITTED branch, still draws COBOL1911, and each conforming one
@@ -311,7 +312,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         [nameof(CobolWordsDirectiveProcessor)] = ("COBOL1623", "RESERVE \"ZQXWORD\""),
     };
 
-    /// <summary>ISO §2023:7.2.1 (kb/Work PB2003): every directive row whose operand a DOWNSTREAM stage parses is owned by the
+    /// <summary>ISO §2023:7.2.1: every directive row whose operand a DOWNSTREAM stage parses is owned by the
     /// conditional-compilation driver itself (which evaluates it in every branch) or by a stage with a check-only entry
     /// the driver asks in an omitted branch (<see cref="StageOperandChecks"/>). A row whose owner is neither is a
     /// directive whose false-path lines are accepted in silence, found here instead of by a user.</summary>
@@ -419,7 +420,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     /// <summary>§2023:7.3.3 SR3/SR4 — a directive "may be followed only by space characters and an optional inline
     /// comment". Six stages sliced their own operand and none of them knew that, so <c>&gt;&gt;PROPAGATE ON
     /// *&gt; on</c> was REJECTED and <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c> was not recognized at all —
-    /// the following segment was then read in the wrong reference format (kb/Work PB794).</summary>
+    /// the following segment was then read in the wrong reference format.</summary>
     [Fact]
     public void InlineComment_IsNotPartOfTheOperand()
     {

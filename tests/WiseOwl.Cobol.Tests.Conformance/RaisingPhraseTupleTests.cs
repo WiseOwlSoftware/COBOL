@@ -116,7 +116,7 @@ public sealed class RaisingPhraseTupleTests
 
     /// <summary>§2023:14.9.14.3 SR5a: "the presence or absence of the FACTORY phrase shall be the same" — the header
     /// lists the class WITH FACTORY, identifier-1 is an INSTANCE reference of it. Compiled at COBOL-2002, so the message cites that
-    /// edition's own rule, §2002:14.8.13.2 SR5a, which states the same FACTORY requirement (kb/Work PB6175).</summary>
+    /// edition's own rule, §2002:14.8.13.2 SR5a, which states the same FACTORY requirement.</summary>
     [Fact]
     public void ExitProgramRaising_FactoryPresenceDiffers_4211()
     {

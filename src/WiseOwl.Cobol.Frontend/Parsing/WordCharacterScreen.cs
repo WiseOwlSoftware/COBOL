@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⭐ THE CHARACTER HALF OF ISO §2023:8.3.2.1, ASKED OF EVERY WORD THE LEXER PRODUCED — before, and whether or not, the parse
-/// succeeds (kb/Work PB3845). §2023:8.3.2.1: "Each character of a COBOL word … shall be selected from the set of basic
+/// succeeds. §2023:8.3.2.1: "Each character of a COBOL word … shall be selected from the set of basic
 /// letters, basic digits, extended letters, and the basic special characters hyphen and underscore"; §2023:8.1.3.2 GR4 makes
 /// the extended letters Annex B less the basic characters, and Annex B.3 places each one (anywhere, not first, medial).
 /// <list type="bullet">
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// COBOL2773 at every target (<see cref="CobolWordRule.CharacterViolation"/>, kb/Work PB4130);</item>
 /// <item>at every edition a hyphen or underscore as the FIRST or LAST character of a word is COBOL2773
 /// (<see cref="CobolCharacterRepertoire.SeparatorPositionViolation"/>): the lexer takes <c>_A</c> and <c>A_</c> whole as
-/// ill-formed words (kb/Work PB4234), and the screen joins a hyphen that touches a word into the word it belongs to
+/// ill-formed words, and the screen joins a hyphen that touches a word into the word it belongs to
 /// (<see cref="WordScanner"/>, kb/Work PB4278); at COBOL-85 the underscore itself is also the construct above;</item>
 /// <item>from 2002 a character where the edition's Annex B does not permit it is COBOL2773
 /// (<see cref="CobolWordRule.CharacterViolation"/>), or — when the 2002/2014 Annex B permitted it and 2023's does not
@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// tree names (<see cref="CobolParserCore.CommentEntryContext"/>). The directive stages ask the same rule of the
 /// words they scan themselves (<see cref="CobolWordRule.DirectiveWordViolations"/>): a directive is removed from the
 /// text before the lexer runs.</para>
-/// <para>⛔ A HYPHEN AT A WORD'S EDGE IS THE ONE CHARACTER THE LEXER CANNOT GIVE ITS WORD (kb/Work PB4278). §2023:8.3.1: "A
+/// <para>⛔ A HYPHEN AT A WORD'S EDGE IS THE ONE CHARACTER THE LEXER CANNOT GIVE ITS WORD. §2023:8.3.1: "A
 /// character-string is delimited by separators", and the hyphen is no separator (§2023:8.3.5), so <c>A-</c> and <c>-A</c> are
 /// each ONE character-string, a COBOL word whose first or last character is a hyphen. But <c>-</c> is also the special
 /// character word of the arithmetic minus, and the lexer cannot tell <c>A -B</c>, a subtraction written without its second
@@ -137,7 +137,7 @@ public static class WordCharacterScreen
         /// operator.</summary>
         public void Add(IToken token, bool isOperator)
         {
-            if (clientWritten.Contains(token))   // the client's own word, screened once in the written tree (kb/Work PB4721)
+            if (clientWritten.Contains(token))   // the client's own word, screened once in the written tree
             {
                 Close();
                 return;
@@ -219,7 +219,7 @@ public static class WordCharacterScreen
     /// <summary>Whether <paramref name="token"/>'s text is all word characters (<see cref="CobolCharacterRepertoire.IsWordCharacter"/>),
     /// so that it can be part of a word a hyphen touches: a word token, a reserved word, an integer, a hyphen — never a
     /// literal with its delimiters, a parenthesis or a period.</summary>
-    private static bool IsWordCharacters(IToken token)
+    internal static bool IsWordCharacters(IToken token)
     {
         if (token.Type is CobolLexer.IDENTIFIER or CobolLexer.MINUS or CobolLexer.INTEGERLIT) return true;
         string? text = token.Text;
@@ -291,7 +291,7 @@ public static class WordCharacterScreen
         string? character = CobolWordRule.CharacterViolation(word, edition.Year);
         // The 2002 gate names an EXTENDED LETTER, decided per CHARACTER: a character in no edition's Annex B is none
         // (CharacterViolation answers it as COBOL2773 at every target, kb/Work PB4130), but the same word may also hold
-        // a real one, which COBOL-85 lacks and the gate must still name (kb/Work PB4156). From 2002 the gate is a no-op.
+        // a real one, which COBOL-85 lacks and the gate must still name. From 2002 the gate is a no-op.
         if (CobolCharacterRepertoire.HasExtendedLetter(word))
             ConstructRegistry.Check(edition, sink, Constructs.UserWordExtendedLetter2002,
                 $"the extended letter in the COBOL word '{word}'");
@@ -300,7 +300,7 @@ public static class WordCharacterScreen
             ConstructRegistry.Check(edition, sink, Constructs.UserWordCharacterRemoved2023, character);
         else
             sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordCharacterNotPermitted.Code,
-                EditionSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
+                DiagnosticSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
                 "ISO §2023:8.3.2.1; Annex B.3"));
     }
 

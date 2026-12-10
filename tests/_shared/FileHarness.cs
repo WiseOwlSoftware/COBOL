@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE ONE FILE TEST HARNESS (kb/Work PB3459, PB3471): open, seed, position, read and write a SEQUENTIAL, RELATIVE or
+/// ⛔ THE ONE FILE TEST HARNESS: open, seed, position, read and write a SEQUENTIAL, RELATIVE or
 /// INDEXED file through a <see cref="FileRegistry"/> from a test, tear its pages, and (in the Unit project) ask the host
 /// whether another run unit meets the store mutex. Nine test classes each wrote these helpers privately (and the tests
 /// that followed them copied them again), so a change to the connector API or to the store-mutex shape took an edit per
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// here, never beside a test. A fourth organization is one new <see cref="FileOrg"/> arm in <see cref="Register"/>, and
 /// <c>FileLockPostureDriftTests.EveryOrganisationsHandleAccessLiesInThatBand</c> is red until it is added.
 ///
-/// <para><b>Shared by every test project (kb/Work PB3472).</b> This file lives in <c>tests/_shared</c>, which
+/// <para><b>Shared by every test project.</b> This file lives in <c>tests/_shared</c>, which
 /// <c>tests/Directory.Build.props</c> links into every test project, so a Conformance test that runs a compiled program
 /// over a file calls the same helpers as a Unit test and registers no file of its own. It uses only the runtime's PUBLIC
 /// surface, because the Conformance and Characterization assemblies are not granted the runtime's internals. The one
@@ -65,7 +65,7 @@ public static partial class FileHarness
     public static FileLockMode LockModeRequiredBy(FileSharing sharing) =>
         sharing == FileSharing.AllOther ? FileLockMode.Manual : FileLockMode.None;
 
-    /// <summary>⛔ THE ACCESS MODE A CONNECTOR THAT OPENS IN <paramref name="mode"/> CAN DECLARE (kb/Work PB3479). §2023:14.9.27.3 SR2:
+    /// <summary>⛔ THE ACCESS MODE A CONNECTOR THAT OPENS IN <paramref name="mode"/> CAN DECLARE. §2023:14.9.27.3 SR2:
     /// <i>"The EXTEND phrase shall be specified only if the access mode of the file connector referenced by file-name-1 is
     /// sequential"</i>, and the compiler refuses the other declarations (COBOL2372), so a RELATIVE or INDEXED connector
     /// opened EXTEND in a test is a state no program reaches. Every other open mode is legal under every access mode, and

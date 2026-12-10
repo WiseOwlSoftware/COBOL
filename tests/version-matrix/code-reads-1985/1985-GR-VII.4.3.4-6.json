@@ -2,50 +2,49 @@
  "rule-id": "1985-GR-VII.4.3.4-6",
  "rule-digest": "acc8b8a53928",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-123",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-005",
   "sources": {
-   "reader": "2a038aa4eda79245e44f17a46396a0d07259a19a45f018cc546b0a2da6fe34e4",
-   "refuter": "682fc1281745e66c275b93fc2f52298f7014de67670a15739aebe068fe2e0f23"
+   "reader": "2177688b01cef30a47821fcd4f069d97b3d921f5fb6f1adaac5e08bada34c874",
+   "refuter": "71d98f8da0126014602b799a12e66a42c7517a45473f01567ac3129338fb641a"
   },
   "imported": {
-   "reader": "3ea0760f49637c196df050ed00fb9993a1b9ac8e0394e09335a4c8a990139b66",
-   "refuter": "ad067a7ebf23bdc54111ece856e5bb9efac1443dac5fadcbab74aadcb16b0b9c"
+   "reader": "991b61ef13ce36710c6d6c3d01c907d718eae40c2256db9d48462cf7e703b73d",
+   "refuter": "2db77527d53523f94c6edd1726bf613cd873a18c44fc572226937318a8e56c2e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.3.4-6",
   "verdict": "CONFORMS",
-  "requirement": "An OPEN in any mode (including the 85-only REVERSED phrase) neither reads a record into the record area nor writes the record area to the file, on every organization: the first READ after it gets the first (or, REVERSED, the last) record, an OUTPUT/EXTEND OPEN then CLOSE adds no record, and an I-O OPEN establishes no record for REWRITE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReversedPhraseEffect; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
+  "requirement": "At 85 an OPEN in any mode (INPUT, INPUT REVERSED, I-O, OUTPUT, EXTEND) must neither read nor release a record: the record area is not loaded, the first READ after it delivers the first record, and no record is current for a REWRITE or DELETE.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReversedPhraseEffect",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/Constructs.g.cs#OpenReversedRemoved2002",
-    "switches": "REVERSED phrase admitted at 85, refused COBOL0902 from 2002; the runtime effect FileRegistry#ReversedPhraseEffect runs only at 85",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
+    "switches": "open-reversed-removed-2002: REVERSED admitted at 85 with the obsolete-element warning COBOL0903, refused from 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: at 85 a LINAGE value violation refuses the OPEN (status 90) instead of leaving the file open",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior in SequentialConnector#OpenCore and KeyedConnector#OpenCore: none; the only edition arm is the REVERSED phrase gate (ConstructRegistry open-reversed-removed-2002) whose effect runs only at 85",
-  "behaviour-differs-by-edition": "yes: only 85 has OPEN ... REVERSED, which positions at the end without reading",
-  "witnesses-cover": "part: the witness covers sequential INPUT, OUTPUT and EXTEND; not exercised: REVERSED, I-O (REWRITE after OPEN), relative and indexed files, OUTPUT with a filled record area",
+  "edition-search": "grep Edition|Dialect in SequentialConnector/KeyedConnector OpenCore (none in the open bodies; LineSequentialFileRules applies to line sequential only) and FileRegistry open path",
+  "behaviour-differs-by-edition": "no: the OpenCore bodies only reset position and attach the store at every edition; REVERSED (85 only) positions at the end without reading",
+  "witnesses-cover": "part: the witness covers sequential INPUT/OUTPUT/EXTEND; not REVERSED, I-O with an immediate REWRITE/DELETE, relative or indexed files, or the record area",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p6_nofirst.cob",
-    "printed": "REV-OPEN=00 REV1=R003 REV2=R002",
-    "expected": "VII.4.3.4 GR11c/GR12: REVERSED positions at the end; the OPEN obtains nothing, so the first READ gives the last record"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p6_nofirst.cob",
-    "printed": "IO-REWRITE-NO-READ=43 AFTER-IO1=R001",
-    "expected": "OPEN I-O obtains no record, so a REWRITE before any READ is 43 (VII.1.3.5 4c) and the file is unchanged"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p3first.cob",
+    "printed": "S1-AREA-AFTER-OPEN=ZZZZZZ / S1-FIRST=AAAAAA / REV-FIRST=CCCCCC REV-SECOND=BBBBBB / S1-REWRITE-NO-READ=43 / S1-IO-FIRST=AAAAAA 00 / RS-AREA-AFTER-OPEN=ZZZZZZ XD-AREA-AFTER-OPEN=ZZZZZZ / RS-DELETE-NO-READ=43 / RS-FIRST=R1R1R1 00 / XD-FIRST=K01V01 00 / AFTER-EXT-1=AAAAAA AFTER-EXT-4=DDDDDD",
+    "expected": "OPEN obtains no record: the first READ (forward, REVERSED, READ NEXT on relative/indexed) yields the first record, a REWRITE/DELETE right after OPEN I-O has no prior READ (43), the record area is not loaded"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-123/p6_nofirst.cob",
-    "printed": "RL-OUT=00 RL-EMPTY=10 RL1=Q001 IX-EMPTY=10 IX1=K001",
-    "expected": "relative/indexed: OPEN OUTPUT with a filled record area releases nothing (first READ at end, 10); OPEN INPUT/I-O obtains nothing (first READ gives the first record)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/l1_open_no_first_record.cob (witness)",
+    "printed": "EXPECT: MATCH",
+    "expected": "FIRST=REC001 SECOND=REC002"
    }
   ],
   "citations": [
@@ -54,7 +53,7 @@
     "check": "OK  §1985:VII.4.3.4 GR6  (4.3.4 General Rules)  the text is in GR6"
    }
   ],
-  "notes": "The OPEN bodies only reset position state and open handles; no record transfer is emitted by EmitOpen. Probed on all three organizations and with the 85-only REVERSED phrase. Aside (not this rule): OPEN INPUT F SHARING WITH NO OTHER at --std 85 is refused, but with COBOL2073 naming a WHEN OTHER phrase, because SHARING is a user word at 85.",
+  "notes": "OpenCore of the sequential and keyed connectors resets the read ordinal/position and attaches the file; neither reads a record. Probe p3first: record areas still hold ZZZZZZ after OPEN, the first READ (forward, REVERSED, READ NEXT relative and indexed) gives the first record, REWRITE and DELETE right after OPEN I-O get 43. The record-area observation is implementation evidence, since 1985 leaves the area's content after OPEN undefined.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +66,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.3.4-6",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "Read §1985:VII.4.3.4 GR6 (cite.py OK). The reader left the sequential OUTPUT and EXTEND opens with a filled record area untested, as well as the optional-create path and a LINAGE file. r6_seq.cob printed OUT-EMPTY=10 (OPEN OUTPUT then CLOSE with the record area holding FULL/FUL2 released nothing). After OPEN EXTEND and CLOSE with the record area holding XTND, it printed REC=R001 and AFTER-EXTEND-COUNT=01, so nothing was appended. An optional absent file opened EXTEND gave OP-EXTEND-CREATE=05 and then OP-EMPTY=10. A LINAGE file's OPEN OUTPUT and CLOSE left a 0-byte file with LC=1, so the OPEN wrote no record and no page advance. Together with the reader's REVERSED, I-O and keyed probes, this leaves no form of OPEN that obtains or releases a record.",
+  "classes": "a,c,d",
+  "evidence": "cite.py OK §1985:VII.4.3.4 GR6 'does not obtain or release the first data record'. Ran at --std 85 E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/r6first.cob: RECORD VARYING ... DEPENDING ON files under SAME RECORD AREA; after OPEN INPUT V1 REVERSED V2 the area stays QQQ... and the DEPENDING ON items keep 17/18 (not loaded); first REVERSED READ gives the last record (LN=05 PQRST), first READ of V2 the first record (LN2=04 WXYZ); after OPEN INPUT V1 WITH NO REWIND (85 form, status 07) area and LN unchanged and the first READ gives ABC; REWRITE right after OPEN I-O on relative sequential -> 43 then the first READ gives WXYZ.",
   "edition-sites-missed": [],
   "corrected": ""
  }

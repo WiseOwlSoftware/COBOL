@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
+    <PackageReference Include="Microsoft.ILVerification" />
     <PackageReference Include="xunit.runner.visualstudio">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -21,11 +22,33 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil\WiseOwl.Cobol.Backend.Cil.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil.Srm\WiseOwl.Cobol.Backend.Cil.Srm.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil.Cecil\WiseOwl.Cobol.Backend.Cil.Cecil.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" />
     <!-- The build's analyzers, as a library: EditionCiteAnalyzerTests runs each over planted source to prove it fires. Pinned
          to Release, as every reference to it is (src/Directory.Build.props): one configuration builds it. -->
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Analyzers\WiseOwl.Cobol.Analyzers.csproj" SetConfiguration="Configuration=Release" />
+    <!-- The CIL catalogue's generator, as a library: RuntimeMembersGeneratorNamingTests runs it over a planted runtime (kb/Work PB6850). -->
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj" />
   </ItemGroup>
+
+  <!-- The framework's [GeneratedRegex] generator, the Microsoft.NETCore.App targeting pack's analyzer the build of the
+       compiler runs, named in an AssemblyMetadata("RegexSourceGenerator", <path>) of this assembly:
+       NameTableOwnership.CompileCompiler runs it over the compiler's sources as the build does, so every [GeneratedRegex]
+       partial method (kb/Work PB6815) has its implementation part in the analysis compilation. The pack's other generators
+       (interop, JSON, logging, options) have no input in the compiler's sources, and their assemblies carry code fixes
+       this host cannot load (Microsoft.CodeAnalysis.Workspaces). -->
+  <Target Name="_CobolRegexSourceGenerator" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'%(Analyzer.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And '%(Analyzer.Filename)' == 'System.Text.RegularExpressions.Generator'">
+        <_Parameter1>RegexSourceGenerator</_Parameter1>
+        <_Parameter2>%(Analyzer.Identity)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
 
 </Project>

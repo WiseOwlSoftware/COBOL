@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The ONE reader for a <c>signedIntegerLiteral</c> parse node (kb/Work PB553).
+/// The ONE reader for a <c>signedIntegerLiteral</c> parse node.
 ///
 /// <para>The grammar rule is <c>(PLUS | MINUS)? INTEGERLIT</c> — the sign is a SEPARATE token, because a
 /// DEFAULT-mode <c>(</c> after FROM/TO opens no signed-literal lexer region and the sign-adjacent

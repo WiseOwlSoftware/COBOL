@@ -31,10 +31,10 @@ public sealed class DeclinedFacilityOperandDriftTests
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "MessagingBinder.cs");
 
     private static readonly string GrammarPath =
-        TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "CobolParserCore.g4");
+        TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolProcedure.g4");
 
     /// <summary>The statement rules whose operands a binder reads for their identifier rules, each with the number of
-    /// <c>dataReference</c> operands the grammar gives it (<c>ValidateBinder</c> for VALIDATE (kb/Work PB5577),
+    /// <c>dataReference</c> operands the grammar gives it (<c>ValidateBinder</c> for VALIDATE,
     /// <c>MessagingBinder</c> for SEND and RECEIVE, kb/Work PB4743). Adding an operand to a rule is an adjudication:
     /// the binder reads it and a refusal golden pins it (an undefined name in each RECEIVE and SEND operand:
     /// <c>conformance-suite/wiseowl/cases/14.9.31-RECEIVE</c> and <c>14.9.38-SEND</c>, kb/Work PB3594, PB4700), or the
@@ -55,7 +55,7 @@ public sealed class DeclinedFacilityOperandDriftTests
         };
 
     /// <summary>⛔ THE OPERANDS THE GENERAL FORMATS PRINT AS NAMES, each asked its WRITTEN shape by
-    /// <c>MessagingBinder.ScreenName</c> before it resolves (kb/Work PB4118): a subscript, a reference modifier or a
+    /// <c>MessagingBinder.ScreenName</c> before it resolves: a subscript, a reference modifier or a
     /// special register is no name. The census is the other half of <see cref="Roster"/>: an operand there that is a
     /// data-name or a message-server-name (not an identifier) belongs here, so a statement that grows one fails until
     /// the binder screens it or this list says why it need not.</summary>
@@ -78,7 +78,7 @@ public sealed class DeclinedFacilityOperandDriftTests
                 + "the refusal quotes the ONE clause that prints the operand (kb/Work PB4118, PB4169).");
     }
 
-    /// <summary>⛔ THE TWO CLAUSE CONSTANTS CITE THE CLAUSES THEIR NAMES SAY (kb/Work PB4169): a RECEIVE operand is told
+    /// <summary>⛔ THE TWO CLAUSE CONSTANTS CITE THE CLAUSES THEIR NAMES SAY: a RECEIVE operand is told
     /// RECEIVE's §2023:14.9.31.2 and a SEND operand SEND's §2023:14.9.38.2, never one sentence naming both.</summary>
     [Fact]
     public void TheClauseConstants_CiteTheirOwnStatementsAndNeverBothInOneSentence()
@@ -112,7 +112,7 @@ public sealed class DeclinedFacilityOperandDriftTests
         foreach (var (rule, (inGrammar, reason)) in Roster)
         {
             var m = Regex.Match(grammar, @"^" + rule + @"\s*\r?\n\s*:(?<body>.*?)\r?\n\s*;", RegexOptions.Multiline | RegexOptions.Singleline);
-            Assert.True(m.Success, $"grammar rule '{rule}' not found in CobolParserCore.g4");
+            Assert.True(m.Success, $"grammar rule '{rule}' not found in CobolProcedure.g4");
             int refs = Regex.Matches(m.Groups["body"].Value, @"\bdataReference\b").Count;
             Assert.True(refs == inGrammar,
                 $"{rule} gives {refs} dataReference operand(s) in the grammar, the roster expects {inGrammar} ({reason}). "

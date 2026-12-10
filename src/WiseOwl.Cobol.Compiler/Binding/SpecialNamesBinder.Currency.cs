@@ -62,7 +62,7 @@ public sealed partial class SpecialNamesBinder
     /// <c>CURRENCY SIGN IS SPACE PICTURE SYMBOL "#"</c> bound the currency string "SPACE"), the predefined NULL (an
     /// identifier, §2023:8.4.3.10.3 SR1 — never a literal), and, for literal-8, a hexadecimal literal (SR26, whatever it
     /// decodes to). The decision is made from the operand as WRITTEN, never from the decoded characters — for a
-    /// constant-name (kb/Work PB1942), from literal-1 of its entry, which §2023:13.10.4 GR1 substitutes "as if literal-1 …
+    /// constant-name, from literal-1 of its entry, which §2023:13.10.4 GR1 substitutes "as if literal-1 …
     /// were written where constant-name-1 is written" (<see cref="DataBinder.SpecialNamesConstant"/>).</summary>
     private CurrencyLiteral? CurrencyOperandOf(Core.SpecialNamesLiteralContext operand, CurrencyOperand op)
     {
@@ -70,7 +70,7 @@ public sealed partial class SpecialNamesBinder
         string spelling;
         CurrencyLiteral? value = null;
         // ⛔ Literal-8's hexadecimal refusal first appears in the 2014 text (§2014:12.3.6.2 SR26); §2002:12.2.6.2 SR22 asks an
-        // alphanumeric literal of one character that is no figurative constant, and names no hexadecimal form (kb/Work PB5595).
+        // alphanumeric literal of one character that is no figurative constant, and names no hexadecimal form.
         bool refuseHexadecimal = op.RefusesHexadecimal && DialectBehaviors.IsActive(DialectBehavior.CurrencyHexadecimalLiteralRules, Edition.DialectLevel);
         if (operand.literal() is { } lit)
         {
@@ -82,7 +82,7 @@ public sealed partial class SpecialNamesBinder
                 return null;
             }
             // The literal's CLASS is the grammar's answer (§2023:8.3.3.3.1: "Numeric literals are of the class and category
-            // numeric" — the lexer's numeric-literal rule decides it), never a C# parse of its text (kb/Work PB1579):
+            // numeric" — the lexer's numeric-literal rule decides it), never a C# parse of its text:
             // `int.TryParse || decimal.TryParse` answered "not numeric" for a 30- or 31-digit numeric literal (beyond
             // decimal's range), which then fell into the alphanumeric path and was refused under the wrong rule. A
             // §2023:8.8.3 concatenation expression is "equivalent to a literal" (§2023:8.8.3.3 GR3), never one in hexadecimal format.
@@ -120,13 +120,13 @@ public sealed partial class SpecialNamesBinder
             if (what is null)
                 value = new(k.Text, hex, k.Category is PicCategory.National ? LiteralClass.National : LiteralClass.Alphanumeric);
         }
-        // §2002:12.2.6.2 SR22 asks literal-8 an ALPHANUMERIC literal; the national form is §2014:12.3.6.2 SR26's (kb/Work PB5707).
+        // §2002:12.2.6.2 SR22 asks literal-8 an ALPHANUMERIC literal; the national form is §2014:12.3.6.2 SR26's.
         if (value is { Class: LiteralClass.National } && op == CurrencyOperand.Literal8
             && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
         {
             Report($"CURRENCY SIGN {spelling}: {op.Name} shall be an alphanumeric literal consisting of a single character — this is a national literal "
                 + $"({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
-            // The symbol is still named: binding it keeps a later PIC U... from cascading behind the clause's one diagnostic (kb/Work PB1920).
+            // The symbol is still named: binding it keeps a later PIC U... from cascading behind the clause's one diagnostic.
         }
         if (value is not null) return value;
         // At COBOL-85 a numeric literal-6 breaks GR11 ("The literal must be nonnumeric"); SR12 names only the figurative
@@ -147,7 +147,7 @@ public sealed partial class SpecialNamesBinder
     /// non-space character, none of <c>0-9 + - , . *</c>), literal-8 the one-character symbol (r26/r27; a
     /// hexadecimal literal-7 requires this form, r19). r21: two clauses may not give equivalent symbols
     /// different strings. r25's implied '$' is added by <see cref="FinalizeCurrencySigns"/>.
-    /// <para>⛔ A CLAUSE REFUSED FOR ITS CURRENCY STRING STILL NAMES ITS PICTURE SYMBOL (kb/Work PB1920). In the PICTURE
+    /// <para>⛔ A CLAUSE REFUSED FOR ITS CURRENCY STRING STILL NAMES ITS PICTURE SYMBOL. In the PICTURE
     /// SYMBOL form the symbol is literal-8 and the string literal-7, two operands with rules of their own: each is
     /// judged, and a valid literal-8 is registered even when literal-7 broke SR18, SR23 a) or SR23 b)
     /// (<see cref="CurrencyDefinition.OfRefusedClause"/>), so a later <c>PIC #9.99</c> is not a cascade of COBOL0808 /
@@ -167,7 +167,7 @@ public sealed partial class SpecialNamesBinder
             // >>COBOL-WORDS map: a synonym of it is the word (§2023:7.3.10.4 GR2; kb/Work PB4572).
             // A SYMBOL a directive of the group withdrew (UNDEFINE, SUBSTITUTE) is no longer the word the phrase requires
             // (GR3, GR4): the refusal names that cause, not an "expected SYMBOL" the same sentence's reader cannot satisfy
-            // (kb/Work PB4573).
+            //.
             if (cur.PIC_STRING()?.GetText() is { } sym && !_host.CobolWords.Is(sym, "SYMBOL"))
                 Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, _host.CobolWords.RemovedBy("SYMBOL") is { } withdrawn
                     ? $"CURRENCY SIGN: PICTURE {sym}: " + WithdrawnWordNote.OfSyntax(withdrawn, "the WITH PICTURE SYMBOL phrase", "SYMBOL")
@@ -184,7 +184,7 @@ public sealed partial class SpecialNamesBinder
                 return;
             }
             // §2002:12.2.6.2 SR22: "No two occurrences of literal-8 may be the same value" — dropped from the 2014 text, whose SR21
-            // lets two clauses give the same symbol the identical string (kb/Work PB5707).
+            // lets two clauses give the same symbol the identical string.
             if (!Cfg.PictureSymbolLiterals.Add(literal8[0])
                 && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
             {
@@ -200,7 +200,7 @@ public sealed partial class SpecialNamesBinder
         if (operand7 is not { } bare) return;
         // SR19: a hexadecimal literal-7 (X"…" / NX"…") requires the PICTURE SYMBOL phrase. Detected on the operand's
         // WRITTEN form (the decoded characters cannot tell the forms apart), by CurrencyOperandOf. ⛔ The rule first appears
-        // in the 2014 text (§2014:12.3.6.2 SR19); §2002:12.2.6.2 has no rule naming a hexadecimal literal-7 (kb/Work PB5595),
+        // in the 2014 text (§2014:12.3.6.2 SR19); §2002:12.2.6.2 has no rule naming a hexadecimal literal-7,
         // so at COBOL-2002 a single-character X"40" is the one-character literal its SR19 asks, and below 2002 the
         // literal's own introduction gate refuses it.
         if (bare.Hexadecimal && DialectBehaviors.IsActive(DialectBehavior.CurrencyHexadecimalLiteralRules, Edition.DialectLevel))
@@ -209,7 +209,7 @@ public sealed partial class SpecialNamesBinder
         if (bare.Text.Length != 1)
         {
             Edition.Error(DiagnosticCatalog.CurrencySignLiteralRule, $"CURRENCY SIGN \"{bare.Text}\": without PICTURE SYMBOL the literal "
-                + "shall consist of a single character (" + Edition.Edition.CiteRule("§1985:VI.4.5.4 GR11", "§2023:12.3.7.3 SR22") + ")");
+                + "shall consist of a single character (" + Edition.Edition.CiteRuleByChain("§2023:12.3.7.3 SR22") + ")");
             return;
         }
         ValidateCurrencyChar(bare.Text[0], "CURRENCY SIGN literal");
@@ -230,7 +230,7 @@ public sealed partial class SpecialNamesBinder
         // does not reach "the alphanumeric or national characters represented by hexadecimal literals used as
         // currency strings" — their content is the runtime coded character set's, used exactly as written. ⛔ That NOTE
         // first appears in the 2014 text (§2014:12.3.6.2 SR19); §2002:12.2.6.2 SR20b has no such exemption and refuses
-        // the digits and + - , . * of a literal-7 whatever its form (kb/Work PB5595), so below 2014 a hexadecimal
+        // the digits and + - , . * of a literal-7 whatever its form, so below 2014 a hexadecimal
         // literal's decoded characters are checked like any other's.
         bool exempt = literal7.Hexadecimal && DialectBehaviors.IsActive(DialectBehavior.CurrencyHexadecimalLiteralRules, Edition.DialectLevel);
         if (!exempt && literal7.Text.Any(c => char.IsAsciiDigit(c) || c is '+' or '-' or ',' or '.' or '*'))
@@ -252,7 +252,7 @@ public sealed partial class SpecialNamesBinder
         // other character in the computer's compile-time coded character set" of a symbol that is not a COBOL character to
         // the implementor, and Annex A.1 item 43 requires it documented — docs/CONFORMANCE.md DOC-A.1-43 states it: two
         // characters are equivalent exactly when they have the same invariant-culture upper-case mapping. A COBOL character
-        // folds by §2023:8.1.3.2 GR3b, which the same mapping gives (kb/Work PB1092). Change the key and that row together.
+        // folds by §2023:8.1.3.2 GR3b, which the same mapping gives. Change the key and that row together.
         char key = CurrencySymbolEquivalence.Fold(symbol, Edition.DialectLevel);
         if (key == '$') Cfg.DollarSpecified = true;   // r25 — a clause named '$' as literal-8: no implied clause
         bool isBound = Cfg.DeclaredCurrencySigns.TryGetValue(key, out var bound);
@@ -272,7 +272,7 @@ public sealed partial class SpecialNamesBinder
             Edition.Error(DiagnosticCatalog.CurrencySymbolRule, $"CURRENCY SIGN: the symbol '{symbol}' is already bound to "
                 + $"{(bound.LiteralClass is LiteralClass.National ? "national " : "")}\"{bound.Text}\" "
                 // COBOL-2002 has no SR21; its uniqueness rule is literal-8's (§2002:12.2.6.2 SR22) beside SR24's class rule.
-                + $"({Edition.Edition.CiteRule("§2002:12.2.6.2 SR22; SR24", "§2023:12.3.7.3 SR21; SR28", y2002: "§2002:12.2.6.2 SR22; SR24", y2014: "§2014:12.3.6.2 SR21; SR28")})");
+                + $"({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR22; SR24", "§2023:12.3.7.3 SR21; SR28", y2014: "§2014:12.3.6.2 SR21; SR28")})");
             return;
         }
         Cfg.DeclaredCurrencySigns[key] = defined;
@@ -312,7 +312,7 @@ public sealed partial class SpecialNamesBinder
     }
 }
 
-/// <summary>⛔ THE FORBIDDEN CURRENCY-SYMBOL SET OF EACH EDITION, HELD ONCE (kb/Work PB5173). Two lists exist:
+/// <summary>⛔ THE FORBIDDEN CURRENCY-SYMBOL SET OF EACH EDITION, HELD ONCE. Two lists exist:
 /// <list type="bullet">
 ///   <item>COBOL-85, §1985:VI.4.5.4 GR11: the digits; "the uppercase letters A, B, C, D, P, R, S, V, X, Z; the lowercase
 ///     letters a through z; or the space"; and <c>* + - , . ; ( ) " =</c> and <c>/</c>. E and N are not picture symbols of
@@ -321,7 +321,7 @@ public sealed partial class SpecialNamesBinder
 ///     (one list): the digits; "A, B, C, D, E, N, P, R, S, V, X, Z, or their lowercase equivalents; or the space"; and the
 ///     same special characters.</item>
 /// </list>
-/// ⛔ WHAT "THEIR LOWERCASE EQUIVALENTS" REACHES IS EACH EDITION'S OWN (kb/Work PB5647). Equivalence of case is, at 1985 and
+/// ⛔ WHAT "THEIR LOWERCASE EQUIVALENTS" REACHES IS EACH EDITION'S OWN. Equivalence of case is, at 1985 and
 /// 2002, between COBOL basic letters only (§2002:8.1.2.1 GR3, the Annex D mapping), so a non-COBOL character is excluded by
 /// neither list there: <c>ſ</c> (U+017F), whose invariant upper case is <c>S</c>, is a legal symbol. From 2014 the implementor
 /// specifies the additional characters of the compile-time set (§2014:8.1.1) and the equivalence of a currency symbol that
@@ -368,7 +368,7 @@ internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool Eve
         : $"the picture letters {string.Join(' ', UppercaseLetters.ToCharArray())} (either case)";
 }
 
-/// <summary>⛔ THE CASE EQUIVALENCE OF A CURRENCY SYMBOL, HELD ONCE (kb/Work PB5647): the key of the unit's currency set, the fold
+/// <summary>⛔ THE CASE EQUIVALENCE OF A CURRENCY SYMBOL, HELD ONCE: the key of the unit's currency set, the fold
 /// of a PICTURE character-string and the exclusion list's letter test all ask it, so they cannot disagree. A COBOL basic
 /// letter folds by the Annex mapping at every edition (§2002:8.1.2.1 GR3). A character outside the repertoire folds by its
 /// invariant-culture upper case (the implementor's equivalence, DOC-A.1-43) from COBOL-2014, where the text lets the

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// identical and name no machine path; and every section is well formed (a stream ends at EOF, a tree's depth grows a
 /// level at a time).
 /// </summary>
-/// <remarks>Nothing is committed for this to pin (kb/Work PB3107): <c>compare_oracle.py --parse</c> compares a change
+/// <remarks>Nothing is committed for this to pin: <c>compare_oracle.py --parse</c> compares a change
 /// with the capture of its own base commit.</remarks>
 public sealed class ParseOracleDriftTests
 {

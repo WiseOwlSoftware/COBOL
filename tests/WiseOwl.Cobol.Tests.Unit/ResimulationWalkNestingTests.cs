@@ -5,11 +5,12 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A SYNTAX ERROR INSIDE NESTED FUNCTION CALLS IS REPORTED, NOT RE-SIMULATED FOREVER (kb/Work PB3489). The overnight
+/// ⛔ A SYNTAX ERROR INSIDE NESTED FUNCTION CALLS IS REPORTED, NOT RE-SIMULATED FOREVER. The overnight
 /// differential fuzz run found the compiler hanging on <c>MOVE FUNCTION DATE-OF-INTEGER(FUNCTION INTEGER-PART(FUNCTION
 /// NUMVAL(FUNCTION SUBSTRING(A FROM 1 FOR 4)))) TO N</c>: the parse failed at FROM in under a second, and then the error
 /// strategy's closed-format walk (<c>ParseErrorDiagnoses.ClosedFormatResidue</c>), which re-simulates the tokens the
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// paths, so the distinct stacks multiplied with each nested argument list: one or two levels answered at once, three
 /// did not answer in 90 seconds. The walk now runs on ANTLR's own full-context simulator (<c>ResimulationWalk</c>), whose
 /// graph-structured stacks merge the paths after every token.
-/// <para>⛔ The witness is ALLOCATION, never the clock (kb/Work PB1590): the bytes the compiling thread allocates while
+/// <para>⛔ The witness is ALLOCATION, never the clock: the bytes the compiling thread allocates while
 /// it checks the program, at depths 0, 1 and 2. A count of configurations cannot serve: ANTLR's configuration set merges
 /// per (state, alternative, predicate), so the per-path walk's blow-up was in the STACKS, which a configuration count
 /// never sees (branch review R1-1); every stack the walk builds is an allocation. Depths 0–2 finish in a second even
@@ -91,7 +92,7 @@ public sealed class ResimulationWalkNestingTests
             string src = Path.Combine(dir, "pb3489u.cob");
             File.WriteAllText(src, source);
             var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2014), Path.Combine(dir, "pb3489u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free));
+                src, EditionInfo.Of(2014), Path.Combine(dir, "pb3489u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
             Assert.False(result.Success, "the source is non-conforming and must be rejected");
             return result;
         }

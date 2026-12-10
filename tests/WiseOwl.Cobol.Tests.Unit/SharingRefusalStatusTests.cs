@@ -56,7 +56,7 @@ public sealed class SharingRefusalStatusTests
             byte[] before = File.ReadAllBytes(host);
             string status;
             var reg = new FileRegistry();
-            FileHarness.Register(reg, "F", host, org, sharing: null, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2 (kb/Work PB3479)
+            FileHarness.Register(reg, "F", host, org, sharing: null, access: FileHarness.AccessFor(mode));   // §2023:14.9.27.3 SR2
             using (new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
                 FileHarness.Open(reg, "F", mode);
@@ -101,7 +101,7 @@ public sealed class SharingRefusalStatusTests
     }
 
     /// <summary>The host classification itself, on a refusal MEASURED on this host rather than predicted for it
-    /// (kb/Work PB795): an outside handle's open against an exclusive one is a sharing refusal, and a missing
+    ///: an outside handle's open against an exclusive one is a sharing refusal, and a missing
     /// directory is not.</summary>
     [Fact]
     public void TheHostsOwnSharingRefusal_IsClassifiedAsOne()

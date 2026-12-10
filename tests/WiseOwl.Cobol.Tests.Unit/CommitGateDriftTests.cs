@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE RECORD-LOCK CEILING IS THE LAST CHECK OF A WRITE OR REWRITE, IN EVERY ORGANIZATION (kb/Work PB2848).
+/// ⛔ THE RECORD-LOCK CEILING IS THE LAST CHECK OF A WRITE OR REWRITE, IN EVERY ORGANIZATION.
 /// <para>§2023:12.4.5.9.4 GR7 — <i>"Any I-O statement that attempts to obtain a record lock that would exceed either limit is
 /// unsuccessful"</i> — judges the lock a statement REQUESTS, and that lock is the statement's effect on success
 /// (§2023:14.9.51.4 GR11; §2023:14.9.35.4 GR12), so docs/CONFORMANCE.md DOC-A.1-104 (2) puts it after the statement's own rules:
@@ -28,7 +28,7 @@ public sealed class CommitGateDriftTests
 
     private static void Gate(FileConnector c, bool refusing) => c.CommitGate = refusing ? () => Ceiling : null;
 
-    /// <summary>⛔ THE KEYED ORGANIZATIONS' GATE CHAIN IS WRITTEN ONCE (kb/Work PB6434): the relative and indexed WRITE,
+    /// <summary>⛔ THE KEYED ORGANIZATIONS' GATE CHAIN IS WRITTEN ONCE: the relative and indexed WRITE,
     /// REWRITE and DELETE reach the holdings, the reevaluation after a rollback and the lock request only through
     /// <c>KeyedConnector.MutationGate</c>, and the REWRITE and DELETE preamble ('49', then '43') only through
     /// <c>KeyedConnector.AccessedRecordRefusal</c>; six copies of the chain are what let the two organizations drift. The
@@ -66,7 +66,7 @@ public sealed class CommitGateDriftTests
             // REWRITE is an operation, so each attempt below re-opens and reads.
             void Reread()
             {
-                if (c.IsOpen) Assert.Equal("00", c.Close());
+                if (c.Modes.IsOpen) Assert.Equal("00", c.Close());
                 Assert.Equal("00", c.Open(FileOpenMode.IO));
                 Assert.True(c.Read(previous: false, out string record));
                 Assert.Equal("AAAAAA", record.TrimEnd());
@@ -114,7 +114,7 @@ public sealed class CommitGateDriftTests
 
             void Reread()
             {
-                if (c.IsOpen) Assert.Equal("00", c.Close());
+                if (c.Modes.IsOpen) Assert.Equal("00", c.Close());
                 Assert.Equal("00", c.Open(FileOpenMode.IO));
                 Assert.Equal("00", c.ReadNext(out _));
             }

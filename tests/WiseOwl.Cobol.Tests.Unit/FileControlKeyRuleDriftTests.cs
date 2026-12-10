@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD ON <see cref="FileControlKeyRules"/>'S TABLE (kb/Work PB699).
+/// ⛔ THE DRIFT GUARD ON <see cref="FileControlKeyRules"/>'S TABLE.
 /// <para>The table is the compiler's whole statement of what the FILE CONTROL ENTRY's key clauses require
 /// (ISO/IEC 1989:2023 §2023:12.4.5.1 · §2023:12.4.5.2 SR10 · §2023:12.4.5.6.3 · §2023:12.4.5.12.3 · §2023:12.4.5.13.3). CLAUDE.md rule 1
 /// names the failure mode it is exposed to: a clause number is INHERITED rather than re-derived, and
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class FileControlKeyRuleDriftTests
 {
-    // ⛔ THE SPEC READER IS SHARED, NOT COPIED (kb/Work PB721). These three operations — normalize, take a
+    // ⛔ THE SPEC READER IS SHARED, NOT COPIED. These three operations — normalize, take a
     // clause's own region, index its printed ordinals — are what EVERY rule-table drift guard in this repository
     // needs, and the second such table (RecordClauseRuleDriftTests) was the moment to extract rather than to
     // paste. The implementation is tests/_shared/SpecClauseText.cs; these forwarders keep the assertions below
@@ -80,11 +80,11 @@ public sealed class FileControlKeyRuleDriftTests
     }
 
     /// <summary>⛔ THE REQUIRED MEMBERS OF EVERY GENERAL FORMAT ARE RE-DERIVED FROM THE FOUR PRINTED DIAGRAMS ON
-    /// EVERY RUN (kb/Work PB4236). §2023:12.4.5.1's figure notes say no choice indicators appear and every stacked group
+    /// EVERY RUN. §2023:12.4.5.1's figure notes say no choice indicators appear and every stacked group
     /// is a plain brace or a plain bracket, so a clause whose line opens with NO bracket is a required member of the
     /// format. The old guard asserted one clause (Format 1's RECORD KEY) and so could not see that ASSIGN, printed
     /// unbracketed in all four, was screened by nothing. This one reads the diagrams: for each format, EVERY line
-    /// that opens with a letter (the SELECT line aside) must be exactly one <see cref="FileControlKeyRules.RequiredClauses"/>
+    /// that opens with a letter (the SELECT line aside) must be exactly one <see cref="FileEntryFormats.RequiredClauses"/>
     /// row's face, and each row must open a line in exactly the formats it says it is printed in — so the next
     /// unbracketed clause a later edition prints turns this red until it is a row.
     /// <para>Asserted on the RAW transcription lines, because the general row check normalizes punctuation away and a
@@ -97,7 +97,7 @@ public sealed class FileControlKeyRuleDriftTests
     {
         var printed = PrintedFormats();
         Assert.Equal(4, printed.Count);
-        var rows = FileControlKeyRules.RequiredClauses;
+        var rows = FileEntryFormats.RequiredClauses;
         Assert.Contains(rows, r => r.Face == "ASSIGN" && r.Printed == (FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3 | FileFormats.Format4));
         foreach (var (format, block) in printed)
         {
@@ -151,7 +151,7 @@ public sealed class FileControlKeyRuleDriftTests
     /// join a CATEGORY to a LOCATION with the word "within". This test re-derives the split FROM THE SPEC — it
     /// finds the sentence boundary in the printed rule itself — and asserts the table carries a row quoting each
     /// side. A rule that grows a third obligation makes it fail rather than silently shipping two thirds.
-    /// <para>§2023:12.4.5.2 SR11 (kb/Work PB773) is the fourth member. SR13 prints the same two-sentence shape and is
+    /// <para>§2023:12.4.5.2 SR11 is the fourth member. SR13 prints the same two-sentence shape and is
     /// deliberately NOT in this list: its first sentence ("Format 4 shall be specified only for a sort-merge
     /// file") cannot be broken by any entry, because Format 4 is a SUBSET of Format 3 — an entry with only SELECT,
     /// ASSIGN and SEQUENTIAL is a legal Format 3 entry for an FD — so the one row SR13 has (the SD's entry shall
@@ -206,7 +206,7 @@ public sealed class FileControlKeyRuleDriftTests
             r => Assert.False(r.ScreenedOn.HasFlag(FileKinds.SortMerge)));
     }
 
-    /// <summary>What each <see cref="FileControlKeyRules.EntryClauses"/> row looks like IN A PRINTED DIAGRAM, with
+    /// <summary>What each <see cref="FileEntryFormats.EntryClauses"/> row looks like IN A PRINTED DIAGRAM, with
     /// the diagram's markup stripped. This is the ORACLE the table is checked against, written independently of
     /// the table: a row that carries a clause in a format whose diagram does not print it — or omits one it does —
     /// is red, so the set of formats per clause cannot drift from §2023:12.4.5.1.</summary>
@@ -264,7 +264,7 @@ public sealed class FileControlKeyRuleDriftTests
     }
 
     /// <summary>⛔ THE FORMAT-MEMBERSHIP TABLE IS RE-DERIVED FROM THE FOUR PRINTED DIAGRAMS ON EVERY RUN (kb/Work
-    /// PB773). <see cref="FileControlKeyRules.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
+    /// PB773). <see cref="FileEntryFormats.EntryClauses"/> says which §2023:12.4.5.1 formats print each clause
     /// that is not in all four, and SR8, SR9, SR11 and SR13 are decided by it; this test reads the diagrams and
     /// asserts, per clause and per format, that the table agrees. It also states the SUBSET relation the SR13
     /// design rests on — Format 4 prints nothing that Format 3 does not — and that SELECT/ASSIGN, the clauses in no
@@ -277,7 +277,7 @@ public sealed class FileControlKeyRuleDriftTests
         Assert.All(printed.Values, b => Assert.Contains("SELECT", b));
         Assert.All(printed.Values, b => Assert.Contains("ASSIGN", b));   // the clause in every format is in no row
 
-        var catalog = FileControlKeyRules.EntryClauses;
+        var catalog = FileEntryFormats.EntryClauses;
         Assert.Equal(DiagramOracle.Select(o => o.Face).Order(), catalog.Select(c => c.Face).Order());
         foreach (var (face, regex) in DiagramOracle.Where(o => o.Face != PaddingFace))
         {
@@ -295,14 +295,14 @@ public sealed class FileControlKeyRuleDriftTests
 
     private const string PaddingFace = "a PADDING CHARACTER clause";
 
-    /// <summary>⛔ THE PADDING CHARACTER ROW IS RE-DERIVED FROM THE 1985 AND 2002 DIAGRAMS (kb/Work PB5565), the two editions that
+    /// <summary>⛔ THE PADDING CHARACTER ROW IS RE-DERIVED FROM THE 1985 AND 2002 DIAGRAMS, the two editions that
     /// print it: only the sequential entry carries it, in the 1985 "General Format for File Control Entry" (the SEQUENTIAL FILE
     /// block, not the RELATIVE, INDEXED or SORT OR MERGE block) and in §2002:12.3.4.1 Format 3 (not Formats 1, 2 or 4). The
     /// 2023 text prints it in none (the oracle above skips it), and the table's one row says Format 3 alone.</summary>
     [Fact]
     public void PaddingClause_IsCarriedBySequentialFormatAlone()
     {
-        var row = FileControlKeyRules.EntryClauses.Single(c => c.Face == PaddingFace);
+        var row = FileEntryFormats.EntryClauses.Single(c => c.Face == PaddingFace);
         Assert.Equal(FileFormats.Format3, row.Carried);
         Assert.DoesNotContain("PADDING", string.Join(' ', PrintedFormats().Values));
 
@@ -349,12 +349,12 @@ public sealed class FileControlKeyRuleDriftTests
         var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
         // ⛔ THE OPERAND CARRIES A REAL ITEM. It used to be null, so every row that RENDERS the operand's
         // description — the category arms of both SR2s name what the key IS — was rendered down its absent-item
-        // branch and the test proved nothing about the message a program actually reads (kb/Work PB743).
+        // branch and the test proved nothing about the message a program actually reads.
         var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
         foreach (var rule in FileControlKeyRules.Rules)
         {
             // An ALTERNATE RECORD KEY operand carries a SUPPRESS WHEN literal-1 too, so the §2023:12.4.5.6.3 SR7 rows
-            // render the operand they actually describe (kb/Work PB1072).
+            // render the operand they actually describe.
             var op = new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2023),
                 SuppressWhen: new SuppressWhenOperand("ALL 'AB'", SuppressWhenForm.AllLiteral,
                     WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "AB", null));
@@ -403,7 +403,7 @@ public sealed class FileControlKeyRuleDriftTests
         }
     }
 
-    /// <summary>⛔ THE 1985 ROWS ARE RE-DERIVED FROM <c>specs/ANSI_COBOL_1985.md</c> (kb/Work PB5445), as the 2023 rows are
+    /// <summary>⛔ THE 1985 ROWS ARE RE-DERIVED FROM <c>specs/ANSI_COBOL_1985.md</c>, as the 2023 rows are
     /// from the 2023 text: each row's quoted sentence is the NUMBERED syntax rule its id names, inside the "Syntax Rules"
     /// subsection its clause names (<c>2.7.3</c> of <c>IX.2.7.3</c>), and the message ships its own citation. The sentence is
     /// also absent from the 2023 text, so a 1985 row cannot be a 2023 rule leaked down an edition. (The 1985 subsection
@@ -491,7 +491,7 @@ public sealed class FileControlKeyRuleDriftTests
         }
     }
 
-    /// <summary>⛔ THE 2014 ROWS ARE RE-DERIVED FROM <c>specs/ISO_COBOL_2014.md</c> (kb/Work PB6072): each row quotes a numbered syntax
+    /// <summary>⛔ THE 2014 ROWS ARE RE-DERIVED FROM <c>specs/ISO_COBOL_2014.md</c>: each row quotes a numbered syntax
     /// rule inside the "Syntax rules" subsection of the clause it cites, replaces a 2023 row whose file kind, role, precondition and
     /// predicate it takes as its own, and ships its citation in the message. The 2014 text carries no "subject to any OCCURS
     /// clauses" ban in the key clauses (each says "shall not be subscripted"), which is why the rows are the table-element rule.</summary>
@@ -524,7 +524,7 @@ public sealed class FileControlKeyRuleDriftTests
         }
     }
 
-    /// <summary>The 2023 rows the COBOL-2002 text does not print, each with the 2002 clause whose syntax rules lack it (kb/Work PB5602):
+    /// <summary>The 2023 rows the COBOL-2002 text does not print, each with the 2002 clause whose syntax rules lack it:
     /// the oracle <see cref="TheRowsAbsentAt2002_AreTheOccursBans_AndTheCobol2002ClauseCarriesNoSuchRule"/> reads the 2002 text with.</summary>
     private static readonly Dictionary<string, string> Absent2002 = new(StringComparer.Ordinal)
     {
@@ -533,7 +533,7 @@ public sealed class FileControlKeyRuleDriftTests
         ["SR-12.4.5.13.3-1"] = "12.3.4.13.2",
     };
 
-    /// <summary>⛔ THE 2023 OCCURS BANS COBOL-2002 DOES NOT HAVE (kb/Work PB5602): the 2023 rows that are neither in force at 2002 nor
+    /// <summary>⛔ THE 2023 OCCURS BANS COBOL-2002 DOES NOT HAVE: the 2023 rows that are neither in force at 2002 nor
     /// restated by a 2002 row are exactly <see cref="Absent2002"/>'s, and the 2002 syntax rules of the clause each names carry neither
     /// its sentence nor any "subject to any OCCURS" ban — the 2002 clause says only that the operand "may be qualified", and §2002:5.1.3
     /// makes a data-name-n operand one "including qualification and subscription if needed". If the 2002 text ever printed the ban, this
@@ -560,7 +560,7 @@ public sealed class FileControlKeyRuleDriftTests
         }
     }
 
-    /// <summary>⛔ THE WINDOWS AND THE RESTATEMENTS AGREE AT EVERY EDITION (kb/Work PB6474). <see cref="FileControlKeyRules.RulesFor"/> is a
+    /// <summary>⛔ THE WINDOWS AND THE RESTATEMENTS AGREE AT EVERY EDITION. <see cref="FileControlKeyRules.RulesFor"/> is a
     /// filter by <see cref="FileControlKeyRule.Window"/> less the rows a held row replaces, so two hand-set facts meet in it and this
     /// holds them to each other: (1) a lower edition's own rows are in force at that edition alone, and at 2023 the rows in force are the
     /// 2023 table exactly; (2) no row in force is one a row in force restates, so a program is never told one obligation twice; and
@@ -596,7 +596,7 @@ public sealed class FileControlKeyRuleDriftTests
     }
 
     /// <summary>⛔ PROVE THE SET ARITHMETIC CAN FAIL before the rows are trusted: <see cref="FileKinds"/>'s
-    /// members shall be the one-hot bits <c>FileControlKeyRules.KindOf</c> computes from a
+    /// members shall be the one-hot bits <c>FileControlKeyScreen.KindOf</c> computes from a
     /// <see cref="FileOrganization"/>, or a row's set would silently miss the kind it names. Every organization
     /// is checked, and the complement sets the SR8/SR9 rows use are checked to EXCLUDE their own format — the
     /// half a "does it contain the right ones" assertion would pass without.</summary>

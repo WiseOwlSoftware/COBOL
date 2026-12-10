@@ -92,7 +92,7 @@ public sealed class LoudGuardTests
     // ── Analyze: the §2023:13.18.40.3 SR2 whitelist — N / 1 / E gate loud; anything else is invalid ─────────────
 
     /// <summary>The floating-point numeric-edited PICTURE symbol E (ISO §2023:13.18.40.4 GR13b) — LIVE since data-model
-    /// design D21 (kb/Work PB66). Its introduction gate (COBOL0900 below 2002) is the post-bind
+    /// design D21. Its introduction gate (COBOL0900 below 2002) is the post-bind
     /// <c>VersionConformancePass</c> GateData enumerator's (<c>PicInfo.ConstructId</c> keys on <c>IsFloatEdited</c>),
     /// so <c>Analyze</c> at 85 emits NO picture-layer diagnostic — it classifies the form; the 0900 firing is verified
     /// in <c>RepositoryPrototypeEditionTests</c> + the version matrix.</summary>
@@ -125,7 +125,7 @@ public sealed class LoudGuardTests
     }
 
     /// <summary>A floating-point numeric-edited picture whose significand carries a symbol Table 10 (§2023:13.18.40.6, row
-    /// E) does not admit before the E — V, Z, *, P, S, CR, DB, the currency symbol — is COBOL1658 (kb/Work PB66);
+    /// E) does not admit before the E — V, Z, *, P, S, CR, DB, the currency symbol — is COBOL1658;
     /// the legal shape classifies numeric-edited silently at 2002+.</summary>
     [Theory]
     [InlineData("9V99E+99")]
@@ -195,7 +195,7 @@ public sealed class LoudGuardTests
     /// implicit picture character-string contains the symbol 'N'" — and SR5 — "An elementary data item with
     /// usage bit shall be specified only with a picture character-string that describes a boolean data item" —
     /// are declaration errors, COBOL0881.
-    /// <para>⛔ The 0899 half of this fact is GONE (kb/Work PB646), and it was a GREEN TEST HOLDING A GAP OPEN:
+    /// <para>⛔ The 0899 half of this fact is GONE, and it was a GREEN TEST HOLDING A GAP OPEN:
     /// it pinned the "national-form numeric"/"national-form boolean" staging as though it were a decision, so
     /// the screen's refusal of legal source read as covered. Its replacement is the sibling below — the same
     /// two shapes asserted to BIND, with the usage and category the standard gives them.</para></summary>
@@ -331,14 +331,14 @@ public sealed class LoudGuardTests
         // native IEEE shapes (float/double, 0f/0d) instead of throwing the skeleton guard. IsUnimplementedSkeleton
         // is now always false — no USAGE is a skeleton — so the loud guard shell is retained only for the 6b family.
         var single = PicInfo.FloatItem(Usage.FloatShort);
-        Assert.Equal("float", single.ClrType);
+        Assert.Equal("float", single.Carrier.KeyText);
         Assert.Equal("0f", single.DefaultInitializer);
         Assert.True(single.IsFloat);
         Assert.True(single.IsSingle);
         foreach (var u in new[] { Usage.FloatLong, Usage.FloatExtended })
         {
             var dbl = PicInfo.FloatItem(u);
-            Assert.Equal("double", dbl.ClrType);
+            Assert.Equal("double", dbl.Carrier.KeyText);
             Assert.Equal("0d", dbl.DefaultInitializer);
             Assert.True(dbl.IsFloat);
             Assert.False(dbl.IsSingle);
@@ -352,10 +352,10 @@ public sealed class LoudGuardTests
     public void NationalBoolean_StorageMappingMembers_Live()
     {
         var national = new PicInfo(PicCategory.National, Usage.National, Length: 4, Digits: 0, Scale: 0, Signed: false);
-        Assert.Equal("string", national.ClrType);
+        Assert.Equal("string", national.Carrier.KeyText);
         Assert.Equal("new string(' ', 4)", national.DefaultInitializer);
         var boolean = new PicInfo(PicCategory.Boolean, Usage.Bit, Length: 8, Digits: 0, Scale: 0, Signed: false);
-        Assert.Equal("string", boolean.ClrType);
+        Assert.Equal("string", boolean.Carrier.KeyText);
         Assert.Equal("new string('0', 8)", boolean.DefaultInitializer);
     }
 }

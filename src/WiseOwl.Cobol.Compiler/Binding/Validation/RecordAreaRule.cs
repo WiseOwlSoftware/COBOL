@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Validation;
 
 /// <summary>
-/// ⛔ <b>THE ONE WORDING AND SCOPE OF "THE OPERAND SHALL NOT BE THE FILE'S RECORD AREA"</b> (kb/Work PB5077). X3.23-1985 and
+/// ⛔ <b>THE ONE WORDING AND SCOPE OF "THE OPERAND SHALL NOT BE THE FILE'S RECORD AREA"</b>. X3.23-1985 and
 /// ISO/IEC 1989:2002 print it as a syntax rule of five statements — READ and RETURN: "The storage area associated with
 /// identifier-1 and the record area associated with file-name-1 must not be the same storage area" (§1985:IX.4.5.3 SR1,
 /// §1985:XI.4.3.3 SR1; §2002:14.8.29.2 SR2, §2002:14.8.32.2 SR1); WRITE, REWRITE and RELEASE: "Record-name-1 and identifier-1 must
@@ -17,13 +17,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Validation;
 /// five rules: its Annex E lists each phrase among the substantive changes not affecting existing programs (§2014:E.3 items 21,
 /// 24, 25, 26 and 38: "Identifier-1 may now reference the same storage area as record-name-1"), and its READ INTO rule refers an
 /// overlap to the overlapping-operand rules, the model COBOL-2023 keeps (§2023:14.6.10, §2023:14.9.30.4 NOTE 1: the result is
-/// undefined and the program legal), so the rule ends at <c>Year &lt; 2014</c> (kb/Work PB5270). The decision it guards is
+/// undefined and the program legal), so the rule ends at <c>Year &lt; 2014</c>. The decision it guards is
 /// <see cref="StorageSharing.IsRecordAreaOf"/>, asked by
 /// <c>StatementValidation.CheckPhraseOperandIsNotRecordArea</c> from the one MOVE binder that binds all five phrases.
 /// </summary>
 internal static class RecordAreaRule
 {
     /// <summary>Whether the edition carries the rule: COBOL-85 and COBOL-2002 (§2014:E.3 drops it).</summary>
+    [WiseOwl.Cobol.Runtime.EditionDerived]
     public static bool InForce(int editionYear) => editionYear < 2014;
 
     /// <summary>The syntax rule that forbids the operand for <paramref name="verb"/> on a file of <paramref name="organization"/>

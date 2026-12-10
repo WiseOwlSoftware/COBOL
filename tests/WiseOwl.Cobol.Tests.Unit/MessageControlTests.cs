@@ -96,6 +96,15 @@ public sealed class MessageControlTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_root, "mcs.store")), "an MCS nobody defined creates no store");
     }
 
+    [Fact]
+    public void ADefinitionFileWithComments_IsUsable()
+    {
+        // kb/Work PB6553: the store reads mcs.json through the one reader the message control peer reads it with (McsDefinitionsFile), which skips comments,
+        // so a commented file is not 91 here while the peer uses its servers (ServerDefinitionsTests.AFileWithComments_IsRead).
+        var session = Session("// the definitions\n" + Definitions);
+        Assert.Equal("00", InputStatus(session.AcceptMessageCount(InputArea("Q1"))));
+    }
+
     [Theory]
     [InlineData("{ not json")]
     [InlineData("[]")]
@@ -189,7 +198,7 @@ public sealed class MessageControlTests : IDisposable
     }
 
     /// <summary>A queue, a source and a destination are different kinds of name, so one spelling (up to case) may be each (§1985:XIV.2.2.4 GR4 and GR20 name the
-    /// kind a data item holds): only a name of one kind is a duplicate of another (kb/Work PB5284).</summary>
+    /// kind a data item holds): only a name of one kind is a duplicate of another.</summary>
     [Theory]
     [InlineData("""{ "queues": [ { "name": "Q" } ], "sources": [ { "name": "q" } ], "destinations": [ { "name": "D1", "deliverTo": "Q" } ] }""")]
     [InlineData("""{ "queues": [ { "name": "d1" } ], "sources": [ { "name": "D1" } ], "destinations": [ { "name": "D1" } ] }""")]
@@ -200,7 +209,7 @@ public sealed class MessageControlTests : IDisposable
     }
 
     /// <summary>§1985:XIV.2.2.4 GR4, GR10 and GR20 with §1989:p.A-9 ("Each lowercase letter is considered to be equivalent to its corresponding uppercase letter"): the
-    /// symbolic names a CD holds designate the queue, sub-queue, source, terminal and destination whatever their letter case (kb/Work PB5284).</summary>
+    /// symbolic names a CD holds designate the queue, sub-queue, source, terminal and destination whatever their letter case.</summary>
     [Fact]
     public void SymbolicNames_AreComparedWithoutLetterCase()
     {
@@ -590,7 +599,7 @@ public sealed class MessageControlTests : IDisposable
         Assert.Equal("SEED", after.Receive(Cd("C"), CommunicationFormat.Input, InputArea("Q1"), false, "....", noDataPhrase: true).Into);
     }
 
-    /// <summary>⛔ THE PREMISE OF <see cref="UnobservableHost"/>, ON THE REAL LOCK-FILE HOST (kb/Work PB5364): over a lock directory this user may enter but not list (mode 0300), a
+    /// <summary>⛔ THE PREMISE OF <see cref="UnobservableHost"/>, ON THE REAL LOCK-FILE HOST: over a lock directory this user may enter but not list (mode 0300), a
     /// non-waiting exclusive hold of a run unit's liveness byte answers <see cref="RegionLockResult.Held"/> with no holder at all, and the waiting store mutex answers
     /// <see cref="RegionLockResult.Unavailable"/>, so the model the session's witness runs on is the host's own answer. Unix only: the mode is a Unix permission. An identity
     /// that bypasses file permissions (root) cannot establish the premise, which the case states with the host's evidence rather than passing on it.</summary>
@@ -863,7 +872,7 @@ public sealed class MessageControlTests : IDisposable
     /// <summary>A RECEIVE ... NO DATA on an input-output CD that finds nothing sets the end key (data-name-5, position 31) to 0: "If less than a message is
     /// transferred, the content of the data item referenced by data-name-5 is set to 0" (§1985:XIV.2.2.4 GR33a.3), and for a segment "If less than a message segment
     /// is transferred" (GR33b.4), the CD being updated "at each execution of a RECEIVE statement" (§1985:XIV.3.5.4 GR6). So the end key does not keep the
-    /// previous RECEIVE's 3, and the text length is 0, nothing having been transferred (kb/Work PB5365).</summary>
+    /// previous RECEIVE's 3, and the text length is 0, nothing having been transferred.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -905,7 +914,7 @@ public sealed class MessageControlTests : IDisposable
     }
 
     /// <summary>§1985:XIV.2.2.4 GR28 and GR6: only "a program scheduled by the MCS" - the one that establishes the run unit - receives the scheduling names; a CALLed program's INITIAL CD is
-    /// "initialized to spaces", and the terminal is not locked to it (kb/Work PB5282).</summary>
+    /// "initialized to spaces", and the terminal is not locked to it.</summary>
     [Fact]
     public void InitialArea_OfAProgramTheMcsDidNotSchedule_IsSpaces_AndTakesNoTerminalLock()
     {

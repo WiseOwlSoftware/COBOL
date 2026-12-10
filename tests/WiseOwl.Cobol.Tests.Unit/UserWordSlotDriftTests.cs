@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A NAME SLOT IS <c>cobolWord</c>, NEVER A BARE <c>IDENTIFIER</c> (kb/Work PB2721, PB2732) — the converse of
+/// ⛔ A NAME SLOT IS <c>cobolWord</c>, NEVER A BARE <c>IDENTIFIER</c> — the converse of
 /// <see cref="FormatWordDriftTests"/>' "a keyword slot may not borrow cobolWord".
 /// <para>A user-defined word is DECLARED through <c>cobolWord</c> (<c>dataName</c>, <c>programName</c>, the SELECT
 /// file-name), and ISO §2023:8.3.2.1 SR3 lets a §2023:8.10 context-sensitive word be one outside its construct. Many such words
@@ -50,9 +50,6 @@ public sealed class UserWordSlotDriftTests
     internal static IEnumerable<string> BareIdentifierRules(string grammar)
     {
         string text = Comment.Replace(grammar, "");
-        // The area-A guard (kb/Work PB6018, AreaAOpeningDriftTests) asks WHERE the token stands, never which word it spells:
-        // an IDENTIFIER behind it alone is as bare as one behind no predicate.
-        text = text.Replace("{!nextEntryOpensHere()}?", " ", StringComparison.Ordinal);
         text = StripActions(text);
         foreach (Match m in Rule.Matches(text))
         {
@@ -119,7 +116,7 @@ public sealed class UserWordSlotDriftTests
         string Body(string rule) => Rule.Matches(all).Single(m => m.Groups[1].Value == rule).Groups[2].Value;
         Assert.Matches(@"TYPE\s+TO\?\s+cobolWord", Body("typeClause"));
         Assert.Matches(@"^\s*cobolWord\s*\|\s*intrinsicKeywordName\s*$", Body("functionName"));
-        Assert.Matches(@"^\s*cobolWord\s+\(COMMA\?\s+cobolWord\)\*\s*$", Body("indexNameList"));
+        Assert.Matches(@"^\s*cobolWord\s+\(\s*PRED\s+COMMA\?\s+cobolWord\)\*\s*$", Body("indexNameList"));
         Assert.DoesNotContain("dataReferenceList", Body("occursClause"), StringComparison.Ordinal);
     }
 

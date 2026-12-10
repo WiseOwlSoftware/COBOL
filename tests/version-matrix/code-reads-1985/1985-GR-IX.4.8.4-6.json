@@ -83,5 +83,27 @@
   "evidence": "r6_flow.cob (r6_flow-001): a two-paragraph USE section followed by another declarative section ran both paragraphs and never fell into the next section; control returned to the next executable statement after the failing statement as the last statement of a PERFORMed paragraph (AFTER-PERFORM 23), inside an ELSE arm (IN-ELSE 23, then AFTER-IF), inside another READ's NOT INVALID KEY (IN-NOT-INVALID 23), inside an EVALUATE WHEN (IN-WHEN 23), and at a paragraph's end falling through to the next paragraph (P-4 22). cite.py: 'OK  §1985:IX.4.8.4 GR6  (4.8.4 General Rules)  the text is in GR6' for 'returns control to the next executable statement following the input-output statement'. r1_prec.cob also showed the return to each contained program's next statement after a container's GLOBAL declarative (B/C/D/E RESUMED lines).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+   "digest": "3f0d214bf80abab1d0072a94cd2e5d0d5829e48fdc2680c0211dac004f74c588"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUncoveredFatalTermination",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUncoveredFatalTermination",
+   "digest": "b935ccc78ee7f30df74193837a871cb4fe8efc130940d63de238515066d8e41a"
+  }
+ ]
 }

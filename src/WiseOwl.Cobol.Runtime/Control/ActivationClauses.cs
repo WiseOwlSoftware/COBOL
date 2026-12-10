@@ -26,8 +26,9 @@ internal static class ActivationClauses
     /// pointers spelled alike are restricted to two type declarations of one type-name that are not equivalent
     /// (§2023:8.5.3.1). The empty string when the phrases name no difference. <paramref name="argumentRole"/> /
     /// <paramref name="formalRole"/> name the two sides (a returning pair's receiving item stands where the argument
-    /// stands, its ANY LENGTH-relaxed sending item where the formal does).</summary>
-    internal static string ClauseDifference(ActivationDescription argument, ActivationDescription formal,
+    /// stands, its ANY LENGTH-relaxed sending item where the formal does); <paramref name="c"/> is the edition's table the
+    /// pointer arm cites.</summary>
+    internal static string ClauseDifference(ActivationDescription argument, ActivationDescription formal, ConformanceClauses c,
         string argumentRole = "argument", string formalRole = "formal parameter")
     {
         string[] a = [.. (argument.ClausePhrases ?? []).Except(formal.ClausePhrases ?? [], StringComparer.Ordinal)];
@@ -44,7 +45,7 @@ internal static class ActivationClauses
             ( > 0, 0) => $": the {argumentRole} is described with {string.Join(" ", a)} and the {formalRole} is not",
             (0, > 0) => $": the {formalRole} is described with {string.Join(" ", f)} and the {argumentRole} is not",
             _ when formal.Category == ActivationCategory.DataPointer && argument.Category == ActivationCategory.DataPointer
-                => ": the two are restricted to type declarations that are not equivalent (ISO §2023:8.5.3.1, §2023:14.8.2.3.2 rule 4)",
+                => $": the two are restricted to type declarations that are not equivalent (ISO {c.TypeEquivalence}; {c.ByReference})",
             _ => "",
         };
     }
@@ -143,7 +144,7 @@ internal static class ActivationClauses
     /// A pointer's restriction here is what it may CONTAIN, <see cref="ActivationDescription.ContentRestriction"/>
     /// (<see cref="ActivationDescription.Unrestricted"/> for none): for a prototype pointer the SIGNATURE class of its
     /// prototype (§2023:13.18.60.4 GR25 / GR26), so two differently named prototypes of one signature share one restriction
-    /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks (kb/Work PB2464); for a
+    /// and the pair is admitted — which is what "the same signature" of SR20 / SR22 asks; for a
     /// data-pointer its TYPE identity. This is the SET relation's alone; the identity rules ask the TO phrase by name
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>; kb/Work PB4107).</summary>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
@@ -169,7 +170,7 @@ internal static class ActivationClauses
     /// always its signature class and a pair is the same exactly when the classes are (kb/Work PB2103 deleted the
     /// "no compile-time signature" arm PB3162 added). The identity rules — §2023:14.8.2.3.2's "of the same type"
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
-    /// phrase by the prototype it names and never ask a signature (kb/Work PB4107).</summary>
+    /// phrase by the prototype it names and never ask a signature.</summary>
     private static bool SamePointerRestriction(string a, string b) => string.Equals(a, b, StringComparison.Ordinal);
 
     /// <summary>An object-reference description as the §2023:14.9.39 Format 5 table reads it. An ACTIVE-CLASS description
@@ -205,7 +206,7 @@ internal static class ActivationClauses
         if (MoveValidity.BinaryWidthRefusal(sending.BinaryWidth, receiving.Table16, MoveCitations.Iso2023) is { } binaryWhy)       // SR8
             return binaryWhy;
         if ((sending.Shape is ActivationShape.VariableLengthGroup || receiving.Shape is ActivationShape.VariableLengthGroup)
-            && VariableLengthViolation(sending, receiving, "sending item", "receiving item") is { } lengthWhy)
+            && VariableLengthViolation(sending, receiving, "sending item", "receiving item", ConformanceClauses.Iso2023) is { } lengthWhy)
             return lengthWhy + " (ISO §2023:14.9.25.3 SR9)";                                                      // SR9
         return MoveValidity.Table16Refusal(sending.Table16, receiving.Table16, MoveCitations.Iso2023);                               // SR10
     }
@@ -238,17 +239,18 @@ internal static class ActivationClauses
     /// in 8.5.1.12" — the ONE §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk"/>, the walk the compiler's bind-time
     /// screen asks) over the atoms both descriptions carry. A variable-length group is compatible only with a GROUP
     /// (§2023:8.5.1.12.1: "unless the other operand is a compatible group"). A fixed-length partner is converted over the two
-    /// shapes by the same walk (<see cref="CobolVarGroup.Reshape"/>, kb/Work PB2690), so the walk is the whole
+    /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>, kb/Work PB2690), so the walk is the whole
     /// compatibility question; <paramref name="widths"/>, when not null, receives the pair-relative character lengths
-    /// (<paramref name="a"/>'s first) that §2023:14.8.2.2 SR1 compares opposite a fixed group. Null when compatible.</summary>
+    /// (<paramref name="a"/>'s first) that §2023:14.8.2.2 SR1 compares opposite a fixed group; <paramref name="c"/> is the
+    /// edition's table the reason cites. Null when compatible.</summary>
     internal static string? VariableLengthViolation(ActivationDescription a, ActivationDescription b, string aRole,
-        string bRole, GroupCharTally? widths = null)
+        string bRole, ConformanceClauses c, GroupCharTally? widths = null)
     {
         string Refusal(string why) => $"the {aRole} ({a}) and the {bRole} ({b}) are not compatible: {why}";
         if (!IsGroupPartner(a) || !IsGroupPartner(b))
-            return Refusal("a variable-length group is compatible only with a group (ISO §2023:8.5.1.12.1)");
+            return Refusal($"a variable-length group is compatible only with a group (ISO {c.VariableLengthGeneral})");
         if (GroupCompatibility.Walk(AtomsOf(a), AtomsOf(b), tally: widths) is { } why)
-            return Refusal($"{GroupMismatchText(why)} (ISO §2023:8.5.1.12)");
+            return Refusal($"{GroupMismatchText(why)} (ISO {c.VariableLengthGroups})");
         return null;
     }
 

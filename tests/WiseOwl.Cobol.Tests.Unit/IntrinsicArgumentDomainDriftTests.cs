@@ -77,7 +77,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
                 problems.Add($"{name}: Domain {sig.Domain}, but {cite} states {expected}");
             else if (sig.DomainRule != cite)
                 problems.Add($"{name}: DomainRule \"{sig.DomainRule}\", but the rule is {cite}");
-            // The 1989 amendment's rule, which the screen's message cites at COBOL-85 (kb/Work PB6023): §1989:A.2.<p>.3, read
+            // The 1989 amendment's rule, which the screen's message cites at COBOL-85: §1989:A.2.<p>.3, read
             // from the 1985 text's own "(k) The value of argument-1 must be ..." rule of the function's paragraph.
             if (IntrinsicCatalog.Paragraph1989(name) is not { } p)
             {
@@ -87,7 +87,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
             var rules1989 = Regex.Match(spec1985, @"\n#### 2\." + p + @"\.3 Arguments\n(.*?)\n#### 2\." + p + @"\.4 ", RegexOptions.Singleline);
             var valueRule1989 = Regex.Match(rules1989.Success ? rules1989.Groups[1].Value : "", @"\n\((\d+)\) The value of argument-1 must be ");
             string cite1989 = valueRule1989.Success ? $"§1989:A.2.{p}.3 AR{valueRule1989.Groups[1].Value}" : "(none)";
-            // The row carries the rule NUMBER only; the one citation path composes the paragraph (kb/Work PB6345).
+            // The row carries the rule NUMBER only; the one citation path composes the paragraph.
             string cited1989 = sig.DomainRule1989 is null ? "(none)" : sig.DomainRuleAt(EditionInfo.Of(85));
             if (cited1989 != cite1989)
                 problems.Add($"{name}: DomainRule1989 {sig.DomainRule1989?.ToString(CultureInfo.InvariantCulture) ?? "null"} cites \"{cited1989}\", but the 1989 rule is {cite1989}");

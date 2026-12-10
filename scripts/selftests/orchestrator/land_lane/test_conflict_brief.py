@@ -33,7 +33,7 @@ def case_000_conflict_brief_git_s_dry_run_names_the_file_both(expect):
     global brief_reports, cbr, fixture_git, root
     root = fixtures.world()
 
-    # 17. THE CONFLICT BRIEF (kb/Work PB3640): main and the branch both edit scripts/x.py since their merge base;
+    # 17. THE CONFLICT BRIEF: main and the branch both edit scripts/x.py since their merge base;
     #     main also adds a file the branch never touches. The brief names the conflicted file, main's commit on it
     #     (and not the other file), the notes on both sides with their status and newest report.
     import git_merge  # noqa: PLC0415
@@ -51,9 +51,9 @@ def case_000_conflict_brief_git_s_dry_run_names_the_file_both(expect):
     cbr.git("reset", "-q", "--hard", merge_base)
     cbr.commit("WIP checkpoint: PB9002 the branch's side of x", {"scripts/x.py": "a = 3\n"})
     brief_reports = [Report(pathlib.Path("w9a-PB9001-report.md"), 9, "w9a", "PB9001", "DONE", ["PB9001"],
-                              False, "fix-main", None, "aaaa"),
+                              "fix-main", None, "aaaa"),
                      Report(pathlib.Path("w9b-PB9002-report.md"), 9, "w9b", "PB9002", "DONE", ["PB9002"],
-                              False, "wbrief", str(cbr.path), "bbbb")]
+                              "wbrief", str(cbr.path), "bbbb")]
     expect("conflict brief: git's dry run names the file both sides edited, not the one only main added",
            git_merge.merge_conflicts(cbr.path, MAIN) == ["scripts/x.py"],
            str(git_merge.merge_conflicts(cbr.path, MAIN)))

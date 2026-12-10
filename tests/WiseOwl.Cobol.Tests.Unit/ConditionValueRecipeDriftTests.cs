@@ -36,7 +36,7 @@ public sealed class ConditionValueRecipeDriftTests
 {
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)) continue;
@@ -47,6 +47,10 @@ public sealed class ConditionValueRecipeDriftTests
     private static string SetEmitterSource() =>
         CompilerSources().Single(s => s.Rel.EndsWith("SetEmitter.cs", StringComparison.Ordinal)).Text;
 
+    /// <summary>The SET statement's emit-tree twin (kb/Work PB6874), which stores the same recipe's node for Format 4.</summary>
+    private static string SetNodesSource() =>
+        CompilerSources().Single(s => s.Rel.EndsWith("SetNodes.cs", StringComparison.Ordinal)).Text;
+
     /// <summary>The population guard (feedback_green_gates_arent_evidence): the emitter, the statement it
     /// emits and the recipe it must call all still exist, so the absence assertions below are absences of
     /// something rather than absences of everything.</summary>
@@ -56,10 +60,12 @@ public sealed class ConditionValueRecipeDriftTests
         string set = SetEmitterSource();
         Assert.Contains("EmitSet(BoundSetConditions", set, StringComparison.Ordinal);
         Assert.Contains("ValueImageOf(", set, StringComparison.Ordinal);
+        // the emit-tree twin stores the recipe's node itself (kb/Work PB6874), and the text's image is that node as a hole
+        Assert.Contains("data.ValueOf(", SetNodesSource(), StringComparison.Ordinal);
         Assert.Contains(CompilerSources(),
             s => s.Rel.EndsWith("DataEmitter.cs", StringComparison.Ordinal)
-              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => _values.InitializerFrom(item, raw)",
-                                 StringComparison.Ordinal));
+              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => EmitHole.Text(ValueOf(item, raw))", StringComparison.Ordinal)
+              && s.Text.Contains("ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw)", StringComparison.Ordinal));
     }
 
     /// <summary>⛔ THE REGRESSION THAT WAS THE BUG. The SET emitter may not spell any part of the VALUE-clause
@@ -70,7 +76,8 @@ public sealed class ConditionValueRecipeDriftTests
     [Fact]
     public void TheSetEmitter_SpellsNoPartOfTheValueRecipe()
     {
-        string set = SetEmitterSource();
+        // both SET emitters: the text and its emit-tree twin (kb/Work PB6874)
+        string set = SetEmitterSource() + Environment.NewLine + SetNodesSource();
         // Comments quote the deleted code by name, so only real code is scanned.
         string code = new Regex(@"^\s*(///|\*|//).*$", RegexOptions.Multiline).Replace(set, "");
         string[] primitives =
@@ -79,7 +86,7 @@ public sealed class ConditionValueRecipeDriftTests
             // the index-augment and SET CONTENT arms encode a numeric item's byte window through it for
             // reasons that have nothing to do with a VALUE clause, so listing it would make this assertion
             // fire on code the rule does not govern.
-            "StrStore", "StrStoreBoolean", "UnscaledAtScale", "RepeatToWidth", "FigurativeConstants",
+            "StrStore", "StrStoreBoolean", "UnscaledDigitsAtScale", "RepeatToWidth", "FigurativeConstants",
             "FigurativeInitializer", "EditedImageOfNumericValue", "LocaleEditCompose", "RawValueAsFloat",
         ];
         var hits = primitives.Where(p => code.Contains(p, StringComparison.Ordinal)).ToList();
@@ -101,7 +108,10 @@ public sealed class ConditionValueRecipeDriftTests
     /// of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS the edited image —
     /// §2023:8.8.4.2.1's NOTE, "<i>All comparisons involving numeric-edited data items are alphanumeric or national
     /// comparisons, including when the associated VALUE clause is a numeric literal</i>". A screen that composed
-    /// its own image would be the very drift this test exists to catch.</para></summary>
+    /// its own image would be the very drift this test exists to catch.</para>
+    /// <para>The rule itself lives in the binder, <c>ValueClauseImage</c> (kb/Work PB6832 took it out of the emitter's
+    /// <c>ValueInitializer</c> so the binder's screens do not reach into the C# back end); its file is listed as the home,
+    /// not as a fourth reader.</para></summary>
     [Fact]
     public void TheNumericEditedValueImage_HasExactlyThreeReaders()
     {
@@ -110,7 +120,7 @@ public sealed class ConditionValueRecipeDriftTests
             .Select(s => Path.GetFileName(s.Rel))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["ConditionRenderer.cs", "DataBinder.cs", "ValueInitializer.cs"], callers);
+        Assert.Equal(["DataBinder.cs", "MembershipRenderer.cs", "ValueClauseImage.cs", "ValueInitializer.cs"], callers);
     }
 
     /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT (kb/Work PB920). SR6 is asked during BINDING as
@@ -123,7 +133,7 @@ public sealed class ConditionValueRecipeDriftTests
     public void TheNumericEditedValueImage_IsPhaseNeutral()
     {
         string values = CompilerSources()
-            .Single(s => s.Rel.EndsWith("ValueInitializer.cs", StringComparison.Ordinal)).Text;
+            .Single(s => s.Rel.EndsWith("ValueClauseImage.cs", StringComparison.Ordinal)).Text;
         Assert.Contains("EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)",
             values, StringComparison.Ordinal);
     }

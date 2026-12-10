@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ AN EDITION GATE KEYED ON A BOUND NODE'S SHAPE IS SILENTLY UN-GATED ON EVERY PATH THAT BAILS OUT BEFORE THE
-/// NODE IS BUILT (kb/Work PB353). <c>VersionConformancePass</c> is TWO arms — a parse-tree arm that fires on the
+/// NODE IS BUILT. <c>VersionConformancePass</c> is TWO arms — a parse-tree arm that fires on the
 /// construct's RECOGNITION and a bound-tree arm that fires on a RESOLVED fact — and the arm a gate lives in is
 /// the whole question: a recognition gate cannot be dropped by any binder, while a bound-arm gate is dropped by
 /// every <c>BoundUnsupported</c> / <c>BoundNop</c> return that precedes its node. Five gates were on the wrong
@@ -49,11 +49,6 @@ public sealed class EditionGateArmDriftTests
     // StartFirstLast2002, StartWithLength2002) are gone because none of them had an answer to fill in.
     private static readonly Dictionary<string, string> BoundArmResolvedFact = new(StringComparer.Ordinal)
     {
-        ["MergeInSortMergeProcRemoved2023"] =
-            "§2023:14.9.24.3 SR1 with Annex E.2 item 20 (review lead pb5947 R1-2: the rule now reports through its register row's verdict): a "
-            + "MERGE statement is refused only where it lies in the input or output procedure of a file SORT or the output procedure "
-            + "of another MERGE, which is the RESOLVED procedure range of that statement (its PROCEDURE IS procedure-names, bound to "
-            + "paragraphs) spanning the MERGE's own paragraph; the MERGE's tokens are the same inside and outside such a range",
         ["SetObjectReference2002"] =
             "the Format-5 RE-ROUTE: `SET a TO b` reaches OoBinder as an object-reference SET only when both "
             + "operands RESOLVE to PicCategory.ObjectReference — setToStatement is the one shape every SET … TO "
@@ -75,7 +70,7 @@ public sealed class EditionGateArmDriftTests
             "§2023:14.9.24.3 SR1 (kb/Work PB5951's lead sweep; listing step pb5947's review lead R1-2): a MERGE is the removed "
             + "construct only \"in an output procedure of another MERGE statement\" or an input or output procedure of a file SORT, "
             + "which the MERGE's own tokens never say: only the RESOLVED procedure ranges of every SORT and MERGE of the program "
-            + "(GateSortMergeProcedures' prohibited ranges over the bound paragraphs) place its paragraph inside one. The report "
+            + "(ProcedureRangeRules.GateSortMergeProcedures' prohibited ranges over the bound paragraphs) place its paragraph inside one. The report "
             + "had been made by hand beside the registry; it now takes the registry's verdict and flag, which made the gate visible",
         ["CallUsingGroupAnyLevel2002"] =
             "ISO/IEC 1989:2002 Annex F.2 item 10 (kb/Work PB4305): a CALL USING operand is the 85 restriction's subject "
@@ -174,8 +169,14 @@ public sealed class EditionGateArmDriftTests
         }
         int end = j + 1;
         Assert.Contains("item.Pic?.ConstructId()", src[..start] + src[end..], StringComparison.Ordinal);
-        return (src[..start] + src[end..] + PictureShapeGate(), src[start..end]);
+        Assert.Contains("ProcedureRangeRules", src[..start] + src[end..], StringComparison.Ordinal);
+        return (src[..start] + src[end..] + PictureShapeGate() + ProcedureRangeGates(), src[start..end]);
     }
+
+    /// <summary>The procedure-region rules the bound arm asks, extracted whole from the pass: every gate
+    /// they Check reads the RESOLVED procedure ranges of the program's SORT and MERGE statements, so the file is bound arm.</summary>
+    private static string ProcedureRangeGates() =>
+        File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Validation", "ProcedureRangeRules.cs")));
 
     /// <summary>The body of <c>PicInfo.ConstructId</c>, from its declaration to the expression's end.</summary>
     private static string PictureShapeGate()

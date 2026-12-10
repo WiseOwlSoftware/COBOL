@@ -23,9 +23,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// §2023:8.3.2.2 2) then makes every source element that names the same externalized name refer to the same
 /// instance. The comparer is 2023's at every edition, so a name below 2023 is first written in its edition's
 /// spelling (<see cref="FormInEdition"/>) — by the binder for a literal, by the emitted C# for a data item's value
-/// (kb/Work PB2840, PB2991) — and then meets the registered name by this one equality.</item>
+/// — and then meets the registered name by this one equality.</item>
 /// </list>
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExternalizedNames
 {
     /// <summary>Form an externalized name from a written literal's content or an identifier's value: leading
@@ -40,6 +41,7 @@ public static class ExternalizedNames
     /// for both ways the name arrives: a literal written in source text (the binder calls it) and an identifier's
     /// value held in a data item (the emitted C# calls it, with the compiled program's edition, because the run time
     /// compares every name by the 2023 mapping and carries no edition of its own).</summary>
+    [GeneratedCodeCallable]
     public static string FormInEdition(string? value, int dialectLevel) => CobolNames.EditionSpelling(Form(value), dialectLevel);
 
     /// <summary>True when <paramref name="written"/> is not already in its formed shape — the one question a

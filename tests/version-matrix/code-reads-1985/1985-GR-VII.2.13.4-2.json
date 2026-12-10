@@ -2,44 +2,55 @@
  "rule-id": "1985-GR-VII.2.13.4-2",
  "rule-digest": "3a8cf856d000",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-118",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-003",
   "sources": {
-   "reader": "96bb92ba553385b02467dab1079c63a5975ffea93eea5ee50d70035c3f8ebae6",
-   "refuter": "939bffc94d17ed56ddb17501859558d5490eb1520bfe2a92f7bf91d6e56ea706"
+   "reader": "256ed453c0675e96ffe35aeca67940a6a700ab8ef1a60837d5b19c966bdf222b",
+   "refuter": "d977e0c4ef9686c9b8597084c011c25a0a41406ef980193dcbb68b7dad5f4f35"
   },
   "imported": {
-   "reader": "302fe3b593791adda16631496d617383452608da2f3647b595934aa6737cd37d",
-   "refuter": "923a407d525469efe21f817a82303e73d4ae2a5649bc9344f395e05626a191c5"
+   "reader": "dafc3d42a70bab5099bd1da2d2134d564573a00bcdb3db2e4e06aa76702a09bf",
+   "refuter": "8c0a1ec699d8b56aaec4c975abd91fb62faa6d0d5704830cd1a6a7b6e96b45a4"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.2.13.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the files named in one SAME RECORD AREA clause share one record area: they may be open together, a record placed in the area is a record of each file open in output mode and of the most recently read file open in input mode, as an implicit redefinition aligned on the leftmost character position, whatever the files' organizations and record lengths (fixed or variable).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'Edition|DialectBehavior|DialectLevel|Construct' in Binding/FileControlBinder.IoControl.cs (only diagnostic cursors and Edition.Error calls of other rules) and in CodeGen/Verbs/SequentialIoEmitter.cs (only SelectWhenOnlyForFilePhraseStatements, a SELECT WHEN rule 1985 cannot write); LinkSameRecordArea and the area stores consult no edition and are the code every edition takes",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf07_05 uses fixed-length sequential records of equal length; not covered are records of different lengths, a variable-length (ODO) record, and relative and indexed files in the area",
-  "probes": [
+  "requirement": "Files named in one SAME RECORD AREA clause (any organization or access, sort files included) share one record area aligned on the leftmost character position, all may be open together, and the area is a record of every output-mode member and of the most recently read input-mode member.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
+  "edition-consulted": [
    {
-    "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/g85_bf07_05.cob",
-    "printed": "not run separately; its content is reproduced and extended by sra.cob",
-    "expected": "W1 [HELLO][ WORLD] ..."
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule",
+    "switches": "Year<2002 arm of the per-file-kind occurrence limits (SR3a/b, XI SR5, XIII SR2); syntax rules only, not the sharing",
+    "same-arm-as-latest": false
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-118/sra.cob",
-    "printed": "FA[QWERTY] FR[QWERTYUI] FX[QW|ERTYUI]; FB[4abcd UIOPAS] FVN 4; FV[4abcd]; AFTER FX WRITE FA[K1DATA]; R-FV FB[4abcd UIOPZZ] FA[4abcd ]; R-FA FV-N 4 FV[4abcd] FB[4abcd UIOPZZ]; R-FX FA[K1DATA] FB[K1DATA01OPZZ]; R-FR FA[K1DATA] FX-K K1",
-    "expected": "five files (sequential 6/12/ODO 2..10, relative 8, indexed 8) share one area aligned leftmost; a READ of any input file makes its record the record of the output file FB and of the others; bytes beyond the record read are undefined (§1985:VII.4.4.4 GR6), so FB's ' UIOP' after the 5-character FV read is permitted"
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+    "switches": "citation text only (CiteRule 1985 vs 2023)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition.Edition|DialectLevel|Year|DialectBehavior in FileControlBinder.IoControl.cs; LinkSameRecordArea and the record-area store consult no edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf07_05 covers two sequential files, output/output and input/output; not other organizations, binary/packed fields, ODO records, SD members or a failed READ",
+  "probes": [
+   {
+    "class": "a,d,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/sra1.cob",
+    "printed": "A1 [ABCD + binary/packed bytes of F2] / A2 N=05 T=HO / B1 [05HELLO] N=05 / B2 B=-00012 P=+00345 / B2 KEY via F3 [ABCD] / B3 EOF",
+    "expected": "sequential(ODO)+indexed+relative share one leftmost-aligned area; READ of either input file is visible through every member (GR2, SR4)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-118/sra.cob",
-    "printed": "relative and indexed files in the area read and write through it (R-FX, R-FR lines)",
-    "expected": "the clause reaches every organization the program names"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/sra2.cob",
+    "printed": "I K=CCC/AAA/BBB, O [AAA111][BBB222][CCC333]",
+    "expected": "READ F1 then RELEASE S1-REC with no MOVE releases F1's record (SD sharing the area)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/sra3.cob",
+    "printed": "error COBOL2738: SAME RECORD AREA names only one file",
+    "expected": "format requires file-name-2 (two or more files)"
    }
   ],
   "citations": [
@@ -48,11 +59,11 @@
     "check": "OK  §1985:VII.2.13.4 GR2  (2.13.4 General Rules)  the text is in GR2"
    },
    {
-    "cite": "§1985:VII.4.4.4 GR6",
-    "check": "OK  §1985:VII.4.4.4 GR6  (4.4.4 General Rules)  the text is in GR6"
+    "cite": "§1985:VII.2.13.3 SR4",
+    "check": "OK  §1985:VII.2.13.3 SR4  (2.13.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The binder links every member's character record as an implicit redefinition of the first member's (RedefinitionKind.SameRecordArea), and out-of-line (variable-length) records are kept in step by the READ store and the released-record store. After a READ of the 5-character ODO record the shared area beyond position 5 held stale bytes rather than the prior content, which the 1985 READ rule leaves undefined. Probe sra.cob needed USE declaratives because 1985 requires AT END/INVALID KEY or a USE procedure (COBOL6826).",
+  "notes": "Sharing is modelled as an implicit redefinition of the first member's record, the same at every edition, so the most-recently-read semantics fall out of one storage. Nit outside the verdict: COBOL2738 for a one-file SAME RECORD AREA cites §1985:VII.2.13.4 GR1 (the SAME AREA rule) where GR2 defines the record-area clause.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,9 +76,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.2.13.4-2",
   "refutation": "UPHELD",
-  "classes": "a,b,d,e",
-  "evidence": "Probe refute-1985-118/sra2.cob at --std 85 (sra2-002): subscripted MOVEs into the ODO record FV-T(1..3) appear in FA and FB at the leftmost positions (FA[3xyz--] FB[3xyz--------]); WRITE FA-REC FROM WS leaves FROMWS in FB (§1985:VII.4.7.4 GR2); a file open I-O read then REWRITE shows the record in FB and FA; READ INTO fills both area and identifier; READ of the ODO file FV gives FB[4abcd ----  ] FA[4abcd ] and a later subscripted MOVE into FV-T(2) changes FB byte 3; a READ of another input file then replaces the whole area. Bytes beyond a shorter record read are undefined by §1985:VII.4.4.4 GR6, so the stale tail is permitted. Refusal half: sra3.cob (SAME RECORD AREA with a GLOBAL FD) refused COBOL2738 at 85 (the message cites §2023 text, a diagnostic-text matter). cite.py: OK §1985:VII.2.13.4 GR2; OK §1985:VII.4.4.4 GR6; OK §1985:VII.4.7.4 GR2. Not probed: sort files in the area (a Sort-Merge module rule, not this one).",
-  "edition-sites-missed": [],
-  "corrected": ""
+  "classes": "a,d,e",
+  "evidence": "rs1.cob --std 85 (runs/rs1-001): SAME RECORD AREA FOR FS(X(4), first member, smallest) FL(two 01s, 12) FO(X(20)); READ FL -> FL-REC [ABCDEFGHIJKL], FS-REC [ABCD], FO-REC [ABCDEFGHIJKL...], FL-B [EFGHIJKL], FL-REC2 same; WRITE FO-REC with no MOVE wrote FL's record; MOVE '1234' TO FS-REC seen as [1234EFGHIJKL] through FL-REC and FO-REC; second READ FL replaces it for every member [MNOP]/[MNOPQRSTUVWX]. A later member longer than the first member's record keeps its whole record (the implicit redefinition is not bounded by the first member). No edition arm in LinkSameRecordArea/ReleasedRecordEmitter (grep Edition|DialectLevel|DialectBehavior: only Edition.At/Error diagnostics). cite.py: OK  §1985:VII.2.13.4 GR2  (2.13.4 General Rules)  the text is in GR2.",
+  "edition-sites-missed": []
  }
 }

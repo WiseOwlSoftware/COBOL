@@ -41,7 +41,7 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
     internal bool TryResolveCondition(CobolName key, Scope scope, out List<Condition88> conds)
     {
         bool declared = DataNames.Nearest(key, scope, new(tiers, static (own, k) => own.ConditionNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _conditionNames, out var found, out var tier);
-        conds = declared ? types.WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
+        conds = declared ? types.WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations
         return declared;
     }
 

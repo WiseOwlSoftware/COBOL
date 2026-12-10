@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The program differential inside the gate (kb/Work PB4333; scripts/gate_differential.py; DESIGN-test-build-ci.md section
 3.14.13): over a planted suite, which Conformance cases a gate carries as byte-identical to a passed case and which it runs,
-each arm one input that changes (a program, an expected output, the harness, the runtime, the compiler alone), one case that is
-new, one pass set that is missing and one capture that fails. Each arm can fail: its expectation names the cases that run."""
+each arm one input that changes (a program, an expected output, the harness, the runtime, the compiler alone, a path no
+carried case reads, the suite's adapter), one case that is new, one pass set that is missing and one capture that fails. Each
+arm can fail: its expectation names the cases that run."""
 import json
 import sys
 from pathlib import Path
@@ -37,7 +38,11 @@ def _world():
         [*(f"t{i}.{e}" for i in range(1, 7) for e in ("cob", "out")), "r5.cob"], start=1)}
     blobs.update({"src/WiseOwl.Cobol.Runtime/Move.cs": "a" * 40, "src/WiseOwl.Cobol.Compiler/Emit.cs": "b" * 40,
                   "tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRunner.cs": "c" * 40,
-                  "scripts/gate_differential.py": "5" * 40})
+                  "scripts/gate_differential.py": "5" * 40,
+                  # kb/Work PB6938: two `uncarried` paths (no carried case reads them) and one of the suite's own
+                  # `everything` paths, the adapter a carried theory's verdict reads (ConformanceSuite.LoadCompiler)
+                  "conformance-suite/harness/run.py": "1" * 40, "tests/nist/NC101A.CBL": "2" * 40,
+                  "conformance-suite/adapters/wiseowl.json": "0" * 40})
     oracle = {f"suite/2023/t{i}": (f"cs{i}", f"dg{i}", f"pg{i}") for i in range(1, 7)}
     oracle["suite/2023/t1"] = ("cs1", "dg1", "pg1", ABSENT)   # its compile probed the working directory and found nothing
     oracle["refusal/r5@2023"] = ("-", "dg5", "-")
@@ -90,6 +95,10 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
            and second.populations["Conformance"].exact and second.populations["Conformance"].carried == 5
            and "Conformance" in second.recorded and "5 carried as byte-identical" in second.line
            and h2.growth == [] and h2.compiled == [], f"{second.line} | {ran2} | compiled {h2.compiled}")
+    expect("each gate keeps what its differential carried and what it could carry (kb/Work PB6938): the first, with no pass "
+           "at its key, carried 0 of 5; the second carried all 5, the population of the carried families",
+           [c[2:] for c in (*h1.carried, *h2.carried)] == [(False, 0, 5), (True, 5, 5)]
+           and h1.carried[0][1] == first.differential["harness"], f"{h1.carried} {h2.carried}")
 
     def program(host):   # a compiler change, after which it emits other bytes for t1
         host.blobs["src/WiseOwl.Cobol.Compiler/Emit.cs"] = "d" * 40
@@ -124,6 +133,22 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
     expect("a compiler change whose programs and diagnostics are byte-identical carries them all: the compiler is of the "
            "`program` class, out of the harness key",
            compiler.verdict == "GREEN" and ran7 == [HAND] and compiler.differential.get("carried") == 5, f"{ran7}")
+
+    def uncarried(host):   # kb/Work PB6938: the compiler-neutral runner and a NIST program change, nothing else
+        host.blobs["conformance-suite/harness/run.py"] = "c" * 40
+        host.blobs["tests/nist/NC101A.CBL"] = "d" * 40
+    unread, hun, ran_un = gate(change=uncarried)
+    expect("a change of only `uncarried` paths (run.py, the NIST corpus) keeps the harness key: the five are carried and "
+           "only the case of no carried family runs (kb/Work PB6938)",
+           unread.verdict == "GREEN" and ran_un == [HAND] and unread.differential.get("carried") == 5
+           and unread.differential.get("harness") == second.differential.get("harness"), f"{ran_un} {unread.differential}")
+
+    def adapter(host):   # the suite's adapter, which a carried theory reads, changes
+        host.blobs["conformance-suite/adapters/wiseowl.json"] = "e" * 40
+    adapted, had, ran_ad = gate(change=adapter)
+    expect("a change of the suite's ADAPTER (still `everything` under conformance-suite/) runs everything: a new harness key",
+           adapted.verdict == "GREEN" and ran_ad == sorted(had.POPULATION["Conformance"])
+           and adapted.differential.get("stands") is False, f"{ran_ad} {adapted.differential}")
 
     def entry(host):   # t3's manifest entry gains a WiseOwl option; its files are unchanged
         host.suite_manifest["editions"]["2023"][2]["options"] = {"flag": "on"}
@@ -204,7 +229,7 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
 
 
 def case_01_the_classification_refuses_an_unclassified_input(expect):
-    """THE DRIFT RULE (kb/Work PB4333): the targets file with one declared input of Conformance left out of its differential
+    """THE DRIFT RULE: the targets file with one declared input of Conformance left out of its differential
     classes is refused by the graph's one reader, so the BUILD TARGETS audit is RED."""
     isolate()
     d = scratch_dir("gate-differential-graph-")
@@ -214,8 +239,14 @@ def case_01_the_classification_refuses_an_unclassified_input(expect):
     data = json.loads(buildgraph.TARGETS_FILE.read_text(encoding="utf-8"))
     data["targets"]["conformance"]["differential"]["classes"]["docs/nowhere/"] = ["case", "a path no input holds"]
     (d / "stray.json").write_text(json.dumps(data), encoding="utf-8", newline="\n")
+    # kb/Work PB6938: code compiled into the host and a build input are never `uncarried`
+    for name, pattern in (("project", "tests/WiseOwl.Cobol.Tests.Conformance/"), ("shared", "tests/_shared/"),
+                          ("runtime", "src/WiseOwl.Cobol.Runtime/")):
+        data = json.loads(buildgraph.TARGETS_FILE.read_text(encoding="utf-8"))
+        data["targets"]["conformance"]["differential"]["classes"][pattern] = ["uncarried", "planted"]
+        (d / f"{name}.json").write_text(json.dumps(data), encoding="utf-8", newline="\n")
     errors = {}
-    for name in ("unclassified", "stray"):
+    for name in ("unclassified", "stray", "project", "shared", "runtime"):
         try:
             buildgraph.load_targets(d / f"{name}.json")
         except buildgraph.GraphError as e:
@@ -225,6 +256,9 @@ def case_01_the_classification_refuses_an_unclassified_input(expect):
            "real targets file classes every input of Conformance",
            "tests/differential/" in errors.get("unclassified", "") and "docs/nowhere/" in errors.get("stray", "")
            and graph.by_assembly()["Conformance"].differential is not None, str(errors))
+    expect("an `uncarried` class over the test project, the shared harness or the runtime is a GraphError (kb/Work PB6938): "
+           "code compiled into the host or a build input reaches every carried case",
+           all("`uncarried`" in errors.get(n, "") for n in ("project", "shared", "runtime")), str(errors))
 
 
 def case_02_a_case_the_rule_cannot_name_exactly_runs(expect):

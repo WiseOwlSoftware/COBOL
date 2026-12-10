@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The SIGN clause beside BLANK WHEN ZERO at --std 85 (kb/Work PB5790). §1985:VI.5.4.4 GR2 makes a numeric PICTURE written
+/// The SIGN clause beside BLANK WHEN ZERO at --std 85. §1985:VI.5.4.4 GR2 makes a numeric PICTURE written
 /// with BLANK WHEN ZERO "considered to be numeric edited", but the SIGN clause's subject rule asks the PICTURE: "may be
 /// specified only for a numeric data description entry whose PICTURE contains the character 'S'" (§1985:VI.5.12.3 SR1;
 /// the Report Writer's §1985:XIII.3.17.3 SR1, whose Table 1 of §1985:XIII.3.9.3 SR11 permits the two clauses together).
@@ -37,8 +37,8 @@ public sealed class SignBesideBlankWhenZero85Tests
         Assert.True(pic.PictureIsSignedNumeric);
         Assert.Equal(mask, pic.EditMask);
         Assert.Equal(6, pic.Length);
-        Assert.Null(DataBinder.SignClauseElementaryDefect(pic, "S9(5)", "data description entry", ed.Edition, reportGroup: false));
-        Assert.Null(DataBinder.SignClauseElementaryDefect(pic, "S9(5)", "report group description entry", ed.Edition, reportGroup: true));
+        Assert.Null(ClauseSubjectRules.SignClauseElementaryDefect(pic, "S9(5)", "data description entry", ed.Edition, reportGroup: false));
+        Assert.Null(ClauseSubjectRules.SignClauseElementaryDefect(pic, "S9(5)", "report group description entry", ed.Edition, reportGroup: true));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SignBesideBlankWhenZero85Tests
         Assert.False(ed.HasErrors);
         Assert.True(pic.PictureIsSignedNumeric);
         Assert.Equal(3, pic.Length);
-        Assert.Null(DataBinder.SignClauseElementaryDefect(pic, "S9(3)", "data description entry", ed.Edition, reportGroup: false));
+        Assert.Null(ClauseSubjectRules.SignClauseElementaryDefect(pic, "S9(3)", "data description entry", ed.Edition, reportGroup: false));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class SignBesideBlankWhenZero85Tests
         Assert.False(pic.BlankWhenZeroSigned);
         Assert.False(pic.PictureIsSignedNumeric);
         Assert.Equal(5, pic.Length);
-        Assert.NotNull(DataBinder.SignClauseElementaryDefect(pic, "9(5)", "data description entry", ed.Edition, reportGroup: false));
+        Assert.NotNull(ClauseSubjectRules.SignClauseElementaryDefect(pic, "9(5)", "data description entry", ed.Edition, reportGroup: false));
     }
 
     [Theory]

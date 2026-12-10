@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// construction so <see cref="ImageWidth"/> reproduces <c>DataItem.ImageWidth</c> from the form alone (the D0
 /// amendment, DEVLOG 749).</para>
 /// </summary>
-public abstract record StorageForm
+public closed record StorageForm
 {
     /// <summary>This item's per-occurrence character-image width.</summary>
     public abstract int ImageWidth { get; }
@@ -57,7 +57,7 @@ public abstract record StorageForm
 
     /// <summary>An out-of-line OCCURS DYNAMIC table (<c>CobolDynTable&lt;T&gt;</c>, D9). <paramref name="Element"/> is
     /// the per-occurrence element's form — image-PROMOTED by the same rule as any leaf, so a numeric element a
-    /// character channel writes is <see cref="CharImage"/> (kb/Work PB1939, PB2004). The table itself is never
+    /// character channel writes is <see cref="CharImage"/>. The table itself is never
     /// character-image (an item-level query short-circuits on IsDynamicTable).</summary>
     public sealed record DynamicTable(StorageForm Element) : StorageForm
     {
@@ -76,7 +76,7 @@ public abstract record StorageForm
     }
 
     /// <summary>A .NET object reference. Carries the WHOLE §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
-    /// name) rather than a class name, so the storage form and <c>PicInfo.ClrType</c> derive the emitted type
+    /// name) rather than a class name, so the storage form and <c>PicInfo.Carrier</c> derive the emitted type
     /// from ONE place — <c>ObjectRefDescriptor.ClrTypeName</c> (kb/Work PB389; before it, the derivation was
     /// written twice and the FACTORY singleton type could not be spelled at all). Zero character positions.</summary>
     public sealed record ObjectRef(ObjectRefDescriptor Desc) : StorageForm

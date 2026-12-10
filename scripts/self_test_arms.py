@@ -53,6 +53,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'the store: a pass recorded at a key (worktree A) is up to date at that key for another reader (worktree B)',
         'a record that is not a pass is not up to date',
         'every worktree of a repository has the ONE store',
+        "the store's directory is gate_slot's git common dir, the one reader of it",
         'the BUILD TARGETS audit: sources whose reads lie in the declared inputs are clean',
         # kb/Work PB5235: the store's transport, the ref
         "the transport: a pass published from the host's store is read back from the remote ref by a partial clone",
@@ -274,6 +275,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a killed holder releases its slot',
         'a dead waiter leaves the queue',
         'an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)',
+        "the common dir is read from the checkout's pointer files, a Windows drive path as the WSL mount on Linux (kb/Work PB6845)",
         'the slots are shared across worktrees',
         'one shared cap: a raise from another worktree reaches the queued gates at once, no head-of-line block',
         'an expired setting is the default again; a malformed file stops the gate; bad values are refused',
@@ -286,25 +288,26 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a first ticket with a slot free waits for COMMIT while the admission refuses, then takes it (kb/Work PB5697)',
         'a waiting gate says why a later ticket is served first (fix before implementer) and what the gate next in line waits for',
         'a queued gate whose place does not move still writes a heartbeat line at every interval (kb/Work PB5097)',
+        'the host-wide child budget: threads and processes hold at most the cap, waits are ledgered, a killed holder frees its slot (kb/Work PB6807)',
     ),
     'scripts/spec/audit_code_citations.py': (
         '("SUBJECT",', '("HEADER",', '("PHANTOM",', '("FORMAT-NAME",', '("FORMAT-RULE",',
-        # the ordinal arms RESOLVE retired (RULE, SUBITEM, FORMAT, QUOTE-RULE) keep their legs, now RESOLVE's (kb/Work PB5318)
+        # the ordinal arms RESOLVE retired (RULE, SUBITEM, FORMAT, QUOTE-RULE) keep their legs, now RESOLVE's
         '("no-format", "/// PERFORM VARYING', '("no-sub-item", "/// serial SEARCH',
         '("no-ordinal", "// the receiver rules (§2023:14.9.25.4 GR6/GR99)',  # citation-audit: example
-        # RESOLVE: every citation of every edition through cite.resolve, and its shrink-only baseline (kb/Work PB5317)
+        # RESOLVE: every citation of every edition through cite.resolve, and its shrink-only baseline
         '("no-ordinal", "the SORT statement (§1985:XI.4.4.4 GR99)")', '("no-rule-list", "COMPUTE (§2023:14.9.8 GR1)")',  # citation-audit: example
         'the baseline allows its entries wherever their line moves',
-        '("CITATION",', 'BARE fires on a bare 2023 citation',  # the edition form and its phase-2 refusal (kb/Work PB4887)
-        '("DIAG-NO-RULE",', '("DIAG-UNQUALIFIED",',  # the DIAGNOSTIC-STRING family (kb/Work PB838)
-        # CONSTRUCT-CODE (kb/Work PB4467): a construct citation names the ISO rule only. One arm per kind of token it refuses.
+        '("CITATION",', 'BARE fires on a bare 2023 citation',  # the edition form and its phase-2 refusal
+        '("DIAG-NO-RULE",', '("DIAG-UNQUALIFIED",',  # the DIAGNOSTIC-STRING family
+        # CONSTRUCT-CODE: a construct citation names the ISO rule only. One arm per kind of token it refuses.
         '("a C# member",', '("a source file",', '("a call",', '("a generated name",', '("a PascalCase identifier",',
         '("a camelCase identifier",', '("a SCREAMING_SNAKE identifier",', '("a generic type",',
         '("a leading-underscore identifier",', '("an implementation-status word",', '("a DEVLOG / register pointer",',
         '("a phase / wave / step marker",', '("an emit-site or gate pointer",', '("a decision or review id",',
         '("a line pointer into the spec",',
         'silent on the REPAIRED', 'silent calibration',
-        # the designator form (kb/Work PB4976, PB6000): an unread designator is refused, glued where it has one form
+        # the designator form: an unread designator is refused, glued where it has one form
         '("designator-not-canonical", "// the receiver (§2023:14.9.25.4 rule 6)',  # citation-audit: example
         'is not read for the designator form',
     ),
@@ -313,7 +316,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         '("elided quotation, repaired", None', '("paraphrase, not an elision", "absent"',
         'fires   on a file WITHOUT', 'silent  on the same file WITH it',
         'in-process: every ruling made with no process spawned',  # kb/Work PB2525
-        '("1985, misfiled", "misfiled"',  # a 1985 citation checked against the 1985 transcription (kb/Work PB4887)
+        '("1985, misfiled", "misfiled"',  # a 1985 citation checked against the 1985 transcription
     ),
     'scripts/spec/cite.py': (
         'fires EMPTY-NEEDLE (check)', 'fires EMPTY-NEEDLE (find)', 'pins 14.7.7 2) bare', 'pins 14.9.8.4 1) b)',
@@ -342,7 +345,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         '2002 validates against its transcription once it exists', 'scan flags an unknown edition',
         'the 1985 universe ends at the first amendment',  # kb/Work PB5059
     ),
-    # THE RUNNER (kb/Work PB2563, PB2914): the planted-tree arms are the "a failing self-test turns the gate red" proof,
+    # THE RUNNER: the planted-tree arms are the "a failing self-test turns the gate red" proof,
     # the fleet arms the reuse, the machine-wide budget and the hang detector; the real-tree arms the net and the entry
     # points (until kb/Work PB4395, SelfTestDiscoveryDriftTests). The `({planted})` arm runs once per planted unreadable
     # script, so both stay planted.
@@ -380,7 +383,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         "a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all",
         "THE REAL TREE: no gate entry point runs one of the {len(tests)} discovered self-tests by hand",
     )) + ('("broken.py", ', '("latin1.py", '),
-    # THE SCRATCH-REPOSITORY FIXTURE (kb/Work PB3584, PB3194): an arm for each guarantee and each audit arm (until kb/Work
+    # THE SCRATCH-REPOSITORY FIXTURE: an arm for each guarantee and each audit arm (until kb/Work
     # PB4395, SelfTestFixtureDriftTests).
     'scripts/scratch_repo.py': (
         "isolation: a caller's GIT_DIR never reaches a fixture command",

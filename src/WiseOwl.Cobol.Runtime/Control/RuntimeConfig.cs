@@ -44,7 +44,7 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 }
 
 /// <summary>
-/// The REGISTRY of every environment variable the WiseOwl COBOL runtime reads (kb/Work PB108) — a diagnostic
+/// The REGISTRY of every environment variable the WiseOwl COBOL runtime reads — a diagnostic
 /// enumeration, NOT a configuration system: it introduces no knob, loads nothing, overrides nothing, and mutates no
 /// runtime state. Each subsystem keeps reading its own variable through its own constant, exactly as before; this
 /// class lists those constants in ONE place so that "which environment variables does a WiseOwl COBOL program honor"
@@ -144,6 +144,12 @@ public static class RuntimeConfig
             "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
             "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
             typeof(FileRegistry), "IO/FileRegistry.cs"),
+
+        // ── the I-O status trace (IO/IoStatusTrace.cs — what a run unit does after a critical I-O status; kb/Work PB6883) ──
+        new(IoStatusTrace.Variable, "files",
+            "the I-O STATUS TRACE: the file the run unit appends one tab-separated line to for each I-O status a file connector is told (the status the program is told, whether it is critical, the USE-procedure depth) and for each USE procedure's end, STOP RUN's start and the run unit's end — the conformance suite's reading of whether a program goes on past a critical status, which §1985:IX.1.3.4 (Annex C item 43) leaves to the implementor",
+            "a file path (created or appended to); unset or empty = no trace; a path that cannot be written stops the run",
+            typeof(IoStatusTrace), "IO/IoStatusTrace.cs"),
 
         // ── sort-merge store (IO/SortMemory.cs — the bounded memory and temporary runs, kb/Work PB3339) ──
         new(SortMemory.MemoryVariable, "files",

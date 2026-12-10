@@ -19,7 +19,7 @@ public sealed class VariableLengthComponentStoreTests
     private static readonly Func<string, string, string> PassThrough = static (_, x) => x;
 
     /// <summary>ISO §2023:8.5.1.10.4: the new content replaces the old, truncated on the right at the maximum size, never
-    /// padded; a formal's copy-in (kb/Work PB1937) keeps the whole content.</summary>
+    /// padded; a formal's copy-in keeps the whole content.</summary>
     [Fact]
     public void ADynamicLengthComponent_IsTruncatedAtItsMaximum_UnlessItIsAFormalsCopyIn()
     {
@@ -29,7 +29,7 @@ public sealed class VariableLengthComponentStoreTests
         Assert.Equal("", v.ReceivedDyn(1, 4, storage: false));   // a component the sender did not carry is length zero
     }
 
-    /// <summary>A NATIONAL component travels as its UTF-16BE image (kb/Work PB3441): it is decoded first, so the maximum
+    /// <summary>A NATIONAL component travels as its UTF-16BE image: it is decoded first, so the maximum
     /// counts POSITIONS and the store never cuts a position's pair.</summary>
     [Fact]
     public void ANationalComponent_IsDecoded_ThenTruncatedInPositions()
@@ -65,7 +65,7 @@ public sealed class VariableLengthComponentStoreTests
         Assert.Equal(NationalImage.Bytes("    "), national.CurrentImage(static e => e));
     }
 
-    /// <summary>A table whose elements are variable-length groups (kb/Work PB2496): carried, it is recreated from the
+    /// <summary>A table whose elements are variable-length groups: carried, it is recreated from the
     /// occurrence carriers; not carried, each element at an unaffected capacity takes the empty carrier.</summary>
     [Fact]
     public void ANestedTable_IsRecreatedFromItsCarriers_OrSpaceFilledFromTheEmptyCarrier()
@@ -73,7 +73,7 @@ public sealed class VariableLengthComponentStoreTests
         var table = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, null, 2);
         Func<CobolVarGroup, CobolVarGroup, CobolVarGroup> take = static (_, x) => x;
         var one = new CobolVarGroup("A", []);
-        new CobolVarGroup("", [""], [[one]]).StoreGroupTableComponent(0, table, take);
+        new CobolVarGroup("", [new VarComponent("", [one])]).StoreGroupTableComponent(0, table, take);
         Assert.Equal("A", table.CurrentImage(static e => e.Fixed));
 
         var keep = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, null, 3);
@@ -101,7 +101,7 @@ public sealed class VariableLengthComponentStoreTests
         var a = built.Decompose(record, built.ExtentsFrom([4, 4, 4]));
         var b = stated.Decompose(record, extents);
         Assert.Equal(b.Fixed, a.Fixed);
-        Assert.Equal(b.Dynamic, a.Dynamic);
+        Assert.Equal(b.Contents(), a.Contents());
         // the fixed form pads each component to its maximum in its own unit: the national item with the national space
         Assert.Equal(stated.ToFixedForm(record, extents), built.ToFixedForm(record, built.ExtentsFrom([4, 4, 4])));
         Assert.Equal("K" + NationalImage.Bytes("AB  ") + "1122      " + "xyxy  ", built.ToFixedForm(record, built.ExtentsFrom([4, 4, 4])));

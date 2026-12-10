@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// POSITION-RULED directive sites (§2023:7.3.20.3 SR4 / §2023:7.3.22.3 SR4 / §2023:7.3.25.3 SR5 — WHERE a TURN / PUSH / POP was
 /// written, for the ONE lexical-containment predicate owner decision D20 requires — and the sites of every directive
 /// whose row carries a placement rule). A directive that gains behavior adds a member here — never a new
-/// positional parameter on Bind (kb/Work PB65).
+/// positional parameter on Bind.
 /// <para>The event lists are <see cref="DirectiveTimeline{T}"/>s: each event carries the line of the
 /// <c>&gt;&gt;POP</c> that revoked it (§2023:7.3.20 / §2023:7.3.22, kb/Work PB941), and the CobolWordsMap value already has
 /// the PUSH/POP history applied. ⛔ A NEW member is directive state and must be claimed by a
@@ -25,18 +25,18 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public sealed record DirectiveResults(
     DirectiveTimeline<TurnEvent> TurnEvents,
-    DirectiveTimeline<RefModZeroLengthEvent> RefModZeroLengthEvents,
+    DirectiveTimeline<OnOffDirectiveEvent> RefModZeroLengthEvents,
     DirectiveTimeline<FlagEvent> FlagEvents,
-    DirectiveTimeline<PropagateEvent> PropagateEvents,
+    DirectiveTimeline<OnOffDirectiveEvent> PropagateEvents,
     CobolWordsMap CobolWordsMap,
-    DirectiveTimeline<LeapSecondEvent> LeapSecondEvents,
+    DirectiveTimeline<OnOffDirectiveEvent> LeapSecondEvents,
     DirectiveTimeline<CompilationVariableEvent> CompilationVariables,
     IReadOnlyList<DirectiveSite> DirectiveSites)
 {
     /// <summary>No directives at all — the OFF/empty default for every member.</summary>
-    public static readonly DirectiveResults None = new(DirectiveTimeline<TurnEvent>.Empty, DirectiveTimeline<RefModZeroLengthEvent>.Empty,
-        DirectiveTimeline<FlagEvent>.Empty, DirectiveTimeline<PropagateEvent>.Empty, CobolWordsMap.Empty,
-        DirectiveTimeline<LeapSecondEvent>.Empty, DirectiveTimeline<CompilationVariableEvent>.Empty, []);
+    public static readonly DirectiveResults None = new(DirectiveTimeline<TurnEvent>.Empty, DirectiveTimeline<OnOffDirectiveEvent>.Empty,
+        DirectiveTimeline<FlagEvent>.Empty, DirectiveTimeline<OnOffDirectiveEvent>.Empty, CobolWordsMap.Empty,
+        DirectiveTimeline<OnOffDirectiveEvent>.Empty, DirectiveTimeline<CompilationVariableEvent>.Empty, []);
 
     /// <summary>These results with <paramref name="ops"/> — PUSH/POP ops only a LATER phase can place — replayed
     /// into EVERY event timeline together with the written ones (<see cref="DirectiveTimeline{T}.WithStackOps"/>).

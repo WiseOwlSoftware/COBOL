@@ -202,7 +202,7 @@ public sealed partial class FileControlBinder
                 // RESERVE clause (ISO §2023:12.4.5.14) — integer-1 is the connector's input-output area count
                 // (§2023:12.4.5.14.3 GR1, "If the RESERVE clause is specified, the number of input-output areas allocated
                 // is equal to the value of integer-1"; kb/Work PB643): the emitter tells the connector
-                // (SequentialIoEmitter.EmitReserveRegistration), whose reader, writer or store handle allocates them.
+                // (FileRegistrationEmitter.EmitReserveRegistration), whose reader, writer or store handle allocates them.
                 // It is also part of an external file connector's entry identity — §2023:12.4.5.3 GR1d, "The same value
                 // for integer-1 in the RESERVE clause" (kb/Work PB1079, the EC-EXTERNAL-FILE-MISMATCH fingerprint).
                 // The areas are one host buffer, so integer-1 above IoAreaSizing.MaxInputOutputAreas is refused
@@ -211,8 +211,8 @@ public sealed partial class FileControlBinder
                 {
                     using var rsv = Edition.At(res);
                     reserveAt = res;
-                    file.ReserveAreas = _host.Constants.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
-                        ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    file.ReserveAreas = _host.IntegerOperands.IntegerOperandValue(res.integerOperand(), $"file '{name}' RESERVE clause")
+                        ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (file.ReserveAreas > WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas)
                     {
                         Edition.Error(DiagnosticCatalog.ReserveAreasBeyondLimit,
@@ -220,7 +220,7 @@ public sealed partial class FileControlBinder
                             + $"{WiseOwl.Cobol.Runtime.IO.IoAreaSizing.MaxInputOutputAreas} input-output areas ("
                             + Edition.Edition.CiteRule("§1985:VII.2.9.3 GR1, which makes the number of input-output areas allocated equal to integer-1",
                                 "§2023:4.2.15") + ")");
-                        file.ReserveAreas = ConstantEntryBinder.RecoveredIntegerOperand;
+                        file.ReserveAreas = IntegerOperandConstants.RecoveredIntegerOperand;
                     }
                 }
                 // RECORD DELIMITER clause (§1985:VII.2.8, §2023:12.4.5.11; kb/Work PB292, PB5844). The operand is STANDARD-1
@@ -440,7 +440,7 @@ public sealed partial class FileControlBinder
         if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
-            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1");
+            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", ConstructRegistry.Row(Constructs.FileCollatingClause2002));
         file.FileLevelCollating = (alnumWord?.GetText(), natWord?.GetText());
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
         _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),

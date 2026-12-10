@@ -7,12 +7,6 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
 /// <summary>
-/// The exception <see cref="CldrLocaleLoader.Load"/> throws when no CLDR collation file exists for a locale or any of
-/// its parents.
-/// </summary>
-public sealed class CldrLocaleNotFoundException(string message) : Exception(message);
-
-/// <summary>
 /// The CLDR LOCALE LOADER: finds and parses the CLDR collation data of a locale — from a site directory
 /// (<c>WISEOWL_COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
 /// mirror), else from the pack of CLDR release files embedded in this assembly
@@ -80,24 +74,8 @@ public static class CldrLocaleLoader
         return set;
     }
 
-    /// <summary>Load the collation data of exactly <paramref name="localeName"/> or, when no file exists for it, of
-    /// the nearest parent in its chain (README §"Fallback chain"). "root" / "" / "und" load the root file.</summary>
-    /// <exception cref="CldrLocaleNotFoundException">No file exists for the locale or any parent (the root file is
-    /// always in the pack, so this means the tag is malformed or the pack is missing).</exception>
-    public static CldrLocaleData Load(string localeName)
-    {
-        foreach (string candidate in Chain(localeName))
-        {
-            if (LoadExact(candidate) is { } data) return data;
-        }
-        throw new CldrLocaleNotFoundException($"no CLDR collation data for '{localeName}' or its parents ({DescribeSearch()})");
-    }
-
-    /// <summary>The root file's data.</summary>
-    public static CldrLocaleData Root => Load("root");
-
     /// <summary>The data of EXACTLY this locale (no parent fallback), or null when no file exists for it.</summary>
-    /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed (kb/Work PB2773).</exception>
+    /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed.</exception>
     public static CldrLocaleData? LoadExact(string localeName)
     {
         string key = CldrLocaleTag.FileName(localeName);
@@ -133,7 +111,7 @@ public static class CldrLocaleLoader
     /// <summary>Which collation a locale tag means: the <c>-u-co-</c> type (else the chain's default type) found along
     /// the parent chain, with the tag's other <c>-u-</c> settings keys applied over the collation's own settings.
     /// A locale no file covers resolves to the root order; a file of the chain that cannot be read or parsed raises
-    /// <see cref="LocaleCollationException"/> (kb/Work PB2773).</summary>
+    /// <see cref="LocaleCollationException"/>.</summary>
     public static CldrCollationSelection ResolveCollation(string? localeName)
     {
         var tag = CldrLocaleTag.Parse(localeName);
@@ -204,9 +182,10 @@ public static class CldrLocaleLoader
         return (dirs.Count == 0 ? "no site directory" : "site directories " + string.Join(", ", dirs)) + $"; embedded CLDR {PackRelease} pack ({PackLocales.Count} files)";
     }
 
-    /// <summary>Forget every parsed file (a test that writes a site file at run time; a host that changed
-    /// <c>WISEOWL_COBOL_CLDR_DIR</c>). The engine's table cache is separate (<see cref="Locale.LocaleCollationResolver.ClearLocaleCache"/>).</summary>
-    public static void ClearCache() => s_cache.Clear();
+    /// <summary>Forget every parsed file. Reached only through <see cref="Locale.LocaleCollationResolver.ClearLocaleCache"/>, the
+    /// one public reset, which also forgets the tables built from them (kb/Work PB6428: a second public reset forgot the files
+    /// and kept the tables).</summary>
+    internal static void ClearCache() => s_cache.Clear();
 
     /// <summary>Find and parse one locale file — a site directory's first, else the pack's. ⛔ THE ONE BOUNDARY where a
     /// CLDR file's data problem becomes the <see cref="LocaleCollationException"/> the resolution path raises (kb/Work
@@ -414,9 +393,6 @@ public sealed class CldrLocaleTag
     /// <summary>Keys or values that are not collation keys of the BCP 47 <c>-u-</c> extension.</summary>
     public IReadOnlyList<string> Unsupported { get; }
 
-    /// <summary>The CLDR file name of the base tag ("de_AT", "root").</summary>
-    public string FileNameStem => FileNameOf(BaseTag);
-
     /// <summary>The CLDR file name stem of any tag ("de_AT", "root"): its canonical base (<see cref="LocaleTag"/>), '_'-joined.</summary>
     public static string FileName(string? localeName) => FileNameOf(LocaleTag.Parse(localeName).Base);
 
@@ -444,38 +420,13 @@ public sealed class CldrLocaleTag
                 switch (key)
                 {
                     case "co": type = CldrCollation.CanonicalType(string.Join('-', values)); break;   // "private-unihan" is two subtags
-                    case "ka": settings = settings with { Alternate = v is "shifted" ? AlternateHandling.Shifted : AlternateHandling.NonIgnorable }; break;
-                    case "kb": settings = settings with { BackwardsSecondary = v is "true" or "yes" }; break;
-                    case "kc": settings = settings with { CaseLevel = v is "true" or "yes" }; break;
-                    case "kf": settings = settings with { CaseFirst = v switch { "upper" => CaseFirst.Upper, "lower" => CaseFirst.Lower, _ => CaseFirst.Off } }; break;
-                    case "kh": settings = settings with { HiraganaQuaternary = v is "true" or "yes" }; break;
-                    case "kk": settings = settings with { Normalization = v is "true" or "yes" }; break;
-                    case "kn": settings = settings with { NumericOrdering = v is "true" or "yes" }; break;
                     case "kr": settings = settings with { Reorder = values.Select(ReorderCode).ToArray() }; break;
-                    case "ks":
-                        settings = settings with
-                        {
-                            Strength = v switch
-                            {
-                                "level1" or "primary" => CollationStrength.Primary,
-                                "level2" or "secondary" => CollationStrength.Secondary,
-                                "level3" or "tertiary" => CollationStrength.Tertiary,
-                                "level4" or "quaternary" or "quarternary" => CollationStrength.Quaternary,
-                                "identic" or "identical" => CollationStrength.Identical,
-                                _ => null,
-                            },
-                        };
-                        if (settings.Strength is null) unsupported.Add($"-u-ks-{v}: not a strength");
-                        break;
-                    case "kv":
-                        settings = settings with
-                        {
-                            MaxVariable = v switch { "space" => MaxVariable.Space, "punct" => MaxVariable.Punct, "symbol" => MaxVariable.Symbol, "currency" => MaxVariable.Currency, _ => null },
-                        };
-                        if (settings.MaxVariable is null) unsupported.Add($"-u-kv-{v}: not a maxVariable group");
-                        break;
                     default:
-                        unsupported.Add($"-u-{key}: not a collation key");
+                        // A setting key reads the one settings vocabulary under its rules-text keyword,
+                        // so a value the bracket form refuses is listed here, never taken as a default.
+                        if (SettingKeyword(key) is not { } keyword) { unsupported.Add($"-u-{key}: not a collation key"); break; }
+                        settings = settings.With(keyword, v, out string? error)!;
+                        if (error is not null) unsupported.Add($"-u-{key}-{v} {error}");
                         break;
                 }
             }
@@ -484,6 +435,22 @@ public sealed class CldrLocaleTag
         // of the EFFECTIVE settings (the collation's, overridden by this tag's), which the builder answers once.
         return new CldrLocaleTag(localeName ?? "", tag.Base, type, settings, unsupported);
     }
+
+    /// <summary>The rules-text keyword a BCP 47 <c>-u-</c> collation key sets (UTS #35 Part 5 table "Collation Settings"),
+    /// or null for a key that is not a setting of <see cref="CldrSettings.With"/>.</summary>
+    private static string? SettingKeyword(string key) => key switch
+    {
+        "ka" => "alternate",
+        "kb" => "backwards",
+        "kc" => "caselevel",
+        "kf" => "casefirst",
+        "kh" => "hiraganaq",
+        "kk" => "normalization",
+        "kn" => "numericordering",
+        "ks" => "strength",
+        "kv" => "maxvariable",
+        _ => null,
+    };
 
     /// <summary>A BCP 47 <c>kr</c> value → the CLDR reorder code spelling ("latn" → "Latn", "cyrl" → "Cyrl";
     /// the special codes and "others" stay lower-case).</summary>

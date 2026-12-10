@@ -66,7 +66,7 @@ internal static class AlgebraicRanges
         if (pic.Category is not PicCategory.Numeric && !edited) return null;
 
         // ── Standard / native floating-point USAGES (§2023:13.18.60.4 GR13–GR18) ────────────────────────────────
-        // The extremes are properties of the CARRIER this implementation maps the usage onto (PicInfo.ClrType),
+        // The extremes are properties of the CARRIER this implementation maps the usage onto (PicInfo.Carrier),
         // which is what §2023:15.43.4 RV2's "represented in argument-1" and GR32 a)'s "permitted by the specifications
         // of identifier-14" both denote. Every float usage is signed, so FarthestNegative is always the mirror.
         if (pic.IsFloat)
@@ -112,7 +112,7 @@ internal static class AlgebraicRanges
         {
             // The EDITING rules travel with the mask: a FLOATING extended editing sign control symbol's
             // repetitions are digit positions (§2023:13.18.40.5 GR6), so the capacity is wrong without them
-            // (kb/Work PB491).
+            //.
             var (cap, frac) = WiseOwl.Cobol.Runtime.CobolEdit.MaskCapacity(pic.EditMask!,
                 pic.EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], '$', decimalPointIsComma);
             scale = frac;
@@ -201,7 +201,7 @@ internal static class AlgebraicRanges
     /// <summary>True when the register is an item "described implicitly … as usage display or national" — the
     /// antecedent of STRING's and UNSTRING's SR1 (§2023:14.9.43.3, §2023:14.9.48.3) and of §2023:8.8.4.2.5's numeric integer operand.
     /// LINAGE-COUNTER is (its size is the page size's digits, a DISPLAY description); LINE-/PAGE-COUNTER are not
-    /// (kb/Work PB1746). <c>null</c> for any other expression.</summary>
+    ///. <c>null</c> for any other expression.</summary>
     internal static bool? CounterRegisterIsUsageDisplay(Bound.BoundExpr e) =>
         DescribeCounter(e) is { Pic.Usage: var usage } ? usage is Usage.Display : null;
 
@@ -228,7 +228,7 @@ internal static class AlgebraicRanges
     };
 
     /// <summary>LINE-COUNTER / PAGE-COUNTER: <see cref="PicInfo.ReportCounterItem"/> and the extremes of that
-    /// description (kb/Work PB1746) — folded from the description, never written a second time.</summary>
+    /// description — folded from the description, never written a second time.</summary>
     private static readonly Lazy<CounterDescription> ReportCounter = new(() =>
     {
         var pic = PicInfo.ReportCounterItem();

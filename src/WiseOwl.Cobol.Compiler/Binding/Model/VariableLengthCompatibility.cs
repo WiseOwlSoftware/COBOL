@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY RELATION (kb/Work PB204).
+/// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY RELATION.
 /// <para>§2023:8.5.1.12.1: "a variable-length group is not equivalent to an alphanumeric data item and may not
 /// undergo a comparison or a move operation, in either direction, explicitly or otherwise, unless the other
 /// operand is a compatible group. Groups are compatible if all variable-length data items correspond and match
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// Format-2 / INVOKE boundary and nowhere else.</para>
 /// <para>THE THREE RULES are ONE positional walk rather than three passes, because they are three statements about
 /// the SAME left-to-right byte accounting — and that walk is the RUNTIME's <see cref="GroupCompatibility.Walk"/>
-/// (kb/Work PB480), over the atoms this class builds from a data description, so the bind-time screens here and the
+///, over the atoms this class builds from a data description, so the bind-time screens here and the
 /// run-time relation a universal dispatch asks of two descriptions compiled apart are one copy of the rule. This class
 /// owns the atoms (<see cref="GroupAtoms"/>) and words the walk's reasons with item names:</para>
 /// <list type="number">
@@ -52,7 +52,7 @@ internal static class VariableLengthCompatibility
     /// ONE spelling — <see cref="DataItem.IsImageCapable"/>'s dynamic axis answers the same question about a
     /// single item, and <c>DataItem.HasVariableLengthSubordinate</c> is the walk both share. Asked of the
     /// entry's own form (<see cref="DataItem.IsGroupEntry"/>) so it agrees with <c>ItemCategory.GroupKindsOf</c>, which reads
-    /// it, before the usage walk too (kb/Work PB3682).</summary>
+    /// it, before the usage walk too.</summary>
     public static bool IsVariableLength(DataItem item) =>
         item.IsGroupEntry && DataItem.HasVariableLengthSubordinate(item);
 
@@ -62,7 +62,7 @@ internal static class VariableLengthCompatibility
     public static bool IsVariableLengthDataItem(DataItem item) =>
         item.IsDynamicTable || (item.IsDynamicLength && !item.IsGroup);
 
-    /// <summary>⛔ THE ONE "dynamic-length elementary item or variable-length group" SCREEN (kb/Work PB1213). The
+    /// <summary>⛔ THE ONE "dynamic-length elementary item or variable-length group" SCREEN. The
     /// standard bars that PAIR of shapes, in those words, from a family of operands and subjects — §2023:13.18.5.3 SR2
     /// ("The subject of the entry shall not be a dynamic-length elementary item or a variable-length group"),
     /// §2023:13.10.3 SR12 ("Data-name-1 and data-name-2 shall not be dynamic-length elementary items or variable-length
@@ -85,7 +85,7 @@ internal static class VariableLengthCompatibility
     /// <summary>A group's §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, the runtime's model, which the ONE walk
     /// <see cref="GroupCompatibility.Walk"/> reads) with the declaring item of each — a diagnostic names it, and a
     /// table atom's item is the subject of §2023:8.5.1.12.3 sentence 2's element recursion.
-    /// <c>Parts</c> is the span part of each atom of a THROUGH alias (kb/Work PB1938) — the record's storage window the atom
+    /// <c>Parts</c> is the span part of each atom of a THROUGH alias — the record's storage window the atom
     /// lies in, which is what locates a table leaf (the leaf item alone does not: one leaf under an OCCURS group is a part
     /// per occurrence of the group) — and null for every atom of an ordinary group, whose tables are located by the path
     /// from the group's own item.</summary>
@@ -143,9 +143,9 @@ internal static class VariableLengthCompatibility
     {
         var runs = BitLayout.RunsOf(g.Children);
         int runRest = 0;   // the members of a collapsed run still to pass over (RunsOf keeps a run's members adjacent)
-        foreach (var c in g.Children)
+        foreach (var c in g.StorageChildren)
         {
-            if (c.RedefinesTargetName is not null || !(c.IsGroup || c.IsElementary)) continue;
+            if (!(c.IsGroup || c.IsElementary)) continue;
             if (runRest > 0) { runRest--; continue; }
             if (runs.RunLedBy(c) is { } run && !BitLayout.IsByteGranular(run))
             {
@@ -181,7 +181,7 @@ internal static class VariableLengthCompatibility
         }
     }
 
-    /// <summary>The atoms of a level-66 THROUGH alias (kb/Work PB907). §2023:13.18.45.4 GR2 makes the alias "an
+    /// <summary>The atoms of a level-66 THROUGH alias. §2023:13.18.45.4 GR2 makes the alias "an
     /// alphanumeric group item that includes all elementary items starting with data-name-2 … and concluding
     /// with data-name-3", so its layout is the record's storage window the resolver already tiled into
     /// <see cref="RenamesInfo.Span"/> — read HERE, never re-walked, so the alias's atoms and its carrier cannot
@@ -213,8 +213,8 @@ internal static class VariableLengthCompatibility
 
     /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 ATOMS as the run time reads them (<see cref="GroupAtom"/>) — what a universal
     /// dispatch carries in an <see cref="ActivationDescription"/> so the ONE walk can decide a pair compiled apart
-    /// (kb/Work PB480). A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>; kb/Work PB2691), so a
-    /// group holding one has atoms like any other, a dynamic-capacity table of bit items included (kb/Work PB2818).
+    ///. A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>; kb/Work PB2691), so a
+    /// group holding one has atoms like any other, a dynamic-capacity table of bit items included.
     /// <see langword="null"/> for a non-group.</summary>
     public static GroupAtom[]? GroupAtoms(DataItem g) =>
         ItemCategory.IsGroupItem(g) ? AtomsOf(g).Atoms : null;
@@ -290,14 +290,14 @@ internal static class VariableLengthCompatibility
             .Select(p => (new TableSite(a.Items[p.First], a.Parts[p.First]), new TableSite(b.Items[p.Second], b.Parts[p.Second])))];
     }
 
-    /// <summary>WHERE a corresponding table lies in its group (kb/Work PB1938): <paramref name="Table"/> is the table's
+    /// <summary>WHERE a corresponding table lies in its group: <paramref name="Table"/> is the table's
     /// item, and <paramref name="Part"/> is null for a table inside the group's own subtree — reached by the path from
     /// the group's item — and the <see cref="RenamesSpanPart"/> of a table leaf in the span of a level-66 THROUGH alias
     /// (§2023:13.18.45.4 GR2), which owns no subordinates: the table is the record's, at the outer occurrences the part names.</summary>
     public readonly record struct TableSite(DataItem Table, RenamesSpanPart? Part);
 
     /// <summary>⛔ THE PAIR-RELATIVE LENGTHS of two groups at least one of which is a variable-length group, in
-    /// CHARACTER positions — the only lengths a size rule may compare for such a pair (kb/Work PB965). A
+    /// CHARACTER positions — the only lengths a size rule may compare for such a pair. A
     /// variable-length group has no length of its own: its collapsed <see cref="DataItem.ImageWidth"/> counts a
     /// dynamic-capacity table as one element, which is a convention for a pair of MATCHING dynamic-capacity
     /// tables only (§2023:8.5.1.12.3 sentence 4). When the corresponding table is NOT a dynamic-capacity table,

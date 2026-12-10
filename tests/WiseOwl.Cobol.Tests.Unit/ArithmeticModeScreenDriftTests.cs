@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -15,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// somebody remembered to update.
 ///
 /// <para><b>Why this test exists.</b> The screen used to live in <c>DataBinder</c>, which never sees a METHOD's
-/// or an INTERFACE's OPTIONS paragraph. Measured 2026-08-31 (kb/Work PB197): <c>METHOD-ID … OPTIONS. ARITHMETIC
+/// or an INTERFACE's OPTIONS paragraph. Measured 2026-08-31: <c>METHOD-ID … OPTIONS. ARITHMETIC
 /// IS STANDARD-BINARY.</c> compiled at <c>--std 2014</c> with <b>no diagnostic at all</b>, and INTERFACE-ID was
 /// hollow the same way — a second arm the original finding did not name, found only by sweeping all of them.
 /// §2023:4.2.6 requires "a warning mechanism at compile time to indicate use of syntactically-detectable
@@ -35,7 +36,7 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
     /// the production's name in the .g4 — that is what ties the table to the grammar sweep below.</summary>
     private static readonly Dictionary<string, string> Fixtures = new()
     {
-        // identificationParagraph is the PROGRAM-ID / FUNCTION-ID arm (CobolParserCore.g4) — both spellings are
+        // identificationParagraph is the PROGRAM-ID / FUNCTION-ID arm (CobolIdentification.g4) — both spellings are
         // covered, since a function's identification body is a different path through the same production.
         ["identificationParagraph"] = $"""
                    IDENTIFICATION DIVISION.
@@ -190,7 +191,7 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
     {
         string src = Path.Combine(TempDir, $"{tag}_{dialect}.cob");
         File.WriteAllText(src, source);
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), SourceFormat: TestSourceFormat.Inline));
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         // BOTH channels: 0806/0900 are errors, 0903 is a WARNING, and a test that read only Errors would report
         // "the obsolescence flag is missing" for a compiler that emits it perfectly.
         return [.. r.Errors, .. r.Warnings];

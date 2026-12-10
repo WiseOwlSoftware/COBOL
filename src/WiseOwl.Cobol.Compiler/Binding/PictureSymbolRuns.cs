@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ A REPEAT-EXPANDED PICTURE CHARACTER-STRING AS ITS RUNS OF IDENTICAL CHARACTERS (kb/Work PB5913). A repetition factor is
+/// ⛔ A REPEAT-EXPANDED PICTURE CHARACTER-STRING AS ITS RUNS OF IDENTICAL CHARACTERS. A repetition factor is
 /// a count: §2023:13.18.40.3 SR4 (§1985:VI.5.9.3 SR4) bounds character-string-1 AS WRITTEN, so <c>PIC X(67108864)</c> is
 /// a legal eleven-character string whose expansion holds 64 M characters. Every question the PICTURE rules ask of the
 /// expansion (does it contain a symbol, how many of one, do all of them belong to a set, where is the first or last of

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The compile-time context a §2023:8.8.3 concatenation expression folds in (kb/Work PB1406): the two things an
+/// The compile-time context a §2023:8.8.3 concatenation expression folds in: the two things an
 /// operand's value depends on besides its own spelling.
 /// <list type="bullet">
 /// <item><b>The HIGH-VALUE / LOW-VALUE characters.</b> §2023:8.3.3.6.4 GR6/GR7 make them the extremes of the collating
@@ -77,13 +77,23 @@ internal sealed class LiteralEnvironment
     /// (kb/Work PB6346: the class dispatch is never written a second time here).</summary>
     public char HighValue(PicCategory cat) => _inSpecialNames
         ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue
-        : WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar('H', _collate, cat, _natCollate);
+        : FigurativeConstants.FillChar('H', _collate, cat, _natCollate);
 
     /// <summary>The LOW-VALUE character a figurative of class <paramref name="cat"/> stands for here
     /// (§2023:8.3.3.6.4 GR7), by the same two arms as <see cref="HighValue"/>.</summary>
     public char LowValue(PicCategory cat) => _inSpecialNames
         ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
-        : WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar('L', _collate, cat, _natCollate);
+        : FigurativeConstants.FillChar('L', _collate, cat, _natCollate);
+
+    /// <summary>The character the HIGH-VALUE, LOW-VALUE or QUOTE figurative <paramref name="kind"/> stands for against an operand of
+    /// class <paramref name="cat"/> here: <see cref="HighValue"/> and <see cref="LowValue"/> for the two extremes, the ONE fill-character
+    /// rule for QUOTE (kb/Work PB6322: the procedure binder's digit-fill fact reads it here, not through the code generator's type).</summary>
+    public char FigurativeCharacter(char kind, PicCategory cat) => kind switch
+    {
+        'H' => HighValue(cat),
+        'L' => LowValue(cat),
+        _ => FigurativeConstants.FillChar(kind, _collate, cat, _natCollate),
+    };
 
     /// <summary>The constant the written word <paramref name="word"/> names here, or null (§2023:13.10.3 SR2), through the
     /// table's one lookup.</summary>
@@ -97,14 +107,14 @@ internal sealed class LiteralEnvironment
     public ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext word) => _data?.ReadConstant(word) ?? ConstantReading.NotAConstant;
 
     /// <summary>Whether <paramref name="word"/> is a symbolic-character name here — in SPECIAL-NAMES, one the
-    /// paragraph declares in any clause, since the clauses are order-free (kb/Work PB226).</summary>
+    /// paragraph declares in any clause, since the clauses are order-free.</summary>
     public bool IsSymbolicCharacter(string word) => _data is not null
         && (_inSpecialNames ? _data.SpecialNames.IsSymbolicCharacterName(word) : _data.SpecialNames.NamesSymbolic(word));
 
     /// <summary>The ONE character a bound symbolic-character stands for (§2023:12.3.7.4 GR11 b/c) WITH its category, or null
     /// when <paramref name="word"/> names none that is bound: <c>National</c> is true for one declared
     /// <c>SYMBOLIC CHARACTERS FOR NATIONAL</c> (GR11c), a national figurative rather than an alphanumeric one. There is no
-    /// value-only accessor, so no caller can drop the category (kb/Work PB5543, PB5523, PB5420). A resolution of the written
+    /// value-only accessor, so no caller can drop the category. A resolution of the written
     /// <paramref name="word"/>: its source element records the word as used as a symbolic-character (§2023:8.3.2.2; kb/Work PB3153).</summary>
     public (string Value, bool National)? SymbolicOf(Antlr4.Runtime.ParserRuleContext word) => _data?.SpecialNames.SymbolicOf(word);
 }

@@ -20,6 +20,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// <summary>The kind of a published unit (DESIGN-external-repository §5.1): what an entry of the assembly's
 /// <c>Units</c> index and a <see cref="CobolUnitAttribute"/> says the unit is. A prototype and its definition publish the
 /// same record shape under their own kind.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryUnitKind
 {
@@ -48,6 +49,7 @@ public enum RepositoryUnitKind
 }
 
 /// <summary>How a formal parameter receives its argument (ISO §2023:14.2.3 8) and 9): BY REFERENCE or BY VALUE).</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum PassingMode
 {
@@ -59,6 +61,7 @@ public enum PassingMode
 
 /// <summary>The data category of a described item (ISO §2023:8.5.2), as persisted: the compiler's <c>PicCategory</c>, in its
 /// own numbering.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryCategory
 {
@@ -87,6 +90,7 @@ public enum RepositoryCategory
 }
 
 /// <summary>The USAGE of a described item (ISO §2023:13.18.60), as persisted: the compiler's <c>Usage</c>, in its own numbering.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryUsage
 {
@@ -145,6 +149,7 @@ public enum RepositoryUsage
 }
 
 /// <summary>The GROUP-USAGE of a group item (ISO §2023:13.18.29), as persisted.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryGroupUsage
 {
@@ -159,6 +164,7 @@ public enum RepositoryGroupUsage
 /// <summary>The kind of one element of a PROCEDURE DIVISION header's RAISING phrase (ISO §2023:14.2.1; §2023:8.13 "the exceptions that
 /// may be raised by the runtime element"), as persisted: an exception-name, or the identity of an object class or an
 /// interface.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryRaisingKind
 {
@@ -172,6 +178,7 @@ public enum RepositoryRaisingKind
 
 /// <summary>Whether a method of a class or an interface is a property accessor (ISO §2023:11.7.2: <c>METHOD-ID. {GET | SET}
 /// PROPERTY property-name-1</c>, or the accessor a PROPERTY clause implies, ISO §2023:13.18.42), as persisted.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryAccessor
 {
@@ -185,7 +192,8 @@ public enum RepositoryAccessor
 
 /// <summary>The SYNCHRONIZED clause of a described item (ISO §2023:13.18.55.2: <c>{SYNCHRONIZED | SYNC} [LEFT | RIGHT]</c>), as
 /// persisted. The three forms are three different clauses, which §2023:8.5.3.1 compares ("the same … SYNCHRONIZED … clauses"),
-/// so the phrase is recorded, never collapsed to a flag (kb/Work PB538).</summary>
+/// so the phrase is recorded, never collapsed to a flag.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositorySynchronized
 {
@@ -200,6 +208,7 @@ public enum RepositorySynchronized
 }
 
 /// <summary>The length field a PREFIXED dynamic-length structure puts before its data (ISO §2023:12.3.7.4 GR18), as persisted.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryPrefix
 {
@@ -216,6 +225,7 @@ public enum RepositoryPrefix
 }
 
 /// <summary>The class of a literal (ISO §2023:8.3.5), as persisted: the class of a currency string or a locale name written as a literal.</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryLiteralClass
 {
@@ -229,6 +239,7 @@ public enum RepositoryLiteralClass
 
 /// <summary>How DISPLAY shows and ACCEPT reads a numeric item (the <c>--numeric-display</c> option), as persisted: part of
 /// the compile state a skeleton records (DESIGN-external-repository §6.1).</summary>
+[GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryNumericDisplay
 {

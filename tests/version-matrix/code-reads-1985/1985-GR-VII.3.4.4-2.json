@@ -65,5 +65,12 @@
   "evidence": "csnat.cob at --std 85: OBJECT-COMPUTER PROGRAM COLLATING SEQUENCE IS an EBCDIC alphabet, a file without CODE-SET written '1a$' 'Ab~' and SORT USING it GIVING another file without CODE-SET: both media hold native bytes (31 61 24 41 62 7e; sorted 41 62 7e 31 61 24, EBCDIC order letters before digits), so neither the collating alphabet nor SORT leaks a conversion onto a file without the clause; cssame.cob and cssort.cob read raw native codes through FDs without CODE-SET. Runtime grep as for GR1: no edition arm in the conversion path. cite.py: 'OK  §1985:VII.3.4.4 GR2  (3.4.4 General Rules)  the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCodeSetRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitCodeSetRegistration",
+   "digest": "436ac18c45ae89f9799bee1cd27d5ba1be0e778eab0ef09b43e3b3f68b129107"
+  }
+ ]
 }

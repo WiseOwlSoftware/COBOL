@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// took 26 s there. Assert the property instead: a work count (<c>PhysicalModel.ListBuilds</c>), an observed
 /// suspension (<c>CobolTiming.SuspensionObserver</c>), a growth ratio, or completion. Reporting an elapsed time with
 /// <c>output.WriteLine</c> is fine; comparing it is not. ⛔ A GROWTH RATIO of two stopwatch readings is NOT a safe
-/// shape either (kb/Work PB1600): the two readings are taken at different moments, load lands on one and not the
+/// shape either: the two readings are taken at different moments, load lands on one and not the
 /// other, and <c>PictureCompositionTests</c>' 3 000-vs-30 000-symbol ratio read 36x against a bound of 30 on untouched
 /// code — it now counts the Table-10 walk's role tests (<c>PictureComposition.WalkObserver</c>) instead.
 /// ⛔ NOR MAY A TEST SET A LITERAL TIME LIMIT (kb/Work PB3022, the owner's rule of 2026-09-25): a bounded
@@ -31,7 +31,7 @@ public sealed class NoWallClockAssertionDriftTests
         @"(Elapsed(Milliseconds|Ticks)?|Elapsed\.Total\w+|TotalMilliseconds|TotalSeconds)\s*[<>]=?|[<>]=?\s*\w*\.Elapsed",
         RegexOptions.Compiled);
 
-    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c> (kb/Work PB3814), never a walk
+    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c>, never a walk
     /// of the directory from the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestSourceScope = new(Under: ["tests/"], Kinds: [".cs"]);
 

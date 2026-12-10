@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE OPERAND-CLASS PAIR MATRIX for ISO §2023:8.8.4.2.1's closed "Comparisons are defined for the following:" list
-/// over the GENERAL relation (kb/Work PB1468). Every ordered pair of the operand kinds below is written as a relation
+/// over the GENERAL relation. Every ordered pair of the operand kinds below is written as a relation
 /// and its verdict is compared with the list as the standard writes it — item 1 (two numeric), items 2/3/5/7 (the
 /// character classes), item 6 with §2023:8.8.4.2.5 ("The numeric integer operand shall be an integer literal or an integer
 /// numeric data item of usage display or national"), item 8 as §2023:8.8.4.2.13 states it ("Relation tests may be made
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// cell. Adding an operand kind is one row of <see cref="Kinds"/>; every pair it forms is then checked
 /// automatically. A pair of two literals / figuratives is skipped: §2023:8.8.4.2.1's "A relation condition shall contain
 /// at least one reference to an operand that is not a literal" is a different rule, whose own pair matrix is
-/// <see cref="RelationLiteralOperandTests"/> (kb/Work PB1470).</para>
+/// <see cref="RelationLiteralOperandTests"/>.</para>
 /// </summary>
 public sealed class RelationComparabilityTests
 {
@@ -33,7 +33,7 @@ public sealed class RelationComparabilityTests
     /// <param name="Operand">The operand as written in the relation.</param>
     /// <param name="Cls">Its §2023:8.5.2.1 class (Zero = the figurative ZERO, whose class the context picks, §2023:8.3.3.6.4 GR4).</param>
     /// <param name="NumericInteger">§2023:8.8.4.2.5's admitted numeric operand: an integer literal or an integer numeric
-    /// data item of usage display or national. A function-identifier is neither (kb/Work PB3691).</param>
+    /// data item of usage display or national. A function-identifier is neither.</param>
     /// <param name="Literal">A literal or figurative constant (a literal-to-literal pair is PB1470's rule, skipped).</param>
     /// <param name="IndexName">An index-name (§2023:8.8.4.2.13 rows 1 and 2), as opposed to an index data item.</param>
     /// <param name="NumericItemOrLiteral">§2023:8.8.4.2.13 row 2's partner: "a numeric data item or numeric literal".</param>
@@ -60,15 +60,15 @@ public sealed class RelationComparabilityTests
         new("ZR", "ZERO", Cls.Zero, Literal: true),
         new("EX", "ND + 1", Cls.Numeric),                                                 // arithmetic expression
         // A function-identifier references "the unique data item that results from the evaluation of a function"
-        // (§2023:8.4.3.2.1), numeric by §2023:15.2 items 4 and 5, so it is row 2's "numeric data item" (kb/Work PB1662).
+        // (§2023:8.4.3.2.1), numeric by §2023:15.2 items 4 and 5, so it is row 2's "numeric data item".
         // A function-identifier is NEVER item 6's numeric integer operand: §2023:15.2 states no usage for the item a numeric,
         // integer or index function returns, and §2023:8.8.4.2.5 admits only "an integer literal or an integer numeric data
         // item of usage display or national" (kb/Work PB3691, docs/CONFORMANCE.md D-FNUSE).
         new("FI", "FUNCTION INTEGER(NF)", Cls.Numeric, NumericItemOrLiteral: true),                       // INTEGER function (§2023:15.2 GR5)
         new("FN", "FUNCTION SQRT(ND)", Cls.Numeric, NumericItemOrLiteral: true),                           // NUMERIC function (§2023:15.2 GR4)
-        new("FL", "FUNCTION LENGTH(XA)", Cls.Numeric, NumericItemOrLiteral: true),                         // an INTEGER function the binder FOLDS (kb/Work PB1662): the function it folds, not "an integer literal"
+        new("FL", "FUNCTION LENGTH(XA)", Cls.Numeric, NumericItemOrLiteral: true),                         // an INTEGER function the binder FOLDS: the function it folds, not "an integer literal"
         // The function-identifiers of a CHARACTER class (§2023:15.2 1) and 3)): data items of usage display / national, so each
-        // is item 2/3/5/7's character operand and item 6's "other operand" (kb/Work PB3691).
+        // is item 2/3/5/7's character operand and item 6's "other operand".
         new("FA", "FUNCTION UPPER-CASE(XA)", Cls.Character),
         new("FU", "FUNCTION NATIONAL-OF(XA)", Cls.Character),
         new("IX", "I1", Cls.Index, IndexName: true),
@@ -217,7 +217,7 @@ public sealed class RelationComparabilityTests
         Assert.True(errors.Count == 0, string.Join(" | ", errors));
     }
 
-    /// <summary>⛔ THE SIBLING ARM (kb/Work PB1468): a THROUGH range with an IN alphabet-name lowers to
+    /// <summary>⛔ THE SIBLING ARM: a THROUGH range with an IN alphabet-name lowers to
     /// <c>BoundRangeMembership</c>, not the inclusive relation pair, and that node used to be built outside the
     /// checkpoint — so the same breach compiled clean once the phrase was written. §2023:14.9.13.4 GR4a.5 makes it
     /// "selection-subject &gt;= left-part AND selection-subject &lt;= right-part" either way.</summary>

@@ -41,6 +41,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.3 type 6 on the exact wide carrier: the argument's integer at scale 0, behind the same integrality test every
     /// carrier's intake applies (<see cref="RequireIntegral"/>; with checking off the fraction truncates toward zero,
     /// DOC-A.1-124). The integer stays wide, so MOD and REM see every digit of a 39-digit dividend.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide IntegerArgWide(CobolWide v, int scale)
     {
         CobolWide integer = IntegerPart(v, scale, out CobolWide fraction);
@@ -53,6 +54,7 @@ public static partial class CobolIntrinsics
     /// carries, so the integer keeps every digit the value has and the one integrality test applies to both.</summary>
     /// <remarks>A value at a scale of 0 or less is an integer already and is its own integer, even where its digits written out pass
     /// the wide form (<c>P * 1.0E40</c>), which <see cref="CobolExact.TryWide"/> cannot write and whose image would round it.</remarks>
+    [GeneratedCodeCallable]
     public static CobolExact IntegerArgExact(CobolExact v) =>
         v.Scale <= 0 ? v.WithPrecision(0)
         : v.TryWide(out CobolWide wide, out int scale)
@@ -60,7 +62,7 @@ public static partial class CobolIntrinsics
             : v.IsBig ? BigIntegerArg(v)
             : CobolExact.FromDec(IntegerArgUnboundedDec(v.Image), 0);
 
-    /// <summary>§2023:15.3 type 6 on a value past the wide form (kb/Work PB4592): its integer on the arbitrary-precision form behind the same
+    /// <summary>§2023:15.3 type 6 on a value past the wide form: its integer on the arbitrary-precision form behind the same
     /// integrality test, so <c>MOD (P * P + 1, 1000)</c> of a 39-digit P sees all 78 digits of its dividend.</summary>
     private static CobolExact BigIntegerArg(CobolExact v)
     {
@@ -77,18 +79,23 @@ public static partial class CobolIntrinsics
     // INTEGER (P + 0.0E0) - P of a 39-digit P was the image's residue once the subtraction kept P exact.
 
     /// <summary>ABS (§2023:15.7.4) of an exact value: its magnitude, the same precision.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact AbsExact(CobolExact v) => v.Sign < 0 ? CobolExact.Negate(v) : v;
 
     /// <summary>SIGN (§2023:15.81.4) of an exact value: −1, 0 or +1.</summary>
+    [GeneratedCodeCallable]
     public static long SignExact(CobolExact v) => v.Sign;
 
     /// <summary>INTEGER (§2023:15.44.4) of an exact value: the greatest integer not greater than it, held at precision 0.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact FloorExact(CobolExact v) => IntegerOfExact(v, floor: true);
 
     /// <summary>INTEGER-PART (§2023:15.49.4) of an exact value: its integer part (truncation toward zero), held at precision 0.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact TruncateExact(CobolExact v) => IntegerOfExact(v, floor: false);
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an exact value: <c>argument − FUNCTION INTEGER-PART (argument)</c>, at its own scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact FractionPartExact(CobolRounding mode, CobolExact v) =>
         v.Scale <= 0 ? CobolExact.From(0, 0)
         : v.TryWide(out CobolWide wide, out int scale) ? CobolExact.FromWide(FractionPartWide(wide, scale), scale)
@@ -100,16 +107,19 @@ public static partial class CobolIntrinsics
         : v.TryWide(out CobolWide wide, out int scale)
             ? CobolExact.FromWide(floor ? FloorWide(wide, scale) : TruncateWide(wide, scale), 0)
             : v.IsBig ? v.IntegerPartBig(floor, out _)
-            : CobolExact.FromDec(floor ? FloorDec(v.Image) : TruncDec(v.Image), 0);
+            : CobolExact.FromDec(floor ? FloorDec(v.Image) : v.Image.TruncateToInteger(), 0);
 
     /// <summary>ABS (§2023:15.7.4): the magnitude, at the argument's own scale. Unlike the <see cref="Int128"/> body there is no
     /// unrepresentable magnitude: the wide form is sign and magnitude.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide AbsWide(CobolWide v) => CobolWide.Abs(v);
 
     /// <summary>SIGN (§2023:15.81.4): −1, 0 or +1.</summary>
+    [GeneratedCodeCallable]
     public static long SignWide(CobolWide v) => v.Sign;
 
     /// <summary>INTEGER (§2023:15.44.4): the greatest integer less than or equal to the argument, at scale 0.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide FloorWide(CobolWide v, int scale)
     {
         CobolWide integer = IntegerPart(v, scale, out CobolWide fraction);
@@ -117,9 +127,11 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>INTEGER-PART (§2023:15.49.4): the integer part of the argument (truncation toward zero), at scale 0.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide TruncateWide(CobolWide v, int scale) => IntegerPart(v, scale, out _);
 
     /// <summary>FRACTION-PART (§2023:15.42.4): <c>argument − FUNCTION INTEGER-PART (argument)</c>, at the argument's own scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide FractionPartWide(CobolWide v, int scale)
     {
         if (scale <= 0) return default;
@@ -129,6 +141,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>MOD (§2023:15.64.4): <c>a − b × FUNCTION INTEGER (a / b)</c>, the floored modulus, over aligned values. A zero divisor
     /// is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide ModWide(CobolWide a, CobolWide b)
     {
         if (b.Sign == 0) return CobolWide.From(ModZeroDivisor());
@@ -138,6 +151,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>REM (§2023:15.77.4): <c>a − b × FUNCTION INTEGER-PART (a / b)</c>, the truncated remainder, over aligned values.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide RemWide(CobolWide a, CobolWide b)
     {
         if (b.Sign == 0) return CobolWide.From(RemZeroDivisor());
@@ -146,18 +160,23 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>MAX (§2023:15.59.4): the content of the argument having the greatest value, at the common scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide MaxWide(params ReadOnlySpan<CobolWide> xs) => xs[ExtremeIndex(new WideOrder(xs), true, "MAX")];
 
     /// <summary>MIN (§2023:15.63.4): the content of the argument having the least value, at the common scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide MinWide(params ReadOnlySpan<CobolWide> xs) => xs[ExtremeIndex(new WideOrder(xs), false, "MIN")];
 
     /// <summary>ORD-MAX (§2023:15.71.4): the ordinal position of the argument having the greatest value.</summary>
+    [GeneratedCodeCallable]
     public static long OrdMaxWide(params ReadOnlySpan<CobolWide> xs) => ExtremeIndex(new WideOrder(xs), true, "ORD-MAX") + 1;
 
     /// <summary>ORD-MIN (§2023:15.72.4): the ordinal position of the argument having the least value.</summary>
+    [GeneratedCodeCallable]
     public static long OrdMinWide(params ReadOnlySpan<CobolWide> xs) => ExtremeIndex(new WideOrder(xs), false, "ORD-MIN") + 1;
 
     /// <summary>SUM (§2023:15.88.4): the sum of the aligned arguments, left to right.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide SumWide(params ReadOnlySpan<CobolWide> xs)
     {
         RequireArguments(xs.Length, "SUM");
@@ -167,18 +186,20 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>RANGE (§2023:15.76.4): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide RangeWide(params ReadOnlySpan<CobolWide> xs)
     {
         RequireArguments(xs.Length, "RANGE");
         return CobolWide.Sub(MaxWide(xs), MinWide(xs));
     }
 
-    /// <summary>⛔ MEAN (§2023:15.60.4 RV1) OVER THE EXACT WIDE SUM, ONE SDIDI QUOTIENT (kb/Work PB4075, PB3860): the arguments' exact sum
+    /// <summary>⛔ MEAN (§2023:15.60.4 RV1) OVER THE EXACT WIDE SUM, ONE SDIDI QUOTIENT: the arguments' exact sum
     /// divided by their count and rounded ONCE to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec"/>) in
     /// <paramref name="mode"/> — the value <see cref="MeanDec"/> forms for an SDIDI list, and the value every receiver then
     /// rounds once (§2023:14.7.4.3). The arguments arrive ALREADY ALIGNED by the emitter to the common <paramref name="scale"/>. Lowering
     /// each argument to its round-to-odd image first and dividing that sum rounded twice: MEAN (BIG * BIG * K3, 1) of 18-, 18- and
     /// 3-digit items showed …000000000000100000 where one rounding of the exact …000500 is …000000000000000000.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec MeanWide(CobolRounding mode, int scale, params ReadOnlySpan<CobolWide> xs)
     {
         RequireArguments(xs.Length, "MEAN");
@@ -188,6 +209,7 @@ public static partial class CobolIntrinsics
     /// <summary>MEDIAN (§2023:15.61.4): the middle of the sorted arguments for an odd count, the mean of the two middles for an even
     /// one — returned at the common scale PLUS ONE, so the halving is exact in both branches (odd: × 10; even: the sum × 5), as
     /// <see cref="MedianScaled"/> does.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide MedianWide(params ReadOnlySpan<CobolWide> xs)
     {
         RequireArguments(xs.Length, "MEDIAN");
@@ -200,6 +222,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(MAX + MIN) / 2</c>, returned at the common scale plus one ((max + min) × 5, exact).</summary>
+    [GeneratedCodeCallable]
     public static CobolWide MidrangeWide(params ReadOnlySpan<CobolWide> xs)
     {
         RequireArguments(xs.Length, "MIDRANGE");

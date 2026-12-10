@@ -82,7 +82,7 @@ public struct CheckingFlags
     /// <see cref="RangePtr"/>.</summary>
     public bool SizeAddress;
 
-    /// <summary>EC-SIZE-OVERFLOW as the PRESENTING statement enables it (kb/Work PB4031, PB4092): set by a GENERATE or
+    /// <summary>EC-SIZE-OVERFLOW as the PRESENTING statement enables it: set by a GENERATE or
     /// TERMINATE whose line enables EC-SIZE-OVERFLOW, and read by the report compose that statement runs, which is
     /// compiled once, outside every statement, and so cannot carry the statement's state in its code. Under it the
     /// compose's numeric renders — a printable item's implicit COMPUTE (§2023:13.18.53.4 GR2), a PRESENT WHEN condition, a
@@ -92,11 +92,11 @@ public struct CheckingFlags
     /// <c>ExceptionEngine.SizeChecksEnabled</c> is its one reader (through <c>RuntimeApi.SizeChecksEnabled</c>).</summary>
     public bool SizeOverflow;
 
-    /// <summary>EC-SIZE-UNDERFLOW as the PRESENTING statement enables it (kb/Work PB4092): <see cref="SizeOverflow"/>'s
+    /// <summary>EC-SIZE-UNDERFLOW as the PRESENTING statement enables it: <see cref="SizeOverflow"/>'s
     /// twin for a nonzero binary64 result nearer to zero than the intermediate allows (§2023:14.7.5 no-phrase rule 3).</summary>
     public bool SizeUnderflow;
 
-    /// <summary>EC-SIZE-TRUNCATION as the PRESENTING statement enables it (kb/Work PB4031): set by a GENERATE or TERMINATE
+    /// <summary>EC-SIZE-TRUNCATION as the PRESENTING statement enables it: set by a GENERATE or TERMINATE
     /// whose line enables EC-SIZE-TRUNCATION, and read by the report compose that statement
     /// runs: a printable item's implicit COMPUTE then takes the RAISING final transfer (§2023:14.7.5 no-phrase rules 4 and 5).
     /// Every other EC-SIZE-TRUNCATION store is compiled inside its own statement and selects its kernel at compile time,
@@ -149,8 +149,15 @@ public struct CheckingFlags
     /// "if exception condition EC-OO-CONFORMANCE is enabled", §2023:14.8.1 NOTE 3; kb/Work PB1425).</summary>
     public bool OoConformance;
 
+    /// <summary>EC-OO-NULL — an INVOKE whose receiver is a null object reference (§2023:14.9.23.4 GR5; kb/Work PB6353).</summary>
+    public bool OoNull;
+
+    /// <summary>EC-OO-METHOD — an INVOKE whose method is not found or whose activation's resources are not available
+    /// (§2023:14.9.23.4 GR7b; kb/Work PB6353).</summary>
+    public bool OoMethod;
+
     /// <summary>EC-EXTERNAL-FORMAT-CONFLICT — the ACTIVATING element's half of §2023:14.8.4.1's "enabled in both the
-    /// activating and activated runtime elements" for §2023:14.8.4.3 (kb/Work PB1138). Set around a CALL, an INVOKE or a
+    /// activating and activated runtime elements" for §2023:14.8.4.3. Set around a CALL, an INVOKE or a
     /// statement carrying an activation by the emitted statement guard; read by the activation boundary
     /// (<c>ProgramTable.CallProgram</c>, <c>ExternalStore.DescribeAtMethodActivation</c>) before the activated
     /// element's checking scope opens. The activated element's half is its compile-time before-Environment-division mask.</summary>
@@ -255,6 +262,11 @@ public struct CheckingFlags
     /// <summary>EC-REPORT-VARYING — a report VARYING clause's FROM or BY arithmetic expression evaluated to a
     /// noninteger value (§2023:13.18.64.4 GR5); kb/Work PB1305.</summary>
     public bool ReportVarying;
+
+    /// <summary>EC-REPORT-NOT-TERMINATED — a file closed while an associated report is active (§2023:14.9.6.4 GR5); the
+    /// CANCEL statement's own flag, because the implicit CLOSE it executes (§2023:14.9.5.4 GR9) is compiled in the
+    /// cancelled program, which has no statement of its own to say whether the condition is checked; kb/Work PB5685.</summary>
+    public bool ReportNotTerminated;
 
     /// <summary>EC-REPORT-LINE-OVERLAP — a report line printed on or above a line already printed on the page,
     /// other than a relative line with an integer-2 of zero (§2023:13.18.35.4 GR3); kb/Work PB1247 / PB1130.</summary>

@@ -50,11 +50,11 @@ internal static class GateLegAudit
         Assert.True(assembly.GetManifestResourceNames().Contains(OneLegFamilies.ResourceName, StringComparer.Ordinal),
             $"{assembly.GetName().Name} does not embed {OneLegFamilies.ResourceName} (tests/Directory.Build.props embeds "
             + "tests/_shared/one-leg-families.json in every test project)");
-        OneLegFamilies.Embedded();   // parses, or names the defect (kb/Work PB6592)
+        OneLegFamilies.Embedded();   // parses, or names the defect
     }
 
     /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection
-    /// (kb/Work PB2526): <c>tests/Directory.Build.props</c> sets <c>ServerGarbageCollection</c>, which writes
+    ///: <c>tests/Directory.Build.props</c> sets <c>ServerGarbageCollection</c>, which writes
     /// <c>System.GC.Server: true</c> into the assembly's runtimeconfig.json, and the host loads it as an AppContext
     /// property. Under the default workstation GC, 32 threads compiling COBOL spent 69 % of a probe's wall in GC
     /// pauses and stopped scaling past about 8 threads; Server GC took the whole Conformance leg from 318 s to 255 s.
@@ -69,6 +69,19 @@ internal static class GateLegAudit
             + "<ServerGarbageCollection>true</ServerGarbageCollection> for every test project; a project that sets it "
             + "false, or a props change that drops it, puts every compiling thread of the gate's legs behind one "
             + "workstation-GC heap again (kb/Work PB2526).");
+    }
+
+    /// <summary>The AppContext switch under which the lowering checks every emit tree it builds (<c>EmitTreeChecker.TestHostSwitch</c>; the Unit assembly's
+    /// <c>EmitTreeCheckerTests</c> holds the two spellings equal).</summary>
+    public const string CheckEmitTreeSwitch = "WiseOwl.Cobol.Lowering.CheckEmitTree";
+
+    /// <summary>The test host that runs <paramref name="assembly"/> checks the emit tree of every compile in throwing mode (kb/Work PB6848; the Cecil parity plan's D7):
+    /// <c>tests/Directory.Build.props</c> writes <see cref="CheckEmitTreeSwitch"/> into the assembly's runtimeconfig.json, and <c>Lowerer.Lower</c> reads it.</summary>
+    public static void AssertTestHostChecksTheEmitTree(Assembly assembly)
+    {
+        Assert.True(AppContext.TryGetSwitch(CheckEmitTreeSwitch, out bool on) && on,
+            $"the test host running {assembly.GetName().Name} does not set {CheckEmitTreeSwitch} (tests/Directory.Build.props sets it for every test project): "
+            + "its compiles would print an emit tree no check has seen (kb/Work PB6848).");
     }
 
     /// <summary>This run's repository root AS TEXT, the form arm (5) matches a case name against: no file is read through

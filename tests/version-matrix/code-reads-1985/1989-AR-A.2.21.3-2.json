@@ -83,5 +83,22 @@
   "evidence": "Read §1989:A.2.21.3 AR2 and §1989:A.2.2 (undefined result for an out-of-range argument value). Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-169/src/log10x.cob at --std 85 (runs/log10x-001): COMP item 1000 -> +3, (V9(18) 1E-18 squared) -> -36, 0.1 ** 40 -> -40, LOG10(LOG10(100)) -> 0.30102999, signed -0 -> 0 (undefined, execution continues), 1.0000001 -> 0.00000004. Every positive argument gets the approximation, including values past binary64-narrowing trouble; a non-positive value is undefined, so any result conforms. cite.py: 'OK  §1989:A.2.21.3 AR2  (2.21.3 Arguments)  the text is in AR2'; 'OK  §1989:A.2.2  (2.2 ARGUMENTS**)  the text is in the clause; it lies in AR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#LeadArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#LeadArg",
+   "digest": "90e529ec30ac7c8af4331f5f56b344720f501efa58e67f85e0e00f936311928b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#FloatBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#FloatBody",
+   "digest": "b182a0e566fcc219b6bfb708e0950122ce15df6d1128f329f83b259eabc27817"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#FatalAmbientGates",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates",
+   "digest": "db602522dd88c572f7a2b6c7af1ecb2a11b961b2feb6942dfd22c6ef8548ddc2"
+  }
+ ]
 }

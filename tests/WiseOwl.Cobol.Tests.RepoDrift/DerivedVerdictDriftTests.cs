@@ -48,7 +48,7 @@ public sealed class DerivedVerdictDriftTests
     /// <summary>⛔ A NOTE is not part of the rule, so no predicate sees one — the standard's Introduction
     /// (unnumbered, verbal-forms paragraph): "Information marked as 'NOTE' is intended to assist the understanding
     /// or use of the document." It kept §2023:11.9.5.2 GR2 out of <c>standard-binary-only</c> until kb/Work R43: its
-    /// NOTE 1 encourages STANDARD-DECIMAL support and tripped the mixed-rule exclusion (PB1517). The Python twin
+    /// NOTE 1 encourages STANDARD-DECIMAL support and tripped the mixed-rule exclusion (kb/Work PB1517). The Python twin
     /// is <c>inventory_schema.NOTE_MARK</c>; measured when it landed, the cut changed exactly that one row.</summary>
     private static readonly Regex NoteMark = new(@"\bNOTE(?:\s+\d+)?\s+(?=[A-Z(])", RegexOptions.Compiled);
 
@@ -282,7 +282,7 @@ public sealed class DerivedVerdictDriftTests
     [Fact]
     public void NoDeclinedOoOptionalItemRow_Diverges() =>
         AssertHeldAtTheDerivedVerdict("oo-optional-items-only",
-            "Annex A.4.10 items 1 and 3 are Not claimed; item 2 IS supported (CONFORMANCE.md §5, kb/Work PB285)");
+            "Annex A.4.10 item 3 is Not claimed; items 1 and 2 ARE supported (docs/conformance/5/A.4.10.md, kb/Work PB285, PB5580)");
 
     [Fact]
     public void NoValidateConditionedRow_Diverges() =>
@@ -427,7 +427,7 @@ public sealed class DerivedVerdictDriftTests
         // PB55; those items were rows GR-14.9.1.4-L2.1 … L3.2 and GR-14.9.11.4-L2.1/L2.2 until then.)
         foreach (string id in (string[])["GR-14.9.1.4-24", "GR-14.9.1.4-25", "GR-14.9.11.4-17", "GR-14.9.11.4-18"])
             Assert.Contains(id, ids);
-        // THE FORMAT-BAND ARMS AND THE ACCEPT OPERAND ARM (kb/Work PB284). ACCEPT format 3 and DISPLAY format 2
+        // THE FORMAT-BAND ARMS AND THE ACCEPT OPERAND ARM. ACCEPT format 3 and DISPLAY format 2
         // ARE the screen formats, so their rules need not say "screen": SR-14.9.11.3-3 is 'Identifier-2 and
         // identifier-3 shall be unsigned integer data items' and GR-14.9.11.4-12 is about character positions.
         // §2023:14.9.1.3 prints no band, so SR-14.9.1.3-5 ('Identifier-3 and identifier-4 ...') is reached by the operand
@@ -472,37 +472,22 @@ public sealed class DerivedVerdictDriftTests
     public void TheOoOptionalItemsSelector_IsStillSharp()
     {
         var (ids, _) = Select("oo-optional-items-only");
-        Assert.InRange(ids.Count, 4, 12);   // 3 when it landed; 6 with item 3's exact-match criteria (R43)
 
-        foreach (string id in (string[])["SR-8.4.3.8.3-5", "SR-11.3.3-7", "GR-11.3.4-4"])
-            Assert.Contains(id, ids);
-
-        // ⛔ ITEM 2 IS SUPPORTED AND THIS IS NOW THE OWNER'S ROW, NOT AN AGENT'S READING (kb/Work PB285).
-        // CobolOO.g4:77 parses `INHERITS FROM interfaceName+`; OoClassTable enforces §2023:11.6.3 SR2 (COBOL0840) and
-        // SR3/SR6 (COBOL2791). SR-11.6.3-6's text is verbatim parallel to SR-11.3.3-7 and matches the pattern, so the
-        // `interface-name` exclusion is the only thing holding it out; if it returns, an implemented, shipping
-        // facility is being documented as unsupported. SR-11.6.3-5 is ordinary work to adjudicate.
-        Assert.DoesNotContain("SR-11.6.3-6", ids);
-        Assert.DoesNotContain("SR-11.6.3-5", ids);
-        // A clause arm over [11.3, 11.6, 8.4.3.8] selects 40 rows where 3 are conditioned, so there is none.
-        Assert.DoesNotContain("FMT-11.3.2", ids);
-        Assert.DoesNotContain("FMT-11.6.2", ids);
-        // Mixed blocks keep their own verdicts: SR-11.3.3-6's second sentence has a satisfiable antecedent in a
-        // LINEAR chain, and GR-9.3.6-L4.3 absorbs the overload tie-break — the sharpest trap for a widening.
-        Assert.DoesNotContain("SR-11.3.3-6", ids);
         // ITEM 3 (kb/Work R43 / PB1519): §2023:9.3.6's exact-match criteria, reached by the sentence that introduces
-        // them — they carry no vocabulary of their own. L4.2 names "an interface-name", so the item-2 exclusion
-        // must stay on the ITEM-1 arm (`excludes-pattern`); as a global exclusion it silently dropped it. (L5 until
-        // kb/Work PB55 folded §2023:9.3.6 3) e)'s nested list, the sub-list numbered before this one.)
-        foreach (string id in (string[])["GR-9.3.6-L4.1", "GR-9.3.6-L4.2", "GR-9.3.6-L4.3"])
-            Assert.Contains(id, ids);
+        // them — they carry no vocabulary of their own. (L5 until kb/Work PB55 folded §2023:9.3.6 3) e)'s nested
+        // list, the sub-list numbered before this one.) The selector is item 3's alone: exactly these three.
+        Assert.Equal((string[])["GR-9.3.6-L4.1", "GR-9.3.6-L4.2", "GR-9.3.6-L4.3"], ids.Order(StringComparer.Ordinal));
+
+        // ⛔ ITEMS 1 AND 2 ARE IMPLEMENTED: item 2 (INTERFACE-ID INHERITS repetition) since kb/Work PB285, item 1
+        // (CLASS-ID INHERITS repetition, multiple class inheritance) since kb/Work PB5580, which retired COBOL0849
+        // and the text arm that selected these rows. If one returns, an implemented facility is being documented
+        // as unsupported.
+        foreach (string id in (string[])["SR-8.4.3.8.3-5", "SR-11.3.3-7", "GR-11.3.4-4", "SR-11.3.3-6",
+                     "SR-11.6.3-6", "SR-11.6.3-5", "FMT-11.3.2", "FMT-11.6.2"])
+            Assert.DoesNotContain(id, ids);
         // The introducing rule is half live (its MOVE-sender sentence), so R43 item 2 gives it the live verdict.
         Assert.DoesNotContain("GR-9.3.6-L3.7", ids);
         Assert.DoesNotContain("GR-9.3.5.3-7", ids);
-        // The pattern is anchored to "in an INHERITS clause"; an unanchored "appear more than once" draft
-        // dragged in the SUM clause and the procedure division header. Measured, not imagined.
-        Assert.DoesNotContain("SR-13.18.54.3-1", ids);
-        Assert.DoesNotContain("SR-14.2.2-1", ids);
     }
 
     [Fact]
@@ -551,7 +536,7 @@ public sealed class DerivedVerdictDriftTests
         // The Report Writer arm of VARYING, which §5 records as implemented under A.4.11.
         Assert.DoesNotContain("GR-13.18.64.4-3", ids);
         Assert.DoesNotContain("GR-13.18.64.4-5", ids);
-        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION 2026-09-02 (kb/Work PB375) — these three
+        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION 2026-09-02 — these three
         // assertions were `DoesNotContain` while the question was open. Its content is entirely VALIDATE, yet
         // Annex A.4 never lists it and it carries no obsolete-feature NOTE, so the alternative reading (not
         // optional ⇒ A.4.1 obliges us to ACCEPT `CLASS IS NUMERIC`) was live and an agent could not settle it.
@@ -576,7 +561,7 @@ public sealed class DerivedVerdictDriftTests
         Assert.DoesNotContain("GR-14.6.13.2-1", ids);
         Assert.DoesNotContain("GR-14.6.13.2-2", ids);
 
-        // ⛔ THE FORMAT-BAND ARMS (kb/Work PB284). These five rules say nothing about VALIDATE — GR-13.18.63.4-24
+        // ⛔ THE FORMAT-BAND ARMS. These five rules say nothing about VALIDATE — GR-13.18.63.4-24
         // reads, in full, "General rule 18 applies." — and were reachable by no clause or text arm; the printed band
         // is the only thing that scopes them. SR-13.18.41.3-1 is PRESENT WHEN's FORMAT 2 (validation).
         foreach (string id in (string[])["SR-13.18.63.3-36", "SR-13.18.63.3-38", "SR-13.18.63.3-39",
@@ -599,7 +584,7 @@ public sealed class DerivedVerdictDriftTests
         // The rows the owner's answer settled. 127 was BLANK when the selector landed — held out of the
         // 2026-09-02 A.1 back-fill for exactly this open question — so the selector overwrote no adjudication.
         Assert.Contains("DOC-A.1-127", ids);   // OBJECT-COMPUTER computer-name: one object computer, the runtime
-        // DOC-A.1-150 (RECORD DELIMITER feature-name) LEFT on 2026-11-16 (kb/Work PB5844): two names are provided,
+        // DOC-A.1-150 (RECORD DELIMITER feature-name) LEFT on 2026-11-16: two names are provided,
         // BINARY-SEQUENTIAL and LINE-SEQUENTIAL, its cell opens "Provided" and the row carries an adjudicated CONFORMS.
         Assert.DoesNotContain("DOC-A.1-150", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-150"]),
@@ -672,7 +657,7 @@ public sealed class DerivedVerdictDriftTests
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-200"]),
             StringComparison.Ordinal);
 
-        // ⛔ DOC-A.1-149 (the RECORD DELIMITER feature-name consistency rules) LEFT on 2026-11-16 (kb/Work PB5844): its
+        // ⛔ DOC-A.1-149 (the RECORD DELIMITER feature-name consistency rules) LEFT on 2026-11-16: its
         // condition, feature-name-1 existing, now holds, so its cell opens "Provided" and the row carries CONFORMS.
         Assert.DoesNotContain("DOC-A.1-149", ids);
         Assert.StartsWith("Provided", ConformanceRegister.Plain(ConformanceRegister.Determinations["DOC-A.1-149"]),
@@ -752,7 +737,7 @@ public sealed class DerivedVerdictDriftTests
         string script = TestRepo.Scripts("spec", "derive_verdict_batch.py");
         Assert.True(File.Exists(script), $"the derived-verdict batch generator is missing: {script}");
         // Holding the CASE NAMES from the source: a shrinking self-test still exits 0, and the runner
-        // (scripts/self_tests.py) runs it in every gate and CI job (kb/Work PB2882, PB3022).
+        // (scripts/self_tests.py) runs it in every gate and CI job (kb/Work PB3022).
         SelfTestArmSource.AssertDeclares(script, new[]
                  {
                      "the REQUIREMENT axis discriminates",

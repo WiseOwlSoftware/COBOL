@@ -41,7 +41,7 @@ internal static class Segmentation
     /// is the module's priority number; from 2002 it is a removed construct (COBOL0902), an error, except under --permissive,
     /// the migration mode, where it is a warning and the program runs with the meaning COBOL-85 gives it (an independent
     /// segment's initial state, <c>AlterSwitchEmitter.EmitSegmentState</c>). The rules that make that meaning well-defined
-    /// are asked wherever it is kept (kb/Work PB5223, PB5224): the number's range (§1985:XVI.3.2.3 SR1 and SR3, COBOL6819) and
+    /// are asked wherever it is kept: the number's range (§1985:XVI.3.2.3 SR1 and SR3, COBOL6819) and
     /// the ALTER restriction (§1985:XVI.3.3.1, <see cref="CheckAlter"/>). A number outside 0 through 99 has no meaning to keep,
     /// and an ALTER the initial-state reset would silently undo is not a program COBOL-85 defines. Strict 2002 and later
     /// refuse the number outright, so asking again would only repeat the refusal.</summary>
@@ -83,7 +83,7 @@ internal static class Segmentation
     /// has an undefined result (§1985:I.1.6), so the compiler chooses which violations it diagnoses: the procedures the
     /// statement names (<paramref name="range"/>, procedure-name-1 through procedure-name-2, either physical order) and
     /// what of them execution reaches by fall-through and GO TO (<see cref="ReachedPcs"/>), a path that leaves the named
-    /// procedures and comes back included (kb/Work PB6007). The procedures a PERFORM, SORT or MERGE inside the range transfers
+    /// procedures and comes back included. The procedures a PERFORM, SORT or MERGE inside the range transfers
     /// to are asked by that statement's own check, never added here (CCVS-85 SG102A and SG103A perform the fixed-portion
     /// report paragraphs from inside an independent segment's performed range), and a procedure outside the named ones that a
     /// path passes through is not asked either. A section of the span that no path of the range reaches is not in the range,

@@ -71,5 +71,12 @@
   "evidence": "refute-1985-020/u1.cob, u2.cob, g9.cob at --std 85: 'A,,' -> second receiver space filled, third not accessed and left ZZZ; 'A,,B' INTO X N(9(3) was 555) Y -> N=000; POINTER placed on a delimiter -> numeric receiver 000, alphanumeric spaces; numeric-edited ZZ9 receiver refused COBOL1626 (SR3 admits only alphabetic, alphanumeric, numeric, so no edited receiver reaches GR9). cite.py: OK §1985:VI.6.27.4 GR9 (the text is in GR9). Side note, not this rule: COBOL1626 cites §2023:14.9.48.3 SR4 at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

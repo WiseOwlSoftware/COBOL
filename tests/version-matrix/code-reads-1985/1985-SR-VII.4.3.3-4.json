@@ -2,66 +2,72 @@
  "rule-id": "1985-SR-VII.4.3.3-4",
  "rule-digest": "09e3ec603188",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-161",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-005",
   "sources": {
-   "reader": "0ee01c589d82fd02e2245a993fb1d16b7696c13c6946f91dece28459ef98e1f4",
-   "refuter": "f69f057f460de758eb8ca3bd1c121864f38cd29b6dde5c291401af369111f7ee"
+   "reader": "2177688b01cef30a47821fcd4f069d97b3d921f5fb6f1adaac5e08bada34c874",
+   "refuter": "71d98f8da0126014602b799a12e66a42c7517a45473f01567ac3129338fb641a"
   },
   "imported": {
-   "reader": "2c3ccd8c5b8abedff73f1614de39588bc7ff5c6f91111e89fca7f0a6712d02a9",
-   "refuter": "1a0ff94add8eae5da54d002be203070ed8e8632fd27155323b050653492930f5"
+   "reader": "b6e63aefc179b37bd9e5b00721c1df7702d371d3d21986a453fdc697e2c09045",
+   "refuter": "54dd805c441c724d3cf2f58360fb1c0aa1cb0f57497450b87381764a4a084ce0"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.4.3.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 one OPEN statement must accept file-names of mixed organization and access mode, in any mix of INPUT, OUTPUT, I-O and EXTEND groups, with per-file phrases screened against each file's own module, and execute as separate OPEN statements in written order (a failing file does not stop the later ones).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+  "requirement": "At 85 the compiler must accept and execute one OPEN statement whose file-names (in one open-mode group or across groups) are files of different organizations and access modes, each under its own module's per-file rules.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenTapePhrase; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
-    "switches": "REVERSED removed from 2002 (open-reversed-removed-2002); admitted at 85",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile",
+    "switches": "data.Edition.Edition.CiteRule: citation text only of the per-file EXTEND/report-file refusals; no check compares one file with another",
+    "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenStatement",
-    "switches": "the OPEN SHARING phrase requires 2002; refused at 85 (COBOL0900)",
+    "switches": "FileSharingClause2002 (COBOL0900): the OPEN SHARING phrase is refused at 85",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "DialectBehavior.FileSharingFacility off at 85",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
+    "switches": "open-reversed-removed-2002: REVERSED admitted at 85 with the obsolete-element warning COBOL0903, refused from 2002",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: the mixed-organization permission is the same; the editions differ only in REVERSED and SHARING",
-  "witnesses-cover": "part: g85_bf23_02 covers one mixed OPEN; a failed open inside a mixed list, OPTIONAL relative input, and the per-module phrase refusals are not exercised",
+  "edition-search": "grep Edition|CiteRule|Dialect in BindOpen and StatementValidation open checks; VersionConformancePass OPEN visitors",
+  "behaviour-differs-by-edition": "no for mixing: no site compares files; at 85 REVERSED is admitted per sequential file and SHARING is refused, which are other rules",
+  "witnesses-cover": "part: the witness mixes three organizations in a single mode group (OUTPUT, then INPUT); not several mode groups with EXTEND/I-O, dynamic access, or a tape phrase on one file of a mixed OPEN",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/mix1.cob",
-    "printed": "OPEN OUTPUT SQ RL IX IR -> 00000000; OPEN I-O IX IR INPUT RL MS -> 00 00 00 05 and reads succeed; OPEN INPUT RL NX IX with NX missing -> USE fires with 35, RL 00, IX 00 and IX then reads K1CC",
-    "expected": "GR24: as separate OPEN statements in order; optional missing input 05; a missing non-optional file 35 without affecting the others"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p1mixb.cob",
+    "printed": "OUT 00 00 00 00 00 / CLS 00x5 / MIX (OPEN INPUT S1 XR I-O RY XD EXTEND RS) 00x5, each record read back / CLS2 (CLOSE XD WITH LOCK S1 WITH NO REWIND RY RS XR WITH LOCK) 07 00 00 00 00 / RE 00 00 00 38 38 / CLS3 00 00 00 99 99",
+    "expected": "every file of sequential, relative (dynamic, sequential) and indexed (random, dynamic) organization opened and closed in one statement; NO REWIND on disk 07; locked files 38 on reopen; unnamed files' statuses untouched"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4f.cob",
+    "printed": "OPEN INPUT S1 REVERSED RY XR. CLOSE S1 RY XR WITH LOCK. compiles (COBOL0903 obsolete warning only), runs: ST 00 00 00",
+    "expected": "85-only REVERSED inside a mixed-organization OPEN is accepted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_open_reversed_rel.cob",
-    "printed": "COBOL2210 OPEN 'RL' REVERSED; n_open_norewind_idx.cob COBOL1802 IX WITH NO REWIND; n_open_extend_linage.cob COBOL2372 EXTEND on a LINAGE file",
-    "expected": "§1985:VII.4.3.3 SR1 and SR3 and the relative/indexed formats"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4d.cob",
+    "printed": "COBOL2210: OPEN 'RY' REVERSED - only for record sequential files (§1985:VII.4.3.3 SR1)",
+    "expected": "REVERSED only with sequential files"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4e.cob",
+    "printed": "COBOL2372: OPEN EXTEND 'RY' - access mode RANDOM; EXTEND requires sequential access (§1985:VIII.4.4.3 SR1)",
+    "expected": "relative EXTEND only in sequential access mode"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_open_sharing.cob",
-    "printed": "COBOL0900 the OPEN SHARING phrase requires COBOL-2002",
-    "expected": "SHARING is not in the 1985 format"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_open_mix_ok.cob",
-    "printed": "exit 0: OPEN INPUT SQ REVERSED RL IX OUTPUT LP SQ WITH NO REWIND I-O IX RL EXTEND SQ accepted",
-    "expected": "REVERSED is a 1985 phrase for sequential files; groups of every mode may mix organizations"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-005/p4a.cob",
+    "printed": "COBOL0900: the OPEN SHARING phrase requires COBOL-2002",
+    "expected": "a 2002 phrase in a mixed OPEN refused at 85"
    }
   ],
   "citations": [
@@ -70,11 +76,11 @@
     "check": "OK  §1985:VII.4.3.3 SR4  (4.3.3 Syntax Rules)  the text is in SR4"
    },
    {
-    "cite": "§1985:VII.4.3.4 GR24",
-    "check": "OK  §1985:VII.4.3.4 GR24  (4.3.4 General Rules)  the text is in GR24"
+    "cite": "§1985:VIII.4.4.3 SR2",
+    "check": "OK  §1985:VIII.4.4.3 SR2  (4.4.3 Syntax Rules)  the text is in SR2"
    }
   ],
-  "notes": "BindOpen screens each file-name against its own organization and emits one implicit OPEN per file, so mixed lists compile and run as separate opens; the edition gates touch only REVERSED and SHARING. The refusal diagnostics cite §2023 clauses at --std 85 (cosmetic).",
+  "notes": "BindOpen screens each file-name on its own (CheckOpenModeForFile, CheckOpenTapePhrase) and binds one BoundOpen per file; nothing compares organizations. p1mixb opens five files of three organizations and three access modes under INPUT, I-O and EXTEND in one statement, all 00 with correct records; per-file refusals (REVERSED on relative, EXTEND on random relative) still apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -88,7 +94,7 @@
   "rule-id": "1985-SR-VII.4.3.3-4",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "o1.cob: OPEN EXTEND SQ RL IX with RL dynamic and IX random refused COBOL2372 for RL and IX only (the relative/indexed module's own rule, per file in the mixed list). o2.cob: an SD file in OPEN OUTPUT SQ SW RL refused COBOL1692. o3.cob (runs/o3-001): RL already open, OPEN OUTPUT SQ RL IX printed 'USE 00 41 99' then 'OPEN-MIX 00 41 00', and WRITE IX and WRITE SQ then succeed 00: the failing middle file does not stop the later one and order holds. cite.py: OK §1985:VII.4.3.3 SR4 'need not all have the same organization or access'; OK §1985:VII.4.3.4 GR24 'as if a separate OPEN statement had been written'; OK §1985:VIII.4.4.3 SR1 'The EXTEND phrase must only be used for files in the sequential access mode'. The COBOL2372 message cites §2023 at --std 85 (cosmetic, as the reader noted).",
+  "evidence": "cite.py OK §1985:VII.4.3.3 SR4. Ran at --std 85 (compile and run under E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-005/runs): r5c OPEN INPUT S1 WITH NO REWIND RY XR and r5d OPEN OUTPUT S1 WITH NO REWIND RY -> compile and run, ST 00 00 00 after CLOSE; r8rpt OPEN OUTPUT S1 RPF XR (report file mixed with sequential and indexed) -> 00 00 00; r2opt OPEN EXTEND OS I-O OR1 OX EXTEND OE (optional absent files of three organizations in alternating mode groups) -> 05 05 05 05. Refusals stay per file and per module format: r5a NO REWIND on relative COBOL1802, r5b NO REWIND on indexed OUTPUT COBOL1802, r5f REVERSED on indexed COBOL2210, r5g NO REWIND in I-O group COBOL1803, r5h EXTEND on dynamic indexed COBOL2372 (§1985:IX.4.4.3 SR1), r5e a later edition's 'OPEN I-O WITH LOCK' COBOL0001.",
   "edition-sites-missed": [],
   "corrected": ""
  }

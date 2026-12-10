@@ -94,5 +94,22 @@
   "evidence": "rpv1-002 (--std 85), rate 1 so term k is amount/2**k: the order of the implicit ALL specification is the one §1989:A.2.2 AR4 gives (EC(ALL ALL) first term 1/2 -> .5, last 64/64 -> 1, EC(2 1) is term 4: 8/16, EC(1 3) is term 3: 8/8); EC(ALL 3) -> 4; mixed list (2 EC(1 ALL) 32) -> 2.5 (exact); EC(I ALL) with data-name subscript -> 1.5; negative rate -0.5 (1 1) -> 6; rate as expression and as FUNCTION SQRT(4) - 1 -> 6 and 2; ODO DX(ALL) N=3 -> 3, N=2 with trailing 8 -> 3; negative COMP-3 amounts -> -3; rate 1E-9 -> .999999999; in a relation condition = 1 true; ten-term series at 0.1 -> 38.554328942 (exact 38.5543289429..., truncated). rref1-001: floating-literal rate 1.0E-1 refused at 85. rplace1-001: DIVIDE FUNCTION PRESENT-VALUE(...) INTO R refused COBOL0900. cite.py: 'OK  §1989:A.2.34.4 RV1  (2.34.4 Returned Values)  the text is in RV1'; 'OK  §1989:A.2.2  (2.2 ARGUMENTS**)  ... it lies in AR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#FloatBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#FloatBody",
+   "digest": "b182a0e566fcc219b6bfb708e0950122ce15df6d1128f329f83b259eabc27817"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "digest": "7a6ac7e0b0f2b0bd1339960f4f8f0315c533af324943e641444d2daf3d465bee"
+  }
+ ]
 }

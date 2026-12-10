@@ -2,49 +2,70 @@
  "rule-id": "1985-GR-VII.4.4.4-5",
  "rule-digest": "753fa109852d",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-124",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-006",
   "sources": {
-   "reader": "1b2c7e83b49f8f430d6815a52c16da392fe89f68c56feb8dac7f732c3645b0b0",
-   "refuter": "061b37d3747cc55b61dd205c30467c93ca1ae687341aad6c80f84af078151f1f"
+   "reader": "f1e7d5dfa78de9678611ae05a6ab3f730be410cc1af3a02eec152b90aa96e8b1",
+   "refuter": "67a2e50ac4c4166b4c61c16309350a57759a8b5dd57e73628e8e379762f42c4c"
   },
   "imported": {
-   "reader": "733ce99827ffcd02f2956229581b736d284fd2163238611de7eaf62c9f4e04e0",
-   "refuter": "651f5b5949688e8f3497d2fafcdde49f50d9237052bf5202d867d9e8dffa7507"
+   "reader": "f64b35a346af0a3db85cae58abb71959ccc3231ab27f8a40cb79e66a27c3f43d",
+   "refuter": "bcc19b36981ece27f23c586410315921e49bad720acd2c7bd815fe521a0ea0b9"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.4.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the record a successful READ delivers (with its DEPENDING ON length and INTO move) is in the record area before imperative-statement-2 of NOT AT END executes and, without that phrase, before the statement following the READ.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read",
+  "requirement": "On a successful READ the record (and with INTO the target, and with RECORD VARYING DEPENDING the length item) must already hold the record read when imperative-statement-2 (NOT AT END) starts or, without it, when the next statement starts; buffering never makes it late.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
-    "switches": "successArm emits nothing without an EC-I-O mask (>>TURN, not a 1985 facility), so at 85 no handler can preempt NOT AT END on a 0x status",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is reported through IoStatus1985.Report (the Sequential I-O list of §1985:VII.1.3.5; 00/04/05/10/35/41/46/47 are identity, 2023-only conditions map to their 1985 value or a 9x)",
+    "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EnsureReaderCoherent",
-    "switches": "SharingFacilityInEffect off at 85: only a sibling connector's release generation re-anchors the reader",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs#Require",
+    "switches": "InForce (edition year < 2002): at 85 a READ with no AT END and no applicable USE is refused COBOL6826 (§1985:VII.4.4.3 SR2); later editions do not require it",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#OdoRecordExceedsMaximum",
+    "switches": "DialectLevel < 2023 returns null: the 2023-only '34' for an ODO record longer than the FD maximum is not asked at 85",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadDirection",
+    "switches": "READ PREVIOUS refused at 85 (COBOL0900, construct ReadPrevious2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordLockPhrase",
+    "switches": "record-lock phrases on READ refused at 85 (COBOL0900, RecordLockPhrase2002)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectLevel|DialectBehavior in SequentialIoEmitter.cs (one hit, SelectWhen, not on this path); EmitRead read end to end",
+  "edition-search": "Read the READ path end to end: SequentialIoBinder#BindRead, ReadEmitter#EmitRead, FileConnector#SequentialReadGuard/#ReadOpenModeGuard/#Unsuccessful, SequentialConnector#Read/#ReadRecord; grepped each for Edition, DialectLevel, DialectBehavior, IsActive, ConstructRegistry. The guards and the record selection consult no edition (same code at 85 and 2023); SequentialConnector#ReadRecord asks LineSequentialFileRules only on a line-framed file, which a 1985 record-sequential file is not. EmitRead emits the record-area store, length store, status store and INTO move inside the success branch before the NOT AT END block, with no edition test on that order.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f22_01 covers a fixed file with and without NOT AT END; not exercised: a VARYING DEPENDING file, INTO, a 04 read with a USE procedure declared",
+  "witnesses-cover": "part: g85_f22_01 covers NOT AT END and the following statement on a fixed record; not covered: the RECORD VARYING DEPENDING length and OCCURS DEPENDING ON records, the INTO target inside NOT AT END",
   "probes": [
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-124/p3gr5.cob",
-    "printed": "R1 NAE 00 6 AB 3 [AB0012] / R2 NAE 04 6 CD0034 [CD0034] / R2 USE-COUNT 0 / R3 NEXT-STMT EF0056 00 / USE-INF 10 AREA=EF0056 / R4 10 USE-COUNT 1",
-    "expected": "record fields, DEPENDING length and INTO target are set when NOT AT END runs (R6-N+1 = 13 into PIC 9 = 3); next statement sees the record; USE runs only for the at end READ without AT END (GR10c)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pgr5.cob",
+    "printed": "V-NAE 05 [HELLO] / V-AFT 05 [HELLO] 00 / V-NAE 10 [WORLD-WIDE] / D-NAE 2 [2ABCD] / D-AFT 4 [4EFGHIJKL] 00 (runs/pgr5-001)",
+    "expected": "record, DEPENDING length and ODO count set when NOT AT END runs and after the READ"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_f22_01.cob",
-    "printed": "MATCH",
-    "expected": "the witness's .out"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pinto.cob",
+    "printed": "NAE-LONG [2ABC    ] (runs/pinto-001)",
+    "expected": "the INTO target already holds the record in NOT AT END"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pread.cob",
+    "printed": "NAE 1ABC 00 / AFTER 1ABC 00 (runs/pread-001)",
+    "expected": "record and status available in NOT AT END and in the next statement"
    }
   ],
   "citations": [
@@ -53,11 +74,11 @@
     "check": "OK  §1985:VII.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "The emitter stores the record area, the DEPENDING length, the FILE STATUS and the INTO move inside the success branch before it emits the NOT AT END statements, so the ordering is structural. The runtime READ is synchronous; there is no overlap to violate the rule.",
+  "notes": "Classes b, c and f have no lettered items or edition-only forms for this rule. The emitter's success branch orders the store before INTO and NOT AT END.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "identical output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -66,8 +87,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.4.4-5",
   "refutation": "UPHELD",
-  "classes": "a,e",
-  "evidence": "r3gr5.cob (refute-1985-124/r3gr5-002, --std 85): an EXTERNAL VARYING file whose record has OCCURS 1 TO 5 DEPENDING ON F-N (a field of the record), READ F INTO T(F-N): inside NOT AT END the INTO target T(3) is [3ABC  ] (the subscript taken from the record just read) and a called program describing the same EXTERNAL connector sees [3ABC]; with no NOT AT END the statement after the READ sees F-N 3 and the record, and the called program sees it; a SAME RECORD AREA peer P shows Q's record [QQQQQQ] inside NOT AT END and after the READ; a NOT AT END PERFORM sees the second record 5 [5VWXYZ]. The record is available before imperative-statement-2 and before the following statement on every path tried. cite.py: OK  §1985:VII.4.4.4 GR5 (4.4.4 General Rules) the text is in GR5.",
+  "classes": "c,d,e",
+  "evidence": "src/rgr5.cob (runs/rgr5-001) at --std 85. With a USE procedure and no AT END phrase (the 1985 SR2 form), READ SA INTO W4 NOT AT END ... on a REVERSED file printed 'NAE 2 DEF 2DEF 00': the record, its subordinate items, the INTO target and the status were all set inside NOT AT END. The next statement saw the same values. A bare READ printed 'PLAIN 1ABC 00'. In I-O mode the NOT AT END changed the record and the following REWRITE stored it ('IO 1XYZ'). cite.py: 'OK  §1985:VII.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

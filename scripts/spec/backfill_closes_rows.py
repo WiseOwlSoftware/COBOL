@@ -122,7 +122,7 @@ def brought_in(sha: str, repo: pathlib.Path = REPO) -> Landed:
 def message_for_row(landed: Landed, rule_id: str) -> str:
     """The messages a merge landing credits to the row `rule_id`: those of the brought-in commits that changed the row's
     own store file (or the one legacy file that held every row before kb/Work PB4148). Another brought-in commit may name
-    another note; it did not touch this row, so its message is no evidence for it (kb/Work PB5000).
+    another note; it did not touch this row, so its message is no evidence for it.
 
     When no brought-in commit touched the row (the merge itself resolved a conflict on it), every brought-in message is
     the evidence that is left, as before."""
@@ -140,7 +140,7 @@ def closures_from_history(resolving: set[str], progress=None,
     trees main never held). A merge landing is credited, for each row, with the messages of the commits it brought in that
     touched THAT ROW's store file (:func:`brought_in`, :func:`message_for_row`), so the note named by the branch's commit
     that changed the row is the one it attributes to, and a second note named by another brought-in commit does not
-    defeat arm 3 (kb/Work PB5000)."""
+    defeat arm 3."""
     log = git("log", "--reverse", "--first-parent", "--format=%H%x1f%P%x1f%B%x1e", inventory_store.landed_head(repo), "--",
               *inventory_store.history_pathspecs(inventory_schema.NEWEST), repo=repo)
     commits = [c.strip() for c in log.split("\x1e") if c.strip()]
@@ -310,7 +310,7 @@ def self_test() -> int:
     check("the history walk reads main's landings only, and a landing carries its branch's note",
           walked == {"PB9001": {"R-1"}}, str(walked))
 
-    # ── a merge is credited per row with the commits that changed THAT row (kb/Work PB5000) ───────────
+    # ── a merge is credited per row with the commits that changed THAT row ───────────
     # The second branch brings in a commit naming PB9002 that changes another row (R-3) and one that touches no inventory
     # file, beside the commit naming PB9003 that closes R-2: arm 3 must still credit R-2 to PB9003 alone.
     def open_row(rid: str) -> str:
@@ -430,9 +430,9 @@ def main() -> int:
 
     schema = inventory_schema.load_schema()
     #: The resolving verdicts are `Schema.resolving`, the schema's one reader's derivation from each verdict's `resolves`
-    #: flag, never a set read or written here (kb/Work PB3206).
+    #: flag, never a set read or written here.
     resolving = schema.resolving
-    rows = work_inventory.held_rows(schema)   # every held edition's (kb/Work PB5094)
+    rows = work_inventory.held_rows(schema)   # every held edition's
     state_now = {r["rule-id"]: r.get("state") or "" for r in rows}
     items = work.load()
 

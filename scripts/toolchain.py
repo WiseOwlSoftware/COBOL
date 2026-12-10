@@ -16,7 +16,7 @@ the nightly workflow (nightly.yml, job `latest`) runs it every day, and a manife
 
 A tool's version is what the tool itself reports when it runs (`dotnet --version`, `java -version`, ...), never what an
 installer or a package source claims: WSL's git stayed on 2.55 for days while its apt source existed but was disabled,
-and apt said nothing (kb/Work PB4007).
+and apt said nothing.
 
 TOOLS below is the ONE table of the tools: the manifest names exactly its keys and OTHER_KEYS; CI's setup-toolchain
 installs exactly the rows that run in CI and come from scripts/install-tool.sh (`ci-installs`); install-tool.sh's
@@ -173,7 +173,7 @@ def _jdk(fetch: Callable[[str], str], manifest: dict[str, str]) -> Release:
 #: the `Image Release:` line a job's log prints) when GitHub starts rolling the image out, a prerelease until the rollout
 #: completes, and moves the readme under images/ on `main` only once it has: on 2026-11-12 the nightly ran on
 #: ubuntu26/20261111.196 (git 2.56.1) while `main`'s readme still described 20261101.186 (git 2.56.0), so the readme on
-#: `main` is not the image a job runs on (kb/Work PB5458).
+#: `main` is not the image a job runs on.
 RUNNER_IMAGES = "actions/runner-images"
 #: The `- Git 2.56.1` line of an image's readme (Git for Windows' `- Git 2.56.0.windows.4` read as 2.56.0).
 README_GIT = re.compile(r"(?m)^- Git (\d+\.\d+\.\d+)")
@@ -210,7 +210,7 @@ class ImageRelease:
 
 
 def image_release(label: str, fetch: Callable[[str], str]) -> ImageRelease:
-    """THE ONE SOURCE OF AN IMAGE'S GIT (kb/Work PB5458): the newest release of the image `label` names, a prerelease
+    """THE ONE SOURCE OF AN IMAGE'S GIT: the newest release of the image `label` names, a prerelease
     being rolled out included (a job lands on it from the day the rollout starts), drafts never, and the git its readme
     at that tag names. `latest` and `bump` read it, and the `images` job's `check --scope image` reads it to tell a
     manifest behind the image from an image other than its newest release. ValueError when no release of the image is
@@ -312,6 +312,68 @@ def load(path: Path = MANIFEST) -> dict[str, str]:
     return parse(path.read_text(encoding="utf-8"))
 
 
+#: The branch every change merges into, whose toolchain.env the merged tree carries unless the change moves it.
+UPSTREAM = "origin/main"
+
+
+@dataclasses.dataclass(frozen=True)
+class Expected:
+    """THE MANIFEST A GATE MEASURES UNDER: the one the change's MERGED tree carries, since the merge
+    group is the run of that tree and runs its manifest. A change that moves toolchain.env's block against its merge base
+    with UPSTREAM is a toolchain bump (`bump` True) and carries its own manifest; any other change carries UPSTREAM's,
+    so once a bump has landed every worktree's gate measures under the new tools without merging main first, and a
+    worktree cut before it is never refused for tools it will merge into. `source` names which one, for the lines a
+    refusal prints."""
+    manifest: dict[str, str]
+    source: str
+    bump: bool
+
+
+def _git(repo: Path, *args: str) -> str | None:
+    """git's stdout for a READ of `repo` (no optional locks, so it never rewrites the index), None when git fails."""
+    try:
+        p = subprocess.run(["git", "--no-optional-locks", *args], cwd=repo, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=PROBE_LIMIT_S)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return p.stdout if p.returncode == 0 else None
+
+
+def expected(repo: Path = REPO, git: Callable[..., str | None] | None = None) -> Expected:
+    """The manifest the gate of the working tree at `repo` measures under (Expected). `git(*args)` reads the repository
+    (default `_git` on `repo`). With no UPSTREAM to merge with (a clone without it, or a git that cannot read the
+    worktree, such as Linux git on a Windows worktree), the tree's own manifest is the merged one and `source` says why.
+    Raises OSError or ValueError when the chosen manifest cannot be read or parsed."""
+    read = git or (lambda *args: _git(repo, *args))
+    own_text = (repo / MANIFEST.name).read_text(encoding="utf-8")
+    own = parse(own_text)
+    base = read("merge-base", "HEAD", UPSTREAM)
+    if base is None:
+        return Expected(own, f"this tree's toolchain.env (no merge base with {UPSTREAM} could be read)", False)
+    at_base = read("show", f"{base.strip()}:{MANIFEST.name}")
+    if at_base is None or block(at_base) != block(own_text):
+        return Expected(own, "this tree's toolchain.env (the change moves it: a toolchain bump)", True)
+    upstream = read("show", f"{UPSTREAM}:{MANIFEST.name}")
+    if upstream is None:
+        raise ValueError(f"{UPSTREAM}:{MANIFEST.name} cannot be read")
+    return Expected(parse(upstream), f"{UPSTREAM}'s toolchain.env (the merged tree's: the change does not move it)", False)
+
+
+def bump_advice(found: Expected | None) -> str:
+    """What a gate refused for its tools says: never an install or a manifest edit for a worker, since
+    two workers doing so flip a shared host back and forth. A host's tools move only in a toolchain bump, the operator's
+    unit (toolchain.env's header)."""
+    if found is not None and found.bump:
+        return (f"the gate measures under {found.source}, so it runs once the host carries those versions: updating the "
+                "hosts (winget on the Windows dev box, scripts/wsl/setup-wsl.sh in WSL) is the bump's own step, the "
+                "operator's, never a worker's (toolchain.env's header, kb/Work PB5459)")
+    source = found.source if found is not None else "toolchain.env"
+    return (f"the gate measures under {source}. A worker installs nothing and edits no toolchain.env: a host's tools "
+            "move only in a toolchain bump, the operator's unit (toolchain.env's header, kb/Work PB5459). A host AHEAD "
+            f"of it waits for that bump to land on {UPSTREAM} (then `git fetch origin`); a host BEHIND it missed the "
+            "bump's host update (winget on the Windows dev box, scripts/wsl/setup-wsl.sh in WSL), the operator's to make")
+
+
 #: How long a tool's version command may take to answer before the probe records that it did not (kb/Work PB5616: the
 #: limit is recorded with the outcome, never raised or retried on a guess).
 PROBE_LIMIT_S = 60
@@ -341,7 +403,7 @@ class NoStart:
     error: str
 
 
-#: WHAT RUNNING A TOOL'S VERSION COMMAND DID (kb/Work PB5616). Before it, `_run` answered None for four different facts,
+#: WHAT RUNNING A TOOL'S VERSION COMMAND DID. Before it, `_run` answered None for four different facts,
 #: and the check called every one of them "absent": a `dotnet --version` that did not answer on a loaded host told the
 #: operator to install an SDK that was installed, and the record kept nothing that said which fact it was.
 Probe = Answered | NotOnPath | TimedOut | NoStart
@@ -430,7 +492,7 @@ class Comparison:
     """What `compare` found: the `lines` `check` prints; `bad`, each tool that is absent (not on PATH) or reports
     another version than the manifest's, which installing the manifest's version clears; and `unread`, each tool whose
     version the host could not read just now (Reported.unread: it did not answer, could not start, or answered no
-    version), which is not shown to be missing and which no install clears (kb/Work PB5616). Either fails a check."""
+    version), which is not shown to be missing and which no install clears. Either fails a check."""
     lines: list[str]
     bad: list[str]
     unread: list[str]
@@ -499,7 +561,7 @@ def installer_problems(text: str) -> list[str]:
 
 #: `check`'s exit codes: 0 every tool reports the manifest's version; 1 a tool is absent or reports another version
 #: (install the manifest's), or an installer problem; EXIT_UNREAD, nothing is shown absent or of another version but a
-#: tool's version could not be read just now (kb/Work PB5616): linux-gate.sh reads it as NOT RUN [toolchain-unread].
+#: tool's version could not be read just now: linux-gate.sh reads it as NOT RUN [toolchain-unread].
 EXIT_UNREAD = 3
 
 #: What a tool whose version was unread means, said wherever it is reported (the check, the gate, the readiness check).
@@ -514,20 +576,29 @@ def check(scope: str, manifest: dict[str, str] | None = None,
     """(exit code, report): 0 GREEN when every tool of `scope` on `system` reports the manifest's version (in the image
     scope, or differs only because the job ran on an image other than its newest release) and the installer lists
     exactly TOOLS' install-tool rows; else RED naming each, exit 1 when anything is absent, of another version or an
-    installer problem, EXIT_UNREAD when the only failures are versions the host could not read just now."""
-    manifest = manifest if manifest is not None else load()
+    installer problem, EXIT_UNREAD when the only failures are versions the host could not read just now. The gate
+    scope with no `manifest` given holds the host to the manifest the change's merged tree carries (`expected`, kb/Work
+    PB5459), and its refusal is `bump_advice`, never an install; every other scope reads this tree's toolchain.env."""
+    try:
+        merged = expected() if manifest is None and scope == "gate" else None
+    except (OSError, ValueError) as e:
+        return 1, f"{VERDICT}RED — {scope}: the manifest the gate measures under cannot be read: {e} ==="
+    manifest = merged.manifest if merged is not None else manifest if manifest is not None else load()
     found = compare(manifest, scope, run, system, fetch)
     bad = found.bad + installer_problems(installer if installer is not None else INSTALLER.read_text(encoding="utf-8"))
+    lines = [*([f"  measures under {merged.source}"] if merged is not None else []), *found.lines]
     if not bad and not found.unread:
-        return 0, "\n".join([*found.lines, f"{VERDICT}GREEN — {scope}: {summary(manifest, scope, system)} ==="])
+        return 0, "\n".join([*lines, f"{VERDICT}GREEN — {scope}: {summary(manifest, scope, system)} ==="])
     said = []
-    if bad:
+    if bad and scope == "gate":
+        said.append(f"{'; '.join(bad)}; {bump_advice(merged)}")
+    elif bad:
         said.append(f"{'; '.join(bad)}; install the manifest's version (winget on the Windows dev box, "
                     "scripts/wsl/setup-wsl.sh in WSL), or move toolchain.env to the installed one if it is the newer "
                     "release (`python scripts/toolchain.py latest`)")
     if found.unread:
         said.append(f"{'; '.join(found.unread)}: {UNREAD_ADVICE}")
-    return (1 if bad else EXIT_UNREAD), "\n".join([*found.lines, f"{VERDICT}RED — {scope}: {'; '.join(said)} ==="])
+    return (1 if bad else EXIT_UNREAD), "\n".join([*lines, f"{VERDICT}RED — {scope}: {'; '.join(said)} ==="])
 
 
 def fetch_url(url: str) -> str:
@@ -713,20 +784,60 @@ def self_test() -> int:
                              installer)
         state = "ABSENT  " if name == "absent" else "UNREAD  "
         expect(f"a dotnet probe outcome '{name}' is the check line `{line}`, RED with exit "
-               f"{1 if name == 'absent' else EXIT_UNREAD}, and only 'absent' advises an install",
+               f"{1 if name == 'absent' else EXIT_UNREAD}, and only 'absent' gets the gate's bump advice (kb/Work PB5459)",
                f"  {state} {line} — toolchain.env names 10.0.403" in report.splitlines()
                and f"{line} (toolchain.env 10.0.403)" in report
                and code == (1 if name == "absent" else EXIT_UNREAD)
-               and ("install the manifest's version" in report) == (name == "absent")
+               and ("move only in a toolchain bump" in report) == (name == "absent")
                and ("install nothing" in report) == (name != "absent")
                and (name == "absent" or "absent" not in report))
     expect("a good answer from a failing exit still gives its version, and is OK",
            installed(TOOLS[0], lambda c: Answered("10.0.403\n", 1)) == Reported("10.0.403"))
     code, report = check("gate", fixed, lambda c: (TimedOut(PROBE_LIMIT_S) if c[0] == "dotnet" else NotOnPath()
                                                    if c[0] == "gh" else run(c)), "Linux", installer)
-    expect("an absent tool beside an unread one is exit 1 with both named, the install advice only for the absent one",
-           code == 1 and "gh absent (not on PATH) (toolchain.env 2.103.3); install the manifest's version" in report
+    expect("an absent tool beside an unread one is exit 1 with both named, the bump advice only for the absent one",
+           code == 1 and f"gh absent (not on PATH) (toolchain.env 2.103.3); {bump_advice(None)}" in report
+           and "A worker installs nothing and edits no toolchain.env" in report
            and f"dotnet-sdk did not answer within {PROBE_LIMIT_S} s (toolchain.env 10.0.403): {UNREAD_ADVICE}" in report)
+
+    # kb/Work PB5459: the gate measures under the manifest the change's MERGED tree carries. A change that does not
+    # move the block carries origin/main's (so a worktree cut before a bump is not refused once the bump has landed, and
+    # needs no merge of main first); a change that moves it is a bump and carries its own; with no merge base the
+    # tree's own, saying why; an origin/main that cannot be read is an error, never a guess.
+    def manifest_text(version: str) -> str:
+        return good.replace(f"{TOOLS[0].key}=1.2.3", f"{TOOLS[0].key}={version}")
+
+    with tempfile.TemporaryDirectory(prefix="toolchain-expected-") as tmp:
+        tree = Path(tmp)
+        (tree / MANIFEST.name).write_text("# header\n" + manifest_text("1.2.3"), encoding="utf-8", newline="\n")
+
+        def planted_git(base: str | None, at_base: str | None, upstream: str | None) -> Callable[..., str | None]:
+            def git(*args: str) -> str | None:
+                if args[0] == "merge-base":
+                    return None if base is None else base + "\n"
+                return {f"{base}:{MANIFEST.name}": at_base, f"{UPSTREAM}:{MANIFEST.name}": upstream}.get(args[1])
+            return git
+
+        stale = expected(tree, planted_git("b1", "# older header\n" + manifest_text("1.2.3"), manifest_text("1.2.4")))
+        expect("a change that does not move the block (its header may differ) measures under origin/main's manifest, "
+               "not a bump", stale.manifest[TOOLS[0].key] == "1.2.4" and not stale.bump and UPSTREAM in stale.source)
+        bumped_tree = expected(tree, planted_git("b1", manifest_text("1.2.2"), manifest_text("1.2.2")))
+        expect("a change that moves the block is a bump measured under its own manifest",
+               bumped_tree.manifest[TOOLS[0].key] == "1.2.3" and bumped_tree.bump)
+        expect("a merge base without a toolchain.env is a change that adds the block: its own manifest, a bump",
+               expected(tree, planted_git("b1", None, manifest_text("1.2.4"))).bump)
+        alone = expected(tree, planted_git(None, None, None))
+        expect("no merge base with origin/main: the tree's own manifest, the source saying why",
+               alone.manifest[TOOLS[0].key] == "1.2.3" and not alone.bump and "no merge base" in alone.source)
+        try:
+            expected(tree, planted_git("b1", manifest_text("1.2.3"), None))
+            expect("an origin/main manifest that cannot be read raises, never a guess", False)
+        except ValueError:
+            expect("an origin/main manifest that cannot be read raises, never a guess", True)
+    expect("a bump's refusal names the host update as the bump's own step, the operator's, never a worker's install",
+           "the bump's own step, the operator's, never a worker's" in bump_advice(bumped_tree)
+           and "installs nothing" not in bump_advice(bumped_tree)
+           and f"measures under {stale.source}. A worker installs nothing" in bump_advice(stale))
 
     # The real probe (_run), its process start planted: each outcome of subprocess.run becomes its own Probe, and a
     # `dotnet --version` that times out is reported as that, never as an SDK that is absent (the 2026-11-15 08:38Z
@@ -803,7 +914,7 @@ def self_test() -> int:
             {"jdkDetails": {"jdkVersion": "25", "latestReleaseVersion": "25.0.5.0.3"}},
             {"jdkDetails": {"jdkVersion": "8-perf", "latestReleaseVersion": "8.0.471.0.1"}},
             {"jdkDetails": {"jdkVersion": "27", "latestReleaseVersion": "27.0.1.0.3"}}]}),
-        # actions/runner-images on 2026-11-12 (kb/Work PB5458): the Ubuntu 26.04 image 20261111.196 rolls out as a
+        # actions/runner-images on 2026-11-12: the Ubuntu 26.04 image 20261111.196 rolls out as a
         # prerelease carrying git 2.56.1 while the readme on `main` still describes 20261101.186 and its git 2.56.0; the
         # newest Windows 2025 VS2026 image is a full release; a draft and the other images' tags are never the image's.
         "repos/actions/runner-images/releases": json.dumps([
@@ -853,7 +964,7 @@ def self_test() -> int:
     code, report = latest_report(newest(at_newest, fetch))
     expect("latest exits 0 at every newest release", code == 0 and "LATEST — every tool" in report)
 
-    # An image's git FOLLOWS the image's newest release, either way; an installable tool never moves backward (R2-1).
+    # An image's git FOLLOWS the image's newest release, either way; an installable tool never moves backward.
     ahead = newest({**at_newest, "GIT_LINUX_VERSION": "2.57.0", "GH_VERSION": "2.200.0"}, fetch)
     code, report = latest_report(ahead)
     expect("latest names an image's git ahead of the image's newest release AHEAD and exits 1; an installable tool "
@@ -873,7 +984,7 @@ def self_test() -> int:
     expect("an image readme naming no git is UNREAD", code == 2 and "UNREAD   git-windows" in report)
     answers[windows] = readme
 
-    # The nightly `images` job (`check --scope image`) reads the same release `latest` does (kb/Work PB5458).
+    # The nightly `images` job (`check --scope image`) reads the same release `latest` does.
     def on_image(git: str) -> Callable[[tuple[str, ...]], Probe]:
         return lambda c: Answered(f"git version {git}\n", 0) if c[0] == "git" else run(c)
 

@@ -9,12 +9,12 @@ using Core = CobolParserCore;
 
 /// <summary>⛔ THE ONE PRODUCER of the checking slices (§2023:8.3 (1)): <see cref="UnitChecking"/> for every program unit and
 /// every class half, <see cref="MethodChecking"/> for every method, each folded from the group's <see cref="TurnState"/>
-/// and <see cref="PropagateState"/> at the element's own lines. <c>BinderDriver</c>'s unit loop runs it for EVERY unit (an
+/// and its <c>&gt;&gt;PROPAGATE</c> <see cref="OnOffDirectiveState"/> at the element's own lines. <c>BinderDriver</c>'s unit loop runs it for EVERY unit (an
 /// outermost program included) and its class loop for both halves and every method.</summary>
 internal static class CheckingFold
 {
     /// <summary>The checking slice of the program or function unit <paramref name="unit"/>.</summary>
-    public static UnitChecking Unit(TurnState turn, PropagateState propagate, Core.ProgramUnitContext unit)
+    public static UnitChecking Unit(TurnState turn, OnOffDirectiveState propagate, Core.ProgramUnitContext unit)
     {
         // §2023:14.8.4.1: the ACTIVATED-element mask is the TurnState folded at the unit's first post-Identification division
         // header line ("which for activated runtime elements shall be before the Environment division").
@@ -26,7 +26,7 @@ internal static class CheckingFold
             ExternalCheckMask: ExternalMaskAt(turn, divLine),
             // §2023:14.9.4.4 GR3d — folded at the unit's PROCEDURE DIVISION HEADER, never at divLine: the
             // before-Environment-division point is §2023:14.8.4.1's rule for the EC-EXTERNAL conditions ALONE, and §2023:7.3.25.4
-            // GR6 / GR8 scope a TURN to the "procedure division headers that follow" (kb/Work PB1381).
+            // GR6 / GR8 scope a TURN to the "procedure division headers that follow".
             ArgMismatchChecking: turn.EnabledAtHeader("EC-PROGRAM-ARG-MISMATCH", unit.procedureDivision(), int.MaxValue),
             ExternalDescribe: ExternalDescribe(turn),
             OdoReferenceChecking: OdoReferenceChecking(turn),
@@ -50,7 +50,7 @@ internal static class CheckingFold
     /// context: its enclosing CLASS-ID line is the query point, since the accessor is part of that definition and has no
     /// source position of its own to disagree with. A written method with no procedure division answers at its METHOD-ID
     /// line (it has no header for a TURN to precede).</summary>
-    public static MethodChecking Method(TurnState turn, PropagateState propagate, OoMethodSymbol method, OoClassSymbol cls, SourceMap sources)
+    public static MethodChecking Method(TurnState turn, OnOffDirectiveState propagate, OoMethodSymbol method, OoClassSymbol cls, SourceMap sources)
     {
         var written = method.Origin is OoSymbolOrigin.Source ? sources.Of(method) : null;   // only a written method has a METHOD-ID to ask
         int classLine = sources.Of(cls).Start.Line;
@@ -68,14 +68,17 @@ internal static class CheckingFold
     /// "before the Environment division": the <see cref="Runtime.ExternalChecks"/> bits of the EC-EXTERNAL conditions the
     /// group's TurnState has enabled at <paramref name="divLine"/>, the element's first division header after its
     /// identification. A program unit and a method both take it, so the two cannot answer the rule differently.</summary>
-    private static int ExternalMaskAt(TurnState turn, int divLine) =>
-        (turn.Enabled("EC-EXTERNAL-FORMAT-CONFLICT", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.FormatConflict : 0)
-        | (turn.Enabled("EC-EXTERNAL-DATA-MISMATCH", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.DataMismatch : 0)
-        | (turn.Enabled("EC-EXTERNAL-FILE-MISMATCH", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.FileMismatch : 0);
+    private static int ExternalMaskAt(TurnState turn, int divLine)
+    {
+        int mask = 0;
+        foreach (var (name, check) in ExternalConditions.All)
+            if (turn.Enabled(name, null, divLine)) mask |= (int)check;
+        return mask;
+    }
 
     /// <summary>Any EC-EXTERNAL enabling event anywhere in the group (the zero-scaffolding gate of <see
     /// cref="UnitChecking.ExternalDescribe"/>).</summary>
-    private static bool ExternalDescribe(TurnState turn) => Procedure.Verbs.EcBinder.ExternalNames.Any(turn.AnyEnabledFor);
+    private static bool ExternalDescribe(TurnState turn) => ExternalConditions.Names.Any(turn.AnyEnabledFor);
 
     /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7; kb/Work PB1268).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");

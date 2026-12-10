@@ -17,10 +17,10 @@ REPO = Path(__file__).resolve().parents[1]
 #: PB4326, step 3 of PB4323: they were a serial valley ahead of the slot): a red one STOPS the test hosts and ends the gate
 #: RED, and a full lane that finds one before the slot, the build or a leg has started never starts it (kb/Work PB2523 —
 #: four of wave 1034's eight first-run reds were audit-only, each found after a whole ~6-min population). They run
-#: OUTSIDE the gate slot (kb/Work PB2524): the slot rations builds and test hosts, not reading the tree.
-#: They run CONCURRENTLY, each its own process with its output captured and printed whole (kb/Work PB2563), so the
+#: OUTSIDE the gate slot: the slot rations builds and test hosts, not reading the tree.
+#: They run CONCURRENTLY, each its own process with its output captured and printed whole, so the
 #: phase costs its slowest audit, not their sum.
-#: ⛔ AND THE FIRST RED STOPS THE REST (kb/Work PB3061): the moment one audit exits non-zero, every audit still running
+#: ⛔ AND THE FIRST RED STOPS THE REST: the moment one audit exits non-zero, every audit still running
 #: is stopped — its whole process tree, so the self-test runner's children go with it — and reported STOPPED, never
 #: RED. Wave 1062's agents A and B each had CITATIONS RED at 23 s and their verdict 5–7 min later, after the
 #: self-tests. A stopped self-test run loses nothing: every self-test that finished has recorded its PASS, which the
@@ -46,7 +46,7 @@ AUDITS = (
     ("LINEAGE CANDIDATES", ["scripts/spec/lineage.py", "--candidates", "--check"]),
     # kb/Work PB5589: every held edition with a lineage-screen trigger table has its screen current (the pending-clause
     # diff, the definitions, each trigger's flags) and the regression fixture's caught DIFFERENT pairs are all flagged.
-    # What the table owes, and each stored record a flag now asks a new question (kb/Work PB5597), is printed, never red.
+    # What the table owes, and each stored record a flag now asks a new question, is printed, never red.
     ("LINEAGE SCREEN", ["scripts/spec/lineage_screen.py", "--check"]),
     # kb/Work PB5597: every read record of an older edition's rules interprets (the one normalization), every stored
     # change record whose source names one is that read's decision (a SAME its refuter upheld), and, at every older held
@@ -76,16 +76,21 @@ AUDITS = (
     # kb/Work PB4996: every edition gate of the compiler (a construct catalogue window, a grammar version predicate) rests on
     # an edge the rule lineage proves: a start on a NEW or CHANGED rule, an end on a REMOVED or CHANGED one.
     ("EDITION GATES", ["scripts/spec/edition_gates.py", "--check"]),
+    # kb/Work PB6385: a 2023 rule's citation at COBOL-85 is the lineage's (RuleChains.g.cs, generated from the 1985 change
+    # records and held equal to them), and no call site writes by hand the 1985 rule the chain derives.
+    ("RULE CHAINS", ["scripts/spec/rule_chains.py", "--check"]),
     ("SPEC CORRECTIONS", ["scripts/spec/verify_publishable.py"]),
     # kb/Work PB4850: the 1985 transcription is publishable and agrees with its reconciliation ledger (LEDGER-1985.json).
     ("SPEC CORRECTIONS 1985", ["scripts/spec/verify_publishable.py", "--edition", "1985"]),
-    # kb/Work PB6135: the committed PDF text-layer diff of that transcription (TEXT-LAYER-DIFF-1985.json) was measured from
-    # the Markdown, the ledger and the script as they are; a change of any of them without a re-run is RED, naming the command.
-    # It reads no PDF. What the result holds unexplained is printed (`--require-zero` is PB6051's close), never red here.
-    # LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a 1985 Markdown edit; the re-run
-    # needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch editing that Markdown
-    # re-runs `text_layer_diff.py --arbitrate` before its gate.
-    ("TEXT LAYER DIFF 1985", ["scripts/spec/text_layer_diff.py", "--check"]),
+    # kb/Work PB6135: the committed PDF text-layer diff of each paged transcription (TEXT-LAYER-DIFF-<edition>.json) was
+    # measured from the Markdown, the ledger, the readers' verdicts (TEXT-LAYER-RESIDUAL-VERDICTS.json), the script and, for
+    # 2002, the converter's reader (text_layer.py) as they are; a change of any of them without a re-run is RED,
+    # naming the command. It reads no PDF. What the result leaves for a reader is printed (`--require-zero` is PB6051's
+    # close), never red here. LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a
+    # Markdown edit; the re-run needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch
+    # editing that Markdown re-runs `text_layer_diff.py --edition <edition> --arbitrate` before its gate.
+    ("TEXT LAYER DIFF 1985", ["scripts/spec/text_layer_diff.py", "--edition", "1985", "--check"]),
+    ("TEXT LAYER DIFF 2002", ["scripts/spec/text_layer_diff.py", "--edition", "2002", "--check"]),
     ("LINE ENDINGS", ["scripts/line_endings.py", "--check"]),
     # kb/Work PB735, PB2878: a byte-level fact about the committed tree, an audit so that no test reads every path.
     ("CONFLICT MARKERS", ["scripts/conflict_markers.py", "--check"]),
@@ -105,6 +110,9 @@ AUDITS = (
     ("DERIVATION REGISTER", ["scripts/spec/audit_derivations.py", "--check"]),
     # kb/Work PB6049: the committed NIST-85 crosswalk files agree with the NIST programs, the catalog and the mechanical map.
     ("NIST-85 CROSSWALK", ["conformance-suite/harness/crosswalk.py", "--check"]),
+    # kb/Work PB6925: the 2023 store's row fields are the seed of row_fields.py with the reviewers' decisions over it, and each
+    # cites words its rule's text carries; a row decided outside the decisions file, or a new catalog rule, is named here.
+    ("ROW FIELDS", ["scripts/spec/row_fields.py", "--check"]),
     # kb/Work PB5052: every 1985 figure verdict names the block of the transcription its page and ordinal say; it reads no
     # PDF, so the gate runs it where `sweep_figures.py --edition 1985 --check` (which measures the scan) cannot.
     ("FIGURE VERDICTS 1985", ["scripts/spec/sweep_figures.py", "--edition", "1985", "--identity"]),
@@ -117,7 +125,7 @@ AUDITS = (
     # kb/Work PB3022, PB4395: the gate has ONE shape, so no live line names a mode; a question over the committed tree.
     ("ONE SHAPE", ["scripts/gate.py", "--audit-shape"]),
     # kb/Work PB3575: every diagnostic code is COBOL####; the rename's own rules, asked as a question over the committed
-    # tree, an audit for the reason CONFLICT MARKERS is one (PB2878).
+    # tree, an audit for the reason CONFLICT MARKERS is one.
     ("DIAGNOSTIC PREFIX", ["scripts/rename_diagnostic_prefix.py", "--check"]),
     # kb/Work PB3837: the code carries the product's name; the rename's own audit over the committed tree, for the same reason.
     ("RETIRED NAMES", ["scripts/rename_retired_names.py", "--check"]),
@@ -126,14 +134,14 @@ AUDITS = (
     # PR 9 went RED in CI on a `blocked: true` the work register refuses, behind a GREEN gate.
     ("WORK REGISTER", ["scripts/spec/work.py", "check"]),
     ("FLEET PRACTICES", [".claude/skills/workstream/check_practices.py"]),
-    # DESIGN-conformance-suite.md §9 (kb/Work PB3174): the conformance suite's generator refuses a malformed test
+    # DESIGN-conformance-suite.md §9: the conformance suite's generator refuses a malformed test
     # (its header, its rules, its control, its expected outputs, the portability lint) reading only the tree, so a
     # refused test is red here in a fraction of a second, long before the test hosts end.
     ("CONFORMANCE SUITE", ["conformance-suite/harness/generate.py", "--check"]),
 )
 
 
-#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS (kb/Work PB6581): one serial job of every audit was 14-15 minutes of the merge
+#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS: one serial job of every audit was 14-15 minutes of the merge
 #: group's 16, so each group is one matrix leg (`matrix.group`) with its own runner, and no leg runs past about six minutes.
 #: A partition of `AUDITS` by name: every audit is in exactly one group, and `ci_audit_group_findings` holds CI's steps to it, so a
 #: new audit lands in exactly one leg and a step cannot run in a leg its audit is not in. Each audit is placed by the time it took in
@@ -144,10 +152,10 @@ AUDIT_GROUPS = {
     "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
                   "FLEET PRACTICES", "CONFORMANCE SUITE"),
     "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
-                "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "POINTS RECORD 85"),
-    "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "LINE ENDINGS", "CONFLICT MARKERS",
-             "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
-             "NIST-85 CROSSWALK", "FIGURE VERDICTS 1985"),
+                "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
+    "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
+             "CONFLICT MARKERS", "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
+             "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
 
 
@@ -163,7 +171,7 @@ AUDITS_VERDICT = "=== GATE AUDITS: "
 #: The rest of the population is CI's: the merge group's `audits` job runs every Linux self-test whatever the change (a
 #: declared population reader and the DEVLOG/kb corpora are the named residue, lane_classification.py) and `windows-self-tests`
 #: the Windows ones whenever the change touches a script or that data (`Lane.reads_tooling`). The recorded-inputs
-#: reuse (PB2914) still lets a script change re-run exactly the self-tests that read it.
+#: reuse still lets a script change re-run exactly the self-tests that read it.
 TOOLING_ONLY = ("SELF-TESTS",)
 
 
@@ -175,7 +183,7 @@ TOOLING_ONLY = ("SELF-TESTS",)
 CHANGE_SCOPED = ("LINE ENDINGS",)
 
 
-#: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE (kb/Work PB6401): each is handed `--base <base>` (it reads the
+#: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE: each is handed `--base <base>` (it reads the
 #: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
 BASE_SCOPED = ("CODE READ LANDING",)
 
@@ -254,7 +262,7 @@ CI_MATRIX_RE = re.compile(r"^\s*group:\s*\[([^\]]*)\]", re.MULTILINE)
 
 def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tuple[str, ...]] = AUDIT_GROUPS,
                             elsewhere_groups: dict[str, str] = CI_ELSEWHERE_GROUPS) -> list[str]:
-    """THE PARTITION OF CI's `audits` MATRIX (kb/Work PB6581): `groups` partitions the names of `audits` (each in exactly one
+    """THE PARTITION OF CI's `audits` MATRIX: `groups` partitions the names of `audits` (each in exactly one
     group, none unknown), the job's `matrix.group` list is exactly the groups, and every step that runs a `python3 <script>`
     carries `matrix.group == '<g>'` in its `if` for a group `g` that holds that script's audit (or, for a script no audit
     names, `elsewhere_groups`' leg), so each audit runs in exactly the leg that owns it."""

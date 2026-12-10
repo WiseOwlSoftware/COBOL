@@ -69,5 +69,12 @@
   "evidence": "The reader's p5 already showed the alternate key's content is ignored after an alternate became the key of reference. In my q5_alt2nd01.cob, START KEY IS EQUAL TO R-KEY ('03') in sequential access, then READ, returned 03. In q4_pcs.cob the prime ordering stayed native under PROGRAM COLLATING SEQUENCE. BindStart (KeyedIoBinder.cs) substitutes the prime key item with no edition read; its only edition reads are the access-mode, operator and LENGTH screens and SubscriptedClauseOperands. cite.py: OK §1985:IX.4.7.4 GR12 the text is in GR12.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

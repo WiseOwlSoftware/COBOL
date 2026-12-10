@@ -26,8 +26,8 @@ public static class EditionHarness
     /// the program and that directory is named as a <c>--copy</c> search path, as a user names theirs (the default
     /// COBOL library never includes the source file's own directory — DOC-A.1-40, kb/Work PB1355). <paramref name="format"/>
     /// is the reference format the text is written in (<see cref="TestSourceFormat"/>: free form unless the test says fixed).
-    /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names (kb/Work PB2652);
-    /// <paramref name="conformanceChecking"/> is its <c>--conformance-checking</c> (kb/Work PB6127).</summary>
+    /// <paramref name="suppress"/> is the command line's <c>--suppress</c> names;
+    /// <paramref name="conformanceChecking"/> is its <c>--conformance-checking</c>.</summary>
     public static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) CompileFull(
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
         bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
@@ -51,7 +51,7 @@ public static class EditionHarness
         try
         {
             string src = Path.Combine(dir, "prog.cob");
-            src = CompiledProgramCache.StageSource(src, source,   // copybooks staged WITH it (kb/Work PB1755)
+            src = CompiledProgramCache.StageSource(src, source,   // copybooks staged WITH it
                 copybooks?.ToDictionary(c => c.Key, c => Encoding.UTF8.GetBytes(c.Value), StringComparer.Ordinal));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition, permissive), Path.Combine(dir, "prog.dll"),

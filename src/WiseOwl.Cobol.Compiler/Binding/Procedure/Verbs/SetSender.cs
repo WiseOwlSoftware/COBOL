@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>⛔ THE SENDING OPERAND OF A <c>SET … TO</c> (ISO §2023:14.9.39.2), AS WHAT IT IS — an identifier — and not as
 /// "a bare data reference or nothing" (kb/Work PB1399 + PB1929).
@@ -67,7 +68,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
 /// classifier"). It reads the PARSE shape of the sending <c>arithmeticExpression</c> once, and binds a sole
 /// function-identifier / inline invocation / keyword-omitted function once, so the format that takes the sender
 /// asks its own syntax rule of a <see cref="SetSender"/> and never re-reads the tree.
-/// <para>The reading is the relation operand's (<c>ConditionBinder.ComparisonOperandOf</c>): a SOLE identifier is
+/// <para>The reading is the relation operand's (<c>RelationConditionBinder.ComparisonOperandOf</c>): a SOLE identifier is
 /// short-circuited BEFORE the expression spine, because the spine's §2023:8.8.1.1 numeric-class screen would otherwise
 /// refuse every non-numeric identifier at a position that is not arithmetic at all. A PARENTHESIZED function is
 /// deliberately not a sole identifier — "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1) — and keeps
@@ -81,11 +82,11 @@ internal sealed class SetSenders(StatementBinder host)
     {
         // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0" (kb/Work PB4209, PB3961).
         string text = WrittenSource.Of(amount);
-        if (ConditionBinder.SoleFunctionCall(amount) is { } fc)
+        if (SoleOperand.FunctionCall(amount) is { } fc)
             return Identified(fc, host.Intrinsic.BindIntrinsic(fc));
         // SELF / SUPER (Format 6) are carried by NAME: the SET rules speak of them as such (kb/Work PB1425). They parse
         // here, through setToSender's arithmeticExpression arm, since the expression tier carries them.
-        if (ConditionBinder.SolePredefinedObject(amount) is { } predefined)
+        if (SoleOperand.PredefinedObject(amount) is { } predefined)
         {
             // Where §2023:8.9 leaves the word free it is an undeclared name, not the predefined object reference (kb/Work
             // PB4153): reported once here, so no SET format meets a sender of a facility the edition does not have.
@@ -94,7 +95,7 @@ internal sealed class SetSenders(StatementBinder host)
             return new SetSender(WrittenSource.Of(amount), null, null, predefined, predefined);
         }
         // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
-        if (ConditionBinder.SoleOoIdentifier(amount) is { } ooId)
+        if (SoleOperand.OoIdentifier(amount) is { } ooId)
             return Identified(ooId, host.Oo.OoBindOoIdentifier(ooId));
         if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(text);
         // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted

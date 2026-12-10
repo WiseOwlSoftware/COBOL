@@ -14,9 +14,12 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// precedes Katakana) and the CASE LEVEL (<c>[caseLevel on]</c>, <c>-u-kc-true</c>: "a level consisting only of case
 /// characteristics will be inserted in front of tertiary level"). Compare and GetKey must agree under every setting.
 /// </summary>
-[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them (kb/Work PB3947)
+[Collection("process-globals")]   // resolves locales, which read WISEOWL_COBOL_CLDR_DIR / WISEOWL_COBOL_COLLATION_DIR; LocaleCollationFailureTests sets them
 public sealed class CldrCollationSettingsTests
 {
+
+    /// <summary>A key's weights at <paramref name="level"/> (the case level is <c>Collator.CaseLevelNumber</c>) as a list.</summary>
+    private static IReadOnlyList<int> Weights(CollationKey key, int level) => key.Level(level).ToArray();
     private static Collator Ja(CollationStrength? strength = null, AlternateHandling? alternate = null) =>
         LocaleCollationResolver.ForLocale("ja", strength, alternate);
 
@@ -104,13 +107,13 @@ public sealed class CldrCollationSettingsTests
     public void QuaternaryKey_CarriesTheSlot_OnlyForTheTailoredString()
     {
         var level4 = Ja(CollationStrength.Quaternary);
-        var small = level4.GetKey("ぁ").Quaternary;
-        var katakana = level4.GetKey("ァ").Quaternary;
+        var small = Weights(level4.GetKey("ぁ"), 4);
+        var katakana = Weights(level4.GetKey("ァ"), 4);
         Assert.Single(small);                                  // every element weighs the common level-4 weight ...
         Assert.Single(katakana);
         Assert.True(small[0] < katakana[0]);                   // ... and the tailored slot raises ァ's above ぁ's
-        Assert.Equal(4, level4.GetKey("ァ").LevelCount);
-        Assert.Equal(3, Ja().GetKey("ァ").LevelCount);          // tertiary strength: no fourth level
+        Assert.False(level4.GetKey("ァ").Level(4).IsEmpty);
+        Assert.True(Ja().GetKey("ァ").Level(4).IsEmpty);        // tertiary strength: no fourth level
     }
 
     // ---- the case level --------------------------------------------------------------------------------------------
@@ -180,13 +183,11 @@ public sealed class CldrCollationSettingsTests
                             Assert.Equal(Math.Sign(c.Compare(x, y)), Math.Sign(c.GetKey(x).CompareTo(c.GetKey(y))));
                 }
         var key = Root(CollationStrength.Tertiary).GetKey("aB");
-        Assert.Equal(2, key.CaseLevel.Count);
-        Assert.True(key.CaseLevel[0] < key.CaseLevel[1]);           // lower, then upper
-        Assert.Equal(3, key.LevelCount);                            // the case level is not one of the four weight levels
-        Assert.Equal(2, key.Tertiary.Count);
-        Assert.Empty(Collator.Root.GetKey("aB").CaseLevel);
-        var bytes = key.ToByteArray();
-        Assert.Equal(4 * 3 + (2 + 2 + 2 + 2) * 3, bytes.Length);     // four levels' terminators + 8 weights
+        Assert.Equal(2, Weights(key, Collator.CaseLevelNumber).Count);
+        Assert.True(Weights(key, Collator.CaseLevelNumber)[0] < Weights(key, Collator.CaseLevelNumber)[1]);           // lower, then upper
+        Assert.True(key.Level(4).IsEmpty);                          // the case level is not one of the four weight levels
+        Assert.Equal(2, Weights(key, 3).Count);
+        Assert.Empty(Weights(Collator.Root.GetKey("aB"), Collator.CaseLevelNumber));
     }
 
     [Fact]

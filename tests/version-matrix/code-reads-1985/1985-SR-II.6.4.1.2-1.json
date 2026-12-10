@@ -76,5 +76,12 @@
   "evidence": "Read ProgramTable.cs#ResolveVisible (rule 1 direct children, rule 2 RECURSIVE self only, rule 3 COMMON via ProgramNameScope.CommonProgramReferable, rule 4 Outermost then ProbeSiblingModule): no edition read. Probe refute-1985-205/src/rdup.cob at --std 85 (runs/rdup-001, EXPECT: MATCH) drives every arm of §1985:II.6.4.1.3 the reader did not: a contained COMMON RDUP and a separately compiled RDUP; RDD (contained in RDUP) and RDUP itself calling RDUP reach the separately compiled one; the outermost calling RGX, a non-common grandchild that is also a separately compiled program, reaches the separately compiled RGX. cite.py: 'OK  §1985:II.6.4.1.2 SR1  (6.4.1.2 Scope of the CALL Statement)  the text is in SR1'; 'OK  §1985:II.6.4.1.3  (6.4.1.3 Scope of Names of Programs)  the text is in the clause' (quote 'the program called is the separately compiled program').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall",
+   "digest": "bce824c93fae550ba32a81bbd73f7df237cbe64d0ffd63ff7d3cc60b953de395"
+  }
+ ]
 }

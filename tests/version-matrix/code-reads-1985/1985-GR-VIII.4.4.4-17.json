@@ -2,44 +2,63 @@
  "rule-id": "1985-GR-VIII.4.4.4-17",
  "rule-digest": "055addc9002f",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-133",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-009",
   "sources": {
-   "reader": "8c88ffe28e2472ad4ab2c358fa8e0582bac02f3729ba242a4c6d66454a28e31e",
-   "refuter": "ef7a10a801de3da8a44b31d0304eebb4cbbc57407e0c57d79715b2567e47bf8b"
+   "reader": "3bf1f7402ab571e46dda03110dd709168b6953da40f30348ed2b04fb7acf736f",
+   "refuter": "7e7f24d3dd525c63a3fb0b69c54f335114a80de8926f2d4d9350a768502347be"
   },
   "imported": {
-   "reader": "0b7b699f6bba26c3fa988add264dbe291d18d1745278eecee1b35d06a4d15079",
-   "refuter": "cfa556ba99e889a005730a676e1902477798bfadfae4ebfdf57f46f917a3def0"
+   "reader": "aa54264007c07227aeceff3e4c2bdd3720a9c3377231fd654bbfdd46ccaa7dca",
+   "refuter": "a946b3cff048ce324b828e3c24a76501d20f929e9f7228131f7dc8cfef0f340b"
   }
  },
  "reader": {
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
   "rule-id": "1985-GR-VIII.4.4.4-17",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 an OPEN naming several file-names (in one or several mode groups, of any organizations) behaves as one OPEN per file-name in source order: each file gets its own mode and status, each unsuccessful one runs its USE procedure before the next file is opened, and a later file-name sees the effect of an earlier one (a file created by an earlier OUTPUT, a file opened by an earlier occurrence of the same name).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
-  "edition-consulted": [],
-  "edition-search": "SequentialIoBinder.BindOpen (one BoundOpen per file-name in a BoundImplicitSeries, source order) and SequentialIoEmitter.EmitOpen (a per-file loop) read: no EditionContext, DialectLevel, CobolVersion or DialectBehavior reference in either; the only edition gate on the statement is VersionConformancePass's refusal of the 2002 SHARING phrase, which is not this rule.",
-  "behaviour-differs-by-edition": "no for the decomposition; the outcome of a later file-name on the same physical file differs because the 2002 sharing facility (Table 19) is off at 85",
-  "witnesses-cover": "part: g85_f19_03 covers two mode groups and the failure order on two absent files; same-physical-file ordering, one file-name written twice, and mixed organizations in one statement are not exercised",
+  "requirement": "An OPEN naming several file-names (in one or several mode phrases) must behave as one separate OPEN per file-name in written order: each gets its own status and USE procedure, a failure on one does not stop the next, and a repeated file-name or another file-name of the same physical file sees the earlier ones' effects.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundImplicitSeries; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "FileConnector.SharingFacilityInEffect (DialectBehavior.FileSharingFacility): at 85 an OPEN of a physical file another connector of the run unit holds open answers 41 with no Table 19 arbitration; from 2002 Table 19 arbitrates and 61 is the refusal",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/Constructs.g.cs#FileSharingClause2002",
+    "switches": "VersionConformancePass construct gate: the OPEN SHARING phrase requires 2002 (COBOL0900 at 85)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition|Version|Dialect in BindOpen and EmitOpen; the per-file series consults no edition; the runtime arbitration consults FileSharingFacility",
+  "behaviour-differs-by-edition": "yes: only in what a later file-name of the same physical file sees (41 at 85, Table 19 from 2002); the per-file sequencing is the same code",
+  "witnesses-cover": "part: g85_f19_03 opens several files successfully; failure ordering, repeated names and same-physical-file order dependence are covered only by the probes",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/gr17_order-001",
-    "printed": "OUTPUT QA INPUT QB 00 00 / USE ENTERED 0000993599 / INPUT QD OUTPUT QC 35 00 / USE ENTERED 4100003599 / INPUT QA QA 41 / MIXED 00 00 00",
-    "expected": "QA creates the file before QB opens it; QD fails (35) and its USE runs while QC is still unopened (QC-S 99); the second QA is 41; sequential+relative in one OPEN all 00 (SR2)"
+    "class": "b,c,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/multi-001/multi.cob",
+    "printed": "1 OPEN OUTPUT A B C: 00 00 00; 2 CLOSE A B C: 00 00 00; 3 OPEN INPUT A A: USE A=41; 4 CLOSE A A: USE A=42; 5 CLOSE A B C with only B open: USE A=42 B=** C=**, then USE A=42 B=00 C=42, final 42 00 42; 6 CLOSE B again 42; 7 OPEN INPUT A A2 (same ASSIGN): A=00 A2=41; 8 OPEN INPUT A2 A: A=41 A2=00; 9 OPEN INPUT M B (M missing): USE M=35 B=**, final M=35 B=00; 10 OPEN INPUT A OUTPUT C I-O B: 00 00 00; 11 CLOSE B WITH LOCK A C: 00 00 00; 12 OPEN INPUT A B: A=00 B=38",
+    "expected": "GR7 / GR17: each file-name handled as a separate statement in written order; a failure on one does not stop the next; a repeated file-name sees the first's effect (41 / 42); SR2: mixed organizations and access modes in one statement accepted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/gr17_order-002",
-    "printed": "at --std 2023: OUTPUT QA INPUT QB 00 61",
-    "expected": "the 2023 Table 19 arm, absent at 85"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/multi-003/multi.cob",
+    "printed": "--std 2002: identical to --std 85 except 7 OPEN INPUT A A2 gives A=00 A2=00 (the sharing facility admits INPUT with INPUT); --std 2023 (multi-002): COBOL0902 the CLOSE WITH LOCK phrase was removed in COBOL-2023",
+    "expected": "at 85 the physical file is in the open mode (41, §1985:VIII.1.3.4); from 2002 the sharing facility arbitrates"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-133/runs/g85_f19_03-001",
-    "printed": "EXPECT: MATCH (g85_f19_03.out)",
-    "expected": "the witness's .out"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-009/runs/varrel-001/varrel.cob",
+    "printed": "OPEN OUTPUT V W 00 00; WRITE 00; CLOSE W V 00 00; OPEN I-O V INPUT W 00 00; READ V=00 LEN=07; CLOSE V W V: USE V=42 W=00, final V=42 W=00",
+    "expected": "a RECORD VARYING DEPENDING ON relative file with an OCCURS DEPENDING ON record: OPEN and CLOSE statuses 00; the repeated V in one CLOSE gets 42"
    }
   ],
   "citations": [
@@ -48,21 +67,13 @@
     "check": "OK  §1985:VIII.4.4.4 GR17  (4.4.4 General Rules)  the text is in GR17"
    }
   ],
-  "notes": "The binder decomposes the statement into one BoundOpen per file-name and the emitter writes, per file, BeginOpen, the open, the FILE STATUS store and the USE hook, so the per-file order and the USE-before-next-file order follow from the code shape at every edition.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "BindOpen yields one BoundOpen per file-name in source order (BoundImplicitSeries) and EmitOpen opens, stores and hooks each in turn. Probe: OPEN INPUT M B (M missing) fired M's USE with B untouched, then B opened 00; OPEN INPUT A A2 gave A=00 A2=41 and OPEN INPUT A2 A the reverse, as separate statements in written order would."
  },
  "refuter": {
   "rule-id": "1985-GR-VIII.4.4.4-17",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Probe runs/r17_useopen-001: OPEN INPUT QD OUTPUT QC, where QD is absent and QD's USE procedure itself OPENs QC OUTPUT. It printed USE QD 35 QC 99 / USE OPENED QC 00 / USE QC 41 / AFTER OPEN QD 35 QC 41 / WRITE QC 00. That is exactly the separate-statement order: QD's status and USE run before QC is opened, and QC's later open sees the earlier effect (41). Class c: on a relative file at 85, REVERSED is refused COBOL2210, WITH NO REWIND COBOL1802, RETRY COBOL5506 and WITH LOCK COBOL5506. cite.py: OK  §1985:VIII.4.4.4 GR17  (4.4.4 General Rules)  the text is in GR17",
+  "evidence": "mixed-001: OPEN OUTPUT IX RS SQ I-O RR (indexed dynamic, relative sequential, sequential, relative random non-optional absent) compiled and gave 00 00 00 and RR=35; OPEN EXTEND RS SQ IX2 INPUT IX I-O RR gave 00 00 05(optional indexed created) 00 35; CLOSE RR WITH LOCK IX2 SQ WITH LOCK IX RS gave RR=42 others 00; OPEN INPUT SQ RR IX2 RS IX gave SQ=38 RR=35 others 00, USE fired per file in written order. OK  §1985:VIII.4.4.4 GR17 'the same as if a separate OPEN statement had been written for each file-name'. A locked (38) and an absent (35) file early in one OPEN did not stop the later files, each USE ran with only the earlier files' statuses set.",
   "edition-sites-missed": [],
   "corrected": ""
  }

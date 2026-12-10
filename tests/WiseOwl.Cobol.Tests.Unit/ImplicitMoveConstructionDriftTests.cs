@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// prose (this subject is discussed in several of these files) is not mistaken for one performed in code. It
 /// cannot see a bound node built by a helper the emitter calls in another assembly.</para>
 ///
-/// <para><b>And the non-phrase implicit moves (kb/Work PB880).</b> Three more were emitter-built after PB348 —
+/// <para><b>And the non-phrase implicit moves.</b> Three more were emitter-built after PB348 —
 /// MOVE CORRESPONDING's per-pair moves, INITIALIZE's §2023:14.9.20.4 GR4 stores and GOBACK RETURNING's move — and this
 /// class used to NAME them in a dictionary so their count could only go down. A green test that enumerates known
 /// holes is a decision, not a gate: <c>INITIALIZE G REPLACING NUMERIC DATA BY SPACE</c> aborted the run unit
@@ -59,7 +59,7 @@ public sealed class ImplicitMoveConstructionDriftTests
     public void NoFromOrIntoEmitter_ConstructsItsOwnBoundMove(string emitterFile)
     {
         string src = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", emitterFile)));
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", emitterFile)));
         Assert.False(Regex.IsMatch(src, $@"\bnew\s+{Node}\s*\("),
             $"{emitterFile} constructs a {Node}. The implicit MOVE of a FROM / INTO phrase is BOUND — "
             + "MoveBinder.BindFromPhrase / BindIntoPhrase — so that the §2023:14.9.25.3 syntax rules and the "
@@ -67,8 +67,8 @@ public sealed class ImplicitMoveConstructionDriftTests
             + "which is how RELEASE … FROM QUOTE came to abort the run unit (kb/Work PB348).");
     }
 
-    /// <summary>⛔ NO BoundMove IS CONSTRUCTED ANYWHERE IN CodeGen (kb/Work PB880). Every implicit move — each
-    /// FROM / INTO phrase (PB348), INITIALIZE's §2023:14.9.20.4 GR4 stores, MOVE CORRESPONDING's §2023:14.9.25.4 GR11
+    /// <summary>⛔ NO BoundMove IS CONSTRUCTED ANYWHERE IN THE C# BACK END. Every implicit move — each
+    /// FROM / INTO phrase, INITIALIZE's §2023:14.9.20.4 GR4 stores, MOVE CORRESPONDING's §2023:14.9.25.4 GR11
     /// per-pair moves and GOBACK RETURNING's move — is built by <c>MoveBinder.BindMoveOf</c> and carried on the
     /// bound node the emitter walks. A move built after binding is checked by no bind pass and carries none of the
     /// storage facts codegen consumes; the three this test used to enumerate as "known" each aborted the run unit
@@ -78,7 +78,7 @@ public sealed class ImplicitMoveConstructionDriftTests
     {
         var found = new SortedDictionary<string, int>(StringComparer.Ordinal);
         foreach (string file in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), "*.cs", SearchOption.AllDirectories))
+                     TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
                 continue;
@@ -87,7 +87,7 @@ public sealed class ImplicitMoveConstructionDriftTests
         }
 
         Assert.True(found.Count == 0,
-            $"CodeGen constructs a {Node} in {string.Join(", ", found.Select(kv => $"{kv.Key}×{kv.Value}"))}. A move "
+            $"The C# back end constructs a {Node} in {string.Join(", ", found.Select(kv => $"{kv.Key}×{kv.Value}"))}. A move "
             + "built after binding is checked by no bind pass and carries none of the storage facts codegen consumes "
             + "(kb/Work PB348, PB880). Bind it — MoveBinder.BindMoveOf is the one entry, with an ImplicitMovePhrase "
             + "naming the statement — and carry the BoundMove on the bound node.");
@@ -154,7 +154,7 @@ public sealed class ImplicitMoveConstructionDriftTests
 
     /// <summary>Every compiler source, obj/ excluded — the corpus both PB337 shape tests read.</summary>
     private static IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",
                                     StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}",

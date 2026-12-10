@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
 /// ⛔ THE STATIC RANGE OF A PROCEDURE TRANSFER — which paragraphs execute UNDER a set of procedure ranges, written
-/// once over the bound procedures (kb/Work PB434).
+/// once over the bound procedures.
 ///
 /// <para><b>The rule it models.</b> ISO §2023:14.9.28.4 GR1: "The range includes all statements that are executed as
 /// the result of a transfer of control in the range of the PERFORM statement". A range is therefore not the text
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///
 /// <para>A SYNTAX rule scoped to "under" or "within the range of" asks this model, never its own walk:
 /// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and kb/Work PB812 records the SORT/MERGE-procedure
-/// bans (<c>VersionConformancePass.GateSortMergeProcedures</c>) as the next reader.</para>
+/// bans (<c>ProcedureRangeRules.GateSortMergeProcedures</c>) as the next reader.</para>
 /// </summary>
 internal static class ProcedureReach
 {
@@ -38,9 +38,7 @@ internal static class ProcedureReach
         foreach (var s in statements)
         {
             if (s is BoundOutOfLinePerform perform) yield return perform.Range;
-            if (s is BoundSort { InputProcedure: { } input }) yield return input;
-            if (s is BoundSort { OutputProcedure: { } sortOutput }) yield return sortOutput;
-            if (s is BoundMerge { OutputProcedure: { } mergeOutput }) yield return mergeOutput;
+            foreach (var procedure in SortMergeProcedureRanges.Of(s)) yield return procedure.Range;   // kb/Work PB6393: the one reader
             if (s is BoundExceptionPerform f3)
             {
                 foreach (var when in f3.Whens) yield return PcRange.At(when.Imp2Pc);
@@ -110,7 +108,7 @@ internal static class ProcedureReach
     public static IReadOnlyCollection<int> FlowFromEntry(IReadOnlyList<BoundParagraph> paragraphs, PcRange range) =>
         Walk(paragraphs, [(range, 0)], fromEntry: true, followReturning: false, followFlow: true).Keys;
 
-    /// <summary>⛔ THE ONE REACH WALK (kb/Work PB6007, PB6008): every question "which paragraphs does control reach from a range" is answered
+    /// <summary>⛔ THE ONE REACH WALK: every question "which paragraphs does control reach from a range" is answered
     /// here, each reader choosing what it follows. A range is entered at its first paragraph (<paramref name="fromEntry"/>) or at every
     /// paragraph of its lexical span (<see cref="PcRange.SpannedPcs"/>, either physical order); <paramref name="followReturning"/> enters
     /// every range a reached paragraph transfers to and returns from (<see cref="ReturningTransfersIn"/>).
@@ -122,7 +120,7 @@ internal static class ProcedureReach
     /// procedure, the return mechanism provides for termination of the merge", §1985:XI.4.1.4 GR9; §1985:XI.4.4.4 GR8 and GR11 for the
     /// SORT's procedures; §1985:VI.6.21.4 GR11 for a PERFORM). Each walk step carries that return point, so a path that leaves the range and
     /// comes back stops where the range ends, and a procedure written after the range is reached only if some path really flows into it, never
-    /// because of where it stands in the text (kb/Work PB6008).</para></summary>
+    /// because of where it stands in the text.</para></summary>
     private static Dictionary<int, TOrigin> Walk<TOrigin>(IReadOnlyList<BoundParagraph> paragraphs,
         IEnumerable<(PcRange Range, TOrigin Origin)> seeds, bool fromEntry, bool followReturning, bool followFlow)
     {

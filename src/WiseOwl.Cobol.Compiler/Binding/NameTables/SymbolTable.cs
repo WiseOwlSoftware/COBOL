@@ -48,7 +48,7 @@ public sealed class SymbolTable
         _data = data;
         // The group's entries (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"); a binder outside every compilation
         // group (a unit test's, the parameter-name screen of OoExpansion) is a group of its own.
-        Entries = new ElementEntries(data.OoClasses?.Entries ?? new EntryStore(), this);
+        Entries = new ElementEntries(data.Elements?.Entries ?? new EntryStore(), this);
         Configuration = new ConfigurationNames(Entries);
         Communication = new CommunicationNames(Entries, data.State.Communication);
         DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);
@@ -152,7 +152,7 @@ public sealed class SymbolTable
     /// stands only when no declaration of ANOTHER class of §1985:X.1.3.8.2 GR1's set, reached by the written
     /// <paramref name="qualifiers"/>, is nearer (<see cref="NearestInNameSet"/>, kb/Work PB5975): "If the name is declared in
     /// program B, the object in program B is the referenced object" (GR3a), whatever class B declares it as. A nearer report entry
-    /// (kb/Work PB4196), condition-name (kb/Work PB4219), file-name or report-name (kb/Work PB5786, PB5973), index-name, cd-name,
+    ///, condition-name, file-name or report-name, index-name, cd-name,
     /// constant-name or CAPACITY register leaves NO survivor; the caller then meets an unidentified reference and its own verdict
     /// says what the name is declared as (<see cref="Declarations.OtherThanData"/>, or the report entry's refusal,
     /// §2023:13.8.6.2.3), instead of using a container's GLOBAL item the nearer declaration hides.</summary>
@@ -213,7 +213,7 @@ public sealed class SymbolTable
     /// reached by the written <paramref name="qualifiers"/>, declared in a class other than <paramref name="own"/> in a source element
     /// NEARER than <paramref name="depth"/>? "If the name is declared in source element B, the item in source element B is the
     /// referenced item", whichever class B declares it as, so a contained program's own data item, level-88, RD or SELECT hides its
-    /// container's GLOBAL index-name exactly as its own data item does (kb/Work PB1047, PB4432, PB5973, PB5975). At EQUAL depth the
+    /// container's GLOBAL index-name exactly as its own data item does. At EQUAL depth the
     /// asking class keeps the reference.</summary>
     internal bool NearerNameOfAnotherClassHides(string name, IReadOnlyList<string> qualifiers, int depth, NameSetClass own) =>
         NameSet.DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All & ~own);
@@ -235,8 +235,8 @@ public sealed class SymbolTable
     /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each
     /// only when no data description entry of this element also declares it: a name also declared in ordinary storage resolves THERE
     /// (§2023:8.4.2.1), so it is no report-section reference. Read off the WRITTEN entries (<see cref="ReportModel.NamedEntries"/>):
-    /// the set is about NAMES the programmer declared (kb/Work PB1289). The set §2023:13.18.16.3 SR2 asks of a CONTROL operand and
-    /// §2023:13.15.3 SR16 of a PRESENT WHEN condition (kb/Work PB205).</summary>
+    /// the set is about NAMES the programmer declared. The set §2023:13.18.16.3 SR2 asks of a CONTROL operand and
+    /// §2023:13.15.3 SR16 of a PRESENT WHEN condition.</summary>
     internal List<string> ReportSectionOnlyNames(ReportModel model)
     {
         var names = new List<string>();
@@ -285,7 +285,7 @@ public sealed class SymbolTable
     /// <see cref="IdentifyProcedure"/>'s.
     /// <para>A function-prototype-name (<see cref="NameClasses.FunctionPrototype"/>) is keyed by the word the &gt;&gt;COBOL-WORDS
     /// directive made of its token (<see cref="FunctionWord"/>, §2023:7.3.10.4 GR2 to GR4), the name every function-name lookup
-    /// reads, never the token's text a second time (kb/Work PB1372).</para>
+    /// reads, never the token's text a second time.</para>
     /// <para>A name is ONE word, and a COBOL word is one token (<c>cobolWord</c> in CobolWords.g4), so the key is that token's
     /// text. A context of several tokens is no name and denotes nothing: its <c>GetText()</c> glues the tokens, so
     /// <c>A - B</c> would read as the file-name <c>A-B</c> and <c>F OF G</c> as <c>FOFG</c> (kb/Work PB2040, PB5932 review
@@ -307,7 +307,7 @@ public sealed class SymbolTable
         };
         if (answer.Symbol is null) return null;
         // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
-        // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
+        //; a probe uses nothing, and records no occurrence (below).
         if (wanted.Use is { } use && report) _data.Words.RecordConfigurationNameUse(written, key.Word, use);
         Entries.Record(ElementEntries.OneEntry(answer.Symbol, answer.Id), written, report);
         return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
@@ -327,6 +327,11 @@ public sealed class SymbolTable
         Entries.Record(answer.Entry, written, report);
         return answer;
     }
+
+    /// <summary>Is <paramref name="name"/> a paragraph-name or section-name of the scope a reference is written in (the method's, else the
+    /// program's)? The procedure-names are a disjoint set of their own, so <see cref="Declarations.NearestDeclaration"/> never answers one
+    ///. A declaration question that chooses between two messages: no symbol answers.</summary>
+    internal bool DeclaresProcedureName(string name) => Procedures.Declares(name, _data.ActiveScope.Method);
 
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
     /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
@@ -395,7 +400,7 @@ public sealed class SymbolTable
     }
 
     /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
-    /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/> (kb/Work PB6173).</summary>
+    /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/>.</summary>
     internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
         => Identify(written, NameClasses.Report, report, reach)?.Symbol;
 
@@ -430,7 +435,7 @@ public sealed class SymbolTable
     /// INNERMOST group superordinate to the subject that holds any candidate (every candidate there shares exactly the same implicit
     /// qualifiers, so two of them are still ambiguous), and the scope-wide set only when no group of the subject's holds one. This is
     /// also the rule behind a TYPEDEF clone's own DEPENDING ON counter (a tree walk, so a clone's members off the name index are
-    /// found). Counted like every candidate set (kb/Work PB978).
+    /// found). Counted like every candidate set.
     /// </summary>
     internal NameCandidates<DataItem> IdentifyEntryClauseOperand(DataItem subject, WrittenDataName operand, Scope scope)
     {
@@ -442,7 +447,7 @@ public sealed class SymbolTable
 
     /// <summary>The candidate set of a data-name an entry clause confines to ONE region (OCCURS KEY's data-name-2 to the table,
     /// §2023:13.18.38.3 SR3; RENAMES' data-name-2 and data-name-3 to the record, §2023:13.18.45.3 SR4), with the same edition step as
-    /// <see cref="IdentifyEntryClauseOperand"/> (kb/Work PB5165). From 2002 the region's own subtree is the set, the superordinate
+    /// <see cref="IdentifyEntryClauseOperand"/>. From 2002 the region's own subtree is the set, the superordinate
     /// groups acting as implicit qualifiers; below 2002 nothing narrows, the whole scope's candidates are counted, and the caller asks
     /// <see cref="DataBinder.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
     /// §2023:8.4.2.2.3 SR1's ambiguity (COBOL1639), as in the procedure division.</summary>
@@ -463,7 +468,7 @@ public sealed class SymbolTable
 
     /// <summary>The candidate set of a written data-name WITHIN the record or table <paramref name="root"/> (itself included): a SORT
     /// table key, §2023:14.9.40.3 SR14a) ("The data item identified by a key data-name shall be the same as, or subordinate to, the data
-    /// item referenced by data-name-2"), narrowed by the written qualifiers and counted (kb/Work PB1018).</summary>
+    /// item referenced by data-name-2"), narrowed by the written qualifiers and counted.</summary>
     internal NameCandidates<DataItem> IdentifyWithin(DataItem root, WrittenQualifiedName written, bool report)
     {
         var candidates = SubtreeCandidates(root, written.Name, written.QualifierWords);
@@ -510,7 +515,7 @@ public sealed class SymbolTable
     }
 
     /// <summary>
-    /// ⭐ THE ONE ISO §2023:8.4.2.2 QUALIFICATION RESOLVER (kb/Work PB489). Every in-scope declaration of <paramref name="name"/> whose
+    /// ⭐ THE ONE ISO §2023:8.4.2.2 QUALIFICATION RESOLVER. Every in-scope declaration of <paramref name="name"/> whose
     /// ancestor chain carries each written qualifier in order (inner -> outer, §2023:8.4.2.2.2 Format 1: qualifiers need not name
     /// consecutive levels), with the OUTERMOST qualifier optionally naming the owning FILE instead: Format 1 is <c>data-name-1 [
     /// data-qualifier ] ... [ file-report-qualifier ]</c>, so the FD/SD is the highest permissible qualifier (SQ207M's <c>WRITE
@@ -548,15 +553,15 @@ public sealed class SymbolTable
         }
         // §2023:8.4.6.2.1 GR3 AFTER qualification (§2023:8.4.6.2.1 GR1 applies "the normal rules for qualification" over the whole set first): the
         // survivors of the nearest declaring source element (kb/Work PB1047 / PB1243), and none when a report entry of a nearer source
-        // element is the referenced item (kb/Work PB4196).
+        // element is the referenced item.
         var tier = NearestDeclaringData(survivors, name, quals);
-        // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME (kb/Work PB5775): its
+        // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME: its
         // data-name is a user-defined name, so "uniqueness must then be established through qualification for each user-defined name
         // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage
         // DA and a report group DA is nonunique, never the storage item (the report entry is named by DA OF the-report). It counts
         // WITH the items and resolves to none, and only beside one: a name the report section alone declares is the report-item
         // refusal's (ReportSectionBinder.ReportEntryReferenceRefused).
-        int reportEntries = tier.Count == 0 ? 0 : _data.ReportSection.ReportEntriesInTierOf(new NameCandidates<DataItem>(tier), name, quals);
+        int reportEntries = tier.Count == 0 ? 0 : ReportEntriesInTier(new NameCandidates<DataItem>(tier), name, quals);
         // ⛔ AT COBOL-85 A CONDITION-NAME OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER NAME OF THE SAME DISJOINT SET (kb/Work
         // PB5972, §1985:IV.4.2.2.1.1): counted with the items as the report entries are, so `DISPLAY X` over a data item X and a
         // level-88 X is nonunique (SRL2.1); `X OF R2` that reaches the data item alone is not.
@@ -564,11 +569,27 @@ public sealed class SymbolTable
         return new NameCandidates<DataItem>(tier, reportEntries, conditionNames);
     }
 
+    /// <summary>How many report entries the written reference also reaches in the SAME source element as
+    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>NameSet.NearestInNameSet</c>): a
+    /// report entry is a data-name §2023:8.4.2.2.3 SR1 counts with the ordinary ones ("uniqueness shall be established through a
+    /// sequence of qualifiers"; kb/Work PB3232, PB3767 review R1-2), so the ambiguity's wording counts it too. It answers and
+    /// reports nothing, so it is the table's: <see cref="DataNameCandidates"/> and
+    /// <c>NameResolution.ReportUnidentified</c> ask it here.</summary>
+    internal int ReportEntriesInTier(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
+    {
+        // Free for a unit with no report: the data-name lookup (IdentifyDataName) asks it for EVERY reference.
+        if (_data.State.Reports.Visible.Count == 0) return 0;
+        var entries = Declared.ReportEntriesNamed(name, qualifiers);
+        return entries.Count != 0 && dataItems.Any(item => _data.State.Forest.DeclaringDepth(item) == entries[0].Depth)
+            ? entries.Count
+            : 0;
+    }
+
     /// <summary>The §2023:8.4.2.2 candidate set of <paramref name="name"/> WITHIN one record: every entry of <paramref name="root"/>'s
     /// subtree (itself included) so named whose ancestor chain carries the written qualifiers (<see cref="QualifierChainMatches"/>).
     /// For the operands confined to one record: RENAMES data-name-2 / data-name-3 (§2023:13.18.45.3 SR4, "in the same record"), a
     /// TYPEDEF clone's own OCCURS DEPENDING ON counter and a SORT table key. The tree walk, not the name index, because a TYPEDEF
-    /// template's members are off the name index (§2023:13.18.58.4 GR1). Counted like every other candidate set (kb/Work PB978).</summary>
+    /// template's members are off the name index (§2023:13.18.58.4 GR1). Counted like every other candidate set.</summary>
     private NameCandidates<DataItem> SubtreeCandidates(DataItem root, string name, IReadOnlyList<string> quals)
     {
         List<DataItem> hits = [];
@@ -583,7 +604,7 @@ public sealed class SymbolTable
     }
 
     /// <summary>⛔ WHETHER A NAME REFERENCED IN A DATA DESCRIPTION ENTRY CLAUSE TAKES THE GROUPS ABOVE ITS SUBJECT AS IMPLICIT
-    /// QUALIFIERS (kb/Work PB5165): the ONE edition test of that rule, asked by <see cref="IdentifyEntryClauseOperand"/> (OCCURS ...
+    /// QUALIFIERS: the ONE edition test of that rule, asked by <see cref="IdentifyEntryClauseOperand"/> (OCCURS ...
     /// DEPENDING ON, SAME AS) and <see cref="IdentifyRegionOperand"/> (OCCURS KEY, RENAMES). It is ISO/IEC 1989:2002's change
     /// (§2002:F.2, item 67: "Data-names referenced in a data description entry need not be qualified when they are defined in the same
     /// group as the subject of the entry"), carried on by §2023:8.4.2.2.1 SR5. §1985:IV.4.3.8.1 SR3 has only the exception "in the case
@@ -597,7 +618,7 @@ public sealed class SymbolTable
     /// (<c>NameResolution.DataItemNamed</c>, the procedure division's; the data division's clause operands meet
     /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
     /// nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3), counted with the REPORT SECTION entries of that
-    /// element (kb/Work PB5775); an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
+    /// element; an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
     /// one rule for both arms since remainder slice 3). A qualifiable name's identification IS its candidate set, typed and unboxed
     /// (the index-name's <see cref="IdentifyIndexName"/>, the condition-name's <see cref="IdentifyConditionName"/>).
     /// <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
@@ -611,7 +632,7 @@ public sealed class SymbolTable
     /// section 6.7.1, "Step 6b, remainder slice 2"): the §2023:8.4.2.2 candidate set of <paramref name="operand"/>, the clause's
     /// data-name-n as the model keeps it (<see cref="WrittenDataName"/>), in <paramref name="scope"/>. Every written qualifier is
     /// applied over the whole visible set, then the nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3),
-    /// counted with the REPORT SECTION entries of that element (kb/Work PB5775), so the count is the caller's uniqueness verdict
+    /// counted with the REPORT SECTION entries of that element, so the count is the caller's uniqueness verdict
     /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, <c>DataBinder.ResolveClauseOperand</c>). A clause operand is resolved
     /// after the data division is declared, from the model, which holds no parse tree: the written words are the operand's.
     /// Pure: it reports nothing.
@@ -647,8 +668,8 @@ public sealed class SymbolTable
     /// <summary>
     /// ⭐ THE LOOKUP OF A WRITTEN CONDITION-NAME (§2023:8.4.2.2.2 Format 2; docs/rearchitecture/DESIGN-listing.md section 6.7.1,
     /// "Step 6b, remainder slice 1"): its §2023:8.4.2.2 candidate set, whose count is the caller's uniqueness verdict
-    /// (<c>ConditionBinder.ConditionOf</c> reports it; a pass that only reads which condition a bare operand names,
-    /// <c>FlagConformancePass</c>, ignores it, kb/Work PB3288). Every level-88 of the spelling visible in the active scope (the
+    /// (<c>ConditionBinder.ConditionOf</c> reports it, and records the level-88 a unique reference names for the post-bind
+    /// reader, kb/Work PB6388). Every level-88 of the spelling visible in the active scope (the
     /// method's own first, §2023:11.7.4 GR5) whose conditional-variable chain carries each written qualifier (§2023:8.4.2.2.3 SR4
     /// and SR5), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3, kb/Work PB1047), and none when a declaration of
     /// the spelling in another class of the name set is declared nearer (<see cref="NearestInNameSet"/>, kb/Work PB4196, PB4219,
@@ -695,7 +716,7 @@ public sealed class SymbolTable
     }
 
     // <summary>
-    // ⛔ COBOL-85'S FOURTH DISJOINT SET: CONDITION-NAMES, DATA-NAMES AND RECORD-NAMES ARE ONE SET OF NAMES (kb/Work PB5972).
+    // ⛔ COBOL-85'S FOURTH DISJOINT SET: CONDITION-NAMES, DATA-NAMES AND RECORD-NAMES ARE ONE SET OF NAMES.
     // §1985:IV.4.2.2.1.1 groups the user-defined words of a source program into disjoint sets, the fourth "condition-names, data-names,
     // and record-names", and "all user-defined words within a given disjoint set must be unique, except as specified in the rules for
     // uniqueness of reference"; §1985:IV.4.3.8.1 SRL2.1: "For each nonunique user-defined name that is explicitly referenced, uniqueness

@@ -5,12 +5,13 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ONE NAME, ONE DEFINITION — AND THE COMPLEMENT, WHICH IS WHERE THE DAMAGE FROM OVER-CHECKING WOULD BE
-/// (kb/Work PB660).
+///.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -44,7 +45,7 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, "dnu.cob");
         File.WriteAllText(srcPath, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "dnu.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "dnu.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         return result.Success ? "" : string.Join("\n", result.Errors);
     }
 

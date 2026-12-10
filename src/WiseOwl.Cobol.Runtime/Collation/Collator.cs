@@ -132,7 +132,7 @@ public sealed class Collator
     }
 
     /// <summary>The comparison of two texts one or both of which need their NFD first: decomposed into caller-stack
-    /// buffers (a pooled array past 128 chars), so a comparison allocates nothing (kb/Work PB107).</summary>
+    /// buffers (a pooled array past 128 chars), so a comparison allocates nothing.</summary>
     private int CompareDecomposing(ReadOnlySpan<char> a, ReadOnlySpan<char> b, bool nfdA, bool nfdB)
     {
         Span<char> scratchA = stackalloc char[128], scratchB = stackalloc char[128];

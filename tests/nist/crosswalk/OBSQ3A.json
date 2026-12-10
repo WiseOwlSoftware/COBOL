@@ -5,9 +5,7 @@
   {
    "unit": "SEQ-TEST-001",
    "lines": [
-    458,
-    1085,
-    1670
+    458
    ],
    "feature": "CREATE FILE SQ-FS1",
    "ansi": null,
@@ -18,9 +16,7 @@
   {
    "unit": "SEQ-TEST-002",
    "lines": [
-    482,
-    1127,
-    1712
+    482
    ],
    "feature": "CREATE FILE SQ-FS2",
    "ansi": null,
@@ -31,9 +27,7 @@
   {
    "unit": "SEQ-TEST-003",
    "lines": [
-    506,
-    1169,
-    1754
+    506
    ],
    "feature": "CREATE FILE SQ-FS3",
    "ansi": null,
@@ -44,9 +38,7 @@
   {
    "unit": "SEQ-TEST-004",
    "lines": [
-    530,
-    1211,
-    1796
+    530
    ],
    "feature": "CREATE FILE SQ-FS4",
    "ansi": null,
@@ -57,8 +49,7 @@
   {
    "unit": "SEQ-TEST-005",
    "lines": [
-    554,
-    1838
+    554
    ],
    "feature": "CREATE FILE SQ-FS5",
    "ansi": null,

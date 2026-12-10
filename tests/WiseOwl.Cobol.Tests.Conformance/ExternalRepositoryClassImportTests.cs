@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -167,6 +168,674 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Fact]   // kb/Work PB5580: a class of several superclasses is imported with every superclass and its carried classes (schema 3), so a
+             // subclass of another group inherits the whole lineage (§2002:9.3.5 GRL2.2: P5580A's WHO before P5580B's) and a reference
+             // to the carried P5580A holds a P5580C or P5580D object (§2023:9.3.9); P5580D's WHO override wins even in P5580B's SHOWB.
+    public void AClassOfSeveralSuperclasses_IsImportedWithItsWholeLineage()
+    {
+        WithDirectory("class-multi", dir =>
+        {
+            var lib = Compile(dir, "P5580LIB", """
+                CLASS-ID. P5580A.
+                OBJECT.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 AV PIC X(4) VALUE "----".
+                PROCEDURE DIVISION.
+                METHOD-ID. SETA.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 P PIC X(4).
+                PROCEDURE DIVISION USING P.
+                    MOVE P TO AV.
+                END METHOD SETA.
+                METHOD-ID. SHOWA.
+                PROCEDURE DIVISION.
+                    DISPLAY "A " AV.
+                    INVOKE SELF "WHO".
+                END METHOD SHOWA.
+                METHOD-ID. WHO.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5580A".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5580A.
+                CLASS-ID. P5580B INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 BV PIC X(4) VALUE "====".
+                PROCEDURE DIVISION.
+                METHOD-ID. SETB.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 P PIC X(4).
+                PROCEDURE DIVISION USING P.
+                    MOVE P TO BV.
+                END METHOD SETB.
+                METHOD-ID. SHOWB.
+                PROCEDURE DIVISION.
+                    DISPLAY "B " BV.
+                    INVOKE SELF "WHO".
+                END METHOD SHOWB.
+                METHOD-ID. WHO.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5580B".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5580B.
+                CLASS-ID. P5580C INHERITS FROM P5580A P5580B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5580A
+                    CLASS P5580B.
+                END CLASS P5580C.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5580M", """
+                CLASS-ID. P5580D INHERITS FROM P5580C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5580C.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. WHO OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5580D".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5580D.
+                PROGRAM-ID. P5580M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5580A
+                    CLASS P5580B
+                    CLASS P5580C
+                    CLASS P5580D.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5580C.
+                01 D USAGE OBJECT REFERENCE P5580D.
+                01 A USAGE OBJECT REFERENCE P5580A.
+                01 B USAGE OBJECT REFERENCE P5580B.
+                PROCEDURE DIVISION.
+                    INVOKE P5580C "NEW" RETURNING O.
+                    INVOKE O "SETA" USING "AAAA".
+                    SET A TO O.
+                    INVOKE A "SHOWA".
+                    INVOKE P5580D "NEW" RETURNING D.
+                    INVOKE D "SETB" USING "DDDD".
+                    SET B TO D.
+                    INVOKE B "SHOWB".
+                    SET A TO D.
+                    INVOKE A "SHOWA".
+                    STOP RUN.
+                END PROGRAM P5580M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5580M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "A AAAA", "WHO P5580A", "B DDDD", "WHO P5580D", "A ----", "WHO P5580D"),
+                stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    /// <summary>The library of <see cref="AClassDerivedFromAnAncestor_IsImportedWhereItsModuleEmittedItsCopies"/>: P5582C INHERITS FROM
+    /// P5582A P5582B, whose lineage P5582C P5582A P5582Z P5582B BASE no superclass's lineage holds in that order with BASE, so it
+    /// derives from BASE and copies the other three.</summary>
+    private const string AncestorDerivedLibrary = """
+        CLASS-ID. P5582Z.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 ZV PIC X(4) VALUE "----".
+        PROCEDURE DIVISION.
+        METHOD-ID. SETZ.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 P PIC X(4).
+        PROCEDURE DIVISION USING P.
+            MOVE P TO ZV.
+        END METHOD SETZ.
+        METHOD-ID. SHOWZ.
+        PROCEDURE DIVISION.
+            DISPLAY "Z " ZV.
+            INVOKE SELF "WHO".
+        END METHOD SHOWZ.
+        METHOD-ID. WHO.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO P5582Z".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P5582Z.
+        CLASS-ID. P5582A INHERITS FROM P5582Z.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P5582Z.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. WHO OVERRIDE.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO P5582A".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P5582A.
+        CLASS-ID. P5582B INHERITS FROM P5582Z BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P5582Z
+            CLASS BASE.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. WHO OVERRIDE.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO P5582B".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P5582B.
+        CLASS-ID. P5582C INHERITS FROM P5582A P5582B.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P5582A
+            CLASS P5582B.
+        END CLASS P5582C.
+        """;
+
+    [Fact]   // kb/Work PB5580: a class that derives from an ANCESTOR, not a superclass (BASE here), records it as its emitted base, and an
+             // importer finds it on the imported lineage, so a subclass of another group derives from the imported class's type and a
+             // SUPER there reaches a method of one of its copies. P5582D's WHO says its name, then P5582C OF SUPER "WHO" runs P5582A's
+             // body (§2023:8.4.3.8.4 GR4; P5582C's lineage inspects P5582A first), which the library rendered in a copy; SHOWZ, a
+             // P5582Z method, binds SELF "WHO" on the runtime class (§2002:9.3.5), so P5582D's WHO again.
+    public void AClassDerivedFromAnAncestor_IsImportedWhereItsModuleEmittedItsCopies()
+    {
+        WithDirectory("class-ancestor", dir =>
+        {
+            var lib = Compile(dir, "P5582LIB", AncestorDerivedLibrary);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5582M", """
+                CLASS-ID. P5582D INHERITS FROM P5582C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582C.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. WHO OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5582D".
+                    INVOKE P5582C OF SUPER "WHO".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5582D.
+                PROGRAM-ID. P5582M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582Z
+                    CLASS P5582C
+                    CLASS P5582D.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 C USAGE OBJECT REFERENCE P5582C.
+                01 D USAGE OBJECT REFERENCE P5582D.
+                01 Z USAGE OBJECT REFERENCE P5582Z.
+                PROCEDURE DIVISION.
+                    INVOKE P5582C "NEW" RETURNING C.
+                    INVOKE C "SETZ" USING "CCCC".
+                    SET Z TO C.
+                    INVOKE Z "SHOWZ".
+                    INVOKE P5582D "NEW" RETURNING D.
+                    INVOKE D "SETZ" USING "DDDD".
+                    SET Z TO D.
+                    INVOKE Z "SHOWZ".
+                    STOP RUN.
+                END PROGRAM P5582M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5582M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "Z CCCC", "WHO P5582A", "Z DDDD", "WHO P5582D", "WHO P5582A"),
+                stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work PB5580: a method of an imported CARRIED class (P5584A, copied above P5584C's emitted base P5584B) that returns
+             // ACTIVE-CLASS: "the object referenced by this data item shall be of the same class as the object that was used to invoke
+             // the method" (§2023:13.18.60.4 GR22e). The importer receives it into a P5584C, a P5584D and a reference to the carried
+             // P5584A; the last two hold the P5584D object itself (SET R TO SELF), whose WHO override answers (§2002:9.3.5 GRL2.2), and
+             // the returned reference is that object (SAME). Before this case no cross-assembly witness reached a carried class's
+             // ACTIVE-CLASS returning item (the repository decodes its class from the word, RepositoryCodec.ObjectIdentity).
+    public void AnImportedCarriedClassesMethodReturningActiveClass_IsTypedByTheInvokingReference()
+    {
+        WithDirectory("class-carried-active", dir =>
+        {
+            var lib = Compile(dir, "P5584LIB", """
+                CLASS-ID. P5584A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. ME.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01 R USAGE OBJECT REFERENCE ACTIVE-CLASS.
+                PROCEDURE DIVISION RETURNING R.
+                    SET R TO SELF.
+                END METHOD ME.
+                METHOD-ID. WHO.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5584A".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5584A.
+                CLASS-ID. P5584B INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                END CLASS P5584B.
+                CLASS-ID. P5584C INHERITS FROM P5584A P5584B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5584A
+                    CLASS P5584B.
+                END CLASS P5584C.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5584M", """
+                CLASS-ID. P5584D INHERITS FROM P5584C.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5584C.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. WHO OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "WHO P5584D".
+                END METHOD WHO.
+                END OBJECT.
+                END CLASS P5584D.
+                PROGRAM-ID. P5584M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5584A
+                    CLASS P5584C
+                    CLASS P5584D.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 C USAGE OBJECT REFERENCE P5584C.
+                01 C2 USAGE OBJECT REFERENCE P5584C.
+                01 D USAGE OBJECT REFERENCE P5584D.
+                01 D2 USAGE OBJECT REFERENCE P5584D.
+                01 A USAGE OBJECT REFERENCE P5584A.
+                01 A2 USAGE OBJECT REFERENCE P5584A.
+                PROCEDURE DIVISION.
+                    INVOKE P5584C "NEW" RETURNING C.
+                    INVOKE C "ME" RETURNING C2.
+                    INVOKE C2 "WHO".
+                    INVOKE P5584D "NEW" RETURNING D.
+                    INVOKE D "ME" RETURNING D2.
+                    INVOKE D2 "WHO".
+                    SET A TO D.
+                    INVOKE A "ME" RETURNING A2.
+                    INVOKE A2 "WHO".
+                    IF A2 = D DISPLAY "SAME" ELSE DISPLAY "OTHER" END-IF.
+                    STOP RUN.
+                END PROGRAM P5584M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5584M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "WHO P5584A", "WHO P5584D", "WHO P5584D", "SAME"),
+                stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work PB5580 (decision 2026-12-05-decision-copy-of-no-source-class.md): the shape the copy model does not build. P5583C
+             // INHERITS FROM two imported classes on two lineages; no class of its lineage holds both, so one would have to be copied,
+             // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause (line 1, the class
+             // pass's position, kb/Work PB975; no single compilation reaches this code, BASE alone always serving as the base).
+    public void TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable()
+    {
+        WithDirectory("class-two-imports", dir =>
+        {
+            var lib = Compile(dir, "P5583LIB", """
+                CLASS-ID. P5583A.
+                END CLASS P5583A.
+                CLASS-ID. P5583B.
+                END CLASS P5583B.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5583M", """
+                CLASS-ID. P5583C INHERITS FROM P5583A P5583B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583A
+                    CLASS P5583B.
+                END CLASS P5583C.
+                """);
+            Assert.False(r.Success);
+            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyUnavailable.Code, StringComparison.Ordinal));
+            Assert.Contains("(1,", refusal, StringComparison.Ordinal);
+            Assert.True(refusal.Contains("inherits 'class \"P5583A\"', 'class \"P5583B\"', whose", StringComparison.Ordinal), refusal);   // an imported class's key, OoClassTable.ImportedKey
+        });
+    }
+
+    [Fact]   // kb/Work PB5580 (review R1-1; the SUPER contract, DESIGN-external-repository §6.2): an unqualified SUPER searches the RUNTIME
+             // class's methods, ignoring only the containing class and its subclasses (§2023:8.4.3.8.4 GR3). P5581X's SUPER "M" selects
+             // P5581A's M in a P5581X object; in an object of P5581R, which another module compiles beside the root class P5581P, the lineage
+             // P5581R P5581P P5581X P5581A reaches P5581P's M first. The imported class's repository entry records its SUPER searches, so the
+             // later module overrides P5581X's SUPER entry with P5581P's M: P5581X OF SUPER "M" (GR4, P5581X's M through its published SUPER
+             // target, which P5581R's derivation does not reach by a base call) runs X-M then P-M. A single-arm subclass of P5581X, whose
+             // answer does not change, runs X-M then A-M.
+    public void AnImportedClassesUnqualifiedSuper_DispatchesOnARuntimeClassInAnotherModule()
+    {
+        WithDirectory("class-super-runtime", dir =>
+        {
+            var lib = Compile(dir, "P5581LIB", """
+                CLASS-ID. P5581A INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "A-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581A.
+                CLASS-ID. P5581X INHERITS FROM P5581A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581X.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var diamond = Compile(dir, "P5581R", """
+                CLASS-ID. P5581P.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "P-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5581P.
+                CLASS-ID. P5581R INHERITS FROM P5581P P5581X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581P
+                    CLASS P5581X.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. RUNX.
+                PROCEDURE DIVISION.
+                    INVOKE P5581X OF SUPER "M".
+                END METHOD RUNX.
+                END OBJECT.
+                END CLASS P5581R.
+                PROGRAM-ID. P5581Q.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581R.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5581R.
+                PROCEDURE DIVISION.
+                    INVOKE P5581R "NEW" RETURNING O.
+                    INVOKE O "RUNX".
+                    STOP RUN.
+                END PROGRAM P5581Q.
+                """);
+            Assert.True(diamond.Success, Codes(diamond));
+            var (diamondExit, diamondOut, diamondErr) = CutRunner.RunExit(Path.Combine(dir, "P5581R.dll"), dir);
+            Assert.True(diamondExit == 0, diamondErr);
+            Assert.Equal(string.Join(Environment.NewLine, "X-M", "P-M"), diamondOut.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+            var r = Compile(dir, "P5581M", """
+                CLASS-ID. P5581S INHERITS FROM P5581X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581X.
+                END CLASS P5581S.
+                PROGRAM-ID. P5581M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5581S.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5581S.
+                PROCEDURE DIVISION.
+                    INVOKE P5581S "NEW" RETURNING O.
+                    INVOKE O "M".
+                    STOP RUN.
+                END PROGRAM P5581M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5581M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "X-M", "A-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work PB5580 (the SUPER contract, DESIGN-external-repository §6.2): a SUPER whose selected method is defined in a COPY an
+             // imported class's module emitted. P5582K INHERITS FROM P5582L P5582I, where P5582I is imported and so has no copy: its module
+             // derives P5582K from P5582I and carries P5582L as a copy, and records that emitted base. In a third module P5582Z INHERITS FROM
+             // P5582Q P5582K, and P5582K OF SUPER "M" searches only P5582K's methods (§2023:8.4.3.8.4 GR4), which bind P5582L's M first
+             // (§2002:9.3.5 GRL2.2); P5582Z's derivation reaches P5582Q's M by a base call, so the call runs P5582L's M through the SUPER
+             // target P5582K's module rendered in its copy: L-M. Without the recorded emitted base the importer would look for that body
+             // in P5582L's own type, which an object of P5582Z is not.
+    public void ASuperSelectingAMethodOfAnImportedClassesCopy_RunsTheCopysBody()
+    {
+        WithDirectory("class-super-copy", dir =>
+        {
+            var lib1 = Compile(dir, "P5582LIB1", """
+                CLASS-ID. P5582I INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "I-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5582I.
+                """);
+            Assert.True(lib1.Success, Codes(lib1));
+            var lib2 = Compile(dir, "P5582LIB2", """
+                CLASS-ID. P5582L.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "L-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5582L.
+                CLASS-ID. P5582K INHERITS FROM P5582L P5582I.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582L
+                    CLASS P5582I.
+                END CLASS P5582K.
+                """);
+            Assert.True(lib2.Success, Codes(lib2));
+            var r = Compile(dir, "P5582M", """
+                CLASS-ID. P5582Q.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "Q-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5582Q.
+                CLASS-ID. P5582Z INHERITS FROM P5582Q P5582K.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582Q
+                    CLASS P5582K.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. RUNK.
+                PROCEDURE DIVISION.
+                    INVOKE P5582K OF SUPER "M".
+                END METHOD RUNK.
+                END OBJECT.
+                END CLASS P5582Z.
+                PROGRAM-ID. P5582M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5582Z.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5582Z.
+                PROCEDURE DIVISION.
+                    INVOKE P5582Z "NEW" RETURNING O.
+                    INVOKE O "RUNK".
+                    INVOKE O "M".
+                    STOP RUN.
+                END PROGRAM P5582M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5582M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "L-M", "Q-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work PB5580 (review R1-1; the SUPER contract, DESIGN-external-repository §6.2): two classes of one lineage that share a
+             // class-name, each in its own module and externalized under its own name (P5583X AS "P5583X-ONE", P5583X AS "P5583X-TWO"),
+             // so the source is legal (§2023:8.3.2.2: only one externalized name identifies one class). The SUPER entries and targets are
+             // named by each class's externalized name, never its C# type name, so P5583Z, which overrides both classes' entries for "M",
+             // declares two members, not one twice (CS0111). P5583X-TWO OF SUPER "M" (§2023:8.4.3.8.4 GR4) runs X2-M; its unqualified
+             // SUPER "M" (GR3) searches the lineage of the runtime class P5583Z (§2002:9.3.5: P5583Z P5583P P5583X-TWO P5583X-ONE P5583A
+             // BASE) ignoring P5583X-TWO and its subclasses, and reaches P5583P's M first: P-M.
+    public void TwoClassesOfOneLineageWithOneClassName_HaveTheirOwnSuperEntries()
+    {
+        WithDirectory("class-super-one-name", dir =>
+        {
+            var lib = Compile(dir, "P5583LIB", """
+                CLASS-ID. P5583A INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "A-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583A.
+                CLASS-ID. P5583X AS "P5583X-ONE" INHERITS FROM P5583A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X1-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583X.
+                """);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P5583M", """
+                CLASS-ID. P5583P.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "P-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583P.
+                CLASS-ID. P5583X AS "P5583X-TWO" INHERITS FROM P5583XONE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583XONE AS "P5583X-ONE".
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X2-M".
+                    INVOKE SUPER "M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P5583X.
+                CLASS-ID. P5583Z INHERITS FROM P5583P P5583X.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583P
+                    CLASS P5583X.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. RUNX.
+                PROCEDURE DIVISION.
+                    INVOKE P5583X OF SUPER "M".
+                END METHOD RUNX.
+                END OBJECT.
+                END CLASS P5583Z.
+                PROGRAM-ID. P5583Q.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P5583Z.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 O USAGE OBJECT REFERENCE P5583Z.
+                PROCEDURE DIVISION.
+                    INVOKE P5583Z "NEW" RETURNING O.
+                    INVOKE O "RUNX".
+                    STOP RUN.
+                END PROGRAM P5583Q.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P5583M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "X2-M", "P-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
     [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
              // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
              // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.
@@ -277,7 +946,7 @@ public sealed class ExternalRepositoryClassImportTests
             var r = Compile(app, "P2104C", Client("CLASS SAV AS \"P2104-Savings\"", "SAV"), repositories: [sub]);   // the base's directory is not searched
             Assert.False(r.Success);
             Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal)
-                && e.Contains("its superclass the class \"P2104-Ledger\"", StringComparison.Ordinal));
+                && e.Contains("a superclass the class \"P2104-Ledger\"", StringComparison.Ordinal));
         });
     }
 

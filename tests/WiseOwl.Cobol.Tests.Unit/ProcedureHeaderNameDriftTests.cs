@@ -6,11 +6,12 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PROCEDURE HEADER'S NAME IS READ BY ONE FUNCTION, AND THE NODE'S TEXT IS NEVER THAT FUNCTION (kb/Work PB4238).
+/// ⛔ A PROCEDURE HEADER'S NAME IS READ BY ONE FUNCTION, AND THE NODE'S TEXT IS NEVER THAT FUNCTION.
 /// The grammar's <c>paragraphName</c> and <c>sectionName</c> are <c>procedureName</c>, which is <c>word ((OF | IN)
 /// word)?</c> because the references share it, so <c>P1 OF S1.</c> and <c>S1 OF X SECTION.</c> parse. A reader that
 /// asked the header for <c>GetText()</c> got the words glued — <c>P1OFS1</c> — and declared a procedure no source
@@ -31,7 +32,7 @@ public sealed class ProcedureHeaderNameDriftTests
     public void AHeaderSlotIsReadOnlyThroughItsProcedureName()
     {
         var found = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;
             string[] lines = File.ReadAllLines(file);
@@ -139,7 +140,7 @@ public sealed class ProcedureHeaderNameDriftTests
         {
             string src = Path.Combine(dir, $"hdr_{edition}.cob");
             File.WriteAllText(src, source);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return [.. r.Errors];
         }
         finally { ScratchDirectory.Remove(dir); }

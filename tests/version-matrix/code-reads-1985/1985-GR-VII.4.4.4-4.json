@@ -2,54 +2,81 @@
  "rule-id": "1985-GR-VII.4.4.4-4",
  "rule-digest": "42f996ce9713",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-197",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-006",
   "sources": {
-   "reader": "359c0ab0e8cbd5c307a03768823e69fdf2f0764e839a7c394dc5c248940caff3",
-   "refuter": "14dbb44353cc61e0ef0d20861d6dba71f6a4ac39506967ccce5af27ba08d26c0"
+   "reader": "f1e7d5dfa78de9678611ae05a6ab3f730be410cc1af3a02eec152b90aa96e8b1",
+   "refuter": "67a2e50ac4c4166b4c61c16309350a57759a8b5dd57e73628e8e379762f42c4c"
   },
   "imported": {
-   "reader": "4fa5fedc765456f763452de1bc5ccb36d6c594a9219d7eb114ad0724562c8ed9",
-   "refuter": "506a611d73c9f1a6650c0e94d8f20c4786c633ec17df70c63b25df733a643d8f"
+   "reader": "f0764d7f3703d7b977f021b097e798d0ce6100740ff303b64e33418b9c245498",
+   "refuter": "8d242a3876396127fabff502e3ebf9aeab5db6f2e2b998c5945b1f29f723f0d2"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.4.4-4",
   "verdict": "CONFORMS",
-  "requirement": "A sequential READ must select its record from the file position indicator: unsuccessful (46) when no valid next record is established (after an at end or other unsuccessful READ); at end (10) on the first READ of an absent OPTIONAL file; after OPEN the first record; after a READ the next record by record number; at end (10) when none remains; and on success set the indicator to that record's number.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Unsuccessful; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InvalidateFilePosition; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#MovesBackward; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead",
+  "requirement": "A sequential READ selects its record from the file position indicator: unsuccessful (46) when no valid next record is established (after an at end or other unsuccessful READ), at end (10) when an optional input file is absent, the first record at or after the indicator after OPEN, the next record after a READ; a record found is made available in the record area and the indicator set to its number, none found sets no-next-record and goes to GR10 (10).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InvalidateFilePosition; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Unsuccessful; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#MovesBackward; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#EditionArg",
-    "switches": "passes --std into the connector registration (FileConnector.Edition)",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is reported through IoStatus1985.Report (the Sequential I-O list of §1985:VII.1.3.5; 00/04/05/10/35/41/46/47 are identity, 2023-only conditions map to their 1985 value or a 9x)",
+    "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "DialectBehavior.FileSharingFacility: at 1985 no file sharing / record lock arbitration around the governed READ; at 2023 the lock checks run. Record selection by the file position indicator is not switched",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs#Require",
+    "switches": "InForce (edition year < 2002): at 85 a READ with no AT END and no applicable USE is refused COBOL6826 (§1985:VII.4.4.3 SR2); later editions do not require it",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#OdoRecordExceedsMaximum",
+    "switches": "DialectLevel < 2023 returns null: the 2023-only '34' for an ODO record longer than the FD maximum is not asked at 85",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadDirection",
-    "switches": "PREVIOUS refused below 2002, so a 1985 READ always moves forward unless OPEN REVERSED (accepted only at 1985, construct open-reversed-removed-2002) set SequentialConnector.Reversed",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep 'Edition|DialectBehavior' over SequentialConnector.cs and FileConnector.cs: SequentialReadGuard and ReadRecord have no edition test; the edition reaches the connector only through SharingFacilityInEffect (locking) and the 1985-only REVERSED phrase",
-  "behaviour-differs-by-edition": "yes: at 1985 there is no PREVIOUS phrase and no file-sharing lock check, and OPEN INPUT REVERSED (1985 only) reverses the record-number order; the selection rules a-d themselves are the same code at every edition",
-  "witnesses-cover": "part: the witnesses cover the absent-OPTIONAL 10 then 46 arm, 46 after at end and OPEN of an optional file; the I-O mode REWRITE-then-READ ordering, an empty present file, reopen reset, and the REVERSED order are not exercised",
-  "probes": [
-   {
-    "class": "b,c,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-197/fpi.cob",
-    "printed": "A1 AAA 00 / A2 BBB 00 / A3 CCC 00 / A4 AT END 10 / A5 46 / A6 46 / B1 AAA 00 / C1 REW 00 / C2 BBB 00 / C3 XXX 00 / E1 AT END 10 / E2 46 / O0 05 / O1 AT END 10 / O2 46 / V0 00 / V1 CCC 00 / V2 BBB 00 / V3 XXX 00 / V4 AT END 10",
-    "expected": "c) first record after OPEN; d) next by record number after READ (REWRITE does not move it); no record -> 10; a) after at end -> 46 and again 46; empty file 10 then 46; b) absent OPTIONAL 05, first READ 10, then 46; reopen restarts at record 1; OPEN REVERSED reads 3,2,1 then 10"
+    "switches": "READ PREVIOUS refused at 85 (COBOL0900, construct ReadPrevious2002)",
+    "same-arm-as-latest": false
    },
    {
-    "class": "a,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-197/rcv11b.cob",
-    "printed": "O1 LEN=04 N=3 / O2 LEN=10 N=9 / OPEN NF ST=35 / NF READ ST=47 LEN=42",
-    "expected": "ODO records selected in order; a READ after a failed OPEN is unsuccessful 47"
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordLockPhrase",
+    "switches": "record-lock phrases on READ refused at 85 (COBOL0900, RecordLockPhrase2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
+    "switches": "OPEN REVERSED admitted at 85 (removed 2002): SequentialConnector#MovesBackward XORs it into the read direction",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Read the READ path end to end: SequentialIoBinder#BindRead, ReadEmitter#EmitRead, FileConnector#SequentialReadGuard/#ReadOpenModeGuard/#Unsuccessful, SequentialConnector#Read/#ReadRecord; grepped each for Edition, DialectLevel, DialectBehavior, IsActive, ConstructRegistry. The guards and the record selection consult no edition (same code at 85 and 2023); SequentialConnector#ReadRecord asks LineSequentialFileRules only on a line-framed file, which a 1985 record-sequential file is not.",
+  "behaviour-differs-by-edition": "no for the record selection itself (same guard and reader at 85 and 2023); 85 additionally admits OPEN REVERSED, whose backward selection runs through the same TargetReadOrdinal reposition as 2023's READ PREVIOUS",
+  "witnesses-cover": "part: pb810_read_46_takes_no_at_end, pb336_optional_absent_read_46(_85) and l1_open_optional_create cover 46 and the absent optional file; not covered: a re-OPEN restarting at record 1, an I-O mode READ after REWRITE selecting the next record, REVERSED",
+  "probes": [
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pread.cob",
+    "printed": "NAE 1ABC 00 / R2 2ABC 00 / R3 3ABC 00 / AT-END 10 / AFTER-EOF 46 (AT END not run) / THIRD 46 / IO1 1ABC 00 / IO2 2ABC 00 (after REWRITE) / RE1 1XYZ 00 (new OPEN restarts) / OPT-OPEN 05 / OPT-AT-END 10 / OPT2 46 (runs/pread-001)",
+    "expected": "c: first record after OPEN; d: next record after READ; none found: 10; a: 46 after the at end READ and after a 46 READ; b: 10 on the absent optional file, then 46"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/pgr5.cob",
+    "printed": "V-NAE 05 [HELLO] / V-NAE 10 [WORLD-WIDE] / D-NAE 2 [2ABCD] / D-AFT 4 [4EFGHIJKL] (runs/pgr5-001)",
+    "expected": "variable-length and ODO records selected in order"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/prev.cob",
+    "printed": "FIRST A2 B1 (runs/prev-002)",
+    "expected": "with the 1985-only OPEN REVERSED the first READ selects the last record (§1985:VII.4.3.4 GR12)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-006/rprev.cob",
+    "printed": "error COBOL0900: READ PREVIOUS requires COBOL-2002",
+    "expected": "refused at 85"
    }
   ],
   "citations": [
@@ -62,15 +89,11 @@
     "check": "OK  §1985:VII.4.4.4 GR12  (4.4.4 General Rules)  the text is in GR12"
    },
    {
-    "cite": "§1985:VII.1.3.5 GRL2.4",
-    "check": "OK  §1985:VII.1.3.5 GRL2.4  (1.3.5 I-O Status)  the text is in GRL2.4"
-   },
-   {
-    "cite": "§1985:VII.1.3.5 GRL2.2",
-    "check": "OK  §1985:VII.1.3.5 GRL2.2  (1.3.5 I-O Status)  the text is in GRL2.2"
+    "cite": "§1985:VII.4.4.4 GR10",
+    "check": "OK  §1985:VII.4.4.4 GR10  (4.4.4 General Rules)  the text is in GR10"
    }
   ],
-  "notes": "SequentialReadGuard tests open mode (47), then the GR12 poison (46), then absent OPTIONAL (10), so the first-time-only 10 and the 46 that follows come out in the 1985 order; ReadRecord selects forward by ordinal, or backward under OPEN REVERSED. Every probe leg matched the 1985 text. Tooling aside: cite.py suggested the designator GRL2.4e.2 for the 46 text but then rejects that designator; GRL2.4 checks OK.",
+  "notes": "The guard order (47, then 46, then the absent-optional 10) makes the 10 first-time-only, as §1985:VII.1.3.5 item (2)a2 requires. Classes d and f do not apply.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -83,8 +106,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.4.4-4",
   "refutation": "UPHELD",
-  "classes": "a,b,e",
-  "evidence": "Attacked GR4a/GR12's scope: only an UNSUCCESSFUL READ poisons the indicator; an unsuccessful REWRITE must not, and a 04 READ is successful. fpi2.cob at --std 85 (runs/fpi2-001), varying sequential file in I-O mode: REWRITE before any READ -> 'USE VF 43 / K0 43', then READ selects record 1 'K1 AAAAA 00' (indicator from OPEN, GR4c); REWRITE of a wrong-length record -> 'USE VF 44 / K2 44', then READ selects record 2 'K3 BBB 00' and 'K4 CCCCCCC 00' (GR4d, not 46). Absent OPTIONAL file opened I-O (§1985:VII.4.3.4 GR21 creates it): 'O0 05 / O1 AE 10 / O2 46'; reopened INPUT now present and empty: 'P0 00 / P1 AE 10'. gr11c.cob: a 04 READ (truncated record) is followed by the next record 'C2 ... ST=04', 'C3 ... ST=00' (no 46). cite.py: 'OK  §1985:VII.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4'; 'OK  §1985:VII.4.4.4 GR12  (4.4.4 General Rules)  the text is in GR12'; 'OK  §1985:VII.4.3.4 GR21  (4.3.4 General Rules)  the text is in GR21'.",
+  "classes": "b,c,e",
+  "evidence": "src/rrd.cob (runs/rrd-002) at --std 85. OPEN INPUT SA REVERSED followed by four READs (one with the 1985 NEXT RECORD): 'V1 A3 00 / V2 A2 00 / V3 A1 00 / V4 END 10 / V5 46'. The reader saw only the first. WITH NO REWIND reads from the first record: 'NR1 A1 00'. On an empty present file: 'E1 END 10 / E2 46', and REVERSED on it gives 10. OPEN I-O on an absent optional file (05, created): 'OI1 END 10 / OI2 46'. OPEN INPUT REVERSED on an absent optional file: 'OQ-OPEN 05 / OQ1 END 10 / OQ2 46'. cite.py: 'OK  §1985:VII.4.4.4 GR4 ...the text is in GR4'; 'OK  §1985:VII.4.3.4 GR12 ...the text is in GR12'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

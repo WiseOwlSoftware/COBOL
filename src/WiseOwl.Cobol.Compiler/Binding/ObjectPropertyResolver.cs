@@ -20,13 +20,17 @@ using Core = CobolParserCore;
 /// <paramref name="Factory"/>, its factory half) or an interface. A computed object (a view, a function) arrives as an
 /// instance <paramref name="Receiver"/> with no roster, and the roster is read from the receiver's description.
 /// <paramref name="Described"/> is that description for a PROBE of a computed object whose temporary does not exist
-/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.</summary>
+/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.
+/// <paramref name="SuperFrom"/> is the class containing the method of a SUPER object, whose SUPER selections a class with
+/// several superclasses checks (<see cref="OoClassSymbol.RecordSuperSelection"/>; kb/Work PB5580); its <paramref name="Form"/>
+/// says whether the SUPER names no object-class-name-1 (<see cref="InvokeForm.Super"/>, §2023:8.4.3.8.4 GR3) or one
+/// (<see cref="InvokeForm.SuperOf"/>, GR4).</summary>
 internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receiver, OoClassSymbol? Class,
-    OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null);
+    OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null, OoClassSymbol? SuperFrom = null);
 
 /// <summary>
 /// ⛔ <b>§2023:8.4.3.1.2 FORMAT 7 — <c>property-name-1 OF identifier-3</c> — RESOLVED BY THE ORDINARY IDENTIFIER RESOLVER</b>
-/// (kb/Work PB1425, PB1783). §2023:8.4.3.1.3 SR1 makes identifier-3 "any of the formats for an identifier", and §2023:8.4.3.1.4
+///. §2023:8.4.3.1.3 SR1 makes identifier-3 "any of the formats for an identifier", and §2023:8.4.3.1.4
 /// GR1 fixes the order the components apply in: a) a qualified data name with its subscripts and the predefined object
 /// references, c) an object-view, d) "OF for object properties applies the property-name on the left to the identifier on
 /// the right", g) a reference modifier last. A property reference is therefore a qualifier chain whose head word is the
@@ -56,7 +60,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     /// <summary>True when <paramref name="dref"/> is an OBJECT-PROPERTY reference (§2023:8.4.3.9.2) rather than an ordinary
     /// data reference. The ONE such test, over the SAME <see cref="ResolveObjectProperty"/> the committing path runs, so
     /// the two can never disagree about what a property reference is.
-    /// <para>Its callers are §2023:14.9.4.3 SR20's carve-out (kb/Work PB238): "BY CONTENT shall not be omitted when
+    /// <para>Its callers are §2023:14.9.4.3 SR20's carve-out: "BY CONTENT shall not be omitted when
     /// identifier-4 is an identifier that is permitted as a receiving operand, EXCEPT that BY CONTENT may be omitted when
     /// identifier-4 is an object property" — and §2023:8.4.3.2.4 GR5a's "other than an object property".</para>
     /// <para>⛔ PURE — it runs the resolution on the PROBING resolver (<see cref="ReferenceResolver.Prober"/>), so no temp is synthesized, no pending §2023:8.4.3.9.4 op
@@ -188,7 +192,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                  && table.Names.Lookup(dref, objRef.cobolWord()!, OoNameWant.Class).Class is { } cls)
         {
             // `prop OF class-name` — the FACTORY accessors (SR3/SR4 "or in the factory object of the object class
-            // object-class-name-1"). The class-name is a SOURCE reference and takes the §2023:8.4.6.4 scope (kb/Work PB365).
+            // object-class-name-1"). The class-name is a SOURCE reference and takes the §2023:8.4.6.4 scope.
             receiver = new PropertyReceiver(InvokeForm.Factory, null, cls, null, Factory: true);
         }
         else if (QualifiedSuperClass(objRef) is { } superClass)
@@ -232,7 +236,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             receiver = typed;
         }
 
-        // §2023:12.3.8.2's property-specifier `PROPERTY property-name-1 [ AS literal-4 ]` (kb/Work PB974): the source writes
+        // §2023:12.3.8.2's property-specifier `PROPERTY property-name-1 [ AS literal-4 ]`: the source writes
         // property-name-1, and literal-4 — when written — is the property as the declared classes know it (§2023:12.3.8.3
         // SR16 a)), so the accessors are looked up under THAT name. Without a specifier the reference is still
         // reported below (SR1), under the name as written.
@@ -252,10 +256,12 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         }
 
         var model = get?.Binding!.Returning ?? set!.Binding!.Formals[0].Item;
-        // R30 PURITY (kb/Work PB157): a PROBE gets the property's MODEL item — the accessor's own description, carrying
+        // R30 PURITY: a PROBE gets the property's MODEL item — the accessor's own description, carrying
         // the category the sniff asks about — with NO temp, NO pending op and NO diagnostics. The committing resolution
         // that follows does all three exactly once.
         if (refs.Probing) return (model, null);
+        foreach (var accessor in new[] { get, set })
+            if (accessor is not null) receiver.SuperFrom?.RecordSuperSelection(accessor, unqualified: receiver.Form is InvokeForm.Super);
 
         // A property reference invokes the get / set accessor METHOD (§2023:8.4.3.9.4 GR1/GR2): the source element
         // "invokes any method" for ISO §2023:7.3.14.4 GR4 b, though the text is a qualified data reference.
@@ -267,10 +273,12 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 + "REPOSITORY paragraph (ISO §2023:8.4.3.9.3 SR1; §2023:12.3.8)");
 
         // identifier-3's own evaluation — a view's conformance check, a function's activation, a subscript's — travels
-        // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude).
+        // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
+        // operand-evaluation window (DESIGN-architecture-review §8.3, kb/Work PB6312): it stamps nothing, and these steps
+        // travel with this reference's GET wherever the window or the statement's property wrap places it.
         var prelude = data.Procedure.PendingPreOps.DrainFrom(preOpMark);
 
-        // ⛔ THE TEMP TAKES THE ACCESSOR'S WHOLE DESCRIPTION, A GROUP INCLUDED (kb/Work PB1448). §2023:8.4.3.9.4 GR1: "The
+        // ⛔ THE TEMP TAKES THE ACCESSOR'S WHOLE DESCRIPTION, A GROUP INCLUDED. §2023:8.4.3.9.4 GR1: "The
         // data description of temp-1 is the same as the data description of the item specified in the RETURNING phrase
         // of the get property method", GR2 gives temp-2 the USING parameter's, and §2023:8.4.3.9.3 SR5/SR6 admit the property
         // "wherever a data item with that description would be valid" as a sending / receiving item.
@@ -282,7 +290,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     }
 
     /// <summary>The roster an object-reference item of <paramref name="item"/>'s description selects (§2023:8.4.3.9.3 SR3/SR4):
-    /// FACTORY OF selects the factory half (kb/Work PB389), an interface-typed reference its prototype closure (kb/Work
+    /// FACTORY OF selects the factory half, an interface-typed reference its prototype closure (kb/Work
     /// PB1449, §2023:11.8.4 GR2). A universal reference is SR2's refusal (reported unless probing), and a reference described
     /// with a parameter-name of the definition bound as itself has the actual's roster, each expansion's question (noted
     /// unless probing; kb/Work PB2937) — both set <paramref name="answered"/>, so the caller refuses rather than diagnose

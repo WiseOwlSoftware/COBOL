@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -153,7 +154,7 @@ public sealed class Flag85DirectiveTests
             string src = Path.Combine(dir, "flag85.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(dialect), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(dialect), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
             return r.Warnings;
         }
@@ -178,7 +179,7 @@ public sealed class Flag85DirectiveTests
             string src = Path.Combine(dir, "flag85.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2002), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(2002), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.Equal(accepted, r.Success);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -194,7 +195,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("CORRESPONDING", "ADD CORRESPONDING R1 (I) TO R2 (2).", "ADD CORRESPONDING R1 (1) TO R2 (2).")]
     [InlineData("CORRESPONDING", "SUBTRACT CORR R1 (I) FROM R2 (2).", "SUBTRACT CORR R1 (1) FROM R2 (2).")]
     [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (3) TO R2 (2).")]
-    [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (K2) TO R2 (2).")]   // §2002:13.9.2 SR2: a constant-name is a constant (kb/Work PB5745)
+    [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (K2) TO R2 (2).")]   // §2002:13.9.2 SR2: a constant-name is a constant
     [InlineData("CORRESPONDING", "ADD CORRESPONDING R1 (K2) TO R2 (I).", "ADD CORRESPONDING R1 (K2) TO R2 (K2).")]
     [InlineData("DE-EDITING", "MOVE ED TO N.", "MOVE N TO ED.")]
     [InlineData("DIVIDE", "DIVIDE S BY 3 GIVING US REMAINDER N.", "DIVIDE US BY 3 GIVING S REMAINDER N.")]
@@ -281,7 +282,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("COMPUTE N = B1 + 1.")]
     [InlineData("COMPUTE N = F1 * 2.")]
     [InlineData("IF N > B1 + 2 DISPLAY \"X\" END-IF.")]
-    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1, the NOTE of its first rule (kb/Work PB5744)
+    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1, the NOTE of its first rule
     [InlineData("IF 1 = F1 DISPLAY \"X\" END-IF.")]
     [InlineData("EVALUATE B1 WHEN 1 DISPLAY \"X\" END-EVALUATE.")]
     [InlineData("IF FUNCTION ABS(F1) > 0 DISPLAY \"X\" END-IF.")]            // a numeric function with a native argument
@@ -291,7 +292,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("MOVE FUNCTION CHAR(B1) TO FLG.")]                         // an integer ARGUMENT is an arithmetic expression whatever the result
     [InlineData("MOVE FUNCTION SUM(B1 N) TO N.")]                          // the reserved-word forms: arguments through the subscript list
     [InlineData("MOVE FUNCTION RANDOM(B1) TO N.")]
-    [InlineData("IF N = 1 OR B1 DISPLAY \"X\" END-IF.")]                 // the bare object of an abbreviated combined relation is compared (§2002:8.8.4.2.4 item 1; review finding R2-1)
+    [InlineData("IF N = 1 OR B1 DISPLAY \"X\" END-IF.")]                 // the bare object of an abbreviated combined relation is compared (§2002:8.8.4.2.4 SR1; review finding R2-1)
     [InlineData("IF B1 IS POSITIVE DISPLAY \"X\" END-IF.")]                 // a sign condition compares the operand with zero (§2002:8.8.4.1.6)
     [InlineData("DISPLAY FUNCTION LENGTH(TB1 OF R1 OF T1 (B1 + 1)).")]      // an expression in the subscript of an argument no operation asks (review finding R1-2)
     public void FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic(string operation)
@@ -311,6 +312,8 @@ public sealed class Flag85DirectiveTests
     [InlineData("IF N = 1 DISPLAY \"X\" END-IF.")]
     [InlineData("DISPLAY FUNCTION LENGTH(B1).")]            // a function argument that is no arithmetic expression (§2023:15.3 kind s)
     [InlineData("DISPLAY FUNCTION ABS(N).")]
+    [InlineData("DISPLAY FUNCTION HIGHEST-ALGEBRAIC(B1).")]   // reads only the PICTURE: no operation on the value (§2002:15.33.3 RV1; kb/Work PB6647)
+    [InlineData("DISPLAY FUNCTION LOWEST-ALGEBRAIC(F1).")]
     [InlineData("IF B1 IS NUMERIC DISPLAY \"X\" END-IF.")]                  // a class condition compares nothing (review finding R1-1)
     [InlineData("DISPLAY TB1 OF R1 OF T1 (B1).")]            // a sole subscript operand selects an occurrence: no arithmetic
     [InlineData("ADD 1 TO TB1 OF R1 OF T1 (B1).")]

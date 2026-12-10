@@ -33,7 +33,7 @@ public sealed class DeclinedFacilityTests
                                            PROCEDURE DIVISION.
                                        """;
 
-    /// <summary>ISO §2023:14.9.50 / ISO/IEC 1989:2002 §14.8.46 — the VALIDATE STATEMENT is implemented (kb/Work PB5577), so it compiles with NO
+    /// <summary>ISO §2023:14.9.50 / ISO/IEC 1989:2002 §14.8.46 — the VALIDATE STATEMENT is implemented, so it compiles with NO
     /// facility warning at the editions that have it: the retired COBOL1580 ("accepted but performs no validation") would be a false statement
     /// beside a statement that validates. The runtime half is <c>conformance:cases/14.9.50-VALIDATE</c>.</summary>
     [Theory]
@@ -72,7 +72,7 @@ public sealed class DeclinedFacilityTests
     }
 
     /// <summary>ISO §2023:14.9.7 / §2023:14.9.36, Annex A.4.3 items 4 and 5 — the COMMIT and ROLLBACK STATEMENTS are the
-    /// run unit's commit control (kb/Work PB3338): with no APPLY COMMIT clause written they compile clean, with no
+    /// run unit's commit control: with no APPLY COMMIT clause written they compile clean, with no
     /// facility warning, and behave as CONTINUE (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 GR1: "If this statement is executed when
     /// there is no active APPLY COMMIT clause, then it has the same effect as a CONTINUE statement"). The runtime half
     /// is <c>conformance:cases/14.9.7-COMMIT/pb137_commit_inert</c>.</summary>
@@ -109,7 +109,7 @@ public sealed class DeclinedFacilityTests
     /// <summary>The <c>--permissive</c> arm of the declined-optional-element band. All three codes route
     /// through the ONE <c>EditionContext.Removed</c> severity seam, so the migration mode downgrades them to
     /// warnings and the program compiles with the declined element simply absent — the same seam every removed
-    /// construct uses. Asserted on a §2023:13.16.2 validation clause (DEFAULT).</summary>
+    /// construct uses. Asserted on a §2023:13.16.2 validation clause no stage builds yet (INVALID WHEN; DEFAULT is built, kb/Work PB5577).</summary>
     [Fact]
     public void DeclinedBand_IsAWarningUnderPermissive()
     {
@@ -119,7 +119,7 @@ public sealed class DeclinedFacilityTests
                    DATA DIVISION.
                    WORKING-STORAGE SECTION.
                    01 WS-REC.
-                      05 WS-A PIC X(4) DEFAULT IS "AB".
+                      05 WS-A PIC X(4) INVALID WHEN WS-A = "X".
                    PROCEDURE DIVISION.
                        DISPLAY WS-A.
                        STOP RUN.
@@ -168,7 +168,7 @@ public sealed class DeclinedFacilityTests
         Assert.DoesNotContain("CLASS NUMERIC clause", message, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ EVERY OPERAND §2023:13.18.11.2 PRINTS DRAWS THE SAME REFUSAL (kb/Work PB3831). The brace group offers
+    /// <summary>⛔ EVERY OPERAND §2023:13.18.11.2 PRINTS DRAWS THE SAME REFUSAL. The brace group offers
     /// NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, alphabet-name-1 and class-name-1, and
     /// the clause is declined whichever is written, so each draws COBOL1708 and nothing else. BOOLEAN drew
     /// COBOL0901 ("'BOOLEAN' is a reserved word … cannot be used as a user-defined word") because the operand

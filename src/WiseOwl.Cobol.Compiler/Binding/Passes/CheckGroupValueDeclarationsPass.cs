@@ -10,8 +10,39 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen (kb/Work PB184). Placed HERE because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) — an inherited COMP must be caught exactly as a written one is — and nothing later than that: it reads only declared shape.
+/// The §2023:13.18.63.3 SR13/SR14 group-level VALUE subordinate screen. Placed HERE because SR14's "explicitly or IMPLICITLY described with usage DISPLAY" needs UsageInheritancePass to have propagated a group-level USAGE down to the leaves (§2023:13.18.60.4 GR1) — an inherited COMP must be caught exactly as a written one is — and nothing later than that: it reads only declared shape.
 /// </para>
+/// <para><b>The rule this pass enforces.</b></para>
+/// THE group-level VALUE declaration screen (ISO §2023:13.18.63.3 SR13/SR14; kb/Work PB184) — the syntax rules that
+/// restrict what may sit UNDER an entry carrying a group-level VALUE clause (<see cref="DataItem.HasGroupValue"/>), run
+/// as this declared pass (see <c>BindPipeline</c>).
+///
+/// <para><b>Why this exists as its own pass.</b> Three rules, all with the same subject, and NONE of them was
+/// written down anywhere in the compiler — the inverse of the usual [[one_rule_one_place]] finding, where a rule
+/// is written twice. Measured on 99bc08c8, every one of these compiled clean and ran:</para>
+/// <list type="bullet">
+///   <item><c>01 GV VALUE "40537". 05 GB PIC 9 COMP-5 OCCURS 5.</c> — every occurrence initialized ZERO (the
+///     group VALUE dropped on the floor). This is kb/Work PB184's measured symptom.</item>
+///   <item><c>01 GJ VALUE "ABCD". 05 J1 PIC X(2) JUSTIFIED RIGHT.</c> — accepted silently.</item>
+///   <item><c>01 GV VALUE "ABCD". 05 B PIC X(2) VALUE "ZZ".</c> — accepted silently, B's own VALUE discarded.</item>
+/// </list>
+///
+/// <para><b>⚠ PB184's premise, corrected.</b> The note registered PB184 as a §2023:13.18.63.4 GR5 DISTRIBUTION gap —
+/// GR5 initializes "the group area … without consideration for the individual elementary or group items
+/// contained within this group", so (the reasoning went) a COMP-5 leaf should take its slice of the literal's
+/// BYTES and the <c>GroupValueSlicer</c> screen that excludes byte-form leaves was predicate drift left over
+/// from the Tier-C boundary. SR14 refutes that premise: an alphanumeric group item is a group for which no
+/// GROUP-USAGE clause is specified or implied, that is not strongly typed and is not a variable-length group
+/// (§2023:13.18.29.4 GR3; §2023:8.5.2.1 — "an alphanumeric group item has class and category alphanumeric"), and SR14
+/// requires EVERY data item subordinate to such a group carrying a VALUE to be usage
+/// DISPLAY. The measured program is therefore NOT CONFORMING; there is no conforming area for the byte-form
+/// distribution to exist over. GR5 is already implemented, correctly, for the whole population SR14 admits —
+/// where every subordinate is usage DISPLAY, so the character image IS the byte image and a positional
+/// character slice IS the area deposit. What was missing was the DIAGNOSTIC on the complement.</para>
+///
+/// <para>A syntax rule is a "shall", so the only conforming response to a violation is a compile-time
+/// diagnostic (the same posture as the §2023:13.18.63.3 SR2/SR3 numeric-VALUE screen, COBOL1625) — never a
+/// silent member-wise substitute, and it is NOT dialect-gated: no edition of the standard permitted this.</para>
 /// </remarks>
 internal sealed class CheckGroupValueDeclarationsPass : IBindPass
 {
@@ -26,6 +57,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
 
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
+
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.GroupValue;
 
     /// <summary>The §2023:13.18.63.3 SR1/SR13/SR14 group-level VALUE restrictions — ONE verdict per offending
     /// entry (the entry the programmer must change), anchored at that entry.
@@ -64,12 +98,12 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // format 2 (TableValues). A level-88 entry is a condition-name, not a node in the forest
             // (DataBinder's level stack attaches it to its conditional variable), so every descendant
             // reached below is a real data item — SR13/SR14's "data items subordinate to" exactly.
-            if (!DataBinder.HasGroupValue(item)) continue;
+            if (!item.HasGroupValue) continue;
             string subject = item.CobolName ?? item.ClrName;
 
             // ⛔ A VALUE THE ENTRY ONLY ASSUMED (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) is screened where it was
             // WRITTEN for every predicate its source could already answer — but SR1 is not such a predicate when
-            // the composition is what creates its shape (kb/Work PB2517). See ScreenAssumedGroupValueSubject.
+            // the composition is what creates its shape. See ScreenAssumedGroupValueSubject.
             if (item.ValueCopiedFrom is { } assumedFrom)
             {
                 ScreenAssumedGroupValueSubject(binder, item, assumedFrom, subject);
@@ -107,7 +141,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // compiler gap is the worse of the two errors; the SR14 arm now sees it.
 
             // ── §2023:13.18.63.3 SR13 sentence 1 + SR4/SR5/SR10 (their group sentences) — the LITERAL, screened
-            //    against the SUBJECT'S OWN category and size (kb/Work PB206). A group HAS both: §2023:8.5.2.1 gives
+            //    against the SUBJECT'S OWN category and size. A group HAS both: §2023:8.5.2.1 gives
             //    it class and category, §2023:13.18.29.4 GR1b/GR2b give a bit / national group its as-if PICTURE, and
             //    SR13 sentence 1 says "literal-1 shall be of the same category as the group item or shall be a
             //    figurative constant that is permitted in a MOVE statement to a receiving item of that
@@ -116,7 +150,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             //    ⛔ BOTH VALUE CARRIERS. SR16 — "Syntax rules 10, 11,12,13,14,and 15 above apply" — extends
             //    SR13 to the format 2 (table) VALUE, and this arm read only the format-1 one. That was harmless
             //    while a group entry's table VALUE was DISCARDED; it stopped being harmless the moment
-            //    §2023:13.18.63.4 GR5's area deposit reached it (kb/Work PB505), because an unscreened literal then
+            //    §2023:13.18.63.4 GR5's area deposit reached it, because an unscreened literal then
             //    reaches storage. MEASURED before this arm: `05 GT OCCURS 2 VALUE "ABCDEFG" FROM (1) TO (2).`
             //    over two PIC X(2) members deposited a SILENTLY TRUNCATED "ABCD" where SR4's group sentence
             //    ("Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not exceed the
@@ -162,16 +196,16 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // states the rule rather than the residue). A national group's / bit group's subordinates take
             // usage NATIONAL / BIT by their OWN rules (§2023:13.18.29.3), which is why §2023:13.18.63.3 SR14 names only the
             // alphanumeric one. THE predicate is ItemCategory's — this file used to keep a private second copy
-            // of GR3 (kb/Work PB337); the one in ItemCategory was the incomplete half, which is the drift a
+            // of GR3; the one in ItemCategory was the incomplete half, which is the drift a
             // rule written down twice always produces.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
-            foreach (var sub in Subordinates(item))
+            foreach (var sub in DataItem.DescendantsOf(item))
             {
                 // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
                 // and the violation exists only at the reference site that added the VALUE. Anchor there instead —
-                // the ONE answer is DataItem.ReferenceSite (kb/Work PB1629), which this site used to ask of the TYPE
+                // the ONE answer is DataItem.ReferenceSite, which this site used to ask of the TYPE
                 // clause alone, so a SAME AS copy was still positioned at its source.
                 using var _ = binder.Edition.At(sub.ReferenceSite);
                 string name = sub.CobolName ?? "FILLER";
@@ -184,7 +218,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         + $"'{subject}', which specifies a group-level VALUE clause, and is described with a "
                         + $"{(sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED")} clause — subordinate items within that "
                         + "group shall not be described with a JUSTIFIED or SYNCHRONIZED clause "
-                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
+                        + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
 
                 // SR13 sentence 2 — no VALUE clause at subordinate levels within this group. GR5 initializes
                 // the AREA "without consideration for the individual elementary or group items contained
@@ -209,7 +243,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     + $"'{subject}', an alphanumeric group item specifying a group-level VALUE clause, and is "
                     + $"described with usage {UsageFamilies.UsageWord(usage)} — all data items subordinate to an alphanumeric "
                     + "group item shall be explicitly or implicitly described with usage DISPLAY "
-                    + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
+                    + $"({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR14")})");
             }
         }
     }
@@ -245,7 +279,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <summary>The subject of §2023:13.18.63.3 SR13/SR14 (and of SR1 as written): a GROUP entry that WROTE a VALUE
     /// clause. A VALUE this entry only ASSUMED from a type declaration or a SAME AS target belongs to the entry
     /// that wrote it (see <see cref="DataItem.ValueCopiedFrom"/>), which is screened where it is declared.</summary>
-    private static bool IsGroupValueSubject(DataItem item) => DataBinder.HasGroupValue(item) && item.ValueCopiedFrom is null;
+    private static bool IsGroupValueSubject(DataItem item) => item.HasGroupValue && item.ValueCopiedFrom is null;
 
     /// <summary>SR1 for a group whose VALUE clause was ASSUMED from <paramref name="source"/> — the TYPE template's
     /// group, the cloned member it reproduces, or the SAME AS target (§2023:13.18.57.4 GR1, §2023:13.18.58.4 GR1,
@@ -313,15 +347,4 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             }
             : sub.Pic?.Usage;
 
-    /// <summary>Every data item subordinate to <paramref name="group"/>, at any depth, in declaration order.
-    /// SR13/SR14 say "subordinate to", not "immediately subordinate to", so the walk is the whole subtree —
-    /// a COMP leaf two levels down is as much a violation as one directly under the subject.</summary>
-    private static IEnumerable<DataItem> Subordinates(DataItem group)
-    {
-        foreach (var c in group.Children)
-        {
-            yield return c;
-            foreach (var d in Subordinates(c)) yield return d;
-        }
-    }
 }

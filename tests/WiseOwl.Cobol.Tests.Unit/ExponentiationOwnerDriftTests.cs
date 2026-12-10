@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OPERATOR <c>**</c> HAS ONE OWNER IN THE VALUE LIBRARY, AND §2023:8.8.1.2 RULE 6 IS SCREENED IN ONE PLACE (kb/Work PB2628).
+/// ⛔ THE OPERATOR <c>**</c> HAS ONE OWNER IN THE VALUE LIBRARY, AND §2023:8.8.1.2 RULE 6 IS SCREENED IN ONE PLACE.
 /// The binary64 power was <c>CobolIntrinsics.PowNativeReal</c> although no intrinsic function is involved, and the rule-6 screen was
 /// written twice (<c>CobolIntrinsics.CheckPowRule6</c> and inline in <c>CobolDec.Pow</c>), so <c>0 ** 0</c> raised
 /// EC-SIZE-EXPONENTIATION with two texts depending on whether an ARITHMETIC clause was present. This class refuses a second raise of
@@ -42,10 +42,10 @@ public sealed class ExponentiationOwnerDriftTests
             + "CobolPower.ScreenRule6; kb/Work PB2628):\n" + string.Join("\n", offenders));
     }
 
-    /// <summary>A <c>new CobolSizeError(…)</c> whose condition argument, on this line or the next two, is EC-SIZE-EXPONENTIATION.</summary>
+    /// <summary>A raise of EC-SIZE-EXPONENTIATION: its one factory, <c>CobolSizeError.Exponentiation</c> (kb/Work PB6557 made the
+    /// constructor private, so no other spelling of the raise compiles).</summary>
     private static bool ThrowsExponentiation(string[] lines, int i) =>
-        lines[i].Contains("new CobolSizeError(", StringComparison.Ordinal)
-        && lines.Skip(i).Take(3).Any(l => l.Contains("\"EC-SIZE-EXPONENTIATION\"", StringComparison.Ordinal));
+        lines[i].Contains("CobolSizeError.Exponentiation(", StringComparison.Ordinal);
 
     [Fact]
     public void NoPowerEntry_LivesOnTheIntrinsicClass()

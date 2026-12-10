@@ -63,7 +63,7 @@ public sealed class OoInterfaceSymbol
 
     internal bool TryAddPrototype(OoMethodSymbol m)
     {
-        if (!_protos.TryAdd(m.RosterKey, m)) return false;   // the roster key (PB303)
+        if (!_protos.TryAdd(m.RosterKey, m)) return false;   // the roster key
         _protoList.Add(m);
         return true;
     }
@@ -72,7 +72,7 @@ public sealed class OoInterfaceSymbol
     /// or null — the question §2023:11.7.3 SR4b asks of every interface in the INHERITS closure.</summary>
     internal OoMethodSymbol? FindOwnPrototype(ExternalizedMethodName key) => _protos.GetValueOrDefault(key);
 
-    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH (kb/Work PB6249): every interface this one inherits from,
+    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH: every interface this one inherits from,
     /// directly or indirectly (§2023:9.3.10 — "the inheriting interface has all the method specifications defined for the
     /// inherited interface definition or definitions"), each once, preceded by this interface itself when
     /// <paramref name="includeSelf"/>. The ONE order is nearest first: breadth-first over each INHERITS clause in the order it
@@ -96,7 +96,7 @@ public sealed class OoInterfaceSymbol
     }
 
     /// <summary>The prototypes this interface PRESENTS for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
-    /// by <c>OoConformance.ValidateInterfaceInheritance</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
+    /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
     /// keys the choice by method-name and sets this) — each needs a C# member of its own on the emitted interface, because C#
     /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
     /// reference to THIS interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name

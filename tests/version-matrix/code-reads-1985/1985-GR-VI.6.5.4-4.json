@@ -2,55 +2,47 @@
  "rule-id": "1985-GR-VI.6.5.4-4",
  "rule-digest": "5de860d222dd",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-231",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-b",
   "sources": {
-   "reader": "43c580eb16d629a336024563d073f2700bfc4ffb6812f3ef39b97d8486aac256",
-   "refuter": "74ffba6c4e5da9fb0ab8d159b0adbcca4ae86cfa089f48501e4fd7e33d78f9db"
+   "reader": "8d84ce2d8aabd35d54dc0d6bbb38c88390ae7d1643ff3eba0978c78caba16256",
+   "refuter": "1f83d8f8d48ab7dfd94c8ec4a22c9ae1583a49ab6afcf40884a5040c01f3fd8b"
   },
   "imported": {
-   "reader": "4894270394928c2daefa16e18f3c5c1ea8b488ee7338cf64b783be3db55ea819",
-   "refuter": "afeafee36204c1719c575e88dddbca15435fe524dab9a55fa80ac4bf026cbf99"
+   "reader": "eb3caf0be464914c355f992605e2769b60d5ee480bf5e376bdee2a5d89b68447",
+   "refuter": "fb219b47eb2d65e66f0f41b129c2021010bcbe44e55cea360de232885a085bf6"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.5.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, given the implementor's device transfer size (GR2; documented as one 80-character record, docs/conformance/7/DOC-A.1-5.md), an ACCEPT whose receiving item (any category, usage, group, reference-modified slice or ODO group at its current extent) is larger than a transfer stores each transfer left-aligned in the unoccupied portion and requests more (GR4a, level 2), and where a transfer exceeds the receiver or its remaining portion stores only the leftmost characters and ignores the rest (GR4b). Witnesses g85_z08 and g85_pb5856 cover X receivers of 5/80/100/170 characters and numeric receivers of every usage.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#CharacterPositions; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceNumeric",
+  "requirement": "When the transfer size differs from the receiver's: a larger receiver is filled left-aligned and further transfers are requested for the unoccupied portion (level 2; level 1 provides one transfer), and a smaller receiver keeps only the leftmost transferred characters, the rest ignored, whatever its JUSTIFIED clause or category.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceNumeric; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#CharacterPositions",
   "edition-consulted": [],
-  "edition-search": "grep DialectLevel|DialectBehavior|IsActive|Edition|ConstructRegistry in AcceptDisplayEmitter.cs and AcceptSource.cs: no match; the device transfer is the same code at every edition",
+  "edition-search": "grep of Dialect|Version|Edition|CobolVersion|IsAtLeast in AcceptDisplayEmitter.cs, ReceivingStore.cs and AcceptSource.cs (none); AcceptDisplayBinder.cs reads ctx.Edition only to choose the citation text of refusal diagnostics (CiteRule) and for the screen form, never for the device transfer",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: not a group receiver, a reference-modified receiver, a JUSTIFIED receiver, an edited receiver, an ODO group at its current extent, a FROM mnemonic-name device",
+  "witnesses-cover": "part: g85_pb5856 and g85_z08 cover the smaller numeric receiver and the wide receiver; JUSTIFIED, ODO group and reference-modified receivers probed here",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/acc1.cob",
-    "printed": "end of input on every ACCEPT (the run helper's stdin is the null device): G85[85 spaces]; R10[QQ    QQQQ] (only positions 3-6 replaced); JR[      ]; N4[+0000]; AE[   ]; ODO group with CNT=2: first 80 positions spaces, occurrence 3 still Q's",
-    "expected": "GR4a: the requested portion is filled from the transfers, end of input leaving spaces (DOC-A.1-5); the ODO receiver is its current extent, a slice only its own positions"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/acc.cob (+ acc.in)",
+    "printed": "C[80 a's then BBBBBBBBBBBBBBBBBBBB] (X(100): a second record requested, its leftmost 20 stored); A[ABCDE] (X(5) from ABCDEFGHIJ); H[abcde] (JUSTIFIED RIGHT X(5) from abcdefg: leftmost, not right-justified); F[XYZ] (ODO group of current size 3 from XYZ45junk); G[**PQRS****] (ref-mod R(3:4) from PQRSTUV)",
+    "expected": "GR4a left-aligned with additional data requested; GR4b leftmost characters stored, the rest ignored"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/runs/acc1-001/acc1.g.cs",
-    "printed": "Device(85) for the 85-char group, SpliceInto(R10,3,4,Device(4)), JR = Device(6) (left-aligned, no justification), DeviceNumeric(_P_5, 5, ...) for S9(4) SIGN LEADING SEPARATE, Device(3) for XBX, Device(OdoExtentChars(CNT...)) for the ODO group",
-    "expected": "each receiver requests exactly its own size in standard data format, so Device's record loop applies GR4a/GR4b to it"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/accn.cob (+ accn.in)",
+    "printed": "A[1234] (PIC 9(4) from 123456); B[9876] (PIC 9(4) COMP from 98765)",
+    "expected": "GR4b: the leftmost 4 characters (the receiver's size) transferred, the rest ignored; the conversion is GR1's"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.5.4 GR4",
     "check": "OK  §1985:VI.6.5.4 GR4  (6.5.4 General Rules)  the text is in GR4"
-   },
-   {
-    "cite": "§1985:VI.6.5.4 GR4b",
-    "check": "OK  §1985:VI.6.5.4 GR4b  (6.5.4 General Rules)  the text is in GR4b"
-   },
-   {
-    "cite": "§1985:VI.6.5.4 GR2",
-    "check": "OK  §1985:VI.6.5.4 GR2  (6.5.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "AcceptSource.Device reads 80-character records until the requested width is filled (GR4a) and keeps only the leftmost characters of the last record (GR4b); every receiver kind requests its own size. Doubt: run_probe.py gives the program a null stdin, so no probe could feed data; the data path was read in Device and in the generated code, and observed only at end of input. The witnesses g85_z08 and g85_pb5856 exercise the data path in the suite harness.",
+  "notes": "AcceptSource.Device reads further 80-character records until the receiver's width is filled (GR4a's level-2 behaviour) and returns exactly the receiver's width, so excess characters are ignored (GR4b); EmitAcceptDevice stores positionally, so JUSTIFIED has no effect. run_probe.py runs the program with standard input closed, so each ACCEPT program was compiled and run by run_probe.py (the end-of-input leg) and then its built dll was run again in that same new run directory with the .in file on standard input.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -62,10 +54,15 @@
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.5.4-4",
-  "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "run_probe.py runs every program with stdin = DEVNULL (read in scripts/orchestrator/run_probe.py#main) and the CLI has no input option, so the data path cannot be probed through the one permitted helper; the verdict rests on reading AcceptSource.cs#Device and on the witness golden. Device loops on 80-character records until the requested width is filled (GR4a, left-aligned, each further record into the unoccupied positions) and returns the leftmost `width` characters (GR4b). Checked the witness conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08.in against g85_z08.out by hand: R170 from a 90-character line then 'C' -> 80 A, 10 B, 70 spaces, C, 9 spaces (GR4a over three transfers); R100 from 'WXYZ' then 'XY' -> WXYZ padded to 80 then XY (GR4a/b); R5 from a 100-character line -> ABCDE (GR4b). The one reading beyond the text: the second record of a line longer than 80 characters is discarded when the receiver took only the first (g85_z08 line 6 prints LAST). §1985:VI.6.5.4 GR4 governs one ACCEPT only and is silent on where the next ACCEPT's data begins; DOC-A.1-5 documents 'every ACCEPT begins at a new line', so it is an implementor choice outside this rule. cite.py: OK §1985:VI.6.5.4 GR4 (\"the transferred data is stored aligned to the left\").",
+  "refutation": "DOUBTFUL",
+  "classes": "a,b,d",
+  "evidence": "Probe refute-1985-pb6849-b/src/racc.cob at --std 85 (runs/racc-001: compiled and run by run_probe.py with standard input closed, every receiver spaces/zero; then racc.dll run again in that run directory with src/racc2.in on standard input). Input line 1 is 105 characters (80 '1's + 'SECONDREC-ABCDEFGHIJKLMNO'), line 2 105 characters, line 4 90 characters. Printed: A[80 '1's] (X(80) takes record 1 whole); B[abcdexxxxxxxxxxxxxxxxxxxx] (the next ACCEPT X(25) receives LINE 2: record 2 of line 1, 'SECONDREC-...', is never delivered to any ACCEPT); C[LINE3] (FROM CONSOLE mnemonic, the second record of line 2 discarded the same way); D[25 'P's]; E[LINE5 + 75 spaces + '0123-'] (X(85): record of a 5-character line padded to 80, additional data requested from the next line, its first 5 characters stored, the rest of that line ignored); F[F-LIN]; G[0123+] (S9(4) SIGN TRAILING SEPARATE from '0123-XYZ': the leftmost 5 characters are the window; the trailing '-' is dropped by the GR1 conversion CobolNum.ParseDeviceDecimal, documented as GnuCOBOL's form in DOC-A.1-1, so GR1's latitude, not GR3/GR4). Read AcceptSource.cs#Device: it reads a LINE per request, splits it into 80-character records, appends records until the width is filled and drops every record of that line the receiver did not take; docs/conformance/7/DOC-A.1-5.md states both 'One 80-character card-image record per transfer ... a longer line is CONSECUTIVE records ... never one oversized transfer' and 'Every ACCEPT begins at a new line of the device: the records of a line that the receiver did not take are ignored'. Binder AcceptDisplayBinder.cs#MnemonicDevice admits only input-capable devices (CONSOLE, SYSIN), both standard input. GR4b ignores only 'the remaining characters of the TRANSFERRED data'. Under the implementor's own GR2 definition (a transfer is ONE 80-character record; a 105-character line is two consecutive records), an ACCEPT X(80) or X(5) transfers record 1 and the device still holds record 2, yet AcceptSource.Device discards it: probe B received line 2, not 'SECONDREC-ABCDEFGHIJKLMNO'. Under that reading the compiler ignores device data that was never transferred, and the output of the next ACCEPT differs from what GR4 with the documented transfer size gives. The reading under which the verdict stands is DOC-A.1-5's: the standard does not say where the next ACCEPT's data begins, so starting every ACCEPT at a new line is the implementor's. The 1985 text is silent on where a following ACCEPT resumes, so the verdict rests on that reading. The left-aligned fill with additional requests (GR4a, E and C of the reader's probe) and the leftmost-characters store (GR4b within one record) match the text. cite.py: OK §1985:VI.6.5.4 GR4 (the text is in GR4); OK §1985:VI.6.5.4 GR1 (the text is in GR1).",
   "edition-sites-missed": [],
-  "corrected": ""
+  "corrected": "Stands only on the reading that an ACCEPT may begin at a new device line; on the reading that GR2's documented 80-character transfer is the unit and only transferred characters may be ignored (GR4b), it is NON-CONFORMING (wrong-answer: AcceptSource.Device drops the untaken records of a line longer than 80 characters, so the next ACCEPT skips data), or DOC-A.1-5 must define the transfer as the whole line rounded up to 80-character records."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "transfer is one line (GR2); untaken records are transferred data GR4b ignores",
+  "ref": "docs/conformance/7/DOC-A.1-5.md"
  }
 }

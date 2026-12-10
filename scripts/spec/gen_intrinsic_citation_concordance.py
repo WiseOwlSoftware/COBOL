@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The 2002 and 2014 counterparts of every §2023 intrinsic-function citation the binder writes (kb/Work PB6118).
+"""The 2002 and 2014 counterparts of every §2023 intrinsic-function citation the binder writes.
 
     python scripts/spec/gen_intrinsic_citation_concordance.py           # write the table
     python scripts/spec/gen_intrinsic_citation_concordance.py --check   # exit 1 when the committed table is not what this prints

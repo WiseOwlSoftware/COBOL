@@ -9,13 +9,9 @@
    ],
    "feature": "MOVE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -27,13 +23,9 @@
    ],
    "feature": "MOVE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -45,13 +37,9 @@
    ],
    "feature": "MOVE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -63,13 +51,9 @@
    ],
    "feature": "MOVE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -81,13 +65,9 @@
    ],
    "feature": "MISC MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -99,13 +79,9 @@
    ],
    "feature": "MISC MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -117,13 +93,9 @@
    ],
    "feature": "MISC MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -135,13 +107,9 @@
    ],
    "feature": "MISC MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -153,13 +121,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -171,13 +135,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -189,13 +149,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -207,13 +163,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -225,13 +177,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -243,13 +191,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -261,13 +205,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -279,13 +219,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -297,13 +233,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -315,13 +247,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -333,13 +261,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -351,13 +275,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -369,13 +289,9 @@
    ],
    "feature": "GROUP MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -387,13 +303,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -405,13 +317,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -423,13 +331,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -441,13 +345,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -459,13 +359,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -477,13 +373,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -495,13 +387,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -513,13 +401,9 @@
    ],
    "feature": "EDITED MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -531,13 +415,9 @@
    ],
    "feature": "MISC MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -549,13 +429,9 @@
    ],
    "feature": "MAXIMUM LENGTH MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -567,13 +443,9 @@
    ],
    "feature": "MAXIMUM LENGTH MOVE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -585,13 +457,9 @@
    ],
    "feature": "MOVE ALPHA GROUP",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -603,13 +471,9 @@
    ],
    "feature": "MOVE ALPHA GROUP",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -621,13 +485,9 @@
    ],
    "feature": "MOVE ALPHA-NUM GROUP",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -639,13 +499,9 @@
    ],
    "feature": "MOVE ALPHA-NUM GROUP",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -657,13 +513,9 @@
    ],
    "feature": "MOVE NUMERIC GROUP",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -675,13 +527,9 @@
    ],
    "feature": "MOVE NUMERIC GROUP",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -693,13 +541,9 @@
    ],
    "feature": "MOVE ALPHA ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -711,13 +555,9 @@
    ],
    "feature": "MOVE ALPHA ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -729,13 +569,9 @@
    ],
    "feature": "MOVE ALPHA ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -747,13 +583,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -765,13 +597,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -783,13 +611,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -801,13 +625,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -819,13 +639,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -837,13 +653,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -855,13 +667,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -873,13 +681,9 @@
    ],
    "feature": "MOVE ALPHA-NUM ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -891,13 +695,9 @@
    ],
    "feature": "MOVE NUMERIC ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -909,13 +709,9 @@
    ],
    "feature": "MOVE NUMERIC ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -927,13 +723,9 @@
    ],
    "feature": "MOVE NUMERIC ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -945,13 +737,9 @@
    ],
    "feature": "MOVE NUMERIC ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -963,13 +751,9 @@
    ],
    "feature": "MOVE NUMERIC ITEM",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -981,13 +765,9 @@
    ],
    "feature": "MOVE NUMERIC EDITED",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -999,13 +779,9 @@
    ],
    "feature": "MOVE NUMERIC EDITED",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1017,13 +793,9 @@
    ],
    "feature": "MOVE NUMERIC EDITED",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1035,12 +807,11 @@
    ],
    "feature": "MOVE ZERO LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1050,12 +821,11 @@
    ],
    "feature": "MOVE ZERO LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1065,12 +835,11 @@
    ],
    "feature": "MOVE ZERO LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1080,12 +849,11 @@
    ],
    "feature": "MOVE ZERO LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1095,12 +863,11 @@
    ],
    "feature": "MOVE ZERO LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1110,13 +877,9 @@
    ],
    "feature": "MOVE SPACE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1128,13 +891,9 @@
    ],
    "feature": "MOVE SPACE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1146,13 +905,9 @@
    ],
    "feature": "MOVE SPACE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1164,13 +919,9 @@
    ],
    "feature": "MOVE SPACE LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1182,12 +933,11 @@
    ],
    "feature": "MOVE HIGH-VALUE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1197,12 +947,11 @@
    ],
    "feature": "MOVE HIGH-VALUE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1212,12 +961,11 @@
    ],
    "feature": "MOVE HIGH-VALUE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1227,12 +975,11 @@
    ],
    "feature": "MOVE LOW-VALUE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1242,12 +989,11 @@
    ],
    "feature": "MOVE LOW-VALUE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1257,12 +1003,11 @@
    ],
    "feature": "MOVE LOW-VALUE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1272,13 +1017,9 @@
    ],
    "feature": "MOVE QUOTE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1290,13 +1031,9 @@
    ],
    "feature": "MOVE QUOTE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1308,13 +1045,9 @@
    ],
    "feature": "MOVE QUOTE",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1326,13 +1059,9 @@
    ],
    "feature": "MOVE ALPHNUM LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1344,13 +1073,9 @@
    ],
    "feature": "MOVE ALPHA LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1362,13 +1087,9 @@
    ],
    "feature": "MOVE ALPHNUM LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1380,13 +1101,9 @@
    ],
    "feature": "MOVE ALPHNUM LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1398,13 +1115,9 @@
    ],
    "feature": "MOVE ALPHNUM LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1416,13 +1129,9 @@
    ],
    "feature": "MOVE ALPHNUM LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1435,13 +1144,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1453,13 +1158,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1471,13 +1172,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1489,13 +1186,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1507,13 +1200,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1525,13 +1214,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1543,13 +1228,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1561,13 +1242,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1579,13 +1256,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1597,13 +1270,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1615,13 +1284,9 @@
    ],
    "feature": "MOVE NUMERIC LITERAL",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1633,12 +1298,11 @@
    ],
    "feature": "JUSTIFIED MOVES",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1648,12 +1312,11 @@
    ],
    "feature": "JUSTIFIED MOVES",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1663,12 +1326,11 @@
    ],
    "feature": "JUSTIFIED MOVES",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1678,12 +1340,11 @@
    ],
    "feature": "JUSTIFIED MOVES",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1693,12 +1354,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1708,12 +1368,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1723,12 +1382,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1738,12 +1396,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1753,12 +1410,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1768,12 +1424,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1783,12 +1438,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1798,12 +1452,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1813,12 +1466,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1828,12 +1480,11 @@
    ],
    "feature": "MOVE (COMP/DISPLAY)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1843,12 +1494,11 @@
    ],
    "feature": "MOVE (DISPLAY/COMP)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1858,12 +1508,11 @@
    ],
    "feature": "MOVE (DISPLAY/COMP)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1873,13 +1522,9 @@
    ],
    "feature": "MOVE NUMERIC",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1891,12 +1536,11 @@
    ],
    "feature": "MOVE -- COMP, SYNC",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.19.2"
    ],
-   "literal-agrees": false,
    "basis": "mechanical"
   },
   {
@@ -1906,13 +1550,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1924,13 +1564,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1942,13 +1578,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1960,13 +1592,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1978,13 +1606,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -1996,13 +1620,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -2014,13 +1634,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -2032,13 +1648,9 @@
    ],
    "feature": "MOVE TO COMP (ABS)",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "format": 1,
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.19.2"
    ],
    "basis": "mechanical"
@@ -2050,16 +1662,9 @@
    ],
    "feature": "*DELETED BY FCCTS*",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-FMT-VI.6.19.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "MOVE-TEST-177",
@@ -2068,16 +1673,9 @@
    ],
    "feature": "*DELETED BY FCCTS*",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-FMT-VI.6.19.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "MOVE-TEST-178",
@@ -2086,16 +1684,9 @@
    ],
    "feature": "*DELETED BY FCCTS*",
    "ansi": "VI-102 6.18.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-FMT-VI.6.18.2"
-   ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-FMT-VI.6.19.2"
-   ],
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: NIST ships this test deleted (its golden reports it TEST DELETED: the source reaches its DE-LETE paragraph unconditionally, its checks commented out or bypassed), so it checks no statement (PB4696)"
   },
   {
    "unit": "EDIT-TEST-F1-120",
@@ -2107,7 +1698,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2122,7 +1713,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2137,7 +1728,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2152,7 +1743,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2167,7 +1758,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2182,7 +1773,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2197,7 +1788,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2212,7 +1803,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2227,7 +1818,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"
@@ -2242,7 +1833,7 @@
    "disposition": "open",
    "resolution": "ambiguous",
    "literal": [
-    "1985-FMT-VI.6.18.2"
+    "1985-FMT-VI.6.19.2"
    ],
    "literal-agrees": false,
    "basis": "mechanical"

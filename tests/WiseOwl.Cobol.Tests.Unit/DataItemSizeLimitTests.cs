@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -36,7 +37,7 @@ public sealed class DataItemSizeLimitTests
                            STOP RUN.
                 """);
             return CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Fixed));
+                SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION CITES THE RULE OF THE EDITION IT RUNS AT (kb/Work PB6118, PB4950): every §2023:15
+/// ⛔ A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION CITES THE RULE OF THE EDITION IT RUNS AT (kb/Work PB4950): every §2023:15
 /// citation the binder spells goes through <see cref="IntrinsicCitations"/>, whose 2002 and 2014 counterparts are
 /// <see cref="IntrinsicCitationConcordance"/>, written by <c>scripts/spec/gen_intrinsic_citation_concordance.py</c> from the three
 /// transcriptions (a rule found by its wording). This class holds the three together: the table is what the generator prints now, no
@@ -37,7 +37,7 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         foreach (var row in IntrinsicCitationConcordance.Rows)
         {
             string key = row.Key;
-            var m = IntrinsicCitations.Cite2023.Match("§2023:" + key);
+            var m = IntrinsicCitations.Cite2023().Match("§2023:" + key);
             Assert.True(m.Success && m.Length == key.Length + "§2023:".Length && IntrinsicCitations.CanonicalKey(m) == key,
                 $"'{key}' is not a canonical §2023:15 citation");
             if (row.In2002 is not null) Assert.StartsWith("§2002:15.", row.In2002, StringComparison.Ordinal);

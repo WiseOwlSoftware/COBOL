@@ -48,7 +48,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in SetFormatSelection.Receivers(sc.setReceivingIdentifier()))
         {
             if (host.Expr.ResolveReceiving(dref) is not { } place)
-                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral (kb/Work PB236, PB881)
+                return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             string name = place.Item.CobolName ?? WrittenSource.Of(dref);
             var pic = place.Item.Pic;
 
@@ -105,14 +105,14 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                 // dispatch at construction and the binder's storage-fact passes only see nodes that exist by
                 // the end of binding (kb/Work PB348 — an emitter-built move escaped both and aborted a run).
                 stores.Add(new SetContentStore(place,
-                    new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value)), [place]), Ieee: null));
+                    new BoundMove(new BoundComputedOperand(new BoundNumLiteral(value)), [place])));
                 continue;
             }
 
             // SR32: FLOAT-INFINITY / FLOAT-NOT-A-NUMBER / FLOAT-NOT-A-NUMBER-SIGNALING take "a data item
             // described with a STANDARD floating-point usage" — §2023:3.166's float-binary-32/-64/-128 and §2023:3.167's
             // float-decimal-16/-34 and nothing else. The two families come from the ONE place they are written
-            // down (UsageFamilies), so a future member is admitted here automatically (kb/Work PB174).
+            // down (UsageFamilies), so a future member is admitted here automatically.
             if (place is RefModPlace || pic is not { } fpic
                 || !(UsageFamilies.IsStandardBinaryFloat(fpic.Usage) || UsageFamilies.IsStandardDecimalFloat(fpic.Usage)))
             {
@@ -124,8 +124,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                     + "interchange format for the canonical representation to be taken from "
                     + "(ISO §2023:14.9.39.3 syntax rule 32)");
             }
-            stores.Add(new SetContentStore(place, Store: null,
-                Ieee: IeeeSpecialOf(v), NegativeSign: negative));
+            stores.Add(new SetContentStore(place, Store: null, IeeeBits: IeeeSpecials.Bits(IeeeSpecialOf(v), fpic.IsSingle, negative)));
         }
         return new BoundSetContent(stores);
     }

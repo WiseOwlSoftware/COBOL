@@ -17,10 +17,6 @@ using Core = CobolParserCore;
 /// </summary>
 public static class DataDescriptionCst
 {
-    /// <summary>The level number as an <see cref="int"/>, or <see langword="null"/> when it does not parse
-    /// (the caller returns early on null — byte-identical to the <c>int.TryParse</c> guard).</summary>
-    public static int? Level(this Core.DataDescriptionEntryContext ctx) => int.TryParse(ctx.levelNumber().GetText(), out int n) ? n : null;
-
     /// <summary>The data-name text, or <see langword="null"/> when the entry is FILLER (no <c>dataName</c>) —
     /// the null vs non-null distinction drives the FILLER test, so this MUST stay nullable.</summary>
     public static string? Name(this Core.DataDescriptionEntryContext ctx) => ctx.dataName()?.GetText();
@@ -70,7 +66,7 @@ public static class DataDescriptionCst
     public static string? PictureText(this Core.DataDescriptionClauseContext ctx) => ctx.pictureClause()?.PIC_STRING()?.GetText();
 
     /// <summary>The <c>TYPE [TO] type-name-1</c> referenced type-name text (§2023:13.18.57.2 Format 1; D17), or null. The
-    /// slot is a <c>cobolWord</c>, the word set of the TYPEDEF entry's own <c>dataName</c> (kb/Work PB2721).</summary>
+    /// slot is a <c>cobolWord</c>, the word set of the TYPEDEF entry's own <c>dataName</c>.</summary>
     public static string? TypeRefName(this Core.DataDescriptionClauseContext ctx) => ctx.typeClause()?.cobolWord()?.GetText();
 
     /// <summary>The <c>SAME AS data-name-1</c> target data-name text (ISO §2023:13.18.49), or null. The first
@@ -90,7 +86,7 @@ public static class DataDescriptionCst
 
     /// <summary>The REDEFINES clause's operand as WRITTEN — the whole <c>dataReference</c>, or null. ⛔ Never its
     /// text: <c>GetText()</c> glues <c>A OF G</c> into the one word <c>AOFG</c>, which resolved to an unrelated item
-    /// of that name (kb/Work PB1281). The binder screens the shape (§2023:13.18.44.3 SR5/SR6) and resolves the base
+    /// of that name. The binder screens the shape (§2023:13.18.44.3 SR5/SR6) and resolves the base
     /// data-name.</summary>
     public static Core.DataReferenceContext? RedefinesTarget(this Core.DataDescriptionClauseContext ctx) => ctx.redefinesClause()?.dataReference();
 
@@ -101,11 +97,11 @@ public static class DataDescriptionCst
 
     // (The OCCURS fixed bounds are no longer a pure text read: each `integerOperand` is an integer literal OR an
     // integer constant-name (ISO §2023:13.10.3 SR2), and resolving the latter needs the binder's compile-time
-    // constant table — so the max-occurrence read lives in DataBinder.Constants.IntegerOperandValue, not here.)
+    // constant table — so the max-occurrence read lives in DataBinder.IntegerOperands.IntegerOperandValue, not here.)
 
     /// <summary>The OCCURS INDEXED BY index-names, in order (empty when absent) — §2023:13.18.38.2's
     /// <c>{ index-name-1 } …</c>, each a single word (<c>indexNameList</c>), so the text of one is exactly the name
-    /// declared. It was a <c>dataReference</c>'s glued text, and <c>IX OF G</c> declared <c>IXOFG</c> (kb/Work PB2732).
+    /// declared. It was a <c>dataReference</c>'s glued text, and <c>IX OF G</c> declared <c>IXOFG</c>.
     /// The caller keeps the <c>INDEXED()</c> presence guard raw.</summary>
     public static IReadOnlyList<string> IndexNames(this Core.DataDescriptionClauseContext ctx)
     {

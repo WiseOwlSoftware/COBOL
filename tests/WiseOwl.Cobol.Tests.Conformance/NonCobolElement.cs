@@ -1,18 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE ONE BUILDER OF A REAL NON-COBOL ELEMENT FOR A TEST (kb/Work PB2671). The corpus cannot carry a rule whose
+/// ⛔ THE ONE BUILDER OF A REAL NON-COBOL ELEMENT FOR A TEST. The corpus cannot carry a rule whose
 /// subject is a non-COBOL runtime element (every golden's activator is the operating system), so the tests that pin
 /// those determinations build one: a C# assembly compiled here with Roslyn and placed beside WiseOwl COBOL modules,
 /// which a .NET host loads exactly as a user's would. Before this the Roslyn reference set and the host's runtime
@@ -44,7 +44,7 @@ internal static class NonCobolElement
     {
         // An ordinary MSBuild host's reference set: the framework's REFERENCE assemblies, never the implementation
         // assemblies (System.Private.CoreLib) this process runs on; a module that referenced one of those fails such a
-        // host with CS0012 (kb/Work PB4047).
+        // host with CS0012.
         var refs = AssemblyPackager.ReferenceAssemblyPaths
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))
             .Append(MetadataReference.CreateFromFile(typeof(WiseOwl.Cobol.Runtime.ProgramRegistry).Assembly.Location))

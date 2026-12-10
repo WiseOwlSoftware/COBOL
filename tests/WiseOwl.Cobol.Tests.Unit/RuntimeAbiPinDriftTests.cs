@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///     adapters (<c>ActivationCrossing.Of</c>, <c>FormalCarrierType</c>), the registered formals and RETURNING item
 ///     (<c>RegisteredFormal</c> / <c>RegisteredReturning</c>) and every profile and group atom array they name.</item>
 /// </list>
-/// ⛔ The pin is a FILE nobody edits, <c>src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin</c> (kb/Work PB3610): this class MEASURES the
+/// ⛔ The pin is a FILE nobody edits, <c>src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin</c>: this class MEASURES the
 /// four numbers and writes them when <c>WISEOWL_COBOL_WRITE_ABI_PIN=1</c> (as <c>WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC</c> has its test write the
 /// diagnostics doc), driven by <c>scripts/abi_pin.py</c>. When a hash moves: decide whether the boundary really changed. If
 /// it did, <c>python scripts/abi_pin.py bump --runtime-major</c> (a surface removal or a codec change) or
@@ -265,9 +265,8 @@ public sealed class RuntimeAbiPinDriftTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives);
-            return emitter.EmitBound(bound, "ABIFIXTURE");
+            return RoslynBackend.Render(bound, "ABIFIXTURE");
         }
         finally { FileHarness.TryDelete(path); }
     }

@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY READER OF THE SELF / SUPER KEYWORD ASKS WHETHER THE EDITION RESERVES IT (kb/Work PB4153; PB655, PB1673).
+/// ⛔ EVERY READER OF THE SELF / SUPER KEYWORD ASKS WHETHER THE EDITION RESERVES IT.
 /// §2023:8.9 reserves SELF and SUPER from COBOL 2002 on. At COBOL-85 a token of either that no entry declared names nothing,
 /// and the verdict is the §2023:8.4.2.1 undefined reference (COBOL1639) — never a rule of the 2002 predefined object
 /// references (§2023:14.9.39.3 SR8 / SR9, §2023:8.4.3.8.3 SR1 / SR3), which describe a facility the edition does not have.
@@ -31,8 +31,6 @@ public sealed class UnreservedPredefinedObjectDriftTests
         ["ExpressionBinder.cs"] = "the arithmetic operand's class screen runs AFTER OoBinder.OoBindOoIdentifier, the OO door that guards; "
             + "RefuseNonReceivable asks UnreservedKeywordReference itself (PB655)",
         ["ReceivingOperandForms.cs"] = "the receiving form table: RefuseNonReceivable asks UnreservedKeywordReference.IsFreeAt (PB655)",
-        ["ConditionBinder.cs"] = "SoleOoIdentifier / SolePredefinedObject only reduce an expression to the parse node; their "
-            + "consumers (SetSenders.Classify, OoBinder's INVOKE argument, OoBindOoIdentifier) guard",
         ["OoBinder.InlineInvocation.cs"] = "InvocationArg.IsSoleSelf only recognizes the argument; OoBinder's two arg.Self readers guard; "
             + "the funnel probe ProbedRoster selects through OoBinder.OoPredefinedSearchRoot, which guards (PB4893)",
         ["OoBinder.PropertyObject.cs"] = "selects the accessor through OoBinder.OoPredefinedSearchRoot, which guards",
@@ -50,7 +48,7 @@ public sealed class UnreservedPredefinedObjectDriftTests
         string.Join('\n', text.Split('\n').Select(l => l.IndexOf("//", StringComparison.Ordinal) is var i and >= 0 ? l[..i] : l));
 
     private static IEnumerable<(string Name, string Code)> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(p => !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
                         && !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(p => (Path.GetFileName(p), StripLineComments(File.ReadAllText(p))));

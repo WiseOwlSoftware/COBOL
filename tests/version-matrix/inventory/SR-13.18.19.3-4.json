@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#MaximumLength",
  "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/pb829-dynamic-length-structure-limit; conformance-test:DynamicLengthTests.StructureName_LimitAboveTheLengthField_Rejected2258",
  "editions": "2014,2023",
- "notes": "kb/Work PB829. LIMIT above the maximum length associated with the structure (its PREFIXED field capacity bounded by the implementor maximum) is COBOL2258: SHORT PREFIXED accepts 65535 and refuses 65536; SIGNED SHORT PREFIXED refuses 40000."
+ "notes": "kb/Work PB829. LIMIT above the maximum length associated with the structure (its PREFIXED field capacity bounded by the implementor maximum) is COBOL2258: SHORT PREFIXED accepts 65535 and refuses 65536; SIGNED SHORT PREFIXED refuses 40000.",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

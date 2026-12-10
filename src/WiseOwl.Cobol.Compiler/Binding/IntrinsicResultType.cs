@@ -173,7 +173,7 @@ internal static class IntrinsicResultType
         // The §15.x.1 "Argument type National → National" row, read through the ONE class-or-usage reader: for the
         // string functions (LOWER-CASE, TRIM, …) argument-1's class rules exclude every usage-national item that is
         // not also class national, so only BASECONVERT's §2023:15.12.3 AR1 "usage display or national data item" — which
-        // admits a `PIC 9 USAGE NATIONAL` unsigned integer — can tell the two readers apart (kb/Work PB306).
+        // admits a `PIC 9 USAGE NATIONAL` unsigned integer — can tell the two readers apart.
         IntrinsicResultRule.FollowsArgument1 =>
             IsNationalArgument(args, 0) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
 
@@ -256,7 +256,7 @@ internal static class IntrinsicResultType
     /// (<c>IntrinsicBinder.CheckConcatArgs</c>, over the same <see cref="IntrinsicArgumentRules.StaticUsageOf"/>)
     /// cannot disagree about which arguments are national. The category limb covers a national literal, item,
     /// group and nested national function result; the usage limb a numeric or boolean item of usage national,
-    /// whose category is Numeric / Boolean (kb/Work PB306).</summary>
+    /// whose category is Numeric / Boolean.</summary>
     private static bool IsNationalArgument(IReadOnlyList<BoundOperand> args, int i) =>
         i < args.Count
         && (OperandCategory(args[i]) is PicCategory.National
@@ -278,7 +278,7 @@ internal static class IntrinsicResultType
     /// shapes (fix-queue PB59 family 7b). THE one definition; <c>IntrinsicBinder</c> reads it from here rather
     /// than keeping its own copy (<c>feedback_one_rule_one_place</c>), and so — since kb/Work PB401 — does
     /// <see cref="CollatingSelection.OperandCategory"/>, the comparison/collation face of the same question.
-    /// <para>⛔ IT WAS WRITTEN DOWN TWICE, AND THE SECOND COPY DROPPED THREE SHAPES (kb/Work PB401).
+    /// <para>⛔ IT WAS WRITTEN DOWN TWICE, AND THE SECOND COPY DROPPED THREE SHAPES.
     /// <c>CollatingSelection.OperandCategory</c> carried its own switch that answered NULL for a
     /// <c>BoundComputedOperand</c>, for a numeric-result <c>BoundIntrinsicCall</c> and for a
     /// <c>BoundBoolOperand</c>, and <see cref="CollatingSelection.ForComparison"/> reads a null as the
@@ -325,13 +325,13 @@ internal static class IntrinsicResultType
         BoundFieldOperand { Place: TableAllPlace all } => OperandCategory(new BoundFieldOperand(all.Element)),
         // D20/PB79 — THE ONE READER: a bit / national group answers its as-if picture's category (§2023:13.18.29.4
         // GR1a/GR2a), an alphanumeric group ALPHANUMERIC (§2023:8.5.2.1), an elementary item its own.
-        // ⛔ THROUGH <c>DataItem.OperandPic</c>, NEVER <c>Pic</c> GUARDED BY <c>IsGroup</c> (kb/Work PB401). The
+        // ⛔ THROUGH <c>DataItem.OperandPic</c>, NEVER <c>Pic</c> GUARDED BY <c>IsGroup</c>. The
         // guarded pair spells out exactly what OperandPic (<c>Pic ?? AsIfPic</c>) already is — the same two
         // spellings of one reading that D20/PB728 removed from the renderer — and the ONLY part that is not
         // OperandPic's is the alphanumeric-group fallback, which is §2023:8.5.2.1's own answer for the item whose
         // OperandPic is null BECAUSE it is an ordinary group (an elementary PICTURE-less usage — INDEX — keeps
         // its honest null).
-        // The ANALYZED category (kb/Work PB960): a recovery profile answers null — "not statically decidable" —
+        // The ANALYZED category: a recovery profile answers null — "not statically decidable" —
         // never its storage placeholder's Alphanumeric.
         BoundFieldOperand f => f.Place.Item.OperandPic is { } opPic ? opPic.AnalyzedCategory
             : f.Place.Item.IsGroup ? PicCategory.Alphanumeric : null,
@@ -339,9 +339,9 @@ internal static class IntrinsicResultType
         BoundComputedOperand => PicCategory.Numeric,
         BoundAllLiteral al => al.Category,
         // A boolean EXPRESSION operand (the B-op tier, §2023:8.8.2) is class and category boolean — the classifier is
-        // TOTAL over the operand kinds so the relation checkpoint asks it instead of re-deriving (kb/Work PB68).
+        // TOTAL over the operand kinds so the relation checkpoint asks it instead of re-deriving.
         BoundBoolOperand => PicCategory.Boolean,
-        // An ADDRESS-IDENTIFIER operand (kb/Work PB1021): §2023:8.4.3.11.4 GR1 data-pointer / §2023:8.4.3.13.4 GR1
+        // An ADDRESS-IDENTIFIER operand: §2023:8.4.3.11.4 GR1 data-pointer / §2023:8.4.3.13.4 GR1
         // program-pointer — the category §2023:8.8.4.2.3 SR5's same-category test reads.
         BoundAddressOperand ao => ao.Category,
         _ => null,
@@ -420,13 +420,13 @@ internal static class IntrinsicResultType
         // yield an integer value" (HIGHEST-ALGEBRAIC of a numeric-edited item folds to 999; kb/Work PB1421).
         BoundNumericLiteral { FunctionType: { } ft } => ft is IntrinsicType.Integer,
         BoundNumericLiteral n => WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(n.Text),
-        // ⛔ THE ONE §2023:5.5 2)b)2. PRIMITIVE (kb/Work PB248). This arm read the SCALE alone —
+        // ⛔ THE ONE §2023:5.5 2)b)2. PRIMITIVE. This arm read the SCALE alone —
         // `{ Category: Numeric, Scale: <= 0, Usage: not Index }` — and a floating-point item is PICTURE-less, so
         // PicInfo.FloatItem gives it Scale 0 and it answered TRUE: `PERFORM … F TIMES` over a COMP-2 holding 3.7
         // iterated three times with no diagnostic (§2023:14.9.28.3 SR2), and every all-integer-arguments result row
         // selected INTEGER for a floating-point argument. The missing "fixed-point" conjunct now lives in
         // PicInfo.IsIntegerDescription, which the §2023:15.3 type-6 argument screen reads as its complement.
-        // ⛔ A REFERENCE-MODIFIED operand is never one (kb/Work PB5384): the unique data item it creates takes "class and
+        // ⛔ A REFERENCE-MODIFIED operand is never one: the unique data item it creates takes "class and
         // category national if the usage is national; otherwise ... alphanumeric" for a numeric base (§2023:8.4.3.3.4 GR6;
         // RefModPlace.CategoryOf rewrites numeric away in both directions), so reading the base item's PICTURE through
         // the reference modification let `PERFORM N2 (1:1) TIMES` and SEND's `WITH I9 (1:1)` pass as integer items.
@@ -439,17 +439,17 @@ internal static class IntrinsicResultType
         // selected through a nested integer function. The recursion is bounded by expression nesting depth.
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             ic.ResultType is IntrinsicType.Integer,
-        // The run-time LENGTH / BYTE-LENGTH of a variable-length group (kb/Work PB4764) is the binder's BoundBinary sum marked
+        // The run-time LENGTH / BYTE-LENGTH of a variable-length group is the binder's BoundBinary sum marked
         // FunctionValue: an INTEGER function's value (§2023:15.50.4 RV1 and §2023:15.14.4: the returned value is an integer).
         BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => true,
         // A COUNTER REGISTER is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1) that
         // the binder carries as a computed operand, and §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER / LINE-COUNTER "in any
         // context where an integer data item may appear" — `PERFORM PAGE-COUNTER TIMES` among them, which this
-        // classifier used to refuse as COBOL1646 (kb/Work PB1153).
+        // classifier used to refuse as COBOL1646.
         BoundComputedOperand { Expr: var register } when AlgebraicRanges.IsCounterRegister(register) => true,
         // The figurative ZERO read numerically IS the integer 0 (§2023:8.3.3.6.4 GR4 — "the numeric value '0'";
         // §2023:8.8.1.1 admits it as an arithmetic operand). It reaches here only in an all-numeric list, because any
-        // argument with a character category makes AllIntegerArgs fail on that argument first (PB48).
+        // argument with a character category makes AllIntegerArgs fail on that argument first.
         BoundFigurative { Kind: 'Z' } => true,
         _ => false,
     };

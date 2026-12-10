@@ -65,7 +65,7 @@ public sealed class SignatureIdentityDriftTests
         {
             Assert.StartsWith(PrototypeSignatures.CanonicalPrefix, s.Identity, StringComparison.Ordinal);
             // The key describes a pointer formal by its TO phrase, never by another identity, so an identity is a function
-            // of the signature's text alone and the order the pointers are stamped in changes none (kb/Work PB4491).
+            // of the signature's text alone and the order the pointers are stamped in changes none.
             Assert.DoesNotContain(PrototypeSignatures.CanonicalPrefix, PrototypeSignatures.SignatureKey(s.Signature), StringComparison.Ordinal);
             var bucketKey = (s.Function, s.Signature.Formals.Count, s.Signature.Returning is null);
             if (!representatives.TryGetValue(bucketKey, out var bucket)) representatives[bucketKey] = bucket = [];

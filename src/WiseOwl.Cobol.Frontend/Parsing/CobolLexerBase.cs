@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the same shape (<c>CobolParserCoreBase</c>): the behaviour is analyzer-visible C# source, never a block copied into a
 /// generated file, and its word-set data is generated beside it (<see cref="CobolLexerWordSet"/>).
 /// </summary>
-public abstract class CobolLexerBase : Lexer
+public closed class CobolLexerBase : Lexer
 {
     protected CobolLexerBase(ICharStream input, TextWriter output, TextWriter errorOutput)
         : base(input, output, errorOutput)
@@ -62,7 +62,7 @@ public abstract class CobolLexerBase : Lexer
     private bool PreviousTokenCouldBeDataName()
         => CobolLexerWordSet.DataNameTokens.Contains(_lastNonWsTokenType) && !_reservedNonNames.Contains(_lastNonWsTokenType);
 
-    // ⛔ A WORD THIS COMPILE RESERVES IS NEVER A DATA-NAME, SO A '(' AFTER IT IS NEVER A SUBSCRIPT (kb/Work PB1465).
+    // ⛔ A WORD THIS COMPILE RESERVES IS NEVER A DATA-NAME, SO A '(' AFTER IT IS NEVER A SUBSCRIPT.
     // CobolLexerWordSet.DataNameTokens is edition-blind: it holds every word that is a user-defined word in SOME edition, because
     // the reference-paren decision is frozen here, before any parser predicate can ask the edition. That made the '(' after
     // a boolean OPERATOR — B-AND / B-OR / B-XOR / B-NOT, user words at COBOL-85 and reserved by ISO §2023:8.9 from 2002 —
@@ -84,7 +84,7 @@ public abstract class CobolLexerBase : Lexer
     /// TokenRetypes.PrimeLexer to narrow per compile.</summary>
     public static IReadOnlySet<int> SubscriptTriggerTokens => CobolLexerWordSet.DataNameTokens;
 
-    // ⛔ THE REPORT-WRITER SUM CLAUSE IS NOT THE SUM FUNCTION (kb/Work PB924). SUM carries subscriptTrigger for
+    // ⛔ THE REPORT-WRITER SUM CLAUSE IS NOT THE SUM FUNCTION. SUM carries subscriptTrigger for
     // §2023:8.4.3.2.3 SR2's keyword-omitted intrinsic call `SUM(1 2 3)`, and a reserved word can never be a data-name,
     // so that trigger exists ONLY for the function. ISO §2023:13.18.54.3 SR9: "Within a report description entry, if
     // the keyword SUM is preceded by the keyword FUNCTION, SUM is a reference to the SUM intrinsic function.
@@ -97,7 +97,7 @@ public abstract class CobolLexerBase : Lexer
     // keyword-omitted SUM(…) still captures exactly as before. SUM is the only §2023:8.9 ∩ §2023:8.11 word (LENGTH,
     // RANDOM, SIGN, SUM) that begins a report or data description clause whose operand can open with '(' — the
     // SIGN clause (§2023:13.18.52) takes none — so it is the only word the region changes (CobolLexerModeDriftTests).
-    // ⛔ BUT ONLY WHERE A CLAUSE CAN BEGIN (kb/Work PB5652). A clause keyword stands after something has ended — the
+    // ⛔ BUT ONLY WHERE A CLAUSE CAN BEGIN. A clause keyword stands after something has ended — the
     // entry's name or level, or the last word of the clause before — never where an OPERAND is still owed: inside an
     // open parenthesis, after an operator, or after the word that introduces a report clause's operand (SOURCE IS,
     // SOURCES ARE, SUM OF, PRESENT WHEN, VARYING … FROM … BY, a relational operator). There `SUM (` can only be a
@@ -133,7 +133,7 @@ public abstract class CobolLexerBase : Lexer
         else if (type == DIVISION) _inReportSection = false;
     }
 
-    // ⛔ >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4) IS APPLIED HERE, TO EACH TOKEN AS IT IS EMITTED (kb/Work PB1372).
+    // ⛔ >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4) IS APPLIED HERE, TO EACH TOKEN AS IT IS EMITTED.
     // Every decision this lexer takes from a keyword — PIC's mode switch, the FUNCTION argument region, the
     // reference-paren trigger, the REPORT SECTION region — is frozen at lex time, so a retype that ran after lexing could
     // reach none of them: a synonym of PIC/PICTURE never entered PICMODE, a synonym of FUNCTION never opened an
@@ -146,7 +146,7 @@ public abstract class CobolLexerBase : Lexer
     private CobolWordsRewriter.Plan _cobolWords = CobolWordsRewriter.Plan.Empty;
     public void SetCobolWords(CobolWordsRewriter.Plan plan) => _cobolWords = plan;
 
-    // ⛔ A WORD IS EMITTED IN ITS EDITION'S ANNEX C SPELLING (kb/Work PB1402). Every word comparison downstream folds
+    // ⛔ A WORD IS EMITTED IN ITS EDITION'S ANNEX C SPELLING. Every word comparison downstream folds
     // through the ONE comparer, CobolNames, whose table is COBOL 2023's Annex C. Below 2023 the edition's Annex C
     // differs observably in one place — E.2 item 14 deleted (0131,0069) and (03C2,03C3) — so a COBOL 2002/2014 word
     // is written here with those letters already folded (CobolNames.EditionSpelling), and from then on the one
@@ -180,7 +180,7 @@ public abstract class CobolLexerBase : Lexer
     // stack tracks what each OPEN paren is, so the matching ')' takes the same type and the region tests are exact.
     private bool PreviousIsFunctionName() => _prevNonWsTokenType == FUNCTION && !_functionIsAddressOperand;
 
-    // ⛔ THE FUNCTION OF `ADDRESS [OF] FUNCTION word` DOES NOT HEAD A FUNCTION-IDENTIFIER (kb/Work PB1416). §2023:8.4.3.12.2
+    // ⛔ THE FUNCTION OF `ADDRESS [OF] FUNCTION word` DOES NOT HEAD A FUNCTION-IDENTIFIER. §2023:8.4.3.12.2
     // prints `ADDRESS OF FUNCTION { function-prototype-name-1 | identifier-1 }`: the word after FUNCTION is a prototype
     // name, which takes no argument list, or identifier-1, which §2023:8.4.3.1.3 SR1 makes ANY identifier format — so a '('
     // after it is that identifier's SUBSCRIPT or reference modifier, never §2023:8.4.3.2.3 SR6's argument paren. Retyping
@@ -205,7 +205,7 @@ public abstract class CobolLexerBase : Lexer
 
     private bool InListRegion() => _openListRegions > 0;
 
-    // ⛔ A LIST SEPARATOR IS A BOUNDARY ONLY BETWEEN AN ITEM THAT HAS ENDED AND ONE THAT BEGINS (kb/Work PB5793). The comma or
+    // ⛔ A LIST SEPARATOR IS A BOUNDARY ONLY BETWEEN AN ITEM THAT HAS ENDED AND ONE THAT BEGINS. The comma or
     // semicolon followed by a space is the space separator (§2023:8.3.5 SR2), so inside a list region it is kept as a token
     // only where a space there would separate two items: never after a token after which an operand must follow (an
     // opening parenthesis, an operator, a qualifier connective, another separator: ListOperandFollows), and never before
@@ -305,7 +305,7 @@ public abstract class CobolLexerBase : Lexer
     // and the reference-paren decision above proves how easily the two copies drift (feedback_one_rule_one_place). The
     // stack below is the single source of truth; retyping publishes it, so the rewriter's own rule — "ZERO
     // adjacent to an ARITHMETIC paren is arithmetic" — becomes true as written, with no change to it at all.
-    // The reference paren is published the same way, and for the same reason (kb/Work PB2113): REF_LPAREN is the
+    // The reference paren is published the same way, and for the same reason: REF_LPAREN is the
     // paren after a data-name-capable word, so the parser's subscriptPart / refModPart take exactly the parens this
     // method classified, and a grouping paren after a ')' (`MAX(T (1) (A + B))`, two arguments) never becomes a
     // second subscript list.
@@ -313,7 +313,7 @@ public abstract class CobolLexerBase : Lexer
     {
         // A directive-expression region never subscripts: every '(' groups (DESIGN §4.1). Checked first so a '('
         // after a boolean-operator data-name (e.g. `A B-AND (…)`, B-AND legal as a name below 2023) stays a group.
-        // ⛔ A WORD RIGHT AFTER THE INVOCATION OPERATOR `::` IS literal-1, NEVER A DATA-NAME (kb/Work PB780): §2023:8.4.3.4.2
+        // ⛔ A WORD RIGHT AFTER THE INVOCATION OPERATOR `::` IS literal-1, NEVER A DATA-NAME: §2023:8.4.3.4.2
         // prints `identifier-1 :: literal-1 [ ( … ) ]`, and a constant-name spelling literal-1 (§2023:13.10.3 SR2) is the one
         // word that stands there — so its '(' is the argument-list paren the written literal's '(' is, and `O :: K (X)`
         // lexes exactly as `O :: "M" (X)` does.
@@ -356,7 +356,7 @@ public abstract class CobolLexerBase : Lexer
         Type = region == ParenRegion.Arguments ? FNARG_RPAREN : REF_RPAREN;
     }
 
-    // ⛔ NO SEMANTIC PREDICATE ON A PATH THE DFA MUST CACHE — CONTEXT GOES IN AN ACTION (kb/Work PB1715). ANTLR
+    // ⛔ NO SEMANTIC PREDICATE ON A PATH THE DFA MUST CACHE — CONTEXT GOES IN AN ACTION. ANTLR
     // 4.13.2 never caches a mode's start state whose closure passed through a predicate (LexerATNSimulator.MatchATN)
     // nor a DFA edge whose target did (AddDFAEdge), so every token that REACHES a predicate re-runs ATN simulation
     // and re-adds its DFA state under lock(dfa.states) — on every occurrence, not once. Six left-edge predicates in
@@ -394,7 +394,7 @@ public abstract class CobolLexerBase : Lexer
         CutTokenTo(1);
     }
 
-    // ⛔ THE ONE WAY AN ACTION GIVES BACK PART OF ITS MATCH (kb/Work PB1728). Ending a token early is two facts, not
+    // ⛔ THE ONE WAY AN ACTION GIVES BACK PART OF ITS MATCH. Ending a token early is two facts, not
     // one: where the input resumes AND the column the next token starts at — the lexer's Column is advanced by the
     // match and is NOT recomputed by a Seek. PIC_STRING's two trims used to Seek back over the separator alone, so
     // every token after `PIC 9,` on that line reported a column one too high (`01 Y PIC 9, VALUE 1.`: VALUE at 26,
@@ -408,7 +408,7 @@ public abstract class CobolLexerBase : Lexer
         Column = TokenStartColumn + length;
     }
 
-    // The action of the four delimited-literal tokens (kb/Work PB3245). A literal whose closing delimiter the line never
+    // The action of the four delimited-literal tokens. A literal whose closing delimiter the line never
     // writes is still that literal's token (see STR_BODY), and it runs to the end of the line, so a line's trailing
     // separator period would be inside it and the statement it ends would run on into the next. The token therefore
     // gives back its trailing spaces and ONE trailing period: `DISPLAY "HELLO.` is the unterminated literal "HELLO, the
@@ -416,7 +416,7 @@ public abstract class CobolLexerBase : Lexer
     // a space or a period, so the cut never reaches them. A closed literal is never cut: it ends on its quotation
     // symbol, so a match that ends on a space or a period is an open one, and that one-character test is all the action
     // asks of the common case (no text is materialized for it).
-    // ⛔ THE IS AFTER PIC / PICTURE IS A WORD OF THE SOURCE, AND IT IS WRITTEN AT MOST ONCE (kb/Work PB5213). The PICTURE
+    // ⛔ THE IS AFTER PIC / PICTURE IS A WORD OF THE SOURCE, AND IT IS WRITTEN AT MOST ONCE. The PICTURE
     // clause's format is `{PICTURE | PIC} IS character-string-1` (§2023:13.18.40.2; §1985:VI.5.9.2): IS is an optional word
     // the format prints ONCE, so the word after it is the character-string. The SPECIAL-NAMES CURRENCY SIGN clause's PICTURE SYMBOL
     // phrase prints no IS at all (§2023:12.3.7.2). PIC_IS used to `skip` every IS it met, so `PIC IS IS IS X(4)` compiled
@@ -447,7 +447,7 @@ public abstract class CobolLexerBase : Lexer
     // extend the match, so LA(1) is '.' and the ',' is a PICTURE SYMBOL to keep). The given-back separator re-lexes in
     // the mode that follows: in DEFAULT mode FNARG_SEPARATOR's action skips it (a PICTURE clause is never inside a list
     // region), and in PICMODE (3) PIC_WS does.
-    // (3) What is left may be the word IS (kb/Work PB5867): in `PICTURE IS, X(2)` the match was "IS,", one character
+    // (3) What is left may be the word IS: in `PICTURE IS, X(2)` the match was "IS,", one character
     // longer than PIC_IS's "IS", so this rule won it; with its separator given back it is the IS PIC_IS would have
     // lexed, and the one decision about an IS in this mode is OnPictureIs's (the IS keyword once, the string after).
     private protected void OnPictureString()

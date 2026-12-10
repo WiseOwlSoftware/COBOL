@@ -7,6 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// Table-element access (ISO §2023:8.4.2.3 subscripting). Every emitted subscripted reference routes through
 /// <see cref="At{T}"/> — the ONE occurrence-number→element mapping.
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolTable
 {
     /// <summary>The concatenated images of the first <paramref name="count"/> occurrences of an OCCURS DEPENDING
@@ -15,6 +16,7 @@ public static class CobolTable
     /// (<paramref name="image"/> = its <c>CurrentImage()</c>), in occurrence order, and the count is the table's
     /// current one (§2023:13.18.38.4 GR8 — only the part the DEPENDING item names is used). A count outside the table is
     /// clamped; the caller has already applied the EC-BOUND-ODO clamp (<c>TableOdoExtent</c>).</summary>
+    [GeneratedCodeCallable]
     public static string ConcatImages<T>(T[] table, int count, Func<T, string> image)
     {
         var sb = new System.Text.StringBuilder();
@@ -23,11 +25,12 @@ public static class CobolTable
     }
 
     /// <summary>The §2023:8.5.1.12 carrier of the first <paramref name="count"/> occurrences of an OCCURS DEPENDING
-    /// <paramref name="table"/> whose elements are variable-length groups (kb/Work PB244): each occurrence's own
+    /// <paramref name="table"/> whose elements are variable-length groups: each occurrence's own
     /// carrier, concatenated in occurrence order (<see cref="CobolVarGroup.Concat"/>) - the flattening a fixed-OCCURS
     /// table of such elements gets, at the table's CURRENT count (§2023:13.18.38.4 GR8; the MAXIMUM at an activation
     /// boundary, which passes it). A count outside the table is clamped; the caller has already applied the
     /// EC-BOUND-ODO clamp (<c>TableOdoExtent</c>).</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup ConcatVarImages<T>(T[] table, int count, Func<T, CobolVarGroup> carrier)
     {
         var occurrences = new CobolVarGroup[Math.Clamp(count, 0, table.Length)];
@@ -37,7 +40,7 @@ public static class CobolTable
 
     /// <summary>
     /// The table element at a 1-based <paramref name="occurrence"/> number, as a writable reference. The parameter is
-    /// an <see cref="Occurrence"/> (kb/Work PB2695) so a subscript that left <c>long</c>'s range reaches the
+    /// an <see cref="Occurrence"/> so a subscript that left <c>long</c>'s range reaches the
     /// diagnostic with its exact value; a native <c>long</c> or <c>int</c> converts implicitly, and a conversion to
     /// <c>long</c> exists too, so the table accessors have exactly ONE overload per job (a <c>long</c> overload beside
     /// this one would make every <c>int</c> argument ambiguous).
@@ -50,6 +53,7 @@ public static class CobolTable
     /// loudly. An occurrence that saturated sits at <c>long</c>'s extreme, which no table contains, so it falls
     /// into the out-of-range outcome with no test of its own.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static ref T At<T>(T[] table, Occurrence occurrence)
     {
         long position = occurrence.Value;
@@ -70,7 +74,7 @@ public static class CobolTable
     /// the highest permissible occurrence number of the table kind asking.</summary>
     internal static bool Permissible(long position, long highest) => position >= 1 && position <= highest;
 
-    /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RAISE (kb/Work PB2648): sets EC-BOUND-SUBSCRIPT with the one detail text,
+    /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RAISE: sets EC-BOUND-SUBSCRIPT with the one detail text,
     /// which names the subscript's value as the program holds it (<see cref="Occurrence.ToString"/>, even past
     /// <c>long</c>) and the range it left. Raised BEFORE any continuation, so a CHECKING-ON reference reports the
     /// condition; with checking off it returns and the caller continues with its own table kind's continuation (the
@@ -122,6 +126,7 @@ public static class CobolTable
     /// With checking off the condition is not raised and the element reference proceeds exactly as
     /// <see cref="At{T}(T[], Occurrence)"/>; the subscript's own range is still 1..integer-2 (§2023:8.4.2.3.4 GR2): "the highest
     /// permissible occurrence number … of an occurs-depending table is the maximum number of occurrences").</summary>
+    [GeneratedCodeCallable]
     public static ref T At<T>(T[] table, Occurrence occurrence, Occurrence depending, int min, int max)
     {
         TestOdoBounds(depending, min, max, "at a reference to the table");
@@ -129,10 +134,11 @@ public static class CobolTable
     }
 
     /// <summary>⛔ THE SUBSCRIPT OF A TABLE REFERENCE THAT LOCATES ITS ELEMENT BY ARITHMETIC, not through <see cref="At{T}(T[], Occurrence)"/>
-    /// — a Tier-B view's window over its class's one backing (kb/Work PB5762): the §2023:8.4.2.3.4 GR2 range test
+    /// — a Tier-B view's window over its class's one backing: the §2023:8.4.2.3.4 GR2 range test
     /// (<see cref="Permissible"/> / <see cref="SubscriptOutOfRange"/>, the same ONE test and raise) against
     /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the subscript's value; with
     /// checking off the reference continues, as every out-of-range reference does.</summary>
+    [GeneratedCodeCallable]
     public static long Subscript(Occurrence occurrence, long highest)
     {
         if (!Permissible(occurrence.Value, highest)) SubscriptOutOfRange(occurrence, highest);
@@ -142,6 +148,7 @@ public static class CobolTable
     /// <summary>The <see cref="Subscript(Occurrence, long)"/> of an element of an occurs-depending table: the same bound test of
     /// data-name-1 (§2023:13.18.38.4 GR7, kb/Work PB5605) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
     /// element path makes, before the subscript's own range (§2023:8.4.2.3.4 GR2 against integer-2).</summary>
+    [GeneratedCodeCallable]
     public static long Subscript(Occurrence occurrence, long highest, Occurrence depending, int min, int max)
     {
         TestOdoBounds(depending, min, max, "at a reference to the table");
@@ -149,7 +156,7 @@ public static class CobolTable
     }
 
     /// <summary>The out-of-range reference's scratch cell (checking off: the reference reads the empty value and a
-    /// store into it is discarded). <b>One per THREAD</b> (kb/Work PB1069): it is returned by <c>ref</c>, so a
+    /// store into it is discarded). <b>One per THREAD</b>: it is returned by <c>ref</c>, so a
     /// process-wide cell let two run units on two threads that both took an out-of-range subscript write one
     /// location between the reset above and the caller's use. A run unit executes on one thread at a time and the
     /// cell is overwritten before every use, so a per-thread cell carries nothing between run units.</summary>
@@ -170,6 +177,7 @@ public static class CobolTable
     /// <param name="min">integer-1 of the OCCURS DEPENDING clause — the LOWER bound §2023:13.18.38.4 GR7 requires the
     /// control value to fall within. It was previously absent and the floor hardcoded to 0, so a below-minimum
     /// DEPENDING value silently clamped instead of raising.</param>
+    [GeneratedCodeCallable]
     public static int OdoExtent(Occurrence count, int min, int max, int fixedUnits, int elemUnits) =>
         fixedUnits + (int)CurrentCount(count, min, max) * elemUnits;
 
@@ -183,6 +191,7 @@ public static class CobolTable
     /// <c>fixed</c> for none, which is the extent the same table fixed at <c>c</c> occurrences has
     /// (<c>BitLayout.TableBits</c>), and what FUNCTION LENGTH of a bit group counts in boolean positions (§2023:15.50.4
     /// rule 1). With no trailing filler it is <see cref="OdoExtent"/>.</summary>
+    [GeneratedCodeCallable]
     public static int OdoExtentTrimmed(Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) =>
         TrimmedExtent(CurrentCount(count, min, max), fixedUnits, strideUnits, trailingUnits);
 
@@ -212,10 +221,11 @@ public static class CobolTable
     /// rounding §2023:15.50.4 RV9 requires of every other bit width. With <paramref name="positionsPerChar"/> = 1 it is
     /// the identity, so the character channel has ONE arm, never a units branch.
     /// <para>⛔ The LAST occurrence's <paramref name="trailingUnits"/> are given back BEFORE the ceiling, exactly as the
-    /// position channel gives them back (kb/Work PB3167): a bit table whose occurrences stride whole bytes can begin in
+    /// position channel gives them back: a bit table whose occurrences stride whole bytes can begin in
     /// the middle of a byte, and then its stride-counted end lies in a later byte than its real end does —
     /// <c>05 BA PIC 1(2). 05 SUB GROUP-USAGE BIT OCCURS 1 TO 3 DEPENDING ON N. 10 SA PIC 1. 10 TA PIC 1(5) ALIGNED.</c>
     /// at N = 2 ends at bit 29 (4 characters), its stride count at bit 34 (5).</para></summary>
+    [GeneratedCodeCallable]
     public static int OdoExtentChars(Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits,
                                      int positionsPerChar)
     {
@@ -241,10 +251,11 @@ public static class CobolTable
     /// <para><paramref name="lead"/>, when given, renders the FIRST element enumerated in place of
     /// <paramref name="element"/>: the table(ALL) is then the function's leading argument, and its first implicit
     /// element is argument-1 (the enumeration order above), which a body such as PRESENT-VALUE screens against its
-    /// argument-1 value domain on the element's EXACT carrier (kb/Work PB1000) before it joins the binary64 list.
+    /// argument-1 value domain on the element's EXACT carrier before it joins the binary64 list.
     /// Which element is first is known only here — an inner ALL level may range over nothing for the first outer
     /// occurrence — so the choice is made by the walk, not by the caller's subscripts.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static T[] AllArgs<T>(Func<long[], long>[] counts, Func<long[], T> element, Func<long[], T>? lead = null)
     {
         var list = new List<T>();
@@ -261,6 +272,7 @@ public static class CobolTable
     /// integer-1 = 0, a dynamic-capacity table at capacity zero) has the empty image; it is not an error, because this is the
     /// content of a data item and not an argument list.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string AllImage(Func<long[], long>[] counts, Func<long[], string> element)
     {
         var image = new System.Text.StringBuilder();
@@ -287,12 +299,13 @@ public static class CobolTable
     /// USE-dispatchable) ending the reference either way - raised by the enumeration that ranged over nothing (<see cref="AllArgs{T}"/>)
     /// and by the HELD form of the argument (<c>BoundHoldTableAll</c>) when its copy found nothing, which is the same evaluation, at the
     /// argument's place in the list (§2023:8.4.3.2.4 GR2), before a later argument's activation.</summary>
+    [GeneratedCodeCallable]
     public static void RequireOccurrences(long count)
     {
         if (count != 0) return;
         string why = "a table(ALL) intrinsic argument ranged over no occurrences — the ALL subscript shall result in at least one argument ("
             + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")";
-        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none (PB6298)
+        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none
     }
 
     /// <summary>⛔ A FIXED TABLE'S INITIAL ELEMENTS, built at run time: <paramref name="element"/> composes occurrence
@@ -300,6 +313,7 @@ public static class CobolTable
     /// its own array and no two occurrences share storage. It is what lets the compiler emit a table's initial
     /// state in text proportional to its DESCRIPTION rather than to its element count (kb/Work PB1722: an array
     /// literal of one hundred million element initializers is what a `10000 x 10000` table used to compile to).</summary>
+    [GeneratedCodeCallable]
     public static T[] Fill<T>(int count, Func<int, T> element)
     {
         var all = new T[count];
@@ -311,11 +325,13 @@ public static class CobolTable
     /// Format-2 (table) VALUE phrase AND is the run position that takes literal number <paramref name="residue"/>
     /// of <paramref name="modulus"/> (ISO §2023:13.18.63.4 GR13: the literals "are reused, in the order specified") — the
     /// run-time occurrence test of INITIALIZE … TO VALUE (§2023:14.9.20.4 GR6a.3).</summary>
+    [GeneratedCodeCallable]
     public static bool InSpan(long rank, long lo, long hi, int modulus, int residue) =>
         rank >= lo && rank <= hi && (modulus == 1 || (rank - lo) % modulus == residue);
 
     /// <summary>The intrinsic argument list assembled from written operands and <see cref="AllArgs{T}"/> enumerations,
     /// in source order — the ONE array a <c>params T[]</c> body receives.</summary>
+    [GeneratedCodeCallable]
     public static T[] ArgConcat<T>(params T[][] parts)
     {
         int n = 0;
@@ -329,6 +345,7 @@ public static class CobolTable
     /// <summary>Bind an evaluated argument list to a name inside an EXPRESSION (the C# analogue of <c>let</c>): the
     /// intrinsic renderers use it when a body needs the SAME enumerated list twice — MEAN's sum and its count, a
     /// leading positional argument and the tail — so a runtime table(ALL) enumeration is evaluated exactly once.</summary>
+    [GeneratedCodeCallable]
     public static R With<T, R>(T value, Func<T, R> body) => body(value);
 
     /// <summary>
@@ -344,7 +361,7 @@ public static class CobolTable
     /// numeric key whose content is not valid set the fatal EC-DATA-INCOMPATIBLE. Wrapped, that fatal never
     /// matched the emitted statement guard's <c>catch (CobolFatalException)</c>, so a program with a USE
     /// declarative for the condition died with an unhandled .NET exception instead of running its declarative.
-    /// MEASURED, not deduced (kb/Work PB230): a group MOVE plants "AB1" in a key, and the run unit aborted with
+    /// MEASURED, not deduced: a group MOVE plants "AB1" in a key, and the run unit aborted with
     /// <c>System.InvalidOperationException: Failed to compare two elements in the array</c>.</para>
     /// <para>So the wrapper is undone here, at the ONE place a COBOL comparer is handed to the framework, and the
     /// original is re-thrown with its stack intact (<see cref="ExceptionDispatchInfo"/>, never a bare
@@ -358,6 +375,7 @@ public static class CobolTable
     /// array of a fixed one. Sorting the physical array pulled the stale content past the current count into the
     /// table and pushed real elements out of it. The sorted occurrences are placed back into the same span (GR24).</param>
     /// <param name="compare">The statement's key comparer (GR2 significance, GR19 direction).</param>
+    [GeneratedCodeCallable]
     public static void SortInPlace<T>(Span<T> occurrences, Comparison<T> compare)
     {
         T[] sorted;

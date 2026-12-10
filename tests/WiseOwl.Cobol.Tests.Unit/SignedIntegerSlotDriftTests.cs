@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SIGNED-INTEGER SLOT INVENTORY (kb/Work PB553). The grammar carries TWO integer-literal rules and the
+/// ⛔ THE SIGNED-INTEGER SLOT INVENTORY. The grammar carries TWO integer-literal rules and the
 /// difference between them is a RULE, not an oversight:
 /// <list type="bullet">
 /// <item><c>integerLiteral</c> is the metalanguage <c>integer-n</c> of a printed general format.
@@ -49,9 +49,9 @@ public sealed class SignedIntegerSlotDriftTests
         string src = Body(System.IO.Path.Combine(GrammarDir(), "Core", "CobolExpressions.g4"));
         var m = Regex.Match(src, @"^\s*integerLiteral\s*:(?<body>.*?);", RegexOptions.Multiline | RegexOptions.Singleline);
         Assert.True(m.Success, "the integerLiteral rule is gone from Core/CobolExpressions.g4 — this guard is blind");
-        // The left-edge predicates admit no token, so they are set aside before the shape is read: the one that keeps the
-        // next entry's level-number out of every integer operand (kb/Work PB6011, AreaAOpeningDriftTests), and the one that
-        // takes a sign only as the literal's own leftmost character (§2023:8.3.3.3.2; kb/Work PB6021).
+        // The left-edge predicate admits no token, so it is set aside before the shape is read: the one that takes a sign only
+        // as the literal's own leftmost character (§2023:8.3.3.3.2; kb/Work PB6021). The next entry's level-number is kept out
+        // of every integer operand by the token stream (kb/Work PB6011, PB6811, AreaAOpeningDriftTests).
         Assert.Contains("{signedIntegerAhead()}?", m.Groups["body"].Value);
         string body = Regex.Replace(Regex.Replace(m.Groups["body"].Value, @"\{[^{}]*\}\?", string.Empty), @"\s+", " ").Trim();
         Assert.Equal("( (PLUS | MINUS))? INTEGERLIT", body);
@@ -68,9 +68,8 @@ public sealed class SignedIntegerSlotDriftTests
     {
         // ⛔ GetText() of an integerLiteral includes a refused sign; a binder that read '-3' as a value would raise a second
         // diagnostic from a range rule (or lay out a negative table). Every reader goes through IntegerLiteralParts.Digits or
-        // IntegerOperandRules.HostValue (kb/Work PB6021); a GetText() of the node is only ever a quotation of what was written, in a message.
-        string[] sources = System.IO.Directory.GetFiles(
-            TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", System.IO.SearchOption.AllDirectories);
+        // IntegerOperandRules.HostValue; a GetText() of the node is only ever a quotation of what was written, in a message.
+        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
         var offenders = new System.Collections.Generic.List<string>();
         int readers = 0;
         foreach (string f in sources)
@@ -118,9 +117,8 @@ public sealed class SignedIntegerSlotDriftTests
         // ⛔ ANTLR's GetText() concatenates a node's tokens with the whitespace stripped, so `+ 1` and `+1`
         // both read back as "+1" and §2023:8.3.3.3.2 SR2's adjacency violation is INVISIBLE to any caller that goes
         // straight to the text. SignedIntegerLiteral.Read measures it on the token stream's own indices
-        // (LiteralScreen reports it, kb/Work PB1445); this assertion keeps it the only door (kb/Work PB553).
-        string[] sources = System.IO.Directory.GetFiles(
-            TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", System.IO.SearchOption.AllDirectories);
+        // (LiteralScreen reports it, kb/Work PB1445); this assertion keeps it the only door.
+        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
         var offenders = new System.Collections.Generic.List<string>();
         int callers = 0;
         foreach (string f in sources)

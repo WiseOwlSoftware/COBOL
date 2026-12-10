@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the standard's; what the record area holds for a non-character is the implementor's, and preserving the byte is
 /// the GnuCOBOL behavior (a line sequential READ there transfers bytes unchanged).</para>
 /// <para><b>Byte-order mark.</b> A UTF-8 BOM (EF BB BF) at the start of the file is accepted and is not record
-/// data; a WRITE never writes one (<see cref="Bom"/>, <c>SequentialConnector.NextFrame</c>).</para></summary>
+/// data; a WRITE never writes one (<see cref="Bom"/>, <see cref="LineRecordCodec.ReadPhysicalRecord"/>).</para></summary>
 public static class LineSequentialEncoding
 {
     /// <summary>The UTF-8 byte-order mark as channel characters — skipped at the start of a file, never written.</summary>
@@ -54,7 +54,7 @@ public static class LineSequentialEncoding
     /// <summary>⛔ THE NUMBER OF MEDIUM BYTES a record image occupies — <see cref="ToChannel"/>'s length, but TOTAL:
     /// it answers for a record holding a lone surrogate, which has no UTF-8 form and so no byte image (the
     /// character §2023:14.9.35.4 GR17d refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
-    /// set, in the rules' own order (kb/Work PB2834): a character with no image is counted at the fewest bytes ANY
+    /// set, in the rules' own order: a character with no image is counted at the fewest bytes ANY
     /// image could give it, the one byte its escape stands for (<see cref="FromChannel"/>), so b) is judged only on
     /// what holds whatever image the character might be given, and a record that exceeds the replaced line even
     /// then is '44' whatever else is wrong with it.</summary>

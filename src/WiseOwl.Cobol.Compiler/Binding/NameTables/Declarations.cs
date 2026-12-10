@@ -22,7 +22,7 @@ internal sealed class Declarations
         _table = table;
         _data = data;
     }
-    /// <summary>⛔ THE ONE ANSWER TO "WHAT IS THIS NAME DECLARED AS, IF NOT A DATA ITEM?" (kb/Work PB1906), asked by every
+    /// <summary>⛔ THE ONE ANSWER TO "WHAT IS THIS NAME DECLARED AS, IF NOT A DATA ITEM?", asked by every
     /// site that refuses a reference for identifying no data item (ISO §2023:8.4.2.1: "a statement shall contain a reference
     /// that uniquely identifies that resource"): the procedure division's unidentified reference
     /// (<see cref="NameResolution.ReportUnidentified"/>), a file clause's data-name operand
@@ -34,7 +34,7 @@ internal sealed class Declarations
     /// a §2023:8.3.2.2 conflict reported at the declaration). A REPORT SECTION entry is
     /// <see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>'s: its refusal is a section rule (§2023:13.8.6.2.3), not this one.
     /// <para>⛔ A CONSTANT-NAME, AN INDEX-NAME, A FILE-NAME AND A CONDITION-NAME ARE RANKED BY THE ELEMENT THAT DECLARES
-    /// THEM (kb/Work PB4219, PB4432): ISO
+    /// THEM: ISO
     /// §2023:8.4.6.2.1 GR3a makes the declaration of the source element B the referenced item, and b) the nearest
     /// containing one otherwise, so a contained program's own level-88 RELF is what `RELF` names there, not its
     /// container's GLOBAL file, constant-name or index-name RELF; each used to be asked first whatever the nesting. Each answer carries its
@@ -45,7 +45,7 @@ internal sealed class Declarations
         if (_table.DataNames.DeclaresScreenName(name)) return new(DeclarationKind.ScreenEntry);
         if (_data.SpecialNames.IsAlphabetName(name)) return new(DeclarationKind.AlphabetName);
         // An unqualified reference's data-name answer is the RANKED one (§2023:8.4.6.2.1 GR3): a container's GLOBAL data item that
-        // a nearer condition-name hides is no answer here, so the condition-name below is (kb/Work PB4219). A qualified
+        // a nearer condition-name hides is no answer here, so the condition-name below is. A qualified
         // one keeps the raw answer, which the callers word as "declared, but not under the given qualifiers".
         bool dataName = qualifiers.Count == 0
             ? _table.TryResolveUnqualified(name, scope)
@@ -78,12 +78,12 @@ internal sealed class Declarations
     /// <summary>What <paramref name="name"/> IS declared as, whatever the class: the nearest declaration of the spelling that the written
     /// <paramref name="qualifiers"/> reach, among every class of §1985:X.1.3.8.2 GR1's set (<see cref="NameSet.NearestInNameSet"/>), a
     /// data item included, which <see cref="OtherThanData"/> never answers. For a refusal of an operand of the wrong CATEGORY, which
-    /// must say what the operand is (kb/Work PB6355); null when no class declares it.</summary>
+    /// must say what the operand is; null when no class declares it.</summary>
     public DeclarationFact? NearestDeclaration(string name, IReadOnlyList<string> qualifiers) =>
         _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.All, referencedIn: null);
 
     /// <summary>Does the data description entry <paramref name="entry"/> declare <paramref name="word"/> (its own data-name, never a
-    /// subordinate's)? Asked of the entry whose description is being bound (<c>DataBinder.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
+    /// subordinate's)? Asked of the entry whose description is being bound (<c>DescriptionDemand.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
     public bool EntryDeclares(Core.DataDescriptionEntryContext entry, string word) =>
         entry.dataName()?.GetText() is { } own && NameKeys.Key(own) == NameKeys.Key(word);
 
@@ -115,7 +115,7 @@ internal sealed class Declarations
             : null;
     }
 
-    /// <summary>⛔ §1985:X.1.3.8.2 GR3a FOR A REPORT-NAME (kb/Work PB5976): the declaration that hides a containing program's GLOBAL
+    /// <summary>⛔ §1985:X.1.3.8.2 GR3a FOR A REPORT-NAME: the declaration that hides a containing program's GLOBAL
     /// report-name <paramref name="name"/> here, or null when no visible report of the spelling is hidden. "If the name is declared
     /// in program B, the object in program B is the referenced object", so `INITIATE R1` in a program that declares its own `01 R1`
     /// names that data item, and the refusal that it names no report says so (<see cref="DeclarationFact.Placed"/>) rather than
@@ -126,7 +126,7 @@ internal sealed class Declarations
             ? hider
             : null;
 
-    /// <summary>⛔ §1985:X.1.3.8.2 GR3a FOR A FILE-NAME (kb/Work PB5980), the file twin of <see cref="ReportNameHiddenBy"/>: the declaration
+    /// <summary>⛔ §1985:X.1.3.8.2 GR3a FOR A FILE-NAME, the file twin of <see cref="ReportNameHiddenBy"/>: the declaration
     /// that hides a containing program's GLOBAL file-name <paramref name="name"/> here (<see cref="InheritedFile"/> is the GLOBAL file,
     /// hidden or not), or null when the spelling is no inherited file or nothing nearer declares it. The OPEN, CLOSE, READ, WRITE,
     /// REWRITE, DELETE and START of a name this way hidden name the data item, and their refusal says so.</summary>
@@ -136,7 +136,7 @@ internal sealed class Declarations
             ? hider
             : null;
 
-    /// <summary>⛔ §1985:X.1.3.8.2 GR3a FOR A RECORD-NAME (kb/Work PB5980), the record twin of <see cref="FileNameHiddenBy"/>: the declaration
+    /// <summary>⛔ §1985:X.1.3.8.2 GR3a FOR A RECORD-NAME, the record twin of <see cref="FileNameHiddenBy"/>: the declaration
     /// that hides the GLOBAL record-name <paramref name="name"/> of a containing program's file (<see cref="InheritedGlobals.RecordAreas"/>)
     /// here, or null when the spelling is no inherited record area or nothing nearer declares it. The WRITE and REWRITE of a name this
     /// way hidden name the nearer data item, and their refusal says so.</summary>
@@ -172,7 +172,7 @@ internal sealed class Declarations
     /// nearest declaring source element, §2023:8.4.6.2.1 GR3), each as a fact: <see cref="DeclarationKind.ReportSumCounter"/> or
     /// <see cref="DeclarationKind.ReportEntry"/>, its depth, its data-name and its report-name. Read by the report-item refusal
     /// (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>, §2023:13.8.6.2.3), the ambiguity's wording
-    /// (<see cref="ReportSectionBinder.ReportEntriesInTierOf"/>) and APPLY COMMIT's operand (kb/Work PB4196).</summary>
+    /// (<see cref="SymbolTable.ReportEntriesInTier"/>) and APPLY COMMIT's operand.</summary>
     public List<DeclarationFact> ReportEntriesNamed(string name, IReadOnlyList<string> qualifiers) =>
         _table.Reports.EntryDeclarations(name, qualifiers);
 
@@ -209,7 +209,7 @@ internal sealed class Declarations
         || (qualifiers.Any(q => _data.State.Reports.Declared.Any(r => CobolNames.Same(r.Name, q)))
             && _data.State.Reports.Declared.Any(r => r.EntryFamilies.Any(f => CobolNames.Same(f.Name, name))));
 
-    /// <summary>⛔ THE FD'S REPORT CLAUSE AGAINST AN RD (kb/Work PB1285): whether <paramref name="clause"/>, one report-name-1 of an
+    /// <summary>⛔ THE FD'S REPORT CLAUSE AGAINST AN RD: whether <paramref name="clause"/>, one report-name-1 of an
     /// FD's REPORT clause, names <paramref name="report"/>, a report description entry of this element. A declaration agreement
     /// (§2023:13.14.3 SR1: "one and only one REPORT clause specifying report-name-1"; §2023:13.18.46.4 GR1), asked of every RD the
     /// clause may describe, so two RDs a refused duplicate report-name declares both keep their file.</summary>

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// ⛔ THE RUN UNIT'S COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half"; kb/Work
 /// PB3338) — the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
 /// item 8's unconditional ROLLBACK meet. The FILES' half is the keyed store engine's, reached through
-/// <see cref="FileRegistry.Commit"/> and <see cref="FileRegistry.Rollback"/> (kb/Work PB3337); the DATA ITEMS' half is
+/// <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the DATA ITEMS' half is
 /// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>save</c> and <c>restore</c>
 /// copy the clause's data items (its identifier-1 operands and §2023:12.4.6.3.3 SR9's file status, LINAGE and RECORD items)
 /// to and from an image the runtime element keeps.
@@ -114,7 +114,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             exceptions.FlowCommitError($"COMMIT executed {why} (ISO §2023:14.9.7.4 GR2)");
             return null;
         }
-        if (files.Commit() is { } refused) return Refused(refused);
+        if (files.Transactions.Commit() is { } refused) return Refused(refused);
         DeactivateRetired();
         foreach (var p in _participants) p.Save();
         return null;
@@ -140,7 +140,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             exceptions.FlowRollbackError($"ROLLBACK executed {why} (ISO §2023:14.9.36.4 GR2)");
             return null;
         }
-        string? refused = files.Rollback();
+        string? refused = files.Transactions.Rollback();
         RestoreData();
         return refused;
     }
@@ -179,7 +179,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>Whether the refusal <see cref="Refused"/> last told of <paramref name="name"/> reached an element's FILE
     /// STATUS item — false when no element describing the file writes a FILE STATUS clause for it, which is DOC-A.1-103's
     /// "nothing covers this status". A QUESTION, so it stores nothing: asked after §2023:14.6.13.1.3 GR8's ROLLBACK has
-    /// restored the FILE STATUS items (kb/Work PB3542), a second store would put the refusal's '30' back over the
+    /// restored the FILE STATUS items, a second store would put the refusal's '30' back over the
     /// restored value, and a participant the ROLLBACK deactivated would no longer be asked.</summary>
     public bool HasStatusItem(string name) => _toldByStatusItem.GetValueOrDefault(name);
 

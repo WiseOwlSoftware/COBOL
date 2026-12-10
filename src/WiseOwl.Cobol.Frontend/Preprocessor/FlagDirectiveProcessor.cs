@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <c>&gt;&gt;FLAG-nn { ALL | option… } { ON | OFF }</c> line of the FINAL preprocessed text into a
 /// <see cref="FlagEvent"/> (via the ONE <see cref="FlagDirectiveLine"/> parser), reports a malformed operand, and
 /// blanks the line — line-count preserving, so every later token line number is stable (the <c>&gt;&gt;TURN</c> H3
-/// discipline). The events build the compile-time <see cref="Binding.FlagState"/> that
+/// discipline). The events build the compile-time <see cref="FlagState"/> that
 /// <see cref="Validation.FlagConformancePass"/> folds per source line to decide whether a construct is flagged.
 /// Design SSOT: <c>docs/rearchitecture/DESIGN-flag-directives.md</c>.
 /// </summary>
@@ -34,7 +34,7 @@ public static class FlagDirectiveProcessor
     {
         if (!lines.Any) return DirectiveTimeline<FlagEvent>.Empty;
         var events = new DirectiveEventLog<FlagEvent>();
-        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // The ONE compiler-directive line parse, done once by DirectiveLines: the indicator's optional
         // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>FLAG-14
         // ALL ON *> why` used to be rejected as a malformed option list.
         foreach (var line in lines.All)
@@ -43,7 +43,7 @@ public static class FlagDirectiveProcessor
 
             string operand = line.Parsed.Operand;
             int at = line.Column;
-            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive
 
             // The directive-WORD edition gate already fired at the ONE directive-recognition point
             // (CompilerDirectiveCatalog, from the flag-14-directive-2023 and flag-02-directive-2014 rows'

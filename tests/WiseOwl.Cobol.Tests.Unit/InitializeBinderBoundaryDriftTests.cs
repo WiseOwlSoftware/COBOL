@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class InitializeBinderBoundaryDriftTests
 {
     private static IEnumerable<(string File, string Text)> CompilerSources() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Select(f => (Path.GetRelativePath(TestRepo.Root, f).Replace('\\', '/'), File.ReadAllText(f)));
@@ -51,15 +51,16 @@ public sealed class InitializeBinderBoundaryDriftTests
         Assert.Contains("_replacing.Bind(replacing)", statement, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ identifier-1 IS IDENTIFIED ONCE, AT THE ONE RECEIVING CHOKEPOINT, A WHOLE DYNAMIC-CAPACITY TABLE INCLUDED (kb/Work
-    /// PB6229). The whole-table arm used to probe the name, identify it a second time and copy the LINKAGE screen by hand
-    /// (kb/Work PB5846, PB5966), and none of the receiving bars ran on it; now <c>ResolveReceiving(dref, admitsWholeDynamicTable:
-    /// true)</c> answers it, and the statement binder neither looks a name up nor screens or builds a whole table itself.</summary>
+    /// <summary>⛔ identifier-1 IS IDENTIFIED ONCE, AT THE ONE RECEIVING CHOKEPOINT. A whole-table arm used to
+    /// probe the name, identify it a second time and copy the LINKAGE screen by hand, and none of the
+    /// receiving bars ran on it; a dynamic-capacity table element written with no subscript is now refused there like any other
+    /// table element (§2023:8.4.2.3.3 SR5, kb/Work PB6598), and the statement binder neither looks a name up nor screens or
+    /// builds a whole table itself.</summary>
     [Fact]
     public void Identifier1_IsIdentifiedOnlyThroughTheReceivingChokepoint()
     {
         string statement = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "InitializeBinder.cs"));
-        Assert.Contains("ResolveReceiving(dref, admitsWholeDynamicTable: true)", statement, StringComparison.Ordinal);
+        Assert.Contains("ResolveReceiving(dref)", statement, StringComparison.Ordinal);
         foreach (string bypass in new[] { "IdentifyDataName(", "ScreenLinkageReference(", ".WholeTable(" })
             Assert.False(statement.Contains(bypass, StringComparison.Ordinal), $"InitializeBinder.cs calls {bypass} beside the receiving chokepoint");
     }

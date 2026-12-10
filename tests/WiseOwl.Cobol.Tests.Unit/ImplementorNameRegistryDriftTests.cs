@@ -7,12 +7,13 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY IMPLEMENTOR-NAME THIS IMPLEMENTATION SPECIFIES IS A ROW OF THE ONE REGISTRY, AND THE COBOL-85 COMPUTER-NAME GATE
-/// READS EVERY ROW (kb/Work PB5884). §1985:IV.4.2.2.1.2: "Within a given implementation these three types of system-names form
+/// READS EVERY ROW. §1985:IV.4.2.2.1.2: "Within a given implementation these three types of system-names form
 /// disjoint sets; a given system-name may belong to one and only one of them." The gate read two of the four clause tables,
 /// so <c>SOURCE-COMPUTER. DISK.</c> compiled at COBOL-85. These tests hold the registry to each clause table (a name added to a
 /// clause's table that is not a row here is RED) and every position of the registry to the gate (a position the gate stops
@@ -96,7 +97,7 @@ public sealed class ImplementorNameRegistryDriftTests
             string src = Path.Combine(dir, "prog.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             return (r.Success, r.Success ? [] : [.. r.Errors]);
         }
         finally { ScratchDirectory.Remove(dir); }

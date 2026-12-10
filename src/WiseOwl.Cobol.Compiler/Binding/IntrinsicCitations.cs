@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// keeps the 2023 clause and says so with the edition gate's own phrase, "(targeting COBOL-85)": the construct is not
 /// in the edition, and the gate (COBOL1502) already refused the function.</para>
 /// </summary>
-internal static class IntrinsicCitations
+internal static partial class IntrinsicCitations
 {
     /// <summary>The clause that states <paramref name="function"/>'s argument rule, as the edition in force numbers it: the 2023 clause
     /// <paramref name="clause2023"/> (<c>§2023:15.84.3 AR1</c>) at COBOL-2023, the same rule under the function's own clause of ISO/IEC 1989:2002
@@ -34,7 +34,7 @@ internal static class IntrinsicCitations
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
     /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it
-    /// (kb/Work PB6023, PB6345): through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
+    ///: through <see cref="EditionInfo.CiteRule"/>, the 1989 amendment's rule at COBOL-85 — the paragraph
     /// <see cref="IntrinsicCatalog.Paragraph1989"/> derives, with the row's rule number (<c>§1989:A.2.40.3 AR2</c>) — and the row's
     /// COBOL-2023 rule (<see cref="IntrinsicSig.DomainRule"/>) after it. The 1989 paragraph is derived here, as <see cref="Clause"/>
     /// derives it, so no row writes it a second time.</summary>
@@ -59,11 +59,12 @@ internal static class IntrinsicCitations
 
     /// <summary>A 2023 argument-rule citation inside a clause: the function's clause, the subclause (<c>.2</c> general format, <c>.3</c> argument
     /// rules) and the rules written as <c>AR n</c>, <c>rule n</c> or <c>r n</c> (<c>AR1/AR3</c> for several), with an optional sub-item letter.</summary>
-    private static readonly Regex Citation2023 = new(
-        @"§2023:15\.(?<clause>\d+)\.(?<sub>[23])(?<rules> (?:AR|rule |r)\s*\d+[a-z]*(?:/(?:AR)?\d+[a-z]*)*)?",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"§2023:15\.(?<clause>\d+)\.(?<sub>[23])(?<rules> (?:AR|rule |r)\s*\d+[a-z]*(?:/(?:AR)?\d+[a-z]*)*)?",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex Citation2023();
 
-    private static readonly Regex RuleOrdinal = new(@"\d+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"\d+", RegexOptions.CultureInvariant)]
+    private static partial Regex RuleOrdinal();
 
     /// <summary>The clause <paramref name="clause2023"/> names, as ISO/IEC 1989:<paramref name="year"/> (2002 or 2014) numbers it when the program
     /// compiles at that edition, else null (⛔ kb/Work PB5922). Every §2023:15.n.2 / §2023:15.n.3 citation in the text is read: n names the function
@@ -76,16 +77,16 @@ internal static class IntrinsicCitations
     private static string? OfEdition(EditionInfo edition, int year, string function, string clause2023)
     {
         if (edition.Year != year) return null;
-        if (!Citation2023.IsMatch(clause2023)) throw new ArgumentException($"'{clause2023}' cites no §2023:15.n.2 or §2023:15.n.3 clause", nameof(clause2023));
+        if (!Citation2023().IsMatch(clause2023)) throw new ArgumentException($"'{clause2023}' cites no §2023:15.n.2 or §2023:15.n.3 clause", nameof(clause2023));
         var counterparts = year == 2002 ? Edition2002 : Edition2014;
         bool lacksAFunction = false;
-        string clause = Citation2023.Replace(clause2023, m =>
+        string clause = Citation2023().Replace(clause2023, m =>
         {
             string? named = IntrinsicCatalog.FunctionAt(2023, int.Parse(m.Groups["clause"].Value, CultureInfo.InvariantCulture));
             if (named is null || IntrinsicCatalog.Paragraph(year, named) is not { } number) { lacksAFunction = true; return m.Value; }
             string subclause = $"§{year}:15.{number}.{(m.Groups["sub"].Value == "2" ? 1 : 2)}";
             if (!m.Groups["rules"].Success) return subclause;
-            var rules = RuleOrdinal.Matches(m.Groups["rules"].Value).Select(o => int.Parse(o.Value, CultureInfo.InvariantCulture))
+            var rules = RuleOrdinal().Matches(m.Groups["rules"].Value).Select(o => int.Parse(o.Value, CultureInfo.InvariantCulture))
                 .Select(o => counterparts.TryGetValue((named, o), out var other) ? other : o)
                 .Where(o => o is not null).Select(o => o!.Value).ToArray();
             return rules.Length == 0 ? subclause : $"{subclause} AR{string.Join("/AR", rules)}";
@@ -93,7 +94,7 @@ internal static class IntrinsicCitations
         return lacksAFunction ? NotInEdition(edition, function, clause2023) : clause;
     }
 
-    /// <summary>The argument rules COBOL-2002 numbers differently from COBOL-2023 or lacks (kb/Work PB5922): (function, 2023's rule) to the
+    /// <summary>The argument rules COBOL-2002 numbers differently from COBOL-2023 or lacks: (function, 2023's rule) to the
     /// ordinal in <c>§2002:15.n.2</c>, null where 2002 has no such rule. A rule absent here is the same rule under the same ordinal. Each pair
     /// was found by matching the 2023 rule's text against the 2002 clause's rules and read; <c>IntrinsicEditionClausesDriftTests</c> holds every
     /// ordinal to the rules the 2002 text prints.</summary>
@@ -119,7 +120,7 @@ internal static class IntrinsicCitations
         [("TRIM", 2)] = null, [("TRIM", 3)] = null,   // 2014's TRIM has no argument-2
     };
 
-    /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB6118, PB4950, PB5922): the citation
+    /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB4950): the citation
     /// <paramref name="cite2023"/> (one, <c>§2023:15.19.3 AR3</c>; the legacy spellings <c>r3</c> and <c>rule 3</c> are read as the
     /// rule) as the standard of the program's edition numbers it, its standard named (<see cref="EditionInfo.Designated"/>).
     /// COBOL-2023 prints it unchanged; COBOL-2002 and COBOL-2014 the rule of the same function in their own text (an argument
@@ -131,7 +132,7 @@ internal static class IntrinsicCitations
 
     /// <summary><see cref="Rule"/> where the message names no standard beside the citation (one written bare, <c>(§2023:15.37.2)</c>, stays bare).</summary>
     public static string BareRule(EditionInfo edition, string cite2023) =>
-        Cite2023.Match(cite2023) is { Success: true } m
+        Cite2023().Match(cite2023) is { Success: true } m
             ? ForEdition(edition, m)
             : throw new ArgumentException($"'{cite2023}' is no §2023:15 citation", nameof(cite2023));
 
@@ -177,9 +178,9 @@ internal static class IntrinsicCitations
     /// <summary>The one reading of a §2023:15 citation: clause <c>15.n</c>, its subclauses, and an optional rule written <c>AR3</c>,
     /// <c>RV2</c>, <c>r1</c>, <c>rule 1</c> or <c>argument rule 1</c> (a trailing sub-item letter is read at its rule), several chained
     /// <c>AR1/AR3</c>. <c>scripts/spec/gen_intrinsic_citation_concordance.py</c> spells the same pattern.</summary>
-    internal static readonly Regex Cite2023 = new(
-        @"§2023:15\.(\d+)((?:\.\d+)*)(?: (AR|RV|r|rule|argument rule) ?(\d+)(?:[a-z]\d?)?((?:/(?:AR|RV)\d+)*))?(?!\w)(?!\.\d)",
-        RegexOptions.CultureInvariant | RegexOptions.Compiled);
+    [GeneratedRegex(@"§2023:15\.(\d+)((?:\.\d+)*)(?: (AR|RV|r|rule|argument rule) ?(\d+)(?:[a-z]\d?)?((?:/(?:AR|RV)\d+)*))?(?!\w)(?!\.\d)",
+        RegexOptions.CultureInvariant)]
+    internal static partial Regex Cite2023();
 
     /// <summary>The canonical form of a matched citation, <c>15.19.3 AR3</c>: the rule's kind is taken from its subclause when
     /// written <c>r</c> or <c>rule</c> (a returned-value rule, <c>.4</c>, is <c>RV</c>).</summary>

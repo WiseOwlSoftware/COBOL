@@ -2,67 +2,89 @@
  "rule-id": "1985-GR-VII.3.7.4-7",
  "rule-digest": "4995d26f25ee",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-023",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-004",
   "sources": {
-   "reader": "2a1b9ce771cb26875d4537a3ada881b7fa908e3c37f01e788153bb24311ccd4c",
-   "refuter": "bfe58dd96295a9a99e558e5cd0636af6b9ca2168b0e8e14aa3571a83c253fa28"
+   "reader": "ab435cf5e92aea48ee8e79cc71da08c782770f7453f3578577cc458cd20e8e8b",
+   "refuter": "5da79435951a3e5ca21a84ec70dbaa218fc7d520f9ec38f622a1a516b0e5c79d"
   },
   "imported": {
-   "reader": "66e4c0149392fe130c3aab745c6d6ed068090aedd9048df8ffb15665ce652bd3",
-   "refuter": "ea41c7dc7655240e1400368ca0aae77af51465dd5f0301079a11b3a882d448ca"
+   "reader": "3d4c694474dfeb066734ad50f1453219d25b51ea342d6be84b0d501f7223fbf0",
+   "refuter": "6383a52d3f8931f34c61392c6edfd55d3db551b6a8b538c756c7bf891573ed8b"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.7.4-7",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the values of data-name-1/-3/-4 are read when OPEN OUTPUT executes (first logical page) and again when a WRITE ADVANCING PAGE executes or a page overflow occurs (next logical page), and a change between those times does not affect the current page.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage",
-  "edition-consulted": [],
-  "edition-search": "Same greps as GR6: no Edition / CobolVersion / DialectBehavior read on the emitter's LinageArg/LinageOpExpr or the connector's page methods. The data-name values ride each statement's LinagePage argument and are adopted only in BeginLinagePage (OPEN OUTPUT) and BeginNextLogicalPage (ADVANCING PAGE, overflow).",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb526 changes data-name-1 to 0 before an overflow (the violation half); a valid change of body, top and bottom margins taking effect only on the next page, after OPEN and at ADVANCING PAGE, is exercised only by the probes.",
+  "requirement": "For a LINAGE clause with data-name-1 (page body), data-name-3 (top) and data-name-4 (bottom), the compiler must read those items' values at each OPEN OUTPUT to size the first logical page, and again at each WRITE ADVANCING PAGE or page overflow to size the next logical page, and at no other time.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageArg; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RefuseOpenForLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen (from 2002): at --std 85 an OPEN OUTPUT whose LINAGE values break the value rules is refused before the connector opens (RefuseOpenForLinage, status 90, file not open); from 2002 the OPEN succeeds into a broken page (BeginLinagePage). A conforming page takes the same LinageControl.Begin arm at every edition.",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of DialectBehaviors.IsActive|DialectLevel|Edition.|CobolVersion over LinageControl.cs, LinagePage.cs, SequentialConnector.cs (Linage members), FileRegistry.cs, FileRegistrationEmitter.cs#LinageArg, SequentialIoEmitter.cs#LinageOpExpr, WriteEmitter.cs and LinageClauseRules.cs: the only edition consult on the path is FileRegistry#SharedOpenAttempt's LinageViolatingOpenLeavesFileOpen; the page-overflow and ADVANCING PAGE re-evaluation (BeginNextLogicalPage) is edition-free.",
+  "behaviour-differs-by-edition": "no for this rule: the OPEN-time and overflow/ADVANCING PAGE-time reads are the same code at 85 and 2023 (lin1 prints identically at both); only a value-rule violation at OPEN differs (85 refuses the OPEN, 2002 on leaves it open), which is GR2/GR3's outcome, not GR7's timing",
+  "witnesses-cover": "part: pb526_linage_ec_condition_85 varies only the FOOTING data-name at OPEN; the body/top/bottom data-names and their re-read at page overflow and at WRITE ADVANCING PAGE are exercised only by the probes",
   "probes": [
    {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/lin1.cob",
+    "printed": "--std 85 (run lin1-003): OPEN FS=00 LC=01 (WB VALUE 9 moved to 3 before OPEN); values moved to body 5/top 2/bottom 0 after OPEN: W01 LC=02, W02 LC=03, W03 LC=01 (overflow at the OPEN-time body 3), W04..W07 LC=02..05 (body 5 used for page 2), W08 LC=01; body moved to 2: W09 AFTER ADVANCING PAGE LC=01; body moved to 7: W10 LC=02, W11 LC=01 (overflow at the PAGE-time body 2), W12 LC=02. --std 2023 identical (run lin1-004)",
+    "expected": "GR7a then GR7b: the page body in force is the value read at OPEN OUTPUT, then at each overflow or ADVANCING PAGE"
+   },
+   {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk1.cob",
-    "printed": "OPEN with body 4/top 1/bottom 1, then MOVE body 2/top 0/bottom 2: W01 LC=2, W02 LC=3, W03 LC=4, W04 overflow LC=1, W05 LC=2, W06 overflow LC=1; file bytes \\r\\n(top 1)\\r\\n 01 02 03 \\r\\n(bottom 1) 04 05 \\r\\n\\r\\n(bottom 2) 06 (no top margin)",
-    "expected": "page 1 uses OPEN-time values 4/1/1 (GR7a); page 2 on uses the values at the overflow, 2/0/2 (GR7b)"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/lin1.cob",
+    "printed": "n/a: LINAGE has no variable-length operand; the variable part of the rule is the data-name values changing between OPEN and later pages, probed in lin1/lin2",
+    "expected": "n/a"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/lin1.cob",
+    "printed": "CLOSE then a second OPEN OUTPUT re-reads the values: REOPEN FS=00 LC=01 with body 4/footing 3, values then moved to 9/9: W13 LC=02 EOP=N, W14 LC=03 EOP=Y, W15 LC=04 EOP=Y, W16 LC=01 EOP=Y (overflow at the reopen's body 4), W17 LC=02 EOP=N (run lin1-003)",
+    "expected": "GR7a/GR8: the values at each OPEN OUTPUT give the first page; GR7b/GR8: the next page's at overflow"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk2.cob",
-    "printed": "body 5 at OPEN, MOVE body 3 top 1 then WRITE AFTER ADVANCING PAGE: PAGE LC=001, bytes \\r\\n(top 1) PG; next overflow after 3 body lines (W07 LC=1)",
-    "expected": "values at ADVANCING PAGE apply to the next logical page (GR7b)"
+    "file": "conformance-suite/cases/13.18.34-LINAGE/pb526_linage_ec_condition_85.cob",
+    "printed": "witness at 85: OPEN with footing 0 -> USE-B 90, B-OPEN 90, WRITE 48, CLOSE 42; re-open with footing 3 -> 00 LC 1, EOP at LC 3 (the 1985 arm: the failed OPEN leaves the file not open)",
+    "expected": "§1985:VII.4.3.4 GR1 with VII.1.3.5: an unsuccessful OPEN leaves no open mode"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/lin3.cob",
+    "printed": "--std 85 (run lin3-001): OPEN 00 LC=01; body data-name moved to 0 after W01 (00 LC=02); W02 (overflow re-evaluates body 0) FS=90 LC=00; W03-W05 stay 90 even after valid values are restored; CLOSE 00; re-OPEN with body 99 00 LC=01. --std 2023 (lin3-002) prints the same",
+    "expected": "GR2: the value must be greater than zero; 1985 states no outcome for a violation met at a page boundary (implementor-defined 9x); what GR7 fixes, the read AT the overflow, happened"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk2.cob",
-    "printed": "body 1 with footing 2 at BEFORE ADVANCING PAGE: record presented (overprint on the open line), rest of body travelled, then FS=90 LC=000",
-    "expected": "re-read at the page transition after positioning on the current page; invalid values undefined at 1985"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk2.cob",
-    "printed": "COMP-3 page-size and COMP footing operands give body 5/footing 5 as stored",
-    "expected": "unsigned integer items of any usage are read by value"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-004/lin2.cob",
+    "printed": "top/bottom changed to 2/0 after an OPEN with 1/1 (run lin2-001, lin2.prt): page 1 is 5 rows (1 top, body 3, 1 bottom), page 2 is 7 rows (2 top, body 5, 0 bottom); zero bottom margin accepted",
+    "expected": "GR7a: first page from the OPEN-time values; GR7b: next page from the overflow-time values; GR4/GR5: zero allowed"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:VII.3.7.4 GR7a",
-    "check": "OK  §1985:VII.3.7.4 GR7a  (║3.7.4 General Rules║)  the text is in GR7a [quote: are used to specify the number of lines that are to comprise each of the indicated sections for the first logical page]"
+    "cite": "§1985:VII.3.7.4 GR7",
+    "check": "OK  §1985:VII.3.7.4 GR7  (3.7.4 General Rules)  the text is in GR7"
    },
    {
-    "cite": "§1985:VII.3.7.4 GR7b",
-    "check": "OK  §1985:VII.3.7.4 GR7b  (║3.7.4 General Rules║)  the text is in GR7b [quote: are used to specify the number of lines that are to comprise each of the indicated sections for the next logical page]"
+    "cite": "§1985:VII.3.7.4 GR9",
+    "check": "OK  §1985:VII.3.7.4 GR9  (3.7.4 General Rules)  the text is in GR9"
+   },
+   {
+    "cite": "§1985:VII.4.3.4 GR1",
+    "check": "OK  §1985:VII.4.3.4 GR1  (4.3.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "Measured on the medium: the page after an overflow takes the new body, top and bottom margins and the page in progress keeps the old ones (its bottom margin is the old 1). ADVANCING PAGE goes through the same BeginNextLogicalPage, so one transition serves both GR7b times.",
   "seeded": true,
+  "notes": "LinageArg renders the data-name reads at every OPEN and sequential WRITE; the runtime applies them only in LinageControl.Begin (OPEN OUTPUT) and BeginNextLogicalPage (overflow and ADVANCING PAGE, after the current page's rest and bottom margin are spaced with the OLD values), so a value changed mid-page affects only the next page. lin2's print file confirms the margins. A body of 0 met at an overflow latches status 90 at 85 as at 2023 (implementor-defined, outside GR7).",
   "harm": "",
   "cause": "",
-  "at-2023": "identical output, byte-identical print files",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -71,8 +93,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.7.4-7",
   "refutation": "UPHELD",
-  "classes": "a,b,f",
-  "evidence": "BeginNextLogicalPage travels the rest of the OLD page (old body, old bottom) before EvaluateLinage adopts the new values; the overflow decision in PositionOnLogicalPage uses the old _pageBody. Probe rl1.cob at --std 85: shrinking data-name-1 from 6 to 2 while the counter is at 6 does not overflow the current page (A5 ADVANCING 0 stays LC=6), the next overflow adopts body 2 (A7 LC=2, A8 overflows to LC=1). rl2.cob: data-name-3 top 2 at OPEN, changed to 0 before the first WRITE, still gives page 1 two top lines and later pages none (GR7a/GR7b). cite.py: OK §1985:VII.3.7.4 GR7b.",
+  "classes": "b,d,f",
+  "evidence": "lp1.cob --std 85 (run lp1-002): LINAGE IS WB OF G WITH FOOTING AT WF OF G LINES AT TOP WT OF G AT BOTTOM WM OF G, WB COMP, WF PACKED-DECIMAL, a second group H with the same names (qualification SR2 resolved to G). OPEN body 4/footing 4/top 1/bottom 1: OPEN 00 LC=01. Body moved to 0 and footing to 9 (both illegal) mid-page: W01 00 LC=02 EOP=N, W02 00 LC=03 EOP=N (values not read at a non-overflow WRITE, OPEN-time footing 4 still governs). Then body 6/footing 6/top 0/bottom 2 and WRITE AFTER ADVANCING 2 LINES from LC 3 (overflow): A03 00 LC=01 EOP=Y; W04-W07 LC=02..05 EOP=N; W08 LC=06 EOP=Y (new footing 6); W09 overflow at the new body 6 LC=01. lp1.prt: page 1 = 1 top + body 4 (blank,01,02,blank) + 1 bottom = 6 lines; page 2 = 0 top, 03..08 on body lines 1-6, then 2 bottom lines (the new bottom), 09 on page 3 line 1. Read LinageControl.PositionOnLogicalPage/BeginNextLogicalPage (EvaluateLinage only at Begin and at a transition, after the OLD page's rest and bottom) and WriteEmitter.EmitWrite (FROM move emitted before the LinageArg read, so a FROM cannot leave a stale read). cite: OK  §1985:VII.3.7.4 GR7  (3.7.4 General Rules)  the text is in GR7. Not attacked successfully: the 85 latch after an illegal value met at a transition (reader's lin3) follows a program that broke GR2, which 1985 leaves without an outcome.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY OPERAND WRAPPER THE WALK SERVES MUST HOLD SOMETHING THE WALK CAN BIND (kb/Work PB171).
+/// ⛔ EVERY OPERAND WRAPPER THE WALK SERVES MUST HOLD SOMETHING THE WALK CAN BIND.
 ///
 /// <para><b>The defect this exists for.</b> <c>ExpressionBinder.BindOperandExprCore</c> is a breadth-first walk
 /// over an operand wrapper's subtree with an arm per bindable shape, and its fallback used to
@@ -51,7 +51,7 @@ public sealed class OperandWalkCoverageTests
     /// method — it is the ONE place the two must agree, and the test names the file to edit when they do not.
     /// <para>The receiving identifier's two non-reference forms (<c>nonReceivableIdentifier</c>, and a
     /// <c>dataAddressIdentifier</c> under a <c>receivingIdentifier</c>) are an arm because the mixed-role rule reads
-    /// them in their Format-2 SENDING role and §2023:8.8.1.1 refuses them there (kb/Work PB1551).</para>
+    /// them in their Format-2 SENDING role and §2023:8.8.1.1 refuses them there.</para>
     /// </summary>
     private static readonly string[] WalkArms =
         ["arithmeticExpression", "functionCall", "inlineMethodInvocation", "nonReceivableIdentifier",
@@ -59,7 +59,7 @@ public sealed class OperandWalkCoverageTests
 
     private static readonly string[] GrammarFiles =
     [
-        "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4",
+        "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4",
     ];
 
@@ -92,7 +92,7 @@ public sealed class OperandWalkCoverageTests
     }
 
     /// <summary>True when every alternative of <paramref name="rule"/> reaches a walk arm.
-    /// <para>⛔ <paramref name="memo"/> MEMOIZES THE VERDICT, NOT THE VISIT (kb/Work PB224). The first cut
+    /// <para>⛔ <paramref name="memo"/> MEMOIZES THE VERDICT, NOT THE VISIT. The first cut
     /// threaded one <c>HashSet&lt;string&gt; seen</c> and returned <c>true</c> on re-entry — "a cycle cannot be
     /// the reason a leaf is uncovered" — which silently extends to a rule that was visited, found UNCOVERED, and
     /// then absorbed: <c>alt.Any(…)</c> stops at the first alternative member that answers true, leaving the

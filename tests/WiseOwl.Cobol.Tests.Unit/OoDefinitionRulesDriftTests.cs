@@ -13,7 +13,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE OO DATA-DIVISION PLACEMENT TABLE IS TOTAL AND IS THE ONLY JUDGE (kb/Work PB1251). Which sections of a data
+/// ⛔ THE OO DATA-DIVISION PLACEMENT TABLE IS TOTAL AND IS THE ONLY JUDGE. Which sections of a data
 /// division a method, factory or instance definition may carry is <c>OoDefinitionRules</c>'s one table; this pins its
 /// shape: (1) every (data-bearing definition kind × data-division section) cell answers — admitted, or the clause that
 /// refuses it — so a section added to the grammar or a definition kind added to the table cannot leave a silent cell;
@@ -105,7 +105,7 @@ public sealed class OoDefinitionRulesDriftTests
         string driver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoDriver.cs"));
         Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Factory", driver);
         Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Instance", driver);
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                  && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
             Assert.False(File.ReadAllText(file).Contains("\"COBOL1519\"", StringComparison.Ordinal),
@@ -148,12 +148,12 @@ public sealed class OoDefinitionRulesDriftTests
         Assert.Equal(["a)", "b)", "c)", "d)", "e)"], OoDefinitionRules.GlobalClauseSites.Select(s => s.Sr1Item).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The GLOBAL clause's SR4 refusal has ONE reporter (kb/Work PB1045): the class arm in <c>OoDriver</c> and
+    /// <summary>The GLOBAL clause's SR4 refusal has ONE reporter: the class arm in <c>OoDriver</c> and
     /// the method arm in <c>OoDataBinder.BindMethodData</c> each spelled it, and each missed a different entry kind.</summary>
     [Fact]
     public void NoSiteSpellsTheGlobalRefusalOfItsOwn()
     {
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                  && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
             Assert.False(File.ReadAllText(file).Contains("\"COBOL1520\"", StringComparison.Ordinal),

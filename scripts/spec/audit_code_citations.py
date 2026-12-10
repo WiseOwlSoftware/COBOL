@@ -16,13 +16,13 @@ belonging to a DIFFERENT REAL STATEMENT (`MOVE (§2023:14.9.24)` — §2023:14.9
 "does this clause exist" could see any of them either. This is `feedback_a_real_clause_can_answer_a_different_question`
 at grammar scale, and it had a measured consumer: the Phase-B dossier ranks a `.g4` rule against a subject partly
 BY THE CLAUSE ITS COMMENT CITES, so `phase_b_batch.py 14.9.25` (MOVE) handed an adjudicator `openFileSpec` as
-evidence about MOVE (kb/Work PB159).
+evidence about MOVE.
 
 THE CHECKS, each narrow on purpose:
 
   PHANTOM   — the citation names a clause the standard does not have (§8.3.1.2, §8.8.4.1.1, §8.3.3.7 were cited
-              ~120 times between them; kb/Work PB159/PB182/PB290). A citation in the edition form
-              (`§2023:13.18.35.4`, `§1985:VI.5.3.2`; `scripts/spec/citation.py`, kb/Work PB4887) is checked against
+              ~120 times between them). A citation in the edition form
+              (`§2023:13.18.35.4`, `§1985:VI.5.3.2`; `scripts/spec/citation.py`) is checked against
               its own edition's transcription, whatever its shape. A BARE `§N` is no citation, but a bare number
               the 2023 standard does not have is still a phantom when ISO-SHAPED — at least three dot-separated
               segments under a real top-level clause — because a design doc legitimately writes "§4.2" and "§14.4"
@@ -31,25 +31,25 @@ THE CHECKS, each narrow on purpose:
   CITATION  — a malformed edition-form citation: an edition the format does not have (`§5000:`), or a locator
               of the wrong shape for its edition (`§2023:VI.5`, `§1985:5.3.2`).
 
-  BARE      — (kb/Work PB4887) a bare `§N` that names a clause of the 2023 standard and no document of the
+  BARE      — a bare `§N` that names a clause of the 2023 standard and no document of the
               repository's own (`citation.bare_standard`): a citation of the standard carries its edition.
 
-  CONFORMANCE — (kb/Work PB5430) a citation of the conformance statement by section (`CONFORMANCE.md §3.2`) or anchor
+  CONFORMANCE — a citation of the conformance statement by section (`CONFORMANCE.md §3.2`) or anchor
               (`CONFORMANCE.md#DOC-A.1-56`) names a section directory or an entry key of `docs/conformance/`
               (`conformance_source`). It turned on with no baseline after its debt was burned down: eleven sites had
               written the standard's clause 4.2.16 as if it were a section of the statement. A template (an anchor
               followed by `<` or `{`) and a work-register note's body (its owner's history) are not its population.
 
-  RESOLVE   — (kb/Work PB5317) every edition-form citation of every edition, through `cite.resolve`, the one checker:
+  RESOLVE   — every edition-form citation of every edition, through `cite.resolve`, the one checker:
               the rule list of the cited kind, the ordinal, the sub-item path, `Format n`, `Table n`, and a paired
               quotation inside the cited rule. Until it, a 1985 rule number was checked by nothing (`§1985:XI.4.4.4
               GR99` passed this audit and `cite.py --check`). It reads PHANTOM's population and the inventory's store
               records; the citations it refused when it landed are its BASELINE (`RESOLVE_BASELINE`), debt that may
               only shrink. It reads every designator of a rule chain (`GR6/GR8`, `citation.chain`), each against the
-              clause the chain names. The ordinal family below used to carry a second reading of the same questions in
-              its FORMAT, RULE, SUBITEM and QUOTE-RULE arms, over the 2023 standard alone; kb/Work PB5318 retired them
-              (their rewrites made RESOLVE's baseline 1,468 citations shorter), and RESOLVE's quotation floor is
-              `cite.MIN_WORDS` (four real words), not the three QUOTE-RULE read.
+              clause the chain names. The ordinal family below has no FORMAT, RULE, SUBITEM or QUOTE-RULE arm:
+              those questions are asked once, for every edition, by RESOLVE, whose quotation floor is
+              `cite.MIN_WORDS` (four real words); a shorter quotation passes only as the whole text of the one unit
+              its designator names.
 
   SUBJECT   — the cited clause's catalog subject is a NAMED construct (`MERGE statement`, `HIGHLIGHT clause`,
               `ROUNDED phrase`) whose name appears NOWHERE in the citation's context, while the context DOES name
@@ -61,9 +61,9 @@ THE CHECKS, each narrow on purpose:
               a wrong clause whose own subject is not a named construct (§2023:13.16 is "Data description entry", so
               `LINAGE clause (ISO §2023:13.16)` has no wrong CONSTRUCT to notice — only a wrong ANSWER).
 
-  THE ORDINAL FAMILY (kb/Work PB388) — the clause is RIGHT and the number INSIDE it is wrong. A format number
+  THE ORDINAL FAMILY — the clause is RIGHT and the number INSIDE it is wrong. A format number
   that does not exist, a rule number the clause lacks, a sub-item it lacks and a quotation that sits under another
-  rule are `cite.resolve`'s (RESOLVE above, kb/Work PB5318). Two sub-checks stay, because they ask what RESOLVE
+  rule are `cite.resolve`'s (RESOLVE above). Two sub-checks stay, because they ask what RESOLVE
   does not, each EXACT, resolved against the standard's own lists and never scored or guessed:
 
   FORMAT-RULE — `§2023:14.9.39 Format 4 … GR12`, where the standard's own `FORMAT n` banners partition the rule
@@ -73,7 +73,7 @@ THE CHECKS, each narrow on purpose:
               different ordinal. §2023:14.9.39 was the measured case: eleven sites called the data-pointer slice
               "Format 4", which is condition-setting, and two of them were the text of COBOL0869.
 
-  THE DIAGNOSTIC-STRING FAMILY (kb/Work PB838) — the checks above ask whether a citation is WRONG. These two ask
+  THE DIAGNOSTIC-STRING FAMILY — the checks above ask whether a citation is WRONG. These two ask
   whether it can be RESOLVED AT ALL, and they run only inside a C# string literal in `src/`, because that is
   where a citation is read alone by a user with no derivation beside it and no way to supply a missing level.
 
@@ -82,11 +82,10 @@ THE CHECKS, each narrow on purpose:
               message text. The scope is what makes it gateable: the same shape is 2683 sites tree-wide in
               PROSE (`§2023:13.5.3 SR 1`, the row id `SR-14.9.28.3-2`, "the 1561-1563 SR band").
   DIAG-UNQUALIFIED — the clause carries no rule block of that kind of its own while a CHILD does: `§14.9.39 SR17`,
-              where the syntax rules are §2023:14.9.39.3. RESOLVE refuses that everywhere (kb/Work PB5318);
-              this arm says why in a message, which the user is sent to look up. It arrived with 160 sites and joined the measured backlog;
-              kb/Work PB388's sweep qualified every one of them (wave 47), so it GATES under `--check` now.
+              where the syntax rules are §2023:14.9.39.3. RESOLVE refuses that everywhere;
+              this arm says why in a message, which the user is sent to look up. It gates under `--check`.
 
-  CONSTRUCT-CODE — (kb/Work PB4467) a `citation` of a row of `tests/version-matrix/constructs/` NAMES CODE OR PROJECT
+  CONSTRUCT-CODE — a `citation` of a row of `tests/version-matrix/constructs/` NAMES CODE OR PROJECT
               HISTORY: a C# member (`CopyProcessor.GateCopyPhrase`), a grammar rule (`repositoryEntry`), a file
               (`CobolParserCore.g4:487`), an emit-site or gate pointer, a "LIVE as of the Phase-3 spine" status, a
               DEVLOG or kb/Work id. `ConstructRegistry` interpolates `({citation})` into the edition-gate diagnostic
@@ -100,7 +99,7 @@ THE CHECKS, each narrow on purpose:
 
 ⛔ THE ORDINAL FAMILY IS LINE-BASED, LIKE PHANTOM, AND THAT IS THE POINT. The checks above read only COMMENT
 text, so a citation inside a DIAGNOSTIC MESSAGE STRING — the citation a user actually reads — was covered by
-nothing. Both of PB388's user-visible defects lived there. An ordinal check needs no comment convention, so it
+nothing. An ordinal check needs no comment convention, so it
 runs over every line of every file that carries citations, and the message strings come under the gate with the
 comments.
 
@@ -124,7 +123,7 @@ headings; the catalog is derived and has a block only where a clause carries num
 "does this clause exist" without inventing phantoms of its own. The Markdown standard is TRACKED in this
 repository (only the licensed PDF is in the private submodule), so a checkout without it is broken, and `--check`
 REFUSES with exit 2 rather than skip half its checks and print a green — it gates CI's `audits` job on every push
-(kb/Work PB1574), where a partial green would be read as a whole one.
+, where a partial green would be read as a whole one.
 """
 from __future__ import annotations
 
@@ -140,30 +139,30 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation_corpus  # noqa: E402
 import conformance_source  # noqa: E402  (the conformance statement's sources: their section directories)
 import cite as cite_mod  # noqa: E402  — THE one reader of the standard's printed rule paths (CLAUDE.md rule 1)
-import citation  # noqa: E402  — THE one citation format and its parser (kb/Work PB4887)
+import citation  # noqa: E402  — THE one citation format and its parser
 import construct_store  # noqa: E402  (the construct catalogue, one file per construct, kb/Work PB5110)
-from spec_headings import GENERAL_FORMAT_TITLE  # noqa: E402  — THE one spelling of the heading (kb/Work PB284)
+from spec_headings import GENERAL_FORMAT_TITLE  # noqa: E402  — THE one spelling of the heading
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = citation_corpus.REPO
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC = spec_pdf.markdown(2023)
 import inventory_schema  # noqa: E402  (the 2023 catalog: its edition in the schema's `editions.of`, the one home)
 CATALOG_2023 = inventory_schema.edition(2023)
 
 def cited_2023(text: str) -> list[str]:
     """The clauses of the 2023 standard `text` cites, left to right, read by the one citation parser
-    (`citation.scan`, kb/Work PB4887): the SUBJECT/HEADER/ordinal checks measure against the 2023 rule catalog, so a
+    (`citation.scan`): the SUBJECT/HEADER/ordinal checks measure against the 2023 rule catalog, so a
     citation of another edition is not theirs. Two segments count here (`§2023:13.16` is a real clause, cited as one);
     PHANTOM's bare reading additionally demands three — see the module docstring."""
     return [c.locator for c in citation.scan(text) if c.edition == 2023 and not c.error]
 
 #: ⛔ AND A PHANTOM THAT IS BEING REPORTED AS A PHANTOM IS NOT A DEFECT. The repairs for this very family leave
 #: behind the sentence that records them — "the old comment cited a §8.3.3.7 the standard does not have",
-#: "`cite.py --check 8.4.2.4` → there is no clause", "the third premise USED to cite §8.8.4.1.1". Flagging those
-#: would make the audit permanently red on its own fix, and would push the next author to DELETE the forensic
-#: record to get the gate green — the worst possible incentive.
+#: "`cite.py --check 8.4.2.4` → there is no clause", "the third premise cited §8.8.4.1.1 before the repair".
+#: Flagging those would make the audit permanently red on its own fix, and would push the next author to DELETE
+#: the forensic record to get the gate green — the worst possible incentive.
 NAMED_AS_WRONG = re.compile(
     r"(?i)does not (?:exist|have)|no such clause|there is no clause|phantom|used to cite|mis-?cit"
     r"|nonexistent|non-existent|wrong-?\s?§|is not a clause|citations? repaired|fabricat"
@@ -182,7 +181,7 @@ HEADER = re.compile(r"^\W*(?:ISO\s+)?(?:COBOL-\d{2,4}\s+)?"
 #: A suite test's METADATA BLOCK, from `*>--- conformance-case` to `*>---` (conformance-suite/README.md, "A test";
 #: read by conformance-suite/harness/generate.py): machine metadata, not prose. A `.cob` comment's HEAD and SUBJECT
 #: are read after it; left in place, its `--- conformance-case` line is the head every suite test opens with, and
-#: the HEADER check was silently disabled on all of them (kb/Work PB3177: the corpus's `*> reject-at:` line had
+#: the HEADER check was silently disabled on all of them (the corpus's `*> reject-at:` line had
 #: the same effect on every negative fixture), while its `rules:` line, a list of rule ids, would read as SUBJECT.
 METADATA_OPEN = re.compile(r"^\s*---\s*conformance-case\s*$")
 METADATA_CLOSE = re.compile(r"^\s*---\s*$")
@@ -391,8 +390,8 @@ def _phantoms(line: str, universe: set[str], skip: set[str] = frozenset(), prev:
 
 
 def _bares(line: str, universe: set[str], skip: set[str], prev: str):
-    """BARE (kb/Work PB4887 phase 2): a bare `§N` that `citation.bare_standard` classifies as a citation of the 2023
-    standard (the set the one-time rewrite of kb/Work PB4887 put in the edition form) must carry its edition."""
+    """BARE: a bare `§N` that `citation.bare_standard` classifies as a citation of the 2023
+    standard must carry its edition."""
     for c in citation.scan(line, bare=True):
         if c.bare and citation.bare_standard(line, c, skip, universe, prev) and not _reported(line, c, prev):
             yield "BARE", c.locator, f"write §2023:{c.locator}: a citation of the standard carries its edition"
@@ -400,7 +399,7 @@ def _bares(line: str, universe: set[str], skip: set[str], prev: str):
 
 #: A Markdown heading that numbers the document's OWN section, written plain (`### 3.1 Shared state`) or with a section
 #: sign (`### §3.1 Shared state`, DESIGN-cc-in-copy's style). An edition-form heading (`### §2023:14.9.27.3 SR2 (citation-audit: example)
-#: measured`) is a citation of the standard, not a section of the document (kb/Work PB4887 review round 2 R1-1).
+#: measured`) is a citation of the standard, not a section of the document.
 OWN_HEADING = re.compile(r"^#{1,6}\s+(?:§\s?)?(\d+(?:\.\d+)+)")
 
 
@@ -416,14 +415,14 @@ def conformance_sections() -> frozenset[str]:
     return frozenset(p.name for p in base.iterdir() if p.is_dir()) if base.is_dir() else frozenset()
 
 
-#: A citation of the conformance statement by section or anchor (`CONFORMANCE.md §3.2`, `CONFORMANCE.md#DRV-GR-14.9.5.4-11`;
-#: kb/Work PB5430). The anchor is matched possessively, and a TEMPLATE, an anchor followed at once by `<` or `{`
+#: A citation of the conformance statement by section or anchor (`CONFORMANCE.md §3.2`,
+#: `CONFORMANCE.md#DRV-GR-14.9.5.4-11`). The anchor is matched possessively, and a TEMPLATE, an anchor followed at once by `<` or `{`
 #: (`#DOC-A.1-<n>`, `#DRV-{rule-id}`), is a pattern a tool fills in, never a citation.
 CONFORMANCE_CITE = re.compile(r"CONFORMANCE\.md,? §([0-9]+(?:\.[0-9]+)*)|CONFORMANCE\.md#([A-Za-z0-9._-]++)(?![<{])")
 
 #: The work register's note bodies are not the CONFORMANCE arm's population, nor RESOLVE's designator-form check's: a note's
 #: prose is its owner's history (CLAUDE.md rule 8: a filed note is edited only by its owner), what it named then is not a
-#: pointer a reader follows now, and a note REPORTS the wrong spellings it is about (kb/Work PB4976 lists them by site).
+#: pointer a reader follows now, and a note REPORTS the wrong spellings it is about.
 REGISTER_HISTORY = "kb/Work/"
 
 
@@ -436,7 +435,7 @@ def conformance_keys() -> frozenset[str]:
 def conformance_findings(rel: str, lines: list[str], sections: frozenset[str],
                          keys: frozenset[str]) -> list[tuple[str, str, str, str]]:
     """CONFORMANCE over ONE file's lines: every `CONFORMANCE.md §N` names a section the statement has, and every
-    anchor after `CONFORMANCE.md#` one of its keys (kb/Work PB5430). The one implementation the audit and its self-test share."""
+    anchor after `CONFORMANCE.md#` one of its keys. The one implementation the audit and its self-test share."""
     if rel.startswith(REGISTER_HISTORY):
         return []
     out: list[tuple[str, str, str, str]] = []
@@ -464,10 +463,9 @@ def phantom_scan(universe: set[str] | None):
     findings: list[tuple[str, str, str, str]] = []
     if universe is None:
         return findings
-    # ⛔ THE TOOLING IS IN THE POPULATION, STRING LITERALS INCLUDED (kb/Work PB4911): the one-time rewrite of kb/Work
-    # PB4887 left the tooling's literals, and `gen_ledger.py` went on publishing clause 4.2.16 after a bare section
-    # sign on the conformance ledger while this audit, which read no script, stayed green. Every line of a tooling
-    # file is read.
+    # ⛔ THE TOOLING IS IN THE POPULATION, STRING LITERALS INCLUDED: a script that prints a bare
+    # section sign before clause 4.2.16 (as `gen_ledger.py` would on the conformance ledger) is wrong, and an audit that
+    # reads no script would stay green. Every line of a tooling file is read.
     for path in dict.fromkeys(citation_corpus.all_files() + citation_corpus.tooling_files()):
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -482,23 +480,23 @@ def phantom_scan(universe: set[str] | None):
 def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[str, str, str, str]]:
     """PHANTOM, CITATION and BARE over ONE file's lines (`rel` its repository path): the one implementation the audit
     and its self-test share."""
-    # ⛔ THE ONE NOTE WHOSE SUBJECT *IS* THE PHANTOM FAMILY HAS TO BE ABLE TO NAME ITS MEMBERS. kb/Work
-    # PB290 is a table of "this clause number does not exist and here is what each site meant"; every row
-    # spells a phantom, on purpose, and no per-line disclaimer survives being tabulated. A file may
+    # ⛔ THE ONE NOTE WHOSE SUBJECT *IS* THE PHANTOM FAMILY HAS TO BE ABLE TO NAME ITS MEMBERS. The
+    # note that tabulates the phantoms is a table of "this clause number does not exist and here is what each site
+    # meant"; every row spells a phantom, on purpose, and no per-line disclaimer survives being tabulated. A file may
     # therefore declare itself with the marker below, which says "the § spellings in here are QUOTED, not
     # asserted". It is a whole-file opt-out and it is visible in the file, so it cannot rot silently the
     # way a checked-in list of exempt SITES would.
     if MARKER in "\n".join(lines[:40]):
         return []
     # A design doc numbers its OWN sections and then points at them; those are not citations of anything. A source file
-    # of the conformance statement is one entry of a document cut into files (kb/Work PB5430): its own sections are the
+    # of the conformance statement is one entry of a document cut into files: its own sections are the
     # whole statement's, one directory each, never only the headings the file itself happens to hold.
     mine = own_sections(lines) if rel.endswith(".md") else set()
     if rel.startswith(conformance_source.SOURCE_REL + "/"):
         mine |= conformance_sections()
     out = []
     for i, line in enumerate(lines, 1):
-        # A line carrying `citation.EXAMPLE_MARKER` shows the refused form on purpose (kb/Work PB4911).
+        # A line carrying `citation.EXAMPLE_MARKER` shows the refused form on purpose.
         if "§" not in line or citation.example(line):
             continue
         prev = lines[i - 2] if i >= 2 else ""
@@ -507,11 +505,11 @@ def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[
     return out
 
 
-# ── RESOLVE: EVERY CITATION THROUGH THE ONE CHECKER (kb/Work PB5317) ─────────────────────────────────────
+# ── RESOLVE: EVERY CITATION THROUGH THE ONE CHECKER ─────────────────────────────────────
 
 #: ⛔ THE CHECKS ABOVE ASKED WHETHER A CLAUSE EXISTS; FOR A 1985 CITATION THAT WAS ALL ANYTHING ASKED. PHANTOM validates
 #: the locator of every edition, and the ordinal family below resolves rule numbers of the 2023 standard alone, so
-#: the nonexistent `§1985:XI.4.4.4 GR99` passed this audit as it passed `cite.py --check` (kb/Work PB5317). RESOLVE hands
+#: the nonexistent `§1985:XI.4.4.4 GR99` passed this audit as it passed `cite.py --check`. RESOLVE hands
 #: every edition-form citation of the population to `cite.resolve`, the one checker, with the quotation the citation is paired
 #: with when there is one (`audit_doc_citations.citations`, the one reader of that pairing), and reports every part it
 #: refuses: the rule list, the ordinal, the sub-item, the format, the table, a quotation under the wrong rule. A locator
@@ -519,10 +517,10 @@ def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[
 #: RESOLVE does not repeat either; a quotation found nowhere (a paraphrase, a label: the doc audit's ungated `absent`)
 #: leaves the citation's structure to be checked alone.
 #:
-#: ⛔ THE BASELINE IS DEBT, AND IT MAY ONLY SHRINK. When RESOLVE landed, the repository held thousands of citations it
-#: refuses (the sweep's counts are in kb/Work/PB5317). They are listed, each by file, line, citation and failure kind, in
+#: ⛔ THE BASELINE IS DEBT, AND IT MAY ONLY SHRINK. The repository holds citations RESOLVE
+#: refuses. They are listed, each by file, line, citation and failure kind, in
 #: RESOLVE_BASELINE; `--check` allows exactly those and is RED on a failing citation the baseline does not list and on a
-#: listed one that no longer fails (repair it, then delete its entry: `--write-baseline` rewrites the file and refuses
+#: listed one that fails no more (repair it, then delete its entry: `--write-baseline` rewrites the file and refuses
 #: to ADD an entry). An entry is matched on its file, citation and kind (as a multiset), not its line: an edit above a
 #: listed citation moves it without making it new.
 RESOLVE_BASELINE = REPO / "scripts" / "spec" / "data" / "cite-resolve-baseline.json"
@@ -548,13 +546,13 @@ class Resolved:
 def context_of(lines: list[str], at: int) -> str:
     """The line before `lines[at]` that `resolve_line` reads as its context: the sentence a wrapped line continues. A table
     row is its own unit, so the row above it is no context: a row that names a wrong citation does not excuse the next
-    row's (kb/Work PB5429: sorting a register moved a row under such a neighbour and its refused citation left the count)."""
+    row's (sorting a register moved a row under such a neighbour and its refused citation left the count)."""
     return "" if at == 0 or lines[at].startswith("|") else lines[at - 1]
 
 
 def resolve_line(line: str, prev: str = "", form: bool = True) -> list[tuple[citation.Citation, "cite_mod.Verdict"]]:
     """(citation, refusing verdict) for every edition-form citation on ONE line that `cite.resolve` refuses, and, with
-    `form`, every one a designator in no canonical form follows (`designator-not-canonical`, kb/Work PB4976, PB6000)."""
+    `form`, every one a designator in no canonical form follows (`designator-not-canonical`)."""
     import audit_doc_citations  # noqa: PLC0415  (the quotation pairing's one reader; it imports this module's peers)
     quoted = {}
     for col, paired, quote, shape in audit_doc_citations.citations(line):
@@ -566,7 +564,7 @@ def resolve_line(line: str, prev: str = "", form: bool = True) -> list[tuple[cit
         if c.error or c.bare or _repair_record(line, c):
             continue                                 # ⛔ not `_reported`: its quoted-spelling arm is PHANTOM's; a
             #                                          citation in backticks or quotes is the commonest form in docs/
-            #                                          and kb/Work, and inheriting it left them unchecked (PB5317 R1-3)
+            #                                          and kb/Work, and inheriting it would leave them unchecked
         if form and (loose := citation.loose_designator(line, c)) is not None:
             canonical = canonical_of(loose)
             out.append((c, cite_mod.Verdict(
@@ -601,8 +599,8 @@ def canonical_of(loose: "citation.Loose") -> str | None:
     if loose.ordinal is None:
         return loose.glued(c.rule) if c.rule else None
     if loose.item:
-        # A list item (`item (3) c`): the designator of the one printed item with that number and sub-item (kb/Work
-        # PB5449 item 4), its path already glued.
+        # A list item (`item (3) c`): the designator of the one printed item with that number and sub-item,
+        # its path already glued.
         designator = _item_designator(c.edition, c.locator, loose.ordinal, loose.path)
         return render_designated(c, designator) if designator else None
     designator = _designator_of(c.edition, c.locator, loose.ordinal)
@@ -666,7 +664,7 @@ def read_baseline(path: pathlib.Path = RESOLVE_BASELINE) -> list[dict]:
 
 
 def baseline_drift(found: list[Resolved], baseline: list[dict]) -> tuple[list[Resolved], list[dict]]:
-    """(failing citations the baseline does not list, listed entries that no longer fail), matched as a multiset on
+    """(failing citations the baseline does not list, listed entries that fail no more), matched as a multiset on
     (file, citation, kind)."""
     from collections import Counter  # noqa: PLC0415
     allowed = Counter((e["file"], e["citation"], e["kind"]) for e in baseline)
@@ -690,7 +688,7 @@ def write_baseline(found: list[Resolved], path: pathlib.Path = RESOLVE_BASELINE,
                    reasons: dict[tuple[str, int, str], str] | None = None) -> int:
     """Rewrite the baseline from `found`. ⛔ It refuses to ADD an entry (the baseline may only shrink) unless `grow`
     (`--grow`), which only a change that makes the checker stricter uses, naming the growth in its kb/Work note.
-    Each entry says WHY it stands (kb/Work PB4976, PB6000, PB6035): a designator in no canonical form the reason the
+    Each entry says WHY it stands: a designator in no canonical form the reason the
     canonicalizer leaves it (`reasons`, `citation_rewrite.reasons`), any other failure the checker's own message."""
     new, _stale = baseline_drift(found, read_baseline(path))
     if new and path.is_file() and not grow:
@@ -757,7 +755,7 @@ def sweep(out_path: pathlib.Path) -> int:
 
 
 def resolve_findings(found: list[Resolved], baseline: list[dict] | None = None) -> list[tuple[str, str, str, str]]:
-    """RESOLVE's gate findings: a refused citation the baseline does not list, and a listed one that no longer fails."""
+    """RESOLVE's gate findings: a refused citation the baseline does not list, and a listed one that fails no more."""
     new, stale = baseline_drift(found, read_baseline() if baseline is None else baseline)
     out = [("RESOLVE", f"{r.file}:{r.line}", r.citation, f"[{r.kind}] {r.message}"
             + (f" (the right citation: {r.suggestion})" if r.suggestion else "")) for r in new]
@@ -767,8 +765,8 @@ def resolve_findings(found: list[Resolved], baseline: list[dict] | None = None) 
     return out
 
 def resolve_self_test() -> bool:
-    """RESOLVE fires on each part the old audit never checked, in every edition, and stays silent on the repaired twin;
-    the baseline allows what it lists, refuses what it does not, and refuses an entry that no longer fails."""
+    """RESOLVE fires on each part of a citation, in every edition, and stays silent on the repaired twin;
+    the baseline allows what it lists, refuses what it does not, and refuses an entry that fails no more."""
     cases = [
         ("no-ordinal", "the SORT statement (§1985:XI.4.4.4 GR99)"),  # citation-audit: example
         (None, "the SORT statement (§1985:XI.4.4.4 GR7)"),
@@ -777,29 +775,29 @@ def resolve_self_test() -> bool:
         (None, 'it reads "input procedure may consist of any procedure needed to select, modify, or copy" '
                '(§1985:XI.4.4.4 GR7)'),
         ("no-sub-item", "the three phases (§1985:XI.4.4.4 GR6d)"),  # citation-audit: example
-        # the legs of the retired ordinal arms (kb/Work PB5318): RULE, FORMAT, SUBITEM and QUOTE-RULE, each with its twin
+        # the legs of the retired ordinal arms: RULE, FORMAT, SUBITEM and QUOTE-RULE, each with its twin
         ("no-ordinal", '    + "(ISO §2023:14.9.12.2 / §2023:14.9.12.3 SR6)");'),  # citation-audit: example
         (None, '    + "(§2023:14.9.12.2 / §2002:14.8.12.2 SR6)");'),
         ("no-format", "/// PERFORM VARYING (ISO §2023:14.9.28 Format 4): nested induction loops"),  # citation-audit: example
         (None, "/// PERFORM VARYING (ISO §2023:14.9.28 Format 2): nested induction loops"),
         ("no-sub-item", "/// serial SEARCH with VARYING (ISO §2023:14.9.37.4 GR8b) falls through"),  # citation-audit: example
         ("designator-not-canonical", "/// serial SEARCH with VARYING (ISO §2023:14.9.37.4 GR3 c) 2) falls through"),  # citation-audit: example
-        # the English ARTICLE after a rule number is no sub-item (kb/Work PB388, wave 47)
+        # the English ARTICLE after a rule number is no sub-item
         (None, "/// ISO basis — §2023:14.9.37.4 GR8 (a serial SEARCH with VARYING falls through)"),
         ("text-not-in-rule", '/// An UNSIGNED receiver stores "the absolute value of the sending value" (ISO §2023:14.9.25.4 GR8) '  # citation-audit: example
                              'mod 2^bits.'),
         (None, '/// An UNSIGNED receiver stores "the absolute value of the sending value" (ISO §2023:14.9.25.4 GR6) '
                'mod 2^bits.'),
-        # a sub-item path written spaced is unread, so it is refused as no canonical form (kb/Work PB6000); glued, it is
+        # a sub-item path written spaced is unread, so it is refused as no canonical form; glued, it is
         # read and checked to its depth
         ("designator-not-canonical",
          '// An UNSIGNED item holds the magnitude (§2023:14.9.25.4 GR6 d) 2. b.) — "the absolute value").'),  # citation-audit: example
         (None, '// An UNSIGNED item holds the magnitude (§2023:14.9.25.4 GR6d.2.b) — "the absolute value").'),
-        # a rule or a list item named in words or by its bare label is unread (kb/Work PB4976)
+        # a rule or a list item named in words or by its bare label is unread
         ("designator-not-canonical", "// the receiver (§2023:14.9.25.4 rule 6) is stored"),  # citation-audit: example
         ("designator-not-canonical", "// the receiver (§2023:14.9.25.4 6)) is stored"),  # citation-audit: example
         ("designator-not-canonical", "// an unlimited capacity (§2023:8.5.1.9.1 item (2))"),  # citation-audit: example
-        # a list item (kb/Work PB5449 item 4): read as a designator, the item a rule holds is that rule's, an appendix's
+        # a list item: read as a designator, the item a rule holds is that rule's, an appendix's
         # list item is checked against the printed list (a quotation of it: cite.py's self-test, the pairing floor
         # being three locator segments)
         ("item-is-a-rule", "// the composite (§1985:VI.6.4.4 item 2) of operands"),  # citation-audit: example
@@ -808,7 +806,7 @@ def resolve_self_test() -> bool:
         ("no-item", "// I-O status 9x (§1985:C.2 item 99)"),  # citation-audit: example
         ("designator-not-canonical", "// status 24 (§1985:VIII.1.3.4 item (3) c)) is set"),  # citation-audit: example
         ("designator-not-canonical", "the SORT statement (§1985:XI.4.4.4 rule 7) is read"),  # citation-audit: example
-        # the abbreviation `r<n>` and a number glued after a letter are unread too (kb/Work PB4976, PB6035 (d))
+        # the abbreviation `r<n>` and a number glued after a letter are unread too
         ("designator-not-canonical", "PROHIBITED is EC-SIZE-TRUNCATION (§2023:11.9.11.2 r3d)"),  # citation-audit: example
         ("designator-not-canonical", "class S is not O (ISO §2023:14.9.39.3 SR12a2.)"),  # citation-audit: example
         (None, "class S is not O (ISO §2023:14.9.39.3 SR12a.2)"),
@@ -835,10 +833,10 @@ def resolve_self_test() -> bool:
         ("no-ordinal", 'the SORT statement ("§1985:XI.4.4.4 GR99")'),  # citation-audit: example
         (None, "the SORT statement (`§1985:XI.4.4.4 GR7`)"),
         (None, "the repair `§1985:XI.4.4.4 GR99` → `§1985:XI.4.4.4 GR7`"),  # citation-audit: example
-        # a citation that closes its own sentence is not read against the next quotation (kb/Work PB5312's line)
+        # a citation that closes its own sentence is not read against the next quotation
         (None, '"File-name-1 must be a sequentially organized file" (§1985:VII.2.12.3 SR1), and END OF REEL/UNIT "may '
                'only be used if file-name-2 is a sequentially organized file" (SR2)'),
-        # nor against a quotation the prose gives to the next rule it names (kb/Work PB5176's line)
+        # nor against a quotation the prose gives to the next rule it names
         (None, '§1985:VI.6.19.4 GR3 puts the figurative constant in category alphanumeric and GR4 b moves it "as if the '
                'sending operand were described as an unsigned numeric integer"'),
     ]
@@ -874,7 +872,7 @@ def resolve_self_test() -> bool:
     return ok and base
 
 
-# ── THE ORDINAL FAMILY (kb/Work PB388) ───────────────────────────────────────────────────────────────────
+# ── THE ORDINAL FAMILY ───────────────────────────────────────────────────────────────────
 
 #: `§2023:14.9.39 Format 7`, `ISO 14.9.39 format 6`, `14.9.39.2 Formats 11`. The clause may be the CONSTRUCT
 #: (§2023:14.9.39) or its general-format subclause (§2023:14.9.39.2) — this repository writes both, so both are keyed.
@@ -883,18 +881,18 @@ FORMAT_CITE = re.compile(r"(?<![\d.])" + citation.NOT_ANOTHER_EDITION + r"(\d+(?
 
 #: A rule designator: `GR4`, `SR16`. ⛔ AN ORDINAL HAS AT MOST THREE DIGITS — no clause prints a thousand rules, and
 #: `(.3 SR 18556, .4 GR 18567)` in a scout table is a pair of LINE NUMBERS that an unbounded `\d+` read as rules 18556 and
-#: 18567. (The sub-item the old ordinal arms read after the number is `cite.resolve`'s now: kb/Work PB5318.)
+#: 18567. (The sub-item the old ordinal arms read after the number is `cite.resolve`'s.)
 RULE_CITE = re.compile(r"\b(GR|SR)\s?(\d{1,3})(?!\d)")
 
 #: An ISO-shaped clause number, with or without the `§` — `(ISO 14.9.39 Format 10 GR18)` is how half the
 #: goldens write it. Three segments minimum, so a doc's own bare `§4.2` is not read as a citation; the clause number of
-#: ANOTHER edition's citation (`§2002:14.8.4`) is not a 2023 token (`citation.NOT_ANOTHER_EDITION`, kb/Work PB4887).
+#: ANOTHER edition's citation (`§2002:14.8.4`) is not a 2023 token (`citation.NOT_ANOTHER_EDITION`).
 CLAUSE_TOKEN = re.compile(r"(?<![\d.])" + citation.NOT_ANOTHER_EDITION + r"(\d+(?:\.\d+){2,4})(?![\d.])")
 
 #: ⛔ INSIDE A MESSAGE STRING A TWO-SEGMENT CLAUSE IS A CITATION WHEN IT CARRIES THE `§` — `(ISO §2023:11.7 SR6)`, (citation-audit: example)
 #: `(ISO §2023:13.16 SR16 …)`. The three-segment floor exists for PROSE (a doc's own bare `§4.2`), and it made the (citation-audit: example)
 #: diagnostic family blind to exactly the unqualified citations it exists to catch: fourteen shipped in
-#: `OoClassTable`/`DataBinder` messages while DIAG-UNQUALIFIED read zero (kb/Work PB388, wave 47). The `§` is
+#: `OoClassTable`/`DataBinder` messages while DIAG-UNQUALIFIED read zero. The `§` is
 #: the evidence; a bare `11.7` in a message is still not read. The mark is the 2023 one (`§2023:11.7`; a bare `§11.7`
 #: is no citation, and BARE refuses it).
 DIAG_CLAUSE_TOKEN = re.compile(r"(?<![\d.])" + citation.NOT_ANOTHER_EDITION
@@ -916,10 +914,8 @@ ORDINAL_MARKERS = (MARKER, "audit-doc-citations: names-misfilings")
 #: The checks that are SOUND but arrive with a backlog larger than the change that adds them. Such a check
 #: reports on every run and gates under `--check-all` until its sweep closes; see the note in `main`.
 #: ⛔ A CHECK LEAVES THIS SET THE DAY ITS BACKLOG REACHES ZERO, IN THE SAME CHANGE — that is what keeps a
-#: burned-down arm from regrowing while the others are still being swept. DIAG-UNQUALIFIED left it when PB388's
-#: wave-47 sweep qualified its last message string; RULE and SUBITEM gated under `src/`, `tests/` and `scripts/`
-#: from that sweep, and left it outright when the wave-48 prose sweep derived the last site in `docs/` and `kb/`
-#: (kb/Work PB388). The set is EMPTY: every check gates in every file the corpus scans — including the ones no
+#: burned-down arm from regrowing while the others are still being swept. DIAG-UNQUALIFIED, RULE and SUBITEM
+#: are not in it. The set is EMPTY: every check gates in every file the corpus scans — including the ones no
 #: scope prefix named (`CLAUDE.md`), which is why the per-scope tuple went with the backlog rather than being
 #: widened. A new check that lands with a backlog enters here, by name, with its owner in kb/Work.
 MEASURED_BACKLOG: frozenset[str] = frozenset()
@@ -948,7 +944,7 @@ BARE_KIND = re.compile(r"(?<![A-Za-z0-9-])(GR|SR)(?![A-Za-z0-9{-])(?!\s*\d)")
 
 _HEADING = re.compile(r"^#{2,6}\s+([0-9]+(?:\.[0-9]+)*|[A-Z](?:\.[0-9]+)+)\s*(.*)$")
 #: A `Format n (name):` banner line of a `.2` General format(s) subclause. ⚠ THE COLON IS OPTIONAL AFTER A
-#: PARENTHESIZED NAME THAT ENDS THE LINE (kb/Work PB239): the transcription of §2023:8.4.3.1.2 prints `Format 8
+#: PARENTHESIZED NAME THAT ENDS THE LINE: the transcription of §2023:8.4.3.1.2 prints `Format 8
 #: (predefined-address)` and `Format 9 (address-identifier)` with no colon, so the audit read §2023:8.4.3.1.2 as
 #: having no Format 9 and accused every correct citation of identifier Format 9 — the address-identifier.
 #: A bare `Format n` with neither a name nor a colon is still not a banner (it is prose).
@@ -968,7 +964,7 @@ def catalog_rule_tops() -> dict[tuple[str, str], int]:
     """`(clause, kind) -> the highest rule ordinal that block has`, from the COMMITTED rule catalog — so DIAG-UNQUALIFIED
     runs with no submodule, like SUBJECT and HEADER. Each block is keyed under the clause the catalog files it under
     (`§2023:14.9.39.4`), never under its statement's clause as well: a citation that omits the subclause is
-    DIAG-UNQUALIFIED's finding, and `cite.resolve` refuses it (kb/Work PB5318).
+    DIAG-UNQUALIFIED's finding, and `cite.resolve` refuses it.
 
     ⛔ THE CATALOG IS THE AUTHORITY ON WHAT A RULE IS, and this audit does not get a second opinion. The
     standard's transcription numbers rules `1\\)` in some blocks and `1.` in others, and the SUB-items of a
@@ -1102,7 +1098,7 @@ def _ordinal_findings(rel: str, lines: list[str], data):
     """The two checks of the ordinal family that `cite.resolve` does not make: a general format NAMED in words beside a
     different ordinal (FORMAT-NAME), and a rule printed under a format other than the one the line cites (FORMAT-RULE).
     The rest of the family (a rule or format number the clause does not have, a sub-item it does not have, a quotation
-    under another rule) is `cite.resolve`'s, through RESOLVE (kb/Work PB5318)."""
+    under another rule) is `cite.resolve`'s, through RESOLVE."""
     formats, owner = data if data is not None else ({}, {})
     out: list[tuple[str, str, str, str]] = []
     for i, line in enumerate(lines, 1):
@@ -1151,9 +1147,9 @@ def _ordinal_findings(rel: str, lines: list[str], data):
 
 
 def _diagnostic_findings(rel: str, lines: list[str], direct: dict[tuple[str, str], int]):
-    """⛔ THE DIAGNOSTIC-STRING FAMILY (kb/Work PB838). A citation inside a C# string literal is read ALONE, by
+    """⛔ THE DIAGNOSTIC-STRING FAMILY. A citation inside a C# string literal is read ALONE, by
     a user, in a terminal — there is no derivation beside it and no reader who can supply the missing level.
-    PB838 states the rule: such a citation "must resolve to a clause the citation checker can address — i.e. it
+    Such a citation "must resolve to a clause the citation checker can address — i.e. it
     must carry the subclause, and the rule number it names must exist in that subclause".
 
     Two arms, and the population is what separates them:
@@ -1164,13 +1160,12 @@ def _diagnostic_findings(rel: str, lines: list[str], direct: dict[tuple[str, str
                            "the 1561-1563 SR band"), which is why the scope IS the string literal.
       DIAG-UNQUALIFIED   — the clause carries no rule block of that kind DIRECTLY, while a child subclause does:
                            `§2023:14.9.39 SR17`, where the syntax rules are §2023:14.9.39.3. The ordinal checks resolve (citation-audit: example)
-                           it for prose, where this repository once wrote a block's clause both ways, and a message
-                           the user is sent to look up must carry the subclause. It arrived with 126 sites and sat
-                           in the MEASURED backlog until PB388's sweep qualified the last of them; it gates now.
+                           it for prose, where a block's clause may be written both ways, and a message
+                           the user is sent to look up must carry the subclause. It gates under `--check`.
 
     ⚠ THE RANGE CHECK IS DELIBERATELY NOT REPEATED HERE. RESOLVE (`cite.resolve`) runs over every line of every
     file, message strings included, and refuses an ordinal or a sub-item the clause does not have. A second
-    implementation of the same question would be a second place for one rule to live (kb/Work PB5318)."""
+    implementation of the same question would be a second place for one rule to live."""
     out: list[tuple[str, str, str, str]] = []
     for i, line in enumerate(lines, 1):
         if NAMED_AS_WRONG.search(line):
@@ -1218,7 +1213,7 @@ def _clause_left_of(text: str, pos: int, token: re.Pattern = CLAUSE_TOKEN) -> st
     for c in token.finditer(text, 0, pos):
         if pos - c.end() <= CARRY:
             best, best_end = next(g for g in c.groups() if g), c.end()
-    # ⛔ A CITATION OF ANOTHER EDITION BETWEEN THEM OWNS THE DESIGNATOR (kb/Work PB4887): in `§2023:14.9.8 … §2002:14.8.4
+    # ⛔ A CITATION OF ANOTHER EDITION BETWEEN THEM OWNS THE DESIGNATOR: in `§2023:14.9.8 … §2002:14.8.4
     # SR2` the SR2 is 2002's, and filing it under 14.9.8 would measure it against the wrong standard's rules.
     if best is not None and any(c.edition != 2023 and c.end > best_end for c in citation.scan(text[:pos])):
         return None
@@ -1265,7 +1260,7 @@ def ordinal_scan(data):
 
 
 
-#: ⛔ CONSTRUCT-CODE (kb/Work PB4467): what a construct citation may not NAME. Each entry is a kind of token that is
+#: ⛔ CONSTRUCT-CODE: what a construct citation may not NAME. Each entry is a kind of token that is
 #: the implementation, never the standard's rule. They are shapes, not a list of members, so the next member a refactor
 #: moves is refused without an edit here. `GnuCOBOL` and `WiseOwl` are product names, not identifiers.
 CONSTRUCT_CODE = (
@@ -1396,9 +1391,9 @@ SELF_TEST_CLEAN = [
 
 
 #: ⛔ THE ORDINAL LEGS. Each pair is (kind that must fire, the DEFECT line, its REPAIRED twin) and both halves
-#: go through the real `_ordinal_findings`. Every defect here is one this audit was written against — measured
-#: in the tree on 2026-09-13, not invented (kb/Work PB388). The legs of the arms RESOLVE retired (a rule or format
-#: number, a sub-item, a quotation under another rule: kb/Work PB5318) are RESOLVE's, in `resolve_self_test`.
+#: go through the real `_ordinal_findings`. Every defect here is one this audit is written against, taken from
+#: the tree, not invented. The legs of the checks RESOLVE makes (a rule or format number, a sub-item, a
+#: quotation under another rule) are in `resolve_self_test`.
 ORDINAL_SELF_TEST = [
     ("FORMAT-NAME",
      "/// <summary>SET data-pointer assignment (§2023:14.9.39 Format 4; Phase-4b increment 1)",
@@ -1421,7 +1416,7 @@ ORDINAL_SELF_TEST = [
 
 
 #: ⛔ THE DIAGNOSTIC-STRING LEGS, each pair (kind that must fire, the DEFECT line, its REPAIRED twin). Every
-#: defect is one measured in `src/` on 2026-09-21 (kb/Work PB838), verbatim.
+#: defect is a message string taken from `src/`, verbatim.
 DIAG_SELF_TEST = [
     # `§2023:14.9.18.3` has no rule about RETURNING at all — the rule this loud stage rests on is a GENERAL one,
     # §2023:14.9.18.4 GR2 — so the repair changes the KIND as well as the level.
@@ -1431,7 +1426,7 @@ DIAG_SELF_TEST = [
     ("DIAG-UNQUALIFIED",
      '    edition.Error("COBOL0867", $"{where}: SET receiver (ISO §2023:14.9.39 SR17)");',  # citation-audit: example
      '    edition.Error("COBOL0867", $"{where}: SET receiver (ISO §2023:14.9.39.3 SR17)");'),
-    # ⛔ AND THE TWO-SEGMENT CLAUSE (kb/Work PB388, wave 47): `§2023:11.7` is below the prose floor of three
+    # ⛔ AND THE TWO-SEGMENT CLAUSE: `§2023:11.7` is below the prose floor of three
     # segments, and fourteen OO messages hid there while this arm read zero.
     ("DIAG-UNQUALIFIED",
      '    + "one USING and no RETURNING (ISO §2023:11.7 SR7)");',  # citation-audit: example
@@ -1468,7 +1463,7 @@ def diagnostic_self_test(direct) -> bool:
     return ok
 
 
-#: CONSTRUCT-CODE: (the kind that must fire, a citation as shipped before kb/Work PB4467, its repaired twin). Each defect
+#: CONSTRUCT-CODE: (the kind that must fire, a citation as a row once carried it, its repaired twin). Each defect
 #: is a citation the construct catalogue carried; each twin is what the row says now.
 CONSTRUCT_SELF_TEST = [
     ("a C# member",
@@ -1526,7 +1521,8 @@ CONSTRUCT_SELF_TEST = [
 
 
 #: (line, the CONFORMANCE findings it must give) over a planted statement of sections {"3", "7"} and keys
-#: {"D-SWK", "DOC-A.1-56"}: each misattribution the burn-down of kb/Work PB5430 rewrote, and the shapes the arm passes.
+#: {"D-SWK", "DOC-A.1-56"}: each misattribution of the standard's clauses to the statement, and the shapes the arm
+#: passes.
 CONFORMANCE_SELF_TEST = [
     ("the intermediate (docs/CONFORMANCE.md §4.2.16)", 1),  # citation-audit: example
     ("see CONFORMANCE.md#DOC-A.1-999 for the byte", 1),  # citation-audit: example
@@ -1582,7 +1578,7 @@ def ordinal_self_test(ordinals) -> bool:
     return ok
 
 
-#: ⛔ THE EDITION-FORM LEGS (kb/Work PB4887): (the kind that must fire or None for silent, the line). A citation in
+#: ⛔ THE EDITION-FORM LEGS: (the kind that must fire or None for silent, the line). A citation in
 #: the edition form is validated against its own edition, the phantom of one edition is not hidden by another's
 #: clause, and a document's own `§` stays out of every check.
 EDITION_SELF_TEST = [
@@ -1607,7 +1603,7 @@ def edition_self_test(universe: set[str]) -> bool:
         print(f"  {'ok  ' if good else 'FAIL'} {'fires ' + want if want else 'silent'} on {line[:60]}"
               + ("" if good else f"  (got {sorted(got)})"))
         ok &= good
-    # ⛔ AND THE BARE REFUSAL (kb/Work PB4887): a bare citation of a 2023 clause is BARE; a document's own section,
+    # ⛔ AND THE BARE REFUSAL: a bare citation of a 2023 clause is BARE; a document's own section,
     # another edition's free-text number and a reported phantom are not.
     bare = [{k for k, _c, _m in _bares(line, universe, set(), "")} for line in (
         "the MOVE statement (§14.9.25.4 GR6)", "DESIGN-locale-facility §4.4.3", "COBOL-85 §5.3.2 GR3",  # citation-audit: example
@@ -1621,7 +1617,7 @@ def edition_self_test(universe: set[str]) -> bool:
     heads = own == {"3.1", "3.2", "4.1"}
     print(f"  {'ok  ' if heads else 'FAIL'} own_sections reads plain and §-signed headings, never an edition-form one"
           + ("" if heads else f"  (got {sorted(own)})"))
-    # ⛔ THE TOOLING IS AUDITED, ITS STRING LITERALS INCLUDED (kb/Work PB4911): a script that prints a bare citation of
+    # ⛔ THE TOOLING IS AUDITED, ITS STRING LITERALS INCLUDED: a script that prints a bare citation of
     # the standard is refused, the example marker is the one exemption, and the population reaches every tooling tree.
     planted = 'print(f"<h2>the ' + "§" + '4.2.16 documentation posture</h2>")'
     script = [kind for kind, *_ in file_findings("scripts/spec/planted.py", [planted], universe)]
@@ -1678,7 +1674,7 @@ def _related(a: str, b: str) -> bool:
 
 def _checks(parts, context, window, subjects, own, universe, phantom=False, label=None, head=None):
     """The three checks over ONE comment block — the ONE implementation, shared by the audit and the self-test
-    so a self-test cannot pass against a check the audit no longer runs. `phantom` is off in the audit, where
+    so a self-test cannot pass against a check the audit does not run. `phantom` is off in the audit, where
     PHANTOM runs once per LINE over the wider corpus (`phantom_scan`) and would otherwise double-report.
 
     `label` is the sub-block whose citations LABEL the construct and `head` is the line the comment OPENS
@@ -1769,7 +1765,7 @@ def main() -> int:
         return self_test(subjects, own, universe, ordinals, direct)
 
     if universe is None:
-        # ⛔ REFUSE, NEVER SKIP (kb/Work PB1574). `specs/ISO_COBOL_2023.md` is TRACKED in this repository (only the PDF
+        # ⛔ REFUSE, NEVER SKIP. `specs/ISO_COBOL_2023.md` is TRACKED in this repository (only the PDF
         # lives in the private submodule), so its absence means a broken checkout — and this audit now gates CI
         # (`audits` job), where a skip of PHANTOM and the ordinal family would print a green over half the checks.
         print("⛔ specs/ISO_COBOL_2023.md is absent — it is tracked in this repository, so this checkout is broken. "
@@ -1787,11 +1783,10 @@ def main() -> int:
     for kind, site, cited, msg in gating:
         print(f"  [{kind}] {site}\n      {msg}")
     if backlog:
-        # ⛔ NOT SILENT, AND NOT GREEN EITHER. RULE and SUBITEM were SOUND on the day they were written and
-        # found a backlog too large for the change that added them (kb/Work PB388 measured 132 + 72 sites in
-        # 124 files, each needing its own derivation from the standard). Hiding them would be a green gate
-        # over a known defect (feedback_green_test_can_hold_a_gap_open); failing on them would stop every
-        # other lane on a backlog none of those lanes wrote. So they PRINT, every run, with their count and
+        # ⛔ NOT SILENT, AND NOT GREEN EITHER. A check that is SOUND can still arrive with a
+        # backlog too large for the change that adds it (each site needs its own derivation from the standard).
+        # Hiding them would be a green gate over a known defect (feedback_green_test_can_hold_a_gap_open);
+        # failing on them would stop every other lane on a backlog none of those lanes wrote. So they PRINT, every run, with their count and
         # their owner, and `--check-all` is the gate whoever burns them down runs.
         tally = {k: sum(1 for f in backlog if f[0] == k) for k in sorted({f[0] for f in backlog})}
         print(f"\n⚠ {len(backlog)} MEASURED, NOT YET GATING "

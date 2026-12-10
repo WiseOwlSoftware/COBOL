@@ -99,7 +99,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private ArgumentOrder? _argumentOrder;
     /// <summary>The ONE §2023:8.4.3.2.4 GR2 left-to-right argument order (kb/Work PB1423) — shared by the intrinsic
     /// call and the user-defined activation.</summary>
-    internal ArgumentOrder ArgOrder => _argumentOrder ??= new ArgumentOrder(Ctx, SendingValue, Oo.OoDrainPropertyGets);
+    internal ArgumentOrder ArgOrder => _argumentOrder ??= new ArgumentOrder(Ctx, SendingValue, Window);
 
     private ConditionBinder? _conditionBinder;
     internal ConditionBinder Cond => _conditionBinder ??= new ConditionBinder(Ctx, this);
@@ -111,7 +111,19 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     internal ExpressionBinder Expr => _exprBinder ??= new ExpressionBinder(Ctx, this);
 
     private EcBinder? _ecBinder;
-    internal EcBinder Ec => _ecBinder ??= new EcBinder(Ctx, this);
+    internal EcBinder Ec => _ecBinder ??= new EcBinder(Ctx);
+
+    private EcNameSetBinder? _ecNameSetBinder;
+    /// <summary>The exception-names a statement can raise and the checked wrapper every statement exits through.</summary>
+    internal EcNameSetBinder EcNames => _ecNameSetBinder ??= new EcNameSetBinder(Ctx);
+
+    private RaisingBinder? _raisingBinder;
+    /// <summary>RAISE, the GOBACK / EXIT RAISING phrase and the procedure division header's RAISING phrase.</summary>
+    internal RaisingBinder Raising => _raisingBinder ??= new RaisingBinder(Ctx, this);
+
+    private ExceptionPerformBinder? _exceptionPerformBinder;
+    /// <summary>The exception-checking (Format 3) PERFORM.</summary>
+    internal ExceptionPerformBinder ExceptionPerform => _exceptionPerformBinder ??= new ExceptionPerformBinder(Ctx, this);
 
     private OoBinder? _ooBinder;
     internal OoBinder Oo => _ooBinder ??= new OoBinder(Ctx, this);
@@ -207,12 +219,15 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written) =>
         Oo.OoApplyObjectView(subject, view, written);
 
-    /// <summary>The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
+    /// <summary>The procedure phase of the data division's clause operands. The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
-    /// roster both ask it, so no unit kind can forget the procedure phase of its own reports.</summary>
-    private void BindDeclaredReportClauses()
+    /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>
+    private void BindDeclaredDataClauses()
     {
         if (Ctx.Data.State.Reports.Declared.Count > 0) Rw.BindReportGroupClauses();
+        // The DEFAULT and DESTINATION clauses' syntax rules (kb/Work PB5577): their operands are data references this phase resolves, asked
+        // once per entry beside the report clauses, whether or not a VALIDATE statement reaches the entry.
+        Validate.ScreenClauses();
     }
 
     /// <summary>Bind a program unit's PROCEDURE DIVISION into a <see cref="BoundProgram"/>.</summary>
@@ -221,11 +236,17 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // Report-section PRESENT WHEN conditions + VARYING expressions (§2023:13.18.41/§2023:13.18.64) bind through the
         // procedure-phase binders (they resolve ordinary data references) — before statement binding, and even
         // for a PD-less unit (the report emission does not require a PROCEDURE DIVISION).
-        BindDeclaredReportClauses();
-        if (program.procedureDivision() is not { } pd) return new BoundProgram([]);
-        var raising = Ec.EcCollectPdRaising(pd);   // the PD-header RAISING list (§2023:14.2.1) — consumed by the GOBACK/EXIT SR2 check
+        // ⛔ AFTER the procedure-names are collected when there is a PROCEDURE DIVISION: a clause operand that names a
+        // paragraph or section as a counter's qualifier is explained as a procedure-name only once the names exist (kb/Work PB6772).
+        if (program.procedureDivision() is not { } pd)
+        {
+            BindDeclaredDataClauses();
+            return new BoundProgram([]);
+        }
+        var raising = Raising.EcCollectPdRaising(pd);   // the PD-header RAISING list (§2023:14.2.1) — consumed by the GOBACK/EXIT SR2 check
         var table = Ctx.Table;
         table.CollectParagraphs(pd);
+        BindDeclaredDataClauses();
 
         var (bound, handlerBase) = BindPcSpace(enterMethod: null);   // a program unit has no method overlay
         return new BoundProgram(bound, table.EntryPc, table.Declaratives, Ctx.EcState.BuildFeatures(),
@@ -257,7 +278,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // The report section of an object or factory binds its PRESENT WHEN / VARYING / SOURCE / SUM operands exactly
         // as a program unit's does, once, before any method body — a report operand is a written reference bound in the
         // PROCEDURE phase (kb/Work PB482, PB1292), and a class's methods are where that phase runs for it.
-        BindDeclaredReportClauses();
+        BindDeclaredDataClauses();
         var used = new HashSet<string>(StringComparer.Ordinal);
         var methods = new List<BoundMethod>(roster.Count);
         var table = Ctx.Table;
@@ -322,7 +343,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
             if (!ReferenceEquals(raisingLoadedFor, mSym))
             {
-                Ec.EcLoadPdRaising(mSym.Raising);
+                Raising.EcLoadPdRaising(mSym.Raising);
                 raisingLoadedFor = mSym;
             }
             // §2023:11.9.4 GR1 (kb/Work PB135): a method's own OPTIONS model governs ITS body only — swapped in
@@ -437,6 +458,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         Ctx.Validation.ScreenSortMergeRecordReferences(s, Ctx.Refs);
         // ⛔ BELOW THE MESSAGE-TAG INTRODUCTION A STATEMENT NAMING A GATED TAG IS THE GATE'S, WHATEVER ITS VERB (kb/Work PB4771, PB4836, PB4868): asked
         // HERE, once, because this is the one funnel every statement passes through, so no verb binder has to remember to stay quiet beside COBOL0900.
+        // ⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT (kb/Work PB5648), decided HERE, once, before it binds (BinderContext.NativeArithmeticOperation).
+        bool? nativeOperation = Ctx.NativeArithmeticOperation(s);
+        using var arithmetic = nativeOperation is { } native ? data.Procedure.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         var core = NamesGatedMessageTag(s) ? new BoundNop() : BindStatementCore(s);   // no-op: the tag's entry draws COBOL0900 in this compilation
         // The statement's position goes onto the node (kb/Work PB1925): the cursor is this statement's here, and the
         // conformance pass — which has no parse tree — positions its bound-arm diagnostics from it. A node the verb
@@ -533,13 +557,14 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // docs/CONTROL_FLOW_DESIGN.md D20), because this is the funnel every statement passes through, nested ones included — rule 7
         // makes each imperative verb a statement of its own, so each plans for itself. OUTSIDE the EC wrapper: a debugging section
         // is no part of the statement's checked scope. No node when no target is referenced, so a program without one binds as before.
-        var bound = Ec.EcWrap(s, core);
+        var bound = EcNames.EcWrap(s, core);
         if (!_inDebuggingSection && Ctx.Table.DebugTargets is { Count: > 0 } debugTargets
             && DebugTriggerPlanner.Plan(core, debugTargets) is { Count: > 0 } fires)
             bound = new BoundDebugTriggered(bound, fires, Ctx.SourceLine(s)) { At = core.At };
         // DESIGN-listing.md section 6.9: the outermost node is the one the backend meets first, so it carries where the statement is written.
         // A node the verb binder returned from a nested statement keeps that statement's own.
         bound.Span ??= SpanOf(s);
+        bound.NativeArithmeticOperation ??= nativeOperation;
         // ⛔ THE ONE CLASSIFICATION OF A STATEMENT'S OCCURRENCES (DESIGN-listing.md section 6.7.1): each occurrence its names recorded
         // since the mark is this statement's, read or at the store position its linked place stands at.
         data.ClassifyOccurrences(occurrenceMark, core.At, s.Start, bound);
@@ -782,7 +807,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         _ when s.generateStatement() is { } rwg => Rw.BindGenerate(rwg),     // Report Writer (ISO §2023:14.9.16)
         _ when s.terminateStatement() is { } rwt => Rw.BindTerminate(rwt),   // Report Writer (ISO §2023:14.9.46)
         _ when s.suppressStatement() is { } rws => Rw.BindSuppress(rws),     // Report Writer (ISO §2023:14.9.45)
-        _ when s.raiseStatement() is { } ra => Ec.BindRaise(ra),               // EC model (ISO §2023:14.9.29; 2002+ gated)
+        _ when s.raiseStatement() is { } ra => Raising.BindRaise(ra),               // EC model (ISO §2023:14.9.29; 2002+ gated)
         _ when s.resumeStatement() is { } rs => Ec.BindResume(rs),             // EC model (ISO §2023:14.9.33; 2002+ gated)
         _ when s.allocateStatement() is { } al => Ptr.BindAllocate(al),      // dynamic storage (ISO §2023:14.9.3; Phase-4b inc 2)
         _ when s.freeStatement() is { } fr => Ptr.BindFree(fr),              // dynamic storage (ISO §2023:14.9.15; Phase-4b inc 2)

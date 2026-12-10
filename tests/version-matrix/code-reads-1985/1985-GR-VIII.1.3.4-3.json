@@ -90,19 +90,14 @@
  },
  "resited": [
   {
-   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#BoundaryViolation",
-   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#BoundaryViolation",
-   "digest": "144b3e26f62507ab27bbe5b5430526e1703795347b9e4aa1b49b44a192924b6a"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#InvalidKey",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#InvalidKey",
+   "digest": "f71e432575c2b728480b1697a46f699047bba43bc1fd1df0d0b7ac28902fc9ab"
   },
   {
-   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#DuplicateKey",
-   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#DuplicateKey",
-   "digest": "3bc3df75f51ea5cdca2e7a2923bee02a9f2e9c40b399a6e775421e92ef2fc9fa"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound",
-   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
-   "digest": "93362da53657b93793c69dce9c487406a49262db178952f7170f3224a9284f41"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
   }
  ]
 }

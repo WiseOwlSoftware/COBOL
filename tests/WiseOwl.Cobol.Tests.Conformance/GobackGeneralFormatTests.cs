@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ §2023:14.9.18.2's GENERAL FORMAT, READ FROM THE PRINTED FIGURE — the spellings the grammar owes, and the two
-/// controls that prove the relaxation did not simply open the rule up (kb/Work PB407).
+/// controls that prove the relaxation did not simply open the rule up.
 ///
 /// <para><b>The three facts, measured on the page</b> (PDF page 661 / printed folio 631 and PDF page 653 /
 /// printed folio 623, rendered at 300 dpi):
@@ -106,7 +106,7 @@ public sealed class GobackGeneralFormatTests
         Assert.True(ok, string.Join("\n", diagnostics));
     }
 
-    /// <summary>Fact 3, AT EVERY EDITION THAT HAS THE PHRASE (kb/Work PB402). The RAISING phrase arrives with
+    /// <summary>Fact 3, AT EVERY EDITION THAT HAS THE PHRASE. The RAISING phrase arrives with
     /// the COBOL-2002 exception model, so the terse spelling shall be ACCEPTED at 2002/2014/2023, and at 85 it
     /// shall draw the named introduction diagnostic — COBOL0879, the phrase's own gate — and never a parse
     /// error, which is what a reader gets when a compiler limitation and a syntax mistake look alike. The 2023
@@ -135,7 +135,7 @@ public sealed class GobackGeneralFormatTests
         EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0001");
     }
 
-    /// <summary>⛔ FACT 3'S THIRD SITE, AND THE ARM PB407's REPAIR DID NOT REACH (kb/Work PB402). §2023:14.9.38.2
+    /// <summary>⛔ FACT 3'S THIRD SITE, AND THE ARM PB407's REPAIR DID NOT REACH. §2023:14.9.38.2
     /// Format 2 prints the same <c>RAISING { EXCEPTION exception-name-1 | LAST EXCEPTION }</c> brace, measured
     /// on canonical PDF page 756 / printed folio 726 with LAST underlined and the following EXCEPTION not — a
     /// THIRD page carrying the typesetting. <c>messagingSendStatement</c> spells that brace INLINE (it has two
@@ -143,7 +143,7 @@ public sealed class GobackGeneralFormatTests
     /// relaxing the shared rule left this one requiring the word, and <c>SEND … RAISING LAST</c> was
     /// <c>COBOL0001: missing token before '.'</c> — measured on this tree before the fix.
     /// <para>The contract here is that the program COMPILES with no diagnostic at all: the asynchronous messaging
-    /// facility is provided (kb/Work PB4744), so a SEND naming the optional word is a legal statement, not a decline.</para></summary>
+    /// facility is provided, so a SEND naming the optional word is a legal statement, not a decline.</para></summary>
     [Theory]
     [InlineData("PBFM31", "SEND TO D-NAME FROM MSG-OUT RAISING LAST END-SEND")]
     [InlineData("PBFM32", "SEND TO D-NAME FROM MSG-OUT RAISING LAST EXCEPTION END-SEND")]
@@ -165,7 +165,7 @@ public sealed class GobackGeneralFormatTests
             """;
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, 2023);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.Empty(warnings);   // the facility is provided (kb/Work PB4744): SEND draws no decline
+        Assert.Empty(warnings);   // the facility is provided: SEND draws no decline
     }
 
     /// <summary>§2023:5.2.6.4's "only once" half — the part a parser rule cannot state. Relaxing the tail to a
@@ -191,5 +191,51 @@ public sealed class GobackGeneralFormatTests
         var (ok, diagnostics) = EditionHarness.Compile(Prog(pid, body), edition);
         if (expectOk) Assert.True(ok, string.Join("\n", diagnostics));
         else EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0900");
+    }
+
+    /// <summary>A program of one paragraph, <paramref name="body"/>, with nothing else COBOL-85 lacks (no PROCEDURE DIVISION
+    /// RAISING header), so every error it draws at --std 85 is about the construct under test.</summary>
+    private static string Plain(string pid, string body) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. {pid}.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            {body}.
+
+        """;
+
+    /// <summary>kb/Work PB6881 — a repeated alternative COBOL-85 LACKS is the edition gate's to refuse, and the gate's refusal is
+    /// the program's one error: §2023:5.2.6.4's "only once" rule is not also applied to a phrase the edition does not have (it drew
+    /// a COBOL2104 citing a later standard beside the gate's COBOL0885). RECURSIVE begins in 2002; §1985:X.3.1.2 prints only
+    /// COMMON and INITIAL.</summary>
+    [Fact]
+    public void ARepeatedRecursiveAttribute_At85_DrawsTheEditionGatesErrorAlone()
+    {
+        var errors = EditionHarness.GetDiagnostics(Plain("PBFM19 RECURSIVE RECURSIVE", "STOP RUN"), 85);
+        Assert.DoesNotContain(errors, d => d.Contains(ChoiceRepeated));
+        Assert.Contains("COBOL0885", Assert.Single(errors));
+    }
+
+    /// <summary>kb/Work PB6444 — an alternative COBOL-85 HAS keeps the repetition rule at 85, and its message cites the 1985
+    /// clause (§1985:X.3.1.2 prints INITIAL in choice indicators), never the §2023 one.</summary>
+    [Fact]
+    public void ARepeatedInitialAttribute_At85_CitesTheClauseOfItsOwnEdition()
+    {
+        string message = EditionHarness.GetDiagnostics(Plain("PBFM20 INITIAL INITIAL", "STOP RUN"), 85).First(d => d.Contains(ChoiceRepeated));
+        Assert.Contains("§1985:X.3.1.2", message);
+        Assert.DoesNotContain("§2023:11.10.2", message);
+    }
+
+    /// <summary>kb/Work PB6881 — the status phrase begins in 2023 (§2023:14.9.18.2), so at --std 85 a repeated status phrase is
+    /// refused by its edition gate alone (one COBOL0900), with no COBOL2104. GOBACK itself begins in 2002, so the statement's own
+    /// gate (COBOL0880) is the program's one other error.</summary>
+    [Fact]
+    public void ARepeatedStatusPhrase_At85_DrawsTheEditionGatesErrorAlone()
+    {
+        var errors = EditionHarness.GetDiagnostics(Plain("PBFM21", "GOBACK WITH ERROR STATUS 5 WITH NORMAL STATUS 6"), 85);
+        Assert.DoesNotContain(errors, d => d.Contains(ChoiceRepeated));
+        Assert.Contains("GOBACK WITH NORMAL/ERROR STATUS", Assert.Single(errors, d => d.Contains("COBOL0900")));
+        Assert.Single(errors, d => d.Contains("COBOL0880"));
+        Assert.Equal(2, errors.Count);
     }
 }

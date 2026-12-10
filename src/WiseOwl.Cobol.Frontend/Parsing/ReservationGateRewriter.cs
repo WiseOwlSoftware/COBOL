@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE TOKEN-LEVEL §2023:8.9 RESERVATION GATE (kb/Work PB655). ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as
+/// ⛔ THE TOKEN-LEVEL §2023:8.9 RESERVATION GATE. ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as
 /// user-defined words or system-names" — and §2023:8.9 reserves a word per EDITION, so one lexer token (GOBACK, NULL,
 /// ALTER, CONSTANT, …) is a keyword at some editions and a legal user-defined word at the others.
 /// <para><b>Why it is not a predicate.</b> It was one: every such token was a <c>cobolWord</c> alternative behind
@@ -41,8 +41,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para><b>But where the user-word reading fails, the keyword is put back.</b> The union grammar spells a later
 /// edition's construct (and one an edition deleted) at the editions that lack it, so its named edition refusal can
 /// answer, and the word that heads or begins it is free exactly there: retyped with the rest, <c>01 SCREEN LINE 1.</c> in
-/// a COBOL-85 SCREEN SECTION made the section header a COBOL0001 (kb/Work PB4933), and <c>01 TYPEDEF PIC X.</c> made
-/// <c>01 T PIC X TYPEDEF.</c> an unknown clause, COBOL1941, instead of the clause's COBOL0900 (kb/Work PB4958). So the gate
+/// a COBOL-85 SCREEN SECTION made the section header a COBOL0001, and <c>01 TYPEDEF PIC X.</c> made
+/// <c>01 T PIC X TYPEDEF.</c> an unknown clause, COBOL1941, instead of the clause's COBOL0900. So the gate
 /// remembers each token of a freed word that the pass before its retype read in a keyword position, and a later pass
 /// whose USER-WORD reading of that very token fails, a syntax error at it or a closed format's error production
 /// (<see cref="ClosedFormats.IsErrorProduction"/>) that holds it, gets its keyword back
@@ -68,7 +68,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 public static class ReservationGateRewriter
 {
-    /// <summary>⛔ THE GATE LOOP — the ONE entry every WHOLE-GROUP parse goes through (kb/Work PB655). <c>Frontend.LexAndParse</c>
+    /// <summary>⛔ THE GATE LOOP — the ONE entry every WHOLE-GROUP parse goes through. <c>Frontend.LexAndParse</c>
     /// calls it. A gated word is no longer a <c>cobolWord</c> alternative, so a parse that
     /// skips this loop can never read it as a name, and every program naming a table
     /// <c>COL</c> (free at COBOL-85, reserved by §2023:8.9 from 2002) fails with "no viable alternative". The loop
@@ -79,7 +79,7 @@ public static class ReservationGateRewriter
     /// program that declares no such word — nearly every program — parses exactly once. Only the LAST pass's
     /// diagnostics describe the source; they are copied into <paramref name="diagnostics"/>, and the decisions reach
     /// the tree as <c>TokenRetypes</c> so every fragment re-parse reads each word exactly as the tree does.</para>
-    /// <para>⭐ THE SAME LOOP SETTLES THE ONE OTHER TOKEN DECISION ONLY THE PARSE CAN MAKE (kb/Work PB3981): a figurative
+    /// <para>⭐ THE SAME LOOP SETTLES THE ONE OTHER TOKEN DECISION ONLY THE PARSE CAN MAKE: a figurative
     /// ZERO followed by a sign touching its literal (<c>ZERO -1</c>) is read as an operand-list item before the parse
     /// (<see cref="ZeroTokenRewriter"/>); a pass that fails at that sign has found an arithmetic expression's slot, so
     /// <see cref="ZeroSignReading"/> makes the ZERO that expression's operand and the source is
@@ -89,7 +89,7 @@ public static class ReservationGateRewriter
     /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
     /// round's own bag to its AUTHORITATIVE pass only (never a speculative SLL pass, which can fail where full LL succeeds).
     /// The answer carries the last round's tree and the offending tokens of its syntax errors, in report order.</para>
-    /// <para>⛔ A THIRD ROUND PUTS A KEYWORD BACK (kb/Work PB4933, PB4958): before a word's retype, the pass's tree says
+    /// <para>⛔ A THIRD ROUND PUTS A KEYWORD BACK: before a word's retype, the pass's tree says
     /// which of its tokens it read in a keyword position (<see cref="KeywordsReadIn"/>); a later pass whose user-word reading
     /// of such a token fails (<see cref="NameReadingsRefused"/>) gives it its keyword type again
     /// (<see cref="TokenRetypes.KeptKeywords"/>), and the source is parsed again. Each such round keeps at least one more
@@ -112,12 +112,12 @@ public static class ReservationGateRewriter
             var passDiagnostics = new DiagnosticBag();
             var witness = new OffenderWitness();
             var tree = CobolTokenStream.ParsePass(parser, tokens, listener(passDiagnostics), witness);
-            // The words the recovery of this pass read as names (kb/Work PB4218) are the pass's own repair: put back before
+            // The words the recovery of this pass read as names are the pass's own repair: put back before
             // the gate looks for the keyword tokens it retypes, and before another pass reads the stream.
             parser.RestoreWordsReadAsNames();
             // A refused user-word reading is settled FIRST: what the pass found after it may be its consequence. `OPTIONS.`
             // read as an unknown paragraph left `DEFAULT ROUNDED MODE …` no paragraph to sit in, and the syntax error at
-            // DEFAULT would free DEFAULT too, so the restored OPTIONS paragraph lost its clause (kb/Work PB4958). A
+            // DEFAULT would free DEFAULT too, so the restored OPTIONS paragraph lost its clause. A
             // declaration the pass found is found again by the next one.
             if (NameReadingsRefused(tree, tokens, witness.Offenders, keywordReadings, retypes.KeptKeywords) is { Count: > 0 } refused)
             {
@@ -133,7 +133,7 @@ public static class ReservationGateRewriter
                 continue;
             }
             // Only a pass the gate accepts can say what a ZERO's sign is: a ZERO read as an operand-list item where the
-            // grammar wanted an arithmetic expression (kb/Work PB3981).
+            // grammar wanted an arithmetic expression.
             if (zeroSigns.Revise(witness.Offenders)) continue;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
             tree.TokenRetypes = retypes;
@@ -160,7 +160,7 @@ public static class ReservationGateRewriter
         }
     }
 
-    /// <summary>⛔ THE TOKENS OF A NEWLY FREED WORD THIS PASS READ IN A KEYWORD POSITION (kb/Work PB4933, PB4958): the source
+    /// <summary>⛔ THE TOKENS OF A NEWLY FREED WORD THIS PASS READ IN A KEYWORD POSITION: the source
     /// offset of every token of a word of <paramref name="newlyFreed"/> that the tree holds outside a user-defined-word slot,
     /// in a rule that spells the token (<see cref="RuleSpells"/>), and that was no syntax error's offending token
     /// (<paramref name="offenders"/>: its keyword reading is the one that failed, so <c>01 LOCAL-STORAGE SECTION.</c> at
@@ -199,7 +199,7 @@ public static class ReservationGateRewriter
     internal static bool RuleSpells(int rule, int tokenType)
     {
         foreach (var state in ParserGrammarFacts.StatesOf(rule))
-            if (ParserGrammarFacts.TokenEdges(state).Any(t => t.Label.Contains(tokenType))) return true;
+            if (ParserGrammarFacts.TokenEdges(state).Any(t => !ParserGrammarFacts.IsNameSlot(t) && t.Label.Contains(tokenType))) return true;
         return false;
     }
 

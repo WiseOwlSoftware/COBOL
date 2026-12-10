@@ -31,9 +31,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// keeps it explicit so the next entry is a deliberate decision with its clause written beside it.
 /// </para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class StaleDeferralDriftTests
 {
-    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Lowering");
 
     /// <summary>Strip <c>///</c> doc comments, whole-line <c>//</c> comments and trailing <c>//</c> tails, so the
     /// scan sees CODE only. These arms are discussed at length in prose — that is the point of the prose — and a
@@ -114,7 +115,7 @@ public sealed class StaleDeferralDriftTests
         string code = CodeOnly(File.ReadAllText(Path.Combine(CodeGenDir, "Verbs", "InitializeEmitter.cs")));
 
         Assert.Single(Regex.Matches(code, @"\bmove\.Emit\("));
-        Assert.Single(Regex.Matches(code, @"\bVisit\(InitializeStore\b"));   // the generated action visitor's arm (kb/Work PB6233)
+        Assert.Single(Regex.Matches(code, @"\bVisit\(InitializeStore\b"));   // the generated action visitor's arm
         Assert.DoesNotContain("IsFloat", code);
         Assert.DoesNotContain("Usage.", code);
 
@@ -124,7 +125,7 @@ public sealed class StaleDeferralDriftTests
         Assert.Equal("e.Feature", loud[0].Trim());
     }
 
-    /// <summary>ACCEPT FORMAT 2 HAS EXACTLY ONE STORE PATH, AND IT IS THE MOVE EMITTER (kb/Work PB887). ISO
+    /// <summary>ACCEPT FORMAT 2 HAS EXACTLY ONE STORE PATH, AND IT IS THE MOVE EMITTER. ISO
     /// §2023:14.9.1.4 GR6 transfers the temporal value "to the data item specified by identifier-2 according to the rules
     /// for the MOVE statement", so the binder binds that transfer as an implicit MOVE from the GR7–GR12 conceptual
     /// item (<c>BoundAccept.Store</c>) and <c>AcceptDisplayEmitter</c> renders it through <c>MoveEmitter</c>. The

@@ -6,98 +6,91 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ ONE CONNECTED AF_UNIX STREAM AND ITS READ PUMP (docs/rearchitecture/DESIGN-message-control.md §5.5). The pump is an awaited loop on the thread pool, so a link
-/// whose peer is silent holds no thread; it posts each whole <see cref="McsFrame"/> as a <see cref="FrameReceived"/> and, when the stream ends, exactly one
+/// ⛔ ONE CONNECTED AF_UNIX STREAM AND ITS READ PUMP (docs/rearchitecture/DESIGN-message-control.md §5.5). The pump is a loop on a thread of its own
+/// (<see cref="MessagingThreads"/>, kb/Work PB6789: it never waits on the thread pool); it posts each whole <see cref="McsFrame"/> as a <see cref="FrameReceived"/> and, when the stream ends, exactly one
 /// <see cref="LinkLost"/>: end-of-stream (<c>Socket.Receive</c> "returns zero ... because the peer socket performed a graceful shutdown"), any
 /// <see cref="SocketException"/> or <see cref="IOException"/> (a killed process's sockets are reset, which PlatformAssumptionTests witnesses on each OS), or a
 /// frame that does not decode (<see cref="InvalidDataException"/>; the link is closed, as design 6 has a reader that meets a frame it cannot read). Nothing is
 /// posted for an end this side asked for (<see cref="Close"/>, <see cref="Abort"/>), as <see cref="InMemoryTransport"/> posts nothing to the closer.
 /// The pump touches no protocol state: it only posts to the transport's event queue.
-/// <para><b>Re-arming (kb/Work PB6486).</b> An end the OS knows is not always an end the pending read reports: a Windows AF_UNIX receive was seen left
-/// <c>STATUS_PENDING</c> for good while the socket polled readable with nothing available, its peer gone. So every read the pump issues is
-/// <see cref="Rearm"/>-able: the waiting run unit cancels it, nothing was transferred by a read that did not complete, and the pump issues the same
-/// read again, which a stream that has ended answers at once with its end.</para>
+/// <para><b>No read is ever left pending.</b> An end the OS knows is not always an end a pending receive reports: a Windows AF_UNIX
+/// receive was seen left <c>STATUS_PENDING</c> for good while the socket polled readable with nothing available, its peer gone. So the pump issues no receive
+/// that can wait: it polls the socket in slices of <see cref="PollSliceMicroseconds"/> (<see cref="ReadWhenReadable"/>), and once the poll reports it readable it
+/// reads at most the bytes the socket holds (<see cref="Socket.Available"/>), which completes at once; readable with nothing held is the stream's end. Each poll
+/// asks the OS afresh, so a link's end is seen within one slice, on the pump's own thread, whatever the thread pool is doing.</para>
 /// </summary>
 internal sealed class PeerLink
 {
+    /// <summary>How long one poll waits before the pump looks at its token again: the bound on how late the pump sees its own link's disposal (a poll is not
+    /// woken by a close on every OS).</summary>
+    private static readonly int PollSliceMicroseconds = (int)TimeSpan.FromMilliseconds(250).TotalMicroseconds;
+
     private readonly Socket _socket;
     private readonly NetworkStream _stream;
     private readonly Action<TransportEvent> _post;
+    private readonly Action<string, Exception> _fault;
     private readonly CancellationTokenSource _stop = new();
-    private readonly Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>> _read;
-    private readonly Func<Memory<byte>, ValueTask<int>> _readSome;
-    private CancellationTokenSource? _armed;          // the token of the read now pending, which Rearm cancels
+    private readonly Func<Memory<byte>, int> _readSome;
     private int _ended;
 
     /// <summary>A link over the connected <paramref name="socket"/>; the pump starts with <see cref="StartPump"/>, after the transport has posted what must precede the first frame.
-    /// <paramref name="read"/> is one read of the stream (the transport's <see cref="SocketTransport.ReadStreamAsync"/>).</summary>
-    internal PeerLink(PeerLinkId id, Socket socket, Action<TransportEvent> post, Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>> read)
+    /// <paramref name="fault"/> is told of every exception that is not a stream's end (<see cref="MessagingThreads"/>' fault rule).</summary>
+    internal PeerLink(PeerLinkId id, Socket socket, Action<TransportEvent> post, Action<string, Exception> fault)
     {
         Id = id;
         _socket = socket;
         _stream = new NetworkStream(socket, ownsSocket: true);
         _post = post;
-        _read = read;
-        _readSome = ReadSomeAsync;
+        _fault = fault;
+        _readSome = ReadWhenReadable;
     }
 
     internal PeerLinkId Id { get; }
 
-    /// <summary>Starts the read pump. Frames are posted in arrival order: the pump awaits each read before the next.</summary>
-    internal void StartPump() => _ = Task.Run(PumpAsync);
+    /// <summary>Starts the read pump. Frames are posted in arrival order: the pump takes each frame before the next.</summary>
+    internal void StartPump() => MessagingThreads.Start(PumpName, Pump, _fault);
 
-    private async Task PumpAsync()
+    private string PumpName => $"messaging link {Id.Value}";
+
+    private void Pump()
     {
         try
         {
-            while (await McsFrame.ReadAsync(_readSome).ConfigureAwait(false) is { } frame)
+            while (McsFrame.Read(_readSome) is { } frame)
             {
                 _post(new FrameReceived(Id, frame.Kind, frame.Payload));
             }
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            // Any fault ends the link: an abnormal end (IOException, SocketException, ObjectDisposedException, OperationCanceledException), an unreadable frame
-            // (InvalidDataException) or a legal length that cannot be allocated (OutOfMemoryException). The LinkLost below is posted for every one.
+            // Every exception ends the link, and the LinkLost below is posted for every one. A stream's end (an abnormal end, this side's close, an unreadable frame) is quiet;
+            // anything else, a legal length that cannot be allocated (OutOfMemoryException) among them, is reported too, so it names itself (MessagingThreads' fault rule, kb/Work PB6921).
+            MessagingThreads.Sort(e, PumpName, _fault);
         }
         if (Interlocked.Exchange(ref _ended, 1) == 0)
         {
-            Dispose();
+            // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread.
+            try { Dispose(); }
+            catch (Exception e)
+            {
+                // The link is over either way; the LinkLost below is the protocol's one report of it. A stream that throws a socket's end as it is dropped is that
+                // end and stays quiet, anything else is reported (MessagingThreads' fault rule).
+                MessagingThreads.Sort(e, PumpName, _fault);
+            }
             _post(new LinkLost(Id));
         }
     }
 
-    /// <summary>One read of the stream, issued again when <see cref="Rearm"/> cancelled it: a read that did not complete transferred nothing, so the same
-    /// buffer is read again. Only <see cref="_stop"/> (the link's end) ends it with the cancellation.</summary>
-    private async ValueTask<int> ReadSomeAsync(Memory<byte> buffer)
+    /// <summary>One read of the stream that never waits on a receive (the type's remarks): polls in slices of <see cref="PollSliceMicroseconds"/> until the socket is
+    /// readable, then takes at most what it holds, or answers zero, the end, when it holds nothing. A reset throws, as the poll or the read surfaces it. The link's end
+    /// (<see cref="_stop"/>) ends it with the cancellation.</summary>
+    private int ReadWhenReadable(Memory<byte> buffer)
     {
-        while (true)
-        {
-            var armed = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
-            Volatile.Write(ref _armed, armed);
-            try
-            {
-                return await _read(_stream, buffer, armed.Token).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (!_stop.IsCancellationRequested)
-            {
-                // Rearm cancelled this read: issue it again.
-            }
-            finally
-            {
-                Interlocked.CompareExchange(ref _armed, null, armed);
-                armed.Dispose();
-            }
-        }
-    }
-
-    /// <summary>Cancels the read now pending so the pump issues it again (the type's remarks, kb/Work PB6486); a link with no read pending, or one that has
-    /// ended, is skipped. Called from the run unit's thread while a statement waits.</summary>
-    internal void Rearm()
-    {
-        if (Volatile.Read(ref _ended) != 0) return;
-        try { Volatile.Read(ref _armed)?.Cancel(); }
-        catch (ObjectDisposedException) { /* that read completed and its pump disposed its token: there is nothing left to re-arm */ }
+        var stop = _stop.Token;
+        while (!_socket.Poll(PollSliceMicroseconds, SelectMode.SelectRead)) stop.ThrowIfCancellationRequested();
+        stop.ThrowIfCancellationRequested();
+        int held = _socket.Available;
+        return held == 0 ? 0 : _stream.Read(buffer.Span[..Math.Min(held, buffer.Length)]);
     }
 
     /// <summary>One whole frame as one write; false when the link has ended (its <see cref="LinkLost"/> follows or has been delivered). Called from the run unit's thread only.</summary>

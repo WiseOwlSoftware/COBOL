@@ -29,7 +29,7 @@ public enum CobolWordsAction
 /// <param name="New">literal-2 (EQUATE) / literal-5 (SUBSTITUTE) / literal-6 (RESERVE); null for UNDEFINE.</param>
 /// <param name="At">Where the directive is written, in the final preprocessed text: the line (1-based) and the
 /// indicator's column (0-based) — the diagnostics anchor. SR3 and SR4's WORD-CATEGORY checks run in the conformance
-/// pass, after the directive's text is gone, so the pass positions its sink from this (kb/Work PB1925); the frontend's
+/// pass, after the directive's text is gone, so the pass positions its sink from this; the frontend's
 /// own SR1/SR2/SR5 diagnostics read the same place off the directive line directly. It is the operation's ONLY position
 /// (the former 0-based <c>Line</c> was read nowhere and is deleted); a producer outside the directive stage passes
 /// <c>default</c> (no cursor) knowingly.</param>
@@ -56,7 +56,7 @@ public sealed record CobolWordsOp(CobolWordsAction Action, string? Existing, str
 /// <c>CobolWordsRewriter</c> (token retyping), the map-aware lexer data-name gate, the composed
 /// <see cref="ReservedWordSet"/> (RESERVE/UNDEFINE/SUBSTITUTE), and the binder's intrinsic-function-name
 /// resolution. A pure-string data carrier so it crosses the frontend→compiler boundary like
-/// <c>FlagState</c>/<c>RefModZeroLengthState</c>. <see cref="Empty"/> ⇒ every consumer is a no-op (the
+/// <c>FlagState</c>/<c>OnOffDirectiveState</c>. <see cref="Empty"/> ⇒ every consumer is a no-op (the
 /// zero-overhead invariant). Design SSOT: <c>docs/rearchitecture/DESIGN-cobol-words-directive.md</c>.
 /// </summary>
 public sealed class CobolWordsMap
@@ -82,7 +82,7 @@ public sealed class CobolWordsMap
     /// the COPY statement and the REPLACE statement."), the ONE owner of the pair. §2023:7.3.10.4 GR6 puts them outside the
     /// directive: "A COBOL-WORDS directive does not affect any Compiler directing statements or Compiler directives", and
     /// the stage order of §2023:7.2.1 agrees (COPY is found in Step 1, REPLACE applies in Step 3, the directive's actions come
-    /// last, in Step 4), so a synonym of one of these words begins no statement (kb/Work PB4488).</summary>
+    /// last, in Step 4), so a synonym of one of these words begins no statement.</summary>
     public static readonly IReadOnlyList<string> CompilerDirectingStatementWords = ["COPY", "REPLACE"];
 
     public CobolWordsMap(IReadOnlyList<CobolWordsOp> ops)
@@ -156,7 +156,7 @@ public sealed class CobolWordsMap
     /// <summary>The directive that made <paramref name="written"/> a synonym (the EQUATE that wrote it as literal-2 or the
     /// SUBSTITUTE that wrote it as literal-5), or null when it is not one: <see cref="SynonymOf"/>, asked for the directive,
     /// because the two differ in what becomes of the original word (EQUATE keeps it, GR2; SUBSTITUTE frees it, GR4) and a
-    /// diagnostic that names the cause names the right rule (kb/Work PB4239).</summary>
+    /// diagnostic that names the cause names the right rule.</summary>
     public CobolWordsOp? SynonymBy(string written) => _synonymOps.GetValueOrDefault(written);
 
     /// <summary>Words that LOSE their reserved/context/intrinsic status for this group (UNDEFINE literal-3 +
@@ -188,7 +188,7 @@ public sealed class CobolWordsMap
 
     /// <summary>The directive that made <paramref name="written"/> a synonym of a word that begins a compiler directing
     /// statement (<see cref="CompilerDirectingStatementWords"/>), or null. ISO §2023:7.3.10.4 GR6 puts those statements outside
-    /// the directive, so such a synonym begins no COPY or REPLACE statement (kb/Work PB4488); a diagnostic that finds it at
+    /// the directive, so such a synonym begins no COPY or REPLACE statement; a diagnostic that finds it at
     /// a syntax error names the directive and the rule.</summary>
     public CobolWordsOp? DirectingStatementSynonymOf(string written) => _directingSynonyms.GetValueOrDefault(written);
 
@@ -198,7 +198,7 @@ public sealed class CobolWordsMap
     /// BY NAME calls. The lexer's <c>CobolWordsRewriter.Plan</c> retype can only reach words the lexer makes a keyword
     /// TOKEN; a word the binder classifies from its TEXT (the §15 phrase words ANYCASE/LOCALE/HEX/NAT/…, the
     /// SET-statement LC_ categories, the ALPHABET coded-set names) is reached ONLY here, so a site that compares
-    /// raw text without calling this is inert to the directive in both directions (kb/Work PB250).
+    /// raw text without calling this is inert to the directive in both directions.
     /// <list type="bullet">
     /// <item><see langword="null"/> when <paramref name="written"/> was DE-RESERVED — UNDEFINE literal-3 (GR3:
     /// the word "shall no longer be reserved or restricted in any way … and any syntax requiring the use of the
@@ -226,7 +226,7 @@ public sealed class CobolWordsMap
     /// (<see cref="CobolKeywords.Spelling"/>: the basic letters raised, every other character as written) when the
     /// directives leave it alone, so a caller that compares the result with an upper-case keyword is handed the word
     /// ready for it, and a word written with an extended letter (<c>DİSPLAY</c>, U+0130) is never a keyword
-    /// (kb/Work PB4240, PB4420). A caller does not <see cref="CobolNames.UpperFold"/> the word first: that is the fold of a
+    /// (kb/Work PB4420). A caller does not <see cref="CobolNames.UpperFold"/> the word first: that is the fold of a
     /// user-defined word, and a keyword is asked on the word as written.</returns>
     public string? Resolve(string written)
     {

@@ -8,12 +8,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// function with the exception that when data-name-2 is an occurs-depending group item, the maximum size of the data
 /// item is used"). It lived inside <c>IntrinsicBinder</c> while the CONSTANT entry read <see cref="DataItem.ImageWidth"/>
 /// — a second, drifted copy that answered 4 for an alphanumeric group of X(2) + N(2), where the function answered 6,
-/// and a bit item's byte OCCUPANCY where r1 counts its boolean positions (kb/Work PB1213). A data-model fact, so the
+/// and a bit item's byte OCCUPANCY where r1 counts its boolean positions. A data-model fact, so the
 /// data-division and procedure-division binders both read it here.
 /// </summary>
 internal static class ItemLength
 {
-    /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item (kb/Work PB61): an elementary boolean item's BOOLEAN positions
+    /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item: an elementary boolean item's BOOLEAN positions
     /// (r1), an elementary usage-national item's NATIONAL positions (r2), and for everything else — an
     /// alphanumeric group, a DISPLAY leaf, a COMP/PACKED leaf, an INDEX/POINTER/PROGRAM-POINTER/COMP-1/COMP-2
     /// carrier — the length "in alphanumeric character positions" (r3), which is the byte width under WiseOwl COBOL's
@@ -25,7 +25,7 @@ internal static class ItemLength
     internal static int Positions(DataItem item) => RecordLayout.ItemSize(ExactPositions(item));
 
     /// <summary><see cref="Positions"/> in 64 bits: the form a CONSTANT entry's length phrase reads while the data division binds, before
-    /// the size limit has screened the item it measures (kb/Work PB5695).</summary>
+    /// the size limit has screened the item it measures.</summary>
     internal static long ExactPositions(DataItem item)
     {
         // THE ONE category reader (D20/PB79): an elementary item's own picture, a bit / national GROUP's as-if picture
@@ -37,14 +37,14 @@ internal static class ItemLength
             // r2 — NATIONAL character positions, counted by THE ONE national-position authority
             // (Place.NationalWindow.PositionsOf, the same count the storage geometry and the byte-window gate
             // read), never re-derived as pic.Length. ⛔ The two differ for exactly the shape §2023:13.18.60.3 SR12's
-            // national-form numeric made reachable (kb/Work PB646): a SIGN IS SEPARATE position is a character
+            // national-form numeric made reachable: a SIGN IS SEPARATE position is a character
             // position and not a digit position (§2023:13.18.52.4 GR6a), so `PIC S9(3) USAGE NATIONAL SIGN IS LEADING
             // SEPARATE` is FOUR national positions while pic.Length is its three digits — and r3's DISPLAY arm
             // below already counted the separate sign, so the two arms of ONE rule disagreed.
             // A national GROUP is not elementary: PositionsOf answers null and §2023:13.18.29.4 GR2b's as-if
             // PICTURE N(m) length is the count (the `?? pic.Length` arm).
             // r2 is worded over the USAGE ("an elementary data item of usage national"), and a category-national item
-            // is always of usage national, so the usage alone is the test (kb/Work PB546).
+            // is always of usage national, so the usage alone is the test.
             if (pic.Usage is Usage.National)
                 return NationalWindow.PositionsOf(item) ?? pic.Length;                      // r2 — national positions
         }
@@ -62,7 +62,7 @@ internal static class ItemLength
     {
         return RecordLayout.ItemSize(ExactStandardDataFormatCharacters(item));
 
-        // In 64 bits through the one group sum (RecordLayout.OverStorageChildren), narrowed once (kb/Work PB5695).
+        // In 64 bits through the one group sum (RecordLayout.OverStorageChildren), narrowed once.
         static long ExactStandardDataFormatCharacters(DataItem item) =>
             item.Pic is { } pic && !item.IsGroup
                 ? IsStoredAsDigits(pic) ? pic.Digits : RecordLayout.ExactByteWidth(item)
@@ -83,29 +83,32 @@ internal static class ItemLength
 
     /// <summary>⛔ THE LAYOUT OF A FIXED GROUP IN STANDARD DATA FORMAT (§1985:IV.4.3.4; kb/Work PB5378), or null when the group's storage
     /// image already IS its standard characters (no item of it is stored as binary or packed decimal) or has no fixed byte layout (a
-    /// variable-length group, one holding a USAGE BIT item). WiseOwl COBOL lays no SYNCHRONIZED padding, so each item follows the
-    /// last at the sum of the widths before it; a redefining entry is no part of the size
-    /// (<see cref="StandardDataFormatCharacters"/>). The runtime composes the characters from it
-    /// (<c>CobolStandardData.Image</c>).</summary>
+    /// variable-length group, one holding a USAGE BIT item). Each part sits where the one offset walk places it
+    /// (<see cref="RecordLayout.OffsetsInGroupWithEveryIndexOne"/>, kb/Work PB6685), measured from one occurrence of its enclosing group;
+    /// a redefining entry is no part of the size (<see cref="StandardDataFormatCharacters"/>). The runtime composes the characters from
+    /// it (<c>CobolStandardData.Image</c>).</summary>
     internal static IReadOnlyList<StandardPart>? StandardLayout(DataItem group)
     {
         if (!group.IsGroup || DataItem.HasVariableLengthSubordinate(group) || group.HasBitDescendant) return null;
-        var parts = PartsOf(group);
+        var parts = PartsOf(group, RecordLayout.OffsetsInGroupWithEveryIndexOne(group));
         return parts.Any(ConvertsSomething) ? parts : null;
 
         static bool ConvertsSomething(StandardPart part) => part.Converted is not null || (part.Members?.Any(ConvertsSomething) ?? false);
     }
 
-    private static List<StandardPart> PartsOf(DataItem group)
+    /// <summary>The parts of one occurrence of <paramref name="group"/>, each at its offset in <paramref name="offsets"/> (the walk rooted at
+    /// the outermost group) less the group's own.</summary>
+    private static List<StandardPart> PartsOf(DataItem group, IReadOnlyDictionary<DataItem, int> offsets)
     {
         var parts = new List<StandardPart>();
-        int offset = 0;
-        foreach (var child in group.Children.Where(c => c.RedefinesTarget is null))
+        int origin = offsets[group];
+        foreach (var child in group.StorageChildren)
         {
+            int offset = offsets[child] - origin;
             int count = RecordLayout.Occurrences(child);
             int width = child.ByteWidth;
             if (child.IsGroup)
-                parts.Add(new StandardPart(offset, width, null, count, PartsOf(child)));
+                parts.Add(new StandardPart(offset, width, null, count, PartsOf(child, offsets)));
             else if (child.Pic is { } pic && IsStoredAsDigits(pic))
                 parts.Add(new StandardPart(offset, width, child, count, null));
             // An item stored as its own characters runs on from the plain run before it when no table sits between (the run's storage is contiguous).
@@ -113,7 +116,6 @@ internal static class ItemLength
                 parts[^1] = run with { Width = run.Width + width };
             else
                 parts.Add(new StandardPart(offset, width, null, count, null));
-            offset = RecordLayout.ItemSize(RecordLayout.Plus(offset, RecordLayout.OccupiedBytes(child)));
         }
         return parts;
     }

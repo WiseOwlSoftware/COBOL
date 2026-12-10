@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The OCCURS KEY phrase (§2023:13.18.38.3 SR3) resolved ONCE through the §2023:8.4.2.2 resolver, qualifiers and all (kb/Work PB1018) — after the forest and every TYPEDEF clone exist, before SEARCH ALL / the table SORT read it.
+/// The OCCURS KEY phrase (§2023:13.18.38.3 SR3) resolved ONCE through the §2023:8.4.2.2 resolver, qualifiers and all — after the forest and every TYPEDEF clone exist, before SEARCH ALL / the table SORT read it.
 /// </para>
 /// </remarks>
 internal sealed class OccursKeyResolvePass : IBindPass
@@ -29,7 +29,10 @@ internal sealed class OccursKeyResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
-    /// <summary>Post-build OCCURS KEY pass (kb/Work PB1018): resolve every data-name-2 of every table's KEY phrase
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.OccursKeys;
+
+    /// <summary>Post-build OCCURS KEY pass: resolve every data-name-2 of every table's KEY phrase
     /// ONCE, into <see cref="OccursSpec.ResolvedKeys"/>, which SEARCH ALL and the table SORT then read.
     /// <para>The candidates are the table's OWN subtree from 2002 (<see cref="SymbolTable.IdentifyRegionOperand"/>; kb/Work PB5165 —
     /// below 2002 the whole scope's, narrowed by the written qualifiers alone, and the survivor is asked to lie in the
@@ -54,7 +57,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
                 var key = spec.Keys[i];
                 string written = key.Written;
                 // The phrase as the program wrote it: ASCENDING or DESCENDING names the KEY phrase of ISO
-                // §2023:13.18.38.2, so a diagnostic about the key never opens with an elided OCCURS (kb/Work PB4160).
+                // §2023:13.18.38.2, so a diagnostic about the key never opens with an elided OCCURS.
                 string keyPhrase = $"OCCURS {(key.Descending ? "DESCENDING" : "ASCENDING")} KEY IS";
                 var within = binder.Symbols.IdentifyRegionOperand(table, key.Operand);
                 DataItem? item = binder.UniqueOrReportAmbiguous(within, $"{keyPhrase} data-name-2 of '{subject}'", written,
@@ -92,7 +95,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
         }
     }
 
-    /// <summary>⛔ WHAT a resolved KEY data-name-2 may BE (kb/Work PB1263) — §2023:13.18.38.3's four constraints on the item,
+    /// <summary>⛔ WHAT a resolved KEY data-name-2 may BE — §2023:13.18.38.3's four constraints on the item,
     /// asked once the name has resolved within the table (SR3, above). Null when the key is admitted; otherwise the
     /// broken rule, quoted. Each one exists because a key must have exactly ONE ordered value per table element for
     /// SEARCH ALL and the table SORT to mean anything:
@@ -110,7 +113,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
     /// description has at least one dynamic-length elementary item or dynamic-capacity table as a subordinate
     /// item".</item>
     /// </list>
-    /// <para>⛔ BELOW 2002 SR4 IS WIDER (kb/Work PB5192). §1985:VI.5.8.3 SR12 — "There must not be any entry that
+    /// <para>⛔ BELOW 2002 SR4 IS WIDER. §1985:VI.5.8.3 SR12 — "There must not be any entry that
     /// contains an OCCURS clause between the descriptions of the data items identified by the data-names in the KEY IS
     /// phrase and the subject of the entry" — bars ANY entry with an OCCURS clause written between the subject and a
     /// key's entry, whether or not the key lies under it; the narrowing to a group in the key's own hierarchy

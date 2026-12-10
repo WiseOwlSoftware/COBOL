@@ -4,6 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The RETRY phrase kind (ISO §2023:14.7.9).</summary>
+[GeneratedCodeCallable]
 public enum FileRetryKind
 {
     /// <summary>No RETRY phrase — a single lock attempt (GR4a).</summary>

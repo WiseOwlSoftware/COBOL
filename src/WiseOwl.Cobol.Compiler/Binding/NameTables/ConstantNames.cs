@@ -104,7 +104,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>Is <paramref name="name"/> a constant-name whose every entry FINISHED with no value (refused, and reported at the
     /// entry: a cycle, a bad operand)? A PURE question, like <see cref="IsConstantName"/>: a reference to it is the consequence of
-    /// that one fault, so its reader reports nothing more (kb/Work PB1906).</summary>
+    /// that one fault, so its reader reports nothing more.</summary>
     internal bool IsRefusedConstantName(string name) =>
         NameKeys.Key(name) is var key && ConstantNamesFor(key) is { } names && !names.Bound.ContainsKey(key)
         && names.Declared.TryGetValue(key, out var declared)
@@ -170,7 +170,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>A bound constant entry's value joins its element's table under its constant-name, unless the element has
     /// already bound an entry of that name: §2023:13.10.3 SR9's duplicate, which this answers (the earlier definition) so the
-    /// caller can compare the two specifications. Read within the entry's own element (kb/Work PB1009, PB3164). The value answers
+    /// caller can compare the two specifications. Read within the entry's own element. The value answers
     /// the entry's declaration made (an identification of the name hands back the value, and with it that entry).</summary>
     internal ConstantDef? BindConstant(DeclaredConstant constant, ConstantDef def)
     {
@@ -182,7 +182,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
         return null;
     }
 
-    /// <summary>ISO §2023:13.18.27.4 GR1–GR2 for constant-names (kb/Work PB1009): the constants a program contained in
+    /// <summary>ISO §2023:13.18.27.4 GR1–GR2 for constant-names: the constants a program contained in
     /// <paramref name="container"/> inherits from it, <paramref name="depth"/> containment levels out, the nearer container's
     /// kept. They are the container's own bound GLOBAL constants and the GLOBAL constants it inherited itself that no
     /// declaration of its own hides; <see cref="InheritStep"/> offers each container, nearest first, so the first definition

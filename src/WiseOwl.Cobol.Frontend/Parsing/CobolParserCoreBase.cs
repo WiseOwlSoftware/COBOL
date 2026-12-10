@@ -1,8 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Dfa;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
@@ -12,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// Base class for the ANTLR-generated CobolParserCore.
 /// Provides semantic predicates for paragraph detection.
 /// </summary>
-public abstract class CobolParserCoreBase : Parser
+public closed class CobolParserCoreBase : Parser
 {
     /// <summary>
     /// The targeted edition (rearch P2.7): the SINGLE source of the dialect year the parser's edition reads
@@ -47,7 +50,7 @@ public abstract class CobolParserCoreBase : Parser
     /// lexer's retype already resolved it.</remarks>
     private string? Canonical(string? written)
         => written is null ? null
-         : CobolWords.Resolve(written);   // the keyword spelling, directive or none: Resolve spells it (kb/Work PB4240)
+         : CobolWords.Resolve(written);   // the keyword spelling, directive or none: Resolve spells it
 
     [EditionDerived] protected bool is85()   => Edition.Has(85);
     [EditionDerived] protected bool is2002() => Edition.Has(2002);
@@ -77,8 +80,8 @@ public abstract class CobolParserCoreBase : Parser
     /// <summary>One of the OBJECT-COMPUTER paragraph's own clauses starts here — the PROGRAM COLLATING SEQUENCE
     /// clause, whose optional words leave it able to open on PROGRAM, COLLATING or SEQUENCE, the CHARACTER
     /// CLASSIFICATION clause via <see cref="classificationAhead"/> (both ISO §2023:12.3.6.2), or one of the two
-    /// X3.23-1985 clauses ISO 2002 deleted, MEMORY SIZE and SEGMENT-LIMIT (kb/Work PB830).
-    /// <para>⛔ THE ONE PLACE THAT ANSWERS "IS THIS A CLAUSE OR A COMPUTER-NAME?" (kb/Work PB695). It steers
+    /// X3.23-1985 clauses ISO 2002 deleted, MEMORY SIZE and SEGMENT-LIMIT.
+    /// <para>⛔ THE ONE PLACE THAT ANSWERS "IS THIS A CLAUSE OR A COMPUTER-NAME?". It steers
     /// whether to enter the optional <c>computer-name-1</c> slot: a clause may open on the bare WORD
     /// CLASSIFICATION, MEMORY or SEGMENT-LIMIT, none of which has a token type a `~(…)` set could exclude. The
     /// '85 clauses belong here too so that a name-less <c>OBJECT-COMPUTER. MEMORY SIZE 8 WORDS.</c> parses as the
@@ -110,11 +113,11 @@ public abstract class CobolParserCoreBase : Parser
     /// a predicate steers prediction rather than throwing (kb/Work PB829, the dynamic-length-structure-clause).</summary>
     protected bool wordAhead(string word) => Word(TokenStream.LT(1), word);
 
-    /// <summary>The NOT here is the LOGICAL operator of a negated abbreviated relation (kb/Work PB5123): §1985:VI.6.3.3
+    /// <summary>The NOT here is the LOGICAL operator of a negated abbreviated relation: §1985:VI.6.3.3
     /// GRL2.1 makes NOT part of the relational operator when the word after it is GREATER, &gt;, LESS, &lt;, EQUAL or =,
     /// and GRL2.2 makes it the logical operator otherwise. A NOT followed by NOT is therefore the LOGICAL operator, and the
     /// second NOT is read by the same rule against the word after IT: <c>NOT NOT &lt; C</c> is the logical NOT of the
-    /// abbreviated relation <c>NOT &lt; C</c> (kb/Work PB5784), as <c>NOT IS NOT &lt; C</c> is. The left-edge predicate of
+    /// abbreviated relation <c>NOT &lt; C</c>, as <c>NOT IS NOT &lt; C</c> is. The left-edge predicate of
     /// <c>succeedingCondition</c>'s <c>negatedAbbreviatedRelation</c> alternative; whether an abbreviated relation actually
     /// follows is the grammar's question, not this one's (<c>NOT NOT C</c>, two logical operators, parses as none: §1985:VI.6.3.2.3
     /// "the pair 'NOT NOT' is not permissible"), and the form is refused from 2002 by its construct gate.</summary>
@@ -123,7 +126,7 @@ public abstract class CobolParserCoreBase : Parser
            && TokenStream.LA(2) is not (CobolParserCore.GREATER or CobolParserCore.GT or CobolParserCore.LESS
                or CobolParserCore.LT or CobolParserCore.EQUAL or CobolParserCore.EQUALS);
 
-    /// <summary>The cd-names the communication sections parsed so far declare (kb/Work PB4677). A data division precedes its
+    /// <summary>The cd-names the communication sections parsed so far declare. A data division precedes its
     /// procedure division, and an action never runs during prediction, so a name is here by the time a statement can name it.</summary>
     private readonly HashSet<string> _communicationNames = new(StringComparer.Ordinal);
 
@@ -140,7 +143,7 @@ public abstract class CobolParserCoreBase : Parser
         _communicationNames.Count > 0 && TokenStream.LT(2)?.Text is { } word && _communicationNames.Contains(CobolNames.UpperFold(word));
 
     /// <summary>X3.23-1985 <c>SEGMENT-LIMIT IS segment-number</c> (§1985:XVI.2.3.2; IS optional) — the word SEGMENT-LIMIT followed
-    /// by IS or by the integer (kb/Work PB830, PB5298). The second-token check is what lets the clause follow PROGRAM COLLATING
+    /// by IS or by the integer. The second-token check is what lets the clause follow PROGRAM COLLATING
     /// SEQUENCE IS alphabet-name-1, whose optional alphabet-name-2 slot asks <see cref="objectComputerClauseAhead"/>, and keeps
     /// a word SEGMENT-LIMIT with neither after it (a computer-name, or an alphabet-name where the word is not reserved) a name.</summary>
     protected bool segmentLimitAhead()
@@ -150,14 +153,14 @@ public abstract class CobolParserCoreBase : Parser
     private static readonly string[] LocaleCategories =
         ["LC_ALL", "LC_COLLATE", "LC_CTYPE", "LC_MESSAGES", "LC_MONETARY", "LC_NUMERIC", "LC_TIME", "USER-DEFAULT"];
 
-    /// <summary>⛔ THE ONE WORD-TEXT COMPARISON IN THIS CLASS (kb/Work PB250). Every predicate that recognizes a
+    /// <summary>⛔ THE ONE WORD-TEXT COMPARISON IN THIS CLASS. Every predicate that recognizes a
     /// COBOL word by its spelling calls this, so <c>&gt;&gt;COBOL-WORDS</c> is applied once, for the whole class,
     /// in both directions: an EQUATE/SUBSTITUTE synonym resolves onto the canonical word and steers the same
     /// prediction (§2023:7.3.10.4 GR2/GR4), and an UNDEFINE'd word resolves to null and steers none (GR3). A new
     /// predicate that writes its own <c>string.Equals(token.Text, …)</c> re-opens the defect.
     /// <para>Being the one comparison, it is also the one place that knows WHICH words a predicate tests: while
     /// <see cref="EvaluateTestingWords"/> runs a predicate for a diagnosis, every word compared against the token it
-    /// names is recorded (kb/Work PB3428).</para></summary>
+    /// names is recorded.</para></summary>
     private bool Word(IToken? t, string text)
     {
         bool matched = WiseOwl.Cobol.Frontend.Parsing.CobolWordsRewriter.TokenIs(t, text, CobolWords);
@@ -166,7 +169,7 @@ public abstract class CobolParserCoreBase : Parser
         return matched;
     }
 
-    /// <summary>⛔ THE WORDS A TEXT PREDICATE TESTS, READ BY RUNNING IT (kb/Work PB3428). A context word a general
+    /// <summary>⛔ THE WORDS A TEXT PREDICATE TESTS, READ BY RUNNING IT. A context word a general
     /// format prints (MEMORY SIZE's WORDS and MODULES, SORT's ORDER, the STRUCTURE of DYNAMIC LENGTH) is no lexer
     /// token, so the ATN shows only the IDENTIFIER edge its predicate guards, and an expected set built from the ATN
     /// cannot name the word. Run <paramref name="predicate"/> (the parser's input already positioned at the token
@@ -185,7 +188,7 @@ public abstract class CobolParserCoreBase : Parser
     private List<(string Word, bool Matched)>? _wordsTested;
 
     /// <summary>The next token spells one of <paramref name="words"/> — the LEFT-EDGE predicate of a
-    /// <c>formatWord</c> brace alternative (kb/Work PB764): <c>{wordAhead("NESTED")}? formatWord | cobolWord</c>
+    /// <c>formatWord</c> brace alternative: <c>{wordAhead("NESTED")}? formatWord | cobolWord</c>
     /// takes the general format's KEYWORD arm exactly when the word is that keyword, through the one
     /// <see cref="Word"/> comparison (so &gt;&gt;COBOL-WORDS reaches it both ways). The words are LITERAL
     /// arguments at the use site, never a rule parameter: a predicate that reads a parameter is context-dependent
@@ -257,7 +260,7 @@ public abstract class CobolParserCoreBase : Parser
     /// with the explanatory introduction diagnostic instead of a raw ANTLR error at SIZE.</para></summary>
     protected bool pictureLocaleAhead() => Word(TokenStream.LT(1), "LOCALE");
 
-    /// <summary>The §2023:12.3.8.2 class-specifier / interface-specifier EXPANDS phrase is ahead (kb/Work PB759).
+    /// <summary>The §2023:12.3.8.2 class-specifier / interface-specifier EXPANDS phrase is ahead.
     /// EXPANDS is a §2023:8.10 context-sensitive word ("class-specifier and interface-specifier of the REPOSITORY
     /// paragraph"), never reserved, so it is read as TEXT — the LOCALE / STEP discipline. Not edition-gated: the
     /// phrase can only follow a CLASS / INTERFACE specifier, whose own introduction gate answers below 2002, and
@@ -284,13 +287,13 @@ public abstract class CobolParserCoreBase : Parser
     private static bool IsIntegerToken(IToken t)
         => t.Text.Length > 0 && Array.TrueForAll(t.Text.ToCharArray(), char.IsAsciiDigit);
 
-    // ⛔ `orderTableAhead()` WAS HERE and is DELETED (kb/Work PB704). It read the word pair (ORDER, TABLE) by text
+    // ⛔ `orderTableAhead()` WAS HERE and is DELETED. It read the word pair (ORDER, TABLE) by text
     // only because ORDER had no lexer token — and that missing token was itself the defect: a KEYWORD slot that
     // borrows `cobolWord` is refused by the §2023:8.9 funnel's position-blind IDENTIFIER check, which is what made
     // `SORT … WITH DUPLICATES IN ORDER` a COBOL0901 at every edition from 2002. ORDER is now a token with a
     // `cobol-words.json` nameSlot row (the FORMAT precedent), so `orderTableClause` matches its own two keywords
     // and the funnel's OrderTableClause slot-0 exemption is gone too. The clause stays UNGATED by edition and
-    // still precedes `implementorSwitchEntry`; `Grammar/Core/CobolSpecialNames.g4` carries the reasons.
+    // still precedes `implementorSwitchEntry`; `Grammar/Core/CobolEnvironment.g4` carries the reasons.
 
     /// <summary>SET screen-name-1 ATTRIBUTE … (ISO §2023:14.9.39.2 Format 6 — Annex A.4.2 item 24; kb/Work PB260) —
     /// a LEFT-EDGE predicate (LT(1) is the SET token itself): true when the word ATTRIBUTE stands somewhere in
@@ -321,7 +324,7 @@ public abstract class CobolParserCoreBase : Parser
     /// through <see cref="reservedHere"/> and stay ordinary user words at COBOL-85 (where <c>DISPLAY COLS</c> is
     /// legal and must keep binding as a one-operand device DISPLAY). Without this, `DISPLAY SG COLUMN 5` bound
     /// as a three-operand device DISPLAY while `DISPLAY SG COLUMN NUMBER 5` was a parse error — one construct,
-    /// two non-diagnoses (kb/Work PB260).</para></summary>
+    /// two non-diagnoses.</para></summary>
     protected bool screenPositionAhead()
     {
         var t = TokenStream.LT(1);
@@ -370,7 +373,7 @@ public abstract class CobolParserCoreBase : Parser
     }
 
     /// <summary>True when <paramref name="keyword"/> is a §2023:8.9 reserved word at the compile edition — the
-    /// cobolWord exclusion predicate (kb/Work PB137): a word the edition reserves cannot be a user-defined
+    /// cobolWord exclusion predicate: a word the edition reserves cannot be a user-defined
     /// word, so the alternative that would absorb it into an operand list must not match.
     /// <para>⛔ <paramref name="keyword"/> IS THE WORD OF A KEYWORD TOKEN, so the directive has already been applied to it
     /// and it is NOT resolved again (kb/Work PB4589; the once-only rule of <see cref="CobolWordsRewriter.CanonicalWordOf"/>).
@@ -398,7 +401,7 @@ public abstract class CobolParserCoreBase : Parser
         => Canonical(keyword) is { } w
            && (ReservedWords.AdmitsAsKeyword(w, Edition.Year) || CobolLexerWordSet.IsKeywordWhereFree(w));
 
-    /// <summary>⛔ WHETHER THIS EDITION HAS A USER-DEFINED WORD TO PRINT WHERE A FORMAT SPECIFIES A LITERAL (kb/Work PB4435).
+    /// <summary>⛔ WHETHER THIS EDITION HAS A USER-DEFINED WORD TO PRINT WHERE A FORMAT SPECIFIES A LITERAL.
     /// The word there is a constant-name: ISO §2023:13.10.3 SR2, "Except in a compiler directive, constant-name-1 may be used
     /// anywhere that a format specifies a literal of the class and category of constant-name-1". The parse writes such a
     /// position as a literal-or-word rule (<c>integerOperand</c>, <c>valueTableSubscript</c>) at every edition, but the
@@ -407,7 +410,7 @@ public abstract class CobolParserCoreBase : Parser
     /// (<c>CobolErrorStrategy</c>); never called while parsing.</summary>
     internal bool PrintsConstantName => ConstructRegistry.IsAvailable(Edition, Constructs.ConstantEntry2002);
 
-    /// <summary>⛔ THE RESERVATION GATE ON THE USER-DEFINED-WORD SLOT (kb/Work PB693) — true when this compile
+    /// <summary>⛔ THE RESERVATION GATE ON THE USER-DEFINED-WORD SLOT — true when this compile
     /// ADMITS <paramref name="keyword"/> to <c>cobolWord</c>. The generated <c>cobolWord</c> alternatives carry
     /// <c>{userWordHere("W")}?</c> and their <c>reservedGatedWord</c> twins the exact inverse, for every name-slot
     /// word ISO §2023:8.9 reserves at some edition (§2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined
@@ -420,7 +423,7 @@ public abstract class CobolParserCoreBase : Parser
     /// <see cref="EditionSeverityPolicy"/> downgrades the COBOL0901 to a warning, and this compile must keep
     /// PARSING the word as a user-defined word or the whole class becomes a parse error that no severity policy
     /// can downgrade.</para>
-    /// <para>⛔ BUT THE EXEMPTION IS NOT A BLANKET <c>Edition.Permissive ||</c> (kb/Work PB792). A word §2023:8.9
+    /// <para>⛔ BUT THE EXEMPTION IS NOT A BLANKET <c>Edition.Permissive ||</c>. A word §2023:8.9
     /// reserves at this edition AND at every older edition this compiler targets — COLUMN and DESTINATION are
     /// reserved at all four — was never a user-defined word anywhere, so migration mode has NO pre-removal
     /// reading to restore; its verdict is <c>NotYetIntroduced</c>, an error on both axes. Admitting it here let
@@ -443,7 +446,7 @@ public abstract class CobolParserCoreBase : Parser
     /// <summary>The reservation-gated words this parse matched in a user-defined-word slot (the generated
     /// <c>reservedGatedWord</c> rule's action, <see cref="gatedDeclaration"/>) that this compile ADMITS as user-defined
     /// words (<see cref="userWordHere"/>) — the input of the token-level §2023:8.9 gate, <see cref="ReservationGateRewriter"/>
-    /// (kb/Work PB655). Upper-case, canonical spelling. Cleared by <see cref="Reset"/>, so each parse pass reports its own.</summary>
+    ///. Upper-case, canonical spelling. Cleared by <see cref="Reset"/>, so each parse pass reports its own.</summary>
     internal IReadOnlyCollection<string> FreeGatedDeclarations => (IReadOnlyCollection<string>?)_freeGatedDeclarations ?? [];
 
     private HashSet<string>? _freeGatedDeclarations;
@@ -452,7 +455,7 @@ public abstract class CobolParserCoreBase : Parser
     /// of that rule is a user-defined-word slot (VersionConformancePass.VisitReservedGatedWord relies on the same fact):
     /// a definition slot, or <c>procedureName</c>, whose REFERENCES match the word only where the full-context parse
     /// found no keyword reading of it that parses — the evidence <see cref="NoteGatedOffender"/> takes from a syntax
-    /// error (kb/Work PB4206), or the computer-name, a system-name slot that offers the rule only where the word is free
+    /// error, or the computer-name, a system-name slot that offers the rule only where the word is free
     /// (<see cref="gatedWordFreeHere"/>, kb/Work PB5804), and a free word is retyped there for the same reason. Recorded only
     /// when §2023:8.9 leaves it free here; where §2023:8.9 reserves it the match stands and the funnel answers COBOL0901.
     /// Actions never run during prediction.</summary>
@@ -464,7 +467,7 @@ public abstract class CobolParserCoreBase : Parser
         (_freeGatedDeclarations ??= new(StringComparer.Ordinal)).Add(CobolNames.UpperFold(t));
     }
 
-    /// <summary>The token-level gate's SECOND witness (kb/Work PB655): a syntax error whose offending token is a
+    /// <summary>The token-level gate's SECOND witness: a syntax error whose offending token is a
     /// reservation-gated word §2023:8.9 leaves free here. The keyword reading failed to parse, and the only other reading
     /// ISO gives the word at this edition is a user-defined word — so it is retyped exactly as a declared one is.
     /// This is what reaches a name the program introduces in a slot that does not offer <c>reservedGatedWord</c>
@@ -475,7 +478,7 @@ public abstract class CobolParserCoreBase : Parser
         if (offending is not null && CobolLexerWordSet.IsReservationGated(offending.Type)) FreeGatedWord(offending);
     }
 
-    /// <summary>⛔ THE ENTRY-NAME SLOT YIELDS TO THE CLAUSE A RESERVED WORD BEGINS (kb/Work PB845, PB2501, PB4889) — the
+    /// <summary>⛔ THE ENTRY-NAME SLOT YIELDS TO THE CLAUSE A RESERVED WORD BEGINS — the
     /// predicate on the optional entry-name of every entry whose name slot admits a reservation-gated word:
     /// <c>dataDescriptionEntry</c>, <c>reportGroupEntry</c>, whose §2023:13.15.2 format prints the same
     /// <c>[ entry-name-clause ]</c> and <c>[ USAGE IS ] { DISPLAY | NATIONAL }</c>, and <c>screenDescriptionEntry</c>
@@ -507,7 +510,7 @@ public abstract class CobolParserCoreBase : Parser
 
     private (int Index, int Rule, bool Parses)? _entryClauseProbe;
 
-    /// <summary>⛔ A GATED WORD IS A DATA-NAME ONLY WHERE IT WRITES NO HEADER (kb/Work PB4706) — the predicate on
+    /// <summary>⛔ A GATED WORD IS A DATA-NAME ONLY WHERE IT WRITES NO HEADER — the predicate on
     /// <c>dataName</c>'s <c>reservedGatedWord</c> alternative, the one way a keyword token reaches the name. <c>01</c> with its
     /// period forgotten and then <c>LOCAL-STORAGE SECTION.</c> holds a word the name slot admits, and read as the name it left
     /// the parse at SECTION, past the header, reporting a clause of an entry "for 'LOCAL-STORAGE'". No format follows a
@@ -516,7 +519,7 @@ public abstract class CobolParserCoreBase : Parser
     /// §2023:13.16.2 ends the entry with a separator period) is the report and the recovery. Read-only, so safe in prediction.</summary>
     protected bool noHeaderWrittenHere() => !ClosesAHeader(TokenStream.LA(2));
 
-    /// <summary>⛔ A FREE GATED WORD IS A COMPUTER-NAME (kb/Work PB5804) — the predicate on <c>computerName</c>'s
+    /// <summary>⛔ A FREE GATED WORD IS A COMPUTER-NAME — the predicate on <c>computerName</c>'s
     /// <c>reservedGatedWord</c> arm. A computer-name is a system-name (§1985:VI.4.4.3 SR1), and §2023:8.3.2.1 SR1 bars only a
     /// reserved word from it, so a reservation-gated word §2023:8.9 leaves free at the targeted edition (CLASS-ID at COBOL-85)
     /// is the name; one it reserves (<see cref="ReservedGatedWord"/>, migration-blind) is not, and the optional slot is skipped
@@ -529,7 +532,7 @@ public abstract class CobolParserCoreBase : Parser
     internal static bool ClosesAHeader(int tokenType) => tokenType is CobolLexer.SECTION or CobolLexer.DIVISION;
 
     /// <summary>⛔ A RESERVED WORD IS READ AS A PROCEDURE HEADER'S NAME ONLY WHERE THE HEADER IT WOULD BEGIN IS WRITTEN
-    /// (kb/Work PB4132) — the predicate on the two definition slots, <c>paragraphName</c> (<paramref name="follower"/>
+    /// — the predicate on the two definition slots, <c>paragraphName</c> (<paramref name="follower"/>
     /// the separator period) and <c>sectionName</c> (the word SECTION). ISO §2023:14.4.3: "A paragraph consists of a
     /// paragraph-name followed by a separator period"; the general formats of §2023:14.2.1 write a section header as
     /// <c>section-name-1 SECTION.</c> A procedure-name is a user-defined word, so a word §2023:8.9 reserves at this edition stands there only as
@@ -549,7 +552,7 @@ public abstract class CobolParserCoreBase : Parser
     protected bool procedureHeaderHere(int follower)
         => TokenStream.LT(1) is not { } word || ReservedGatedWord(word) is null
            || (TokenStream.LA(2) == follower
-               // ⛔ A BARE VERB IS A HEADER ONLY WHERE THE PROGRAM NAMES IT AS ONE (kb/Work PB4283): `FREE.` is the paragraph
+               // ⛔ A BARE VERB IS A HEADER ONLY WHERE THE PROGRAM NAMES IT AS ONE: `FREE.` is the paragraph
                // header of a reserved name only when a procedure reference elsewhere uses the word; with none it is the verb's
                // statement lacking its operand, whose own report the sentence gets (the always-reserved verbs' rule,
                // ReservedProcedureName). A word no statement begins with (END-DISPLAY) has no statement reading to yield to.
@@ -692,11 +695,8 @@ public abstract class CobolParserCoreBase : Parser
     {
         refusedAt = null;
         var stream = new CommonTokenStream(new ListTokenSource(tokens));
-        var probe = new ParserInterpreter(GrammarFileName, Vocabulary, RuleNames, Atn, stream)
-        {
-            ErrorHandler = new BailErrorStrategy(),
-        };
-        probe.RemoveErrorListeners();
+        var probe = new ReadingInterpreter(this, stream);
+        LastReadingDfa = probe.Dfa;
         try
         {
             var tree = probe.Parse(rule);
@@ -709,7 +709,50 @@ public abstract class CobolParserCoreBase : Parser
         }
     }
 
-    /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN WHERE A PROCEDURE-NAME STANDS (kb/Work PB4229) — the word and its §2023:8.9
+    /// <summary>The prediction DFA and context cache every <see cref="Reading"/> shares. ANTLR's adaptive prediction
+    /// publishes DFA states and edges under the DFA's own lock and merges contexts under the cache's, which is how the
+    /// generated parser shares its static DFA between parsers running on several threads; the readings take the same
+    /// route. Kept apart from the generated parser's static DFA, so the authoritative parse's prediction state is
+    /// exactly what it was when each reading had a private one.</summary>
+    private sealed class ProbeDfa
+    {
+        public readonly DFA[] Dfa;
+        public readonly PredictionContextCache Contexts = new();
+
+        public ProbeDfa(ATN atn)
+        {
+            Dfa = new DFA[atn.NumberOfDecisions];
+            for (int i = 0; i < Dfa.Length; i++) Dfa[i] = new DFA(atn.GetDecisionState(i), i);
+        }
+    }
+
+    private static ProbeDfa? s_probeDfa;
+
+    /// <summary>The prediction DFA this parser's latest <see cref="Reading"/> predicted through, or null before its first: the
+    /// per-parser witness the unit tests read to show that two parsers' readings share one DFA. A per-instance
+    /// seam, so no other test's parse moves it.</summary>
+    internal DFA[]? LastReadingDfa { get; private set; }
+
+    /// <summary>The interpreter of a <see cref="Reading"/>: bailing on the first error, silent, and predicting through the one
+    /// warm <see cref="ProbeDfa"/> in place of the empty private DFA <see cref="ParserInterpreter"/>'s constructor allocates
+    ///. The simulator is replaced here because <see cref="Recognizer{TSymbol,TATNInterpreter}.Interpreter"/> is protected.</summary>
+    private sealed class ReadingInterpreter : ParserInterpreter
+    {
+        public ReadingInterpreter(CobolParserCoreBase grammar, ITokenStream input)
+            : base(grammar.GrammarFileName, grammar.Vocabulary, grammar.RuleNames, grammar.Atn, input)
+        {
+            ErrorHandler = new BailErrorStrategy();
+            RemoveErrorListeners();
+            var shared = LazyInitializer.EnsureInitialized(ref s_probeDfa, () => new ProbeDfa(grammar.Atn));
+            Dfa = shared.Dfa;
+            Interpreter = new ParserATNSimulator(this, grammar.Atn, Dfa, shared.Contexts);
+        }
+
+        /// <summary>The DFA this interpreter predicts through.</summary>
+        public DFA[] Dfa { get; }
+    }
+
+    /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN WHERE A PROCEDURE-NAME STANDS — the word and its §2023:8.9
     /// message when the sentence the syntax error at <paramref name="offending"/> falls in reads COMPLETELY with one
     /// reserved word of it taken as a user-defined word, and that word then stands in a procedure-name slot
     /// (<c>procedureName</c>, a definition or a reference); else null. ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used
@@ -746,7 +789,7 @@ public abstract class CobolParserCoreBase : Parser
                 && !candidates.Contains(last))
                 candidates.Add(last);
             if (ctx.RuleIndex == CobolParserCore.RULE_sentence) { first = ctx.Start; break; }
-            // ⛔ IN THE PROCEDURE DIVISION, OR JUST PAST ITS END (kb/Work PB4284). A word no statement begins with and no
+            // ⛔ IN THE PROCEDURE DIVISION, OR JUST PAST ITS END. A word no statement begins with and no
             // header takes (`ZERO.`, `FILLER.` after `STOP RUN.`) ends the division's paragraph list, so the parser has
             // returned from procedureDivision when the error is read; the division it completed last is the fact that
             // survives, and the word stands where its next paragraph header would.
@@ -780,7 +823,7 @@ public abstract class CobolParserCoreBase : Parser
         return null;
     }
 
-    /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN AS THE NAME OF AN ENTRY WHOSE CLAUSE READING TOOK IT (kb/Work PB382) — the word
+    /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN AS THE NAME OF AN ENTRY WHOSE CLAUSE READING TOOK IT — the word
     /// and its §2023:8.9 message when the syntax error at <paramref name="offending"/> falls in an entry that wrote no name, the
     /// word right after the entry's level-number is a keyword reserved at this edition (any keyword, gated or not:
     /// <see cref="ReservedWordHere"/>), and the entry reads COMPLETELY with that word taken as a user-defined word (retyped
@@ -829,7 +872,7 @@ public abstract class CobolParserCoreBase : Parser
         return Reading(copies, rule, out _) is { Next: TokenConstants.EOF } reading && NamesAProcedure(reading.Tree, asName);
     }
 
-    /// <summary>⛔ IS THE RESERVED WORD NAMED AS A PROCEDURE BY ANOTHER SENTENCE OF THE PROGRAM (kb/Work PB4283)? The one piece
+    /// <summary>⛔ IS THE RESERVED WORD NAMED AS A PROCEDURE BY ANOTHER SENTENCE OF THE PROGRAM? The one piece
     /// of evidence that decides a bare <c>VERB.</c> sentence (<see cref="IsBareVerbSentence"/>): ISO §2023:8.3.2.1 SR1) ("Reserved
     /// words shall not be used as user-defined words or system-names") is broken by a USE of the word as a name, and a
     /// procedure reference (<c>PERFORM VERB.</c>, <c>GO TO VERB.</c>) elsewhere is what shows the sentence is that name's
@@ -838,12 +881,14 @@ public abstract class CobolParserCoreBase : Parser
     /// it stands in, read with the word as a user-defined word, names a procedure with it
     /// (<see cref="ReadsWithTheWordAsAProcedureName"/>), so <c>FREE ptr.</c>, a statement of the same verb, is no reference.
     /// The token stream is complete when the parser runs (the rewriters fill it), so the whole program is read; the references
-    /// are gathered once per word type (<see cref="ProcedureReferencesToTheWord"/>), and a new pass forgets them
-    /// (<see cref="Reset"/>). Read-only.</summary>
+    /// are gathered once per word type (<see cref="ProcedureReferencesToTheWord"/>) and kept across passes over the same token
+    /// stream: <see cref="Reset"/> only marks the memo for a re-check, and the next pass reuses it while the stream's token types and
+    /// channels are unchanged (<see cref="ReferencesMemoForThisPass"/>). Read-only.</summary>
     internal bool NamedAsAProcedureElsewhere(IToken word)
     {
-        if (!(_procedureReferences ??= []).TryGetValue(word.Type, out var references))
-            _procedureReferences[word.Type] = references = ProcedureReferencesToTheWord(word.Type);
+        var memo = _referencesMemoCurrent ? _procedureReferences! : ReferencesMemoForThisPass();
+        if (!memo.Found.TryGetValue(word.Type, out var references))
+            memo.Found[word.Type] = references = ProcedureReferencesToTheWord(word.Type);
         return references.Exists(i => i != word.TokenIndex);
     }
 
@@ -866,16 +911,43 @@ public abstract class CobolParserCoreBase : Parser
         return references;
     }
 
-    private Dictionary<int, List<int>>? _procedureReferences;
+    /// <summary>What a reading of a sentence depends on is the types and channels of its tokens (every predicate reads as true,
+    /// <see cref="Reading"/>), so the references <see cref="ProcedureReferencesToTheWord"/> found in a token stream stay true until
+    /// a token's type or channel changes. Each parse pass resets the parser (<see cref="Reset"/>), and the SLL pass and
+    /// the LL pass after it, and every round of the reservation gate that leaves the stream as it was, would each rescan the whole
+    /// program; the memo is therefore kept across <see cref="Reset"/> and checked once per pass against the stream's shape.</summary>
+    private sealed class ReferencesMemo(ITokenStream stream, long[] shape)
+    {
+        public readonly ITokenStream Stream = stream;
+        public readonly long[] Shape = shape;
+        public readonly Dictionary<int, List<int>> Found = [];
+    }
+
+    private ReferencesMemo? _procedureReferences;
+    private bool _referencesMemoCurrent;
+
+    /// <summary>The memo for the stream as it stands now: the one kept from an earlier pass when the stream is the same object with
+    /// every token's type and channel unchanged, else a new one. Checked once per pass (<see cref="_referencesMemoCurrent"/>, cleared by
+    /// <see cref="Reset"/>), as a token the parse itself retypes during a pass is read the way the memo has always read it.</summary>
+    private ReferencesMemo ReferencesMemoForThisPass()
+    {
+        var shape = new long[TokenStream.Size];
+        for (int i = 0; i < shape.Length; i++)
+            shape[i] = TokenStream.Get(i) is { } t ? ((long)t.Type << 32) | (uint)t.Channel : -1;
+        if (_procedureReferences is not { } kept || !ReferenceEquals(kept.Stream, TokenStream) || !kept.Shape.AsSpan().SequenceEqual(shape))
+            _procedureReferences = new ReferencesMemo(TokenStream, shape);
+        _referencesMemoCurrent = true;
+        return _procedureReferences;
+    }
 
     /// <summary>How many speculative sentence reads <see cref="ReadsWithTheWordAsAProcedureName"/> has made: the witness the
-    /// unit tests read, so that conforming source (a program of <c>GOBACK.</c> paragraphs) is shown to cost no read (R1-1).</summary>
+    /// unit tests read, so that conforming source (a program of <c>GOBACK.</c> paragraphs) is shown to cost no read.</summary>
     internal int ProcedureNameReadsMade { get; private set; }
 
     /// <summary>Whether <paramref name="word"/> is a statement verb that is its sentence's only word: the separator period
     /// stands before it and after it (<c>STOP.</c>, <c>DISPLAY.</c>, <c>MOVE.</c>, <c>PERFORM.</c>, <c>READ.</c>, <c>FREE.</c>),
     /// which the parse took as that statement and refused at the period (branch review R1-1) or at the word (a reservation-gated
-    /// verb, kb/Work PB4283), the error strategy reporting both at the period (kb/Work PB4494). That text is ALSO a paragraph header (§2023:14.4.3: "A paragraph consists of a paragraph-name followed
+    /// verb, kb/Work PB4283), the error strategy reporting both at the period. That text is ALSO a paragraph header (§2023:14.4.3: "A paragraph consists of a paragraph-name followed
     /// by a separator period"), and no token of it says which the source meant. The evidence is elsewhere in the program
     /// (<see cref="NamedAsAProcedureElsewhere"/>): a reference makes it the header of a reserved paragraph-name (COBOL0901), and
     /// none leaves the operand the statement lacks, a fault the source certainly holds, with its own report, as every other
@@ -886,7 +958,7 @@ public abstract class CobolParserCoreBase : Parser
            && TokenSpan.PreviousDefault(TokenStream, word.TokenIndex) is { } before && TokenSpan.EndsSentence(before)
            && TokenSpan.NextDefault(TokenStream, word.TokenIndex) is { } after && TokenSpan.EndsSentence(after);
 
-    /// <summary>⛔ ONE DECISION FOR A BARE VERB (kb/Work PB4283, PB4494): is <paramref name="word"/> a verb that is its sentence's
+    /// <summary>⛔ ONE DECISION FOR A BARE VERB: is <paramref name="word"/> a verb that is its sentence's
     /// only word (<see cref="IsBareVerbSentence"/>) with no procedure reference elsewhere to make it a header
     /// (<see cref="NamedAsAProcedureElsewhere"/>)? Then the sentence is the verb's STATEMENT, whole or lacking its operand, and
     /// the header reading, the reserved-procedure-name reading and the reserved-word report each yield to it.</summary>
@@ -915,19 +987,21 @@ public abstract class CobolParserCoreBase : Parser
 
     /// <summary>Is <paramref name="word"/> an incomplete bare-verb sentence (<see cref="IsIncompleteVerbSentence"/>) whose verb
     /// is reservation-gated, so that <see cref="procedureHeaderHere"/> refuses the paragraph-header reading the prediction
-    /// would otherwise keep alive beside the statement's (kb/Work PB4494)? A verb reserved at every edition has no such
+    /// would otherwise keep alive beside the statement's? A verb reserved at every edition has no such
     /// second reading, and its sentence is predicted as the statement it is.</summary>
     internal bool HeaderReadingRefused(IToken word)
         => ReservedGatedWord(word) is not null && IsIncompleteVerbSentence(word);
 
     /// <summary>The separator period that ends the incomplete bare-verb sentence <paramref name="word"/> begins
     /// (<see cref="IsIncompleteVerbSentence"/>), else null: the token where the statement's missing operand is due, and where
-    /// its fault is reported (kb/Work PB4494).</summary>
+    /// its fault is reported. A verb written where a computer-name stands (<c>SOURCE-COMPUTER. ENTER.</c>) begins no sentence: it is a reserved
+    /// word used as a system-name, whose report names the word.</summary>
     internal IToken? PeriodOfAnIncompleteVerbSentence(IToken word)
-        => IsIncompleteVerbSentence(word) ? TokenSpan.NextDefault(TokenStream, word.TokenIndex) : null;
+        => IsIncompleteVerbSentence(word) && ClosedFormats.ComputerNameSlotAt(Context, word) is null
+            ? TokenSpan.NextDefault(TokenStream, word.TokenIndex) : null;
 
     /// <summary>Whether the last construct <paramref name="ctx"/> matched (its last rule child, and that child's, down the
-    /// chain) is a procedure division: the parse completed the division just before the fault (kb/Work PB4284).</summary>
+    /// chain) is a procedure division: the parse completed the division just before the fault.</summary>
     private static bool EndsWithAProcedureDivision(ParserRuleContext ctx)
     {
         for (var c = ctx; c is { ChildCount: > 0 } && c.GetChild(c.ChildCount - 1) is ParserRuleContext last; c = last)
@@ -939,7 +1013,7 @@ public abstract class CobolParserCoreBase : Parser
     /// edition (gated or not), else null. What the token denotes under the group's directives is
     /// <see cref="CobolWordsRewriter.CanonicalWordOf"/>, THE ONE PLACE that knows the lexer already resolved a non-IDENTIFIER
     /// token: a synonym of a word the lexer has a token for carries its original's text, and resolving that text AGAIN reads a
-    /// SUBSTITUTEd original as withdrawn (kb/Work PB4573).</summary>
+    /// SUBSTITUTEd original as withdrawn.</summary>
     private string? ReservedWordHere(IToken token)
         => token.Type is not (CobolLexer.IDENTIFIER or CobolLexer.DOT or TokenConstants.EOF)
            && token.Text is [var letter, ..] && char.IsLetter(letter)
@@ -973,9 +1047,14 @@ public abstract class CobolParserCoreBase : Parser
     private int _diagnosedErrors;
 
     /// <inheritdoc/>
-    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors;
+    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors + MissingPeriods;
 
-    /// <summary>⛔ THE ONE REPORT OF A DIAGNOSED SYNTAX ERROR (kb/Work PB6461): counted as ANTLR's
+    /// <summary>The virtual separator periods the token stream holds (<see cref="MissingPeriodStream"/>, kb/Work PB6811): each is a
+    /// separator period the source forgot before an area-A opening, a syntax error the parse never meets as such, so the count
+    /// is part of <see cref="NumberOfSyntaxErrors"/> and survives <see cref="Reset"/>, which re-reads the same stream.</summary>
+    public int MissingPeriods { get; set; }
+
+    /// <summary>⛔ THE ONE REPORT OF A DIAGNOSED SYNTAX ERROR: counted as ANTLR's
     /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: TYPED to a <see cref="IParseErrorSink"/>, so its
     /// code travels as a code, and as ANTLR's <c>SyntaxError</c> with the message to any other listener, at the token's own
     /// line and column as ANTLR places it.</summary>
@@ -989,6 +1068,11 @@ public abstract class CobolParserCoreBase : Parser
         }
     }
 
+    /// <summary>A syntax error that is the consequence of a fault another stage reports (a word that ends in a hyphen, COBOL2773,
+    /// kb/Work PB6714): counted, so the parse still FAILS and the stages that follow a failed parse run (the word screen above all),
+    /// and handed to no listener, so the fault is reported once.</summary>
+    internal void CountUnreportedParseError() => _diagnosedErrors++;
+
     public override void Reset()
     {
         base.Reset();
@@ -998,14 +1082,20 @@ public abstract class CobolParserCoreBase : Parser
         _declaredNames = null;
         _communicationNames.Clear();
         _entryClauseProbe = null;
-        _procedureReferences = null;
+        _referencesMemoCurrent = false;   // the stream's shape is checked again before the next pass trusts the memo
     }
 
     /// <summary>⛔ WHICH READING WINS WHEN A WORD COULD BE EITHER (kb/Work PB805 + PB655) — true when the lookahead
     /// word, standing where a greedy operand list could take one more <c>cobolWord</c>, can instead be read as a
-    /// KEYWORD of whatever follows the list in this construct. Every non-IDENTIFIER <c>cobolWord</c> alternative
-    /// carries <c>{!keywordContinuesHere()}?</c> (generated, <c>scripts/gen-cobol-words.ps1</c>), so the list ENDS
-    /// there and the keyword reading wins.
+    /// KEYWORD of whatever follows the list in this construct. The loops whose body can begin with a name (a
+    /// <c>cobolWord</c> at its left edge) and whose follow can hold a keyword-token word carry
+    /// <c>{!keywordContinuesHere()}?</c> at the left edge of their body, so the list ENDS there and the keyword reading
+    /// wins (<c>OperandListKeywordDriftTests</c> holds the set of loops: every loop the ATN says needs it, and no other).
+    /// ⛔ NOT ON <c>cobolWord</c> ITSELF: ANTLR's LL(1) analysis gives up on any decision with a
+    /// predicate at an alternative's left edge, and a predicate on the alternatives of the rule every name position
+    /// reaches made about a quarter of the parser's decisions adaptive. The predicate sits on the loop bodies instead,
+    /// and asks only about the words <c>cobolWord</c> offers as names (<see cref="ParserGrammarFacts.IsKeywordNameToken"/>), so a body that
+    /// begins with a keyword token of its own is not refused by it.
     /// <para>THE RULE. §2023:8.3.2.1 SR3: "Context-sensitive words may be used as user-defined words and system-names in
     /// contexts other than the language construct in which they are defined" — inside that construct the word IS
     /// its keyword (§2023:5.2.2/§2023:5.2.3), and a word §2023:8.9 reserves is never a user-defined word at all (§2023:8.3.2.1 SR1).
@@ -1028,6 +1118,7 @@ public abstract class CobolParserCoreBase : Parser
     protected bool keywordContinuesHere()
     {
         var atn = Interpreter.atn;
+        if (!ParserGrammarFacts.IsKeywordNameToken(TokenStream.LA(1))) return false;
         if (State < 0 || State >= atn.states.Count || atn.states[State] is not Antlr4.Runtime.Atn.DecisionState d)
             return false;
         Antlr4.Runtime.Atn.ATNState? exit = null;
@@ -1072,7 +1163,7 @@ public abstract class CobolParserCoreBase : Parser
 
     private HashSet<string>? _declaredNames;
 
-    /// <summary>⛔ IS THE LOOKAHEAD THE NEXT OPERAND OF A SPECIAL-NAMES CLASS CLAUSE'S VALUE LIST (kb/Work PB1942)? The
+    /// <summary>⛔ IS THE LOOKAHEAD THE NEXT OPERAND OF A SPECIAL-NAMES CLASS CLAUSE'S VALUE LIST? The
     /// LEFT-EDGE predicate of the list's loop body. An operand may be a constant-name (§2023:13.10.3 SR2 — "constant-name-1
     /// may be used anywhere that a format specifies a literal of the class and category of constant-name-1"), so the
     /// list admits a WORD; but a switch or device entry written after the clause with no separator period begins with
@@ -1173,7 +1264,7 @@ public abstract class CobolParserCoreBase : Parser
     private sealed record ReturnFrame(Antlr4.Runtime.Atn.ATNState Follow, int RuleIndex, ReturnFrame? Next);
 
     /// <summary>The §2023:8.9 message for a syntax error whose offending token is a RESERVED WORD written where a user-defined
-    /// word stands, or null when the error is about something else (kb/Work PB693, PB4208). Two kinds of word, one rule
+    /// word stands, or null when the error is about something else. Two kinds of word, one rule
     /// (ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names"):
     /// <list type="bullet">
     /// <item>a RESERVATION-GATED word §2023:8.9 reserves at this edition. The gate removes it from <c>cobolWord</c>, which is
@@ -1203,7 +1294,7 @@ public abstract class CobolParserCoreBase : Parser
             ? UserWordViolationOf(offendingSymbol!)
             : null;
 
-    /// <summary>⛔ DOES THE KEYWORD <paramref name="token"/> BREAK §2023:8.3.2.1 SR1 WRITTEN WHERE A NAME IS DUE (kb/Work PB4604)? It is
+    /// <summary>⛔ DOES THE KEYWORD <paramref name="token"/> BREAK §2023:8.3.2.1 SR1 WRITTEN WHERE A NAME IS DUE? It is
     /// a word §2023:8.9 reserves at this edition (<see cref="ReservedUserWordViolation"/> with <c>atAName</c>), or one this
     /// implementation reserves for a nonstandard extension (§2023:4.2.10, <see cref="NonstandardExtensionRegister.ReservesWord"/>),
     /// the register the parser's own hint for the vendor statement words reads (COBOL0313).</summary>
@@ -1223,7 +1314,7 @@ public abstract class CobolParserCoreBase : Parser
             ? w
             : null;
 
-    /// <summary>⛔ THE §2023:8.9 SENTENCE FOR <paramref name="token"/>, a reserved word of the group (kb/Work PB4573). A synonym
+    /// <summary>⛔ THE §2023:8.9 SENTENCE FOR <paramref name="token"/>, a reserved word of the group. A synonym
     /// (<c>&gt;&gt;COBOL-WORDS EQUATE "DISPLAY" WITH "SHOW"</c>, then <c>MOVE TO SHOW</c>) is the keyword TOKEN of its original,
     /// whose text the retype has already overwritten (<c>CobolWordsRewriter.Plan.Apply</c>), so the word the user wrote is read
     /// from the source (<see cref="WrittenSource.Of(IToken)"/>) and named beside the original, exactly as the funnel's report
@@ -1264,7 +1355,7 @@ public abstract class CobolParserCoreBase : Parser
             : null;
     }
 
-    /// <summary>⛔ A RESERVED WORD THE REPORT REFUSED AS A USER-DEFINED WORD IS READ AS ONE FROM HERE ON (kb/Work PB4218):
+    /// <summary>⛔ A RESERVED WORD THE REPORT REFUSED AS A USER-DEFINED WORD IS READ AS ONE FROM HERE ON:
     /// the word is retyped <c>IDENTIFIER</c> in the token stream, exactly as the reservation gate retypes a word §2023:8.9 leaves
     /// free (<see cref="ReservationGateRewriter.Retype"/>), so the parse goes on with the name the user wrote there. One
     /// fault, one diagnostic: the report has named the word; what the source goes on to say (<c>RECEIVE = 1</c>, a condition
@@ -1297,7 +1388,7 @@ public abstract class CobolParserCoreBase : Parser
     /// lapses, so "reserved here" is exactly "the statement exists here", and where the word is a user word the arm
     /// stays out of the way: <c>COMMIT.</c> at --std 2014 is a paragraph. That is the reason these two need it: the
     /// statement is the bare verb, so below 2023 no parse can tell it from a paragraph header.
-    /// <para>⛔ NOT FOR A VERB THAT TAKES OPERANDS (kb/Work PB374, PB3148, PB4677). RECEIVE and SEND are reserved at COBOL-85
+    /// <para>⛔ NOT FOR A VERB THAT TAKES OPERANDS. RECEIVE and SEND are reserved at COBOL-85
     /// and 2002 for the communication facility, user words at 2014 and reserved again at 2023 for asynchronous
     /// messaging, so this predicate recognized the 2023 formats at --std 85; and VALIDATE, whose reservation is
     /// monotonic, turned <c>VALIDATE WS-A.</c> at --std 85 into a bare parse error where the edition gate should
@@ -1325,7 +1416,7 @@ public abstract class CobolParserCoreBase : Parser
     /// counter. But an identifier followed by FOR is the NEXT tallying counter (§2023:14.9.22.2 writes
     /// <c>identifier-2 FOR</c>), not a transitive operand. Returning false there stops the count-phrase
     /// repetition so the identifier begins a new inspectTallyingItem instead of being swallowed as a pattern.
-    /// <para>⛔ THE WHOLE REFERENCE, NOT ITS FIRST TOKEN (kb/Work PB1125). The test used to be <c>LA(2) != FOR</c>, which
+    /// <para>⛔ THE WHOLE REFERENCE, NOT ITS FIRST TOKEN. The test used to be <c>LA(2) != FOR</c>, which
     /// sees the token after the first one only: a SUBSCRIPTED, QUALIFIED or REFERENCE-MODIFIED next counter
     /// (<c>C(1) FOR</c>, <c>M OF G FOR</c>) has <c>(</c> or <c>OF</c> at LA(2), so it was taken as one more
     /// operand of the previous counter and its FOR clause re-attached to THAT counter — a silent wrong count at every
@@ -1343,7 +1434,7 @@ public abstract class CobolParserCoreBase : Parser
         {
             int k = TokenStream.LA(t);
             // The reference's own subscript / reference-modification group: REF_LPAREN after the name, LPAREN for a
-            // modifier after a subscript list (kb/Work PB2113). A function-argument list (FNARG_LPAREN) belongs to a
+            // modifier after a subscript list. A function-argument list (FNARG_LPAREN) belongs to a
             // function-identifier, which is never a tallying counter, so it begins no extent this scan steps over —
             // but inside the group every paren flavour nests, so all three count.
             if (k is CobolLexer.REF_LPAREN or CobolLexer.LPAREN)
@@ -1376,7 +1467,7 @@ public abstract class CobolParserCoreBase : Parser
     /// starting one more pair.</summary>
     protected bool IsBareInspectReplacingPair() => !BeginsInspectPhrase(TokenStream.LA(1));
 
-    /// <summary>Predicate for the TO-less operand of the three §2023:13.18.60.2 pointer usages (kb/Work PB848, PB4235): TO
+    /// <summary>Predicate for the TO-less operand of the three §2023:13.18.60.2 pointer usages: TO
     /// is an optional word there (§2023:5.2.3 — not underlined on the printed folio 503), so the word after
     /// POINTER / FUNCTION-POINTER / PROGRAM-POINTER is the type-name or prototype-name — UNLESS it is the KEYWORD of
     /// what may follow the usage in THIS entry without any operand: a USAGE-clause tail phrase (HIGH-ORDER-RIGHT, the
@@ -1385,7 +1476,7 @@ public abstract class CobolParserCoreBase : Parser
     /// reserved (an older edition, <c>--permissive</c>; BIT and NATIONAL are also bare USAGE keywords). Both failures
     /// were MEASURED — <c>USAGE POINTER BIT</c> and <c>USAGE POINTER HIGH-ORDER-RIGHT</c> each bound the word as a
     /// type-name.
-    /// <para>WHAT FOLLOWS IS THE LIVE CONTEXT'S (kb/Work PB4235). The usage clause is a clause of the data description
+    /// <para>WHAT FOLLOWS IS THE LIVE CONTEXT'S. The usage clause is a clause of the data description
     /// entry, the report group description entry AND the screen description entry, and each is followed by its own
     /// entry's clauses. §2023:8.10 makes AUTO, BELL, SECURE and the other screen attribute words context-sensitive words of
     /// the "screen description entry", and §2023:8.3.2.1 SR3 lets such a word be a user-defined word "in contexts other than
@@ -1446,7 +1537,7 @@ public abstract class CobolParserCoreBase : Parser
                 // The four boolean SHIFT operators (§2023:8.8.2 GR8, 2023) are NEVER legal user words (absent from
                 // DataNameTokens), so a shift token always IS the operator — detecting it here recognizes a shift-only
                 // boolean expression (e.g. `A B-SHIFT-L 2`), which no binary/unary B-op precedes. The token set is
-                // BooleanOperatorTokens, the ONE list the binder's discriminator reads too (kb/Work PB1412).
+                // BooleanOperatorTokens, the ONE list the binder's discriminator reads too.
                 case int when BooleanOperatorTokens.IsInfix(t):
                     if (IsBoolOperandTerm(prev)) return true;
                     break;
@@ -1496,12 +1587,12 @@ public abstract class CobolParserCoreBase : Parser
     /// <summary>Are the next <paramref name="count"/> tokens ONE character-string — each starting at the character
     /// after the previous one's last (no space, no hidden-channel token between them)? The comma-decimal literals
     /// <c>123,45</c> and <c>,45</c> are assembled from tokens (§2023:8.3.3.3.2), and a space before the comma begins a
-    /// NEW character-string (§2023:8.3.5). A left-edge predicate, so it steers prediction (kb/Work PB1446).</summary>
+    /// NEW character-string (§2023:8.3.5). A left-edge predicate, so it steers prediction.</summary>
     protected bool tokensAreContiguous(int count) => TokensAreContiguousFrom(1, count);
 
     /// <summary>Is the next character-string a SIGNED integer literal — a '+' or '-' with the integer's digits directly after
     /// it (§2023:8.3.3.3.2 SR2: a sign "shall appear as the leftmost character of the literal")? The <c>integerLiteral</c>
-    /// rule parses such a sign only so that the one integer-n screen refuses it by its rule (kb/Work PB6021). The predicate
+    /// rule parses such a sign only so that the one integer-n screen refuses it by its rule. The predicate
     /// asks for the digits too, so a position that expects an integer-n and meets anything else (<c>RESERVE AREAS</c>) admits
     /// no sign there, and its refusal still names what it expects as before: an integer literal.</summary>
     protected bool signedIntegerAhead() =>
@@ -1517,7 +1608,7 @@ public abstract class CobolParserCoreBase : Parser
     /// integer, three for the contiguous comma decimal <c>1,5</c> and two for <c>,5</c> (numericLiteralCore's
     /// alternatives; a comma that no space follows is no separator, ISO §2023:8.3.5 SR2, so each is ONE character-string).
     /// The one reading of a literal's extent off the token stream, for the parser's predicates and for
-    /// <c>CobolErrorStrategy</c>, which must not take <c>1,5</c>'s first token for a level-number (kb/Work PB3390).</summary>
+    /// <c>CobolErrorStrategy</c>, which must not take <c>1,5</c>'s first token for a level-number.</summary>
     internal static int NumericLiteralWidth(ITokenStream stream, int i) => stream.LA(i) switch
     {
         CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT or CobolLexer.DECIMALLIT => 1,
@@ -1551,47 +1642,29 @@ public abstract class CobolParserCoreBase : Parser
     /// question the parse and its error recovery (<c>CobolErrorStrategy</c>) ask of a token's reference-format area.</summary>
     internal bool OpensAreaA(IToken token) => AreaAOpenings.Count != 0 && AreaAOpenings.Contains(token.TokenIndex);
 
-    /// <summary>⛔ THE TOKEN AT <c>LT(1)</c> BEGINS THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER, SO NO OPERAND OF THE ENTRY OR
-    /// SENTENCE BEFORE IT TAKES IT (kb/Work PB6011, PB6018). In the COBOL-85 reference format a sentence, entry, phrase or
-    /// clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2), and "successive sentences or entries
-    /// either begin in area B" (§1985:IV.7.3.3), so a token that begins its line in area A is no more of what stands before
-    /// it. Two arms, one per division whose text the areas govern:
+    /// <summary>⛔ DOES <paramref name="token"/>, WHERE THE PARSE STANDS NOW, BEGIN THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER (kb/Work
+    /// PB6011, PB6018)? In the COBOL-85 reference format a sentence, entry, phrase or clause is continued "by starting subsequent
+    /// line(s) in area B" (§1985:IV.7.2.2), and "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a
+    /// token that begins its line in area A is no more of what stands before it. Two arms, one per division whose text the areas
+    /// govern:
     /// <list type="bullet">
     /// <item>the DATA division: an INTEGER there is the next entry's level-number. "Each Data Division entry begins with a
-    /// level indicator or a level-number" and "the last clause is always terminated by a separator period" (§1985:IV.7.4),
-    /// and "each new data description entry may begin any number of positions to the right of margin A" (§1985:IV.7.4):
-    /// <c>01 A PIC X VALUE "A"</c> then <c>01 B PIC X.</c> has lost its period before the 01, and the VALUE list must not
-    /// read <c>01 B</c> as two more operands (PB6011);</item>
+    /// level indicator or a level-number" and "the last clause is always terminated by a separator period" (§1985:IV.7.4);</item>
     /// <item>a SENTENCE of the procedure division: a word or integer that begins its line in area A and writes a header (the
     /// separator period or SECTION follows it) is the next paragraph's or section's name. "The paragraph header or
-    /// paragraph-name starts in area A" (§1985:IV.7.3.3) and "the section header must start in area A" (§1985:IV.7.3.2):
-    /// <c>MOVE "B" TO A</c> then <c>P1.</c> has lost its period before P1, and the MOVE must not read P1 as a second
-    /// receiver (PB6018). Only an operand position asks: a header's own name (<c>paragraphName</c>, <c>sectionName</c>)
-    /// stands outside every sentence, so the arm is false there, in prediction and in the parse alike (the context a
-    /// predicate reads in prediction is the deciding rule's, and the header decisions stand outside a sentence too).</item>
+    /// paragraph-name starts in area A" (§1985:IV.7.3.3) and "the section header must start in area A" (§1985:IV.7.3.2).</item>
     /// </list>
-    /// Every grammar alternative that takes an INTEGERLIT as an operand, every alternative of <c>cobolWord</c> (generated by
-    /// <c>scripts/gen-cobol-words.ps1</c>), <c>procedureName</c>, <c>enterOperand</c> and <c>routineName</c>'s gated arm open
-    /// with <c>{!nextEntryOpensHere()}?</c>
-    /// (<c>AreaAOpeningDriftTests</c> holds the inventory), so the entry or sentence ends there and the recovery reports
-    /// the one missing period. A left-edge predicate: it steers prediction. False at every edition without areas
-    /// (<see cref="AreaAOpenings"/> is empty), so the parse there is unchanged.</summary>
-    protected bool nextEntryOpensHere()
-        => AreaAOpenings.Count != 0 && TokenStream.LT(1) is { } token && OpensTheNextEntry(token, atLookahead: true);
-
-    /// <summary>The same fact for the error recovery (<c>OffendingPosition.OpensTheNextEntry</c>): does
-    /// <paramref name="token"/>, where the parse stands now, begin the next entry or procedure header
-    /// (<see cref="nextEntryOpensHere"/>)? The follower is the next token on the default channel.</summary>
+    /// The parse no longer asks: the token stream carries the separator period before such a token
+    /// (<see cref="MissingPeriodStream"/>), which ended the entry or sentence before it. The error recovery asks, for a token
+    /// that stands at a fault: the follower is the next token on the default channel. False at every edition without areas
+    /// (<see cref="AreaAOpenings"/> is empty).</summary>
     internal bool OpensTheNextEntry(IToken token)
-        => AreaAOpenings.Count != 0 && OpensTheNextEntry(token, atLookahead: false);
-
-    private bool OpensTheNextEntry(IToken token, bool atLookahead)
     {
-        if (!AreaAOpenings.Contains(token.TokenIndex)) return false;
+        if (AreaAOpenings.Count == 0 || !AreaAOpenings.Contains(token.TokenIndex)) return false;
         for (RuleContext? context = Context; context is not null; context = context.Parent)
         {
             if (context.RuleIndex == CobolParserCore.RULE_sentence)
-                return (atLookahead ? TokenStream.LA(2) : TokenSpan.NextDefault(TokenStream, token.TokenIndex)?.Type ?? TokenConstants.EOF) is CobolLexer.DOT or CobolLexer.SECTION;
+                return (TokenSpan.NextDefault(TokenStream, token.TokenIndex)?.Type ?? TokenConstants.EOF) is CobolLexer.DOT or CobolLexer.SECTION;
             if (context.RuleIndex == CobolParserCore.RULE_dataDivision) return token.Type == CobolLexer.INTEGERLIT;
         }
         return false;
@@ -1648,7 +1721,7 @@ public abstract class CobolParserCoreBase : Parser
         {
             int t = TokenStream.LA(i);
             if (depth == 0 && IsBoolOperandTerm(prev) && IsTermStartToken(t))
-                return false;   // adjacent operand terms — a space-separated argument boundary (PB124)
+                return false;   // adjacent operand terms — a space-separated argument boundary
             switch (t)
             {
                 // The operator-free parenthesized boolean literal, the same recognition boolExprAhead makes.
@@ -1684,10 +1757,10 @@ public abstract class CobolParserCoreBase : Parser
     /// <c>(B"101")</c>, <c>((B"1") B-OR …)</c>? ISO §2023:8.8.2 lists "a boolean expression enclosed in parentheses" as a
     /// boolean expression and rule 1 lets one begin with '(' followed (Table 4, row '(') by a literal, so such an
     /// operand is boolean although it carries NO B-operator — the shape a B-operator scan alone misses, which made
-    /// <c>&gt;&gt;DEFINE X AS (B"101")</c> and <c>IF (B"1") = F</c> malformed (kb/Work PB1370). The token run is
+    /// <c>&gt;&gt;DEFINE X AS (B"101")</c> and <c>IF (B"1") = F</c> malformed. The token run is
     /// decisive, not a guess: a boolean literal is never an arithmetic operand (§2023:8.8.1.1), so a grouping '(' whose
     /// first operand is one can only open a boolean expression. A subscript / reference-modifier '(' is REF_LPAREN
-    /// (kb/Work PB2113) and a function-argument '(' is FNARG_LPAREN, so neither reaches this test.
+    /// and a function-argument '(' is FNARG_LPAREN, so neither reaches this test.
     /// An operator-free parenthesized boolean IDENTIFIER (<c>(F)</c>) is NOT decidable from tokens — its category is
     /// a binding fact — and stays with the binder.</summary>
     private bool ParenRunOpensOnBoolLiteral(int i)

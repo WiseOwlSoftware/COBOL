@@ -9,9 +9,21 @@
    ],
    "feature": "COPY FD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA REPLACING at line 59 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TEST-FILE, TST-TEST; COPY K101A REPLACING at line 76 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TF-1, TST-TEST (PB4696)"
   },
   {
    "unit": "COPY-TEST-12",
@@ -20,9 +32,21 @@
    ],
    "feature": "COPY FD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA REPLACING at line 59 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TEST-FILE, TST-TEST; COPY K101A REPLACING at line 76 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TF-1, TST-TEST (PB4696)"
   },
   {
    "unit": "COPY-TEST-13",
@@ -31,9 +55,21 @@
    ],
    "feature": "COPY FD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA REPLACING at line 59 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TEST-FILE, TST-TEST; COPY K101A REPLACING at line 76 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TF-1, TST-TEST (PB4696)"
   },
   {
    "unit": "COPY-TEST-14",
@@ -42,9 +78,21 @@
    ],
    "feature": "COPY FD REPLACING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA REPLACING at line 59 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TEST-FILE, TST-TEST; COPY K101A REPLACING at line 76 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TF-1, TST-TEST (PB4696)"
   },
   {
    "unit": "COPY-TEST-15",
@@ -53,9 +101,21 @@
    ],
    "feature": "PARAGRAPH-NAMES",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K2SEA REPLACING at line 431 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "COPY-TEST-16",
@@ -64,9 +124,21 @@
    ],
    "feature": "BY LITERALS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K2PRA REPLACING at line 461 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "COPY-TEST-17",
@@ -75,9 +147,21 @@
    ],
    "feature": "BY LITERALS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K2PRA REPLACING at line 500 (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): in the region (PB4696)"
   },
   {
    "unit": "BAD-FILE",
@@ -86,9 +170,21 @@
    ],
    "feature": "BY LITERALS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9",
+    "1985-GR-XII.2.4-4",
+    "1985-GR-XII.2.4-5",
+    "1985-GR-XII.2.4-6",
+    "1985-GR-XII.2.4-10",
+    "1985-GR-XII.2.4-11"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA REPLACING at line 59 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TEST-FILE, TST-TEST; COPY K101A REPLACING at line 76 of SM201A.cob (format, GR1-3, GR8-9; GR4, GR5-6, GR10-11 (REPLACING)): SM202A checks the file SM201A wrote in COPY-TEST-10, where the region uses TF-1, TST-TEST (PB4696)"
   }
  ]
 }

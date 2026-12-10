@@ -102,5 +102,12 @@
   "evidence": "§1989:A.2.45.4 RV3 read whole: zero for one value, or all variable-occurrence items totalling one occurrence. varx-003: VARIANCE(E(ALL)) with ODO N=1 gives 0; with two ODO tables at N=1, M=1 (total two occurrences) it correctly gives 10.5625, not zero; a zero-occurrence ALL is undefined per A.2.2 last paragraph, not probed as a value. fnnames-001 and reader's VODO1/VZERO agree. cite.py: OK §1989:A.2.45.4 RV3 ('the returned value is zero'); OK §1989:A.2.2 AR4 ('the range of values is determined by the object of the OCCURS DEPENDING ON clause').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  }
+ ]
 }

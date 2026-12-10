@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// conformance suite's two-runner drift test hands that budget to ONE <c>run.py</c> process that compiles and runs
 /// every test of the suite (78 processes, 8 at a time, 30 s on a quiet host), so a host loaded four-fold killed it,
 /// and it went RED on load alone at least eight times between 2026-10-18 and 2026-10-22 while the same test passed in
-/// 38 s to 13 min elsewhere (kb/Work PB3108). A limit that a correct process meets on a quiet host and misses on a busy
+/// 38 s to 13 min elsewhere. A limit that a correct process meets on a quiet host and misses on a busy
 /// one is a measurement of the host, not of the code (kb/Work PB3022).
 /// </para>
 /// <para>
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// so it carries a multiple of 13 to 32 for load. <c>WISEOWL_COBOL_RUN_TIMEOUT_MS</c> sets it.
 /// </para>
 /// <para>
-/// ⛔ A PROCESS THAT WAITS ON ITS OWN CLOCK STATES THE WAIT (kb/Work PB5154). The unit's load multiple assumes the work is
+/// ⛔ A PROCESS THAT WAITS ON ITS OWN CLOCK STATES THE WAIT. The unit's load multiple assumes the work is
 /// computation and I/O, which load stretches. A program whose specification IS a wall-clock delay (CCVS CM102M spins on
 /// ACCEPT FROM TIME through three 30-second delays) spends that time whatever the host does, so inside one unit it left
 /// 30 s for everything else: green on the gate host in 91.6 s, killed twice at 120 s on a GitHub Windows runner
@@ -51,21 +51,30 @@ internal sealed class ObservationBudget
     public static ObservationBudget OneProcess { get; } = For(UnitMs, children: 0, parallel: 1, "one process");
 
     /// <summary>One process that starts no child and waits <paramref name="ownWait"/> on its own clock by design (the
-    /// delays its specification makes, e.g. CCVS CM102M's three of 30 s): one unit plus that wait (kb/Work PB5154).</summary>
+    /// delays its specification makes, e.g. CCVS CM102M's three of 30 s): one unit plus that wait.</summary>
     public static ObservationBudget OneProcessWaiting(TimeSpan ownWait, string work) =>
         For(UnitMs, children: 0, parallel: 1, work, ownWait);
 
-    /// <summary>A process that runs <paramref name="children"/> child processes, at most <paramref name="parallel"/> at a
-    /// time, at the harness unit.</summary>
+    /// <summary>A process that runs <paramref name="children"/> child processes of its own, at most <paramref name="parallel"/> at
+    /// a time, at the harness unit. The process is itself a leaf of the host-wide child budget: it holds ONE slot, and its
+    /// children (a build's nodes) do not draw one.</summary>
     public static ObservationBudget ForChildren(int children, int parallel, string work) =>
         For(UnitMs, children, parallel, work);
+
+    /// <summary>⛔ A SUPERVISOR of slot holders: a process (<c>conformance-suite/harness/run.py</c>) that runs
+    /// <paramref name="children"/> child processes, at most <paramref name="parallel"/> at a time, each of which holds a slot of
+    /// the host-wide child budget (<see cref="ChildSlotPool"/>). The same units as <see cref="ForChildren"/>; the supervisor holds
+    /// no slot itself and its budget is credited with the waits its children record for theirs.</summary>
+    public static ObservationBudget ForSlotHolders(int children, int parallel, string work) =>
+        For(UnitMs, children, parallel, work, supervisesSlotHolders: true);
 
     /// <summary>The rule itself, at an explicit unit: <c>1 + ceil(children / parallel)</c> units of
     /// <paramref name="unitMs"/>, plus <paramref name="ownWait"/>, the time the process waits on its own clock by design
     /// (zero for most, <see cref="OneProcessWaiting"/>). Only the observer's own tests choose the unit; every other caller
     /// takes <see cref="UnitMs"/> through <see cref="OneProcess"/>, <see cref="OneProcessWaiting"/> or
     /// <see cref="ForChildren"/>.</summary>
-    internal static ObservationBudget For(int unitMs, int children, int parallel, string work, TimeSpan ownWait = default)
+    internal static ObservationBudget For(int unitMs, int children, int parallel, string work, TimeSpan ownWait = default,
+        bool supervisesSlotHolders = false)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(unitMs, 1);
         ArgumentOutOfRangeException.ThrowIfNegative(children);
@@ -74,11 +83,15 @@ internal sealed class ObservationBudget
         ArgumentOutOfRangeException.ThrowIfLessThan(ownWait, TimeSpan.Zero);
         long units = 1 + ((long)children + parallel - 1) / parallel;
         long ownWaitMs = (long)Math.Min(int.MaxValue, Math.Ceiling(ownWait.TotalMilliseconds));
-        return new ObservationBudget(unitMs, units, ownWaitMs, work);
+        return new ObservationBudget(unitMs, units, ownWaitMs, work, children, parallel, supervisesSlotHolders);
     }
 
-    private ObservationBudget(int unitMs, long units, long ownWaitMs, string work)
+    private ObservationBudget(int unitMs, long units, long ownWaitMs, string work, int children, int parallel,
+        bool supervisesSlotHolders)
     {
+        SupervisesSlotHolders = supervisesSlotHolders;
+        Children = children;
+        Parallel = parallel;
         PerUnitMs = unitMs;
         Units = units;
         OwnWaitMs = ownWaitMs;
@@ -87,13 +100,28 @@ internal sealed class ObservationBudget
         Ms = (int)Math.Min(int.MaxValue, units * unitMs + ownWaitMs);
     }
 
+    /// <summary>The child processes the observed process runs itself (zero for a program or a script that starts none).</summary>
+    public int Children { get; }
+
+    /// <summary>How many of its <see cref="Children"/> it runs at a time.</summary>
+    public int Parallel { get; }
+
+    /// <summary>True when the children each hold a slot of the host-wide child budget themselves (<see cref="ForSlotHolders"/>).</summary>
+    public bool SupervisesSlotHolders { get; }
+
+    /// <summary>⛔ A LEAF of the host-wide child budget is every observed process but a supervisor of slot
+    /// holders: IT holds one slot for its life (<see cref="ChildSlotPool"/>), and its clock starts when it does. A supervisor
+    /// holds none, or the supervisors would hold every slot and starve their own children; its budget is credited with the
+    /// waits its children recorded (<see cref="ProcessObserver"/>).</summary>
+    public bool IsLeaf => !SupervisesSlotHolders;
+
     /// <summary>The unit this budget was computed at.</summary>
     public int PerUnitMs { get; }
 
     /// <summary>The serial units of work: one for the process, one per round of its children.</summary>
     public long Units { get; }
 
-    /// <summary>The time the process waits on its own clock by design, added to the units (kb/Work PB5154); zero for most.</summary>
+    /// <summary>The time the process waits on its own clock by design, added to the units; zero for most.</summary>
     public long OwnWaitMs { get; }
 
     /// <summary>What the process was started to do, in words, for the non-observation report.</summary>

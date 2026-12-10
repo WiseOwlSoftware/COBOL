@@ -3,7 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;                // EditionContext
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
 
@@ -38,7 +38,7 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
     internal static readonly IntegerSlot Default = new(IntegerSlotKind.NonZero, "ISO §2023:5.5 1)");
     internal static IntegerSlot Zero(string basis) => new(IntegerSlotKind.ZeroPermitted, basis);
 
-    /// <summary>Zero permitted by a rule that first appears in edition <paramref name="since"/> (kb/Work PB5196).</summary>
+    /// <summary>Zero permitted by a rule that first appears in edition <paramref name="since"/>.</summary>
     internal static IntegerSlot ZeroFrom(int since, string basis) => new(IntegerSlotKind.ZeroPermitted, basis, since);
     internal static IntegerSlot Not(string reason) => new(IntegerSlotKind.NotGoverned, reason);
 
@@ -65,22 +65,25 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
 /// <see cref="LevelNumberPass"/> for the same reason: a pure syntax rule over the raw tree, and a zero that later
 /// phases would otherwise turn into a cascade or a backend failure.</para>
 /// </summary>
-internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowingVisitor(edition)
+internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkParticipant
 {
-    /// <summary>Screen every <c>integer-n</c> operand in the group's raw parse tree.</summary>
-    internal static void Run(Core.CompilationUnitContext tree, EditionContext edition) =>
-        new IntegerOperandPass(edition).VisitPositioned(tree);
+    private EditionContext Sink => edition;
 
-    public override object? VisitIntegerLiteral(Core.IntegerLiteralContext ctx)
+    /// <summary>The screen of every <c>integer-n</c> operand in the group's raw parse tree, for the fused pre-bind walk.</summary>
+    internal static IntegerOperandPass For(EditionContext edition) => new(edition);
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.On<Core.IntegerLiteralContext>(OnIntegerLiteral);
+
+    private bool OnIntegerLiteral(Core.IntegerLiteralContext ctx)
     {
         string text = WrittenSource.Of(ctx);   // the operand as written, '+3' (a signed one is one character-string)
-        // The sign half (kb/Work PB6021): no rule of any format permits a sign on an integer-n, so a signed one is refused
+        // The sign half: no rule of any format permits a sign on an integer-n, so a signed one is refused
         // here wherever it stands, ONCE: the zero question is not asked of it (a written '-0' or '+0' breaks the rule by its
         // sign already), and every reader of its value reads its digits (IntegerLiteralParts.Digits).
         if (ctx.Sign() is not null)
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandSigned.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandSigned.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandSigned.Id,
                 IntegerOperandRules.SignMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandSigned.IsoSection));
@@ -89,7 +92,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowi
             && IntegerOperandRules.Classify(ctx, edition.DialectLevel).Kind == IntegerSlotKind.NonZero)
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandZero.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandZero.Id,
                 IntegerOperandRules.ZeroMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandZero.IsoSection));
@@ -97,12 +100,12 @@ internal sealed class IntegerOperandPass(EditionContext edition) : CursorFollowi
         if (IntegerOperandRules.BeyondHostLimit(ctx))
         {
             string where = IntegerOperandRules.ConstructName(ctx);
-            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, EditionSeverity.Error,
+            Sink.Report(new EditionDiagnostic(DiagnosticCatalog.IntegerOperandBeyondLimit.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.Id,
                 IntegerOperandRules.BeyondLimitMessage(where, $"the integer operand {text}", edition.DialectLevel), where,
                 DiagnosticCatalog.IntegerOperandBeyondLimit.IsoSection));
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 }
 
@@ -188,7 +191,7 @@ internal static class IntegerOperandRules
     {
         var rc = (Core.RecordClauseContext)owner;
         if (PrecededBy(owner, OperandOf(op), Core.TO)) return IntegerSlot.Default;   // integer-3 / integer-5
-        // §2002:13.16.41.2 SR6 and SR7 are the first rules to permit zero; §1985:VII.3.8.3 has neither (kb/Work PB5196).
+        // §2002:13.16.41.2 SR6 and SR7 are the first rules to permit zero; §1985:VII.3.8.3 has neither.
         if (rc.VARYING() is not null) return IntegerSlot.ZeroFrom(2002, "ISO §2023:13.18.43.3 SR7"); // integer-2
         return rc.TO() is not null ? IntegerSlot.ZeroFrom(2002, "ISO §2023:13.18.43.3 SR8")         // integer-4
             : IntegerSlot.Default;                                                                  // integer-1
@@ -260,7 +263,7 @@ internal static class IntegerOperandRules
 
     private const string DataNameOrInteger =
         "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
-        + "the constant's integer there (LINAGE: ConstantEntryBinder.ConstantOperandValue; PERFORM TIMES and WRITE ADVANCING: "
+        + "the constant's integer there (LINAGE: IntegerOperandConstants.ConstantOperandValue; PERFORM TIMES and WRITE ADVANCING: "
         + "ExpressionBinder's constant substitution)";
 
     /// <summary>The largest <c>integer-n</c> value the compiler binds into its own model — an <see cref="int"/>,
@@ -273,9 +276,9 @@ internal static class IntegerOperandRules
     /// <list type="bullet">
     /// <item>a statement's repeat count (§2023:14.9.28 PERFORM integer-1 TIMES) and line count (§2023:14.9.51 WRITE
     /// ADVANCING integer-1 LINES), carried to run time through the one narrowing
-    /// <c>WiseOwl.Cobol.Runtime.HostInteger</c> (kb/Work PB1033);</item>
+    /// <c>WiseOwl.Cobol.Runtime.HostInteger</c>;</item>
     /// <item>the DYNAMIC LENGTH clause's LIMIT integer-1, read as an <see cref="Int128"/> and bounded by
-    /// §2023:8.5.1.10.1 ("The maximum size of a dynamic-length elementary item is smallest of") against the implementor maximum (kb/Work PB463).</item>
+    /// §2023:8.5.1.10.1 ("The maximum size of a dynamic-length elementary item is smallest of") against the implementor maximum.</item>
     /// </list>
     /// Every other rule's operand is bound through <see cref="HostValue"/>. A rule added here must read its
     /// operand wide; <c>IntegerOperandSlotDriftTests</c> holds the set.</summary>
@@ -288,7 +291,7 @@ internal static class IntegerOperandRules
 
     /// <summary>True when <paramref name="operand"/> is bound into the compiler's model (it is not one of
     /// <see cref="FullValueSlots"/>) and its value exceeds <see cref="HostLimit"/> — the one question
-    /// <see cref="IntegerOperandPass"/> asks before any binder reads the value (kb/Work PB1058).</summary>
+    /// <see cref="IntegerOperandPass"/> asks before any binder reads the value.</summary>
     internal static bool BeyondHostLimit(Core.IntegerLiteralContext operand) =>
         !IsFullValueSlot(operand)
         && TryHostValue(operand.Digits(), out _, out bool saturated) && saturated;
@@ -302,7 +305,7 @@ internal static class IntegerOperandRules
 
     /// <summary>The <c>integerOperand</c> node an operand sits in — the operand itself when it is one, its parent
     /// when it is the <c>integerLiteral</c> arm of one, and the operand unchanged when the clause writes a bare
-    /// <c>integerLiteral</c> (kb/Work PB1947).</summary>
+    /// <c>integerLiteral</c>.</summary>
     internal static ParserRuleContext OperandOf(ParserRuleContext operand) =>
         operand is Core.IntegerLiteralContext && operand.Parent is Core.IntegerOperandContext wrapper ? wrapper : operand;
 
@@ -311,7 +314,7 @@ internal static class IntegerOperandRules
     /// a constant-name" (§2023:13.10.3 SR2) and never a clause of its own, so it is looked through.</summary>
     internal static ParserRuleContext? OwnerOf(ParserRuleContext operand) => OperandOf(operand).Parent as ParserRuleContext;
 
-    /// <summary>⛔ THE ONE READER of an <c>integer-n</c> the binder keeps in its model (kb/Work PB1058). A value
+    /// <summary>⛔ THE ONE READER of an <c>integer-n</c> the binder keeps in its model. A value
     /// beyond <see cref="HostLimit"/> has already been reported by <see cref="IntegerOperandPass"/> (it runs
     /// pre-bind), so this returns <see cref="HostLimit"/> for it — a value past every range rule the binder then
     /// screens — rather than throwing: an <c>int.Parse</c> here used to take the whole compiler down with an
@@ -335,7 +338,7 @@ internal static class IntegerOperandRules
     /// <summary>⛔ THE ONE READER of the TEXT of a COBOL integer literal — an optional sign and decimal digits
     /// (§2023:8.3.3.3.2: "An integer literal is a fixed-point numeric literal that contains no decimal point"; the
     /// SIGNED forms a few operands admit) — reached from a token, a constant's integer text or an expression's
-    /// source text rather than an <c>integerLiteral</c> node (kb/Work PB1579). It separates the two questions a
+    /// source text rather than an <c>integerLiteral</c> node. It separates the two questions a
     /// bare <c>int.TryParse</c> conflated: "is this an integer literal?" (the return value) and "what is its value
     /// in the host model?" (<paramref name="value"/>, saturated at <see cref="HostLimit"/> — at int.MinValue for a
     /// negative literal, the Format 2 VALUE subscript floor of kb/Work PB553 — like
@@ -395,7 +398,7 @@ internal static class IntegerOperandRules
         return true;
     }
 
-    /// <summary>⛔ THE ONE SENTENCE of COBOL2427 (kb/Work PB1579) — the pre-bind screen of a written
+    /// <summary>⛔ THE ONE SENTENCE of COBOL2427 — the pre-bind screen of a written
     /// <c>integer-n</c> and every binder site that meets the same over-limit integer by another road (an integer
     /// constant-name substituted for integer-n, a reference-modification literal of a data-division clause
     /// operand) report it in the same words, quoting the integer as the source wrote it.</summary>
@@ -419,11 +422,11 @@ internal static class IntegerOperandRules
             : IntegerSlot.Default;
 
     /// <summary>The refusal of a zero <c>integer-n</c>, citing the rule of the targeted edition: §2023:5.5 SR1) from 2002 (its
-    /// rule is the one 2023 prints), §1985:III.2 below (kb/Work PB5196).</summary>
+    /// rule is the one 2023 prints), §1985:III.2 below.</summary>
     internal static string ZeroMessage(string where, string subject, int dialectLevel) =>
         $"{where}: {subject} shall be nonzero — {IntegerRule(dialectLevel)}, and no rule of this format permits zero here";
 
-    /// <summary>The refusal of a signed <c>integer-n</c> (kb/Work PB6021), citing the same rule of the targeted edition as
+    /// <summary>The refusal of a signed <c>integer-n</c>, citing the same rule of the targeted edition as
     /// <see cref="ZeroMessage"/>: no rule of any format permits the sign.</summary>
     internal static string SignMessage(string where, string subject, int dialectLevel) =>
         $"{where}: {subject} shall be unsigned — {IntegerRule(dialectLevel)}, and no rule of this format permits a sign";
@@ -434,7 +437,7 @@ internal static class IntegerOperandRules
         EditionInfo.Of(dialectLevel).CiteRule(
             "§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"",
             "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"",
-            y2002: "§2002:5.4 item 1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
+            y2002: "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
             y2014: "§2014:5.5 item 1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"");
 
     /// <summary>The construct named in the diagnostic: the source text of the clause or phrase that spells the

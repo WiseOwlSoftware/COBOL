@@ -2,62 +2,88 @@
  "rule-id": "1985-GR-XIII.4.5.4-16",
  "rule-digest": "4c2378651470",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-152",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-014",
   "sources": {
-   "reader": "e23968e2da2f5939c191162db081a26142102b77a144c60e66035875b49ed1cc",
-   "refuter": "0995353eb593187f7e77ec4afc286a6cfb37fedc44c04577cfd233b48b895a05"
+   "reader": "56512bfb8c9d9930e6a1dd5e7bbb56814cccf043a9e934326dac620697143089",
+   "refuter": "c615297aeccef05774f12c421be079fa0938a7c768cecefa716dbf87da079dbe"
   },
   "imported": {
-   "reader": "0d1e467ce3a0cd33ab82b7b37a225d2ffc4a449344dfb5b6eb23237b2a5d9224",
-   "refuter": "cfe5187853df3668b8d0fef86962cf5c712451fa138df88583065d66d4017c8e"
+   "reader": "5e1a99f99b44e2d851d070a241c5148f392413a5af2be2c284746e911f2381fb",
+   "refuter": "cfa68dbab904063dc1b6799840c3c45937d7ecba12686b8a702812c113fcfe79"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.5.4-16",
   "verdict": "CONFORMS",
-  "requirement": "Every execution of an OPEN of a report file, successful or not, must update the file's I-O status to the 1985 value for the outcome (00, 05, 07, 35, 38, 41 and the others of VII.1.3.5).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status",
+  "requirement": "At 1985 every execution of an OPEN of a report file, successful or not, must update the report file's I-O status with the Sequential I-O value of its outcome (00, 05 OPTIONAL EXTEND created, 07 NO REWIND ignored, 35 EXTEND of an absent non-optional file, 38 closed WITH LOCK, 41 already open) before its USE procedure runs.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
-    "switches": "DialectBehavior.CloseWithLockLocksFileConnector: 38 after CLOSE WITH LOCK keyed to the physical file at 85",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes ctx.Data.DialectLevel (85) into RegisterReport, which stamps FileConnector.Edition; every runtime edition read below keys on it",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the condition is projected through IoStatus1985.Report onto the Sequential I-O module's list; 00/05/07/35/38/41/42 are in that list and pass unchanged",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "DialectBehavior.FileSharingFacility: no 61 at 85; a host sharing refusal answers 30",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
+    "switches": "DialectBehavior.FileSharingFacility: at 85 no sharing facility, default AllOther and no Table 19 arbitration; a second OPEN of the same connector still answers 41 from the mode table",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
+    "switches": "the OPEN-side read of the same DialectBehavior (38 on a locked file)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior in FileRegistry.cs and FileConnector.cs; EmitOpen has none",
-  "behaviour-differs-by-edition": "yes: at 85 CLOSE WITH LOCK then OPEN answers 38 and no 61 exists; at 2023 CLOSE WITH LOCK is refused (COBOL0902) and the sharing facility's 61 applies",
-  "witnesses-cover": "part: l1_open_status_updated uses non-report files and INPUT/OUTPUT; not report-file EXTEND outcomes, 07 NO REWIND, or 38",
+  "edition-search": "grep -n 'Edition|DialectBehavior' over FileRegistry.cs (OpenCore, SharedOpenAttempt), FileConnector.cs, SequentialIoEmitter.EmitStoreFileStatus",
+  "behaviour-differs-by-edition": "yes, outside the probed values: the status delivered at 85 is projected through IoStatus1985.Report (a post-1985 condition such as 61 becomes its 9x), and the 38 lock is per physical file; for every value an RW OPEN produced here the 85 and 2023 runs print the same",
+  "witnesses-cover": "part: l1_open_status_updated is a non-report file; 05/35 on report files are in g85_f19_05, while 07, 41 and 38 on a report file are exercised only by the probes",
   "probes": [
    {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwopen1.cob (run rwopen1-001, --std 85)",
+    "printed": "OPEN-NOREW 07; CLOSE 00; OPEN2 00 07; USE-RA 41 RB=99 / OPEN-AGAIN 41; OPEN-EXT 00; OPEN-EXT-OPT-ABSENT 05; OPEN-EXT-OPT-PRESENT 00; USE-RX 35 RA=99 / OPEN-EXT-ABSENT 35 00; USE-RA 41 RB=00 / OPEN-ORDER 00 41",
+    "expected": "each OPEN sets its file's I-O status: 07 for an ignored NO REWIND, 41 for an OPEN of an open file, 05 for EXTEND creating an absent OPTIONAL file, 35 for EXTEND of an absent non-optional file; files opened in written order, each with its own group's mode and its own NO REWIND"
+   },
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-152/op16.cob",
-    "printed": "OUTPUT ABSENT 00; OUTPUT WHILE OPEN 41; EXTEND WHILE OPEN 41; CLOSE 00; EXTEND PRESENT 00; OUTPUT NO REWIND 07; OUTPUT AFTER LOCK 38; EXTEND ABSENT NONOPT 35; EXTEND ABSENT OPT 05 (each status preset to 99; USE procedures entered for 41, 38, 35)",
-    "expected": "§1985:VII.1.3.5 values 00, 41, 41, 00, 00, 07, 38, 35, 05"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwfail1.cob (run rwfail1-001, --std 85)",
+    "printed": "USE-RX 35 / OPEN-EXT-FAILED 35; USE-RX 42 / CLOSE-AFTER-FAILED-OPEN 42; OPEN-OUT-NOREW 07; CLOSE 00; OPEN-EXT-PRESENT 00; file RWF1X.TXT holds XX XX XX",
+    "expected": "EXTEND of an absent non-optional file is unsuccessful (35); a CLOSE after the failed OPEN is a CLOSE of a file not in open mode (42); NO REWIND ignored on the disk medium (07) with the file written from its beginning, EXTEND appends"
+   },
+   {
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwclose1.cob (run rwclose1-001, --std 85)",
+    "printed": "USE-RA 42 / CLOSE-NEVER-OPEN 42; CLOSE 00; CLOSE-AGAIN 42 (USE-RA 42); REOPEN 00; CLOSE-NOREW 07 then CLOSE-AFTER-NOREW 42; CLOSE-REEL 07 then OPEN-WHILE-OPEN 41; CLOSE-UNIT-REM 07 then CLOSE-AFTER-UNIT 00; CLOSE-LOCK 00 00 then OPEN-LOCKED 38; USE-RB 42, USE-RA 42, CLOSE3 42 42",
+    "expected": "42 for a CLOSE of a file not in open mode (GR1 with §1985:VII.1.3.5 GRL2.4b); 00 and not-open after a plain CLOSE; Table 1 non-reel cells: NO REWIND C,H (closed, 07), REEL/UNIT F (stays open, 07), WITH LOCK C,E (closed, re-OPEN 38)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-152/op16.cob (--std 2023)",
-    "printed": "error COBOL0902: the CLOSE WITH LOCK phrase was removed in COBOL-2023",
-    "expected": "the 1985-only phrase refused at 2023"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-014/src/rwopen2.cob (run rwopen2-001, --std 2023)",
+    "printed": "identical lines to the 85 run",
+    "expected": "same behaviour; no edition-specific arm for these forms"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.5.4 GR16",
-    "check": "OK  §1985:XIII.4.5.4 GR16  (4.5.4 General Rules)  the text is in GR16"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.5.4 GR16\" \"causes the value of the I-O status associated with file-name to be updated\" -> OK §1985:XIII.4.5.4 GR16 (4.5.4 General Rules) the text is in GR16"
    },
    {
     "cite": "§1985:VII.1.3.5",
-    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.1c"
+    "check": "python scripts/spec/cite.py --check \"§1985:VII.1.3.5\" \"or for an OPEN statement with the NO REWIND phrase\" -> OK §1985:VII.1.3.5 (1.3.5 I-O Status) the text is in the clause; it lies in GRL2.1d"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "python scripts/spec/cite.py --check \"§1985:VII.1.3.5\" \"An OPEN statement is attempted for a file in the open mode\" -> OK §1985:VII.1.3.5 (1.3.5 I-O Status) the text is in the clause; it lies in GRL2.4a"
    }
   ],
-  "notes": "Each OPEN outcome sets the connector status (FileConnector.Open, OpenOnceEntered, the 41 and 38 arms), which the FILE STATUS item reflects. 07 for NO REWIND on disk matches 1985 status 07. Classes a, d, f do not reach the rule.",
+  "notes": "EmitOpen emits the open, then EmitStoreFileStatus (CobolFile.Status -> FileConnector.ProgramStatus), then the USE hook, per file; the probes show the item updated from a sentinel 99 on every outcome and the USE procedure seeing the new value. Classes a, d and f do not apply: a report file has no record description or record area the OPEN/CLOSE statements touch, and no operand values.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -70,8 +96,8 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.5.4-16",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "Attacked the failing-OPEN outcomes the reader did not try. refute-1985-152/rop16.cob (--std 85, statuses preset 99, USE AFTER STANDARD ERROR entered each time): OUTPUT into a missing directory 30; EXTEND non-optional missing directory 35; OUTPUT of a read-only file 37; EXTEND of a read-only file 37; OUTPUT naming a directory 37; EXTEND naming a directory 35; EXTEND OPTIONAL missing directory 30; OUTPUT OPTIONAL missing directory 30. Every value is one VII.1.3.5 lists for the case (35 never for OUTPUT; 37 'will not support write operations'; 30 otherwise), and where two apply (a directory named for EXTEND: 35 or 37) the choice is the implementor's. cite.py: OK  §1985:XIII.4.5.4 GR16  (4.5.4 General Rules)  the text is in GR16; OK  §1985:VII.1.3.5 ... GRL2.3c (35 INPUT, I-O, or EXTEND on non-optional not present); OK ... GRL2.3d.1 (37 EXTEND or OUTPUT, file will not support write operations); OK ... GRL2.3a (30); OK ... GR5 'If more than one value applies, the implementor determines'.",
+  "classes": "b,c,e",
+  "evidence": "Tried to make the status wrong: OPEN OUTPUT of an absent OPTIONAL report file gives 00, not 05 (ropt1-002 (--std 85): OPEN OUTPUT of an absent OPTIONAL report file -> 00 (not 05); OPEN OUTPUT to a directory -> USE 37, CLOSE after it -> USE 42; OPEN EXTEND OPTIONAL directory -> 37). That is NOT a refutation: cite.py: OK §1985:VII.1.3.5 GRL2.1c '05. An OPEN statement is successfully executed but the referenced optional file is not present' reads on its face as any OPEN, but cite.py: OK §1985:XIII.2.3.4 GR2 'The OPTIONAL phrase applies only to a report file opened in the extend mode' limits OPTIONAL for a report file to extend mode, so it has no effect on OUTPUT and 00 is right. 37 for an unwritable target and 35/41 are updated before USE (rusemode-001 (--std 85): CLOSE never-opened RA -> 42, no mode USE ran (file in no open mode); OPEN OUTPUT to a directory -> USE-OUTPUT then 37; OPEN EXTEND absent -> USE-EXTEND then 35; OPEN EXTEND while open OUTPUT -> USE-OUTPUT 41; CLOSE again 42). cite.py: OK §1985:VII.1.3.5 GRL2.3d '37 ... will not support the open mode'; cite.py: OK §1985:XIII.4.5.4 GR16 'causes the value of the I-O status associated with file-name to be updated'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

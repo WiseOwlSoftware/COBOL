@@ -92,9 +92,9 @@
  },
  "resited": [
   {
-   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#SequenceError",
-   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#SequenceError",
-   "digest": "e7e012b44abd21839dd57f1921575206c7263c59c75fe8d3666a7d2f0bc017e3"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
   }
  ]
 }

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""conflict_markers.py — NO TRACKED FILE CARRIES AN UNRESOLVED MERGE CONFLICT (kb/Work PB735, PB2878).
+"""conflict_markers.py — NO TRACKED FILE CARRIES AN UNRESOLVED MERGE CONFLICT.
 
     python scripts/conflict_markers.py --check        # exit 1 naming every marker line (the gate's audit, CI's too)
     python scripts/conflict_markers.py --self-test
 
-⛔ WHY (kb/Work PB735): commit c6460d0f staged `scripts/spec/audit_grammar_optional_words.py` with four conflicted regions
+⛔ WHY: commit c6460d0f staged `scripts/spec/audit_grammar_optional_words.py` with four conflicted regions
 still in it; the file stopped parsing, so the audit it implements was dead, and every gate stayed green because no test
 imported that script. The marker is a BYTE-LEVEL fact about the committed tree, so it gets a byte-level check over the
 whole committed tree. The checkpoint protocol's `git diff --cached --check` stops most of them before a commit; this
 check is the layer that does not depend on anyone remembering to run it.
 
-⭐ AN AUDIT, NOT A TEST (kb/Work PB2878). This rule was a Unit drift test (ConflictMarkerDriftTests) until the inert lane:
+⭐ AN AUDIT, NOT A TEST. This rule was a Unit drift test (ConflictMarkerDriftTests) until the inert lane:
 a test that reads EVERY tracked file makes every path one a test reads, so no change could ever skip the test legs.
 As an audit it runs where every audit runs — the local gate's audit phase beside its build and legs, CI's `audits` job in
 EVERY merge group (a docs-only change included, where the test never ran in CI because the matrix was skipped), the battery's phase -1 — and it reads the tree without a build.

@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ ONE VIOLATION, ONE DIAGNOSTIC (kb/Work PB4602). ISO §2023:13.16.3 SR14 (TYPE) and SR12 (SAME AS) refuse a
+/// ⛔ ONE VIOLATION, ONE DIAGNOSTIC. ISO §2023:13.16.3 SR14 (TYPE) and SR12 (SAME AS) refuse a
 /// co-clause, and the recovery DROPS that co-clause and KEEPS the reference
 /// (<c>DataBinder.ScreenReferenceComposition</c>). The former recovery cleared the reference, so the entry reached the
 /// later screens as a PICTURE-less leaf and <c>01 X TYPE T ALIGNED.</c> drew COBOL1942 and COBOL0881 beside the one

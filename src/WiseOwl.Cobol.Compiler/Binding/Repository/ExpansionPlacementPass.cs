@@ -24,7 +24,7 @@ using Core = CobolParserCore;
 /// what the key says) — provided it was made over the assemblies THIS compilation's classes live in, which the key does not say
 /// (it hashes a class's record, not its home): the <see cref="ExpansionIdentity.Homes"/> it recorded equal this compilation's. The home of
 /// a class written here is this group's own output — a reference cycle the CLR and Roslyn accept when a later build imports it — and of an
-/// imported class the assembly it came from (kb/Work PB4650).</item>
+/// imported class the assembly it came from.</item>
 /// <item><b>Otherwise (a) an assembly of its own</b> when its code names no class or interface of THIS group — every actual and every
 /// resolution lies outside it: the driver compiles the expansion's text under the skeleton's recorded state into
 /// <c>&lt;externalized name&gt;.dll</c> beside the output; <b>or (b) this group's assembly</b>, because an assembly of its own would need
@@ -35,7 +35,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class ExpansionPlacementPass
 {
-    public static ExpansionPlacements Run(OoClassTable table, SourceMap sources, IReadOnlyList<OoClassUnit> classes,
+    public static ExpansionPlacements Run(OoClassTable table, SourceElementScopes elements, SourceMap sources, IReadOnlyList<OoClassUnit> classes,
         ElementBinders binders, MetadataRepositoryProvider external, EditionContext edition,
         CompileInputs inputs, ExpansionIdentity? publishAs)
     {
@@ -73,7 +73,7 @@ internal static class ExpansionPlacementPass
             var (cls, iface) = table.Names.ResolveSpecifier(specifier);
             return cls is not null ? NamedOf(cls)
                 : iface is not null ? NamedOfInterface(iface)
-                : new ExpansionKey.Named(WrittenIdentity(table, specifier), null);
+                : new ExpansionKey.Named(WrittenIdentity(elements, specifier), null);
         }
         ExpansionKey.Named NamedOf(OoClassSymbol c) =>
             c.Origin switch
@@ -171,7 +171,7 @@ internal static class ExpansionPlacementPass
                     // The same class over the same published surfaces, but made over ANOTHER assembly's classes than the ones this
                     // compilation names (or by a compiler that recorded no homes): importing it would type this compilation's callers with classes it does not hold (CS0012, or a type
                     // no argument of this compilation converts to). It is no stale copy and no other class, so nothing is reported; this
-                    // compilation makes its own, and never over the file that holds that one (kb/Work PB4650).
+                    // compilation makes its own, and never over the file that holds that one.
                     targetHeldElsewhere |= OnTarget(other);
                 else if (sameTriple)
                 {
@@ -286,9 +286,9 @@ internal static class ExpansionPlacementPass
     private static string? LocalFactoryNameOf(object symbol) => symbol is OoClassSymbol c ? c.FactoryClrName : null;
 
     /// <summary>The identity a specifier states when nothing answers it: its AS literal, else its word (ISO §2023:12.3.8.4 GR2).</summary>
-    private static string WrittenIdentity(OoClassTable table, Core.RepositoryEntryContext specifier)
+    private static string WrittenIdentity(SourceElementScopes elements, Core.RepositoryEntryContext specifier)
     {
-        var scope = table.RepositoryScopeFor(specifier);
+        var scope = elements.RepositoryScopeFor(specifier);
         string word = specifier.className()?.GetText() ?? specifier.interfaceName()!.GetText();
         string? ext = null;
         if (specifier.className() is not null) scope.ClassTarget(word, out ext);

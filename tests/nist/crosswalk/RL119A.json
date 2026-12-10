@@ -9,9 +9,29 @@
    ],
    "feature": "",
    "ansi": "VIII-4 1.3.4 4B",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VIII.4.4.1-p1",
+    "1985-FMT-VIII.4.4.2",
+    "1985-GR-VIII.4.4.4-1",
+    "1985-GR-VIII.4.4.4-2",
+    "1985-GR-VIII.4.4.4-3",
+    "1985-GR-VIII.4.4.4-4",
+    "1985-GR-VIII.4.4.4-5",
+    "1985-GR-VIII.4.4.4-6",
+    "1985-GR-VIII.4.4.4-7",
+    "1985-GR-VIII.4.4.4-8",
+    "1985-GR-VIII.4.4.4-9",
+    "1985-GR-VIII.4.4.4-10",
+    "1985-GR-VIII.4.4.4-11",
+    "1985-GR-VIII.4.4.4-12",
+    "1985-GR-VIII.4.4.4-13",
+    "1985-GR-VIII.4.4.4-14",
+    "1985-GR-VIII.4.4.4-15",
+    "1985-GR-VIII.4.4.4-16",
+    "1985-GR-VIII.4.4.4-17",
+    "1985-GR-VIII.4.4.4-18",
+    "1985-GR-VIII.4.4.4-19",
     "1985-GR-VIII.1.3.4-1",
     "1985-GR-VIII.1.3.4-L2.1",
     "1985-GR-VIII.1.3.4-p1",
@@ -27,10 +47,17 @@
     "1985-GR-VIII.1.3.4-L2.5",
     "1985-GR-VIII.1.3.4-p5",
     "1985-GR-VIII.1.3.4-6",
-    "1985-GR-VIII.1.3.4-L2.6"
+    "1985-GR-VIII.1.3.4-L2.6",
+    "1985-FMT-VIII.4.8.2",
+    "1985-GR-VIII.4.8.4-1",
+    "1985-GR-VIII.4.8.4-2",
+    "1985-GR-VIII.4.8.4-3",
+    "1985-GR-VIII.4.8.4-4",
+    "1985-GR-VIII.4.8.4-5",
+    "1985-GR-VIII.4.8.4-6",
+    "1985-GR-VIII.4.8.4-7"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the paragraphs of test 1) executes OPEN I-O RL-FD3 (line 523); the I-O status it reads (RL-FD3-STATUS, §1985:VIII.1.3.4); the USE procedure RL-FD3-01 (§1985:VIII.4.8.4); its reference VIII-4 1.3.4 4B (VIII 1.3.4); its rows are each relative-file statement's format and general rules (§1985:VIII.4) with the conditions, clauses and USE procedure named (PB4696)"
   }
  ]
 }

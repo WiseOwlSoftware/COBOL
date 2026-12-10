@@ -11,7 +11,7 @@
 #   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn /
 #                                           diagnosticCode / citation / rule1985 / directiveWords (+ description / vcr / source /
 #                                           status / expectDiagnostic used by the version-matrix tests, not the
-#                                           registry). directiveWords (kb/Work PB725) lists the ISO §2023:7.3 compiler-
+#                                           registry). directiveWords lists the ISO §2023:7.3 compiler-
 #                                           directive words the row gates; CompilerDirectiveCatalog inverts them into
 #                                           the word → row map the text-manipulation stage gates on, so a new
 #                                           directive is ONE row here plus a regen — never a hand-kept name set.
@@ -52,7 +52,7 @@ foreach ($r in $rows) {
     }
     if (-not $seenId.Add($r.id)) { throw "duplicate construct id '$($r.id)'" }
     if (-not $seenPascal.Add((To-Pascal $r.id))) { throw "PascalId collision for '$($r.id)'" }
-    # ⛔ A DIRECTIVE ROW CARRIES ITS OPERAND SYNTAX (kb/Work PB794). "Which words may follow the directive word"
+    # ⛔ A DIRECTIVE ROW CARRIES ITS OPERAND SYNTAX. "Which words may follow the directive word"
     # is the same kind of fact as "from which edition may the word appear", so it lives on the same row — and the
     # partition is TOTAL by construction: words (a closed set, checked centrally), text (content unchecked, and
     # the citation says by whose decision), or stage (a named downstream stage parses it). The state this check
@@ -104,13 +104,13 @@ foreach ($r in $rows) {
         (Esc $r.diagnosticCode), (Esc $r.citation)
     # The object initializer carries only the fields a row has, so the 200-odd plain rows keep their one-line rendering.
     $inits = [System.Collections.Generic.List[string]]::new()
-    # The COBOL-85 rule a relaxation row's 85 program breaks (kb/Work PB6010): the edition gate cites it at --std 85.
+    # The COBOL-85 rule a relaxation row's 85 program breaks: the edition gate cites it at --std 85.
     if (-not [string]::IsNullOrEmpty($r.rule1985)) { $inits.Add('Rule1985 = "{0}"' -f (Esc $r.rule1985)) }
-    # The ISO §2023:7.3 directive words this row gates (kb/Work PB725).
+    # The ISO §2023:7.3 directive words this row gates.
     if ($null -ne $r.directiveWords -and @($r.directiveWords).Count -gt 0) {
         $words = (@($r.directiveWords) | ForEach-Object { '"' + (Esc $_) + '"' }) -join ', '
         $init = 'DirectiveWords = [{0}]' -f $words
-        # The OPERAND column (kb/Work PB794) — which words may FOLLOW the directive word, on the same row that
+        # The OPERAND column — which words may FOLLOW the directive word, on the same row that
         # already says from which edition the word may appear at all. Every directive row carries one (the
         # validation above refuses a row that does not), so a new directive cannot be silently unchecked.
         $init += ', DirectiveOperand = new() { Form = DirectiveOperandForm.' + (To-Pascal $r.directiveOperand.form)

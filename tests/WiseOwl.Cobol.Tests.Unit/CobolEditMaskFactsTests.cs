@@ -7,7 +7,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ ONE DERIVATION OF "WHICH SYMBOLS OF AN EDITED MASK ARE DIGIT POSITIONS" (kb/Work PB2639). The render
+/// <summary>⛔ ONE DERIVATION OF "WHICH SYMBOLS OF AN EDITED MASK ARE DIGIT POSITIONS". The render
 /// (<see cref="CobolEdit.Format"/>), the size-error bound (<see cref="CobolEdit.TryFormat"/>),
 /// <see cref="CobolEdit.MaskCapacity"/>, <see cref="CobolEdit.MaskScale"/> and <see cref="CobolEdit.DeEdit"/> must
 /// all answer it identically, because ISO §2023:13.18.40.5 GR6 makes the repetitions of a FLOATING extended editing

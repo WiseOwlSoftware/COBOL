@@ -50,7 +50,7 @@ public sealed class FunctionDeviceFormDriftTests
     [Fact]
     public void EveryArgumentRowHasACaseInTheRenderer_AndNoOtherHas()
     {
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "FunctionDeviceText.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "FunctionDeviceText.cs"));
         var cases = Regex.Matches(renderer, "case \\(_, \"(?<function>[\\w-]+)\"\\)").Select(m => m.Groups["function"].Value).Order(StringComparer.Ordinal).ToList();
         var declared = RowsDeclaring(FunctionDeviceForm.Argument).Order(StringComparer.Ordinal).ToList();
         Assert.Equal(declared, cases);
@@ -83,13 +83,13 @@ public sealed class FunctionDeviceFormDriftTests
         }
         string binder = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs"));
         Assert.Contains("FoldedFunction = sig.Name", binder, StringComparison.Ordinal);
-        // OperandOf carries the fold to the operand through the ONE literal-to-operand mapping, BoundNumLiteral.AsOperand (kb/Work PB4635).
+        // OperandOf carries the fold to the operand through the ONE literal-to-operand mapping, BoundNumLiteral.AsOperand.
         Assert.Contains("BoundNumLiteral l => l.AsOperand()", binder, StringComparison.Ordinal);
         string tree = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "BoundTree.cs"));
         Assert.Contains("FoldedFunction = FoldedFunction", tree, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ LENGTH AND BYTE-LENGTH OF A NUMERIC FUNCTION MEASURE THE TEMPORARY DISPLAY SHOWS, AND NOTHING ELSE (kb/Work PB3951). The binder sends
+    /// <summary>⛔ LENGTH AND BYTE-LENGTH OF A NUMERIC FUNCTION MEASURE THE TEMPORARY DISPLAY SHOWS, AND NOTHING ELSE. The binder sends
     /// the argument to the renderer, whose first arm reads <c>FunctionValueField.ByteLength</c> of the field <c>FunctionDeviceText</c> builds, so
     /// the catalog column above decides the SIZE of a function's temporary as it decides its text and a function added tomorrow needs no edit. A
     /// width of the binder's own (the S9(30) item the first implementation measured) would be a second answer to the question the three shapes answer.</summary>
@@ -103,7 +103,7 @@ public sealed class FunctionDeviceFormDriftTests
         Assert.DoesNotContain("SendingValueTemp", body, StringComparison.Ordinal);   // no fixed returned-value width
         Assert.Contains("new BoundIntrinsicCall(sig, args, PicCategory.Numeric)", body, StringComparison.Ordinal);
 
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         int lengthArm = renderer.IndexOf("FunctionDeviceText.IsNumericFunctionResult(ic.Args[0])", StringComparison.Ordinal);
         Assert.True(lengthArm >= 0, "the renderer's LENGTH / BYTE-LENGTH arm asks the one predicate FunctionDeviceText.IsNumericFunctionResult");
         Assert.Contains("RuntimeApi.FunctionFieldLength(new FunctionDeviceText(num).Field(ic.Args[0]), bytes: sig.Name is \"BYTE-LENGTH\")", renderer[lengthArm..], StringComparison.Ordinal);
@@ -114,7 +114,7 @@ public sealed class FunctionDeviceFormDriftTests
     /// <summary>The determination is documented: DOC-A.1-92 names every function whose row says otherwise. The compiler's
     /// side is the facts file's <c>functionDeviceFormRowNames</c> (<c>DocumentedFactsDriftTests</c> holds it equal to
     /// <see cref="RowsDeclaring"/>); the document's side is <c>scripts/docchecks/facts.py</c> (<c>device_form_findings</c>),
-    /// so this test opens no Markdown (kb/Work PB4453).</summary>
+    /// so this test opens no Markdown.</summary>
     [Fact]
     public void TheDeterminationNamesEveryFunctionThatSaysOtherwise()
     {

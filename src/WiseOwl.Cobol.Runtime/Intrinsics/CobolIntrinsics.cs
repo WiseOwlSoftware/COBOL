@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="double"/> (the §2023:15.4.1 native-arithmetic implementor-approximation license), strings are UTF-16
 /// <see cref="string"/>s. NO decimal, NO byte substrate.
 /// </summary>
+[GeneratedCodeCallable]
 public static partial class CobolIntrinsics
 {
     /// <summary>
@@ -31,13 +32,14 @@ public static partial class CobolIntrinsics
     /// seven repairs: a value the receiving body cannot represent is an incorrect argument (§2023:15.3), and the
     /// place to say so is where the narrowing happens.
     /// </para></summary>
+    [GeneratedCodeCallable]
     public static long IntegerArg(Int128 v) =>
         v >= long.MinValue && v <= long.MaxValue
             ? (long)v
             : Exceptions.ExceptionState.ArgumentError(
                 $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
 
-    // ── THE §2023:15.3 TYPE-6 INTEGRALITY RULE — ONE PREDICATE, ONE RAISE SITE, EVERY CARRIER (kb/Work PB1526) ──────
+    // ── THE §2023:15.3 TYPE-6 INTEGRALITY RULE — ONE PREDICATE, ONE RAISE SITE, EVERY CARRIER ──────
     // §2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or an integer data item
     // shall be specified", and the closing paragraph of §2023:15.3 makes a value the function's argument rules do not
     // admit an "incorrect value for that argument": the EC-ARGUMENT-FUNCTION exception condition is set to exist,
@@ -114,10 +116,11 @@ public static partial class CobolIntrinsics
     // the Correction Amendment's clarification "allows an implementation of amended third Standard COBOL to terminate processing"
     // (§1993:p.B-46), so there the run unit is terminated (docs/conformance D-INTEGER-ARGUMENT-SCREEN). Which of the two a breach
     // takes is not this check's to decide: it is the activation's edition, read by the one answer to every broken argument rule,
-    // ExceptionEngine.ArgumentError (kb/Work PB6019). The emitter renders the check only for an undecided argument
+    // ExceptionEngine.ArgumentError. The emitter renders the check only for an undecided argument
     // (IntrinsicArgumentRules.NeedsRunTimeIntegerCheck), so a proven or literal argument carries no test it cannot fail.
 
     /// <summary>The check of an undecided fixed-point integer argument at its own scale; the value is returned unchanged.</summary>
+    [GeneratedCodeCallable]
     public static Int128 CheckedIntegerArgumentScaled(Int128 unscaled, int scale, string function, int argument)
     {
         if (scale > 0 && CobolNum.HasFraction(unscaled, scale))
@@ -126,6 +129,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The check of an undecided SDIDI integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec CheckedIntegerArgumentDec(CobolDec v, string function, int argument)
     {
         if (v.HasFraction)
@@ -135,6 +139,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The check of an undecided binary64 integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double CheckedIntegerArgumentReal(double v, string function, int argument)
     {
         if (CobolNum.HasFraction(v))
@@ -143,6 +148,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The check of an undecided integer argument on the exact wide carrier at <paramref name="scale"/>.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide CheckedIntegerArgumentWide(CobolWide v, int scale, string function, int argument)
     {
         IntegerPart(v, scale, out CobolWide fraction);
@@ -154,6 +160,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>The check of an undecided integer argument whose scale only the run time knows (<see cref="CobolExact"/>): the same
     /// three forms <see cref="IntegerArgExact"/> reads.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact CheckedIntegerArgumentExact(CobolExact v, string function, int argument)
     {
         if (v.Scale <= 0) return v;
@@ -170,7 +177,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>⛔ THE ONE RAISE SITE OF THE CHECK: the message names the function, the argument and its value, and the breach takes the
-    /// one path every broken argument rule takes, <see cref="Exceptions.ExceptionState.ArgumentError"/> (kb/Work PB6019): at COBOL-85
+    /// one path every broken argument rule takes, <see cref="Exceptions.ExceptionState.ArgumentError"/>: at COBOL-85
     /// the run unit is terminated; from COBOL-2002 it is EC-ARGUMENT-FUNCTION (fatal when checking is enabled, otherwise the intake
     /// that follows truncates). The rule the message cites is the activation's edition's: §1989:A.2.2 AR4 ("An arithmetic expression
     /// which will always result in an integer value must be specified") at COBOL-85, §2023:15.3 AR6 and AR14 after it.</summary>
@@ -180,17 +187,21 @@ public static partial class CobolIntrinsics
 
     /// <summary>The scaled-operand intake for a BOUNDED (<c>long</c>) integer argument — <see cref="IntegerArg(Int128)"/>
     /// behind the §2023:15.3 type-6 integrality test. Scale 0 needs no test and takes <see cref="IntegerArg(Int128)"/> itself.</summary>
+    [GeneratedCodeCallable]
     public static long IntegerArgScaled(Int128 unscaled, int scale) => IntegerArg(IntegerValue(unscaled, scale));
 
     /// <summary>The SDIDI-operand intake for a BOUNDED integer argument (see <see cref="IntegerArgScaled"/>).</summary>
+    [GeneratedCodeCallable]
     public static long IntegerArgDec(CobolDec v) => IntegerArg(IntegerValue(v));
 
     /// <summary>The scaled-operand intake for a TOTAL (<c>Int128</c>) integer argument — no narrowing, therefore no
     /// range raise point, but the same integrality test (§2023:15.90.3 AR1 / §2023:15.91.3 AR1 / §2023:15.37.3 AR3 / §2023:15.75.3 AR2 all
     /// still require an INTEGER; they place no constraint on its magnitude).</summary>
+    [GeneratedCodeCallable]
     public static Int128 IntegerArgWideScaled(Int128 unscaled, int scale) => IntegerValue(unscaled, scale);
 
     /// <summary>The SDIDI-operand intake for a TOTAL integer argument (see <see cref="IntegerArgWideScaled"/>).</summary>
+    [GeneratedCodeCallable]
     public static Int128 IntegerArgWideDec(CobolDec v) => IntegerValue(v);
 
     /// <summary>The SDIDI operand at a §2023:15.3 type-6 position as its integer ON THE SDIDI — the same integrality test
@@ -198,6 +209,7 @@ public static partial class CobolIntrinsics
     /// landing on any narrower carrier. An SDIDI holds 34 significant digits at ANY exponent, so its integer can lie far
     /// past <c>Int128</c> (MOD(10 ** 40, 3), MOD(A ** 3, B) of a 15-digit A — kb/Work PB2630, PB69); landing it there
     /// is EC-SIZE-OVERFLOW for a value the function's own SDIDI body evaluates exactly (kb/Work PB651 finisher).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec IntegerArgUnboundedDec(CobolDec v)
     {
         RequireIntegral(v.HasFraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
@@ -209,7 +221,8 @@ public static partial class CobolIntrinsics
     /// <c>double</c>, so an overload pair would make <c>FUNCTION FACTORIAL(5)</c> a CS0121 ambiguity. That exact
     /// collision is documented in <c>CobolIntrinsics.RealArgs.cs</c> and it broke six corpus programs once.
     /// <para>Reached by every bounded integer argument whose operand is floating-point — the §2023:15.3 type-6
-    /// integrality test applies to it like any other carrier's (kb/Work PB1526).</para></summary>
+    /// integrality test applies to it like any other carrier's.</para></summary>
+    [GeneratedCodeCallable]
     public static long IntegerArgReal(double v)
     {
         RequireIntegralReal(v);
@@ -225,6 +238,7 @@ public static partial class CobolIntrinsics
     /// representable, fix-queue PB65 / RV-15.13.4-1 D1). The range guard follows <see cref="FromDouble"/>'s
     /// saturation constant: 1.7e38 is BELOW <c>Int128.MaxValue</c>, so the boundary value cannot slip through
     /// the cast (the PB22 argument, at the wide carrier).</summary>
+    [GeneratedCodeCallable]
     public static Int128 IntegerArgWideReal(double v)
     {
         RequireIntegralReal(v);
@@ -253,6 +267,7 @@ public static partial class CobolIntrinsics
     /// <see cref="Int128.MaxValue"/>, so the boundary value cannot slip through the cast. A NaN is the value of no
     /// integer: §2023:15.3's EC-ARGUMENT-FUNCTION, and 0 with checking off.
     /// </remarks>
+    [GeneratedCodeCallable]
     public static Int128 IntegerArgSaturatingReal(double v)
     {
         RequireIntegralReal(v);
@@ -268,6 +283,7 @@ public static partial class CobolIntrinsics
     /// EC-SIZE-OVERFLOW under ARITHMETIC IS STANDARD-DECIMAL, where §2023:15.90.4 RV1a answers 1 (kb/Work PB651 finisher).
     /// The integrality test is the one every carrier shares. A magnitude inside ±1.7e38 is the exact integer, and a larger
     /// one SATURATES to the extreme of its sign. That is verdict-preserving here, and only here.</summary>
+    [GeneratedCodeCallable]
     public static Int128 IntegerArgSaturatingDec(CobolDec v)
     {
         RequireIntegral(v.HasFraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
@@ -277,7 +293,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>
     /// The EC-ARGUMENT-FUNCTION screen for a float-family result that is NOT quantized — the receiver-less and
-    /// float-receiver arms of <c>IntrinsicRenderer.RenderFloat</c>, which keep the value in binary64 (PB13).
+    /// float-receiver arms of <c>IntrinsicRenderer.RenderFloat</c>, which keep the value in binary64.
     /// <para>
     /// ⛔ THIS EXISTS BECAUSE PB13 MOVED THE RAISE SITE OUT FROM UNDER THOSE ARMS. <see cref="FromDouble"/> is
     /// where an out-of-domain NaN became the §2023:15.3 default result (or the raise, under checking), and keeping a
@@ -293,7 +309,15 @@ public static partial class CobolIntrinsics
     /// is simply NaN — ACOS/ASIN of |x|&gt;1 (§2023:15.8.3/§2023:15.10.3), SQRT of a negative (§2023:15.84.3).</para>
     /// <para>±∞ is deliberately NOT screened here, exactly as <see cref="FromDouble"/> does not screen it: an
     /// overflowing EXP is a legal huge result, not a domain error (CA24).</para>
+    /// <para>⛔ ONLY A DOMAIN ROW'S RESULT PASSES HERE (kb/Work PB6042; <c>IntrinsicRenderer.DomainScreenedResult</c>). A NaN
+    /// result means "argument outside the domain" only for a function whose catalog row carries a §15.x.3 value domain
+    /// (ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE): its screen (<see cref="DomainScaled"/> and its carrier twins)
+    /// raises and returns NaN, and a NaN argument is outside every domain, since it satisfies no bound the rules state
+    /// (§2023:15.3 AR14). Every other row's NaN result is a NaN argument carried through (MAX, ABS, SIN of a NaN float item),
+    /// a value whose reference is §2023:14.6.13.2 GR3's EC-DATA-NOT-FINITE and which transfers unchanged with that checking
+    /// off (DOC-A.1-70). Screening it here named the wrong condition and replaced the value by 0.</para>
     /// </summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double RealResult(double d) => double.IsNaN(d)
         ? Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
         : d;
@@ -301,7 +325,7 @@ public static partial class CobolIntrinsics
     /// <summary>THE one place a variadic intrinsic body asserts that its argument list is NOT EMPTY — the §2023:15.3
     /// invariant every statistical body silently depends on when it indexes <c>xs[0]</c> or divides by
     /// <c>xs.Length</c>.</summary>
-    /// <remarks><para>⛔ ONE MECHANISM, NOT TWO ANSWERS (kb/Work PB257). The two VARIANCE carriers DISAGREED
+    /// <remarks><para>⛔ ONE MECHANISM, NOT TWO ANSWERS. The two VARIANCE carriers DISAGREED
     /// about this case: <c>CobolIntrinsics.Variance</c> answered a silent <c>0</c> where no value is defined,
     /// while <c>VarianceDec</c> had no guard at all and would die inside <c>SumDec</c>'s <c>xs[0]</c> with an
     /// <c>IndexOutOfRangeException</c> — the two-arm dispatch, with neither arm right. Both now assert the
@@ -319,7 +343,7 @@ public static partial class CobolIntrinsics
         if (n != 0) return;
         string why = $"FUNCTION {function} was evaluated over an EMPTY argument list — the evaluation of an ALL "
             + $"subscript shall result in at least one argument ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3")})";
-        throw Exceptions.ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal), else a stop that raises none (PB6298)
+        throw Exceptions.ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal), else a stop that raises none
     }
 
     /// <summary>
@@ -330,7 +354,7 @@ public static partial class CobolIntrinsics
     /// for a nested intermediate.
     /// <para>⛔ IT USED TO ROUND NEAREST-AWAY-FROM-ZERO UNCONDITIONALLY, ON THE RATIONALE THAT ROUNDING IS THE
     /// BETTER APPROXIMATION (numeric-design hazard H2 — truncation turns the double artifact
-    /// LOG10(1000) = 2.9999999999999996 into 2.999999999). THAT RATIONALE IS RETIRED (kb/Work PB647). It is a
+    /// LOG10(1000) = 2.9999999999999996 into 2.999999999). THAT RATIONALE IS RETIRED. It is a
     /// statement about the returned VALUE, which §2023:15.4.1's last paragraph does leave to the implementor; the
     /// rounding of the TRANSFER into a resultant identifier is not left to the implementor — §2023:14.7.4.1 puts it
     /// "relative to the size provided for the resultant identifier" and §2023:14.7.4.3 GR2 makes a no-phrase store
@@ -348,7 +372,7 @@ public static partial class CobolIntrinsics
     /// <para>
     /// ⛔ <b><paramref name="scale"/> IS NOT FREE — IT MUST BE THE RECEIVER'S OWN SCALE (<c>ReceiverContext.FloatLanding</c>,
     /// kb/Work PB3829).</b> Landing AT the receiver's scale keeps a value that FITS the receiver inside the
-    /// <see cref="Int128"/> carrier, so the checked landing's raise past the carrier (kb/Work PB2967) is exactly "does
+    /// <see cref="Int128"/> carrier, so the checked landing's raise past the carrier is exactly "does
     /// not fit any receiver". That is a property of the CALLER, not of this function — it cannot be checked here,
     /// because a scaled unscaled-value carries no receiver; a landing at a WORKING scale above the receiver's, and a
     /// later rescale down, is what used to hide the saturation sentinel this landing no longer produces.
@@ -431,13 +455,13 @@ public static partial class CobolIntrinsics
     /// <param name="checkedLanding">The LANDING's form (kb/Work PB77 — the same two-form rule as
     /// <c>CobolFloat.ToScaled</c> / <c>ToScaledUnchecked</c> and <c>CobolDec.ToUnscaledChecked</c> / <c>ToUnscaled</c>):
     /// <c>true</c> under ON SIZE ERROR / EC-SIZE checking, where a value past the carrier RAISES the size error
-    /// (<see cref="CobolFloat.BeyondCarrier"/>, EC-SIZE-TRUNCATION — kb/Work PB2967; it used to saturate and leave
+    /// (<see cref="CobolSizeError.BeyondCarrier"/>, EC-SIZE-TRUNCATION — kb/Work PB2967; it used to saturate and leave
     /// the receiver's capacity check to notice, which a receiver as wide as the carrier cannot); <c>false</c> for the no-phrase store (§2023:14.6.13.1.3 GR8 — the receiver takes the
     /// LOW-ORDER digits of the result, the documented disposition), where the sentinel had no check to expose it and
     /// its low digits were stored as the answer (<c>COMPUTE X = FUNCTION EXP10(40)</c> stored 03715 in PIC 9(5)). An
     /// unchecked ±∞ lands as zero (no digits), exactly as the MOVE landing does. The §2023:14.7.4.3 GR7 PROHIBITED
-    /// raise does not depend on it (kb/Work PB3990).</param>
-    /// <param name="mode">⛔ THE STATEMENT'S ROUNDING DECISION, AND IT HAS NO DEFAULT ON PURPOSE (kb/Work PB647).
+    /// raise does not depend on it.</param>
+    /// <param name="mode">⛔ THE STATEMENT'S ROUNDING DECISION, AND IT HAS NO DEFAULT ON PURPOSE.
     /// This quantizer is the ARITHMETIC channel's float→fixed landing; <c>CobolFloat.ToScaledUnchecked</c> is the
     /// MOVE channel's, and it has always taken the receiver's mode. While this one hard-coded
     /// <see cref="CobolRounding.NearestAwayFromZero"/>, ONE returned value landed TWO ways in ONE receiver —
@@ -449,14 +473,17 @@ public static partial class CobolIntrinsics
     /// emitter-side rule that chooses it: the resultant identifier's own mode for a final transfer
     /// (§2023:14.7.4.3 GR2 — "If the ROUNDED phrase is not specified, execution is as if ROUNDED MODE IS TRUNCATION
     /// had been specified"), TRUNCATION for a nested intermediate. A new call site must decide, not inherit.</param>
+    [GeneratedCodeCallable]
     public static Int128 FromDouble(double d, int scale, CobolRounding mode, bool checkedLanding = false)
     {
-        // EC-ARGUMENT-FUNCTION raise point (§2023:14.6.13.1.6 — the exception-condition table gives it Fatal): the
-        // §2023:15.3 default 0 when checking is off, the raise (throw) when the statement carries enabled checking (the
-        // ambient gate). NaN only — an over-range ±∞ is a legal overflow that saturates like a finite over-range
-        // value (the receiver store size-truncates).
-        if (double.IsNaN(d)) return Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)");
-        // ⛔ THE VALUE IS THE APPROXIMATION'S, AND ITS LANDING IS THE ONE EVERY OTHER CHANNEL TAKES (kb/Work PB4516). The
+        // ⛔ NO NaN SCREEN HERE. A NaN reaching this landing is a VALUE: a NaN argument the body carried
+        // through (§2023:14.6.13.2 GR3 raised EC-DATA-NOT-FINITE at the argument's reference, or checking for it is off), and a
+        // non-finite binary64 in a fixed-point landing stores zero (DOC-A.1-70), the CobolFloat.ToScaled* disposition below.
+        // An argument-domain violation never arrives as a NaN: the renderer lands a domain row's result through RealResult
+        // first, which turns the screen's NaN into the §2023:15.3 default (IntrinsicRenderer.DomainScreenedResult). Reading
+        // every NaN as EC-ARGUMENT-FUNCTION here raised that condition for `COMPUTE N = FUNCTION ABS (X)`, X a NaN float item.
+        //
+        // ⛔ THE VALUE IS THE APPROXIMATION'S, AND ITS LANDING IS THE ONE EVERY OTHER CHANNEL TAKES. The
         // binary64 this family returns is an engine-produced APPROXIMATION, not a float item's content, so it lands by its
         // shortest round-trip decimal (CobolFloat.ToScaledApproximation*: CobolDec.FromApproximation, then the decimal
         // lane's one rounding and past-the-carrier disposition) - the value the operand lift beside an operator
@@ -465,7 +492,7 @@ public static partial class CobolIntrinsics
         // truncated at six places) where `COMPUTE R = 0 + FUNCTION EXP10(-6)` stored 0.000001, one returned value
         // (§2023:15.4 - "a returned value in a temporary elementary data item") landing two ways.
         //
-        // The form of the landing is still the STATEMENT's (kb/Work PB77): checked raises past the carrier (never a saturated
+        // The form of the landing is still the STATEMENT's: checked raises past the carrier (never a saturated
         // sentinel, kb/Work PB2967), unchecked keeps the low-order digits. An infinity has no decimal and keeps the binary64
         // disposition (unchecked zero, checked the EC-SIZE-TRUNCATION raise).
         //

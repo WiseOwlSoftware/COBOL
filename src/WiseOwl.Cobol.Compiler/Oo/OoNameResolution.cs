@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name (kb/Work PB365), and the one REPORTER of its
+/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name, and the one REPORTER of its
 /// refusal: the compilation group's name table answers (<see cref="ObjectClassNames.Lookup"/>, then
 /// <see cref="ObjectClassNames.ParameterizedGround"/> and <see cref="ObjectClassNames.WhyUnresolved"/>) and this words the
 /// refusal with the caller's site, code and rule (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7: the
@@ -26,7 +26,7 @@ internal static class OoNameResolution
     /// §2023:11.4.3 SR1, §2023:11.6.3 SR2, §2023:11.8.3 SR1, §2023:14.2.2 SR8 and SR9, §2023:14.9.49.3 SR16 and SR17) is an
     /// instance of it. The message distinguishes the failures, because their fixes differ: a name DEFINED in the group but
     /// not declared in scope needs a REPOSITORY entry; a name defined nowhere needs a definition. The census of the element
-    /// is the site's (<see cref="OoClassTable.RecordReferenceUse"/>), so <paramref name="site"/> may enclose the word (an
+    /// is the site's (<see cref="Binding.SourceElementScopes.RecordReferenceUse"/>), so <paramref name="site"/> may enclose the word (an
     /// INHERITS or IMPLEMENTS operand is asked at its class definition).
     /// </summary>
     /// <param name="where">The reference site, e.g. <c>"declarative section 'EO-SEC': USE AFTER EXCEPTION OBJECT"</c>.</param>
@@ -41,7 +41,7 @@ internal static class OoNameResolution
         string nameWritten = WrittenSource.Of(written);
 
         // A PARAMETERIZED definition is a skeleton, not a class or interface, so it is never in the table and a reference to
-        // it can never resolve (kb/Work PB759). Say which rule, rather than "not defined": the definition IS in the source.
+        // it can never resolve. Say which rule, rather than "not defined": the definition IS in the source.
         // ISO §2023:12.3.8.4 GR1 (class) and GR7 (interface) confine the name to the REPOSITORY paragraph, where its only use is
         // as an EXPANDS operand.
         if (names.ParameterizedGround(edition.Edition, name, nameWritten, ruleCitation) is { } ground)
@@ -58,7 +58,7 @@ internal static class OoNameResolution
         };
         string notDeclared = "it is not the name of the containing class or interface definition and is not "
             + "declared in the REPOSITORY paragraph of this source element or a containing one "
-            + $"({ruleCitation}; {EditionInfo.Designated(edition.Edition.Cite("§2002:8.4.5.3", "§2023:8.4.6.4", y2002: "§2002:8.4.5.3", y2014: "§2014:8.4.5.3"))})";
+            + $"({ruleCitation}; {EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", y2014: "§2014:8.4.5.3"))})";
         edition.Error(code, names.WhyUnresolved(name, want) switch
         {
             // The standard class is reached exactly like a written one — through a REPOSITORY class-specifier

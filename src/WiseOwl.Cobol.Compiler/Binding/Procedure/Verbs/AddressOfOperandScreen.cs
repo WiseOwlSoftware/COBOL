@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// ⛔ THE ONE §2023:8.4.3.11.3 OPERAND SCREEN of a data-address-identifier (<c>ADDRESS OF identifier-1</c>, ISO §2023:8.4.3.11) —
 /// every surface that takes the identifier (the SET Format-7 sender, the CALL and INVOKE argument, the relation
 /// operand) reaches it through <c>PtrBinder.BindDataAddress</c>, so each prohibited operand is refused ONCE, with the
-/// rule it breaks, and a new surface cannot forget one (kb/Work PB1407, PB1062). Before it, the binder checked only
+/// rule it breaks, and a new surface cannot forget one. Before it, the binder checked only
 /// that the operand's record was cell-backed, and every one of these shapes yielded a live pointer: to an object
 /// reference, into a strongly-typed record, into a CONSTANT RECORD (a BASED view could then write the constant), to
 /// a dynamic-length string, and into an object's own working storage.
@@ -61,7 +61,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         }
 
         // SR1, first sentence, where a fifth data section exists: §2023:8.4.3.11.3 SR1 and §2002:8.4.2.11.2 SR1 list
-        // the same four sections, and COBOL 2002's communication section is not one of them (kb/Work PB5606).
+        // the same four sections, and COBOL 2002's communication section is not one of them.
         if (item.Section is EntrySection.Communication)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
@@ -102,7 +102,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         }
 
         // SR3.
-        if (ctx.Data.IsConstantRecordItem(item))
+        if (item.IsWithinConstantRecord)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
                 "is described with, or is subordinate to an item described with, the CONSTANT RECORD clause, so it "

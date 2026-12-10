@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -44,7 +45,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         string dllPath = Path.Combine(TempDir, "pb4635perm.dll");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Errors)}");
 
         var (ran, stdout, detail) = RunAssembly(dllPath);
@@ -85,12 +86,12 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         string srcPath = Path.Combine(TempDir, "pb4635shape.cob");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023, true), Path.Combine(TempDir, "pb4635shape.dll"), SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023, true), Path.Combine(TempDir, "pb4635shape.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.False(compiled.Success, $"{call} compiled under --permissive");
         Assert.Contains("COBOL1627", string.Join("\n", compiled.Errors));
     }
     /// <summary>
-    /// ⛔ A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION RUNS UNDER <c>--permissive</c> AS ITS VALUE'S TEXT (kb/Work PB4710).
+    /// ⛔ A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION RUNS UNDER <c>--permissive</c> AS ITS VALUE'S TEXT.
     /// <c>FUNCTION TRIM (I2 + 1)</c> is refused in every strict mode (class numeric where §2023:15.96.3 AR1 requires a character class,
     /// COBOL1627); <c>--permissive</c> demotes the refusal and coerces. An expression has no characters, so its image is the value's
     /// text, the form a numeric function's returned value has at a character position (DOC-A.1-92): "3" for I2 = 2. It reached the
@@ -116,7 +117,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         string dllPath = Path.Combine(TempDir, "pb4710perm.dll");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Errors)}");
 
         var (ran, stdout, detail) = RunAssembly(dllPath);

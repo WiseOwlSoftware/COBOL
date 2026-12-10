@@ -4,11 +4,12 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE EDITION WINDOW OF A CATALOGUED ELEMENT IS ONE TYPE, AND ITS VERDICT AND SEVERITY ARE ONE METHOD (kb/Work PB2620).
+/// ⛔ THE EDITION WINDOW OF A CATALOGUED ELEMENT IS ONE TYPE, AND ITS VERDICT AND SEVERITY ARE ONE METHOD.
 /// <para>The construct registry, the intrinsic-function catalog, the exception-name catalog and the file description clause
 /// table each carry an element's editions. Each used to compare those columns with the edition itself, and the intrinsic arm
 /// decided its own severity: a function given a <c>RemovedIn</c> would have been an error under <c>--permissive</c>, where every
@@ -32,9 +33,9 @@ public sealed class EditionWindowDriftTests
         var permissive = window.VerdictAt(EditionInfo.Of(2023, permissive: true), Codes, "x", "the x element");
         Assert.NotNull(strict);
         Assert.NotNull(permissive);
-        Assert.Equal((ConstructAvailability.Removed, EditionSeverity.Error, "GONE"),
+        Assert.Equal((ConstructAvailability.Removed, DiagnosticSeverity.Error, "GONE"),
             (strict.Value.Availability, strict.Value.Severity, strict.Value.Code));
-        Assert.Equal((ConstructAvailability.Removed, EditionSeverity.Warning, "GONE"),
+        Assert.Equal((ConstructAvailability.Removed, DiagnosticSeverity.Warning, "GONE"),
             (permissive.Value.Availability, permissive.Value.Severity, permissive.Value.Code));
         Assert.Equal(new EditionFlag(EditionFlagKind.Removed, "x", "the x element", 2014), strict.Value.Flag);
     }
@@ -47,7 +48,7 @@ public sealed class EditionWindowDriftTests
         {
             var verdict = window.VerdictAt(EditionInfo.Of(2002, permissive), Codes, "x", "the x element");
             Assert.NotNull(verdict);
-            Assert.Equal((ConstructAvailability.NotYetIntroduced, EditionSeverity.Error, "NEW", (EditionFlag?)null),
+            Assert.Equal((ConstructAvailability.NotYetIntroduced, DiagnosticSeverity.Error, "NEW", (EditionFlag?)null),
                 (verdict.Value.Availability, verdict.Value.Severity, verdict.Value.Code, verdict.Value.Flag));
         }
         Assert.Null(window.VerdictAt(EditionInfo.Of(2014), Codes, "x", "the x element"));
@@ -61,7 +62,7 @@ public sealed class EditionWindowDriftTests
         Assert.False(window.IsInForceAt(2002));
         var verdict = window.VerdictAt(EditionInfo.Of(85), Codes, "x", "the x element");
         Assert.NotNull(verdict);
-        Assert.Equal((ConstructAvailability.Obsolete, EditionSeverity.Warning, EditionCodes.ObsoleteFlag),
+        Assert.Equal((ConstructAvailability.Obsolete, DiagnosticSeverity.Warning, EditionCodes.ObsoleteFlag),
             (verdict.Value.Availability, verdict.Value.Severity, verdict.Value.Code));
         Assert.Equal(new EditionFlag(EditionFlagKind.Obsolete, "x", "the x element", 85), verdict.Value.Flag);
     }

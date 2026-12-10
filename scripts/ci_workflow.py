@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ci_workflow.py — ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE for the script self-tests (kb/Work PB3819, PB4395).
+"""ci_workflow.py — ⭐ THE ONE READER OF A CI WORKFLOW'S SHAPE for the script self-tests.
 
     from ci_workflow import jobs, job, steps     # a self-test under scripts/ (sys.path holds scripts/ for it)
     python scripts/ci_workflow.py --self-test
 
 The jobs under a workflow's top-level `jobs:` key, each job's steps and the comments between them, for every check that
 audits `.github/workflows/*.yml` (or a composite action's `steps:`). Ten C# drift classes once split the workflow their
-own way, and a workflow edit one reader tolerated another misread (kb/Work PB3819), so there is one reader. It is a port
+own way, and a workflow edit one reader tolerated another misread, so there is one reader. It is a port
 of the C# reader `tests/_shared/CiWorkflow.cs`, which the compiler's tests that still read a workflow keep until the
 pipeline's checks have all left the compiler's test assembly (kb/Work PB4395 item 1: they become the self-tests of the
 scripts they check, and the C# reader is deleted with its last caller).
@@ -36,7 +36,7 @@ from standard_streams import ensure_utf8
 
 from standard_streams import ensure_utf8
 
-from standard_streams import ensure_utf8  # this directory's: the one UTF-8 switch for the standard streams (PB3637)
+from standard_streams import ensure_utf8  # this directory's: the one UTF-8 switch for the standard streams
 
 JOBS_KEY = re.compile(r"^jobs:[ \t]*(?:#.*)?$")
 JOB_HEADER = re.compile(r"^  (?P<id>[A-Za-z0-9_.-]+):[ \t]*(?:#.*)?$")
@@ -182,9 +182,15 @@ def jobs(workflow: str) -> list[Job]:
             break  # a top-level key after `jobs:` ends the jobs block
         header = JOB_HEADER.match(line)
         if header:
-            if jid is not None:
-                out.append(Job(jid, tuple(banner), tuple(body)))
-            jid, banner, body, pending = header.group("id"), pending, [], []
+            # A comment indented deeper than the job key is the previous job's trailing body, not this job's banner:
+            # only the lines after the last such comment sit above this key at its own depth (kb/Work PB6837 review
+            # R3-1: a reset written as job a's last line was read as job b's).
+            split = _trailing_end(pending, indent(line))
+            if jid is None:
+                split = 0  # before the first job there is no previous body: every comment is the banner
+            else:
+                out.append(Job(jid, tuple(banner), tuple(body + pending[:split])))
+            jid, banner, body, pending = header.group("id"), pending[split:], [], []
             continue
         if jid is None:
             raise ValueError(f"line {i + 1} of the workflow sits under `jobs:` before any job id: `{line.strip()}` "
@@ -193,10 +199,23 @@ def jobs(workflow: str) -> list[Job]:
         pending = []
         body.append(line)
     if jid is not None:
-        out.append(Job(jid, tuple(banner), tuple(body)))
+        # The last job's trailing comments, before a top-level key or the end of the file, are its body too (PB6837
+        # review R3-1 round 2: they were dropped, so a reset on the last job was ignored).
+        out.append(Job(jid, tuple(banner), tuple(body + pending[:_trailing_end(pending, JOB_KEY_INDENT)])))
     if not out:
         raise ValueError("the workflow's `jobs:` key holds no job")
     return out
+
+
+#: The depth of a job key under `jobs:` (JOB_HEADER reads block-style ids two spaces deep).
+JOB_KEY_INDENT = 2
+
+
+def _trailing_end(pending: list[str], key_indent: int) -> int:
+    """How many of the `pending` trivia lines belong to the job before: through the last one indented deeper than a
+    job key."""
+    deep = [k for k, x in enumerate(pending) if x.strip() and indent(x) > key_indent]
+    return deep[-1] + 1 if deep else 0
 
 
 def job(workflow: str, jid: str) -> Job:
@@ -296,6 +315,16 @@ def self_test() -> int:
     a, b = js
     expect("a job's banner is the comment ABOVE its key, never the one above the job before it",
            (a.banner, b.banner), (("  # banner of a",), ("  # banner of b",)))
+    trailing = jobs("jobs:\n  a:\n    name: a\n    # last line of a\n\n  # banner of b\n  b:\n    name: b\n")
+    expect("a comment indented as a job's body is that job's trailing line, never the next job's banner "
+           "(kb/Work PB6837 review R3-1)",
+           (trailing[0].lines, trailing[1].banner),
+           (("    name: a", "    # last line of a"), ("", "  # banner of b")))
+    last = jobs("jobs:\n  a:\n    name: a\n  b:\n    name: b\n    # last line of b\n")
+    last_then_key = jobs("jobs:\n  a:\n    name: a\n    # last line of a\n\n# top\non: push\n")
+    expect("the LAST job's trailing comment is its body too, at the end of the file and before a top-level key",
+           (last[1].lines, last_then_key[0].lines),
+           (("    name: b", "    # last line of b"), ("    name: a", "    # last line of a")))
     expect("a job's own keys, their trailing comments dropped", (a.value("runs-on"), a.value("if"), b.value("if")),
            ("ubuntu-24.04", "github.event_name == 'merge_group'", None))
     sa = a.steps

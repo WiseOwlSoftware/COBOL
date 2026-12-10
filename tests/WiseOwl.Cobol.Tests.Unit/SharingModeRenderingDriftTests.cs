@@ -2,14 +2,14 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ A BOUND SHARING MODE BECOMES A RUNTIME <c>FileSharing</c> MEMBER IN ONE SWITCH, <c>SequentialIoEmitter.RuntimeSharing</c>
-/// (kb/Work PB714, PB6343). The file-control registration once spelled its own copy of the switch, and the two copies
+///. The file-control registration once spelled its own copy of the switch, and the two copies
 /// disagreed on their default: a <see cref="SharingMode"/> member added later would have registered as the undetermined
 /// implementor default and opened as ALL OTHER, silently. These guards keep the one rendering: the two restricting
 /// modes are written into emitted C# by that switch alone, every named mode renders to its own member, and
@@ -18,15 +18,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class SharingModeRenderingDriftTests
 {
-    // Emitted text names a runtime type through RuntimeApi.Access (kb/Work PB6373), so a write of a restricting member is
+    // Emitted text names a runtime type through RuntimeApi.Access, so a write of a restricting member is
     // a use of its Access constant; the constant's own declaration in RuntimeApi.cs is not a write.
     private static readonly Regex RestrictingMember = new(@"\bRuntimeApi\.Access\.FileSharing(NoOther|ReadOnly)\b", RegexOptions.Compiled);
 
     [Fact]
     public void TheRestrictingSharingMembers_AreWrittenOnlyByRuntimeSharing()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var writes = new List<string>();
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -35,7 +35,7 @@ public sealed class SharingModeRenderingDriftTests
                 writes.Add($"{rel}: {m.Groups[1].Value}");
         }
         Assert.Equal(
-            ["CodeGen/Verbs/SequentialIoEmitter.cs: NoOther", "CodeGen/Verbs/SequentialIoEmitter.cs: ReadOnly"],
+            ["Verbs/SequentialIoEmitter.cs: NoOther", "Verbs/SequentialIoEmitter.cs: ReadOnly"],
             writes.Order(StringComparer.Ordinal).ToArray());
     }
 

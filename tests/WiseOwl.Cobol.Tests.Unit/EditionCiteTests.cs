@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>A diagnostic of the INTO and FROM phrases cites the rule as the edition being compiled numbers it (kb/Work PB5352):
+/// <summary>A diagnostic of the INTO and FROM phrases cites the rule as the edition being compiled numbers it:
 /// at COBOL-85 the general rule of the file's own I-O module (ANSI X3.23-1985 restates READ once per organization), from 2002
 /// the 2023 syntax rule. The conformance refusals pb5352-* pin the message; this pins the selection for every organization.</summary>
 public sealed class EditionCiteTests

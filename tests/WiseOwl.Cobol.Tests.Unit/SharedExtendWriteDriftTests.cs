@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ TWO FILE CONNECTORS EXTENDING ONE SHARED PHYSICAL FILE KEEP BOTH RECORDS (kb/Work PB739).
+/// ⛔ TWO FILE CONNECTORS EXTENDING ONE SHARED PHYSICAL FILE KEEP BOTH RECORDS.
 /// ISO §2023:14.9.51.4 GR19: <i>"If two or more file connectors for a sequential file add records by sharing the
 /// physical file after opening it in extend mode, the added records follow the records present in the physical
 /// file when it was opened, but are otherwise in an undefined order."</i> Only the relative ORDER of the two
@@ -211,7 +211,7 @@ public sealed class SharedExtendWriteDriftTests
             var c = new SequentialConnector(host, recordWidth: 4, lineSequential: false);
             // The registry's one writer, spelled by hand for this focused connector-level measurement: the
             // physical file's state goes to every connector and the flag is the §2023:9.1.16 record-locking posture
-            // the mint reads through `SharedPhysical` (kb/Work PB753).
+            // the mint reads through `SharedPhysical`.
             c.AssociatePhysical(shared, "F", locksRecords: true);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             Assert.Equal("", c.LastWrittenRecordId);
@@ -280,7 +280,7 @@ public sealed class SharedExtendWriteDriftTests
     /// <summary>The release number is read from the file at the release, after ANY change — the removal of the
     /// maximum included (§2023:14.9.10.4 GR5: a DELETE through a sibling connector genuinely lowers the highest record
     /// number). §2023:14.9.51.4 GR29a: the first extend release is <i>"one greater than the highest relative record number
-    /// existing in the physical file"</i>. The highest number is the tree's last key (kb/Work PB3333), so there is no
+    /// existing in the physical file"</i>. The highest number is the tree's last key, so there is no
     /// high-water mark to leave stale — the defect PB739 fixed, in a new place.</summary>
     [Fact]
     public void TheExtendReleaseIsOneAboveTheHighestRecordAfterEveryChange()
@@ -368,7 +368,7 @@ public sealed class SharedExtendWriteDriftTests
     /// <c>SharedAppendStream</c>; everything else asks for the role.
     /// <para>Two shapes are banned, and NAMING the mode is neither of them: the role serves both
     /// <c>OPEN OUTPUT</c> (<c>Create</c>) and <c>OPEN EXTEND</c> (<c>Append</c>), so the mode has to be
-    /// spellable at the call sites that distinguish them (kb/Work PB740). What may not happen is CONSTRUCTING a
+    /// spellable at the call sites that distinguish them. What may not happen is CONSTRUCTING a
     /// stream over an append mode, or handing that mode to one of the two roles that know nothing about
     /// repositioning — <c>OpenAuxiliary</c> (short-lived bookkeeping), <c>OpenConnectorStream</c> (a read or
     /// read-write handle) or <c>OpenConnectorStore</c> (a keyed store handle). Those are the ways a naked append

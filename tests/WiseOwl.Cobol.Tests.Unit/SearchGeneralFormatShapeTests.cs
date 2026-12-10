@@ -6,12 +6,13 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SEARCH STATEMENT IS WRITTEN IN ONE OF ITS TWO PRINTED GENERAL FORMATS OR IT IS REFUSED AT COMPILE TIME
-/// (kb/Work PB446, PB444). ISO/IEC 1989:2023 §2023:14.9.37.2, rendered from PDF page 750 / printed folio 720:
+///. ISO/IEC 1989:2023 §2023:14.9.37.2, rendered from PDF page 750 / printed folio 720:
 /// <c>SEARCH identifier-1 [VARYING …] [AT END imperative-statement-1] {WHEN condition-1 {imperative-statement-2 |
 /// NEXT SENTENCE}} … [END-SEARCH]</c> and <c>SEARCH ALL identifier-1 [AT END imperative-statement-1] WHEN …
 /// [AND …] … {imperative-statement-2 | NEXT SENTENCE} [END-SEARCH]</c>; §2023:14.9.37.3 SR4 forbids END-SEARCH with
@@ -85,7 +86,7 @@ MAIN.
         }
     }
 
-    /// <summary>⛔ THE GRAMMAR IS THE FORMAT (kb/Work PB446). Pins the three rule shapes the PDF page decides, so
+    /// <summary>⛔ THE GRAMMAR IS THE FORMAT. Pins the three rule shapes the PDF page decides, so
     /// the over-acceptances cannot come back as a quiet grammar edit: no KEY phrase rule, exactly one Format-2
     /// WHEN, and an AT END phrase with no NOT arm — the last held by the ONE association table the shared
     /// conditionalPhrases rule asks (kb/Work PB3830).</summary>
@@ -116,7 +117,7 @@ MAIN.
             string src = Path.Combine(dir, "pb446.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "pb446.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb446.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors);
         }
         finally { ScratchDirectory.Remove(dir); }

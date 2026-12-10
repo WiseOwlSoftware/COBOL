@@ -46,8 +46,8 @@ internal sealed class DataBindResult
 
     /// <summary>The range-collation carriers of the ALPHABET clauses a THROUGH range's IN phrase names (ISO §2023:14.7.8 GR2), in
     /// the order first named: the fields the backend declares in THIS unit's type, the whole read of the fact set
-    /// <see cref="DataBindState.RangeCollations"/> (kb/Work PB3214). Each range's node carries its carrier's identity
-    /// (<see cref="RangeCollationId"/>), which the backend's range reader (<c>CodeGen.Emit.RangeCollationFields</c>) finds among
+    /// <see cref="DataBindState.RangeCollations"/>. Each range's node carries its carrier's identity
+    /// (<see cref="RangeCollationId"/>), which the backend's range reader (<c>Lowering.Emit.RangeCollationFields</c>) finds among
     /// this unit's carriers and, for a contained program rendering a GLOBAL condition-name, its containers'.</summary>
     public required IReadOnlyList<RangeCollationCarrier> RangeCollations { get; init; }
 
@@ -72,7 +72,7 @@ internal sealed class DataBindResult
     public required bool UnitStaticWs { get; init; }
 
     /// <summary>⛔ THE ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the element's initial-state
-    /// hook (kb/Work PB168): static storage exists, or the unit-scoped file-registration flag does, so a run-unit re-run and a
+    /// hook: static storage exists, or the unit-scoped file-registration flag does, so a run-unit re-run and a
     /// post-CANCEL activation re-register their connectors (§2023:14.6.2.3.2).</summary>
     public required bool EmitsStaticReset { get; init; }
 
@@ -81,7 +81,7 @@ internal sealed class DataBindResult
     public required IReadOnlyList<DataItem> DeclaredCapacityRegisterTables { get; init; }
 
     /// <summary>The §2023:8.6.4 storage duration of each cell of <see cref="StorageTierSlice.AddressableBackings"/>, keyed by its
-    /// cell field (kb/Work PB1216): classified once, when the result is made.</summary>
+    /// cell field: classified once, when the result is made.</summary>
     public required IReadOnlyDictionary<string, CellLifetime> CellLifetimes { get; init; }
 
     /// <summary>The storage duration of the cell <paramref name="cellField"/> (<see cref="CellLifetimes"/>); a cell the
@@ -95,7 +95,7 @@ internal sealed class DataBindResult
         StorageTier.AddressableBackings.Where(b => LifetimeOfCell(b.CellField) == lifetime).Select(static b => b.CellField);
 }
 
-/// <summary>The configuration facts of one source element a backend reads (kb/Work PB2361), copied from its
+/// <summary>The configuration facts of one source element a backend reads, copied from its
 /// <c>ConfigurationSlice</c> when the result is made: the slice itself stays with the binder, because it also holds the
 /// declaration tables and the name-use recorder of the binding phases.</summary>
 /// <param name="Options">The element's OPTIONS model (ISO §2023:11.9.4).</param>
@@ -113,7 +113,7 @@ internal sealed record ConfigurationFacts(
     bool DecimalPointIsComma,
     IReadOnlyList<string> ProgramSpecifierNames);
 
-/// <summary>The LINKAGE / EXTERNAL facts of one source element a backend reads (kb/Work PB2359, PB2361), the read-only views
+/// <summary>The LINKAGE / EXTERNAL facts of one source element a backend reads, the read-only views
 /// of its <c>LinkageBinder</c> when the result is made.</summary>
 /// <param name="Roots">The LINKAGE SECTION roots.</param>
 /// <param name="Formals">The USING formals, in header order.</param>

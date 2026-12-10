@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the <see cref="DeferredShape"/> it has not built, or — when <paramref name="Deferred"/> is null — the
 /// item whose DECLARATION was refused. That item is carried rather than assumed because it need not be the
 /// item asked about: a level-66 RENAMES alias builds no place when data-name-2 (its no-THROUGH target) or one
-/// of its spanned leaves was refused, and the report must name that entry (kb/Work PB1380).</summary>
+/// of its spanned leaves was refused, and the report must name that entry.</summary>
 internal readonly record struct PlaceGap(DeferredShape? Deferred, DataItem Refused);
 
 /// <summary>
@@ -46,12 +46,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     internal Place? PlaceForItem(DataItem item, IReadOnlyList<Position> indexExprs) => PlaceForItem(item, indexExprs, out _);
 
     /// <param name="gap">On a null return, the <see cref="DeferredShape"/> this builder has not built — or none,
-    /// with the entry whose declaration was refused: a REJECTED (Tier D) REDEFINES view (kb/Work PB1030), or a
-    /// level-66 RENAMES entry or the refused entry behind it (kb/Work PB1380).</param>
+    /// with the entry whose declaration was refused: a REJECTED (Tier D) REDEFINES view, or a
+    /// level-66 RENAMES entry or the refused entry behind it.</param>
     internal Place? PlaceForItem(DataItem item, IReadOnlyList<Position> indexExprs, out PlaceGap gap)
     {
         gap = new(null, item);
-        // A report SUM counter's register (kb/Work PB5310): the engine holds its value, so its place is the counter's.
+        // A report SUM counter's register: the engine holds its value, so its place is the counter's.
         if (facts.SumCounterPlaceOf(item) is { } counter) return counter;
         // A level-66 RENAMES entry (ISO §2023:13.18.45) is a data item of its own that owns no storage — its place is
         // composed from the places of the items it renames (kb/Work PB1380: it is built HERE, in the one builder,
@@ -60,7 +60,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // A WHOLE (unsubscripted) OCCURS DYNAMIC table reference has no element access — it would otherwise fold to a
         // MemberPlace wrapping the bare CobolDynTable<T> object, which is uncompilable in any value context. Fail
         // LOUD here (data-model D9); a statement that names a whole table asks WholeTable, which enumerates the
-        // occurrences (kb/Work PB4855). A SUBSCRIPTED dynamic element (indexExprs non-empty) is inc 3's
+        // occurrences. A SUBSCRIPTED dynamic element (indexExprs non-empty) is inc 3's
         // access path and is NOT caught by this guard.
         if (item.IsDynamicTable && indexExprs.Count == 0) { gap = new(DeferredShape.DynamicWholeTable, item); return null; }
         if (item.Class is { Tier: RedefinesTier.StringCanonical } sc)
@@ -86,7 +86,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             indexExprs = [.. indexExprs.Skip(outerCount)];
             if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
             // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell.
-            Position origin = new PositionConstant(item.IsDynamicTable ? 0 : item.ClassOffset);
+            Position origin = new PositionConstant(scope.StaticOffsetOf(item));
             // A BASED class's window is displaced by the data-address pointer's runtime offset (ISO §2023:13.18.5
             // — the view addresses wherever the pointer currently points; Phase-4b increment 2). The backing
             // property renders FIRST in both Read and Write, so the Deref null/bounds traps (GR3/GR4) fire
@@ -94,7 +94,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // cell (an area formal may hold one — kb/Work PB2094) has offsets of its own; its component ordinals are
             // displaced the same way (CellOrdinalBase, inside the scope walk).
             Position? based = null;
-            if (sc.BasedPointerField is { } addr && !scope.Nested)
+            if (sc.BasedPointerField is { } addr && scope.ScopeTable is null)
             {
                 based = new PositionPointerOffset(addr);
                 origin = new PositionBinary(based, PositionOperator.Add, origin);
@@ -104,8 +104,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // A class-tier GROUP holding an occurs-depending table is an ODO operand exactly like a struct group
             // (kb/Work PB80: a BASED record — string-canonical — sent its MAXIMUM image; §2023:13.18.38.4 GR8 does not
             // care how the group is stored). ONE wrap rule for both storage shapes.
-            Position? dynOrdinal = scope.Cell is null ? null : scope.OrdinalAt(item.IsDynamicTable ? 0 : item.ClassDynOrdinal);
-            return WrapIfOdoGroup(RedefViewPlace.For(scope.Backing, item, offset, based, scope.BitTerms, scope.Cell, dynOrdinal), item);
+            return WrapIfOdoGroup(scope.ViewOf(item, offset, based), item);
         }
         // A Tier-A view forwards to the canonical (a numeric view reinterprets the shared unscaled value via its own
         // scale, for free). A not-yet-wired (Tier-C) / Rejected view is loud.
@@ -149,7 +148,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // occupied by data-name-1". Attributes AND storage forward to the renamed item's place (numeric stays
         // numeric: NC252A's ADD 3500 TO RENAME-12 over a PIC 9(4); a group forwards as the group), and only the
         // THRU form composes an alphanumeric span (GR2).
-        // ⛔ BUT THE IDENTITY DOES NOT FORWARD (kb/Work PB602). GR1 shares the attributes and the storage, not the
+        // ⛔ BUT THE IDENTITY DOES NOT FORWARD. GR1 shares the attributes and the storage, not the
         // NAME: data-name-1 is a data item of its OWN, and a bare forward made a reference to the 66
         // indistinguishable from a reference to the renamed item — so `START RLF KEY IS = RK-ALIAS` passed
         // §2023:14.9.41.3 SR5's "shall be the data item specified in the RELATIVE KEY clause" that its THROUGH sibling
@@ -168,12 +167,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 // ONE occurrence (or the one-and-only cell) of the leaf, possibly a partial slice of it (kb/Work
                 // PB96): the cell's storage image, then a BYTE slice of it when the part does not cover the whole cell
                 // — bytes, because the cell's image is its storage bytes (SpanLeafPlace), so a slice that splits a
-                // national character is as addressable as any other (kb/Work PB2466).
+                // national character is as addressable as any other.
                 if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(occIdx)), out gap) is not { } cell)
                     return null;
                 if (part.IsPartial) cell = new RefModPlace(cell, new PositionConstant(part.StartByte), new PositionConstant(part.LengthBytes));
                 leafPlaces.Add(cell);
-                widths.Add(part.LengthBytes);   // STORAGE bytes — the unit the alias's image is in (kb/Work PB1665)
+                widths.Add(part.LengthBytes);   // STORAGE bytes — the unit the alias's image is in
                 continue;
             }
             // An OCCURS leaf inside the span contributes EVERY occurrence in order (§2023:13.18.45 — the alias covers
@@ -184,7 +183,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             for (int k = 1; k <= occ; k++)
             {
                 if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(k)), out gap) is not { } lp) return null;
-                widths.Add(leaf.ByteWidth);   // a whole part: every occurrence, at the leaf's storage width (kb/Work PB96, PB1665)
+                widths.Add(leaf.ByteWidth);   // a whole part: every occurrence, at the leaf's storage width
                 leafPlaces.Add(lp);
             }
         }
@@ -196,7 +195,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// — the bytes it occupies, zoned digits for usage DISPLAY, radix-2 / BCD bytes for BINARY / PACKED, the IEEE
     /// window for a float (V59; the alias is an alphanumeric group item over the storage, §2023:13.18.45.4 GR2 — NC252A's
     /// PIC 999 leaves under RENAMES-TEST-1). Null with the gap when the cell has no place.
-    /// <para>⛔ EVERY NUMERIC USAGE, NOT ONLY THE CHARACTER FORMS (kb/Work PB1054). GR2 defines data-name-1 as "an
+    /// <para>⛔ EVERY NUMERIC USAGE, NOT ONLY THE CHARACTER FORMS. GR2 defines data-name-1 as "an
     /// alphanumeric group item that includes all elementary items" of the range, so a COMP member contributes its
     /// storage bytes exactly as it does to the record's own group image. This used to admit only
     /// <see cref="PicInfo.IsCharacterFormNumeric"/> leaves and DEFER the rest (a COBOL1756 warning and a run-time
@@ -204,7 +203,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// declined renders every numeric usage through the ONE storage codec (<c>NumFormatImage</c> /
     /// <c>NumStoreImage</c>, and the float lane). Pointer, object and message-tag members never reach here: §2023:13.18.45.3
     /// SR8 refuses them in the range at the declaration (<c>ResolveRedefinesPass.RenamesRangeFault</c>).</para>
-    /// <para>⛔ A USAGE NATIONAL CELL IS ITS BYTES TOO (kb/Work PB1665, PB2466): its value carrier holds one character
+    /// <para>⛔ A USAGE NATIONAL CELL IS ITS BYTES TOO: its value carrier holds one character
     /// per national position, and the position occupies two storage bytes (D-N1), so the cell is composed through
     /// <see cref="NationalBytesPlace"/> — after the numeric image, for a usage-national numeric leaf whose image is
     /// national characters. The image is then in the unit every <see cref="RenamesSpanPart"/> is kept in, and a part
@@ -228,7 +227,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// a group data-name-1 — the record holding the table, or a record whose own table depends on this one — is
     /// refused there with its SR17/SR20 diagnostics and never reaches this wrap.</para></summary>
     private Place WrapIfOdoGroup(Place place, DataItem item) =>
-        item.IsGroup && OdoModel.TableUnder(item) is { OccursSpec.Depending: { } dep } table
+        item.IsGroup && DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: { } dep } table
             && ResolveItem(dep) is { } depPlace
             ? OdoModel.WrapGroup(place, depPlace, item, table)
             : place;
@@ -243,24 +242,24 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// typed occurrence position per OCCURS level of its path, outermost first —
     /// through the same view-aware builder every verb operand uses. The caller states the occurrence; nothing is
     /// read from source. The Format-2 table SORT of a table in a shared-storage (REDEFINES) class sorts through
-    /// these (kb/Work PB1175): each element and each key is a window the class's own offset law positions.
+    /// these: each element and each key is a window the class's own offset law positions.
     /// <see langword="null"/> when the count does not match the item's <see cref="DataItem.SubscriptArity"/> or the
     /// item has no built place.</summary>
     internal Place? ResolveItemAt(DataItem item, IReadOnlyList<Position> indexExprs) => PlaceForItem(item, indexExprs);
 
-    /// <summary>The <see cref="Place"/> of the occurrence an integer-literal subscript list selects (kb/Work PB5602): the item's own
+    /// <summary>The <see cref="Place"/> of the occurrence an integer-literal subscript list selects: the item's own
     /// place for an empty list (<see cref="ResolveItem"/>), else <see cref="ResolveItemAt"/> at those constants. The one
     /// constructor of a COBOL-2002 clause operand's place, written <c>K(2)</c> where a general format prints data-name-n.</summary>
     internal Place? ResolveOccurrence(DataItem item, IReadOnlyList<int> subscripts) =>
         subscripts.Count == 0 ? ResolveItem(item)
             : ResolveItemAt(item, [.. subscripts.Select(n => (Position)new PositionConstant(n))]);
 
-    /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA (kb/Work PB355). ISO §2023:13.18.33.4 GR3 — "Multiple
+    /// <summary>⛔ THE ONE RESOLUTION OF AN FD/SD's RECORD AREA. ISO §2023:13.18.33.4 GR3 — "Multiple
     /// level 1 entries subordinate to a FD or SD entry represent implicit redefinitions of the same area" — so
     /// the area is ONE place, and it is the LARGEST description's view (<see cref="FileModel.AreaRecord"/>): a
     /// shorter <c>Records[0]</c> window truncates the splice (RL106A's 56/102-char pair, ST111A's 50/75/100 SD).
     /// Null only for a file whose record area could not be resolved at all — §2023:14.9.30.4 GR6's implied entry is
-    /// materialized at bind time (kb/Work PB345), so no LEGAL file reaches a consumer with none.
+    /// materialized at bind time, so no LEGAL file reaches a consumer with none.
     /// <para>It lives here because five consumers each wrote the same two-step —
     /// <c>file.AreaRecord is { } ar ? ResolveItem(ar) : null</c> — and START's own key comparand was built from
     /// data-name-1 instead of the area precisely because the area was not a thing a verb could simply ask
@@ -268,7 +267,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? ResolveItem(area) : null;
 
     /// <summary>⛔ THE PLACES AN INPUT-OUTPUT STATEMENT STORES INTO THROUGH ITS FILE CONNECTOR, which the statement names
-    /// by its file and never by the item (kb/Work PB5885): <paramref name="store"/> of <paramref name="file"/>. Asked by
+    /// by its file and never by the item: <paramref name="store"/> of <paramref name="file"/>. Asked by
     /// <c>BoundStores.StoresInto</c>, whose I-O arms say which of them each verb stores. Empty where the file has no such
     /// item. The FILE STATUS and RELATIVE KEY items are the occurrence the clause wrote (<see cref="ResolveOccurrence"/>).</summary>
     public IEnumerable<Place> ConnectorStores(FileModel file, FileConnectorStore store)
@@ -306,17 +305,17 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <see langword="null"/> when the containing path is unavailable. A canonical within a FIXED table is reached
     /// through the enclosing element — <paramref name="outerIndexExprs"/> are the subscripts of the canonical
     /// parent's own dimensions, outermost first (ISO §2023:13.18.44.3 SR5, kb/Work PB1279). A canonical within an OCCURS
-    /// DYNAMIC table is reached the same way (kb/Work PB1933): the path's <see cref="DynTableSegment"/> renders its
+    /// DYNAMIC table is reached the same way: the path's <see cref="DynTableSegment"/> renders its
     /// accessor from the direction <c>PlaceRenderer</c> renders the backing in — <c>RefSending</c> on a read,
     /// <c>RefReceiving</c> (grow-and-seed, §2023:8.5.1.9.3) on a store into the window. A METHOD's top-level class backing is a
     /// local of the method (<see cref="RedefinesClass.BackingLocal"/>; kb/Work PB4416), the root of its path by identity.</summary>
     private AccessPath? BuildBackingPath(RedefinesClass cls, IReadOnlyList<Position> outerIndexExprs)
     {
         if (cls.Canonical.Parent is not { } parent)
-            return new AccessPath([StorageRoot(cls.BackingLocal, cls.BackingClrName, OmittedFormalGuard.Of(cls.Canonical))]);
+            return new AccessPath([BackingRoot(cls, OmittedFormalGuard.Of(cls.Canonical))]);
         // The enclosing element carries the same §2023:13.18.38.4 GR7 OCCURS DEPENDING check every other element path does.
         return BuildAccessPath(parent, outerIndexExprs, OdoReferenceCheckFor) is { } parentPath
-            ? parentPath.Add(new MemberSegment(cls.BackingClrName)) : null;
+            ? parentPath.Add(MemberSegment.Backing(cls)) : null;
     }
 
     /// <summary>The STRUCTURAL access path to the <c>StorageCell</c> behind a CELL-BACKED class's backing —
@@ -330,24 +329,18 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     internal static AccessPath? BuildCellPath(RedefinesClass? cls) =>
         cls is { IsCellBacked: true, Canonical.Parent: null }
             // The cell is a reference-type StorageCell held in a READONLY field, so its guard passes it through
-            // rather than taking it by ref (kb/Work PB971).
-            ? new AccessPath([new RootFieldSegment(cls.BackingCellClrName,
+            // rather than taking it by ref.
+            ? new AccessPath([RootFieldSegment.ForCell(cls,
                 OmittedFormalGuard.Of(cls.Canonical) is { } g ? g with { PassesCarrier = true } : null)])
             : null;
 
-    /// <summary>⛔ THE COMPONENT-ORDINAL BASE OF A CELL-BACKED CLASS'S RECORD SCOPE (kb/Work PB2094), as the leading term of
+    /// <summary>⛔ THE COMPONENT-ORDINAL BASE OF A CELL-BACKED CLASS'S RECORD SCOPE, as the leading term of
     /// its ordinal displacement: a class laid over storage through its data-address pointer — a BASED item, an AREA formal
     /// (§2023:14.2.3 GR8) — numbers its components from the pointer's <c>CellPointer.DynBase</c>, the ordinal twin of the
     /// <c>CobolPtr.OffsetOf</c> its character window is displaced by (an area formal over a subordinate variable-length
     /// group begins at that group's first component). Empty for a class that owns its cell.</summary>
     internal static Position? CellOrdinalBase(RedefinesClass cls) =>
         cls.BasedPointerField is { } addr ? new PositionPointerDynBase(addr) : null;
-
-    /// <summary>The origin of a component ordinal: the item's static ordinal <paramref name="staticOrdinal"/> in its
-    /// scope, displaced by the scope's run-time ordinal base (<see cref="CellOrdinalBase"/>) when it has one.</summary>
-    internal static Position OrdinalOrigin(int staticOrdinal, Position? ordinalBase) =>
-        ordinalBase is null ? new PositionConstant(staticOrdinal)
-                            : new PositionBinary(new PositionConstant(staticOrdinal), PositionOperator.Add, ordinalBase);
 
     /// <summary>The subscript levels of a reference to <paramref name="item"/> WITHIN its Tier-B class
     /// <paramref name="cls"/>, outermost first: every fixed OCCURS level and every dynamic-capacity table level on
@@ -362,78 +355,31 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         return levels.GetRange(first, levels.Count - first);
     }
 
-    /// <summary>Where a Tier-B class reference's window lives, and its displacements there.</summary>
-    /// <param name="Cell">The scope's <c>StorageCell</c> path (null for a REDEFINES class, which has none).</param>
-    /// <param name="Backing">The scope's character backing — the class backing, or an element cell's <c>Ref</c>.</param>
-    /// <param name="Terms">The byte displacement terms of the fixed levels crossed in the scope.</param>
-    /// <param name="BitTerms">The same displacement in bits, for a USAGE BIT member.</param>
-    /// <param name="OrdinalTerms">The component-ordinal displacement of the same levels (cell only).</param>
-    /// <param name="Nested">True when a dynamic-capacity table level opened an element cell's scope.</param>
-    private readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing, IReadOnlyList<OffsetTerm> Terms,
-                                               IReadOnlyList<OffsetTerm> BitTerms, Position? OrdinalBase,
-                                               IReadOnlyList<OffsetTerm> OrdinalTerms, bool Nested)
-    {
-        /// <summary>The component ordinal of an item whose static ordinal in the scope is <paramref name="staticOrdinal"/>,
-        /// displaced by the scope's run-time ordinal base and its levels.</summary>
-        public PositionOffset OrdinalAt(int staticOrdinal) => new(OrdinalOrigin(staticOrdinal, OrdinalBase), OrdinalTerms);
-    }
-
-    /// <summary>⛔ THE ONE DISPLACEMENT TERM OF A FIXED OCCURS LEVEL (kb/Work PB231, PB3287): <c>(index − 1) ×</c> the
-    /// level's per-occurrence STORAGE extent, <see cref="DataItem.ByteWidth"/> — never its character-position count,
-    /// because the class backing is byte-addressed and a NATIONAL element strides two bytes per position (§2023:13.18.60.4
-    /// GR8 / D-N1). A Tier-B view window (<see cref="WindowScopeOf"/>) and the address of an occurrence
-    /// (<see cref="ResolveForAddressOf"/>) lay a table's occurrences end-to-end in the one cell image and take their
-    /// displacement from here, so a stride fix cannot be made in one of them only.</summary>
-    internal static OffsetTerm FixedLevelTerm(DataItem level, Position index, Func<DataItem, OdoReferenceCheck?>? odo) =>
-        new(index, level.ByteWidth, BoundOf(level, odo));
-
-    /// <summary>⛔ THE RANGE A WINDOW'S SUBSCRIPT IS TESTED AGAINST (kb/Work PB5762, PB5605): a Tier-B view locates its element by
+    /// <summary>⛔ THE RANGE A WINDOW'S SUBSCRIPT IS TESTED AGAINST: a Tier-B view locates its element by
     /// arithmetic, not through <c>CobolTable.At</c>, so the checks the table step of an <see cref="AccessPath"/> carries ride the
     /// <see cref="OffsetTerm"/> instead — ISO §2023:8.4.2.3.4 GR2 (the subscript within 1 through the table's highest permissible
     /// occurrence number, the OCCURS integer or an occurs-depending table's integer-2) and §2023:13.18.38.4 GR7 (data-name-1 within
     /// integer-1 through integer-2, tested at a reference through the level, which <paramref name="odo"/> supplies exactly as
     /// <see cref="BuildAccessPath"/> attaches it to a <see cref="FixedTableSegment"/>).</summary>
-    private static OccurrenceBound BoundOf(DataItem level, Func<DataItem, OdoReferenceCheck?>? odo) =>
+    internal static OccurrenceBound BoundOf(DataItem level, Func<DataItem, OdoReferenceCheck?>? odo) =>
         new(level.Occurs ?? throw new InvalidOperationException($"{level.ClrName} is not a fixed table"), odo?.Invoke(level));
 
-    /// <summary>⛔ THE ONE WALK OF A TIER-B REFERENCE'S SUBSCRIPT LEVELS (kb/Work PB1042), outermost first. A fixed
-    /// level displaces the window by <c>(index − 1) ×</c> its per-occurrence STORAGE extent — never its
-    /// character-position count (kb/Work PB231: a NATIONAL element occupies two bytes per position, §2023:13.18.60.4 GR8 /
-    /// D-N1) — its BIT twin by the level's bit stride (kb/Work PB203: `PIC 1(4) USAGE BIT OCCURS 6` strides 4 bits;
-    /// ALIGNED strides whole bytes, §2023:13.18.1.4 GR2), and, in a cell, the component ordinal by the level's components
-    /// per occurrence (<see cref="CellComponents.PerOccurrence"/>). A dynamic-capacity table level — ISO §2023:8.5.1.9.1
-    /// 3): it "may be defined in any place, other than the file section, in which a fixed-capacity table may be
-    /// defined" — opens the SCOPE of its element: the occurrence's element cell (<see cref="CellTableSegment"/> then
-    /// <see cref="DynTableSegment"/>, whose accessor is the reference's direction, §2023:8.5.1.9.2 / §2023:8.5.1.9.3), whose
-    /// <c>Ref</c> is the backing and whose own offsets and ordinals start again at zero. Null when such a level lies in
-    /// a class with no cell.</summary>
+    /// <summary>⛔ THE ONE WALK OF A TIER-B REFERENCE'S SUBSCRIPT LEVELS, outermost first: the scope at the
+    /// class <paramref name="backing"/> folded through <see cref="WindowScope.Cross"/>, THE ONE per-level step the group cursor
+    /// takes too, each fixed level's terms carrying the reference's subscript checks (<see cref="BoundOf"/>,
+    /// <paramref name="odo"/> supplying the §2023:13.18.38.4 GR7 one). Null when a dynamic-capacity level lies in a class with
+    /// no cell.</summary>
     private static WindowScope? WindowScopeOf(AccessPath backing, AccessPath? cell, IReadOnlyList<DataItem> levels,
                                               IReadOnlyList<Position> indexExprs, Position? ordinalBase,
                                               Func<DataItem, OdoReferenceCheck?>? odo)
     {
-        List<OffsetTerm> terms = [], bitTerms = [], ordinalTerms = [];
-        bool nested = false;
-        for (int k = 0; k < levels.Count; k++)
-        {
-            var level = levels[k];
-            if (level.IsDynamicTable)
-            {
-                if (cell is null) return null;
-                cell = cell.Add(CellTableSegment.Of(level, new PositionOffset(OrdinalOrigin(level.ClassDynOrdinal, ordinalBase), [.. ordinalTerms])))
-                           .Add(new DynTableSegment(indexExprs[k]));
-                backing = cell.Add(CellBackingSegment.Instance);
-                (terms, bitTerms, ordinalBase, ordinalTerms, nested) = ([], [], null, [], true);
-                continue;
-            }
-            var bound = BoundOf(level, odo);
-            terms.Add(FixedLevelTerm(level, indexExprs[k], odo));
-            bitTerms.Add(new OffsetTerm(indexExprs[k], BitLayout.StrideBits(level), bound));
-            if (cell is not null) ordinalTerms.Add(new OffsetTerm(indexExprs[k], CellComponents.PerOccurrence(level), bound));
-        }
-        return new WindowScope(cell, backing, terms, bitTerms, ordinalBase, ordinalTerms, nested);
+        WindowScope? scope = new WindowScope(cell, backing, ordinalBase, Entry: null, ScopeTable: null);
+        for (int k = 0; k < levels.Count && scope is { } s; k++)
+            scope = s.Cross(levels[k], indexExprs[k], levels[k].IsDynamicTable ? null : BoundOf(levels[k], odo));
+        return scope;
     }
 
-    /// <summary>⛔ THE ONE ROOT OF AN ITEM'S ACCESS PATH (kb/Work PB971, PB4320): the item's storage, carrying the
+    /// <summary>⛔ THE ONE ROOT OF AN ITEM'S ACCESS PATH: the item's storage, carrying the
     /// *-ARG-OMITTED guard when the item is a formal parameter (<see cref="OmittedFormalGuard.Of"/>), so every
     /// path builder — element, whole table, Tier-B backing — checks a reference to an omitted formal the same
     /// way, and a new builder that roots through here cannot forget it. A CARRIER-RESIDENT formal has no storage of its
@@ -447,20 +393,24 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         var guard = OmittedFormalGuard.Of(root);
         if (root.ResidentCarrier is { } carrier)
         {
-            segs.Add(carrier.Root(guard));
-            segs.Add(CarrierValueSegment.Instance);
+            segs.Add(carrier.Root(guard, root));
+            segs.Add(new CarrierValueSegment(root));
         }
         else
-            segs.Add(StorageRoot(root.ActivationLocal, root.ClrName, guard));
+            segs.Add(FieldRoot(root, guard));
     }
 
-    /// <summary>⛔ THE ONE CHOICE OF A STORAGE ROOT'S KIND (kb/Work PB4416): a local of the generated method when the storage
+    /// <summary>⛔ THE ONE CHOICE OF A STORAGE ROOT'S KIND: a local of the generated method when the storage
     /// has a local's identity (<paramref name="local"/>: a method's data root, <see cref="DataItem.ActivationLocal"/>, or its
     /// Tier-B class backing, <see cref="RedefinesClass.BackingLocal"/>), else the program class's member named
     /// <paramref name="memberClrName"/> (DESIGN-backend-abstraction §1.2: a local is referenced by its identity, never its
     /// name).</summary>
-    private static RootSegment StorageRoot(MethodLocal? local, string memberClrName, OmittedFormalGuard? guard) =>
-        local is not null ? new LocalRootSegment(local, guard) : new RootFieldSegment(memberClrName, guard);
+    private static RootSegment FieldRoot(DataItem root, OmittedFormalGuard? guard) =>
+        root.ActivationLocal is { } local ? LocalRootSegment.ForField(local, root, guard) : RootFieldSegment.ForField(root, guard);
+
+    /// <summary>The root of a Tier-B class's character backing: a local of the method when the class has one (<see cref="RedefinesClass.BackingLocal"/>), else the program class's member.</summary>
+    private static RootSegment BackingRoot(RedefinesClass cls, OmittedFormalGuard? guard) =>
+        cls.BackingLocal is { } local ? LocalRootSegment.ForCharacters(local, guard) : RootFieldSegment.ForCharacters(cls, guard);
 
     /// <summary>The STRUCTURAL access path for an item — the <see cref="MemberPlace"/>/<see cref="DynTablePlace"/>
     /// twin of the string <see cref="AccessPath"/>: each chain node is a field segment, each OCCURS level a fixed or
@@ -472,7 +422,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         for (DataItem? n = item; n is not null; n = n.Parent) chain.Add(n);
         chain.Reverse();
         // §2023:8.4.2.3.3 SR3's count, from THE one place it is written down — the string twin below reads the same
-        // property, so the two access-path builders cannot disagree about arity (kb/Work PB877).
+        // property, so the two access-path builders cannot disagree about arity.
         if (item.SubscriptArity != indexExprs.Count) return null;   // wrong number of subscripts
         var segs = new List<AccessSegment>();
         int si = 0;
@@ -480,10 +430,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         foreach (var seg in chain)
         {
             if (first) AddRoot(segs, seg);
-            else segs.Add(new MemberSegment(seg.ClrName));
+            else segs.Add(new MemberSegment(seg));
             first = false;
-            if (seg.Occurs is not null) segs.Add(new FixedTableSegment(indexExprs[si++], odo?.Invoke(seg)));   // fixed OCCURS → CobolTable.At
-            else if (seg.IsDynamicTable) segs.Add(new DynTableSegment(indexExprs[si++]));         // dynamic OCCURS → RefSending/RefReceiving
+            if (seg.Occurs is not null) segs.Add(new FixedTableSegment(indexExprs[si++], seg, odo?.Invoke(seg)));   // fixed OCCURS → CobolTable.At
+            else if (seg.IsDynamicTable) segs.Add(new DynTableSegment(indexExprs[si++], seg));         // dynamic OCCURS → RefSending/RefReceiving
         }
         return new AccessPath(segs);
     }
@@ -514,8 +464,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         OccurrenceCounts.Current(table, table.IsDynamicTable ? BuildTablePath(table, outerIndexExprs) : null, this);
 
     /// <summary>⛔ THE ONE PLACE OF A WHOLE TABLE — a table, or an item under its element, written WITHOUT the subscripts of the
-    /// levels it ranges over (kb/Work PB4855): SEARCH's identifier-1, a Format-2 table SORT's data-name-2 and each key data-name
-    /// it writes, INITIALIZE of a whole dynamic-capacity table. It is the <see cref="TableAllPlace"/> whose fixed subscripts are
+    /// levels it ranges over: SEARCH's identifier-1, a Format-2 table SORT's data-name-2 and each key data-name
+    /// it writes. It is the <see cref="TableAllPlace"/> whose fixed subscripts are
     /// <paramref name="outer"/> (the enclosing occurrences the statement names, outermost first) and whose ALL levels are every
     /// remaining level of <paramref name="item"/>, each ranging over its CURRENT occurrences (<see cref="CurrentOccurrenceCount"/>):
     /// "the effect is as if each table element associated with that subscript position were specified" (ISO/IEC 1989:2023
@@ -557,16 +507,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// reports.</summary>
     internal static AccessPath? BuildTablePath(DataItem table, IReadOnlyList<Position> outerIndexExprs)
     {
-        // A dynamic-capacity table of a CELL-BACKED class is a component of its scope's cell (kb/Work PB1042): the
+        // A dynamic-capacity table of a CELL-BACKED class is a component of its scope's cell: the
         // enclosing levels are walked by THE ONE scope walk, and the table is that cell's component.
         if (table is { IsDynamicTable: true, Class: { IsCellBacked: true } cc } && BuildCellPath(cc) is { } rootCell)
         {
             var outer = SubscriptLevelsWithin(table, cc);
             outer.RemoveAt(outer.Count - 1);   // the table itself
             if (outerIndexExprs.Count < outer.Count) return null;   // an enclosing table with no index — ambiguous
-            return WindowScopeOf(rootCell, rootCell, outer, outerIndexExprs, CellOrdinalBase(cc), null) is { Cell: { } scopeCell } s
-                ? scopeCell.Add(CellTableSegment.Of(table, s.OrdinalAt(table.ClassDynOrdinal)))
-                : null;
+            return WindowScopeOf(rootCell, rootCell, outer, outerIndexExprs, CellOrdinalBase(cc), null)?.TableIn(table);
         }
         var chain = new List<DataItem>();
         for (DataItem? n = table; n is not null; n = n.Parent) chain.Add(n);
@@ -577,14 +525,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         foreach (var n in chain)
         {
             if (first) AddRoot(segs, n);
-            else segs.Add(new MemberSegment(n.ClrName));
+            else segs.Add(new MemberSegment(n));
             first = false;
             if (ReferenceEquals(n, table)) break;
             if (!n.IsTable) continue;
             if (oi >= outerIndexExprs.Count) return null;   // an enclosing table with no index — ambiguous
             segs.Add(n.Occurs is not null
-                ? new FixedTableSegment(outerIndexExprs[oi++])
-                : new DynTableSegment(outerIndexExprs[oi++]));
+                ? new FixedTableSegment(outerIndexExprs[oi++], n)
+                : new DynTableSegment(outerIndexExprs[oi++], n));
         }
         return new AccessPath(segs);
     }

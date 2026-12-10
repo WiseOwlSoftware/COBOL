@@ -2,63 +2,84 @@
  "rule-id": "1985-GR-VII.3.7.4-6",
  "rule-digest": "901e62fcf12b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-023",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-003",
   "sources": {
-   "reader": "2a1b9ce771cb26875d4537a3ada881b7fa908e3c37f01e788153bb24311ccd4c",
-   "refuter": "bfe58dd96295a9a99e558e5cd0636af6b9ca2168b0e8e14aa3571a83c253fa28"
+   "reader": "256ed453c0675e96ffe35aeca67940a6a700ab8ef1a60837d5b19c966bdf222b",
+   "refuter": "d977e0c4ef9686c9b8597084c011c25a0a41406ef980193dcbb68b7dad5f4f35"
   },
   "imported": {
-   "reader": "0b8012a85f4a7a75ea9e44bbb20599a74b54644b7181e1120e80712aeaf6a45e",
-   "refuter": "76853f3633d92cb08ecf4ef6b0b916974a4048c5bad09116f08bad086d86da17"
+   "reader": "8699268cf8b177cc275fb6883217e31b65807161767729bba7a0cdf0456152f2",
+   "refuter": "b9cff329c7f4c85ac2f0474c1e119f7a9aa6ff69514fe159f899515dc7cc566c"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.7.4-6",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a literal integer-1/-3/-4 (and integer-2 for the footing area) is used when OPEN OUTPUT executes and fixes the page body, top and bottom margins and footing area of EVERY logical page the file writes in that execution.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage",
-  "edition-consulted": [],
-  "edition-search": "Grep Edition|CobolVersion|DialectBehavior|Std over SequentialConnector.cs, LinagePage.cs (no hits), SequentialIoEmitter.cs (one unrelated SELECT WHEN hit), FileRegistry.cs (Edition only for sharing and CLOSE WITH LOCK; SharedOpenAttempt's 'mode == Output -> BeginLinagePage' reads none). LinageOpExpr folds a literal to a C# constant, so every page re-evaluation sees the same value.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb523 (literal 2/3/2 margins on the medium) and pb489 (qualified data-names) exercise the OPEN-time page; a literal page re-applied across several page overflows and ADVANCING PAGE transitions is exercised only by the probes.",
-  "probes": [
+  "requirement": "Integer operands of LINAGE are applied at OPEN OUTPUT to fix the body, footing start and margins, and the same values govern every logical page written during that open (EXTEND of a LINAGE file being refused by OPEN SR3).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#LinageArg; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RefuseOpenForLinage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#BeginNextLogicalPage",
+  "edition-consulted": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk3.cob",
-    "printed": "LINAGE IS 2 LINES WITH FOOTING AT 1: B0 EOP LC=1, B1 EOP LC=2",
-    "expected": "literal page of 2, footing 1, applied from OPEN OUTPUT"
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen (2002): below it a value-rule violation at OPEN OUTPUT refuses the OPEN ('90') via SequentialConnector.RefuseOpenForLinage; from 2002 the OPEN succeeds into a broken page",
+    "same-arm-as-latest": false
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk2.cob",
-    "printed": "FD PB LINAGE IS 3 LINES WITH FOOTING AT WS-F2 (=4): B-OPEN FS=90 LC=000, B-W FS=90 LC=000",
-    "expected": "the literal page size 3 is the one in force at OPEN OUTPUT; a footing beyond it is a program error (undefined at 1985)"
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
+    "switches": "passes DialectLevel to the connector, which the open arm above reads",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior|CobolVersion in LinageControl.cs (none), SequentialConnector.cs, FileRegistry.cs, FileRegistrationEmitter.cs and BindLinageClause; the page model, margins and travel consult no edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses cover one or two pages with integer operands; not three pages with a FOOTING integer, a reopen, a failed OPEN OUTPUT or the EXTEND refusal",
+  "probes": [
+   {
+    "class": "e,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lin6.cob",
+    "printed": "P1 REOPEN 00 LC=1 / P1 EOP -EEE-EEE- LC 234123412 / P1 MAP ..123..4567..89",
+    "expected": "LINAGE 4 FOOTING 3 TOP 1 BOTTOM 1 after CLOSE and a second OPEN OUTPUT: 6-line pages, footing end-of-page at counters 3-4 on every page"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk1.cob",
-    "printed": "OPEN OUTPUT LC=1 then the model drives pages; page model is built only for OPEN OUTPUT (FileRegistry.SharedOpenAttempt mode == Output); OPEN EXTEND of a LINAGE file is barred by §1985:VII.4.3.3 SR3 and was not probed",
-    "expected": "values used at OPEN OUTPUT"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lin6.cob",
+    "printed": "USE PX 30 / PX OPEN 30 / USE PX 48 / PX WRITE 48",
+    "expected": "failed OPEN OUTPUT establishes no page; the WRITE after it fails as not open"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-023/lnk1.cob",
-    "printed": "--std 2023 output identical, print file byte-identical",
-    "expected": "no edition arm"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lin6x.cob",
+    "printed": "error COBOL2372: OPEN EXTEND 'P1' - the file description entry specifies a LINAGE clause, which EXTEND does not admit (§1985:VII.4.3.3 SR3)",
+    "expected": "EXTEND refused for a LINAGE file"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lindg-2LINESWITHFOOTINGAT3.cob",
+    "printed": "error COBOL2025: FOOTING AT 3 is greater than the page size 2",
+    "expected": "integer-2 not greater than integer-1 (SR3)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-003/src/lindg-2LINESWITHFOOTINGAT0.cob",
+    "printed": "error COBOL2386: WITH FOOTING AT 0: the integer operand 0 shall be nonzero",
+    "expected": "integer-2 greater than zero (GR3)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.7.4 GR6",
-    "check": "OK  §1985:VII.3.7.4 GR6  (║3.7.4 General Rules║)  the text is in GR6 [quote: These values are used for all logical pages written for that file]"
+    "check": "OK  §1985:VII.3.7.4 GR6  (║3.7.4 General Rules║)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:VII.4.3.3 SR3",
+    "check": "OK  §1985:VII.4.3.3 SR3  (4.3.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "The literal operands render as constants into the LinagePage passed by every OPEN and WRITE, so every page re-evaluation (BeginNextLogicalPage -> EvaluateLinage) re-establishes the same geometry; the page model is built only after a successful OPEN OUTPUT. No edition is consulted on this path.",
+  "notes": "Integer operands fold to constants in LinageArg and the page model is established only after a successful OPEN OUTPUT. The one edition arm (an 85 OPEN refused on a value-rule violation) cannot be reached with integers, which the compiler screens. Aside: OPEN INPUT of a LINAGE file answers 37 by the documented print-file determination (DOC-A.1-146), outside this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "identical",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -67,9 +88,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.7.4-6",
   "refutation": "UPHELD",
-  "classes": "c,d,e",
-  "evidence": "Probe rl2.cob at --std 85, FD LINAGE 3 FOOTING 2 TOP 1 BOTTOM 1 all literal: seven writes cycle LC 2,3,1,2,3,1,2 with EOP at 2/3 and overflow, BEFORE ADVANCING PAGE LC=1, CLOSE then a second OPEN OUTPUT resets LC=1 and the re-created file holds top margin, travel, '10', '11' (bytes \\r\\n\\r\\n10\\r\\n11\\r\\n): the literal geometry applies to every page and every OPEN OUTPUT. Mixed literal body 2 with data-name top (2 at OPEN, MOVE 0 after): page 1 has 2 top lines, later pages none (bytes \\r\\n\\r\\n\\r\\n12\\r\\n13\\r\\n14\\r\\n15\\r\\n16), the literal body fixed throughout. rl3.cob: OPEN EXTEND of a LINAGE file refused (COBOL2372; its message cites §2023:14.9.27.3 SR2 at --std 85 rather than §1985:VII.4.3.3 SR3, a citation-text issue of the OPEN rule, not of GR6). cite.py: OK §1985:VII.3.7.4 GR6; OK §1985:VII.4.3.3 SR3.",
-  "edition-sites-missed": [],
-  "corrected": ""
+  "classes": "c,e,f",
+  "evidence": "rl2.cob --std 85: integer LINAGE 3 FOOTING 3 TOP 1 BOTTOM 2 over three logical pages gives identical 6-line pages and footing EOP at counter 3 on every page; the 1985-only OPEN OUTPUT ... WITH NO REWIND form (status 07) establishes the page the same way; integer TOP/BOTTOM with BEFORE ADVANCING (rl1 P2) constant across pages. cite.py: OK  §1985:VII.3.7.4 GR6  (3.7.4 General Rules)  the text is in GR6.",
+  "edition-sites-missed": []
  }
 }

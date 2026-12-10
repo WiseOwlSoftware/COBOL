@@ -3,11 +3,12 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -26,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// is an implementor-defined approximation of the value of that expression" — and a function with a non-numeric
 /// argument position has neither that expression nor a binary64 carrier for the position.</para>
 ///
-/// <para><b>Why this test exists (kb/Work PB635).</b> <c>IntrinsicRenderer.RenderNum</c>'s float dispatch asked
+/// <para><b>Why this test exists.</b> <c>IntrinsicRenderer.RenderNum</c>'s float dispatch asked
 /// "is ANY argument floating" and then rendered EVERY argument through one binary64 conversion. For
 /// FIND-STRING — §2023:15.37.3 AR1 "Argument-1 shall be a data item or literal of class alphabetic, alphanumeric, or
 /// national", r3 "argument-3 shall be an integer data item or integer literal" — a float argument-3 therefore
@@ -217,6 +218,6 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             """;
         string srcPath = Path.Combine(TempDir, programId + ".cob");
         File.WriteAllText(srcPath, source);
-        return CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023, true), SourceFormat: TestSourceFormat.Inline));
+        return CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023, true), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
     }
 }

@@ -40,7 +40,7 @@ public sealed class CollationTailoringTests
         Assert.Null(TailoringRules.ForLocale("de"));                            // no file → the root order
         Assert.Null(TailoringRules.ForLocale("xx-YY"));
         Assert.Null(TailoringRules.ForLocale(null));
-        Assert.Equal(["es-MX", "es-419", "es"], TailoringRules.Candidates("es_MX"));   // the CLDR chain (PB6137)
+        Assert.Equal(["es-MX", "es-419", "es"], TailoringRules.Candidates("es_MX"));   // the CLDR chain
         Assert.Equal(["nb", "no"], TailoringRules.Candidates("nb"));
         Assert.Equal(["sr-Latn-RS", "sr-Latn", "sr"], TailoringRules.Candidates("sr_latn_rs"));
         Assert.Empty(TailoringRules.Candidates("und-u-co-search"));
@@ -199,13 +199,13 @@ public sealed class CollationTailoringTests
     {
         var rules = TailoringRules.Parse(new StringReader("@locale en-US\n"), "en-US.tailor");
         Assert.Same(CollationTable.Root, rules.Apply(CollationTable.Root));
-        Assert.Same(CollationTable.Root, LocaleCollationResolver.TableForLocale("en-US"));
+        Assert.Same(CollationTable.Root, LocaleCollationResolver.ResolveLocale("en-US").Table);
         Assert.Same(CollationEngine.Root, LocaleCollationResolver.ForLocale("fr-FR"));
     }
 
     /// <summary>A number's lead (<see cref="CollationTable.NumericLead"/>) stands at the digit zero's primary - 1, which no
     /// character may carry; a hand-written <c>.tailor</c> weight at exactly that value is refused, naming the file and the
-    /// line, the way the CLDR builder keeps the value free (kb/Work PB4264). The neighbouring values stay legal.</summary>
+    /// line, the way the CLDR builder keeps the value free. The neighbouring values stay legal.</summary>
     [Fact]
     public void Apply_RefusesAWeightAtTheNumericLeadPrimary()
     {
@@ -237,7 +237,7 @@ public sealed class CollationTailoringTests
     /// <summary>A <c>.tailor</c> that moves the digit zero to just after 'a' (the natural root + 1, the value the README's
     /// own example uses) puts the lead on 'a', an UNTAILORED character: numbers would sort inside the a-words. The
     /// check reads the produced table, not only the entries, so the file is refused, naming the line that moved the
-    /// zero (kb/Work PB4264). One value further on, the lead is a free value and the file is legal.</summary>
+    /// zero. One value further on, the lead is a free value and the file is legal.</summary>
     [Fact]
     public void Apply_RefusesATailoredZeroWhoseLeadIsAnUntailoredCharacter()
     {
@@ -297,7 +297,7 @@ public sealed class CollationTailoringTests
         Assert.False(LocaleCollationResolver.IsDefaultOrderingTableName("ISO 14651_2016_TABLE1"));
     }
 
-    /// <summary>The default ordering table has a name in each edition's own text (kb/Work PB5720): §2002:15.69.2 AR4
+    /// <summary>The default ordering table has a name in each edition's own text: §2002:15.69.2 AR4
     /// 'ISO14651_2002_TABLE1', §2014:15.79.2 AR5 'ISO14651_2010_TABLE1' (its SPECIAL-NAMES NOTE 'ISO_14651_2010_TABLE1'), §2023:15.85.3
     /// AR5 'ISO 14651_2020_TABLE1' — and each resolves to the one derived root table.</summary>
     [Theory]

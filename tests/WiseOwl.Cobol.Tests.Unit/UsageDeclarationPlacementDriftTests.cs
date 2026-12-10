@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The §2023:13.18.60.3 declaration-placement screen's SHAPE, held against drift (kb/Work PB183).
+/// The §2023:13.18.60.3 declaration-placement screen's SHAPE, held against drift.
 ///
 /// <para><b>Why this test exists, and why it is the non-negotiable half of PB183.</b> The screen rejects source.
 /// Its failure mode is therefore NOT a missing diagnostic — it is a compiler that refuses a legal program, and
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class UsageDeclarationPlacementDriftTests
 {
-    /// <summary>The screen's helpers live on the two pass classes that own them (kb/Work PB2352, PB2353): the SR14/SR4
+    /// <summary>The screen's helpers live on the two pass classes that own them: the SR14/SR4
     /// screens on <c>CheckUsageDeclarationsPass</c>, the pointer-object class predicate on
     /// <c>ClassifyRedefinesClassesPass</c>.</summary>
     private static MethodInfo M(string name) =>
@@ -42,7 +42,7 @@ public sealed class UsageDeclarationPlacementDriftTests
         ?? throw new InvalidOperationException($"{name} is gone — the §2023:13.18.60.3 screen was "
             + "restructured without updating its drift test. Re-derive the rule before re-shaping the test.");
 
-    // ⛔ THE TWO PHRASE READERS LIVE ON ItemCategory (kb/Work PB391), not on DataBinder: SR4's population is
+    // ⛔ THE TWO PHRASE READERS LIVE ON ItemCategory, not on DataBinder: SR4's population is
     // also §2023:14.7.6 GR4's CLASS exclusion and §2023:13.16.3 SR24e's, and CorrespondingBinder — the third asker —
     // is outside DataBinder. They are public there, so these are direct calls rather than reflection.
     private static string? Sr14PhraseOf(Usage? u) => ItemCategory.Sr14PhraseOf(u);
@@ -132,7 +132,7 @@ public sealed class UsageDeclarationPlacementDriftTests
     }
 
     /// <summary>⛔ SR14's SUBJECT IS A USAGE PHRASE, READ FROM THE WRITTEN CLAUSE OR THE RESOLVED PROFILE'S USAGE
-    /// (kb/Work PB819) — never the resolved CATEGORY. The REDEFINES screen of §2023:13.18.44.3 SR12/SR14 (PB179) names
+    /// — never the resolved CATEGORY. The REDEFINES screen of §2023:13.18.44.3 SR12/SR14 names
     /// CLASSES ("class object, message-tag, or pointer") and asks <c>PointerObjectClass</c>; the placement screen
     /// names the five PHRASES that produce those classes and asks <c>Sr14PhraseOf</c>. On every profile the two agree (message-tag included since kb/Work PB4740, when the usage gained a class).
     /// A written clause on an item with no profile at all is seen by the phrase reader alone.</summary>

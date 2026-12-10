@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ ISO §2023:9.1.15 ADDRESSES TWO AUDIENCES WITH ONE SHARING MODE, AND THE OPERATING ENVIRONMENT'S SHARE MODE CAN
-/// ONLY SERVE THE SECOND (kb/Work PB740).
+/// ONLY SERVE THE SECOND.
 ///
 /// <para><b>Inside the run unit</b> — <i>"Multiple paths of access may exist in the same runtime element,
 /// contained elements, separate runtime elements within the same run unit, or runtime elements in different run
@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// disagreement the two layers can have anywhere, and the golden that had certified Table 19 could not see it
 /// (both of its clause-less legs held the ACCESS axis fixed).</para>
 ///
-/// <para>⛔ AND WHAT THE OPERATING ENVIRONMENT CAN EXPRESS IS MEASURED, NOT ASSUMED (kb/Work PB795). The file
+/// <para>⛔ AND WHAT THE OPERATING ENVIRONMENT CAN EXPRESS IS MEASURED, NOT ASSUMED. The file
 /// lock is only ever as strong as the host's share modes, and .NET reaches them on Unix through an advisory
 /// <c>flock</c> with two states: <see cref="FileShare.None"/> is <c>LOCK_EX</c> and every other value is
 /// <c>LOCK_SH</c>. §2023:9.1.15 GR2's <i>"restricts concurrent access … to input mode"</i> therefore has no
@@ -189,7 +189,7 @@ public sealed class FileLockPostureDriftTests
 
     /// <summary>The three §2023:9.1.15 sharing modes whose file lock is observable from outside, crossed with every
     /// §2023:9.1.6 organization — because §2023:9.1.15 names no organization and the rule was implemented in one
-    /// (kb/Work PB771).</summary>
+    ///.</summary>
     public static TheoryData<Mode, bool, bool, FileOrg> EveryModeAndOrganization()
     {
         var data = new TheoryData<Mode, bool, bool, FileOrg>();
@@ -209,7 +209,7 @@ public sealed class FileLockPostureDriftTests
     /// cannot see one: the clause-less arm is the posture PB740 left untouched (an open owner question), and
     /// the ALL OTHER arm is §2023:9.1.15 GR3's <i>"allows concurrent access"</i>. Before the fix the three arms read
     /// (refused, refused, refused) with NO OTHER the most permissive of them at the OS.
-    /// <para>⚠ THE ARMS ARE THE STANDARD'S; WHAT THE HOST CAN MAKE OF THEM IS MEASURED (kb/Work PB795). The
+    /// <para>⚠ THE ARMS ARE THE STANDARD'S; WHAT THE HOST CAN MAKE OF THEM IS MEASURED. The
     /// clause-less arm asserted that a <see cref="FileShare.Read"/> file lock refuses an outside WRITER, and on
     /// a host whose sharing is one advisory lock with two states that refusal cannot exist —
     /// <see cref="ExpectedOutsideWriter"/> is where the translation happens, and it degrades exactly one rule
@@ -246,7 +246,7 @@ public sealed class FileLockPostureDriftTests
     /// and the translation is a MEASUREMENT (<see cref="HostCapability.Sharing"/>), never an
     /// <c>OSPlatform</c> literal, so a host that gains or loses the ability moves this and turns
     /// <see cref="TheHostsShareModeSemanticsAreTheDocumentedOnes"/> red rather than silently re-classifying
-    /// every arm (kb/Work PB795).
+    /// every arm.
     /// <para><b>The determination, and it belongs to the RUNTIME, not to this test</b>
     /// (<c>DESIGN-runtime-library.md</c>). .NET implements <see cref="FileShare"/> on Unix with an advisory
     /// <c>flock</c> that has two states — <see cref="FileShare.None"/> takes <c>LOCK_EX</c> and every other
@@ -258,7 +258,7 @@ public sealed class FileLockPostureDriftTests
     /// concurrent access"</i> and never toward rule 1's exclusivity. ⛔ That is the host share mode only: §2023:9.1.15
     /// binds other RUN UNITS, and a run unit of this runtime is bound by <c>RunUnitFileLock</c>'s region lock
     /// as well, which expresses every rule on exactly the hosts whose <see cref="FileShare"/> cannot —
-    /// <see cref="RunUnitFileLockDriftTests"/> measures that over every pair (kb/Work PB833). What this class
+    /// <see cref="RunUnitFileLockDriftTests"/> measures that over every pair. What this class
     /// pins is therefore the interplay with a process that takes part in no protocol (Annex A.1 item 75).</para>
     /// <para>Rule 1 survives everywhere, because <c>LOCK_EX</c> is exactly the one thing a binary advisory lock
     /// CAN say — subject to it being advisory, which binds only processes that also take the lock.</para></summary>
@@ -284,7 +284,7 @@ public sealed class FileLockPostureDriftTests
             + "kb/Work PB795 is why it is written down rather than a red nobody could explain. " + host.Because);
     }
 
-    /// <summary>⛔ THE HOST CAPABILITY EVERY ARM ABOVE LEANS ON, ASSERTED RATHER THAN ASSUMED (kb/Work PB795).
+    /// <summary>⛔ THE HOST CAPABILITY EVERY ARM ABOVE LEANS ON, ASSERTED RATHER THAN ASSUMED.
     /// Three of these are properties EVERY host this compiler supports must have, and the fourth is the
     /// documented split between them. Without this test the translation in
     /// <see cref="ExpectedOutsideWriter"/> could quietly answer "this host enforces nothing" and every arm
@@ -339,7 +339,7 @@ public sealed class FileLockPostureDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>⛔ THE POSTURE YIELDS TO AN INPUT OPENER THAT OWES WRITES AND TO NOTHING ELSE (kb/Work PB3499). Another run unit's
+    /// <summary>⛔ THE POSTURE YIELDS TO AN INPUT OPENER THAT OWES WRITES AND TO NOTHING ELSE. Another run unit's
     /// INPUT opener that owes no writes (SHARING WITH ALL OTHER, an ordinary reader) is a connector Table 19 admits a READ
     /// ONLY INPUT request beside (§2023:14.9.27.4 GR4, Table 19), but it is not what the host's share mode refuses a program outside
     /// the protocol for: its handle is a reader's, so a bare handle open for WRITING is the only thing refusing the request,
@@ -412,7 +412,7 @@ public sealed class FileLockPostureDriftTests
         {
             FileHarness.Seed(host, org, ["SEED"]);
             byte[] before = Bytes(host);
-            // The INPUT opener that owes writes (kb/Work PB3499): the file lock a CLOSE under commit control kept (SHARING WITH ALL
+            // The INPUT opener that owes writes: the file lock a CLOSE under commit control kept (SHARING WITH ALL
             // OTHER on I-O), replaced by its INPUT re-OPEN's column with the owed-writes fact published. The outside writer below
             // stands for the handle that re-OPEN keeps open for writing, which is the writer the share mode yields to.
             Assert.Equal(RunUnitFileLock.Outcome.Held,
@@ -577,7 +577,7 @@ public sealed class FileLockPostureDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    // ── The file lock is owed by EVERY organization, and the handle is what pays it (kb/Work PB771) ─────────
+    // ── The file lock is owed by EVERY organization, and the handle is what pays it ─────────
 
     /// <summary>⛔ THE DELIVERABLE INVARIANT: <b>no organization completes an OPEN without a live host handle
     /// carrying its derived posture</b> — measured THROUGH the connectors on a real physical file, never
@@ -638,7 +638,7 @@ public sealed class FileLockPostureDriftTests
     }
 
     /// <summary>The ACCESSES a connector's own handle may take of its physical file in <paramref name="mode"/>
-    /// — the domain the symbolic theorems below quantify over (kb/Work PB771).
+    /// — the domain the symbolic theorems below quantify over.
     /// <para>It is a closed BAND rather than a list of the organizations there happen to be, so a fourth one is
     /// covered without editing this. The LOWER bound is the open mode's own floor
     /// (<see cref="FileLockPosture.AccessOf"/>): a handle that cannot carry out its mode's statements is not a
@@ -716,7 +716,7 @@ public sealed class FileLockPostureDriftTests
     }
 
     /// <summary>⛔ THE BAND IS ONLY AS GOOD AS THE CLAIM THAT <c>HostAccess</c> IS WHAT THE HANDLE TAKES — MEASURED ON
-    /// THE HANDLE (kb/Work PB2758). <see cref="EveryOrganisationsHandleAccessLiesInThatBand"/> asks each connector what
+    /// THE HANDLE. <see cref="EveryOrganisationsHandleAccessLiesInThatBand"/> asks each connector what
     /// it SAYS it takes; a handle opened with an access spelled at its own site (the sequential reader's ternary and
     /// the write role's literal <c>FileAccess.Write</c> were two) can drift from that statement while the band stays
     /// green — an INPUT reader widened to read-write is refused by a SHARING WITH READ ONLY INPUT sibling Table 19
@@ -827,7 +827,7 @@ public sealed class FileLockPostureDriftTests
             + string.Join("\n  ", writers));
     }
 
-    /// <summary>⛔ THE THEOREM BEHIND THE OWED-WRITES POSTURE (kb/Work PB3482), checked over all 35 printed cells. An INPUT
+    /// <summary>⛔ THE THEOREM BEHIND THE OWED-WRITES POSTURE, checked over all 35 printed cells. An INPUT
     /// opener can hold a handle open for WRITING — a connector under APPLY COMMIT that changed a record, was CLOSEd and
     /// re-OPENed INPUT owes its transaction's COMMIT or ROLLBACK (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10)
     /// — and Table 19 admits requests beside it. The existing side's base posture admits the incoming access (it always

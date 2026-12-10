@@ -23,13 +23,16 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>The STRONG type-declaration use restrictions that need the RESOLVED REDEFINES/RENAMES graph
     /// (ISO §2023:13.18.57.3): <b>SR4</b> — a strongly-typed item shall not be redefined in whole or in part; <b>SR3</b> —
     /// nor renamed in whole or in part. Both → COBOL1532. (SR6, the level-1/strong-parent placement rule, is
     /// checked at clone time in <see cref="TypeExpansion.ExpandType"/>.) An INTERNAL redefine — a REDEFINES that is part of the same
     /// strong subtree, cloned in from the type template — is NOT flagged HERE (its subject and target share a strong
     /// root), because it is §2023:13.18.44.3 SR14's and <c>Sr12Sr14Violation</c> reports it once, as COBOL1697
-    /// (kb/Work PB1282); only an EXTERNAL redefinition of a strong item is §2023:13.18.57.3 SR4's.
+    ///; only an EXTERNAL redefinition of a strong item is §2023:13.18.57.3 SR4's.
     /// <para><b>Why SR4 does not reach the internal case — kb/Work PB183's companion derivation, ANSWERED.</b>
     /// SR4 reads "If type-name-1 is described with the STRONG phrase, the subject of the entry shall not be implicitly
     /// or explicitly redefined in whole or in part", and the question was whether that overturns the internal carve-out.
@@ -42,7 +45,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     /// (<c>pb1282-redefines-in-strong-typedef</c>) guards that.</para></summary>
     public void Run(DataBinder binder)
     {
-        // ⛔ SR4's IMPLICIT arm (kb/Work PB836): "the subject of the entry shall not be implicitly or explicitly
+        // ⛔ SR4's IMPLICIT arm: "the subject of the entry shall not be implicitly or explicitly
         // redefined in whole or in part". An FD/SD's level-1 records ARE implicit redefinitions of one area
         // (§2023:13.18.33.4 GR3), and so are the records of a record-area SAME clause (§2023:12.4.6.4.4 GR2), so a
         // strongly-typed item anywhere in such a record is implicitly redefined by every OTHER record sharing the
@@ -64,7 +67,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                             + "part (ISO §2023:13.18.57.3 SR4)");
                     }
 
-        // A REDEFINES written in a TYPEDEF template is asked too (kb/Work PB2071): `05 G TYPE T2. 05 H REDEFINES G.`
+        // A REDEFINES written in a TYPEDEF template is asked too: `05 G TYPE T2. 05 H REDEFINES G.`
         // in an unused template redefines the strongly-typed G from outside its strong subtree exactly as it would in
         // a record.
         foreach (var item in binder.ClauseResolutionForest())
@@ -93,7 +96,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
 
     /// <summary>The outermost strongly-typed item in <paramref name="record"/>'s subtree (the record itself when it
     /// is a TYPE subject naming a STRONG type), or null — the "in whole or in part" population of §2023:13.18.57.3 SR4
-    /// for a record that is implicitly redefined as a whole (kb/Work PB836).</summary>
+    /// for a record that is implicitly redefined as a whole.</summary>
     private static DataItem? FirstStrongItemIn(DataItem record)
     {
         if (record.StrongType) return record;

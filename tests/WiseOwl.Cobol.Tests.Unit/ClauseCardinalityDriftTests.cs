@@ -47,6 +47,11 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
             .Distinct()
             .ToList();
 
+    /// <summary>The elements a figure counts in <paramref name="listContext"/>: its alternatives, a meta-language term whose format prints
+    /// its own sub-figure (<see cref="ClauseFigure.MetaTerms"/>) replaced by that term's alternatives.</summary>
+    private static IEnumerable<Type> ElementsOf(Type listContext, ClauseFigure figure) =>
+        AlternativesOf(listContext).SelectMany(t => figure.MetaTerms.Contains(t) ? AlternativesOf(t) : [t]);
+
     [Fact]
     public void EveryClosedFormat_IsARowOrAReviewedExemption()
     {
@@ -70,13 +75,15 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     {
         foreach (var (list, row) in ClauseCardinalities.ByClauseContext)
         {
-            var alternatives = AlternativesOf(list).ToHashSet();
-            Assert.NotEmpty(alternatives);
+            var listed = AlternativesOf(list).ToHashSet();
+            Assert.NotEmpty(listed);
             foreach (var figure in row.Figures())
             {
-                var dead = figure.Repeatable.Concat(figure.NotInFigure).Where(t => !alternatives.Contains(t))
+                var alternatives = ElementsOf(list, figure).ToHashSet();
+                var dead = figure.Repeatable.Concat(figure.NotInFigure).Concat(figure.MetaTerms)
+                    .Where(t => !alternatives.Contains(t) && !(figure.MetaTerms.Contains(t) && listed.Contains(t)))
                     .Select(t => t.Name).ToList();
-                Assert.True(dead.Count == 0, $"{list.Name}'s {row.Format} Repeatable or NotInFigure set names "
+                Assert.True(dead.Count == 0, $"{list.Name}'s {row.Format} Repeatable, NotInFigure or MetaTerms set names "
                     + $"{string.Join(", ", dead)}, which the grammar no longer offers there");
                 var both = figure.Repeatable.Intersect(figure.NotInFigure).Select(t => t.Name).ToList();
                 Assert.True(both.Count == 0, $"{list.Name}'s {row.Format} classifies {string.Join(", ", both)} both as a "
@@ -130,7 +137,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
             row.Figure.Sequence!);
     }
 
-    /// <summary>⛔ THE IDENTIFICATION DIVISION IS SCREENED AGAINST ITS EDITION'S FIGURE (kb/Work PB2532). Below 2002 the
+    /// <summary>⛔ THE IDENTIFICATION DIVISION IS SCREENED AGAINST ITS EDITION'S FIGURE. Below 2002 the
     /// COBOL-85 figure ranks the five comment-entry paragraphs in their printed sequence and leaves the OPTIONS
     /// paragraph (a 2002 introduction) uncounted; from 2002 the ISO §2023:11.2.1 figure ranks OPTIONS alone. Pinned through
     /// <see cref="ClauseList.At"/>, the one method <c>ClosedFormatPass</c> asks, so the edition edge cannot drift.</summary>
@@ -139,7 +146,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.IdentificationParagraphContext), out var row));
         var cobol85 = row!.At(1985);
-        Assert.Equal("§1985:VI.3.2.1", row.Format.CitationIn(EditionInfo.Of(85)));   // the 1985 figure is cited by its own subclause (kb/Work PB6452)
+        Assert.Equal("§1985:VI.3.2.1", row.Format.CitationIn(EditionInfo.Of(85)));   // the 1985 figure is cited by its own subclause
         Assert.Equal(
             [
                 typeof(Core.AuthorParagraphContext), typeof(Core.InstallationParagraphContext),
@@ -156,7 +163,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>⛔ THE OBJECT-COMPUTER PARAGRAPH IS COUNTED BY THE TABLE, NOT BY THE BINDER (kb/Work PB3133). From 2002 its
+    /// <summary>⛔ THE OBJECT-COMPUTER PARAGRAPH IS COUNTED BY THE TABLE, NOT BY THE BINDER. From 2002 its
     /// two clauses sit in choice indicators (ISO §2023:12.3.6.2; §2023:5.2.6.4: each at most once, any order) — a free
     /// sequence; below 2002 the COBOL-85 figure ranks MEMORY SIZE, PROGRAM COLLATING SEQUENCE and SEGMENT-LIMIT in that
     /// sequence, each once. Pinned through <see cref="ClauseList.At"/>, the method <c>ClosedFormatPass</c> asks.</summary>
@@ -186,7 +193,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>⛔ THE SPECIAL-NAMES PARAGRAPH IS SCREENED AGAINST ITS EDITION'S FIGURE (kb/Work PB5171). Below 2002 the
+    /// <summary>⛔ THE SPECIAL-NAMES PARAGRAPH IS SCREENED AGAINST ITS EDITION'S FIGURE. Below 2002 the
     /// COBOL-85 figure (§1985:VI.4.5.2) ranks every clause in its printed sequence (§1985:IV.2.1), the switch entries,
     /// ALPHABET, SYMBOLIC CHARACTERS and CLASS repeatable and CURRENCY SIGN and DECIMAL-POINT once; from 2002 the ISO
     /// §2023:12.3.7.2 figure counts CRT STATUS, CURSOR, DECIMAL-POINT and ORDER TABLE once and leaves the order to kb/Work

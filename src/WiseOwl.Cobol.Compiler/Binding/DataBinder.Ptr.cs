@@ -23,7 +23,7 @@ public sealed partial class DataBinder
     /// test construction) walks for itself.</summary>
     internal StorageClaimScan ClaimScans { get; init; } = new();
 
-    /// <summary>⛔ WHO ENDS A CELL'S LIFE, ONE CLASSIFICATION (kb/Work PB1216). ISO §2023:13.18.5.4 GR4 raises EC-BOUND-PTR for a
+    /// <summary>⛔ WHO ENDS A CELL'S LIFE, ONE CLASSIFICATION. ISO §2023:13.18.5.4 GR4 raises EC-BOUND-PTR for a
     /// reference through an address that is "not a valid address of storage", and §2023:8.6.5 says the association "may cease
     /// to exist because the actual data no longer exists, as specified 8.6.4" — so every cell-backed record's storage
     /// duration (§2023:8.6.4) decides which event ENDS the cell, and this is the one place the three are told apart:
@@ -48,13 +48,13 @@ public sealed partial class DataBinder
         : CellLifetime.Instance;
 
     /// <summary>Each cell of <see cref="StorageTierSlice.AddressableBackings"/> with its storage duration (<see cref="LifetimeOfCell"/>),
-    /// the classification <see cref="DataBindResult.CellLifetimes"/> carries to the backend (kb/Work PB2361).</summary>
+    /// the classification <see cref="DataBindResult.CellLifetimes"/> carries to the backend.</summary>
     private Dictionary<string, CellLifetime> CellLifetimes() =>
         State.StorageTier.AddressableBackings.ToDictionary(b => b.CellField, b => LifetimeOfCell(b.CellField, b.Canonical), StringComparer.Ordinal);
 
     /// <summary>Claim <paramref name="root"/> onto a cell when it is a group whose values ride managed slots (a
     /// strongly-typed group with an object-reference or pointer leaf), which a program activation carries only as a cell
-    /// AREA (kb/Work PB1940): a program's RETURNING item, claimed by <c>PtrBindBasedAndAddressablesPass</c> with the other cell
+    /// AREA: a program's RETURNING item, claimed by <c>PtrBindBasedAndAddressablesPass</c> with the other cell
     /// claims, in the data phase. The user-defined function's result temporary is the same claim made LATE, by
     /// <see cref="ClaimTemporarySlotCarriedCell"/>.</summary>
     internal void ClaimSlotCarriedCell(DataItem root, string what)
@@ -98,7 +98,7 @@ public sealed partial class DataBinder
     /// a national or pointer-class leaf fails it — the class goes Rejected and every reference fails loud
     /// (the caller skips its bridge registration). Returns the forced class, or null on rejection.
     /// <para>The admitted/refused population is <see cref="ByteWindowResidueOf"/>'s — THE ONE byte-window
-    /// carriage gate, shared with the REDEFINES classifier (kb/Work PB231).</para></summary>
+    /// carriage gate, shared with the REDEFINES classifier.</para></summary>
     internal RedefinesClass? ForceStringCanonical(DataItem item, string what)
     {
         // ⛔ ONLY THE DECLARING ELEMENT DECIDES WHERE ITS STORAGE LIVES (§2023:13.18.27.4 GR2: a contained program references a
@@ -118,7 +118,7 @@ public sealed partial class DataBinder
 
         var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
         // ⛔ THE SAME gate as the main classifier — literally, now: ByteWindowResidueOf, ONE predicate for
-        // both surfaces (kb/Work PB231). This site was a hand-written ALLOW-list facing ComputeTier's
+        // both surfaces. This site was a hand-written ALLOW-list facing ComputeTier's
         // hand-written DENY-list, and every widening had to be applied twice. It was not: the Step D arm-1
         // dissolution widened both (the eighth two-arm instance — ComputeTier admitted COMP/PACKED while this
         // gate refused every non-DISPLAY leaf), but PB203's USAGE BIT widening reached only ComputeTier, so a
@@ -154,7 +154,7 @@ public sealed partial class DataBinder
             AssignClassOffsets(member, 0, cls);
             member.IsCanonical = false;   // NO local stored field — the backing is the cell bridge
         }
-        // ⛔ THE CELL'S VARIABLE-LENGTH HALF (kb/Work PB1026, PB1042): each COMPONENT — a dynamic-length item or a
+        // ⛔ THE CELL'S VARIABLE-LENGTH HALF: each COMPONENT — a dynamic-length item or a
         // dynamic-capacity table (Place.CellComponents) — rides a managed slot of the cell numbered in storage order,
         // one per occurrence of every enclosing fixed table, and a table's element is a scope of its own
         // (AssignCellComponents). A dynamic-length item occupies zero bytes of the backing — its ByteWidth — and a
@@ -184,12 +184,12 @@ public sealed partial class DataBinder
     private static string? CellResidueOf(IEnumerable<DataItem> leaves) =>
         leaves.Select(ByteWindowResidueOf).FirstOrDefault(r => r is not null);
 
-    /// <summary>⛔ CAN <paramref name="root"/>'s STORAGE AREA MOVE ONTO A CELL WITHOUT A DIAGNOSTIC (kb/Work PB2087)? The
+    /// <summary>⛔ CAN <paramref name="root"/>'s STORAGE AREA MOVE ONTO A CELL WITHOUT A DIAGNOSTIC? The
     /// question an OPTIONAL claim asks before calling <see cref="ForceStringCanonical"/>, which classifies a refused
     /// class Rejected (every reference then fails loud) — right for a surface that cannot exist without the cell
     /// (EXTERNAL, BASED, ADDRESS OF), wrong for one that only gains aliasing from it (a boundary-aliased area). True
     /// when every leaf of the area rides the cell.
-    /// <para>⛔ A VARIABLE-LENGTH GROUP RIDES THE CELL TOO (kb/Work PB2094). Its dynamic-length items and dynamic-capacity
+    /// <para>⛔ A VARIABLE-LENGTH GROUP RIDES THE CELL TOO. Its dynamic-length items and dynamic-capacity
     /// tables are the cell's components (<see cref="AssignCellComponents"/>), and an area formal laid over its argument
     /// numbers its components from the area's component ordinal as it displaces its characters by the area's offset
     /// (<c>CellPointer.DynBase</c>, <c>PlaceBuilder.CellOrdinalBase</c>), so §2023:14.2.3 GR8 — "the activated runtime
@@ -202,7 +202,7 @@ public sealed partial class DataBinder
     }
 
     /// <summary>Number <paramref name="node"/>'s variable-length COMPONENTS in its scope from ordinal
-    /// <paramref name="next"/> and return the next free ordinal (kb/Work PB1042) — the ONE writer of
+    /// <paramref name="next"/> and return the next free ordinal — the ONE writer of
     /// <see cref="DataItem.ClassDynOrdinal"/>, walking exactly the order <see cref="CellComponents.Of"/> enumerates: a
     /// component takes one ordinal; a group's children follow in storage order, a fixed table's occurrence k taking
     /// the k-th run of its per-occurrence components (so a subscript displaces an ordinal by
@@ -221,13 +221,13 @@ public sealed partial class DataBinder
             AssignClassOffsets(node, 0, node.Class!);   // the element's own layout, relative to its element cell
             (node.ClassOffset, node.ClassBitOffset) = (at, bit);   // the table keeps its reservation in its parent scope
             int inner = 0;
-            foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
+            foreach (var c in node.StorageChildren)
                 inner = AssignCellComponents(c, inner);
             return next + 1;
         }
         if (DynSlotWindow.CarriedBySlot(node)) return next + 1;
         int k = next;
-        foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
+        foreach (var c in node.StorageChildren)
             k = RecordLayout.ItemSize(RecordLayout.Plus(k, RecordLayout.Times(AssignCellComponents(c, k) - k, c)));
         return k;
     }

@@ -10,18 +10,15 @@
    "flag": "OBSOLETE",
    "statement": "I-O-CONTROL MULTIPLE FILE TAPE CONTAINS TFIL2",
    "element": "C.1(6)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.2.10.1-p1",
     "1985-GR-VII.2.10.4-1",
     "1985-GR-VII.2.11.1-p1",
     "1985-FMT-VII.2.11.2",
-    "1985-GR-VII.2.11.3-1",
-    "1985-SR-XIII.2.4.3-2",
-    "1985-GR-XIII.2.4.4-1"
+    "1985-GR-VII.2.11.3-1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged entry (I-O-CONTROL MULTIPLE FILE TAPE CONTAINS TFIL2) describes a file of ORGANIZATION SEQUENTIAL, so of Appendix C.1 element 6's candidate rows it uses the SEQUENTIAL I-O module's (chapter VII), not the relative, indexed or report writer modules' (PB4696)"
   },
   {
    "unit": "OBSOLETE@43",
@@ -31,9 +28,8 @@
    "flag": "OBSOLETE",
    "statement": "SQ303M-CONTROL OPEN INPUT TFIL REVERSED",
    "element": "C.1(15)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "candidates": [
+   "disposition": "rows",
+   "rows": [
     "1985-GR-VII.4.3.1-p1",
     "1985-SR-VII.4.3.3-1",
     "1985-GR-VII.4.3.4-9",
@@ -41,7 +37,7 @@
     "1985-GR-VII.4.3.4-11",
     "1985-GR-VII.4.3.4-12"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the flagged entry (SQ303M-CONTROL OPEN INPUT TFIL REVERSED) describes a file of ORGANIZATION SEQUENTIAL, so of Appendix C.1 element 15's candidate rows it uses the SEQUENTIAL I-O module's (chapter VII), not the relative, indexed or report writer modules' (PB4696)"
   }
  ]
 }

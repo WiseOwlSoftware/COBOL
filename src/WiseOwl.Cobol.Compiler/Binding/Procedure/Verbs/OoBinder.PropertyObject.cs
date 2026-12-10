@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE OBJECT OF AN OBJECT PROPERTY WHEN A WORD CANNOT SPELL IT</b> (kb/Work PB1425, PB1783) — the procedure
+/// ⛔ <b>THE OBJECT OF AN OBJECT PROPERTY WHEN A WORD CANNOT SPELL IT</b> — the procedure
 /// binder's half of §2023:8.4.3.1.2 Format 7 (<c>property-name-1 OF identifier-3</c>), reached through the resolver's
 /// statement site (<see cref="IStatementSite.BindPropertyObject"/>) for the <c>propertyObject</c> suffix: SELF, SUPER and <c>object-class-name-1 OF
 /// SUPER</c> (§2023:8.4.3.8.3 SR3 names "the object in an object-property identifier" as one of SUPER's two homes), an
@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// <para>SELF and SUPER select the accessor exactly as an INVOKE through them selects a method — the ONE
 /// <see cref="OoPredefinedSearchRoot"/>, so SR1 (a method only), SR4 (the qualifier names the INHERITS class) and GR3 / GR4
 /// (where the search starts) are asked once for both — and the accessor is invoked on the current object
-/// (<see cref="InvokeForm.Self"/> / <see cref="InvokeForm.Super"/>: <c>this</c> / <c>base</c>), the object "used to invoke
+/// (<see cref="InvokeForm.Self"/>, <see cref="InvokeForm.Super"/> or <see cref="InvokeForm.SuperOf"/>), the object "used to invoke
 /// the method" (§2023:8.4.3.8.4 GR1). A view or a function is bound by its own binder to the temporary it references, which
 /// is then an ordinary instance receiver.</para>
 /// </summary>
@@ -38,14 +38,15 @@ internal sealed partial class OoBinder
             if (OoPredefinedSearchRoot(isSuper, (po.SELF() ?? po.SUPER()).Symbol, superQualifier, "the object-property object",
                     report: !probe) is not { } root)
                 return null;
-            // SUPER over a formal superclass: the accessor is the actual's (kb/Work PB2937), each expansion's question.
+            // SUPER over a formal superclass: the accessor is the actual's, each expansion's question.
             if (root.SearchRoot is null)
             {
                 if (!probe) ctx.Edition.NoteExpansionDeferred($"an object property of {(superQualifier is null ? "SUPER" : superQualifier.GetText() + " OF SUPER")}");
                 return null;
             }
             // §2023:14.9.23.3 SR4 f)–i): a factory method's SELF / SUPER resolve over the FACTORY interface.
-            return new(isSuper ? InvokeForm.Super : InvokeForm.Self, null, root.SearchRoot, null, host.OoInFactory);
+            return new(!isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf, null, root.SearchRoot,
+                null, host.OoInFactory, SuperFrom: isSuper ? root.Current : null);
         }
         if (po.predefinedNull() is not null)
         {
@@ -72,7 +73,7 @@ internal sealed partial class OoBinder
         PropertyReceiver? DescribedByView(Core.ObjectViewContext view) =>
             ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;
 
-        // A probe's reading of a function-identifier (kb/Work PB2073): activating it is a side effect, so the probe takes
+        // A probe's reading of a function-identifier: activating it is a side effect, so the probe takes
         // the description its result temporary WOULD carry — §2023:8.4.3.2.4 GR1: "the description, class, and category of
         // the temporary data item is that specified by the description in the linkage section of the item specified in
         // the RETURNING phrase" of the function (prototype) — and the resolver reads the roster off it, the same fact

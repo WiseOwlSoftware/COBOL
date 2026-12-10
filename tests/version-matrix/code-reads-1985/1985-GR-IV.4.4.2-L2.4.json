@@ -2,57 +2,80 @@
  "rule-id": "1985-GR-IV.4.4.2-L2.4",
  "rule-digest": "7e78e8a386d8",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-220",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-b",
   "sources": {
-   "reader": "50a8f3d68f3d437a001985558ba4659dc474823cff7dca3474cc911605a78541",
-   "refuter": "3db9c99631f73777b37640bd411ef66839539b74e8f6ef69e0309533a50ff9aa"
+   "reader": "e68f6fb3e83ca1b156d2189cf372e916bec83d226492e232c1267721af69a6f4",
+   "refuter": "007751fa2b4f4fa0db204f656d785a8feeaa629dd2f2e37971ccd29705410091"
   },
   "imported": {
-   "reader": "6d1048171d62409dff769efed329bf67fb63a3b06cc375d2980a70c7abbfc83a",
-   "refuter": "6f8b4f71ac59427ad77c1b8e985fee89869eb1ec047723961d83790d18abe1fc"
+   "reader": "e27c45addb3a6335b2f46f407cedbd3dc94fdc3bbe8ba527086dc2b701c3346c",
+   "refuter": "8a105901af58c8dbfb08f36d292f05edc71eda73f3450af6c766eb7c39b54359"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.4.2-L2.4",
   "verdict": "CONFORMS",
-  "requirement": "A STOP RUN statement, or an EXIT PROGRAM statement executed in a called program, transfers control outside the program and has no next executable statement (nothing after it runs: STOP RUN ends the run unit even from a called program, EXIT PROGRAM returns to the caller); an EXIT PROGRAM in a program not under control of a CALL does not transfer control out and continues with the next statement (§1985:X.5.4.4 GR1).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunModule",
+  "requirement": "At 85, a STOP RUN statement, or an EXIT PROGRAM statement that leaves a called program, has no next executable statement: nothing after it in that program runs (STOP RUN ends the run unit even from a called program or a USE procedure; EXIT PROGRAM returns after the CALL), while EXIT PROGRAM in a program not under a CALL continues with the next statement.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ReturnToActivator; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatcher; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunModule; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStopStatement",
-    "switches": "the STOP RUN WITH NORMAL/ERROR STATUS phrase is refused below 2002 (COBOL0900); plain STOP RUN and EXIT PROGRAM take the same emission at every edition",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram",
+    "switches": "EmitFlowGlobalExit is emitted only when EC-FLOW-GLOBAL-EXIT is enabled (an EC-model, 2002+ condition); not reachable at 85, the __asCalled return arm is the same at every edition",
     "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "ctx.Data.DialectLevel >= 2002: at 85 an EC-free USE invoker is a plain try/finally; from 2002 it adds the SORT GR17 ProgramReturn exception filter (which declines and rethrows). The return from the USE range's last paragraph is the same bounded __Dispatch either way",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "StatementEmitter.Visit(BoundStop) and CallEmitter.EmitExitProgram consult no edition (read in full); the __asCalled activation flag, not the edition, chooses EXIT PROGRAM's return or continue",
-  "behaviour-differs-by-edition": "no: STOP RUN and EXIT PROGRAM transfer out the same way; 2002+ add GOBACK and the WITH STATUS / RAISING phrases, which 1985 refuses",
-  "witnesses-cover": "part: the witnesses end main programs with STOP RUN; STOP RUN inside a called program, EXIT PROGRAM in a called program followed by unreachable statements, and EXIT PROGRAM in a main program are not exercised at 85",
+  "edition-search": "grep for DialectLevel, CobolVersion, Edition, DialectBehavior, ConstructRegistry over the named members of DispatchEmitter.cs, EmitterState.cs, StatementEmitter.cs, ControlFlowEmitter.cs, CallEmitter.cs, SortEmitter.cs; the only edition comparison on the path is DispatchEmitter#EmitRunUseBody's DialectLevel >= 2002; segment and debug arms are source-driven 85-only constructs; STOP RUN WITH STATUS refused at 85 by the construct gate (COBOL0900)",
+  "behaviour-differs-by-edition": "no for the transfer; 85 refuses the later STATUS phrase and GOBACK",
+  "witnesses-cover": "part: the witnesses do not exercise STOP RUN from a called program or from a USE procedure, nor EXIT PROGRAM in a main program",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-220/src/tc1.cob",
-    "printed": "SUBB B1 / AFTER SUBB (SUBB's B2 never runs); AFTER MAIN EXIT PROGRAM (main's EXIT PROGRAM continues); SUBC STOP RUN then nothing (the caller's following DISPLAY never runs); exit 0; EXPECT MATCH",
-    "expected": "EXIT PROGRAM in a called program returns to the caller; STOP RUN in a called program ends the run unit; EXIT PROGRAM in the main program continues (§1985:X.5.4.4 GR1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p3call.cob",
+    "printed": "SUB ENTRY 4 CNT 4 / MAIN M-P AFTER CALL 4 ; SUB ENTRY 5 CNT 5 / SUB STOP RUN / (end, exit 0; NOT REACHED AFTER STOP RUN absent)",
+    "expected": "EXIT PROGRAM in the callee returns after CALL; STOP RUN in the callee ends the run unit"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p5w.cob",
+    "printed": "MAIN WROTE 000000 / SUB WROTE 00 / SUB USE INPUT RAN 35 STOP RUN FROM USE (exit 0; SUB AFTER FAILED OPEN and MAIN AFTER CALL absent)",
+    "expected": "STOP RUN inside a USE procedure entered after a FAILED OPEN ends the run unit"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p4main.cob",
+    "printed": "M0 / LAST / AFTER PERFORM / M1 AFTER EXIT PROGRAM / LAST",
+    "expected": "EXIT PROGRAM in a program not under a CALL continues with the next statement (§1985:X.5.4.4 GR1), so it is not a transfer outside the program"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-220/src/tc4.cob",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/r2stopstatus.cob",
     "printed": "error COBOL0900: STOP RUN WITH status requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "the WITH STATUS phrase is not in the 1985 STOP format; refused"
+    "expected": "refused at 85"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/r4stopnotlast.cob",
+    "printed": "error COBOL2968 ... (§1985:VI.6.24.3 SR2)",
+    "expected": "STOP RUN followed by an imperative statement refused"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:IV.4.4.2 GRL2.4",
-    "check": "OK  §1985:IV.4.4.2 GRL2.4  (4.4.2 Explicit and Implicit Transfers of Control)  the text is in GRL2.4"
+    "cite": "§1985:IV.4.4.2",
+    "check": "python scripts/spec/cite.py --check \"§1985:IV.4.4.2\" \"A STOP RUN statement or EXIT PROGRAM statement that transfers control outside the COBOL program\" -> OK, lies in GRL2.4"
    },
    {
     "cite": "§1985:X.5.4.4 GR1",
-    "check": "OK  §1985:X.5.4.4 GR1  (5.4.4 General Rules)  the text is in GR1"
+    "check": "python scripts/spec/cite.py --check \"§1985:X.5.4.4 GR1\" \"causes execution of the program to continue with the next executable statement\" -> OK, the text is in GR1"
    }
   ],
-  "notes": "STOP RUN emits throw StopRun, unwound to the run-unit entry whatever the call depth; EXIT PROGRAM emits ProgramReturn guarded by __asCalled, so it returns only from a called activation. Both probed at --std 85.",
+  "notes": "STOP RUN throws StopRun, which unwinds every dispatch frame and program activation to the run-unit boundary (ProgramTable RunOnThisThread finally -> RunUnit.Terminate); EXIT PROGRAM is __asCalled-gated and takes ReturnToActivator. Probes show no statement after either runs.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -66,10 +89,8 @@
   "rule-id": "1985-GR-IV.4.4.2-L2.4",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Probes at --std 85, EXPECT MATCH. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/r2.cob: EXIT PROGRAM in a called program reached under that program's own PERFORM returns to the caller's PERFORMed paragraph and nothing after it runs; STOP RUN in a USE declarative of a called program ends the run unit (caller's next DISPLAY never runs, exit 0). E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/r3.cob: EXIT PROGRAM from a USE declarative of a program CALLed from a SORT INPUT PROCEDURE returns to the CALL and the SORT continues (IP AFTER SUBU / OUT AAAA / OUT CCCC / AFTER SORT) at 85; at --std 2023 the same program prints SUBU USE 10 / AFTER SORT (the 2002+ SORT-termination rule), so the edition arm is real and the 1985 arm is right. The reader's edition-consulted list missed that arm. cite.py: OK §1985:IV.4.4.2 GRL2.4; OK §1985:X.5.4.4 GR2.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody: DialectLevel >= 2002 adds the UseProcedureExitFilter on ProgramReturn leaving a declarative (SORT termination when an EXIT PROGRAM leaves a USE procedure during another element's SORT); the 1985 arm omits it, so the SORT continues"
-  ],
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q3w.cob at --std 85: STOP RUN in a contained program CALLed inside PERFORM P-1 ended the run unit (no 'WRONG AFTER CALL'/'WRONG AFTER PERFORM'). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q2nest.cob: STOP RUN in contained INNER4 ends the run (no 'M AFTER INNER4'). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q6exu.cob: EXIT PROGRAM in a main program's performed paragraph continues (P-EX 1, P-EX 2, M1 AFTER PERFORM P-EX); EXIT PROGRAM inside the callee's USE procedure returns after the CALL (M2 AFTER CALL 1) and nothing after it runs. E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/r1exitnl.cob: EXIT PROGRAM followed by DISPLAY in its sequence is refused (COBOL0900 citing §1985:X.5.4.3 SR1). cite.py --check \"§1985:X.5.4.3 SR1\" \"it must appear as the last statement in that sequence\" -> OK, the text is in SR1; cite.py --check \"§1985:X.5.4.4 GR1\" \"continue with the next executable statement\" -> OK, the text is in GR1",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

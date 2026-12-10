@@ -72,11 +72,11 @@ public sealed record BoundSort(
 /// (GR20 — "determined by the rules in the OCCURS clause": the fixed integer, an OCCURS DEPENDING data-name-1, or a
 /// dynamic-capacity table's current capacity), and only those occurrences are sorted and placed back (GR24; kb/Work
 /// PB1174). <paramref name="Table"/> is carried (not its type name) because the element's storage type is finalized
-/// by the POST-bind whole-group analysis (StoreAsImage) — the emitter reads <c>Table.ElementType</c> then.
+/// by the POST-bind whole-group analysis (StoreAsImage) — the emitter reads <c>Table.Carrier</c> then.
 /// <para><paramref name="Storage"/> is WHERE the table's elements live (<see cref="TableSortStorage"/>): the typed
 /// element array a plain table is, or the byte area a table inside a REDEFINES class shares with the other views
 /// (§2023:13.18.44.4 GR1). The statement's two halves — §2023:14.9.40.4 GR19's key comparison and GR24's placing back — are the same
-/// for both; only how an element is reached differs (kb/Work PB1175, PB1055).</para>
+/// for both; only how an element is reached differs.</para>
 /// <para><paramref name="Written"/> is data-name-2 as the statement wrote it: the WHOLE table under the enclosing occurrences the
 /// statement names (<c>PlaceBuilder.WholeTable</c>), the operand the statement explicitly references and whose content it changes
 /// (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6 c; kb/Work PB4855). The sort itself reads <paramref name="Storage"/>, never
@@ -94,7 +94,7 @@ public closed record TableSortStorage
     /// access path, with an index for each enclosing table (<c>PlaceBuilder.BuildTablePath</c>).
     /// <para><paramref name="KeyWindowOuter"/> is null when every key is a stored member of the element struct (the key
     /// is read through its <see cref="BoundTableSortKey.MemberChain"/> off the element). It is the enclosing tables' rendered index expressions when ANY key is not —
-    /// a key that lies behind a REDEFINES view of the element has no stored field on the struct (kb/Work PB599) — and then
+    /// a key that lies behind a REDEFINES view of the element has no stored field on the struct — and then
     /// EVERY key is read through its window at an occurrence number (<c>PlaceBuilder.ResolveItemAt</c>, the
     /// <see cref="SharedArea"/> law), the element order is sorted, and the elements are placed back by that
     /// permutation.</para></summary>
@@ -109,7 +109,7 @@ public closed record TableSortStorage
 
 /// <summary>One Format-2 table-sort key: the chain of members from an element of a
 /// <see cref="TableSortStorage.TypedArray"/> table down to the key, outermost first (empty = the element itself, ISO
-/// §2023:14.9.40.4 GR23) — the items, never their joined access text, so each backend spells the access (kb/Work PB4320) —
+/// §2023:14.9.40.4 GR23) — the items, never their joined access text, so each backend spells the access —
 /// and the key's <see cref="DataItem"/> (category/profile drive the typed compare). For a
 /// <see cref="TableSortStorage.SharedArea"/> table the chain is unused — the key item is addressed through the class's
 /// window law. A null chain is a key with no stored field on the element struct (a REDEFINES-view member, kb/Work
@@ -142,7 +142,7 @@ public sealed record BoundMerge(
 /// releases at the length the RECORD VARYING DEPENDING ON item holds (§2023:13.18.43.4 GR13); a fixed SD at its ONE record
 /// size, the largest record description's (§2023:13.18.43.4 GR5a) — a shorter record description sends the record area's
 /// image, kb/Work PB322 F). A short USING-file record is filled by §2023:14.9.40.4 GR7, the USING transfer's own rule
-/// (kb/Work PB1140), and a short RETURNed record for a GIVING file by GR16. <paramref name="RangeFailsStatement"/> is
+///, and a short RETURNed record for a GIVING file by GR16. <paramref name="RangeFailsStatement"/> is
 /// the compile edition's answer for a record outside the SD's record range with checking off: COBOL-85 makes the
 /// statement unsuccessful (§1985:VII.3.8.4 GR10, the Amendment 2 paragraph; kb/Work PB5124), COBOL-2002 on leave the
 /// result undefined and release it (docs/CONFORMANCE.md §3 D-SMA (c)).</summary>

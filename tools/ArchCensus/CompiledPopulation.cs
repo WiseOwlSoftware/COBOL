@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Microsoft.CodeAnalysis;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
@@ -39,6 +40,25 @@ internal static class CompiledPopulation
 
         names.Sort(StringComparer.Ordinal);
         return names;
+    }
+
+    /// <summary>
+    /// THE ONE RULE for a file-local type, written once for both sides of the population check (kb/Work PB6960): the
+    /// compiler names a <c>file</c> type <c>&lt;File&gt;F&lt;hash&gt;__Name</c>, a name <see cref="Authored"/> leaves out by its
+    /// leading <c>&lt;</c>; the source side leaves out every type that is, or is nested in, a <see cref="INamedTypeSymbol.IsFileLocal"/>
+    /// one (the regex generator's helpers, and any authored <c>file</c> type), so the two sides compare like with like.
+    /// </summary>
+    public static bool IsFileLocalChain(INamedTypeSymbol type)
+    {
+        for (INamedTypeSymbol? t = type; t is not null; t = t.ContainingType)
+        {
+            if (t.IsFileLocal)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool Authored(MetadataReader md, TypeDefinitionHandle handle)

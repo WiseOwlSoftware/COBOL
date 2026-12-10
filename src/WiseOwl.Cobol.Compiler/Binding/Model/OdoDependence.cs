@@ -53,7 +53,7 @@ internal static class OdoDependence
         // An occurs-depending group operand: §2023:13.18.38.4 GR8 sizes it from data-name-1 at the start of the operation.
         [typeof(OdoGroupPlace)] = Role.GroupExtent,
         // Reference modification is step 7 of §2023:14.6.4, after step 6's length: its own positions are hoisted by the code
-        // generator (PlaceIdentification.Freeze), and an omitted length reads the inner's extent.
+        // generator (ItemIdentification.Freeze), and an omitted length reads the inner's extent.
         [typeof(RefModPlace)] = Role.Decoration,
         // A table(ALL) argument (§2023:15.3) or a whole table: the element is walked; its Counts are read once, by the one
         // enumeration that evaluates the function or the debugging image, so no statement re-reads them.

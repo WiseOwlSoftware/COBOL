@@ -52,7 +52,7 @@ internal static class OptionsBinder
             return start;
 
         // The clauses fold in written order; a clause written twice or out of the §2023:11.9.2 sequence is refused by
-        // ClosedFormatPass from the ClauseCardinalities row (kb/Work PB1508), so a compile that reaches the model
+        // ClosedFormatPass from the ClauseCardinalities row, so a compile that reaches the model
         // has each clause at most once.
         var model = start;
         foreach (var clause in options.optionsClause())
@@ -85,9 +85,9 @@ internal static class OptionsBinder
 
     /// <summary>The ENTRY-CONVENTION clause (ISO §2023:11.9.7) — screened HERE, at the single construction point every
     /// options-bearing production reaches (the <see cref="ArithmeticOf"/> precedent), so the clause is read by
-    /// something other than the edition gate (kb/Work PB232).
+    /// something other than the edition gate.
     ///
-    /// <para>⛔ THE CLAUSE HAS NO MODEL FIELD (kb/Work PB298). A clause that passes this screen says COBOL, which is
+    /// <para>⛔ THE CLAUSE HAS NO MODEL FIELD. A clause that passes this screen says COBOL, which is
     /// also the convention when the clause is absent (§2023:11.9.7.4 GR4c), so it can change nothing; the field that
     /// used to hold the written name was read by nobody. Should an entry-convention-name ever be defined, its field
     /// arrives WITH its consumer (<c>OptionsModelConsumerDriftTests</c>).</para>
@@ -166,7 +166,7 @@ internal static class OptionsBinder
     {
         if (m.STANDARD_BINARY() is not null)
         {
-            using var at = edition?.At(m);   // the clause's own position (kb/Work PB2034), as DeclineFloatDecimal's
+            using var at = edition?.At(m);   // the clause's own position, as DeclineFloatDecimal's
             edition?.Error(DiagnosticCatalog.ArithmeticStandardBinaryUnsupported, "ARITHMETIC IS STANDARD-BINARY is a processor-dependent language "
                 + "element (ISO Annex A.3 item 2) for which support is not claimed (§2023:4.2.6); it is also obsolete "
                 + "(§2023:8.8.1.4.1 NOTE 1 / Annex F.2 item 3). Use NATIVE or STANDARD-DECIMAL");
@@ -183,7 +183,7 @@ internal static class OptionsBinder
     /// provided (A.3 item 19, refused COBOL1564 in <c>PictureAnalyzer.ParseUsage</c>). Every rule the clause
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
     /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: the two fields this method
-    /// used to fill were read by nobody (kb/Work PB298), which is what an inert clause's model looks like when it
+    /// used to fill were read by nobody, which is what an inert clause's model looks like when it
     /// is honest about it.</summary>
     private static OptionsModel DeclineFloatDecimal(OptionsModel m, Core.FloatDecimalClauseContext clause,
         EditionContext? edition)
@@ -235,7 +235,7 @@ internal static class OptionsBinder
                 ? ConcatFolder.Fold(ce, edition, LiteralEnvironment.Unscoped).RawText
                 : lit.GetText();
             // A figurative constant reaches literal-1 only when it is NOT one of the clause's four fill keywords as
-            // printed — the singular spellings (kb/Work PB510): the diagnostic names the keyword it missed.
+            // printed — the singular spellings: the diagnostic names the keyword it missed.
             return LiteralFill(sections, raw, $"literal {WrittenSource.Of(lit)}", lit.nonNumericLiteral()?.figurativeConstant() is not null, edition);
         }
         OptionsFill kind =
@@ -308,7 +308,7 @@ internal static class OptionsBinder
             {
                 using var _ = edition.At(occurrences.Length > 1 ? occurrences[1] : first);   // the repeat, as ClosedFormatPass reports
                 first = ChoiceIndicators.AtMostOnce(edition, occurrences, "the INITIALIZE clause of the OPTIONS paragraph",
-                    alternative.Key, "11.9.10.2")!;
+                    alternative.Key, "11.9.10.2", clause1985: null, ConstructRegistry.Row(Constructs.OptionsInitialize2023))!;
             }
             sections |= SectionOf(first, edition);
         }

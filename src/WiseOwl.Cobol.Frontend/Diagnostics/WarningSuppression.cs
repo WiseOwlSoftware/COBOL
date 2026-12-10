@@ -52,25 +52,30 @@ public sealed class WarningSuppression
     /// <summary>Why <paramref name="name"/> names no diagnostic of this compiler, or null when it names one. An unknown name is refused
     /// rather than ignored: a misspelled name that muted nothing would look like a warning the compiler failed to mute.</summary>
     public static string? Problem(string name) =>
-        Known.Contains(name) ? null
+        KnownNames.Set.Contains(name) ? null
             : $"'{name}' is not a diagnostic code, id or suppress key of this compiler (docs/DIAGNOSTICS.md lists them)";
 
     /// <summary>Every name a diagnostic of this compiler answers to: the catalog's codes, ids and family keys, the construct
-    /// register's codes (the edition flags), and the front end's own descriptors' codes.</summary>
-    private static readonly HashSet<string> Known = BuildKnown();
-
-    private static HashSet<string> BuildKnown()
+    /// register's codes (the edition flags), and the front end's own descriptors' codes. ⛔ HELD IN ITS OWN CLASS SO IT IS BUILT ON
+    /// FIRST USE: every compile asks for <see cref="None"/>, and only a real <c>--suppress</c> name reads this set,
+    /// so the walk over the 799-descriptor catalog is paid by that command line alone.</summary>
+    private static class KnownNames
     {
-        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: a diagnostic code, id or suppress key
-        foreach (var d in DiagnosticCatalog.All)
+        public static readonly HashSet<string> Set = BuildKnown();
+
+        private static HashSet<string> BuildKnown()
         {
-            known.Add(d.Code);
-            known.Add(d.Id);
-            known.Add(d.ResolvedSuppressKey);
+            var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: a diagnostic code, id or suppress key
+            foreach (var d in DiagnosticCatalog.All)
+            {
+                known.Add(d.Code);
+                known.Add(d.Id);
+                known.Add(d.ResolvedSuppressKey);
+            }
+            foreach (var row in ConstructRegistry.Entries) known.Add(row.DiagnosticCode);
+            foreach (var field in typeof(DiagnosticDescriptors).GetFields(BindingFlags.Public | BindingFlags.Static))
+                if (field.GetValue(null) is DiagnosticDescriptor frontEnd) known.Add(frontEnd.Code);
+            return known;
         }
-        foreach (var row in ConstructRegistry.Entries) known.Add(row.DiagnosticCode);
-        foreach (var field in typeof(DiagnosticDescriptors).GetFields(BindingFlags.Public | BindingFlags.Static))
-            if (field.GetValue(null) is DiagnosticDescriptor frontEnd) known.Add(frontEnd.Code);
-        return known;
     }
 }

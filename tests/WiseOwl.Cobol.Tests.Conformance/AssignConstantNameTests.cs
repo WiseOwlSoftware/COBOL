@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A WORD THAT IS BOTH A DECLARED CONSTANT-NAME AND AN IMPLEMENTOR SYSTEM-NAME, WRITTEN WHERE THE ASSIGN CLAUSE ADMITS
-/// EITHER (kb/Work PB2500). ISO §2023:12.4.5.1 prints <c>ASSIGN [TO] {device-name-1 | literal-1}</c>; §2023:13.10.3 SR2 puts a
+/// EITHER. ISO §2023:12.4.5.1 prints <c>ASSIGN [TO] {device-name-1 | literal-1}</c>; §2023:13.10.3 SR2 puts a
 /// constant-name wherever a format specifies a literal; §2023:8.3.2.1 SR4 lets one word be a system-name and a user-defined
 /// word; §2023:12.4.5.2 SR5 leaves "the meaning and rules for the allowable specification of device-name-1 and the value of
 /// literal-1" to the implementor. The determination (docs/CONFORMANCE.md §7 DOC-A.1-71): the program's own declaration of
@@ -161,7 +161,7 @@ public sealed class AssignConstantNameTests
         Assert.Equal("GLOB", stdout.Trim());
     }
 
-    /// <summary>⛔ THE THIRD EC-I-O ARM OF A CONSTANT-NAMED FILE (kb/Work PB3438): NEITHER a FILE STATUS item NOR a USE
+    /// <summary>⛔ THE THIRD EC-I-O ARM OF A CONSTANT-NAMED FILE: NEITHER a FILE STATUS item NOR a USE
     /// declarative. The corpus golden <c>pb2500_assign_constant_name</c> covers FILE STATUS (MS, status 35) and USE
     /// without FILE STATUS (DC) but cannot hold this arm, because the harness requires exit 0 and this arm ends the run
     /// unit abnormally. §2023:14.6.13.1.3 GR3: "If the exception condition is a fatal EC-I-O exception condition, then the

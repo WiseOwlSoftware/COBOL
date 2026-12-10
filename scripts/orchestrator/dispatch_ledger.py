@@ -29,13 +29,13 @@ from groups import Group  # noqa: E402
 
 def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, Any]],
                     terminal: Callable[[str], bool], lane: str | None = None) -> list[dict[str, Any]]:
-    """THE writer of the dispatch ledger (kb/Work PB3186): UPSERT one wave's groups, keyed on (wave, letter), each
+    """THE writer of the dispatch ledger: UPSERT one wave's groups, keyed on (wave, letter), each
     `{"letter", "notes": [ids], "files": [repo-relative paths], "members"?: {path: [member names]}, "slug"?,
     "continues"?: [branches], "overflow"?: [ids]}` (a file with no `members` entry is claimed whole, kb/Work PB3670;
     `continues` and `overflow` are the chain's records, kb/Work PB4396: the branches the group continues and the
     notes a later link takes onto its branch), and return the entries written. A group
     recorded again (a re-rendered spec) replaces its notes, files and slug but KEEPS its `at`, the time of its FIRST
-    recording (kb/Work PB3392): `at` is the dispatch order (the landing check's last tie-break when it binds a branch
+    recording: `at` is the dispatch order (the landing check's last tie-break when it binds a branch
     to the ledger group that best covers its diff, `landing_check.best_group`) and the time `answers` bounds a report
     by, and a re-render is not a new dispatch (the Mythos lane's re-render of wave 1118's specs at 16:42, a wave dispatched about 05:00, had made the engine the LATER
     dispatch than wave 1126 C, 14:02). A group recorded under a key whose entry shares NO note with it is a DIFFERENT
@@ -76,7 +76,9 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
             **({"lane": lg} if (lg := lane_of(g)) else {}),
             # the chain's records (kb/Work PB4396), read by the branch survey (prune_worktrees.chain_links)
             **({"continues": list(g["continues"])} if g.get("continues") else {}),
-            **({"overflow": list(g["overflow"])} if g.get("overflow") else {})}
+            **({"overflow": list(g["overflow"])} if g.get("overflow") else {}),
+            # a CLAIM: an account's hold on notes it will dispatch, recorded before any dispatch
+            **({"claim": str(g["claim"])} if g.get("claim") else {})}
            for k, g in enumerate(groups) for claim in [Claim.of(g["files"], g.get("members"))]]
     coord.write_json(path, {"groups": keep + new})
     return new
@@ -99,8 +101,14 @@ def prune_stale(coord_dir: pathlib.Path, now: float | None = None) -> list[dict[
     return old
 
 
+def is_own_claim(entry: Mapping[str, Any], lane: str | None) -> bool:
+    """Whether a ledger entry is a CLAIM (`owner.py --claim`, kb/Work PB6792) of the lane asking: it holds the notes
+    from every OTHER account's planner and renderer, and from none of the claimant's own, which dispatches them."""
+    return bool(entry.get("claim")) and lane is not None and entry.get("lane") == lane
+
+
 def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapping[str, Any]],
-                       reports: Sequence[Report], terminal: Callable[[str], bool]) -> list[str]:
+                       reports: Sequence[Report], terminal: Callable[[str], bool], lane: str | None = None) -> list[str]:
     """Why a dispatch may not be rendered, as messages: each group of `groups` (`{"letter", "notes", "files",
     "members"}`: a set of paths and, per path, the members it changes there; a path with no members entry is claimed
     whole) is checked against every OTHER live ledger entry still RUNNING: one no report answers (`answers`), whose
@@ -110,9 +118,10 @@ def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapp
     hold, kb/Work PB4452, PB6517). A shared FILE does not: git merges independent edits to one file, and a real
     conflict at landing is the conflict finisher's (the owner, 2026-11-30: "Only if the changes overlap will work be
     needed"). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
-    overlap. Stale entries (prune_stale) are no entry."""
+    overlap. Stale entries (prune_stale) are no entry. A CLAIM of `lane`, the dispatching account, is no entry either
+    (`is_own_claim`); another account's claim refuses as a dispatch does."""
     out: list[str] = []
-    live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave)
+    live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave) and not is_own_claim(e, lane)
             and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]
     for g in groups:
         notes, mine = set(g.get("notes", [])), Claim.of(g.get("files", []), g.get("members"))
@@ -127,7 +136,8 @@ def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapp
     return out
 
 
-def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: Callable[[str], bool]) -> dict[str, str]:
+def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: Callable[[str], bool],
+                     lane: str | None = None) -> dict[str, str]:
     """{open note: the dispatch holding it}: every note a dispatch-ledger group names (coord.ledger_groups, the entries
     inflight_file_sets reads as source 3) unless the note is terminal or the group is answered (`answers`: its own
     report, by slug, written at or after the group's `at`; the predicate inflight_file_sets reads too, kb/Work
@@ -137,10 +147,12 @@ def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: C
     fix lane read no ledger, and wave 1044 re-planned seven of wave 1045's eight groups)."""
     held: dict[str, str] = {}
     for g in coord.ledger_groups(coord_dir):
-        if any(answers(r, g) for r in reports):
+        if is_own_claim(g, lane) or any(answers(r, g) for r in reports):
             continue
+        what = (f"account lane `{g.get('lane')}`'s claim {ledger_slug(g)} ({g['claim']})" if g.get("claim")
+                else f"dispatch {ledger_slug(g)}")
         for nid in sorted(i for i in set(g.get("notes", [])) if not terminal(i)):
-            held.setdefault(nid, f"dispatch {ledger_slug(g)}")
+            held.setdefault(nid, what)
     return held
 
 

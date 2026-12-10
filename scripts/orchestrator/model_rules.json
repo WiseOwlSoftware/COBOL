@@ -731,6 +731,58 @@
           "agents": 29,
           "measured": "2026-12-01",
           "source": "r2_cost.py --measure batch-4gb over its one Workflow run wf_aa594122-0a7 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4gb/cost-record.json, 2026-12-01)"
+        },
+        {
+          "batch": "1a",
+          "pin": "be8b678b3a02",
+          "tokens_by_model": {
+            "sonnet": 8249208,
+            "opus": 707093
+          },
+          "upheld": 10,
+          "tokens_per_upheld_by_model": {
+            "opus": 70709,
+            "sonnet": 824921
+          },
+          "refuter_tokens": 707093,
+          "line_dimensions": 85205,
+          "findings": 99,
+          "verdicts": 327,
+          "nulls": 0,
+          "finder_tokens": 4352554,
+          "skeptic_tokens": 3896654,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 141,
+          "measured": "2026-12-02",
+          "source": "r2_cost.py --measure batch-1a (E:/COBOL-coord/scratch/r2-be8b678b3/batch-1a/cost-record.json, 2026-12-02)"
+        },
+        {
+          "batch": "1b",
+          "pin": "be8b678b3a02",
+          "tokens_by_model": {
+            "sonnet": 15824762,
+            "opus": 1172110
+          },
+          "upheld": 14,
+          "tokens_per_upheld_by_model": {
+            "opus": 83722,
+            "sonnet": 1130340
+          },
+          "refuter_tokens": 1172110,
+          "line_dimensions": 138060,
+          "findings": 174,
+          "verdicts": 589,
+          "nulls": 1,
+          "finder_tokens": 9303879,
+          "skeptic_tokens": 6431426,
+          "null_tokens": 89457,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 2,
+          "agents": 256,
+          "measured": "2026-12-02",
+          "source": "r2_cost.py --measure batch-1b (E:/COBOL-coord/scratch/r2-be8b678b3/batch-1b/cost-record.json, 2026-12-02)"
         }
       ]
     },

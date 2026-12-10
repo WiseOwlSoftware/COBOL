@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A POST-BUILD CLAUSE RESOLVER WALKS THE TYPE DECLARATIONS TOO, AND THE LIST IS CLOSED (kb/Work PB2548, PB2071).
+/// ⛔ A POST-BUILD CLAUSE RESOLVER WALKS THE TYPE DECLARATIONS TOO, AND THE LIST IS CLOSED.
 /// A type declaration has no storage (ISO §2023:13.18.58.4 GR2) but its clauses are source, and a clause that names another
 /// entry of the declaration — a RENAMES operand, an OCCURS KEY data-name, a DEPENDING ON counter, a CAPACITY phrase's
 /// FROM / TO — has an answer without any use. Every resolver but REDEFINES used to walk <c>AllItems()</c>, the

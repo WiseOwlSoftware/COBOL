@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -155,7 +156,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
     [InlineData((int)SetOperandKind.ObjectReference, (int)SetOperandKind.IntegerItem)]
     // Format 17 (message-tag) — the DECLINED facility that had no row at all and was therefore selected by
     // nothing, so a Format-17 statement fell to the NEAREST row and drew another format's syntax rule
-    // (kb/Work PB453). Its kind is pinned here for the same reason the carriers are: the whole point of the
+    //. Its kind is pinned here for the same reason the carriers are: the whole point of the
     // table is that a mixed list answers the same however it is written.
     [InlineData((int)SetOperandKind.MessageTag, (int)SetOperandKind.IntegerItem)]
     [InlineData((int)SetOperandKind.CapacityRegister, (int)SetOperandKind.IntegerItem)]
@@ -219,7 +220,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
             "           SET WS-N UP BY 1", "           STOP RUN.",
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
-            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline));
+            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
         string message = Assert.Single(r.Errors, e => e.Contains("COBOL2112", StringComparison.Ordinal));
         foreach (var n in named) Assert.Contains(n, message, StringComparison.Ordinal);
         foreach (var a in absent) Assert.DoesNotContain(a, message, StringComparison.Ordinal);
@@ -250,7 +251,7 @@ public sealed class SetFormatSelectionDriftTests : WiseOwlCobolTestBase
             "       PROCEDURE DIVISION.", "       P1.", $"           {statement}.", "           STOP RUN.",
         ]);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect),
-            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline));
+            SourceFormat: WiseOwl.Cobol.Tests.Shared.TestSourceFormat.Inline), new RoslynBackend());
         string message = Assert.Single(r.Errors, e => e.Contains("COBOL2112", StringComparison.Ordinal));
         Assert.Contains(format, message, StringComparison.Ordinal);
         const string Label = "absent from this edition";

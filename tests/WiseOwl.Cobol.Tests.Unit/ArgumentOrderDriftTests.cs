@@ -39,7 +39,7 @@ public sealed class ArgumentOrderDriftTests
         CodeOf(Path.Combine(CompilerDir, "Binding", "Procedure", "Verbs", file));
 
     private static System.Collections.Generic.IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(CompilerDir, "*.cs", SearchOption.AllDirectories)
+        new[] { CompilerDir, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar));
 
@@ -68,7 +68,7 @@ public sealed class ArgumentOrderDriftTests
         Assert.Contains(".Freeze(", code);
     }
 
-    /// <summary>⛔ A BOUND CALL'S TYPE IS READ OFF THE NODE, NEVER RE-DERIVED FROM ITS ARGUMENTS (kb/Work PB4036).
+    /// <summary>⛔ A BOUND CALL'S TYPE IS READ OFF THE NODE, NEVER RE-DERIVED FROM ITS ARGUMENTS.
     /// <c>Settle</c> swaps a frozen argument for the compiler temporary that holds it, and an arithmetic expression held
     /// in a scale-0 temporary is an integer data item where the expression was not, so a reader that re-resolves the
     /// type from <c>call.Args</c> after the swap answers a different type for the same call
@@ -90,7 +90,7 @@ public sealed class ArgumentOrderDriftTests
         Assert.Matches(@"call with \{ Args = ", settle);
     }
 
-    /// <summary>⛔ A HELD ARGUMENT KEEPS THE DESCRIPTION THE UNHELD ARGUMENT HAS, AND THE NEXT DEVICE FORM IS AUTOMATIC (kb/Work PB4124).
+    /// <summary>⛔ A HELD ARGUMENT KEEPS THE DESCRIPTION THE UNHELD ARGUMENT HAS, AND THE NEXT DEVICE FORM IS AUTOMATIC.
     /// A nested function whose temporary is a copy of an argument's item (<c>FunctionDeviceForm.Argument</c>)
     /// cannot be held as a value, so <c>ArgumentOrder</c> holds its arguments instead; the answer is a statement about each
     /// <c>FunctionDeviceForm</c>, so a member added tomorrow must be named in <c>ReadsArgumentDescriptions</c> or this test fails
@@ -106,7 +106,7 @@ public sealed class ArgumentOrderDriftTests
             reads);
     }
 
-    /// <summary>⛔ A table(ALL) ARGUMENT IS AN ARGUMENT OF THE LIST LIKE ANY OTHER, AND HAS A HELD FORM (kb/Work PB4162). ISO §2023:15.3 AR14
+    /// <summary>⛔ A table(ALL) ARGUMENT IS AN ARGUMENT OF THE LIST LIKE ANY OTHER, AND HAS A HELD FORM. ISO §2023:15.3 AR14
     /// makes <c>T (ALL)</c> "as if each table element associated with that subscript position were specified", each evaluated at its
     /// place in the list (§2023:8.4.3.2.4 GR2). The enumeration the backend renders where the call renders would read the table AFTER a later
     /// argument's activation, so the operand is recorded in the window where it is built (<c>IntrinsicBinder.TryBindAllArgument</c>) and

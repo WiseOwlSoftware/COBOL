@@ -9,9 +9,16 @@
    ],
    "feature": "COPY FILE DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-TEST; COPY K101A at line 71 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-FLD-1, TST-TEST; COPY K1W01 at line 80 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-1, RCD-2; COPY K1W02 at line 89 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-4, RCD-5; COPY K1W03 at line 99 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-7 (PB4696)"
   },
   {
    "unit": "COPY-TEST-9",
@@ -20,9 +27,16 @@
    ],
    "feature": "COPY FILE DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-TEST; COPY K101A at line 71 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-FLD-1, TST-TEST; COPY K1W01 at line 80 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-1, RCD-2; COPY K1W02 at line 89 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-4, RCD-5; COPY K1W03 at line 99 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-7 (PB4696)"
   },
   {
    "unit": "COPY-TEST-10",
@@ -31,9 +45,16 @@
    ],
    "feature": "COPY FILE DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-TEST; COPY K101A at line 71 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-FLD-1, TST-TEST; COPY K1W01 at line 80 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-1, RCD-2; COPY K1W02 at line 89 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-4, RCD-5; COPY K1W03 at line 99 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-7 (PB4696)"
   },
   {
    "unit": "COPY-TEST-11",
@@ -42,9 +63,16 @@
    ],
    "feature": "COPY FILE DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-TEST; COPY K101A at line 71 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-FLD-1, TST-TEST; COPY K1W01 at line 80 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-1, RCD-2; COPY K1W02 at line 89 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-4, RCD-5; COPY K1W03 at line 99 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-7 (PB4696)"
   },
   {
    "unit": "BAD-FILE",
@@ -53,9 +81,16 @@
    ],
    "feature": "COPY FILE DESCR",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XII.2.2",
+    "1985-GR-XII.2.4-1",
+    "1985-GR-XII.2.4-2",
+    "1985-GR-XII.2.4-3",
+    "1985-GR-XII.2.4-8",
+    "1985-GR-XII.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test checks the text these statements place, each with the rules it invokes as written: COPY K1FDA at line 58 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-TEST; COPY K101A at line 71 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses TST-FLD-1, TST-TEST; COPY K1W01 at line 80 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-1, RCD-2; COPY K1W02 at line 89 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-4, RCD-5; COPY K1W03 at line 99 of SM101A.cob (format, GR1-3, GR8-9): SM102A checks the file SM101A wrote in COPY-TEST-7, where the region uses RCD-7 (PB4696)"
   }
  ]
 }

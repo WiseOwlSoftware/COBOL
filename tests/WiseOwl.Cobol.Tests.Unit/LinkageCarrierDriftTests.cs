@@ -1,15 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering;
 using Xunit;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A LINKAGE FORMAL CROSSES AS A CHARACTER IMAGE ONLY WHEN ITS OWN STORAGE *IS* A C# STRING (kb/Work PB663).
+/// ⛔ A LINKAGE FORMAL CROSSES AS A CHARACTER IMAGE ONLY WHEN ITS OWN STORAGE *IS* A C# STRING.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>
 /// The invariant below is DERIVED, not enumerated: it walks <see cref="PicCategory"/> itself and asserts that a
-/// category classified onto the character image is one whose <c>DataItem.ElementType</c> is literally
+/// category classified onto the character image is one whose <c>DataItem.Carrier</c> is literally
 /// <c>"string"</c>. A class the data model gives its own carrier and the crossing dispatch does not name is
 /// therefore RED on the day the category is added, rather than silently space-filled.
 /// </para>
@@ -76,9 +77,9 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
-            Assert.Equal("string", item.ElementType);
+            Assert.Equal("string", item.EmitElementType());
         else
-            Assert.Equal(item.ElementType, carrier);
+            Assert.Equal(item.EmitElementType(), carrier);
     }
 
     /// <summary>THE SAME INVARIANT on the ROUND-TRIP entry point — the OTHER arm of the same dispatch (a group
@@ -93,16 +94,16 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         var item = ItemOf(category);
         if (item.Pic is null) return;   // a childless PIC-less item is neither group nor elementary — not a formal
         var formal = FormalOf(item, resident: false);
-        var place = new MemberPlace(new AccessPath([new RootFieldSegment("L_X")]), item);
+        var place = new MemberPlace(new AccessPath([TestSegments.RootField("L_X", StorageType.OfField(item))]), item);
 
         var crossing = ActivationCrossing.Of(place);
         string carrier = ActivatedFormalEmitter.FormalCarrierType(formal, crossing);
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
-            Assert.Equal("string", item.ElementType);
+            Assert.Equal("string", item.EmitElementType());
         else if (crossing is CallCrossing.Native or CallCrossing.Managed)
-            Assert.Equal(item.ElementType, carrier);
+            Assert.Equal(item.EmitElementType(), carrier);
     }
 
     /// <summary>MEASURED, not deduced: the real compiler emits the formal's own carrier for each managed class,
@@ -148,7 +149,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         Assert.DoesNotMatch(@"ManagedPointer<string> __lnk\d+ ", generated);
     }
 
-    /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER (kb/Work PB6288). <c>CallEmitter.CrossingOf</c>,
+    /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER. <c>CallEmitter.CrossingOf</c>,
     /// <c>ProgramClassEmitter</c>'s formal crossing and <c>HostEntryEmitter.Crossing</c> each decided it over a different input, so a
     /// storage class added to the model reached one and not the others and the two sides of a boundary declared different
     /// carriers (the PB663 CS1503). Outside <see cref="ActivationCrossing"/> a <see cref="CallCrossing"/> member is only
@@ -158,7 +159,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
     public void EveryCrossingForm_IsProducedByTheOneClassifier()
     {
         var produced = new System.Text.RegularExpressions.Regex(@"(\?|:|=>|\breturn|[^=!<>]=)\s*CallCrossing\.\w+(?!\s*(=>|\bor\b))");
-        foreach (string file in Directory.EnumerateFiles(WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler"), WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering"), WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "ActivationCrossing.cs" || file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;

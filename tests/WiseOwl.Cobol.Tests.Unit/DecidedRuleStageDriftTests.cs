@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -238,7 +239,7 @@ MAIN.
     // The CORRESPONDING operands are plain groups — no reference modifier, nothing to refuse.
     [InlineData("PB390L06", "    MOVE CORRESPONDING G1 TO G2.")]
     [InlineData("PB390L07", "    ADD CORRESPONDING G1 TO G2.")]
-    // A group reference modification is legal in its own right (kb/Work PB70) — only CORRESPONDING refuses it.
+    // A group reference modification is legal in its own right — only CORRESPONDING refuses it.
     [InlineData("PB390L08", "    DISPLAY G1(1:3).")]
     public void LegalControl(string id, string body)
     {
@@ -258,7 +259,7 @@ MAIN.
             string src = Path.Combine(dir, "pb390.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "pb390.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb390.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE STRUCTURAL CLAMP ON HOW A FILE CLAUSE'S data-name OPERAND IS CAPTURED AND RESOLVED (kb/Work PB489).
+/// ⛔ THE STRUCTURAL CLAMP ON HOW A FILE CLAUSE'S data-name OPERAND IS CAPTURED AND RESOLVED.
 /// <para>The defect was ONE LINE written in five places and ONE LOOKUP written in four: a clause reduced its
 /// written <c>dataReference</c> to <c>d.cobolWord()?.GetText()</c> — the FIRST word, so every IN/OF qualifier
 /// was discarded — and then resolved that bare word with <c>ByName.TryGetValue(n, out var l) ? l[0] : null</c>,
@@ -77,7 +77,7 @@ public sealed class ClauseOperandCaptureDriftTests
         Assert.Contains(hits[0].Value, capture, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ THE DATA-NAME-N SCREEN READS SUFFIXES THROUGH THE ONE LEXICAL READER (kb/Work PB481). A
+    /// <summary>⛔ THE DATA-NAME-N SCREEN READS SUFFIXES THROUGH THE ONE LEXICAL READER. A
     /// reference-modifier reaches the binder through two carriers frozen at lex time — the parsed <c>refModPart</c>
     /// and the SUBSCRIPT-mode captured group with a depth-0 colon — and a screen that walked the parse tree itself
     /// counted every <c>subscriptPart</c> as a subscript, refusing <c>RECORD KEY IS IX-KEY(1:3)</c> as "written
@@ -91,10 +91,10 @@ public sealed class ClauseOperandCaptureDriftTests
         Assert.DoesNotContain(".refModPart()", body, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ EVERY <c>KeyReference</c> CAPTURE OUTSIDE THE REPORT SECTION IS SCREENED (kb/Work PB481).
+    /// <summary>⛔ EVERY <c>KeyReference</c> CAPTURE OUTSIDE THE REPORT SECTION IS SCREENED.
     /// <c>KeyReference</c> keeps the qualifiers and DROPS a subscript or reference-modifier, so a data-name-n
     /// operand that reaches it unscreened binds as if unmodified — the SORT table key did, and sorted on the whole
-    /// item. The report-section callers (<c>ReportSectionBinder.cs</c>) are the principled exceptions: §2023:13.18.16.3
+    /// item. The report-section callers (<c>TestRepo.ReportSectionSources</c>) are the principled exceptions: §2023:13.18.16.3
     /// SR4 and its twins PERMIT a reference-modifier there and read it through <c>ReadOperandSuffixes</c>. Any
     /// other file that calls <c>KeyReference</c> must also call the screen, so a new key-naming caller cannot
     /// re-open the drop by repeating the idiom.</summary>
@@ -102,12 +102,12 @@ public sealed class ClauseOperandCaptureDriftTests
     public void EveryKeyReferenceCapture_OutsideTheReportSection_IsScreened()
     {
         int callers = 0;
-        foreach (string path in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        var reportSection = TestRepo.ReportSectionSources().ToHashSet(StringComparer.Ordinal);
+        foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                || Path.GetFileName(path) == "ReportSectionBinder.cs")
+                || reportSection.Contains(path))
                 continue;
             string src = File.ReadAllText(path);
             if (!Regex.IsMatch(src, @"KeyReference\((?!Core\.)")) continue;   // a call, not the definition
@@ -129,7 +129,7 @@ public sealed class ClauseOperandCaptureDriftTests
         Assert.DoesNotContain("ByName[", body, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ THE FILE BINDER'S POST-BUILD HALF RESOLVES EVERY data-name OPERAND THROUGH THE ONE RESOLVER (kb/Work PB6473).
+    /// <summary>⛔ THE FILE BINDER'S POST-BUILD HALF RESOLVES EVERY data-name OPERAND THROUGH THE ONE RESOLVER.
     /// The record keys (a local <c>ResolveKeyOperand</c>) and ASSIGN USING (<c>ResolveAssignUsing</c>) used to repeat
     /// <c>DataBinder.ResolveClauseOperand</c>'s sequence by hand (candidate set, capture refusal, report-item refusal, ambiguity
     /// verdict), and the ASSIGN USING copy had already lost the capture-refusal ask, so an operand refused at capture drew a
@@ -156,8 +156,7 @@ public sealed class ClauseOperandCaptureDriftTests
     public void TheQualificationMatcher_IsDefinedOnce()
     {
         var definitions = new List<string>();
-        foreach (string path in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))

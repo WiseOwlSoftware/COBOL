@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -36,7 +37,7 @@ public sealed class ConditionNameSubjectClassDriftTests
     /// alphanumeric alphabet in which 'A' and 'B' share one position (ALSO) and a national alphabet in which they
     /// do not. A test that renders the wrong sequence therefore renders a DIFFERENT argument, not merely a
     /// different name for the same order. The OBJECT-COMPUTER paragraph precedes SPECIAL-NAMES, the §2023:12.3.2 printed
-    /// sequence (kb/Work PB1508).</summary>
+    /// sequence.</summary>
     private const string Alphabets = """
                OBJECT-COMPUTER. DRIFT-COMPUTER
                    PROGRAM COLLATING SEQUENCE IS AN-EQ NAT-D.
@@ -125,7 +126,7 @@ public sealed class ConditionNameSubjectClassDriftTests
         {
             string src = Path.Combine(dir, "CNDRIFT.cob");
             File.WriteAllText(src, Program(decls, tests));
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, $"{klass}: " + string.Join("\n", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
 
@@ -221,7 +222,7 @@ public sealed class ConditionNameSubjectClassDriftTests
         {
             string src = Path.Combine(dir, "CNDRIFT.cob");
             File.WriteAllText(src, Program(decls, "            CONTINUE."));
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             var codes = r.Errors
                 .SelectMany(e => e.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 .Select(w => w.TrimEnd(':'))

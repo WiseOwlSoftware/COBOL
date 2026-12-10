@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ THE STATEMENT AND THE CLAUSE THAT GOVERNS IT TRAVEL AS ONE VALUE (kb/Work PB388; CLAUDE.md rule 1).
 /// RAISE (§2023:14.9.29), the GOBACK RAISING phrase (§2023:14.9.18) and the EXIT PROGRAM / FUNCTION / METHOD RAISING
-/// phrase (§2023:14.9.14) are bound by ONE code path — <see cref="Procedure.Verbs.EcBinder.EcBindRaising"/> over
+/// phrase (§2023:14.9.14) are bound by ONE code path — <see cref="Procedure.Verbs.RaisingBinder.EcBindRaising"/> over
 /// <see cref="EcNameResolution.TryResolve"/> — and every rule that path enforces is written down THREE TIMES in
 /// the standard, once per statement, under a DIFFERENT ordinal each time:
 /// <list type="table">
@@ -111,6 +111,18 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
             ? edition.CiteRule(own1985, later, y2002, y2014)
             : edition.CiteRuleFrom2002(y2002, later, y2014);
     }
+
+    /// <summary>⛔ THE GENERAL RULE THAT identifier-1 BECOMES THE CURRENT EXCEPTION OBJECT IN THE ACTIVATING RUNTIME ELEMENT, AS THE
+    /// EDITION COMPILED AT NUMBERS IT (kb/Work PB6219, PB4950): §2023:14.9.18.4 GR1b.2 in GOBACK's clause; COBOL-2014 and COBOL-2002 state
+    /// it once, in EXIT PROGRAM's (§2014:14.9.13.3 GR3b, §2002:14.8.13.3 GR3b), which GOBACK's RAISING phrase follows there. The
+    /// RAISING phrase is a COBOL-2002 construct, so COBOL-85 cites the rule of the edition that introduced it.</summary>
+    public static string CurrentExceptionObjectRule(EditionInfo edition) =>
+        edition.CiteRuleFrom2002("§2002:14.8.13.3 GR3b", "§2023:14.9.18.4 GR1b.2", "§2014:14.9.13.3 GR3b");
+
+    /// <summary>⛔ THE TABLE THAT NAMES EC-RAISING-NOT-SPECIFIED, AS THE EDITION COMPILED AT NUMBERS IT (kb/Work PB6219): COBOL-2023's
+    /// Table 13 is Table 14 of COBOL-2014 and COBOL-2002, whose exception-name tables list the same condition.</summary>
+    public static string RaisingNotSpecifiedTable(EditionInfo edition) =>
+        edition.CiteRuleFrom2002("§2002:14.5.12.1.5 Table 14", "§2023:14.6.13.1.6 Table 13", "§2014:14.6.12.1.5 Table 14");
 
     /// <summary>EXIT PROGRAM, whose rules GOBACK's RAISING phrase answers to at COBOL-2002.</summary>
     private static EcRaiseSite ExitProgram => Exit("EXIT PROGRAM");

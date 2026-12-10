@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A RULE WORDED "AN ALPHANUMERIC (OR NATIONAL) DATA ITEM" ASKS THE CATEGORY READER, NEVER THE CLASS LATTICE'S
-/// ALPHANUMERIC ANSWER (kb/Work PB3355). <c>IntrinsicArgumentRules.ClassOfItem</c> answers ALPHANUMERIC for a
+/// ALPHANUMERIC ANSWER. <c>IntrinsicArgumentRules.ClassOfItem</c> answers ALPHANUMERIC for a
 /// strongly-typed group because ISO §2023:15.3 AR2 says a function ARGUMENT is treated so; §2023:8.5.2.1 makes the class and
 /// category of the group its type-name everywhere else. CALL's and CANCEL's identifier-1 (§2023:14.9.4.3 SR1, §2023:14.9.5.3
 /// SR1) and the report CODE clause's identifier-1 (§2023:13.18.12.3 SR2) asked the lattice and accepted the group, which
@@ -79,7 +79,6 @@ public sealed class StrongGroupClassScreenDriftTests
     [InlineData("Procedure/Verbs/CallBinder.cs", "ItemCategory.IsAlphanumericOrNational(target, ctx.Edition.Edition)")]
     [InlineData("Procedure/Verbs/CallBinder.cs", "NameTargetRefusal(place)")]
     [InlineData("Procedure/Verbs/CallBinder.cs", "NameTargetRefusal(p)")]
-    [InlineData("ReportSectionBinder.cs", "!ItemCategory.IsAlphanumeric(item, Edition.Edition)")]
     [InlineData("Procedure/Verbs/WhenPhraseBinder.cs", "IntrinsicArgumentRules.SameClass(lo, lc, hi, hc)")]
     public void TheScreen_AsksItsOneReader(string path, string reader)
     {
@@ -87,4 +86,10 @@ public sealed class StrongGroupClassScreenDriftTests
         Assert.True(text.Contains(reader, StringComparison.Ordinal),
             $"{path}: the screen no longer asks {reader} (kb/Work PB3355)");
     }
+
+    /// <summary>The report section's screen, somewhere in its binder (kb/Work PB3355; its sources, kb/Work PB6669).</summary>
+    [Fact]
+    public void TheReportSectionScreen_AsksItsOneReader() =>
+        Assert.True(TestRepo.ReportSectionText().Contains("!ItemCategory.IsAlphanumeric(item, Edition.Edition)", StringComparison.Ordinal),
+            "the report section's binder: the screen no longer asks !ItemCategory.IsAlphanumeric(item, Edition.Edition) (kb/Work PB3355)");
 }

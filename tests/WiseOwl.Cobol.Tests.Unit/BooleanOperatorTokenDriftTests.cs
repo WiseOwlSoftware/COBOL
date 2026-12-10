@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE BOOLEAN-OPERATOR TOKENS ARE ONE LIST, <c>BooleanOperatorTokens</c>, AND EVERY READER ASKS IT (kb/Work PB1412).
+/// ⛔ THE BOOLEAN-OPERATOR TOKENS ARE ONE LIST, <c>BooleanOperatorTokens</c>, AND EVERY READER ASKS IT.
 /// <para>The list was written four times — the parser's two look-ahead predicates, the condition binder's
 /// discriminator and the introduction gate — and the binder's copy named the four COBOL-2002 tokens and omitted the
 /// four COBOL-2023 shift tokens the parser's copies had learned when shifts landed, so <c>IF A B-SHIFT-L 1 =

@@ -45,7 +45,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
 
     /// <summary>Is the written word <paramref name="written"/> (one token of a subscript's token list, where no parse rule holds
     /// the name alone) spelled as the index-name of <paramref name="declared"/>, the declaration an INDEXED BY phrase makes? The cheap
-    /// pre-filter before such a word is resolved, with its qualifiers, by the declaration it identifies (kb/Work PB919): only the table
+    /// pre-filter before such a word is resolved, with its qualifiers, by the declaration it identifies: only the table
     /// compares a written word with a declared name, and it reads the declared name off the declaration itself, so no caller hands it
     /// a name of its own choosing (docs/rearchitecture/DESIGN-listing.md section 6.7.1; step 6b-r5 review round 1).</summary>
     internal static bool SpellsIndexName(Antlr4.Runtime.IToken written, IndexDeclaration declared) => NameKeys.Key(written.Text) == NameKeys.Key(declared.Name);
@@ -64,7 +64,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
         else tiers.Of(method).IndexNames.Add(NameKeys.Key(decl.Name), decl, 0);
     }
 
-    /// <summary>⛔ THE ONE INDEX-NAME RESOLUTION (kb/Work PB919): the §2023:8.4.2.2 candidate set of a WRITTEN index-name reference
+    /// <summary>⛔ THE ONE INDEX-NAME RESOLUTION: the §2023:8.4.2.2 candidate set of a WRITTEN index-name reference
     /// <c>name [OF|IN q] …</c> (§2023:8.4.2.2.2 Format 3), or <see langword="null"/> when the spelling names no index-name visible
     /// in <paramref name="scope"/> (the reference is then a data-name one). Visibility is the data-name's (§2023:8.4.6.2.3): a
     /// method-local DATA-name, condition-name, CAPACITY register or constant-name of the spelling shadows every index-name
@@ -87,17 +87,17 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
                 // an empty set here stands for the refusal even when the object declares the spelling in another class.
                 return types.WithLapsedTypeIndexes(key,
                     own!.Candidates(key, d => qualifies(d, qualifiers), out _),
-                    d => qualifies(d, qualifiers), m);   // the method's own type declarations (kb/Work PB3192)
+                    d => qualifies(d, qualifiers), m);   // the method's own type declarations
             // A method condition-name, CAPACITY register or constant-name of the spelling hides the object's
             // index-name too (GR5 covers every name class; kb/Work PB3165 review R2-1, PB3153 review round 3).
             if (tier == NameTier.Hidden) return null;
         }
         if (!_indexNames.Declares(key)) return null;
         var indexes = _indexNames.Candidates(key, d => qualifies(d, qualifiers), out int indexDepth);
-        // §2023:8.4.6.2.1 GR3 across the name classes (kb/Work PB1047, PB5975): a declaration of the spelling in ANY other class that the
+        // §2023:8.4.6.2.1 GR3 across the name classes: a declaration of the spelling in ANY other class that the
         // written qualifiers reach, declared in a NEARER source element than every such index-name, is the referenced
         // item — a contained program's `01 IX` or its `88 IX` hides its container's GLOBAL table's `INDEXED BY IX`,
-        // exactly as its `01 X` hides the container's global `X` (kb/Work PB4432). At EQUAL depth the index-name keeps
+        // exactly as its `01 X` hides the container's global `X`. At EQUAL depth the index-name keeps
         // the reference, as before. When the written qualifiers reach NO index-name, indexDepth is int.MaxValue, so ANY
         // declaration of another class they reach takes the reference: §1985:X.1.3.8.2 GR1, "Using this set of names, the normal
         // rules for qualification and any other rules for uniqueness of reference are applied", qualifies over the whole set

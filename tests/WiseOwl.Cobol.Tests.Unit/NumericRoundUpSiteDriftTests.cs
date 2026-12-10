@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE DRIFT TEST for the "rounded up to the next whole number" landing (kb/Work PB142-B).
 /// <para>The standard says that phrase in exactly TWO normative places — §2023:14.7.9.3 GR1 (the RETRY phrase's
 /// arithmetic-expression-1, an n-TIMES count) and §2023:14.9.3.4 GR1 (ALLOCATE's arithmetic-expression-1, a byte
-/// count) — and for a long time only ONE of them implemented it. ALLOCATE ceilinged (kb/Work PB151); RETRY
+/// count) — and for a long time only ONE of them implemented it. ALLOCATE ceilinged; RETRY
 /// reached <c>NumericRenderer.Align(…, 0)</c>, whose every lane passes <c>CobolRounding.Truncation</c>, so
 /// <c>RETRY 1.5 TIMES</c> emitted 1 re-attempt where GR1 requires 2 and <c>RETRY 0.5 TIMES</c> emitted 0,
 /// silently degrading to the no-retry case. That is the one-rule-two-places shape: the fix was to hoist the
@@ -33,9 +33,9 @@ public sealed class NumericRoundUpSiteDriftTests
     /// that renders the clause's arithmetic-expression, and the clause itself.</summary>
     private static readonly (string File, string Method, string Clause)[] RoundUpSites =
     [
-        (Path.Combine("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SequentialIoEmitter.cs"), "RetryTimes",
+        (Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs"), "RetryTimes",
             "ISO 14.7.9.3 GR1 — RETRY arithmetic-expression-1"),
-        (Path.Combine("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "PtrEmitter.cs"), "EmitAllocate",
+        (Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "PtrEmitter.cs"), "EmitAllocate",
             "ISO 14.9.3.4 GR1 — ALLOCATE arithmetic-expression-1"),
     ];
 

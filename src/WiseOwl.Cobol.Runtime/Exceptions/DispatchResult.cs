@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// statement, which also suppresses a fatal termination (§2023:14.6.13.1.3 GR5 NOTE 2).</item>
 /// <item><see cref="NoHandler"/> — no qualifying declarative (§2023:14.9.49.4 GR3g tail; GR14 b)), and no WHEN phrase of
 /// an active exception-checking PERFORM is associated with the raised condition (§2023:14.9.28.4 GR17): the ONE "nothing
-/// selected" value, never a second sentinel or an <c>out bool</c> beside it (kb/Work PB2723).</item>
+/// selected" value, never a second sentinel or an <c>out bool</c> beside it.</item>
 /// <item><see cref="HandledNonfatal"/> — a NONFATAL condition raised by a SUCCESSFUL statement that a WHEN phrase or a
-/// USE declarative handled and that completed normally (kb/Work PB1120): §2023:14.6.13.1.4 2)/3) — the statement's NOT
+/// USE declarative handled and that completed normally: §2023:14.6.13.1.4 2)/3) — the statement's NOT
 /// phrase is skipped. Distinct from <see cref="Normal"/> so "handled" and "no condition at all" can be told apart.</item>
 /// <item><see cref="NotNormal"/> — the declarative fell off its end but §2023:14.6.13.1.2 GR1 says it did not complete
 /// normally ("a fatal exception occurs within the scope of the declarative", or a RESUME that §2023:14.9.33.4 GR1 made a
@@ -32,6 +32,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <item>any value <c>≥ 0</c> — RESUME AT procedure-name's pc (≡ GO TO, §2023:14.9.33.4 GR3).</item>
 /// </list>
 /// </summary>
+[GeneratedCodeCallable]
 public static class DispatchResult
 {
     /// <summary>The declarative completed normally (§2023:14.6.13.1.2), or there was nothing to do.</summary>
@@ -46,7 +47,7 @@ public static class DispatchResult
     public const int NoHandler = -3;
 
     /// <summary>A nonfatal condition raised by a successful statement was handled and completed normally
-    /// (§2023:14.6.13.1.4 2)/3); the statement's NOT phrase is skipped (kb/Work PB1120).</summary>
+    /// (§2023:14.6.13.1.4 2)/3); the statement's NOT phrase is skipped.</summary>
     public const int HandledNonfatal = -4;
 
     /// <summary>The declarative fell off its end but did not complete normally (§2023:14.6.13.1.2 GR1): a fatal exception
@@ -54,16 +55,19 @@ public static class DispatchResult
     public const int NotNormal = -5;
 
     /// <summary>A RESUME AT procedure-name transfer: the result is the target pc (§2023:14.9.33.4 GR3).</summary>
+    [GeneratedCodeCallable]
     public static bool IsTransfer(int result) => result >= 0;
 
     /// <summary>Does this result let execution continue past a FATAL condition's raising statement? Only RESUME does
     /// (§2023:14.6.13.1.3 GR5 NOTE 2): RESUME AT NEXT STATEMENT, or a RESUME AT procedure-name transfer the landing
     /// already took.</summary>
+    [GeneratedCodeCallable]
     public static bool SuppressesFatal(int result) => result == ResumeNext || result >= 0;
 
     /// <summary>Does this result terminate a SORT or MERGE whose implicit I-O statement selected the procedure —
     /// §2023:14.9.40.4 GR17 "a USE procedure … does not complete normally" (RESUME NEXT, or a declarative that
     /// <see cref="NotNormal"/>ly fell off its end).</summary>
+    [GeneratedCodeCallable]
     public static bool TerminatesSortMerge(int result) => result == ResumeNext || result == NotNormal;
 
     /// <summary>Did the declarative whose action <c>__RunUse</c> returns NOT complete normally (§2023:14.6.13.1.2 GR1) — a
@@ -83,9 +87,11 @@ public static class DispatchResult
     /// (§2023:14.6.13.1.4 2)/3), kb/Work PB1120): nothing applied (<see cref="NoHandler"/>) is <see cref="Normal"/>, a
     /// handler that fell off its end (<see cref="Normal"/> or <see cref="NotNormal"/>) is <see cref="HandledNonfatal"/>
     /// — the statement's NOT phrase is skipped — and a RESUME action passes through unchanged.</summary>
+    [GeneratedCodeCallable]
     public static int ForHandledWarning(int selected) =>
         selected == NoHandler ? Normal : selected is Normal or NotNormal ? HandledNonfatal : selected;
 
     /// <summary>Did a USE procedure or WHEN handler actually RUN (as opposed to <see cref="NoHandler"/>)?</summary>
+    [GeneratedCodeCallable]
     public static bool RanAHandler(int result) => result != NoHandler;
 }

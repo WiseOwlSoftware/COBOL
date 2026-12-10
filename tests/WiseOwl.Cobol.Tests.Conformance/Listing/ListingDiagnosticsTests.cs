@@ -27,7 +27,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
     public void Dispose() => ScratchDirectory.Remove(_dir);
 
     /// <summary>A directory under <see cref="_dir"/> that makes the path of a file in it longer than the default page, whatever
-    /// the host's temporary directory is (kb/Work PB5931): the source path in a summary row then cannot fit the row, on any host.</summary>
+    /// the host's temporary directory is: the source path in a summary row then cannot fit the row, on any host.</summary>
     private string LongDirectory()
     {
         int padding = Math.Max(1, ListingRequest.DefaultPageWidth + 28 - _dir.Length - 1);
@@ -55,7 +55,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
     /// line at the column its record names (the entry's level-number, where the binder's cursor stands for an entry), printed under
     /// that line with a caret and in the summary, and its citation is the rule as data.
     /// </summary>
-    /// <remarks>Run in a short directory and in one whose path is longer than the page (kb/Work PB5931): the renderer wraps a summary
+    /// <remarks>Run in a short directory and in one whose path is longer than the page: the renderer wraps a summary
     /// row at the page width (<see cref="TextListingRenderer.Indented"/>), so what the test asserts of it is the whole entry,
     /// however it wraps, and never a substring of one unwrapped row, whose fit depends on the length of the host's path.</remarks>
     [Theory]

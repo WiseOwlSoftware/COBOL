@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A NUMERIC LITERAL THE PROGRAM WROTE KEEPS THE PROGRAM'S DECIMAL SEPARATOR — ONE PRODUCER (kb/Work PB1643).
+/// ⛔ A NUMERIC LITERAL THE PROGRAM WROTE KEEPS THE PROGRAM'S DECIMAL SEPARATOR — ONE PRODUCER.
 /// ISO §2023:14.9.11.4 GR1 leaves the conversion of a literal to the device to the implementor (CONFORMANCE.md DOC-A.1-56:
 /// the literal as written), and §2023:12.3.7.4 GR14a makes the comma the character "written in numeric literals to represent
 /// the decimal separator" under DECIMAL-POINT IS COMMA. The bound literal therefore carries two spellings: <c>Text</c>,
@@ -26,7 +26,7 @@ public sealed class NumericLiteralImageDriftTests
     public void CheckLiteral_IsCalledOnlyBy_TheTwoProducersThatCarryTheSeparator()
     {
         string home = Binding("Procedure", "ExpressionBinder.cs");
-        var elsewhere = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var elsewhere = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => f != home && Regex.IsMatch(File.ReadAllText(f), @"\bCheckLiteral\("))
             .Select(Path.GetFileName).ToList();
         Assert.True(elsewhere.Count == 0,
@@ -52,7 +52,7 @@ public sealed class NumericLiteralImageDriftTests
     {
         string tree = File.ReadAllText(Binding("Bound", "BoundTree.cs"));
         Assert.Contains("text.Replace('.', DecimalSeparator)", tree);
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs"));
         Assert.Contains("Visit(BoundNumericLiteral n) => EmitText.CsLiteral(deSign ? DeSign(n.Image) : n.Image)", text);
     }
 

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// written — implement, through IMPLEMENTS, inheritance of interfaces and inheritance of classes (SR10 b) / c); the
 /// §2023:11.8.4 GR2 closure). Both are null when the name was not resolved, and for a universal description, which names
 /// neither a class nor an interface.</para>
-/// <para>The compiler builds operands from its class table (<c>OoClassTable.SetOperand</c>) for every SET, BY CONTENT
+/// <para>The compiler builds operands from its class table (<c>ObjectReferenceFacts.SetOperand</c>) for every SET, BY CONTENT
 /// argument and RETURNING item it binds; the run time builds them from the <see cref="ActivationDescription"/>s that
 /// cross a universal invocation or a CALL located at run time, which carry the same facts
 /// (<see cref="ActivationDescription.ObjectClasses"/>, <see cref="ActivationDescription.ObjectInterfaces"/>; kb/Work
@@ -29,7 +29,7 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
     IReadOnlyList<string>? Classes, IReadOnlyList<string>? Interfaces)
 {
     /// <summary>How the description reads back in a diagnostic — the phrases as written, so a message never has to say
-    /// "universal" about a typed reference (kb/Work PB389).</summary>
+    /// "universal" about a typed reference.</summary>
     public string Spelled => Kind switch
     {
         ObjectReferenceKind.Universal => "a UNIVERSAL object reference",
@@ -77,6 +77,12 @@ public static class ObjectReferenceSet
 {
     /// <summary>The SET statement's syntax-rules clause in COBOL-2023, the one the run time's reasons cite.</summary>
     public const string Rules2023 = "§2023:14.9.39.3";
+
+    /// <summary>The SET statement's syntax-rules clause in COBOL-2014, whose rules SR8 to SR14 are numbered as COBOL-2023's.</summary>
+    public const string Rules2014 = "§2014:14.9.35.2";
+
+    /// <summary>The SET statement's syntax-rules clause in COBOL-2002, whose rules SR8 to SR14 are numbered as COBOL-2023's.</summary>
+    public const string Rules2002 = "§2002:14.8.35.2";
 
     /// <summary>Null when a SET of <paramref name="send"/> into <paramref name="recv"/> is valid by §2023:14.9.39.3 SR8 / SR10
     /// / SR12 / SR14, else the clause it violates. An operand whose class or interface was not resolved
@@ -218,7 +224,7 @@ public static class ObjectReferenceSet
     }
 
     /// <summary>The refusal for an ACTIVE-CLASS sender with no containing class — the owner-less description of an
-    /// interface method prototype's formal (kb/Work PB1497). The SET rules that relate a sender's class to the receiver's
+    /// interface method prototype's formal. The SET rules that relate a sender's class to the receiver's
     /// (SR10 c), SR12 b)) have no class to relate; the pair rules never ask them of such a sender
     /// (<c>activeClassSenderAdmitted: false</c> refuses it first), so this is the loud floor under a future caller.</summary>
     private const string OwnerlessActiveClassSender =

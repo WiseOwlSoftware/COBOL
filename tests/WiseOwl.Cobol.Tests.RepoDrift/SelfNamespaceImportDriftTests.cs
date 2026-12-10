@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ NO TRACKED C# FILE IMPORTS ITS OWN NAMESPACE OR AN ENCLOSING ONE (kb/Work PB6367): a file declaring
+/// ⛔ NO TRACKED C# FILE IMPORTS ITS OWN NAMESPACE OR AN ENCLOSING ONE: a file declaring
 /// <c>namespace A.B.C</c> already sees every type of <c>A.B.C</c>, <c>A.B</c> and <c>A</c>, so a <c>using A.B.C;</c> or
 /// <c>using A.B;</c> directive in it is dead text (IDE0005). The instance: the PB2245 rename of
 /// <c>WiseOwl.Cobol.Frontend.Generated</c> to <c>WiseOwl.Cobol.Frontend.Parsing</c> rewrote every import textually, and
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class SelfNamespaceImportDriftTests
 {
-    /// <summary>The files swept (kb/Work PB3531): every tracked C# file of the compiler and its tests.</summary>
+    /// <summary>The files swept: every tracked C# file of the compiler and its tests.</summary>
     private static readonly TreeScope CSharpSources = new(Under: ["src/", "tests/"], Kinds: [".cs"]);
 
     private static readonly Regex NamespaceDeclaration = new(@"^namespace\s+([\w.]+)", RegexOptions.Multiline | RegexOptions.Compiled);

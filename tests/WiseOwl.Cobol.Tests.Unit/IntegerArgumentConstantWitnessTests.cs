@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ISO §2023:15.3 type 6 — "An arithmetic expression that will always result in an integer value or an integer data item
 /// shall be specified" — judged on the expression's VALUE when its non-integral part is a literal constant
-/// (kb/Work PB617). <c>IntrinsicArgumentRules.CollectAdditive</c> used to accumulate data items only, so a literal's
+///. <c>IntrinsicArgumentRules.CollectAdditive</c> used to accumulate data items only, so a literal's
 /// fraction never entered the integrality net: <c>FUNCTION CHAR(1.5 + 1)</c> (= 2.5) compiled clean while the bare
 /// <c>CHAR(1.5)</c> was refused. Each row is an argument operand and whether the screen must refuse it; the admitted
 /// rows pin what the screen shows integral (the constant is a SUM — <c>1.5 + 0.5</c> is 2 — and a product by a literal
@@ -26,7 +26,7 @@ public sealed class IntegerArgumentConstantWitnessTests
     /// <summary>A reference to an elementary numeric item of <paramref name="digits"/> / <paramref name="scale"/>.</summary>
     private static BoundExpr Item(string name, int digits, int scale) =>
         new BoundNumRef(new MemberPlace(
-            new AccessPath([new RootFieldSegment(name.Replace('-', '_'))]),
+            new AccessPath([TestSegments.RootField(name.Replace('-', '_'), new StorageType.Scalar(Carrier.Int64))]),
             new DataItem
             {
                 Level = 1, CobolName = name, ClrName = name.Replace('-', '_'),
@@ -69,7 +69,7 @@ public sealed class IntegerArgumentConstantWitnessTests
         { "W-I + 1.5 + 1.5", Bin(Bin(IntItem, '+', Lit("1.5")), '+', Lit("1.5")), Proven },
         { "0.5 * 4", Bin(Lit("0.5"), '*', Lit("4")), Proven },
         { "2 ** 6 + 1", Bin(new BoundPower(Lit("2"), Lit("6"), NegativeBaseRealRoots: false), '+', Lit("1")), Proven },
-        // The products by a literal that cancel to a whole net coefficient (kb/Work PB5832).
+        // The products by a literal that cancel to a whole net coefficient.
         { "W-I * 0.5 * 2", Bin(Bin(IntItem, '*', Lit("0.5")), '*', Lit("2")), Proven },
         { "W-I * 0.5 + W-I * 0.5", Bin(Bin(IntItem, '*', Lit("0.5")), '+', Bin(IntItem, '*', Lit("0.5"))), Proven },
         { "W-S * 10", Bin(ScaledItem, '*', Lit("10")), Proven },

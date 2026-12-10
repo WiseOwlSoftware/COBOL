@@ -60,6 +60,8 @@ internal static class RuleFixtures
         public record struct Point(int X);
         public class Generic<T>;
         public sealed class Derived : Generic<int>;
+        file sealed class Helper { public sealed class Inside; }
+        public sealed class Host { public sealed class Member; }
         """;
 
     public static int Run(TextWriter output)
@@ -101,6 +103,12 @@ internal static class RuleFixtures
 
         INamedTypeSymbol Type(string name) => compilation.GetTypeByMetadataName(name)
             ?? throw new CensusRefusal($"rule fixture: planted type {name} is missing");
+        INamedTypeSymbol FileTypeNamed(string name)
+        {
+            string[] path = name.Split('+');
+            INamedTypeSymbol t = compilation.GlobalNamespace.GetTypeMembers(path[0]).Single();
+            return path.Skip(1).Aggregate(t, (outer, inner) => outer.GetTypeMembers(inner).Single());
+        }
         string Bases(string name) => string.Join(",", TypeInventory.DirectBases(Type(name)));
         string[] planted = ["Node", "Leaf", "IShape", "Kind", "Point", "Derived"];
         string facts = string.Join("; ", planted.Select(n => $"{n}: closed={TypeInventory.IsClosed(Type(n))} bases=[{Bases(n)}]"));
@@ -110,6 +118,13 @@ internal static class RuleFixtures
             Bases("Leaf") == "Node,System.IComparable`1" && Bases("IShape") == "System.IDisposable"
             && Bases("Kind") == "" && Bases("Point") == "" && Bases("Node") == ""
             && Bases("Derived") == "Generic`1", facts);
+
+        string files = string.Join(", ", new[] { "Helper", "Helper+Inside", "Host", "Host+Member" }
+            .Select(n => $"{n}={CompiledPopulation.IsFileLocalChain(FileTypeNamed(n))}"));
+        Arm("a file-local type, and a type nested in one, is left out of the census, as the built assembly leaves out its `<File>F<hash>__Name`",
+            CompiledPopulation.IsFileLocalChain(FileTypeNamed("Helper")) && CompiledPopulation.IsFileLocalChain(FileTypeNamed("Helper+Inside"))
+            && !CompiledPopulation.IsFileLocalChain(FileTypeNamed("Host")) && !CompiledPopulation.IsFileLocalChain(FileTypeNamed("Host+Member")),
+            files);
 
         foreach ((string name, bool passed, string detail) in results)
         {

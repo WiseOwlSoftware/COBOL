@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doc_audits.py — THE DOCUMENTATION AUDITS: what the Markdown says is checked HERE, never by a compiler test (kb/Work PB4453).
+"""doc_audits.py — THE DOCUMENTATION AUDITS: what the Markdown says is checked HERE, never by a compiler test.
 
     python scripts/doc_audits.py --check            # every check, over the committed tree (the gate's audit, CI's too)
     python scripts/doc_audits.py --write-register   # regenerate tests/version-matrix/conformance-register.json
@@ -21,7 +21,8 @@ disagree with a fact, and the fact is one of three things:
      EXTRACT the tests read (tests/version-matrix/conformance-register.json, tests/doc-facts/), written from the document
      by this script and held fresh by a check HERE, so a change to the datum reaches the tests and a change to the prose
      around it does not.
-`inert_lane.py` classifies every `*.md` and `docs/` as INERT (the audits run, no test does), `check` of that module holds
+`inert_lane.py` classifies every `*.md` and `docs/` no script self-test reads as INERT (the audits run, no test does; one
+a self-test reads is the tooling lane, kb/Work PB6899), `check` of that module holds
 every compiler test to opening no Markdown file, and the Linux inotify watch proves it on every merge group. The one
 Markdown file a test reads is the ISO text itself, the oracle (CLAUDE.md rule 1), a READ entry of that classification.
 

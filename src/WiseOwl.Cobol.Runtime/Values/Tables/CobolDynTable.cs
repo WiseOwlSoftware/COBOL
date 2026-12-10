@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// INITIALIZE recipe when it is written (§2023:8.5.1.9.5; kb/Work PB1267). Element access returns <c>ref T</c> so a subscripted write goes through the
 /// single ref every <c>Place.Write</c> relies on; <c>T</c> is the element value type (a record struct) or string.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CobolDynTable<T>
 {
     private T[] _store;
@@ -37,8 +38,9 @@ public sealed class CobolDynTable<T>
     /// <param name="initializedSeed">The INITIALIZED phrase's seed (§2023:8.5.1.9.5 — the element "as though … the
     /// subject of a statement of the form INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT") for every
     /// occurrence a STATEMENT creates later, or null exactly when INITIALIZED is absent: those contents are then
-    /// undefined and <paramref name="seed"/> creates them (kb/Work PB1267). It is passed even when it composes the
+    /// undefined and <paramref name="seed"/> creates them. It is passed even when it composes the
     /// same element as <paramref name="seed"/>, because it also says the phrase is written (<see cref="CreatedAs(Func{T, CobolVarGroup})"/>).</param>
+    [GeneratedCodeCallable]
     public CobolDynTable(Func<T> seed, int min, int? expected, Func<T>? initializedSeed)
         : this((Func<int, T>)(_ => seed()), min, expected,
                initializedSeed is null ? null : (Func<int, T>)(_ => initializedSeed()), min) { }
@@ -49,6 +51,7 @@ public sealed class CobolDynTable<T>
     /// <paramref name="initializedSeedAt"/> when INITIALIZED is written, else through the same
     /// <paramref name="seedAt"/> (occurrences outside the VALUE range yield the element default);
     /// <paramref name="initializedSeedAt"/> is null exactly when INITIALIZED is absent, as for the other overload.</summary>
+    [GeneratedCodeCallable]
     public CobolDynTable(Func<int, T> seedAt, int min, int? expected, Func<int, T>? initializedSeedAt, int initialCapacity)
     {
         _seedAt = seedAt;
@@ -64,6 +67,7 @@ public sealed class CobolDynTable<T>
 
     /// <summary>The current capacity — the number of occurrences allocated now (§2023:8.5.1.9.1). The source-level
     /// CAPACITY register reads this; SEARCH/PERFORM VARYING bound to it.</summary>
+    [GeneratedCodeCallable]
     public long Capacity => _count;
 
     /// <summary>The occurrences that exist now — 1..current capacity — as one span over the store, for an operation
@@ -71,6 +75,7 @@ public sealed class CobolDynTable<T>
     /// "number of occurrences … determined by the rules in the OCCURS clause" is the current capacity for a
     /// dynamic-capacity table, §2023:8.5.1.9.1; kb/Work PB1174). Never past the capacity: the store's spare slots are
     /// not occurrences.</summary>
+    [GeneratedCodeCallable]
     public Span<T> CurrentOccurrences => _store.AsSpan(0, _count);
 
     /// <summary>A SENDING element reference (§2023:8.5.1.9.2): a 1-based occurrence in 1..current-capacity — "the result
@@ -81,6 +86,7 @@ public sealed class CobolDynTable<T>
     /// benignly through a fresh scratch slot, the same policy. The subscript is an <see cref="Occurrence"/> (kb/Work
     /// PB2695), as <see cref="CobolTable.At{T}"/>'s is: the detail names the value the program holds even when it
     /// left <c>long</c>'s range.</summary>
+    [GeneratedCodeCallable]
     public ref T RefSending(Occurrence occurrence)
     {
         long occ = occurrence.Value;
@@ -100,13 +106,14 @@ public sealed class CobolDynTable<T>
 
     /// <summary>A RECEIVING element reference (§2023:8.5.1.9.3): an occurrence &gt; the current capacity GROWS the table to
     /// it, seeding any skipped intermediate occurrences. An occurrence &lt; 1 is not a growth case — §2023:8.4.2.3.4 GR2's
-    /// "not a positive integer" — so it sets EC-BOUND-SUBSCRIPT, as the fixed-table accessor does (kb/Work PB1268),
+    /// "not a positive integer" — so it sets EC-BOUND-SUBSCRIPT, as the fixed-table accessor does,
     /// and with checking off continues through the benign scratch slot. An implicit growth
     /// past the expected capacity (TO integer-5) raises the nonfatal EC-BOUND-OVERFLOW through
     /// <see cref="RaiseImplicitOverflow"/> — the ONE §2023:8.5.1.9.6 GR1 raise every implicit capacity change shares — and
-    /// the growth proceeds regardless, a declarative's RESUME AT NEXT STATEMENT included (kb/Work PB1269). Every
+    /// the growth proceeds regardless, a declarative's RESUME AT NEXT STATEMENT included. Every
     /// detail text names the subscript's value as the program holds it, even past <c>long</c> (<see cref="Occurrence"/>,
     /// kb/Work PB2695).</summary>
+    [GeneratedCodeCallable]
     public ref T RefReceiving(Occurrence occurrence)
     {
         long occ = occurrence.Value;
@@ -121,7 +128,7 @@ public sealed class CobolDynTable<T>
             // its exact text instead (null for every other, so the common growth builds no string).
             string? shown = occurrence.IsSaturated ? occurrence.ToString() : null;
             RaiseImplicitOverflow(occ, "implicit growth", shown);
-            // `occ`, not `(int)occ` — the SAME narrowing the explicit path carried (kb/Work PB459). A receiving
+            // `occ`, not `(int)occ` — the SAME narrowing the explicit path carried. A receiving
             // reference to occurrence 5 000 000 000 wrapped to 705 032 704 and silently grew the table to it
             // instead of raising GR30's EC-BOUND-TABLE-LIMIT; the `long` widens to GrowTo's Int128 parameter.
             GrowTo(occ, _createdAt, shown);
@@ -141,7 +148,7 @@ public sealed class CobolDynTable<T>
     /// that is not a SET Format 14 (§2023:8.5.1.9.4 makes the SET the only EXPLICIT one) is implicit: a receiving
     /// subscript past the current capacity (§2023:8.5.1.9.3, <see cref="RefReceiving"/>) and the recreation of a
     /// receiving table by a variable-length group transfer (§2023:14.6.9.2, <see cref="FromCurrentImage"/>). Both come
-    /// here, so neither can raise the explicit SET's EC-BOUND-SET instead (kb/Work PB1144) or forget the
+    /// here, so neither can raise the explicit SET's EC-BOUND-SET instead or forget the
     /// already-exceeded exemption.
     /// <para>Called BEFORE the change, like its explicit twin in <see cref="SetCapacity"/>: a declarative that
     /// completes normally, or one that executes RESUME AT NEXT STATEMENT, returns here and the change is made —
@@ -162,8 +169,8 @@ public sealed class CobolDynTable<T>
     /// (<see cref="TableLimit"/>). This is the pure grow primitive: EC-BOUND-OVERFLOW on an implicit change
     /// (§2023:8.5.1.9.6 GR1) is raised by <see cref="RaiseImplicitOverflow"/> BEFORE calling here; EC-BOUND-SET on an
     /// explicit SET past the expected capacity (§2023:14.9.39.4 GR30's second arm) is raised by
-    /// <see cref="SetCapacity"/> BEFORE the capacity changes, as this one is (kb/Work PB460).</summary>
-    /// <remarks>⛔ <paramref name="newCount"/> is <see cref="Int128"/>, and THAT IS THE POINT (kb/Work PB459):
+    /// <see cref="SetCapacity"/> BEFORE the capacity changes, as this one is.</summary>
+    /// <remarks>⛔ <paramref name="newCount"/> is <see cref="Int128"/>, and THAT IS THE POINT:
     /// the implementor-maximum test is written ONCE, here, and it has to see the request BEFORE any narrowing.
     /// The explicit-SET path used to hand this an <c>(int)</c> cast of a <c>long</c>, so a capacity request of
     /// 5 000 000 000 WRAPPED to 705 032 704 — a small VALID capacity, silently allocated — instead of raising.</remarks>
@@ -180,7 +187,7 @@ public sealed class CobolDynTable<T>
         }
         catch (OutOfMemoryException)
         {
-            // ⛔ THE MAXIMUM CAPACITY IS ALSO "CURRENT RESOURCE AVAILABILITY" (kb/Work PB1410). §2023:8.5.1.9.1 SR3:
+            // ⛔ THE MAXIMUM CAPACITY IS ALSO "CURRENT RESOURCE AVAILABILITY". §2023:8.5.1.9.1 SR3:
             // "The actual limit for the current capacity imposed by the implementor and by current resource
             // availability is referred to as the maximum capacity", and §2023:8.5.1.9.6 GR2 makes the attempt to pass
             // it "based on the resources available at runtime" the fatal EC-BOUND-TABLE-LIMIT — never a .NET
@@ -220,6 +227,7 @@ public sealed class CobolDynTable<T>
     /// <summary>SET Format 14 <c>… TO n</c> (§2023:14.9.39.4 GR29): set the current capacity to n (raise OR lower), clamped
     /// to ≥ the minimum. Lowering frees the highest occurrences. Illegal during a SEARCH of this same table
     /// (EC-FLOW-SEARCH, GR31). Growth beyond the implementor max raises EC-BOUND-TABLE-LIMIT (capacity unchanged).</summary>
+    [GeneratedCodeCallable]
     public void SetCapacity(Int128 n)
     {
         if (_searching > 0)
@@ -232,14 +240,14 @@ public sealed class CobolDynTable<T>
                 + "(ISO §2023:14.9.39.4 GR31)");
             return;   // GR31: the SET statement is not executed
         }
-        // ⛔ THE NEW CAPACITY ARRIVES AND TRAVELS AS Int128 (kb/Work PB459). GR30 computes it from
+        // ⛔ THE NEW CAPACITY ARRIVES AND TRAVELS AS Int128. GR30 computes it from
         // arithmetic-expression-4 — "the new capacity is obtained by adding … to the current capacity" for UP BY,
         // subtracting for DOWN BY — so the UP/DOWN twins below form `_count ± n` WIDER than the carrier: in the
         // `long` it could overflow before this call was even made. The implementor-maximum test that GR30 states
         // next is NOT repeated here: it is written once, in GrowTo, which the IMPLICIT-growth path needs too. A
         // new capacity above the maximum can never be clamped to the minimum (min ≤ max), so reaching GrowTo
         // through the growth arm below applies GR30's two tests in their stated order anyway.
-        // ⛔ GR30's SECOND ARM (kb/Work PB460): "… the EC-BOUND-TABLE-LIMIT exception condition is set to exist and
+        // ⛔ GR30's SECOND ARM: "… the EC-BOUND-TABLE-LIMIT exception condition is set to exist and
         // the capacity of the table is unchanged; otherwise, if an expected maximum capacity is specified for the
         // table and the new capacity of the table exceeds that expected maximum capacity, the EC-BOUND-SET
         // exception condition is set to exist." "Otherwise" is the request NOT above the implementor maximum
@@ -270,12 +278,14 @@ public sealed class CobolDynTable<T>
     }
 
     /// <summary>SET Format 14 <c>… UP BY n</c> (§2023:14.9.39.4 GR30b): raise the current capacity by n.</summary>
+    [GeneratedCodeCallable]
     public void CapacityUpBy(long n) => SetCapacity((Int128)_count + n);
 
     /// <summary>SET Format 14 <c>… DOWN BY n</c> (§2023:14.9.39.4 GR30c): lower the current capacity by n.</summary>
+    [GeneratedCodeCallable]
     public void CapacityDownBy(long n) => SetCapacity((Int128)_count - n);
 
-    /// <summary>⛔ A DETACHED COPY OF THE TABLE (kb/Work PB3139): the same description — its FROM minimum, its TO expected
+    /// <summary>⛔ A DETACHED COPY OF THE TABLE: the same description — its FROM minimum, its TO expected
     /// capacity, its seeds and its INITIALIZED recipe — at the same current capacity, each occurrence copied by
     /// <paramref name="copyElement"/>, so no store through the copy reaches this table. It is the dynamic-capacity table
     /// component of a detached area (<see cref="StorageCell.CopyArea(long, int, int, int)"/>: ISO §2023:14.2.3 GR9's record "as if
@@ -293,8 +303,9 @@ public sealed class CobolDynTable<T>
 
     /// <summary>A NEW table of this description recreated from <paramref name="parts"/> (<see cref="Recreate{TPart}"/>,
     /// ISO §2023:14.6.9.2), leaving this one unchanged — the dynamic-capacity table member of a strongly-typed group's leaf
-    /// vector stored into a record struct (kb/Work PB3139), whose store builds a new value rather than mutating the
+    /// vector stored into a record struct, whose store builds a new value rather than mutating the
     /// storage it was read from.</summary>
+    [GeneratedCodeCallable]
     public CobolDynTable<T> Recreated<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
         var copy = CopyOf(static e => e);
@@ -306,6 +317,7 @@ public sealed class CobolDynTable<T>
     /// rendered by <paramref name="imageOf"/> and concatenated in occurrence order (kb/Work PB164 — the
     /// §2023:14.9.11.4 GR7 documented DISPLAY format for a variable-length group renders each dynamic-capacity
     /// table "at its current capacity", the same extent §2023:15.50.4 RV7c counts for FUNCTION LENGTH).</summary>
+    [GeneratedCodeCallable]
     public string CurrentImage(Func<T, string> imageOf)
     {
         var sb = new System.Text.StringBuilder();
@@ -317,6 +329,7 @@ public sealed class CobolDynTable<T>
     /// occurrence carriers of a table whose elements are variable-length groups (kb/Work PB2496; ISO §2023:14.6.9.2 moves it
     /// "Correspondingly numbered elements … according to the rules of the MOVE statement", so each occurrence travels as
     /// its own §2023:8.5.1.12 carrier).</summary>
+    [GeneratedCodeCallable]
     public TOut[] CurrentOccurrencesAs<TOut>(Func<T, TOut> map)
     {
         var outp = new TOut[_count];
@@ -328,30 +341,32 @@ public sealed class CobolDynTable<T>
     /// <paramref name="carrierOf"/> makes of it, when §2023:8.5.1.9.5 DEFINES that element (the table writes INITIALIZED, whose
     /// recipe is the seed <see cref="RefReceiving"/> grows with), else null: "Otherwise, the content of any unreferenced
     /// locations in the new table element and the content of the other new occurrences are undefined". It is what a
-    /// variable-length group carrier of this table's storage states as its creation (<see cref="CobolVarGroup.Created"/>,
+    /// variable-length group carrier of this table's storage states as its creation (<see cref="VarComponent.Created"/>,
     /// kb/Work PB2690), so a BY REFERENCE formal whose FIXED table reaches past the current capacity sees and creates the
     /// occurrences this table would. ⛔ Null without the phrase is not an economy: the formal then sees those occurrences
     /// as the MOVE's space fill, and the write-back recognises a store there by any image but spaces, so a store of the
     /// element's VALUE (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
-    /// could not tell from no store at all (<c>CobolVarGroup.OverlaidTable</c>'s determination; kb/Work PB2690 review
+    /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination; kb/Work PB2690 review
     /// finding R1-1). A table whose elements are variable-length groups maps each to its own carrier.</summary>
+    [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
         _initialized ? occurrence => carrierOf(_createdAt(occurrence)) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> for a table of fixed-length elements, each rendered by
     /// <paramref name="imageOf"/> (the lambda <see cref="CurrentImage"/> concatenates) and carried as its image.</summary>
+    [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, string> imageOf) =>
         _initialized ? occurrence => CobolVarGroup.OfImage(imageOf(_createdAt(occurrence))) : null;
 
     /// <summary>The write half of <see cref="CurrentImage"/> — distribute a carried current-extent image back
-    /// into the table (kb/Work PB204). The capacity BECOMES the number of whole
+    /// into the table. The capacity BECOMES the number of whole
     /// <paramref name="elementWidth"/>-wide occurrences the content holds (raised to the FROM minimum by
     /// space-filled elements), which is sound only because
     /// §2023:8.5.1.12.3 admits corresponding tables at an activation boundary only "when the byte length of their
     /// elements is equal" — the bind-time compatibility check is what makes this division meaningful.
     /// <paramref name="store"/> distributes one occurrence's image into a freshly seeded element, so a group
     /// element keeps whatever storage its initializer allocated.</summary>
-    /// <remarks>⛔ THIS IS §2023:14.6.9.2's RECREATION, NOT A SET (kb/Work PB1144). "The operation recreates or overwrites
+    /// <remarks>⛔ THIS IS §2023:14.6.9.2's RECREATION, NOT A SET. "The operation recreates or overwrites
     /// the receiving table with a copy of the sending table, after freeing, if applicable, all the resources
     /// previously occupied by the receiving table", and then "If the receiving table is a dynamic-capacity table
     /// specifying a minimum capacity that is higher than its current capacity, further elements are created and
@@ -367,13 +382,14 @@ public sealed class CobolDynTable<T>
     public void FromCurrentImage(string content, int elementWidth, Func<T, string, T> store) =>
         Recreate(CobolVarGroup.Occurrences(content, elementWidth), new string(' ', Math.Max(0, elementWidth)), store);
 
-    /// <summary>⛔ §2023:14.6.9.2's RECREATION, over whatever one occurrence travels as (kb/Work PB2496): the table becomes
+    /// <summary>⛔ §2023:14.6.9.2's RECREATION, over whatever one occurrence travels as: the table becomes
     /// <paramref name="parts"/>.Count occurrences, each a freshly seeded element <paramref name="store"/> distributes one
     /// part into, raised to the FROM minimum by elements filled from <paramref name="blank"/> ("further elements are
     /// created and filled with spaces"). <see cref="FromCurrentImage"/> recreates from an occurrence IMAGE; a table whose
     /// elements are variable-length groups recreates from each occurrence's own §2023:8.5.1.12 carrier, because "Correspondingly
     /// numbered elements are moved according to the rules of the MOVE statement" — a group MOVE per element. See
     /// <see cref="FromCurrentImage"/>'s remarks for why this is a recreation and not a SET.</summary>
+    [GeneratedCodeCallable]
     public void Recreate<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
         int target = Math.Max(parts.Count, _min);   // §2023:14.6.9.2: the minimum-capacity fill
@@ -395,7 +411,7 @@ public sealed class CobolDynTable<T>
         _count = target;
     }
 
-    /// <summary>ISO §2023:14.6.9.4, Space filling a dynamic table (kb/Work PB393): "If a dynamic table is subordinate
+    /// <summary>ISO §2023:14.6.9.4, Space filling a dynamic table: "If a dynamic table is subordinate
     /// to a variable-length group that is to be space filled as part of the execution of a MOVE statement, the
     /// current capacity of the dynamic table is unaffected, and each element of the dynamic table is
     /// space-filled." It is §2023:14.9.25.4 GR9b step 2 — the receiving group's EXCESS part — so it is deliberately
@@ -403,10 +419,10 @@ public sealed class CobolDynTable<T>
     /// which is §2023:14.6.9.2's rule for a sender that really did carry an empty table. The two cases arrive as the
     /// same zero-length string and are told apart by <c>CobolVarGroup.HasDyn</c>.
     /// <para>A NUMERIC element holds those spaces because the compiler stores it as its character image — a
-    /// <c>CobolDynTable&lt;string&gt;</c> whose <paramref name="store"/> passes the image through (kb/Work PB1939);
+    /// <c>CobolDynTable&lt;string&gt;</c> whose <paramref name="store"/> passes the image through;
     /// a native carrier would decode them to zero.</para>
     /// <para><paramref name="blank"/> is a space-filled occurrence in the form <paramref name="store"/> distributes: an
-    /// image of spaces, or — for a table whose elements are variable-length groups (kb/Work PB2496) — the empty carrier,
+    /// image of spaces, or — for a table whose elements are variable-length groups — the empty carrier,
     /// which §2023:14.9.25.4 GR9b's own steps space-fill (a dynamic-length item at length zero, a nested table §2023:14.6.9.4 again,
     /// everything else spaces).</para></summary>
     public void SpaceFillElements<TPart>(TPart blank, Func<T, TPart, T> store)
@@ -416,8 +432,10 @@ public sealed class CobolDynTable<T>
 
     /// <summary>Mark the start of a SEARCH of this table (a SET Format 14 on it while active raises EC-FLOW-SEARCH,
     /// §2023:14.9.39.4 GR31). Nestable (re-entrant SEARCH).</summary>
+    [GeneratedCodeCallable]
     public void EnterSearch() => _searching++;
 
     /// <inheritdoc cref="EnterSearch"/>
+    [GeneratedCodeCallable]
     public void ExitSearch() { if (_searching > 0) _searching--; }
 }

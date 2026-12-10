@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ANTLR IS TOLD HOW TO READ A GRAMMAR FILE: UTF-8, ALWAYS (kb/Work PB1944). ANTLR reads a <c>.g4</c> in the JVM's
+/// ⛔ ANTLR IS TOLD HOW TO READ A GRAMMAR FILE: UTF-8, ALWAYS. ANTLR reads a <c>.g4</c> in the JVM's
 /// default charset: UTF-8 on a Java 18+ developer machine and on Linux, Cp1252 on Windows CI's JVM. A raw non-ASCII
 /// character in a lexer set (PB1402's first landing wrote four Unicode noncharacters that way) was one character on
 /// the first two and three Latin characters on the third, where the set repeated characters (<c>warning(180)</c>, an

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>decimal</c> at 34 digits, ROUND_HALF_UP (NEAREST-AWAY-FROM-ZERO, §2023:11.9.11.2 GR3a) for quotients — and each body is also
 /// driven past the 256-bit wide form, where it must answer exactly as the SDIDI body over the images does (DOC-A.1-123's
 /// determination past 77 digits). The last section drives <see cref="CobolExact"/> as the run-time-scaled ARITHMETIC carrier of an
-/// expression in which a wide value meets an SDIDI-carried operand (kb/Work PB4575), against the same oracle.
+/// expression in which a wide value meets an SDIDI-carried operand, against the same oracle.
 /// </summary>
 public sealed class CobolExactIntrinsicsTests
 {
@@ -75,7 +75,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(2, CobolIntrinsics.OrdMinExact(Wide(P), Wide(P - 1), Sdidi("1", 50)));
         Assert.Equal(1, CobolIntrinsics.OrdMaxExact(Fixed(2), Sdidi("20", -1)));
         Assert.Equal(2, CobolIntrinsics.OrdMinExact(Fixed(3), Sdidi("-1", 6000), Sdidi("1", -6000)));
-        // MAX's content (§2023:15.59.4 RV1) is the selected argument ITSELF, every digit of it (kb/Work PB4730): an SDIDI as itself, a wide
+        // MAX's content (§2023:15.59.4 RV1) is the selected argument ITSELF, every digit of it: an SDIDI as itself, a wide
         // value of 39 digits whole - its 34-digit rounding is a consumer's lowering (Image), never the selection's value.
         Assert.Equal(0, CobolExact.Compare(Sdidi("1", 50), CobolIntrinsics.MaxExact(Wide(P), Sdidi("1", 50))));
         Assert.Equal(0, CobolExact.Compare(Wide(P), CobolIntrinsics.MaxExact(Wide(P), Sdidi("20", -1))));
@@ -106,12 +106,12 @@ public sealed class CobolExactIntrinsicsTests
     public void ModAndRem_TakeEveryDigit_WithTheirSignRules()
     {
         // §2023:15.64.4 RV1 floors (the divisor's sign), §2023:15.77.4 RV1 truncates (the dividend's): P = 1024 × 975585937499999998048828125000000000 + 999.
-        Assert.Equal(D("999"), CobolIntrinsics.ModExact(Away, Wide(P), Sdidi("1024")));
-        Assert.Equal(D("999"), CobolIntrinsics.RemExact(Away, Wide(P), Sdidi("1024")));
-        Assert.Equal(D("25"), CobolIntrinsics.ModExact(Away, Wide(-P), Sdidi("1024")));
-        Assert.Equal(D("-999"), CobolIntrinsics.RemExact(Away, Wide(-P), Sdidi("1024")));
-        Assert.Equal(D("-25"), CobolIntrinsics.ModExact(Away, Wide(P), Sdidi("-1024")));
-        Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)CobolIntrinsics.ModExact(Away, Wide(P), Fixed(7)).Sig);
+        Assert.Equal(D("999"), CobolIntrinsics.ModWhole(Wide(P), Sdidi("1024")).Image);
+        Assert.Equal(D("999"), CobolIntrinsics.RemWhole(Wide(P), Sdidi("1024")).Image);
+        Assert.Equal(D("25"), CobolIntrinsics.ModWhole(Wide(-P), Sdidi("1024")).Image);
+        Assert.Equal(D("-999"), CobolIntrinsics.RemWhole(Wide(-P), Sdidi("1024")).Image);
+        Assert.Equal(D("-25"), CobolIntrinsics.ModWhole(Wide(P), Sdidi("-1024")).Image);
+        Assert.Equal((int)(BigInteger.Remainder(P, 7) + 7) % 7, (int)CobolIntrinsics.ModWhole(Wide(P), Fixed(7)).Image.Sig);
     }
 
     /// <summary>⛔ The WHOLE bodies keep every digit of the value (kb/Work PB4792, review R1-1): 10000 + .9999999999999999999999999999999 is a
@@ -146,10 +146,10 @@ public sealed class CobolExactIntrinsicsTests
         // §2023:15.64.4 RV1 floored, §2023:15.77.4 RV1 truncated: 10^40 mod 300000.
         int mod = (int)BigInteger.Remainder(e40, 300000);
         Assert.Equal(100000, mod);
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.ModExact(Away, plus40, Sdidi("30", 4))));
-        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.RemExact(Away, plus40, Sdidi("30", 4))));
-        Assert.Equal(0, CobolDec.Compare(D("200000"), CobolIntrinsics.ModExact(Away, minus40, Sdidi("30", 4))));
-        Assert.Equal(0, CobolDec.Compare(D("-100000"), CobolIntrinsics.RemExact(Away, minus40, Sdidi("30", 4))));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.ModWhole(plus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("100000"), CobolIntrinsics.RemWhole(plus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("200000"), CobolIntrinsics.ModWhole(minus40, Sdidi("30", 4)).Image));
+        Assert.Equal(0, CobolDec.Compare(D("-100000"), CobolIntrinsics.RemWhole(minus40, Sdidi("30", 4)).Image));
         // §2023:15.98.4 RV1: {10^43 + 10^10, 10^43} deviate by ±5·10^9 from the exact mean, so the variance is 2.5·10^19; the 34-digit
         // mean of the images rounds 10^43 + 5·10^9 to 10^43 + 10^10 and answered 5·10^19.
         Assert.Equal(0, CobolDec.Compare(new CobolDec(25, 18),
@@ -198,16 +198,16 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Equal(CobolIntrinsics.SumDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.SumExact(Away, list).Image);
         Assert.Equal(CobolIntrinsics.MeanDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.MeanExact(Away, list).Image);
         Assert.Equal(CobolIntrinsics.VarianceDec(DecArithmetic.Sdidi(Away), images), CobolIntrinsics.VarianceExact(Away, list).Image);
-        Assert.Equal(CobolIntrinsics.ModDec(DecArithmetic.Sdidi(Away), D("5"), new CobolDec(1, 100)), CobolIntrinsics.ModExact(Away, Fixed(5), huge));
+        Assert.Equal(CobolIntrinsics.ModDec(DecArithmetic.Sdidi(Away), D("5"), new CobolDec(1, 100)), CobolIntrinsics.ModWhole(Fixed(5), huge).Image);
         // A rate of 70 places: the powers of 10^70 leave the wide form at two periods, and the value is formed exactly on the
-        // arbitrary-precision form (kb/Work PB4750): 2 / (1 + r) + 3 / (1 + r)^2 = 5 - 8r + ..., rounded away at 34 digits to 5.
+        // arbitrary-precision form: 2 / (1 + r) + 3 / (1 + r)^2 = 5 - 8r + ..., rounded away at 34 digits to 5.
         CobolExact rate = CobolExact.From(1, 70);
         Assert.Equal(0, CobolDec.Compare(D("5"), CobolIntrinsics.PresentValueExact(Away, rate, Fixed(2), Fixed(3)).Image));
         // The ordering never needs the fallback.
         Assert.Equal(2, CobolIntrinsics.OrdMinExact(Fixed(1), tiny, Fixed(3)));
     }
 
-    /// <summary>⛔ The numbers VARIANCE and PRESENT-VALUE form on the way to their value are WORKING values (kb/Work PB4797): VARIANCE
+    /// <summary>⛔ The numbers VARIANCE and PRESENT-VALUE form on the way to their value are WORKING values: VARIANCE
     /// (0 ×9, 2·10^3072) is 0.36·10^6144 although its numerator 9·X² is 3.6·10^6145, and PRESENT-VALUE (10^3100, 1, 1, 1) is about
     /// 10^-3100 although its divisor (1 + 10^3100)³ is about 10^9300. Neither is an EC-SIZE-OVERFLOW; the result is the exact value.</summary>
     [Fact]
@@ -222,7 +222,7 @@ public sealed class CobolExactIntrinsicsTests
         Assert.Throws<CobolSizeError>(() => CobolIntrinsics.VarianceExact(Away, Fixed(0), Sdidi("1", 3100)).Image);
     }
 
-    // ── THE RUN-TIME-SCALED EXACT CARRIER (kb/Work PB4575): an expression in which a wide value meets an SDIDI-carried operand. ──
+    // ── THE RUN-TIME-SCALED EXACT CARRIER: an expression in which a wide value meets an SDIDI-carried operand. ──
 
     /// <summary>The value at scale 0 truncated, unchecked: the integer part a fixed-point receiver of scale 0 would store.</summary>
     private static Int128 Whole(CobolExact x) => x.ToUnscaled(0, CobolRounding.Truncation, checkedTransfer: false);

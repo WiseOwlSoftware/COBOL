@@ -22,11 +22,6 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// </summary>
 internal sealed class MessagingPeer
 {
-    /// <summary>How long a statement waits with nothing taken before the transport issues its links' pending reads again (<see cref="SocketTransport.RearmReads"/>,
-    /// kb/Work PB6486): the bound on how late a link's end is seen when the OS leaves the read that should report it pending. It is no COBOL deadline,
-    /// so it runs on the wake's own wait, never on <see cref="MessagingSettings.Time"/>.</summary>
-    internal static readonly TimeSpan RearmInterval = TimeSpan.FromSeconds(1);
-
     private readonly Func<MessagingSettings> _settings;
 
     // Created by Start, so a run unit that never messages pays for none of them.
@@ -53,10 +48,6 @@ internal sealed class MessagingPeer
         _settings = settings;
         _sockets = sockets;
     }
-
-    /// <summary>The transport's read of a link's stream (<see cref="SocketTransport.ReadStreamAsync"/>) when it starts, or null for the transport's own: how a test
-    /// leaves reads pending the way the OS was seen to, so the wait's re-arming is what ends them (kb/Work PB6486).</summary>
-    internal Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>>? ReadStreamAsync { get; init; }
 
     /// <summary>The run id <c>&lt;r&gt;</c> of this run unit, once it has started (null before, and when the start failed).</summary>
     internal string? RunId { get; private set; }
@@ -88,27 +79,41 @@ internal sealed class MessagingPeer
     internal void Received(MessageTag tag, int size) => _protocol?.Received(tag, size);
 
     /// <summary>The run unit ends (design 5.6): the protocol answers each active message and closes its links; then the transport unpublishes its files. Idempotent, and a peer that
-    /// never started has nothing to end. It never throws: the run unit's end must not hang on a socket.</summary>
+    /// never started has nothing to end. It never throws, by construction: it runs last in the run unit's end (<see cref="RunUnit.Terminate"/>), after
+    /// everything the program delivered, so an exception here would only turn the run unit's own termination status into the CLR's abort (134 on Linux) and lose the steps
+    /// after it. Each step is <see cref="Ending"/>'s: a socket's end there is the normal end of a link already gone, and any other exception is reported on standard error,
+    /// as <see cref="RunUnit.EndAtProcessExit"/> reports a close that fails when the process has no caller to hand it to, and the next step runs.</summary>
     internal void End(bool abnormal)
     {
         if (_ended) return;
         _ended = true;
-        try
+        Ending("answering the active messages", () =>
         {
             if (_protocol is not null && _transport is not null)
             {
                 Execute(_protocol.End(abnormal));
                 _answers.Clear();
             }
-        }
-        finally
+        });
+        Ending("cancelling the deadlines", CancelTimers);
+        Ending("closing the transport", () => _transport?.Dispose());
+        _wake?.Dispose();
+        _stop.Dispose();
+    }
+
+    /// <summary>One step of <see cref="End"/>, under <see cref="MessagingThreads"/>' fault rule: a socket's end is quiet, any other exception goes to <see cref="Fault"/>, and neither leaves.</summary>
+    private void Ending(string step, Action action)
+    {
+        try { action(); }
+        catch (Exception e)
         {
-            CancelTimers();
-            _transport?.Dispose();
-            _wake?.Dispose();
-            _stop.Dispose();
+            MessagingThreads.Sort(e, $"the run unit's messaging end ({step})", Fault);
         }
     }
+
+    /// <summary>Where <see cref="End"/> reports a step's exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6887): the process's
+    /// standard error by default; a test replaces it to see the report, as it replaces <see cref="SocketTransport.Fault"/>.</summary>
+    internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
 
     /// <summary>The kill, for a test (design 7.2): every socket is dropped as the OS drops a killed process's and the published files are left behind. The peer takes no further statement.</summary>
     internal void Abort()
@@ -136,7 +141,7 @@ internal sealed class MessagingPeer
         {
             if (_ended) throw new ObjectDisposedException(nameof(MessagingPeer), "the run unit was killed");
             _wake!.Reset();                              // an event queued after this reset sets the wake again, so none is missed
-            if (!Pump(until: true) && !_wake.Wait(RearmInterval)) _transport!.RearmReads();   // kb/Work PB6486: a read the OS left pending after its link ended is issued again
+            if (!Pump(until: true)) _wake.Wait();         // every event is posted by a pump that holds no read pending (PeerLink, kb/Work PB6800), so a link's end always wakes it
         }
         var result = _result;
         _result = null;
@@ -228,7 +233,7 @@ internal sealed class MessagingPeer
 
     private void Arm(ArmDeadline deadline)
     {
-        // ⛔ THE INTERVAL IS CONTINUE'S (kb/Work PB4921): the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.Interval, the one rule for
+        // ⛔ THE INTERVAL IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.Interval, the one rule for
         // "the maximum meaningful value" the implementor specifies (§2023:14.9.9.4 GR1; one day, CobolTiming.MaxSeconds), so a wait is never longer than that - far
         // inside one timer's range (uint.MaxValue - 1 milliseconds), and one timer is the whole wait. A host that builds a MessageWait itself is held to the same rule.
         TimeSpan due = TimeSpan.FromSeconds(Math.Clamp(deadline.Seconds, 0, CobolTiming.MaxSeconds));
@@ -270,7 +275,6 @@ internal sealed class MessagingPeer
                 throw new IOException($"the socket directory '{sockets.Path}' leaves no room for a socket entry: an AF_UNIX path holds at most {McsSocketDirectory.MaxPathBytes} bytes, and the longest entry adds {McsSocketDirectory.LongestEntryBytes}");
             string runId = McsSocketDirectory.NewRunId();
             _transport = new SocketTransport(sockets, runId, SignalWake);
-            if (ReadStreamAsync is { } read) _transport.ReadStreamAsync = read;
             _definitions = settings.Definitions ?? ServerDefinitions.Read(directory.Path);   // an unusable mcs.json is an IOException: EC-MCS-IMP (§0 Q8)
             _activation = new ServerActivation(sockets, directory.Path, runId, _transport);
             _protocol = new MessagingProtocol(identity, runId, Environment.ProcessId, settings.ServedName, _definitions);

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.13.3 SR3 a)/b) CODE-SET record screen — §2023:13.18.52.3 SR3's twin (kb/Work PB536). Placed HERE, immediately after InheritSignClauses, and the placement IS the fix: SR3 asks whether a record item is "described with the SIGN IS SEPARATE clause" and "described as usage display", and BOTH facts can arrive by GROUP INHERITANCE — §2023:13.18.52.4 GR1 for the sign, §2023:13.18.60.4 GR1 for the usage — so the screen must run no earlier than the last pass that can supply one. Run from BindFileSection, where it used to live, it read the entry-bind default trailing over-punch and REFUSED a legal record whose group carried SIGN IS SEPARATE. Nothing later is needed: it reads declared shape only, and ExpandTypes (the first pass) has already composed the leaves of a record described with TYPE or SAME AS.
+/// The §2023:13.18.13.3 SR3 a)/b) CODE-SET record screen — §2023:13.18.52.3 SR3's twin. Placed HERE, immediately after InheritSignClauses, and the placement IS the fix: SR3 asks whether a record item is "described with the SIGN IS SEPARATE clause" and "described as usage display", and BOTH facts can arrive by GROUP INHERITANCE — §2023:13.18.52.4 GR1 for the sign, §2023:13.18.60.4 GR1 for the usage — so the screen must run no earlier than the last pass that can supply one. Run from BindFileSection, where it used to live, it read the entry-bind default trailing over-punch and REFUSED a legal record whose group carried SIGN IS SEPARATE. Nothing later is needed: it reads declared shape only, and ExpandTypes (the first pass) has already composed the leaves of a record described with TYPE or SAME AS.
 /// </para>
 /// <para>
 /// The CODE-SET clause's record-description screen — <b>ISO §2023:13.18.13.3 SR3 a) and b)</b>: <i>"if alphabet-name-1
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// signed numeric data description entries associated with that file description entry shall be described with
 /// the SIGN IS SEPARATE clause"</i> — so ONE screen answers both, and it is this one.
 ///
-/// <para><b>Why a declared PASS and not <c>BindCodeSetClause</c> (kb/Work PB536).</b> The screen asks what a
+/// <para><b>Why a declared PASS and not <c>BindCodeSetClause</c>.</b> The screen asks what a
 /// record item IS DESCRIBED WITH, and two of the three facts it reads are settled by LATER passes than the
 /// file-section entry walk that used to run it:</para>
 /// <list type="bullet">
@@ -46,7 +46,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// records — SR1/SR2 alphabet resolution and class and the GR2/GR6 medium decision — still runs at the FD, because those
 /// facts are complete the moment the clause is read. Only the selected CLASS travels, on <see cref="FileModel.CodeSetRecordClass"/>, and
 /// <see cref="FileModel.CodeSetBothAlphabets"/> carries SR3's "not both alphabets" fact here: that sentence is lifted for a file whose records
-/// have SELECT WHEN clauses (kb/Work PB5578), which the FD does not know until its records are read, so <c>Run</c> refuses it.</para>
+/// have SELECT WHEN clauses, which the FD does not know until its records are read, so <c>Run</c> refuses it.</para>
 ///
 /// <para><b>Edition axis.</b> Plain syntax rules at every edition the CODE-SET clause exists in (85 through 2023);
 /// the binder is edition-agnostic and the clause's own gates are <c>VersionConformancePass</c>'s.</para>
@@ -66,6 +66,9 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.CodeSet;
+
     /// <summary>§2023:13.18.13.3 SR3 a)/b) over every FD that carried a CODE-SET clause — one verdict per offending
     /// elementary record item, reported AT THAT ITEM (the FD line named the file but never the item the
     /// programmer has to change).</summary>
@@ -77,10 +80,10 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
             // SR3's antecedent — "If there are record description entries associated with the file" — is about the
             // entries the program WROTE: the implied record an FD without any receives (§2023:14.9.30.4 GR6) is not one,
             // so a file with none has nothing to screen and CODE-SET naming either alphabet (or both, which
-            // §2023:13.18.13.4 GR4's second sentence expressly contemplates) is legal (kb/Work PB1219).
+            // §2023:13.18.13.4 GR4's second sentence expressly contemplates) is legal.
             // §2023:13.18.13.3 SR3 reads "If there are record description entries associated with the file and no SELECT WHEN clauses are
             // specified": with them the alphabets convert the items of the SELECTED record description entry, each by its own usage
-            // (GR4), so no entry need be all one usage (kb/Work PB5578).
+            // (GR4), so no entry need be all one usage.
             if (!file.HasSelectWhen)
             {
                 if (file.CodeSetBothAlphabets && file.WrittenRecords.Any())
@@ -96,7 +99,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         }
     }
 
-    /// <summary>⛔ A REPORT FILE'S DATA IS THE FILE'S DATA AT COBOL-85 (kb/Work PB5202). §1985:VII.3.4.3 SR1 — "If the CODE-SET clause
+    /// <summary>⛔ A REPORT FILE'S DATA IS THE FILE'S DATA AT COBOL-85. §1985:VII.3.4.3 SR1 — "If the CODE-SET clause
     /// is specified for a file, all data in that file must be described as USAGE IS DISPLAY and any signed numeric data must be
     /// described with the SIGN IS SEPARATE clause" — is not limited to record description entries, and the Report Writer file
     /// description entry takes every clause but REPORT from the Sequential I-O module (§1985:XIII.3.2.4 GR3). A report file has no
@@ -153,8 +156,8 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         // §2023:13.18.13.3 SR3 a/b sentence 2 = §2023:13.18.52.3 SR3. "Described with the SIGN IS SEPARATE clause" includes
         // a clause INHERITED from a containing group — §2023:13.18.52.4 GR1 applies the group's clause "for each
         // numeric item subordinate to the group to which it applies" — which is why this pass runs after
-        // InheritSignClauses rather than at the FD (kb/Work PB536).
-        else if (pic is { Signed: true } sp && !sp.SignKind.Contains("Separate"))
+        // InheritSignClauses rather than at the FD.
+        else if (pic is { Signed: true, HasSeparateSign: false })
             binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: the signed numeric {subject} '{name}' {signRule}");
     }
 }

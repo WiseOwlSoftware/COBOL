@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The instrument that holds a child process open while a test acts (<see cref="LiveProcess"/>): every stdout line the program prints is kept in order for the step
-/// that asks and for a failure message, so a non-observation in a two-process test can say what the other process had printed (kb/Work PB6134).
+/// that asks and for a failure message, so a non-observation in a two-process test can say what the other process had printed.
 /// </summary>
 public sealed class LiveProcessTests
 {
@@ -39,6 +39,37 @@ public sealed class LiveProcessTests
         Assert.Equal(lines[0], unread.ExpectLine());                                  // and the line is still there for the step that asks
     }
 
+    [Fact]
+    public void AnExitCodeThatIsNotExpectedFailsWithTheProgramsStderr()
+    {
+        // kb/Work PB6887: a messaging server that aborted at exit (134) lost the exception text the CLR wrote, because the assertion saw only the code.
+        var psi = new ProcessStartInfo("git");
+        psi.ArgumentList.Add("no-such-pb6887");
+        using var failing = LiveProcess.Start(psi);
+        var failure = Assert.ThrowsAny<Exception>(() => failing.ExpectExit());
+        Assert.Contains("expected 0", failure.Message);
+        Assert.Contains("stderr:", failure.Message);
+        Assert.Contains("no-such-pb6887", failure.Message);                 // the program's own stderr text names what it refused
+        using var ok = StartRuntimeLister();
+        ok.ExpectExit();
+    }
+
+    [Fact]
+    public void ACleanExitFailsOnAnyStderrEvenWhenTheCodeIsZero()
+    {
+        // kb/Work PB6921: the runtime reports a messaging fault it survives on stderr and still exits 0, so the clean-exit assertion is what turns such a report into a red
+        // that carries it. GIT_TRACE=2 has git write its trace to stderr and exit 0.
+        var psi = new ProcessStartInfo("git");
+        psi.ArgumentList.Add("--version");
+        psi.Environment["GIT_TRACE"] = "2";
+        using var traced = LiveProcess.Start(psi);
+        var failure = Assert.ThrowsAny<Exception>(() => traced.ExpectCleanExit());
+        Assert.Contains("exited 0 but wrote to stderr", failure.Message);
+        Assert.Contains("trace:", failure.Message);                          // the stderr itself is in the message
+        using var ok = StartRuntimeLister();
+        ok.ExpectCleanExit();
+    }
+
     /// <summary>A planted start: what its attempt reports, and whether the policy disposed (killed) it.</summary>
     private sealed class PlantedStart(LiveProcess.FirstLine first) : IDisposable
     {
@@ -47,7 +78,7 @@ public sealed class LiveProcessTests
         public void Dispose() => Disposed = true;
     }
 
-    /// <summary>⛔ THE OBSERVER'S RETRY RULE ON A LIVE START (kb/Work PB6076), over planted attempts, no child and no clock: a
+    /// <summary>⛔ THE OBSERVER'S RETRY RULE ON A LIVE START, over planted attempts, no child and no clock: a
     /// first line that comes is returned at once; one that does not is the first attempt killed and ONE retry, whose line is
     /// returned; two misses are the non-observation naming both attempts, each attempt killed.</summary>
     [Fact]

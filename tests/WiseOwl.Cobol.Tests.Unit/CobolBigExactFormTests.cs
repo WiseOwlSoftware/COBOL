@@ -67,7 +67,7 @@ public sealed class CobolBigExactFormTests
         new[] { "2", "3", "7", "-3", "1.01", "2.5", "0.7", "1.5", "-0.3", "123456789.123456789", "1000", "99999999999999999999999999999999" }
             .Select(b => new object[] { b });
 
-    /// <summary>⛔ A POWER IS THE EXACT POWER REDUCED ONCE (kb/Work PB4587), and a negative exponent its exact reciprocal reduced once:
+    /// <summary>⛔ A POWER IS THE EXACT POWER REDUCED ONCE, and a negative exponent its exact reciprocal reduced once:
     /// the chain of round-to-odd products it replaces drifted 2 to 8 units in the 34th digit (<c>1.01 ** 119</c> stored …852 for …851).</summary>
     [Theory, MemberData(nameof(Bases))]
     public void Pow_IsTheExactPowerReducedOnce(string text)
@@ -82,7 +82,7 @@ public sealed class CobolBigExactFormTests
         }
     }
 
-    /// <summary>The sum, difference, product and truncated quotient of values past the wide form are exact (kb/Work PB4592, PB4702): the
+    /// <summary>The sum, difference, product and truncated quotient of values past the wide form are exact: the
     /// cancellation of two equal large values leaves nothing, where their 34-digit images left the rounding residue.</summary>
     [Fact]
     public void ArithmeticPastTheWideForm_IsExact()
@@ -98,14 +98,14 @@ public sealed class CobolBigExactFormTests
         CobolExact sum = CobolExact.Add(big3, small);
         Assert.Equal(0, CobolExact.Compare(CobolExact.Sub(sum, big3), small));
         Assert.Equal(1, CobolExact.Compare(sum, big3));
-        // the truncated quotient keeps every integer digit (PB4702): 10^75 / 3 at scale 10 is an 85-digit integer past the form
+        // the truncated quotient keeps every integer digit: 10^75 / 3 at scale 10 is an 85-digit integer past the form
         CobolExact quotient = CobolExact.SubsidiaryQuotient(CobolExact.Pow(Exact(Parse("10")), 75), CobolExact.From(3, 0), 10);
         AssertImage(Ten(85) / 3, BigInteger.One, -10, quotient, "10^75 / 3 truncated at 10 places");
         // an exact quotient of exact values is not the quotient of their images (PB4599 sibling): 3^200 / 3^199 = 3
         Assert.Equal(0, CobolDec.Compare(CobolDec.From(3, 0), CobolExact.DivToOdd(big3, CobolExact.Pow(Exact(b), 199), CobolRounding.Truncation)));
     }
 
-    /// <summary>A float ITEM's content is its exact binary expansion (kb/Work PB4730): 2.5E+40 is the 41-digit integer, 0.1 its 55-place expansion.</summary>
+    /// <summary>A float ITEM's content is its exact binary expansion: 2.5E+40 is the 41-digit integer, 0.1 its 55-place expansion.</summary>
     [Fact]
     public void FromBinary64_IsTheExactExpansion()
     {
@@ -125,7 +125,7 @@ public sealed class CobolBigExactFormTests
         Assert.Throws<CobolSizeError>(() => CobolExact.FromBinary64(double.PositiveInfinity));
     }
 
-    /// <summary>The final-transfer quotient lands from the EXACT quotient (kb/Work PB4701): a quotient the receiver cannot hold keeps the
+    /// <summary>The final-transfer quotient lands from the EXACT quotient: a quotient the receiver cannot hold keeps the
     /// exact quotient's own low-order digits, not those of its 34-digit image; checked, it is EC-SIZE-TRUNCATION; PROHIBITED raises on an inexact one.</summary>
     [Fact]
     public void QuotientAtScale_LandsTheExactQuotient()
@@ -243,13 +243,13 @@ public sealed class CobolBigExactFormTests
     {
         CobolExact p2 = CobolExact.Pow(CobolExact.From(7, 0), 100);   // 7^100, 85 digits
         BigInteger n = BigInteger.Pow(7, 100);
-        CobolDec rem = CobolIntrinsics.RemExact(CobolRounding.Truncation, p2, CobolExact.From(1000, 0));
-        CobolDec mod = CobolIntrinsics.ModExact(CobolRounding.Truncation, p2, CobolExact.From(1000, 0));
+        CobolDec rem = CobolIntrinsics.RemWhole(p2, CobolExact.From(1000, 0)).Image;
+        CobolDec mod = CobolIntrinsics.ModWhole(p2, CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(n % 1000), rem.Sig);
         Assert.Equal((Int128)(n % 1000), mod.Sig);
-        CobolDec negMod = CobolIntrinsics.ModExact(CobolRounding.Truncation, CobolExact.Negate(p2), CobolExact.From(1000, 0));
+        CobolDec negMod = CobolIntrinsics.ModWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(1000 - n % 1000), negMod.Sig);
-        CobolDec negRem = CobolIntrinsics.RemExact(CobolRounding.Truncation, CobolExact.Negate(p2), CobolExact.From(1000, 0));
+        CobolDec negRem = CobolIntrinsics.RemWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(-(n % 1000)), negRem.Sig);
     }
     /// <summary>The oracle of a COMPUTED value's one rounding to 34 significant digits in a §2023:14.7.4.3 mode: the digit dropped (the round
@@ -440,7 +440,7 @@ public sealed class CobolBigExactFormTests
         }
     }
 
-    /// <summary>The negation of an approximation is the approximation of the negated binary64 (kb/Work PB4753): the sign flip is exact,
+    /// <summary>The negation of an approximation is the approximation of the negated binary64: the sign flip is exact,
     /// so the double still lands whole, where the negated decimal truncated sits one binary64 below -0.001's double; and the negation of
     /// the decimal-only value does truncate, which is what separates the two.</summary>
     [Fact]
@@ -452,8 +452,8 @@ public sealed class CobolBigExactFormTests
         Assert.NotEqual(-0.001, FloatResultant.FromExact(CobolExact.Negate(CobolExact.From(1, 3)), CobolRounding.Truncation, single: false));
     }
 
-    /// <summary>⛔ A FLOAT ITEM'S CONTENT CARRIES ITS BINARY64 MARK (kb/Work PB4891): a selection returns it whole and a negation and a
-    /// precision change keep it, an operation over it is a binary64 operation (kb/Work PB4923) and one over fixed-point values forms an unmarked value, and an even MEDIAN reads it off its two middles, so the mean
+    /// <summary>⛔ A FLOAT ITEM'S CONTENT CARRIES ITS BINARY64 MARK: a selection returns it whole and a negation and a
+    /// precision change keep it, an operation over it is a binary64 operation and one over fixed-point values forms an unmarked value, and an even MEDIAN reads it off its two middles, so the mean
     /// of the content MAX selected beside 0.5 is the binary64 mean 0.3 (§2023:15.61.4 RV2, DOC-A.1-92b), not the exact mean
     /// .30000000000000000277..., in both lanes; two fixed-point middles keep the exact mean whatever else the list holds.</summary>
     [Fact]
@@ -465,7 +465,7 @@ public sealed class CobolBigExactFormTests
         Assert.True(selected.TryBinary64(out _));
         Assert.True(CobolExact.Negate(selected).TryBinary64(out double negated) && negated == -0.1);
         Assert.True(selected.WithPrecision(0).TryBinary64(out _));
-        // An operation over a float item's content is a binary64 operation (kb/Work PB4923): its value is itself a binary64's content.
+        // An operation over a float item's content is a binary64 operation: its value is itself a binary64's content.
         Assert.True(CobolExact.Add(selected, CobolExact.From(0, 0)).TryBinary64(out double sum) && sum == 0.1);
         Assert.False(CobolExact.Add(CobolExact.From(1, 1), CobolExact.From(0, 0)).TryBinary64(out _));
         Assert.False(half.TryBinary64(out _));
@@ -517,7 +517,7 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(0.0, FloatResultant.FromExact(CobolExact.From(0, 0), CobolRounding.NearestEven, single: false));
     }
 
-    /// <summary>INTEGER, INTEGER-PART and FRACTION-PART of a value past the wide form keep every digit (kb/Work PB4592): a negative value
+    /// <summary>INTEGER, INTEGER-PART and FRACTION-PART of a value past the wide form keep every digit: a negative value
     /// with a fraction floors one below its truncation, and its fraction part keeps the sign.</summary>
     [Fact]
     public void IntegerAndFractionParts_PastTheWideForm_AreExact()

@@ -34,7 +34,7 @@ internal sealed record ScopeTerminatorInfo(string Word, string StatementName, IR
 internal sealed record WhenOtherRuleSets(IReadOnlySet<int> Phrases, IReadOnlySet<int> Callers);
 
 /// <summary>
-/// ⛔ EVERY FACT THE PARSE LAYER DERIVES FROM THE GENERATED GRAMMAR, IN ONE PLACE (kb/Work PB6454, PB6458). The error
+/// ⛔ EVERY FACT THE PARSE LAYER DERIVES FROM THE GENERATED GRAMMAR, IN ONE PLACE. The error
 /// strategy (<see cref="CobolErrorStrategy"/>, its resimulation walk and its offending position) and the hint catalogue
 /// (<see cref="AdmittedKinds"/>) ask structural questions of the one grammar: which tokens begin a statement, which rules
 /// end at a separator period, which words are explicit scope terminators, what a statement's format prints after a
@@ -44,7 +44,7 @@ internal sealed record WhenOtherRuleSets(IReadOnlySet<int> Phrases, IReadOnlySet
 /// <para>WHY ONE TYPE. Until PB6454 the answers sat in fourteen statics of the strategy and four of
 /// <see cref="AdmittedKinds"/>, memoized in four idioms (a <c>ConcurrentDictionary</c>, a <c>Lazy</c>, a nullable static
 /// filled by <c>??=</c> under a "benign race", an <c>sbyte[]</c>), some built from a recognizer argument although the ATN
-/// is one static of the generated parser, and walked by ten hand-written closures with different edge rules (PB6458). Here
+/// is one static of the generated parser, and walked by ten hand-written closures with different edge rules. Here
 /// the ATN is <see cref="CobolParserCore._ATN"/> alone, every fact over the whole grammar is a <see cref="Lazy{T}"/> and
 /// every fact per rule or per state a <see cref="PerIndex{T}"/>, the states of a rule are listed one way
 /// (<see cref="StatesOf"/>), and every epsilon closure is the one walker <see cref="Closure"/>, whose edge rules are its
@@ -120,11 +120,31 @@ internal static class ParserGrammarFacts
     /// The ATN memoizes it on the rule's start state, so nothing is cached here.</summary>
     internal static IntervalSet FirstOf(int rule) => Atn.NextTokens(Atn.ruleToStartState[rule]);
 
-    /// <summary>⛔ THE ONE EPSILON CLOSURE OF THE GRAMMAR (kb/Work PB6458): every state reachable from
+    /// <summary>⛔ THE KEYWORD TOKENS <c>cobolWord</c> OFFERS AS NAMES: FIRST(<c>cobolWord</c>) without IDENTIFIER, the
+    /// words that are keywords in context and user-defined words elsewhere (generated, <c>scripts/gen-cobol-words.ps1</c>). The
+    /// question <c>keywordContinuesHere</c> asks is about them alone.</summary>
+    internal static bool IsKeywordNameToken(int tokenType) => KeywordNameTokens.Value.Contains(tokenType);
+
+    /// <summary>⛔ THE TOKENS THAT CAN BEGIN A PROCEDURE-NAME: FIRST(<c>procedureName</c>), an integer, a user-defined word
+    /// or a reservation-gated one, the tokens a paragraph or section header opens with and an operand position takes.
+    /// <c>MissingPeriodStream</c> asks it of a token that begins its line in area A.</summary>
+    internal static bool IsProcedureNameToken(int tokenType) => ProcedureNameTokens.Value.Contains(tokenType);
+
+    private static readonly Lazy<IntervalSet> ProcedureNameTokens = new(static () => FirstOf(CobolParserCore.RULE_procedureName));
+
+    private static readonly Lazy<IntervalSet> KeywordNameTokens = new(static () =>
+    {
+        var names = new IntervalSet(FirstOf(CobolParserCore.RULE_cobolWord));
+        names.Remove(CobolLexer.IDENTIFIER);
+        return names;
+    });
+
+    /// <summary>⛔ THE ONE EPSILON CLOSURE OF THE GRAMMAR: every state reachable from
     /// <paramref name="from"/> over epsilon and action edges, and over the edges <paramref name="edges"/> adds, each state
     /// once, <paramref name="from"/> first. The caller reads what it needs from the states it is given (their token edges,
-    /// their calls).</summary>
-    internal static IEnumerable<ATNState> Closure(ATNState from, ClosureEdges edges)
+    /// their calls). <paramref name="enters"/>, when given, says which called rules a call edge enters (a call it refuses is
+    /// not stepped over either: the closure of a rule that must consume a token ends there).</summary>
+    internal static IEnumerable<ATNState> Closure(ATNState from, ClosureEdges edges, Func<int, bool>? enters = null)
     {
         var visited = new HashSet<int>();
         var work = new Stack<ATNState>();
@@ -133,12 +153,12 @@ internal static class ParserGrammarFacts
         {
             if (!visited.Add(state.stateNumber)) continue;
             yield return state;
-            if (state is RuleStopState) continue; // its edges return into the follow of EVERY caller of the rule (kb/Work PB6539)
+            if (state is RuleStopState) continue; // its edges return into the follow of EVERY caller of the rule
             for (int i = 0; i < state.NumberOfTransitions; i++)
                 switch (state.Transition(i))
                 {
                     case RuleTransition call:
-                        if ((edges & ClosureEdges.Calls) == 0) break;
+                        if ((edges & ClosureEdges.Calls) == 0 || enters?.Invoke(call.target.ruleIndex) == false) break;
                         work.Push(call.target);
                         if (FirstOf(call.target.ruleIndex).Contains(TokenConstants.EPSILON)) work.Push(call.followState);
                         break;
@@ -150,6 +170,14 @@ internal static class ParserGrammarFacts
                 }
         }
     }
+
+    /// <summary>⛔ IS THE EDGE A NAME SLOT, THE WORDS A USER-DEFINED WORD MAY BE? The deserializer INLINES a rule
+    /// that is one set of tokens (<c>ATNDeserializer.InlineSetRules</c>): <c>cobolWord</c>, once it carried no predicate, became a
+    /// 68-token <see cref="SetTransition"/> at each of its call sites, holding <c>IDENTIFIER</c> and the context-sensitive words
+    /// (END-METHOD among them). A fact that asks which tokens a rule SPELLS (the terminator words a statement rule writes, the
+    /// keywords a rule's format prints) reads a keyword's own edges, not the words its name slots admit as names: a set that
+    /// holds <c>IDENTIFIER</c> is a name slot, and no keyword is spelled there.</summary>
+    internal static bool IsNameSlot(Transition edge) => edge is SetTransition && edge.Label.Contains(CobolLexer.IDENTIFIER);
 
     /// <summary>The token edges reachable from <paramref name="from"/> over epsilon edges alone, calling no rule.</summary>
     internal static IEnumerable<Transition> FirstTokenEdges(ATNState from)
@@ -177,7 +205,7 @@ internal static class ParserGrammarFacts
     private static bool IsStatementOrDispatcher(int rule)
         => IsStatementRule(rule) || rule is CobolParserCore.RULE_statement or CobolParserCore.RULE_statementBlock;
 
-    /// <summary>⛔ THE TOKEN TYPES A <c>statement</c> CAN BEGIN WITH — THE VERBS (kb/Work PB4208): FIRST(<c>statement</c>)
+    /// <summary>⛔ THE TOKEN TYPES A <c>statement</c> CAN BEGIN WITH — THE VERBS: FIRST(<c>statement</c>)
     /// without EPSILON, so a statement the grammar gains tomorrow is in it.</summary>
     internal static IntervalSet StatementOpeners => StatementOpenerSet.Value;
 
@@ -275,7 +303,7 @@ internal static class ParserGrammarFacts
         return set;
     });
 
-    // ── The explicit scope terminators (kb/Work PB2770) ──
+    // ── The explicit scope terminators ──
 
     /// <summary>Every explicit scope terminator by its token TYPE, never by the token's text: a lexer word spelled END-x
     /// that some <c>…Statement</c> rule matches in its own body is the terminator of the statements those rules spell
@@ -297,7 +325,7 @@ internal static class ParserGrammarFacts
             for (int i = 0; i < state.NumberOfTransitions; i++)
             {
                 var t = state.Transition(i);
-                if (t is not (AtomTransition or SetTransition) || t is NotSetTransition || t.Label is null) continue;
+                if (t is not (AtomTransition or SetTransition) || t is NotSetTransition || t.Label is null || IsNameSlot(t)) continue;
                 foreach (int type in t.Label.ToIntegerList())
                 {
                     string? word = CobolParserCore.DefaultVocabulary.GetLiteralName(type)?.Trim('\'');
@@ -438,7 +466,7 @@ internal static class ParserGrammarFacts
         return words;
     });
 
-    // ── Where a WHEN OTHER phrase stands (kb/Work PB4300) ──
+    // ── Where a WHEN OTHER phrase stands ──
 
     /// <summary>The rules that spell a WHEN OTHER phrase, and the rules that call one.</summary>
     internal static WhenOtherRuleSets WhenOtherRules => WhenOtherRuleSet.Value;
@@ -473,7 +501,7 @@ internal static class ParserGrammarFacts
 
     /// <summary>The §2023:8.3.3.6.2 figurative-word families — ZERO/ZEROS/ZEROES, SPACE/SPACES, HIGH-VALUE/HIGH-VALUES,
     /// LOW-VALUE/LOW-VALUES, QUOTE/QUOTES — each the FIRST set of the grammar rule that writes the family's
-    /// interchangeability once (kb/Work PB510). Derived from the ATN, never spelled here.</summary>
+    /// interchangeability once. Derived from the ATN, never spelled here.</summary>
     internal static IReadOnlyList<IntervalSet> FigurativeFamilies => FigurativeFamilySets.Value;
 
     private static readonly Lazy<IntervalSet[]> FigurativeFamilySets = new(static () =>
@@ -487,7 +515,7 @@ internal static class ParserGrammarFacts
 
     /// <summary>Every token a relational operator opens with (FIRST(<c>comparisonOperator</c>): the symbols, <c>IS</c>, <c>NOT</c>,
     /// <c>EQUAL</c>, <c>GREATER</c>, <c>LESS</c>, ISO §2023:8.7.5), the elements an abbreviated relation may begin with beside an
-    /// operand (kb/Work PB6207). The ATN memoizes it on the rule's start state, so nothing is cached here.</summary>
+    /// operand. The ATN memoizes it on the rule's start state, so nothing is cached here.</summary>
     internal static IntervalSet RelationalOperators => FirstOf(CobolParserCore.RULE_comparisonOperator);
 
     /// <summary>The context-sensitive words the <c>cobolWord</c> rule takes as user-defined words besides
@@ -549,7 +577,7 @@ internal static class ParserGrammarFacts
         return set;
     });
 
-    /// <summary>⛔ THE WORDS THAT CAN ONLY BE A DATA DESCRIPTION ENTRY'S NAME (kb/Work PB4645): the tokens the data-name rule
+    /// <summary>⛔ THE WORDS THAT CAN ONLY BE A DATA DESCRIPTION ENTRY'S NAME: the tokens the data-name rule
     /// begins with that no clause of the entry begins with. The error production (<c>unrecognizedDataClause</c>) opens
     /// with any user word, but it is the diagnosis of a clause the format does not print, not a reading of the source, so
     /// its opening words are not clause starts here: a user word after the level-number is the entry's name. A word that
@@ -596,12 +624,17 @@ internal static class ParserGrammarFacts
         return result;
     });
 
-    /// <summary>FIRST(<paramref name="rule"/>) over the paths no semantic predicate guards: the tokens the rule opens
-    /// with whatever the token written is.</summary>
+    /// <summary>FIRST(<paramref name="rule"/>) over the paths no semantic predicate guards and no user-defined word is read
+    /// on: the tokens the rule opens with whatever the token written is. A name rule (<c>cobolWord</c>,
+    /// <c>reservedGatedWord</c>) is not entered: the user-defined word a rule may open with (the constant-name of a literal
+    /// position, §2023:13.10.3 SR2) is listed by the position as "a user-defined word", never as one more token of the rule's
+    /// own family, and the names <c>cobolWord</c> offers were once guarded by predicates that this set left out (kb/Work PB6811
+    /// moved those off the rule, which changed no word the position takes).</summary>
     internal static IntervalSet UnguardedFirst(int rule)
     {
         var set = new IntervalSet();
-        foreach (var t in Closure(Atn.ruleToStartState[rule], ClosureEdges.Calls).SelectMany(TokenEdges))
+        foreach (var t in Closure(Atn.ruleToStartState[rule], ClosureEdges.Calls,
+                     called => called is not (CobolParserCore.RULE_cobolWord or CobolParserCore.RULE_reservedGatedWord)).SelectMany(TokenEdges))
             set.AddAll(t.Label);
         set.SetReadonly(true);
         return set;

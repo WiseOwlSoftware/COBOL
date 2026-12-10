@@ -106,6 +106,35 @@ public sealed class FileStatusDisciplineTests
         finally { FileHarness.TryDelete(host); }
     }
 
+    // kb/Work PB6522: from COBOL-2002 a CLOSE WITH LOCK locks the FILE CONNECTOR (§2014:14.9.26.3 GR24), and a registration
+    // that displaces the connector (a CANCELed program called again, §2023:14.9.5.4 GR3) makes a NEW one in its initial state
+    // (§2023:8.6.4), which no CLOSE locked: its OPEN succeeds. At COBOL-85 the lock is the PHYSICAL FILE's for the run unit
+    // (§1985:IX.1.3.4), which no registration replaces: '38' still.
+    [Theory]
+    [InlineData(2002, FileStatusCode.Success)]
+    [InlineData(2014, FileStatusCode.Success)]
+    [InlineData(1985, FileStatusCode.FileLocked)]
+    public void CloseWithLock_ADisplacingRegistration_IsANewConnector(int edition, string expected)
+    {
+        var reg = new FileRegistry();
+        string host = FileHarness.Tmp("cwlre");
+        try
+        {
+            reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1, edition: edition);
+            reg.OpenStatic("S", FileOpenMode.Output);
+            reg.CloseWithLock("S");
+            Assert.Equal(FileStatusCode.Success, reg.Status("S"));
+            reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1, edition: edition);
+            reg.OpenStatic("S", FileOpenMode.Input);
+            Assert.Equal(expected, reg.Status("S"));
+        }
+        finally
+        {
+            reg.Reset();
+            FileHarness.TryDelete(host);
+        }
+    }
+
     // §2023:14.9.6.4 GR6: for an absent OPTIONAL input file NO unit processing is performed — CLOSE REEL/UNIT
     // completes successfully ('00', not the '07' unit-processing warning), and the connector stays open for
     // the real CLOSE. §2023:9.1.13.7 GR2: on a not-open file the surface answers '42'.

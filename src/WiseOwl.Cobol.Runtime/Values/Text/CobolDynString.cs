@@ -19,8 +19,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// below are safe BY CONSTRUCTION. They used to be safe only by inspection, and they were not: a <c>-1</c>
 /// "no LIMIT phrase" sentinel skipped the clamp entirely, so a SET SIZE request of 2³²+k silently wrapped to k
 /// and a request between <see cref="int.MaxValue"/> and 2³² threw a raw <c>ArgumentOutOfRangeException</c> out of
-/// generated code (kb/Work PB463).</para>
+/// generated code.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolDynString
 {
     /// <summary>THE IMPLEMENTOR MAXIMUM number of characters a dynamic-length elementary item can contain —
@@ -40,7 +41,7 @@ public static class CobolDynString
     /// <see cref="Int128"/> so a literal far past <see cref="int"/> is COMPARED at its written value rather than
     /// narrowed first. <paramref name="prefixedMaximum"/> is the PREFIXED candidate — the largest integer the length
     /// field of the item's dynamic-length-structure-name can hold (§2023:12.3.7.4 GR18), or null when the item names no
-    /// structure or its structure has no PREFIXED phrase (kb/Work PB829). ⛔ ONE producer, so every consumer — the
+    /// structure or its structure has no PREFIXED phrase. ⛔ ONE producer, so every consumer — the
     /// binder, the emitters and the two helpers below — sees a real bound in <c>[0, MaxLength]</c> and nothing needs
     /// a "no LIMIT" special case.</summary>
     public static int MaxSizeOf(Int128? limitPhrase, long? prefixedMaximum = null)
@@ -59,6 +60,7 @@ public static class CobolDynString
     /// zero-length sender yields length 0. <paramref name="maxSize"/> is the item's §2023:8.5.1.10.1 MAXIMUM SIZE from
     /// <see cref="MaxSizeOf"/> — always a real bound in <c>[0, MaxLength]</c>, never a sentinel.
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Store(string? value, int maxSize)
     {
         value ??= "";
@@ -80,6 +82,7 @@ public static class CobolDynString
     /// (<see cref="Store"/>), which is why only a read through a description that does not own the storage — a
     /// LINKAGE formal, a member of a shared cell-backed area — renders through here.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Agree(string? value, int maxSize)
     {
         value ??= "";
@@ -115,17 +118,18 @@ public static class CobolDynString
     /// the host can hand over two gigabytes, so the growth allocation is the place where "not available" becomes
     /// observable — an <see cref="OutOfMemoryException"/> there returns the item UNCHANGED with the condition set,
     /// rather than escaping into generated code. The condition is raised ONCE per statement: a request that already
-    /// took the clamp leg has set it to exist and does not set it twice (kb/Work PB463).</para>
+    /// took the clamp leg has set it to exist and does not set it twice.</para>
     /// <para>⛔ "Checking was enabled at this statement" used to arrive as a POSITIONAL argument, which made this the
     /// one nonfatal raise site that could not reach a USE declarative: §2023:14.6.13.1.1's rule is applied by
     /// <c>ExceptionEngine</c> per (ambient flag, exception-name) pair, and a site outside that pair also sits outside
     /// the §2023:14.6.13.1.4 #3 selection the pair now runs (kb/Work PB367b).</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, double newLen, int maxSize)
     {
         // A NaN is not a number, so it "does not evaluate to a nonnegative number" — GR37's leg — yet it fails BOTH
         // comparisons a plain `< 0` / `> max` pair would make and used to fall to a narrowing that saturates it to 0
-        // SILENTLY: the length came out right and the condition was never set (kb/Work PB2647). The infinities need
+        // SILENTLY: the length came out right and the condition was never set. The infinities need
         // no screen: −∞ is below zero (GR37) and +∞ is above every maximum size (GR38's clamp).
         bool negative = double.IsNaN(newLen) || newLen < 0.0;
         long whole = CobolNum.PositionOf(newLen);
@@ -138,6 +142,7 @@ public static class CobolDynString
     /// decimal (§2023:8.8.1.5 SDIDI): the sign is the significand's and the whole part is the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 is above every maximum size and not the zero its
     /// 38 low-order digits make.</summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, CobolDec newLen, int maxSize)
     {
         long whole = CobolNum.PositionOf(newLen);
@@ -150,6 +155,7 @@ public static class CobolDynString
     /// <summary>The <see cref="SetSize(string?, double, int)"/> twin for an amount held as a scaled integer (a
     /// fixed-point item or expression: <paramref name="unscaled"/> × 10^-<paramref name="scale"/>). The sign and the
     /// fraction are the exact value's, never a binary64 image's.</summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, Int128 unscaled, int scale, int maxSize)
     {
         long whole = CobolNum.PositionOf(unscaled, scale);
@@ -161,6 +167,7 @@ public static class CobolDynString
     /// <summary>The <see cref="SetSize(string?, Int128, int, int)"/> twin for an UNSIGNED-WIDE amount (a 16-byte
     /// unsigned COMP-5 item's [0, 2^128) range): never negative, and every value past the <see cref="long"/> range is
     /// above every maximum size, where an <see cref="Int128"/> cast of a value at or above 2^127 would go negative.</summary>
+    [GeneratedCodeCallable]
     public static string SetSize(string? current, UInt128 unscaled, int scale, int maxSize)
     {
         long whole = CobolNum.PositionOf(unscaled, scale);
@@ -213,7 +220,7 @@ public static class CobolDynString
         {
             // GR38 third sentence — the host cannot hand over the storage the expansion needs: the size is NOT
             // changed, and the condition is set to exist. A request that already took a leg (the clamp) has set it
-            // to exist; raising again would run the USE declarative twice for one statement (kb/Work PB463).
+            // to exist; raising again would run the USE declarative twice for one statement.
             if (leg == Leg.InRange)
                 ExceptionState.StorageNotAvailError(
                     $"SET SIZE: the storage required to expand the item to {n} characters is not available "

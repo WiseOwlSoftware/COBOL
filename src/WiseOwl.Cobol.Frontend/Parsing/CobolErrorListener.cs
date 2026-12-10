@@ -28,7 +28,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
 
     private int _errorCount;
 
-    /// <summary>Start offsets of the offending tokens already reported as COBOL0901 (kb/Work PB693).
+    /// <summary>Start offsets of the offending tokens already reported as COBOL0901.
     /// ANTLR can raise TWO syntax errors on one offending token — the prediction failure and
     /// <c>CobolErrorStrategy</c>'s recovery message — and the strategy names the word's §2023:8.9 violation in both, so
     /// without this the user is told twice that the word is reserved. ISO §2023:8.3.2.1 SR1 is violated ONCE by one
@@ -38,7 +38,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     /// <summary>The causes named beside each error, and the one location mapping of this listener's reports.</summary>
     private readonly SyntaxErrorCauseNotes _causes = new(diagnostics, sourcePath, lineMap, cuts, edition);
 
-    /// <summary>A syntax error the error strategy diagnosed. ⛔ THE CODE IS THE STRATEGY'S (kb/Work PB693, PB4132, PB6461):
+    /// <summary>A syntax error the error strategy diagnosed. ⛔ THE CODE IS THE STRATEGY'S:
     /// <c>CobolErrorStrategy</c> hands its diagnosis typed, through <see cref="CobolParserCoreBase.NotifyParseError"/>, and
     /// its code is filed as it stands. The §2023:8.9 arm, a syntax error on a reserved reservation-gated word written where a
     /// user-defined word stands (COBOL0901), is decided where every other diagnosis of the token is ranked
@@ -47,7 +47,9 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     /// starts.</summary>
     public void ParseError(IRecognizer recognizer, IToken offending, ParseError error)
     {
-        if (_errorCount >= MaxErrors)
+        // A fault AT a virtual separator period is the missing period itself, reported once at the opening it precedes
+        // (MissingPeriodStream.Violations, kb/Work PB6811): the construct that wanted an operand there meets it instead.
+        if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offending))
             return;
 
         // Dropped BEFORE the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
@@ -69,13 +71,13 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         string msg,
         RecognitionException e)
     {
-        if (_errorCount >= MaxErrors)
+        if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offendingSymbol))
             return;
         _errorCount++;
         Report(recognizer, offendingSymbol, line, charPositionInLine, Diagnostics.DiagnosticDescriptors.COBOL0001.Code, msg);
     }
 
-    /// <summary>⛔ ONE VIOLATION A TOKEN SCREEN FOUND, REPORTED AS AN ERROR AT ITS TOKEN (kb/Work PB6254): located, spanned
+    /// <summary>⛔ ONE VIOLATION A TOKEN SCREEN FOUND, REPORTED AS AN ERROR AT ITS TOKEN: located, spanned
     /// and explained exactly as a syntax error is, its code taken from its descriptor. A screen's violations are each a
     /// rule of their own, not the cascade of one fault, so <see cref="MaxErrors"/> does not cap them.</summary>
     public void Report(ScreenViolation violation)
@@ -88,7 +90,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         var location = _causes.Locate(line, charPositionInLine);
         var span = new TextSpan(offending?.StartIndex ?? 0,
             offending?.StopIndex ?? 0);
-        // ⛔ A CAUSE READS BEFORE ITS EFFECT (kb/Work PB4131): the cut precedes the error it may explain.
+        // ⛔ A CAUSE READS BEFORE ITS EFFECT: the cut precedes the error it may explain.
         _causes.NoteCauses(recognizer, offending, location);
         diagnostics.ReportError(code, message, location, span);
     }

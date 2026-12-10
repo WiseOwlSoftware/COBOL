@@ -9,20 +9,9 @@
    ],
    "feature": "CREATE FILE SQ-FS1",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "BIG-SORT",
-   "lines": [
-    1164
-   ],
-   "feature": "NATIVE COLL.SEQUENCE",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: a file-building step (WRITE SQ-FS1R1-F-G-507) that checks nothing: its report line prints a count and no PASS or FAIL; the program's SORT or MERGE units read the file it builds (PB4696)"
   }
  ]
 }

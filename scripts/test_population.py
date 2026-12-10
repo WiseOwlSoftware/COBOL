@@ -31,7 +31,7 @@ THE QUESTION, answered as multisets of display names:
 A run that stopped early (a fail-fast stop) still answers RAN TWICE and NOT IN THE POPULATION:
 only NEVER RAN depends on the run having finished (`Population.defective`, kb/Work PB4274).
 
-⛔ ONE SPELLING (kb/Work PB4274). The two sides do NOT spell a display name the same way. xunit's argument formatter
+⛔ ONE SPELLING. The two sides do NOT spell a display name the same way. xunit's argument formatter
 writes a string argument with C escapes (`\\\\`, `\\"`, `\\n`, a C0 control as `\\x01`, a LONE surrogate as `\\xd800`)
 and leaves every other character literal, a supplementary-plane one included; `--list-tests` prints that name as
 UTF-8. The trx logger then rewrites every UTF-16 code unit outside XML's character range `[^\\x09\\x0A\\x0D\\x20-\\uD7FF
@@ -55,7 +55,7 @@ exiting 0, and every one of them is an ENVIRONMENT variable:
                            cases to 31, in the run AND in `--list-tests`, exit 0;
   RunSettingsFilePath      the same channel through the Test SDK's run-settings property (MEASURED: a runsettings
                            file carrying a TestCaseFilter narrowed the listing to 31 the same way);
-  WISEOWL_COBOL_SHARD      CI's weighted shards (kb/Work PB4329): the test framework runs only shard k of N. The one
+  WISEOWL_COBOL_SHARD      CI's weighted shards: the test framework runs only shard k of N. The one
                            variable a workflow may set, and only one that also runs `check` over its shards' trx
                            (`ci-gate`), which is what makes the narrowing a division and never a loss.
 Because the VSTest channel narrows DISCOVERY too, a population listed in the caller's environment would be blind
@@ -124,7 +124,7 @@ class PopulationError(Exception):
 
 class UnreadableTrx(PopulationError):
     """A trx file that cannot be read or is not a trx file: it names the file (`path`), so a caller that keeps the
-    evidence (the gate driver) and a reader of the message both know which one (kb/Work PB3661)."""
+    evidence (the gate driver) and a reader of the message both know which one."""
 
     def __init__(self, path: str | Path, why: str):
         super().__init__(f"{path}: {why}")
@@ -144,7 +144,7 @@ def scrubbed_env(base: dict[str, str] | None = None) -> dict[str, str]:
     return {k: v for k, v in (os.environ if base is None else base).items() if not is_scrubbed(k)}
 
 
-# ── the one spelling (kb/Work PB4274) ─────────────────────────────────────────────────────────────────────────
+# ── the one spelling ─────────────────────────────────────────────────────────────────────────
 
 
 #: XML 1.0's character range, the one the trx logger keeps (`RemoveInvalidXmlChar`), stated ONCE and as escapes (kb/Work
@@ -214,13 +214,15 @@ def parse_listing(text: str, source: str) -> Counter:
 
 
 def list_population(project: str | Path, configuration: str | None = None,
-                    cwd: str | Path = REPO, handed: dict[str, str] | None = None, **spawn) -> tuple[Counter, str]:
+                    cwd: str | Path = REPO, handed: dict[str, str] | None = None, built: str | Path | None = None,
+                    **spawn) -> tuple[Counter, str]:
     """Discover `project`'s population with `--list-tests`, scrubbed, in English. Returns (names, raw output).
     `handed`: the generated outputs the gate hands the project's host (kb/Work PB5231; gate_generated.py `Generations.handed`), set after
     the scrub, so discovery reads the suite the host will run. `spawn` is extra `subprocess` keyword arguments: a
     gate-slot holder passes `**slot.spawn_kwargs()`, so the listing runs inside the cap like every other child of the
-    holder (DESIGN §3.14.6)."""
-    cmd = ["dotnet", "test", str(project), "--no-build", "--list-tests"]
+    holder (DESIGN §3.14.6). `built`: the project's BUILT assembly: the listing then starts on the dll, so
+    no MSBuild evaluation of the project runs (about 2 to 4 s of CPU a start); `project` still names it in a failure."""
+    cmd = ["dotnet", "test", str(built), "--list-tests"] if built is not None else ["dotnet", "test", str(project), "--no-build", "--list-tests"]
     if configuration:
         cmd += ["--configuration", configuration]
     # The caller's `env` (a slot holder's, say) is scrubbed like any other: nothing may narrow the population.
@@ -241,7 +243,7 @@ def list_population(project: str | Path, configuration: str | None = None,
 def of_method(listed: Counter, method: str) -> Counter:
     """The listed cases of the test method named `method` (a display name's segment after its last `.` before its
     first `(`): the population of a run filtered `FullyQualifiedName~<method>` where the method name is unique in the
-    assembly, as INV-1-strong's NistProgram_MatchesGolden is (kb/Work PB4329)."""
+    assembly, as INV-1-strong's NistProgram_MatchesGolden is."""
     return Counter({n: c for n, c in listed.items() if n.split("(", 1)[0].rsplit(".", 1)[-1] == method})
 
 
@@ -275,7 +277,7 @@ class TrxCases:
 
 
 def trx_root(path: str | Path) -> ET.Element:
-    """THE ONE READER of a trx file (kb/Work PB3661): its root element, or an `UnreadableTrx` that names the file. Every
+    """THE ONE READER of a trx file: its root element, or an `UnreadableTrx` that names the file. Every
     consumer of a trx under scripts/ (the population check's `read_trx`, the gate's `red_classes`,
     the profiler) reads through it, so none can fail with a parse error that names no file."""
     try:
@@ -297,7 +299,7 @@ def _red_definitions(paths: list[str | Path]):
 
 
 def red_classes(paths: list[str | Path]) -> set[str]:
-    """THE CLASSES WITH A RED CASE in these trx files (kb/Work PB4328): the `className` of the test method of every
+    """THE CLASSES WITH A RED CASE in these trx files: the `className` of the test method of every
     definition one of whose results Failed — the spelling the weights file, the shards and the gate's orderer use
     (tests/_shared/Gate/GateShard.cs `GateShard.ClassOf`). A file that cannot be read raises `UnreadableTrx` naming it."""
     classes: set[str] = set()
@@ -320,7 +322,7 @@ _FAILURE_TEXT_TAGS = frozenset(TRX_NS + t for t in ("Message", "StackTrace", "St
 
 
 def failed_texts(paths: list[str | Path]) -> dict[str, str]:
-    """EVERY FAILED CASE'S TEXT in these trx files (kb/Work PB5697), by the definition's `name` (`red_cases`' spelling):
+    """EVERY FAILED CASE'S TEXT in these trx files, by the definition's `name` (`red_cases`' spelling):
     each Failed result's error message, stack trace and standard output and error, joined; a case failed in several
     results keeps every text. What `host_resources.judge` reads to tell a host's resource exhaustion from a test red. A
     file that cannot be read raises `UnreadableTrx` naming it."""
@@ -337,7 +339,7 @@ def failed_texts(paths: list[str | Path]) -> dict[str, str]:
     return {n: "\n".join(t) for n, t in texts.items()}
 
 
-# ── RED AT THE PREVIOUS GATE MEANS ANY HOST'S (kb/Work PB3155, PB3184, PB3644): the sources of the first classes ──────
+# ── RED AT THE PREVIOUS GATE MEANS ANY HOST'S: the sources of the first classes ──────
 #: ⛔ EVERY LIVE TOOL THAT WRITES TEST RESULTS (a trx file) INTO A WORKTREE IS ONE ROW HERE: the results directory it
 #: writes, relative to the worktree (None: it writes none there), and what the gate takes from it (scripts/gate_legs.py `Legs.first`).
 #: The self-test holds this table equal to the live tools that write a trx file (`audit-trx-writers` over the real tree),
@@ -369,7 +371,7 @@ def audit_trx_writers(repo: Path) -> tuple[list[str], list[str]]:
         elif results is not None and results not in (repo / f).read_text(encoding="utf-8", errors="replace"):
             bad.append(f"  {f}: its row says it writes {results}/, which it never names")
     return seen, bad
-#: ⛔ ONE READER OF A TRX FILE (kb/Work PB3661): `trx_root`, which names the file it cannot read. A live tool that names
+#: ⛔ ONE READER OF A TRX FILE: `trx_root`, which names the file it cannot read. A live tool that names
 #: the trx schema and imports an XML parser is a second reader, and it fails with a parse error that names no file (the
 #: gate planner did, and so did the profiler). Both marks are built from parts, so this file's own audit is not a hit.
 TRX_READER = "scripts/test_population.py"
@@ -466,7 +468,7 @@ class Population:
     stopped_early: bool
     #: Cases an earlier run of the same tree passed and this check counts as ran (`check`'s `carried`, kb/Work PB5099).
     carried: int = 0
-    #: ONE-LEG FAMILIES (kb/Work PB6592): the listed cases of the families declared for the OTHER leg, which this leg's
+    #: ONE-LEG FAMILIES: the listed cases of the families declared for the OTHER leg, which this leg's
     #: shards must not run (`exempted`, their count; `exempt_leg`, the leg the check was told it is), and any of them that
     #: did run, RAN ON THE WRONG LEG (red).
     exempted: int = 0
@@ -513,7 +515,7 @@ class Population:
 
 
 class OneLeg(NamedTuple):
-    """The leg a check judges (kb/Work PB6592): the test `assembly` key, the `leg` its shards ran on, and the declared
+    """The leg a check judges: the test `assembly` key, the `leg` its shards ran on, and the declared
     one-leg `families` (`one_leg_families.read`). A family declared for ANOTHER leg is expected to be dealt to no shard of
     this one; a family declared for this leg is checked as every other class."""
     assembly: str
@@ -530,7 +532,7 @@ def _partition_names(listed: Counter, stem: str) -> set[str]:
 def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool = False,
           carried: Counter | None = None, one_leg: OneLeg | None = None) -> Population:
     """Did the union of `trx_paths` execute exactly `listed`? Raises PopulationError when it cannot tell.
-    `one_leg` (kb/Work PB6592): on this leg the families declared for the other one must NOT have run: their listed cases
+    `one_leg`: on this leg the families declared for the other one must NOT have run: their listed cases
     leave the expectation (they are not NEVER RAN), any of them in the trx is RAN ON THE WRONG LEG, and the verdict line
     counts them. A declared family that matches no listed class is a PopulationError (a rename or a stale stem would
     silently exempt, or never check, nothing), as is a leg the declaration does not know.
@@ -541,7 +543,7 @@ def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool
         raise PopulationError(f"{label}: the population is EMPTY — a check over nothing can never be clean")
     if not trx_paths and not carried:
         raise PopulationError(f"{label}: no trx file given")
-    listed = spelled_as_trx(listed, label)   # ONE SPELLING (kb/Work PB4274): the trx logger's, on both sides
+    listed = spelled_as_trx(listed, label)   # ONE SPELLING: the trx logger's, on both sides
     exempt_names: set[str] = set()
     if one_leg is not None:
         if one_leg.leg not in one_leg_families.LEGS:
@@ -698,10 +700,10 @@ def audit_callers(root: Path = REPO, handoffs: frozenset[str] | None = None) -> 
     return sites, offenders
 
 
-# ── THE FILTERED-RUN AUDIT (kb/Work PB708, PB751, PB752, PB4395): no filtered `dotnet test` treats exit 0 as evidence ──
+# ── THE FILTERED-RUN AUDIT: no filtered `dotnet test` treats exit 0 as evidence ──
 #
 # vstest answers a filter that matches nothing with a PASSING RUN OF ZERO TESTS, so every filter is a claim about which
-# tests ran and needs its evidence. The hole was found four times in three shapes (PB287, PB708, PB751, PB752), each
+# tests ran and needs its evidence. The hole was found four times in three shapes, each
 # fixed at its own site; this scan over the FILE TREE, never a list, covers the next site the moment it is written. Two
 # population assertions are admitted, recognised by SHAPE: a call of the guard (scripts/filter_population.py, which asks
 # vstest per term whether it names a real test), or the SHARDED form (the shard lists its population through this file
@@ -864,7 +866,7 @@ def self_test() -> int:
             executed == sum(listed.values()) and p.ran_twice == Counter({"N.A.Two": 1})
             and p.never_ran == Counter({"N.B.Three": 1}), f"counted {executed}; {p.verdict_line()}")
 
-        # ONE-LEG FAMILIES (kb/Work PB6592): the three outcomes of a family declared for one leg, and the loud refusals.
+        # ONE-LEG FAMILIES: the three outcomes of a family declared for one leg, and the loud refusals.
         fam_stem = "N.Fam_P"
         fam_cases = ["N.Fam_P0.Agrees(p: 1)", "N.Fam_P1.Agrees(p: 2)"]
         fam_listed = read_listings([synthetic_listing(d / "fam.list.txt", ["N.A.One", "N.A.Two", *fam_cases])])
@@ -964,7 +966,7 @@ def self_test() -> int:
         arm("stopped early, a name the listing never printed is still a DEFECT (kb/Work PB4274: a leg-1-only gate "
             "printed it and stayed GREEN)", p.defective and p.not_listed == Counter({"Other.T": 1}), p.verdict_line())
 
-        # ONE SPELLING (kb/Work PB4274): the listing prints xunit's display name, the trx logger rewrites every UTF-16
+        # ONE SPELLING: the listing prints xunit's display name, the trx logger rewrites every UTF-16
         # code unit outside XML's range as a backslash-u escape. Each trx name below is spelled as that logger writes it.
         clef, adlam = "\U0001D15E", "\U0001E900"
         uni = [f'N.U.T(text: "{clef}")', f'N.U.T(text: "a{adlam} ")', 'N.U.T(text: "x\\xdc00y")',
@@ -1062,7 +1064,7 @@ def self_test() -> int:
                                         "      - run: echo \"WISEOWL_COBOL_GATE_LEG=1\" >> $GITHUB_ENV\n",
             ".github/workflows/good.yml": "jobs:\n  a:\n    env:\n      WISEOWL_COBOL_NIST_STD: '2023'\n    steps:\n"
                                          "      - run: dotnet test tests/X\n",
-            # CI's shards (kb/Work PB4329): set where the workflow checks their union, a narrowing everywhere else.
+            # CI's shards: set where the workflow checks their union, a narrowing everywhere else.
             ".github/workflows/sharded.yml": "jobs:\n  a:\n    env:\n      WISEOWL_COBOL_SHARD: 1/2\n    steps:\n"
                                             "      - run: dotnet test tests/X\n  gate:\n    steps:\n"
                                             "      - run: python scripts/test_population.py check --label X \\\n"
@@ -1096,7 +1098,7 @@ def self_test() -> int:
             and sum(1 for o in offenders if o.startswith(".github/workflows/bad.yml")) == 2, f"sites {sites}")
         remove_tree(r)
 
-        # THE RED CLASSES (kb/Work PB4328): the classes of the definitions with a Failed result, read through trx_root.
+        # THE RED CLASSES: the classes of the definitions with a Failed result, read through trx_root.
         reds = d / "reds"
         reds.mkdir()
         red_files = [synthetic_trx(reds / "a.trx", [("N.A.One", ["Passed"]), ("N.A.Two", ["Failed"]),

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test for shell_location.py — every location change either tool's shell accepts moves the commands after it, and
-nothing else does (kb/Work PB2599).
+nothing else does.
 
 The parser is shared by worktree_rm_allow.py and forbidden_commands.py, so a case
 that resolves to the wrong directory here is a false deny (a build refused in its own worktree), a false allow (a build of
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
         ("a subshell's cd ends at its )", f"(cd {W} && dotnet build) && dotnet test", [wt, main]),
         ("a { } group's cd persists", f"{{ cd {W}; }} && dotnet build", [wt]),
         ("a background cd does not move the shell", f"cd {W} & dotnet build", [main]),
-        # a single `&` backgrounds the WHOLE and-or list, so a `cd` joined to it by `&&` moves only that job (PB3095)
+        # a single `&` backgrounds the WHOLE and-or list, so a `cd` joined to it by `&&` moves only that job
         ("a backgrounded list's cd ends at its &", f"cd {W} && git fetch & dotnet build", [main]),
         ("inside the backgrounded list the cd binds", f"cd {W} && dotnet build & git status", [wt]),
         ("a backgrounded { } group's cd ends at its &", f"{{ cd {W}; }} & dotnet build", [main]),
@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check("bash: an MSYS drive path (PB474)", dirs_of(f"cd {msys} && dotnet build", main, B), [wt])
         check("bash: a /cygdrive path (PB474)", dirs_of(f"cd /cygdrive{msys} && dotnet build", main, B), [wt])
     check("native_path leaves a POSIX path alone", sl.native_path("/tmp/x"), "/tmp/x")
-    # The drive mapping is Windows-only: on Linux `/e` is a real POSIX directory and stays as spelled (kb/Work PB2142).
+    # The drive mapping is Windows-only: on Linux `/e` is a real POSIX directory and stays as spelled.
     if os.name == "nt":
         check("native_path maps a bare drive `/e` to the drive root", sl.native_path("/e"), "E:/")
     else:
@@ -154,7 +154,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("git_dir: Set-Location then commit", commit(f"Set-Location {Wn}; git commit -m x", P), [wt])
     check("git_dir: -c before -C (git_calls walks every global option)", commit(f"git -c a=b -C {W} commit -m x"), [wt])
 
-    # ── the ONE model of a command line every guard rule reads (kb/Work PB3198) ────────────────────────────────────
+    # ── the ONE model of a command line every guard rule reads ────────────────────────────────────
     def exact(name, got, want) -> None:
         global total
         total += 1

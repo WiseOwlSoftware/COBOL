@@ -97,5 +97,22 @@
   "verdict": "CONFORMS",
   "reason": "ATAN's value is inside its range. What fails is the relation condition: at 85 a comparison of a numeric function with an 18-digit literal is made in binary floating point, so `IF FUNCTION SQRT (4) = 2.00000000000000001` is TRUE. The 1985 rule for comparing numeric operands has no row in the 1985 catalog. I ran it.",
   "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-9.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderNumericRelational",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderNumericRelational",
+   "digest": "8d439af20c4f5768760a39cec6e6beb83fc25aef10fd4977efed11a1e5b9a091"
+  }
+ ]
 }

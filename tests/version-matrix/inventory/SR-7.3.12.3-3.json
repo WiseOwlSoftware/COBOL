@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ApplyDisplay; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateBoolean",
  "test-ref": "unit:DisplayDirectiveTests.ConversionOfData_FollowsTheDeterminedImages; unit:DisplayDirectiveTests.AMalformedOperand_IsDiagnosedAndTransfersNothing",
  "editions": "2023",
- "notes": "kb/Work PB807 landed (w1004b). A boolean-expression operand goes through the shared compile-time boolean fold (7.3.7), the B-AND of two boolean literals included; a boolean operator over a non-boolean operand is COBOL1619."
+ "notes": "kb/Work PB807 landed (w1004b). A boolean-expression operand goes through the shared compile-time boolean fold (7.3.7), the B-AND of two boolean literals included; a boolean operator over a non-boolean operand is COBOL1619.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

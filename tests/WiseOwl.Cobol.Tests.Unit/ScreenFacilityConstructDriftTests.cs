@@ -11,12 +11,13 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The Annex A.4.2 (screen handling) REFUSAL, held from the three directions a negative golden cannot reach
-/// (kb/Work PB260).
+///.
 ///
 /// <para>The negative corpus proves that each declined construct DRAWS its named diagnostic. It cannot prove
 /// (a) that every clause the grammar admits HAS a name — a clause added to <c>CobolScreen.g4</c> with no
@@ -36,7 +37,7 @@ public sealed class ScreenFacilityConstructDriftTests
             string src = Path.Combine(dir, "prog.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Success ? [] : [.. r.Errors]);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -271,7 +272,7 @@ public sealed class ScreenFacilityConstructDriftTests
         Assert.False(Has(errors, "COBOL1560"));
     }
 
-    // ══ THE SCREEN SURFACE'S OWN WORDS (kb/Work PB301) ═══════════════════════════════════════════════════════
+    // ══ THE SCREEN SURFACE'S OWN WORDS ═══════════════════════════════════════════════════════
     //
     // ⛔ THE POPULATION IS DERIVED FROM THE GRAMMAR, NEVER LISTED. This used to be eight `[InlineData]` rows
     // naming five words at two editions — a selector that was evidence about the five it named and silent about
@@ -283,7 +284,7 @@ public sealed class ScreenFacilityConstructDriftTests
 
     /// <summary>Every single-word lexer token the SCREEN surface references, paired with each edition. The
     /// surface is <c>CobolScreen.g4</c> plus the two SPECIAL-NAMES screen clauses in
-    /// <c>CobolSpecialNames.g4</c>; the population keeps only the words ISO §2023:8.9 leaves FREE at at least one
+    /// <c>CobolEnvironment.g4</c>; the population keeps only the words ISO §2023:8.9 leaves FREE at at least one
     /// edition, because a word §2023:8.9 reserves everywhere was never the user's to lose.</summary>
     public static IEnumerable<object[]> ScreenSurfaceWordCases() =>
         from word in ScreenSurfaceWords()
@@ -347,7 +348,7 @@ public sealed class ScreenFacilityConstructDriftTests
         from edition in new[] { 85, 2002, 2014, 2023 }
         select new object[] { word, edition };
 
-    /// <summary>⛔ THE SCREEN ENTRY'S NAME SLOT IS THE DATA ENTRY'S (kb/Work PB4890). ISO §2023:13.17.2 prints
+    /// <summary>⛔ THE SCREEN ENTRY'S NAME SLOT IS THE DATA ENTRY'S. ISO §2023:13.17.2 prints
     /// <c>level-number [ entry-name-clause ]</c>, and the entry-name clause is §2023:13.18.20, the rule the data and report
     /// group description entries read too, so a word §2023:8.9 reserves draws the same COBOL0901 there as in WORKING-STORAGE
     /// (§2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words or system-names"). The screen arm had a
@@ -592,13 +593,13 @@ public sealed class ScreenFacilityConstructDriftTests
     {
         string screen = ScreenGrammar();
         string specialNames = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolSpecialNames.g4")));
+            TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolEnvironment.g4")));
         var surface = new StringBuilder(screen);
         foreach (string rule in ExternalScreenSurfaceRules)
         {
             var m = Regex.Match(specialNames, @"^" + rule + @"\s*\r?\n\s*:(?<body>.*?)^\s*;\s*$",
                 RegexOptions.Multiline | RegexOptions.Singleline);
-            Assert.True(m.Success, $"the screen-surface rule '{rule}' was not found in CobolSpecialNames.g4 — "
+            Assert.True(m.Success, $"the screen-surface rule '{rule}' was not found in CobolEnvironment.g4 — "
                 + "the derivation is partial and every word that rule alone contributes is unguarded");
             surface.Append('\n').Append(m.Groups["body"].Value);
         }

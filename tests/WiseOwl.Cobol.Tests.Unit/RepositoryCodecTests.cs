@@ -254,7 +254,8 @@ public sealed class RepositoryCodecTests
         Assert.Equal(("ROC", "RO-CLASS"), (cls.Name, cls.ExternalizedName));
         Assert.True(cls.DecimalPointIsComma);
         var c = cls.Class!;
-        Assert.Equal("BASE", c.BaseIdentity);
+        Assert.Equal(["BASE"], c.Superclasses);
+        Assert.False(c.Carried);
         Assert.Equal(["ROI"], c.Implements);
         Assert.Empty(c.FactoryImplements);
         Assert.Equal(comp.ClassUnits.Single().Symbol.FactoryClrName, c.FactoryType);
@@ -509,7 +510,7 @@ public sealed class RepositoryCodecTests
         }
         foreach (var (record, methods) in OoRecordsOf(comp))
         {
-            var decoded = RepositoryCodec.Decode(record);
+            var decoded = DecodeInOwnScope(comp, record);
             Assert.Equal(methods.Count, decoded.Methods.Count);
             for (int i = 0; i < methods.Count; i++)
                 RoundTrip($"{record.Name} {methods[i].SourceName}", methods[i].Binding!.Formals.Select(f => (f.Item, f.Position, f.ByValue, f.Optional)).ToList(),
@@ -544,13 +545,20 @@ public sealed class RepositoryCodecTests
     {
         var record = RecordOf(comp, unit);
         Assert.Equal(record, RecordOf(comp, unit));
-        var decoded = RepositoryCodec.Decode(record);
+        var decoded = DecodeInOwnScope(comp, record);
         var formals = unit.Data.Linkage.Formals;
         RoundTrip(unit.Name, formals.Select(f => (f.Item, f.Position, f.ByValue, f.Optional)).ToList(), unit.Data.Linkage.Returning,
             decoded.Formals, decoded.Returning);
         Assert.True(PrototypeSignatures.Same(new CalleeSignature(formals, unit.Data.Linkage.Returning), decoded.Signature),
             $"{unit.Name}: the decoded signature is not the same as the unit's (PrototypeSignatures.Same)");
     }
+
+    /// <summary><paramref name="record"/> decoded in the publishing group's own scope: each class and interface identity it names
+    /// takes the group's own facts (<see cref="RepositoryCodec.Names"/> without importing, as <c>RepositoryCheck</c> decodes), so a
+    /// reference to a CARRIED class decodes as the interface-typed reference the binder made, a fact of
+    /// the class table that no description in the record states.</summary>
+    private static DecodedRecord DecodeInOwnScope(BoundCompilation comp, RepositoryRecord record) =>
+        RepositoryCodec.Decode(record, RepositoryCodec.Names(record, SessionOf(comp).OoClasses, [], import: false));
 
     /// <summary>§2023:6.3's invariant for one signature (a unit's or a method's): each decoded formal and the decoded returning
     /// item are indistinguishable from the bound ones.</summary>
@@ -620,7 +628,7 @@ public sealed class RepositoryCodecTests
             Assert.True(StrongTypeModel.SameRestriction(StrongTypeModel.PointerRestriction(x), StrongTypeModel.PointerRestriction(y)), $"{at}: SameRestriction");
         if (p.RestrictedPrototypeName is not null)
         {
-            // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare (kb/Work PB4107).
+            // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare.
             Assert.True(PrototypeSignatures.NamedRestriction(x) == PrototypeSignatures.NamedRestriction(y),
                 $"{at}: NamedRestriction {PrototypeSignatures.NamedRestriction(x)} vs {PrototypeSignatures.NamedRestriction(y)}");
             Assert.True(x.PointerRestrictionIdentity == y.PointerRestrictionIdentity,
@@ -655,12 +663,14 @@ public sealed class RepositoryCodecTests
 
     /// <summary>The binder-side half of each bind this helper made, keyed by its compilation: the encoder reads a source element's
     /// data binder (<see cref="RepositoryCodec.Of(BoundUnit, DataBinder)"/>), which the bound compilation a backend reads does not
-    /// carry (kb/Work PB2361).</summary>
+    /// carry.</summary>
     private static readonly ConditionalWeakTable<BoundCompilation, BindSession> Sessions = new();
 
-    private static ElementBinders BindersOf(BoundCompilation comp) =>
-        Sessions.TryGetValue(comp, out var session) ? session.Binders
+    private static BindSession SessionOf(BoundCompilation comp) =>
+        Sessions.TryGetValue(comp, out var session) ? session
             : throw new InvalidOperationException("the compilation was not bound by RepositoryCodecTests.BindFile");
+
+    private static ElementBinders BindersOf(BoundCompilation comp) => SessionOf(comp).Binders;
 
     /// <summary>The record the encoder writes for <paramref name="unit"/> of <paramref name="comp"/>.</summary>
     internal static RepositoryRecord RecordOf(BoundCompilation comp, BoundUnit unit) => RepositoryCodec.Of(unit, BindersOf(comp).Of(unit).Data);

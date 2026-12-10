@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A GROUP VALUE AREA REACHES EVERY STORAGE FORM BENEATH IT (kb/Work PB5851). §2023:13.18.63.4 GR5: "the group area
+/// ⛔ A GROUP VALUE AREA REACHES EVERY STORAGE FORM BENEATH IT. §2023:13.18.63.4 GR5: "the group area
 /// is initialized without consideration for the individual elementary or group items contained within this group"
 /// (§1985:VI.5.15.6 GR3 says the same at 1985). The defect was a silent fall-through: when the subtree held a
 /// shared-storage member the record-struct lane (<c>FieldInitializer.ComposedInit</c>) took the member-wise default,
@@ -195,7 +195,7 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
         var c = Cases.Single(k => k.Id == id);
         var data = Bind(Program(c), c.Edition);
         var all = data.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).ToList();
-        var valueGroup = all.Single(DataBinder.HasGroupValue);
+        var valueGroup = all.Single(i => i.HasGroupValue);
         if (c.ClassMember is null)
         {
             Assert.DoesNotContain(DataItem.SelfAndDescendantsOf(valueGroup), i => i.Class is not null);

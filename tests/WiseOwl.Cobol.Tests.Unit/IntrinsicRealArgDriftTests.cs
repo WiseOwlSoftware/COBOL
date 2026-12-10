@@ -3,7 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>
 /// The fix routes real-argument calls to a <c>…Real</c> body through ONE table keyed on the function,
-/// <c>IntrinsicRenderer.Binary64Bodies</c>, whose values are <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constants (kb/Work PB2627): a body the table names exists by
+/// <c>IntrinsicRenderer.Binary64Bodies</c>, whose values are <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constants: a body the table names exists by
 /// construction, so what is asserted here is the table's POPULATION. Adding an exact-family arm to the renderer without its
 /// row would make a binary64 argument fail the compile for that one function only, which is exactly the kind of hole nothing
 /// else notices; and a <c>…Real</c> body no row names is a body no program reaches.
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class IntrinsicRealArgDriftTests
 {
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     private static string RealArgsSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.RealArgs.cs"));
@@ -56,7 +56,7 @@ public sealed class IntrinsicRealArgDriftTests
         // A label list runs from `case` to `:` or to a `when` guard; each quoted name inside it is an arm.
         // ⛔ The name class includes DIGITS and the HYPHEN (kb/Work R18): a class that cannot see `EXP10` or `ORD-MAX` makes
         // any such arm structurally invisible to this guard — the PB21 under-count shape again.
-        // ⛔ PLUS THE SDIDI-QUOTIENT FUNCTIONS (kb/Work PB3860): MEAN has no arm in the switch (its native value is the SDIDI
+        // ⛔ PLUS THE SDIDI-QUOTIENT FUNCTIONS: MEAN has no arm in the switch (its native value is the SDIDI
         // quotient, RenderDec's MeanDec), but a binary64 operand still routes it to MeanReal through Binary64Bodies, so its
         // counterpart is owed exactly as an arm's is.
         return [.. Regex.Matches(body, @"case\s+(?<lbl>""[A-Z0-9-]+""(?:\s+or\s+""[A-Z0-9-]+"")*)\s*(?::|when\b)")
@@ -91,7 +91,7 @@ public sealed class IntrinsicRealArgDriftTests
     /// The kinds whose admissible set EXCLUDES class numeric — <c>'s'</c> (the string family — alphanumeric /
     /// numeric-edited / national) and <c>'b'</c> (boolean, PB19) — used to be exempted here on the reasoning that
     /// they "reject a float at bind time, so no <c>…Real</c> body can be reached". <b>⛔ THAT PREMISE HELD ONLY
-    /// UNDER STRICT CONFORMANCE (kb/Work PB635).</b> <c>CheckArgumentClasses</c> WARNS under <c>--permissive</c>
+    /// UNDER STRICT CONFORMANCE.</b> <c>CheckArgumentClasses</c> WARNS under <c>--permissive</c>
     /// and binds the call anyway, so those functions reached the renderer with a float after all and the float
     /// dispatch named bodies that do not exist: <c>OrdReal</c>, <c>TestNumvalReal</c>,
     /// <c>IntegerOfBooleanReal</c>, <c>FindStringReal</c> — four measured CS0117s the exemption made invisible.
@@ -102,7 +102,7 @@ public sealed class IntrinsicRealArgDriftTests
     /// <c>IntrinsicFloatLaneArgumentRunDriftTests</c> holds the renderer to it from the other side.
     /// </para>
     /// <para>
-    /// ⛔ <b>AND A FUNCTION WHOSE EVERY POSITION IS §2023:15.3 TYPE 6 NEVER REACHES THE LANE (kb/Work PB651).</b> The
+    /// ⛔ <b>AND A FUNCTION WHOSE EVERY POSITION IS §2023:15.3 TYPE 6 NEVER REACHES THE LANE.</b> The
     /// renderer takes a type-6 operand's INTEGER before any lane is chosen (<c>IntrinsicRenderer.RawArg</c>), so a
     /// float there no longer makes the call binary64: MOD, FACTORIAL, the date family, the TEST- validators and the
     /// windowing trio owe no <c>…Real</c> body, and <see cref="NoRealBody_ServesAFunctionWhoseEveryPositionIsType6"/>
@@ -135,7 +135,7 @@ public sealed class IntrinsicRealArgDriftTests
             ArgRule[] declared = schema.Tail is { } tail ? [.. schema.Positions, tail] : schema.Positions;
             if (!declared.Any(r => r.Class is ArgClass.Numeric or ArgClass.Integer)) continue;
             // …and the float LANE has to be reachable for the row at all: a function with a non-numeric §2023:15.3
-            // argument position renders on its own arm whatever its operands are (PB635), so it owes no …Real
+            // argument position renders on its own arm whatever its operands are, so it owes no …Real
             // body. This is the SAME predicate the renderer dispatches on, so the two cannot disagree about who
             // is in the set — which is precisely how FIND-STRING slipped through a hand-written `EndsWith
             // ("String")` filter that stood here with no reason attached.
@@ -149,7 +149,7 @@ public sealed class IntrinsicRealArgDriftTests
     }
 
     /// <summary>
-    /// ⛔ AN UNREACHABLE BODY IS NOT COVERAGE (kb/Work PB651). A function whose every operand position is §2023:15.3 type 6
+    /// ⛔ AN UNREACHABLE BODY IS NOT COVERAGE. A function whose every operand position is §2023:15.3 type 6
     /// receives its arguments as INTEGERS — <c>IntrinsicRenderer.RawArg</c> takes them before the lane is chosen — so
     /// no float argument can route it to a <c>…Real</c> body, and one that exists reads as a carrier the function has
     /// when it has none. The integer-only bodies PB21 wrote were deleted on that ground; this keeps them deleted.
@@ -169,7 +169,7 @@ public sealed class IntrinsicRealArgDriftTests
         Assert.True(dead.Count == 0,
             $"binary64 body/bodies [{string.Join(", ", dead)}] serve a function whose every position is §2023:15.3 type 6; the "
             + "renderer takes those operands' integers before any lane is chosen, so no call can reach them. Delete them.");
-        // ⛔ AND NO …Real BODY IS OUTSIDE THE TABLE (kb/Work PB2627): the table is the one way the renderer names one, so a body no
+        // ⛔ AND NO …Real BODY IS OUTSIDE THE TABLE: the table is the one way the renderer names one, so a body no
         // row names is a body no program reaches, kept alive only by a census that cannot see it is dead.
         var unnamed = RealBodies().Where(b => b.EndsWith("Real", StringComparison.Ordinal) && !IntrinsicRenderer.Binary64Bodies.Values.Contains(b)).Order().ToList();
         Assert.True(unnamed.Count == 0,

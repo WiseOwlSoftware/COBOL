@@ -4,6 +4,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>How a locale-phrase of the CHARACTER CLASSIFICATION clause names its locale (ISO/IEC 1989:2023 §2023:12.3.6.2:
 /// <c>locale-name-n | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT</c>; §2023:12.3.6.4 GR5 a–d / f–i).</summary>
+[GeneratedCodeCallable]
 public enum LocalePhraseKind
 {
     /// <summary>The phrase is absent — the classification of the coded character set (GR5 e/j, GR6).</summary>
@@ -29,9 +30,11 @@ public enum LocalePhraseKind
 /// each use. Read by UPPER-CASE / LOWER-CASE without a LOCALE phrase (§2023:15.57.4 RV3 / §2023:15.97.4 RV3) and by the class
 /// tests ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER (§2023:8.8.4.4.4 GR3 b/c/d) — §2023:12.3.6.4 GR7 a/b.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CharacterClassification
 {
     /// <summary>No clause — the coded character set's classification for both classes (GR6).</summary>
+    [GeneratedCodeCallable]
     public static readonly CharacterClassification None = new(null, null);
 
     private CharacterClassification(LocaleFacts? alphanumeric, LocaleFacts? national)
@@ -47,11 +50,13 @@ public sealed class CharacterClassification
     public LocaleFacts? National { get; }
 
     /// <summary>The facts for an operand of the given class.</summary>
+    [GeneratedCodeCallable]
     public LocaleFacts? For(bool national) => national ? National : Alphanumeric;
 
     /// <summary>Resolve the clause's two phrases for the module being activated (§2023:12.3.6.4 GR5 — the eight cases;
     /// DETERMINATION: a named locale that is unavailable or has no culture data yields the invariant facts here, and
     /// the operations that use it raise EC-LOCALE-MISSING / EC-LOCALE-INVALID at their own sites).</summary>
+    [GeneratedCodeCallable]
     public static CharacterClassification Resolve(LocalePhraseKind alphanumericKind, string? alphanumericTag,
         LocalePhraseKind nationalKind, string? nationalTag)
     {

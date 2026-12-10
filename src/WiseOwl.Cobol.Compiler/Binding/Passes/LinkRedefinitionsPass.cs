@@ -43,12 +43,15 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>Link each redefiner of the COMPOSED forest (roots, TYPE / SAME AS clones and the TYPEDEF templates, kb/Work PB2518:
     /// every clone's target feeds the layout) to the entry its REDEFINES clause names: §2023:13.18.44.3 SR4/SR7 and NOTE 1, the
     /// original definition among the same-named entries that precede it in <see cref="RedefinitionScopeOf"/> (the placement, never a
     /// qualifier: "Data-name-2 shall not be qualified", SR6). A template's own level-01 entry has no siblings to redefine.
     /// <para>Every clone is linked in its own scope (its target feeds the layout); only a WRITTEN entry (no clone) is reported, so a
-    /// type is diagnosed once, at its declaration (kb/Work PB2518).</para></summary>
+    /// type is diagnosed once, at its declaration.</para></summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.CompositionForest())

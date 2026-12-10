@@ -2,74 +2,101 @@
  "rule-id": "1985-GR-XIII.3.6.4-2",
  "rule-digest": "c75233c6fedb",
  "read": {
-  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
-  "slice": "1985-225",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-b",
   "sources": {
-   "reader": "5a9a5081fd98f525724d661279d2eefc611f7634416a183f7004cb7a2c189f36",
-   "refuter": "d8c799eb0c8c8aa76f708fc95b9beea607641c8906d73f75946ee5ec0e314af0"
+   "reader": "97dbd941c6d9721182081c72d30e530b2060391966d52b1aa1e363708a643af3",
+   "refuter": "07f0da399641dac3d6c754da9d845a39e8166abe15c22a58a6d9b2f723daecd4"
   },
   "imported": {
-   "reader": "c5883732645071ab8423a5304c12c8d4227806af55526c164a75d30cd1294cb0",
-   "refuter": "574a18ee7fed35a222dd4e27c42108711f4b259db7f86b454cf51fbc580bcf7c"
+   "reader": "58234eeaeeb6e36ca8d69d82603cf4225dff7009523e63495643bdee734e47e2",
+   "refuter": "f30d7e365f3c1509ad5de87f7b23672cde698eacf90d0962b32018b6f27bb622"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.6.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, with CODE literal-1 the two code characters precede each report record, column numbers count from the first position after them (they are not part of the print line), and the logical record size includes them (record = code + line), whichever RECORD clause form (fixed, VARYING, none) the report file has.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReportCode; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SetCode; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine",
+  "requirement": "At --std 85, when an RD has CODE literal-1 (a two-character nonnumeric literal), the two code positions precede every print line of the report and are not counted by the line description (COLUMN 1 is the first character after the code), while the logical record size includes them (the record is the code plus the line; a fixed RECORD CONTAINS n leaves n - 2 positions to the line).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReportCode; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SetCode; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#EvaluateCode; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
-    "switches": "DialectLevel < 2002 picks the 1985 citation in the record-shorter-than-code message (COBOL7441) only; LineWidth = record - code length is common",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Screen85CodeLiteral",
+    "switches": "DialectBehavior.ReportCodeClauseOperand: at 85 only a two-character literal is accepted (identifier or other length refused COBOL2713); from 2002 any alphanumeric literal or an identifier",
+    "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#Screen85CodeLiteral",
-    "switches": "the two-character length rule (SR1) at 85; not GR2",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindCodeClause",
+    "switches": "DialectBehavior.ReportCodeClauseOperand: at 85 the identifier-1 operand is refused (COBOL2713); from 2002 it binds",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+    "switches": "Edition.Cite picks the citation text of the COBOL7441 record-shorter-than-code diagnostic only; the line-width arithmetic (record - code length) is edition-free",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: the code-plus-line record is built the same way at every edition; the runtime's _code + line.Compose() has no edition test",
-  "witnesses-cover": "part: the witness covers a record exactly the code's size; a line after the code, a VARYING record and a file with no RECORD clause are not exercised",
+  "edition-search": "grep DialectBehaviors/Edition/DialectLevel over ReportSectionBinder.ResolveReports/ResolveReportCode, ReportWriterEmitter.EmitReportConstruction and the runtime IO/Report*.cs, PageAdvance.cs: the runtime CODE path (SetCode/EvaluateCode/PresentLine) consults no edition.",
+  "behaviour-differs-by-edition": "no: GR2's arithmetic is the same; only the operand form (SR1) differs, and at 85 the operand is always 2 characters",
+  "witnesses-cover": "part: the witnesses cover a detail line with RECORD CONTAINS 10 and a record exactly the code's size; not exercised: heading/footing groups, an unpaged report without RECORD CONTAINS, a variable-size RECORD CONTAINS 4 TO 10",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code1.cob",
-    "printed": "ABXYZ  123",
-    "expected": "RECORD CONTAINS 10, CODE \"AB\", COLUMN 1 XYZ, COLUMN 6 123: AB then the 8-position line, XYZ at line column 1, 123 at line column 6"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1a.cob",
+    "printed": "RECORD CONTAINS 10, CODE \"AB\", paged with RH/PH/DE/PF/RF: every record starts AB (ABRH, ABPH, ABHELLO  Q, ABPF, ABRF); the DE record is 10 long, COLUMN 8 at record position 10, COLUMN 9 \"ZZ\" cut",
+    "expected": "code in the first two positions of each record, COLUMN 1 at position 3, record size 10 = 2 + 8-column line"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1b.cob",
+    "printed": "no RECORD clause, unpaged: [XYONE  TWO] length 10 (2 + widest column 8)",
+    "expected": "code + line; COLUMN 6 at record position 8"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code2.cob",
-    "printed": "ABXYZ  123",
-    "expected": "RECORD IS VARYING IN SIZE FROM 5 TO 12: the line is 10 positions after the code"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1v.cob",
+    "printed": "RECORD CONTAINS 4 TO 10: same records as c1a (line width 8 from the maximum 10)",
+    "expected": "the maximum record size includes the code"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code3.cob",
-    "printed": "ABXYZ  123",
-    "expected": "no RECORD clause: the code still precedes the line and columns count after it"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1r3.cob",
+    "printed": "error COBOL7441: the CODE clause \"XY\" places 2 characters at the start of every logical record, and the RECORD clause of file 'PRT' gives a record of 1",
+    "expected": "a record that cannot include the code positions is not a valid description"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/code4.cob",
-    "printed": "ABXYZ  1",
-    "expected": "RECORD CONTAINS 8: the record of 8 includes the code, so the line has 6 positions (the column beyond is cut, the documented Annex latitude)"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1r4.cob",
+    "printed": "RECORD CONTAINS 2 with CODE \"XY\": compiles (record is the code alone)",
+    "expected": "legal: the line gets no position"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1r1.cob",
+    "printed": "CODE \"X\": error COBOL2713 ... must be a two-character nonnumeric literal (§1985:XIII.3.6.3 SR1)",
+    "expected": "refused at 85"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-b/src/c1r2.cob",
+    "printed": "CODE WS-I (the 2002 identifier form): error COBOL2713",
+    "expected": "refused at 85 (§1985:XIII.3.6.2 prints CODE literal-1 alone)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.6.4 GR2",
     "check": "OK  §1985:XIII.3.6.4 GR2  (3.6.4 General Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:XIII.3.6.4 GR1",
+    "check": "OK  §1985:XIII.3.6.4 GR1  (3.6.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "ResolveReports sets LineWidth = record size - code length and the runtime writes code + composed line, so the code occupies record positions and no line positions. Trailing spaces of a print record are dropped by the line-sequential report device, an implementor matter.",
+  "notes": "ResolveReports sets the line width to the RECORD clause's maximum less the code length (or the widest column when no RECORD clause), and PresentLine writes _code + the composed line, so COLUMN n lands at record position n + 2 and the record carries both. Probes at --std 85 and --std 2023 print the same records. Trailing spaces of short heading lines are not written by the line-sequential print stream (LEN 4 for ABRH); that is the device's, not this rule's.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "c1a at --std 2023 prints the same six records",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -78,9 +105,18 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.6.4-2",
   "refutation": "UPHELD",
-  "classes": "a,e,f",
-  "evidence": "Probes at --std 85: cd1 one report file, RECORD CONTAINS 12, two reports R-1 CODE \"AA\" (with PAGE and a page heading) and R-2 CODE \"BB\"; od -c of CD1.RPT: AAHEAD / (blank) / AAONE    END / BB0123456789 / AAONE    END. R-2's PIC X(10) at COLUMN 1 fills the 10-position line exactly after the 2-character code, so the code is in the 12-position record and not in the line, as GR2 says; each report carries its own code. cd3 (COLUMN 2 PIC X(10), one past the 10-position line) compiles and prints BB 012345678, the item cut at the record end. No 1985 rule refuses a print line longer than the record: §1985:XIII.3.2.4 GR2 leaves the report writer logical record structure to the implementor, so this is latitude and not a GR2 breach. The blank line between the heading and the first detail is an empty device line with no code: that is GR1 and device positioning, not GR2. cite.py: OK §1985:XIII.3.6.4 GR2 [are included in the logical record size]; OK §1985:XIII.3.2.4 GR2 [is defined by the implementor].",
-  "edition-sites-missed": [],
+  "classes": "b,c,d",
+  "evidence": "Read §1985:XIII.3.6 whole and ReportSectionBinder.ResolveReports (LineWidth = RECORD upper - code length, else widest column) and BindCodeClause. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-b/src/k1b.cob two reports in one file, CODE \"A\"\"\" and \"\"\"B\" (two-character literals with an embedded quotation mark), no RECORD clause: records [A\"ONE  TWO] and [\"B  BBB ... LONGB] (LEN 26 = 2 + 24): the code takes positions 1-2 and COLUMN 1 lands at position 3 in each report; k2_X4142 (hex literal, a 2002 form) refused COBOL0900; k2_NAB refused COBOL2713/COBOL0900; k2_SPACES, k2_ZERO (figurative constants, not literals) and k2_ABC refused COBOL2713 (§1985:XIII.3.6.3 SR1); k1.cob CODE 'B''' refused COBOL0900 (apostrophe delimiter is a 2002 form). cite.py: OK §1985:XIII.3.6.4 GR2 (the text is in GR2). No 1985 form found where the code positions leak into the line description or drop out of the record.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection: DialectBehavior.ReportPageWidth leaves a 1985 report with no page width (PageWidth null), so only the record cuts the line; it does not change the code arithmetic"
+  ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

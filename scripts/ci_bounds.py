@@ -23,7 +23,7 @@ network call.
 
 Merge-group run 41226218068 (pull request #893, 2026-10-31) sat 45 minutes in `actions/checkout` of a job whose code was
 fine, and the queue removed the pull request. The workflow had no `timeout-minutes` at all. The reader is
-scripts/ci_workflow.py (kb/Work PB3819). Until kb/Work PB4395 these audits were a C# class of the compiler's test assembly
+scripts/ci_workflow.py. Until kb/Work PB4395 these audits were a C# class of the compiler's test assembly
 (CiBoundsDriftTests), so a workflow edit was a compiler change that only a build could check; they are the pipeline's,
 and run in the tooling lane. The self-test also holds this docstring's design pointer to the section that states the
 bounds (kb/Work PB4349: the pointer named DESIGN-test-build-ci.md §3.17, the landing pipeline, while the paragraph sat in DESIGN-test-build-ci.md §1.4).
@@ -35,7 +35,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator
-from datetime import datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/, for the shared modules
@@ -54,7 +54,7 @@ DESIGN_DIR = "docs/rearchitecture/"
 #: The longest a job may state: the nightly differential's bound (kb/Work PB4332; its longest run was 32 minutes on
 #: 2026-11-16, kb/Work PB5841); a pull-request job is far below it.
 MAX_JOB_MINUTES = 90
-#: A job's limit must be at least HEADROOM times its longest recent run (kb/Work PB5841), over the last DURATION_RUNS runs
+#: A job's limit must be at least HEADROOM times its longest recent run, over the last DURATION_RUNS runs
 #: of its workflow.
 HEADROOM = 2
 DURATION_RUNS = 20
@@ -157,7 +157,7 @@ def untested_producer_offenders(where: str, steps: list[Step]) -> Iterator[str]:
     """Cache saves whose producer continues on error and is not tested. The producer is the nearest earlier step that
     is not itself a cache step (the one that wrote what the save stores); when it is `continue-on-error`, the save's `if`
     must require `steps.<its id>.outcome == 'success'`. A failed producer otherwise leaves a partial set that the save
-    stores under the exact key, and a run that hits an exact key never saves it again (kb/Work PB4348)."""
+    stores under the exact key, and a run that hits an exact key never saves it again."""
     for i, save in enumerate(steps):
         if not is_cache_save(save):
             continue
@@ -297,12 +297,45 @@ def check(repo: Path = REPO) -> int:
     return 1 if bad else 0
 
 
-# ── the recorded durations: each job's longest recent run against its limit (kb/Work PB5841) ──────────────────────
+# ── the recorded durations: each job's longest recent run against its limit ──────────────────────
 
-def job_limits(workflow: str) -> list[tuple[str, int]]:
-    """(the job's display name, its limit in minutes) for every job: a `${{ … }}` in the name is a matrix expression,
-    kept as written."""
-    return [(j.value("name") or j.id, int(j.value("timeout-minutes") or 0)) for j in ci_workflow.jobs(workflow)]
+#: A job's comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` drops its runs started before that day (UTC) from
+#: the duration check. Without it, a change that made the job faster keeps its old runs in the window for DURATION_RUNS
+#: runs (twenty nights for the nightly), and the only way to green is a limit raised to fit a cost that is gone (kb/Work
+#: PB6837). The reason is required, so the reset names the change that earned it.
+SINCE = re.compile(r"^\s*#\s*ci_bounds:\s*durations since (\d{4}-\d{2}-\d{2})\s+\(\S[^)]*\)\s*$")
+
+
+def _reset_day(job_id: str, text: str, today: date) -> str:
+    """The stated day, refused unless it is a real calendar day no later than `today` (UTC): a typo such as 2027 for
+    2026 would otherwise switch the job's duration check off until that day (PB6837 review R2-1)."""
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        raise ValueError(f"job `{job_id}`: `durations since {text}` is not a calendar day") from None
+    if day > today:
+        raise ValueError(f"job `{job_id}`: `durations since {text}` is after today ({today.isoformat()}, UTC): a reset "
+                         f"names the day a change landed, never a day to come")
+    return text
+
+
+def job_limits(workflow: str, today: date | None = None) -> list[tuple[str, int, str | None]]:
+    """(the job's display name, its limit in minutes, the day its durations count from or None) for every job: a
+    `${{ … }}` in the name is a matrix expression, kept as written. The reset comment is read from the job's body and
+    from the comment block above its key (its banner, PB6837 review R1-1). A malformed comment, more than one, an
+    impossible day or a day after `today` (UTC; the self-test passes its own) is an error, never a reset silently
+    ignored or one that silently switches the check off."""
+    today = today or datetime.now(timezone.utc).date()
+    out: list[tuple[str, int, str | None]] = []
+    for j in ci_workflow.jobs(workflow):
+        marks = [line for line in (*j.banner, *j.lines) if "ci_bounds:" in line]
+        days = [m.group(1) for line in marks if (m := SINCE.match(line))]
+        if len(days) != len(marks) or len(days) > 1:
+            raise ValueError(f"job `{j.id}`: at most one `# ci_bounds: durations since YYYY-MM-DD (<why>)` comment, "
+                             f"and that is the only form: {marks}")
+        out.append((j.value("name") or j.id, int(j.value("timeout-minutes") or 0),
+                    _reset_day(j.id, days[0], today) if days else None))
+    return out
 
 
 def name_pattern(name: str) -> re.Pattern[str]:
@@ -312,21 +345,24 @@ def name_pattern(name: str) -> re.Pattern[str]:
     return re.compile("^" + ".+".join(re.escape(p) for p in parts) + r"(?: \(.+\))?$")
 
 
-def slow_jobs(file: str, limits: list[tuple[str, int]], runs: list[list[tuple[str, float]]]) -> list[str]:
-    """Findings over `runs` (newest first, each a list of (a job's name, its seconds)): a job of the NEWEST run that no
-    job of the workflow names (the match would silently measure nothing; an older run's name may be a job since
-    renamed), and a job whose longest run times HEADROOM exceeds its limit."""
+def slow_jobs(file: str, limits: list[tuple[str, int, str | None]],
+              runs: list[tuple[str, list[tuple[str, float]]]]) -> list[str]:
+    """Findings over `runs` (newest first, each (its start day YYYY-MM-DD, a list of (a job's name, its seconds))): a job
+    of the NEWEST run that no job of the workflow names (the match would silently measure nothing; an older run's name
+    may be a job since renamed), and a job whose longest run on or after its `since` day times HEADROOM exceeds its
+    limit."""
     longest: dict[str, float] = {}
     out: list[str] = []
-    patterns = [(n, name_pattern(n), m) for n, m in limits]
-    for age, run in enumerate(runs):
+    patterns = [(n, name_pattern(n), m, since) for n, m, since in limits]
+    for age, (day, run) in enumerate(runs):
         for seen, seconds in run:
-            hit = next((n for n, pattern, _ in patterns if pattern.match(seen)), None)
+            hit = next(((n, since) for n, pattern, _, since in patterns if pattern.match(seen)), None)
             if hit is not None:
-                longest[hit] = max(longest.get(hit, 0.0), seconds)
+                if hit[1] is None or day >= hit[1]:
+                    longest[hit[0]] = max(longest.get(hit[0], 0.0), seconds)
             elif age == 0:
                 out.append(f"  {file}: the newest run has a job named `{seen}` that no job of the workflow names")
-    for name, _, minutes in patterns:
+    for name, _, minutes, _ in patterns:
         seconds = longest.get(name)
         if seconds is not None and seconds * HEADROOM > minutes * 60:
             need = -(-int(seconds * HEADROOM) // 60)
@@ -354,12 +390,15 @@ def _seconds(job: dict) -> float | None:
             - datetime.fromisoformat(job["startedAt"].replace("Z", "+00:00"))).total_seconds()
 
 
-def recent_durations(file: str) -> list[list[tuple[str, float]]]:
-    """Per run, newest first, (job name, seconds) of every job that ran in the last DURATION_RUNS runs of the workflow
-    file: a job that failed or was cancelled counts, since the cancelled-at-the-limit job is the very signal. NETWORK."""
-    runs = _gh("run", "list", "--workflow", Path(file).name, "--limit", str(DURATION_RUNS), "--json", "databaseId")
-    return [[(job["name"], seconds) for job in _gh("run", "view", str(run["databaseId"]), "--json", "jobs")["jobs"]
-             if (seconds := _seconds(job)) is not None] for run in runs]
+def recent_durations(file: str) -> list[tuple[str, list[tuple[str, float]]]]:
+    """Per run, newest first, its start day (UTC, YYYY-MM-DD) and (job name, seconds) of every job that ran in the last
+    DURATION_RUNS runs of the workflow file: a job that failed or was cancelled counts, since the cancelled-at-the-limit
+    job is the very signal. NETWORK."""
+    runs = _gh("run", "list", "--workflow", Path(file).name, "--limit", str(DURATION_RUNS), "--json",
+               "databaseId,createdAt")
+    return [(run["createdAt"][:10],
+             [(job["name"], seconds) for job in _gh("run", "view", str(run["databaseId"]), "--json", "jobs")["jobs"]
+              if (seconds := _seconds(job)) is not None]) for run in runs]
 
 
 def durations(repo: Path = REPO) -> int:
@@ -522,15 +561,51 @@ def self_test(repo: Path = REPO) -> int:
          bool(python_cache_offenders(_swap(ACTION, "actions/cache/restore@v6", "actions/cache/other@v6"))))
         == ([], 1, True, 1, True))
 
-    limits = [("audits (x)", 25), ("Shard ${{ matrix.shard }}/5", 20)]
+    limits = [("audits (x)", 25, None), ("Shard ${{ matrix.shard }}/5", 20, None)]
+    d = "2026-12-06"
     arm("the recorded durations: a longest run at half the limit is clean; one past half is one finding naming the limit "
         "to state; a matrix name matches its expression; a job of the newest run that no workflow job names is a finding, one of an older run is not (kb/Work PB5841)",
-        (slow_jobs("w.yml", limits, [[("audits (x)", 750.0), ("Shard 3/5", 600.0)]]),
-         len(slow_jobs("w.yml", limits, [[("audits (x)", 100.0)], [("audits (x)", 751.0)]])),
-         "at least 26 min" in "".join(slow_jobs("w.yml", limits, [[("audits (x)", 751.0)]])),
-         len(slow_jobs("w.yml", limits, [[("Shard 3/5", 601.0), ("Shard 4/5", 100.0)]])),
-         (len(slow_jobs("w.yml", limits, [[("ghost", 1.0)]])), len(slow_jobs("w.yml", limits, [[], [("ghost", 1.0)]]))),
+        (slow_jobs("w.yml", limits, [(d, [("audits (x)", 750.0), ("Shard 3/5", 600.0)])]),
+         len(slow_jobs("w.yml", limits, [(d, [("audits (x)", 100.0)]), (d, [("audits (x)", 751.0)])])),
+         "at least 26 min" in "".join(slow_jobs("w.yml", limits, [(d, [("audits (x)", 751.0)])])),
+         len(slow_jobs("w.yml", limits, [(d, [("Shard 3/5", 601.0), ("Shard 4/5", 100.0)])])),
+         (len(slow_jobs("w.yml", limits, [(d, [("ghost", 1.0)])])),
+          len(slow_jobs("w.yml", limits, [(d, []), (d, [("ghost", 1.0)])]))),
          job_limits(BUILD)[0][1]) == ([], 1, True, 1, (1, 0), 15))
+    def fails(f) -> str:
+        try:
+            f()
+        except ValueError:
+            return "ValueError"
+        return "no error"
+
+    reset = [("audits (x)", 25, "2026-12-06")]
+    since_job = ("jobs:\n  a:\n    name: a\n    # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n"
+                 "    timeout-minutes: 5\n    runs-on: x\n")
+    trailing_job = ("jobs:\n  a:\n    name: a\n    timeout-minutes: 5\n"
+                    "    # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n"
+                    "  b:\n    name: b\n    timeout-minutes: 5\n")
+    banner_job = ("jobs:\n  # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n  a:\n    name: a\n"
+                  "    timeout-minutes: 5\n    runs-on: x\n")
+    arm("a job's `durations since` day drops its older runs and keeps that day and later; the comment is read from the "
+        "job's body (its last line included, never the next job's) or its banner; a malformed, reasonless, impossible or future day is an error, never an ignored "
+        "reset or a check switched off (kb/Work PB6837, review R1-1, R2-1)",
+        (slow_jobs("w.yml", reset, [("2026-12-06", [("audits (x)", 100.0)]), ("2026-12-05", [("audits (x)", 1400.0)])]),
+         len(slow_jobs("w.yml", reset, [("2026-12-06", [("audits (x)", 1400.0)])])),
+         job_limits(since_job, today=date(2026, 12, 6)),
+         fails(lambda: job_limits(since_job.replace(" (PB1 made it faster)", ""), today=date(2026, 12, 6))),
+         fails(lambda: job_limits(since_job.replace("2026-12-06", "12/06/2026"), today=date(2026, 12, 6))),
+         fails(lambda: job_limits(since_job.replace("2026-12-06", "2026-99-99"), today=date(2026, 12, 6))),
+         fails(lambda: job_limits(since_job, today=date(2026, 12, 5))),
+         job_limits(banner_job, today=date(2026, 12, 6)),
+         job_limits(trailing_job, today=date(2026, 12, 6)),
+         job_limits(trailing_job.replace("    # ci_bounds", "    runs-on: x\n    # ci_bounds", 1)
+                    .replace("  b:\n    name: b\n    timeout-minutes: 5\n", "")
+                    + "  b:\n    name: b\n    timeout-minutes: 5\n    # ci_bounds: durations since 2026-12-01 (PB2)\n",
+                    today=date(2026, 12, 6)))
+        == ([], 1, [("a", 5, "2026-12-06")], "ValueError", "ValueError", "ValueError", "ValueError",
+            [("a", 5, "2026-12-06")], [("a", 5, "2026-12-06"), ("b", 5, None)],
+            [("a", 5, "2026-12-06"), ("b", 5, "2026-12-01")]))
     arm("the nightly runs `ci_bounds.py --durations` (a check nothing runs reports nothing)",
         "ci_bounds.py --durations" in (repo / ".github/workflows/nightly.yml").read_text(encoding="utf-8"))
 

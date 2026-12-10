@@ -17,9 +17,7 @@
   {
    "unit": "OPN-TEST-GF-01-0",
    "lines": [
-    666,
-    1581,
-    2127
+    666
    ],
    "feature": "OPEN OUTPUT: 00 EXP.",
    "ansi": null,
@@ -30,8 +28,7 @@
   {
    "unit": "WRI-TEST-GF-01-0",
    "lines": [
-    692,
-    1607
+    692
    ],
    "feature": "WRITE: 00 EXPECTED",
    "ansi": null,
@@ -155,28 +152,6 @@
     1040
    ],
    "feature": "READ...END:  10 EXP.",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "RWR-TEST-GF-01-0",
-   "lines": [
-    1636
-   ],
-   "feature": "REWRITE:00 / 22 EXP.",
-   "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
-  },
-  {
-   "unit": "REA-TEST-GF-01-0",
-   "lines": [
-    1667
-   ],
-   "feature": "READ:        23 EXP.",
    "ansi": null,
    "disposition": "open",
    "resolution": "unmapped",

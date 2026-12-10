@@ -6,12 +6,13 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN ARITHMETIC STATEMENT EVALUATES ITS RIGHT-HAND SIDE ONCE, AND §2023:14.7.4.3 GR7 IS ASKED BY THE LANDING OF THAT ONE
-/// INTERMEDIATE (kb/Work PB654, PB3990). <c>ArithmeticEmitter.StoreArith</c> wrote <c>value.Expr</c> into the
+/// INTERMEDIATE. <c>ArithmeticEmitter.StoreArith</c> wrote <c>value.Expr</c> into the
 /// PROHIBITED representability test and AGAIN into the store that follows. ISO §2023:14.7.7 GR4a — "The
 /// initial evaluation of the statement is done and the result of this operation is placed in an intermediate
 /// data item" — and rule 4 b) — "the intermediate data item is stored in or combined with and then stored in
@@ -70,7 +71,7 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
             return File.ReadAllText(r.GeneratedCsPath!);

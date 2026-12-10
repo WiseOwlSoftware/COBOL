@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// d); kb/Work PB1138).</param>
 /// <param name="OdoReferenceChecking">True when any enabling <c>&gt;&gt;TURN</c> event anywhere in the compilation group
 /// covers EC-BOUND-ODO — the gate for attaching §2023:13.18.38.4 GR7's element-reference check
-/// (<see cref="OdoReferenceCheck"/>) to a subscripted OCCURS DEPENDING level (kb/Work PB1268). The run-time
+/// (<see cref="OdoReferenceCheck"/>) to a subscripted OCCURS DEPENDING level. The run-time
 /// <c>BoundOdoChecking</c> flag still decides per statement; this only keeps a group that can never enable the condition
 /// free of the data-name-1 read at every element reference.</param>
 /// <param name="AutomaticPropagation">Is automatic propagation of exception conditions enabled for this program or function
@@ -38,12 +38,12 @@ public sealed record UnitChecking(
 }
 
 /// <summary>The checking facts of ONE method (DESIGN-architecture-review §8.3 (1)): the method twin of <see cref="UnitChecking"/>, written by
-/// <c>CheckingFold</c> once every method symbol exists (after <c>OoClassTable.ResolveOverrides</c>) and before any
+/// <c>CheckingFold</c> once every method symbol exists (after <c>OverrideResolver.ResolveOverrides</c>) and before any
 /// method body binds, and read by <c>OoEmitter</c> through <c>OoMethodSymbol.Checking</c>.</summary>
 /// <param name="OoUniversalChecking">§2023:14.9.23.4 GR7c's METHOD-side half: EC-OO-UNIVERSAL enabled at the method's
 /// PROCEDURE DIVISION HEADER, the query point of the <c>__CobolInvoke</c> prologue's conformance checks (§2023:7.3.25.4 GR6 /
 /// GR8; kb/Work PB1381). A method with no procedure division answers at its METHOD-ID line.</param>
-/// <param name="ExternalCheckMask">§2023:14.8.4.1's ACTIVATED-method half (kb/Work PB1138): the EC-EXTERNAL conditions enabled
+/// <param name="ExternalCheckMask">§2023:14.8.4.1's ACTIVATED-method half: the EC-EXTERNAL conditions enabled
 /// "before the Environment division" of the method — its first division after METHOD-ID, the fold a program unit takes at
 /// its own — baked as the self mask of the method activation's external-item registrations (§2023:14.9.23.4 GR7d).</param>
 /// <param name="AutomaticPropagation">Automatic propagation of exception conditions for the METHOD (§2023:7.3.21.4 GR1/GR3;

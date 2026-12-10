@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR "PLUS AND + ARE SYNONYMS" (kb/Work PB951).
+/// ⛔ THE DRIFT GUARD FOR "PLUS AND + ARE SYNONYMS".
 ///
 /// <para><b>Why it exists.</b> ISO/IEC 1989:2023 prints the same sentence at three report-writer clauses —
 /// §2023:13.18.35.3 SR1 (LINE), §2023:13.18.14.3 SR2 (COLUMN) and §2023:13.18.37.3 SR2 (NEXT GROUP): "PLUS and + are

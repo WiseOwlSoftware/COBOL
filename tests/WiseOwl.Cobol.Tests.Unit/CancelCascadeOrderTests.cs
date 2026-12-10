@@ -32,7 +32,7 @@ public sealed class CancelCascadeOrderTests
         void Reg(string path, string name, string? parent) =>
             table.Register(path, name, parent, initial: false, common: false, recursive: false,
                 _ => new Probe(name, log), staticReset: () => log.Add("reset " + name));
-        // One module's registration set, as its __CobolModule.EnsureRegistered() makes it (kb/Work PB2097).
+        // One module's registration set, as its __CobolModule.EnsureRegistered() makes it.
         table.RegisterModule("Cobol.OUTER.__CobolModule", RuntimeAbi.Version.ToString(), RuntimeAbi.CallAbi, () =>
         {
             Reg("OUTER", "OUTER", null);

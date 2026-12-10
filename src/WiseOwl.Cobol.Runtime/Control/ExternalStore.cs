@@ -7,12 +7,15 @@ namespace WiseOwl.Cobol.Runtime;
 /// call <c>ExternalStore.Cell(name, image)</c>; kept name-stable pre-G8). Forwards to
 /// <c>RunUnit.Current.External</c>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExternalStore
 {
     /// <inheritdoc cref="ExternalTable.Cell(string, string)"/>
+    [GeneratedCodeCallable]
     public static StorageCell Cell(string name, string initialImage) => RunUnit.Current.External.Cell(name, initialImage);
 
     /// <inheritdoc cref="ExternalTable.Cell(string, Func{StorageCell})"/>
+    [GeneratedCodeCallable]
     public static StorageCell Cell(string name, Func<StorageCell> create) => RunUnit.Current.External.Cell(name, create);
 
     /// <summary>Register one external description at an activation entry and run the §2023:14.8.4 conformance check.
@@ -20,6 +23,7 @@ public static class ExternalStore
     /// boundary into the running activation's <see cref="Exceptions.ActivationContext.ActivatorExternalMask"/>, kb/Work PB6294)
     /// ANDed with <paramref name="selfMask"/>, the activated element's own before-Environment-division TURN mask — each
     /// EC-EXTERNAL condition pairs independently, bitwise.</summary>
+    [GeneratedCodeCallable]
     public static void Describe(string describer, string name, ExternalDescriptor desc, int selfMask)
     {
         var unit = RunUnit.Current;
@@ -39,9 +43,10 @@ public static class ExternalStore
     /// the condition leaves as a <see cref="Exceptions.CobolFatalException"/> carrying its Table 13 name, which the
     /// INVOKE statement's guard selects on exactly as it does EC-OO-METHOD and EC-OO-UNIVERSAL (an INVOKE has no
     /// ON EXCEPTION phrase, so the CALL boundary's <see cref="CobolCallException"/> partition does not apply).
-    /// <para>⛔ The one activation fact set without a frame of its own (kb/Work PB6294): GR7d precedes GR7e, so the check runs
+    /// <para>⛔ The one activation fact set without a frame of its own: GR7d precedes GR7e, so the check runs
     /// BEFORE the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
     /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
+    [GeneratedCodeCallable]
     public static void DescribeAtMethodActivation(Action<int> describe, int selfMask)
     {
         var unit = RunUnit.Current;

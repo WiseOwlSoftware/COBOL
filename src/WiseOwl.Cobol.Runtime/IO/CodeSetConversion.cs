@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// a literal, exactly as it hands down a collating sequence's weights. The table has one entry per character of
 /// the coded character set: 256 for a complete single-byte code (EBCDIC), 128 for ISO/IEC 646 (STANDARD-1,
 /// STANDARD-2, ASCII). This type holds no code page and knows no alphabet name.</para>
-/// <para><b>Two questions, answered separately (kb/Work PB1150, PB1542).</b> (1) <see cref="Represents"/> —
+/// <para><b>Two questions, answered separately.</b> (1) <see cref="Represents"/> —
 /// MEMBERSHIP: does a native character have an "<i>associated coded character</i>" in this set at all? GR6 b can
 /// replace only a character that has one, so a record holding a character that does not is refused by the output
 /// STATEMENT, before anything reaches the medium — the ONE screen every organization's WRITE and REWRITE asks
@@ -35,7 +35,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <c>docs/CONFORMANCE.md</c> §2 row 27.</para>
 /// <para><b>The boundary.</b> Conversion happens where the record's characters physically cross to or from the
 /// medium and NOWHERE else, so a record area, a key value, a comparison and a lock identity are always in the
-/// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk) and its
+/// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk, its record form's
+/// <see cref="RecordCodec.ReadPhysicalRecord"/>) and its
 /// <c>EmitRecord</c>/<c>EmitRecordLine</c> twins on the write side, and <see cref="RecordFraming"/>'s store
 /// payload for the keyed organizations.</para>
 /// </summary>

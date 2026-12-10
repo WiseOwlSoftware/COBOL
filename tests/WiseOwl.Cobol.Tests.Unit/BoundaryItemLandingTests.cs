@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ACTIVATION BOUNDARY'S §2023:14.2.3 GR9 / GR10 LANDING (kb/Work PB2549): a numeric formal registered with its profile and
+/// ⛔ THE ACTIVATION BOUNDARY'S §2023:14.2.3 GR9 / GR10 LANDING: a numeric formal registered with its profile and
 /// its carrier (<see cref="BoundaryItem.Landing"/>) lands an argument by "a COMPUTE statement without the ROUNDED phrase"
 /// into "a data item with the same description and the same number of bytes as the formal parameter", the landing the
 /// activating element performs itself when it knows the formal (<see cref="CobolArgAdapt.LandForFormal{T}"/>). The golden
@@ -63,7 +63,7 @@ public sealed class BoundaryItemLandingTests
         Assert.Equal(argument, new BoundaryItem(Zoned(3), 3).Land(argument, checking: false));
     }
 
-    // ── §2023:14.2.3 GR9's MOVE leg (kb/Work PB2587) — golden 2002/pb2587_content_move_leg is the lane end to end ──
+    // ── §2023:14.2.3 GR9's MOVE leg — golden 2002/pb2587_content_move_leg is the lane end to end ──
 
     /// <summary>A record builder standing in for the compiler's receiving half: X(6) JUSTIFIED RIGHT.</summary>
     private static readonly MoveLanding JustifiedSix = new(static s => s.Characters.PadLeft(6)[^6..]);
@@ -98,7 +98,7 @@ public sealed class BoundaryItemLandingTests
         Assert.Equal((Int128)1234, new MoveSending("12345", Numeric: true, Unscaled: 12345, Scale: 3).AtScale(2));
         Assert.Equal((Int128)123, new MoveSending("1.239", Numeric: true, Real: 1.239).AtScale(2));
         Assert.Equal(CobolDec.From(1250, 2), new MoveSending("1250", Numeric: true, Unscaled: 1250, Scale: 2).ExactValue);
-        // A fixed-point sender is NOT read through binary64: 0.3 stays 3 x 10^-1, not 0.29999999999999998 (kb/Work PB1606).
+        // A fixed-point sender is NOT read through binary64: 0.3 stays 3 x 10^-1, not 0.29999999999999998.
         Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Unscaled: 3, Scale: 1).ExactValue);
         // A binary64 is a floating-point DATA ITEM's exact binary value, unless the activating element states it an engine
         // APPROXIMATION (a function's value), whose value is its shortest round-trip decimal: 0.3 (review round 2, finding R2-1).

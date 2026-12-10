@@ -2,129 +2,133 @@
  "rule-id": "1985-SR-IX.4.7.3-4",
  "rule-digest": "36cf79a672c1",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-235",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-c",
   "sources": {
-   "reader": "4fb59c7dee2bfd90d7da9fd052e20da4e4adc03242010c0c08b12cf3e52acf98",
-   "refuter": "941565f694152392a807690337899f49132bf6018cec07c01a9d85c2e2208b33"
+   "reader": "1d459faee6355d5006b60eafc8b385b346a078b1681fe4238a3e6a9e2b214ade",
+   "refuter": "c46d9877bdac67bc747ab9adf6787a6f67e2e372e0b09d268935634bbf13f438"
   },
   "imported": {
-   "reader": "d7b2d2d01f4d9e0a35cf3b8c58e78dd9706655419dfdfaa23175551d42915b57",
-   "refuter": "f99c6a24b09f30f0329a13680a2e511a0f418e0cb0cce0c27c00a7e0def19c92"
+   "reader": "a916cdbc31eb986584268a9aa7be3ae09fd52db0199bf03644b44802ca7bd7af",
+   "refuter": "4935257a39a48614a55b870cdf10dc3b893fc70c95295a5304860252cec98946"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IX.4.7.3-4",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the KEY phrase's data-name-1 of START on an indexed file must be either (a) a prime or alternate record key of file-name-1, or (b) an alphanumeric item within a record of the file whose leftmost position coincides with a record key's leftmost position and whose length does not exceed that key's; anything else (longer, offset, numeric, alphabetic, alphanumeric-edited, outside the file's records, reference-modified, a table element) is refused, and a legal generic operand positions by comparison on the shorter length (GR4). The witnesses cover the refusal half (class mismatch, outside the record, too long, alphanumeric-edited) only.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#SameClassCategoryUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsSubjectToOccurs",
+  "requirement": "At --std 85 the operand of START ... KEY on an indexed file must be either (a) a prime or alternate record key of file-name-1 (including the implicit key positions in another record description entry) or (b) a category-alphanumeric item within a record of the file whose leftmost character position is that of a record key and which is no longer than that key; a longer item, an item not at a key's leftmost position, a numeric, alphabetic, alphanumeric-edited or numeric-edited item, an item outside the file's records and a subscripted operand must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartRule; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#SameClassCategoryUsage; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
-    "switches": "ctx.Edition.SubscriptedClauseOperands (EditionInfo: Year == 2002): when false an operand subject to OCCURS is refused (COBOL0862); 85 takes false, as 2023 does",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape",
+    "switches": "EditionContext.SubscriptedClauseOperands admits an integer-literal subscript at 2002 only; 85 takes the refusing arm 2023 takes",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartRule",
+    "switches": "EditionInfo.Cite names §1985:IX.4.7.3 SR4 (indexed) or VIII.4.7.3 (relative) instead of §2023:14.9.41.3 SR6 in COBOL0862; message only",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartKeyShapeRule",
+    "switches": "EditionInfo.Cite picks the 1985 SR2 shape sentence; message only",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no for this rule's range: 1985 SR4b's 'category alphanumeric' and 2023 SR6b2's 'same class, category and usage as that record key' coincide at 85 because the 1985 record key must itself be alphanumeric (§1985:IX.2.7.3 SR2, enforced: COBOL0863 at --std 85)",
-  "witnesses-cover": "part: the refusal half (numeric class mismatch, outside the record, too long, alphanumeric-edited); the accepting half (prime, alternate, generic prefix in another record, a group prefix) and the runtime positioning are not exercised",
+  "edition-search": "grep of BindStart, KeyIndexOfKeyItem, GenericKeyIndex, KeyIndexAtOffset and SameClassCategoryUsage for EditionContext, CobolVersion, Cite, SubscriptedClauseOperands: the a)/b) tests consult no edition.",
+  "behaviour-differs-by-edition": "no for the a)/b) test itself: 2023's 'same class, category and usage as that record key' coincides with 1985's 'category alphanumeric' because a 1985 record key must be category alphanumeric (§1985:IX.2.7.3 SR2, IX.2.5.3 SR2; enforced by COBOL0863). Yes for the operand shape: 2002 admits an integer-literal subscript, 1985 refuses it.",
+  "witnesses-cover": "part: the witnesses cover a class/category mismatch, an item outside the record, an over-long item and an alphanumeric-edited item; not exercised by them: an alternate-key generic operand, a group operand, an implicit twin in another record, numeric-edited and alphabetic operands, an item not at a key's leftmost position, another file's key, variable-length records, run-time positioning",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-pos.cob",
-    "printed": "PRIME= THREE 00 / ALT>= TWO 02 / ALT-NEXT FOUR 00 / GENERIC> FOUR 00 / GENERIC= TWO 00 / INV-5 23 / GROUP> FOUR 00",
-    "expected": "a) prime and alternate keys accepted and positioned (duplicate alternate gives 02); b) a 2-character prefix in a second record compares on its length (GR4): > 'BB' finds CC01, = 'BB' finds BB01, >= 'DD' takes INVALID KEY 23"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-accept.cob",
+    "printed": "S1 TWO / S2 TWO / S3 THREE / S4 TWO / S5 ONE / INV-6",
+    "expected": "group prime key (=), alternate key (NOT LESS), elementary X(2) generic subordinate to the group key (= 'BC' finds BCCC), implicit twin in a second 01 (>), group X(2) generic at the alternate key (NOT < 'Z ' finds ZZZ); >= 'C ' beyond every key gives INVALID KEY (IX.4.7.4 GR4)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n1-longer.cob",
-    "printed": "error COBOL0862: START on 'IXF': 'LONGK' is neither a record key of the file nor an item that begins at the leftmost character position ...",
-    "expected": "b: longer than the key refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-long.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-LONG' is neither a record key of the file nor an item that begins at the leftmost character position of one ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: X(5) at the key position is longer than the X(4) key (b)"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n2-numeric.cob",
-    "printed": "error COBOL0862 'NUMK'",
-    "expected": "b: numeric item at the key position refused (not category alphanumeric)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-num.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-NUM' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: PIC 9(2) is not category alphanumeric"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n3-offset.cob",
-    "printed": "error COBOL0862 'OFFK'",
-    "expected": "b: leftmost position not the key's refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n4-ws.cob",
-    "printed": "error COBOL0862 'WS-K'",
-    "expected": "b: not within a record of the file refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-mid.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-MID' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: begins at position 3, not at a key's leftmost position"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n5-edited.cob",
-    "printed": "error COBOL0862 'EDK'",
-    "expected": "b: alphanumeric-edited is not category alphanumeric: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-ed.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-ED' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: alphanumeric-edited and not at a key position"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-ned.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-NED' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: numeric-edited is not category alphanumeric"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-alpha.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-ALF' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: PIC A(2) is category alphabetic"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-data.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IX-DATA' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: a non-key field"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-ws.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'WS-KEY' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: not within a record of the file"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-other.cob",
+    "printed": "error COBOL0862: START on 'IXF': 'IY-KEY' ... (§1985:IX.4.7.3 SR4)",
+    "expected": "refused: another file's key"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-numkey.cob",
+    "printed": "error COBOL0863: RECORD KEY 'IX-KEY' is a category-numeric item; data-name-1 must reference a data item of the category alphanumeric (ANSI §1985:IX.2.7.3 SR2)",
+    "expected": "a numeric key cannot exist at 85, so a numeric generic operand matched to a numeric key cannot pass b)"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n6-refmod.cob",
-    "printed": "error COBOL0862 'IX-KEY(1:2)'",
-    "expected": "a reference-modified operand is not a data-name: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n7-data.cob",
-    "printed": "error COBOL0862 'IX-DATA'",
-    "expected": "a non-key field refused"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n8-alpha.cob",
-    "printed": "error COBOL0862 'ALK'",
-    "expected": "b: alphabetic item is category alphabetic, not alphanumeric: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-varlen.cob",
+    "printed": "R1 BBBB 05 0014 / R2 AAAA 03 0012",
+    "expected": "variable-length (RECORD VARYING, ODO) indexed file: START = alternate key and START > a 2-character generic operand in a second 01 position the file correctly"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n9-numkey.cob",
-    "printed": "--std 85: error COBOL0863: RECORD KEY 'IX-KEY' is a category-numeric item; data-name-1 must reference a data item of the category alphanumeric (ANSI §1985:IX.2.7.3 SR2); --std 2023: the 2023 wording",
-    "expected": "a numeric key (which would let a numeric generic operand match 'same category as the key') is refused at 85, so SR4b's alphanumeric requirement holds"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n10-occurs.cob",
-    "printed": "error COBOL2270: 'TK' is a table element ... shall be subscripted",
-    "expected": "an unsubscripted table element at the key position cannot be referenced as data-name-1: refused"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c4-n11-occsub.cob",
-    "printed": "error COBOL0862: START on 'IXF': 'TK' is subject to an OCCURS clause",
-    "expected": "data-name-1 admits no subscript at 1985: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-c/src/st-subscr.cob",
+    "printed": "error COBOL2024: START on 'IXF': KEY IS 'IX-T (1)' is written with a subscript ... (§1985:III.2 p69) ... (§1985:IX.4.7.3 SR2)",
+    "expected": "1985 refuses the 2002 subscripted data-name-n form"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:IX.4.7.3 SR4a",
-    "check": "OK  §1985:IX.4.7.3 SR4a  (║4.7.3 Syntax Rules║)  the text is in SR4a"
-   },
-   {
-    "cite": "§1985:IX.4.7.3 SR4b",
-    "check": "OK  §1985:IX.4.7.3 SR4b  (║4.7.3 Syntax Rules║)  the text is in SR4b"
-   },
-   {
-    "cite": "§1985:IX.4.7.4 GR4",
-    "check": "OK  §1985:IX.4.7.4 GR4  (║4.7.4 General Rules║)  the text is in GR4"
+    "cite": "§1985:IX.4.7.3 SR4",
+    "check": "OK  §1985:IX.4.7.3 SR4  (║4.7.3 Syntax Rules║)  the text is in SR4"
    },
    {
     "cite": "§1985:IX.2.7.3 SR2",
     "check": "OK  §1985:IX.2.7.3 SR2  (2.7.3 Syntax Rules)  the text is in SR2"
-   },
-   {
-    "cite": "§1985:IV.4.3.3",
-    "check": "OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause"
    }
   ],
-  "notes": "BindStart asks KeyIndexOfKeyItem (SR4a) then GenericKeyIndex (SR4b: in a record of the file, leftmost-coincident, same class/category/usage as the key, not longer). A group item at the key's leftmost position (IX3-GRP) is accepted as alphanumeric; 1985 defines category only for elementary items and treats a group's class as alphanumeric (§1985:IV.4.3.3), so this reading is the natural one, stated here as the one interpretive point. Diagnostics cite the 2023 clause numbers (wording only).",
+  "notes": "The b) arm (RecordLayout.GenericKeyIndex) tests the operand against the key's class, category and usage rather than 'category alphanumeric' directly; at 1985 the two coincide because every record key is category alphanumeric (COBOL0863). A group operand is accepted as alphanumeric (§1985 VI: the class of a group item is alphanumeric), the same reading a group record key relies on. COBOL0862's sentence quotes the 2023 'same class, category and usage' wording beside the 1985 citation: a wording nit, not a verdict matter.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -137,9 +141,31 @@
  "refuter": {
   "rule-id": "1985-SR-IX.4.7.3-4",
   "refutation": "UPHELD",
-  "classes": "d,e,b",
-  "evidence": "r4-grpkey.cob at --std 85 (runs/r4-grpkey-002, EXIT 0), with a USE declarative so §1985:IX.4.9.3 SR3 / IX.4.5.3 SR7 hold. RECORD KEY IS KGRP is a group (X(2) plus 9(2)), which 1985 classes alphanumeric. START KEY > KP (an X(2) REDEFINES prefix in the same record) printed 'REDEF> THREE 00' (CC03 is the first key whose 2-character prefix exceeds BB). START KEY = IX2-PFX (X(3) in another record) printed 'PFX3= TWO 00'. START KEY > KGRP (the group key) printed 'GRP> TWO 00'. So SR4b's 'any data item of category alphanumeric' is admitted against a group key, in the same record and in another one, and GR4's shorter-length comparison holds. SameClassCategoryUsage does not refuse an elementary prefix of a group key. The reader's refusal probes (longer, offset, numeric, edited, alphabetic, outside the record, OCCURS, ref-mod) stand. cite.py: 'OK §1985:IX.4.7.3 SR4b the text is in SR4b' ('whose length is not greater than the length of that record key').",
+  "classes": "b,c,d",
+  "evidence": "Read KeyedIoBinder.cs#BindStart and RecordLayout.cs#GenericKeyIndex: b) is tested as same class/category/usage as the key and no longer than it, which at 85 equals 'category alphanumeric' because a 1985 key is category alphanumeric; a group operand is accepted, and §1985:IX.2.7.3 SR3 ('must not reference a group item that contains a variable occurrence data item') shows that the 1985 text itself lets a group item meet SR2's 'category alphanumeric', so the group reading is the text's own. Probes at --std 85 (the reader's edited/numeric probes were not at a key position, so these put each operand AT the prime key's leftmost position in a second 01): st-aed PIC XBX, st-ned2 PIC Z9, st-alf2 PIC A(2), st-num2 PIC 9(2) each refused COBOL0862 (§1985:IX.4.7.3 SR4); st-ok2 PIC X(2) compiles (status 35 at run only because the file is absent); st-ren 66 RENAMES IX-K1 and 66 RENAMES IX-K1 THRU IX-K2 accepted and position correctly (S1 OK / N1 TWO / S2 OK / N2 TWO); rq-fileq START KEY NOT LESS THAN IX-KEY OF IXF positions to TWO; rq-source START KEY IS = record-key-name: SOURCE clause refused at 85 (COBOL0900). cite.py: OK §1985:IX.4.7.3 SR4; OK §1985:IX.2.7.3 SR3; OK §1985:IV.4.3.3 ('The class of a group item is treated at object time as alphanumeric').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#KeyIndexOfKeyItem",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyIndexOfKeyItem",
+   "digest": "f56e5b842296a265b679d8ab00125a7b6417f003f4c8ef0d131145d3182e2e37"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#GenericKeyIndex",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#GenericKeyIndex",
+   "digest": "20d3c7b0802eeb1f5e0226405de46b811fb38eec5cd75ad78687de5771f97026"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#SameClassCategoryUsage",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#SameClassCategoryUsage",
+   "digest": "e659668a1c5f818742366a4f659f8c6981bd7b8aed66f0582d517793dd19f8fb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#IsInRecordOfFile",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+   "digest": "dba66619643dc31e5f141176b23493ba8cc88c3ef6b8955a57ee4b5225c04f6b"
+  }
+ ]
 }

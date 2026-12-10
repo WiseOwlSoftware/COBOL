@@ -2,60 +2,44 @@
  "rule-id": "1985-GR-VII.4.5.4-1",
  "rule-digest": "713dcf706870",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-124",
+  "pin": "c5bcc40ef48272df24abf8ac3a33b540c4002e05",
+  "slice": "c0a4-007",
   "sources": {
-   "reader": "1b2c7e83b49f8f430d6815a52c16da392fe89f68c56feb8dac7f732c3645b0b0",
-   "refuter": "061b37d3747cc55b61dd205c30467c93ca1ae687341aad6c80f84af078151f1f"
+   "reader": "b47c9832aa00618768ca902226f84d6344096891b1b3761be2b06393e8ec43f2",
+   "refuter": "ed213b0e79532334fb1ec6f12845f4ec9aba8f0b7fbfa2cccd183cdd152221dd"
   },
   "imported": {
-   "reader": "6f5c49469e3660c05644bcd81b2345ff0c7a2dd53cfac7d70cf11ed8f8f72e4a",
-   "refuter": "308b88276dfe9cde9c49487562f658d69f2fae28778248c5512b4b0836bd85dd"
+   "reader": "f0b66b12639b38115713f8fe16cd3c33f785e68de7908f53e57926064e26dd2c",
+   "refuter": "1657e056b5cf1761de0ab0075772eccbbccf6ede5d9d5e0042f9613c4689c3df"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.5.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a REWRITE of a sequential file executes only while the file is open in the I-O mode (opening I-O requires mass storage); never opened, closed, failed OPEN, INPUT, OUTPUT or EXTEND gives I-O status 49 (§1985:VII.1.3.5) with the record not replaced, the FROM move still made (GR4 a), and an applicable USE procedure run.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite",
+  "requirement": "A sequential REWRITE executes only on a mass storage file open in the I-O mode; on a file not open I-O (closed, opened input/output/extend, or after a failed OPEN) it is unsuccessful with I-O status 49 and replaces nothing.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordLockPhrase",
-    "switches": "refuses REWRITE WITH LOCK / WITH NO LOCK at 85 (COBOL0900)",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists (from 2002): at 85 the condition is reported through IoStatus1985.Report, which passes the Sequential module's listed values 00/43/44/49 through unchanged and maps only conditions 1985 does not list (e.g. 71 -> 99)",
     "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "DialectBehavior.FileSharingFacility off at 85 for OPEN arbitration and locking; the 49 test does not consult it",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MutationOpenModeGuard",
-    "switches": "nothing: the 49 test is edition-free",
-    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep CobolVersion|DialectBehavior|Edition in src/WiseOwl.Cobol.Runtime/IO; RewriteShared, RewriteRecord, MutationOpenModeGuard read; grep mass storage in src",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f20_02 covers I-O success and INPUT 49; not exercised: never opened, OUTPUT, EXTEND, after CLOSE, after a failed OPEN I-O, REWRITE FROM in a non-I-O mode, the USE procedure on 49; the mass-storage half has no non-mass-storage medium to probe (every sequential file is a disk file; a non-seekable stream answers through NotRewritableInPlace)",
+  "edition-search": "grep -n Edition|CobolVersion|DialectBehavior|ConstructRegistry over SequentialConnector.cs (Rewrite..RewriteLine), FileConnector.cs (MutationOpenModeGuard, Status, ProgramStatus), WriteEmitter.cs, ReleasedRecordEmitter.cs, FileControlBinder.IoControl.cs#LinkSameRecordArea and FileModel.cs; MutationOpenModeGuard -> Modes.Transition(FileOperation.Rewrite) has no edition arm",
+  "behaviour-differs-by-edition": "no: the open-mode guard is one arm; 49 is listed by §1985:VII.1.3.5 so the 85 status projection reports it unchanged",
+  "witnesses-cover": "part: the witness covers I-O success and the input-mode 49; output, extend, closed and failed-OPEN files are not exercised (probed here)",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-124/p6rw1.cob",
-    "printed": "NOTOPEN=49 / OUTPUT=49 / CLOSED=49 / EXTEND=49 / INPUT-FROM=49 AREA=FROM / IO-FROM=00 / BACK=00 FROM / USE-G 35 OPENIO-G=35 / USE-G 49 REWRITE-G=49",
-    "expected": "49 in every non-I-O state including after a failed OPEN I-O, USE runs; FROM move happens before the refused REWRITE; I-O REWRITE FROM replaces the record"
+    "class": "b,e,f",
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p1gr1.cob",
+    "printed": "CLOSED-REWRITE=49 OUTPUT-REWRITE=49 EXTEND-REWRITE=49 IO-READ=00 REC1 IO-REWRITE=00 IO-REWRITE-AGAIN=43 IO-READ-EOF=10 IO-REWRITE-AFTER-EOF=43 IN-READ=00 NEW1 IN-READ=00 REC2 G-OPEN=35 G-REWRITE-AFTER-FAILED-OPEN=49",
+    "expected": "49 for a file not open I-O (closed, output, extend, after a failed OPEN I-O); 00 and the record replaced in I-O after a READ (§1985:VII.1.3.5 49; GR2's 43 when the last statement was not a successful READ)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-124/p1c.cob",
-    "printed": "COBOL0900 on REWRITE F-REC WITH NO LOCK (targeting COBOL-85)",
-    "expected": "the 2002 lock phrase is not in the 1985 REWRITE format"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f20_02.cob",
-    "printed": "MATCH",
-    "expected": "the witness's .out"
+    "file": "E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p5lock.cob; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p5file.cob; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/work-c0a4-007/p5lit.cob",
+    "printed": "COBOL0900 record-lock phrase requires COBOL-2002; COBOL0900 the FILE phrase of a WRITE or REWRITE statement requires COBOL-2002; COBOL0871 FROM literal-1 requires COBOL-2002",
+    "expected": "1985's REWRITE format is REWRITE record-name-1 [FROM identifier-1] [END-REWRITE]: later editions' WITH LOCK, REWRITE FILE and FROM literal refused at --std 85"
    }
   ],
   "citations": [
@@ -66,13 +50,17 @@
    {
     "cite": "§1985:VII.1.3.5",
     "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.4h"
+   },
+   {
+    "cite": "§1985:VII.4.5.4 GR2",
+    "check": "OK  §1985:VII.4.5.4 GR2  (4.5.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "MutationOpenModeGuard is the one edition-free 49 test for REWRITE and DELETE of every organization, asked before the 43 gate, so a REWRITE in OUTPUT mode after a WRITE answers 49 (1985 lets the implementor choose when 43 and 49 both apply). The mass-storage requirement cannot be violated by a reachable file in this implementation.",
+  "notes": "Every sequential connector is a host path on mass storage (CloseTable14 PhysicalFileCategory.NonUnit), so the mass storage half holds by construction. Probes show 49 for closed, output, extend and failed-OPEN files, 00 in I-O mode with the record replaced.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "identical output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -81,8 +69,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.5.4-1",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "r6rw.cob (refute-1985-124/r6rw-001, --std 85): OPEN I-O on a file open INPUT gives 41 and leaves it INPUT; REWRITE FROM then 49, the FROM move made (AREA=FROM), USE run; OPEN INPUT on a file open I-O gives 41 and leaves it I-O; REWRITE then 43 (the file IS open I-O, and the failed OPEN was the last input-output statement, §1985:VII.4.5.4 GR2), not 49; after the 1985-only CLOSE WITH LOCK REWRITE 49, OPEN I-O 38, REWRITE 49; an EXTERNAL connector opened I-O and READ in the caller is REWRITTEN 00 by another program describing it (read back SUBR), and 49 after CLOSE; a device file (ASSIGN TO NUL) answers OPEN I-O 35, so no non-mass-storage file reaches I-O mode and its REWRITE is 49. cite.py: OK  §1985:VII.4.5.4 GR1 (4.5.4 General Rules) the text is in GR1; OK  §1985:VII.1.3.5 ... GRL2.4h (49).",
+  "classes": "b,c,e",
+  "evidence": "Read §1985:VII.4.5.4 GR1 whole (cite.py: OK §1985:VII.4.5.4 GR1 'must be a mass storage file and must be open in the I-O mode'). Mass-storage half: SequentialConnector.Category is PhysicalFileCategory.NonUnit always and no device assignment exists (grep of Runtime/IO for PRINTER/KEYBOARD/StandardOutput found only StandardStreams, the DISPLAY/ACCEPT device), so no non-mass-storage sequential file can be declared. RewriteRecord's first line is MutationOpenModeGuard ('49'), ahead of every size check. The reader's probes cover closed/output/extend/failed OPEN; mine added the 85-only form (Amendment 1 FROM function-identifier, E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r1fn.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r1fn-002): W-FN ST=00 A=ABCDEF BK=ABC W=abcdef | W-FN2 ST=00 A=fedcba BN=cba | RW-FN ST=00 A=qrstuv BK=qrs | BACK1 qrstuv BACK2 fedcba; E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r1fnnum.cob --compile-only: COBOL1914 '§1985:VII.4.5.3 SR1 ... this function's result is of category numeric' (cite.py: OK §1985:VII.4.5.3 SR1 the text is in SR1)) and the after-44 path (E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/r2odo.cob (run E:/COBOL-coord/scratch/acct1-reread/c0a4/out/refute-c0a4-007/runs/r2odo-001): VARYING 3 TO 12 without DEPENDING, ODO record: 8-over-7=44 (USE saw 44), 5-over-5=00, 6-over-7=44, next REWRITE after the failed one=43 (last I-O statement not a successful READ, GR2), read back 05AAAAA/03DDD unchanged; fixed 10-byte FD over a 25-byte file: third READ=04 'PPPPP', REWRITE 10-over-5=44 (USE saw QS=44), file read back 25 P's unchanged (cite.py: OK §1985:VII.3.8.4 GR10; OK §1985:VII.4.5.4 GR10)). No refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
  }

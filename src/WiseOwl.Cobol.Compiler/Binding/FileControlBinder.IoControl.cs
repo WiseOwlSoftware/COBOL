@@ -97,8 +97,7 @@ public sealed partial class FileControlBinder
                     "ISO §2023:12.4.6.4.3 SR11: \"A file or record area that is subject to an APPLY COMMIT clause shall not be "
                     + "specified with another file or record area that is not subject to an APPLY COMMIT clause\"");
             }
-        foreach (var site in sites)
-            if (site.Clause.Kind == SameClauseKind.RecordArea) LinkSameRecordArea(site.Clause);
+        // The record-area clauses' storage is linked with the FD's records, after composition (LinkRecordAreas, kb/Work PB5761).
     }
 
     /// <summary>The X3.23-1985 MULTIPLE FILE TAPE clause against its general format (§1985:VII.2.11.2; the clause prints
@@ -592,7 +591,7 @@ public sealed partial class FileControlBinder
         foreach (var f in clause.Members)
         {
             if (f.Records.Count == 0) continue;
-            // The area's CHARACTER half is linked here; an out-of-line record (FileModel.IsOutOfLineRecord —
+            // The area's CHARACTER half is linked here; an out-of-line record (RecordLayout.IsOutOfLineRecord —
             // D-FRA, kb/Work PB981) has no window over it and reaches the shared area through
             // FileModel.OutOfLineRecords, which is why every sharing file knows its peers
             // (FileModel.SameRecordAreaPeers, derived from the clause just recorded).
@@ -821,7 +820,7 @@ public sealed partial class FileControlBinder
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{site.Clause.Written}: the {where} of file '{f.CobolName}' includes the GLOBAL clause ("
-                    + Edition.Edition.CiteRule("§1985:X.4.6.3 SR3", "§2023:13.18.27.3 SR2")
+                    + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2")
                     + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
                     + "entries or the file description entries for these files "
                     + Edition.Edition.Cite("must", "shall") + " not include the GLOBAL clause.\")");

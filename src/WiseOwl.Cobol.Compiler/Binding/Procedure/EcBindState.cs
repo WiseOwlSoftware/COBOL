@@ -22,7 +22,7 @@ internal sealed class EcBindState
 
     /// <summary>The compilation group's POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4, §2023:7.3.22.3 SR4,
     /// §2023:7.3.25.3 SR5 — where each &gt;&gt;TURN / &gt;&gt;PUSH / &gt;&gt;POP was written, in the final line
-    /// frame). The ONE input to the lexical-containment predicate owner decision D20 requires (kb/Work PB595).</summary>
+    /// frame). The ONE input to the lexical-containment predicate owner decision D20 requires.</summary>
     public IReadOnlyList<Frontend.Preprocessor.DirectiveSite> DirectiveSites { get; set; } = [];
 
     /// <summary>The directive sites already reported inside an exception-checking PERFORM. NESTED Format-3
@@ -41,7 +41,7 @@ internal sealed class EcBindState
     /// GOBACK §2023:14.9.18.3 SR4 / EXIT §2023:14.9.14.3 SR5 identifier check compares against (kb/Work PB815/PB814).</summary>
     public List<Model.RaisingTarget> PdRaisingObjects { get; } = [];
 
-    // ⛔ `InF3When` LIVED HERE and is gone (kb/Work PB403). "Am I binding inside a WHEN phrase of an
+    // ⛔ `InF3When` LIVED HERE and is gone. "Am I binding inside a WHEN phrase of an
     //    exception-checking PERFORM?" is one question that FOUR syntax rules ask — §2023:14.9.33.3 SR1 (RESUME),
     //    §2023:14.9.14.3 SR6 and §2023:14.9.18.3 SR5 (the RAISING LAST placement), and the XS-RESUME-OPERAND ban — and a
     //    bool owned by the EC state answered it for exactly one of them. It is now a frame of the ONE bind

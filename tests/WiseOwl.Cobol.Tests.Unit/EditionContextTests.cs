@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -61,7 +62,7 @@ public sealed class EditionContextTests
     }
 
     /// <summary>ISO §2023:13.18.40.3 SR14 — "the number of digit positions described by character-string-1 shall range
-    /// from 1 through 31": BOTH ends are asked by the ONE screen (kb/Work PB529). The lower bound is reached from
+    /// from 1 through 31": BOTH ends are asked by the ONE screen. The lower bound is reached from
     /// source by <c>PIC LL EDITING L IS ":"</c> (<c>negative/pb529-picture-editing-no-digit-position</c>); the
     /// screen itself is witnessed here on every edition's capacity, COBOL-85's 18 included.</summary>
     [Theory]
@@ -108,7 +109,7 @@ public sealed class EditionContextTests
             foreach (bool permissive in new[] { false, true })
             {
                 var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline));
+                    src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
                 Assert.True(r.Success, string.Join("\n", r.Errors));
                 Assert.NotNull(r.Warnings);
                 Assert.Empty(r.Warnings);

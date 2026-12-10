@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -65,6 +66,33 @@ public sealed class ModuleRegistrationTests
         Assert.Contains("major", e.Message, StringComparison.Ordinal);
         Assert.Equal(0, runs);
         Assert.False(Located(table, "P2097B"));
+    }
+
+    /// <summary>kb/Work PB6712: a sibling module is registered inside the CALL that probed for it, so its refusal cites the CALL
+    /// rule of the CALLing element's edition: §1985:X.5.2.4 GR3 ("cannot be made available for execution at that time") for a
+    /// COBOL-85 caller, and never a 2023 clause; the rule that sets EC-PROGRAM-NOT-FOUND for a later one.</summary>
+    [Theory]
+    [InlineData(true, "(§1985:X.5.2.4 GR3)")]
+    [InlineData(false, "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)")]
+    public void ARegistrationFault_CitesTheCallRuleOfTheCallersEdition(bool callerIsCobol85, string expected)
+    {
+        var unit = new RunUnit();
+        var table = unit.Programs;
+        unit.Modules.PushMain("CALLER", recursive: false, new ActivationContext(null, IsCobol85: callerIsCobol85, 0, false));
+        var skewed = Assert.Throws<CobolCallException>(() =>
+            table.RegisterModule("Cobol.E.__CobolModule", Current, RuntimeAbi.CallAbi + 1, Registrar(table, null, ("P6712E", false))));
+        var failed = Assert.Throws<CobolCallException>(() =>
+            table.RegisterModule("Cobol.F.__CobolModule", Current, RuntimeAbi.CallAbi, () => throw new FormatException("bad")));
+        foreach (var e in new[] { skewed, failed })
+        {
+            Assert.EndsWith(expected, e.Message, StringComparison.Ordinal);
+            Assert.Equal(callerIsCobol85, !e.Message.Contains("§2023", StringComparison.Ordinal));
+        }
+        table.RegisterModule("Cobol.G.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P6712G", false)));
+        var duplicate = Assert.Throws<CobolCallException>(() =>
+            table.RegisterModule("Cobol.H.__CobolModule", Current, RuntimeAbi.CallAbi, Registrar(table, null, ("P6712G", false))));
+        Assert.EndsWith(callerIsCobol85 ? "(§1985:X.1.3.8.1; §1985:X.5.2.4 GR3)" : "(ISO §2023:8.3.2.2 GRL2.2; §2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND)",
+            duplicate.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -181,7 +209,7 @@ public sealed class ModuleRegistrationTests
         Assert.False(Located(table, "P2843X"));
     }
 
-    /// <summary>DESIGN-external-repository §11.2 (kb/Work PB2101): EVERY registrar fault is the CALL's own condition,
+    /// <summary>DESIGN-external-repository §11.2: EVERY registrar fault is the CALL's own condition,
     /// EC-PROGRAM-NOT-FOUND with the fault named (a registrar that throws for any reason, the PB154
     /// containee-before-container guard, a static reset that throws as its unit is adopted), and the module registers
     /// NOTHING: not the units its registrar staged before the fault, and not the module itself, so the same module may be
