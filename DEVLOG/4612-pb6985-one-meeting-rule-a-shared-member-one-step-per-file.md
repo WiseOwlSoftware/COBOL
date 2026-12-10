@@ -1,4 +1,4 @@
-## PB6985: one meeting rule, a shared member; one step per file becomes a packing preference
+## Entry 4612 — 2026-12-10 01:47 PST — PB6985: one meeting rule, a shared member; one step per file becomes a packing preference
 
 The tooling review of 2026-12-09 (change 2, adopted by PB6982) found the planner holding and fusing work on shared FILES
 through `inflight.collision`, a second meeting predicate beside `inflight.hold`, and through `pack_by_cost`'s "hard
@@ -33,3 +33,4 @@ queue holds no free note, so the change shows in the property tests instead.
 **Tests.** test_pack.py rewritten (cases 010 to 050, case 050 a property over generated claims), test_waits.py,
 test_planner.py (cases 114 to 116, 166 to 169a, 180, 181, 187, 189 rewritten or added, 169a a property), landing_measure
 self-test arm 14. Self-tests GREEN.
+
