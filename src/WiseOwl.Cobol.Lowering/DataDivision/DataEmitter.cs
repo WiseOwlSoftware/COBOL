@@ -51,7 +51,10 @@ internal sealed class DataEmitter
 
     /// <summary>See <see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per
     /// activation (<c>OoEmitter</c>).</summary>
-    public string NewCell(DataItem root, int width) => EmitHole.Text(_images.NewCell(root, width));
+    public string NewCell(DataItem root, int width) => EmitHole.Text(NewCellNode(root, width));
+
+    /// <summary>The node of <see cref="NewCell"/>: the cell's declaration takes it as its initializer (<c>OoEmitter.PointerBackings</c>, kb/Work PB6974).</summary>
+    public EmitExpr NewCellNode(DataItem root, int width) => _images.NewCell(root, width);
 
     /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION, for the
     /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
@@ -132,7 +135,7 @@ internal sealed class DataEmitter
 
     /// <summary>The SEED image of one EXTERNAL record's run-unit cell — the expression handed to
     /// <c>ExternalStore.Cell(name, seed)</c>. ⛔ THE ONE COMPOSER, because there are TWO call sites that must
-    /// agree: the backing property (<c>OoEmitter.EmitExternalBackings</c>) and the ADDRESS-OF cell reference
+    /// agree: the backing property (<c>OoEmitter.ExternalBackings</c>) and the ADDRESS-OF cell reference
     /// (<c>PtrEmitter</c>). Whichever runs first CREATES the cell, so a divergence between them would make the
     /// record's initial content depend on statement order. A plain external item seeds with the category
     /// DEFAULT image (§2023:13.18.63.4 GR4a — its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
