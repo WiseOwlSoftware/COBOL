@@ -233,6 +233,19 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <summary>The type of the unit being emitted where it stands in no program class (an OO class half, whose object files' keys are its fields), or null.</summary>
     private ModuleType? UnitSelf() => ctx.UnitType is { } type ? new ModuleType(type) : null;
 
+    /// <summary>The segment-number of the paragraph <paramref name="pc"/>, <c>__SegOf[pc]</c>: an element of the independent segment table, AlterSwitchEmitter's static
+    /// <c>ReadOnlySpan&lt;byte&gt; __SegOf</c> property (§1985:XVI.3.2.4 GR1), read by the span's indexer on the address of the temporary that holds the property's value
+    /// (<see cref="ValuePlace"/>, kb/Work PB6907), as an <c>int</c>. The widening is explicit where C# would not apply it (rule B2), <paramref name="implicitly"/> where it
+    /// would (the value of a store).</summary>
+    private static EmitExpr SegmentOf(EmitBuilder b, ModuleType self, EmitExpr pc, bool implicitly)
+    {
+        var segment = new PrimitiveType(Primitive.Byte);
+        var table = new GenericInstance(RuntimeRefs.Types.ReadOnlySpan_1, [segment]);
+        var getter = new MethodRef(self, "get___SegOf", [], table, true, 0, MethodRole.Getter, [], false);
+        var element = b.Call(RuntimeRefs.ReadOnlySpan_1.get_Item.On(segment), b.AddressOf(b.ValueAt(b.Call(getter, null)), EmitRefKind.In), pc);
+        return b.Convert(b.Load(b.DerefAt(element)), Int, ConversionKind.NumericWiden, isImplicit: implicitly);
+    }
+
     /// <summary>A field of the program class <paramref name="self"/>: an instance field through <c>this</c>, a static one by its type.</summary>
     private static FieldPlace Field(EmitBuilder b, ModuleType self, string name, EmitType type, bool isStatic = false) =>
         b.FieldAt(isStatic ? null : This(b, self), new FieldRef(self, name, type, isStatic));
@@ -283,23 +296,13 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             throw new InvalidOperationException("internal: a method's dispatcher is written behind its local function's header, and a program's __Dispatch has none");
         // an OO unit stands in no program class, so it has no tree of its own (TreeEmission): its dispatcher is a fragment of its text
         var b = inMethod ? new EmitBuilder() : ctx.Tree!.Builder;
-        UnconvertedStatements Text(string line)
-        {
-            var run = w.OpenStatements();
-            w.Line(line);
-            return run.Close();
-        }
         var doors = new BodyDoors(
             Sentence: sentence =>
             {
                 var run = w.OpenStatements();
                 bool terminated = statements.EmitStatementList(sentence);
                 return (run.CloseAsNodes(b), terminated);
-            },
-            // The segment table __SegOf is AlterSwitchEmitter's ReadOnlySpan<byte> property, whose indexer a node reaches only through the address of the
-            // property's value, a temporary C# names and the tree cannot (kb/Work PB6907): its reads stay text.
-            SegmentEnter: () => Text("if (__SegOf[__pc] != __seg) __EnterSegment(__SegOf[__pc]);"),
-            SegmentLastUsed: () => Text("if (__lastUsed && (uint)__pc < (uint)__N) __seg = __SegOf[__pc];"));
+            });
         Block dispatcher = DispatchBody(bound, b, doors, fromPc, toPc, inMethod, handlerFromPc, handlerToPc);
         if (header is not null)
         {
@@ -309,12 +312,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         return dispatcher;
     }
 
-    /// <summary>The doors of a dispatch body (<see cref="EmitDispatchMethod"/>): a sentence's statements and whether they end by transferring control, and an independent
-    /// segment's two reads of its table.</summary>
+    /// <summary>The door of a dispatch body (<see cref="EmitDispatchMethod"/>): a sentence's statements and whether they end by transferring control.</summary>
     private sealed record BodyDoors(
-        Func<IReadOnlyList<BoundStatement>, (ImmutableArray<EmitStmt> Statements, bool Terminated)> Sentence,
-        Func<UnconvertedStatements> SegmentEnter,
-        Func<UnconvertedStatements> SegmentLastUsed);
+        Func<IReadOnlyList<BoundStatement>, (ImmutableArray<EmitStmt> Statements, bool Terminated)> Sentence);
 
     /// <summary>The dispatch body <see cref="EmitDispatchMethod"/> describes, as nodes built with <paramref name="b"/>; its sentences and the segment table's reads arrive
     /// through <paramref name="doors"/>.</summary>
@@ -383,8 +383,10 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var loop = new List<EmitStmt>();
         if (segmentEntry)
         {
-            // control enters another segment (§1985:XVI.1.4.3); the segment table's reads are text (EmitDispatchMethod)
-            AddRun(loop, doors.SegmentEnter());
+            // control enters another segment (§1985:XVI.1.4.3): `if (__SegOf[__pc] != __seg) __EnterSegment(__SegOf[__pc]);`
+            var enter = new MethodRef(self!, "__EnterSegment", [Int], new PrimitiveType(Primitive.Void), false, 0);
+            loop.Add(b.If(b.Binary(BinaryOp.NotEqual, SegmentOf(b, self!, Pc(), implicitly: false), b.Load(Field(b, self!, "__seg", Int))),
+                b.Block(b.Do(b.Call(enter, b.Load(b.ThisAt(self!)), SegmentOf(b, self!, Pc(), implicitly: false))))));
         }
         loop.Add(b.Commented(b.LocalDecl(atExit, b.Binary(BinaryOp.Equal, Pc(), ExitPc())), "captured before the body overwrites __pc"));
         loop.Add(b.Switch(Pc(), sections.ToImmutable(), b.Block(Set(b, b.LocalAt(pc), b.Constant(Int, count)))));
@@ -423,7 +425,10 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3; kb/Work PB5380). The segment table stays text, as above.
         if (segmentEntry && ctx.Element.DispatchName == "__Dispatch")
         {
-            AddRun(run, doors.SegmentLastUsed());
+            // `if (__lastUsed && (uint)__pc < (uint)__N) __seg = __SegOf[__pc];`
+            var inRange = b.Binary(BinaryOp.Less, b.Convert(Pc(), unsigned, ConversionKind.NumericNarrowUnchecked), b.Constant(unsigned, (uint)count));
+            run.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.ParamAt(3, "__lastUsed", Bool)), inRange),
+                b.Block(Set(b, Field(b, self!, "__seg", Int), SegmentOf(b, self!, Pc(), implicitly: true)))));
         }
         run.Add(b.While(b.Binary(BinaryOp.Less, b.Convert(Pc(), unsigned, ConversionKind.NumericNarrowUnchecked), b.Constant(unsigned, (uint)count)), b.Block([.. loop])));
         run.Add(b.Return(Pc()));

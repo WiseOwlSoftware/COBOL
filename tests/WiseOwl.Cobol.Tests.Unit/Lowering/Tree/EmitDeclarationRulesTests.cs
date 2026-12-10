@@ -207,6 +207,9 @@ public sealed class EmitDeclarationRulesTests
         { "B12", "a by-reference return returns the local 'x', which ends with the call" },
         { "B12b", "the field 'n' of a value of this:R ends with the call" },
         { "B12c", "a by-reference return returns a Load, which is no ref of a place" },
+        { "B13", "B13: the temporary that holds a value is loaded" },
+        { "B13b", "B13: the temporary that holds a value is taken by Ref" },
+        { "B13c", "B13: a value is stored to the temporary that holds a value" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -409,6 +412,10 @@ public sealed class EmitDeclarationRulesTests
             Property(b, "P", RefInt, getter: b.Block(b.Return(b.AddressOf(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false)))))))]),
         "B12c" => Module(b => [RecordOf(b, "C", TypeDeclKind.SealedClass, FieldOf(b, "n", Int),
             Property(b, "P", RefInt, getter: b.Block(b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(M("C"))), new FieldRef(M("C"), "n", Int, false)))))))]),
+        // B13 (kb/Work PB6907): the temporary that holds a value has one use, its read-only address as a receiver; a load, a writable address or a store is a defect
+        "B13" => Wrap(b => b.Block(b.Return(b.Load(b.ValueAt(K(b, 1))))), ret: Int),
+        "B13b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Bump", [RefInt], VoidT, true, 0), null, b.AddressOf(b.ValueAt(K(b, 1)), EmitRefKind.Ref))))),
+        "B13c" => Wrap(b => b.Block(b.Do(b.Store(b.ValueAt(K(b, 1)), K(b, 2))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
 
@@ -550,6 +557,8 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B12", "CS8168")]
     [InlineData("B12b", "CS8170")]
     [InlineData("B12c", "CS8150")]
+    [InlineData("B13b", "CS1510")]
+    [InlineData("B13c", "CS0131")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

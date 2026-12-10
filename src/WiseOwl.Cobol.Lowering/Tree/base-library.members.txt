@@ -55,6 +55,9 @@ static [System.Runtime]System.Array::Fill`1(!!0[],!!0)void
 static [System.Runtime]System.Array::Empty`1()!!0[]
 instance [System.Runtime]System.Func`1::Invoke()!0
 instance [System.Runtime]System.Span`1::get_Item(i4)!0&
+# The independent segment table (DispatchEmitter.DispatchBody, kb/Work PB6907): AlterSwitchEmitter's ReadOnlySpan<byte> property, read by its indexer on the
+# address of the temporary that holds its value (ValuePlace).
+instance [System.Runtime]System.ReadOnlySpan`1::get_Item(i4)!0& modreq([System.Runtime]System.Runtime.InteropServices.InAttribute)
 instance [System.Runtime]System.Span`1::get_Length()i4
 static [System.Runtime]System.Int128::op_Implicit(i4)~[System.Runtime]System.Int128
 static [System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)~[System.Runtime]System.UInt128

@@ -536,6 +536,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return b.Element;
     }
 
+    EmitType IEmitPlaceVisitor<EmitType>.Visit(ValuePlace n) => Value(n.Value);
+
     EmitType IEmitPlaceVisitor<EmitType>.Visit(CapturedPlace n)
     {
         if (!_environments.TryGetValue(n.EnvironmentId, out var environment)) Report(n, $"closure environment {n.EnvironmentId} is not in scope");
@@ -634,7 +636,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(DefaultValue n) => n.Type;
 
-    EmitType IEmitExprVisitor<EmitType>.Visit(Load n) => Place(n.Place, reading: true);
+    EmitType IEmitExprVisitor<EmitType>.Visit(Load n)
+    {
+        if (n.Place is ValuePlace) Report(n, "B13: the temporary that holds a value is loaded; the value is the expression itself");
+        return Place(n.Place, reading: true);
+    }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(AddressOf n)
     {
@@ -642,6 +648,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);     // taking an address to pass as ref or out: the callee assigns, or the variable was already assigned
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) ReadOnlyThisWrite(n, n.Place, "takes the address of");
         if (n.Kind == EmitRefKind.None) Report(n, "the address of a place is not a by-value reference");
+        if (n.Place is ValuePlace && n.Kind != EmitRefKind.In)
+            Report(n, $"B13: the temporary that holds a value is taken by {n.Kind}; only its read-only address (in) is taken, a receiver C# does not write");
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
         return new ByRefType(type, n.Kind);
     }
@@ -650,6 +658,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         var value = TargetValue(n.Value);
         var place = Place(n.Place, reading: false);
+        if (n.Place is ValuePlace) Report(n, "B13: a value is stored to the temporary that holds a value, which C# never names");
         Same(n, value, place, "the value stored");
         if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);
         ReadOnlyThisWrite(n, n.Place, "stores to");
