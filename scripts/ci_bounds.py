@@ -25,7 +25,7 @@ A job with no `timeout-minutes` can sit 45 minutes in `actions/checkout` while i
 removes the pull request. The reader is scripts/ci_workflow.py. These audits are the pipeline's own, not a C# class
 of the compiler's test assembly (CiBoundsDriftTests): a workflow edit is not a compiler change, and they run in the
 tooling lane. The self-test also holds this docstring's design pointer to the section that states the bounds
-(DESIGN-test-build-ci.md §1.4, not §3.17, the landing pipeline).
+(DESIGN-test-build-ci.md §1.4).
 """
 from __future__ import annotations
 
