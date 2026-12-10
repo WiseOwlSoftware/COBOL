@@ -74,13 +74,12 @@ public sealed class StorageTierSlice
 
     /// <summary>⛔ THE ONE ANCHOR OF A CONTAINER MEMBER: how a program <paramref name="depth"/>
     /// containment levels INSIDE the unit this slice belongs to reaches that unit's class member <paramref name="csMember"/> —
-    /// through the chain of containing instances for an instance member, through the unit's CLASS
-    /// (<paramref name="classClrName"/>) for a static one (<see cref="IsStaticMember"/>: ISO §2023:13.5.4 GR1's static data is
-    /// one copy on the class, which no instance names). Every place a contained program reaches into a container's data asks
-    /// here: the GLOBAL bridges (<c>LinkageBinder.GlobalBridgesOf</c>, through <c>InheritStep.Merge</c>). The answer is
-    /// structure, which each backend spells.</summary>
-    public ContainerAnchor AnchorOf(string classClrName, string csMember, int depth) =>
-        IsStaticMember(csMember) ? new ContainerAnchor.Static(classClrName) : new ContainerAnchor.Instance(depth);
+    /// through the chain of containing instances for an instance member, through the unit's CLASS for a static one
+    /// (<see cref="IsStaticMember"/>: ISO §2023:13.5.4 GR1's static data is one copy on the class, which no instance names).
+    /// Every place a contained program reaches into a container's data asks here: the GLOBAL bridges
+    /// (<c>LinkageBinder.GlobalBridgesOf</c>, through <c>InheritStep.Merge</c>). The answer is structure, which each backend states.</summary>
+    public ContainerAnchor AnchorOf(string csMember, int depth) =>
+        IsStaticMember(csMember) ? new ContainerAnchor.Static(depth) : new ContainerAnchor.Instance(depth);
 
     /// <summary>True when any static channel holds a member: the storage half of the condition for emitting
     /// <c>__ResetStatics</c> (<see cref="DataBindResult.EmitsStaticReset"/> adds the unit-scoped file-registration flag).</summary>
