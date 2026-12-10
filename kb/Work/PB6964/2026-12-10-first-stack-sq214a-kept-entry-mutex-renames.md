@@ -40,3 +40,5 @@ wall-clock budget. Fixed on this branch: `HungChildStacks.Capture` takes the bud
 
 Repro path: `TestResults/build-local/000001-20261210T095804Z/` in worktree `wf_12a71ea2-48a-5` (`Conformance.observations.log`,
 the two stack files, `Unit.trx`).
+
+**The re-gate at 1269a0780e (run `000002-20261210T111758Z`, the test fix above in it) is RED on this note again and on nothing else.** Unit is GREEN with the fix, 45,986 of 45,986. SQ214A TimedOut at 120 s with 2.8 s of processor time, and so did SQ204A (2.3 s). The durable flush on the run volume had a median of 21.3 ms and a worst of 167.7 ms, about seven times the first run's 3 ms. Three more captures land in the same frame (`hung-stacks-18784-109559845.txt` and `hung-stacks-212256-109851757.txt` for SQ214A, `hung-stacks-228872-109723333.txt` for SQ204A): `MoveFileExPrivate` < `SidecarLockFiles+LockFileHolder.Rename` < `SequentialConnector.Write`. Five of five samples across two gates sit in the per-record rename. That fits the cost reading above better than a block: a block would sample in a wait on a holder, not in the rename every record makes.
