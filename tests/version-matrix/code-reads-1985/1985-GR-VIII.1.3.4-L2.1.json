@@ -80,5 +80,22 @@
   "evidence": "rs5.cob tries to reach 04 on a relative READ. A fixed RECORD CONTAINS 10 reader over a relative file written VARYING 1 TO 10 gets 39 at OPEN, and the INPUT declarative runs with 39. A reader with the same VARYING 1 TO 10 bounds gets 00 with YN=03 and YN=10. A bare VARYING reader with 01s of 1 and 10 gets 00. So every length conflict the program can construct is caught at OPEN as a fixed-file-attribute conflict, which §1985:VIII.4.4.4 GR8 permits. Status 04 is unreachable because of that permitted validation, not because the READ breaks a rule. rs6.cob: OPTIONAL relative OPEN INPUT absent 05, random READ 23 with the declarative; OPEN OUTPUT absent 00, not 05, which is right because OPTIONAL applies only to input, I-O and extend modes (§1985:VII.2.3.4 GR2); WRITE 00; later OPEN I-O 00 and READ 00. cite.py: OK §1985:VIII.1.3.4 GRL2.1; OK §1985:VIII.4.4.4 GR8; OK §1985:VII.2.3.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#Success",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#Success",
+   "digest": "09f17924c71e6281f22514c06ce47cb78a89edbb072fa25fb65e15cb38bc9299"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#OptionalFileNotFound",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#OptionalFileNotFound",
+   "digest": "24dda8498c579a143c39e9168b64fa839a2d974f7f633f45d82ccdb3bd3178c5"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordLengthShortLong",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordLengthShortLong",
+   "digest": "b271fcada5b7601b3888567a18a63da221359559ab9166abd10a0055cd4ff67f"
+  }
+ ]
 }
