@@ -1,4 +1,4 @@
-## The loop's deterministic steps are scripts; the resume unit is deleted (PB6990)
+## Entry 4609 — 2026-12-10 00:16 PST — The loop's deterministic steps are scripts; the resume unit is deleted (PB6990)
 
 Change 5 of the 2026-12-09 tooling review. The `resume` unit was an LLM session that rebuilt the loop's state from disk.
 Measured over its 566 runs since 2026-10-04 (70.5 session-hours, $487; `units.jsonl` and every resume transcript, the
@@ -37,3 +37,4 @@ choice and put to the operator through the mailbox once per row. R1-2: the plann
 note. `reports.unfinished` is now the one rule (plan_wave imports it), `IndexedReport.unfinished` carries it into the
 survey, `reports.planner_continues` adds the report-less arm over the survey's new `Row.named`, and `finisher_answers` and
 the replay arm of `contained()` read it.
+
