@@ -66,9 +66,9 @@ def _world(landing_gate: object = 600) -> dict:
     _note(work, "PB1", "false", "2026-12-07")
     _note(work, "PB2", "true", "2026-12-01")
     _note(work, "PB5", "false", None)
-    (tele / "2026-12-09.jsonl").write_text(json.dumps(_event(40.0)) + "\n" + json.dumps(_event(2.5)) + "\n", encoding="utf-8")
+    (tele / "2026-12-09.jsonl").write_text(json.dumps(_event(40.0)) + "\n" + json.dumps(_event(2.5)) + "\n", encoding="utf-8", newline="\n")
     rec = {"pr": 1, "branch": "b", "changes": 1, "merged": "2026-12-09T09:00:00-08:00", "local_gate_s": landing_gate}
-    (cdir / "landing-measurements.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8")
+    (cdir / "landing-measurements.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8", newline="\n")
     return {"work": work, "cdir": cdir, "tele": tele}
 
 

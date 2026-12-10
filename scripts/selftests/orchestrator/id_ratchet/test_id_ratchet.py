@@ -19,12 +19,12 @@ def case_010_the_count_is_of_distinct_ids_over_every_text_file_but_the_ratchet(e
     d = scratch_dir("id-ratchet-")
     (d / "sub").mkdir()
     (d / "__pycache__").mkdir()
-    (d / "a.py").write_text("# PB12 and PB12 again; PB3x is not an id; XPB9 neither\n", encoding="utf-8")
-    (d / "sub" / "b.ps1").write_text("# PB7, PB12\n", encoding="utf-8")
-    (d / "__pycache__" / "c.txt").write_text("PB99\n", encoding="utf-8")
+    (d / "a.py").write_text("# PB12 and PB12 again; PB3x is not an id; XPB9 neither\n", encoding="utf-8", newline="\n")
+    (d / "sub" / "b.ps1").write_text("# PB7, PB12\n", encoding="utf-8", newline="\n")
+    (d / "__pycache__" / "c.txt").write_text("PB99\n", encoding="utf-8", newline="\n")
     (d / "bin.dat").write_bytes(b"\xff\xfe PB55")
     ratchet = d / "id_ratchet.json"
-    ratchet.write_text('{"max": 1} PB88\n', encoding="utf-8")
+    ratchet.write_text('{"max": 1} PB88\n', encoding="utf-8", newline="\n")
     expect.equal("PB12 once, PB7 once; the cache, the binary file and the ratchet file name none",
                  ir.cited_ids(d, ratchet), {"PB12", "PB7"})
 
