@@ -1158,9 +1158,13 @@ scaling probe), never by assuming.
 - **Server GC with a bounded heap count (kb/Work PB2526, PB6988).** Once the lexer lock was gone, 69 % of a 32-thread compile
   probe's wall was workstation-GC pause; `tests/Directory.Build.props` sets `ServerGarbageCollection` for every test host
   and `System.GC.HeapCount` to 8. Server GC's default is one heap per logical processor, and on the 32-processor host the
-  GC threads of 32 heaps spin between collections: the Unit leg (46,193 cases, identical pass sets) ran in 268 s of wall and
-  2,525 CPU seconds by default, in 190 s and 1,656 with 8 heaps (4 heaps 215 s and 1,638; 16 heaps 199 s and 1,630; a
-  workstation GC 559 s and 1,915). CPU is what concurrent gates and agents share, so it is the measure. Each gated assembly's
+  GC threads of 32 heaps spin between collections when the processors are contended. Alone on a quiet box the heap count
+  changes nothing (the Unit leg, 46,193 cases, identical pass sets: 1,477 to 1,667 CPU seconds by default, 1,488 to 1,697
+  with 8 heaps; 4 and 16 heaps the same; a workstation GC 1,915 CPU seconds in 559 s); with legs run at once on the same box
+  it does: two Unit legs 1,816 and 1,840 CPU seconds in 233 s by default, 1,457 and 1,471 in 207 s with 8 heaps; four legs
+  1,931 mean in 360 s against 1,353 in 312 s. A gate's legs always share the box, and CPU is what concurrent gates and agents
+  share, so it is the measure. An explicit heap count also turns off DATAS (the runtime's dynamic adaptation of the heap
+  count and memory to the application's size): the host keeps its fixed 8 heaps. Each gated assembly's
   `GateLegDriftTests` asserts its host's runtimeconfig carries `System.GC.Server` and a `System.GC.HeapCount` of 1 to
   `GateLegAudit.MaxGcHeapCount`.
 - **M7 — the long poles.** `pb505-table-value-dynamic-span-levels` (266 s; 29.6 s alone through the CLI for a 26-line
