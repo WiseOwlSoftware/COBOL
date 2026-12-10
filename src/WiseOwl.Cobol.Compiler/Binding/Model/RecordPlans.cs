@@ -201,7 +201,7 @@ internal static class RecordPlans
                     occurrence = ReferenceEquals(Root(table.count), record)
                         ? new PlanGuard(RecordLayout.OffsetInRootWithEveryIndexOne(table.count) ?? 0, table.count.ByteWidth, table.count.Pic!, table.spec.Min, occurs, k + 1)
                         : new PlanGuard(-1, 0, null, table.spec.Min, occurs, k + 1);
-                    int start = (RecordLayout.OffsetInRootWithEveryIndexOne(item) ?? 0) + k * RecordLayout.PhysicalOccurrenceWidth(item);
+                    int start = RecordLayout.OccurrenceAt(RecordLayout.OffsetInRootWithEveryIndexOne(item) ?? 0, k, RecordLayout.PhysicalOccurrenceWidth(item));
                     occurrences.Add((start, start + RecordLayout.PhysicalOccurrenceWidth(item), occurrence));
                 }
                 CollectOne(record, item, RecordLayout.Plus(bitDelta, RecordLayout.Product(k, stride)), occurrence, windows, occurrences, offsets);

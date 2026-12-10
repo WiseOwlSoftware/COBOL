@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.43.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
  "test-ref": "conformance:wiseowl/cases/15.43@2002-LOG-FUNCTION/pb5922-log-alphanumeric-argument",
  "notes": "kb/Work PB5922: §2002:15.43.2 AR1, argument-1 of LOG shall be of class numeric. An alphanumeric argument is refused at COBOL-2002 with COBOL1627 and the message cites §2002:15.43.2 AR1 (the witness runs at --std 2002, refuse-at 2002)."
 }
