@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ THE SET STATEMENT IS EMIT-TREE NODES WHERE ITS OPERANDS HAVE A TREE (kb/Work PB6874; the plan's P1a-4). An index-name or index-data-item SET with an integer-literal,
 /// index-name, index-data-item or fixed-point numeric-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
 /// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
-/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is an arithmetic expression, or whose
-/// receiver is a numeric data item keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
+/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg; a numeric receiver of Format 1 takes the occurrence number through
+/// the MOVE's store (GR2c). A SET whose amount is an arithmetic expression keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
 /// (the oracle's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class SetNodesTests
@@ -105,6 +105,58 @@ public sealed class SetNodesTests
         Assert.Contains("SetAmountRule.IndexTo, \"SET index-name TO\", out __set5)", printed, StringComparison.Ordinal);
     }
 
+    private const string NumericReceiverSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SNUMRCV.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 T.
+                  05 E PIC X OCCURS 9 INDEXED BY IX.
+               01 TT.
+                  05 TN PIC 9(3) OCCURS 5.
+               01 K PIC 9 VALUE 2.
+               01 N1 PIC 9(4).
+               01 NW PIC S9(30).
+               01 NB BINARY-DOUBLE UNSIGNED.
+               01 NU PIC 9(25) COMP-5.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   SET IX TO 7.
+                   SET N1 NW TO IX.
+                   SET NB NU TO IX.
+                   SET TN (K) TO IX.
+                   SET IX UP BY NU.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A numeric receiver of SET Format 1 "is set to the occurrence number of the table element referenced by index-name-2" (§2023:14.9.39.4 GR2c): the landed
+    /// occurrence number is stored through the receiver's PICTURE as the MOVE's store is (<c>NumericMove.Stored</c>: <c>CobolNum.Store</c> at scale 0 through its profile,
+    /// narrowed to its <c>long</c>, <c>ulong</c> or <c>UInt128</c> carrier), inside the landing's success leg; a subscripted receiver too. Every SET of the program is Set
+    /// statement nodes with no hole and no text; an unsigned 16-byte amount lands through <c>CobolNum.Widen</c>, the unsigned-wide lane's funnel into the landing's
+    /// <c>Int128</c> (kb/Work PB6874).</summary>
+    [Fact]
+    public void ANumericReceiver_TakesTheOccurrenceNumberThroughItsStore()
+    {
+        var module = EmitTreeLoweringTests.Lowered(NumericReceiverSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
+        Assert.Equal(5, sets.Count(o => o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
+        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("TryAmount", StringComparison.Ordinal));
+        string[] expected =
+        [
+            "N1 = (long)(CobolNum.Store((Int128)(__set1), 0, _P_",
+            "NW = CobolNum.Store((Int128)(__set1), 0, _P_",
+            "NB = (ulong)(CobolNum.Store((Int128)(__set2), 0, _P_",
+            "NU = (UInt128)(CobolNum.Store((Int128)(__set2), 0, _P_",
+            "= (long)(CobolNum.Store((Int128)(__set3), 0, _P_",
+            "Int128 __amt4 = CobolNum.Widen(NU);",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
     private const string ConditionSource = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. SCONDS.
@@ -189,18 +241,20 @@ public sealed class SetNodesTests
                01 N PIC 9(2) VALUE 5.
                01 P PIC 9V9 VALUE 2.5.
                01 F COMP-2 VALUE 3.
+               01 U PIC 9(25) COMP-5 VALUE 4.
                PROCEDURE DIVISION.
                MAIN-PARA.
                    SET SIZE OF D TO 6.
                    SET SIZE OF D TO N.
                    SET SIZE OF D TO P.
                    SET SIZE OF D TO F.
+                   SET SIZE OF D TO U.
                    STOP RUN.
         """;
 
     /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) with an amount on the scaled lane, a literal or a fixed-point item in its native carrier, is one Set
     /// statement node with no hole: the item takes <c>CobolDynString.SetSize</c> of its current content, the amount's exact unscaled value and scale, and its LIMIT, the runtime
-    /// holding GR37 to GR39. A floating-point amount is the binary64 lane, which keeps its text (kb/Work PB6874).</summary>
+    /// holding GR37 to GR39; an unsigned 16-byte amount takes the <c>UInt128</c> overload. A floating-point amount is the binary64 lane, which keeps its text (kb/Work PB6874).</summary>
     [Fact]
     public void ASetSizeOnTheScaledLane_IsOneSetStatementNode()
     {
@@ -208,10 +262,11 @@ public sealed class SetNodesTests
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         string printed = CSharpPrinter.Print(module);
         var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
-        Assert.Equal(3, sets.Count);
+        Assert.Equal(4, sets.Count);
         Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
+            "D = CobolDynString.SetSize(D, U, 0, 10);",
             "D = CobolDynString.SetSize(D, (Int128)(6L), 0, 10);",
             "D = CobolDynString.SetSize(D, (Int128)(N), 0, 10);",
             "D = CobolDynString.SetSize(D, (Int128)(P), 1, 10);",

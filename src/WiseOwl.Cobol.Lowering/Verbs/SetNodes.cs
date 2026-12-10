@@ -227,7 +227,7 @@ internal static class SetNodes
         }
         var by = b.NewLocal(SetEmitter.PointerAmountName(ctx.Names.NextPtr()), Wide);
         var result = ImmutableArray.CreateBuilder<EmitStmt>();
-        result.Add(b.LocalDecl(by, amount.Value));
+        result.Add(b.LocalDecl(by, Exact(b, amount.Value)));
         foreach (var (target, current) in moved)
             result.Add(tree.Places.Write(target, b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, b.Load(b.LocalAt(by)), b.Constant(Int, amount.Scale), b.Constant(Bool, s.Down))));
         statements = result.ToImmutable();
@@ -341,10 +341,10 @@ internal static class SetNodes
     // ── Format 16 ──────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): the dynamic-length item takes <c>CobolDynString.SetSize</c> of its current content and the amount
-    /// evaluated once as its exact scaled <c>Int128</c> and scale, the runtime holding GR37 to GR39 (the sign and toward-zero truncation of the exact value, the clamp to the
-    /// LIMIT, the space fill of grown positions); <see cref="SetEmitter.SetSizeCall"/>'s scaled arm, as nodes. The amount is <see cref="Amount"/>'s; an arithmetic
-    /// expression, a floating-point or unsigned 16-byte item, an item stored as its image (the binary64, SDIDI and unsigned-wide lanes) and a place with no tree (a dynamic-length
-    /// LINKAGE item, whose read is the runtime's agreement) keep the text.</summary>
+    /// evaluated once as its exact scaled <c>Int128</c> (an unsigned 16-byte item's <c>UInt128</c> through that overload) and scale, the runtime holding GR37 to GR39 (the sign
+    /// and toward-zero truncation of the exact value, the clamp to the LIMIT, the space fill of grown positions); <see cref="SetEmitter.SetSizeCall"/>'s scaled and unsigned-wide
+    /// arms, as nodes. The amount is <see cref="Amount"/>'s; an arithmetic expression, a floating-point item, an item stored as its image (the binary64 and SDIDI lanes) and a
+    /// place with no tree (a dynamic-length LINKAGE item, whose read is the runtime's agreement) keep the text.</summary>
     public static bool TrySize(EmitContext ctx, BoundSetSize s, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
@@ -352,7 +352,8 @@ internal static class SetNodes
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
         if (Amount(b, tree.Places, s.Amount) is not { } amount || !tree.Places.TryRead(s.Target, out var current)) return false;
-        var resized = b.Call(RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32, null, current, amount.Value, b.Constant(Int, amount.Scale), b.Constant(Int, s.MaxSize));
+        var setSize = NumValue.IsUnsignedWide(amount.Value) ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32 : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32;
+        var resized = b.Call(setSize, null, current, amount.Value, b.Constant(Int, amount.Scale), b.Constant(Int, s.MaxSize));
         return tree.Places.TryWrite(s.Target, resized, out statement);
     }
 
@@ -370,7 +371,7 @@ internal static class SetNodes
         var value = b.NewLocal(valueName, Long);
         var succeeded = b.Call(RuntimeRefs.CobolIndex.TryAmount, null, b.Load(b.LocalAt(raw)), b.Constant(Int, amount.Scale), b.Constant(RuleType, (int)rule),
             b.Constant(Text, detail), b.AddressOf(b.LocalAt(value), EmitRefKind.Out));
-        return new Landing([b.LocalDecl(raw, amount.Value), b.LocalDecl(value)], succeeded, value);
+        return new Landing([b.LocalDecl(raw, Exact(b, amount.Value)), b.LocalDecl(value)], succeeded, value);
     }
 
     /// <summary>The amount as the scaled <c>Int128</c> the landing takes and its scale, or null when it is not an integer literal, an index-name, an index data item or a
@@ -390,16 +391,24 @@ internal static class SetNodes
             : null;
 
     /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which <c>SetEmitter.LandAmount</c> lands
-    /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is. The landing
-    /// then applies §2023:14.9.39.4 GR2a.1's and GR3's integrality and range rules to the scaled value (kb/Work PB6874). An item stored as its image, a floating-point item and an
-    /// unsigned 16-byte binary item (the unsigned-wide lane) are refused.</summary>
+    /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is, and an
+    /// unsigned 16-byte binary item's <c>UInt128</c> as it is, which each consumer takes on its own lane (<see cref="Exact"/> for the landing and the pointer, the
+    /// <c>UInt128</c> overload for SIZE). The landing then applies §2023:14.9.39.4 GR2a.1's and GR3's integrality and range rules to the scaled value (kb/Work PB6874). An item
+    /// stored as its image and a floating-point item are refused.</summary>
     private static (EmitExpr Value, int Scale)? NumericItem(EmitBuilder b, PlaceTree places, Place p)
     {
         if (p is not (MemberPlace or DynTablePlace)
-            || p.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, IsUnsignedWideBinary: false } pic }
+            || p.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false } pic }
             || !places.TryRead(p, out var read)) return null;
+        if (NumValue.IsUnsignedWide(read)) return (read, pic.Scale);
         return NumValue.Widened(b, read) is { } value ? (value, pic.Scale) : null;
     }
+
+    /// <summary>The amount as the exact scaled <c>Int128</c> the landing (<c>CobolIndex.TryAmount</c>) and the pointer's <c>CobolPtr.UpByAmount</c> take: an unsigned 16-byte
+    /// item's <c>UInt128</c> through <c>CobolNum.Widen</c>, the unsigned-wide lane's one funnel into <c>Int128</c> (<c>NumericRenderer.LandedAmount</c>'s <c>DeU</c>), which
+    /// raises the size-error condition for a value past <c>Int128</c> rather than wrapping it; every other amount is already the <c>Int128</c>.</summary>
+    private static EmitExpr Exact(EmitBuilder b, EmitExpr amount) =>
+        NumValue.IsUnsignedWide(amount) ? b.Call(RuntimeRefs.CobolNum.Widen, null, amount) : amount;
 
     private static (EmitExpr Value, int Scale)? Literal(EmitBuilder b, string text)
     {

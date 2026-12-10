@@ -158,7 +158,7 @@ internal static class NumericMove
     /// <summary>An unscaled value as the <c>Int128</c> the scaled float conversions take: <see cref="NumValue.Widened"/>, or for an unsigned 16-byte item's <c>UInt128</c>
     /// <c>CobolNum.Widen</c>, the unsigned-wide lane's one funnel into <c>Int128</c> (<c>NumericRenderer.DeU</c>).</summary>
     private static EmitExpr? ScaledArgument(EmitBuilder b, EmitExpr unscaled) =>
-        IsUnsignedWide(unscaled) ? b.Call(RuntimeRefs.CobolNum.Widen, null, unscaled) : NumValue.Widened(b, unscaled);
+        NumValue.IsUnsignedWide(unscaled) ? b.Call(RuntimeRefs.CobolNum.Widen, null, unscaled) : NumValue.Widened(b, unscaled);
 
     /// <summary>A numeric-edited receiver edited by its fixed-point mask (<c>RuntimeApi.EditFormatFor</c>'s <c>CobolEdit.Format</c> arm): an elementary item held in its own string
     /// field, not floating-point edited (<c>FormatFloatStore</c>), not LOCALE edited (<c>CobolLocaleEdit</c>), and with no PICTURE EDITING rules (their
@@ -189,7 +189,7 @@ internal static class NumericMove
     private static EmitExpr Edited(EmitBuilder b, NumValue value, DataItem target)
     {
         var pic = target.Pic!;
-        if (IsUnsignedWide(value.Unscaled)) value = UnsignedWideLanded(b, value, pic.ReceiverScale());
+        if (NumValue.IsUnsignedWide(value.Unscaled)) value = UnsignedWideLanded(b, value, pic.ReceiverScale());
         var unscaled = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
         return b.Call(EditFormat, null, unscaled, b.Constant(Int, value.Scale), b.Constant(Text, pic.EditMask!), b.Constant(Bool, target.BlankWhenZero),
             DefaultOf(b, EditFormat, EditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma), b.Constant(EditFormat.ParameterTypes[EditRulesParameter], null),
@@ -345,7 +345,7 @@ internal static class NumericMove
     internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier)
     {
         var rounding = b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation);
-        var store = IsUnsignedWide(value.Unscaled)
+        var store = NumValue.IsUnsignedWide(value.Unscaled)
             ? b.Call(StoreUnsigned, null, value.Unscaled, b.Constant(Int, value.Scale), profile, rounding)
             : b.Call(Store, null, NumValue.Widened(b, value.Unscaled) ?? value.Unscaled, b.Constant(Int, value.Scale), profile, rounding);
         return carrier.Kind switch
@@ -356,7 +356,4 @@ internal static class NumericMove
             _ => store,
         };
     }
-
-    /// <summary>Whether a value's carrier is an unsigned 16-byte binary item's <c>UInt128</c> (the unsigned-wide lane, <c>NumXCarrier.UnsignedWide</c>).</summary>
-    private static bool IsUnsignedWide(EmitExpr value) => value.Type is PrimitiveType { Kind: Primitive.UInt128 };
 }
