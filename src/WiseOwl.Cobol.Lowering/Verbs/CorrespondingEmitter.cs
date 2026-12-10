@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -10,6 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name).</summary>
 internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec, IStatementSink statements)
 {
+    private static readonly PrimitiveType Text = new(Primitive.String);
+
     /// <summary>
     /// MOVE/ADD/SUBTRACT CORRESPONDING (ISO §2023:14.7.6): render the bind-time-expanded pairs as the per-pair implied
     /// statements, in D1 declaration order. MOVE pairs are ordinary MOVEs (MOVE GR11 §2023:14.9.25.4 — "the same as if
@@ -27,7 +30,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         if (c.Verb is CorrVerb.Move)
         {
             EmitHoists(c.Hoists);
-            Deferred(() =>
+            void EmitMovePairs()
             {
                 foreach (var p in c.Pairs)
                 {
@@ -35,7 +38,8 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                     foreach (var step in c.PairIdentification) statements.EmitStatement(step);
                     move.Emit(p.Move!);   // BOUND with the pair; never null for CorrVerb.Move
                 }
-            });
+            }
+            if (!DeferredNodes(EmitMovePairs)) Deferred(EmitMovePairs);
             return;
         }
         // ADD GR3 (§2023:14.9.2.4): target ← target + source. SUBTRACT GR3 (§2023:14.9.44.4): "data items in identifier-4
@@ -75,13 +79,41 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     {
         if (!ec.Enabled("EC-DATA-INCOMPATIBLE")) { emitPairs(); return; }
         var w = ctx.Writer;
-        string pending = $"__corrInc{ctx.Names.NextEc()}";
+        string pending = PendingName(ctx.Names.NextEc());
         w.Line($"string? {pending} = null;");
         w.Line($"{RuntimeApi.Access.ExceptionStateDataIncompatibleDeferBegin}();");
         using (w.Block("try")) emitPairs();
         w.Line($"finally {{ {pending} = {RuntimeApi.Access.ExceptionStateDataIncompatibleDeferEnd}(); }}");
         w.Line($"if ({pending} is not null) {RuntimeApi.Access.ExceptionStateDataIncompatibleError}({pending});");
     }
+
+    /// <summary>⛔ <see cref="Deferred"/>'s REGION AS EMIT-TREE NODES, for MOVE CORRESPONDING (kb/Work PB6894): the same §2023:14.7.6 GR6 shape, a <c>string</c> local that latches
+    /// the first deferred detail, <c>ExceptionState.DataIncompatibleDeferBegin</c>, the implied MOVEs in a <c>try</c> whose <c>finally</c> leaves the region
+    /// (<c>DataIncompatibleDeferEnd</c>), and one raise after it when a detail was latched (<c>DataIncompatibleError</c>, a <c>brtrue</c> null test). The implied MOVEs are
+    /// recorded as a run (<see cref="CodeWriter.OpenStatements"/>) and are the try's body: their nodes when every one is a node, else the one hatch of their text
+    /// (<see cref="CodeWriter.StatementRun.CloseAsNodes"/>), until each shape converts (kb/Work PB6894's lines). False, with nothing written, when EC-DATA-INCOMPATIBLE checking
+    /// is off for the statement or the unit lowers no tree; ADD and SUBTRACT CORRESPONDING keep <see cref="Deferred"/>'s text inside the arithmetic family's.</summary>
+    private bool DeferredNodes(Action emitPairs)
+    {
+        if (!ec.Enabled("EC-DATA-INCOMPATIBLE") || ctx.Tree is not { } tree) return false;
+        var w = ctx.Writer;
+        var b = tree.Builder;
+        string pendingName = PendingName(ctx.Names.NextEc());
+        var run = w.OpenStatements();
+        emitPairs();
+        var pairs = run.CloseAsNodes(b);
+        using var family = b.Family(EmitFamily.Move);
+        var pending = b.NewLocal(pendingName, Text);
+        w.Node(b.LocalDecl(pending, b.Constant(Text, null)));
+        w.Node(b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferBegin, null)));
+        w.Node(b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferEnd, null))))));
+        w.Node(b.If(b.IsNull(b.Load(b.LocalAt(pending)), negated: true),
+            b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleError, null, b.Load(b.LocalAt(pending)))))));
+        return true;
+    }
+
+    /// <summary>The name of the local that latches a CORRESPONDING statement's deferred EC-DATA-INCOMPATIBLE detail, from the unit's exception-check number.</summary>
+    private static string PendingName(int id) => $"__corrInc{id}";
 
     /// <summary>Anchor each group operand ONCE before the first pair (none for a 1985 MOVE, whose binder hoists nothing: §1985:VI.6.19.4 GR1) (§2023:14.7.6 — all item identification, including
     /// the group operands' subscripts, is done at the START of the statement, not per implied statement): a
