@@ -1,4 +1,4 @@
-## PB6902: a contained program's GLOBAL bridges as emit-tree nodes, a by-reference property (rule B12), and a nested type printed as its own type
+## Entry 4600 — 2026-12-09 18:12 PST — PB6902: a contained program's GLOBAL bridges as emit-tree nodes, a by-reference property (rule B12), and a nested type printed as its own type
 
 Wave 20262433 group A (PB6902, PB6906), built on train-20261209T225422Z (PB6969 and the w20262430a conversions, DEVLOG 4594), merged first.
 
@@ -43,3 +43,4 @@ linkage, GLOBAL, anchor, throw-arm and name-table drift classes: `Passed! - Fail
 
 **Rows.** None: a behaviour-neutral conversion. Both notes stay `half`; what remains is other families' producers (the addenda list them). PB6906's
 stale `blocked_by: [PB6954]` is cleared.
+
