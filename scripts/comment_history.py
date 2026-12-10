@@ -15,8 +15,8 @@ wave and run numbers, review round ids, past-tense phrasing, and ids of defect o
 
 PATHs default to scripts/, src/, tests/ and the prose roots (docs/, PROMPT.md, CLAUDE.md, .claude/skills, .claude/agents). Files: .py,
 .cs, .ps1, .psm1, .js, .sh and .md (every line of a .md file is prose and is scanned; a .md file has no code, so `same` skips it).
-docs/rearchitecture/evidence holds recorded runs, which are history by definition, and is not scanned; DEVLOG/ and kb/Work/ are
-registers, outside every root."""
+docs/rearchitecture/evidence (recorded runs) and docs/conformance/8 (signed derivation records, keyed by their signing date) are
+history by definition and are not scanned; DEVLOG/ and kb/Work/ are registers, outside every root."""
 from __future__ import annotations
 
 import ast
@@ -38,8 +38,10 @@ from standard_streams import ensure_utf8  # noqa: E402
 SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh", ".md"}
 PROSE_ROOTS = ("docs", "PROMPT.md", "CLAUDE.md", ".claude/skills", ".claude/agents")
 DEFAULT_ROOTS = ("scripts", "src", "tests", *PROSE_ROOTS)
-#: recorded runs and their findings: dated by nature, never prose that describes the current compiler
-RECORD_DIRS = ("docs/rearchitecture/evidence",)
+#: the owner-rules table (its Also column points at defect notes by design), recorded runs, scouting notes, findings and signed derivation records (the dates are their signature keys): dated by nature, never prose that describes the current compiler
+RECORD_DIRS = ("docs/rearchitecture/evidence", "docs/conformance/8", "docs/rearchitecture/PHASE-11-scout-notes.md",
+               "docs/rearchitecture/PHASE-13-remaining-waves-scout.md", "docs/OWNER_RULES.md",
+               "docs/rearchitecture/pb66-extfloat-design-draft-2026-08-09.md")
 RULE_KINDS = {"decision", "adjudication"}
 
 PATTERNS = (
@@ -57,8 +59,9 @@ COMMENT_MARKER = re.compile(r"^(?:#:?|///?|/\*+|\*/?)$")
 
 
 def _norm(s: str) -> str:
-    """Words only: quotation marks and XML documentation tags (`<i>`, `</c>`) are not the standard's text."""
-    return re.sub(r"\s+", " ", re.sub(r"[\"“”'’`]|</?[A-Za-z]+>", "", s)).strip().lower()
+    """Words only: quotation marks (an escaped one in a JSON cell included) and XML documentation tags (`<i>`, `</c>`) are not the
+    standard's text."""
+    return re.sub(r"\s+", " ", re.sub(r"\\\"|[\"“”'’`]|</?[A-Za-z]+>", "", s)).strip().lower()
 
 
 @functools.cache
@@ -81,13 +84,22 @@ def quotes_the_standard(line: str, m: re.Match, quoted: bool) -> bool:
     span = len(m.group(0).split())
     for lo in range(max(0, at + span - QUOTE_WORDS), at + 1):
         hi = lo + QUOTE_WORDS
-        if hi <= len(words) and (run := _norm(" ".join(words[lo:hi]))) and run in spec_text():
+        if hi <= len(words) and (run := _norm(" ".join(words[lo:hi])).rstrip(",;:.)]")) and run in spec_text():
             return True
     return False
 
 
 #: the marks that open and close a quotation in a comment: the straight double quote and the curly pair
-QUOTE_MARKS = re.compile('["\u201c\u201d]')
+QUOTE_MARKS = re.compile('["\u201c\u201d`]')
+#: a JSON cell of a .md file writes its quotations with an escaped quote and its own structure with plain ones
+ESCAPED_QUOTE = re.compile(r'\\"')
+
+
+def quote_count(line: str, upto: int | None = None) -> int:
+    """The quotation marks in `line[:upto]`: only the escaped ones when the line holds any (a JSON cell's own quotes are no
+    quotation)."""
+    marks = ESCAPED_QUOTE if ESCAPED_QUOTE.search(line) else QUOTE_MARKS
+    return len(marks.findall(line if upto is None else line[:upto]))
 
 
 @functools.cache
@@ -164,10 +176,10 @@ def violations(path: pathlib.Path, text: str | None = None) -> list[tuple[int, s
         last = n
         for what, rx in PATTERNS:
             for m in rx.finditer(line):
-                quoted = open_quote ^ (len(QUOTE_MARKS.findall(line[:m.start()])) % 2 == 1)
+                quoted = open_quote ^ (quote_count(line, m.start()) % 2 == 1)
                 if not (what == PAST and quotes_the_standard(line, m, quoted)):
                     found.append((n, what, m.group(0)))
-        open_quote ^= len(QUOTE_MARKS.findall(line)) % 2 == 1
+        open_quote ^= quote_count(line) % 2 == 1
         for m in NOTE_ID.finditer(line):
             kind = note_kind(f"PB{m.group(1)}")
             if kind not in RULE_KINDS:

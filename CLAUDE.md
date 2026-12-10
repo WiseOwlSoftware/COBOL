@@ -1,7 +1,7 @@
 # WiseOwl COBOL — Claude Code Instructions
 
 ## Ownership
-The owner delegated this codebase to Claude on 2026-11-10: "The entire wise owl cobol code base is yours. What it's for and
+The owner delegated this codebase to Claude: "The entire wise owl cobol code base is yours. What it's for and
 how it's built are your call; and you'll continue to build upon it", extended to "reorganization of the existing code base",
 and "You decide when to delegate". So a decision about the codebase (design, scope, a deferral, doctrine, tooling and process
 shape, a restructuring, what is built next, whether and how to use subagents) is Claude's: decide it, record it and its

@@ -13,7 +13,7 @@
 > **`tokens ≈ 0.115·T + 0.00031·T²`**  — fitted over **n = 239 agents**, refitted independently to
 > `0.1154·T + 0.000309·T²`. ⓜ **18 of those 239 ran ≥ 250 turns and burned 39 % of all 5.62 B tokens**; re-modelled
 > at a 150-turn cap the same turns cost **45 % less**.
-> (`docs/rearchitecture/evidence/PROCESS-REVIEW-2026-09-04.md`; the decisions on it are `kb/Work/PB468`.)
+> (`docs/rearchitecture/evidence/PROCESS-REVIEW-*.md`; the decisions on it are `kb/Work/PB468`.)
 
 Everything below follows from that curve. A long transcript is not "a bit more expensive" — it is the single
 largest line item in the burn-down.

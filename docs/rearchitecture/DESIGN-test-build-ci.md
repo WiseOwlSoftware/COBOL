@@ -2483,7 +2483,7 @@ and a clean restore downloads the crossgen2 pack and the two runtime packs once.
 
 #### 3.17.1 The decisions this section stands on
 
-Measured (frozen: `evidence/fleet-optimization/2026-10-11-pipeline-measurement-2026-10-10.md`): of 567 lander
+Measured (frozen: the pipeline measurement under `evidence/fleet-optimization/`): of 567 lander
 minutes, 233 (41 %) were local whole-population gate runs (7–13 min on a quiet host, 25–53 min under load, 8 of 15 RED, mostly
 from fixed time limits under load) and 94 (16.5 %) were a direct-push landing script holding a lease while CI ran the same
 population a third time. The owner decision:
