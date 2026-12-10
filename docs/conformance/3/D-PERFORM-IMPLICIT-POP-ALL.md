@@ -5,5 +5,4 @@
   (the phrase is text following the POP, and §2023:7.3.24.3 GR1 makes a format govern "the source text … following the
   directive"), and the implicit PUSH takes effect after the line that ends imperative-statement-1. A handler may thus
   switch format and write END-PERFORM in the layout of the format it started in. Where the unrestored format makes that
-  line unreadable, the front end finds the phrase in the physical text and verifies the guess by re-parsing (kb/Work
-  PB1066; `DESIGN-frontend-grammar.md`).
+  line unreadable, the front end finds the phrase in the physical text and verifies the guess by re-parsing (`DESIGN-frontend-grammar.md`).

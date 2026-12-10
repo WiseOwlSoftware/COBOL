@@ -1,5 +1,5 @@
 - **D-F3S — the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it
-  (§2023:14.9.28.4 GR1, GR17, GR20; §2023:14.6.13.1.4 GR2; §2023:9.1.12 GR1; the clauses word the scope three ways)** (kb/Work PB442).
+  (§2023:14.9.28.4 GR1, GR17, GR20; §2023:14.6.13.1.4 GR2; §2023:9.1.12 GR1; the clauses word the scope three ways)**.
   GR17 reads "during the execution of imperative-statement-1", §2023:9.1.12 GR1 "an active PERFORM statement", §2023:14.6.13.1.4
   2) "the executed statement is within imperative-statement-1", and GR1 puts in the range "all statements that are
   executed as the result of a transfer of control in the range", a CALLed program's included. **Pinned reading, which

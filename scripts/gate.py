@@ -60,7 +60,7 @@ It is GREEN only when every host is green and every population is exact.
     (the one launch that outlives its caller's tree kill) with its output in `<run>/gate.log` and its pid in
     `<run>/gate.pid`, and FOLLOWS it: the log is echoed as it grows and the caller exits with the gate's own exit code
     once `<run>/verdict.json` is written. Killing the caller (a workflow agent's return kills the process tree of every
-    background command it started: wave 1150 group A's finisher gate died mid-audit with no verdict) leaves the gate
+    background command it started, so a gate tied to it would die mid-audit with no verdict) leaves the gate
     running to its verdict, and `--await <run>` reads it: the verdict line and exit code once the verdict file is there,
     `NOT RUN [verdict]` (exit 2) when the gate's process DIED without one, `PENDING` (exit 4) when `--wait-s` passes
     first. The rolling wave awaits a gate an agent hands it this way (status GATE-PENDING), never the log's tail. To stop a gate,

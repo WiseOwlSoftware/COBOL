@@ -23,8 +23,9 @@ public sealed class TwoArmCiteRatchetDriftTests
     /// links those editions (kb/Work PB5256), so it counts as a two-arm call.</summary>
     private static readonly Regex Call = new(@"\.Cite(?:Rule)?(?<chain>ByChain)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The two-arm calls on the tree; only ever lowered.</summary>
-    private const int Baseline = 679;
+    /// <summary>The two-arm <c>EditionInfo</c> calls on the tree. Only ever lowered: a change that fills a site lowers it in
+    /// the same change, and one that removes a call for another reason lowers it too.</summary>
+    private const int Baseline = 662;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
@@ -48,6 +49,50 @@ public sealed class TwoArmCiteRatchetDriftTests
             + "(y2002:, y2014:), each checked in its own edition (kb/Work PB6488)");
         Assert.True(found.Count >= Baseline, $"{found.Count} two-arm calls remain, below the baseline {Baseline}: lower Baseline to {found.Count}");
     }
+
+    /// <summary>A method named <c>Cite</c>, <c>CiteRule</c>, <c>CiteByChain</c> or <c>CiteRuleByChain</c> declared anywhere but
+    /// <c>EditionInfo</c>.</summary>
+    private static readonly Regex OtherDeclaration = new(
+        @"^\s*(?:(?:public|internal|private|protected|static|sealed|override|virtual|abstract|new|partial)\s+)*(?!(?:return|await|throw|yield|else|case|var)\b)[\w.]+(?:<[\w<>?,.\s\[\]]*>)?\??(?:\[\])?\s+(?:Cite|CiteRule|CiteByChain|CiteRuleByChain)\s*[<(]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Multiline);
+
+    /// <summary>⛔ THE SCAN NAMES <c>EditionInfo</c>'s CALLS BY THEIR METHOD NAME, so no other type may declare one.
+    /// A wrapper named <c>Cite</c> taking an edition and one rule (as <c>EcRaiseSite</c> and <c>SpecialNamesBinder</c>'s literal
+    /// rules did) is counted as a two-arm call it is not, and the baseline then cannot reach zero.</summary>
+    [Fact]
+    public void OnlyEditionInfo_DeclaresACiteMethod()
+    {
+        var files = TrackedTree.Files(Sources).Where(f => !f.EndsWith(".g.cs", StringComparison.Ordinal)).ToList();
+        Assert.True(files.Count > 500, $"the source listing found only {files.Count} C# files; it is broken");
+        var others = new List<string>();
+        bool editionInfoSeen = false;
+        foreach (string f in files)
+        {
+            string text = File.ReadAllText(Path.Combine(TestRepo.Root, f));
+            bool isEditionInfo = f.EndsWith("/EditionInfo.cs", StringComparison.Ordinal);
+            foreach (Match m in OtherDeclaration.Matches(text))
+            {
+                if (isEditionInfo) { editionInfoSeen = true; continue; }
+                others.Add($"{f}:{text.AsSpan(0, m.Index).Count('\n') + 1}");
+            }
+        }
+        Assert.True(editionInfoSeen, "EditionInfo's own Cite declarations were not found; the declaration scan is broken");
+        Assert.True(others.Count == 0, "a method named Cite/CiteRule/CiteByChain/CiteRuleByChain outside EditionInfo makes the two-arm scan "
+            + $"count calls that are not EditionInfo's; give it a name of its own: {string.Join(", ", others)}");
+    }
+
+    [Theory]
+    [InlineData("    public string Cite(EditionInfo edition, EcRaiseRule rule, string sub = \"\")", true)]
+    [InlineData("        private string CiteRule(SyntaxRule rule) =>", true)]
+    [InlineData("    public string Citation(EditionInfo edition, char item) => edition.Cite(", false)]
+    [InlineData("        string cite = site.Citation(ctx.Edition.Edition, EcRaiseRule.Object);", false)]
+    [InlineData("    string Cite(EditionInfo e, Rule r);", true)]  // an interface member declares no modifier
+    [InlineData("    IReadOnlyList<string> CiteRule(EditionInfo e) => [];", true)]
+    [InlineData("    string? Cite<T>(T rule)", true)]
+    [InlineData("        return Cite(edition, rule);", false)]
+    [InlineData("        string s = edition.Cite(\"a\", \"b\");", false)]
+    [InlineData("    /// the formats Cite(x) admits", false)]
+    public void TheDeclarationScan_FindsADeclaration(string line, bool expected) => Assert.Equal(expected, OtherDeclaration.IsMatch(line));
 
     [Theory]
     [InlineData("edition.Cite(\"§1985:VI.5.8.3 SR13\", \"§2023:8.4.3.1.2\")", 1)]

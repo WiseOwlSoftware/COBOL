@@ -9,7 +9,7 @@
   **eight** times — (1,1)(1,2)(1,3)(2,1)(2,2)(2,3)(3,2)(3,3), leaving A=4 and B=3. **NIST NC201A PFM-TEST-F4-23
   ("ORDER OF INITIALISATION OF VARYING IDENTIFIERS", referenced to the 1985 text as `VI-114 6.20.4 GR10(d)1`) asserts
   SIX** — i.e. the opposite order, augment-then-reset, which is the 1985 text's order.
-  **Pinned choice: PER EDITION, each edition's own text (kb/Work PB436, PB5101).** From 2002 (the 2002 transcription
+  **Pinned choice: PER EDITION, each edition's own text.** From 2002 (the 2002 transcription
   words GR13 e) 2 as 2023 does) the ISO 2023 text governs: reset-then-augment, **eight** bodies. At `--std 85` the
   1985 text governs: §1985:VI.6.21.4 GR10d 1 says "the content of the data item referenced by identifier-2 is
   augmented by literal-2 or the content of the data item referenced by identifier-4" and THEN "the content of the data
@@ -26,4 +26,4 @@
   `conformance:cases/14.9.28-PERFORM/pb5101_varying_after_from_outer_1985`;
   `SpecPinnedNistTests.NC201A_VaryingAfterFromOuterInductionVariable_At1985_RunsSixBodies` and
   `NC201A_VaryingAfterFromOuterInductionVariable_From2002_RunsEightBodies` (2002, 2023).
-  (kb/Work PB436, PB5101.)
+ 

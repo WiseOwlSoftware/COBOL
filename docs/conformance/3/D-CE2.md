@@ -1,4 +1,4 @@
-- **D-CE2 — which division a comment-entry stands in when the logical conversion cannot know** (kb/Work PB4241, PB4281).
+- **D-CE2 — which division a comment-entry stands in when the logical conversion cannot know**.
   §2023:6.5: "Source text and library text in fixed-form reference format are logically converted to free-form reference
   format before the application of replacing and conditional compilation actions" (cite-checked). The converter
   decides whether a line opens a COBOL-85 comment-entry paragraph (D-CE1) from the division the text stands in
@@ -48,8 +48,7 @@
   (an unexpanded COPY), so the resolver does not convert it late: it NAMES the EARLIEST such candidate of the finished
   text by its physical line in its inclusion (`CommentEntryResolver.Resolution.ProgramText`, a `CommentEntryPin`), and
   `Frontend.RunTextStages` runs the text stages AGAIN with that line pinned as program text (`CommentEntryPins`, read by
-  the two converters where the division is not known), to a fixed point. **One pin per run, the earliest (kb/Work
-  PB4487):** reading a pinned candidate as program text changes the text AFTER it (its COPY statements bring library text
+  the two converters where the division is not known), to a fixed point. **One pin per run, the earliest:** reading a pinned candidate as program text changes the text AFTER it (its COPY statements bring library text
   in, its REPLACE statements and directives act on what follows) and never the text before it, so the earliest
   program-text candidate, and every comment-entry before it, was decided on text no later pin can change; a LATER
   candidate was decided with that one still hidden, and a COPY in its paragraph may bring in the IDENTIFICATION DIVISION
@@ -81,7 +80,7 @@
   `conformance:cases/7.3.10-COBOL-WORDS/pb4281_unrelated_cobol_words_directive_keeps_remarks_paragraph_in_the_stages`,
   `conformance:cases/6.5-Logical-conversion/pb4487_paragraph_a_program_text_candidate_copies_in_is_a_comment_entry`,
   `conformance:cases/6.5-Logical-conversion/pb4487_library_text_copied_twice_is_decided_per_inclusion`,
-  **The header word itself, in library text a REPLACING phrase changes (kb/Work PB5732):** §1985:XII.2.3 SR10 ("If the word
+  **The header word itself, in library text a REPLACING phrase changes:** §1985:XII.2.3 SR10 ("If the word
   COPY appears in a comment-entry … it is considered part of the comment-entry") and §1985:XII.2.4 GR12 judge the text a
   COPY statement PRODUCES, so a library-text line `PLACEHOLDER. COPY ZZZ.` under `COPY … REPLACING ==PLACEHOLDER== BY
   ==AUTHOR==` is the AUTHOR paragraph with the word COPY in its entry, not a nested COPY statement. The converter of the
