@@ -150,9 +150,11 @@ check("a DECISION row needing a judgment starts a decide unit, outranking a name
       (c["unit"], c["decision_rows"]), ("decide", ["w3a@t1"]))
 check("the housekeeping: the LANDED row and the recorded ABANDONED one; never the finisher's or another account's",
       c["housekeeping"], {"landed": 1, "abandon": ["w3c"]})
+check("no row answered before: nothing held", "held" in c, False)
 answered = {**unit("decide", 5), "handoff_outcome": "done", "decision_rows": ["w3a@t1"]}
 c = lane_case("decided", 1, [], handoff=named_wave, rows=rows, lines=[answered])
-check("a row a done decide unit had at the same tip is not asked again: the named unit runs", c["unit"], "wave")
+check("a row a done decide unit had at the same tip is not asked again: the named unit runs, the row held for the operator",
+      (c["unit"], c.get("held")), ("wave", ["w3a@t1"]))
 c = lane_case("decided-moved", 1, [], handoff=named_wave, rows=[{**decision, "tip": "t9"}, *rows[1:]], lines=[answered])
 check("the same branch at a new tip is a new question", (c["unit"], c["decision_rows"]), ("decide", ["w3a@t9"]))
 c = lane_case("decide-failed", 1, [], handoff=named_wave, rows=rows, lines=[{**answered, "handoff_outcome": "failed"}])

@@ -215,8 +215,8 @@ from queue_facts import PullRequest  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 # THE fleet-report reader (scripts/orchestrator/reports.py): the survey's index of the reports, the
 # newest report about a branch, the review stamp and a file's age, read there and never here
-from reports import (FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, report_index,  # noqa: E402
-                     same_commit)
+from reports import (FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_report, planner_continues,  # noqa: E402
+                     report_index, same_commit)
 if TYPE_CHECKING:
     from land_lane import Lane  # noqa: E402  (likewise: land_lane imports this module back)
 
@@ -678,6 +678,8 @@ class Row:
                                     # '' when it has no report or its owner cannot be read
     foreign: str = ''               # assign_owners(): OTHER ACCOUNT or OWNER UNKNOWN when THIS account's lanes and
                                     # planner must not act on the branch (whatever its state), '' when it is this account's
+    named: tuple[str, ...] = ()     # the OPEN note ids its commit subjects beyond origin/main name (survey's `terminal`):
+                                    # what a report-less branch's WIP is for (reports.planner_continues)
     own_state: str = ''             # assign_owners(): the state the row reads for its owner, when the survey reads it
                                     # OTHER ACCOUNT or OWNER UNKNOWN instead (FOREIGN_OVER); '' otherwise
 
@@ -912,13 +914,10 @@ def finisher_due(row: Row) -> bool:
 
 
 def finisher_answers(row: Row) -> bool:
-    """A DECISION row a finisher answers with no decision to make: its review findings (finisher_due), or an
-    unfinished report (FINISH_STATUSES: SPLIT, NOT STARTED) whose lead note is still open, which the planner's
-    finisher arm continues (plan_wave.unfinished). The loop's chooser sends every other DECISION row to a `decide`
-    unit (next_unit.triage); a SPLIT branch whose lead is already landed is superseded, and that is a judgment."""
-    rep = row.report
-    return finisher_due(row) or (row.state == 'DECISION' and rep is not None and rep.status in FINISH_STATUSES
-                                 and not rep.lead_terminal)
+    """A DECISION row a finisher answers with no decision to make: its review findings (finisher_due), or a branch the
+    planner continues (reports.planner_continues). The loop's chooser sends every other DECISION row to a `decide`
+    unit (next_unit.triage); an unfinished branch whose lead is already landed is superseded, and that is a judgment."""
+    return finisher_due(row) or (row.state == 'DECISION' and planner_continues(row.report, row.named))
 
 
 def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bool:
@@ -1138,20 +1137,22 @@ def live_survey(repo=REPO, *, coord_dir: pathlib.Path | None = None, reports_dir
             fetching.result()
         return survey(repo, reports=reports, slugs=slugs, chains=chains,
                       min_age=min_age, stale_hours=stale_hours, live=live, coord_dir=coord_dir, prs=pulls,
-                      account=owner_mod.mine(cdir) if account is MINE else account)
+                      account=owner_mod.mine(cdir) if account is MINE else account, terminal=terminal)
 
 
 def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: list[IndexedReport] = (),
            slugs: set[str] = frozenset(), min_age: int = 180, stale_hours: float = 24,
            live: Callable[[str | None], bool] = live_lock, coord_dir: pathlib.Path | None = None,
-           chains: Iterable[ChainRecord] = (), account: str | None) -> list[Row]:
+           chains: Iterable[ChainRecord] = (), account: str | None,
+           terminal: Callable[[str], bool] | None = None) -> list[Row]:
     """Every local branch but main, every branch of origin (Row.origin) and every detached worktree, measured and given its lifecycle state. `prs`:
     {branch: its open pull request into main} (queue_facts.read), or None when GitHub was not observed (the git-only
     lifecycle); REQUIRED so no caller reads a git-only lifecycle by omission; production readers call live_survey, and
     a self-test passes its own (None is an explicit offline, {} an observed "no pull request is open"). A `prs` that is a
     Future (live_survey's read, running beside this survey's git work) is awaited where the lifecycle first needs it.
     `account`: the account lane the survey is read for (assign_owners), REQUIRED like `prs`; None reads
-    no owner (a self-test of the lifecycle alone).
+    no owner (a self-test of the lifecycle alone). `terminal(note id)`: whether a note is landed or retired, for each
+    unlanded row's `named`; None names no note (a self-test that plants no register).
 
     THE SLOW READS RUN CONCURRENTLY (the SessionStart hook runs this survey): every worktree's `git status`
     (~1 s each on a 48,000-file tree, 80 trees), the `git grep` of main's names and the pull-request read start at once
@@ -1193,9 +1194,13 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     graph.names(*{x for r in reports for x in (r.head, r.review.sha if r.review else None) if x},
                 *{t.head for t in detached if t.head})
 
+    from inflight import PB  # noqa: PLC0415  (scripts/orchestrator: the planner's reader of a commit subject's note ids)
+
     def measure(b: str) -> Row:
         tip, last = refs[b]
         kind, absent, lost, how = classify(b, names, graph, repo, coord_dir)
+        named = () if terminal is None or kind not in ('UNLANDED', 'CHECK') else tuple(sorted(
+            {n for c in graph.beyond(tip) for n in PB.findall(graph.subject(c)) if not terminal(n)}))
         t = by_branch.get(b)
         stamps = [common / 'logs' / 'refs' / 'heads' / b]
         dirty = 0
@@ -1204,7 +1209,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
             dirty = dirty_read[t.path].result()
         return Row(b, kind, absent, lost, len(graph.beyond(tip)), t.path if t else None, t.lock if t else None, dirty,
                    age_minutes(*stamps), last, newest_report(reports, b, t.path if t else None), how=how, tip=tip,
-                   on_main_line=kind == 'MERGED' and graph.on_base_line(tip))
+                   on_main_line=kind == 'MERGED' and graph.on_base_line(tip), named=named)
 
     shown = {}
     valid = sorted({sha for t in detached if t.head and (sha := graph.sha(t.head))})
@@ -1365,7 +1370,7 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
         # the replay arm is the planner's own: it plans a finisher only from a DECISION with no report or an unfinished
         # one (never from a FINDINGS stamp, whose finisher answers the findings), so only those rows are read for it
         findings = bool(r.report and r.report.review and r.report.review.verdict == 'FINDINGS')
-        if r.state == 'DECISION' and not findings and (r.report is None or r.report.status in FINISH_STATUSES):
+        if r.state == 'DECISION' and not findings and (r.report is None or r.report.unfinished):
             replayable.add(r.name)
     if not candidates:
         return
