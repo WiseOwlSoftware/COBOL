@@ -66,6 +66,10 @@ AUDITS = (
     # of the architecture edges file, or adds a row, without recording a census, which no other audit or test sees
     # (DESIGN-architecture-review §8.1 "The landing of a pair"). BASE_SCOPED: measured from the gate's base.
     ("EDGES LANDING", ["scripts/arch/edges_landing.py"]),
+    # the LANDING's comment-history check (`enqueue.CHECKS`' comment_history.py added) refuses a history mark on a comment
+    # line the change adds or changes (kb/Work PB6973: code comments carry no change history); a mark on a line the change
+    # leaves alone is not counted. BASE_SCOPED: measured from the gate's base.
+    ("COMMENT HISTORY ADDED", ["scripts/comment_history.py", "added"]),
     # every test accepted at 85 has a points record measured from its text, the catalog and the reading
     # (coverage.py --record), else `suite_status.py --edition 85` reads ERROR. The landing's check (`enqueue.CHECKS`) repeats it on the merged head.
     ("POINTS RECORD 85", ["conformance-suite/harness/coverage.py", "--edition", "85", "--check"]),
@@ -159,6 +163,7 @@ AUDIT_GROUPS = {
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
              "CONFLICT MARKERS", "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
+             "COMMENT HISTORY ADDED",
              "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
 
@@ -189,7 +194,7 @@ CHANGE_SCOPED = ("LINE ENDINGS",)
 
 #: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE: each is handed `--base <base>` (it reads the
 #: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
-BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING")
+BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED")
 
 
 #: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE:
