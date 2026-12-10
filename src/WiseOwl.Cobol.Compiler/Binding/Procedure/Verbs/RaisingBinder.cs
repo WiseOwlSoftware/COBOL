@@ -43,7 +43,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
                 using var atWord = ctx.Edition.At(atom);   // SR2 is about the NULL / SUPER word
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.RaiseOperandRule,
                     $"RAISE {(atom.predefinedNull() is not null ? "NULL" : "SUPER")}: NULL and SUPER shall not be "
-                    + $"specified as the raised object ({EcRaiseSite.Raise.Cite(ctx.Edition.Edition, EcRaiseRule.Object)})");
+                    + $"specified as the raised object ({EcRaiseSite.Raise.Citation(ctx.Edition.Edition, EcRaiseRule.Object)})");
             }
             ctx.EcState.Raise = true;   // the machinery gate — the object channel is live once used
             return ObjectReferenceOperand(oref, EcRaiseSite.Raise, DiagnosticCatalog.RaiseOperandRule) is { } raised
@@ -135,7 +135,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
                     $"{site.Context} NULL: the predefined NULL references no object, and the object referenced by "
                     + $"identifier-1 is what becomes the exception object in the activating runtime element "
-                    + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)}; {EcRaiseSite.CurrentExceptionObjectRule(ctx.Edition.Edition)})");
+                    + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object)}; {EcRaiseSite.CurrentExceptionObjectRule(ctx.Edition.Edition)})");
                 return null;
             }
             if (ObjectReferenceOperand(oref, site, DiagnosticCatalog.RaisingObjectOperandRule) is not { } op)
@@ -150,7 +150,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
                     $"{site.Context} '{op.Item.CobolName}': identifier-1 shall not be a UNIVERSAL object "
-                    + $"reference ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object, "d")})");
+                    + $"reference ({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, "d")})");
                 return null;
             }
             // a) / b) / c) — each asks the identifier's description (the ObjectRefDescriptor tuple) against the
@@ -158,7 +158,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects, ctx.Edition.Edition,
                     out bool factoryDisagrees) is { } bad)
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, $"{site.Context} '{op.Item.CobolName}': {bad.Message} "
-                    + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object, bad.Sub)})");
+                    + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, bad.Sub)})");
             // §2002:14.5.12.1.4 (EXIT / GOBACK item 1): an object that is not "an object whose class is specified … and the presence or
             // absence of the FACTORY phrase is the same", nor one that implements a specified interface, is not raised — the statement is
             // "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase … instead of an exception object". Only COBOL-2002 gets
@@ -179,7 +179,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         if (info.Level2Parent is "EC-USER" && !ctx.EcState.PdRaising.Contains(info.Name))
             ctx.Edition.Error(DiagnosticCatalog.EcUserNotSpecifiedInRaising, $"{site.Context} {info.Name}: an EC-USER exception-name shall be "
                 + "specified in the RAISING phrase of the procedure division header "
-                + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Level3)} — otherwise EC-RAISING-NOT-SPECIFIED, {EcRaiseSite.RaisingNotSpecifiedTable(ctx.Edition.Edition)})");
+                + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Level3)} — otherwise EC-RAISING-NOT-SPECIFIED, {EcRaiseSite.RaisingNotSpecifiedTable(ctx.Edition.Edition)})");
         // kb/Work R07: the location operands travel like BoundRaise's — WITH LOCATION per THIS name at THIS
         // line (§2023:7.3.25.4 GR7); the statement name is the Table 12 row (verb's first word: GOBACK, or EXIT —
         // EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).
@@ -205,7 +205,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
     /// Null after reporting.</summary>
     private Place? ObjectReferenceOperand(Core.ObjectReferenceContext oref, EcRaiseSite site, DiagnosticDescriptor rule)
     {
-        string cite = site.Cite(ctx.Edition.Edition, EcRaiseRule.Object);
+        string cite = site.Citation(ctx.Edition.Edition, EcRaiseRule.Object);
         if (host.Oo.OoBindComputedObjectReference(oref) is { } computed)
             return host.Oo.OoObjectReferenceTemporary(computed, oref, rule.Code,
                 $"identifier-1 shall be an object reference ({cite})");
