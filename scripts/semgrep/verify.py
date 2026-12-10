@@ -7,9 +7,8 @@ Four independent checks, because a rule set can fail in several opposite directi
      grammar predates C# 12 (a primary-constructor class header, an `extension` member, a list pattern with a slice
      designation, a raw interpolated string, `allows ref struct`) and, on a construct it cannot read, SKIPS the span: an
      AST rule (`pattern`, `patterns`, `pattern-either`, `pattern-inside`, ...) is blind there, and `patterns:` even
-     over regexes loses a file wholesale. kb/Work PB4462 found 130 of the product's files in that state -- the data binder's
-     thousands of lines among them, the raw-code-literal count under-reading 230 of 248 -- while this script read only
-     the scan's `results` and never its `errors[]`. A rule that needs the parser is REFUSED here, naming its keys.
+     over regexes loses a file wholesale (the product's large files, the data binder among them, are in that state), so this script
+     reads the scan's `errors[]` as well as its `results`. A rule that needs the parser is REFUSED here, naming its keys.
   1. EVERY rule must still FIRE where a test says it must. `testdata/Violations.cs` (a file semgrep reads) holds one
      violation per rule and LINE CONTROLS: a trailing `FIRES <rule>` marker says that rule hits that line, `QUIET` that no
      rule does (a `//` inside a string or char literal must not hide a violation, a `//` comment must). `testdata/unparsed/`
@@ -24,8 +23,8 @@ Four independent checks, because a rule set can fail in several opposite directi
      the regexes and an independent Python pass agree file by file. ANYTHING ELSE fails and names the file: a whole-file
      "Syntax error" removes the file from every rule (a text rule's hit there is dropped too), and a timeout or a rule
      error is a rule that did not run. No count is a measurement while one stands. Every scan runs with no per-file time
-     limit (`--timeout 0`), and only a parse failure makes a file "unreadable": a timeout under host load used to read as
-     one, so the check named a different set of files each run.
+     limit (`--timeout 0`), and only a parse failure makes a file "unreadable": a timeout under host load would read as
+     one, so the check would name a different set of files each run.
   3. The greenfield tree's finding count must not EXCEED the recorded baseline. New violations fail the check;
      fixing violations is expected and prints a reminder to lower the baseline.
 
@@ -67,7 +66,7 @@ GREENFIELD = [
     "src/WiseOwl.Cobol.Frontend", "src/WiseOwl.Cobol.Runtime",
 ]
 
-#: The product files semgrep's grammar cannot read AT ALL (a whole-file "Syntax error", kb/Work PB4462), each with the
+#: The product files semgrep's grammar cannot read AT ALL (a whole-file "Syntax error"), each with the
 #: first member a prefix bisect at member boundaries found it failing on (a whole-file failure is semgrep giving up after
 #: enough unreadable C# 12-14 constructs, so the member is where it tips, not a single cause). A rule hit in such a file is
 #: DROPPED, text rule or not, so check 2 fails the moment one would appear; until then the file is a place no rule has
@@ -93,7 +92,7 @@ TEXT_RULE_KEYS = frozenset({"id", "languages", "severity", "message", "paths", "
 #: 14 jobs) is exceeded under gate load by the largest files, and a timed-out file was then read as a file semgrep cannot
 #: read at all: check 2 FAILed on a different set of "unreadable" files each run (RuntimeApi.cs, DataBinder.cs, …) and
 #: PASSed on a rerun. A scan is measured whole or not at all; SCAN_LIMIT_S bounds a hung scan. Every scan goes through
-#: `scan`, which carries both, so no caller can drop either (the PB5977 branch review: r2_inputs ran with no limit).
+#: `scan`, which carries both, so no caller can drop either (r2_inputs included).
 NO_FILE_TIMEOUT = ["--timeout", "0"]
 
 #: The whole scan's limit in seconds. A scan that exceeds it stops its caller, naming the limit: it measured nothing.
@@ -145,7 +144,7 @@ def semgrep_runners() -> list[str]:
 
 
 def run(config: pathlib.Path, targets: list[str], no_git_ignore: bool = False) -> dict:
-    """One `semgrep scan --json`, whole: `results` AND `errors` (PB4462: this used to return `results` alone)."""
+    """One `semgrep scan --json`, whole: `results` AND `errors` (never `results` alone)."""
     return json.loads(scan(["--config", str(config), *(["--no-git-ignore"] if no_git_ignore else []), *targets]).stdout)
 
 
@@ -202,8 +201,8 @@ TEXT_SPAN_RULES = {
 
 def prefix_drift(config_text: str) -> list[str]:
     """Check 0: every rule's regex opens with `(?m)^` + CODE_PREFIX exactly, except the TEXT_SPAN_RULES, and none may use
-    the tempered form `(?:(?!//)[^\\n])*?`, which rules a match out after a `//` inside a string literal (kb/Work PB4474,
-    PB6913). The rules that skip a comment share one text, which the YAML cannot interpolate."""
+    the tempered form `(?:(?!//)[^\\n])*?`, which rules a match out after a `//` inside a string literal.
+    The rules that skip a comment share one text, which the YAML cannot interpolate."""
     problems = []
     regexes = rule_regexes(config_text)
     for rid, rx in regexes.items():
@@ -223,7 +222,7 @@ def unparsed_control_problems(declared: list[str], present: set[str], hits: dict
                               spans: dict[str, list[tuple[int, int]]]) -> list[str]:
     """Check 1, the unparsed controls: one file `<rule id>.cs` per declared rule (`present`: the names found), the rule
     firing in it ON a line inside a span semgrep reports unread (`hits`: file name -> rule -> lines; `spans`: file name ->
-    (first, last) lines). A file with no unread span is an obsolete control, which fails (it used to be a NOTE and PASS)."""
+    (first, last) lines). A file with no unread span is an obsolete control, which fails, never a NOTE that passes."""
     problems = []
     for rid in declared:
         name = f"{rid}.cs"
@@ -284,7 +283,7 @@ def classify_errors(errors: list[dict]) -> tuple[list[str], list[str]]:
     """Check 2: (the `PartialParsing` spans as `file:first-last`, the FATAL entries as one line each). Fatal is everything
     but a partial parse: a whole-file "Syntax error" (the file is removed from every rule), a timeout, a rule error --
     `file  type: first line of the message`. Every reader of a semgrep scan's `errors[]` reads it through here or through
-    `is_partial_parse` / `error_path` / `describe_error` (`scripts/arch/r2_inputs.py`'s `run_semgrep` does: PB4462 review R1-1)."""
+    `is_partial_parse` / `error_path` / `describe_error` (`scripts/arch/r2_inputs.py`'s `run_semgrep` does)."""
     spans = [f"{path}:{first}-{last}" for path, first, last in partial_spans(errors)]
     fatal = [describe_error(e) for e in errors if not is_partial_parse(e)]
     return sorted(set(spans)), fatal
@@ -486,7 +485,7 @@ def self_test() -> int:
     expect("a timed-out forced parse stops, naming the file, and never counts it unreadable",
            "src/B.cs  Timeout" in stopped, True)
     expect("every scan runs with no per-file time limit", NO_FILE_TIMEOUT, ["--timeout", "0"])
-    # `scan` itself (the PB5977 branch review R1-1, R1-2): the command carries `--timeout 0` and the call the scan limit,
+    # `scan` itself: the command carries `--timeout 0` and the call the scan limit,
     # and a scan past the limit exits rather than returning
     seen: list = []
     real_run = subprocess.run
@@ -515,8 +514,8 @@ def self_test() -> int:
     finally:
         subprocess.run = real_run
     expect("a scan past the whole-scan limit exits, naming the limit", outcome, "exit: names the limit")
-    # the drift guard (the PB5977 branch review, round 2 lead R2-1): `scan` stays the ONE place any script runs semgrep,
-    # so no caller can again run it without `--timeout 0` or the whole-scan limit
+    # the drift guard: `scan` stays the ONE place any script runs semgrep,
+    # so no caller can run it without `--timeout 0` or the whole-scan limit
     expect("no script but `scan` runs a semgrep scan", semgrep_runners(), ["scripts/semgrep/verify.py:scan"])
 
     expect("the real invariants.yml is all text (check 0 refuses nothing)",
@@ -548,7 +547,7 @@ def self_test() -> int:
                "  - id: old\n    pattern-regex: '(?m)^(?:(?!//)[^\\n])*?decimal'\n"
                "  - id: own\n    pattern-regex: '(?m)^(?:[^/])*?decimal'\n"
                "  - id: ok\n    pattern-regex: '(?m)^" + CODE_PREFIX + "decimal'\n")], ["old", "own"])
-    # kb/Work PB6913: a rule that bans code and opens with no prefix counts a comment that names the banned thing
+    # A rule that bans code and opens with no prefix counts a comment that names the banned thing
     expect("a code rule with no line prefix is refused; a TEXT_SPAN_RULES rule without one is not, and one with it is",
            [r.split(":")[0] for r in prefix_drift(
                "  - id: bare\n    pattern-regex: '(?<![A-Za-z0-9_])BigInteger\\b'\n"

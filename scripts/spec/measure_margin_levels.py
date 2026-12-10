@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Measure, on the printed PDF, the LEVEL of every paragraph a numbered rule's text holds after the rule's own, and
-record it as data the rule catalogs read (kb/Work PB5449 item 3; decision PB5448 point 4).
+record it as data the rule catalogs read.
 
 WHY A MEASUREMENT. A rule block's numbered rule runs, in the transcription, to the next rule, so a paragraph printed
 after it is appended to its text. That is right when the page prints the paragraph at the rule's hanging indent (a
@@ -15,7 +15,7 @@ the block lead-ins that calibrate, each a text_units.BlockParagraph), each with 
 order among equal digests: the key a unit's disposition has) and the PDF page its text starts on. 1985's reader is
 rule_catalog_1985.block_paragraphs; an ISO edition's is its extraction (extract_rule_catalog.iso_reading: the rule scan
 holds each rule's lines), for every ISO edition whose `IsoEdition.margins_measured` is set. Each is found on its page
-and the next by its opening words (fuzzily: the 1985 text layer is OCR; 2002's is the typeset text, kb/Work PB4813),
+and the next by its opening words (fuzzily: the 1985 text layer is OCR; 2002's is the typeset text),
 in the edition's body band (`BAND_OF`), and the x of its first printed line is set against the block's margin, read
 as the edition's PDF is made (`MARGIN_OF`): a scan's from each page (the leftmost left edge its long lines share), a
 typeset PDF's from its layout (the left edge of its rule labels on the pages of one parity). Level 0 is CALIBRATED on the lead-ins, which print at the block's margin by
@@ -35,7 +35,7 @@ a unit of the content-keyed manifest's `paragraph-blocks` (`at_margin`).
     python scripts/spec/measure_margin_levels.py --edition {1985,2002} --write                             # record it
     python scripts/spec/measure_margin_levels.py --edition {1985,2002} --check                             # no PDF
 
-2023 is not measured yet (kb/Work PB5449, item 3's 2023 part): its reader is built (the ISO extraction's, 445
+2023 is not measured yet: its reader is built (the ISO extraction's, 445
 paragraphs after a rule), and what it lacks is the 2023 PDF's measurement, its readings and its `margins_measured`.
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 from cite import norm  # noqa: E402  (ONE notion of "the same words" as the citation checker's)
 from measure_sublist_levels import FOOT_Y, LEVEL_PT, _visual_lines  # noqa: E402  (ONE notion of a printed line and a level)
-import spec_pdf  # noqa: E402  (the one PDF locator, kb/Work PB3208)
+import spec_pdf  # noqa: E402  (the one PDF locator)
 sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -73,10 +73,9 @@ MARGIN_BIN = 4
 #: How many long lines must share a left edge for it to be the margin (`_margin_of`).
 MARGIN_LINES = 2
 #: Each edition's PDF body band, (top, bottom) in points from the page top: above it the running head, below it the
-#: footer. The 1985 scan prints a page's first body line as high as 41 pt and its running head above 40 pt (kb/Work
-#: PB5998: at 60 pt the band dropped the first line of a page, 8 of the 63 paragraphs then not found: on pages 161, 247,
-#: 249, 267, 325, 347, 419 and 614). The 2002 PDF prints its running head down to 55 pt and its footer (the copyright
-#: line and the folio) from 755 pt, on a 792 pt page (kb/Work PB5449 item 3, 2002).
+#: footer. The 1985 scan prints a page's first body line as high as 41 pt and its running head above 40 pt: a band top of 60 pt
+#: would drop the first line of a page (pages 161, 247, 249, 267, 325, 347, 419 and 614). The 2002 PDF prints its running head down to 55 pt and its footer (the copyright
+#: line and the folio) from 755 pt, on a 792 pt page.
 BAND_OF = {1985: (40, FOOT_Y), 2002: (60, 750)}
 #: How each edition's block margin is read (`margins`). "page": the 1985 scan sits differently on every page, so each
 #: page's own margin (`_margin_of`). "layout": a typeset PDF prints every page of one parity on one text block, so the

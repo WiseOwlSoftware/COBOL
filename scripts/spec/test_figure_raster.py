@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test for figure_raster.py on PLANTED images: pages drawn here with known underlines, brackets,
 choice bars and braces, then given a scan's skew and speckle, and measured. No PDF is opened: the licensed 1985 and
-2002 PDFs are never read by a self-test (PB4812's standing requirement).
+2002 PDFs are never read by a self-test (a standing requirement).
 Run: python scripts/spec/test_figure_raster.py   (every gate and CI run it through scripts/self_tests.py.)
 
 The drawn geometry is the measured shape of the 2023 vector figures (`test_figure_geometry.py`): 0.5 pt strokes,
@@ -213,7 +213,7 @@ def main() -> int:
     check("measured heights", [near(s["h"], h, 1.2) for s, h in zip(sorted(R.classify_page(rp), key=lambda s: s["x"]), (40, 33, 33, 40))] == [True] * 4,
           f"got {[s['h'] for s in R.classify_page(rp)]}")
 
-    # 3. A choice bar whose end touches the bracket's foot is still a bar (PB3530 at pixel scale).
+    # 3. A choice bar whose end touches the bracket's foot is still a bar (the same rule at pixel scale).
     img = canvas()
     stem(img, 20, 60, 100, "L")
     stem(img, 20 + FOOT, 56, 104)
@@ -571,7 +571,7 @@ def main() -> int:
           and bands[1][1] > 218, f"got {bands}")
 
     # 8j. Two bold brackets of consecutive lines stood one on another, the bottom foot of the upper one joined to the
-    #     top foot of the lower one (kb/Work PB4897, PDF page 844), with paper at the stem's middle pixel where their
+    #     top foot of the lower one (PDF page 844), with paper at the stem's middle pixel where their
     #     joined feet meet: two brackets of each hand, never one tall bracket and never a brace.
     img = canvas()
     for x, hand in ((20, "L"), (60, "R")):
@@ -590,7 +590,7 @@ def main() -> int:
           got == [("bracket", "L", 30), ("bracket", "L", 30), ("bracket", "R", 30), ("bracket", "R", 30)], f"got {got}")
     check("joined brackets are no brace", rp.braces == [] and rp.unclassified == [], f"got {rp.braces} {rp.unclassified}")
 
-    # 8k. Two braces of consecutive lines joined hook to hook (kb/Work PB4897, PDF page 841's `{+|-}` pairs): two
+    # 8k. Two braces of consecutive lines joined hook to hook (PDF page 841's `{+|-}` pairs): two
     #     braces, each with its own point, never one brace pointing at the joint; a single brace as tall is one.
     img = canvas()
     curly(img, 20, 20, 50, "L")

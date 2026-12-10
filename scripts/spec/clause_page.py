@@ -6,10 +6,10 @@
     python scripts/spec/clause_page.py 14.9.1 --render E:/Temp/gc0   # and render the page(s) to PNG
 
 ⛔ WHY THIS EXISTS. Every figure/geometry tool in this directory runs PAGE → CLAUSE: it walks the PDF and asks
-what clause a page carries. Nothing ran the other way, because the rule catalog used to stamp a `page` on every
-rule and callers just read it. **De-paging removed that field** (plan §0: "Rows are CLAUSE-keyed (no page
-field)"), and anything that still asks for it is broken — `.claude/workflows/spec-grammar-conformance.js` hands
-each of its agents a command that does exactly that, so the whole grammar↔spec audit could not run.
+what clause a page carries. Nothing runs the other way, because the rule catalog carries no `page` on a rule
+(plan §0: "Rows are CLAUSE-keyed (no page field)"), and anything that asks a rule for its page is broken —
+`.claude/workflows/spec-grammar-conformance.js` must hand each of its agents a command that does not, or the
+whole grammar↔spec audit cannot run.
 
 ⚠ IT FAILS LOUDLY ON A MISS, and that is the point. The workflow's dead lookup did not raise — it filtered on
 `r['section'] == '14.9.1'` while every catalog row is a SUB-clause (`14.9.1.2`, `14.9.1.3`, …), so it printed

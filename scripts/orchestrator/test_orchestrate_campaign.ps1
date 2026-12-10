@@ -4,16 +4,16 @@
 # session. Proves: the campaign lane (-Cluster); one campaign rule decides every wave-type choice, a handoff's `wave`
 # included, several leads take turns and a starved lead is reported and logged; an enqueue unit starts
 # for agent work (a branch waiting for review, a stopped landing) or a handoff naming `enqueue`, and finished branches
-# alone start one only while the landing lane has no current survey (the lane lands them, kb/Work PB3103);
+# alone start one only while the landing lane has no current survey (the lane lands them);
 # open-watchers.ps1.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_campaign.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_campaign.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
-# 8b. THE CAMPAIGN LANE (-Cluster, kb/Work PB2120). A fixture register: cluster CAMP has a ready note and one it blocks;
+# 8b. THE CAMPAIGN LANE (-Cluster). A fixture register: cluster CAMP has a ready note and one it blocks;
 # cluster DONE is landed. A temp -RepoDir (not a git tree: clean, nothing unpushed) and a fresh meter reading let
 # next_unit.py reach its last rule, where the lane decides.
 $fx = Join-Path $Root 'campaign'
@@ -40,7 +40,7 @@ $nc = Join-Path $Root 'nextunit'
 New-Item -ItemType Directory -Force -Path $nc | Out-Null
 & $fresh $nc
 Check 'the fix lane''s choice is unchanged without -Cluster (byte for byte)' (Next-Unit $nc @()) '{"unit": "wave", "reason": "nothing pending"}'
-# no reading at all chooses no meter unit (kb/Work PB4749: the status line's cached rate_limits are the meter)
+# no reading at all chooses no meter unit (the status line's cached rate_limits are the meter)
 $other = Join-Path $Root 'nextunit-other'
 New-Item -ItemType Directory -Force -Path $other | Out-Null
 Check 'a coordination directory with no reading still chooses the work''s unit' ((Next-Unit $other @()) | ConvertFrom-Json).unit 'wave'
@@ -60,8 +60,8 @@ $c5 = Next-Unit $nc @('--cluster', 'HELD', '--work', $fxWork) | ConvertFrom-Json
 Check 'a cluster with no ready note waits and runs the fix lane' "$($c5.unit) $($c5.campaign)" 'wave waiting'
 
 # 8c. THE ALTERNATION IS THE SUPERVISOR'S, NOT THE MODEL'S: a handoff that names a generic `wave` decided
-# the unit FIRST, so the campaign rule was unreachable while handoffs named a unit (PB2151 sat ready 05:40-14:31 PDT on
-# 2026-10-07). A handoff's `wave` now yields `campaign` when the lane says so; `enqueue`, `resume` and an owner question
+# the unit FIRST, so the campaign rule was unreachable while handoffs named a unit.
+# A handoff's `wave` yields `campaign` when the lane says so; `enqueue`, `resume` and an owner question
 # still outrank it.
 $hc = Join-Path $Root 'nextunit-handoff'
 New-Item -ItemType Directory -Force -Path $hc | Out-Null
@@ -87,7 +87,7 @@ Check 'a handoff naming campaign right after a campaign wave: the fix-lane wave'
 Add-Content -Path (Join-Path $hc 'units.jsonl') -Encoding utf8 -Value '{"unit":"wave"}'
 $hl = Set-Handoff $hc 'enqueue' @{ next_unit = 'enqueue'; next_unit_reason = 'three branches are DONE'; branches_pending = @(@{ branch = 'w9a'; status = 'DONE' }) }
 Check 'a handoff naming enqueue for agent work (a DONE branch, no lane survey) outranks the campaign' ((Next-Unit $hc @('--handoff', $hl, '--cluster', 'CAMP', '--work', $fxWork)) | ConvertFrom-Json).unit 'enqueue'
-# kb/Work PB4180: a handoff naming enqueue with no agent work to do is declined, and the campaign rule decides
+# A handoff naming enqueue with no agent work to do is declined, and the campaign rule decides
 $hq = Set-Handoff $hc 'enqueue-wait' @{ next_unit = 'enqueue'; next_unit_reason = 'f7f-29 lands once #811 merges' }
 $q1 = Next-Unit $hc @('--handoff', $hq, '--cluster', 'CAMP', '--work', $fxWork) | ConvertFrom-Json
 Check 'a handoff naming enqueue to wait for a merge is declined: the campaign lane decides' "$($q1.unit) $($q1.campaign)" 'campaign run'
@@ -220,7 +220,7 @@ $r = Run-Orch 'campstarved' 'good' (@('-DryRun', '-Cluster', 'CAMP') + $camp) {
         (@{ unit = 'enqueue'; started_at = $t.AddHours(-6).ToString('o'); campaigns = @{ CAMP = 'ready' } } | ConvertTo-Json -Compress),
         (@{ unit = 'wave'; started_at = $t.AddHours(-5).ToString('o'); campaigns = @{ CAMP = 'ready' } } | ConvertTo-Json -Compress)) }
 Check 'a starved campaign is announced' ($r.out -match 'campaign CAMP ready for 9\.\d h \(2 wave-type unit\(s\)\), last campaign wave at \d{4}-\d\d-\d\d \d\d:\d\d') $true
-# 8f. THE CAMPAIGN-ONLY STEER (steer.ps1 -CampaignOnly, kb/Work PB6570): an owner priority freezes the fix lane. While
+# 8f. THE CAMPAIGN-ONLY STEER (steer.ps1 -CampaignOnly): an owner priority freezes the fix lane. While
 # <coord>/campaign-only.json exists no fix-lane wave runs between campaign waves, a campaign with no ready note idles, a
 # loop with no campaign lane idles too, and resume, enqueue and an owner question still outrank it. A malformed steer
 # fails loudly; ending it restores the alternation. The steer is written and ended through steer.ps1 itself.
@@ -247,7 +247,7 @@ Check 'steer.ps1 -Show names the campaign-only steer' ((& pwsh -NoProfile -File 
 $r = Run-Orch 'camponly' 'good' (@('-DryRun', '-Cluster', 'HELD') + $camp) { param($c) & $fresh $c
     & pwsh -NoProfile -File $Steer -CampaignOnly 'the owner: suite 85 Stage 2 first' -CoordDir $c | Out-Null }
 Check 'campaign only, supervisor: no ready note idles and starts no unit' "$($r.out -match 'idle: .*campaign only \(the owner: suite 85 Stage 2 first\).*choosing again in 600 s') $($r.runs)" 'True 0'
-# review R1-1, R1-2: the last lead landed, an operator steer naming campaign pending: the rewrite to a fix-lane wave
+# The last lead landed, an operator steer naming campaign pending: the rewrite to a fix-lane wave
 # idles instead, and the lane's end says the fix lane stays frozen
 $r = Run-Orch 'camponlylanded' 'good' (@('-DryRun', '-Cluster', 'DONE') + $camp) { param($c) & $fresh $c
     & pwsh -NoProfile -File $Steer -CampaignOnly 'the owner: suite 85 Stage 2 first' -CoordDir $c | Out-Null

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""schema_readers.py — THE INVENTORY SCHEMA HAS ONE READER: the drift assertion of DESIGN-architecture-review §8.2 rule 7
-(kb/Work PB6098; PB3206, PB3210 made the reader one).
+"""schema_readers.py — THE INVENTORY SCHEMA HAS ONE READER: the drift assertion of DESIGN-architecture-review §8.2 rule 7.
 
     python scripts/spec/schema_readers.py --check    # the rule below over every live Python file (live_tools.ROOTS)
 
@@ -8,8 +7,8 @@ The inventory schema (`tests/version-matrix/inventory-schema.json`) owns the ver
 separators, the retired-witness mark and every other vocabulary the inventory's scripts share. `scripts/spec/
 inventory_schema.py` is its ONE reader: `raw_schema()` is the one parse of the file, `load_schema()` the one `Schema` of
 it, and `Schema.split` the one splitter of a list field. A second parse, or a hand split on a separator, is a copy of the
-schema's rule that drifts the day the schema changes (PB3206's sweep missed `rename_diagnostic_prefix.py`'s own parse of
-the retired-witness mark, and `normalize_batch.py` kept an inline `Schema.split` after PB3210 de-duplicated the file).
+schema's rule that drifts the day the schema changes (a sweep that missed `rename_diagnostic_prefix.py`'s own parse of
+the retired-witness mark, and `normalize_batch.py`'s inline `Schema.split`, are the cases).
 
 THE RULE (--check), over every tracked .py file under live_tools.ROOTS but `inventory_schema.py` itself, read on the
 parse tree so that prose naming the file (a docstring, a message, a comment) is no finding:

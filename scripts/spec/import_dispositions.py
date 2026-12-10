@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""THE IMPORT OF ADJUDICATED DISPOSITIONS into a content-keyed manifest (kb/Work PB5452; decision PB5448 point 3).
+"""THE IMPORT OF ADJUDICATED DISPOSITIONS into a content-keyed manifest.
 
-A disposition campaign (kb/Work PB5450 for 2023, PB5452 for 1985, PB5456 for 2002) writes, per slice of an edition's units of unnumbered
+A disposition campaign writes, per slice of an edition's units of unnumbered
 text, a READER's records (`<slice>.json`: one record per unit, keyed by clause, unit label, digest and order, its
 disposition SR/GR/AR/RV/DOC, `restates` with `rules`, `not-a-rule` with `class`, or `pending` with a `repair` or a
 `hold`) and an independent REFUTER's (`<slice>-refute.jsonl`, or `.json`: the attempt, `outcome` UPHELD or OVERTURNED,
@@ -28,7 +28,7 @@ failure of the run (nothing is written):
   - two refuter records of one unit in one slice that disagree.
 A `repair` or a `hold` leaves its unit pending (decided again on the repaired text or the corrected segmentation).
 
-THE BLOCKS (`dispose_blocks`, every edition's; kb/Work PB5452, PB5456): a clause whose numbered list the manifest's
+THE BLOCKS: a clause whose numbered list the manifest's
 `blocks` declares is decided whole, `rules` (with its `kind`: one row kind, or `{"items": {"1": "GR", ...}}`), `not-rules`
 or `units`. A slice's READER records of its blocks are `<slice>-blocks.json` (`{clause, disposition, kind?, reason, ...}`);
 their refuter records sit in the slice's refuter file, keyed `unit` = the clause; `--blocks <slice>` is a slice of
@@ -229,7 +229,7 @@ def decide(units: dict[str, list[tuple[str, str, int]]], slices: list[tuple[str,
 def _resolve_chains(out: Outcome, row_id, catalog_ids: set[str] | None = None) -> None:
     """A `restates` naming the row of a unit this import disposes: when that unit is a row of the named kind, the id
     stands; when the unit is itself `restates`, its rules stand in its place (`restates` read transitively: the unit
-    states the same requirement as one that states the same requirement as they do, kb/Work PB5452), the replaced id
+    states the same requirement as one that states the same requirement as they do), the replaced id
     kept as `restated_via`; any other disposition of the named unit is refused. With `catalog_ids`, an id that is no
     unit's row here and no row of the catalog is refused: the rows the mint will make are exactly the catalog's and
     this import's, so a `restates` of a row of the same import is verified here, where its id first exists."""
@@ -315,7 +315,7 @@ def corrected_block(rec: dict) -> dict | None:
 def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
                    slices: list[tuple[str, list[dict], list[dict]]], path_of
                    ) -> tuple[dict[str, dict], dict[str, list[dict]], list[str]]:
-    """THE BLOCK DISPOSITIONS, every edition's (module docstring, THE BLOCKS; kb/Work PB5452, PB5456), pure: the new
+    """THE BLOCK DISPOSITIONS, every edition's, pure: the new
     `blocks` map, the block refuter records to commit by slice, and the refusals. `declared` is the manifest's `blocks`,
     `measured` the content-keyed scan's reading of each (clause => {..., digest}: THE BLOCK KEY), `slices` the
     campaign's in precedence order, each (name, its block reader records, its refuter records: a unit's are passed
@@ -414,7 +414,7 @@ def clause_entries(clause: str, listed: list[dict], decided: dict[tuple[str, int
     """A clause's `paragraph-blocks` entries as the import writes them: each entry the manifest `listed`, in its order,
     replaced by the entry `decided` gives its key (digest, order). An entry no unit of the tree has is dropped only
     when a `--skip` key names it: a unit a rules block this import admits takes into a rule's text (a table a rule
-    prints, a list's closing tail: the 2002 mint's second pass, kb/Work PB5456) leaves the manifest with its record
+    prints, a list's closing tail: the 2002 mint's second pass) leaves the manifest with its record
     skipped; any other is a stale entry, and the import fails on it loudly rather than writing a manifest that keeps it."""
     retired = {(s["digest"], s.get("order", 0)) for s in skip if s["clause"] == clause}
     out = []

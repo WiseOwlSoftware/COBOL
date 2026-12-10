@@ -90,7 +90,7 @@ def main() -> int:
           and "17" in cover.markdown)
 
     # A minus sign set as an em dash in another face, its em-wide box over the words beside it (2014 page 336, measured:
-    # the dash 9 pt wide at y 675.5, the "1." after it starting 2 pt inside the dash's box at y 674.9; PB5268 review R1-1).
+    # the dash 9 pt wide at y 675.5, the "1." after it starting 2 pt inside the dash's box at y 674.9).
     # The planted words end at x 244.8.
     formula = words("printable item is integer-1 + printable-size", 56.7, 675) + [
         L.Span("—", "TimesNewRomanPSMT", 9.0, 247.3, 675.5, 256.3, 684.5), L.Span("1.", "Univers", 9.0, 254.3, 674.9, 261.8, 683.9)]
@@ -102,7 +102,7 @@ def main() -> int:
           [r.text for r in stray] == ["×"])
 
     # A dash list with no blank line between items, the first running to the right edge (2014 page 412, §2014:13.18.52.2
-    # SR1: three items at y 242, 253, 264, each a dash at x 74.7 and its first word at x 92.7; PB5268 review R1-2).
+    # SR1: three items at y 242, 253, 264, each a dash at x 74.7 and its first word at x 92.7).
     def item(y: float, rest: list[L.Span]) -> list[L.Span]:
         return [L.Span("—", "Univers", 9.0, 74.7, y, 83.7, y + 9.0)] + rest
     listed = L.convert(page(item(242, full_row(92.7, 242)), item(253, words("a numeric report group", 92.7, 253)),

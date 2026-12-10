@@ -9,13 +9,11 @@
 # workers spawned by the guard once it has made the selection, so they READ the exported GUARD_RUNTIME_DLL /
 # GUARD_CLI_DLL instead. A worker that re-resolved would be a second place the answer lives.
 #
-# ⛔ WHY THIS EXISTS (kb/Work/PB750). Until 2026-09-06 the guards hard-coded the legacy byte engine's CLI and
-# drove the whole NIST compile-and-run leg — plus its audit and its forensics — through it. That binary's
-# dependency closure did not contain `WiseOwl.Cobol.Compiler` (the Roslyn code generator that IS WiseOwl COBOL), so
-# every battery's headline `guard NIST: 353 MATCH, 0 REGRESSION(S)` said nothing about the compiler this project
-# ships. Battery #58 proved it: `NC215A` printed a wrong answer that NistDifferentialTests caught and the
-# guard's NIST leg could not see. The legacy engine is retired from every gate (kb/Work R69, PB2109); the guard
-# drives `cobol` (src/WiseOwl.Cobol.Cli) and nothing else, and every verdict line still NAMES it.
+# ⛔ WHY THIS EXISTS. A guard that drives a binary whose dependency closure does not contain
+# `WiseOwl.Cobol.Compiler` (the Roslyn code generator that IS WiseOwl COBOL) says nothing with its headline
+# `guard NIST: 353 MATCH, 0 REGRESSION(S)` about the compiler this project ships: a wrong answer that
+# NistDifferentialTests catches would be invisible to the guard's NIST leg. The guard
+# drives `cobol` (src/WiseOwl.Cobol.Cli) and nothing else, and every verdict line NAMES it.
 #
 # ⛔ AND THE SELECTION IS ASSERTED AGAINST THE BINARY, NOT TRUSTED. `guard_assert_compiler_identity` reads the
 # resolved CLI's own `.deps.json` — the build's record of its project graph — and refuses to run when the
@@ -139,7 +137,8 @@ guard_compiler_self_test() {
         echo "  ⚠ SKIP control: $GREEN not built (build the solution to exercise it)"
     fi
 
-    # (1) ⭐ THE PB750 CASE — a binary whose project graph has no code generator. It must be REFUSED, and under
+    # (1) ⭐ THE NO-CODE-GENERATOR CASE — a binary whose project graph has no code generator. It must be REFUSED, and
+    # under
     #     `set -e` the refusal must still be the reported one (the "no" answer is the case that killed the caller).
     printf 'stub\n' > "$d/nogen.dll"
     printf '{"libraries":{"WiseOwl.Cobol.Frontend/1.0.0":{},"nogen/1.0.0":{}}}\n' > "$d/nogen.deps.json"

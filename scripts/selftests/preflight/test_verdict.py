@@ -109,9 +109,9 @@ def case_06_the_declaration_is_the_targets_files_and_the_retry_file_names_whole_
 
 
 def case_07_the_diffs_governing_classes_are_placed_capped_and_excluded_by_name(expect):
-    """kb/Work PB6922: a governing class is placed in every assembly that holds its name and by each of its partitions; a
+    """A governing class is placed in every assembly that holds its name and by each of its partitions; a
     class over the weight cap and a declared exclusion are left to the gate by name with why; a class with no weights row
-    is placed from its source and runs; only a class nothing places is left, by name (review round 1, R1-1)."""
+    is placed from its source and runs; only a class nothing places is left, by name."""
     heavy = pf.GOVERNED_CLASS_WEIGHT_S + 1
     excluded = next(iter(pf.GOVERNED_EXCLUDED))
     weights = {"Unit": {"W.Unit.RatchetDriftTests": 8.5, "W.Unit.HeavyDriftTests": heavy, "W.Unit.TwinDriftTests": 0.1,
@@ -137,7 +137,7 @@ def case_08_the_governing_classes_join_the_declared_ones_once(expect):
 
 
 def case_09_a_reaching_path_is_any_conformance_input_but_a_case_file(expect):
-    """kb/Work PB6936 (review R1-1): the trigger is the Conformance target's inputs less the program differential's `case`
+    """The trigger is the Conformance target's inputs less the program differential's `case`
     class, never a hand list: the compiler, the runtime and the harness trigger; a suite case's own file, a script the
     target does not read and a note do not."""
     import buildgraph
@@ -181,7 +181,7 @@ def case_10_the_compile_through_classes_are_the_listing_less_the_suite_theories(
 
 
 def case_11_the_listed_classes_run_after_the_build_and_a_red_one_is_named(expect):
-    """kb/Work PB6936's proof in miniature: the compile-through class REPO-11's case lives in runs beside the declared
+    """The proof in miniature: the compile-through class REPO-11's case lives in runs beside the declared
     ones and its red is named; a failed listing is RED; a failed build lists nothing."""
     repo11 = "C.ExternalRepositoryResolutionTests"
     declared = {"Unit": ("N.SnapshotTests",), "Conformance": ("C.ArchOracleDriftTests",)}

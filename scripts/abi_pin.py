@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""abi_pin.py — THE RUNTIME ABI PIN, a file nobody edits by hand (kb/Work PB3610; docs/rearchitecture/DESIGN-external-repository.md
+"""abi_pin.py — THE RUNTIME ABI PIN, a file nobody edits by hand (docs/rearchitecture/DESIGN-external-repository.md
 section 15.4; tests/WiseOwl.Cobol.Tests.Unit/RuntimeAbiPinDriftTests.cs).
 
     python scripts/abi_pin.py bump --runtime-major     # an incompatible change to PublicAPI.Shipped.txt or a codec's image
@@ -12,11 +12,11 @@ THE PIN (`src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin`): the runtime major and the 
 surface and the codecs' images), the call ABI and the hash of the boundary-layout fixture's compiler-side decisions.
 `RuntimeAbiPinDriftTests` re-measures all four and is red when the tree's measurement is not the pin.
 
-⛔ WHY A FILE, AND WHY A TOOL. The pins used to be four constants in that test, and the numbers were also hand-edited in
-`Directory.Build.props` and `RuntimeAbi.CallAbi`. Every branch that touched the runtime's surface re-derived the hashes
-by hand and bumped the major, so two such branches always conflicted, and the resolution is never a line edit: the merged tree
-has its OWN hash, which no branch measured, and its own major (a finisher's merge, 2026-10-24: "main's 17 shipped
-AnnuityDec(CobolRounding, CobolDec, long), so the merged surface is an incompatible change against main's 17: major 18").
+⛔ WHY A FILE, AND WHY A TOOL. The pins are not constants in that test, and the numbers are not hand-edited in
+`Directory.Build.props` and `RuntimeAbi.CallAbi`: a branch that touches the runtime's surface re-derives the hashes
+by hand and bumps the major, so two such branches always conflict, and the resolution is never a line edit: the merged tree
+has its OWN hash, which no branch measured, and its own major (main at major 17 plus a branch that adds an overload to
+AnnuityDec(CobolRounding, CobolDec, long) merge to an incompatible change against 17: major 18).
 So an author runs `bump` or `repin`, which edits the three places a number lives and has the test WRITE the measurement
 (`WISEOWL_COBOL_WRITE_ABI_PIN=1`, as `WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC` has its test write the diagnostics render).
 
@@ -43,7 +43,7 @@ from typing import Callable, NamedTuple
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-environment scrub, kb/Work PB1718)
+from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-environment scrub)
 from standard_streams import ensure_utf8  # noqa: E402
 
 PIN_PATH = "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin"
@@ -137,8 +137,8 @@ def run_measurement(repo: pathlib.Path) -> Failure | None:
     """Build the Unit tests and run RuntimeAbiPinDriftTests in WRITE mode, under the shared gate slot (it is a build):
     None, or why it failed, classified (failure: a build output another process holds is the host's, MERGE_BLOCKED, and a
     command that cannot start is too). The filter is asserted to select something first (filter_population.py: vstest
-    answers an unmatched filter with a passing run of zero tests, kb/Work PB708) and the run is scrubbed of the gate's
-    environment (test_population.scrubbed_env, kb/Work PB1718); the write switch is the one variable added."""
+    answers an unmatched filter with a passing run of zero tests) and the run is scrubbed of the gate's
+    environment (test_population.scrubbed_env); the write switch is the one variable added."""
     slot = [sys.executable, str(HERE / "gate_slot.py"), "run", "--repo", str(repo), "--label", "abi_pin: measure", "--"]
     spawn = {"cwd": repo, "capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace"}
     try:
@@ -160,7 +160,7 @@ def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_meas
     Directory.Build.props (the major) and RuntimeAbi.cs (the call ABI), `measure` builds the tree and has the test write
     the hashes, and the owned files are staged (`stage`, for a merge in progress). None, or the Failure: MERGE_FAILED
     for the tree's own (the pin or an owned file is malformed, the measurement wrote no pin), MERGE_BLOCKED for a
-    host that refused a write (the measurement classifies its own, run_measurement; kb/Work PB3673)."""
+    host that refused a write (the measurement classifies its own, run_measurement)."""
     try:
         pin = parse((repo / PIN_PATH).read_text(encoding="utf-8"))
     except OSError as e:

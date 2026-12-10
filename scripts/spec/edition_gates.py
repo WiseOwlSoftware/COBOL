@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE COMPILER'S EDITION GATES, HELD TO THE RULE LINEAGE'S EDGES (kb/Work PB4996; DESIGN-spec-conformance-review.md
+"""THE COMPILER'S EDITION GATES, HELD TO THE RULE LINEAGE'S EDGES (DESIGN-spec-conformance-review.md
 section 10.2, slice 5).
 
     python scripts/spec/edition_gates.py --check        # the gate audit (EDITION GATES)
@@ -89,11 +89,11 @@ _FORMAT_KIND = "FMT"
 #: the word an EMPTY WINDOW claims no held edition's text has (`empty_window`).
 _WORD = re.compile(r"(?<![\w-])[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*[A-Z0-9](?![\w-])")
 #: THE FINDINGS A KNOWN DEFECT HOLDS OPEN, each with the work-register note that carries its fix; checked both ways
-#: (`held_open`): an entry whose gate the audit no longer finds anything at is itself a finding. A gate lands here only
+#: (`held_open`): an entry whose gate the audit finds nothing at is itself a finding. A gate lands here only
 #: when the audit has found a defect, of the compiler or of the data it reads (the catalog, the lineage), whose fix is
 #: another note's, never to quiet a finding this audit got wrong.
 #: The gates whose construct the standard states only in a general format, with no SR or GR naming it (the module
-#: docstring); each was searched for a rule of its own (branch review R2-1, wave 20261935 C). The fix is a catalog that
+#: docstring); each is searched for a rule of its own. The fix is a catalog that
 #: numbers each format's alternatives, which no note carries yet (the report's lead names it for the registrar).
 FORMAT_ONLY = "the catalog holds the general format as one rule and no SR or GR names this construct (lead R2-1, w20261935 C)"
 #: A construct whose 1985 rules the 1985 mint left without a change record: rows minted open, or parents a split reopened.
@@ -207,7 +207,7 @@ def document_year(rule: Row, ed: Edition) -> int:
 def named_rules(c: citation.Citation, rules: Iterable[Row], ed: Edition) -> list[str]:
     """The ids of `rules` (one held edition's catalog) that the citation `c` names: a clause every rule under it, a rule
     designator the rule of that kind, numbered list and ordinal there (`GR2` the second rule of the block's first list,
-    `GRL2.2` the second of its second: kb/Work PB4969, PB5123), a `Format n` the clause's FMT rule (the module
+    `GRL2.2` the second of its second), a `Format n` the clause's FMT rule (the module
     docstring). The designator is compared in the one writer's spelling, `citation.rule_designator`, with any glued
     sub-item path (`GR6d.2`) read off its rule."""
     under = [r for r in rules if document_year(r, ed) == c.edition
@@ -399,7 +399,7 @@ def repository_inputs(schema: Schema, root: pathlib.Path = REPO) -> tuple[list[G
 
 def held_open(findings: Iterable[Finding], held: Mapping[str, str]) -> tuple[list[Finding], list[Finding]]:
     """`findings` split into those a `held` entry keeps open (each a defect the work register carries) and the rest, with
-    a finding for each `held` entry that no longer finds anything (the defect was fixed: retire the entry)."""
+    a finding for each `held` entry that finds nothing (the defect was fixed: retire the entry)."""
     findings = list(findings)
     kept = [f for f in findings if f.where in held]
     stale = [Finding(w, f"is held open ({why}) but the audit finds nothing there now: delete its HELD_OPEN entry")
@@ -409,8 +409,8 @@ def held_open(findings: Iterable[Finding], held: Mapping[str, str]) -> tuple[lis
 
 def check() -> int:
     """THE EDITION GATES AUDIT: every gate rests on an edge of the lineage, and the lineage links no held edition before its
-    transcription is reconciled (`inventory_schema.link_errors` against `verify_publishable.reconciled`, kb/Work PB5256,
-    branch review R1-4): an unreconciled edition's rule ids may still move under a change record."""
+    transcription is reconciled (`inventory_schema.link_errors` against `verify_publishable.reconciled`):
+    an unreconciled edition's rule ids may still move under a change record."""
     import verify_publishable  # noqa: PLC0415  (the reconciliation ledgers' owner: the fact an edition is reconciled)
     from inventory_schema import link_errors  # noqa: PLC0415
     schema = load_schema()
@@ -564,7 +564,7 @@ def self_test() -> int:
     construct = construct_gates([{"id": "c", "introducedIn": 85, "removedIn": 2002,
                                       "citation": "§2023:14.9.3.4 GR1; §5000:1 malformed"}],  # citation-audit: example
                                 year_of)
-    # kb/Work PB5036: an empty window is held to the text of the held editions' rules it cites.
+    # An empty window is held to the text of the held editions' rules it cites.
     p_text = pair_of(e85, e23, [dict(old[2], text="<u>FORMAT</u> PROGRAM-ID. AUTHOR."), dict(old[3], text="REMARKS here")],
                      new, schema)
     empty = lambda cite, words=("REMARKS",): empty_window(Gate("planted", 1985, 1985, tuple(citation.scan(cite)), words),  # noqa: E731

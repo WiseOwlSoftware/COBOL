@@ -85,7 +85,7 @@ class Holder(NamedTuple):
     top: float                      # a text pair: its line; a vector or glyph pair: `Enclosure.top`
     bottom: float                   # a text pair: its line; a vector pair: `Enclosure.bottom`; a glyph pair: `low`
     text: bool                      # set as text on one line (then `top` and `bottom` are that line)
-    # A pair whose delimiters stand on different lines (`figure_reading.spans`, kb/Work PB4929) holds the text between
+    # A pair whose delimiters stand on different lines (`figure_reading.spans`) holds the text between
     # them in READING ORDER: past the opener only on the opener's own lines, before the closer only on the closer's.
     # None for every other pair, whose two delimiters face each other over the same lines (a rectangle).
     open_bottom: float | None = None   # the opener's last line
@@ -519,7 +519,7 @@ def self_test() -> int:
                                  ("length", False, ("bracket",), False, 0), ("WRITE", True, (), False, 1),
                                  ("x", False, (), False, 1)]
           and boxed.unpaired == 0, (shape(boxed.words), boxed.unpaired))
-    # kb/Work PB4929: 1985 EVALUATE (PDF page 316) types `{WHEN` and `[ALSO` at the head of a line and closes them lines
+    # 1985 EVALUATE (PDF page 316) types `{WHEN` and `[ALSO` at the head of a line and closes them lines
     # later, the bracket with a drawn stroke; read unpaired, the underlined ALSO was held by nothing and so demanded.
     evaluate = read_drawn([_underline(["E {WHEN", "   [ALSO", "     B     ┐", "           ┘ …", "    C} … D"],
                                       {"ALSO", "WHEN"})])

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """THE CODE READS of an older edition's rules: the tracked record of a rule adjudicated on the CODE at its own edition, by
-a reader and a refuter (kb/Work PB5759, PB5683, PB5692; DESIGN-spec-conformance-review.md section 10.6.1).
+a reader and a refuter (DESIGN-spec-conformance-review.md section 10.6.1).
 
     python scripts/spec/code_reads.py import --edition YEAR --reads DIR --pin COMMIT [--record DIR] [--replace]
     python scripts/spec/code_reads.py work --edition YEAR RULE-ID PBnnnn          # the mechanism note of a record
@@ -12,7 +12,7 @@ a reader and a refuter (kb/Work PB5759, PB5683, PB5692; DESIGN-spec-conformance-
                                                                                   # a PURE MOVE: re-point the read, no re-read
     python scripts/spec/code_reads.py --check [YEAR]                              # the gate's CODE READS audit
 
-WHY (kb/Work PB5692's ruling, 2026-11-15). A verdict shared from the 2023 adjudication does not close a 1985 row: every
+WHY. A verdict shared from the 2023 adjudication does not close a 1985 row: every
 KEPT row needs a verdict adjudicated on the code at its own `--std`. The reads arrive as the pipeline's files (the briefs
 `BRIEF-coderead.md` and `BRIEF-coderead-refuter.md`): `<slice>.json` = `{edition, records[]}` from the reader and
 `<slice>-refute.json` = `{cases[]}` from the refuter, who attacks every CONFORMS. A read compares a rule with the compiler,
@@ -25,14 +25,14 @@ THE RECORD holds the read as the two agents gave it and nothing invented: `reade
 `refuter` (the refuter's case, verbatim; absent for a non-conforming read, which the refuter does not attack); `rule-digest`
 (the catalog digest of the rule's text when the read was imported, `inventory_view.rule_digest`); `read` (the `pin`, the
 commit the code was read at, which the import is told; the `slice`; `sources`, the SHA-256 of each source file's content;
-`imported`, the SHA-256 of each part the record holds, so a hand edit of a held part is red, the lineage_reads lesson of
-PB5597 review R1-6); `adjudication` (`verdict`, `reason`, `ref`, a tracked file; written by `adjudicate` only); `work` (the
+`imported`, the SHA-256 of each part the record holds, so a hand edit of a held part is red);
+`adjudication` (`verdict`, `reason`, `ref`, a tracked file; written by `adjudicate` only); `work` (the
 kb/Work note of the mechanism, required of a contradicted record; written by `work` or `adjudicate`). What the reader's
 record must carry is `READER_REQUIRED` and `reader_problems`, decided field by field from the reader brief; a missing or
 malformed required field refuses the whole import, naming the slice, the rule and the field.
 
-THREE ACCEPTANCES beyond the inventory's shape (kb/Work PB5759, the Mythos lane's decision of 2026-11-15: nothing is read twice
-and no fact is dropped; PB5842 the third). (3) A CITATION OF ANOTHER HELD EDITION is accepted and checked against its own
+THREE ACCEPTANCES beyond the inventory's shape (nothing is read twice
+and no fact is dropped). (3) A CITATION OF ANOTHER HELD EDITION is accepted and checked against its own
 edition's text (`citation_problems`), beside at least one citation of the rule's own edition, of the edition its catalog
 citation names, or of `§1989:`; a read that cites only another edition is refused, naming the rule. (1) A REMARK AFTER A LOCATION: a `code-location` entry may be `path#Member (a remark)`, one
 parenthesised remark after white space (`take_remarks`); the record holds the location list in the inventory's shape and the
@@ -49,7 +49,7 @@ the code was read at (`code_location.PinnedTree`, by the rule the gate holds the
 Python twin, kept one rule by a parity fixture and a whole-tree comparison in the C# gate) and refuses a slice with an
 entry that does not resolve there, naming the rule, the entry and the pin. That is the only time a read's locations are
 judged: code moves, and a read made at an older commit is not wrong because it did, it is OLD. `moved_since` (an entry no
-longer resolves in the working tree, or is declared in its file at the pin and only mentioned there now, kb/Work PB6212) puts such a row in `plan`'s RE-READ group beside a contradicted read whose fix has
+longer resolves in the working tree, or is declared in its file at the pin and only mentioned there now) puts such a row in `plan`'s RE-READ group beside a contradicted read whose fix has
 landed (`fixed_since`), each with its reason; nothing is red for it. `verify-pins` is the hand verb that resolves every
 stored record at its own pin (the records imported before the rule); it is not part of `--check`, because a pin's commit
 may be absent from a shallow checkout.
@@ -61,14 +61,14 @@ read none of whose citations is of the rule's own edition, its catalog citation'
 (`inventory_schema.witness_shape_error`); a held part edited since its import; a digest of the wrong shape; an
 adjudication whose `ref` is no file of the tree; a contradicted record whose `work` is no note of kb/Work, or is a note
 already `landed` at the record's own pin (`landed_at_pin_problem`). Stale, undecided and owed are counted, never red, and so
-are the reads owed a RE-READ (`reread`: fixed since, kb/Work PB5854, or moved since, kb/Work PB5863).
+are the reads owed a RE-READ (`reread`: fixed since, or moved since).
 
-A PURE MOVE IS RE-SITED, NOT RE-READ (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1). A member that moved with its text
+A PURE MOVE IS RE-SITED, NOT RE-READ (DESIGN-spec-conformance-review.md 10.6.1). A member that moved with its text
 unchanged (an extraction, a split of a god class) owes a re-read of code nobody has to read again. `resite` re-points the entry
 the read names to the member's new location and records it in the record's `resited` list ({from, to, digest}, appended beside the
 held parts, whose `imported` digests it leaves alone): it requires that the member's text at the READ'S PIN, at the entry as
 the reader named it, digests (`code_location.CSharpSymbols.member_digest`: the tokens of the member's declaration and body) to the
-text at the new location in the tree, that the member is declared once at the pin and no longer at the old location, and, when it
+text at the new location in the tree, that the member is declared once at the pin and not at the old location, and, when it
 finds the new location itself, that exactly one member of the files the change touched has that text. THE SECOND LAWFUL MOVE
 (kb/Work PB6832; `renamed_unchanged`): the change RENAMED the member's file (git's rename record) and did not touch the member
 (its text digest at the change's base, old path, is its digest in the tree, new path, same symbol). The member may have been
@@ -86,7 +86,7 @@ that declared the old name, at its path or the one git renamed it to; a type, a 
 name the change did not rename at its declaration) is an edit, and the read is re-read. The renames are named in the refusal's
 RE-SITE lines and by `resite`. `--check` and the landing verify every stored re-site only in what depends on the record and
 the pin (`resite_record_problems`: its shape, its entries, the member's digest at the pin); once landed, its `to` is an ordinary
-location, owed a re-read when it stops resolving and kept while it resolves (kb/Work PB6614 review R1-1).
+location, owed a re-read when it stops resolving and kept while it resolves.
 
 THE LANDING, NOT THE AUDIT, REFUSES A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT. The audit holds one tree, so a read owed a re-read
 is information to it; `edition_status.py` counts the same row, so a landing that moves a member a read names re-opens the edition with
@@ -215,7 +215,7 @@ def citation_problems(cites: Any, rule: dict[str, Any], year: int, held: Iterabl
     ANCHOR a read: the rule's own (`year`), the one the catalog's own `citation` of the rule names, and the 1989 amendment
     (`§1989:`); a read must carry at least one citation of them, because a read that cites only another edition judged
     nothing by its own text. A citation of ANOTHER held edition (`held`, the schema's years) is accepted beside them and is
-    checked against its own edition's text exactly as the others are (kb/Work PB5842: a defect wrong at 2023 too is cited
+    checked against its own edition's text exactly as the others are (a defect wrong at 2023 too is cited
     at 2023)."""
     if not isinstance(cites, list) or not cites:
         return [f"`citations` must be a non-empty list of {{cite, check}}, not {cites!r}"]
@@ -479,7 +479,7 @@ def landed_at_pin(work: str, pin: str, root: pathlib.Path) -> bool:
 
 
 def fixed_since(record: dict[str, Any], ctx: Context) -> bool:
-    """THE PREDICATE of kb/Work PB5854: is `record` a contradicted read whose mechanism's note has LANDED since the read? Its
+    """THE PREDICATE: is `record` a contradicted read whose mechanism's note has LANDED since the read? Its
     outcome is `contradicted`, it names a `work` note whose status in the tree is `landed`, and at the record's own pin the
     note was absent or not `landed`. Such a row is owed a RE-READ on the fixed code (`plan`): the contradiction was true
     when it was made, and the count of contradicted rows can reach zero only by reading the row again."""
@@ -608,8 +608,8 @@ def import_reads(ctx: Context, reads: pathlib.Path, out: pathlib.Path, pin: str,
     imported, the rules whose earlier record they replace). Nothing is written by this function (`write` does), and every
     problem of every slice is raised together: a rule of no catalog row, a row the read does not apply to (not KEPT), a
     read of a rule read twice (in two slices, or already recorded and not `replace`), a malformed reader's record or
-    refuter's case, a `code-location` entry that does not resolve in the tree AT THE PIN (`location_problems`, kb/Work
-    PB5863), a refuter's case of no CONFORMS read, a CONFORMS read with no refuter's case, an orphan refute file."""
+    refuter's case, a `code-location` entry that does not resolve in the tree AT THE PIN (`location_problems`)
+    , a refuter's case of no CONFORMS read, a CONFORMS read with no refuter's case, an orphan refute file."""
     if not reads.is_dir():
         raise SystemExit(f"{TOOL}: {reads} is not a directory of read files")
     if not PIN.match(pin):
@@ -766,7 +766,7 @@ def adjudicate(ctx: Context, directory: pathlib.Path, rid: str, verdict: str, re
 def withdraw(ctx: Context, directory: pathlib.Path, rid: str, reason: str) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """The store without `rid`'s record, and the record removed. For a read that is defective AS A READ (a location that
     never resolved at its own pin, `verify-pins`), never for one someone disagrees with (`adjudicate`) and never for one whose
-    code has moved since (`moved_since`: owed a re-read, kb/Work PB5863); the row is owed a read again."""
+    code has moved since (`moved_since`: owed a re-read); the row is owed a read again."""
     if not reason.strip():
         raise SystemExit(f"{TOOL}: withdraw {rid}: --reason is empty")
     records, record = _one(ctx, directory, rid)
@@ -961,7 +961,7 @@ def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_loc
     since its base): the digest of the member `entry` named at the read's pin and, when `to` is not a re-site of it, why not:
     `(digest, None)` when the member declared once at the pin has the same text as the member `to` declares in `tree`, or the
     change renamed its file and did not touch it (`renamed_unchanged`, which needs `change`), or the texts differ only by
-    declarations the change renamed (`text_renames`, which needs `change`), and `tree` no longer declares it at `entry`.
+    declarations the change renamed (`text_renames`, which needs `change`), and `tree` does not declare it at `entry`.
     Anything else is `(digest or None, the reason)`: the read is owed a re-read."""
     digest, why = pin_digest(entry, at_pin)
     if why:
@@ -1070,8 +1070,8 @@ def resite_record_problems(record: dict[str, Any], ctx: Context, at_pin: code_lo
     """Why a record's `resited` list is malformed, in what depends on the record and the read's pin alone (the audit, and the
     landing for every stored re-site): its shape, its entries, a `to` of the location shape, and that each item's digest is the
     text of the member its `from` names at the pin. No tree is asked: once a re-site has landed, its `to` is an ordinary
-    location, owed a re-read when it stops resolving (`moved_since`) and kept while it resolves, like an entry that never moved
-    (kb/Work PB6614 review R1-1). The move conditions are the recording change's (`resite_check`, `resited_wrong`)."""
+    location, owed a re-read when it stops resolving (`moved_since`) and kept while it resolves, like an entry that never moved.
+    The move conditions are the recording change's (`resite_check`, `resited_wrong`)."""
     held = record.get("resited")
     if not isinstance(held, list) or not held:
         return [f"`resited` is a non-empty list of {{{', '.join(RESITED_KEYS)}}}, not {held!r}"]
@@ -1105,7 +1105,7 @@ def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_l
     """Each `(rule-id, problem)` of the records' `resited` lists (the landing check's): every stored re-site is checked as the
     audit checks it (`resite_record_problems`), and a re-site this change RECORDS (an item the base's record of the row does not
     hold) must also meet the move conditions in `head` (`resite_check`, with the `change` being landed). One the base already holds landed with its move proven;
-    a later edit, removal or new namesake is that location's ordinary business (kb/Work PB6614 review R1-1)."""
+    a later edit, removal or new namesake is that location's ordinary business."""
     out = []
     with pins_open(ctx.root) as pins:
         for rid in ctx.rows:
@@ -1130,7 +1130,7 @@ def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_l
 
 def resite(ctx: Context, directory: pathlib.Path, rid: str, base: str, only: str | None = None,
            to: str | None = None) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]], dict[str, Renames]]:
-    """The store with `rid`'s record re-sited, the re-sites made, and the declarations each renamed, by its `from`. Every entry of the read that no longer resolves in the
+    """The store with `rid`'s record re-sited, the re-sites made, and the declarations each renamed, by its `from`. Every entry of the read that does not resolve in the
     working tree (or that the pin declared and the tree only mentions: `moved_since`) is re-sited at the unique member with its
     text among the files changed since `base`, or in the file the change since `base` renamed its file to when that change did
     not touch the member (`resite_options`, `renamed_unchanged`), or at `to` (one entry, named with `only`); all or none. An
@@ -1235,12 +1235,12 @@ def owed(ctx: Context, records: dict[str, dict[str, Any]], witnessed: bool = Fal
 
 
 def moved_since(record: dict[str, Any], ctx: Context, tree: code_location.Tree | None = None) -> list[str]:
-    """THE PREDICATE of kb/Work PB5863: the entries of `record`'s `code-location` that no longer resolve in the working tree
+    """THE PREDICATE: the entries of `record`'s `code-location` that do not resolve in the working tree
     (`tree`, by default the tree at `ctx.root`), each with why; empty when none has moved. The read resolved at its pin (the
     import's rule), so an entry that does not resolve now names code that moved since the read: the row is owed a re-read,
     and nothing is wrong with the record. An entry the pin DECLARES in its file and the tree only mentions there has moved
-    too (the member left, its caller stayed: `code_location.location_moved`, kb/Work PB6212): the resolving rule alone reads
-    it as unmoved, which counted ninety-seven such entries of the 1985 reads as confirmed. A pin that is no commit of the
+    too (the member left, its caller stayed: `code_location.location_moved`): the resolving rule alone reads
+    it as unmoved, which would leave such entries counted as confirmed. A pin that is no commit of the
     repository fails loudly, as `status_at` does (a shallow checkout cannot say what the read saw)."""
     tree = tree or code_location.working_tree(ctx.root)
     sep, pattern, kinds = ctx.schema.code_location_sep, ctx.schema.code_location_re, code_location.document_kinds()
@@ -1258,10 +1258,10 @@ def moved_since(record: dict[str, Any], ctx: Context, tree: code_location.Tree |
 
 def moved_by(ctx: Context, records: dict[str, dict[str, Any]], head: code_location.Tree,
              base: code_location.Tree) -> list["ReRead"]:
-    """THE PREDICATE of kb/Work PB6056: the DECIDED reads (confirmed or contradicted, as `reread` takes them) whose code
+    """THE PREDICATE: the DECIDED reads (confirmed or contradicted, as `reread` takes them) whose code
     the change from `base` to `head` MOVED, in the catalog's order: each has an entry of its `code-location` that resolves
     in `base` and does not resolve in `head`, or that `base` DECLARES in its file and `head` only mentions there (the member
-    moved and its caller stayed: `code_location.location_moved`, kb/Work PB6212), and the ReRead names those entries (`moved`).
+    moved and its caller stayed: `code_location.location_moved`), and the ReRead names those entries (`moved`).
     An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
     A change that carries the re-read (`import --replace`) holds a record whose entries resolve in `head`, so it is none."""
     out = []
@@ -1286,9 +1286,9 @@ def moved_entries(ctx: Context, record: dict[str, Any], head: code_location.Tree
 
 
 def staled_by(ctx: Context, base: Context, records: dict[str, dict[str, Any]]) -> list[tuple[str, str, str]]:
-    """THE SECOND PREDICATE of kb/Work PB6090 (PB6056's sibling): the rows whose stored read the change from `base` (main's
+    """THE SECOND PREDICATE: the rows whose stored read the change from `base` (main's
     context of the edition) to `ctx` (the head's) made STALE: `records` (the head's store) decides the row at `base`
-    (`outcome` confirmed or contradicted: the read covered the row on main) and no longer decides it at `ctx`, where the row
+    (`outcome` confirmed or contradicted: the read covered the row on main) and does not decide it at `ctx`, where the row
     is `owed` a read (`owed` is the audit's and `edition_status.py`'s own predicate: a stale record is owed, a row the change
     deleted or that closes without a read is not). Each is `(rule-id, the digest the read covers, the row's digest now)`, in
     the catalog's order. A change that carries the re-read (`import --replace`) holds a record whose digest is the row's now,
@@ -1302,7 +1302,7 @@ def staled_by(ctx: Context, base: Context, records: dict[str, dict[str, Any]]) -
 @dataclasses.dataclass(frozen=True)
 class ReRead:
     """A row owed a RE-READ and why: `fixed`, the note of its contradiction that has landed since the read
-    (`fixed_since`), and `moved`, the entries of its location that no longer resolve (`moved_since`). One or both."""
+    (`fixed_since`), and `moved`, the entries of its location that do not resolve (`moved_since`). One or both."""
     rule_id: str
     fixed: str | None
     moved: list[str]

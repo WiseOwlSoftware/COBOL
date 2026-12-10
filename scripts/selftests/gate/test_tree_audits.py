@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The audits' own checks on the real tree and on planted ones: ONE SHAPE and the CI invariant (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""The audits' own checks on the real tree and on planted ones: ONE SHAPE and the CI invariant (DESIGN-orchestrator-loop.md section 16.2)."""
 
 import sys
 

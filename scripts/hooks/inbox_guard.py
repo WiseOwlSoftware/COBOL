@@ -3,9 +3,8 @@
 
 The watcher (`mailbox.py watch --inbox <lane> --timeout 0`, a BACKGROUND Bash task) is the only wake-up between the two
 attended lanes, and only the session itself can arm it. It exits each time it fires, so the session
-must act on the inbox and arm it again. PB2814 made the state visible at every session start; nothing held it during a
-session. On 2026-10-18 the operator's watcher fired at 14:40 on a Mythos message, was never re-armed, and nine messages
-(three of them landing requests) waited until 17:14.
+must act on the inbox and arm it again. The state is visible at every session start, but nothing else holds it during a
+session: a watcher that fired and was not re-armed leaves every later message waiting.
 
 So at every turn's end this hook asks `mailbox.status` (the one rule for this session's lane and whether THIS session
 has a watcher armed) and, when it reads false, refuses the stop with that ⛔ line as the reason: the session acts on the
@@ -13,7 +12,7 @@ inbox and arms the watcher before its turn ends. A loop unit (COBOL_LOOP_UNIT) a
 directory pass silently. So does a session with a watcher armed, unless messages it has seen stay open past
 mailbox.STALE_MINUTES: those are named in a warning, never a refusal. The watcher fires only on NEW messages
 (mailbox.watch), so it stays armed beside one that waits on the owner, and refusing the stop for that message would
-loop the session (review R1-1). The refusal is made once per stop: when Claude Code reports
+loop the session. The refusal is made once per stop: when Claude Code reports
 `stop_hook_active` (this turn already continued for a Stop hook) the line becomes a warning, so the hook never loops.
 A failure of the hook itself is a warning too, never an exception: a hook must not break the session.
 
@@ -81,7 +80,7 @@ def _self_test() -> int:
     check("a loop unit or a host without the coordination dir ends its turn silently", decide({}, lambda: None), None)
     check("a session with a watcher armed ends its turn silently",
           decide({}, lambda: ("mailbox (operator): 0 open; watcher armed (pid 12)", True, "")), None)
-    # review R1-1: a message the session cannot close yet (waiting on the owner) sits open beside an armed watcher,
+    # A message the session cannot close yet (waiting on the owner) sits open beside an armed watcher,
     # which fires only on NEW messages; the stop is never refused for it, or the hook and the watcher loop
     waiting = decide({"stop_hook_active": False}, lambda: (armed, True, "1 open over 30 min"))
     check("an armed watcher beside an old open message: a warning that names it, never a refusal",

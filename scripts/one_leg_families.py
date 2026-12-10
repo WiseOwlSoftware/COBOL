@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""one_leg_families.py -- THE TEST FAMILIES CI RUNS ON ONE OS LEG (kb/Work PB6591 decision, PB6592).
+"""one_leg_families.py -- THE TEST FAMILIES CI RUNS ON ONE OS LEG (kb/Work PB6591 decision).
 
 The merge group's whole-population shards run every test class on both legs except the families
 `tests/_shared/one-leg-families.json` declares: each names an assembly key, the STEM of its partition classes (so

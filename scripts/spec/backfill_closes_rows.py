@@ -6,14 +6,14 @@
     python scripts/spec/backfill_closes_rows.py --suspects    # the rows a landed note's closure did NOT reach
     python scripts/spec/backfill_closes_rows.py --self-test   # prove every derivation step here can FAIL
 
-⭐ WHY THIS EXISTS. `closes_rows` (owner decision 2026-09-19, `kb/Work/PB245`) is the back-link from a landed fix
-to the traceability-inventory rows it CLOSED. Every landing from here on writes it in its own change set — but
-five hundred notes had already landed without it, and a field that is empty on the whole history is a field no
+⭐ WHY THIS EXISTS. `closes_rows` is the back-link from a landed fix
+to the traceability-inventory rows it CLOSED. Every landing writes it in its own change set, and the back-fill
+covers each note that landed without it: a field that is empty on part of the history is a field no
 reader trusts and no gate can enforce. The back-fill is therefore part of the mechanism, not a tidy-up.
 
 ⛔ AND IT IS DERIVED FROM THE APPLIED BATCHES, NOT FROM RECALL. Verdicts are only ever written by
 `record_verdicts.py`, and every application of one is a commit that changed
-`tests/version-matrix/inventory/` (before kb/Work PB4148, the one file `traceability-inventory.json`). Walking that history recovers exactly what each
+`tests/version-matrix/inventory/` (and the legacy single file `traceability-inventory.json`). Walking that history recovers exactly what each
 landing changed: a row that moved from a NON-resolving verdict (or from no verdict at all) to a resolving one is
 a row some landing closed, and the commit that did it is the landing. Nothing here reads a summary of the work;
 it reads the work.
@@ -84,7 +84,7 @@ def attribute(commit_message: str, row_notes: str, row_message: str | None = Non
     `row_message` is the narrower evidence of a merge landing (:func:`message_for_row`): arm 3, which trusts a message
     naming EXACTLY ONE note, reads it, because another brought-in commit naming a second note must not defeat it. Arm 1
     intersects the row's own notes with `commit_message`, the widest evidence, so a note the row names is never lost
-    to a narrowing (kb/Work PB5000, branch review R1-1)."""
+    to a narrowing."""
     from_row, from_commit = pb_ids(row_notes), pb_ids(commit_message)
     both = from_row & from_commit
     if both:
@@ -121,7 +121,7 @@ def brought_in(sha: str, repo: pathlib.Path = REPO) -> Landed:
 
 def message_for_row(landed: Landed, rule_id: str) -> str:
     """The messages a merge landing credits to the row `rule_id`: those of the brought-in commits that changed the row's
-    own store file (or the one legacy file that held every row before kb/Work PB4148). Another brought-in commit may name
+    own store file (or the legacy single file that held every row). Another brought-in commit may name
     another note; it did not touch this row, so its message is no evidence for it.
 
     When no brought-in commit touched the row (the merge itself resolved a conflict on it), every brought-in message is
@@ -136,7 +136,7 @@ def message_for_row(landed: Landed, rule_id: str) -> str:
 def closures_from_history(resolving: set[str], progress=None,
                           repo: pathlib.Path = REPO) -> tuple[dict[str, set[str]], dict]:
     """`note id -> rule-ids it closed`, walked over every LANDING that touched the inventory: main's `--first-parent` line,
-    each step a state main had (branch review R2-1 of PB4992: a branch's WIP checkpoints, which the merge queue keeps, are
+    each step a state main had (a branch's WIP checkpoints, which the merge queue keeps, are
     trees main never held). A merge landing is credited, for each row, with the messages of the commits it brought in that
     touched THAT ROW's store file (:func:`brought_in`, :func:`message_for_row`), so the note named by the branch's commit
     that changed the row is the one it attributes to, and a second note named by another brought-in commit does not
@@ -177,7 +177,7 @@ def derive(items: list[dict], state_now: dict[str, str],
     verdict AND the evidence that verdict requires, and it is what the burn-down counts: a CONFORMS row
     whose covering test is missing is still a GAP row, and writing it here would claim work the GAP has
     not been told about — while turning `work.py check` red, since that audit asks the same
-    question. (Measured 2026-09-20: the two answers coincide on all 4,348 rows. The stronger one is free.)
+    question. (The two answers coincide on every row, so the stronger one is free.)
     """
     out: dict[str, list[str]] = {}
     for it in items:
@@ -191,9 +191,9 @@ def derive(items: list[dict], state_now: dict[str, str],
 
 # ── writing the field ────────────────────────────────────────────────────────────────────────────────────────
 
-#: The register's own line width. A note is READ by people in a diff, and PB283 closes 77 rows —
+#: The register's own line width. A note is READ by people in a diff, and a note that closes 77 rows would put
 #: 5 kB on one line. The field is therefore WRAPPED like the rest of the register's long lists, which also means
-#: the back-fill dogfoods the reader repair: `kb/Work/PB875`'s wrapped-list shape is now the shape three hundred
+#: the back-fill dogfoods the reader repair: the wrapped-list shape is the shape hundreds of
 #: notes carry, so a reader that regresses to dropping it fails loudly on the next build instead of quietly.
 WRAP = 110
 
@@ -219,8 +219,8 @@ def insert_field(text: str, lines: list[str]) -> str:
     and what the claim became — and a reader who finds one finds the other. Notes whose frontmatter is ordered
     differently (the migration wrote several shapes) fall back to the closing fence, never to a guess.
 
-    ⛔ AND IT IS BYTE-FAITHFUL. Two notes in the register (`PB261`, `PB283`) carry a stray lone CR, which makes
-    git treat them as NOT text — so a rewrite that normalized their line endings would show as a 200-line diff
+    ⛔ AND IT IS BYTE-FAITHFUL. A note in the register can carry a stray lone CR, which makes
+    git treat it as NOT text — so a rewrite that normalized its line endings would show as a 200-line diff
     on a one-line change, and nothing in the landing would say which lines were really touched. The file's own
     line ending is DETECTED and re-used, the reader never translates (`newline=""`), and every line this
     function does not insert comes out exactly as it went in.
@@ -263,9 +263,8 @@ def suspects(items: list[dict], rows: list[dict]) -> list[str]:
 
     ⚠ THIS IS A MEASUREMENT, NOT A GATE, and the distinction is the honest part. A landed note named in a row's
     prose is not proof the row is stale — the note may be named for a reason that is not closure, which is why
-    the register's back-link is the NOTE→ROW direction. But PB245's whole finding is that this population is
-    where rot hides, and it had never been counted outside one clause family. It is counted here so the next
-    golden round is aimed rather than sampled.
+    the register's back-link is the NOTE→ROW direction. But this population is where rot hides, so it is counted
+    here, and the next golden round is aimed rather than sampled.
     """
     status = {it.get("id"): it.get("status") for it in items}
     out = []
@@ -287,7 +286,7 @@ def self_test() -> int:
     def check(name: str, ok: bool, detail: str = "") -> None:
         cases.append((name, ok, detail))
 
-    # ── the walk is main's landings (branch review R2-1 of PB4992) ───────────────────────────────────
+    # ── the walk is main's landings ───────────────────────────────────
     # A merged branch's WIP checkpoint holds a tree main never had (here: adjudication-only records under a schema with
     # no `editions.of`, which the view refuses by name). The --first-parent walk never reads it, and the landing's
     # message is its branch's, so the closure is still attributed to the note the branch named.
@@ -311,8 +310,8 @@ def self_test() -> int:
           walked == {"PB9001": {"R-1"}}, str(walked))
 
     # ── a merge is credited per row with the commits that changed THAT row ───────────
-    # The second branch brings in a commit naming PB9002 that changes another row (R-3) and one that touches no inventory
-    # file, beside the commit naming PB9003 that closes R-2: arm 3 must still credit R-2 to PB9003 alone.
+    # The second branch brings in a commit naming another note that changes another row (R-3) and one that touches no
+    # inventory file, beside the commit naming the note that closes R-2: arm 3 must still credit R-2 to that note alone.
     def open_row(rid: str) -> str:
         return json.dumps({"rule-id": rid, "section": "1.1", "ordinal": 1, "verdict": "", "state": "GAP"})
 

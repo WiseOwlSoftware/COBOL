@@ -3,7 +3,7 @@
 
 A comment or docstring says what the code does now and why: the spec clause, the rule it enforces (with at most a pointer
 to the decision or adjudication note that sets it) and the failure it guards against, in the present tense. History (dates,
-wave and run numbers, review round ids, "used to", and ids of defect or analysis notes) belongs in DEVLOG/ and kb/Work.
+wave and run numbers, review round ids, past-tense phrasing, and ids of defect or analysis notes) belongs in DEVLOG/ and kb/Work.
 
     python scripts/comment_history.py scan [PATH ...]        every violation, file:line: what (exit 1 when any)
     python scripts/comment_history.py count [PATH ...]       violations per file, worst first

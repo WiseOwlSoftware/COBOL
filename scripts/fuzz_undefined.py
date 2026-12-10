@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """fuzz_undefined.py — which programs the differential fuzz can say have an UNDEFINED result, decided from the source alone
-(kb/Work PB3862; docs/rearchitecture/DESIGN-differential-fuzz.md §2).
+(docs/rearchitecture/DESIGN-differential-fuzz.md §2).
 
     python scripts/test_fuzz_undefined.py        # its self-test: no build, no compiler
 
-WHY THIS EXISTS. A model writes a program that DISPLAYs an item no statement wrote, and the two compilers print different
-bytes (WiseOwl's zeros and spaces, GnuCOBOL's NULs). The standard leaves such a value undefined, so the difference is neither
-compiler's. Eight of the fifth night's seventeen `OUTPUT_DIFFERS:14.9.25` rows were this and each cost a morning's triage
-(PB3468 class 2). `differential_fuzz.classify` asks `undefined_results()` and files the row as the model's non-conforming
-program (`UNDEFINED_RESULT`), never a lead. The same function answers the other undefined results PB3468 recorded that a
+WHY THIS EXISTS. A model writes a program that DISPLAYs an item no statement wrote, and the two compilers print
+different bytes (WiseOwl's zeros and spaces, GnuCOBOL's NULs). The standard leaves such a value undefined, so the
+difference is neither compiler's, and a `OUTPUT_DIFFERS:14.9.25` row of this kind costs a morning's triage.
+`differential_fuzz.classify` asks `undefined_results()` and files the row as the model's non-conforming program
+(`UNDEFINED_RESULT`), never a lead. The same function answers the other undefined results that a
 program's text proves.
 
 THE RULE IS CONSERVATIVE: a finding is a PROOF, an abstention is not a verdict. Every shape the analysis cannot follow (a

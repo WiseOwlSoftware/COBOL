@@ -2,15 +2,15 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (winddown), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: STOP while a unit runs winds it down without losing it; a stale fleet stop is cleared, the global stop ends the loop and is never removed.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_winddown.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_winddown.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
 # 4f. STOP while a unit runs closes work down asap WITHOUT losing it: the supervisor creates STOP-UNIT and the LOOP's own
-# fleet stop scratch/STOP-loop (never the owner's global scratch/STOP, which other sessions' agents obey; kb/Work PB2483),
+# fleet stop scratch/STOP-loop (never the owner's global scratch/STOP, which other sessions' agents obey),
 # the unit checkpoints and hands off (split, next unit resume), and the loop then ends instead of starting another unit
 $r = Run-Orch 'stopnow' 'stopsme' @('-Unit', 'wave', '-FastFailSeconds', '0')
 Check 'stop during a unit exit' $r.code 0

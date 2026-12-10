@@ -1,4 +1,4 @@
-"""gate_fake_host.py — A PLANTED MACHINE FOR THE GATE (kb/Work PB5432; docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2):
+"""gate_fake_host.py — A PLANTED MACHINE FOR THE GATE (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2):
 a `gate_host.Host` whose populations are small and whose test hosts write the trx and the log the real ones write, each case
 planting one defect into them. An ordinary module, no case and no expectation: the gate's case files
 (`scripts/selftests/gate/`) and `scripts/arch/perf_baseline.py`'s self-test both plant `gate.Gate` over it."""
@@ -21,11 +21,11 @@ from gate_watchdog import Window
 from host_resources import GENUINE_TEXT, OBSERVED
 
 
-#: THE PLANTED HUNG HOST: a process that blocks for ever and uses no CPU, the shape of PB6486's Unit host.
+#: THE PLANTED HUNG HOST: a process that blocks for ever and uses no CPU, the shape of a hung Unit host.
 HANG_FOREVER = (sys.executable, "-c", "import threading; threading.Event().wait()")
 
 #: The stacks the planted hung host's sample answers: the shape `dotnet-stack report` printed for a .NET process with a
-#: test-assembly thread blocked in a wait (2026-11-29, dotnet-stack 10.0.750501), its frames renamed to a test of the Unit
+#: test-assembly thread blocked in a wait, its frames renamed to a test of the Unit
 #: assembly, called by xunit's invoker and blocked in the runtime's code.
 PLANTED_STACKS = """Thread (0x3E290):
   [Native Frames]
@@ -79,7 +79,7 @@ class FakeHost(Host):
         self.trees, self.base_sha = list(trees or ["tree-1"]), base
         self.planted_preflight = dict(self.PREFLIGHT if preflight is None else preflight)
         #: Every host the gate started, in order, by its file name (`<assembly>` or `preflight-<assembly>`), and the
-        #: cases each ran (kb/Work PB5872: a case runs once).
+        #: cases each ran (a case runs once).
         self.hosts_run: list[str] = []
         self.cases_run: list[str] = []
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
@@ -189,7 +189,7 @@ class FakeHost(Host):
 
     def toolchain(self) -> HostTools:
         """The planted host's tools: toolchain.env's, unless the arm plants `toolchain` (a JDK of another version) or
-        `toolchain-unread` (a `dotnet --version` that did not answer within the probe's limit, kb/Work PB5616)."""
+        `toolchain-unread` (a `dotnet --version` that did not answer within the probe's limit)."""
         self.toolchain_checked = True
         if "toolchain" in self.plant:
             return HostTools("toolchain", "jdk 23.0.2 (toolchain.env 27.0.1)")
@@ -373,13 +373,13 @@ class FakeHost(Host):
         return self.planted_peak
 
     def _exhaustion(self, asm: str) -> dict[str, str]:
-        """The failed cases a host-resource arm plants, by name: their texts as run 000004-20261115T203340Z
+        """The failed cases a host-resource arm plants, by name: their texts as a real run
         recorded them (host_resources.OBSERVED)."""
         conf, unit = self.POPULATION["Conformance"], self.POPULATION["Unit"]
         for tag in OBSERVED:
             if f"exhausted-{tag}" in self.plant and asm == "Conformance":
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
-        if "starved-alone" in self.plant and asm == "RepoDrift":   # kb/Work PB6643: a non-observation, nothing beside it
+        if "starved-alone" in self.plant and asm == "RepoDrift":   # a non-observation, nothing beside it
             return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
@@ -396,14 +396,14 @@ class FakeHost(Host):
                 if name.startswith("WISEOWL_COBOL_GATE_") and name not in (ONLY_CASES, FIRST_CLASSES):
                     for manifest in Path(directory).rglob("*.json"):
                         manifest.write_text("{}\n", encoding="utf-8", newline="\n")
-        if "own-generation" in self.plant and asm == "Conformance":   # a host that ignored the hand-off (PB5231 R1-2)
+        if "own-generation" in self.plant and asm == "Conformance":   # a host that ignored the hand-off
             with open(env["WISEOWL_COBOL_HARNESS_LOG"], "a", encoding="utf-8", newline="\n") as log:
                 log.write(f"2026-11-11T00:00:00Z\t1\t{buildgraph.OWN_GENERATION}  suite :: planted\n")
         if "slow-host" in self.plant:   # a host in its test phase, silent, until the gate's heartbeat line has been seen
             self.beat_seen.wait(60)
         only = env.get(ONLY_CASES)   # a RETRY (kb/Work PB5099): the host runs exactly the cases its file names
         if "ignore-only" in self.plant and stem == asm:   # a population host that runs its whole assembly whatever it
-            only = None                                   # is handed (kb/Work PB5872: the preflight's cases run twice)
+            only = None                                   # is handed (the preflight's cases run twice)
         names = Path(only).read_text(encoding="utf-8").splitlines() if only else self.POPULATION[asm]
         stems = [n[:-len(TRUNCATION)] for n in names if n.endswith(TRUNCATION)]   # GateOnly.CasesOf's two forms
         cases = [(n, ["Passed"]) for n in self.POPULATION[asm] if n in names or any(n.startswith(s) for s in stems)]
@@ -412,7 +412,7 @@ class FakeHost(Host):
             stem != asm and "preflight-red" in self.plant and asm == "Characterization")
         if red:
             cases[0] = (cases[0][0], ["Failed"])
-        messages = self._exhaustion(asm)   # kb/Work PB5697: failed cases whose texts are the host's, or a genuine one
+        messages = self._exhaustion(asm)   # failed cases whose texts are the host's, or a genuine one
         if "exhausted-nostart" in self.plant and asm == "Unit":   # a host that could not start: no trx, the host's error
             (run / f"{stem}.log").write_text("Failed to create CoreCLR, HRESULT: 0x8007000E\n", encoding="utf-8",
                                             newline="\n")
@@ -421,7 +421,7 @@ class FakeHost(Host):
             if name in messages:
                 cases[i] = (name, ["Failed"])
         red = red or bool(messages)
-        # THE PREFLIGHT HOST'S OWN FAILURES (kb/Work PB5872, review R1-1 and its hunt), planted on Characterization's:
+        # THE PREFLIGHT HOST'S OWN FAILURES, planted on Characterization's:
         # a crash (no trx, no verdict line, exit 1), an exit 0 with no trx, an exit 0 with one case short in its trx, and a
         # red with every case Passed (a fixture's Dispose that throws: `preflight-cleanup-red`, below).
         planted_pre = {p for p in self.plant if p.startswith("preflight-")} if stem != asm and asm == "Characterization" else set()

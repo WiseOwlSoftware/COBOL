@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The layout rule's refusals on planted trees (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5428): each breach
+"""The layout rule's refusals on planted trees (DESIGN-orchestrator-loop.md section 16.2): each breach
 section 16.2 lists is RED, the clean tree is not, and the ratchet's set is held in sorted order, one path per line."""
 import re
 import sys

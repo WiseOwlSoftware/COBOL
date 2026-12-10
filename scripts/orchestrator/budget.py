@@ -14,7 +14,7 @@ Every estimate is ONE ACCOUNT's: the account `account.py` resolves from CLAUDE_C
 the row's overrides.
 The ANCHOR is that account's newest reading in `<coord>/readings.json` (a list of {noted_at, account, weekly_pct,
 session_pct, session_reset}), which the `meter` unit appends with --record, stamped with the account. A reading with
-no `account` (written before 2026-10-07, when two accounts first shared the file) is ambiguous and anchors nothing;
+no `account` (an older record) is ambiguous and anchors nothing;
 the output counts them (`unstamped_readings`) so a fresh --record replaces them. Spend since the anchor comes from the
 telemetry sink through `usage_report.events()` (reused, never re-parsed), only the events whose `user.account_uuid`
 is the account's (an event without the attribute is counted: it cannot be attributed, and over-counting only holds
@@ -122,9 +122,9 @@ def estimate(now: dt.datetime, readings: list[dict[str, Any]], all_events_for, r
     a_time = parse_ts(anchor["noted_at"]) if anchor else start
     spent, per_family = points(events_for(a_time, now), a_time, now, cal)
     weekly = (float(anchor["weekly_pct"]) if anchor else 0.0) + spent
-    # kb/Work PB6806: the meter shows whole percents, so a figure a status line still showed at `seen_at` proves the
+    # the meter shows whole percents, so a figure a status line still showed at `seen_at` proves the
     # week had not reached the next percent by then. The telemetry term may not carry the estimate past that bound;
-    # only the spend after `seen_at` is added to it. (2026-12-05: 83 % re-seen for 10 h, telemetry added 14 points.)
+    # only the spend after `seen_at` is added to it.
     seen = parse_ts(anchor["seen_at"]) if anchor and anchor.get("seen_at") else None
     if seen and a_time < seen <= now:
         after_seen = points(events_for(seen, now), seen, now, cal)[0]
@@ -190,10 +190,10 @@ def live_reading(acct: accounts.Account) -> tuple[dict[str, Any] | None, str | N
     shape or without a `seven_day` figure is `(None, <what is wrong>)`: an input the tool cannot read is reported in the
     output, never hidden behind an estimate from telemetry alone.
     The reading's time is `measured_at`, when the figures last changed, never when the status line last ran: an idle
-    session repeats old figures every refresh (review R1-1). Its AGE is not tested here: the meter shows whole percents, so a
+    session repeats old figures every refresh. Its AGE is not tested here: the meter shows whole percents, so a
     figure often stands for hours, and a reading is as good an anchor at any age as long as it was taken in the current
     quota week, which `estimate` decides for every reading by the one week rule; the telemetry spent after `measured_at`
-    is added on. The weekly row is `seven_day`; an Ultra plan has no five-hour window (owner 2026-11-03), so a missing
+    is added on. The weekly row is `seven_day`; an Ultra plan has no five-hour window, so a missing
     `five_hour` reads as 0."""
     path = acct.config_dir / LIVE_FILE
     try:
@@ -231,7 +231,7 @@ def current(account: str | None = None, borrow_days: int = 0, now: dt.datetime |
             coord_dir: str | None = None, telemetry_dir: str | pathlib.Path = usage_report.DIR) -> dict[str, Any]:
     """The estimate for the account `account` names (None: the one CLAUDE_CONFIG_DIR selects) at `now` (None: now),
     exactly as `budget.py --json` prints it; what another tool that sizes work against the quota calls (kb/Work
-    PB2707: `r2_cost.py`). Raises accounts.UnknownAccount for an account model_rules.json does not name."""
+    `r2_cost.py`). Raises accounts.UnknownAccount for an account model_rules.json does not name."""
     now = now or dt.datetime.now(dt.timezone.utc)
     rules = coord.rules()
     acct = accounts.resolve(account, rules)

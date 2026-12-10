@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""ci_bounds.py — ⛔ CI IS BOUNDED, AND ITS CACHES ARE SAVED FROM MAIN ONLY (kb/Work PB4227, PB4324, PB4348, PB4395;
-DESIGN-test-build-ci.md §1.4).
+"""ci_bounds.py — ⛔ CI IS BOUNDED, AND ITS CACHES ARE SAVED FROM MAIN ONLY
+(DESIGN-test-build-ci.md §1.4).
 
     python scripts/ci_bounds.py --check       # every workflow and action; exit 1 naming each offender
     python scripts/ci_bounds.py --self-test   # each audit fires on the shape it forbids, then the real tree
@@ -12,21 +12,20 @@ otherwise holds a merge-queue slot for GitHub's six hours); every `actions/check
 is retried once with the same `with:` block; no step saves a cache from a branch ref (`actions/cache@` restores AND
 saves, so a merge group, whose ref is new every time, would save a copy nothing reads again); no cache save follows a
 `continue-on-error` step that produced what it saves without requiring that step's success (a failed `dotnet restore`
-would otherwise store a partial package set under the exact key, kb/Work PB4348); and the toolchain action caches
+would otherwise store a partial package set under the exact key); and the toolchain action caches
 Python's tool-cache directory with the rest, restored before `actions/setup-python`.
 
-A limit is there to catch a HANG, so it must sit clear of the job's NORMAL duration (kb/Work PB5841: the `audits` job,
-limit 10 minutes, ran 354 to 530 s, grew, and bounced a green landing). `--durations` reads the last DURATION_RUNS runs
+A limit is there to catch a HANG, so it must sit clear of the job's NORMAL duration (a job with a 10-minute limit that runs
+354 to 530 s and grows will bounce a green landing). `--durations` reads the last DURATION_RUNS runs
 of each workflow with `gh` and reports every job whose longest run times HEADROOM passes its limit, BEFORE it bounces a
 landing. It is the nightly's `job-limits` job and never part of the tree audits, which every gate runs and which make no
 network call.
 
-Merge-group run 41226218068 (pull request #893, 2026-10-31) sat 45 minutes in `actions/checkout` of a job whose code was
-fine, and the queue removed the pull request. The workflow had no `timeout-minutes` at all. The reader is
-scripts/ci_workflow.py. Until kb/Work PB4395 these audits were a C# class of the compiler's test assembly
-(CiBoundsDriftTests), so a workflow edit was a compiler change that only a build could check; they are the pipeline's,
-and run in the tooling lane. The self-test also holds this docstring's design pointer to the section that states the
-bounds (kb/Work PB4349: the pointer named DESIGN-test-build-ci.md §3.17, the landing pipeline, while the paragraph sat in DESIGN-test-build-ci.md §1.4).
+A job with no `timeout-minutes` can sit 45 minutes in `actions/checkout` while its code is fine, and the queue
+removes the pull request. The reader is scripts/ci_workflow.py. These audits are the pipeline's own, not a C# class
+of the compiler's test assembly (CiBoundsDriftTests): a workflow edit is not a compiler change, and they run in the
+tooling lane. The self-test also holds this docstring's design pointer to the section that states the bounds
+(DESIGN-test-build-ci.md §1.4, not §3.17, the landing pipeline).
 """
 from __future__ import annotations
 
@@ -51,8 +50,8 @@ TOOLCHAIN_ACTION_FILE = ".github/actions/setup-toolchain/action.yml"
 #: The design doc whose section this module's docstring cites (`cited_design_section`).
 DESIGN_DIR = "docs/rearchitecture/"
 
-#: The longest a job may state: the nightly differential's bound (kb/Work PB4332; its longest run was 32 minutes on
-#: 2026-11-16, kb/Work PB5841); a pull-request job is far below it.
+#: The longest a job may state: the nightly differential's bound (the nightly's longest run is about 32
+#: minutes); a pull-request job is far below it.
 MAX_JOB_MINUTES = 90
 #: A job's limit must be at least HEADROOM times its longest recent run, over the last DURATION_RUNS runs
 #: of its workflow.
@@ -301,14 +300,13 @@ def check(repo: Path = REPO) -> int:
 
 #: A job's comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` drops its runs started before that day (UTC) from
 #: the duration check. Without it, a change that made the job faster keeps its old runs in the window for DURATION_RUNS
-#: runs (twenty nights for the nightly), and the only way to green is a limit raised to fit a cost that is gone (kb/Work
-#: PB6837). The reason is required, so the reset names the change that earned it.
+#: runs (twenty nights for the nightly), and the only way to green is a limit raised to fit a cost that is gone. The reason is required, so the reset names the change that earned it.
 SINCE = re.compile(r"^\s*#\s*ci_bounds:\s*durations since (\d{4}-\d{2}-\d{2})\s+\(\S[^)]*\)\s*$")
 
 
 def _reset_day(job_id: str, text: str, today: date) -> str:
     """The stated day, refused unless it is a real calendar day no later than `today` (UTC): a typo such as 2027 for
-    2026 would otherwise switch the job's duration check off until that day (PB6837 review R2-1)."""
+    2026 would otherwise switch the job's duration check off until that day."""
     try:
         day = date.fromisoformat(text)
     except ValueError:
@@ -322,7 +320,7 @@ def _reset_day(job_id: str, text: str, today: date) -> str:
 def job_limits(workflow: str, today: date | None = None) -> list[tuple[str, int, str | None]]:
     """(the job's display name, its limit in minutes, the day its durations count from or None) for every job: a
     `${{ … }}` in the name is a matrix expression, kept as written. The reset comment is read from the job's body and
-    from the comment block above its key (its banner, PB6837 review R1-1). A malformed comment, more than one, an
+    from the comment block above its key (its banner). A malformed comment, more than one, an
     impossible day or a day after `today` (UTC; the self-test passes its own) is an error, never a reset silently
     ignored or one that silently switches the check off."""
     today = today or datetime.now(timezone.utc).date()
@@ -485,7 +483,7 @@ runs:
 
 
 def _swap(text: str, old: str, new: str = "") -> str:
-    """`text` with `old` replaced; refuses an `old` the fixture does not hold, so a mutation that no longer applies
+    """`text` with `old` replaced; refuses an `old` the fixture does not hold, so a mutation that does not apply
     cannot pass by mutating nothing."""
     if old not in text:
         raise ValueError(f"the fixture no longer holds {old!r}")

@@ -17,12 +17,12 @@ landing is pushed from a lander's own worktree, so the main checkout the supervi
 train someone last fast-forwarded it to, and a stamp read there said `current` for a train that had landed. The rendered
 page is still the checkout's tree, so `mark-published` refuses unless the checkout's stamp IS main's (the page published
 describes main), and `owed` names a stale checkout so the publisher fast-forwards it before rendering. A headless unit
-cannot publish (it has no Artifact tool: probed 2026-10-04), so it only renders `<coord>/ledger.html`; the supervisor
-announces `owed` after every unit, and the attended session publishes (owner 2026-10-04: "publish ledger each time") and marks it.
+cannot publish (it has no Artifact tool), so it only renders `<coord>/ledger.html`; the supervisor
+announces `owed` after every unit, and the attended session publishes each time, and marks it.
 
 PER ACCOUNT: an artifact belongs to the claude.ai account that published it, and another account cannot
 update it, so `<coord>/ledger-published.json` is `{"accounts": {"<name>": {"url", "stamp", "published_at"}}}`. A record
-written before 2026-10-07 (top-level `stamp`, no account, no URL) belongs to no account: it is ignored, and the next
+in an older shape (top-level `stamp`, no account, no URL) belongs to no account: it is ignored, and the next
 `mark-published --url` rewrites the file in the keyed shape.
 """
 from __future__ import annotations

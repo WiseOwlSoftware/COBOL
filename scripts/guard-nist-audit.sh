@@ -1,11 +1,11 @@
 #!/bin/bash
 # THE NIST VERDICT AUDIT — plan §11 A12c/A12d; DESIGN-test-build-ci.md §3.10 (the verdict-evidence invariant).
 #
-# ⛔ WHY THIS EXISTS. On 2026-08-02 `guard-fast.sh` printed `=== NIST: 352 MATCH, 0 REGRESSION(S) ===` and
-# `=== ALL GREEN ===` against a 353-MATCH baseline: `SQ135A` produced NO LINE AT ALL — not MATCH, not
-# REGRESSION, not DIVERGENT — and because the verdict was computed from the REGRESSION count alone, losing a
-# program lowered MATCH and still passed. That is a FALSE GREEN, the direction §12 R-6 names as the real risk
-# to v1.0. It was caught only because the previous run's output happened to still be on disk to diff against.
+# ⛔ WHY THIS EXISTS. `guard-fast.sh` could print `=== NIST: 352 MATCH, 0 REGRESSION(S) ===` and
+# `=== ALL GREEN ===` against a 353-MATCH baseline when a program such as `SQ135A` produces NO LINE AT ALL — not MATCH,
+# not REGRESSION, not DIVERGENT — because a verdict computed from the REGRESSION count alone lets a lost
+# program lower MATCH and still pass. That is a FALSE GREEN, the direction §12 R-6 names as the real risk
+# to v1.0.
 #
 # The rule this file enforces: **A MISSING OBSERVATION IS NOT A NEGATIVE OBSERVATION.** A verdict the harness
 # declined to produce is a FAILURE, never a silent subtraction — and the expected verdict is derived from a
@@ -37,16 +37,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 #   name  suite  status(green|divergent|pending)  chain-preds  golden(valid|none)  note
 #
 # THE EXPECTED VERDICT, in precedence order:
-#   TERMINATES row   -> TERMINATES <EC>  (a `divergent` row whose note begins `TERMINATES EC-…`, kb/Work PB1955: the
+#   TERMINATES row   -> TERMINATES <EC>  (a `divergent` row whose note begins `TERMINATES EC-…`: the
 #                                         golden records a run that continued past a fatal I-O status nothing
 #                                         covers, which WiseOwl COBOL's ISO §2023:9.1.13.1 choice — Annex A.1 item 103 —
 #                                         ends; the run must end naming that exception)
 #   golden == none   -> NO BASELINE      (no tests/nist/valid/<name>.txt to compare against)
 #   otherwise        -> MATCH            (a plain `divergent` row included: its golden IS the ISO-conforming output,
 #                                         which WiseOwl COBOL must reproduce byte-exact, as NistDifferentialTests
-#                                         does. No row is exempt from the comparison — kb/Work PB750, PB2109.)
+#                                         does. No row is exempt from the comparison.)
 # ⚠ `pending` is NOT "no golden": it means the program is not yet in the greenfield NistDifferentialTests set.
-# A pending row with a valid golden is expected to MATCH (the manifest has carried such rows), so the expectation
+# A pending row with a valid golden is expected to MATCH (the manifest can carry such rows), so the expectation
 # keys on `golden`, never on `status`.
 
 audit() {
@@ -171,7 +171,7 @@ self_test() {
     : > "$d/tests/nist/valid/AA2A.txt"
     : > "$d/tests/nist/valid/AA5A.txt"
 
-    # The CONTROL. AA2A (a plain `divergent` row) and AA5A (a TERMINATES row, kb/Work PB1955) are the two kinds of
+    # The CONTROL. AA2A (a plain `divergent` row) and AA5A (a TERMINATES row) are the two kinds of
     # `divergent` row: WiseOwl COBOL must reproduce AA2A's ISO golden exactly and end AA5A's run unit on the
     # declared exception.
     control() {
@@ -199,9 +199,9 @@ self_test() {
     echo "=== guard-nist-audit --self-test ==="
     control > "$d/results";                                check "control: a clean run passes" 0 "CLEAN"
 
-    # (1) THE SQ135A CASE — the one that produced the false green. A program vanishes from the report.
+    # (1) THE LOST-PROGRAM CASE — the one that produces a false green. A program vanishes from the report.
     control | grep -v AA1A > "$d/results";                  check "missing verdict is caught" 1 "NO VERDICT: AA1A"
-    # (1) duplicate — the run is no longer a partition of the population.
+    # (1) duplicate — the run is not a partition of the population.
     { control; echo "  AA1A: MATCH"; } > "$d/results";      check "duplicate verdict is caught" 1 "DUPLICATE VERDICT: AA1A"
     # (1b) stray — a verdict for something nobody asked to run.
     { control; echo "  ZZ9Z: MATCH"; } > "$d/results";      check "stray verdict is caught" 1 "STRAY VERDICT: ZZ9Z"
@@ -221,14 +221,15 @@ self_test() {
     #     counted only REGRESSIONs, would have reported this as green.
     control | sed 's/AA1A: MATCH/AA1A: NO BASELINE (0 FAIL*)/' > "$d/results"
     check "a MATCH quietly becoming NO BASELINE is caught" 1 "UNEXPECTED: AA1A expected MATCH"
-    # (3) ⭐ THE PB750 ARM. A plain `divergent` row is compared like a green one: its golden is the ISO-conforming
-    #     output, so a DIFF there is a regression, and an exemption verdict (the retired legacy runner's word) is
+    # (3) ⭐ THE DIVERGENT-ROW ARM. A plain `divergent` row is compared like a green one: its golden is the
+    # ISO-conforming
+    #     output, so a DIFF there is a regression, and an exemption verdict is
     #     an unrecognized verdict, never a pass.
     control | sed 's/AA2A: MATCH/AA2A: DIFF — REGRESSION!/' > "$d/results"
     check "a DIFF on a divergent program is caught" 1 "UNEXPECTED: AA2A expected MATCH"
     control | sed 's/AA2A: MATCH/AA2A: LEGACY DIVERGENT (golden = ISO baseline)/' > "$d/results"
     check "an exemption verdict on a divergent program is caught" 1 "UNRECOGNIZED VERDICT: AA2A"
-    # (3) ⭐ THE PB1955 ARM. A TERMINATES row must END on its declared exception. Each wrong shape below is what a
+    # (3) ⭐ THE TERMINATES ARM. A TERMINATES row must END on its declared exception. Each wrong shape below is what a
     #     guard that read every `divergent` row one way — or a runner that ignored the marker — would produce.
     control | sed 's/AA5A: TERMINATES.*/AA5A: RUN NO-VERDICT (produced no report — nothing was observed) — NOT SCORED/' > "$d/results"
     check "cobol scoring a TERMINATES row as a lost report (CI run 37217227958) is caught" 1 "NO-VERDICT: AA5A"
