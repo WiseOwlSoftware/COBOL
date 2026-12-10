@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF COBOL-85'S AREAS A AND B (kb/Work PB3147). ANSI X3.23-1985 split the program-text area of a
+/// ⛔ THE ONE SCREEN OF COBOL-85'S AREAS A AND B. ANSI X3.23-1985 split the program-text area of a
 /// fixed-form line at margin B into area A (character positions 8–11) and area B (position 12 to margin R) and placed
 /// an AREA-A ITEM by where it STARTS and all other text by where it BEGINS ITS LINE:
 /// <list type="bullet">
@@ -32,7 +32,7 @@ using Core = CobolParserCore;
 /// character position immediately to the left of margin R" (ISO §2023:6.3.1) and an entry is continued "in the
 /// program-text area of a subsequent line" (§2023:6.3.5), so both rows are introductions of 2002 and the pass asks
 /// nothing from COBOL-2002 on. Free form (§2023:6.4.1) has no areas at any edition.
-/// <para>THE CONTINUATION LINE IS THE REFERENCE FORMAT'S (kb/Work PB3168). X3.23-1985 also requires "Area A of a
+/// <para>THE CONTINUATION LINE IS THE REFERENCE FORMAT'S. X3.23-1985 also requires "Area A of a
 /// continuation line [to] be blank" (the hyphen in the indicator area): the same text-in-area-A row, but the text of a
 /// continued literal's tail is no token's start, so this pass cannot place it. The §2023:6.5 logical conversion, which alone
 /// sees the indicator, reports it (<c>ReferenceFormatDiagnostics.OnContinuationTextInAreaA</c>) as a FRONT-END error
@@ -115,7 +115,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
     {
         if (placement == AreaPlacement.None) return;
         using var _ = edition.At(token);
-        // A word a replacement placed is judged in the area its pseudo-text-2 writes it in (kb/Work PB5313), which is not
+        // A word a replacement placed is judged in the area its pseudo-text-2 writes it in, which is not
         // where the diagnostic stands, so the message names it.
         string area(string which) => written is { } at
             ? $"begins in area {which}, where pseudo-text-2 writes it (line {at.Origin.Line} of {Path.GetFileName(at.Origin.File)})"
@@ -230,7 +230,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
         public bool OnOptionsParagraph(Core.OptionsParagraphContext ctx) => Paragraph(ctx);
         // The grammar's last alternative, `unrecognizedClause DOT`, is no paragraph: ClosedFormatPass refuses it by name
         // (COBOL1971), and it heads no area-A item, so a literal or a number written after SOURCE-COMPUTER draws that one
-        // verdict and not a second, area-A one about a header nobody wrote (kb/Work PB5905).
+        // verdict and not a second, area-A one about a header nobody wrote.
         public bool OnConfigurationParagraph(Core.ConfigurationParagraphContext ctx) =>
             ctx.unrecognizedClause() is null ? Paragraph(ctx) : true;
         public bool OnFileControlParagraph(Core.FileControlParagraphContext ctx) => Paragraph(ctx);

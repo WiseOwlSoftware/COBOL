@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EDITION EACH INTRINSIC FUNCTION WAS INTRODUCED IN IS READ FROM THE OLDER STANDARDS' OWN NEW-FUNCTION LISTS,
-/// NEVER FROM <see cref="IntrinsicCatalog"/> ITSELF (kb/Work PB4296).
+/// NEVER FROM <see cref="IntrinsicCatalog"/> ITSELF.
 /// </summary>
 /// <remarks>
 /// <para>

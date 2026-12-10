@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// ⛔ THE ONE EDITION WINDOW OF A CATALOGUED ELEMENT, AND THE ONE VERDICT IT GIVES (kb/Work PB2620). Three catalogs carry an
+/// ⛔ THE ONE EDITION WINDOW OF A CATALOGUED ELEMENT, AND THE ONE VERDICT IT GIVES. Three catalogs carry an
 /// element's editions: the construct registry (<see cref="ConstructDialectStatus"/>), the intrinsic-function catalog
 /// (<c>IntrinsicSig</c>, the D8 window) and the exception-name catalog (<c>EcInfo.IntroducedIn</c>). Each used to write the
 /// window comparison itself, and the intrinsic arm decided its own severity, so a removed function was an error under
@@ -54,7 +54,7 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
     }
 }
 
-/// <summary>The codes one catalog reports the verdicts of its <see cref="EditionWindow"/> under (kb/Work PB2620): the codes are the
+/// <summary>The codes one catalog reports the verdicts of its <see cref="EditionWindow"/> under: the codes are the
 /// catalog's data, the verdict and its severity are the window's.</summary>
 /// <param name="NotYetIntroduced">The code of an element the edition has not introduced.</param>
 /// <param name="Removed">The code of an element the edition removed.</param>

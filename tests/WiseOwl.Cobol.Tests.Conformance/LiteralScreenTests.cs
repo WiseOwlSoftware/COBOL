@@ -135,7 +135,7 @@ public sealed class LiteralScreenTests
     }
 
     /// <summary>A literal longer than 8,191 positions is refused at EVERY edition — the older editions' bound is a
-    /// tighter one, never a looser (kb/Work PB1615): the same code, the 2023 text's own number named.</summary>
+    /// tighter one, never a looser: the same code, the 2023 text's own number named.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]

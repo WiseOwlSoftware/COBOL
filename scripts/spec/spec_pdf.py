@@ -56,12 +56,12 @@ class Edition:
 
 #: Each edition's files, named after its public transcription in specs/. 1985 is a scan (PB4812: 0 vector drawings and
 #: about 33 images on a general-format page), so its underlines, brackets, braces and choice bars exist only as pixels
-#: (PB4817 measures them); 2002 is a true vector PDF like 2023 (PB4813), with a true text layer: its underlines and
+#: (PB4817 measures them); 2002 is a true vector PDF like 2023, with a true text layer: its underlines and
 #: brackets are line strokes, but its braces are Symbol-font glyphs in the text layer (U+F8F1..U+F8FE), not strokes.
 #: 2002's folio offset is 22, measured from the footer folio of each of its 859 arabic-numbered pages by the text-layer
-#: backend (transcribe_pdf.py text, PB4813). 2014 is a true vector PDF with a text layer like 2002 (PB5268); its folio
+#: backend (transcribe_pdf.py text, PB4813). 2014 is a true vector PDF with a text layer like 2002; its folio
 #: offset, 24, is measured the same way from the footer folio of each of its 926 arabic-numbered pages (PDF 25 to 951).
-#: 1985's is measured when its run needs it (PB4812), so a tool that needs it exits naming this table until then.
+#: 1985's is measured when its run needs it, so a tool that needs it exits naming this table until then.
 EDITIONS: dict[int, Edition] = {
     1985: Edition("ANSI_COBOL_1985.pdf", "ANSI_COBOL_1985.md", "raster", None, "# <u>SECTION I: INTRODUCTORY INFORMATION</u>",
                     976),
@@ -131,7 +131,7 @@ def geometry(edition: int = DEFAULT_EDITION) -> str:
 def scan_check(edition: int) -> str:
     """The command that holds a scanned edition's general formats to the measured page: `sweep_figures.py --check`
     regenerates every drawn figure from the scan (`figure_raster`) and compares it with the transcription
-    (`figure_reading.compare`), so each figure is in its decided form or named (kb/Work PB4849)."""
+    (`figure_reading.compare`), so each figure is in its decided form or named."""
     return f"python scripts/spec/sweep_figures.py --edition {edition} --check"
 
 
@@ -183,7 +183,7 @@ T = TypeVar("T")
 
 def edition_data(table: dict[int, T], edition: int, what: str) -> T:
     """A tool's per-edition DATA (clause tables, the acknowledgment text, stamp shapes). An edition the table lacks exits
-    naming the table; it never falls back to another edition's row (kb/Work PB4815)."""
+    naming the table; it never falls back to another edition's row."""
     if edition not in table:
         sys.exit(f"FATAL: no {what} for the {edition} edition: the table is keyed by edition and has rows for "
                  f"{sorted(table)} only. Add the {edition} row from that edition's own text; never reuse another's.")
@@ -213,7 +213,7 @@ _STRAY = re.compile(r"""["']specs-private/?["']|specs-private/[^\s"']*\.pdf""", 
 #: (`REPO / "specs" / "ISO_COBOL_2023.md"`) or one string literal holding the whole path (`"specs/ISO_COBOL_2023.md"`, a
 #: `--path` default, a PowerShell `Join-Path $repo 'specs/...'`). Prose that names the file (a docstring, a message, a
 #: prompt) quotes a longer string with spaces and is not one; a tool that needs the file asks `markdown(edition)`, so the
-#: next tool cannot weld itself to one edition's file again (kb/Work PB4815).
+#: next tool cannot weld itself to one edition's file again.
 _STRAY_MARKDOWN = re.compile(r"""["']specs["']\s*/\s*["'][^"']*COBOL[^"']*\.md["']"""
                              r"""|["'][^"'\s]*specs/[^"'\s/]*COBOL[^"'\s/]*\.md["']""")
 
@@ -248,7 +248,7 @@ def _tracked_sources(repo: pathlib.Path, suffixes: tuple[str, ...]) -> dict[str,
             if p.endswith(suffixes) and p != here and (repo / p).is_file()}
 
 
-#: The PyMuPDF module's deprecated alias (kb/Work PB3244): PyMuPDF warns on every `import fitz` and is dropping the name.
+#: The PyMuPDF module's deprecated alias: PyMuPDF warns on every `import fitz` and is dropping the name.
 _FITZ = re.compile(r"\bfitz\b")
 
 #: An import of PyMuPDF at a module's top level. CI's runners do not install PyMuPDF, so a tool that imports it there

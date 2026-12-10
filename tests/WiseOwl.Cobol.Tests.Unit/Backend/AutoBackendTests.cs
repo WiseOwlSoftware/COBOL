@@ -84,7 +84,7 @@ public sealed class AutoBackendTests
         {
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.Equal(BackendId.CSharp, result.Backend);
-            // the first decline: the program shell, whose module header is a node, is not lowered (kb/Work PB6939)
+            // the first decline: the program shell, whose module header is a node, is not lowered
             Assert.Contains("is unconverted, below the lowered the auto back end needs", result.BackendReason, StringComparison.Ordinal);
             Assert.Equal(0, constructed);
         }

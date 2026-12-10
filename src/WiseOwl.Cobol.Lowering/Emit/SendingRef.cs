@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <para><b>Why this is not a boolean.</b> It was one (<c>floatCheck</c> / <c>floatSendingExempt</c>), and a
 /// boolean can carry exactly ONE rule's list — so it carried rule 3's, and rule 2 could not be implemented at all
 /// without either inheriting the wrong exemptions or opening a second parallel flag that would drift from the
-/// first (kb/Work PB230). The lists genuinely differ:</para>
+/// first. The lists genuinely differ:</para>
 /// <list type="bullet">
 /// <item><b>Rule 2</b> (a fixed-point numeric sending item that would evaluate false in a numeric class condition
 /// → EC-DATA-INCOMPATIBLE) exempts <b>two</b> contexts: "a sending item is referenced in a class condition, or …
@@ -87,7 +87,7 @@ internal static class SendingRefRules
     /// later, so <see cref="SendingRef.MoveToNumeric"/> would have turned off the float check for
     /// <c>MOVE &lt;FLOAT-BINARY-64&gt; TO &lt;PIC 9(5)&gt;</c> — a raise the standard requires, lost to a new enum member
     /// that never mentioned floats. <c>SendingRefDriftTests</c> holds both lists to their clause text.</para>
-    /// <para>⛔ AND ONLY A STANDARD floating-point usage (kb/Work PB1684): the clause scopes the condition to "a
+    /// <para>⛔ AND ONLY A STANDARD floating-point usage: the clause scopes the condition to "a
     /// sending operand … described with a standard floating-point usage" (FLOAT-BINARY-n / FLOAT-DECIMAL-n —
     /// <see cref="UsageFamilies.IsStandardFloat"/>), so an implementor float (COMP-1/COMP-2, FLOAT-SHORT / -LONG /
     /// -EXTENDED) holding +Inf is not a sending-operand error. <c>PicInfo.IsFloat</c> is the STORAGE question and

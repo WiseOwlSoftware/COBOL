@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A BYTE BOUNDARY INSIDE A BIT GROUP IS A BYTE OF THE RECORD, AND THE WALK KNOWS WHERE ITS GROUP BEGINS IN ONE
-/// (kb/Work PB3158). §2023:8.5.1.6.3 starts a bit group that follows a same-level bit item at "the next bit position in
+///. §2023:8.5.1.6.3 starts a bit group that follows a same-level bit item at "the next bit position in
 /// storage", so the group can begin mid-byte, and §2023:13.18.1.4 GR1 aligns an ALIGNED subject on "the first available byte
 /// boundary" — of the record, not of the group it sits in. <c>BitLayout.PhaseOf</c> is where in a byte a group begins;
 /// the one walk starts its cursor there, so every <c>RoundUpToByte</c> it performs is the record's. These facts keep the
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// exponential in a run of same-level bit groups;</item>
 /// <item>a table whose element lays out differently at different phases strides whole bytes (<c>HoldsByteStart</c>),
 /// so laying every occurrence out at the first one's phase is exact, and a group begins where its first item does
-/// (kb/Work PB3167); the placement dispatch is written once (<c>Continues</c>).</item>
+///; the placement dispatch is written once (<c>Continues</c>).</item>
 /// </list>
 /// The behaviour is pinned by the goldens <c>conformance-suite/cases/_unassigned/pb3158_aligned_in_mid_byte_bit_group.cob</c> and
 /// <c>pb3167_aligned_member_in_bit_group_table.cob</c> and <c>BitRunImageDriftTests</c> (BRD09, BRD10, BRD13, BRD14).
@@ -40,7 +40,7 @@ public sealed class BitGroupPhaseDriftTests
     public void EveryPublicReader_AsksPhaseOfAndDelegatesToTheExplicitPhaseForm(string publicName, string explicitName)
     {
         var delegation = new Regex(
-            // The public reader narrows the explicit form's 64-bit answer through the one narrowing of an item's own size (kb/Work PB5695).
+            // The public reader narrows the explicit form's 64-bit answer through the one narrowing of an item's own size.
             $@"public static int {publicName}\([^)]*\)\s*=>\s*RecordLayout\.ItemSize\({explicitName}\([^;]*PhaseOf\(", RegexOptions.CultureInvariant);
         Assert.True(delegation.IsMatch(BitLayoutText()),
             $"BitLayout.{publicName} no longer reads {explicitName} at PhaseOf(item): a bit group that begins mid-byte would "

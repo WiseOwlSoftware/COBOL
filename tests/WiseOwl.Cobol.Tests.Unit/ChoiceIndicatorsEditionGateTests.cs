@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A CONSTRUCT THE EDITION GATE REFUSES IS NOT ALSO JUDGED BY A REPETITION RULE (kb/Work PB6881).
+/// ⛔ A CONSTRUCT THE EDITION GATE REFUSES IS NOT ALSO JUDGED BY A REPETITION RULE.
 /// <para><c>ChoiceIndicators.AtMostOnce</c> reads §2023:5.2.6.4's "any single alternative may be specified only once" and
 /// ran beside the edition gate, so <c>PROGRAM-ID. P IS RECURSIVE RECURSIVE.</c> at <c>--std 85</c> drew the gate's
 /// COBOL0885 AND a COBOL2104 about a phrase the edition does not have, citing a later standard. The reader now asks the
@@ -115,7 +115,7 @@ public sealed class ChoiceIndicatorsEditionGateTests
             $"{construct} at {edition}: COBOL2104 judges a construct the edition refuses:\n" + string.Join("\n", errors));
     }
 
-    /// <summary>⛔ ONE CONSTRUCT, ONE REFUSAL (kb/Work PB6883): a phrase written twice is one construct the edition refuses, and the
+    /// <summary>⛔ ONE CONSTRUCT, ONE REFUSAL: a phrase written twice is one construct the edition refuses, and the
     /// gate reports it once, not once per occurrence (GOBACK RAISING … RAISING drew COBOL0879 twice).</summary>
     [Theory]
     [MemberData(nameof(Cases))]

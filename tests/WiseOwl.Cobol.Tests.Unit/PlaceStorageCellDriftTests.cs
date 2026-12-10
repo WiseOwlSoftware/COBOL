@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A <c>Place</c> THAT IS A VIEW OVER ENGINE STATE SAYS SO, AND NO IMAGE-BACKING FACT IS EVER RECORDED FOR IT
-/// (kb/Work PB1943).
+///.
 /// <para>The image-backing facts (<c>DataBindState.ImageForcedItems</c>, read mid-bind through its <c>IReadsEarly</c> view) are
 /// keyed by <see cref="DataItem"/> and say "this item's cell stores its character image". The implicitly-defined
 /// registers — a report's sum counter, PAGE-COUNTER, the CAPACITY register, DEBUG-ITEM, EXCEPTION-OBJECT — carry a

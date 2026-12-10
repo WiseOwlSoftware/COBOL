@@ -167,7 +167,7 @@ public static class ArithmeticFormationRules
     /// (unary, unary); <see cref="SoleOperand.NumericLiteral"/> asks it to decide whether an operand "consists
     /// of a single literal" — the question §2023:7.3.11.4 GR5 (DEFINE), §2023:13.10.3 SR1 (CONSTANT) and §2023:14.9.13.4 GR1
     /// (EVALUATE) each ask in their own words. A second copy of the contiguity test is how a signed literal
-    /// becomes an arithmetic expression on one path and a literal on another (kb/Work PB400).</para></summary>
+    /// becomes an arithmetic expression on one path and a literal on another.</para></summary>
     public static bool SignIsPartOfLiteral(IToken sign, Core.UnaryExpressionContext? operand)
     {
         if (operand?.primaryExpression() is not { } primary) return false;
@@ -193,7 +193,7 @@ public static class ArithmeticFormationRules
     /// so <c>- 5</c> and <c>-5</c> read back alike. <see cref="SignIsPartOfLiteral"/> asks it of an arithmetic
     /// operand; <c>LiteralScreen</c> asks it of every signed literal slot (<c>signedNumericLiteral</c>,
     /// <c>signedIntegerLiteral</c>, the error production's <c>residueOpening</c>) and <c>SignedIntegerLiteral.Read</c> of the
-    /// one it reads (kb/Work PB1445, PB3373).</summary>
+    /// one it reads.</summary>
     public static bool SignAbuts(IToken sign, IToken first) =>
         first.Line == sign.Line && first.StartIndex == sign.StopIndex + 1;
 
@@ -211,7 +211,7 @@ public static class ArithmeticFormationRules
     /// <summary>What is wrong with a unary-tier operand written as SIGNS in front of a bare numeric literal, where
     /// the position admits only a literal (no arithmetic expression) — "it contains more than one sign character"
     /// for <c>--5</c> / <c>+-5</c>, "its sign is separated from its digits" for <c>- 5</c> — or null when the
-    /// operand is not that shape or is a well-formed signed literal (kb/Work PB1445). The shape test is
+    /// operand is not that shape or is a well-formed signed literal. The shape test is
     /// <see cref="SignIsPartOfLiteral"/>'s own: the innermost operand must be a bare numeric literal.</summary>
     public static string? SignedLiteralViolation(Core.UnaryExpressionContext u)
     {

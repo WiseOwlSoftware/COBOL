@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WRITTEN RELATIONAL OPERATOR IS FOLDED ONCE, OVER THE TOKEN TYPES OF <c>comparisonOperator</c> (kb/Work PB6334). Until
+/// ⛔ A WRITTEN RELATIONAL OPERATOR IS FOLDED ONCE, OVER THE TOKEN TYPES OF <c>comparisonOperator</c>. Until
 /// PB6334 the procedure division (<c>ConditionBinder.MapOperator</c>) and the <c>&gt;&gt;IF</c> evaluator
 /// (<c>CompileTimeExpressionEvaluator.MapOperator</c>) each re-parsed <c>GetText()</c> by substring, in two layers, with two
 /// negation tables; <see cref="RelationalOperators.Of"/> is now the one fold every consumer asks. The expected relation of
@@ -97,7 +97,7 @@ public sealed class RelationalOperatorFoldTests
     };
 
     /// <summary>The Roslyn backend's spelling is total and one-to-one over the six relations and the three logical operations; the
-    /// bound tree carries the enums and spells nothing (kb/Work PB6490).</summary>
+    /// bound tree carries the enums and spells nothing.</summary>
     [Fact]
     public void TheBackendSpelling_IsOneToOne()
     {

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
-// ⛔ THE PADDING CHARACTER CLAUSE'S OPERAND RULES, IN ONE PLACE (kb/Work PB5070): CapturePadding and
+// ⛔ THE PADDING CHARACTER CLAUSE'S OPERAND RULES, IN ONE PLACE: CapturePadding and
 // ScreenPaddingDataName. The clause exists at COBOL-85
 // (§1985:VII.2.7) and COBOL-2002 (§2002:12.3.4.10, obsolete there) and is deleted from 2014 (the version gate,
 // VersionConformancePass.VisitPaddingCharacterClause). WiseOwl COBOL has no blocking model, so the padding character
@@ -48,7 +48,7 @@ public sealed partial class FileControlBinder
                 return new PaddingCharacterSpec { Literal = one ?? dref.GetText(), At = Edition.Cursor };
             }
             // A symbolic-character is a figurative constant (§1985:IV.4.2.2.2.3 GR7; §2023:8.3.3.6.3 SR4), so it stands where the
-            // format specifies literal-1 and is read before the word is tried as data-name-1 (kb/Work PB5420).
+            // format specifies literal-1 and is read before the word is tried as data-name-1.
             if (SymbolicCharacter(dref, _host.LiteralEnv) is { } symbolic)
                 return new PaddingCharacterSpec { Literal = symbolic, At = Edition.Cursor };
             if (_host.LiteralEnv.IsSymbolicCharacter(dref.GetText()))   // a national symbolic-character: literal-1, but not alphanumeric
@@ -114,7 +114,7 @@ public sealed partial class FileControlBinder
     private void ScreenPaddingDataName(PaddingCharacterSpec pad)
     {
         if (pad.Item is not { } item) return;
-        // A table element is not nameable here (kb/Work PB5499): "Data-name-1 may be qualified" is the clause's only reference form
+        // A table element is not nameable here: "Data-name-1 may be qualified" is the clause's only reference form
         // (§1985:VII.2.7.3 SR2), no subscript is written (CapturePadding refuses one, DataBinder.ScreenDataNameShape), and a table element
         // reference "must be subscripted" (§1985:IV.4.3.8.2.3 SR4; §2002:8.4.1.2.2 SR5): an item under an OCCURS clause has no reading.
         bool table = RecordLayout.IsSubjectToOccurs(item);

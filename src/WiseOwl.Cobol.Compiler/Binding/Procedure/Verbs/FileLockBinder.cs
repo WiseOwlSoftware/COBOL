@@ -32,7 +32,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
         // The ONE file-name resolution step (kb/Work PB236 — §2023:8.4.2.1 through COBOL1639); the old
         // BoundUnsupported staged an UNDECLARED file-name to a run-time loud with no compile-time word.
         if (!ctx.Validation.ResolveFile(ul.fileName(), "UNLOCK", out var file)) return BoundRejected.Reported(ctx.Edition);
-        // SR1 is the ONE sort-merge screen's (kb/Work PB700): §2023:14.9.47.3 SR1 restates §2023:13.4.6.3 SR3 in UNLOCK's own
+        // SR1 is the ONE sort-merge screen's: §2023:14.9.47.3 SR1 restates §2023:13.4.6.3 SR3 in UNLOCK's own
         // words, so the shared screen reports it (COBOL1692) and names the verb's own clause too.
         ctx.Validation.ScreenSortMergeFile(file, "UNLOCK", "§2023:14.9.47.3 SR1");
         ctx.Data.FileControl.ScreenApplyCommitSubject(file, true, "UNLOCK", "ISO §2023:14.9.47.3 SR2: \"File-name-1 shall not be a "
@@ -47,7 +47,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
     /// which thread the returned <see cref="BoundRecordLock"/> into their bound nodes for the emitters'
     /// governed-verb routing (§2023:9.1.16).
     /// <para>⛔ THE DOC COMMENT HERE USED TO CLAIM IT ENFORCED SR3 ("IGNORING LOCK and WITH LOCK are mutually
-    /// exclusive") AND THE BODY NEVER DID (kb/Work PB331): the only test was the AUTOMATIC one, which is SR4.
+    /// exclusive") AND THE BODY NEVER DID: the only test was the AUTOMATIC one, which is SR4.
     /// The forbidden pair was unwritable purely because the grammar had merged the two printed brackets, so
     /// splitting them correctly would have opened a silent hole. SR3 now has a real check —
     /// <see cref="CheckIgnoringLock"/> — and this method's contract is exactly bracket 2.</para></summary>
@@ -88,7 +88,7 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBinder host)
     /// <summary>§2023:14.9.30.3 SR4 / §2023:14.9.51.3 SR22 / §2023:14.9.35.3 SR4 — <i>"If automatic locking has been specified
     /// for file-name-1, none of the phrases IGNORING LOCK, WITH LOCK, or WITH NO LOCK shall be specified."</i>
     /// ONE screen for all three phrases, so the two brackets cannot drift apart on the rule that names both.
-    /// <para>The APPLY COMMIT twin rides the same screen for the same reason (kb/Work PB666): §2023:14.9.30.3 SR5 forbids
+    /// <para>The APPLY COMMIT twin rides the same screen for the same reason: §2023:14.9.30.3 SR5 forbids
     /// all three phrases on a READ of a file subject to an APPLY COMMIT clause and §2023:14.9.35.3 SR5 the two retention
     /// phrases on a REWRITE. WRITE's format has the retention bracket and §2023:14.9.51.3 states no such rule, so a
     /// WRITE is not asked.</para></summary>

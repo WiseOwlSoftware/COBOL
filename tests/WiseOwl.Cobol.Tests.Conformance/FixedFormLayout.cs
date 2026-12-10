@@ -25,7 +25,7 @@ internal static class FixedFormLayout
     /// <c>&gt;&gt;</c> facility is a COBOL-2002 introduction) and a literal continued by the HYPHEN in position 7 of the
     /// continuation line (the fixed continuation indicator of §2023:6.2.2, whose use §2023:6.2.2 NOTE 1 calls obsolete from 2023; the continuation of §2023:6.3.5 SR1): the continued
     /// line is filled to position 72 with no closing quotation symbol and the next resumes the literal at a quotation
-    /// symbol in position 12 — the one continuation a program targeting COBOL-85 can write (kb/Work PB1615).</summary>
+    /// symbol in position 12 — the one continuation a program targeting COBOL-85 can write.</summary>
     public static string Source(string logicalProgram, bool classic = false)
     {
         var sb = new StringBuilder(classic ? "" : ">>SOURCE FORMAT FIXED\n");

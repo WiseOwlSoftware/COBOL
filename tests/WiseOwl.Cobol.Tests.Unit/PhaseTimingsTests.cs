@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PHASE LIST OF <c>cobol --timings</c> IS PINNED (kb/Work PB6810). The phases, and that every bind pass the pipeline declares is spanned
+/// ⛔ THE PHASE LIST OF <c>cobol --timings</c> IS PINNED. The phases, and that every bind pass the pipeline declares is spanned
 /// exactly where it runs, are asserted structurally; no wall-clock value is asserted anywhere.
 /// </summary>
 public sealed class PhaseTimingsTests : WiseOwlCobolTestBase

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>The one same-length byte patch every compiled-module fixture uses (kb/Work PB4470, PB4460): it replaces every
+/// <summary>The one same-length byte patch every compiled-module fixture uses: it replaces every
 /// occurrence, counts them so a caller can refuse a vacuous patch, never re-searches what it wrote, and refuses a patch that
 /// would move an offset or change nothing.</summary>
 public sealed class ByteImageTests

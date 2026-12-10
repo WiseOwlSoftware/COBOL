@@ -291,7 +291,7 @@ public sealed class ExceptionConditionConformanceTests
 
     [Fact]   // §2023:14.9.49.3 SR1 + §2023:14.4.2: the use procedure is the WHOLE remainder of the declarative section, so
              // this tail-shaped one runs H1 AND H2 — a handler end derived from paragraph SHAPE stopped at D-EX and
-             // printed H1 alone (kb/Work PB367). §2023:14.9.14.4 GR1 makes the bare EXIT a no-op and GR7 sends D-LAST's
+             // printed H1 alone. §2023:14.9.14.4 GR1 makes the bare EXIT a no-op and GR7 sends D-LAST's
              // EXIT SECTION to the return mechanism after the section's LAST paragraph, so D-TAIL never runs — which
              // is why the run does NOT stop there. It ends instead through §2023:14.9.49.4 GR13b: EC-BOUND-SUBSCRIPT is
              // fatal (Table 13), the declarative completed normally, and §2023:14.6.13.1.3 #5 terminates the run unit
@@ -743,7 +743,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, "EC-PROGRAM-PTR-NULL", "BEFORE");
 
-    [Fact]   // The FUNCTION-POINTER twin (kb/Work PB847). §2023:8.4.3.2.4 GR6c: "If function-pointer-name-1 is NULL, the
+    [Fact]   // The FUNCTION-POINTER twin. §2023:8.4.3.2.4 GR6c: "If function-pointer-name-1 is NULL, the
              // EC-FUNCTION-PTR-NULL exception condition is set to exist, no function is activated" — Fatal per
              // Table 13, so with checking on and no declarative the run unit terminates and the statement carrying
              // the function-identifier never completes. The declarative arm is the corpus golden
@@ -781,7 +781,7 @@ public sealed class ExceptionConditionConformanceTests
             END PROGRAM ECT847.
             """, "EC-FUNCTION-PTR-NULL", "BEFORE");
 
-    // ── §2023:14.9.4.4 GR3h's three-way partition and GR3i's "the phrase is ignored" (kb/Work PB233) ──────────────
+    // ── §2023:14.9.4.4 GR3h's three-way partition and GR3i's "the phrase is ignored" ──────────────
     // GR3h routes a FAILED ACTIVATION three ways, and each arm below pins one of them. The three facts the arms
     // turn on are exactly the three the emitted catch used to conflate: WHICH phrase is written (only ON
     // EXCEPTION diverts), WHICH family the condition belongs to (only EC-PROGRAM/EC-EXTERNAL reach
@@ -967,7 +967,7 @@ public sealed class ExceptionConditionConformanceTests
              // Two defects were fixed on this path. ProgramTable's boundary default (removed by PB892) used to throw for a
              // staged FATAL condition citing §2023:14.6.13.1.3 #8 — a misapplication, since #8's latitude governs what
              // may happen once a fatal condition EXISTS and GR1b stops it existing in an unchecked activator at
-             // all. The staging side then made the same mistake one element further in (kb/Work PB408).
+             // all. The staging side then made the same mistake one element further in.
     public void GobackRaising_IntoUncheckedActivator_IsNotRaisedThere()
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunWith("""
@@ -1200,7 +1200,7 @@ public sealed class ExceptionConditionConformanceTests
                 DISPLAY "NEVER".
             """, "CAUGHT: EC-USER-Q\nAFTER-CALL");
 
-    // ── §2023:14.9.18.4 GR1b: THE ENABLEMENT TEST IS THE ACTIVATOR'S (kb/Work PB408) ───────────────────────
+    // ── §2023:14.9.18.4 GR1b: THE ENABLEMENT TEST IS THE ACTIVATOR'S ───────────────────────
     // GR1 b) names ONE runtime element twice: "an exception condition is raised in the activating runtime
     // element if checking for that exception condition is enabled in the activating runtime element". The
     // compiler used to fold the CALLEE's own >>TURN state into the RAISING phrase at bind time and act on that,
@@ -1642,7 +1642,7 @@ public sealed class ExceptionConditionConformanceTests
                 STOP RUN.
             """, 2023), "COBOL0715");
 
-    // ── §2023:14.9.49.3 SR7/SR8/SR9/SR14: the STATEMENT is the boundary (kb/Work PB364) ───────────────────────────
+    // ── §2023:14.9.49.3 SR7/SR8/SR9/SR14: the STATEMENT is the boundary ───────────────────────────
     // Four rules share one sentence — "the same X shall not be … in more than one USE statement within the same
     // procedure division" — and the compiler enforces all four through the ONE ConstructOperandRegister. These
     // hold BOTH arms of that boundary: a repeat ACROSS statements is the violation, and a repeat INSIDE one

@@ -3,11 +3,11 @@
 
 The 1985 audit is the 2023 audit run with an edition parameter. Its independent JUDGMENTS go to a model through the Message
 Batches API in eight passes. The first five are DETECTIONS; the last three DECIDE each rule's change record against the next
-held edition (kb/Work PB4995, PB5008), and the fleet decides only what they leave open:
+held edition, and the fleet decides only what they leave open:
 
   route   one request per 1985 clause (the paragraph that holds its rule blocks): its subject, module and first rules, and
           the list of every 2023 clause; the answer is ROUTED, with the 2023 clauses that state the same feature (a 1985
-          clause may become several, and a module's copy of a clause one), or NONE (kb/Work PB4971);
+          clause may become several, and a module's copy of a clause one), or NONE;
   map     one request per 1985 catalog rule: its text and the 2023 rules that may state it (`candidates`: every rule of the
           same kind in the clauses its clause was routed to or shares a heading with, then the rules most like it by
           wording); the answer is
@@ -23,8 +23,8 @@ held edition (kb/Work PB4995, PB5008), and the fleet decides only what they leav
           REMOVED (the 2023 text drops it), or OPEN when the texts do not decide it;
   refute  the independent refuter of a decision that names no rule of the next edition (REMOVED): one request each, which
           states the strongest reading on which the requirement survives first (UPHELD, REFUTED, UNSURE);
-  recheck the independent check of a decision that names the next edition's rules (KEPT, CHANGED), framed to DISPROVE it
-          (kb/Work PB5008): one request per decision, at the highest effort, with the whole 1985 clause and the 1985 rules
+  recheck the independent check of a decision that names the next edition's rules (KEPT, CHANGED), framed to DISPROVE it:
+         one request per decision, at the highest effort, with the whole 1985 clause and the 1985 rules
           most like it (another rule may already allow what the decision calls new), and every rule of every 2023 clause
           that holds the feature or a decided rule (the record may omit the rule that states the requirement); the answer
           is the change record the rechecker finds, and it upholds the decision only when it is the same record.
@@ -32,7 +32,7 @@ held edition (kb/Work PB4995, PB5008), and the fleet decides only what they leav
           (`dispositions`' `change`, which `change-batch` writes); an OPEN or disputed one is CONTESTED and goes to a fleet
           adjudicator, never to a vote.
 
-A ninth pass serves the 1985 transcription, not the change records (kb/Work PB4984):
+A ninth pass serves the 1985 transcription, not the change records:
 
   misprints one request per 1985 catalog rule as it now reads, with the 2023 rules its map answer paired it with (none
           for a NONE, or a rule the map never saw, which is read for its own sense alone): a proofreader of the misprints
@@ -100,11 +100,11 @@ shape has grown past it. A reply that does not parse into the pass's answer shap
 
 A CANARY BEFORE EACH FULL SUBMIT. `submit --canary N` sends the first N unanswered items as a batch of their own; a submit
 without `--canary` is refused until that pass has a collected canary with at least one valid answer, and its estimate then
-uses the canary's MEASURED cost per request. Until then `retry` resubmits the canary's own unanswered items, as the canary
-(kb/Work PB4930). `--max-usd` is required on every submit and retry, and refuses one whose estimate (spent, plus in flight,
+uses the canary's MEASURED cost per request. Until then `retry` resubmits the canary's own unanswered items, as the canary.
+`--max-usd` is required on every submit and retry, and refuses one whose estimate (spent, plus in flight,
 plus this submit, per request) exceeds it.
 
-ONE CITATION SHAPE (kb/Work PB4886). An answer that cites the 1985 text names its `locator` and its `rule` as fields of
+ONE CITATION SHAPE. An answer that cites the 1985 text names its `locator` and its `rule` as fields of
 their own (CITATION_FIELDS, the prompt's words), read by `cited` through citation.py and validated against the 1985
 transcription; a 1985 rule a pass quotes carries its catalog citation, which `plan --pass map` parses first.
 
@@ -148,9 +148,9 @@ CHARS_PER_TOKEN = 3.5
 
 SAME, DIFFERS, NONE = "SAME", "DIFFERS", "NONE"
 #: A mapped 1985 rule's disposition (`dispositions`, the run's results.json): CARRIES is a SAME the verify pass upheld, whose
-#: decided change is the chained (KEPT) change record (kb/Work PB4993); the others are the adjudicate pass's, or in flight.
+#: decided change is the chained (KEPT) change record; the others are the adjudicate pass's, or in flight.
 CARRIES, OWN_ROW, DISPUTED, UNVERIFIED, OPEN = "CARRIES", "OWN-ROW", "DISPUTED", "UNVERIFIED", "OPEN"
-#: The dispositions the adjudicate pass decides: a refuted or unsure SAME, and a DIFFERS or NONE answer (kb/Work PB4995).
+#: The dispositions the adjudicate pass decides: a refuted or unsure SAME, and a DIFFERS or NONE answer.
 ADJUDICATED = (DISPUTED, OWN_ROW)
 #: The adjudicator's answer when the texts do not decide a rule's change record. Its other answers are the change record's
 #: kinds, the schema's `next.kinds` (`change_kinds`): no code here spells a kind.
@@ -169,7 +169,7 @@ only; do not rely on memory of other editions or implementations. Text between t
 general format drawn in double lines (╔═╗ ║ ╚═╝), is printed inside a box: a specification unique to level 2 of its module.
 Quote at most 120 characters per field. Answer with ONLY one JSON object, no prose before or after it."""
 
-#: THE ONE SHAPE OF A 1985 CITATION IN AN ANSWER (kb/Work PB4886). Many 1985 regions are a Function, a General Format or a
+#: THE ONE SHAPE OF A 1985 CITATION IN AN ANSWER. Many 1985 regions are a Function, a General Format or a
 #: prose paragraph with no numbered rule, and the claims canary's three right answers each wrote that paragraph's heading
 #: word where the rule goes (`§1985:VII.3.5.1 Function`), which is no citation. So the locator and the rule are fields of
 #: their own: a prompt asks for them in these words, and `cited` reads them through citation.py, the one format.
@@ -553,7 +553,7 @@ def feature_clauses(rule: dict[str, Any], routed: dict[str, list[str]], by_subje
 
 def candidates(rules_1985: list[dict[str, Any]], rules_2023: list[dict[str, Any]], k: int,
                routed: dict[str, list[str]]) -> dict[str, Candidates]:
-    """The 2023 rules that may state each 1985 rule, ids in order (kb/Work PB4971), from the strongest signal down:
+    """The 2023 rules that may state each 1985 rule, ids in order, from the strongest signal down:
     1. every 2023 rule of the SAME KIND in the clauses the rule's clause was routed to (`routed`, the route pass, closest
        clause first) or shares a heading with (`subject_key`), in catalog order (`feature_clauses`);
     2. then the k rules most like it by wording that step 1 did not name (`Wording`).
@@ -607,7 +607,7 @@ def quoted_rule(rule: dict[str, Any]) -> dict[str, Any]:
     """A 1985 rule as a request quotes it (`rule_block`)."""
     quoted = {f: rule.get(f) for f in ("citation", "module", "level", "box", "subject", "kind", "text")}
     if (provisional := rule.get("provisional", "none")) != "none":
-        quoted["provisional"] = provisional   # a reconstruction's text (kb/Work PB4952): every verdict on it says so
+        quoted["provisional"] = provisional   # a reconstruction's text: every verdict on it says so
     return quoted
 
 
@@ -640,8 +640,8 @@ def plan_verify(state: pathlib.Path) -> list[dict[str, Any]]:
 def plan_misprints(catalog: pathlib.Path, catalog_2023: pathlib.Path, state: pathlib.Path) -> list[dict[str, Any]]:
     """Every rule of the 1985 catalog AS IT NOW READS (the transcription it proofreads, repaired since the map was
     planned), with the 2023 rules the map answer named as its counterparts (SAME or DIFFERS), or none (NONE, or a rule
-    the map never saw): the reader of the misprints a spelling check cannot see, a real word printed for another
-    (kb/Work PB4984). A rule with no counterpart is read for its own sense alone."""
+    the map never saw): the reader of the misprints a spelling check cannot see, a real word printed for another.
+   A rule with no counterpart is read for its own sense alone."""
     m = Pass(state, "map")
     items, answers = m.items(), m.answers()
     if missing := [cid for cid in items if cid not in answers]:
@@ -704,7 +704,7 @@ def dispositions(state: pathlib.Path) -> dict[str, dict[str, Any]]:
     1985 row of its own), DISPUTED (SAME, refuted or unsure: a fleet adjudicator decides), UNVERIFIED (SAME, no verify answer
     yet) or OPEN (no map answer yet).
 
-    A rule's `change` is its DECIDED change record against 2023 (kb/Work PB4995): KEPT for CARRIES, and for a DISPUTED or
+    A rule's `change` is its DECIDED change record against 2023: KEPT for CARRIES, and for a DISPUTED or
     OWN-ROW rule the adjudicate pass's answer once the check its kind takes (`checker`: the recheck for KEPT and CHANGED,
     the refuter for REMOVED, kb/Work PB5008) UPHELD it and no other check that answered disputes it. A DISPUTED or OWN-ROW
     rule whose adjudication is OPEN, or that a check disputes, is `contested` (a fleet adjudicator decides it); one whose
@@ -729,7 +729,7 @@ def dispositions(state: pathlib.Path) -> dict[str, dict[str, Any]]:
             row["disposition"] = UNVERIFIED if got is None else CARRIES if got["verdict"] == "UPHELD" else DISPUTED
         if row["disposition"] == CARRIES:
             # The same requirement: no reason. A map answer that answers the lineage screen's flags on its pair, or names
-            # its own source (an imported read, `import_reads`), carries both into the change (kb/Work PB5597).
+            # its own source (an imported read, `import_reads`), carries both into the change.
             row["change"] = {"kind": change_kinds().chained.name, "to": row["rules_2023"],
                              **{k: a[k] for k in ("answers", "source") if a.get(k)}}
         elif (adj := adjudicate.get(it["id"])) is not None:
@@ -748,14 +748,14 @@ def dispositions(state: pathlib.Path) -> dict[str, dict[str, Any]]:
 
 def change_records(ed: Edition, disp: dict[str, dict[str, Any]], source: str,
                    held: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
-    """THE ONE WRITER of an older edition's change records, for every edition `ed` (kb/Work PB5589): every DECIDED change
+    """THE ONE WRITER of an older edition's change records, for every edition `ed`: every DECIDED change
     record of `disp` (each rule's `change`: for an audit run, the chained kind, KEPT, for a CARRIES rule, and the
     adjudicate pass's decision once its check upheld it) as record_verdicts records of `ed`'s change record
     (the schema's `next`): into the 2023 rules it names, its reason only when it states one (one stored form,
     lineage.next_errors), the run as its source, or a seeded decision's own (kb/Work PB4993, PB4995;
     DESIGN-spec-conformance-review.md section 10.2). A contested or unadjudicated rule is the fleet's, and not in it; nor
     is a rule whose record in the store (`held`, by rule id) another source decided: a fleet adjudication outranks the
-    audit's detection, so re-running the batch never reverts one (kb/Work PB5008)."""
+    audit's detection, so re-running the batch never reverts one."""
     held = held or {}
     return [{"rule-id": rid, "next": {"kind": c["kind"], "edition": ed.next_held, "to": c["to"], "bridge": ed.bridged,
                                       **({"reason": c["reason"]} if c.get("reason") else {}),
@@ -821,7 +821,7 @@ def plan_refute(state: pathlib.Path) -> list[dict[str, Any]]:
 
 def plan_recheck(catalog: pathlib.Path, catalog_2023: pathlib.Path, near_1985: int,
                  state: pathlib.Path) -> list[dict[str, Any]]:
-    """Each decision that names 2023 rules (KEPT, CHANGED) with the texts its three questions need (kb/Work PB5008):
+    """Each decision that names 2023 rules (KEPT, CHANGED) with the texts its three questions need:
     - its 1985 CLAUSE, every rule of it, and the `near_1985` other 1985 rules most like it by wording (`Wording`): another
       1985 rule may already allow what the decision calls new;
     - every rule, of every kind, of each 2023 clause that holds its feature (`feature_clauses`) and of each clause a decided
@@ -972,7 +972,7 @@ def draft_problem(draft: Any) -> str:
     answer, parse_answer; a later pass's record, which run_drafts.py `tests_of` refuses on the same rule). A program and
     the outcome the rule requires; a refused draft's violating line and control (what the harness's flagged-test judge
     needs, run_drafts.py; run.py Run.flagged); and the library texts the program and its control COPY, `files`, each by
-    its name (DRAFT_FILE) with its text (kb/Work PB5067)."""
+    its name (DRAFT_FILE) with its text."""
     if not isinstance(draft, dict):
         return "not a draft"
     exp = draft.get("expected")
@@ -1116,8 +1116,8 @@ def withdraw(p: Pass) -> list[str]:
     """Withdraw each stored answer that the pass's answer shape (`parse_answer`) now refuses, and return their custom ids.
     An answer stored before the shape asked for more (a refused draft's violating line and control, review w20261931a
     R1-1) is one no reader that trusts the shape can judge. Its file moves to `raw/` as `<custom id>.withdrawn[-n].json`,
-    the record of what was answered, and its item is unanswered again, so `retry` asks for it under the current prompt
-    (kb/Work PB4995). The shape stays the one rule of what an answer is: no reader carries an arm for an older one."""
+    the record of what was answered, and its item is unanswered again, so `retry` asks for it under the current prompt.
+   The shape stays the one rule of what an answer is: no reader carries an arm for an older one."""
     items = p.items()
     gone = []
     for cid, stored in p.answers().items():
@@ -1428,7 +1428,7 @@ READS = "reads.json"
 
 def import_reads(year: int, reads: pathlib.Path, asked: pathlib.Path | None, record: pathlib.Path,
                  state: pathlib.Path) -> int:
-    """`import-reads` (kb/Work PB5597): the reads of an older edition's rules, made elsewhere (a fleet's reader and
+    """`import-reads`: the reads of an older edition's rules, made elsewhere (a fleet's reader and
     refuter files, DESIGN-spec-conformance-review.md section 10.6), become (1) the tracked READ RECORDS
     (`lineage_reads.import_records`: each slice verbatim with its sources' digests, under `record`) and (2) an audit
     run's state, as `seed` starts a run from decisions made elsewhere: its map pass is each reader's answer (SAME, or
@@ -1663,7 +1663,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[str], Any] = m
                 todo = todo[:a.canary]
         else:
             # A retry before a proven canary resubmits the canary's own unanswered items, AS the canary, and nothing
-            # else: the never-submitted items wait for the full submit the proven canary allows (kb/Work PB4930).
+            # else: the never-submitted items wait for the full submit the proven canary allows.
             canary = not proven
             if canary:
                 tried = {c for b in st["batches"] if b.get("canary") for c in b["items"]}

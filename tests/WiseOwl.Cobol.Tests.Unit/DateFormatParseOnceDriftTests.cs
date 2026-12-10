@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A §2023:15.3 FORMAT LITERAL IS PARSED ONCE, NOT AT EVERY EVALUATION (kb/Work PB2637). §2023:15.40.3 AR1 and its six siblings
+/// ⛔ A §2023:15.3 FORMAT LITERAL IS PARSED ONCE, NOT AT EVERY EVALUATION. §2023:15.40.3 AR1 and its six siblings
 /// make argument-1 a literal, so <c>CobolDate</c> reads every format through <c>FormatOf</c>, which parses a literal on its first
 /// use and holds the result; the emitter and the analyzer used to call the tokenizer themselves on every call, and the emitter
 /// allocated a string per field. This class refuses a call of the tokenizer from anywhere but <c>FormatOf</c>, and a per-field

@@ -48,7 +48,7 @@ without converting itself is red before its build, never in a golden's diff; and
 merges main CLEANLY (a new note citing an old-prefix code conflicts with nothing) is refused at its landing, exit 6, a
 finisher's, never first in the merge group's CI (PB3575 review R1-1, the CI invariant). It is the SAME rules, asked as a
 question: a line is an offender exactly when a rewrite would change it, so the rename and its guard cannot disagree.
-It is an audit rather than a tree-sweeping Unit test for the reason scripts/conflict_markers.py is (kb/Work PB2878):
+It is an audit rather than a tree-sweeping Unit test for the reason scripts/conflict_markers.py is:
 a test that reads every tracked file makes every path one a test reads, and the inert lane could then skip nothing.
 A broken enumeration (no git, too few tracked paths) is NOT RUN, exit 2 (a failure to every gate), never a clean tree.
 """

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-// The three restoring shapes of docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1) (kb/Work PB2296). They hold
+// The three restoring shapes of docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1). They hold
 // no binder type, so they live in compiler.model, below both the binder (ProcedureBindState) and code generation
 // (EmitContext.Options), each of which keeps its own instance.
 

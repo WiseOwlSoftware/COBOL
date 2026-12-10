@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE FUNNEL FOR REFUSING ANNEX A.4.2 SCREEN HANDLING (kb/Work PB260) — the module docs/CONFORMANCE.md §5
+/// ⛔ THE ONE FUNNEL FOR REFUSING ANNEX A.4.2 SCREEN HANDLING — the module docs/CONFORMANCE.md §5
 /// records as <b>Not claimed</b>, and the largest declined module in the standard (27 listed elements, ~150
 /// traceability rows).
 ///

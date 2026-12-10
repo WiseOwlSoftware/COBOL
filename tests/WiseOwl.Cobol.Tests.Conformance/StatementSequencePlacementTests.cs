@@ -127,7 +127,7 @@ public sealed class StatementSequencePlacementTests
     // Last of a THEN phrase followed by an ELSE phrase, and followed by statements after END-IF.
     [InlineData("SQS02", "MAIN-PARA.\n    IF W-N = 0 STOP RUN ELSE DISPLAY \"A\" END-IF.\n    STOP RUN.\n")]
     [InlineData("SQS03", "MAIN-PARA.\n    IF W-N = 0 DISPLAY \"A\" STOP RUN END-IF DISPLAY \"B\".\n    STOP RUN.\n")]
-    // Followed by a conditional statement, which ends the imperative sequence D-SEQ reads as the block (kb/Work PB2610).
+    // Followed by a conditional statement, which ends the imperative sequence D-SEQ reads as the block.
     [InlineData("SQS04", "MAIN-PARA.\n    DISPLAY \"A\" STOP RUN\n    IF W-N = 0 DISPLAY \"B\".\n")]
     public void Stop_LastInItsBlock_IsAccepted(string pid, string procedure)
     {

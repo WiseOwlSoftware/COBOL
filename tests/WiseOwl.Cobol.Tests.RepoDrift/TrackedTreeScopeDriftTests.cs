@@ -10,11 +10,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ EVERY SWEEP OF THE COMMITTED TREE IS IN THE DRIFT-RULE INDEX, FOR EVERY FILE IT READS (kb/Work PB3531): every
+/// ⛔ EVERY SWEEP OF THE COMMITTED TREE IS IN THE DRIFT-RULE INDEX, FOR EVERY FILE IT READS: every
 /// <c>TrackedTree.Files</c> call in a test names a <c>TreeScope</c> field its drift-test class declares, and
 /// <c>scripts/spec/drift_rules.py</c> reads every such declaration exactly as the compiler builds it and applies it
 /// exactly as <c>TreeScope.Holds</c> does — so <c>drift_rules.py &lt;file&gt;</c> lists the sweep for each file it scans,
-/// and every gate runs it, the whole population being the gate's selection (kb/Work PB4328).
+/// and every gate runs it, the whole population being the gate's selection.
 /// </summary>
 /// <remarks>
 /// Why: a sweep that read <c>git ls-files</c> and filtered it in code named no path, so the index could not see it.
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class TrackedTreeScopeDriftTests
 {
-    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c> (kb/Work PB3814), never a walk
+    /// <summary>The test sources this sweep reads: the COMMITTED C# under <c>tests/</c>, never a walk
     /// of the directory from the file system, which enters every running test host's <c>bin/</c> and <c>obj/</c>.</summary>
     private static readonly TreeScope TestSources = new(Under: ["tests/"], Kinds: [".cs"]);
 

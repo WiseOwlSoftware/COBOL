@@ -33,7 +33,7 @@ another account reads OTHER ACCOUNT, and one whose owner cannot be read reads OW
 someone of this account would act on (READY, WAITING FOR REVIEW, WAITING TO LAND, STOPPED, BOUNCED, DECISION: the state
 it reads for its owner stays on the row). The planner treats both as in flight (no finisher over them, kb/Work PB6059);
 the review lane, the train lane (train.ready_branches) and the landing lane (land_lane.candidates) take no such branch and
-say each one they pass over once per tick (kb/Work PB6757). enqueue.py reads no owner: the owner's own hand landing is
+say each one they pass over once per tick. enqueue.py reads no owner: the owner's own hand landing is
 never blocked, and the solo refusal counts only this account's READY branches.
 """
 from __future__ import annotations
@@ -157,7 +157,7 @@ def passed_over(rows: Iterable[Mapping[str, Any]], acted: Iterable[str], lane: s
 
 def claim(cdir: pathlib.Path, ids: list[str], reason: str, status: Mapping[str, str | None], lane: str,
           allocate: Callable[[], str], reports: list[Any] | None = None) -> dict[str, Any]:
-    """Record `lane`'s CLAIM on the open notes `ids` (kb/Work PB6792): one dispatch-ledger entry, letter `C` of a wave
+    """Record `lane`'s CLAIM on the open notes `ids`: one dispatch-ledger entry, letter `C` of a wave
     number of its own (`allocate`), `lane` and `claim: <reason>`, written by THE ledger writer. From then on another
     account's planner holds those notes (dispatch_ledger.held_by_dispatch) and its renderer refuses a group on them
     (in_flight_overlaps), while the claimant's own plan and render pass it by (is_own_claim). The claim ends as a

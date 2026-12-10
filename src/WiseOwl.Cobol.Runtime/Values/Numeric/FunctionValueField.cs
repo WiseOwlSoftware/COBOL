@@ -109,7 +109,7 @@ public readonly struct FunctionValueField
 
     /// <summary>The temporary is an unsigned integer item of <paramref name="digits"/> digit positions (DATE-OF-INTEGER's eight,
     /// DAY-OF-INTEGER's seven), or of as many as the value has when it has more: the 1989 module's integer date form has no
-    /// upper bound on the year, so DATE-OF-INTEGER (3067672) at <c>--std 85</c> is the nine digits 100000101 (kb/Work PB5130),
+    /// upper bound on the year, so DATE-OF-INTEGER (3067672) at <c>--std 85</c> is the nine digits 100000101,
     /// and a temporary that dropped its leading digit would show a different date.</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfDigits(CobolDec value, int digits)
@@ -130,7 +130,7 @@ public readonly struct FunctionValueField
         // sign position alone (DeviceText), so ABS of a negative 54-digit expression is still a signed item. A value of more
         // than 38 digits that is EXACT (an argument expression past the Int128 carrier) is OfWide's, which keeps every digit;
         // this member holds the value it is given. The temporary's size (ByteLength, Length) is the storage of the item that
-        // description names (kb/Work PB3951).
+        // description names.
         NumProfile described = CobolNum.ReturnedValueProfile(value, out string digits, out int bytes);
         return new(digits.Length <= 38 ? Shape.Item : Shape.Value, value, described, bytes);
     }
@@ -153,7 +153,7 @@ public readonly struct FunctionValueField
     /// expression past the 256-bit form, a selection or mean over such values): <see cref="OfWide"/> for a value on the wide form, the
     /// same temporary over the arbitrary-precision value for one past it - every digit, as GnuCOBOL's arbitrary-precision temporary
     /// shows it, never the value's 34-digit image - and <see cref="OfValue"/> for one the SDIDI carries. ⛔ A BINARY64 IS A BINARY64
-    /// TEMPORARY (kb/Work PB4891): an exact value that is a float item's content or an engine's approximation (<see cref="CobolExact.TryBinary64"/>,
+    /// TEMPORARY: an exact value that is a float item's content or an engine's approximation (<see cref="CobolExact.TryBinary64"/>,
     /// a nested selection's returned content and its negation, which only the run time knows) is <see cref="OfBinary64"/> in
     /// <paramref name="mode"/> or <see cref="OfFloat"/>, as the renderer describes a binary64 it knows at compile time, so an even
     /// <see cref="Median"/> reads the same middle kind on DISPLAY as <c>CobolIntrinsics.MedianExact</c> on COMPUTE.</summary>
@@ -182,11 +182,11 @@ public readonly struct FunctionValueField
     /// <summary>⛔ THE ONE ORDERING OF TWO TEMPORARIES (§2023:8.8.4.2.4 - a comparison of the algebraic values; §2023:15.59.4, §2023:15.63.4, §2023:15.61.4
     /// compare "according to the rules for simple conditions"). Two temporaries neither of which is a wide value are ordered by their
     /// SDIDI values, which ARE their values. ⛔ When EITHER is a wide value the pair is ordered by the EXACT values, never by the wide
-    /// value's 34-digit image (kb/Work PB3953): the image orders it only against another 34-digit image, and the other temporary may
+    /// value's 34-digit image: the image orders it only against another 34-digit image, and the other temporary may
     /// hold up to 39 exact digits off that grid (an Int128 value <see cref="OfWide"/> hands to <see cref="OfValue"/>), so
     /// <c>MAX (X * Y + C, X * Y + C + 1000)</c> with the first value just under <see cref="Int128.MaxValue"/> and the second just over
     /// it has the second's image BELOW the first. The exact order is <see cref="CobolExact.Compare"/>, the one the native SDIDI lane's
-    /// selections take over the same mixed carriers (kb/Work PB4568), so DISPLAY and an operand select the same argument.</summary>
+    /// selections take over the same mixed carriers, so DISPLAY and an operand select the same argument.</summary>
     private static int Compare(in FunctionValueField a, in FunctionValueField b) =>
         a._shape != Shape.Exact && b._shape != Shape.Exact
             ? CobolDec.Compare(a._value, b._value)
@@ -250,7 +250,7 @@ public readonly struct FunctionValueField
 
     /// <summary>§2023:15.61.4 - an odd count returns the content of the middle argument of the sorted list (equal values keep their
     /// written order, so the first of a run is the earlier one); an even count returns the arithmetic mean of the two middle
-    /// values, a value with no item of its own. ⛔ A binary64 mean is a float item's content on both channels (kb/Work PB4924):
+    /// values, a value with no item of its own. ⛔ A binary64 mean is a float item's content on both channels:
     /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>CobolIntrinsics.MedianExact</c>'s
     /// <see cref="CobolExact.FromBinary64"/> orders it, never <see cref="OfFloat"/>'s shortest image.</summary>
     [GeneratedCodeCallable]

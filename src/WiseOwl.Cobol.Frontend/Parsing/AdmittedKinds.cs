@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE KIND OF ELEMENT WRITTEN, AGAINST THE KINDS THE PARSE EXPECTS THERE (kb/Work PB3428, PB3861). A syntax error at
+/// ⛔ THE KIND OF ELEMENT WRITTEN, AGAINST THE KINDS THE PARSE EXPECTS THERE. A syntax error at
 /// a token no general format admits there used to reach the user as the bare COBOL0001, or as one of two guesses that
 /// named a kind in two shapes only ("a data-name is expected here, not a literal" where no literal was expected, and
 /// its converse). The parse at the token knows what it expects: the tokens its configurations take, with their
@@ -24,14 +24,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// SET's integer-1 is any numeric literal for its bind check, a later edition's words are tokens at every edition), so
 /// the expected elements can hold one the format does not print there. The sentence says "expected", the parser's own
 /// word, and never "the general format admits only".</para>
-/// <para>⛔ EXCEPT FOR THE WORDS THE TARGETED EDITION DOES NOT HAVE (kb/Work PB4174). The grammar is the superset of the
+/// <para>⛔ EXCEPT FOR THE WORDS THE TARGETED EDITION DOES NOT HAVE. The grammar is the superset of the
 /// four editions, so its expected set holds the 2002 boolean operators at COBOL-85 and the 2023 shift operators below
 /// 2023 — words ISO §2023:8.9 has not reserved there, which §2023:8.3.2.1 makes user-defined words. A keyword is named only where
 /// <c>theEditionPrints</c> says a general format of the compile edition can print it
 /// (<c>CobolParserCoreBase.PrintsKeyword</c>: not a word the §2023:8.9 table or the §2023:8.10 row's <c>Introduced</c> edition
 /// proves a LATER edition introduced); the symbols and literal categories carry no edition and are named as the parse
 /// takes them.</para>
-/// <para>⛔ A NOISE WORD IS NOT AN ALTERNATIVE (kb/Work PB4225). ISO §2023:8.3.2.4.3: "Within each format, uppercase words that
+/// <para>⛔ A NOISE WORD IS NOT AN ALTERNATIVE. ISO §2023:8.3.2.4.3: "Within each format, uppercase words that
 /// are not underlined are called optional words and may be specified at the user's option with no effect on the
 /// semantics of the format." A word after which the parse admits exactly what it admitted without the word
 /// (<c>aWordChangesNothing</c>: the IS of <c>USAGE [IS] usage</c>) is left out of the expected words, unless it is all
@@ -44,7 +44,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 ///         statement position, kb/Work PB4201). The refusal names all of it:
 ///         <c>MEMORY SIZE 12 FOO</c> expects CHARACTERS, MODULES or WORDS; <c>SEGMENT-LIMIT IS .</c> an integer
 ///         literal; <c>USAGE 5</c> the usage keywords.</item>
-///   <item><b>A literal or a user-defined word at a statement position</b> (kb/Work PB4224): the refusal says that a
+///   <item><b>A literal or a user-defined word at a statement position</b>: the refusal says that a
 ///         statement may begin there and that the token cannot, and lists nothing else the position takes: a position
 ///         that follows an operand also takes what would lengthen it (<c>IF W-N = 1 5</c>: AND, OR, an operator), which
 ///         the parser has already left behind. A statement "begins with the first word of the statement name"
@@ -54,7 +54,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 ///         never an alphanumeric one; <c>CALL "P" RETURNING 5</c> no literal).</item>
 ///   <item><b>A user-defined word at an open position that expects literals but no user-defined word</b>: both are
 ///         said.</item>
-///   <item><b>A reserved word where an operand is due</b> (kb/Work PB4301): the position takes a user-defined word or a
+///   <item><b>A reserved word where an operand is due</b>: the position takes a user-defined word or a
 ///         literal and nothing that continues an operand (no punctuation or operator), so the element before the
 ///         token is incomplete (<c>OCCURS 0 TO TIMES</c>: the integer after TO is missing, <c>DISPLAY WHEN OTHER</c>: the
 ///         operand of the DISPLAY): the words and literals it takes are named, the user-defined words once.</item>
@@ -70,9 +70,9 @@ internal static class AdmittedKinds
     /// <paramref name="admitted"/> (predicates evaluated at the token) and the text predicates refusing it tested
     /// <paramref name="words"/>; null when the token is taken (the fault lies further on) or no shape applies.
     /// <paramref name="statementStart"/> is FIRST(<c>statementBlock</c>); <paramref name="theEditionPrints"/> says
-    /// whether a general format of the compile edition can print a keyword (kb/Work PB4174), and a keyword it refuses
+    /// whether a general format of the compile edition can print a keyword, and a keyword it refuses
     /// is not named. <paramref name="aUserWordIsPrinted"/> is false where every user-defined word the position takes stands
-    /// where a format specifies a literal and the compile edition has no constant-name to write there (kb/Work PB4435):
+    /// where a format specifies a literal and the compile edition has no constant-name to write there:
     /// the word is then no alternative to name. <paramref name="aWordChangesNothing"/> says whether a word, written there, leaves the parse
     /// admitting exactly what it admitted without it (the optional word of §2023:8.3.2.4.3, kb/Work PB4225), and such a word
     /// is no alternative to name. <paramref name="whatTheConstructBeforeCouldTake"/> is what the construct the parser
@@ -81,8 +81,8 @@ internal static class AdmittedKinds
     /// the token is incomplete (a reserved word was written where an operand is due): the token is the next element's
     /// opening, which the structure around the fault resumes at, so the fault has no tail to discard.
     /// <paramref name="statementOpenAtAPeriod"/> is the name of the statement the parser is inside when <paramref name="token"/> is
-    /// the separator period, or null (kb/Work PB6113): a period where such a statement's operand is due is refused by naming the statement.
-    /// <para>⛔ <c>ZERO_ARITH</c> IS NAMED "the figurative constant ZERO" WHEREVER THE PARSE EXPECTS IT (kb/Work PB4120). It is
+    /// the separator period, or null: a period where such a statement's operand is due is refused by naming the statement.
+    /// <para>⛔ <c>ZERO_ARITH</c> IS NAMED "the figurative constant ZERO" WHEREVER THE PARSE EXPECTS IT. It is
     /// a token no program writes, and a ZERO written where the parse expects it becomes it: <c>ZeroTokenRewriter</c>
     /// makes it so by the ZERO's neighbours, and where no neighbour shows the arithmetic expression the parse does
     /// (<c>ZeroSignReading</c>: a figurative ZERO the slot refuses is read as the expression's operand), so after
@@ -144,7 +144,7 @@ internal static class AdmittedKinds
             return $"{written} is not expected here: a statement may begin at this position, and a statement begins with the "
                    + $"first word of its statement name, which {(literal ? "a literal" : "a user-defined word")} is not "
                    + $"({edition.CiteRule("§1985:IV.6.4.1.2", "§2023:14.5.3.1; the names are Table 12's, §2023:14.5.1")}).";
-        // ⛔ A RESERVED WORD WHERE AN OPERAND IS DUE (kb/Work PB4301, PB4426): the position takes a user-defined word or a
+        // ⛔ A RESERVED WORD WHERE AN OPERAND IS DUE: the position takes a user-defined word or a
         // literal, and a keyword of the next phrase (the TIMES of `OCCURS 0 TO TIMES`, the WHEN of `DISPLAY WHEN OTHER`)
         // was written instead: the element before it is incomplete, and what it needs is the position's own. Not at a
         // position where a statement may begin, which the arm above words, and said only when the position takes an
@@ -152,13 +152,13 @@ internal static class AdmittedKinds
         // The user-defined word is ONE element: the context-sensitive words `cobolWord` also takes (§2023:8.10: a user-defined
         // word at the position) are spellings of it, not alternatives to list. Where it can only be a constant-name and the
         // edition has none (COBOL-85, kb/Work PB4435), it is not named at all.
-        // ⛔ SAID ONLY OF A POSITION THAT TAKES NOTHING BUT AN OPERAND (kb/Work PB4426). A punctuation mark or an operator in
+        // ⛔ SAID ONLY OF A POSITION THAT TAKES NOTHING BUT AN OPERAND. A punctuation mark or an operator in
         // the set ( ')' , '(' , '*' ) means the element before the token is COMPLETE and goes on with it
         // (`FUNCTION NUMVAL(A FROM 1)`: the argument is whole, the ')' or a qualifier OF may follow), so "an operand is
         // expected" would be false, and a list of the parser's set after a completed operand is not the set that may follow
         // it (the parser leaves its optional phrases early); such a position is left to the other readings.
         bool takesAWord = admitted.Contains(CobolLexer.IDENTIFIER);
-        // ⛔ THE SEPARATOR PERIOD WHERE A STATEMENT'S REQUIRED OPERAND IS DUE (kb/Work PB6113). `MOVE 1 TO.` writes the
+        // ⛔ THE SEPARATOR PERIOD WHERE A STATEMENT'S REQUIRED OPERAND IS DUE. `MOVE 1 TO.` writes the
         // period where identifier-2 (§2023:14.9.25.2) must stand: the period is no operand, the statement's own format needs
         // one more element, and the sentence names the statement and what it lacks, as the reserved word of the same
         // position is named above. statementOpenAtAPeriod is the statement the parser is inside when the token is the period (null
@@ -173,7 +173,7 @@ internal static class AdmittedKinds
             // alternative of the operand due, named with the rest, and no sign that an element before the token is complete
             // (the symbol test below): `SET I TO.`, `COMPUTE N =.` and `IF N = .` admit it and were left the bare COBOL0001.
             bool aGroupingParenIsDue = aPeriodEndsAnOperandList && admitted.Contains(CobolLexer.LPAREN);
-            // ⛔ AN OPERAND OR A RELATIONAL OPERATOR IS DUE AFTER AND / OR (kb/Work PB6207). The abbreviated combined condition
+            // ⛔ AN OPERAND OR A RELATIONAL OPERATOR IS DUE AFTER AND / OR. The abbreviated combined condition
             // (§2023:8.8.4.12.1: `N > 1 AND < 5`) repeats the subject, so after the connective the position takes an operand
             // AND a relational operator beside it; where the period stands there, the operator is one more alternative of what
             // is due, no sign that an element before the token is complete. After a COMPLETED operand (`IF N.`) the operators
@@ -187,7 +187,7 @@ internal static class AdmittedKinds
                     aWordChangesNothing, statementStart, theEditionPrints)
                 : aGroupingParenIsDue ? Name(operandSet, words, aWordChangesNothing, statementStart, theEditionPrints) : named;
             if (operand.Symbols.Count > 0) return null;
-            // ⛔ NOT AFTER AN OPERAND THE PARSER HAS ALREADY LEFT (kb/Work PB4426). The parser exits an operand as soon as its
+            // ⛔ NOT AFTER AN OPERAND THE PARSER HAS ALREADY LEFT. The parser exits an operand as soon as its
             // prediction allows, so after `SET ADDRESS OF X UP BY` its set holds the next receiver and TO and lacks what
             // would lengthen X (OF, IN, a subscript): "expected" would name an incomplete set. The construct completed just
             // before the token says what it could still take; a token it takes that the set lacks (the user-defined word's
@@ -243,7 +243,7 @@ internal static class AdmittedKinds
                     || admitted.Contains(TokenConstants.EOF) || statement;
         // At a statement position the statement names are not listed: no arm prints Words at a statement position (a
         // position that begins a statement is Open, so the closed-list arm never fires there), and the sentence of the
-        // statement arm says "a statement" and nothing of what else the position takes (kb/Work PB4224, PB4426).
+        // statement arm says "a statement" and nothing of what else the position takes.
         bool ListedByName(int type) => !(statement && statementStart.Contains(type));
         var wordNames = new SortedSet<string>(
             words.Where(w => theEditionPrints(w) && (!CobolKeywordTokens.TryTokenType(w, out int t) || ListedByName(t))),
@@ -266,7 +266,7 @@ internal static class AdmittedKinds
             if (LiteralTokens.CategoryOf(type) is { } kind) Add(literals, Article(kind));
             // The one character-string that is neither a word nor a literal (ISO §2023:8.3.1: "A character-string is a
             // character or a sequence of contiguous characters that forms a COBOL word, a literal, or a picture
-            // character-string"): PICMODE's token, which a separator period after PIC leaves unwritten (kb/Work PB4233).
+            // character-string"): PICMODE's token, which a separator period after PIC leaves unwritten.
             else if (type == CobolLexer.PIC_STRING) Add(symbols, "a picture character-string");
             else if (Spelling(type) is not { } spelling) open = true;   // a token with no name cannot be listed
             else if (char.IsAsciiLetter(spelling[0]) && !theEditionPrints(spelling)) continue;   // a word the edition lacks
@@ -274,7 +274,7 @@ internal static class AdmittedKinds
             else if (char.IsAsciiLetter(spelling[0])) wordNames.Add(spelling);
             else Add(symbols, $"'{spelling}'");
         }
-        // ⛔ A NOISE WORD IS NOT AN ALTERNATIVE (kb/Work PB4225). The optional word that may stand before what the position
+        // ⛔ A NOISE WORD IS NOT AN ALTERNATIVE. The optional word that may stand before what the position
         // expects (the IS of `USAGE [IS] usage`) is left out of the list, unless it is all there is to name.
         var noise = wordNames.Where(w => CobolKeywordTokens.TryTokenType(w, out int t) && aWordChangesNothing(t)).ToList();
         if (noise.Count < wordNames.Count + literals.Count + symbols.Count) wordNames.ExceptWith(noise);

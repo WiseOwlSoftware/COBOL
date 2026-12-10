@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE CHARACTER POSITIONS OF A FORMAL'S STORAGE THE ACTIVATED ELEMENT REFERENCED AS A RECEIVING ITEM (kb/Work PB2690).
+/// ⛔ THE CHARACTER POSITIONS OF A FORMAL'S STORAGE THE ACTIVATED ELEMENT REFERENCED AS A RECEIVING ITEM.
 /// <para>ISO §2023:8.5.1.9.3: "When a data item in a dynamic-capacity table is referenced as a receiving item and the value of
 /// the subscript exceeds the current capacity of the table, a new element is automatically created and the capacity of the
 /// table is increased to the value given by the subscript." A BY REFERENCE formal whose table has a FIXED occurrence count

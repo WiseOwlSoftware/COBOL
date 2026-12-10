@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE HOST'S WORDS FOR ISO §2023:9.1.15's FILE LOCK AGAINST OTHER RUN UNITS (kb/Work PB833, PB2484): publish a Table 19
+/// ⛔ THE HOST'S WORDS FOR ISO §2023:9.1.15's FILE LOCK AGAINST OTHER RUN UNITS: publish a Table 19
 /// column, and ask whether any OTHER holder has published a column the request row refuses. The POLICY — which column
 /// an OPEN publishes, which columns its row refuses, what a refusal means — is <see cref="RunUnitFileLock"/>'s and is
 /// read from <see cref="Table19"/>; a host only carries it. One host per process family
@@ -13,12 +13,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <item><see cref="SidecarColumnLockHost"/> — one advisory lock file per holder beside the physical file, for every
 /// Unix that has no open-file-description locks (macOS above all).</item>
 /// <item><see cref="HandleColumnLockHost"/> — Windows byte-range locks over a range per column, through a read handle of
-/// the holder's own (kb/Work PB3482). Its share modes are mandatory and per-access
+/// the holder's own. Its share modes are mandatory and per-access
 /// (<see cref="HostFile.ShareModesAreMandatory"/>), so the connector's own handle carries most of the table, and the
 /// OUTPUT probe the truncation; the columns carry the rest: what a share mode cannot say, that an INPUT opener owes writes
 /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>).</item>
 /// </list>
-/// <para>⛔ THE CONTRACT EVERY HOST KEEPS, WRITTEN ONCE (kb/Work PB6546): the column is published BEFORE the others are tested,
+/// <para>⛔ THE CONTRACT EVERY HOST KEEPS, WRITTEN ONCE: the column is published BEFORE the others are tested,
 /// and a holder never reports ITSELF as another, so two OPENs at the same instant cannot both pass — whichever completes its
 /// publication second finds the first. A refusal or an unavailable lock leaves nothing published. Every host derives from
 /// <see cref="ColumnLockProtocol"/>, the one implementation of <see cref="Establish"/>, and supplies only its primitives (a
@@ -39,7 +39,7 @@ internal interface IColumnLockHost
     /// it as <paramref name="hold"/>). On a refusal or an unavailable lock <paramref name="supersedes"/> is exactly as it
     /// was, still held (kb/Work PB3483: a connector's re-OPEN after a CLOSE under commit control must keep the file lock
     /// the CLOSE kept until the COMMIT or ROLLBACK, §2023:14.9.7.4 GR4, whatever the re-OPEN meets).</para>
-    /// <para>⛔ <paramref name="owesWrites"/> is the one fact about the holder that no Table 19 column carries (kb/Work PB3499):
+    /// <para>⛔ <paramref name="owesWrites"/> is the one fact about the holder that no Table 19 column carries:
     /// its connector is open in the INPUT mode with a handle open for WRITING, because its transaction still owes its COMMIT
     /// or ROLLBACK (2.2.1.10 in docs/rearchitecture/DESIGN-runtime-library.md). It is published with the column, as one
     /// request, for as long as the hold stands (a superseding request carries its own value), and a host with mandatory share
@@ -50,7 +50,7 @@ internal interface IColumnLockHost
         IReadOnlyList<ExistingSharingColumn> refused, IDisposable? supersedes, out IDisposable? hold);
 }
 
-/// <summary>A published hold that can also be asked whether another holder owes writes (kb/Work PB3482, PB3499). Only a host
+/// <summary>A published hold that can also be asked whether another holder owes writes. Only a host
 /// whose share modes are mandatory needs the question — <see cref="FileConnector.Open"/> asks it on its second attempt — so only
 /// that host's hold (<see cref="HandleColumnLockHost"/>) is one; the other hosts' holds are plain <see cref="IDisposable"/>s and
 /// <see cref="RunUnitFileLock.AnotherOwesWrites"/> answers false for them.</summary>

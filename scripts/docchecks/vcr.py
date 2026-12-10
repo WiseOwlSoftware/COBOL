@@ -19,10 +19,10 @@ import citation  # scripts/spec, on sys.path via common
 import construct_store  # scripts/spec, on sys.path via common (the construct catalogue, kb/Work PB5110)
 from .common import Check
 
-SPEC = spec_pdf.markdown(2023).relative_to(spec_pdf.REPO).as_posix()   # the one edition table (kb/Work PB4815)
+SPEC = spec_pdf.markdown(2023).relative_to(spec_pdf.REPO).as_posix()   # the one edition table
 START, END = "<!-- GEN:VCR-STATUS START -->", "<!-- GEN:VCR-STATUS END -->"
 GATE_ANCHOR = re.compile(r"<!--\s*((?:gate:[^\s>]+\s*)+)-->")
-# A citation and the clause regions it names are scripts/spec/citation.py's, the one citation parser (kb/Work PB4887); a
+# A citation and the clause regions it names are scripts/spec/citation.py's, the one citation parser; a
 # citation followed by a code span quotes that clause's text.
 QUOTED_CITATION = re.compile(citation.PATTERN + r"\s+`(?P<quote>[^`]+)`")
 LINE_REF = re.compile(r"@[0-9]{3,6}(\s*[-–]\s*[0-9]{3,6})?")
@@ -30,7 +30,7 @@ LINE_REF = re.compile(r"@[0-9]{3,6}(\s*[-–]\s*[0-9]{3,6})?")
 
 def gate_anchors(vcr_lines: list[str]) -> list[tuple[str, list[str]]]:
     """Only real change-table rows carry anchors (a line starting `| <rownum> |`), so the legend prose that shows
-    `<!-- gate:CONSTRUCT-ID -->` as an EXAMPLE is not parsed as a gate. EVERY anchor comment on the row counts (kb/Work PB725)."""
+    `<!-- gate:CONSTRUCT-ID -->` as an EXAMPLE is not parsed as a gate. EVERY anchor comment on the row counts."""
     out = []
     for ln in vcr_lines:
         rm = common.ROW_NUMBER.match(ln)

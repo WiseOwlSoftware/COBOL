@@ -83,7 +83,7 @@ public sealed class ChildBudgetDriftTests
     }
 
     /// <summary>run.py's one child launch holds a slot: <c>execute</c> acquires it and only then starts the process and its hang
-    /// guard, so a wait for a slot is never charged to the program (kb/Work PB6807).</summary>
+    /// guard, so a wait for a slot is never charged to the program.</summary>
     [Fact]
     public void RunPysOneChildLaunchHoldsASlotBeforeItStartsTheProcessAndItsHangGuard()
     {
@@ -96,7 +96,7 @@ public sealed class ChildBudgetDriftTests
         Assert.Equal(1, Regex.Count(text, @"subprocess\.Popen\(list\(argv\)", RegexOptions.NonBacktracking));
     }
 
-    /// <summary>A warm compile worker's request holds a slot too (kb/Work PB6808): <c>WorkerPool.request</c> acquires it and only
+    /// <summary>A warm compile worker's request holds a slot too: <c>WorkerPool.request</c> acquires it and only
     /// then hands the compile to its worker, whose hang guard starts inside it; an idle worker holds none. run.py's self-test
     /// measures the hold; this pins its place.</summary>
     [Fact]

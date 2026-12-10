@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// whose value is wide). Another site is a design decision (add its settlement here), never a silent edit. The run-time-scaled
 /// exact value (<c>NumX.Exact</c>, kb/Work PB4575: a wide value beside an SDIDI-carried operand) travels the same opt-in
 /// channel and is pinned to settle at every one of these sites too.</para>
-/// <para>⛔ AND THE FUNCTION FAMILY THAT TAKES IT IS CLOSED THE OTHER WAY ROUND (kb/Work PB3953): every arm of the exact
+/// <para>⛔ AND THE FUNCTION FAMILY THAT TAKES IT IS CLOSED THE OTHER WAY ROUND: every arm of the exact
 /// intrinsic switch whose intake is a fraction-bearing numeric argument has a wide body in <c>IntrinsicRenderer.RenderWide</c>, or is
 /// named in <see cref="ImageTakers"/> with the reason its value cannot depend on digits past the SDIDI's 34. A new exact arm is then
 /// a red here until it decides, never a function that quietly answers from a round-to-odd image.</para>
@@ -95,7 +95,7 @@ public sealed class ExactWideSettlementDriftTests
     {
         string arithmetic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ArithmeticEmitter.cs"));
         Assert.Contains("keepWide: true", arithmetic);
-        // Each kept operand (kb/Work PB4599) reaches the one final-transfer former of its statement, which settles it at the receiver:
+        // Each kept operand reaches the one final-transfer former of its statement, which settles it at the receiver:
         // MULTIPLY ... BY / ADD / SUBTRACT (the in-place Combine), MULTIPLY ... GIVING and a several-receiver COMPUTE's root
         // operation (Combine, outermost), DIVIDE ... GIVING (FinalQuotient) and DIVIDE ... REMAINDER (the carried arm, whose
         // quotient is the same FinalQuotient and whose back-multiply is the Combine below).
@@ -113,7 +113,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.Contains("keepWide: true", condition);
         Assert.Contains("num.CompareWide(l, rr)", condition);
         Assert.Contains("NumericRenderer.LowerWide(l)", condition);
-        // An intrinsic argument (kb/Work PB3953): the one keeping intake, lowered for every consumer but the wide bodies, whose
+        // An intrinsic argument: the one keeping intake, lowered for every consumer but the wide bodies, whose
         // results are NumX.Wide values the renderer settles at its public entry.
         string intrinsic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         Assert.Single(Regex.Matches(intrinsic, @"keepWide\s*:\s*true"));
@@ -125,7 +125,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.Contains(": x.Wide ? RuntimeApi.FunctionFieldOfWide(x.Expr, x.Scale)", device);
         Assert.Contains("? RuntimeApi.FunctionFieldOfWide(value.Expr, value.Scale)", device);
         // A MOVE's store: transferred at the receiver's (or the mask's) scale, or lowered for a floating-point mask; the
-        // transfer is checked only for a report printable item's raising implicit COMPUTE (kb/Work PB4031).
+        // transfer is checked only for a report printable item's raising implicit COMPUTE.
         string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
         Assert.Equal(2, Regex.Matches(move, @"keepWide\s*:\s*true").Count);
         Assert.Contains("n = NumericRenderer.TransferWide(n, recvScaleM, rounding, checkedTransfer: raiseOnSizeError);", move);
@@ -170,7 +170,7 @@ public sealed class ExactWideSettlementDriftTests
     }
 
     /// <summary>⛔ EVERY EXACT-FAMILY ARM THAT TAKES A FRACTION-BEARING NUMERIC ARGUMENT HAS A WIDE BODY, OR SAYS WHY ITS IMAGE IS ITS
-    /// VALUE (kb/Work PB3953). A stacked label pair shares the body after it (an empty arm is judged by the next one's text).</summary>
+    /// VALUE. A stacked label pair shares the body after it (an empty arm is judged by the next one's text).</summary>
     [Fact]
     public void EveryExactArmTakingANumericArgument_HasAWideBody()
     {
@@ -248,7 +248,7 @@ public sealed class ExactWideSettlementDriftTests
     {
         string src = Renderer();
         // Settle, TransferWide, LowerWide and ExactOperand are expression-bodied: each arm is read from the member's own text.
-        // a decimal intermediate passes through Settle, but for the 31-digit rounding of ARITHMETIC IS STANDARD (kb/Work PB5575)
+        // a decimal intermediate passes through Settle, but for the 31-digit rounding of ARITHMETIC IS STANDARD
         Assert.Contains("NumX Settle(NumX x, in ReceiverContext rcv, bool outermost) =>\n        !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)", src);
         Assert.Contains(": x.Exact ? new NumX(RuntimeApi.ExactToUnscaled(x.Expr, toScale, mode, checkedTransfer), toScale)", src);
         Assert.Contains(": x.Exact ? new NumX(RuntimeApi.ExactImage(x.Expr), 0, Dec: true, Precision: x.Precision,", src);

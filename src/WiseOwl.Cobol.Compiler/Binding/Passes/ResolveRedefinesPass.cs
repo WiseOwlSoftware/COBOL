@@ -44,7 +44,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// target is an unqualified prior entry in the same scope (SR1/SR6); a RENAMES range names items within the owning record
     /// (SR3). The link does not chase chains — the
     /// classification pass walks <see cref="DataItem.RedefinesTarget"/> transitively to the anchor (SR11).
-    /// <para>⛔ A REDEFINES clause written in a TYPEDEF template is resolved and screened TOO (kb/Work PB2071): the
+    /// <para>⛔ A REDEFINES clause written in a TYPEDEF template is resolved and screened TOO: the
     /// §2023:13.18.44.3 syntax rules hold of the source as written (§2023:4.3), and a type declaration nothing instantiates is
     /// still source. Walking <see cref="ForestSlice.Roots"/> alone, an unused template's `REDEFINES NOSUCH`, its oversized
     /// redefinition (SR8) or its redefinition of a table (SR5) compiled clean, and a used one was reported only through
@@ -53,7 +53,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// gets no storage class (<see cref="ClassifyRedefinesClassesPass.Run"/> asks it only the clause rules).</para></summary>
     public void Run(DataBinder binder)
     {
-        // ⛔ THE COMPOSED FOREST, BUT ONLY WRITTEN ENTRIES ARE ASKED (kb/Work PB2518). A TYPEDEF template is off Roots, so
+        // ⛔ THE COMPOSED FOREST, BUT ONLY WRITTEN ENTRIES ARE ASKED. A TYPEDEF template is off Roots, so
         // the roots-only walk never reached a redefiner INSIDE a type declaration: `01 T TYPEDEF. 05 A PIC X.
         // 05 B REDEFINES A PIC X(2).` compiled clean unless some entry said TYPE T — and then the screens ran on the
         // CLONE. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
@@ -102,7 +102,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             {
                 var info = ren.Renames!;
                 // SR4 confines both operands to THIS record, so the candidate set is the record's; it is COUNTED
-                // (kb/Work PB978) — two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
+                // — two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
                 // An operand the capture REFUSED (§2023:13.18.45.3 SR7 / §2023:8.4.2.2.2) was reported there — one fault, one verdict.
                 if (binder.State.Clauses.RefusedClauseOperands.Contains(info.FromOperand.Name)
                     || (info.ThruOperand?.Name is { } rt && binder.State.Clauses.RefusedClauseOperands.Contains(rt))) continue;
@@ -114,7 +114,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 info.Thru = info.ThruOperand is { } t
                     ? binder.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, t), face, t.Written, out thruAmbiguous)
                     : null;
-                // Below 2002 (kb/Work PB5165) the candidates are the whole scope's: a unique name outside this record is no operand.
+                // Below 2002 the candidates are the whole scope's: a unique name outside this record is no operand.
                 if (info.From is { } from0 && !DataBinder.IsWithinRegion(from0, root)) info.From = null;
                 if (info.Thru is { } thru0 && !DataBinder.IsWithinRegion(thru0, root)) info.Thru = null;
                 if (fromAmbiguous || thruAmbiguous) continue;
@@ -136,7 +136,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 bool operandsOk = ScreenRenamesOperand(binder, root, ren, info.From, "data-name-2");
                 if (info.Thru is { } thruOperand) operandsOk &= ScreenRenamesOperand(binder, root, ren, thruOperand, "data-name-3");
                 if (!operandsOk) continue;
-                // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD (kb/Work PB1284), asked before either form binds: a
+                // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD, asked before either form binds: a
                 // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
                 // alias as a fixed window over storage that has no fixed extent.
                 if (RenamesRangeFault(root, info.From, info.Thru) is { } rangeFault)
@@ -170,7 +170,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 // §2023:13.18.45.3 SR11 — data-name-3 neither begins before data-name-2 nor ends at or before its end.
                 if (!ScreenRenamesWindowOrder(binder, ren, info, tiler.ExtentOf)) continue;
                 // §2023:13.18.45.3 SR10 — "The area described by data-name-2 THROUGH data-name-3 shall define an integral
-                // number of bytes" (kb/Work PB1284). Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
+                // number of bytes". Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
                 // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
                 // 5-bit area the character offsets above cannot even see. Measured on THE ONE bit layout
                 // (BitLayout), and only for a record that holds a bit leaf — without one every extent is whole
@@ -208,7 +208,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     }
 
     /// <summary>The first §2023:13.18.45.3 SR8 violation among the items WITHIN a RENAMES range, as the clause of the
-    /// diagnostic naming the item and its shape, or null (kb/Work PB1284). SR8: "None of the items within the range,
+    /// diagnostic naming the item and its shape, or null. SR8: "None of the items within the range,
     /// including data-name-2 and data-name-3, if specified, shall be of class object, message-tag, or pointer, a
     /// strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or
     /// an occurs-depending table."
@@ -386,9 +386,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // SR5 — "Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66,
         // 77, or 88." Level 88 is off the storage tree and unreachable (SR4); a level-1 or level-77 entry is on it, and
         // the owner itself (a record, or the group a type was applied to) is such an entry. A level-66 entry is reachable
-        // below 2002, where the operand candidates are the whole scope's (kb/Work PB5165) and the record's own alias passes
+        // below 2002, where the operand candidates are the whole scope's and the record's own alias passes
         // the record test, so it is refused here: §1985:VI.5.11.3 SR4, "A 66 level entry cannot rename another 66 level
-        // entry" (kb/Work PB5772).
+        // entry".
         if (operand.Level is 1 or 66 or 77 || ReferenceEquals(operand, owner))
         {
             binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,

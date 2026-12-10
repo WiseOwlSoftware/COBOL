@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The one unscaled-decimal reduction primitive (kb/Work PB2657): its digit count is read off the power-of-ten table, so
+/// The one unscaled-decimal reduction primitive: its digit count is read off the power-of-ten table, so
 /// every boundary 10^n - 1 / 10^n is pinned, and its trailing-zero strip keeps the divide loops' answers, including the
 /// zero significand the loops drove straight to the ceiling. Expected values are the decimal digit counts of the literals.
 /// </summary>

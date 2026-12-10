@@ -54,7 +54,7 @@ public sealed class UnstringKernelTests
     public void Extract_InitiatingAreaOfAnEmptySender_IsActedUponWithZeroCharacters()
     {
         // §1985:VI.6.27.4 GR13: the transfer at initiation happens; the end of the sender ends the examination at once (13b),
-        // so zero characters are examined and nothing is matched (kb/Work PB5858). The second area finds the sender exhausted.
+        // so zero characters are examined and nothing is matched. The second area finds the sender exhausted.
         long pointer = 1;
         int count = CobolStringOps.UnstringExtract("", [","], 0, ref pointer, out string field, out string delimiter, out int matched, initiating: true);
         Assert.Equal(0, count);

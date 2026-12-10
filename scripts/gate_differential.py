@@ -80,7 +80,7 @@ _SUITE_CLASS = r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\
 _SUITE_THEORY = "SuiteTest_IsNoWorseThanItsVerdictAllows"
 _REFUSAL_THEORY = "WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic"
 #: A listed display name of either carried theory, whatever its row (a truncated one too): the cases the conversion
-#: oracle's digests cover, which scripts/preflight.py's compile-through classes leave out (kb/Work PB6936).
+#: oracle's digests cover, which scripts/preflight.py's compile-through classes leave out.
 CARRIED_THEORY = re.compile(_SUITE_CLASS + rf"(?:{_SUITE_THEORY}|{_REFUSAL_THEORY})\(")
 #: THE CARRIED FAMILIES: a listed display name -> (family, edition, id). A name no pattern matches exactly (another
 #: theory, a truncated argument `"..."...`) is never carried.
@@ -275,7 +275,7 @@ def compiler_key(target: buildgraph.TestTarget, entries: list[tuple[bytes, str]]
 
 
 class CaptureStore:
-    """THE CAPTURES OF EARLIER GATES (kb/Work PB4333): `<dir>/<compiler key>.tsv`, one line per compile: oracle id, its
+    """THE CAPTURES OF EARLIER GATES: `<dir>/<compiler key>.tsv`, one line per compile: oracle id, its
     case's own-input digest, and the three digests. A gate compiles only the cases this store has no row of at its
     compiler key with the same own-input digest: a landing that changes no compiler source compiles only its new and
     changed cases."""

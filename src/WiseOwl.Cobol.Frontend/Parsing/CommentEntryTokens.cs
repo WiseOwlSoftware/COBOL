@@ -5,7 +5,7 @@ using Antlr4.Runtime.Tree;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// THE ONE PLACE THE TOKENS OF A COMMENT-ENTRY ARE NAMED (kb/Work PB3845, PB5024). A comment-entry is arbitrary text
+/// THE ONE PLACE THE TOKENS OF A COMMENT-ENTRY ARE NAMED. A comment-entry is arbitrary text
 /// (<see cref="CobolParserCore.CommentEntryContext"/>; the identification paragraphs AUTHOR, REMARKS and the rest), so the
 /// stages that ask a rule of every token of the stream (<see cref="WordCharacterScreen"/>, <see cref="MarginRCutScreen"/>) skip
 /// the tokens the parse tree gives to one: its words are not COBOL words, and text cut at margin R in it changes no program.

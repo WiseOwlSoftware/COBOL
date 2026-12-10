@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ §2023:9.1.15's FILE LOCK ACROSS A REAL PROCESS BOUNDARY (kb/Work PB2485): two compiled COBOL programs in two operating-system
+/// ⛔ §2023:9.1.15's FILE LOCK ACROSS A REAL PROCESS BOUNDARY: two compiled COBOL programs in two operating-system
 /// processes, one holding a file and the other asking for it. <see cref="RunUnitFileLockDriftTests"/> proves the
 /// lock's arbitration over every sharing and open mode with a second <see cref="FileRegistry"/> as the second run unit;
 /// that reaches the same host primitive, but it cannot see what only a process boundary has: a lock that dies with

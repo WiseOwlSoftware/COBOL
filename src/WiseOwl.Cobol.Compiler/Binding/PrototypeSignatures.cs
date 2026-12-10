@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE "same signature" TEST over two prototypes (kb/Work PB817). The standard writes that sentence
+/// ⛔ THE ONE "same signature" TEST over two prototypes. The standard writes that sentence
 /// TWICE, in adjacent syntax rules of one statement, over two carriers:
 /// <list type="bullet">
 /// <item>ISO §2023:14.9.39.3 SR20 — "The function-prototypes associated with identifier-12 and identifier-13 shall
@@ -28,9 +28,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// conformance fact — "if and only if"). So this compares exactly those, position by position, through
 /// <see cref="OoConformance.SignatureDifference"/> — the ONE pair-mode relation over two descriptions
 /// (<c>ActivationSignature.SignatureDifference</c>) that the override, IMPLEMENTS, interface and property-accessor
-/// checks ask too, so a description rule cannot mean one thing here and another there (kb/Work PB3101) — and, for an
+/// checks ask too, so a description rule cannot mean one thing here and another there — and, for an
 /// alphanumeric group, through its subordinate entries as well (<c>SameDescription</c>).</para>
-/// <para><b>A restricted pointer formal is described by the prototype its TO phrase NAMES (kb/Work PB4491).</b> §2023:8.13 makes
+/// <para><b>A restricted pointer formal is described by the prototype its TO phrase NAMES.</b> §2023:8.13 makes
 /// the signature "the description of the parameters", and the description of a formal <c>USAGE PROGRAM-POINTER TO Q1</c>
 /// is that USAGE clause, whose TO phrase is compared by the prototype it names wherever the standard asks "the same …
 /// USAGE clauses" (docs/CONFORMANCE.md D-RP1): a strong-group member of the same formal is compared so (§2023:8.5.3.1), and so
@@ -46,7 +46,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// from the external repository" — has the signature the repository entry records, decoded from the assembly that
 /// publishes it (<c>MetadataRepositoryProvider</c>, DESIGN-external-repository §8.2), and a specifier no provider answers is
 /// refused (REPO-1) and registers no prototype. So this comparison has no "unknown" arm: a caller that holds a NAME looks
-/// it up first, and a name its tables do not hold was refused where it was declared (kb/Work PB2103).</para>
+/// it up first, and a name its tables do not hold was refused where it was declared.</para>
 /// </summary>
 internal static class PrototypeSignatures
 {
@@ -90,7 +90,7 @@ internal static class PrototypeSignatures
         ByReference,
     }
 
-    /// <summary>⛔ THE ONE §2023:14.9.39.3 SR22 VERDICT OVER A (RECEIVING, SENDING) PROGRAM-POINTER PAIR (kb/Work PB6342): "If
+    /// <summary>⛔ THE ONE §2023:14.9.39.3 SR22 VERDICT OVER A (RECEIVING, SENDING) PROGRAM-POINTER PAIR: "If
     /// identifier-7 references a restricted program-pointer, identifier-8 shall be the predefined address NULL or shall reference a
     /// program-pointer and the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature." An
     /// UNRESTRICTED receiver meets no condition of it, so any program-pointer is stored; a restricted receiver needs a sender
@@ -190,7 +190,7 @@ internal static class PrototypeSignatures
     /// (<see cref="DataItem.IsAsIfElementary"/>'s remarks): a group that is not a bit / national group.</summary>
     private static bool DescribedBySubordinates(DataItem item) => item.IsPlainGroup;
 
-    /// <summary>⛔ WHAT A RESTRICTED PROGRAM- OR FUNCTION-POINTER ITEM MAY CONTAIN (kb/Work PB2464) — the one reader of
+    /// <summary>⛔ WHAT A RESTRICTED PROGRAM- OR FUNCTION-POINTER ITEM MAY CONTAIN — the one reader of
     /// <see cref="DataItem.PointerRestrictionIdentity"/>: the identity of its prototype's signature
     /// (<see cref="Identity(RestrictedPrototype)"/>, stamped by <see cref="StampContentRestrictions"/>), so two pointers
     /// restricted to differently named prototypes of ONE signature have equal identities (ISO §2023:13.18.60.4 GR25 / GR26: the

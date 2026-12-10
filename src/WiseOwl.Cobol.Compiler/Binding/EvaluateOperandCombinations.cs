@@ -48,7 +48,7 @@ public enum EvaluateObjectOperand
 /// classifier still declines rather than guess where it cannot name a shape — a null on either side means no
 /// diagnostic — but that is now the Partial-expression row alone, which no operand can reach while the partial
 /// forms do not parse. It used to include the two BOOLEAN rows as well, and declining them was not free: the
-/// crash SR6 b) was supposed to prevent shipped instead (kb/Work PB400).</para>
+/// crash SR6 b) was supposed to prevent shipped instead.</para>
 /// </summary>
 public static class EvaluateOperandCombinations
 {
@@ -85,7 +85,7 @@ public static class EvaluateOperandCombinations
     /// three rows the table prints with no column of their own (range-expression, partial-expression, ANY are
     /// selection-OBJECT forms; §2023:14.9.13.2's general format admits no such selection subject).
     /// <para>⛔ THIS EXISTS SO THE BINDER CAN CLASSIFY A SELECTION SUBJECT AND A SELECTION OBJECT WITH ONE
-    /// FUNCTION (kb/Work PB400). Two independently written classifiers is the two-arm-dispatch shape, and it
+    /// FUNCTION. Two independently written classifiers is the two-arm-dispatch shape, and it
     /// produced exactly that defect: the object classifier recognised a switch-status condition-name and the
     /// subject classifier did not, so <c>EVALUATE W-ON WHEN TRUE</c> was refused while the level-88 spelling in
     /// the identical position compiled. <c>EvaluateOperandAxisDriftTests</c> pins the mapping against the

@@ -51,7 +51,7 @@ New-Item -ItemType Directory -Path $outDir | Out-Null
 # freshly written file in %TEMP% is a file ANY process on the host may open (a real-time scanner, an indexer): with
 # write access held by such a process, File.ReadAllText's FileShare.Read open fails with a sharing violation. The
 # 10-attempt, 2.25 s backoff kb/Work PB44 put around the read only narrowed that window; on 2026-11-12 a full gate
-# (witnesses-85m, two test hosts plus other gates' slots) outlasted it on CobolWords.md (kb/Work PB5447). A pipe has
+# (witnesses-85m, two test hosts plus other gates' slots) outlasted it on CobolWords.md. A pipe has
 # no name another process can open, so the handoff cannot be locked — the failure is excluded, not retried.
 # java's own exit code and stderr are rr's verdict: a nonzero exit fails the run and prints what rr said.
 function Invoke-Rr([string]$frag, [string]$ebnf) {

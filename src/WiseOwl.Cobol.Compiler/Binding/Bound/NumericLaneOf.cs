@@ -35,7 +35,7 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
     public bool DecimalEngine => ArithmeticModes.IsDecimalEngine(Arithmetic);
 }
 
-/// <summary>⛔ THE CARRIER AN INTRINSIC FUNCTION'S ARGUMENT INTAKE READS A VALUE ON (kb/Work PB3268, PB6308): the question the bind-time
+/// <summary>⛔ THE CARRIER AN INTRINSIC FUNCTION'S ARGUMENT INTAKE READS A VALUE ON: the question the bind-time
 /// prediction of a function's returned value (<see cref="FunctionValueLane"/>) asks of each argument, and the delivery of a statement's
 /// value to a floating-point receiver (<see cref="FunctionValueLane.DeliversByNearest"/>) asks of that value. Its <see cref="Lane"/> is one
 /// of <see cref="NumericLane.Scaled"/>, <see cref="NumericLane.Sdidi"/>, <see cref="NumericLane.Binary64"/> and
@@ -44,7 +44,7 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
 /// its SDIDI image. It tracks no digits, so an operation over two operands on the Int128 lane is read as exact however wide its result:
 /// the renderer's wide arm (<c>RenderWide</c>) precedes its SDIDI-argument arm for a function that has one (the kb/Work PB6308 addendum,
 /// difference 3), and past the wide form's 77 digits (<see cref="IntrinsicCarrierRules.WideWork"/>) that arm forms the value on the run-time-scaled
-/// exact form, still exact (kb/Work PB6749). <see cref="Integral"/> is the scale-0 fact the exact power and a §2023:15.3 type-6 position ask, and
+/// exact form, still exact. <see cref="Integral"/> is the scale-0 fact the exact power and a §2023:15.3 type-6 position ask, and
 /// <see cref="Aligned"/> the digit bound a cross-aligning function reads (<see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/>).
 /// <para><c>Significance</c>: an SDIDI value into which a final quotient of an argument that keeps significance went
 /// (<see cref="NumericLanes.QuotientIsFinal"/>): an approximation, never the exact value a floating-point literal or NUMVAL's parse is.</para>
@@ -94,7 +94,7 @@ internal static partial class NumericLanes
     /// <summary>⛔ THE LANE OF A NUMERIC NODE, ONE PURE FUNCTION OF THE BOUND NODE (kb/Work PB5891 review R3-1, the coordinator's ruling):
     /// the code generator asserts every rendered operation's carrier lies in it (<c>NumericRenderer.AssertLane</c>, an internal compiler
     /// error otherwise), the type 6 classifier bounds each intermediate's exactness by every lane in it, and the bind-time prediction of a
-    /// function's value reads its arguments' <see cref="NodeLane.Intake"/> (kb/Work PB6308). Computed once per node and context. It states
+    /// function's value reads its arguments' <see cref="NodeLane.Intake"/>. Computed once per node and context. It states
     /// the generator's rules (<c>NumericRenderer.CombineCore</c>, <c>CombineAdditive</c>, <c>Multiply</c>, <c>Divide</c>, <c>Power</c>,
     /// <c>FieldNum</c>, <c>LiteralNum</c>) for a node that is not the final transfer of a statement.</summary>
     internal static NodeLane LaneOf(BoundExpr e, LaneContext ctx)
@@ -113,7 +113,7 @@ internal static partial class NumericLanes
     /// (<see cref="LaneContext.ArgumentContext"/>).</summary>
     internal static NodeLane LaneOf(BoundOperand o, LaneContext ctx) => o.Accept(new LaneWalk(ctx));
 
-    /// <summary>⛔ THE ONE WALK OF THE NUMERIC LEAVES (kb/Work PB6308): a visitor over the same two interfaces <c>NumericRenderer</c>
+    /// <summary>⛔ THE ONE WALK OF THE NUMERIC LEAVES: a visitor over the same two interfaces <c>NumericRenderer</c>
     /// implements, so a bound node added tomorrow is a COMPILE error here as it is there. Each arm states the node's lanes and its intake
     /// carrier; <c>FunctionValueLaneDriftTests.EveryLaneWalkArm_DecidesTheApproximationMark</c> holds every arm to deciding the intake's
     /// approximation mark.</summary>

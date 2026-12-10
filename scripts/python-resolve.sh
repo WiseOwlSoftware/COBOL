@@ -4,9 +4,9 @@
 # interpreter still ends on that line: `PY="$(. scripts/python-resolve.sh && printf '%s' "$PY")" || <its NOT RUN>`
 # (build-local.sh, linux-gate.sh). Its PowerShell twin, scripts/python-resolve.ps1, probes the same candidates against
 # the same floor for build-local.ps1, and scripts/toolchain_audit.py holds every gate script on one of the two
-# (kb/Work PB3197).
+#.
 #
-# WHY THIS EXISTS (kb/Work PB1637). The gates spelled the interpreter `python3`. On the Windows dev box that name is
+# WHY THIS EXISTS. The gates spelled the interpreter `python3`. On the Windows dev box that name is
 # the Microsoft Store APP-EXECUTION ALIAS once the real CPython install sits on PATH only as `python` (the 2026-09-24
 # CPython 3.14 PATH change): it EXISTS, so `command -v python3` finds it, and it RUNS, printing "Python was not
 # found" and exiting non-zero. Battery #87's phase −1 therefore ran none of its four citation audits and reported four

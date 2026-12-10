@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE REPORT COUNTERS HAVE ONE IMPLICIT DESCRIPTION, AND THE COMPILER AND THE RUNTIME STATE IT IN ONE PLACE EACH
-/// (kb/Work PB1746). PAGE-COUNTER and LINE-COUNTER are "temporary unsigned integer data items" (ISO §2023:8.4.3.15.4 GR1)
+///. PAGE-COUNTER and LINE-COUNTER are "temporary unsigned integer data items" (ISO §2023:8.4.3.15.4 GR1)
 /// of no size or usage the standard names, so the latitude order takes GnuCOBOL's — an unsigned 32-bit binary
 /// integer (cobc 3.2.0 <c>CB_USAGE_UNSIGNED_INT</c>). The compiler states it once, as <see cref="PicInfo.ReportCounterItem"/>
 /// (the extremes, the 10-digit image, the 4-byte length and the usage screens all read it through

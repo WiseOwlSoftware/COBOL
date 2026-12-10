@@ -90,7 +90,7 @@ public sealed class PointerImageTests
             CobolArgAdapt.Text([new CobolArg(CobolPassMode.Content, fslot, null)], 0, 8, null, static () => "").Value);
     }
 
-    // ── A pointer MEMBER of a shared storage area (kb/Work PB1071): the slot holds the value, the 8 positions hold
+    // ── A pointer MEMBER of a shared storage area: the slot holds the value, the 8 positions hold
     //    the SAME codec's image of it. ISO §2023:14.9.3.4 GR9 (null initial state), §2023:14.9.39.4 GR20 (UP BY n moves the
     //    address by n); the image itself is the implementor's, DOC-A.1-216. ──────────────────────────────────────────
 

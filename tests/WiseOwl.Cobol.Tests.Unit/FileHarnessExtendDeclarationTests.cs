@@ -8,7 +8,7 @@ using Xunit.Sdk;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TEST THAT OPENS A FILE EXTEND MEASURES A PROGRAM THE COMPILER ACCEPTS (kb/Work PB3479). §2023:14.9.27.3 SR2: <i>"The EXTEND
+/// ⛔ A TEST THAT OPENS A FILE EXTEND MEASURES A PROGRAM THE COMPILER ACCEPTS. §2023:14.9.27.3 SR2: <i>"The EXTEND
 /// phrase shall be specified only if the access mode of the file connector referenced by file-name-1 is sequential"</i>, and
 /// the compiler refuses the other declarations (COBOL2372). <see cref="FileHarness.Register"/> declares a RELATIVE or
 /// INDEXED connector with DYNAMIC access unless told otherwise, so a theory that crossed the open modes and registered with

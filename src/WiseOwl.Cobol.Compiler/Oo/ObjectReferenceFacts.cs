@@ -82,7 +82,7 @@ internal static class ObjectReferenceFacts
     }
 
     /// <summary>⛔ THE SENDER AND RECEIVER OF ONE §2023:14.9.39.3 PAIR, as the SET table relates them — <see cref="SetOperand"/>
-    /// for each side, except that a FORMAL side (kb/Work PB2937) stands for the actual MOST FAVOURABLE to the pair. ISO
+    /// for each side, except that a FORMAL side stands for the actual MOST FAVOURABLE to the pair. ISO
     /// §2023:9.3.8.2.4 treats the definition "as if the actual parameter classes or interfaces were substituted for the
     /// parameters", so a definition bound as itself refuses a pair only when EVERY expansion would: a formal sender is
     /// taken to be the receiver's own class or interface (its class or a subclass of it, one implementing it), a formal

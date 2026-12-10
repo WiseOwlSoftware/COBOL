@@ -83,7 +83,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         _rollbackOwed.Clear();
     }
 
-    /// <summary>The seam of the retire witnesses (kb/Work PB3576): the transaction the run unit still has in the file that connector
+    /// <summary>The seam of the retire witnesses: the transaction the run unit still has in the file that connector
     /// <paramref name="name"/>'s CLOSE under commit control kept and the coordinator now keeps (<see cref="_retired"/>), 0 when none.</summary>
     internal ulong RetiredTransactionOf(string name) =>
         _retired.Where(r => CobolNames.Same(r.Name, name)).Select(r => r.Kept.OpenTransaction).FirstOrDefault();
@@ -121,7 +121,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// associated with another file and perhaps holding a later file's transaction open) keeps the place of its file. Neither
     /// the registration order nor the order of the two collections is that order (review finding R1-2 of kb/Work PB3494). A
     /// file both a retired state and a registered connector reach has ONE transaction, told by the retired state's name.
-    /// <para>⛔ A file is told by its STORE, never by its path (kb/Work PB3533): the transaction lives in the run unit's store of
+    /// <para>⛔ A file is told by its STORE, never by its path: the transaction lives in the run unit's store of
     /// the physical file, and two physical files can stand at one path in a run unit - one removed or renamed away outside it
     /// while a connector still holds it, and the one made at the path since (<see cref="StoreTable"/>) - each with a transaction
     /// of its own, which a path would have folded into one, leaving the other uncommitted.</para></summary>

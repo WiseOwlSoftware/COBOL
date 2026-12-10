@@ -41,7 +41,7 @@ public static class CobolLiteral
         int open = OpeningDelimiterAt(raw);
         if (open < 0) return null;
         string body = raw[open..];
-        // ⛔ ONE literal, WELL-FORMED (kb/Work PB71): the former first/last-character test answered "a literal" for
+        // ⛔ ONE literal, WELL-FORMED: the former first/last-character test answered "a literal" for
         // `"A"&"B"` (a concatenation's source text) and Decode then produced `A"&"B`. Inside the delimiters an
         // embedded delimiter shall be doubled (§2023:8.3.3.2.3 SR3), so an undoubled one before the end is not this literal.
         if (body.Length < 2 || body[^1] != body[0]) return null;
@@ -66,7 +66,7 @@ public static class CobolLiteral
         : -1;
 
     /// <summary>True when <paramref name="raw"/> opens a delimited literal and never closes it — the text of a literal
-    /// TOKEN the line ended inside (kb/Work PB3245). The general formats close every alphanumeric, boolean and national
+    /// TOKEN the line ended inside. The general formats close every alphanumeric, boolean and national
     /// literal (ISO §2023:8.3.3.2.2, §2023:8.3.3.4.2, §2023:8.3.3.5.2), and one may stay open at a line's end only when a continuation
     /// line continues it (§2023:6.3.5 SR1, §2023:6.4.2), which the reference-format stage has already joined; the lexer still makes
     /// such a literal ITS token (CobolLexer.g4 STR_BODY), and this is the question that tells the two apart. Read left to
@@ -145,7 +145,7 @@ public static class CobolLiteral
     /// <c>NX"…"</c> (§2023:8.3.3.5.2 Format 2) or <c>BX"…"</c> (§2023:8.3.3.4.2 Format 2). ⛔ THE ONE hexadecimal-format question,
     /// asked of the parsed PREFIX (the classifier's own) and never of a second <c>text[0] is 'X'</c> test: the rules
     /// that treat a hexadecimal literal apart from its decoded characters (§2023:12.3.7.3 SR19 and SR26 — a currency literal
-    /// "in hexadecimal format") need the FORM, which the decoded characters cannot tell (kb/Work PB791).</summary>
+    /// "in hexadecimal format") need the FORM, which the decoded characters cannot tell.</summary>
     public static bool IsHexadecimalFormat(string raw) => SplitLiteral(raw) is { } lit && IsHexadecimalPrefix(lit.Prefix);
 
     /// <summary>True when <paramref name="raw"/> opens a delimited literal with an APOSTROPHE — <c>'…'</c>, <c>X'…'</c>,
@@ -258,7 +258,7 @@ public static class CobolLiteral
     /// repertoire has no digit count to group, and a malformed hexadecimal literal has no value to measure, so the first
     /// violation is the one to report. Every consumer that meets a literal TOKEN asks this, never the three predicates:
     /// <c>LiteralScreen</c>, which walks the unit's tree and each compiler-directive operand's fragment — lexed apart
-    /// from the unit and so never on that tree (kb/Work PB1441, PB1616) — and nothing else.
+    /// from the unit and so never on that tree — and nothing else.
     /// </summary>
     public static (LiteralRule Rule, string Message)? SyntaxViolation(string raw, int dialectLevel) =>
         RepertoireViolation(raw) is { } repertoire ? (LiteralRule.Repertoire, repertoire)
@@ -273,7 +273,7 @@ public static class CobolLiteral
     /// <summary>
     /// ⭐ THE §2023:8.3.3 CONTENT-REPERTOIRE RULE of the four prefixed formats whose content is not free text — a message
     /// naming the offending character and clause, or <see langword="null"/> when the content is within the format's
-    /// repertoire or <paramref name="raw"/> is not such a literal (kb/Work PB1441, PB1394).
+    /// repertoire or <paramref name="raw"/> is not such a literal.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
@@ -405,7 +405,7 @@ public static class CobolLiteral
     /// configuration specified by one occurrence of hex-character-sequence-1"). A two-digit group is the alphanumeric
     /// character whose DISPLAY byte has that bit configuration, so it is imaged by the ONE storage-byte law
     /// (<see cref="StorageByte.ToChar"/>): <c>X"FF"</c> is the byte 0xFF, i.e. U+FFFF, the native HIGH-VALUE and the same
-    /// character a binary or packed item's byte 0xFF has through a REDEFINES (kb/Work PB2919); a four-digit group is the
+    /// character a binary or packed item's byte 0xFF has through a REDEFINES; a four-digit group is the
     /// national character whose UTF-16 code unit is that value — VERBATIM, including a group with no corresponding
     /// character (a surrogate half D800–DFFF, a noncharacter FFFE/FFFF), the result §2023:8.3.3.5.4 GR5 leaves to the
     /// implementor ("The implementor defines the result of specifying a hex-character-sequence-1 for which no

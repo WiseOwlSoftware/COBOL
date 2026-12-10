@@ -3,7 +3,7 @@
 signalled the unit's wind-down.
 
 In a unit of the orchestrator loop (the supervisor exports COBOL_LOOP_UNIT), a Workflow call or an implementer or
-finisher Agent call is refused while the supervisor's wind-down signal <coord>/STOP-UNIT exists (kb/Work PB2597): wave
+finisher Agent call is refused while the supervisor's wind-down signal <coord>/STOP-UNIT exists: wave
 1038's unit started an eight-implementer Workflow 17 s after STOP-UNIT and the loop's fleet stop, and all eight returned
 SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither is a
 read-only or mechanical role.
@@ -14,7 +14,7 @@ That is the hook's ONE rule. It says nothing about WHEN or HOW a session delegat
 and `check_practices.py` remain tools a session may use.
 
 Exit 2 blocks the call and returns stderr to the agent. Anything unparseable passes (a hook must never wedge a session).
-The hook writes NOTHING (kb/Work PB3186): the dispatch ledger is the planner's and the spec renderer's.
+The hook writes NOTHING: the dispatch ledger is the planner's and the spec renderer's.
 """
 import json
 import os

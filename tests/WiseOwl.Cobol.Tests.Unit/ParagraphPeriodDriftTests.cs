@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY OPTIONAL SEPARATOR PERIOD THE GRAMMAR WRITES IS READ BY THE ONE PARAGRAPH-PERIOD SCREEN (kb/Work PB2727).
+/// ⛔ EVERY OPTIONAL SEPARATOR PERIOD THE GRAMMAR WRITES IS READ BY THE ONE PARAGRAPH-PERIOD SCREEN.
 ///
 /// <para><b>Why it exists.</b> ISO §2023:12.4.6.2, §2023:12.3.7.2 and §2023:12.3.8.2 print ONE separator period after the
 /// I-O-CONTROL, SPECIAL-NAMES and REPOSITORY paragraphs' entries, and the three grammar rules wrote
@@ -55,7 +55,7 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
         Assert.Contains("ioControlParagraph", rules);
         Assert.Contains("specialNamesParagraph", rules);
         Assert.Contains("repositoryParagraph", rules);
-        // The computer paragraphs' second period (kb/Work PB3370): superset-parsed so the optional computer-name's
+        // The computer paragraphs' second period: superset-parsed so the optional computer-name's
         // prediction commits to the paragraph; required back by the same screen.
         Assert.Contains("sourceComputerParagraph", rules);
         Assert.Contains("objectComputerParagraph", rules);

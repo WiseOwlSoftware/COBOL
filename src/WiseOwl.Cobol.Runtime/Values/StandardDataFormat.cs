@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// group item is the number of characters in standard data format of the item. Synchronization and usage may cause a
 /// difference between this size and that required for internal representation"), the compiler's description of where a
 /// part sits in the group's storage image and whether it is stored in a form other than its standard characters
-/// (kb/Work PB5378). A part is an elementary item (<see cref="Members"/> null) or a group, and repeats
+///. A part is an elementary item (<see cref="Members"/> null) or a group, and repeats
 /// <see cref="Count"/> times, <see cref="Width"/> storage bytes apart.</summary>
 [GeneratedCodeCallable]
 public sealed class StandardDataPart
@@ -37,7 +37,7 @@ public sealed class StandardDataPart
     }
 }
 
-/// <summary>⛔ THE ONE COMPOSER OF A GROUP'S CHARACTERS IN STANDARD DATA FORMAT (kb/Work PB5378): the image a statement that
+/// <summary>⛔ THE ONE COMPOSER OF A GROUP'S CHARACTERS IN STANDARD DATA FORMAT: the image a statement that
 /// takes "the number of characters in standard data format" of a group (§1985:IV.4.3.4), such as SEND's text length
 /// (§1985:XIV.3.6.4 GR3), counts and transfers. An elementary item of binary or packed usage contributes the characters
 /// <see cref="CobolNum.FormatStandardData"/> gives it (its digits, a sign fused onto the last), the same <see cref="Characters"/> gives an elementary operand of the same

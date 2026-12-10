@@ -476,6 +476,15 @@ def write_conflict_brief(cdir: pathlib.Path, a: dict[str, Any], git: Git | None 
     return {"brief": str(path), "brief_main": main_sha}
 
 
+def conflict_target(row: dict[str, Any] | None) -> tuple[str, str, list[dict[str, Any]]]:
+    """What a CONFLICT row conflicts with: (the ref or commit, its label, the queued entries ahead it conflicts with). A
+    pull request the queue's simulation finds conflicting with an entry ahead of it (the survey's `foreseen`, kb/Work
+    PB3723) conflicts with that entry's head, the first one; any other row with origin/main. The brief and the review
+    lane's choice of the finisher's model (review_lane.conflict_files, kb/Work PB6970) both measure against it."""
+    ahead = [f for f in (row or {}).get("foreseen") or [] if f.get("branch") != "origin/main"]
+    return (ahead[0]["head"], ahead[0]["branch"], ahead) if ahead else (MAIN, "origin/main", [])
+
+
 def show_conflict_brief(cdir: pathlib.Path, branch: str, git: Git | None = None, say: Say = print) -> int:
     """`conflict-brief <branch>`: the recorded brief of the branch's latest attempt when it stopped CONFLICT, the branch
     is still at that attempt's end head and origin/main is still the commit the brief was computed against
@@ -494,10 +503,8 @@ def show_conflict_brief(cdir: pathlib.Path, branch: str, git: Git | None = None,
     if not wt:
         say(f"land lane: {branch}: no attempt and no survey row names its worktree: nothing to brief")
         return 1
-    # A queued pull request the queue's simulation finds conflicting with an entry ahead of it (the survey's `foreseen`,
-    # kb/Work PB3723) is briefed against that entry's head, the first it conflicts with; the others follow once it is in.
-    ahead = [f for f in (row or {}).get("foreseen") or [] if f.get("branch") != "origin/main"]
-    against, label = (ahead[0]["head"], ahead[0]["branch"]) if ahead else (MAIN, "origin/main")
+    # A queued pull request is briefed against the first entry ahead it conflicts with; the others follow once it is in.
+    against, label, ahead = conflict_target(row)
     recorded = pathlib.Path(last["brief"]) if last and last.get("brief") and not ahead else None
     if (recorded and recorded.is_file() and tip_of(wt) == last.get("end_head")
             and last.get("brief_main") and last.get("brief_main") == main_of(wt, git)):

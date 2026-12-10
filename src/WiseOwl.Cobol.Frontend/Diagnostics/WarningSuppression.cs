@@ -57,7 +57,7 @@ public sealed class WarningSuppression
 
     /// <summary>Every name a diagnostic of this compiler answers to: the catalog's codes, ids and family keys, the construct
     /// register's codes (the edition flags), and the front end's own descriptors' codes. ⛔ HELD IN ITS OWN CLASS SO IT IS BUILT ON
-    /// FIRST USE (kb/Work PB6818): every compile asks for <see cref="None"/>, and only a real <c>--suppress</c> name reads this set,
+    /// FIRST USE: every compile asks for <see cref="None"/>, and only a real <c>--suppress</c> name reads this set,
     /// so the walk over the 799-descriptor catalog is paid by that command line alone.</summary>
     private static class KnownNames
     {

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ISO §2023:8.7.1 — the arithmetic operators "shall be preceded by a space and followed by a space except that no space is
 /// required between a left parenthesis and a unary operator or between a unary operator and a left parenthesis"
-/// (kb/Work PB2017). The corpus entries <c>negative/pb2017-*</c> pin the refusals by code; these facts pin what a
+///. The corpus entries <c>negative/pb2017-*</c> pin the refusals by code; these facts pin what a
 /// <c>.err</c> substring cannot — HOW MANY diagnostics, WHICH ones are absent, and the directive lane.
 /// </summary>
 public sealed class OperatorSpacingDiagnosticTests
@@ -44,7 +44,7 @@ public sealed class OperatorSpacingDiagnosticTests
         Assert.Contains("(11,", error);  // sited at the operator's own line
     }
 
-    [Fact] // the misleading advice (kb/Work PB2017): under DECIMAL-POINT IS COMMA the comma of *,1 is the literal's decimal
+    [Fact] // the misleading advice: under DECIMAL-POINT IS COMMA the comma of *,1 is the literal's decimal
            // point — the rule broken is the * 's, and "write a space after the comma" would compute 1 times 1, not 0,1
     public void CommaDecimalPointAfterAnOperator_IsTheOperatorsViolation_NotAMissingSeparator()
     {
@@ -93,7 +93,7 @@ public sealed class OperatorSpacingDiagnosticTests
         Assert.True(ok, string.Join("; ", errors));
     }
 
-    [Fact] // a compiler-directive operand is lexed apart from the unit (kb/Work PB1616): its arithmetic is held to §2023:8.7.1 too
+    [Fact] // a compiler-directive operand is lexed apart from the unit: its arithmetic is held to §2023:8.7.1 too
     public void DirectiveOperand_IsHeldToTheSameRule()
     {
         const string unit = "       IDENTIFICATION DIVISION.\n"

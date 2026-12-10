@@ -49,7 +49,7 @@ internal enum FileDescriptionFormat
 /// the <paramref name="DeletedAt2002"/> ones (kb/Work PB4950).</param>
 /// <param name="Formats1985">The 1985 entries that print the clause, where they differ from <paramref name="Formats"/>: ANSI
 /// X3.23-1985 states one entry per module (§1985:VII.3.2.2, VIII.3.2.2, IX.3.2.2, XIII.3.2.2, and with EXTERNAL and GLOBAL
-/// §1985:X.4.2.2's three formats), and its report-file entry prints no DATA RECORDS clause (kb/Work PB6027). Null: the same.</param>
+/// §1985:X.4.2.2's three formats), and its report-file entry prints no DATA RECORDS clause. Null: the same.</param>
 internal sealed record FileDescriptionClauseRow(
     Type Context, string Name, FileDescriptionFormat Formats, string? HomeEntry = null, bool DeletedAt2002 = false,
     int IntroducedIn = 85, FileDescriptionFormat? Formats1985 = null)
@@ -58,12 +58,12 @@ internal sealed record FileDescriptionClauseRow(
     public FileDescriptionFormat FormatsIn(EditionInfo edition) => edition.Has(2002) ? Formats : Formats1985 ?? Formats;
 
     /// <summary>The clause's edition window: introduced in <see cref="IntroducedIn"/>, removed by 2002 when
-    /// <see cref="DeletedAt2002"/>. Whether the clause is in force at an edition is the window's answer (kb/Work PB2620).</summary>
+    /// <see cref="DeletedAt2002"/>. Whether the clause is in force at an edition is the window's answer.</summary>
     public EditionWindow Window => new(IntroducedIn, DeletedAt2002 ? 2002 : null);
 }
 
 /// <summary>⛔ THE ONE PLACE THE FILE DESCRIPTION ENTRY'S FORMAT IS DECIDED AND ITS CLAUSE ADMISSIBILITY IS ASKED
-/// (kb/Work PB1238, PB1081, PB865).
+/// (kb/Work PB865).
 /// <para>Before it, no code decided which §2023:13.4.5.2 format an FD was, so no rule keyed on the format existed:
 /// BindFileSection bound every clause against every organization. LINAGE on a relative file bound a LINAGE page no
 /// relative connector ever drives, CODE-SET on an indexed file compiled clean, LINAGE rode a report FD, and the
@@ -96,7 +96,7 @@ internal static class FileDescriptionFormats
             DeletedAt2002: true),
         new(typeof(Core.DataRecordsClauseContext), "DATA RECORDS clause", FileDescriptionFormat.All,
             DeletedAt2002: true,
-            // §1985:XIII.3.2.2 and §1985:X.4.2.2 Format 3 print the report-file entry without it (kb/Work PB6027).
+            // §1985:XIII.3.2.2 and §1985:X.4.2.2 Format 3 print the report-file entry without it.
             Formats1985: FileDescriptionFormat.Sequential | FileDescriptionFormat.RelativeOrIndexed),
         new(typeof(Core.ValueOfClauseContext), "VALUE OF clause", FileDescriptionFormat.All, DeletedAt2002: true),
         new(typeof(Core.OrganizationClauseContext), "ORGANIZATION clause", FileDescriptionFormat.None,

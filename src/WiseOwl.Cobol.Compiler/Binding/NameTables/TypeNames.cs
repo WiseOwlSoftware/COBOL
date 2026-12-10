@@ -96,7 +96,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the binder's active scope: a METHOD's own declaration first
-    /// (kb/Work PB3192), and none of its object's when the method declares the word as anything else, since "the declaration in
+    ///, and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
     /// nearest containing program's GLOBAL one.</summary>
     internal DataItem? TypeDeclarationNamed(CobolName key) => TypeDeclarationNamed(key, activeScope());
@@ -142,7 +142,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         _lapsedTypeMembers = index;
     }
 
-    /// <summary>⛔ ISO §2023:8.4.2.2.1 RULE 4, IN THE ONE PLACE EVERY DATA-NAME LOOKUP READS (kb/Work PB1476). "Qualification of a
+    /// <summary>⛔ ISO §2023:8.4.2.2.1 RULE 4, IN THE ONE PLACE EVERY DATA-NAME LOOKUP READS. "Qualification of a
     /// user-defined name is required unless … 4) Any other definition of the name is subordinate to a type declaration entry for
     /// which the type-name is not referenced in any TYPE clause in the source unit." A type declaration's members are off the
     /// name index (§2023:13.18.58.4 GR1), which IS the exemption while the type is unreferenced; once any TYPE clause names it
@@ -168,7 +168,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// type declaration is "another definition of the name" (§2023:8.4.2.2.1 SR4) exactly as the member's data-name is, so it
     /// COUNTS against <paramref name="declared"/> (the reference's qualified index survivors) when <paramref name="qualifies"/>
     /// reaches it, and only while at least one declared survivor exists (such a member declares no index cell to resolve to). A
-    /// member a survivor's table is a copy of is that survivor's own definition (kb/Work PB1476).</summary>
+    /// member a survivor's table is a copy of is that survivor's own definition.</summary>
     internal NameCandidates<IndexDeclaration> WithLapsedTypeIndexes(CobolName name, NameCandidates<IndexDeclaration> declared,
                                                                    Func<IndexDeclaration, bool> qualifies, OoMethodDataScope? method)
     {
@@ -209,7 +209,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// (§2023:13.18.58.4 GR1), off the condition-name index exactly as its data members are off the data-name index. Once the type
     /// is referenced by a TYPE clause they COUNT against <paramref name="registered"/> (never empty), except one a registered
     /// condition-name is a copy of (<see cref="Condition88.ClonedFrom"/>); the condition binder lets such a member count but
-    /// never resolve alone (kb/Work PB1476).</summary>
+    /// never resolve alone.</summary>
     internal List<Condition88> WithLapsedTypeConditions(CobolName name, List<Condition88> registered, OoMethodDataScope? method)
     {
         List<Condition88>? merged = null;

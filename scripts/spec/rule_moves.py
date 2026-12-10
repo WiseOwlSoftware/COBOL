@@ -56,7 +56,7 @@ RECHECK_MARK = "split-recheck:"
 
 #: Where an edition's applied moves and splits are kept, tracked: a move or a split is an operation on the store whose
 #: batch file is otherwise gone once applied. The WITNESS LOSS audit reads a split here to tell a parent whose record a
-#: split withdrew (kb/Work PB5452) from a hand edit, and the read records follow a move from here (`recorded_moves`).
+#: split withdrew from a hand edit, and the read records follow a move from here (`recorded_moves`).
 MOVES_DIR = "docs/rearchitecture/spec-moves-{year}"
 #: A move's field in its tracked copy: the read records (slice names) that read its OLD id when the move was applied. A
 #: read record is sealed by its digests (`lineage_reads.digest_errors`), so it is never re-keyed in place; these slices,
@@ -91,7 +91,7 @@ def explains(split: Record, was: str | None, now: str | None) -> bool:
 
 def tracked_copies(batches: list[tuple[pathlib.Path, list[Record]]], year: int, repo: pathlib.Path,
                    reads_of: Callable[[str], list[str]]) -> tuple[dict[pathlib.Path, str], list[str]]:
-    """The TRACKED COPY of each applied batch that holds a move or a split (kb/Work PB6002, PB6020):
+    """The TRACKED COPY of each applied batch that holds a move or a split:
     `MOVES_DIR/<the batch file's name>`, holding the batch's moves and splits (`{"batch", "applied", "records"}`, `APPLIED` its place in the order of application), each move with
     the read records that read its old id now (`READS`, from `reads_of`). The WITNESS LOSS audit reads a split there to
     tell a parent a split withdrew from a hand edit (`audit_witness_loss.recorded_splits`), and the read records follow

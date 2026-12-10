@@ -473,7 +473,7 @@ def record_path(year: int, slice_name: str, directory: pathlib.Path | None = Non
 
 def follow_moves(slices: Iterable[Slice], moves: list[list[tuple[str, str, frozenset[str]]]]) -> None:
     """Each slice a recorded MOVE names (`rule_moves.recorded_moves`: old id, new id, the slices that read the old id
-    when it was applied) reads the moved rule under its NEW id, in place (kb/Work PB6020). The record itself is sealed by
+    when it was applied) reads the moved rule under its NEW id, in place. The record itself is sealed by
     its digests and stays as imported; a batch's moves are one simultaneous renaming (p4 to p3 and p5 to p4 at once),
     and the batches apply in order. A slice the move does not name keeps its ids: it was read after the move."""
     slices = list(slices)
@@ -818,7 +818,7 @@ class Suite:
             key = pathlib.PurePath(c.path).with_suffix("").as_posix()
             at = tuple(c.flag.at) if c.flag is not None else ()
             refusal = inputs.diagnostics.get(c.test_id)
-            refuse_at = tuple(str(e) for e in refusal.get("refuse-at", ())) if refusal else ()   # a warn-at entry has none (PB5461)
+            refuse_at = tuple(str(e) for e in refusal.get("refuse-at", ())) if refusal else ()   # a warn-at entry has none
             sidecar = g.SUITE / g.sidecar_path(g.DIAGNOSTICS_DIR, c.test_id) if refusal else None
             files = [g.SUITE / c.path] + ([sidecar] if sidecar else [])
             cases[key] = CaseInfo(key, g.SUITE / c.path, tuple(dict.fromkeys((*c.accept, *at, *refuse_at))),
@@ -1414,7 +1414,7 @@ def decide(ed: Edition, slices: Iterable[Slice], screen: dict[str, Any] | None,
                 # A SAME its refuter UPHELD, for a rule no candidate pair pairs (its `to` a nearest-rule pointer): never
                 # KEPT; its own verdict follows from the pointer once each target is witnessed at the edition
                 # (`own_verdict_problems`, checked when `witnesses` is given; `own_verdict` writes the record). The
-                # refuter is read first (kb/Work PB5699).
+                # refuter is read first.
                 out.append(Decision(**base, work=OWN_VERDICT_FROM_POINTER, probe=r.probe,
                                     refused=tuple(own_verdict_problems(ed, r, lin, witnesses)) if witnesses else (),
                                     why=f"a SAME its refuter upheld, for a rule with no candidate pair (its `to` "
@@ -1454,7 +1454,7 @@ NEEDS_OWN = "needs an own witness"
 #: (`NEEDS_OWN_WITNESS`, the work kind of the same name); the search already finds a witness for every target, so
 #: `witness-batch` writes it and nothing need widen (`WITNESSED`: a stored row only, kb/Work PB5730).
 WIDENABLE, WITNESSED = "widenable", "witness-batch"
-#: WHY a lacking target of a row has no widening that helps it (kb/Work PB5730), one reason per case by its
+#: WHY a lacking target of a row has no widening that helps it, one reason per case by its
 #: `case_status` (`REASON_OF`), and `NO_CASE` for a target whose test-ref names no suite case: the input of the witness
 #: lane, which writes the row's own witness.
 NO_CASE, BAND_HELD, NOT_EVIDENCE, DIAGNOSIS_ONLY, PLACED_NOWHERE, NOT_COMMITTED, NOT_ITS_FORMAT = (
@@ -1495,7 +1495,7 @@ def bare_kept(rows: Iterable[dict[str, Any]], schema: inventory_schema.Schema) -
 
 def unwitnessed(rows: Iterable[dict[str, Any]], decisions: Iterable[Decision],
                 schema: inventory_schema.Schema) -> list[Unwitnessed]:
-    """THE POPULATION `widen` plans (kb/Work PB5730): the KEPT rows of the edition that lack a witness of their own, from
+    """THE POPULATION `widen` plans: the KEPT rows of the edition that lack a witness of their own, from
     BOTH sources through this one function: the STORED KEPT records with no own `test-ref` (`bare_kept`, 1985's 1,373
     records of its comparison audit among them) and the READ DECISIONS refused only for their evidence
     (`NO_OWN_WITNESS`: a SAME, upheld, every flag answered, the pairing's targets; or an own verdict from a pointer,
@@ -1846,7 +1846,7 @@ def stored_errors(ed: Edition, rows: Iterable[dict[str, Any]], slices: list[Slic
 
 def unknown_rule_errors(year: int, rules: set[str], slices: Iterable[Slice]) -> list[str]:
     """Why a read record of `year` reads a rule the edition's catalog `rules` does not hold, AFTER `load` has followed
-    every recorded move (`follow_moves`): a row relabelled with no recorded move (kb/Work PB6022), or a read of a row the
+    every recorded move (`follow_moves`): a row relabelled with no recorded move, or a read of a row the
     catalog dropped. The one test of it, run by the gate's audit (`check`), by `audit_batch.py import-reads` over the
     records already there before it writes anything, and by `import_records` over the slices it imports; before PB6022 only the import ran it, after writing, so `--check` stayed GREEN over orphaned reads."""
     return [f"{s.name}: {rid}: no rule of the {year} catalog and no recorded move maps it "
@@ -1950,7 +1950,7 @@ def witness_batch(year: int, out: pathlib.Path) -> int:
 
 
 def widen_reads(year: int, state: pathlib.Path | None, tracked: pathlib.Path | None = None) -> list[Slice]:
-    """The read records whose decisions `widen` plans beside the stored rows (kb/Work PB5730): the audit run's (`state`,
+    """The read records whose decisions `widen` plans beside the stored rows: the audit run's (`state`,
     the run import-reads wrote), or none when the edition has no read records (`tracked`, its tracked records'
     directory). An edition WITH read records and no `state` stops the tool, saying so: its decisions would be silently
     missing from the plan."""

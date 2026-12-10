@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE SCREEN OF A PROCEDURE DIVISION HEADER'S FORMAL PARAMETERS AND RETURNING ITEM (kb/Work PB1145) — the rules
+/// ⛔ THE ONE SCREEN OF A PROCEDURE DIVISION HEADER'S FORMAL PARAMETERS AND RETURNING ITEM — the rules
 /// of ISO §2023:14.2.2 SR1 / SR5 / SR6 and the §2023:14.2.1 using-phrase format, asked once for every source element that has
 /// such a header: <c>LinkageBinder.CallBindLinkage</c> (program and function) and <c>OoDataBinder.BindMethodData</c>
 /// (method) each used to carry a private, DIFFERENT subset — the program arm checked REDEFINES / BASED on USING items
@@ -84,8 +84,8 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     /// numeric, message-tag, object, or pointer." The class numeric (fixed-point or floating-point) and the managed
     /// classes (object and the three pointer categories) are the carried legs of the §2023:14.2.3 GR10 detached value copy;
     /// class message-tag is the MCS module (not modeled, so undeclarable). Asked of every BY VALUE formal by BOTH
-    /// header arms — the program/function arm and the method arm (kb/Work PB1051) — so the class set is written once.
-    /// <para>⛔ THE CLASS IS ASKED OF THE ONE TABLE-2 CLASSIFIER (kb/Work PB3222), never spelled as a PicCategory list:
+    /// header arms — the program/function arm and the method arm — so the class set is written once.
+    /// <para>⛔ THE CLASS IS ASKED OF THE ONE TABLE-2 CLASSIFIER, never spelled as a PicCategory list:
     /// <see cref="IntrinsicArgumentRules.ClassOfItem"/> is ISO §2023:8.5.2.1's class of a data item, the same answer the
     /// argument side takes (<c>CallBinder.ValueClassScreen</c>, §2023:14.9.4.3 SR22; <c>UdfBinder</c>'s function-argument screen). The list
     /// this replaced read the STORAGE category, and a USAGE INDEX item carries category numeric for its storage model
@@ -100,7 +100,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
         if (cls is null or CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
         edition.Error(DiagnosticCatalog.ByValueFormalClass,
             $"{where}: BY VALUE formal parameter '{written}' is of class {IntrinsicArgumentRules.ClassNameOf(item)}; it shall "
-            // Class message-tag is COBOL-2023's (kb/Work PB5922): §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
+            // Class message-tag is COBOL-2023's: §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
             + edition.Edition.Cite("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer",
                 y2002: "be of class numeric, object, or pointer")
             + $" ({EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", y2014: "§2014:14.2.2 SR2"))})");

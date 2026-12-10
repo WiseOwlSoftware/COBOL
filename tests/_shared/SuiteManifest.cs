@@ -65,7 +65,7 @@ internal sealed record SuiteServer(string Name, string File, string Output, IRea
 /// <summary>One of WiseOwl COBOL's refusals (<c>conformance-suite/wiseowl/diagnostics/</c>, carried into the
 /// wiseowl manifest): the editions at which WiseOwl refuses the program, and the code or message substring it
 /// reports. An entry that only warns is no refusal: the generator carries it as <see cref="SuiteTest.Warns"/> on the
-/// test's own entry (kb/Work PB5461).</summary>
+/// test's own entry.</summary>
 internal sealed record SuiteRefusal(
     string Id, string Source, string SourceFormat, IReadOnlyList<string> Files, IReadOnlyList<string> RefuseAt,
     string Expect, IReadOnlyDictionary<string, string> Options);
@@ -114,7 +114,7 @@ internal static class SuiteManifest
     /// (<see cref="HandedVariable"/>, never written here); otherwise generated once and kept until the test host ends,
     /// which removes it (<see cref="ScratchDirectory"/>). Either way every test that reads the manifest or runs
     /// <c>run.py</c> over the suites, whatever its partition, shares the one generation (about 13 s) instead of making
-    /// its own (kb/Work PB4325).</summary>
+    /// its own.</summary>
     internal static string Generated => s_generated.Value;
 
     /// <summary>The wiseowl manifest: every test of both trees at each edition it names, and the refusals.</summary>

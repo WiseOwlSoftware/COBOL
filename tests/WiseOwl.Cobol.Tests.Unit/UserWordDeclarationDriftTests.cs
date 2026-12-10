@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// its <see cref="UserWordKind"/>, and this test keeps that total: the enum carries exactly the types §2023:8.3.2.2 lists
 /// (parsed from <c>specs/ISO_COBOL_2023.md</c>, never copied by hand), and every type is declared at some call site or
 /// carried below as a type this compiler never declares in a bound source element, with the reason.</para>
-/// <para>The same funnel asks §2023:8.3.2.2's other two rules about a word AS DECLARED (kb/Work PB990, PB1403): one TYPE per
+/// <para>The same funnel asks §2023:8.3.2.2's other two rules about a word AS DECLARED: one TYPE per
 /// word within a source element, except as the standard's three exceptions say, and a letter in every word but a
 /// section-name, paragraph-name or level-number. Both rule tables are DATA (<c>UserWordKinds</c>) rebuilt below from the
 /// standard's own text, so an edit to either, or to the standard's wording, cannot drift silently.</para>
@@ -59,7 +59,7 @@ public sealed class UserWordDeclarationDriftTests
     private static UserWordKind KindOfSpelling(string spelling) =>
         Enum.GetValues<UserWordKind>().Single(k => k.Spelling() == spelling);
 
-    /// <summary>⛔ THE ONE-TYPE-PER-WORD CENSUS IS THE STANDARD'S, NOT OURS (kb/Work PB990): which types may share a
+    /// <summary>⛔ THE ONE-TYPE-PER-WORD CENSUS IS THE STANDARD'S, NOT OURS: which types may share a
     /// word is written ONCE (<see cref="UserWordKinds.MayBeOneWord"/>) and this test rebuilds the whole 31 x 31 relation
     /// from §2023:8.3.2.2's own exceptions, parsed from <c>specs/ISO_COBOL_2023.md</c>, and fails on the first pair the two
     /// disagree about — so an edit to the sets, or to the standard's text, cannot drift silently.</summary>
@@ -92,7 +92,7 @@ public sealed class UserWordDeclarationDriftTests
             }
     }
 
-    /// <summary>⛔ THE COBOL-85 RELATION IS THE 1985 TEXT'S (kb/Work PB5972): §1985:IV.4.2.2.1.1 lists the disjoint sets of
+    /// <summary>⛔ THE COBOL-85 RELATION IS THE 1985 TEXT'S: §1985:IV.4.2.2.1.1 lists the disjoint sets of
     /// user-defined words, one type per set but the fourth, "condition-names, data-names, and record-names", and puts
     /// segment-numbers and level-numbers in no set. The multi-type set is parsed from <c>specs/ANSI_COBOL_1985.md</c> and the
     /// whole relation rebuilt at <c>--std 85</c>; before this the 2023 exceptions were asked at every edition, and a level-88
@@ -125,7 +125,7 @@ public sealed class UserWordDeclarationDriftTests
             }
     }
 
-    /// <summary>⛔ THE LETTERLESS TYPES ARE THE STANDARD'S (kb/Work PB1403): §2023:8.3.2.2 — "<i>With the exception of
+    /// <summary>⛔ THE LETTERLESS TYPES ARE THE STANDARD'S: §2023:8.3.2.2 — "<i>With the exception of
     /// section-names, paragraph-names, and level-numbers, each user-defined word shall contain at least one basic
     /// letter or extended letter</i>". <see cref="UserWordKinds.MayBeLetterless"/> is rebuilt from that sentence.</summary>
     [Fact]
@@ -164,7 +164,7 @@ public sealed class UserWordDeclarationDriftTests
     /// method's reference to an object-class-name, interface-name or parameter-name its class declares, kb/Work PB3132),
     /// and the reference funnel is reached from two resolvers only: the one class-name resolver,
     /// <c>ObjectClassNames.Lookup</c> (the symbol table's compilation-group tier, listing step 6b), and the one recorder of a reference to a name a CONFIGURATION SECTION declares,
-    /// <c>UserWordDeclarations.RecordConfigurationNameUse</c> (kb/Work PB3153), which only <c>SymbolTable.Identify</c> calls, for a
+    /// <c>UserWordDeclarations.RecordConfigurationNameUse</c>, which only <c>SymbolTable.Identify</c> calls, for a
     /// configuration-section name it identifies with <c>report: true</c> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step
     /// 6b, slice 4"). A third recorder, or a resolution that bypassed them, would let a contained program or a method use a word
     /// as two types unseen.</summary>
@@ -181,7 +181,7 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     /// <summary>⛔ EVERY TYPE §2023:8.4.6.1 SAYS A CONFIGURATION SECTION DECLARES HAS A TABLE WHOSE RESOLUTIONS ARE USES
-    /// (kb/Work PB3153). §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
+    ///. §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
     /// referenced only by statements and entries either in that source element that contains a configuration section or
     /// in any source element contained within that source element</i>": a contained program and a method resolve names
     /// no declaration of their own announced, so each type's token in <c>NameClasses</c> is read as a configuration-section word and

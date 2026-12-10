@@ -47,7 +47,7 @@ public sealed class GobackPhraseDecodeDriftTests
     /// <c>(raisingPhrase | statusPhrase)*</c> ANTLR emits <c>RaisingPhraseContext[] raisingPhrase()</c> plus an
     /// indexed <c>raisingPhrase(int)</c>, neither of which is a zero-argument <c>ParserRuleContext</c> return.
     /// Matching only the singular shape made this probe BLIND to exactly the phrases §2023:14.9.18.2's choice
-    /// indicators put on the statement (kb/Work PB407) — the element type is what the set is keyed on, so the
+    /// indicators put on the statement — the element type is what the set is keyed on, so the
     /// probe answers the same question whether a phrase is written once or repeated.</para></summary>
     private static IReadOnlyList<string> SubRuleAccessors() =>
         typeof(CobolParserCore.GobackStatementContext)

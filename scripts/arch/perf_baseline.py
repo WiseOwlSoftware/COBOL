@@ -21,8 +21,8 @@ WHAT IT MEASURES, each with the witness that proves the work ran (an unwitnessed
   * PEAK MEMORY of every whole process (cold compiles, the host-OS runs and both implementations under WSL): the
     child's own peak resident set (`wait4`'s `ru_maxrss` on Linux, `GetProcessMemoryInfo`'s peak working set on
     Windows), a `peak/` row beside each time row. Allocated bytes cannot stand in for it: a run that keeps every record
-    alive allocates no more than one that frees them (kb/Work PB2777);
-  * SORT and MERGE under two memory limits (kb/Work PB2777): a program with an SD entry is timed twice, once under the
+    alive allocates no more than one that frees them;
+  * SORT and MERGE under two memory limits: a program with an SD entry is timed twice, once under the
     default sort memory (SORT_LIMITS: every scale fits, so the sort is done in memory) and once as `<program>-SPILL`
     under a limit several times smaller than its records (sorted runs on temporary files, merged; docs/CONFORMANCE.md
     §3 D-SWK), the limit given to both implementations alike. The spilling case's peak stays nearly flat from 1x to
@@ -519,7 +519,7 @@ def wsl_leg(stage_mnt: str, repeat: int) -> int:
 
 def gate_rows(run_dirs: list[str]) -> tuple[dict, list[dict]]:
     """The whole-population gate time, from the gate's own verdict.json (scripts/gate.py, its record schema). The gate
-    has one shape (kb/Work PB4328): a GREEN gate of the full lane ran every case of every population it ran, so its rows are
+    has one shape: a GREEN gate of the full lane ran every case of every population it ran, so its rows are
     keyed by the part alone, and every run given pools its sample into the one row. Refused, each with the reason: a
     record of another schema (its fields mean something else), a gate that is not GREEN (a RED one stopped early), one
     that REUSED a recorded verdict and one of the inert lane (neither ran a test)."""
@@ -844,7 +844,7 @@ def self_test() -> int:
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(render(base))
         case("round-trips the record", read_record(path) == json.loads(json.dumps(base)))
-    # The gate rows read the record scripts/gate.py WRITES (kb/Work PB4328): the gate's own self-test host runs a
+    # The gate rows read the record scripts/gate.py WRITES: the gate's own self-test host runs a
     # planted GREEN gate, and gate_rows reads its verdict.json, so a field the writer renames or drops is red here.
     with tempfile.TemporaryDirectory() as tmp:
         planted = gate.Gate(gate_fake_host.FakeHost(Path(tmp), Path(tmp) / "gate.lock"), Path(tmp) / "runs",
@@ -872,7 +872,7 @@ def self_test() -> int:
             case(name, refused)
 
         refuses("refuses a RED gate (it stopped early)", {"verdict": "RED"}, "only a GREEN gate")
-        # a re-gate of an unchanged tree answers from a recorded verdict, running nothing (kb/Work PB3536)
+        # a re-gate of an unchanged tree answers from a recorded verdict, running nothing
         refuses("refuses a gate run that REUSED another run's verdict (it ran nothing)",
                 {"reused_from": "000001-20261022T000000Z"}, "REUSED")
         refuses("refuses a gate run that COMPOSED its verdict with an earlier run's passes (it ran part of the "

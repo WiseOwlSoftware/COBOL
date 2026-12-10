@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""api_key.py - THE reader of an API key file (kb/Work PB4816, PB4916).
+"""api_key.py - THE reader of an API key file.
 
 Five tools bill a Claude call to a key named by `--api-key-file`: the fuzz's CLI writer (fuzz_claude.py, through
 differential_fuzz.py), its batch driver (fuzz_batch.py), the standard's transcriber (spec/transcribe_pdf.py) and the
@@ -7,7 +7,7 @@ edition audit's judge (spec/audit_batch.py; these two read it through spec/messa
 share this one reader, so the file's format, the choice of account and the rule that an error names the PATH and never a
 key are written once.
 
-THE FORMAT (kb/Work PB4916). The file holds one key per Claude account. A KEY line is one token of an API key's shape
+THE FORMAT. The file holds one key per Claude account. A KEY line is one token of an API key's shape
 (`KEY_SHAPE`: `sk-` and the key's characters, nothing else on the line); the line before it, when it is not a key, is
 that key's LABEL, which names the account (its sign-in, or its name). Blank lines separate the entries; a byte-order mark
 (a file saved by Notepad) is dropped. A file with exactly ONE key may carry no label.

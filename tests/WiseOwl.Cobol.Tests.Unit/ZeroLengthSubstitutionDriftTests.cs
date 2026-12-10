@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ <b>THE §2023:14.9.25.4 GR2/GR3 SUBSTITUTION IS ASKED ONCE, AT ONE SEAM, AND THE EMITTER MAY NOT GO ROUND IT</b>
-/// (kb/Work PB425). The rule rewrites the SENDING operand per RECEIVING operand — a zero-length literal-1 "is
+///. The rule rewrites the SENDING operand per RECEIVING operand — a zero-length literal-1 "is
 /// treated as if it were the figurative constant SPACE" (GR3: ZERO for a boolean one) unless the receiver is a
 /// dynamic-length elementary item — so one statement can legitimately store two different senders, and the
 /// answer travels on <c>BoundMove.Stores</c>, one <c>MoveStore(Sender, Kind)</c> per target.
