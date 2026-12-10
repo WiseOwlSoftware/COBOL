@@ -65,7 +65,7 @@ public sealed class StorageTierSlice
         || IsViewOfStaticCell(csMember);
 
     /// <summary>The string backing of a static ADDRESS-OF cell, and the deref cell property and backing of a static BASED
-    /// bridge, are DERIVED members: <c>OoEmitter.EmitPointerBackings</c> declares each static exactly when the cell or the
+    /// bridge, are DERIVED members: <c>OoEmitter.PointerBackings</c> declares each static exactly when the cell or the
     /// address field it reads is on a static channel, so they are static members too (a GLOBAL bridge of one reached through
     /// <c>__outer</c> was CS0176, kb/Work PB6905).</summary>
     private bool IsViewOfStaticCell(string csMember) =>

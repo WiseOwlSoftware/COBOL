@@ -936,7 +936,7 @@ product assemblies, not a source scan and not an MSBuild workspace, so it costs 
   contributes each of its arguments, and a member reference the type that declares the member (the census's
   `TargetType`), never the member's signature.
 - **Two images, one file.** The walk reads the compiler's output, and the optimizer changes it: a Release build
-  stack-schedules a local it reads only in sequence and drops its slot (`OoEmitter.EmitPointerBackings`' `var
+  stack-schedules a local it reads only in sequence and drops its slot (`OoEmitter.PointerBackings`' `var
   lifetime`, a `CellLifetime` compared twice, has a slot in Debug and none in Release), and never builds the
   `ValueTuple` a tuple `switch` names, where Debug does (`FunctionDeviceText.CallField`). No choice of what to read
   makes the two images agree: without the local slots, Debug still names `FunctionDeviceForm` through the tuple and

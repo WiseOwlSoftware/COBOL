@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -125,78 +126,101 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     private NumericRenderer Num => U.Num;
     private PlaceTable Places => U.Places;
 
-    /// <summary>Emit the EXTERNAL record-area backings for a data forest (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7): each
-    /// <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so
-    /// every describer (a program AND an object/factory) sees ONE shared record area. Shared by the program emit path
-    /// (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5) — a class EXTERNAL FD needs the same
-    /// backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> already populates <c>Linkage.ExternalBackings</c> on the
-    /// class binder (it runs in <c>BindResolve</c>).</summary>
-    public void EmitExternalBackings(DataBindResult data, CodeWriter w)
+    /// <summary>The EXTERNAL record-area backings of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7;
+    /// kb/Work PB6974): each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so every describer (a program AND an
+    /// object/factory) sees ONE shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5): a class
+    /// EXTERNAL FD needs the same backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> populates <c>Linkage.ExternalBackings</c> on the class binder too (it runs
+    /// in <c>BindResolve</c>).</summary>
+    public ImmutableArray<EmitMember> ExternalBackings(EmitBuilder b, DataBindResult data, ModuleType self)
     {
+        using var family = b.Family(EmitFamily.ExternalAndGlobalData);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var ext in data.Linkage.ExternalBackings)
         {
             // §2023:13.18.63.4 GR4a: a PLAIN external item's VALUE takes effect only during INITIALIZE, so its cell seeds
             // with the category-DEFAULT initial image. §2023:11.9.10.4 GR7: a CONSTANT RECORD is the ONE external item
-            // initialized at initial state — its cell seeds with the VALUE-composed image. ⛔ ONE SEEDER, ONE FLAG
-            // (ImageInitializer.ImageInitOf — what RecordStructEmitter/ProgramEmitter use for every other string
-            // backing): the plain arm used to take a SECOND, bind-time seeder whose char-fill model predated the
-            // pinned byte forms, so a COMP-5/float/INDEX leaf's cell seeded with ASCII '0' characters where its
-            // own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL at all
-            // (§2023:14.6.2.3.3 leaves it undefined), so this is a consistency fix, not a corrected answer — but two
-            // seeders composing different bytes for one cell is exactly how the next one becomes wrong.
-            // The seed, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half (kb/Work PB1026).
-            string init = EmitHole.Text(new DataEmitter(Ctx).ExternalCellSeed(ext));
-            // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the area's MANAGED SLOTS
-            // are two halves of ONE StorageCell, so naming the cell once and defining the backing as `ref
-            // {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
-            w.Line($"private StorageCell {ext.CellClrName} => {RuntimeApi.Access.ExternalStoreCell}({CsLiteral(ext.ExternalName)}, "
-                + $"{init});   // EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)");
-            w.Line($"private ref string {ext.BackingClrName} => ref {ext.CellClrName}.Ref;");
+            // initialized at initial state, so its cell seeds with the VALUE-composed image. ⛔ ONE SEEDER, ONE FLAG
+            // (ImageInitializer.ImageInitOf, what RecordStructEmitter uses for every other string backing): two seeders
+            // composing different bytes for one cell is how a COMP-5, float or INDEX leaf once seeded with ASCII '0'
+            // characters where its own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL
+            // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
+            // The seed is the record's image, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half (kb/Work PB1026).
+            EmitExpr seed = new DataEmitter(Ctx).ExternalCellSeed(ext);
+            MethodRef cellOf = seed.Type is PrimitiveType { Kind: Primitive.String } ? RuntimeRefs.ExternalStore.Cell_String_String : RuntimeRefs.ExternalStore.Cell_String_Func_StorageCell;
+            // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, so naming
+            // the cell once and defining the backing as `ref {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
+            members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
+                b.Block(b.Return(b.Call(cellOf, null, b.Constant(Str, ext.ExternalName), seed))))) with
+            { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
+            members.Add(RefBacking(b, ext.BackingClrName, isStatic: false, b.Call(Getter(self, ext.CellClrName, isStatic: false), b.Load(b.ThisAt(self)))));
         }
+        return members.ToImmutable();
     }
 
-    /// <summary>Emit the data-pointer members of a data forest (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF — the
-    /// Phase-4b increment-2 cell surfaces): each ADDRESS-OF-taken record's <c>StorageCell</c> + its backing
-    /// bridge, and each BASED root's implicit data-address pointer + its deref cell + backing. ⛔ THE ONE RENDERER
-    /// for the program class AND the OO type-halves (kb/Work PB956): the OO emitter rendered
-    /// <c>FieldEmitter</c> output only, so a class had to REFUSE every BASED item and ADDRESS OF target (a whole-unit
-    /// COBOL0899) — the members the bound places name did not exist.
-    /// <para>Storage duration follows the owning section. A RECURSIVE unit's static-WS based root and a method
-    /// WORKING-STORAGE root emit STATIC members (§2023:13.5.4 GR1 / §2023:8.6.4 static items — one copy on the class); a method
-    /// LOCAL-STORAGE / LINKAGE root's member is per ACTIVATION, so it is not <c>readonly</c> — <see cref="EmitMethod"/>
+    /// <summary>The data-pointer members of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.5 BASED / §2023:8.4.3.11 ADDRESS OF; kb/Work
+    /// PB6974): each ADDRESS-OF-taken record's <c>StorageCell</c> and its backing bridge, and each BASED root's implicit data-address pointer, its deref cell and its backing.
+    /// ⛔ THE ONE RENDERER for the program class AND the OO type-halves (kb/Work PB956): a class whose emitter declared only the data fields had to REFUSE every BASED item and
+    /// ADDRESS OF target, since the members the bound places name did not exist.
+    /// <para>Storage duration follows the owning section. A RECURSIVE unit's static-WS based root and a method WORKING-STORAGE root emit STATIC members (§2023:13.5.4 GR1 /
+    /// §2023:8.6.4 static items, one copy on the class); a method LOCAL-STORAGE / LINKAGE root's member is per ACTIVATION, so it is not <c>readonly</c>: <see cref="EmitMethod"/>
     /// re-seeds it on entry (<see cref="ActivationPointerSeeds"/>) and restores the activator's on exit.</para></summary>
-    public void EmitPointerBackings(DataBindResult data, CodeWriter w)
+    public ImmutableArray<EmitMember> PointerBackings(EmitBuilder b, DataBindResult data, ModuleType self)
     {
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        EmitExpr? Receiver(bool isStatic) => isStatic ? null : b.Load(b.ThisAt(self));
         foreach (var (backing, cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
         {
-            // The storage duration (§2023:8.6.4) is classified ONCE, when the result is made (DataBindResult.LifetimeOfCell) — the same answer decides who
-            // ENDS the cell's life (kb/Work PB1216). A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE
-            // cell are re-seeded at each activation (ActivationPointerSeeds — kb/Work PB956 / PB1132), so neither is readonly.
+            // The storage duration (§2023:8.6.4) is classified ONCE, when the result is made (DataBindResult.LifetimeOfCell): the same answer decides who ENDS the
+            // cell's life (kb/Work PB1216). A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE cell are re-seeded at each activation
+            // (ActivationPointerSeeds, kb/Work PB956 / PB1132), so neither is readonly.
             var lifetime = data.LifetimeOfCell(cellField);
             bool isStatic = lifetime == CellLifetime.Static;
-            bool perActivation = lifetime == CellLifetime.Activation;
-            string mod = isStatic ? "private static readonly" : perActivation ? "private" : "private readonly";
-            string rmod = isStatic ? "private static" : "private";
-            w.Line($"{mod} StorageCell {cellField} = {AddressableCellInit(canonical, cellWidth)};   // ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)");
-            w.Line($"{rmod} ref string {backing} => ref {cellField}.Ref;");
+            members.Add(b.Stamp(new FieldDecl(cellField, CellType, Nullability.Oblivious, isStatic, IsReadOnly: lifetime != CellLifetime.Activation, Visibility.Private, [],
+                new DataEmitter(Ctx).NewCellNode(canonical, cellWidth))) with
+            { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)")] });
+            members.Add(RefBacking(b, backing, isStatic, b.Load(b.FieldAt(Receiver(isStatic), new FieldRef(self, cellField, CellType, isStatic)))));
         }
         foreach (var (backing, cellProp, addrField, width) in data.StorageTier.BasedBridges)
         {
-            // A RECURSIVE unit's static-WS based root — and a method WORKING-STORAGE based root — emits its bridge
-            // STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static items — one copy on the class); the RECURSIVE one is reset to NULL by
-            // __ResetStatics (§2023:14.6.2.3.2 action 5; kb/Work PB154).
-            string mod = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField) ? "private static" : "private";
-            w.Line($"{mod} ManagedPointer {addrField} = {RuntimeApi.Access.ManagedPointerNull};   // implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)");
-            // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the addressed area's
-            // MANAGED SLOTS are two halves of ONE StorageCell, and the GR3/GR4 loud deref happens once, on
-            // the cell, so both halves see the same null/bounds verdict.
-            w.Line($"{mod} StorageCell {cellProp} => {RuntimeApi.PtrDeref(addrField, $"{width}")};   // BASED deref bridge (GR3/GR4 loud)");
-            w.Line($"{mod} ref string {backing} => ref {cellProp}.Ref;");
+            // A RECURSIVE unit's static-WS based root, and a method WORKING-STORAGE based root, emits its bridge STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static
+            // items, one copy on the class); the RECURSIVE one is reset to NULL by __ResetStatics (§2023:14.6.2.3.2 action 5; kb/Work PB154).
+            bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
+            var pointer = RuntimeRefs.Types.ManagedPointer;
+            members.Add(b.Stamp(new FieldDecl(addrField, pointer, Nullability.Oblivious, isStatic, IsReadOnly: false, Visibility.Private, [],
+                b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)))) with
+            { Comments = [Note(b, "implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)")] });
+            // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the addressed area's MANAGED SLOTS are two halves of ONE StorageCell, and
+            // the GR3/GR4 loud deref happens once, on the cell, so both halves see the same null and bounds verdict.
+            var deref = b.Call(RuntimeRefs.CobolPtr.Deref, null, b.Load(b.FieldAt(Receiver(isStatic), new FieldRef(self, addrField, pointer, isStatic))),
+                b.Constant(new PrimitiveType(Primitive.Int64), (long)width));
+            members.Add(b.Stamp(new PropertyDecl(cellProp, CellType, Nullability.Oblivious, isStatic, Visibility.Private, b.Block(b.Return(deref)))) with
+            { Comments = [OwnLine(b, "BASED deref bridge (GR3/GR4 loud)")] });
+            members.Add(RefBacking(b, backing, isStatic, b.Call(Getter(self, cellProp, isStatic), Receiver(isStatic))));
         }
+        return members.ToImmutable();
     }
 
+    /// <summary>A cell-backed class's backing, <c>private ref string B =&gt; ref cell.Ref;</c>: the by-reference property over the record image of the cell
+    /// <paramref name="cell"/> reads (kb/Work PB231).</summary>
+    private static PropertyDecl RefBacking(EmitBuilder b, string name, bool isStatic, EmitExpr cell) =>
+        b.Stamp(new PropertyDecl(name, new ByRefType(Str, EmitRefKind.Ref), Nullability.Oblivious, isStatic, Visibility.Private,
+            b.Block(b.Return(b.AddressOf(b.FieldAt(cell, RuntimeRefs.StorageCell.Ref))))));
+
+    /// <summary>The getter of the <c>StorageCell</c> property <paramref name="name"/> of <paramref name="self"/>.</summary>
+    private static MethodRef Getter(ModuleType self, string name, bool isStatic) =>
+        new(self, "get_" + name, [], CellType, isStatic, 0, MethodRole.Getter, [], false);
+
+    private static readonly EmitType CellType = RuntimeRefs.Types.StorageCell;
+    private static readonly PrimitiveType Str = new(Primitive.String);
+
+    private static Comment Note(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
+
+    /// <summary>A comment on its own line before a member that prints on more than one line (a property, whose printer allows no end-of-line comment).</summary>
+    private static Comment OwnLine(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.OwnLine));
+
     /// <summary>⛔ THE MEMBER FORMS THE TWO BACKING RENDERERS DECLARE (kb/Work PB6902), the first of two: whether the Tier-B class <paramref name="cls"/>'s backing is a PROPERTY.
-    /// A cell-backed class's backing (an EXTERNAL record's, <see cref="EmitExternalBackings"/>; an ADDRESS-OF-taken record's or a BASED root's, <see cref="EmitPointerBackings"/>)
+    /// A cell-backed class's backing (an EXTERNAL record's, <see cref="ExternalBackings"/>; an ADDRESS-OF-taken record's or a BASED root's, <see cref="PointerBackings"/>)
     /// is a by-reference property over its cell's <c>Ref</c>; any other class's backing is the string field the data emitter declares. A contained program's GLOBAL bridge reads
     /// the declaring program's member through this answer, so it names a field as a field and a property as its getter.</summary>
     internal static bool BackingIsProperty(RedefinesClass cls) => cls.IsCellBacked;
@@ -243,67 +267,73 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     public static bool WantsExternalDescribes(DataBindResult data) =>
         data.UnitChecking.ExternalDescribe && (data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal));
 
-    /// <summary>Emit the <c>DescribeExternals()</c> ABI method — one <c>ExternalStore.Describe</c> per external
+    /// <summary>The <c>DescribeExternals()</c> ABI method as a member node (kb/Work PB6974): one <c>ExternalStore.Describe</c> per external
     /// record (§2023:14.8.4.3 / §2023:13.18.22.4 GR6 facts: byte count, record-name VALUE clause spec, strong TYPE name,
     /// CONSTANT RECORD presence) and per external file connector (§2023:14.8.4.2 file-referencing control-item
     /// identities + the §2023:12.4.5.3 GR1 a–m entry fingerprint), each carrying the unit's before-Environment-
     /// division mask (§2023:14.8.4.1). It is an <see cref="ICobolProgram"/> member, not a private callee-body step:
     /// the §2023:14.9.4.4 GR3e check is part of the ACTIVATION ATTEMPT and precedes GR3g's transfer of control, so
-    /// the boundary (<c>ProgramTable.CallProgram</c>) calls it before <c>Call</c> — which is what makes
+    /// the boundary (<c>ProgramTable.CallProgram</c>) calls it before <c>Call</c>, which is what makes
     /// "escaped from <c>Call</c>" an exact test for GR3i's "the program was successfully called" (kb/Work
     /// PB233). The main-program entry (<c>Activate</c>) calls it itself. A complete-record REDEFINES
-    /// contributes nothing (GR6's explicit exemption — the descriptor is built from the base record only).
+    /// contributes nothing (GR6's explicit exemption: the descriptor is built from the base record only).
     /// The file connector's §2023:12.4.5.3 GR1 identity is the bound <see cref="FileModel.SelectFingerprint"/> and, for item c),
     /// whose agreement is not an equality, the written <see cref="FileModel.RecordDelimiter"/> (kb/Work PB5844).</summary>
+    /// <param name="b">The builder of the type's members.</param>
     /// <param name="data">The describing element's data.</param>
     /// <param name="unitPath">The describer's run-unit identity (the program's path, or the class half's
     /// <see cref="OoClassSymbol.HalfKey"/>, both rooted at the EXTERNALIZED name; kb/Work PB2920).</param>
-    /// <param name="signature">The emitted member's declaration: the program ABI's <c>public void DescribeExternals()</c>,
-    /// or a class half's <c>private static void __DescribeExternals(int __self)</c>, which each method's prologue passes
-    /// to <c>ExternalStore.DescribeAtMethodActivation</c> with the METHOD's own mask (kb/Work PB1138).</param>
-    /// <param name="selfMask">The C# expression of the activated element's §2023:14.8.4.1 mask.</param>
-    /// <param name="w">The writer.</param>
-    public void EmitExternalDescribes(DataBindResult data, string unitPath, string signature, string selfMask, CodeWriter w)
+    /// <param name="classHalf">False for the program ABI's <c>public void DescribeExternals()</c>, whose mask is the unit's own
+    /// (<see cref="CheckingSlices.ExternalCheckMask"/>); true for a class half's <c>private static void __DescribeExternals(int __self)</c>, which each method's
+    /// prologue passes to <c>ExternalStore.DescribeAtMethodActivation</c> with the METHOD's own mask as <c>__self</c> (kb/Work PB1138).</param>
+    public MethodDecl ExternalDescribes(EmitBuilder b, DataBindResult data, string unitPath, bool classHalf)
     {
-        using (w.Block(signature))
+        using var family = b.Family(EmitFamily.ExternalAndGlobalData);
+        var int32 = new PrimitiveType(Primitive.Int32);
+        var flag = new PrimitiveType(Primitive.Boolean);
+        var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [int32]);
+        EmitExpr Mask() => classHalf ? b.Load(b.ParamAt(0, "__self", int32)) : b.Constant(int32, data.UnitChecking.ExternalCheckMask);
+        EmitExpr Text(string? value) => b.Constant(Str, value);
+        EmitStmt Describe(string name, EmitExpr descriptor, string note) => b.Commented(b.Do(b.Call(RuntimeRefs.ExternalStore.Describe, null, Text(unitPath), Text(name),
+            b.Convert(descriptor, RuntimeRefs.Types.ExternalDescriptor, ConversionKind.Reference), Mask())), note);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var ext in data.Linkage.ExternalBackings)
         {
-            foreach (var ext in data.Linkage.ExternalBackings)
-            {
-                // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too
-                // (CallExternalBacking.Descriptor, kb/Work PB5996); its VALUE identity is the RECORD NAME's own VALUE clause
-                // specification, not the subordinate items' clauses.
-                var d = ext.Descriptor;
-                string valueSpec = d.ValueImage is { } vs ? CsLiteral(vs) : "null";
-                string strongKey = d.StrongTypeKey is { } tn ? CsLiteral(tn) : "null";
-                w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(ext.ExternalName)}, "
-                    + $"new {RuntimeApi.Access.ExternalRecordDescriptorType}(ByteCount: {(d.ByteCount is { } bc ? bc.ToString() : "null")}, ValueImage: {valueSpec}, "
-                    + $"StrongTypeKey: {strongKey}, ConstantRecord: {(d.ConstantRecord ? "true" : "false")}), "
-                    + $"{selfMask});   // §2023:14.8.4.3 / §2023:13.18.22.4 GR6");
-            }
-            foreach (var f in data.Files.Declared.Where(f => f.IsExternal))
-            {
-                // §2023:14.8.4.2: each reference is the item's identity key, compared at run time for equality only; a present item
-                // that is NOT external is marked in the descriptor's own NonExternalItem field, never by a token a reader would have to
-                // find in the text, since an AS literal-1 record name inside a key may hold any character (kb/Work PB5888 review R2-1).
-                var fsId = f.FileStatusOperand is null ? null : f.FileStatusItem?.ExternalItemIdentity(f.FileStatusSubscripts);
-                var rkId = f.RelativeKeyOperand is null ? null : f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts);
-                bool nonExternal = (f.FileStatusOperand is not null && fsId is null) || (f.RelativeKeyOperand is not null && rkId is null)
-                    || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity() is null) ?? false);
-                string ItemRef(string? clauseName, ExternalDataItemIdentity? identity) => clauseName is null ? "null"
-                    : CsLiteral(identity?.Key ?? "!");   // "!" = the place of an item that is not external; NonExternalItem says so
-                // Each LINAGE operand's token is written with its length before it, so the joined text is injective whatever a key holds.
-                string linage = f.Linage is null ? "null"
-                    : CsLiteral(string.Concat(f.Linage.Operands.Select(op => op.DataName is null
-                        ? $"={op.Literal}"
-                        : op.Item?.ExternalItemIdentity()?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};")));
-                w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(f.ExternalName!)}, "
-                    + $"new {RuntimeApi.Access.ExternalFileDescriptorType}(FileStatusRef: {ItemRef(f.FileStatusOperand?.Name, fsId)}, "
-                    + $"RelativeKeyRef: {ItemRef(f.RelativeKeyOperand?.Name, rkId)}, LinageRef: {linage}, "
-                    + $"SelectFingerprint: {CsLiteral(f.SelectFingerprint ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)"))}, "
-                    + $"RecordDelimiter: {(f.RecordDelimiter is { } rd ? CsLiteral(rd) : "null")}, "
-                    + $"NonExternalItem: {(nonExternal ? "true" : "false")}), {selfMask});   // §2023:14.8.4.2 / §2023:14.8.4.4 / §2023:12.4.5.3 GR1");
-            }
+            // §2023:13.18.22.4 GR6: the ONE description of the record, the one the compile-time agreement compares too
+            // (CallExternalBacking.Descriptor, kb/Work PB5996); its VALUE identity is the RECORD NAME's own VALUE clause
+            // specification, not the subordinate items' clauses.
+            var d = ext.Descriptor;
+            EmitExpr byteCount = d.ByteCount is { } bc ? b.New(new CtorRef(nullableInt, [int32]), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
+            body.Add(Describe(ext.ExternalName, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
+                "§2023:14.8.4.3 / §2023:13.18.22.4 GR6"));
         }
+        foreach (var f in data.Files.Declared.Where(f => f.IsExternal))
+        {
+            // §2023:14.8.4.2: each reference is the item's identity key, compared at run time for equality only; a present item
+            // that is NOT external is marked in the descriptor's own NonExternalItem field, never by a token a reader would have to
+            // find in the text, since an AS literal-1 record name inside a key may hold any character (kb/Work PB5888 review R2-1).
+            var fsId = f.FileStatusOperand is null ? null : f.FileStatusItem?.ExternalItemIdentity(f.FileStatusSubscripts);
+            var rkId = f.RelativeKeyOperand is null ? null : f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts);
+            bool nonExternal = (f.FileStatusOperand is not null && fsId is null) || (f.RelativeKeyOperand is not null && rkId is null)
+                || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity() is null) ?? false);
+            string? ItemRef(string? clauseName, ExternalDataItemIdentity? identity) => clauseName is null ? null
+                : identity?.Key ?? "!";   // "!" = the place of an item that is not external; NonExternalItem says so
+            // Each LINAGE operand's token is written with its length before it, so the joined text is injective whatever a key holds.
+            string? linage = f.Linage is null ? null
+                : string.Concat(f.Linage.Operands.Select(op => op.DataName is null
+                    ? $"={op.Literal}"
+                    : op.Item?.ExternalItemIdentity()?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};"));
+            string fingerprint = f.SelectFingerprint
+                ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)");
+            body.Add(Describe(f.ExternalName!, b.New(RuntimeRefs.ExternalFileDescriptor.New, Text(ItemRef(f.FileStatusOperand?.Name, fsId)),
+                    Text(ItemRef(f.RelativeKeyOperand?.Name, rkId)), Text(linage), Text(fingerprint), Text(f.RecordDelimiter), b.Constant(flag, nonExternal)),
+                "§2023:14.8.4.2 / §2023:14.8.4.4 / §2023:12.4.5.3 GR1"));
+        }
+        return classHalf
+            ? b.Stamp(new MethodDecl("__DescribeExternals", [b.Stamp(new ParameterDecl("__self", int32, Nullability.Oblivious, null))], new PrimitiveType(Primitive.Void),
+                Nullability.Oblivious, IsStatic: true, Visibility.Private, b.Block(body.ToImmutable()), []))
+            : b.Stamp(new MethodDecl("DescribeExternals", [], new PrimitiveType(Primitive.Void), Nullability.Oblivious, IsStatic: false, Visibility.Public,
+                b.Block(body.ToImmutable()), []));
     }
 
     private void EmitFileMembers(string csName, DataBindResult data, BoundProgram bound, CodeWriter w)
@@ -694,13 +724,15 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // classification is NOT a field of a class: a method is re-entered on the same object, so each method body
             // resolves its own activation LOCAL (EmitMethod).
             foreach (var member in ObjectComputerEmit.Members(new EmitBuilder(), data, classificationField: false)) w.Member(member);
-            EmitExternalBackings(data, w);       // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
+            var self = new ModuleType(csName);
+            var members = new EmitBuilder();
+            foreach (var member in ExternalBackings(members, data, self)) w.Member(member);   // M2-OO-1i inc 5: a class EXTERNAL FD record → the shared run-unit cell
             // §2023:14.9.23.4 GR7d (kb/Work PB1138): each METHOD activation checks the external items its statements can
             // reference — this factory's or object's — so the half renders their registrations once, and every method
             // prologue passes them to the activation boundary with its own §2023:14.8.4.1 mask (EmitMethod).
             if (WantsExternalDescribes(data) && roster.Count > 0)
-                EmitExternalDescribes(data, describerPath, "private static void __DescribeExternals(int __self)", "__self", w);
-            EmitPointerBackings(data, w);        // BASED bridges + ADDRESS-OF cells of object/factory AND method data (kb/Work PB956)
+                w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
+            foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data (kb/Work PB956)
             U.ReportWriter.EmitReportMembers(w);              // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
             EmitFileMembers(csName, data, bound, w);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
