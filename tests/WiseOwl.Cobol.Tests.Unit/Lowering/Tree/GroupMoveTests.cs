@@ -137,6 +137,44 @@ public sealed class GroupMoveTests
         Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("N = ", StringComparison.Ordinal) && t.Contains("G1.AsImage()", StringComparison.Ordinal));
     }
 
+    private const string DeferredSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMDEFER.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  05 A PIC X(3) VALUE "1X3".
+                  05 B PIC X(2) VALUE "OK".
+               01 H.
+                  05 A PIC 9(3).
+                  05 B PIC X(2).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+               >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
+                   MOVE CORRESPONDING G TO H.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ Under EC-DATA-INCOMPATIBLE checking, MOVE CORRESPONDING's implied MOVEs run inside the §2023:14.7.6 GR6 deferral region ("the EC-DATA-INCOMPATIBLE exception
+    /// condition is set to exist after all of the implied statements are completed"), and the region is Move statement nodes (kb/Work PB6894): the latching local, the region's
+    /// begin, a <c>try</c> whose body is the pairs' own nodes and whose <c>finally</c> leaves the region, and the one raise after it.</summary>
+    [Fact]
+    public void TheDeferralRegionOfMoveCorresponding_IsMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(DeferredSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var region = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node is Try);
+        Assert.Equal(EmitFamily.Move, region.Node!.Origin);
+        string dump = EmitTreeDump.Dump(region.Node);
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        string printed = CSharpPrinter.Print(module);
+        int begin = printed.IndexOf("ExceptionState.DataIncompatibleDeferBegin();", StringComparison.Ordinal);
+        int pair = printed.IndexOf("__corr0t.A = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(__corr0s.A), 0, _P_", StringComparison.Ordinal);
+        int end = printed.IndexOf(" = global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleDeferEnd();", StringComparison.Ordinal);
+        int raise = printed.IndexOf("ExceptionState.DataIncompatibleError(__corrInc", StringComparison.Ordinal);
+        Assert.True(begin >= 0 && pair > begin && end > pair && raise > end, "the region begins, the pairs run, the finally leaves it, then the latched detail is raised");
+    }
+
     /// <summary>The members a converted node calls on a record struct (<c>RecordStructMembers</c>) are the ones the struct's text declares, by name, parameters and result.</summary>
     [Fact]
     public void TheRecordStructDeclaresTheMembersTheTreeNames()
