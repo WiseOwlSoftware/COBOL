@@ -2841,7 +2841,7 @@ public static class DiagnosticCatalog
         "ISO §2023:8.4.3.3.3 SR3 / §2023:8.4.3.3.4 GR5",
         Rule1985: "§1985:IV.4.3.8.4.2");
     // 1631 — a FORMATTED-*/INTEGER-OF-FORMATTED-DATE/… format argument that is not one of the §2023:15.3.1–§2023:15.3.3
-    // formats, or is the wrong KIND for the function Without this, the format would be validated
+    // formats, or is the wrong KIND for the function. Without this, the format would be validated
     // character-wise only, so any string assembled from legal subfields would be accepted and the function
     // would FABRICATE a value — `FORMATTED-DATE("hhmmss" …)` would return "000000". Edition-invariant in substance; the
     // functions themselves are 2014+ (§2023:15.39–§2023:15.41), so it is unreachable below that.
