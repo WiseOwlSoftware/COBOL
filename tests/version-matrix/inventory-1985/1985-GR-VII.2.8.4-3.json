@@ -1,7 +1,8 @@
 {
  "rule-id": "1985-GR-VII.2.8.4-3",
  "rule-digest": "33f196fade57",
- "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names",
+ "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names; conformance:cases/VII.4.3@1985-OPEN-STATEMENT/pb6965-reversed-line-delimited-85",
+ "notes": "§1985:VII.2.8.4 GR3: a line-delimited file is a sequential file whose record delimiter is the implementor's; OPEN INPUT REVERSED of it is admitted (VII.4.3.3 SR1) and REVERSED is ignored with a warning (VII.4.3.4 GR10, determination docs/conformance/3/D-REVERSED-LINE-DELIMITED-85.md): records read forward, then AT END (status 10). --std 85 run matched (kb/Work PB6965).",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

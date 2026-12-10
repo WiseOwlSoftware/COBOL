@@ -210,7 +210,8 @@
       "WiseOwl.Cobol.Compiler.Binding.DescriptionInheritance",
       "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass",
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
-      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
+      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion",
+      "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::DescribeReportItem": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand",
@@ -1046,6 +1047,10 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::CollatingAlphabetViolation": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortMergePhraseBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::FloatingFormIssue": [
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen"
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::GateRangeAlphabetPhrase": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
