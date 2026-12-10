@@ -1,4 +1,4 @@
-## PB6974, PB6907 item 2, PB6969 review: the OO data backings and the segment table's reads become emit-tree nodes
+## Entry 4624 — 2026-12-10 07:36 PST — PB6974, PB6907 item 2, PB6969 review: the OO data backings and the segment table's reads become emit-tree nodes
 
 Wave 20262435, fix-lane group D (account 2 operator), base 56d9d5af4b.
 
@@ -29,3 +29,4 @@ the unit mechanism under the ratchet key), PB6907 item 1.
 Characterization 39/39. Solution build 0 warnings 0 errors.
 
 **Finisher (the CODE READ LANDING stop).** The reshape changed the text of the member three stored 1985 code reads named (`OoEmitter.EmitExternalBackings`), so `code_read_landing` owed a re-read, not a re-site. An independent reader and refuter re-read 1985-GR-X.1.3.6-1, 1985-GR-X.4.5.4-1 and 1985-GR-X.5.3.4-9 at the merged head (3 CONFORMS, 3 UPHELD; `code_reads.py import --replace`). The gate that followed was RED on NIST SQ214A, the PB6964 hang, and it took the first stacks of that hang: both land in the kept entry mutex's per-record lock-file rename (`kb/Work/PB6964/2026-12-10-...`). It was also RED on `HungChildStacksTests`, which held a stack read to the observer's 20 s capture budget. `HungChildStacks.Capture` now takes the budget as a parameter, and the test passes `Timeout.Infinite`.
+
