@@ -1406,8 +1406,9 @@ calls `process_job.unthrottle_tree`, which puts the gate process in a Job object
 breakaway allowed) so the sweep reaches everything the gate starts, the build, the audits, the hosts and their orphans. A
 refusal is said on standard error, once per process, and changes nothing else: the opt-out decides how fast, never what a
 gate finds. The gate's `BelowNormal` priority stays: priority orders the gate behind interactive work, throttling only
-slowed it on an idle machine. `process_job.py --self-test` holds it (a root, a grandchild, the tree of `unthrottle_tree`, a child started with
-`CREATE_BREAKAWAY_FROM_JOB`, a stale parent link not followed, and a control child outside every job that reports throttling allowed).
+slowed it on an idle machine. `process_job.py --self-test` holds it (a root, a grandchild, the tree of `unthrottle_tree`, a descendant that is
+no member of the watched job reached by one sweep through its parent link (its parent joins the job after starting it, since
+breakaway is refused under the gate's own job), a stale parent link not followed, and a control child outside every job that reports throttling allowed).
 
 **Proof.** `self_tests.py --self-test` (`fleet_arms`) runs the phase from four CONCURRENT simulated gates over one planted
 repository: a full run records; the gates on the unchanged tree re-run nothing; a changed input (a file read through a name
