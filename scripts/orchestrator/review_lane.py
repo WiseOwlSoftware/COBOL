@@ -30,7 +30,7 @@ and no second survey is taken. In order:
   1. REAP: a run whose runner is gone without an rc is DIED. Every finished run is JUDGED once: a CONFLICT finisher
      that ended with its branch's head unchanged is a HOLD (the enqueue unit decides: a stop resolved with no commit is
      re-armed, `land_lane.py rearm`); a finisher that moved the head is published or held (`publish`: origin must hold its end
-     head, kb/Work PB7000); a branch waiting on the lane with no agent and no hold for IDLE_ALERT_MIN is a STALL (`stalled`:
+     head); a branch waiting on the lane with no agent and no hold for IDLE_ALERT_MIN is a STALL (`stalled`:
      said and mailed once per head); a review that ended with no verdict at its head just counts toward ATTEMPT_LIMIT.
   2. Stops and the budget: under the loop's STOP, its fleet stop or the owner's global stop (land_lane.loop_stop), or when
      budget.py's decision is not `go`, no agent starts (a running one is stopped by its own runner on a stop file, or
@@ -552,7 +552,7 @@ def _git(worktree: str, *args: str) -> subprocess.CompletedProcess[str]:
 def publication(worktree: str | None, branch: str, tip: str | None) -> Publication:
     """THE predicate for 'is this finisher's work where the landing and the review read it': `tip` against the branch on
     origin, read live (`ls-remote`, then a fetch of that one ref so ancestry can be asked). `judge` and `status_lines` both
-    ask it; a finisher's LOCAL end head alone is never a resolution (kb/Work PB7000)."""
+    ask it; a finisher's LOCAL end head alone is never a resolution."""
     if not worktree or not tip or not pathlib.Path(worktree).is_dir():
         return Publication(UNKNOWN, None, "the worktree or its tip cannot be read")
     ref = f"refs/heads/{branch}"
@@ -618,7 +618,7 @@ def judge(cdir: pathlib.Path, rs: list[dict[str, Any]], rows: dict[str, dict[str
     """Judge each finished run once. A CONFLICT finisher that ended with the head where it found it resolved nothing the
     lane can see: a hold (the enqueue unit re-arms a stop resolved with no commit, or files what it found). A finisher
     that MOVED the head resolved something only when `origin/<branch>` holds that head (`publish`), checked on every tick
-    until it does, whether or not the run was judged before (kb/Work PB7000)."""
+    until it does, whether or not the run was judged before."""
     for r in rs:
         if moved_unpublished(r, rows):
             publish(cdir, r, say, publication_of, push)
@@ -634,7 +634,7 @@ def judge(cdir: pathlib.Path, rs: list[dict[str, Any]], rows: dict[str, dict[str
 
 
 def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], rs: list[dict[str, Any]], now: dt.datetime, say: Say) -> None:
-    """The stall detector (kb/Work PB7000): a branch the survey reads waiting on this lane (REVIEWS, or a findings DECISION)
+    """The stall detector: a branch the survey reads waiting on this lane (REVIEWS, or a findings DECISION)
     that has stood at the same head and state, with no agent of the lane running on it and no open hold, for
     IDLE_ALERT_MIN minutes is said and mailed to the account once per head. `idle/<slug>.json` holds only when the branch
     was first read in that state; it is not a list of work."""
@@ -974,7 +974,7 @@ def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None, publication
 
 # ── the self-test ──────────────────────────────────────────────────────────────────────────────────────────────────
 def self_test() -> int:
-    from scratch_repo import remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
+    from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     import verdict_line  # noqa: PLC0415  (scripts/: the one home of the landing's verdict line)
     fails: list[str] = []
 
@@ -1492,7 +1492,7 @@ def self_test() -> int:
         run_agent(pathlib.Path(v1["_path"]))
         expect("a loop stop KILLS a running agent (its rc is the kill's, never the stub's own 3), recorded STOPPED",
                runs(c13)[0].get("outcome") == "STOPPED" and runs(c13)[0].get("rc") not in (3, None), str(runs(c13)[0]))
-        # 14. PB7000: a finisher's LOCAL end head is no resolution until origin holds it.
+        # 14. a finisher's LOCAL end head is no resolution until origin holds it.
         def plant_run(c: pathlib.Path, n: int, kind: str, b: str, tag: str) -> None:
             rid = f"{n:06d}-x-{kind}-{b}"
             d = lane_dir(c) / RUNS
@@ -1536,35 +1536,29 @@ def self_test() -> int:
                str(coord.review_lane_holds(c14b)))
 
         # 15. `publication` and `push_tip` against real git: every relation of an end head to origin.
-        def git(cwd: pathlib.Path, *a: str) -> str:
-            out = subprocess.run(["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True,
-                                 text=True, encoding="utf-8")
-            if out.returncode != 0:
-                raise RuntimeError(f"git {a}: {out.stderr}")
-            return out.stdout.strip()
-
-        origin, work, other = root / "g-origin.git", root / "g-work", root / "g-other"
-        subprocess.run(["git", "init", "--quiet", "--bare", str(origin)], check=True)
-        subprocess.run(["git", "clone", "--quiet", str(origin), str(work)], check=True, capture_output=True)
-        git(work, "commit", "--allow-empty", "-m", "base")
-        git(work, "push", "--quiet", "origin", "HEAD:refs/heads/B")
-        base = git(work, "rev-parse", "HEAD")
-        expect("a tip origin holds is PUSHED", publication(str(work), "B", base).state == PUSHED)
-        expect("a branch origin does not have is UNPUBLISHED", publication(str(work), "nope", base).state == UNPUBLISHED)
-        git(work, "commit", "--allow-empty", "-m", "finisher")
-        ahead = git(work, "rev-parse", "HEAD")
-        expect("a tip that fast-forwards origin is AHEAD", publication(str(work), "B", ahead).state == AHEAD)
+        isolate()   # the code under test runs git itself
+        work = ScratchRepo.init(root / "g-work", branch="B")
+        bare = work.origin(root / "g-origin.git")
+        work.commit("base", allow_empty=True)
+        work.git("push", "-q", "origin", "B")
+        base = work.git("rev-parse", "HEAD")
+        expect("a tip origin holds is PUSHED", publication(str(work.path), "B", base).state == PUSHED)
+        expect("a branch origin does not have is UNPUBLISHED", publication(str(work.path), "nope", base).state == UNPUBLISHED)
+        work.commit("finisher", allow_empty=True)
+        ahead = work.git("rev-parse", "HEAD")
+        expect("a tip that fast-forwards origin is AHEAD", publication(str(work.path), "B", ahead).state == AHEAD)
         expect("push_tip publishes it plainly, and the tip is then PUSHED",
-               push_tip(str(work), "B", ahead) is None and publication(str(work), "B", ahead).state == PUSHED)
-        expect("a tip that is an ancestor of origin's is BEHIND", publication(str(work), "B", base).state == BEHIND)
-        subprocess.run(["git", "clone", "--quiet", str(origin), str(other)], check=True, capture_output=True)
-        git(other, "checkout", "--quiet", "B")
-        git(other, "commit", "--allow-empty", "-m", "someone else")
-        git(other, "push", "--quiet", "origin", "HEAD:refs/heads/B")
-        git(work, "commit", "--allow-empty", "-m", "mine")
-        mine_tip = git(work, "rev-parse", "HEAD")
-        expect("a tip and origin each holding a commit the other lacks is DIVERGED", publication(str(work), "B", mine_tip).state == DIVERGED)
-        expect("push_tip never forces: a diverged tip is refused with git's words", push_tip(str(work), "B", mine_tip) is not None)
+               push_tip(str(work.path), "B", ahead) is None and publication(str(work.path), "B", ahead).state == PUSHED)
+        expect("a tip that is an ancestor of origin's is BEHIND", publication(str(work.path), "B", base).state == BEHIND)
+        other = ScratchRepo.clone(bare.path, root / "g-other")
+        other.git("checkout", "-q", "B")
+        other.commit("someone else", allow_empty=True)
+        other.git("push", "-q", "origin", "B")
+        work.commit("mine", allow_empty=True)
+        mine_tip = work.git("rev-parse", "HEAD")
+        expect("a tip and origin each holding a commit the other lacks is DIVERGED",
+               publication(str(work.path), "B", mine_tip).state == DIVERGED)
+        expect("push_tip never forces: a diverged tip is refused with git's words", push_tip(str(work.path), "B", mine_tip) is not None)
         expect("a worktree that is gone is UNKNOWN, never a resolution", publication(str(root / "no-such"), "B", base).state == UNKNOWN)
 
         # 16. The stall detector: waiting, no agent, no hold, over IDLE_ALERT_MIN is said and mailed once per head.
