@@ -119,7 +119,7 @@ def case_100_quotation_and_every_match(expect):
             "int x;\n"
             "// level numbers 66, 77, and 88 are used to identify special entries\n"
             "// every temporary area no longer than data-name-1 reads the same\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
         found = [(n, text) for n, _, text in ch.violations(path)]
     expect.equal("an unquoted spec run, the second match after a quoted one, and a quote that ended before code; "
                  "'no longer than' is a comparison, not history",
