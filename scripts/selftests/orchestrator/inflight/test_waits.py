@@ -22,8 +22,8 @@ MEMBERS = ["T.A", "T.B", "T", "U.A", "U.B"]
 STATES = ["IN FLIGHT", "DECISION", "BOUNCED", "RUNNING", "DISPATCHED, NO REPORT YET", "OTHER ACCOUNT"]
 
 
-def _claim(files, members=None, sited=True):
-    return inf.Claim.of(files, members, sited)
+def _claim(files, members=None):
+    return inf.Claim.of(files, members)
 
 
 def _owner(files, members=None, state="IN FLIGHT", branch="wt", notes=(), finished=None):
@@ -52,7 +52,7 @@ def _holds(x, note, own):
 def _random_claim(rng, whole_bias=0.3):
     files = rng.sample(FILES, rng.randint(1, 3))
     members = {f: rng.sample(MEMBERS, rng.randint(1, 3)) for f in files if rng.random() > whole_bias}
-    return _claim(files, members, sited=rng.random() > 0.2)
+    return _claim(files, members)
 
 
 def _random_running(rng):
@@ -75,7 +75,7 @@ def case_010_a_note_waits_only_on_a_member_an_active_owner_shares(expect):
                   inf.waits(_claim(["src/a.cs"]), {"o": _owner(["src/a.cs"], {"src/a.cs": ["T.A"]})})), (None, None))
     expect.equal("an UNKNOWN claim (no file, or a note with no site block) is parked by nothing",
                  (inf.waits(_claim([]), {"o": _owner(["src/a.cs"], {"src/a.cs": ["T.A"]})}),
-                  inf.waits(_claim(["src/a.cs"], None, sited=False), {"o": _owner(["src/a.cs"], {"src/a.cs": ["T.A"]})})), (None, None))
+                  inf.waits(_claim(["src/a.cs"], None), {"o": _owner(["src/a.cs"], {"src/a.cs": ["T.A"]})})), (None, None))
     expect.equal("a prose unit never holds", inf.waits(_claim(["docs/d.md"], {"docs/d.md": ["S"]}),
                                                       {"o": _owner(["docs/d.md"], {"docs/d.md": ["S"]})}), None)
 
@@ -103,8 +103,9 @@ def case_030_the_cut_decides_each_note_on_its_own_claim_before_any_grouping(expe
     free, parked = cl.without_held(cs, declared, {"o": _owner([f], {f: ["T.Held"]})})
     expect.equal("one cluster holds three notes on one file: only the note on the held member is parked",
                  (sorted(parked), [[n["id"] for n in c["notes"]] for c in free]), (["PB1"], [["PB2", "PB3"]]))
-    expect.equal("the rebuilt cluster's claim is the kept notes' (the held member left it) and its harm their sum",
-                 (free[0]["members"], free[0]["harm"]), ({}, 2))
+    expect.equal("the rebuilt cluster's claim is the kept notes' (the held member left it, PB3's whole claim erases no "
+                 "member) and its harm their sum",
+                 (free[0]["members"], free[0]["harm"]), ({f: ["T.Free"]}, 2))
     only, none = cl.without_held([{**cs[0], "notes": cs[0]["notes"][:1]}], declared, {"o": _owner([f], {f: ["T.Held"]})})
     expect.equal("a cluster that loses every note is dropped", (only, sorted(none)), ([], ["PB1"]))
 
@@ -145,7 +146,9 @@ def case_040_over_generated_claims_a_parked_note_meets_its_holder_and_no_free_no
             bad.append(f"trial {trial}: the cut lost or invented a note")
         for g in cl.pack_by_cost(free, rng.randint(1, 8), 12):
             group_n += 1
-            if inf.waits(cl.cluster_claim(g), running):
+            ids = {n["id"] for n in g["notes"]}   # an owner carrying one of the group's notes is that note's own work
+            if any(x.finished is None and x.state not in inf.IDLE_STATES and not x.notes & ids
+                   and _member_meeting(cl.cluster_claim(g), x.claim) for x in running.values()):
                 bad.append(f"trial {trial}: a packed group {[n['id'] for n in g['notes']]} is held by running work")
     expect.equal("every parked note meets its holder at a member, no free note is parked, nothing is lost, no packed group waits",
                  bad[:3], [])

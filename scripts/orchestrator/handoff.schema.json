@@ -8,10 +8,10 @@
   "required": ["schema_version", "unit", "outcome", "summary"],
   "properties": {
     "schema_version": {"const": 1},
-    "unit": {"enum": ["wave", "campaign", "enqueue", "resume", "operator"]},
+    "unit": {"enum": ["wave", "campaign", "enqueue", "decide", "operator"]},
     "outcome": {"enum": ["done", "split", "failed", "owner-question"]},
     "summary": {"type": "string", "minLength": 1, "maxLength": 900},
-    "next_unit": {"enum": ["wave", "campaign", "enqueue", "resume", "owner-question", null]},
+    "next_unit": {"enum": ["wave", "campaign", "enqueue", "decide", "owner-question", null]},
     "next_unit_reason": {"type": "string", "maxLength": 400},
     "branches_pending": {
       "type": "array",
@@ -72,10 +72,14 @@
         "required": ["next_unit", "next_unit_reason"],
         "properties": {
           "outcome": {"const": "done"},
-          "next_unit": {"enum": ["wave", "campaign", "enqueue", "resume"]},
+          "next_unit": {"enum": ["wave", "campaign", "enqueue", "decide"]},
           "next_unit_reason": {"minLength": 1},
           "synthesized": {"const": false}
         }
+      },
+      "else": {
+        "description": "A unit never names `decide`: next_unit.py chooses it from the branch survey's DECISION rows.",
+        "properties": {"next_unit": {"enum": ["wave", "campaign", "enqueue", "owner-question", null]}}
       }
     }
   ]

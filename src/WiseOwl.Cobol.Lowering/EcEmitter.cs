@@ -927,18 +927,36 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// (EXCEPTION-OBJECT references the object on declarative entry) already holds — the raise site set the
     /// register before dispatching. A null object matches nothing (spec-literal: no class describes it) → -3,
     /// the caller's §2023:14.6.13.1.5 conversion.</para></summary>
-    public void EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
+    public MethodDecl? EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
-        using (w.Block($"{MemberMod(asLocal)}int __EcObjDispatch(object? __obj)"))
+        // A program class's member is a node (kb/Work PB6909); an OO method's local function and an OO class's member are the same nodes written behind their text header,
+        // each selected declarative's __RunUse call a run of its text, as __EcDispatch's (kb/Work PB6908).
+        var self = asLocal ? null : ctx.Tree?.Self;
+        var b = self is null ? new EmitBuilder() : ctx.Tree!.Builder;
+        using var shell = b.Family(EmitFamily.ProgramShell);
+        var obj = new PrimitiveType(Primitive.Object);
+        var @int = new PrimitiveType(Primitive.Int32);
+        EmitStmt Run(int i)
         {
-            EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClrNames,
-                "// GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", w);
-            EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames,
-                "// GR14 b) — \"all of the USE statements in the source element are analyzed again\": "
-                + "the interface-name-1 entries", w);
-            w.Line($"return {RuntimeApi.Access.DispatchResultNoHandler};   // no qualifying declarative (GR14 b) tail → 14.6.13.1.5)");
+            if (self is not null) return b.Return(dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true));
+            var text = w.OpenStatements();
+            w.Line($"return {dispatch.RunUseCall(i, decls[i].Range)};");
+            return text.Close();
         }
+        var body = new List<EmitStmt>();
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClasses,
+            "GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", b, obj, Run, body);
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames.Select(n => new ClassRef(n)).ToList(),
+            "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, obj, Run, body);
+        body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR14 b) tail → 14.6.13.1.5)"));
+        var block = b.Block([.. body]);
+        if (self is not null)
+            return b.Stamp(new MethodDecl("__EcObjDispatch", [b.Stamp(new ParameterDecl("__obj", obj, Nullability.Nullable, null))],
+                @int, Nullability.Oblivious, false, Visibility.Private, block, []));
+        w.Line($"{MemberMod(asLocal)}int __EcObjDispatch(object? __obj)");
+        w.Node(block);
         w.Line();
+        return null;
     }
 
     /// <summary>One GR14 pass over the declaratives in source order. <paramref name="census"/> IS the pass:
@@ -947,17 +965,21 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// the pass structure and the per-alternative census stay one decision each. A pass with no entries emits
     /// NOTHING — not even its banner — so a unit whose Format-4 declaratives are all class entries carries no
     /// interface-pass scaffolding at all (MEASURED: its whole selector is the GR14 a) banner, one <c>is</c>
-    /// line and the tail).</summary>
-    private void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls,
-        Func<BoundEoOperand, IReadOnlyList<string>?> census, string banner, CodeWriter w)
+    /// test and the tail). Each entry's test is one type pattern per census class, joined by <c>or</c> (rule B13), each typed by
+    /// <see cref="CarrierTypes.OfClass"/>: the object classes and interfaces the module declares as text (<see cref="EmitModule.OoTypes"/>), and the standard
+    /// class BASE's halves, which are the runtime's types (kb/Work PB6909 review R1-1). <paramref name="run"/> returns declarative <c>i</c>'s selection, the
+    /// <c>return __RunUse(…);</c> of the selector's placement.</summary>
+    private static void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls, Func<BoundEoOperand, IReadOnlyList<ClassRef>?> census, string banner,
+        EmitBuilder b, EmitType obj, Func<int, EmitStmt> run, List<EmitStmt> body)
     {
         bool any = false;
         for (int i = 0; i < decls.Count; i++)
         {
-            if (decls[i].Eo is not { } eo || census(eo) is not { } csTypes) continue;
-            if (!any) { w.Line(banner); any = true; }
-            w.Line($"if (__obj is {string.Join(" or ", csTypes)}) "
-                + $"return {dispatch.RunUseCall(i, decls[i].Range)};");
+            if (decls[i].Eo is not { } eo || census(eo) is not { } classes) continue;
+            EmitPattern pattern = classes.Select(c => (EmitPattern)b.TypePattern(CarrierTypes.OfClass(c))).Aggregate(b.OrPattern);
+            EmitStmt test = b.If(b.IsPattern(b.Load(b.ParamAt(0, "__obj", obj)), pattern), b.Block(run(i)));
+            body.Add(any ? test : b.Commented(test, banner, CommentPlacement.OwnLine));
+            any = true;
         }
     }
 
