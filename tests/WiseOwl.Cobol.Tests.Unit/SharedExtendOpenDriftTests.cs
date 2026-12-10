@@ -17,14 +17,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// other file connectors specifying input, I-O, or extend mode"</i> — and it puts the gate on the FILE
 /// CONNECTORS and §2023:14.9.27.4 Table 19, not on the operating environment's handle.
 ///
-/// <para><b>What PB713 was.</b> A sharing-active <c>OPEN EXTEND</c> opened its append writer and THEN measured
-/// the file's existing record count from a SECOND handle on the same path: <c>File.ReadLines</c> for the
-/// line-sequential framing and a three-argument <c>FileStream</c> for the varying one, both requesting
-/// <see cref="FileShare.Read"/>, which does not admit the Write access the connector was already holding. The
-/// host refused, and because the measurement ran from <c>FileRegistry.SharedOpenAttempt</c> — AFTER
-/// <c>FileConnector.Open</c> had returned, outside its try — the refusal left the run unit as an unhandled
-/// <c>IOException</c> whose message named "another process" that was the program itself. The fixed-width
-/// framing measured <c>FileInfo.Length</c>, took no handle, and passed: one dispatch, three arms, one of them
+/// <para><b>What goes wrong without it.</b> A sharing-active <c>OPEN EXTEND</c> that opens its append writer and THEN
+/// measures the file's existing record count from a SECOND handle on the same path (<c>File.ReadLines</c> for the
+/// line-sequential framing, a three-argument <c>FileStream</c> for the varying one, both requesting
+/// <see cref="FileShare.Read"/>, which does not admit the Write access the connector already holds) is refused by the
+/// host; because the measurement runs from <c>FileRegistry.SharedOpenAttempt</c> — AFTER
+/// <c>FileConnector.Open</c> has returned, outside its try — the refusal leaves the run unit as an unhandled
+/// <c>IOException</c> whose message names "another process" that is the program itself. The fixed-width
+/// framing measures <c>FileInfo.Length</c>, takes no handle, and passes: one dispatch, three arms, one of them
 /// tested.</para>
 ///
 /// <para>So the guard is the WHOLE MATRIX, not the reported arm: every organization × framing a shared
@@ -38,10 +38,9 @@ public sealed class SharedExtendOpenDriftTests
     /// so they are record-locking participants (<c>FileRegistry.RecordLocksSetUnder</c>, which is what
     /// <c>FileConnector.SharedPhysical</c> — the gate the EXTEND write-base seeding reads — is derived from); the
     /// third has none, sets no record locks (§2023:12.4.5.9.4 GR1b.1) and is a non-participant
-    /// (<c>RecordLockingParticipationDriftTests</c>, kb/Work PB3372), so only its OPEN and append are asserted.
+    /// (<c>RecordLockingParticipationDriftTests</c>), so only its OPEN and append are asserted.
     /// (The OS share mode is NOT derived from it: that is the §2023:9.1.15 file lock, and
-    /// <c>FileLockPosture</c> takes it from the arbitrated sharing MODE and the admitted connector set —
-    /// kb/Work PB740.)</summary>
+    /// <c>FileLockPosture</c> takes it from the arbitrated sharing MODE and the admitted connector set.)</summary>
     public enum Spelling
     {
         /// <summary>SHARING WITH ALL OTHER + LOCK MODE IS MANUAL (§2023:14.9.27.3 SR8 requires the LOCK MODE clause
@@ -99,15 +98,15 @@ public sealed class SharedExtendOpenDriftTests
     /// cannot be added without landing in this matrix.</summary>
     public enum Framing
     {
-        /// <summary>LINE SEQUENTIAL — newline-delimited records. PB713's reported arm.</summary>
+        /// <summary>LINE SEQUENTIAL — newline-delimited records. The arm whose second handle the host refuses.</summary>
         LineSequential,
 
         /// <summary>Record sequential, FIXED width — uniform blocks. The arm that always passed, kept as the
         /// control that proves the matrix is measuring the difference and not the harness.</summary>
         FixedRecordSequential,
 
-        /// <summary>Record sequential, RECORD IS VARYING — length-prefixed frames (§2023:13.18.43.4 GR2). PB713's
-        /// confirmed sibling: it crashed through <c>RecordFraming.ReadStore</c> for the identical reason.</summary>
+        /// <summary>Record sequential, RECORD IS VARYING — length-prefixed frames (§2023:13.18.43.4 GR2). The
+        /// second arm with that second handle: it crashes through <c>RecordFraming.ReadStore</c> for the identical reason.</summary>
         VaryingRecordSequential,
     }
 
@@ -157,7 +156,7 @@ public sealed class SharedExtendOpenDriftTests
                 reg.WriteShared("F", "AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
-            // The statement PB713 killed the run unit on.
+            // The statement whose measurement handle the host refuses.
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Extend));
             Assert.Equal(FileStatusCode.Success,
                 reg.WriteShared("F", "BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
@@ -340,9 +339,9 @@ public sealed class SharedExtendOpenDriftTests
     /// <summary>⛔ NO FILE UNDER <c>WiseOwl.Cobol.Runtime/IO</c> OPENS A HOST PATH EXCEPT <c>HostFile</c>. The share
     /// mode is not a per-site decision: it is §2023:9.1.15's answer to "what may the other file connectors of this
     /// run unit do while this handle is open?", and it has exactly two answers (the connector's own posture and
-    /// the permissive bookkeeping one), both derived inside <c>HostFile</c> from the ROLE. PB713 is what the
-    /// per-site form cost: four hand-written share ternaries, two implicit constructor defaults, and a crash on
-    /// the two organizations whose framing happened to need a second handle.</summary>
+    /// the permissive bookkeeping one), both derived inside <c>HostFile</c> from the ROLE. The per-site
+    /// form costs four hand-written share ternaries, two implicit constructor defaults, and a crash on
+    /// the two organizations whose framing happens to need a second handle.</summary>
     [Fact]
     public void OnlyHostFileOpensAHostPath()
     {
@@ -407,7 +406,7 @@ public sealed class SharedExtendOpenDriftTests
             if (!line.Contains("new FileStream(", StringComparison.Ordinal)
                 && !line.Contains("new(hostPath", StringComparison.Ordinal)) continue;
             // The share argument is either a literal (the bookkeeping role's fixed ReadWrite) or the `share`
-            // parameter the connector roles are HANDED — kb/Work PB740 moved the derivation out to
+            // parameter the connector roles are HANDED — the derivation lives in
             // FileLockPosture, so a role that names neither has dropped the file lock on the floor.
             if (!NamesAShareArgument(line) && !NamesAShareArgument(lines[i + 1]))
                 shareless.Add($"{StreamHome}:{i + 1}: {line.Trim()}");
@@ -425,17 +424,16 @@ public sealed class SharedExtendOpenDriftTests
     /// names for one fact. They must not be maintained separately: it is assigned in exactly ONE place,
     /// immediately before the sole <c>c.Open(mode)</c> call, so it is derived from the register at the one
     /// moment anything reads it rather than pushed at registration time behind a lookup that a registration
-    /// order could miss. A second writer is a second rule (the shape of kb/Work PB321 and PB713 both).
-    /// <para>kb/Work PB739 gave the fact the TYPE of the thing it grants access to — the physical file's own
-    /// shared state — so no separate bit could hold it. kb/Work PB740 finished that by DELETING
-    /// <c>SharedStreams</c> outright: participation is a question about the run unit's shared state, and the
+    /// order could miss. A second writer is a second rule (the shape of every per-connector copy of shared state).
+    /// <para>The fact has the TYPE of the thing it grants access to — the physical file's own
+    /// shared state — so no separate bit can hold it, and there is no <c>SharedStreams</c> bit: participation is a question about the run unit's shared state, and the
     /// HOST HANDLE's share mode is a different question (the §2023:9.1.15 file lock, derived by
     /// <c>FileLockPosture.For</c> and carried on <c>HostShare</c>), so one boolean could not honestly answer
     /// both. Its ABSENCE is asserted below.</para>
-    /// <para>kb/Work PB753 SPLIT the two questions that one field had been answering, and the invariant is
-    /// unchanged because the split is a DERIVATION rather than a second field to maintain: the physical file's
+    /// <para>Two questions are asked, and the invariant holds because the split is a DERIVATION rather than a
+    /// second field to maintain: the physical file's
     /// state now reaches EVERY connector (the read-coherence rule written on it is a rule about the MEDIUM, and
-    /// kb/Work PB740 let two CLAUSE-LESS connectors share one physical file), while <c>SharedPhysical</c> — the
+    /// two CLAUSE-LESS connectors share one physical file), while <c>SharedPhysical</c> — the
     /// §2023:9.1.16 record-locking view the release-ordinal mint reads — is a computed view of it and the flag the
     /// SAME call sets. So the one-writer assertion below is now written over <c>AssociatePhysical</c>, which
     /// writes both facts at once; <c>SharedReadCoherenceDriftTests</c> holds the other half, that the state
@@ -461,11 +459,11 @@ public sealed class SharedExtendOpenDriftTests
             $"§2023:9.1.15 participation must have exactly one writer; found {writes.Count}. Two writers are "
             + "two answers to §2023:9.1.15's participation question, and the streams and the release-ordinal mint "
             + "read it from opposite ends of an OPEN (kb/Work PB713, PB739). Sites:\n  " + string.Join("\n  ", writes));
-        Assert.Contains("RecordLocksSetUnder(posture, sharing)", writes[0], StringComparison.Ordinal);   // kb/Work PB3372
+        Assert.Contains("RecordLocksSetUnder(posture, sharing)", writes[0], StringComparison.Ordinal);
 
-        // The complement: it is set BEFORE the open it governs, not after it (the PB713 ordering). The open it
+        // The complement: it is set BEFORE the open it governs, not after it. The open it
         // governs is the arbitrated one, whose status the attempt reports; the already-open refusal ahead of it
-        // (FileRegistry.RefusedAsAlreadyOpen, kb/Work PB2748) opens nothing and is governed by no posture.
+        // (FileRegistry.RefusedAsAlreadyOpen) opens nothing and is governed by no posture.
         int assign = Array.FindIndex(lines, l => l.Contains("AssociatePhysical(", StringComparison.Ordinal)
             && !l.TrimStart().StartsWith("//", StringComparison.Ordinal));
         int open = Array.FindIndex(lines, l => l.Contains("string status = linageRefusal ?? c.Open(mode)", StringComparison.Ordinal)
@@ -475,8 +473,8 @@ public sealed class SharedExtendOpenDriftTests
             + $"{open + 1}: OpenCore reads it, so assigning it afterwards would open every stream on the "
             + "PREVIOUS open's posture.");
 
-        // kb/Work PB739 derived participation from the shared state so no second bit could hold it; kb/Work
-        // PB740 finished the job by DELETING the bit that had also been standing in for the OS share mode.
+        // Participation is derived from the shared state so no second bit can hold it, and there is no bit
+        // that also stands in for the OS share mode.
         // `SharedStreams` answered "did this SELECT write a clause?" and was spent on §2023:9.1.15's file lock,
         // which is a question about the arbitrated sharing MODE — so a connector declaring the exclusive mode
         // got the most permissive handle. Its absence is the fact: a boolean cannot come back to conflate them.

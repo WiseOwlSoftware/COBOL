@@ -190,7 +190,7 @@ public sealed class HostRunUnitEndingTests
         }
         """;
 
-    /// <summary>kb/Work PB4946: the ambient run unit ends at process exit. §2023:14.6.11 GR2 (cite.py OK): "These implicit
+    /// <summary>The ambient run unit ends at process exit. §2023:14.6.11 GR2 (cite.py OK): "These implicit
     /// close statements shall be executed for all open files in the run unit" -- the file the program left open is
     /// closed, its record written, when the host process that never ended the run unit exits.</summary>
     [Fact]
@@ -245,8 +245,8 @@ public sealed class HostRunUnitEndingTests
         }
         """;
 
-    /// <summary>kb/Work PB4946, review finding R1-2. §2023:9.1.18.5 (cite.py OK): "When a run unit terminates normally, all
-    /// file changes are permanently committed." The program closed its file, so nothing is open at the host's exit, yet the
+    /// <summary>§2023:9.1.18.5 (cite.py OK): "When a run unit terminates normally, all
+    /// file changes are permanently committed." The program closes its file, so nothing is open at the host's exit, yet the
     /// change is uncommitted: the exit commits it, so the next access does not
     /// roll it back as a dead owner's.</summary>
     [Fact]
@@ -367,7 +367,7 @@ public sealed class HostRunUnitEndingTests
         END PROGRAM PB4946N.
         """;
 
-    /// <summary>kb/Work PB4946, review finding R1-1 (and R2-1): the process-exit set must not pin a run unit that owes
+    /// <summary>The process-exit set must not pin a run unit that owes
     /// nothing, or a host serving requests leaks one run unit per request. The settlement rides the file state
     /// transitions: a plain CLOSE, CLOSE WITH NO REWIND, and an OPEN that opens nothing (status 35) all reach it.</summary>
     [Theory]

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// fixed-point leaves through their zoned image profile, a USAGE BIT run through <see cref="BitImageCodec"/> — and the
 /// variable-length group's current-extent image, activation-boundary carrier (<c>AsVarImage</c>/<c>FromVarImage</c>) and
 /// record layout. The compile-time INITIAL image a byte-addressed area starts at is <see cref="ImageInitializer"/>'s
-/// (DESIGN-architecture-review §8.3, kb/Work PB2337). Wired by <see cref="DataEmitter"/>.</summary>
+/// (DESIGN-architecture-review §8.3). Wired by <see cref="DataEmitter"/>.</summary>
 internal sealed class GroupImageCodec(PhysicalModel phys)
 {
     /// <summary>Emit a variable-length group's <c>CurrentImage()</c> — the §2023:14.9.11.4 GR7 implementor-defined
@@ -29,7 +29,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <c>FUNCTION LENGTH(G)</c> equals <c>CurrentImage().Length</c> (a NATIONAL member contributes the two bytes
     /// it occupies, A.1 item 57), and a table of variable-length ELEMENTS under OCCURS DEPENDING or dynamic
     /// capacity contributes each occurrence's own current image (<see cref="VarPartKind.OdoTable"/> and the
-    /// dynamic-table element lane — kb/Work PB244). DISPLAY and LENGTH read it; the static record codec
+    /// dynamic-table element lane). DISPLAY and LENGTH read it; the static record codec
     /// (<c>AsImage</c>/<c>FromImage</c>) still excludes these groups (D9 — no fixed record window).</summary>
     public void EmitCurrentImageMethod(DataItem group, CodeWriter w)
     {
@@ -43,9 +43,9 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>The parameter list of a variable-length group's current-extent methods (<c>CurrentImage</c>,
     /// <c>AsVarImage</c>, <c>CurrentExtents</c>): the occurrence count of the group's OCCURS DEPENDING table when
     /// it holds one, else nothing. ⛔ The count is a PARAMETER because the composing method is a struct instance
-    /// method while data-name-1 may live outside the group entirely (the PB164 fleet's reason for refusing the
-    /// shape); the operand's access path supplies it (<c>PlaceRenderer</c>: the clamped current count for a
-    /// statement's operand, the maximum at an activation boundary — §2023:14.8.2.2 "the maximum length is used").</summary>
+    /// method while data-name-1 may live outside the group entirely; the operand's access path supplies it
+    /// (<c>PlaceRenderer</c>: the clamped current count for a statement's operand, the maximum at an activation
+    /// boundary — §2023:14.8.2.2 "the maximum length is used").</summary>
     internal static string OdoParameter(DataItem group) => DataItem.HasOdoBeneath(group) ? "int __odo" : "";
 
     /// <summary>The argument that forwards <see cref="OdoParameter"/> to a nested group's method.</summary>
@@ -54,12 +54,12 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>Where the OCCURS DEPENDING table lies in a member that holds it as its TRAILING storage
     /// (§2023:13.18.38.3 SR22), read off <see cref="OdoModel.GeometryOf"/>, THE ONE geometry <c>OdoGroupPlace</c> also reads
     /// for a group operand (§2023:13.18.38.4 GR8), so the member's CURRENT image is the same character prefix of its maximum
-    /// image the operand takes. ⛔ It used to take one occurrence's <see cref="DataItem.ImageWidth"/>, a national
-    /// element's POSITIONS, where the image holds its BYTES (kb/Work PB546's two widths).
+    /// image the operand takes. ⛔ It does not take one occurrence's <see cref="DataItem.ImageWidth"/>, a national
+    /// element's POSITIONS, where the image holds its BYTES (the two widths differ).
     /// <para>The table is counted in the member's own unit: CHARACTERS (bytes on the physical basis), or BITS when a
     /// USAGE BIT leaf lies in the subtree (§2023:8.5.1.6.3 places a bit item "at the next bit position in storage", so a bit
-    /// occurrence shares bytes and the current extent is <c>ceiling(bits / 8)</c> characters, §2023:15.50.4 RV9; kb/Work
-    /// PB3030). Every consumer asks this record, never the unit.</para></summary>
+    /// occurrence shares bytes and the current extent is <c>ceiling(bits / 8)</c> characters, §2023:15.50.4 RV9). Every
+    /// consumer asks this record, never the unit.</para></summary>
     /// <param name="Tail">The table as the runtime states it (<see cref="OdoModel.FixedImageTail"/>).</param>
     /// <param name="MemberWidth">The member's emitted field width in characters (its image at the maximum).</param>
     private readonly record struct OdoMemberTail(OdoTail Tail, int MemberWidth)
@@ -99,7 +99,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         VarPartKind.Nested => $"{p.Field.Name}.CurrentImage({OdoArgument(p.Item!)})",
         VarPartKind.NestedTable =>
             $"string.Concat(global::System.Array.ConvertAll({p.Field.Name}, __e => __e.CurrentImage()))",
-        // The first __odo occurrences, each at its own current extent (§2023:13.18.38.4 GR8; kb/Work PB244).
+        // The first __odo occurrences, each at its own current extent (§2023:13.18.38.4 GR8).
         VarPartKind.OdoTable => RuntimeApi.TableConcatImages(p.Field.Name, "__odo", "static __e => __e.CurrentImage()"),
         _ => throw new InvalidOperationException($"unknown variable-length part {p.Kind}"),
     };
@@ -112,19 +112,19 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
 
     /// <summary>The parameters of <c>AsVarImage</c>: the OCCURS DEPENDING count when the group holds the table
     /// (<see cref="OdoParameter"/>) and <c>__agree</c> — whether this is a STATEMENT's read of the group, which
-    /// asks a LINKAGE dynamic-length member to agree with its DYNAMIC LENGTH clause (ISO §2023:14.6.13.2 GR5; kb/Work
-    /// PB1937 / PB1118), as opposed to the activation boundary's own copy-out, which references nothing.</summary>
+    /// asks a LINKAGE dynamic-length member to agree with its DYNAMIC LENGTH clause (ISO §2023:14.6.13.2 GR5), as
+    /// opposed to the activation boundary's own copy-out, which references nothing.</summary>
     private static string AsVarImageParameters(DataItem group) =>
         DataItem.HasOdoBeneath(group) ? "int __odo, bool __agree = false, bool __byReference = false"
                                       : "bool __agree = false, bool __byReference = false";
 
-    /// <summary>The parameters of <c>FromVarImage</c>: the carrier, <c>__storage</c> (a LINKAGE formal's copy-in, kb/Work
-    /// PB1937) and, for a group that holds the OCCURS DEPENDING table, the RECEIVING count <c>__odo</c> - how many
-    /// occurrences the operation uses (kb/Work PB244; ISO §2023:13.18.38.4 GR8a): "If the data item referenced by data-name-1
-    /// is outside the group, only that part of the table area that is specified by the value of the data item ... at the
-    /// start of the operation will be used", so the occurrences past it keep their content). The default is the
-    /// MAXIMUM - GR8 b) for a receiving group whose DEPENDING item is inside it, and the activation boundary's own
-    /// copy-in, where "the maximum length is used" (§2023:14.8.2.2).</summary>
+    /// <summary>The parameters of <c>FromVarImage</c>: the carrier, <c>__storage</c> (a LINKAGE formal's copy-in) and,
+    /// for a group that holds the OCCURS DEPENDING table, the RECEIVING count <c>__odo</c> - how many occurrences the
+    /// operation uses (ISO §2023:13.18.38.4 GR8a): "If the data item referenced by data-name-1 is outside the group,
+    /// only that part of the table area that is specified by the value of the data item ... at the start of the
+    /// operation will be used", so the occurrences past it keep their content). The default is the MAXIMUM - GR8 b) for
+    /// a receiving group whose DEPENDING item is inside it, and the activation boundary's own copy-in, where "the
+    /// maximum length is used" (§2023:14.8.2.2).</summary>
     private static string FromVarImageParameters(DataItem group) =>
         DataItem.HasOdoBeneath(group) ? "CobolVarGroup __v, bool __storage = false, int __odo = int.MaxValue"
                                       : "CobolVarGroup __v, bool __storage = false";
@@ -140,7 +140,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         d.IsDynamicTable ? $"{d.ClrName}.CurrentImage({DynElementImage(d)})"
         // §2023:15.50.4 RV7b — a dynamic-length leaf's current content at its current length, as the image it occupies: a
         // NATIONAL leaf's characters are its UTF-16BE byte pairs (D-N1), exactly as a fixed national member's are
-        // (AsImageOf; kb/Work PB3441), so the group's image is its storage and DISPLAY, LENGTH and CONVERT ANY agree.
+        // (AsImageOf), so the group's image is its storage and DISPLAY, LENGTH and CONVERT ANY agree.
         : d.ImageUnit > 1 ? RuntimeApi.NatBytes(DynLeafContent(d, agree))
         : DynLeafContent(d, agree);
 
@@ -153,12 +153,12 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
 
     /// <summary>The lambda that renders ONE element of the dynamic-capacity table <paramref name="d"/> as its image — what
     /// the table's current-extent image concatenates (<see cref="CurrentMemberImage"/>) and what its created element is
-    /// carried as (<c>CobolDynTable.CreatedAs</c>, <see cref="EmitVarImageMethods"/>; kb/Work PB2690).</summary>
+    /// carried as (<c>CobolDynTable.CreatedAs</c>, <see cref="EmitVarImageMethods"/>).</summary>
     private static string DynElementImage(DataItem d) =>
         // A GROUP element of fixed image renders through its AsImage; one that is itself a variable-length group
         // through its own CurrentImage - each occurrence at its own current extent.
         d.IsGroup ? d.ElementTransferImageCapable ? "static __e => __e.AsImage()" : "static __e => __e.CurrentImage()"
-        // A class pointer/object ELEMENT (kb/Work PB3358: a strong variable-length group's dynamic-capacity table of
+        // A class pointer/object ELEMENT (a strong variable-length group's dynamic-capacity table of
         // them reaches the one-way CurrentImage only): each occurrence is its 8 positions exactly as a fixed table's
         // are (SlotImageOf) - the pointer's storage image of DOC-A.1-216, or the object's reserved placeholder. The
         // carrier never asks this arm: CurrentExtentImageCapable refuses a slot-carried element.
@@ -167,10 +167,10 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                                                 : $"static __e => {SlotPlaceholder(d.ByteWidth)}"
         // The element lane mirrors PhysicalModel's numLeaf rule exactly: a NATIVE numeric element goes
         // through its byte-form lane (float via the distinctly-named IEEE lane), a string-carried element
-        // (alphanumeric / edited / StoreAsImage) passes through. A USAGE BIT element is the third lane (kb/Work
-        // PB2818): its carrier is the '0'/'1' string of its boolean positions, and its slice of the image is
-        // those positions PACKED into ceil(n/8) characters (§2023:8.5.1.6.3, §2023:13.18.60.4 GR5) - the width ByteWidth gives
-        // the table's element, which FromCurrentImage divides the carried content by.
+        // (alphanumeric / edited / StoreAsImage) passes through. A USAGE BIT element is the third lane: its carrier is
+        // the '0'/'1' string of its boolean positions, and its slice of the image is those positions PACKED into
+        // ceil(n/8) characters (§2023:8.5.1.6.3, §2023:13.18.60.4 GR5) - the width ByteWidth gives the table's element,
+        // which FromCurrentImage divides the carried content by.
         : BitLayout.IsBitLeaf(d) ? $"__e => {RuntimeApi.BitsPack("__e", $"{d.Pic!.Length}")}"
         // A NATIONAL element is its characters' UTF-16BE byte pairs, the ElementWidth bytes the table's
         // elements are divided by (FromCurrentImage); the national-form NUMERIC composes the two as AsImageOf does (D-N7).
@@ -184,8 +184,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     private static string NationalImage(DataItem d, string characters) =>
         d.ImageUnit > 1 ? RuntimeApi.NatBytes(characters) : characters;
 
-    // ── The VARIABLE-LENGTH GROUP's ACTIVATION-BOUNDARY codec (ISO §2023:14.8.2.2 / §2023:14.8.3.2 via §2023:14.9.4.3 SR25;
-    //    kb/Work PB204) ─────────────────────────────────────────────────────────────────────────────────────
+    // ── The VARIABLE-LENGTH GROUP's ACTIVATION-BOUNDARY codec (ISO §2023:14.8.2.2 / §2023:14.8.3.2 via §2023:14.9.4.3
+    // SR25) ─────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>What one member of a variable-length group contributes to its boundary carrier.</summary>
     private enum VarPartKind
@@ -225,7 +225,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         /// the MAXIMUM's, so every offset is the one the maximum-length formal sees (§2023:14.8.2.2) and the table, the
         /// group's trailing storage (§2023:13.18.38.3 SR22), keeps every earlier component where it is. In the RECORD layout
         /// its components are listed at the maximum and a record holding N occurrences is laid out by the first N
-        /// (<see cref="RecordOdo"/>; kb/Work PB2497).</summary>
+        /// (<see cref="RecordOdo"/>).</summary>
         OdoTable,
     }
 
@@ -243,7 +243,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// group's own classification, so unmemoized one call at nesting depth D classified 2^(D+1)-1 groups, and the
     /// emitter asks it again per group of the chain (a 23-level chain took 93 s to compile). Every input is a fact of
     /// the DECLARATION (the physical children's names, widths, bit runs and leaf classifications, and the members'
-    /// flags; the layout carries no initializer since kb/Work PB6279), so one entry per group is exact. <see cref="VarPartsBuilds"/> counts the work the memo bounds.</para></summary>
+    /// flags; the layout carries no initializer), so one entry per group is exact. <see cref="VarPartsBuilds"/> counts the work the memo bounds.</para></summary>
     private IReadOnlyList<VarPart> VarParts(DataItem group)
     {
         if (_varParts.TryGetValue(group, out var cached)) return cached;
@@ -277,9 +277,9 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             // ⛔ A §2023:8.5.1.6.3 RUN IS ONE SLICE, AT ITS LEADER'S FIELD (PhysicalModel.Physical.BitRun), so the member a
             // run holds is classified THERE: an OCCURS DEPENDING table that continues a run (05 B PIC 1 USAGE BIT.
             // 05 TB PIC 1 USAGE BIT OCCURS 1 TO 16 DEPENDING ON N.) lives in the leader's characters, which are then
-            // the OdoFixed part, cut to the table's count; the continuation's own field holds nothing (kb/Work PB2921
-            // review R1-1: classifying the empty continuation cut "" at a negative length while the leader packed
-            // the whole run at the maximum). SR22 makes the table the run's last member.
+            // the OdoFixed part, cut to the table's count; the continuation's own field holds nothing (classifying the
+            // empty continuation would cut "" at a negative length while the leader packed the whole run at the
+            // maximum). SR22 makes the table the run's last member.
             DataItem? d;
             if (f.BitRun is { } run)
             {
@@ -306,7 +306,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     }
 
     /// <summary>The OCCURS DEPENDING table the group holds as its trailing storage (§2023:13.18.38.3 SR22), as its record
-    /// layout states it (<c>CobolContiguousLayout</c>'s <c>Odo</c>; kb/Work PB244, PB2497): for elements of a fixed
+    /// layout states it (<c>CobolContiguousLayout</c>'s <c>Odo</c>): for elements of a fixed
     /// image <see cref="OdoModel.FixedImageTail"/> over the member that holds it (<see cref="OdoModel.ImageHolder"/>, the
     /// <see cref="VarPartKind.OdoFixed"/> part), which the layout makes its LAST component, taken out of the fixed run
     /// (<see cref="OdoMemberTail.TableStart"/>); for variable-length elements one occurrence's fixed run, the maximum
@@ -401,7 +401,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             w.Line($"return new CobolVarGroup({(fixedParts.Count > 0 ? string.Join(" + ", fixedParts) : "\"\"")}, "
                 + $"[{string.Join(", ", componentParts)}]);");
         }
-        // THE FILE-RECORD HALF (determination D-FRA; kb/Work PB981): a record read back as ONE contiguous image
+        // THE FILE-RECORD HALF (determination D-FRA): a record read back as ONE contiguous image
         // (§2023:8.5.1.11.2 — what CurrentImage() wrote) is decomposed into this same carrier by the ONE split rule,
         // CobolContiguousLayout.Decompose, over the component layout below — the flattened VarParts walk, so a
         // nested variable-length group's components are located exactly where FromVarImage's Slice expects them.
@@ -426,7 +426,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                 layout.Select(l => l.LayoutCode), layout.Select(l => l.TableWidth), odo) + ";");
         w.Line($"public readonly CobolContiguousLayout {RuntimeApi.ContiguousLayoutProperty} => "
             + $"{RuntimeApi.ContiguousLayoutField};");
-        // ⛔ THE EXTENT TABLE (D-FRA (v); kb/Work PB1053): the WRITE / REWRITE / RELEASE side sends where each
+        // ⛔ THE EXTENT TABLE (D-FRA (v)): the WRITE / REWRITE / RELEASE side sends where each
         // component of CurrentImage() ends, and the READ / RETURN side decomposes by it when it describes the record
         // received — so every layout round-trips, however many variable-length members flank a fixed one.
         // A table of variable-length ELEMENTS under OCCURS DEPENDING has a run-time multiplicity of
@@ -444,8 +444,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // ⛔ __storage — the boundary copy-in of a LINKAGE formal: §2023:14.2.3 GR8 makes the formal
         // "occupy the same storage area as the argument", so a dynamic-length member keeps the argument's WHOLE
         // content even when this description's LIMIT is smaller (the shortened copy was then written back over the
-        // caller's). A read through this description agrees with its maximum (CurrentMemberImage: §2023:14.6.13.2 GR5,
-        // kb/Work PB1118); every other store — a MOVE into the group — still truncates (§2023:8.5.1.10.4).
+        // caller's). A read through this description agrees with its maximum (CurrentMemberImage: §2023:14.6.13.2 GR5);
+        // every other store — a MOVE into the group — still truncates (§2023:8.5.1.10.4).
         using (w.Block($"public void FromVarImage({FromVarImageParameters(group)})"))
         {
             w.Line($"string __s = {RuntimeApi.StrStore("__v.Fixed", $"{totalFixed}")};");
@@ -464,7 +464,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                             w.Line(OdoMemberTail.Of(p).KeepUnusedOccurrences(off, AsImageOf(p.Field)));
                         }
                         // A message tag decodes its token positions as every token leaf does, so a variable-length message area decomposes like any
-                        // other; a RECEIVE then resolves a token of the sending run unit against the message's slots (AsyncMessaging.Resolved, kb/Work PB4957).
+                        // other; a RECEIVE then resolves a token of the sending run unit against the message's slots (AsyncMessaging.Resolved).
                         EmitMemberFromImage(p.Field, off, w);
                         off = RecordLayout.Advance(off, p.Field.Width);
                         break;
@@ -512,7 +512,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     }
 
     /// <summary>One variable-length component of a declared group's record layout, as <c>CobolContiguousLayout.Of</c> takes
-    /// it (the one builder a cell-backed group's layout calls too, kb/Work PB2746): its offset in the FIXED run, its maximum
+    /// it (the one builder a cell-backed group's layout calls too): its offset in the FIXED run, its maximum
     /// (a table's maximum capacity; a dynamic-length item's maximum size in image characters, <see cref="DataItem.SlotMaxSize"/>),
     /// its layout code and its table element width (0 for a dynamic-length item).</summary>
     private readonly record struct LayoutComponent(int FixedAt, int MaxSize, int LayoutCode, int TableWidth);
@@ -521,8 +521,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// variable-length component's offset in the FIXED run, its maximum, its layout code and its table element width
     /// (<see cref="LayoutComponent"/>). A dynamic-length item's layout code is <see cref="RecordLayout.LayoutCodeOf"/>, the one reader
     /// of what a structured item occupies in a record (its DYNAMIC LENGTH STRUCTURE, ISO §2023:12.3.7.4 GR18/GR19, or the
-    /// unit of its image alone - two for a national item, kb/Work PB1094, PB3441); a dynamic-capacity table's is the same call (the bare unit of its elements,
-    /// two for a national one, kb/Work PB6138) and its layout unit is its element width. Nested scalar variable-length groups flatten in place, the same flattening
+    /// unit of its image alone - two for a national item); a dynamic-capacity table's is the same call (the bare unit of its elements,
+    /// two for a national one) and its layout unit is its element width. Nested scalar variable-length groups flatten in place, the same flattening
     /// <see cref="VarParts"/> gives the carrier. The OCCURS DEPENDING table of fixed-image elements is NOT listed: the
     /// layout builder makes it the trailing component from the group's tail (<see cref="RecordOdo"/>), and
     /// <paramref name="tails"/> records where the walk found it, which the caller checks against that place.</summary>
@@ -567,7 +567,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     private static string TableElementFromImage(DataItem d)
     {
         // A NATIONAL element's image is its UTF-16BE byte pairs (DynElementImage): decode them back to its characters first,
-        // then to the carrier (the inverse composition of AsImageOf's, design D-N7; kb/Work PB3441).
+        // then to the carrier (the inverse composition of AsImageOf's, design D-N7).
         string x = d.ImageUnit > 1 ? RuntimeApi.NatFromStorage("__x") : "__x";
         return d.IsGroup ? "(__e, __x) => { __e.FromImage(__x); return __e; }"
             : BitLayout.IsBitLeaf(d) ? $"(__e, __x) => {RuntimeApi.BitsUnpack("__x", $"{d.Pic!.Length}")}"
@@ -578,14 +578,14 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             : $"(__e, __x) => {x}";
     }
 
-    /// <summary>THE ONE RECIPE for what a class pointer/object/message-tag leaf occupies in a byte image (kb/Work PB231 ->
-    /// PB244, PB1071, PB4838). A class-object leaf has no image: <paramref name="width"/> RESERVED placeholder positions,
-    /// spaces. A POINTER or MESSAGE-TAG leaf's positions hold the token image <c>PointerImage</c> / <c>MessageTagImage</c> define
+    /// <summary>THE ONE RECIPE for what a class pointer/object/message-tag leaf occupies in a byte image. A
+    /// class-object leaf has no image: <paramref name="width"/> RESERVED placeholder positions, spaces. A POINTER or
+    /// MESSAGE-TAG leaf's positions hold the token image <c>PointerImage</c> / <c>MessageTagImage</c> define
     /// (DOC-A.1-216, DOC-A.1-212 - the address or identifier in the implementation's binary order, NULL as zero):
-    /// <c>ImageInitializer.SlotSeedOf</c> is its seed, the NULL image, and <see cref="SlotImageOf"/> its live value in a record struct. A
-    /// shared cell keeps the same positions equal to its slot through <c>CobolPtr.SlotWrite</c> and ALLOCATE's seed, so a
-    /// strongly-typed group DISPLAYs the same characters whether it lives in a record struct or in a BASED/ADDRESS-OF storage
-    /// cell, and a file record carries the token and reads it back (<see cref="EmitMemberFromImage"/>).</summary>
+    /// <c>ImageInitializer.SlotSeedOf</c> is its seed, the NULL image, and <see cref="SlotImageOf"/> its live value in
+    /// a record struct. A shared cell keeps the same positions equal to its slot through <c>CobolPtr.SlotWrite</c> and
+    /// ALLOCATE's seed, so a strongly-typed group DISPLAYs the same characters whether it lives in a record struct or
+    /// in a BASED/ADDRESS-OF storage cell, and a file record carries the token and reads it back (<see cref="EmitMemberFromImage"/>).</summary>
     internal static string SlotPlaceholder(int width) => $"new string(' ', {width})";
 
     /// <summary>A slot-carried leaf field's slice of a record struct's one-way transfer image (<see cref="AsImageOf"/>),
@@ -598,12 +598,12 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>The whole-group image facility of a record struct. <c>AsImage()</c> is emitted for every
     /// <see cref="DataItem.ElementTransferImageCapable"/> group; <c>FromImage</c> (and the bit / national faces)
     /// only for the two-way <see cref="DataItem.ElementRecordImageCapable"/> ones - a group with a class-object leaf has a
-    /// one-way image and no inverse (kb/Work PB244; see <see cref="DataItem.TransferImageCapable"/>), while a pointer or
+    /// one-way image and no inverse (see <see cref="DataItem.TransferImageCapable"/>), while a pointer or
     /// message-tag leaf decodes its token.</summary>
     public void EmitImageMethods(DataItem group, CodeWriter w)
     {
         var members = phys.PhysicalChildrenOf(group);
-        // ⛔ A BIT GROUP'S BYTE FACE IS ITS BIT FACE PACKED (§2023:13.18.29.4 GR1b, kb/Work PB3564): the bit codec emits both
+        // ⛔ A BIT GROUP'S BYTE FACE IS ITS BIT FACE PACKED (§2023:13.18.29.4 GR1b): the bit codec emits both
         // faces from the one §2023:8.5.1.6.3 area; the member-by-member run packing below is for every other group.
         if (group.GroupUsage is GroupUsage.Bit && group.ElementImageCapable)
         {
@@ -611,7 +611,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             return;
         }
         w.Line($"public readonly string {RecordStructMembers.AsImageName}() => {(members.Count > 0 ? string.Join(" + ", members.Select(AsImageOf)) : "\"\"")};");
-        // ⛔ A RECEIVED MESSAGE IS STORED BY THIS SAME FromImage (kb/Work PB4957; §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the
+        // ⛔ A RECEIVED MESSAGE IS STORED BY THIS SAME FromImage (§2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the
         // message"): a tag's positions decode as a file record's do, and a token of the SENDING run unit, which this one cannot decode, is resolved against the
         // slots the message carries beside its image afterwards (AsyncMessaging.Resolved), so there is no second receiving half to skip it.
         if (!group.ElementRecordImageCapable) return;   // one-way: no FromImage over an object leaf, which has no token
@@ -631,7 +631,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
 
     /// <summary>A NATIONAL GROUP's elementary face (ISO §2023:13.18.29.4 GR2b — "a national group is treated as though
     /// it were an elementary data item of usage national and class and category national described with PICTURE
-    /// N(m), where m is the length of the group"; D20/PB79, kb/Work PB327): <c>AsNat()</c> is the group's m
+    /// N(m), where m is the length of the group"; D20): <c>AsNat()</c> is the group's m
     /// national CHARACTER positions and <c>FromNat</c> stores m of them back. The BYTE form stays
     /// <c>AsImage()</c>/<c>FromImage()</c> (the record / REDEFINES / file image), exactly as it does for a bit
     /// group — two faces of ONE composition, so they cannot disagree.
@@ -660,10 +660,10 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// (ISO §2023:14.9: a group move treats the whole group, INCLUDING every OCCURS position, as one alphanumeric
     /// item).</summary>
     private static string AsImageOf(PhysicalModel.Physical f) =>
-        // D19/PB43 — a USAGE BIT run images as its PACKED bits (§2023:13.18.60.4 GR5), high-order first, and a run may
+        // D19 — a USAGE BIT run images as its PACKED bits (§2023:13.18.60.4 GR5), high-order first, and a run may
         // span several FIELDS because §2023:8.5.1.6.3 puts same-level bit items at successive bit positions. The run's
         // leader packs every member's carrier concatenated; a continuation contributed Width 0 and images as "".
-        // ⛔ THE RUN'S TRAILING FILLER IS PART OF THE PACK (§2023:8.5.1.6.3, kb/Work PB3564): the positions after the last member,
+        // ⛔ THE RUN'S TRAILING FILLER IS PART OF THE PACK (§2023:8.5.1.6.3): the positions after the last member,
         // up to the byte the next item starts on, are "a filler elementary bit data item" of the group and have a field
         // of their own (BitLayout.FillersOf), so the image carries what the last group move wrote there. Without it the
         // pack zero-filled them and MOVE "AB" TO G read back as NUL,B.
@@ -679,13 +679,12 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // serializer NationalImage.Bytes that the Tier-B window, the EXTERNAL/BASED cell seed and CONVERT's
         // raw-storage channel already ride. Concatenating the occurrences BEFORE serializing is the same string
         // as serializing each and concatenating, so the OCCURS arm needs no separate spelling.
-        // ⛔ IT IS A TRANSFORM OVER THE CARRIER'S OWN CHARACTER IMAGE, NOT AN ALTERNATIVE TO IT (design D-N7,
-        // kb/Work PB646). A national leaf's category decides what its characters ARE — for the category-national
-        // and boolean forms the carrier IS those characters, and for the national-form NUMERIC of §2023:13.18.60.3
-        // SR12 they are the zoned digit run CobolNum.FormatImage writes from the native carrier — while the
-        // USAGE decides only how a character is SERIALIZED. Composing the two is what let SR12's numeric shapes
-        // land without a second numeric byte form; the two used to be mutually exclusive arms, because the
-        // national-form numeric was staged loud at PictureAnalyzer and could not reach emit.
+        // ⛔ IT IS A TRANSFORM OVER THE CARRIER'S OWN CHARACTER IMAGE, NOT AN ALTERNATIVE TO IT (design D-N7). A
+        // national leaf's category decides what its characters ARE — for the category-national and boolean forms the
+        // carrier IS those characters, and for the national-form NUMERIC of §2023:13.18.60.3 SR12 they are the zoned
+        // digit run CobolNum.FormatImage writes from the native carrier — while the USAGE decides only how a character
+        // is SERIALIZED. Composing the two lets SR12's numeric shapes land without a second numeric byte form: the
+        // national-form numeric reaches emit as a carrier like any other.
         : f.NatLeaf is not null ? RuntimeApi.NatBytes(CarrierImageOf(f)) : CarrierImageOf(f);
 
     /// <summary>The field's contribution to its group's image in its own CHARACTER alphabet — a nested group's
@@ -695,7 +694,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     private static string CarrierImageOf(PhysicalModel.Physical f) =>
         f.Occurs == 0
             ? (f.IsGroupStruct ? $"{f.Name}.AsImage()"
-               // A FLOAT leaf encodes through the IEEE lane (kb/Work PB164 wave 2 — distinctly named so
+               // A FLOAT leaf encodes through the IEEE lane (distinctly named so
                // integer call sites stay unambiguous).
                : f.NumLeaf is { } leaf ? NumericRenderer.ImageOfCarrier(f.Name, leaf)
                : f.Name)
@@ -715,7 +714,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// image was a zoned digit run that had to carry a fixed-width sign.</para></summary>
     private static void EmitMemberFromImage(PhysicalModel.Physical f, int off, CodeWriter w)
     {
-        // D19/PB43 — a USAGE BIT run's slice is unpacked once at its leader (BitImageCodec.EmitRunFromImage); the
+        // D19 — a USAGE BIT run's slice is unpacked once at its leader (BitImageCodec.EmitRunFromImage); the
         // continuations have Width 0 and consume no slice.
         if (f.BitRun is { } run)
         {
@@ -745,7 +744,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // character") — the connector's byte-level pad and this decode agree on it by construction.
         if (f.NatLeaf is { } nat)
         {
-            // ⛔ THE INVERSE COMPOSITION OF AsImageOf's national arm (design D-N7, kb/Work PB646): the byte
+            // ⛔ THE INVERSE COMPOSITION OF AsImageOf's national arm (design D-N7): the byte
             // pairs decode to the leaf's CHARACTER positions, and the carrier decoder below turns those
             // characters into the carrier — a string for the category-national/national-edited/boolean forms,
             // the native fixed-point value for §2023:13.18.60.3 SR12's national-form NUMERIC. Reading the window and
@@ -779,7 +778,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>⛔ THE ONE carrier decoder — the inverse of <see cref="CarrierImageOf"/>: the member's CHARACTER
     /// image (<paramref name="chars"/>) as its stored carrier. A native fixed-point leaf decodes through its own
     /// profile and is cast to its CLR storage type; a FLOAT leaf takes the IEEE bit-reinterpretation lane, because
-    /// the Int128 lane's cast would numerically CONVERT the parsed integer (kb/Work PB164 wave 2); every
+    /// the Int128 lane's cast would numerically CONVERT the parsed integer; every
     /// string-shaped field is its characters already. An incompatible position — e.g. the spaces a short record's
     /// pad legitimately deposits — decodes deterministically per ISO §2023:14.6.13.2 (see CobolNum).
     /// <para>It is ONE function because it was three copies, and the national arm was a fourth that decoded

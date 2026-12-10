@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// no format of §2023:8.4.2.2.2 qualifies one. The first three slots are spelled <c>cobolWord</c> in the grammar, so a
 /// suffix there is a syntax error that <see cref="CobolErrorStrategy"/> names with this text; WRITE's slot shares
 /// identifier-2's <c>dataReference</c> (only the SPECIAL-NAMES registry tells the two apart), so its binder
-/// refuses the suffix with the same text. Before kb/Work PB2499 the ACCEPT and SET slots were
+/// refuses the suffix with the same text. Before the ACCEPT and SET slots were
 /// <c>dataReference</c>, their binders read only the word, and <c>ACCEPT X FROM MYIN (1)</c> /
 /// <c>SET MYSW (1) TO ON</c> compiled clean with the suffix discarded.</para>
 /// </summary>

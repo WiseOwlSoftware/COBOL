@@ -4,15 +4,14 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>Who holds the record lock a statement has run into (ISO §2023:9.1.16) — the answer the RETRY discipline
 /// needs as well as the conflict itself, because only a holder OUTSIDE the run unit can give the lock back while a
-/// statement waits (§2023:14.7.9.3; <c>RetryAttempt.HolderOutsideRunUnit</c>, kb/Work PB1163).</summary>
+/// statement waits (§2023:14.7.9.3; <c>RetryAttempt.HolderOutsideRunUnit</c>).</summary>
 internal enum RecordLockHolder
 {
     /// <summary>No other file connector holds it.</summary>
     None,
     /// <summary>Another file connector of THIS run unit holds it (this table says so).</summary>
     ThisRunUnit,
-    /// <summary>A file connector of ANOTHER run unit holds it (the host's byte-range lock says so — kb/Work
-    /// PB2660).</summary>
+    /// <summary>A file connector of ANOTHER run unit holds it (the host's byte-range lock says so).</summary>
     AnotherRunUnit,
 }
 
@@ -22,8 +21,8 @@ internal enum RecordLockHolder
 /// SELECTs bound to one resolved host path are two connectors over one physical file within one run unit). One
 /// instance owned by the <see cref="FileRegistry"/>: the per-host open-connector table (sharing mode + open mode
 /// — the Table-19 conflict inputs) and the record locks (owner connector per record id).
-/// <para>⛔ THE TABLE IS KEYED BY THE PHYSICAL FILE, NOT BY ITS PATH (kb/Work PB3576; the twin of <see cref="StoreTable"/>'s rule,
-/// kb/Work PB3533): a path names a physical file only at the instant it is asked. A state remembers the host's identity of the
+/// <para>⛔ THE TABLE IS KEYED BY THE PHYSICAL FILE, NOT BY ITS PATH (the twin of <see cref="StoreTable"/>'s rule):
+/// a path names a physical file only at the instant it is asked. A state remembers the host's identity of the
 /// file it stands for (<see cref="State.Identity"/>) and is found by it (<see cref="For"/>): a file removed or renamed away and
 /// another made at its path outside the run unit — which a host that lets a file be unlinked under an open handle (Linux)
 /// permits — gets a state of its own, so the new file meets none of the old file's Table 19 entries, file locks or record locks;
@@ -43,7 +42,7 @@ internal sealed class PhysicalFileTable
 
         /// <summary>connector name → the (sharing mode, open mode) it is currently open under — Table 19's two
         /// conflict inputs. EVERY successful OPEN is here, not only the connectors that wrote a SHARING or LOCK
-        /// MODE clause (§2023:9.1.15's gate is written over the physical file, kb/Work PB321); a connector with
+        /// MODE clause (§2023:9.1.15's gate is written over the physical file); a connector with
         /// neither clause nor phrase is recorded under the implementor default of its open mode
         /// (<see cref="FileRegistry.ImplementorDefaultSharing"/>).</summary>
         public readonly Dictionary<string, (FileSharing Sharing, FileOpenMode Mode)> Open =
@@ -52,7 +51,7 @@ internal sealed class PhysicalFileTable
         public readonly Dictionary<string, string> RecordLocks = new(StringComparer.Ordinal);
 
         /// <summary>record-id → the handle through which that lock is PUBLISHED to other run units
-        /// (<see cref="HostRegionLocks.RecordLockByte"/>, kb/Work PB2660) — a subset of <see cref="RecordLocks"/>:
+        /// (<see cref="HostRegionLocks.RecordLockByte"/>) — a subset of <see cref="RecordLocks"/>:
         /// a lock taken through a connector with no <c>RecordLocks</c>, or on a host that cannot carry the
         /// region lock, is this run unit's alone. Every release gives the published byte back.</summary>
         public readonly Dictionary<string, RegionLocks> Published = new(StringComparer.Ordinal);
@@ -119,7 +118,7 @@ internal sealed class PhysicalFileTable
     /// <summary>The per-run-unit record-lock ceiling (§2023:12.4.5.9.4 GR7 — implementor max, ≥255) → status 53.</summary>
     private const int RunUnitLockMax = 255;
 
-    /// <summary>The state of a path whose file is absent, or whose identity the host cannot tell (kb/Work PB2748: the path is
+    /// <summary>The state of a path whose file is absent, or whose identity the host cannot tell (the path is
     /// compared under the host's case rule).</summary>
     private readonly Dictionary<string, State> _byHost = new(HostFile.PhysicalFileComparer);
 
@@ -130,7 +129,7 @@ internal sealed class PhysicalFileTable
     /// <paramref name="identity"/> (<see cref="HostFile.IdentityAt"/>; null: the path names no file, or the host cannot tell),
     /// created on first reference. A file the table knows by its identity has ITS state, under whatever name; a file it does not
     /// know takes the state the path held for it while it was absent, or a new one. A path that names no file has the state of
-    /// the absent path (one the table never learned a file for: the file this state's file was is no longer there).</summary>
+    /// the absent path (one the table never learned a file for: the file this state's file stands for is gone).</summary>
     public State For(string host, PhysicalFileIdentity? identity)
     {
         if (identity is { } id)
@@ -147,7 +146,7 @@ internal sealed class PhysicalFileTable
     /// <summary>Record that <paramref name="st"/> stands for the physical file of <paramref name="identity"/> (null: the host
     /// cannot tell) unless it already knows its file, and make it findable by it. A connector's open handle tells it once the
     /// OPEN has made the file (<c>FileRegistry.SharedOpenAttempt</c>), which an OPEN OUTPUT of an absent path creates.
-    /// <para>⛔ A FILE'S NUMBER CAN OUTLIVE THE FILE (<see cref="PhysicalFileIdentity"/>; kb/Work PB3576, review R1-1): a host
+    /// <para>⛔ A FILE'S NUMBER CAN OUTLIVE THE FILE (<see cref="PhysicalFileIdentity"/>): a host
     /// that gives the number of a removed file to the next one made (Linux ext4 does, at once) hands this state's file the number
     /// another state still claims. A state no connector has open (<see cref="State.Open"/>) holds no handle on its file, so
     /// nothing keeps the number its own, and a file made now cannot be one that already existed: the number is the new file's
@@ -168,7 +167,7 @@ internal sealed class PhysicalFileTable
     }
 
     /// <summary>⛔ THE FILE <paramref name="st"/> STOOD FOR IS GONE AND A CONNECTOR STAYS OPEN ON IT: a ROLLBACK removed the keyed file a
-    /// creation since the last COMMIT made (DESIGN-runtime-library.md 2.2.2.14; kb/Work PB3492, review finding R1-2). The state stops
+    /// creation since the last COMMIT made (DESIGN-runtime-library.md 2.2.2.14). The state stops
     /// claiming the removed file's identity and is the state of the path <paramref name="host"/> again, so the file that connector's
     /// next WRITE creates there is learned as this state's (<see cref="For"/>), with the connector open in it and its record
     /// locks.</summary>
@@ -239,12 +238,12 @@ internal sealed class PhysicalFileTable
     /// observe: every <see cref="RegionLockResult"/> but <see cref="RegionLockResult.Ok"/> a waiting hold answers) is therefore a failed publication of the record: its byte
     /// is given back and the lock is this run unit's table alone, exactly as a record byte the host cannot take
     /// (<see cref="RegionLockResult.Unavailable"/> from <see cref="Publish"/>) already leaves it. The count is not raised, so the
-    /// endpoint's next lock asks for the presence byte again. Its result used to be discarded.</para>
-    /// <para>⛔ THE PRESENCE HOLD WAITS (review R1-1 of train 20261202T021822Z). Every holder takes the byte SHARED, so the one hold
+    /// endpoint's next lock asks for the presence byte again. Its result is never discarded.</para>
+    /// <para>⛔ THE PRESENCE HOLD WAITS. Every holder takes the byte SHARED, so the one hold
     /// it can conflict with is another run unit's QUESTION: on Windows <see cref="RegionLocks.HeldByAnother"/> takes the byte
-    /// EXCLUSIVELY for an instant and gives it back, and a hold that did not wait read that instant as
-    /// <see cref="RegionLockResult.Held"/> and gave the record byte back, losing the record's exclusion against every other run
-    /// unit for a refusal the host would have lifted a moment later. Waiting outlasts the question and nothing else: no holder
+    /// EXCLUSIVELY for an instant and gives it back, and a hold that did not wait would read that instant as
+    /// <see cref="RegionLockResult.Held"/> and give the record byte back, losing the record's exclusion against every other run
+    /// unit for a refusal the host would lift a moment later. Waiting outlasts the question and nothing else: no holder
     /// keeps the byte exclusively, the open-file-description host (Linux) asks without holding, and the lock-file host
     /// (<see cref="SidecarRegionLocks"/>) answers a waiting hold it cannot observe <see cref="RegionLockResult.Unavailable"/>
     /// instead of waiting.</para></summary>
@@ -269,7 +268,7 @@ internal sealed class PhysicalFileTable
     /// <summary>⛔ THE ONE QUESTION "is <paramref name="recId"/> locked by a file connector OTHER than
     /// <paramref name="name"/>?" — and by whom. This run unit's table answers for this run unit; for a record it
     /// does not list, the host answers for every other run unit, asked through <paramref name="asker"/>'s
-    /// <c>RecordLocks</c> (§2023:9.1.16, <i>"in the same or a different run unit"</i>; kb/Work PB2660). A connector
+    /// <c>RecordLocks</c> (§2023:9.1.16, <i>"in the same or a different run unit"</i>). A connector
     /// with no such endpoint can only learn about its own run unit.</summary>
     public static RecordLockHolder HolderOf(State st, string name, string recId, FileConnector? asker)
     {
@@ -403,7 +402,7 @@ internal sealed class PhysicalFileTable
     /// <para>⛔ THE ONE STATEMENT OF THE COMMIT POSTURE'S EXEMPTION: the record locks of a keyed connector under
     /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155; DESIGN-runtime-library.md
     /// 2.2.1.10): §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
-    /// READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give (REWRITE used to).</para></summary>
+    /// READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give.</para></summary>
     public string PreflightNewLock(State st, string name, FileConnector? holder)
     {
         if (holder is KeyedConnector { CommitControlled: true }) return FileStatusCode.Success;

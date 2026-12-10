@@ -123,7 +123,7 @@ public sealed class ReadPreconditionOrderDriftTests
             }
             protected string? RandomReadAbsentOptionalGuard() => null;
             """;
-        // The PB336 defect, verbatim in shape: the '10' arm ahead of the '46' guard it arms.
+        // The defect shape: the '10' arm ahead of the '46' guard it arms.
         string swapped = """
             protected string? SequentialReadGuard()
             {

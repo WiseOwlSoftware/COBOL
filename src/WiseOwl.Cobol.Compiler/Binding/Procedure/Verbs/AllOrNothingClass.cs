@@ -35,8 +35,8 @@ internal static class AllOrNothingClass
     /// <paramref name="all"/>; INSPECT passes its elementary items and literals only ("references an ELEMENTARY
     /// data item or literal of class …" — while every operand, a group included, must then conform).
     /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="IntrinsicArgumentRules.TableTwoClass"/>),
-    /// never by the lattice's refined member: a national numeric-edited item IS class national (kb/Work PB1128 —
-    /// compared raw, its refined member was "another class" and INSPECT refused the legal N" " beside it). UNSTRING's
+    /// never by the lattice's refined member: a national numeric-edited item IS class national (compared raw, its
+    /// refined member would be "another class" and INSPECT would refuse the legal N" " beside it). UNSTRING's
     /// SR3 is CATEGORY-worded, but its SR2/SR4 admit no numeric-edited operand, so the projection cannot move it.</para></summary>
     public static bool Violated(EditionInfo edition, CobolClass governing, IReadOnlyCollection<CobolClass?> all,
                                 IReadOnlyCollection<CobolClass?>? triggers = null)

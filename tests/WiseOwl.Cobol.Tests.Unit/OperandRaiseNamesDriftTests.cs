@@ -9,14 +9,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1453 / PB1762 — <b>an exception-name an OPERAND can raise is declared by the operand, and every name so
+/// <b>an exception-name an OPERAND can raise is declared by the operand, and every name so
 /// declared has a statement guard to land in.</b> ISO §2023:14.6.13.1.1 attaches a raise to the DETECTION inside a
 /// statement, wherever it is written, so <c>StatementRaiseDeclarations.OperandRaisableNames</c> derives a statement's enabled set from
 /// the operands in its own value parts (generated from the semantic model) rather than from its node kind — the
-/// shape a hand-maintained <c>QueryFor</c> switch got wrong six times (PB452, PB409, PB326, PB349/PB1036, PB233,
-/// PB1453). A name the walker declares that <c>EcEmitter.FatalAmbientGates</c> has no row for would wrap nothing: the
-/// statement would bind a <c>BoundEcChecked</c> whose guard catches no name, and the raise would be lost exactly as
-/// before. These pins keep the two tables in step.
+/// shape a hand-maintained <c>QueryFor</c> switch gets wrong. A name the walker declares that <c>EcEmitter.FatalAmbientGates</c> has no row for would wrap nothing: the
+/// statement would bind a <c>BoundEcChecked</c> whose guard catches no name, and the raise would be lost. These pins keep the two tables in step.
 /// </summary>
 public sealed class OperandRaiseNamesDriftTests
 {

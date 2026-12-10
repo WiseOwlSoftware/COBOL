@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB3424 — the <c>--permissive</c> lane for a VARIABLE-LENGTH GROUP (ISO §2023:8.5.1.12.1: a group with a
+/// The <c>--permissive</c> lane for a VARIABLE-LENGTH GROUP (ISO §2023:8.5.1.12.1: a group with a
 /// dynamic-length elementary item or dynamic-capacity table subordinate) where a character or numeric operand is
 /// wanted: a FUNCTION string argument and a group in a numeric position (a numeric-argument function, an arithmetic
 /// operand).
@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// Strict conformance refuses both (§2023:15.3 "A variable-length group shall be referenced as an argument to a function
 /// only when explicitly permitted in the function definition" — only LENGTH and BYTE-LENGTH are; §2023:8.8.1.1 for the
 /// arithmetic operand), and <c>--permissive</c> accepts them with a warning "with the existing coercion". The coercion
-/// the compiler chose used to compile clean and abort at run time with the Tier-C island
-/// (<c>NotImplementedCobolFeatureException</c>): the group's character image was the one DISPLAY already shows
-/// (CONFORMANCE.md A.1 item 57 — members in declaration order, each dynamic member at its CURRENT extent) but the
-/// two coercion sites did not ask the reader DISPLAY asks. These tests pin that the function argument and the digit
+/// must not compile clean and abort at run time with the Tier-C island
+/// (<c>NotImplementedCobolFeatureException</c>): the group's character image is the one DISPLAY shows
+/// (CONFORMANCE.md A.1 item 57 — members in declaration order, each dynamic member at its CURRENT extent), so the
+/// two coercion sites ask the reader DISPLAY asks. These tests pin that the function argument and the digit
 /// decode see exactly the characters DISPLAY shows, member shape by member shape.
 /// </para>
 /// </summary>
@@ -103,7 +103,7 @@ public sealed class VariableLengthGroupArgumentPermissiveTests
        """;
 
     /// <summary>A STRONGLY-TYPED variable-length group holding an object-reference leaf: the one-way transfer
-    /// capability (<c>DataItem.CurrentExtentTransferImageCapable</c>, kb/Work PB3358) admits it, its reference leaf
+    /// capability (<c>DataItem.CurrentExtentTransferImageCapable</c>) admits it, its reference leaf
     /// reading as the reserved placeholder (CONFORMANCE.md A.1 item 214).</summary>
     private const string StrongProgram = """
        IDENTIFICATION DIVISION.
@@ -366,7 +366,7 @@ public sealed class VariableLengthGroupArgumentPermissiveTests
 
     /// <summary>A DYNAMIC-LENGTH NATIONAL member (and a dynamic-capacity table of national elements) rides the current-extent
     /// image as the UTF-16BE bytes its positions occupy, exactly as a fixed national member does (CONFORMANCE.md A.1 items
-    /// 57 and 63; kb/Work PB3441), so the image is the group's storage and CONVERT ANY reads it (§2023:15.19.3 AR7; §2023:15.19.4 RV2).
+    /// 57 and 63), so the image is the group's storage and CONVERT ANY reads it (§2023:15.19.3 AR7; §2023:15.19.4 RV2).
     /// Hand-derived: x=0x78 y=0x79 '0'=0x30 '6'=0x36, a position is two bytes high-order first (D-N1).</summary>
     [Theory]
     [InlineData("""

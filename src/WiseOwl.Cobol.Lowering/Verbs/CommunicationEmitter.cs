@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md §5; kb/Work PB4677). Every statement renders one
+/// ⛔ THE COMPILER HALF OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md §5). Every statement renders one
 /// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="RecordAreaImage.Of"/>, the one record-area channel, and
 /// the image the call returns comes back through <see cref="SequentialIoEmitter.EmitImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>
@@ -19,7 +19,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private static string FormatOf(CommunicationDescription cd) => RuntimeApi.CommunicationEnum(cd.Format);
 
     /// <summary>The member that holds a CD's state in this program instance (<c>CdActivation</c>): what the program holds about the CD lives and dies with the instance, so a
-    /// CANCELled program and each CALL of an INITIAL program start with none of it (§1985:XIV.2.2.4 GR31; kb/Work PB5381).</summary>
+    /// CANCELled program and each CALL of an INITIAL program start with none of it (§1985:XIV.2.2.4 GR31).</summary>
     private string ActivationOf(CommunicationDescription cd) => $"__cdActivation{ctx.Data.Communication.Declared.ToList().IndexOf(cd)}";
 
     /// <summary>The members of a program with a CD: each CD's activation, and for a CD of the INITIAL clause the once-per-instance flag.</summary>

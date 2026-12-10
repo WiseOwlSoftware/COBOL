@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// ⛔ THE PHYSICAL LAYOUT OF ONE DYNAMIC-LENGTH ITEM IN A RECORD IMAGE (ISO §2023:12.3.7.4 GR18 + GR19; docs/CONFORMANCE.md
-/// §3 determination D-DL3; kb/Work PB1094). A dynamic-length item named by a DYNAMIC LENGTH STRUCTURE clause occupies,
+/// §3 determination D-DL3). A dynamic-length item named by a DYNAMIC LENGTH STRUCTURE clause occupies,
 /// in the record a file carries, its data PREFIXED by a length field (PREFIXED / SHORT PREFIXED, GR18) and FOLLOWED
 /// by a delimiter (DELIMITED, GR19), in that order whichever order the clause wrote them:
 /// <code>[ length field ][ data ][ delimiter ]</code>
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// U+0000.</para>
 /// <para><b>Unit</b> is how many image characters one character position of the item's data occupies: one for an
 /// alphanumeric item, two for a national item, whether it IS the record or is a member of a group (its image is its
-/// UTF-16BE byte pairs, D-N1; DOC-A.1-63, kb/Work PB3441 - a member's image is its storage, so the group's displayed
+/// UTF-16BE byte pairs, D-N1; DOC-A.1-63 - a member's image is its storage, so the group's displayed
 /// width, its LENGTH and its record image agree). The length field counts positions, the delimiter is one position
 /// wide, so both follow the data's own unit.</para>
 /// </summary>

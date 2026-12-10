@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// The layout of a method's exception-handling structure in the object code (DESIGN-listing.md section 6.9, kb/Work PB5951), over
+/// The layout of a method's exception-handling structure in the object code (DESIGN-listing.md section 6.9), over
 /// hand-built clauses. The expected lines are written by hand from ECMA-335: the textual form and its order are II.19's (a protected
 /// block's <c>.try</c>, then each handler of the clauses that protect it; a filter clause's filter block before its handler), the
 /// nesting is I.12.4.2.7's (two blocks are disjoint or one contains the other; a clause nested in another comes first in the body's
@@ -155,8 +155,8 @@ public sealed class ExceptionRegionLayoutTests
     }
 
     /// <summary>A block inside one stretch opens and closes in it, its closing line at the stretch's end printing after the stretch's
-    /// last instruction, never at the top of the next stretch (PB5951 review round 1: an OPEN's <c>finally</c> left its stretch unclosed
-    /// and the next statement's stretch began with a close); a block ending at a stretch boundary closes in the stretch before it, and
+    /// last instruction, never at the top of the next stretch (an OPEN's <c>finally</c> must not leave its stretch unclosed
+    /// and the next statement's stretch begin with a close); a block ending at a stretch boundary closes in the stretch before it, and
     /// one spanning a boundary leaves the next stretch inside it.</summary>
     [Fact]
     public void ABlockClosesInTheStretchHoldingItsLastInstruction()

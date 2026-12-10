@@ -11,18 +11,18 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// constant SPACE." GR3 says the same for "a boolean zero-length literal" and the figurative constant ZERO.
 /// GR1: "If identifier-1 is a zero-length item, it is as if literal-1 were specified as a zero-length literal."
 ///
-/// <para>Only the EXCLUSION half existed before: <c>MOVE "" TO a-dynamic-length-item</c> stored length zero, and
+/// <para>The EXCLUSION half (<c>MOVE "" TO a-dynamic-length-item</c> stores length zero) is not the whole rule: if
 /// for every OTHER receiver the empty literal simply flowed on and was padded by the receiver's own alignment
-/// rule. That COINCIDES with the required answer wherever the substituted figurative's own value is a space —
+/// rule, that COINCIDES with the required answer wherever the substituted figurative's own value is a space —
 /// which is why a large corpus never contradicted it — and stops coinciding exactly where it is not: a NUMERIC
-/// or NUMERIC-EDITED receiver under GR2 (<c>MOVE "" TO PIC 9(3)</c> stored 000 where <c>MOVE SPACE</c> stores
-/// the space fill) and an ALPHANUMERIC / NATIONAL one under GR3 (<c>MOVE B"" TO PIC X(3)</c> stored spaces where
+/// or NUMERIC-EDITED receiver under GR2 (<c>MOVE "" TO PIC 9(3)</c> would store 000 where <c>MOVE SPACE</c> stores
+/// the space fill) and an ALPHANUMERIC / NATIONAL one under GR3 (<c>MOVE B"" TO PIC X(3)</c> would store spaces where
 /// figurative ZERO stores "000", §2023:8.3.3.6.4 GR4 over §2023:14.9.25.4 Table 17).</para>
 ///
 /// <para><b>Both directions are pinned here, because the fix is only correct if it moves the VALUE without
 /// moving the DIAGNOSTIC.</b> §2023:14.9.25.3 SR5/SR6/SR7 are SYNTAX rules over a closed list of figurative constants
 /// WRITTEN in the source, and a zero-length literal is not one of them: <c>MOVE "" TO PIC 9(3)</c> must still
-/// compile at every edition (where <c>MOVE SPACE TO PIC 9(3)</c> is COBOL0819, kb/Work PB3605), and <c>MOVE B"" TO PIC 9(3)</c>
+/// compile at every edition (where <c>MOVE SPACE TO PIC 9(3)</c> is COBOL0819), and <c>MOVE B"" TO PIC 9(3)</c>
 /// must still be refused on the BOOLEAN row of Table 16 rather than accepted as figurative ZERO.</para>
 /// </summary>
 public sealed class ZeroLengthLiteralMoveTests
@@ -107,8 +107,7 @@ public sealed class ZeroLengthLiteralMoveTests
 
     /// <summary>⭐ THE EQUIVALENCE GR2 STATES, measured as one: whatever <c>MOVE SPACE TO x</c> produces,
     /// <c>MOVE "" TO x</c> produces — the two are the SAME statement, so no implementation may distinguish
-    /// them. The written SPACE is refused into a numeric or numeric-edited item at every edition (§2023:14.9.25.3 SR5;
-    /// kb/Work PB3605), so its side moves into the item's full-width reference-modified view, an alphanumeric item
+    /// them. The written SPACE is refused into a numeric or numeric-edited item at every edition (§2023:14.9.25.3 SR5), so its side moves into the item's full-width reference-modified view, an alphanumeric item
     /// over the same character positions (§2023:8.4.3.3.4 GR6c), and the two images are compared.</summary>
     [Fact]
     public void Gr2_AndMoveSpace_AreTheSameStatement()

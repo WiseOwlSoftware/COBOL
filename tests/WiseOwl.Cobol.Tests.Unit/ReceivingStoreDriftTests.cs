@@ -7,10 +7,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB871 — the ELEMENTARY CHARACTER RECEIVING STORE lives in ONE place, the C# back end's <c>Verbs/ReceivingStore.cs</c>.
+/// The ELEMENTARY CHARACTER RECEIVING STORE lives in ONE place, the C# back end's <c>Verbs/ReceivingStore.cs</c>.
 /// ISO §2023:8.5.1.10.4 is written over "a receiving operand", not over MOVE: every verb that transfers "according to the
-/// rules for the MOVE statement" owes a dynamic-length receiver its whole new value. The defect was that the
-/// dynamic arm existed only inside <c>MoveEmitter</c>, and UNSTRING and ACCEPT each built the fixed-width arm
+/// rules for the MOVE statement" owes a dynamic-length receiver its whole new value. The dynamic arm must not exist only
+/// inside <c>MoveEmitter</c> with UNSTRING and ACCEPT each building the fixed-width arm
 /// themselves — at the PICTURE's one position (§2023:13.18.19.3 SR1). This pins the structure, not a case: an emitter
 /// under the back end's <c>Verbs</c> that builds either store directly is a new private copy of the rule.
 /// </summary>
@@ -43,12 +43,12 @@ public sealed class ReceivingStoreDriftTests
             + "(ISO §2023:8.5.1.10.4; kb/Work PB871):\n" + string.Join("\n", offenders));
     }
 
-    /// <summary>kb/Work PB3512 (branch review R1-1) — every USAGE decision in the receiving store reads the item's
+    /// <summary>Every USAGE decision in the receiving store reads the item's
     /// OPERAND picture (<c>DataItem.OperandPic</c>), never its raw <c>Pic</c>. ISO §2023:14.9.25.4 GR4: "Bit group items
     /// and national group items are treated as elementary items in the MOVE statement", and a GROUP-USAGE NATIONAL /
-    /// BIT group's usage lives only on its as-if picture (§2023:13.18.29.4 GR1b / GR2 b)). The storage readers used to
-    /// switch on raw <c>Pic</c>, which is null for such a group, so a group MOVE into a national group (whole or
-    /// reference-modified) took the sending bytes as its characters. Golden:
+    /// BIT group's usage lives only on its as-if picture (§2023:13.18.29.4 GR1b / GR2 b)). A storage reader that
+    /// switches on raw <c>Pic</c>, which is null for such a group, would let a group MOVE into a national group (whole or
+    /// reference-modified) take the sending bytes as its characters. Golden:
     /// <c>pb3512_group_sender_national_bit_slice</c>.</summary>
     [Fact]
     public void TheReceivingStore_AsksUsageOfTheOperandPicture_NeverTheRawPicture()
@@ -71,7 +71,7 @@ public sealed class ReceivingStoreDriftTests
             + "(ISO §2023:14.9.25.4 GR4; kb/Work PB3512):\n" + string.Join("\n", offenders));
     }
 
-    /// <summary>kb/Work PB3666, PB3697, determination D-B5 — EVERY STORE OF CHARACTERS INTO A BOOLEAN ITEM CONVERTS THEM. ISO §2023:14.6.8.6
+    /// <summary>Determination D-B5 — EVERY STORE OF CHARACTERS INTO A BOOLEAN ITEM CONVERTS THEM. ISO §2023:14.6.8.6
     /// transfers "after any necessary conversion, into the corresponding boolean positions"; the implementation converts
     /// each character ('1' to boolean one, every other to zero) in <c>CobolBool.FromCharacters</c>, so DISPLAY of the item and
     /// the boolean operators over it cannot disagree. The fitting store <c>CobolBool.Store</c> is emitted ONLY by
@@ -104,8 +104,8 @@ public sealed class ReceivingStoreDriftTests
         string verbs(string f) => File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", f));
         // A storage-area store (a GR4 group move into an elementary item, a READ or RETURN into an elementary record area)
         // converts the DECODED characters of a boolean item, display or national, in ONE place: StorageCharacters.
-        // It converts the characters the area decodes to, never the area's bytes (review R1-1 of PB3666:
-        // N"101" became three CJK characters); a USAGE BIT item is exempt, every bit pattern being valid.
+        // It converts the characters the area decodes to, never the area's bytes (the bytes of
+        // N"101" would read as three CJK characters); a USAGE BIT item is exempt, every bit pattern being valid.
         string home = verbs("ReceivingStore.cs");
         string storageCharacters = Between(home, "public static string StorageCharacters(", "private static string DecodedStorage(");
         Assert.Contains("RuntimeApi.BoolFromCharacters(", storageCharacters);
@@ -122,8 +122,7 @@ public sealed class ReceivingStoreDriftTests
         // ...and the fitting store itself has no boolean arm: it would convert a second time, and a caller that fits
         // characters into a boolean item asks StrStoreBoolean (below), not Characters.
         Assert.DoesNotContain("RuntimeApi.StrStoreBoolean(", Between(home, "public static string Characters(", "private static bool AreaHoldsCharacters("));
-        // A record area is a STORE into the record's own item only when no other description shares it (review R1-1 and
-        // R1-2 of PB3697): the verbatim store never converts, and the one image channel names which of the two it is at
+        // A record area is a STORE into the record's own item only when no other description shares it: the verbatim store never converts, and the one image channel names which of the two it is at
         // every call, so a restore (ROLLBACK), a shared area's READ and an "also available" store cannot convert.
         string verbatim = Between(home, "public static string VerbatimStorageArea(", "private static string WriteDecoded(");
         Assert.Contains("DecodedStorage(target.Item, area, positions)", verbatim);
@@ -138,7 +137,7 @@ public sealed class ReceivingStoreDriftTests
         Assert.Single(Regex.Matches(seqIo, Regex.Escape("storesIntoOwnItem: file.AreaHasOneDescription")));
         Assert.Contains("storesIntoOwnItem: false", verbs("TransactionEmitter.cs"));
         // ...and the one-description predicate counts every sharer: a second record, a SAME RECORD AREA peer and an EXTERNAL
-        // file's run-unit area, which another runtime element describes too (§2023:13.18.22.4 GR4 b; review R2-1 of PB3697).
+        // file's run-unit area, which another runtime element describes too (§2023:13.18.22.4 GR4 b).
         string fileModel = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "FileModel.cs"));
         Assert.Contains("public bool AreaHasOneDescription => Records.Count == 1 && !IsExternal && !SameRecordAreaPeers.Any();", fileModel);
         Assert.Contains("RuntimeApi.StrStoreBoolean(", verbs("MoveEmitter.cs"));         // the elementary MOVE
@@ -168,13 +167,13 @@ public sealed class ReceivingStoreDriftTests
         Assert.Contains("RuntimeApi.StrStoreAligned(", home);
     }
 
-    /// <summary>kb/Work PB1013 — ACCEPT format 1 sizes its device transfer by the RECEIVER's size at execution
+    /// <summary>ACCEPT format 1 sizes its device transfer by the RECEIVER's size at execution
     /// (ISO §2023:14.9.1.4 GR3/GR4 "the size of the receiving data item"; an ANY LENGTH receiver's is its argument's,
-    /// §2023:13.18.2.4 GR1b), which is <c>ReceivingStore.CharacterPositions</c>. Every elementary arm used to spell the
-    /// DECLARED width itself (<c>DisplayTextWidth</c>, <c>pic.Length</c>, <c>DynamicReceivingSize</c>), so an ANY
-    /// LENGTH receiver took one character. This fails if any device read in <c>EmitAcceptDevice</c> other than the
+    /// §2023:13.18.2.4 GR1b), which is <c>ReceivingStore.CharacterPositions</c>. No elementary arm spells the
+    /// DECLARED width itself (<c>DisplayTextWidth</c>, <c>pic.Length</c>, <c>DynamicReceivingSize</c>): an ANY
+    /// LENGTH receiver would take one character. This fails if any device read in <c>EmitAcceptDevice</c> other than the
     /// reference-modified slice sizes itself — the group arm included, whose size is the group's character
-    /// positions (a bit / national group's as-if positions; kb/Work PB1653).</summary>
+    /// positions (a bit / national group's as-if positions).</summary>
     [Fact]
     public void AcceptDevice_SizesEveryElementaryTransferByTheOneReceiverSize()
     {

@@ -5,8 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ WHICH §2023:12.4.5.1 GENERAL FORMAT A FILE CONTROL ENTRY SPECIFIES, AND WHICH CLAUSES THE FORMAT REQUIRES (kb/Work PB773,
-/// PB4236; moved out of <see cref="FileControlKeyRules"/> by kb/Work PB6502). The §2023:12.4.5.2 rules that tie a format to a file — SR8
+/// <summary>⛔ WHICH §2023:12.4.5.1 GENERAL FORMAT A FILE CONTROL ENTRY SPECIFIES, AND WHICH CLAUSES THE FORMAT REQUIRES. The §2023:12.4.5.2 rules that tie a format to a file — SR8
 /// (Format 1), SR9 (Format 2), SR11 (Format 3), SR13 (Format 4) — all ask which format a CLAUSE belongs to, and the four general-format
 /// diagrams are the only source of that answer. They were two hand-written marker lists (Format 1's clauses, Format 2's) and the third
 /// and fourth rule would have been two more; <see cref="EntryClauses"/> carries one row per clause that is not in every format, with the
@@ -74,7 +73,7 @@ internal static class FileEntryFormats
         _ => "§1985:VII.2.3.2",
     };
 
-    /// <summary>⛔ THE UNBRACKETED MEMBERS OF THE FOUR GENERAL FORMATS (ISO §2023:12.4.5.1, kb/Work PB4236) — the clauses an
+    /// <summary>⛔ THE UNBRACKETED MEMBERS OF THE FOUR GENERAL FORMATS (ISO §2023:12.4.5.1) — the clauses an
     /// entry of the format shall specify. The old reading kept ONE of them, Format 1's RECORD KEY, as a row of the
     /// key-operand table, and nothing screened the clause printed unbracketed in all four formats: a SELECT with no
     /// ASSIGN compiled at every edition and bound the file to an invented <c>&lt;file-name&gt;.txt</c>. A requirement

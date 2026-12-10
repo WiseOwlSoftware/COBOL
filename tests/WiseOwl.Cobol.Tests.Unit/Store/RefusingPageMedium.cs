@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// maximum size, a refused flush, a read the device fails): docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.12's fault
 /// injection at the connector's level. A refused write or sync changes nothing on the medium, and a refused read hands
 /// nothing back. Each seam is called before its operation is made, so it also observes it (a case asks there what another
-/// run unit could see at that moment, kb/Work PB3335), and answers the exception the host would throw, or null.</summary>
+/// run unit could see at that moment), and answers the exception the host would throw, or null.</summary>
 internal sealed class RefusingPageMedium(IPageMedium inner, Func<uint, Exception?>? write = null, Func<Exception?>? sync = null,
     Func<uint, Exception?>? read = null, Func<Exception?>? truncate = null)
     : IPageMedium

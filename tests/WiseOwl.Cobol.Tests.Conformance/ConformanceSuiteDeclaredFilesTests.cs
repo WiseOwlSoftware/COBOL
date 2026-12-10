@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The two files a conformance test declares about its run (DESIGN-conformance-suite.md §3.1, §5; kb/Work PB5755, PB5765):
+/// The two files a conformance test declares about its run (DESIGN-conformance-suite.md §3.1, §5):
 /// <c>stdin</c>, the file the in-process runner feeds the program as its standard input, and <c>output-file</c>, a file the
 /// program leaves in its run directory that the runner compares once the process has ended. PLANTED tests, each over a
 /// program of its own in a scratch directory (<see cref="ConformanceSuiteRunner.Judge"/> takes absolute paths as readily as

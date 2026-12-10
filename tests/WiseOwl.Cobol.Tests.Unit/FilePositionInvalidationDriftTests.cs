@@ -226,7 +226,7 @@ public sealed class FilePositionInvalidationDriftTests
     [Fact]
     public void ThePredicates_Discriminate()
     {
-        // The three shapes kb/Work PB359 named, each inside a READ/START entry, and the review's (w1084e R1-1)
+        // The three shapes, each inside a READ/START entry, and the
         // bare 'Status = X; return false;' exit.
         const string bareReturn = "class C { string Start() { if (x) return Status = FileStatusCode.ReadNotOpenForInput; return StartPositioned(); } }";
         const string bareBool = "class C { bool ReadRecord() { if (_reader is null) { Status = FileStatusCode.ReadNotOpenForInput; return false; } return true; } }";

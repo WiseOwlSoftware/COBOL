@@ -14,42 +14,21 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <summary>
 /// ⛔ <c>SymbolTable</c> ONLY SHRINKS TOWARD THE COMPOSITION OF ITS ELEMENT'S TABLES (docs/rearchitecture/DESIGN-architecture-review.md
 /// section 8.3 (10), "What <c>SymbolTable</c> keeps": one file, no nested type, no name-keyed field, no static member; kb/Work
-/// PB6291, PB6476). The decomposition lifts the type's concerns into types of its namespace one step at a time (steps 2 to 13), and
-/// a step that moves a table out while another change adds one back would leave the god class as it was with every test green.
+/// PB6476). The decomposition lifts the type's concerns into types of its namespace, and
+/// a change that adds a table back would leave the god class as it was with every test green.
 /// So this is a RATCHET over the three things the target has none of, measured by reflection on the built type: its nested types,
 /// its fields keyed by a name (a dictionary, lookup or set whose key is <c>CobolName</c> or <c>string</c>), and its static members.
-/// Each count is recorded below at the tree of the step that last lowered it; a step that lowers one lowers its constant in the
-/// same change (the test is red until it does, so the record is never stale), and no change may raise one. Step 13 (kb/Work
-/// PB6485) brings all three to zero.
+/// Each count is recorded below, and all three are zero: a change that raises one is red.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class NameTableCompositionDriftTests
 {
-    /// <summary>The counts as the last step that lowered one left them. Step 2 (kb/Work PB6291: <c>ClassNames</c> and
-    /// <c>RepositoryScope</c> left as top-level types, <c>Key</c>, <c>WordOf</c> and the two <c>PositionOf</c> as <c>NameKeys</c>):
-    /// 20, 36, 30. Step 3 (kb/Work PB6274: the class switches <c>IsConfigurationClass</c> and <c>IsReportClass</c> left with the
-    /// tokens of <c>NameClasses</c>): static members 30 to 28. Step 4 (kb/Work PB6275: <c>MethodNames</c> and
-    /// <c>ConstantNames</c> left as <c>MethodTier</c> and <c>ConstantTier</c>): nested types 20 to 18. Step 5 (kb/Work PB6477:
-    /// <c>EntryStore</c>, <c>Entry</c> as <c>NameEntry</c>, <c>NameDeclaration&lt;T&gt;</c>, <c>UnitNames</c> as <c>FunctionUnitNames</c>,
-    /// <c>ExpansionNames</c>, <c>FormalSubstitution</c>, <c>UserWordCensus</c> and <c>DeclarationRefusal</c> left, the two
-    /// report-once sets with them as <c>DeclarationRefusals</c>): nested types 18 to 10, name-keyed fields 36 to 34. Step 6 (kb/Work
-    /// PB6478: <c>CorrespondingMembers&lt;T&gt;</c>, <c>NamesakeCounts</c> and <c>AddressedNames</c> left, and the static comparisons
-    /// as <c>LinkageNames</c>, <c>EndMarkerNames</c> and <c>PreBindConstants</c>): nested types 10 to 7, static members 28 to 16. Step 7
-    /// (kb/Work PB6479: <c>IsRefusedFunctionReference</c>'s cascade report left with its binder): static members 16 to 15. Step 8 (kb/Work PB6480: the entry
-    /// and occurrence plumbing left as <c>ElementEntries</c>, the configuration-section, cd-name, PROPERTY and DEBUG-ITEM tables as
-    /// <c>ConfigurationNames</c> with <c>ConfigurationClassNames&lt;T&gt;</c>, <c>CommunicationNames</c>, <c>PropertyNames</c> and
-    /// <c>DebugRegisterNames</c>): nested types 7 to 6, name-keyed fields 34 to 28, static members 15 to 11. Step 9 (kb/Work PB6481: the
-    /// procedure-names, the REPOSITORY specifiers and prototypes and the file-names as <c>ProcedureNames</c> with
-    /// <c>ProcedureDefinitions&lt;T&gt;</c>, <c>PrototypeNames</c> and <c>FileNames</c>): nested types 6 to 4, name-keyed fields 28 to 14,
-    /// static members 11 to 6. Step 10 (kb/Work PB6482: the report-names and the constant-names as <c>ReportNames</c> with
-    /// <c>VaryingCounterNames</c>, and <c>ConstantNames</c>): nested types 4 to 2, name-keyed fields 14 to 8, static members 6 to 5.
-    /// Step 11 (kb/Work PB6483: the type-names, index-names and CAPACITY registers as <c>TypeNames</c>, <c>IndexNames</c> with
-    /// <c>IndexNameTable</c>, and <c>CapacityRegisterNames</c>): nested types 2 to 1, name-keyed fields 8 to 4, static members 5 to 2.
-    /// Step 12 (kb/Work PB6484: the data-names, condition-names and the qualification walk as <c>DataNames</c>, <c>ConditionNames</c>
-    /// and <c>QualifierChains</c>): name-keyed fields 4 to 0, static members 2 to 1. Step 13 (kb/Work PB6485: <c>Declarations</c> and the
-    /// name set's rows as top-level <c>Declarations</c> and <c>NameSet</c>): nested types 1 to 0, static members 1 to 0. At zero the
-    /// ratchet is the FINAL PIN the design names: the three stay zero, and <see cref="SymbolTable_IsOneFile_TheComposition"/> holds the
-    /// type to one file.</summary>
+    /// <summary>The counts at the tree. Every concern of the element's tables lives in a top-level type of the namespace
+    /// (<c>ClassNames</c>, <c>RepositoryScope</c>, <c>NameKeys</c>, <c>MethodTier</c>, <c>ConstantTier</c>, <c>NameEntry</c>,
+    /// <c>FunctionUnitNames</c>, <c>DeclarationRefusals</c>, <c>LinkageNames</c>, <c>ElementEntries</c>, <c>ConfigurationNames</c>,
+    /// <c>ProcedureNames</c>, <c>ReportNames</c>, <c>TypeNames</c>, <c>IndexNames</c>, <c>CapacityRegisterNames</c>, <c>DataNames</c>,
+    /// <c>ConditionNames</c>, <c>QualifierChains</c>, <c>Declarations</c> and <c>NameSet</c>), so the three counts are zero: they are the
+    /// FINAL PIN the design names, and <see cref="SymbolTable_IsOneFile_TheComposition"/> holds the type to one file.</summary>
     private const int NestedTypes = 0;
     private const int NameKeyedFields = 0;
     private const int StaticMembers = 0;
@@ -96,7 +75,7 @@ public sealed class NameTableCompositionDriftTests
     private static IEnumerable<Type> StoreTypes() =>
         typeof(SymbolTable).Assembly.GetTypes().Where(t => t.Namespace == typeof(SymbolTable).Namespace && !Generated(t));
 
-    /// <summary>⛔ THE GR5 HIDE HAS ONE OWNER (kb/Work PB6275; §2023:11.7.4 GR5, "the use of that word in this method refers to the
+    /// <summary>⛔ THE GR5 HIDE HAS ONE OWNER (§2023:11.7.4 GR5, "the use of that word in this method refers to the
     /// declaration in this method"): <c>MethodTiers.Declares</c> is the only member of the store's namespace that answers whether a
     /// method declares a word (its two overloads: the key, and the word the binder holds as written), and no file of the store but
     /// <c>TieredNames&lt;T&gt;</c>'s asks it, so the one precedence (the method's table, the hide, the element's) is written once.
@@ -132,9 +111,8 @@ public sealed class NameTableCompositionDriftTests
         "MethodTier.cs", "MethodTiers.cs", "TieredNames.cs",
     ];
 
-    /// <summary>⛔ A METHOD'S TABLE OF A CLASS IS READ AND WRITTEN ONLY BY THAT CLASS'S TABLE (step 4's pin, kb/Work PB6275, widened as
-    /// DESIGN-architecture-review section 8.3 (10) says once steps 10 to 12 moved the tier's tables into their class tables, kb/Work
-    /// PB6484): no file of the compiler but the class tables and the tier's own reaches <c>MethodTiers.Of</c>, <c>MethodTiers.Find</c>
+    /// <summary>⛔ A METHOD'S TABLE OF A CLASS IS READ AND WRITTEN ONLY BY THAT CLASS'S TABLE (DESIGN-architecture-review section 8.3 (10);
+    /// the tier's tables live in their class tables): no file of the compiler but the class tables and the tier's own reaches <c>MethodTiers.Of</c>, <c>MethodTiers.Find</c>
     /// or builds a <c>TieredNames&lt;T&gt;</c>, so a method's declaration of a class is written once, by its class, and every lookup of
     /// it takes the one precedence. The element's table (<c>SymbolTable</c>) only constructs the tiers it hands each table. The
     /// predicate is shown able to fire, and every class table is shown to reach its tier (a rename would empty the population).</summary>
@@ -157,7 +135,7 @@ public sealed class NameTableCompositionDriftTests
     }
 
     /// <summary>⛔ <c>SymbolTable</c> IS ONE FILE (DESIGN-architecture-review section 8.3 (10), "What <c>SymbolTable</c> keeps"; kb/Work
-    /// PB6485): the composition of one element's tables, the recording funnel and the sweeps over several tables, declared once and
+    /// PB6476): the composition of one element's tables, the recording funnel and the sweeps over several tables, declared once and
     /// not <c>partial</c>, so a concern that would come back as a <c>SymbolTable.*.cs</c> partial is a new type of the namespace
     /// instead. The predicate is shown able to fire.</summary>
     [Fact]

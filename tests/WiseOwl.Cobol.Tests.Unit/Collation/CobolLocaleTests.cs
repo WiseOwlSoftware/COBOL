@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
 /// The LOCALE intrinsics' runtime (Runtime/Intrinsics/CobolLocale.cs + Runtime/Globalization/LocaleFacts.cs;
-/// DESIGN-locale-facility §4.7/§4.8/§8; kb/Work PB64 T4): LOCALE-COMPARE IS the locale-based comparison (§2023:15.51.4
+/// DESIGN-locale-facility §4.7/§4.8/§8): LOCALE-COMPARE IS the locale-based comparison (§2023:15.51.4
 /// r2–r5); LOCALE-DATE/-TIME/-TIME-FROM-SECONDS render per the locale's <c>d_fmt</c>/<c>t_fmt</c> (L10 — the
 /// culture's short date / long time patterns) with §2023:15.53.3 AR3's own hour/second ranges, the fraction of a scaled
 /// seconds argument, EC-ARGUMENT-FUNCTION on invalid arguments; the three locale conditions — EC-LOCALE-MISSING (a
@@ -81,7 +81,7 @@ public sealed class CobolLocaleTests
             Assert.Equal("24:00:00", CobolLocale.Time("240000", null));          // §2023:15.53.3 AR3a — hour 24 is legal
             Assert.Equal("23:59:99", CobolLocale.Time("235999", null));          // r3b — seconds to 99
             // The §2023:15.3 AR14 substituted result — ONE SPACE, per row DOC-A.1-90 over
-            // §2023:15.53.4 RV3 (see the LOCALE-DATE test above; kb/Work PB470). Both guards are read:
+            // §2023:15.53.4 RV3 (see the LOCALE-DATE test above). Both guards are read:
             // the r3 RANGE screen and the r1/r2 FORM screen were separate arms, each with its own
             // substitute, before they were moved onto the one rule table.
             Assert.Equal(" ", CobolLocale.Time("250000", null));                 // r3a — hour 25 is not
@@ -93,8 +93,8 @@ public sealed class CobolLocaleTests
         });
     }
 
-    /// <summary>kb/Work PB2633 - a trailing-P seconds argument (PIC 9(3)PP holding 36000 is the unscaled 360 at scale
-    /// -2) is whole seconds: 36000 s = 10:00:00. <c>Pow10.AsWide(-2)</c> used to answer 1 (00:06:00).</summary>
+    /// <summary>a trailing-P seconds argument (PIC 9(3)PP holding 36000 is the unscaled 360 at scale
+    /// -2) is whole seconds: 36000 s = 10:00:00. <c>Pow10.AsWide(-2)</c> must not answer 1 (00:06:00).</summary>
     [Fact]
     public void TimeFromSeconds_ATrailingPArgument_IsWholeSeconds()
     {
@@ -116,7 +116,7 @@ public sealed class CobolLocaleTests
             Assert.Equal("13:05:09.25", CobolLocale.TimeFromSeconds(4710925, 2, null));
             Assert.Equal("00:00:00", CobolLocale.TimeFromSeconds(0, 0, null));
             Assert.Equal("23:59:59", CobolLocale.TimeFromSeconds(86399, 0, null));
-            // ONE SPACE again (row DOC-A.1-90 over §2023:15.54.4 RV3; kb/Work PB470) — and this guard
+            // ONE SPACE again (row DOC-A.1-90 over §2023:15.54.4 RV3) — and this guard
             // reaches it through a bool screening predicate that raised on its own, so the caller reads
             // ArgumentSubstitute.Spaces rather than spelling a literal.
             Assert.Equal(" ", CobolLocale.TimeFromSeconds(86400, 0, null));      // §2023:7.3.17.4 GR5 — not standard form
@@ -165,7 +165,7 @@ public sealed class CobolLocaleTests
         });
     }
 
-    /// <summary>⚖ DETERMINATION L10 addendum (kb/Work PB112 — CI's Linux-only red): the U+202F / U+2009 spacing newer
+    /// <summary>⚖ DETERMINATION L10 addendum: the U+202F / U+2009 spacing newer
     /// ICU releases put in date/time patterns is normalized to the plain space, so LOCALE-TIME's output is IDENTICAL
     /// on every host (Windows' bundled ICU renders en-US's day-period separator as ' ', Linux's ICU ≥ 72 as U+202F —
     /// the T4 golden failed only on the Linux runners, on a byte no assert message could show). The end-to-end pin
@@ -216,7 +216,7 @@ public sealed class CobolLocaleTests
         });
     }
 
-    /// <summary>kb/Work PB5622: the LOCALE-phrase and CHARACTER CLASSIFICATION carriers of UPPER-CASE / LOWER-CASE agree
+    /// <summary>the LOCALE-phrase and CHARACTER CLASSIFICATION carriers of UPPER-CASE / LOWER-CASE agree
     /// with CobolIntrinsics' own on §2023:15.97.3 AR1 / §2023:15.57.3 AR1 (argument-1 at least one character position;
     /// §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION): a zero-length argument raises it under checking ON, on every overload;
     /// the internal ANYCASE fold, whose operands may legally be zero length, never raises.</summary>
@@ -375,7 +375,7 @@ public sealed class CobolLocaleTests
     [Fact]
     public void RootWithUExtension_HasTheRootFacts_AndRaisesNoLocaleInvalid()
     {
-        // PB6435: und-u-co-phonebk is the root with a collation extension: complete content, never EC-LOCALE-INVALID (§2023:8.2.1).
+        // und-u-co-phonebk is the root with a collation extension: complete content, never EC-LOCALE-INVALID (§2023:8.2.1).
         LocaleFacts.ClearCache();
         var facts = LocaleFacts.For("und-u-co-phonebk");
         Assert.True(facts.IsAvailable);

@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ ONE QUESTION, ONE ENTRY. ISO §2023:14.9.25.3's MOVE-validity question — SR2, SR6/SR7/SR8, SR9 and
 /// SR10 (Table 16) — is asked by the written MOVE, by every implicit move <c>MoveBinder.BindMoveOf</c> binds, by
 /// §2023:14.9.20.3 SR4 (INITIALIZE REPLACING's hypothetical MOVE), by §2023:14.7.6 GR2 (the CORRESPONDING pairing filter)
-/// and by §2023:14.8.2.3.3 rule 2d (a BY CONTENT / BY VALUE argument). Each asker used to compose the rule readers by
-/// hand, and two of them composed a SUBSET: INITIALIZE never asked SR9 (a variable-length-group REPLACING operand
-/// compiled clean and aborted the run unit) and the INVOKE screen asked Table 16 alone (a BINARY-LONG argument at a
-/// PIC X formal arrived as <c>0000</c>).
+/// and by §2023:14.8.2.3.3 rule 2d (a BY CONTENT / BY VALUE argument). An asker that composes the rule readers by
+/// hand composes a SUBSET: INITIALIZE without SR9 (a variable-length-group REPLACING operand
+/// compiles clean and aborts the run unit) or the INVOKE screen with Table 16 alone (a BINARY-LONG argument at a
+/// PIC X formal arrives as <c>0000</c>).
 /// <para>The shape that makes the NEXT rule automatic: the per-rule readers are PRIVATE to <see cref="MoveTable16"/>
 /// and every asker goes through <c>Validity</c> / <c>DataItemRefusal</c>. This class pins both halves.</para>
 /// </summary>
@@ -45,7 +45,7 @@ public sealed class MoveTable16AskerDriftTests
 
     /// <summary>
     /// The compiler's askers of TABLE 16 ALONE (<c>MoveValidity.Table16Refusal</c>, the table's one home, in the
-    /// runtime since kb/Work PB2076) outside MoveTable16, each with the reason the whole chain is not the question it
+    /// runtime) outside MoveTable16, each with the reason the whole chain is not the question it
     /// asks. The list can only shrink: a new caller fails here and must either ask
     /// <c>Validity</c> or say why its sender has no data item and no shape for SR2/SR6–SR9 to read.
     /// </summary>
@@ -57,8 +57,8 @@ public sealed class MoveTable16AskerDriftTests
         // 16 alone; every BY CONTENT argument now asks the activation relation (ArgumentConformance.CallArgumentViolation),
         // whose MOVE question is the whole §2023:14.9.25.3 chain over the two descriptions.
         // ⛔ AcceptDisplayBinder is NOT here any more: the §2023:14.9.1.4 GR7–GR12 conceptual temporal
-        // item used to be a bare Table16Operand "that is not a data item", so ACCEPT asked Table 16 alone. It is
-        // now materialized as the data item GR7–GR12 describe, and ACCEPT asks Validity with it — see
+        // item is
+        // materialized as the data item GR7–GR12 describe (not a bare Table16Operand "that is not a data item"), and ACCEPT asks Validity with it — see
         // TheAcceptTemporalTransfer_AsksTheWholeChain below.
     };
 

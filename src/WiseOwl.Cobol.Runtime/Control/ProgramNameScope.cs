@@ -15,7 +15,7 @@ public enum ProgramNameArm
 }
 
 /// <summary>
-/// ⛔ THE ONE SPELLING OF THE SCOPE OF A PROGRAM-NAME (ISO/IEC 1989:2023 §2023:8.4.6.3; kb/Work PB1460, PB5965): the programs a
+/// ⛔ THE ONE SPELLING OF THE SCOPE OF A PROGRAM-NAME (ISO/IEC 1989:2023 §2023:8.4.6.3): the programs a
 /// CALL or CANCEL of a program-name reaches from the referencing program, in the order the arms are asked. (1) a program directly
 /// contained in the caller; (2) the caller itself when it is RECURSIVE; (3) a COMMON program directly contained in a container of
 /// the caller, the nearest container first, "except that the program possessing the common attribute and any programs contained
@@ -24,9 +24,9 @@ public enum ProgramNameArm
 /// modules at run time), so arm 4 is the caller's.
 /// <para>Three readers ask it and must agree: the run-time resolver (<see cref="ProgramTable"/>'s <c>ResolveVisible</c>), the
 /// compiler's literal-target scope (<c>BinderDriver.ProgramVisibleFrom</c>, which the listing's CALL graph reads) and the AS NESTED
-/// callee table (<c>BinderDriver.NestedCallablesOf</c>, §2023:14.9.4.3 SR15, arms 1 and 3). Each used to write the arms itself; only
-/// the COMMON exception was shared (PB1460, after the bind-time and run-time copies had drifted), so an arm reordered or dropped in one
-/// copy would have listed an edge the run time refuses with every listing test green. The containment tree is a parameter:
+/// callee table (<c>BinderDriver.NestedCallablesOf</c>, §2023:14.9.4.3 SR15, arms 1 and 3). Each writing the arms itself would let the bind-time and run-time
+/// copies drift, so an arm reordered or dropped in one
+/// copy would list an edge the run time refuses with every listing test green. The containment tree is a parameter:
 /// each side has its own.</para>
 /// </summary>
 public static class ProgramNameScope

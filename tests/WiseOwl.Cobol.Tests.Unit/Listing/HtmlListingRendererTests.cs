@@ -210,7 +210,7 @@ public sealed class HtmlListingRendererTests
             objectCode[0].Descendants("tr").Select(tr => DepthOf(tr.Element("td")!) + " " + (HasClass(tr, "rg") ? tr.Value : "op")));
     }
 
-    /// <summary>ONE COPY OF THE INSTRUCTIONS (DESIGN-listing.md section 7.2; kb/Work PB5941): with the source and the object-code sections
+    /// <summary>ONE COPY OF THE INSTRUCTIONS (DESIGN-listing.md section 7.2): with the source and the object-code sections
     /// both held, a stretch's instructions stand once, under its statement's line, and the object-code section's entry for the stretch
     /// links to that block; with no source section, the object-code section holds them.</summary>
     [Fact]
@@ -220,7 +220,7 @@ public sealed class HtmlListingRendererTests
         var ranges = document.ObjectCode!.Ranges;
         int instructions = ranges.Sum(r => r.Instructions?.Count ?? 0);
         var page = Page(document);
-        // (kb/Work PB5951:) the region lines stand among them, once each as well, in rows of their own class.
+        // The region lines stand among them, once each as well, in rows of their own class.
         var rows = page.Descendants("table").Where(t => HasClass(t, "il")).SelectMany(t => t.Descendants("tr")).ToList();
         Assert.Equal(instructions, rows.Count(tr => !HasClass(tr, "rg")));
         Assert.Equal(ranges.Sum(r => r.Regions?.Count ?? 0), rows.Count(tr => HasClass(tr, "rg")));

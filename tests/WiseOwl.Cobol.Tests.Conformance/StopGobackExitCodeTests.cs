@@ -35,12 +35,12 @@ public sealed class StopGobackExitCodeTests
 
     /// <summary>
     /// ⛔ A STATUS VALUE PAST THE HOST'S 32-BIT EXIT CODE IS CLAMPED, NEVER WRAPPED. The value
-    /// used to reach <c>Environment.ExitCode</c> through a bare <c>(int)</c> of a <c>long</c> (itself a bare
-    /// <c>(long)</c> of the integer landing), so <c>STOP RUN WITH ERROR STATUS 4294967296</c> (2^32) exited 0 — the
-    /// operating system reported a NORMAL termination for an ERROR phrase (§2023:14.9.42.4 GR2) because the value wrapped.
+    /// must not reach <c>Environment.ExitCode</c> through a bare <c>(int)</c> of a <c>long</c> (itself a bare
+    /// <c>(long)</c> of the integer landing), so <c>STOP RUN WITH ERROR STATUS 4294967296</c> (2^32) would exit 0 — the
+    /// operating system would report a NORMAL termination for an ERROR phrase (§2023:14.9.42.4 GR2) because the value wrapped.
     /// docs/CONFORMANCE.md item 192 documents the range: the value saturates to [-2^31, 2^31 - 1], and a POSIX host
     /// then reports its low 8 bits (so 2^31 - 1 exits 255 there). The 9(20) arm is 2^64 + 3, which a 64-bit wrap
-    /// made 3.
+    /// would make 3.
     /// </summary>
     [Theory]
     [InlineData("STOP RUN WITH ERROR STATUS 4294967296.", int.MaxValue)]
@@ -70,7 +70,7 @@ public sealed class StopGobackExitCodeTests
     [InlineData("STOP RUN WITH ERROR STATUS 42.", 42)]     // GR5: the value is passed
     [InlineData("STOP RUN WITH ERROR.", 1)]                // GR2: no value → the error indication
     [InlineData("STOP RUN WITH NORMAL STATUS 7.", 7)]      // GR5: the value wins over NORMAL
-    [InlineData("STOP RUN WITH ERROR STATUS 0.", 0)]       // GR5: the value wins over ERROR too (DOC-A.1-192; kb/Work PB1178)
+    [InlineData("STOP RUN WITH ERROR STATUS 0.", 0)]       // GR5: the value wins over ERROR too (DOC-A.1-192)
     [InlineData("STOP RUN WITH NORMAL.", 0)]               // GR3: normal indication, no value
     [InlineData("STOP RUN WITH ERROR STATUS WS-CODE.", 13)]// GR5: a data-item status value
     [InlineData("STOP RUN.", 0)]                           // no status phrase — the default (regression lock)
@@ -96,8 +96,8 @@ public sealed class StopGobackExitCodeTests
     /// any") is the exit status, the same value GR10 passes for identifier-2 — so the operand exits through the
     /// status path, DOC-A.1-192's mapping. A written status phrase is the standard's own and wins over the
     /// extension's operand.</para>
-    /// <para>The RAISING arms are the sibling the fix swept: <c>GOBACK RAISING … WITH ERROR STATUS 3</c> used to
-    /// build its bound node WITHOUT the phrase (§2023:14.9.18.2's choice indicators allow both), exiting 0; GR3 ignores
+    /// <para>The RAISING arms are the sibling: <c>GOBACK RAISING … WITH ERROR STATUS 3</c> builds its bound node
+    /// WITH the phrase (§2023:14.9.18.2's choice indicators allow both), so it does not exit 0; GR3 ignores
     /// RAISING in a main program but GR10 still hands the status over.</para></summary>
     [Theory]
     [InlineData("GOBACK RETURNING WS-CODE.", 13)]                                  // the extension: operand ⇒ exit status
@@ -138,8 +138,8 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(7, exit);
     }
 
-    /// <summary>⛔ A CALLED PROGRAM'S <c>GOBACK RETURNING x</c> WITH NO HEADER ITEM HAS NO RESULT TO HAND OVER (kb/Work
-    /// PB4335): §2023:14.9.18.4 GR2's activation result exists only for a header RETURNING phrase, and a status is inert
+    /// <summary>⛔ A CALLED PROGRAM'S <c>GOBACK RETURNING x</c> WITH NO HEADER ITEM HAS NO RESULT TO HAND OVER.
+    /// §2023:14.9.18.4 GR2's activation result exists only for a header RETURNING phrase, and a status is inert
     /// in a called program (GR3 confines it to a program "not under the control of a calling runtime element"). The
     /// activator continues and the run unit's exit status is the MAIN program's.</summary>
     [Fact]
@@ -170,7 +170,7 @@ public sealed class StopGobackExitCodeTests
     }
 
     /// <summary>
-    /// ⛔ THE NON-NUMERIC STATUS OPERAND — LEGAL COBOL THIS COMPILER USED TO REJECT.
+    /// ⛔ THE NON-NUMERIC STATUS OPERAND — LEGAL COBOL THIS COMPILER ACCEPTS.
     /// <para>§2023:14.9.42.2 writes the operand <c>{identifier-1 | literal-1}</c>, not
     /// <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 never governed the position — yet both arms were bound
     /// through <c>ExpressionBinder.BindExpr</c>. Measured on 02c72682: <c>STATUS "ABEND"</c> AND
@@ -183,13 +183,13 @@ public sealed class StopGobackExitCodeTests
     /// non-integer display/national operand is interpreted numerically" — i.e. <c>CobolNum.FromAlphanumeric</c>,
     /// where a non-digit position contributes no digit. ⚠ "ABEND" therefore maps to 0, which is
     /// INDISTINGUISHABLE from NORMAL termination; that is the published mapping, and whether to refine it (an
-    /// ERROR status with a non-numeric literal yielding 1) is an owner question recorded in kb/Work PB169, not a
+    /// ERROR status with a non-numeric literal yielding 1) is an owner question, not a
     /// silent choice made here.</para>
     /// </summary>
     [Theory]
     [InlineData("STOP RUN WITH ERROR STATUS \"007\".", 7)]        // SR3's conditional: a non-numeric literal-1
     [InlineData("STOP RUN WITH ERROR STATUS \"ABEND\".", 0)]      // GR5 + item 192: no digit position → 0
-    [InlineData("STOP RUN WITH ERROR STATUS WS-DISPLAY.", 7)]     // SR2: "usage display" — the half PB169's note omits
+    [InlineData("STOP RUN WITH ERROR STATUS WS-DISPLAY.", 7)]     // SR2: "usage display"
     [InlineData("STOP RUN WITH NORMAL STATUS WS-NAT.", 12)]       // SR2: "usage national"
     [InlineData("STOP RUN WITH ERROR STATUS WS-PACKED.", 9)]      // SR2's first alternative: an INTEGER data item, any usage
     [InlineData("GOBACK WITH ERROR STATUS \"007\".", 7)]          // §2023:14.9.18.3 SR6/SR7 — the shared phrase, the other verb
@@ -220,7 +220,7 @@ public sealed class StopGobackExitCodeTests
         DocFacts.Load("manual-exit-examples.json").GetProperty("examples").EnumerateArray()
             .Select(e => new object[] { e.GetProperty("proc").GetString()!, e.GetProperty("pageSpan").GetString()!, e.GetProperty("exit").GetInt32() });
 
-    /// <summary>⛔ THE USER MANUAL'S EXIT STATUS EXAMPLES ARE THE PRODUCT'S (kb/Work PB1610, review round 1 R1-1).
+    /// <summary>⛔ THE USER MANUAL'S EXIT STATUS EXAMPLES ARE THE PRODUCT'S.
     /// <c>docs/manual/user-guide/run-units.md</c> once said <c>--run</c> exits with "the value of STOP RUN WITH ERROR
     /// STATUS n, 1 for an abnormal termination, 0 otherwise", which is wrong for <c>WITH NORMAL STATUS 4</c> (exit 4)
     /// and for <c>WITH ERROR</c> alone (exit 1). Each example the page prints is run here and must also be on the
@@ -258,10 +258,10 @@ public sealed class StopGobackExitCodeTests
 
     /// <summary>
     /// ⛔ EVERY <c>literal-1</c> FORM THE GENERAL FORMAT ADMITS, RENDERED — NOT REJECTED.
-    /// <para>PB169's widening moved the STATUS literal onto the ONE §2023:8.3.3 literal→operand mapping and then
-    /// screened only two of the six shapes that mapping produces. The rest reached the emitter as a
-    /// <c>NotImplemented.Value&lt;long&gt;</c> — measured on this tree: <c>STATUS SPACE</c>, <c>STATUS ALL "5"</c>,
-    /// <c>STATUS B"01"</c> and <c>STATUS B"1" &amp; B"0"</c> each compiled CLEAN and died at RUN TIME.</para>
+    /// <para>The STATUS literal goes through the ONE §2023:8.3.3 literal→operand mapping, and every one of the six shapes
+    /// that mapping produces is rendered; screening only two would let the rest reach the emitter as a
+    /// <c>NotImplemented.Value&lt;long&gt;</c>, so <c>STATUS SPACE</c>, <c>STATUS ALL "5"</c>,
+    /// <c>STATUS B"01"</c> and <c>STATUS B"1" &amp; B"0"</c> would each compile CLEAN and die at RUN TIME.</para>
     /// <para><b>They are conforming source, so the remedy is a rendering.</b> §2023:8.3.3.6.3 SR1 admits a figurative
     /// constant "whenever 'literal' appears in a format", narrowed only (a) where "the literal is restricted to a
     /// numeric literal" — and §2023:14.9.42.3 SR3's conditional "If literal-1 IS numeric" is the proof that it is not —
@@ -269,8 +269,8 @@ public sealed class StopGobackExitCodeTests
     /// STOP statement BY NAME and gives the figurative a length of ONE character there (GR3 b); GR3 c gives
     /// <c>ALL literal-1</c> the length of literal-1. Those characters then take docs/CONFORMANCE.md item 192's
     /// published GR5 mapping — <c>CobolNum.FromAlphanumeric</c>, a non-digit position contributing no digit — the
-    /// SAME decode <c>STATUS "ABEND"</c> already used. Adding a sixth COBOL1704 arm instead would have minted
-    /// the rejects-legal-source defect PB169 exists to close, one literal form later.</para>
+    /// SAME decode <c>STATUS "ABEND"</c> already used. Adding a sixth COBOL1704 arm instead would reject
+    /// legal source, one literal form later.</para>
     /// <para>Every expected value below is DERIVED from that published determination before the run: a bare
     /// figurative is one character and none of SPACE / HIGH-VALUE / LOW-VALUE / QUOTE is a digit, so all four
     /// exit 0; <c>ALL "07"</c> is the two characters "07" ⇒ 7; <c>B"01"</c> is the two boolean characters '0','1'
@@ -313,9 +313,9 @@ public sealed class StopGobackExitCodeTests
     ///   PICTURE N(m)".</item>
     ///   <item>An ALPHANUMERIC group, and a slice of one: §2023:8.5.2.1 — "An alphanumeric group item
     ///   is treated as though it had a usage of display" — so it IS a data item with usage display and SR2's
-    ///   second alternative names it. The screen used to ask <c>DataItem.OperandPic</c>, which is null for such a
-    ///   group, and read that null as "no usage at all"; the row asserting the rejection lived in the NEGATIVE
-    ///   theory below and pinned it (<c>feedback_green_test_can_hold_a_gap_open</c>). The usage answer now comes
+    ///   second alternative names it. The screen does not ask <c>DataItem.OperandPic</c>, which is null for such a
+    ///   group (reading that null as "no usage at all" would reject it), so no row of the NEGATIVE theory below may
+    ///   assert that rejection (<c>feedback_green_test_can_hold_a_gap_open</c>). The usage answer comes
     ///   from <c>ItemCategory.UsageOf</c>, the ONE §2023:8.5.2.1 reader.</item>
     /// </list>
     /// Measured on this tree before each fix: every row drew COBOL1704. The reader settles all group kinds
@@ -390,13 +390,13 @@ public sealed class StopGobackExitCodeTests
     // none. So it draws the ONE §2023:8.4.3.10.3 SR1 code, not the position's own 1704.
     [InlineData("STOP RUN WITH ERROR STATUS NULL.", "COBOL2576", "§2023:8.4.3.10.3 SR1")]
     // A BIT group is neither an integer data item nor a display/national one — the arm the ONE §2023:8.5.2.1 usage
-    // reader keeps rejecting (usage bit) while it admits the NATIONAL and the ALPHANUMERIC group (PB217/PB411).
+    // reader keeps rejecting (usage bit) while it admits the NATIONAL and the ALPHANUMERIC group.
     [InlineData("STOP RUN WITH ERROR STATUS WS-BITGRP.", "COBOL1704", "§2023:14.9.42.3 SR2")]
     // ⛔ THE TWO GROUP KINDS §2023:3.11 EXCLUDES BY NAME from "alphanumeric group item" — "group item except for a
     // bit group item, a national group item, a strongly-typed group item, or a variable-length group item" — so
     // §2023:8.5.2.1's "treated as though it had a usage of display" does NOT reach them and neither alternative of
     // SR2/SR6 admits them. Without these rows the §2023:8.5.2.1 fix would read as "any group is display", which is
-    // the over-correction the rule's own definition forbids (kb/Work PB411; the shape ItemCategory.UsageOf
+    // the over-correction the rule's own definition forbids (the shape ItemCategory.UsageOf
     // answers null for).
     [InlineData("STOP RUN WITH ERROR STATUS WS-STRONG.", "COBOL1704", "§2023:14.9.42.3 SR2 + §2023:3.11")]
     [InlineData("STOP RUN WITH ERROR STATUS WS-VARLEN.", "COBOL1704", "§2023:14.9.42.3 SR2 + §2023:3.11")]

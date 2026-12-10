@@ -16,7 +16,7 @@ internal sealed class OoMethodScope
     public OoMethodDataScope? Data;
     /// <summary>The METHOD-ID name — the §2023:15.30.3 RV2b.1 element name of a statement inside this method ("the name of
     /// the runtime element as specified in the FUNCTION-ID, METHOD-ID, or PROGRAM-ID paragraph of the function,
-    /// method, or program containing the statement"; kb/Work PB63 — EcLocation read the CLASS-ID before).</summary>
+    /// method, or program containing the statement"; EcLocation reads this, not the CLASS-ID).</summary>
     public string? MethodName;
     /// <summary>The method's PROCEDURE DIVISION USING formals — what §2023:8.8.4.8.3 SR1 ("a formal parameter defined
     /// in the source element in which this condition is specified") resolves against inside a method body.

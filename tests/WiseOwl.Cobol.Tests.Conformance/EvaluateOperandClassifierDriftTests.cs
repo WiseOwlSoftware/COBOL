@@ -73,7 +73,7 @@ public sealed class EvaluateOperandClassifierDriftTests
     [InlineData("EVC02", "", "01 W-F PIC 9 VALUE 2.\n           88 W-IS-ONE VALUE 1.", "", "W-IS-ONE", "SUBJ=F\nOBJ=F")]
     // A switch-status condition-name — §2023:8.8.4.6. SET … TO ON makes SW-ON true (§2023:14.9.39.4 GR5: the external
     // switch is modified "such that the truth value resultant from evaluation of a condition-name associated
-    // with that switch will reflect an on status"). THIS is the pair PB400 found broken on the subject side.
+    // with that switch will reflect an on status"). THIS is the pair a subject-side classifier must get right.
     [InlineData("EVC03", SwitchEnv, "", "SET SWM-A TO ON.", "SW-ON", "SUBJ=T\nOBJ=T")]
     [InlineData("EVC04", SwitchEnv, "", "SET SWM-A TO ON.", "SW-OFF", "SUBJ=F\nOBJ=F")]
     [InlineData("EVC05", SwitchEnv, "", "SET SWM-A TO OFF.", "SW-ON", "SUBJ=F\nOBJ=F")]

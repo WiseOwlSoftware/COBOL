@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB2659 — the activation the run unit's stack cannot hold, end to end, on the arms the manifest goldens cannot
+/// The activation the run unit's stack cannot hold, end to end, on the arms the manifest goldens cannot
 /// observe because the run unit ends abnormally (the golden harness requires exit 0). The resource is the stack an
 /// activation needs (docs/CONFORMANCE.md DOC-A.1-14, -89, -102; <c>ActivationStack</c>): ISO §2023:14.9.4.4 GR3c and
 /// §2023:8.4.3.2.4 GR6c make it EC-PROGRAM-RESOURCES for a CALL and a function activation, §2023:14.9.23.4 GR7b EC-OO-METHOD for
@@ -115,7 +115,7 @@ public sealed class ActivationResourcesTests
     }
 
     /// <summary>The method arm (§2023:14.9.23.4 GR7b): a factory method that invokes itself with no end, with EC-OO-METHOD
-    /// checking enabled, so the condition is raised (kb/Work PB6353: unchecked, none is; ActivationStackTests pins that arm).</summary>
+    /// checking enabled, so the condition is raised (unchecked, none is; ActivationStackTests pins that arm).</summary>
     [Fact]
     public void RecursiveMethod_PastTheStack_IsEcOoMethod()
     {

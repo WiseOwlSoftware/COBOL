@@ -10,12 +10,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A NAME JOINS THE NAME INDEX OF THE SOURCE ELEMENT THAT OWNS ITS RECORD, AT EVERY REGISTRATION. A
 /// method definition is a source element of its own, and its data-names, condition-names, index-names and type-names are
 /// local names (ISO §2023:8.4.6.2.2; §2023:13.18.27.3 SR4) that hide its object's of the spelling inside the method (§2023:11.7.4 GR5).
-/// They used to join the CLASS's maps as they were bound and move to the method's scope only after the whole method had
-/// bound (<c>OoScopeSubtree</c>), while type-names never moved: so a method constant's <c>LENGTH OF W</c> measured the
-/// object's <c>W</c>, a method's <c>TYPEDEF</c> spelled like its object's drew "duplicate type-name", and the members of a
-/// TYPE copy composed after the move leaked to every sibling method (the backend then failed CS0103). Every registration
-/// now asks <c>NameScopeOf</c> (the owner of the item's root, recorded when a method's entry opens the record) — so a
-/// copy made at any time lands in the right element — and the move is gone. This pins the funnels: the forest's
+/// A name does not join the CLASS's maps as it is bound to move to the method's scope only after the whole method has
+/// bound (<c>OoScopeSubtree</c>), and type-names do not stay behind: a method constant's <c>LENGTH OF W</c> would measure the
+/// object's <c>W</c>, a method's <c>TYPEDEF</c> spelled like its object's would draw "duplicate type-name", and the members of a
+/// TYPE copy composed after the move would leak to every sibling method (the backend then fails CS0103). Every registration
+/// asks <c>NameScopeOf</c> (the owner of the item's root, recorded when a method's entry opens the record) — so a
+/// copy made at any time lands in the right element. This pins the funnels: the forest's
 /// data-name and condition-name tables (the symbol table's) are written only by them (and by the
 /// contained-program inheritance of a container's GLOBAL names, which no method has), and the type-name table only through
 /// the declaring element's own table.
@@ -24,8 +24,8 @@ public sealed class MethodNameRegistrationDriftTests
 {
     private static readonly string BindingDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
 
-    /// <summary>The calls that write the data-name and condition-name tables (the symbol table's since listing step 6b's closing
-    /// slice, kb/Work PB5932; its data-name and condition-name tables' since the decomposition's step 12, kb/Work PB6484), and the one member (and its file) that may make each: the data binder's two registration funnels,
+    /// <summary>The calls that write the data-name and condition-name tables,
+    /// and the one member (and its file) that may make each: the data binder's two registration funnels,
     /// and the symbol table's inheritance of a container's GLOBAL item (<c>SymbolTable.InheritGlobalItem</c>, which
     /// <c>DataBinder.InheritGlobalSubtree</c> calls for each item).</summary>
     private static readonly (Regex Call, string File, string Member)[] MapWriters =
@@ -65,7 +65,7 @@ public sealed class MethodNameRegistrationDriftTests
         foreach (var funnel in new[] { "RegisterName", "RegisterCondition", "RegisterIndexes", "RegisterTypeDecl" })
         {
             // A funnel is private, or internal when a binder carved from the data binder registers through it (the TYPE and
-            // SAME AS composition's clones, TypeExpansion; kb/Work PB6468).
+            // SAME AS composition's clones, TypeExpansion).
             int at = Regex.Match(text, $@"(?:private|internal) void {funnel}\(").Index;
             Assert.True(at > 0, $"{funnel} is gone — the pin measured nothing");
             int end = text.IndexOf("\n    }", at, StringComparison.Ordinal);

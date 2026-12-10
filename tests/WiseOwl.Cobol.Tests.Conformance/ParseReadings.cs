@@ -8,14 +8,13 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE TOKEN-STREAM AND PARSE-TREE OBSERVATION OF ONE COMPILE (kb/Work PB2350; docs/rearchitecture/
+/// ⛔ THE TOKEN-STREAM AND PARSE-TREE OBSERVATION OF ONE COMPILE (docs/rearchitecture/
 /// DESIGN-architecture-review.md §4.2, §4 item 3): the oracle of every grammar and lexer wave. It is the second
 /// observation of each <see cref="ArchOracle"/> case, made while the case compiles exactly as the emitted-C# observation
 /// does, so its population is the same enumerator's (<c>ArchOracle.Population</c>), never a second list of inputs.
 /// <para><b>Tokens</b>, one section per stream a reading prepared (<see cref="CobolTokenStream.Prepare"/>), in the order
 /// the compile prepared them: every token's type, channel, start and stop offsets, line, column and text, then each
-/// error the reading's last lexer reported and the mode (and mode stack) that lexer ended in — kb/Work PB1715's
-/// replay form. <b>Trees</b>, one section per parse any parser ran, in order: its outermost rule, whether SLL
+/// error the reading's last lexer reported and the mode (and mode stack) that lexer ended in — the replay form. <b>Trees</b>, one section per parse any parser ran, in order: its outermost rule, whether SLL
 /// prediction bailed (the speculative pass of the whole-group parse, whose partial tree is no reading) or how many
 /// syntax errors it reported, and then the tree's SHAPE, one node a line indented by its depth: a rule node by its rule
 /// name (and its alternative's label when it has one), a terminal by its token type and index, an error node the
@@ -75,7 +74,7 @@ internal sealed class ParseReadings : IReadingObserver
         }
 
         // Only the reading's LAST lexer describes the stream (an earlier one lexed a debugging-line carrier the reading
-        // has since blanked, kb/Work PB4233), so an earlier lexer's errors are never written.
+        // has since blanked), so an earlier lexer's errors are never written.
         if (lexerErrors.Remove(lexer, out var errors))
         {
             foreach (string e in errors)

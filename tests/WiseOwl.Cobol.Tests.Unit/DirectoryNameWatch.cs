@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ORDER IN WHICH A DIRECTORY'S SUBDIRECTORIES LOSE THEIR NAMES — the witness seam of kb/Work PB3109. The last
+/// ⛔ THE ORDER IN WHICH A DIRECTORY'S SUBDIRECTORIES LOSE THEIR NAMES — the witness seam of the lock-directory protocol. The last
 /// holder's CLOSE removes the lock directory, and what a publisher or tester can meet in the middle of it depends on HOW
 /// the name goes: a directory deleted in place passes through DELETE-PENDING under its own name (Windows lists it but
 /// answers "access denied" to every open inside it and every listing of it), whereas one renamed away first

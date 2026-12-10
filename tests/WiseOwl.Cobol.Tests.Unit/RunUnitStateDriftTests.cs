@@ -18,15 +18,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// pseudo-random sequence per run unit". §2023:15.75.3 AR4 scopes the implementor seed to "the first reference to this
 /// function in the run unit", so a second run unit in one .NET process (the <see cref="RunUnit.Run"/> /
 /// <see cref="RunUnit.Begin"/> host shape) must NOT continue the first's sequence — and it did.</para>
-/// <para>kb/Work PB1069 is the same defect on the INSTANCE side: the emitted driver's run-unit start reset a
-/// HAND LIST of members (programs, EXTERNAL, MODULE-NAME, RANDOM), so the switch, locale and report-flow state —
-/// and every class's factory object, a process static — survived into the next run unit. A new run unit is now a
+/// <para>The INSTANCE side has the same hazard: a run-unit start that resets a
+/// HAND LIST of members (programs, EXTERNAL, MODULE-NAME, RANDOM) lets the switch, locale and report-flow state —
+/// and every class's factory object, a process static — survive into the next run unit. A new run unit is a
 /// new <see cref="RunUnit"/> object, and <see cref="EveryMember_IsFreshInTheNextRunUnit"/> holds that by
 /// reflection over the members, never by a list.</para>
 /// <para>The second test is the structure that makes the next case automatic: it enumerates EVERY writable static
 /// field the runtime assembly declares and fails on one that is not a documented PROCESS-lifetime store. A new
 /// run-unit store written as a static cannot pass without someone writing, here, why it outlives the run unit.
-/// (A <c>static readonly</c> reference to a mutable collection is the sibling blind spot — kb/Work PB1570 — and
+/// (A <c>static readonly</c> reference to a mutable collection is the sibling blind spot — and
 /// <see cref="NoStaticMutableCollection_OutsideTheDocumentedProcessStores"/> closes it by the same register.)</para>
 /// </remarks>
 public sealed class RunUnitStateDriftTests
@@ -71,7 +71,7 @@ public sealed class RunUnitStateDriftTests
         Assert.NotEqual(new Random(7).Skip(2), secondRunUnit);
     }
 
-    /// <summary>kb/Work PB1069 — the structure: EVERY instance field of <see cref="RunUnit"/> (reflected, so a member
+    /// <summary>The structure: EVERY instance field of <see cref="RunUnit"/> (reflected, so a member
     /// added tomorrow is covered today) is fresh in the run unit <see cref="RunUnit.Begin"/> starts, except the
     /// declared <see cref="RunUnit.HostConfiguration"/>, which carries over. Each field of the first run unit is
     /// DIRTIED first where a COBOL statement can dirty it (a switch set ON, a termination status, the host
@@ -96,7 +96,7 @@ public sealed class RunUnitStateDriftTests
         });
 
         // A host-configuration member's storage is its auto-property's backing field, or, for a member computed on first
-        // use (DebugMode reads WISEOWL_COBOL_DEBUG then, kb/Work PB4997), the private field `_<camelName>` its accessors
+        // use (DebugMode reads WISEOWL_COBOL_DEBUG then), the private field `_<camelName>` its accessors
         // keep. Each member has exactly one of the two.
         var hostBacking = RunUnit.HostConfiguration
             .Select(p => new[] { $"<{p}>k__BackingField", $"_{char.ToLowerInvariant(p[0])}{p[1..]}" }
@@ -128,7 +128,7 @@ public sealed class RunUnitStateDriftTests
         Assert.Same(second.FactoryObject<ProbeFactory>(), second.FactoryObject<ProbeFactory>());
     }
 
-    /// <summary>kb/Work PB1069's remainder — STATIC storage is the one kind of run-unit state a new
+    /// <summary>STATIC storage is the one kind of run-unit state a new
     /// <see cref="RunUnit"/> object cannot make fresh by construction, so the run unit ADOPTS each unit's static reset:
     /// it runs at adoption (§2023:14.6.2.3.2 1) — initial state at the first activation in a run unit), once per reset
     /// however many factories on a subclass chain adopt it, and again at <see cref="RunUnit.Terminate"/> (§2023:14.6.11 3/4/6 —
@@ -292,7 +292,7 @@ public sealed class RunUnitStateDriftTests
         "System.Runtime.CompilerServices.ConditionalWeakTable`2",
     ];
 
-    /// <summary>kb/Work PB1570 — the structure that makes the next case automatic: a <c>static readonly</c> mutable
+    /// <summary>The structure that makes the next case automatic: a <c>static readonly</c> mutable
     /// collection in the runtime must be a documented PROCESS-lifetime store, so a run unit's state cannot hide in
     /// one (<see cref="RunUnit"/> owns it instead).</summary>
     [Fact]

@@ -38,8 +38,7 @@ internal sealed record GateOnly(IReadOnlySet<string> Names)
     /// under, or by its LISTED form. A listing (<c>--list-tests</c>, and the trx's test definitions) names a long theory
     /// row by its display name cut short and ended with <see cref="Truncation"/> (a 474-character
     /// <c>UniversalCrossingShapeDriftTests</c> row is listed in 447), while the host's case keeps the whole name, so a
-    /// retry written from the listing named eight such rows that never ran (kb/Work PB4333, run
-    /// 000004-20261116T085419Z). A listed name ending in the mark names every case whose display name it begins; a row's
+    /// retry written from the listing would name rows that never run. A listed name ending in the mark names every case whose display name it begins; a row's
     /// own argument cut short (<c>"abc"···)</c>) ends in a parenthesis, never in the mark.</summary>
     public List<T> CasesOf<T>(IEnumerable<T> cases) where T : ITestCase
     {

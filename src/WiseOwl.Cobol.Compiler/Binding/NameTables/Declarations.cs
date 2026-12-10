@@ -26,18 +26,18 @@ internal sealed class Declarations
     /// site that refuses a reference for identifying no data item (ISO §2023:8.4.2.1: "a statement shall contain a reference
     /// that uniquely identifies that resource"): the procedure division's unidentified reference
     /// (<see cref="NameResolution.ReportUnidentified"/>), a file clause's data-name operand
-    /// (<see cref="DataBinder.ResolveClauseOperand"/>) and an OCCURS DEPENDING ON object. Each used to screen its own subset, so a
-    /// type-name was "not defined" at all three and an alphabet-, constant-, index- or condition-name at the two clause
-    /// sites. Null when the name is declared as nothing but data — or as nothing at all — so the caller's own
+    /// (<see cref="DataBinder.ResolveClauseOperand"/>) and an OCCURS DEPENDING ON object. A screen of its own subset at each site would call a
+        /// type-name "not defined" at all three and an alphabet-, constant-, index- or condition-name at the two clause
+        /// sites. Null when the name is declared as nothing but data — or as nothing at all — so the caller's own
     /// uniqueness verdict stands. A data-name of the same spelling the ranked lookup leaves standing (a condition-name
-    /// declared NEARER hides it, kb/Work PB4219) wins over a constant-name, a condition-name and the type declarations (§2023:8.3.2.2 exception 3 lets a constant-name and a data-name share one word; the others are
+    /// declared NEARER hides it) wins over a constant-name, a condition-name and the type declarations (§2023:8.3.2.2 exception 3 lets a constant-name and a data-name share one word; the others are
     /// a §2023:8.3.2.2 conflict reported at the declaration). A REPORT SECTION entry is
     /// <see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>'s: its refusal is a section rule (§2023:13.8.6.2.3), not this one.
     /// <para>⛔ A CONSTANT-NAME, AN INDEX-NAME, A FILE-NAME AND A CONDITION-NAME ARE RANKED BY THE ELEMENT THAT DECLARES
     /// THEM: ISO
     /// §2023:8.4.6.2.1 GR3a makes the declaration of the source element B the referenced item, and b) the nearest
     /// containing one otherwise, so a contained program's own level-88 RELF is what `RELF` names there, not its
-    /// container's GLOBAL file, constant-name or index-name RELF; each used to be asked first whatever the nesting. Each answer carries its
+    /// container's GLOBAL file, constant-name or index-name RELF; none is asked first whatever the nesting. Each answer carries its
     /// <see cref="DeclarationFact.Depth"/> so a caller that weighs it against a declaration this query does not
     /// rank (APPLY COMMIT's GLOBAL file, <see cref="FileControlBinder.ScreenEnclosingFileOperand"/>) compares like with like.</para></summary>
     public DeclarationFact? OtherThanData(string name, IReadOnlyList<string> qualifiers, Scope scope)
@@ -51,8 +51,8 @@ internal sealed class Declarations
             ? _table.TryResolveUnqualified(name, scope)
             : _table.DataNames.TryResolve(NameKeys.Key(name), scope, out _);
         // ⛔ THE NON-DATA DECLARATIONS OF THE SPELLING ARE RANKED TOGETHER, by the depth of the element that declares each
-        // (§2023:8.4.6.2.1 GR3; kb/Work PB4219, PB4432), by the one resolver of the name set in the reference's scope (kb/Work
-        // PB6278): the nearest wins; at EQUAL depth one element declares both, a §2023:8.3.2.2 conflict reported at the
+        // (§2023:8.4.6.2.1 GR3), by the one resolver of the name set in the reference's scope: the nearest wins; at
+        // EQUAL depth one element declares both, a §2023:8.3.2.2 conflict reported at the
         // declaration, and the resolver's first arm keeps the answer. A data-name the ranked lookup leaves standing answers for
         // itself, so only an index-name is ranked beside it (IndexNames.IndexCandidates has already weighed it against the
         // data-name). The inherited GLOBAL constant is still in the table until the unit's data division has bound
@@ -99,9 +99,9 @@ internal sealed class Declarations
             : null;
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION, FOR THE NAME CLASSES THAT ARE NOT DATA ITEMS
-    /// (kb/Work PB4432 review R1-1, the class twin of <see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>): the written
+    /// (1, the class twin of <see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>): the written
     /// qualifiers reach a level-88 of the spelling, but a constant-name, index-name, file-name, report-name or cd-name of it
-    /// declared in a NEARER source element is the referenced item (<see cref="NameSet.NearestInNameSet"/>, kb/Work PB5975).
+    /// declared in a NEARER source element is the referenced item (<see cref="NameSet.NearestInNameSet"/>).
     /// The declaration that hides it, or null. Pure: it reports nothing.</summary>
     public DeclarationFact? ConditionNameHiddenByNearerNonDataName(
         string name, IReadOnlyList<string> qualifiers, Scope scope)
@@ -160,7 +160,7 @@ internal sealed class Declarations
     /// element A and is declared in the source element containing source element A." Asked unqualified, by the inherited constants
     /// and symbolic-characters, file-names and report-names (<c>InheritStep.DropShadowed</c>) and a container's sum counter
     /// (<c>CounterResolver</c>). A METHOD's own names are the one tier nearer still, asked at reference time
-    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>, kb/Work PB3165). <c>GlobalNameClassDriftTests</c> holds the resolver's
+    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). <c>GlobalNameClassDriftTests</c> holds the resolver's
     /// arms to every inherited name index, so a name index added there is asked here too.</summary>
     public bool DeclaredNearerThan(string name, int depth) =>
         _table.NameSet.DeclaredNearerInNameSet(name, [], depth, NameSetClass.All);

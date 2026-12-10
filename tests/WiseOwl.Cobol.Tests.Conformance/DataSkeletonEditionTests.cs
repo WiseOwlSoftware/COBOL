@@ -13,12 +13,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>
 /// ⛔ THE STAGED SET IS NOW EMPTY, and it is asserted empty rather than described that way —
 /// <see cref="NoDataSkeleton_StagesAt0899"/> compiles every shape that was ever in it and fails if any of them
-/// returns to a COBOL0899 "not yet implemented" posture. The two theories that used to enumerate the staged
-/// rows are gone with the last row: USAGE OBJECT REFERENCE left at the Phase-3 OO spine, USAGE POINTER at Phase
-/// 4b, the BINARY-CHAR family at Phase 4 M2-DATA-1, NATIONAL (§2023:8.5.2.10) and BOOLEAN (§2023:8.5.2.5) data at Phase 4a
-/// M2-DATA-3/4, the FLOAT-SHORT trio at Phase 6a, the PICTURE symbol E with kb/Work PB66, NATIONAL-EDITED with
-/// PB492, and — last — the national-FORM numeric / numeric-edited / boolean shapes of ISO §2023:13.18.60.3 SR12 with
-/// kb/Work PB646. Each kept the introduction edge instead: it compiles at 2002+ and 0900s at 85, one positive
+/// returns to a COBOL0899 "not yet implemented" posture. No theory enumerates staged rows: USAGE OBJECT REFERENCE, USAGE POINTER, the BINARY-CHAR family,
+/// NATIONAL (§2023:8.5.2.10) and BOOLEAN (§2023:8.5.2.5) data, the FLOAT-SHORT trio, the PICTURE symbol E, NATIONAL-EDITED
+/// and the national-FORM numeric / numeric-edited / boolean shapes of ISO §2023:13.18.60.3 SR12 each keep the
+/// introduction edge instead: it compiles at 2002+ and 0900s at 85, one positive
 /// fact per construct below. A construct that is ever staged loud again re-adds its own row and its own theory.
 /// </para>
 /// </summary>
@@ -72,9 +70,9 @@ public sealed class DataSkeletonEditionTests
     }
 
     /// <summary>The national FORM of §2023:13.18.60.3 SR12 keeps the introduction edge the rest of the set keeps
-    /// (kb/Work PB646, registry row national-data-2002): each shape compiles at every 2002+ edition and is
+    /// (registry row national-data-2002): each shape compiles at every 2002+ edition and is
     /// rejected at 85 with COBOL0900 NAMING COBOL-2002 — never the historical silent DISPLAY misbind, and
-    /// never the COBOL0899 staging this row used to assert.</summary>
+    /// never a COBOL0899 staging.</summary>
     [Theory]
     [InlineData("01 WS-A PIC 9(4) USAGE NATIONAL.")]
     [InlineData("01 WS-A PIC S9(4) USAGE NATIONAL SIGN IS LEADING SEPARATE.")]
@@ -125,7 +123,7 @@ public sealed class DataSkeletonEditionTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0812");
     }
 
-    /// <summary>The floating-point numeric-edited PICTURE went LIVE with data-model design D21 (kb/Work PB66; ISO
+    /// <summary>The floating-point numeric-edited PICTURE is live (data-model design D21; ISO
     /// §2023:13.18.40.4 GR13 b — a significand character-string and an exponent +9{1..4} joined by E; §2023:14.6.8.4 the
     /// store): it compiles at every 2002+ edition and stays introduction-gated at 85 (COBOL0900 naming
     /// COBOL-2002 — registry row pic-external-float-2002). The former 0899 not-implemented posture is retired.</summary>
@@ -149,7 +147,7 @@ public sealed class DataSkeletonEditionTests
         EditionHarness.AssertHasDiagnostic(errors85, "COBOL-2002");
     }
 
-    /// <summary>NATIONAL-EDITED went LIVE with kb/Work PB492 (ISO §2023:8.5.2.11 / §2023:13.18.40.4 GR10 — "at least one
+    /// <summary>NATIONAL-EDITED is live (ISO §2023:8.5.2.11 / §2023:13.18.40.4 GR10 — "at least one
     /// symbol 'N', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'";
     /// §2023:13.18.40.5 Table 7 gives the category SIMPLE INSERTION): every one of those shapes compiles at every
     /// 2002+ edition and stays introduction-gated at 85 (COBOL0900 naming COBOL-2002 — registry row

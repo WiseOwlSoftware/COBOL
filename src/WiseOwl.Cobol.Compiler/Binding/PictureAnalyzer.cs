@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>⛔ The class is carried, not dropped, because ISO §2023:13.18.40.3 SR9 is a rule ABOUT it: "If USAGE IS
 /// NATIONAL is specified for the subject of the entry or if character-string-1 contains the symbol 'N',
 /// literal-1, literal-2, and literal-3 shall be national literals. Otherwise, literal1, literal-2, and literal-3
-/// shall be alphanumeric literals." Only the decoded TEXT used to reach the analyzer, so neither half of that
-/// sentence could be asked and both were unenforced — `PIC NNTNN EDITING "T" IS ":"` and
-/// `PIC XXTXX EDITING "T" IS N":"` both bound silently.</para>
+/// shall be alphanumeric literals." The decoded TEXT alone would leave neither half of that
+/// sentence askable, so both would go unenforced — `PIC NNTNN EDITING "T" IS ":"` and
+/// `PIC XXTXX EDITING "T" IS N":"` would both bind silently.</para>
 /// <para>A literal position admits more than a written literal: a constant-name (§2023:13.10.3 SR2)
 /// and a symbolic-character arrive here AS the literal they stand for, and a keyword figurative constant
 /// (§2023:8.3.3.6.3 SR1) arrives as <see cref="EditLiteralClass.Figurative"/> — ONE character (§2023:8.3.3.6.4 GR3b)
@@ -75,7 +75,7 @@ public static class PictureAnalyzer
     /// the emitted <see cref="PicInfo.EditMask"/> carries it CANONICALIZED to <c>$</c> with the string it stands
     /// for on <see cref="PicInfo.CurrencyString"/>; a multi-character string widens the item by its extra length
     /// (§2023:13.18.40.4 GR14 — "the first occurrence of the currency symbol adds the number of characters in the
-    /// currency string to the size of the item"; kb/Work PB60 / AR-15.68.3-3). <paramref name="currency"/> is the
+    /// currency string to the size of the item"; AR-15.68.3-3). <paramref name="currency"/> is the
     /// legacy single-symbol form (tests / report items) — ignored when <paramref name="currencies"/> is given.
     /// <paramref name="edition"/>
     /// + <paramref name="where"/> carry the W2 loud-guard diagnostics: the symbol whitelist (§2023:13.18.40.3 SR2) —
@@ -100,7 +100,7 @@ public static class PictureAnalyzer
         var pic = AnalyzeCharacterString(picture, usage, edition, where, sign, currency, blankWhenZero, explicitUsage,
             editing, currencies, localeFormat2, decimalPointIsComma, out var clause);
         // The entry's own SIGN clause on a COBOL-85 BLANK WHEN ZERO promotion of a signed picture, read once the PICTURE is
-        // recorded (PicInfo.BlankWhenZeroSigned; a no-op on every other profile; kb/Work PB5790).
+        // recorded (PicInfo.BlankWhenZeroSigned; a no-op on every other profile).
         return pic.IsRecovery || clause is null ? pic : (pic with { Clause = clause }).WithBlankWhenZeroSeparateSign(sign);
     }
 
@@ -130,7 +130,7 @@ public static class PictureAnalyzer
 
         // ── ISO §2023:13.18.40.3 SR4 ── "The maximum number of characters allowed in character-string-1 is 63."
         // That is the 2023 text's bound; the edition's own is MaxStringLength (50 at COBOL-2002, 30 at COBOL-85 —
-        // the 2002 text's 13.16.38.2 SR4 and its Annex F.2 item 94; kb/Work PB4304), a length error below the edition that
+        // the 2002 text's 13.16.38.2 SR4 and its Annex F.2 item 94), a length error below the edition that
         // relaxed it, so also under --permissive.
         // The count is over character-string-1 AS WRITTEN — SR6's second sentence ("the length of the integer,
         // not the length of the constant-name, is counted toward the maximum number of characters in
@@ -163,7 +163,7 @@ public static class PictureAnalyzer
         // §1985:VI.5.9.4 GR7) and the expansion is bounded, so no unchecked count reaches StringBuilder.Append.
         // The expansion is case-folded by the edition's rule (FoldPictureCase), so the currency
         // scan below compares each symbol as it stands: at COBOL-85 a lowercase letter that is no PICTURE symbol
-        // is not the currency symbol (§1985:VI.5.9.3 SR3; kb/Work PB5174).
+        // is not the currency symbol (§1985:VI.5.9.3 SR3).
         if (!TryExpandRepeats(picture, edition, where, currencySet.ContainsKey, decimalPointIsComma, out string expanded))
             return PicInfo.Recovery();
         // Every question below is asked of the expansion's RUNS, never of its characters one at a time: a repetition
@@ -185,14 +185,14 @@ public static class PictureAnalyzer
         // §2023:12.3.7.3 SR28's input — the class of the literal-7 behind the symbol THIS picture uses; null when it uses
         // none (the default below is only what the whitelist/editing checks see, not a symbol the picture wrote).
         // A symbol whose clause was refused for its string has no known class: SR28 is not asked.
-        // The default '$' of COBOL-2002 has no literal-7 at all (§2002:12.2.6.2 SR24 speaks only of one that is written; kb/Work PB5614).
+        // The default '$' of COBOL-2002 has no literal-7 at all (§2002:12.2.6.2 SR24 speaks only of one that is written).
         LiteralClass? currencyClass = cs == '\0' || currencySet[cs].ClauseRefused || currencySet[cs].IsDefaultSign ? null : currencySet[cs].LiteralClass;
         if (cs == '\0') cs = '$';   // no currency symbol in this picture: the whitelist/editing checks see the default
         // GR14: the first occurrence contributes the whole string; the mask below is canonical ('$').
         int currencyExtra = runs.Contains(cs) ? currencyString.Length - 1 : 0;
         clause = PictureClauseIdentity.Of(expanded, cs, currencyString, decimalPointIsComma);
 
-        // ── PICTURE format 2 (the LOCALE phrase, §2023:13.18.40.2; kb/Work PB64 T6): its own analysis — the format-1
+        // ── PICTURE format 2 (the LOCALE phrase, §2023:13.18.40.2): its own analysis — the format-1
         // walker below reads none of its rules (Table 11 replaces Table 10; the item's size is the SIZE integer,
         // not the mask's width; the emitted separators/currency/sign are the locale's). The currency-symbol
         // classification above still applies: the picture's cs is the program's currency symbol (§2023:12.3.7.3 SR22
@@ -232,16 +232,15 @@ public static class PictureAnalyzer
             if (char1Declared.Contains(c)) continue;   // a declared PICTURE EDITING character-1 (ISO §2023:13.18.40.3 SR8) — not an invalid symbol
             // The program's currency symbol (ISO §2023:12.3.7.4 GR13), asked BEFORE the picture letters: no edition's
             // exclusion list admits a letter that is a picture symbol of that edition, but E and N are symbols only from
-            // COBOL-2002, so at COBOL-85 `CURRENCY SIGN IS "E"` makes E the currency symbol (§1985:VI.4.5.4 GR11; kb/Work
-            // PB5173) and the float and national arms below must not see it.
+            // COBOL-2002, so at COBOL-85 `CURRENCY SIGN IS "E"` makes E the currency symbol (§1985:VI.4.5.4 GR11)
+            // and the float and national arms below must not see it.
             if (c == cs) continue;
             switch (c)
             {
                 // '$' is a currency picture symbol iff it is a member of the unit's CURRENCY SIGN SET —
                 // §2023:12.3.7.3 SR25 IMPLIES `CURRENCY SIGN '$' PICTURE SYMBOL '$'` unless a clause names '$' as
-                // literal-7 or literal-8, so `PIC $$,$$9.99` stays legal beside a declared '#' (kb/Work PB60 /
-                // AR-15.68.3-3 measured it as COBOL0808 under the former single-symbol model — a legal-source
-                // rejection); only a clause that TAKES '$' for another string retires it as a symbol.
+                // literal-7 or literal-8, so `PIC $$,$$9.99` stays legal beside a declared '#' (AR-15.68.3-3: COBOL0808
+                // would be a legal-source rejection); only a clause that TAKES '$' for another string retires it as a symbol.
                 case '$' when currencySet.ContainsKey('$'):
                     break;
                 case 'A' or 'B' or 'P' or 'S' or 'V' or 'X' or 'Z'
@@ -258,10 +257,10 @@ public static class PictureAnalyzer
                     break;
             }
         }
-        // ── The FLOATING-POINT numeric-edited form (§2023:13.18.40.4 GR13 b — data-model design D21, kb/Work PB66): the
+        // ── The FLOATING-POINT numeric-edited form (§2023:13.18.40.4 GR13 b — data-model design D21): the
         //    whole string is validated as significand 'E' exponent and returned as a numeric-edited PicInfo whose
         //    IsFloatEdited flag drives every store / read dispatch. The COBOL-2002 introduction gate keys on that flag
-        //    in VersionConformancePass.UsageConstructId (no SkeletonGate: the category is no longer recovered). ──
+        //    in VersionConformancePass.UsageConstructId (no SkeletonGate: the category is not recovered). ──
         // Its character-1 are the IS form alone (SR12 b admits no 'E' beside a FOR phrase), which never floats, so its
         // rules are final here. §2023:13.18.40.4 GR14 'es' sizes them (EditingPositions).
         if (hasE && invalid is null && !hasN && !has1)
@@ -275,7 +274,7 @@ public static class PictureAnalyzer
             // Wording is exact about what IS checked HERE: symbol MEMBERSHIP in the SR2 inventory. SR2's
             // OTHER obligation — the §2023:13.18.40.6 allowable COMBINATION, i.e. symbol order and multiplicity
             // (`PIC 99.99.99`, `PIC 9ZZ`, `PIC N9`, `PIC NE`) — is PictureComposition, just below, and reports
-            // COBOL1934 / COBOL1935 (kb/Work PB528; data-model design D24).
+            // COBOL1934 / COBOL1935 (data-model design D24).
             edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE symbol '{bad}' in PICTURE {picture} — {where} "
                 + $"({edition.Edition.CiteRule("§1985:VI.5.9.3 SR2", "§2023:13.18.40.3 SR2")}: not an allowable picture symbol)");
             // Recovery representation ONLY: the compile has already FAILED above — this shape merely keeps the
@@ -283,7 +282,7 @@ public static class PictureAnalyzer
             return PicInfo.Recovery(expanded.Length);
         }
 
-        // ── The §2023:13.18.40.3 COMPOSITION rules + the §2023:13.18.40.6 Table 10 precedence (kb/Work PB528; data-model
+        // ── The §2023:13.18.40.3 COMPOSITION rules + the §2023:13.18.40.6 Table 10 precedence (data-model
         // design D24). SR2 has TWO obligations and the loop above answered only the first: the symbols shall be
         // picture symbols, AND they shall form "an allowable combination", whose allowable combinations "are
         // specified in 13.18.40.6, Precedence rules". PictureComposition is that second half plus every
@@ -293,18 +292,17 @@ public static class PictureAnalyzer
         // e.g. the scale, the digit-position count and the floating-string detector all assume the P run, the
         // decimal point and the floating symbol are where the standard requires them.
         // ⛔ IT ALSO RUNS BEFORE THE CATEGORY ARMS, and that is the whole Table-10 question asked ONCE.
-        // The national and boolean arms each used to carry a hand-written copy of a Table-10
+        // The national and boolean arms carry no hand-written copy of a Table-10
         // row — "'N' may be combined only with the insertion symbols B 0 /" — which the 24×24 matrix already
         // answers (row N admits only the 'B 0 /' and 'N' columns; row '1' only the '1' column; and only those
-        // same rows admit their columns). Both copies were WRONG in the same way the copies PB490 found were:
-        // they spelled a SET as a literal list and left out the declared EDITING character-1, so GR10's
-        // character-1 leg — `PIC NNTNN EDITING "T" IS N":"` — was refused as an invalid PICTURE. The matrix is
-        // transparent to character-1 by design (its own note says why), so routing the question here is what
-        // makes the legal shape legal. A THIRD Table-10 copy, `hasN && has1`, was also deleted: N-with-1 is the
-        // blank cell at (row N, column 1) and the walk names the offending pair better than the hand-written
-        // message did — AND its guard was hiding a SILENT REJECTION, because an E-bearing picture that also
-        // held N or '1' (`PIC NE`, `PIC 1E`) entered that block, matched neither message and returned Recovery
-        // with NO diagnostic at all: `01 W PIC NE.` compiled clean as a 2-character item.
+        // same rows admit their columns). A copy would spell a SET as a literal list and leave out the declared
+        // EDITING character-1, so GR10's character-1 leg — `PIC NNTNN EDITING "T" IS N":"` — would be refused as an
+        // invalid PICTURE. The matrix is transparent to character-1 by design (its own note says why), so routing
+        // the question here is what makes the legal shape legal. N-with-1 is the blank cell at (row N, column 1)
+        // and the walk names the offending pair better than a hand-written message would; a guard on it would also
+        // hide a SILENT REJECTION, because an E-bearing picture that also held N or '1' (`PIC NE`, `PIC 1E`) would
+        // match neither message and return Recovery with NO diagnostic at all: `01 W PIC NE.` would compile clean
+        // as a 2-character item.
         // ⛔ The composition's resolved SHAPE is what the geometry below and the EDITING rules read: the
         // floating strings, the digit positions and the 'P' split are derived ONCE, there, never again here.
         if (PictureComposition.Validate(picture, expanded, cs, char1Set, char1Extended, blankWhenZero, decimalPointIsComma,
@@ -314,7 +312,7 @@ public static class PictureAnalyzer
         clause = clause with { Editing = PictureClauseIdentity.EditingText(editRules) };
 
         // The composition is legal, so the mask can take the shape the runtime reads: one kind of insertion per
-        // rule key (SeparateFixedFromFloating, kb/Work PB3220). GR14's size is asked of that mask.
+        // rule key (SeparateFixedFromFloating). GR14's size is asked of that mask.
         var separated = SeparateFixedFromFloating(expanded, editRules, shape, char1Set, char1Extended);
         if (!ReferenceEquals(separated.Mask, expanded)) runs = PictureSymbolRuns.Of(separated.Mask);
         (expanded, editRules) = separated;
@@ -405,9 +403,9 @@ public static class PictureAnalyzer
         // runtime Rescale handles a negative scale natively (Pow10 of the always-non-negative scale difference).
         // Whether the 'P's stand in the leftmost or the rightmost digit positions is the composition's answer
         // (PictureShape.LeadingP / TrailingP), classified against its ONE list of digit positions: 9, Z, *, 'P' and
-        // every floating insertion string's occurrences (kb/Work PB155: `PIC $$$$PP` has no 9/Z/* at all, and its
-        // rightmost P run read as LEADING put the scale at +2 where the value is a multiple of 10^2, scale −2). The
-        // analyzer's own copy of that list once disagreed with the composition's about an extended character-1's
+        // every floating insertion string's occurrences (`PIC $$$$PP` has no 9/Z/* at all, and its
+        // rightmost P run read as LEADING would put the scale at +2 where the value is a multiple of 10^2, scale −2). A
+        // separate copy of that list in the analyzer could disagree with the composition's about an extended character-1's
         // floating string. The floating string's occurrences are rule 6's ADJACENCY property,
         // read from the same shape.
         int floatOcc = shape.FloatingString.Occurrences;
@@ -469,8 +467,8 @@ public static class PictureAnalyzer
                 return PicInfo.Recovery(expanded.Length);
             }
             return new PicInfo(PicCategory.Alphanumeric, usage,
-                // GR4 through the ONE count: this arm used to spell GR4 as a WHITELIST of the
-                // symbols it expected, which answered every other symbol by dropping it from the size.
+                // GR4 through the ONE count: a WHITELIST of the symbols this arm expects
+                // would answer every other symbol by dropping it from the size.
                 Length: CharacterPositions(runs, editingExtra: editingExtra),
                 Digits: 0, Scale: 0, Signed: false)
             { EditMask = edited ? expanded : null, IsAlphabetic = runs.All(c => c is 'A'),
@@ -503,7 +501,7 @@ public static class PictureAnalyzer
             // count. NOTE no digits>0 requirement — an all-symbol mask (PIC ****, $$$$) is numeric-edited too,
             // its digit positions being the Z/*/floating symbols themselves (§2023:13.18.40).
             // The S leaves the profile but not the PICTURE: the SIGN clause's subject rule still reads it, and a SEPARATE
-            // sign keeps its own character position (PicInfo.BlankWhenZeroSigned, applied in Analyze; kb/Work PB5790).
+            // sign keeps its own character position (PicInfo.BlankWhenZeroSigned, applied in Analyze).
             return new PicInfo(PicCategory.NumericEdited, usage,
                 Length: CharacterPositions(runs, currencyExtra, editingExtra), Digits: digits, Scale: scale, Signed: false)
             { SignKind = PicInfo.SignKindFor(usage, false, sign), EditMask = CanonicalCurrencyMask(mask, cs), EditingRules = editRules, DigitPositions = digitPos,
@@ -549,8 +547,7 @@ public static class PictureAnalyzer
     /// whose declaration contains, a USAGE clause specifying BINARY, COMPUTATIONAL, or PACKED-DECIMAL"; SR5 and
     /// SR12 govern "an elementary data item WITH usage bit / national"; SR20 governs "a USAGE clause ASSOCIATED
     /// WITH an elementary data item". GR1 is what associates a group's clause with the item, so every one of
-    /// them reaches the inherited spelling — and before kb/Work PB495 not one of them did, because this screen
-    /// was reachable only from the written-clause path.</para>
+    /// them reaches the inherited spelling, and this screen is reachable from the inherited-clause path as well as the written one.</para>
     ///
     /// <para><paramref name="category"/> is what the PICTURE CHARACTER-STRING DESCRIBES (§2023:13.18.40.6 Table 10 /
     /// §2023:8.5.2 Table 2), which is what all four rules key on — not the item's final category, which a BLANK WHEN
@@ -602,7 +599,7 @@ public static class PictureAnalyzer
                     // STORAGE representation, not the carrier: §2023:13.18.60.4 GR8 puts the item in "a national
                     // coded character set", so each of those characters occupies a national character position
                     // (two bytes under D-N1) — applied once, by the one national byte transform, at every byte
-                    // boundary (D-N7; kb/Work PB646).
+                    // boundary (D-N7).
                     return usage;
                 default:
                     edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: a boolean PICTURE (symbol 1) admits only USAGE "
@@ -647,15 +644,15 @@ public static class PictureAnalyzer
         // ── §2023:13.18.60.3 SR3 ── BINARY / COMPUTATIONAL / PACKED-DECIMAL "shall be specified only with a picture
         // character-string that describes a NUMERIC item". §2023:8.5.2 Table 2 puts category numeric alone in class
         // numeric — numeric-EDITED is class alphanumeric (usage display) or national — so an edited mask is as
-        // nonconforming here as an alphanumeric one, and silently accepting it produced an item whose declared
-        // width disagreed with its own character image (`PIC ZZ9 USAGE COMP` measured 1 byte against a 3-character
-        // image; kb/Work PB540). Without the screen a `PIC XX COMP` bound as category Alphanumeric with the
+        // nonconforming here as an alphanumeric one, and silently accepting it would produce an item whose declared
+        // width disagrees with its own character image (`PIC ZZ9 USAGE COMP` would measure 1 byte against a 3-character
+        // image). Without the screen a `PIC XX COMP` bound as category Alphanumeric with the
         // numeric usage DROPPED. The picture-LESS BINARY-CHAR/-SHORT/-LONG/-DOUBLE usages take no PICTURE at all
         // — that is §2023:13.16.3 SR8, screened in DataBinder against UsageFamilies.IsPictureless.
         if (usage is Usage.Binary or Usage.Comp5 or Usage.Packed && category is not PicCategory.Numeric)
         {
-            // ⛔ UsageFamilies.UsageWord is THE spelling table (it has the drift test) — this site used to carry its
-            // own three-member copy whose default arm rendered the C# enum name.
+            // ⛔ UsageFamilies.UsageWord is THE spelling table (it has the drift test) — a three-member copy here would render
+            // the C# enum name in its default arm.
             edition.Error(DiagnosticCatalog.UsageClauseCompatibility, $"{where}: USAGE {UsageFamilies.UsageWord(usage)} requires a PICTURE that describes a numeric "
                 + $"item — PICTURE {picture} is "
                 + (category is PicCategory.NumericEdited ? "numeric-edited" : "alphabetic/alphanumeric")
@@ -724,8 +721,7 @@ public static class PictureAnalyzer
     ///     counted in the size of the item" — the IS form, at EVERY occurrence;</item>
     ///   <item>"For extended editing sign control symbols with fixed insertion, each occurrence of the
     ///     character(s) specified in the associated literal are counted in the size of the item" — the FOR form
-    ///     with FIXED occurrences, one or several (<c>PIC L999L</c>: two fixed occurrences, the literal at each;
-    ///     kb/Work PB3220);</item>
+    ///     with FIXED occurrences, one or several (<c>PIC L999L</c>: two fixed occurrences, the literal at each);</item>
     ///   <item>"For floating inserting, one occurrence of literal-2 or literal-3 is counted in the size of the
     ///     item plus one character for each repetition of character-1" — the FOR form's FLOATING string (two or
     ///     more ADJACENT, <see cref="CobolEdit.EditRule.Floating"/>), where exactly ONE occurrence is literal-wide
@@ -733,9 +729,8 @@ public static class PictureAnalyzer
     /// </list>
     /// <para>Annex D.24 states the arithmetic for the floating case outright: <c>PIC LLLL9,88 EDITING "L" FOR
     /// NEGATIVE IS "DEBIT "</c> "would result in an item size of 13 characters: 6 for the first 'L', 3 for the
-    /// next three, and 4 for the numbers". Before kb/Work PB491 the count was the bare occurrence count, which
-    /// is why the appended PB492 lead measured <c>PIC NNTNN EDITING "T" IS N"::"</c> at LENGTH 5 where GR14
-    /// gives 6.</para></summary>
+    /// next three, and 4 for the numbers". A bare occurrence count would give
+    /// <c>PIC NNTNN EDITING "T" IS N"::"</c> LENGTH 5 where GR14 gives 6.</para></summary>
     private static int EditingPositions(string expanded, IReadOnlyList<CobolEdit.EditRule>? rules)
     {
         // Every rule here is ONE kind: a letter holding both a floating string and a fixed occurrence has been
@@ -761,8 +756,7 @@ public static class PictureAnalyzer
     /// <summary>Set each extended (FOR-form) character-1's <see cref="CobolEdit.EditRule.Floating"/> from the composition's
     /// resolved <paramref name="shape"/>: §2023:13.18.40.5 GR6 lists "the extended editing sign control symbols, if
     /// specified" among the floating insertion symbols, and whether a letter forms such a string is the ADJACENCY test
-    /// <see cref="PictureShape.IsFloating"/> answers over the whole string and every character-1 (kb/Work PB855,
-    /// PB3221). An IS-form character-1 is simple insertion (rule 3) and never floats.</summary>
+    /// <see cref="PictureShape.IsFloating"/> answers over the whole string and every character-1. An IS-form character-1 is simple insertion (rule 3) and never floats.</summary>
     private static void ResolveFloating(CobolEdit.EditRule[]? rules, PictureShape shape)
     {
         if (rules is null) return;
@@ -820,11 +814,11 @@ public static class PictureAnalyzer
 
     /// <summary>The bound at COBOL-2002 — 50 characters. QUOTED: §2002:13.16.38.2 SR4 reads "The maximum
     /// number of characters allowed in character-string-1 is 50" and its Annex F.2 item 94 records the increase "from 30
-    /// to 50" (kb/Work PB4304; docs/VERSION_CHANGE_REFERENCE.md row 7.46).</summary>
+    /// to 50" (docs/VERSION_CHANGE_REFERENCE.md row 7.46).</summary>
     internal const int MaxPictureStringLength2002 = 50;
 
     /// <summary>The bound at COBOL-85 — 30 characters (§1985:VI.5.9.3 SR4: "The maximum number of characters allowed in the
-    /// character-string is 30."; the "from 30 to 50" of §2002:F.2 item 94; kb/Work PB3965).</summary>
+    /// character-string is 30."; the "from 30 to 50" of §2002:F.2 item 94).</summary>
     internal const int MaxPictureStringLength85 = 30;
 
     /// <summary>⭐ THE EDITION-KEYED CHARACTER-STRING BOUND, in one place beside <see cref="CobolWordRule.MaxLength"/> and
@@ -859,12 +853,11 @@ public static class PictureAnalyzer
     /// <para>⛔ THIS IS THE ONE PLACE A REPETITION FACTOR IS READ, and it is why it validates rather than
     /// parses. Both spellings of the factor arrive here: the literal one, and the constant-name one that
     /// <c>DataBinder.IntegerOperands.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the SOURCE string before
-    /// calling <see cref="Analyze"/> — the two-arm shape, where the constant arm was added
-    /// without re-deriving the factor's own syntax rule, so both arms inherited the hole. The factor used to be
-    /// read with a bare <c>int.TryParse</c> (which accepts a LEADING SIGN and zero, and whose FAILURE on an
-    /// overflowing factor silently fell through to "these are ordinary picture characters", reporting SR2's
-    /// invalid-symbol '(' instead of the rule that was broken) and fed straight to
-    /// <c>StringBuilder.Append(char, int)</c>: <c>PIC X(-3)</c> left the binder as an unhandled
+    /// calling <see cref="Analyze"/> — two arms that must share the factor's own syntax rule. Reading the factor
+    /// with a bare <c>int.TryParse</c> (which accepts a LEADING SIGN and zero, and whose FAILURE on an
+    /// overflowing factor would silently fall through to "these are ordinary picture characters", reporting SR2's
+    /// invalid-symbol '(' instead of the rule that was broken) and feeding it straight to
+    /// <c>StringBuilder.Append(char, int)</c> would let <c>PIC X(-3)</c> leave the binder as an unhandled
     /// <c>ArgumentOutOfRangeException</c> and <c>PIC X(2000000000)</c> as an <c>OutOfMemoryException</c> — a
     /// compiler crash with no diagnostic and no source location, by either arm.</para>
     /// <para>A '(' can never be anything BUT a repetition factor's left parenthesis: it is not a picture symbol
@@ -932,7 +925,7 @@ public static class PictureAnalyzer
     /// the symbol's last letter, R or B; DB(n) repeats a B, whose string the precedence walk then refuses). A character that
     /// is no COBOL-85 PICTURE symbol at all (N, 1, E, a lowercase letter SR3 does not fold) is not this rule's: its own gate
     /// or the SR2 whitelist refuses it, by name (the national and boolean introduction gates, COBOL0900), and a currency
-    /// symbol is in the list whatever letter it is (kb/Work PB5173: E and N may be the 1985 currency symbol).</para></summary>
+    /// symbol is in the list whatever letter it is (E and N may be the 1985 currency symbol).</para></summary>
     private static bool RepeatableSymbol(char symbol, int dialectLevel, Func<char, bool> isCurrencySymbol, bool decimalPointIsComma) =>
         dialectLevel >= 2002 || isCurrencySymbol(symbol)
         || !(symbol is 'S' or 'V' or 'C' or 'R' or 'D' || symbol == PictureComposition.DecimalSeparator(decimalPointIsComma));
@@ -946,7 +939,7 @@ public static class PictureAnalyzer
     /// (§1985:VI.5.9.3 SR3) — so under CURRENCY SIGN IS "W" the letter w is no symbol, and the SR2 whitelist refuses it.
     /// SR3 is about the letters of the COBOL character set; a character outside it (a currency symbol such as é) folds by
     /// <see cref="CurrencySymbolEquivalence.Fold"/>: the invariant uppercase mapping from 2014, itself below (no equivalence of a
-    /// character outside the repertoire is granted there; docs/CONFORMANCE.md DOC-A.1-43; kb/Work PB5647, PB6162).</summary>
+    /// character outside the repertoire is granted there; docs/CONFORMANCE.md DOC-A.1-43).</summary>
     internal static string FoldPictureCase(string picture, int dialectLevel)
     {
         return string.Create(picture.Length, (picture, dialectLevel), static (span, state) =>
@@ -972,8 +965,7 @@ public static class PictureAnalyzer
             value = value * 10 + (d - '0');
             // SATURATE rather than overflow: SR4 bounds the factor to 60-odd digits, which still overruns
             // Int64. One past the cap is all the caller needs to report the limit, and it keeps an
-            // arbitrarily long run of digits from wrapping back INSIDE the cap (the failure shape kb/Work
-            // PB639 named on the arithmetic side).
+            // arbitrarily long run of digits from wrapping back INSIDE the cap.
             if (value > RecordLayout.MaxCharacterPositions) value = RecordLayout.MaxCharacterPositions + 1L;
         }
         if (value == 0) return false;                             // "an unsigned NONZERO integer"
@@ -989,8 +981,8 @@ public static class PictureAnalyzer
     /// occurrences of the symbol", so <c>X</c>, <c>X(1)</c>, <c>X(01)</c> and <c>N(001)</c> all denote one. The
     /// factor is read by <see cref="TryRepetitionFactor"/>, the ONE reader of a factor, so a constant-name factor
     /// (rewritten to its integer by <c>IntegerOperandConstants.ExpandPicConstants</c> before any caller asks) is covered too.
-    /// The two clauses used to carry two different spellings of this test — a closed list of six strings for ANY
-    /// LENGTH, a count-1 regex for DYNAMIC LENGTH — so <c>PIC X(01) ANY LENGTH</c> was refused while its DYNAMIC
+    /// The two clauses share one spelling of this test: separate ones (a closed list of strings for ANY
+    /// LENGTH, a count-1 regex for DYNAMIC LENGTH) would refuse <c>PIC X(01) ANY LENGTH</c> while its DYNAMIC
     /// LENGTH twin compiled.</summary>
     /// <param name="picture">The PICTURE character-string (constant-name factors already expanded), or null.</param>
     /// <param name="symbols">The admissible symbols, upper case (e.g. <c>"NX1"</c>).</param>
@@ -1048,7 +1040,7 @@ public static class PictureAnalyzer
         // The pre-scan records every single LETTER a phrase NAMES as character-1 — an extended letter included, and a
         // letter SR8 is about to refuse — in <paramref name="char1Declared"/>: SR8 (basic letters only) is asked ONCE,
         // in the loop below, and the SR2 symbol whitelist beside it reads the DECLARED set, so a refused letter does
-        // not draw a second "not an allowable picture symbol" for the same fault (the PB960 shape). char1Set, by
+        // not draw a second "not an allowable picture symbol" for the same fault. char1Set, by
         // contrast, holds only the character-1 that passed SR8-SR11.
         var allChar1 = char1Declared;
         foreach (var ph0 in editing)
@@ -1148,7 +1140,7 @@ public static class PictureAnalyzer
                 // SR12b: a FOR (extended sign-control) picture may contain only character-1 and 9 . cs P V Z — where
                 // "the symbol period" is the DECIMAL separator, which DECIMAL-POINT IS COMMA makes the comma
                 // (SR13: "The rules for the symbol period apply to the symbol comma, and the rules for the symbol
-                // comma apply to the symbol period"; kb/Work PB3219). The grouping separator is NOT in the list.
+                // comma apply to the symbol period"). The grouping separator is NOT in the list.
                 char pointSymbol = PictureComposition.DecimalSeparator(decimalPointIsComma);
                 foreach (char mc in expanded)
                 {
@@ -1180,10 +1172,9 @@ public static class PictureAnalyzer
                 // second sentence is the ≥2 test, with Table 9 for the result. Which one a letter is depends on the
                 // WHOLE character-string and the full set of character-1 (an IS-form letter embedded in the string is
                 // part of it), so the flag is decided once the composition has resolved the string, from its
-                // PictureShape (ResolveFloating). A literal wider than one character is no longer a GAP
+                // PictureShape (ResolveFloating). A literal wider than one character is no GAP
                 // either: §2023:13.18.40.4 GR14's 'es' entry gives the item the literal's width and CobolEdit
-                // materializes it (kb/Work PB491; Annex D.24 demonstrates both shapes, so both were legal source
-                // the compiler refused).
+                // materializes it (Annex D.24 demonstrates both shapes, so both are legal source).
                 rules.Add(new CobolEdit.EditRule(char1, negLit, posLit, SimpleInsertion: false, Floating: false));
             }
             else
@@ -1200,18 +1191,18 @@ public static class PictureAnalyzer
         // ── SR25's SECOND sentence over the EXTENDED editing sign control symbols as a SET (ISO §2023:13.18.40.3). It is
         // not askable inside the phrase loop: it is stated over the WHOLE phrase list. (SR24's second sentence, the
         // bound of one or two symbols, is asked over the PICTURE by PictureComposition.Validate: a count of EDITING
-        // phrases misses a repeated fixed occurrence, kb/Work PB855.)
+        // phrases misses a repeated fixed occurrence.)
         // SR25: "When extended editing sign control symbols are used and two are specified, the first occurrence of
         // the EDITING phrase shall be for the leftmost symbol in character-string-1 and the second occurrence shall
         // be for the rightmost symbol in character-string-1."
-        // ⛔ DETERMINATION (kb/Work PB855, replacing PB530's): the sentence is read AS WRITTEN — the first phrase's
-        // character-1 IS character-string-1's leftmost symbol and the second's IS its rightmost. PB530 read "the
-        // leftmost symbol" as the leftmost OF THE TWO and constrained only the phrase ORDER, because §2023:13.18.40.6's
-        // sentence giving 'es' the precedence of 'cs' "cannot be applied literally": Table 10's blank
+        // ⛔ DETERMINATION: the sentence is read AS WRITTEN — the first phrase's
+        // character-1 IS character-string-1's leftmost symbol and the second's IS its rightmost. Reading "the
+        // leftmost symbol" as the leftmost OF THE TWO would constrain only the phrase ORDER, on the premise that
+        // §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' "cannot be applied literally": Table 10's blank
         // leading-currency-before-trailing-currency cell would refuse Annex D.24's `PIC IS L9999.99F`. That premise
         // is true of the cell and false of the reading — PictureComposition.Precedence applies the sentence to
-        // every symbol BUT another currency-like one, whose order SR25 and SR26 own — so the stricter reading no
-        // longer rejects the standard's own example, and the weaker one left `PIC LF$999` (two extended symbols
+        // every symbol BUT another currency-like one, whose order SR25 and SR26 own — so the stricter reading
+        // does not reject the standard's own example, and the weaker one would leave `PIC LF$999` (two extended symbols
         // ahead of the currency symbol) and `PIC 9L9F` legal against the words of the rule.
         if (extended.Count == 2
             && (char.ToUpperInvariant(expanded[0]) != extended[0] || char.ToUpperInvariant(expanded[^1]) != extended[1]))
@@ -1225,10 +1216,9 @@ public static class PictureAnalyzer
         }
 
         // An SR error → no rule set is applied (the item still binds numeric-edited; under the doomed emit
-        // character-1 renders verbatim — harmless, the compile has already failed). There is no longer a STAGED
-        // arm: the two shapes that used to raise COBOL0899 here — a literal wider than one character, and a
-        // floating (repeated) character-1 under a FOR phrase — are both rendered, so no legal EDITING phrase is
-        // refused.
+        // character-1 renders verbatim — harmless, the compile has already failed). There is no STAGED
+        // arm: a literal wider than one character and a floating (repeated) character-1 under a FOR phrase are both
+        // rendered, so no legal EDITING phrase is refused.
         return error || rules.Count == 0 ? null : rules.ToArray();
     }
 
@@ -1244,7 +1234,7 @@ public static class PictureAnalyzer
     public static Usage ParseUsage(string? keyword, EditionContext edition, string where)
     {
         // ⛔ THE ONE PLACE A USAGE SPELLING IS RECOGNIZED, so it is also the one place a NONSTANDARD one is named
-        // (ISO §2023:4.2.10; kb/Work PB1525): COMP-1 … COMP-5 and their COMPUTATIONAL-n long spellings are vendor
+        // (ISO §2023:4.2.10): COMP-1 … COMP-5 and their COMPUTATIONAL-n long spellings are vendor
         // spellings of usages ISO defines under other words (FLOAT-SHORT, FLOAT-LONG, PACKED-DECIMAL, BINARY, …).
         // The register row carries the spellings, so a new vendor usage word is flagged by adding it to its row.
         if (keyword is not null && NonstandardExtensionRegister.ForUsageSpelling(keyword) is { } extension)
@@ -1277,15 +1267,15 @@ public static class PictureAnalyzer
             // PointerItem pattern). The restricted TO-prototype form stages loud at the BindEntry site.
             case "PROGRAM-POINTER":
                 return Usage.ProgramPointer;
-            // USAGE FUNCTION-POINTER — LIVE (kb/Work PB452 + PB817): the introduction gate (0900 below 2014)
+            // USAGE FUNCTION-POINTER: the introduction gate (0900 below 2014)
             // fires from UsageConstructId; the caller synthesizes PicInfo.FunctionPointerItem with the MANDATORY
-            // TO function-prototype-name operand (PICTURE-less, the ProgramPointerItem pattern). It used to be
-            // refused here with the 0899 staged-loud band, which also left the entry with no PicInfo at all —
-            // so `01 FP USAGE FUNCTION-POINTER TO FPROTO.` drew a COBOL0881 "a PICTURE clause shall be
+            // TO function-prototype-name operand (PICTURE-less, the ProgramPointerItem pattern). Refusing it here
+            // with the 0899 staged-loud band would leave the entry with no PicInfo at all, and
+            // `01 FP USAGE FUNCTION-POINTER TO FPROTO.` would draw a COBOL0881 "a PICTURE clause shall be
             // specified" AND a COBOL0844 calling the item "of category alphanumeric" on top of the stage.
             case "FUNCTION-POINTER":
                 return Usage.FunctionPointer;
-            // USAGE MESSAGE-TAG (§2023:13.18.60.4 GR9; kb/Work PB4740) — the data half of the asynchronous messaging
+            // USAGE MESSAGE-TAG (§2023:13.18.60.4 GR9) — the data half of the asynchronous messaging
             // facility (Annex A.3 item 4). It exists from 2023 only (§2023:8.9 reserves the word then; Annex E.2 item
             // 25); below that the VersionConformancePass answers with COBOL0900 (usage-message-tag-2023). The
             // caller binds PicInfo.MessageTagItem, the message-tag carrier.
@@ -1352,14 +1342,14 @@ public static class PictureAnalyzer
         }
     }
 
-    /// <summary>The floating-point numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13 b; data-model design D21 / kb/Work PB66):
+    /// <summary>The floating-point numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13 b; data-model design D21):
     /// <c>significand E exponent</c>. Validated per string (§2023:13.18.40.6 — Table 10 applies to the two strings
     /// separately): the exponent is exactly <c>+9</c>…<c>+9999</c>; the significand an optional leading fixed
     /// sign (SR23 + NOTE 3 sanction the significand's <c>−</c> beside the exponent's <c>+</c>) and then only the
     /// symbols Table 10 row E admits before E — <c>9 B 0 /</c>, the grouping separator and the decimal point (<c>, .</c>, or
-/// <c>. ,</c> under DECIMAL-POINT IS COMMA, SR13; kb/Work PB3219) (no floating insertion, no zero suppression with
+/// <c>. ,</c> under DECIMAL-POINT IS COMMA, SR13) (no floating insertion, no zero suppression with
     /// replacement, no S/V/P/CR/DB/currency; an IS-form EDITING character-1 is simple insertion and admitted, a FOR-form
-    /// one is barred by SR12's FOR-phrase rules, kb/Work PB866) — with one point at most (SR12 b)
+    /// one is barred by SR12's FOR-phrase rules) — with one point at most (SR12 b)
     /// and 1..36 digit positions (SR15 — SR14's 31 does not apply; at COBOL-2002 significand plus exponent digits total 1..31 and the exponent has at most three, §2002:13.16.38.2 SR6 and §2002:13.16.38.3 GR12, <c>DialectBehavior.FloatEditedPictureWideBounds</c>). Every symbol of both parts is a character position
     /// (GR14: E, the point, the insertion symbols and the signs are all counted). Returns a numeric-edited PicInfo
     /// with <see cref="PicInfo.IsFloatEdited"/>; Scale and DigitPositions are 0 (a floating-point item's scale is a
@@ -1379,7 +1369,7 @@ public static class PictureAnalyzer
         if (eCount > 1) { Bad("the symbol E may appear only once (ISO §2023:13.18.40.3 SR12 b)"); return PicInfo.Recovery(expanded.Length); }
         // ⛔ §2023:13.18.40.3 SR12 bars only the FOR form here: "Extended editing sign control symbols shall not be
         // specified for a floating-point edited item" is a rule of SR12's FOR-phrase list (printed as that list's
-        // SECOND 'a)', after 'c)' — the standard's own lettering, p.442; kb/Work PB866). An IS-form character-1 is
+        // SECOND 'a)', after 'c)' — the standard's own lettering, p.442). An IS-form character-1 is
         // a SIMPLE INSERTION symbol (§2023:13.18.40.5 GR3), and Table 7 gives this category "Simple insertion, special
         // insertion, and fixed insertion for the significand part" — so it is admitted in the significand below.
         if (char1Extended.Count > 0)
@@ -1467,9 +1457,9 @@ public static class PictureAnalyzer
                 + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2014: "§2014:13.18.40.2 SR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
-        // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function. This arm
-        // used to carry its own SR12 half — a hand-written staging of the national form — and NOTHING else, so
-        // a floating-point edited picture under USAGE BINARY/COMP/PACKED slipped past SR3 entirely.
+        // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function. An SR12 half of
+        // its own here — a hand-written staging of the national form — and NOTHING else would let
+        // a floating-point edited picture under USAGE BINARY/COMP/PACKED slip past SR3 entirely.
         usage = ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where);
         // GR4 through the ONE count. The loop above has already refused 'S', 'V' and 'P' in the
         // significand and the exponent is '+' and '9's, so nothing is excluded here — asking the one function is
@@ -1480,8 +1470,8 @@ public static class PictureAnalyzer
         { EditMask = expanded, EditingRules = editRules, DigitPositions = 0, IsFloatEdited = true };
     }
 
-    /// <summary>The format-2 (LOCALE) PICTURE analysis (ISO §2023:13.18.40.3 SR33–SR36 + §2023:13.18.40.6 Table 11;
-    /// kb/Work PB64 T6). The symbol alphabet is EXACTLY <c>{ '+', cs, 'Z', '9', '.' }</c> (§2023:13.18.40.4 GR18
+    /// <summary>The format-2 (LOCALE) PICTURE analysis (ISO §2023:13.18.40.3 SR33–SR36 + §2023:13.18.40.6 Table 11).
+    /// The symbol alphabet is EXACTLY <c>{ '+', cs, 'Z', '9', '.' }</c> (§2023:13.18.40.4 GR18
     /// defines meanings for exactly those five) and Table 11's non-adjacent precedence closes to the shape
     /// <c>[+] [cs] Z{a} 9{b} [ '.' Z{c} 9{d} ]</c> with fraction Z's only when no 9 precedes (row Z's 9 column is
     /// BLANK: no '9' may precede ANY 'Z', so all Z's form one leading run over the digit sequence). ⛔ DECIMAL-POINT
@@ -1508,9 +1498,9 @@ public static class PictureAnalyzer
             return Bad("an EDITING phrase is specified beside the LOCALE phrase; format 2 has no EDITING phrase "
                 + "(ISO §2023:13.18.40.2 — the EDITING phrase belongs to format 1)");
         // The SAME implementor maximum the format-1 expansion obeys, asked at the ONE place the limit lives
-        // (kb/Work PB531's sibling sweep): §2023:13.18.40.4 GR17 — "The number of character positions in the item is
+        // §2023:13.18.40.4 GR17 — "The number of character positions in the item is
         // specified by integer-1" — so format 2's SIZE is a character-position count exactly like format 1's
-        // expansion, and `SIZE IS 2000000000` used to bind an item whose emitted initializer allocates two
+        // expansion, and `SIZE IS 2000000000` would otherwise bind an item whose emitted initializer allocates two
         // billion characters at run time.
         if (locale2.Size > RecordLayout.MaxCharacterPositions)
         {
@@ -1566,8 +1556,8 @@ public static class PictureAnalyzer
             return Bad($"character-string-1 describes {digits} digit positions — the number shall range from 1 through 31 (ISO §2023:13.18.40.3 SR35)");
         // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function — §2023:13.18.40.4
         // GR1 admits USAGE NATIONAL for format 2 (each position a national character position) and SR12 admits a
-        // numeric-edited picture, so there is ONE national posture, never a locale-specific fork. This arm too
-        // used to carry only a hand-written SR12 staging, leaving SR3 unasked of a format-2 picture.
+        // numeric-edited picture, so there is ONE national posture, never a locale-specific fork. A hand-written
+        // SR12 staging alone here would leave SR3 unasked of a format-2 picture.
         usage = ScreenUsageAgainstPicture(PicCategory.NumericEdited, usage, explicitUsage, picture, edition, where);
         return new PicInfo(PicCategory.NumericEdited, usage, Length: locale2.Size, Digits: digits,
             Scale: digitsRight, Signed: plus > 0)

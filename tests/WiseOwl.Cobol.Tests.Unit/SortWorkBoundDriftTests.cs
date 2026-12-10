@@ -9,9 +9,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SORT-MERGE STORE HOLDS ITS RECORDS IN ONE BOUNDED CHUNK, AND NOWHERE ELSE IN MEMORY (kb/Work PB3339;
-/// docs/CONFORMANCE.md §3 D-SWK). The store used to be a <c>List&lt;StoredFrame&gt;</c> of every released record, sorted
-/// into a second full list, so a SORT larger than the process's memory ended in an OutOfMemoryException. Now every
+/// ⛔ THE SORT-MERGE STORE HOLDS ITS RECORDS IN ONE BOUNDED CHUNK, AND NOWHERE ELSE IN MEMORY (
+/// docs/CONFORMANCE.md §3 D-SWK). The store is not a <c>List&lt;StoredFrame&gt;</c> of every released record sorted
+/// into a second full list, which ends a SORT larger than the process's memory in an OutOfMemoryException. Every
 /// record field of the sort-merge types is one of three, each bounded: <c>SortWork._chunk</c> (sealed to a run file
 /// before it passes the limit), <c>SortRun._records</c> (a view of that chunk) and <c>SortMergeCursor._head</c> (one
 /// record per merged run, at most the fan-in). A new record collection on any of them, or an add to the chunk that does
@@ -61,10 +61,10 @@ public sealed class SortWorkBoundDriftTests
         Assert.True(test >= 0 && grow > test, "SortWork.Add grows the chunk without first sealing it at the limit");
     }
 
-    /// <summary>⛔ EVERY TEMPORARY RUN FILE HAS ONE OWNER FROM ITS CREATION TO ITS CLOSE — <c>SortWork._files</c> (kb/Work
-    /// PB3339 review R1-1; docs/CONFORMANCE.md §3 D-SWK (b)). When a run list or a cursor owned the files they held, a
-    /// failure between two owners (a cascade's output not yet listed, streams already cleared for their merge) left a
-    /// file open after the statement ended. So: one creation site, which registers the file; no disposable reader of
+    /// <summary>⛔ EVERY TEMPORARY RUN FILE HAS ONE OWNER FROM ITS CREATION TO ITS CLOSE — <c>SortWork._files</c> (docs/CONFORMANCE.md §3 D-SWK (b)).
+    /// When a run list or a cursor owns the files it holds, a
+    /// failure between two owners (a cascade's output not yet listed, streams already cleared for their merge) leaves a
+    /// file open after the statement ends. So: one creation site, which registers the file; no disposable reader of
     /// runs; and in SortWork only the two closes of the owner set.</summary>
     [Fact]
     public void EveryRunFile_IsOwnedByTheOneSetFromCreationToClose()

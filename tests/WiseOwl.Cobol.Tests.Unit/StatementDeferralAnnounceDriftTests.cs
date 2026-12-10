@@ -11,12 +11,12 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE PB236 INVARIANT: a statement the grammar ACCEPTED and the binder REFUSED never leaves the compiler
-/// silent. <c>BoundUnsupported</c> used to be the carrier for THREE incompatible jobs — a construct WiseOwl COBOL
-/// has not built, an ill-formed OPERAND, and an illegal PLACEMENT — and <c>StatementEmitter</c> rendered all
-/// three as the same <c>NotImplemented.Run(...)</c>. Two consequences, both measured: the two user-error jobs
-/// told the programmer THE COMPILER was incomplete when in fact THE SOURCE was wrong, and on a path the flow
-/// skipped they said NOTHING AT ALL, so illegal source compiled, ran to normal completion, and shipped.
+/// ⛔ THE ANNOUNCEMENT INVARIANT: a statement the grammar ACCEPTED and the binder REFUSED never leaves the compiler
+/// silent. <c>BoundUnsupported</c> must not be the carrier for THREE incompatible jobs — a construct WiseOwl COBOL
+/// has not built, an ill-formed OPERAND, and an illegal PLACEMENT — rendered by <c>StatementEmitter</c> as
+/// the same <c>NotImplemented.Run(...)</c>. Two consequences: the two user-error jobs
+/// tell the programmer THE COMPILER is incomplete when in fact THE SOURCE is wrong, and on a path the flow
+/// skips they say NOTHING AT ALL, so illegal source compiles, runs to normal completion, and ships.
 /// <para>The separation is structural. The user-error jobs report their own rule and bind to
 /// <c>BoundNop</c>; what is left on the carrier is the DEFERRAL, and it is announced from the ONE place it
 /// cannot be forgotten — <c>StatementBinder.BindStatement</c>, the single funnel every statement passes
@@ -38,13 +38,12 @@ public sealed class StatementDeferralAnnounceDriftTests
     /// (<c>DeferredShape.UnroutedSpecialRegister</c>), and INSPECT's search operand is not one of them. The source is
     /// the standard's own: §2023:8.4.3.14.4 GR1 makes LINAGE-COUNTER "a temporary unsigned integer data item of class and
     /// category numeric" and leaves its usage to the implementor, and §2023:14.9.22.3 SR2 admits an elementary item of
-    /// usage display. It sits behind a GO TO so the RUN never reaches it — before PB236 that made the staged loud
-    /// unobservable at EVERY stage.
-    /// <para>⚠ THE EXEMPLAR IS WHATEVER LEGAL SOURCE THE COMPILER STILL DEFERS, AND IT HAS CHANGED BEFORE: ENTRY until
-    /// kb/Work PB909 (a PIN OF THE WRONG KIND, kb/Work PB938 — ISO/IEC 1989 defines no ENTRY statement, now refused
-    /// COBOL2269), a table SORT over a REDEFINES view until kb/Work PB1175 and keyed on one until PB599, and a
-    /// SEARCH ALL of an OCCURS DYNAMIC table nested under another table until kb/Work PB3365 built its per-occurrence
-    /// capacity path. When this one is built, replace it with the next (<c>DeferredShape</c>'s census and the open
+    /// usage display. It sits behind a GO TO so the RUN never reaches it — otherwise the staged loud
+    /// is unobservable at EVERY stage.
+    /// <para>⚠ THE EXEMPLAR IS WHATEVER LEGAL SOURCE THE COMPILER STILL DEFERS, AND IT CHANGES: ENTRY (a PIN OF THE WRONG KIND —
+    /// ISO/IEC 1989 defines no ENTRY statement, now refused COBOL2269), a table SORT over a REDEFINES view or keyed on
+    /// one, and a SEARCH ALL of an OCCURS DYNAMIC table nested under another table each stopped being deferred
+    /// once built. When this one is built, replace it with the next (<c>DeferredShape</c>'s census and the open
     /// notes naming COBOL1756 are the places to look), never with an extension.</para></summary>
     private const string DeferralProgram = """
 IDENTIFICATION DIVISION.

@@ -20,7 +20,7 @@ public readonly record struct MonetaryConvention(bool CsPrecedes, int SepBySpace
 
 /// <summary>
 /// The ONE POSIX monetary layout renderer plus the DERIVED .NET-pattern→convention tables (DESIGN-locale-facility
-/// §8; kb/Work PB64 T6). <see cref="Render"/> is the single place the (cs_precedes, sep_by_space, sign_posn)
+/// §8; T6). <see cref="Render"/> is the single place the (cs_precedes, sep_by_space, sign_posn)
 /// cross-product is spelled out — <c>CobolLocaleEdit</c> renders THROUGH it and the derivation below proves .NET's
 /// own layouts against it, so the editor and the recognizer cannot disagree about what a convention looks like.
 /// <para>⛔ THE TABLES ARE DERIVED AT RUNTIME, in the static initializer, NEVER hand-written and never generated at

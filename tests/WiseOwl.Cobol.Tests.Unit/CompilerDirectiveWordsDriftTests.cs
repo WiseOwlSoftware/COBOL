@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1366, PB5599 — <see cref="CompilerDirectiveWords"/> is the ONE representation of the "Compiler-directive
+/// <see cref="CompilerDirectiveWords"/> is the ONE representation of the "Compiler-directive
 /// words" clause of every edition that has one (§2002:8.12, §2014:8.12, §2023:8.12), and these tests are what keeps it equal to
 /// each: a word the table prints and the code lacks is a compilation-variable-name this compiler would accept
 /// (§2023:7.3.11.3 SR1, §2023:7.3.8.4.3 SR1), and a word the code has and the table lacks is legal source it would reject.
@@ -81,7 +81,7 @@ public sealed partial class CompilerDirectiveWordsDriftTests
 
     /// <summary>Every directive the catalog recognizes heads its line with a compiler-directive word (§2023:7.3.3 SR6),
     /// and that word is reserved at every edition at which the directive exists — the windows of the construct row and of
-    /// the table are one fact (PB5599: FLAG-85 and FLAG-NATIVE-ARITHMETIC end with 2014, PUSH and POP begin with 2023). A
+    /// the table are one fact (FLAG-85 and FLAG-NATIVE-ARITHMETIC end with 2014, PUSH and POP begin with 2023). A
     /// directive added to <c>tests/version-matrix/constructs/</c> without its word in the table is a red test, never a
     /// silently usable variable name.</summary>
     [Fact]
@@ -136,7 +136,7 @@ public sealed partial class CompilerDirectiveWordsDriftTests
     [InlineData("IMP")]
     public void Lookup_IsCaseInsensitive(string name) => Assert.True(CompilerDirectiveWords.IsReserved(name, 2002));
 
-    /// <summary>PB5599: a word printed by one edition's table only is reserved at that edition only.</summary>
+    /// <summary>A word printed by one edition's table only is reserved at that edition only.</summary>
     [Theory]
     [InlineData("PUSH", 2002, false)]
     [InlineData("PUSH", 2014, false)]

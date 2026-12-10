@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE RECORD AREA OF ONE FILE CONNECTOR (kb/Work PB2335; docs/rearchitecture/DESIGN-architecture-review.md §8.3, the
+/// ⛔ THE RECORD AREA OF ONE FILE CONNECTOR (docs/rearchitecture/DESIGN-architecture-review.md §8.3, the
 /// <c>FileConnector</c> row): the record description's measures (the area's width, the RECORD IS VARYING bounds of ISO
 /// §2023:13.18.43.4 GR9/GR10, the maximum size the descriptions specify), its category (§2023:14.9.30.4 GR15's national
 /// area) and its DEPENDING phrase, the CURRENT RECORD a READ made available, and the one shaping of a record image to the
@@ -37,7 +37,7 @@ internal sealed class RecordArea
     /// <summary>The maximum size specified by the record description entries, when it EXCEEDS the record area's
     /// character width — ISO §2023:14.9.30.4 GR14/GR15's truncation bound ("the record is truncated on the right to
     /// the maximum size"). Zero (the default) means <see cref="Width"/>, which is the bound for every file
-    /// whose records all have a character window; only a variable-length record (D-FRA, kb/Work PB981) reaches
+    /// whose records all have a character window; only a variable-length record (D-FRA) reaches
     /// past it. Set once, at registration.</summary>
     public int RecordMax { get; internal set; }
 
@@ -45,8 +45,8 @@ internal sealed class RecordArea
     public int MaxRecordSize => RecordMax > Width ? RecordMax : Width;
 
     /// <summary>⛔ §2023:14.9.30.4 GR15's RECORD-AREA CATEGORY — true when the record area is "specified implicitly or
-    /// explicitly as national", set by the emitter right after registration for exactly those files (kb/Work
-    /// PB327). It decides which SPACE the short-record pad below uses, and nothing else. It is a property of the
+    /// explicitly as national", set by the emitter right after registration for exactly those files.
+    /// It decides which SPACE the short-record pad below uses, and nothing else. It is a property of the
     /// FD's record description, not of the physical file, so it is declared once per connector rather than
     /// re-derived per read.</summary>
     public bool National { get; internal set; }
@@ -76,7 +76,7 @@ internal sealed class RecordArea
 
     /// <summary>The length of the record the most recent READ DELIVERED to the record area (ISO §2023:13.18.43.4 GR15; the
     /// RECORD VARYING DEPENDING item receives it after a READ): the physical record's length, except that a record longer
-    /// than the RECORD IS VARYING maximum is delivered truncated to that maximum (§1985:VIII.4.5.4 GR16; kb/Work PB5480), so
+    /// than the RECORD IS VARYING maximum is delivered truncated to that maximum (§1985:VIII.4.5.4 GR16), so
     /// after such a READ it is <see cref="VaryMax"/> and less than <see cref="CurrentRecord"/>'s length. ⛔ A rule about the
     /// PHYSICAL record — the size of the record a REWRITE replaces (§2023:14.9.35.4 GR16) — asks
     /// <see cref="CurrentRecord"/>'s length, never this. Written only through
@@ -87,11 +87,11 @@ internal sealed class RecordArea
     /// length (never fitted to the record area): §2023:13.18.43.4 GR16's "number of bytes in the current record".
     /// The record area's character image is this record fitted to <see cref="Width"/>; an OUT-OF-LINE
     /// record of the area (a dynamic-length record or a variable-length group — docs/CONFORMANCE.md §7
-    /// determination D-FRA, kb/Work PB981) has no window over that image and receives THIS instead, so its
+    /// determination D-FRA) has no window over that image and receives THIS instead, so its
     /// dynamic members are not truncated to the character area nor padded with the area's filler.</summary>
     public string CurrentRecord { get; private set; } = "";
 
-    /// <summary>The EXTENT TABLE the current record was sent with (determination D-FRA (v); kb/Work PB1053) —
+    /// <summary>The EXTENT TABLE the current record was sent with (determination D-FRA (v)) —
     /// where each variable-length component of the variable-length group that wrote it ended — or null when the
     /// record carries none (it was written through a record with no variable-length components, or the
     /// organization frames no table — a LINE SEQUENTIAL line, a fixed-length block). An out-of-line
@@ -118,7 +118,7 @@ internal sealed class RecordArea
     /// record's is <see cref="CurrentRecord"/>'s).
     /// <para>⛔ A NATIONAL RECORD AREA PADS WITH THE NATIONAL SPACE (ISO §2023:14.9.30.4 GR15 — "If the record-area
     /// associated with file-name-1 is specified implicitly or explicitly as national, a trailing space is defined
-    /// to be the national space character"; kb/Work PB327). This channel carries one CHARACTER per BYTE, and a
+    /// to be the national space character"). This channel carries one CHARACTER per BYTE, and a
     /// national space is the two bytes 0x00 0x20 (§2023:13.18.60.4 GR8 leaves the size to the implementor — D-N1 pins
     /// two, UTF-16BE), so the pad is written as the pair, aligned to the AREA's own even byte boundary: the
     /// national positions of the area start at even offsets, and an odd short read leaves a half position whose
@@ -141,8 +141,8 @@ internal sealed class RecordArea
     /// <summary>⛔ THE RECORD AREA IN ITS ALL-SPACES STATE — what an unsuccessful READ hands back in place of a
     /// record (§2023:14.9.30.4 GR18: its content is then undefined, and the connector offers spaces). It is
     /// <see cref="FitRecord"/> of the empty image, so a NATIONAL record area holds national spaces and never
-    /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (kb/Work PB679, the sibling of the key
-    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.
+    /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (the sibling of the key
+    /// pad in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.
     /// <para>Built once per category and kept: a string is immutable and the width is fixed for the
     /// area's life, so every READ that hands back the blank area (and every READ that starts from it) shares
     /// one instance instead of allocating a record-sized string per statement.</para></summary>
@@ -165,8 +165,8 @@ internal sealed class RecordArea
     /// inverse of <see cref="FitRecord"/>'s pad, and it has to shed the SAME space. A national
     /// record area's trailing space is the national space, the two bytes 0x00 0x20 (§2023:14.9.30.4 GR15;
     /// §2023:13.18.60.4 GR8 / D-N1), so it sheds in PAIRS from the area's own even byte boundary: a plain
-    /// <c>TrimEnd()</c> removed only the 0x20 of the last pair and stopped at its 0x00, leaving an odd-length
-    /// record with half a national position on disk (measured: `01 L-REC PIC N(5).` holding N"AB" wrote nine
+    /// <c>TrimEnd</c> would remove only the 0x20 of the last pair and stop at its 0x00, leaving an odd-length
+    /// record with half a national position on disk (`01 L-REC PIC N(5).` holding N"AB" would write nine
     /// bytes, `00 41 00 42 00 20 00 20 00`).
     /// <para>⛔ <paramref name="national"/> is the category of the record being WRITTEN — §2023:14.9.51.4 GR21: "If
     /// record-name-1 is specified implicitly or explicitly as alphanumeric, a space is defined to be the alphanumeric
@@ -177,8 +177,8 @@ internal sealed class RecordArea
     {
         // §2023:14.9.51.4 GR22: a DEPENDING-phrase file keeps the record at data-name-1's length — GR21's strip does not apply.
         if (LengthFromDepending) return image;
-        // GR21's "spaces" are the alphanumeric SPACE CHARACTER only — <c>TrimEnd()</c> stripped every Unicode White_Space
-        // character too, so a trailing U+00A0 (a member of the line sequential character set, DOC-A.1-115) vanished.
+        // GR21's "spaces" are the alphanumeric SPACE CHARACTER only — <c>TrimEnd</c> would strip every Unicode White_Space
+        // character too, so a trailing U+00A0 (a member of the line sequential character set, DOC-A.1-115) would vanish.
         if (!national) return image.TrimEnd(' ');
         int n = image.Length & ~1;                                  // whole national positions only
         while (n >= 2 && image[n - 2] == '\0' && image[n - 1] == ' ') n -= 2;
@@ -186,7 +186,7 @@ internal sealed class RecordArea
     }
 
     /// <summary>⛔ A RECORD SENT TO A FILE OF FIXED-LENGTH RECORDS, in the FIXED FORM those records have (determination
-    /// D-FRA (vi); kb/Work PB1562). The sending side of a WRITE / REWRITE hands every connector the same thing — a
+    /// D-FRA (vi)). The sending side of a WRITE / REWRITE hands every connector the same thing — a
     /// variable-length group record's contiguous image with the extent table of its layout. A connector of
     /// VARIABLE-length records frames both (D-FRA (v)); a FIXED connector cannot, because §2023:13.18.43.4 GR6 and §2023:9.1.6
     /// make its records one size and its record type and size fixed attributes that a second program describing
@@ -213,10 +213,10 @@ internal sealed class RecordArea
         return image.Length == len ? image : image.Length > len ? image[..len] : FitRecord(image, len, National);   // the ONE pad
     }
 
-    /// <summary>A record about to be stored, with the EXTENT TABLE it was sent with (determination D-FRA (v);
-    /// kb/Work PB1053) when <paramref name="stored"/> is still the image that table describes. A record
+    /// <summary>A record about to be stored, with the EXTENT TABLE it was sent with (determination D-FRA (v))
+    /// when <paramref name="stored"/> is still the image that table describes. A record
     /// <see cref="Stored"/> truncated or padded (a RECORD VARYING DEPENDING length, a fixed-length record width)
-    /// is no longer the image the variable-length group composed, so it is stored without one — a table that
+    /// is not the image the variable-length group composed, so it is stored without one — a table that
     /// misdescribed it would place a key, or split the record, at characters that are not there.</summary>
     public static StoredFrame Framed(string stored, string image, RecordExtents? extents) =>
         new(stored, stored.Length == image.Length ? extents : null);

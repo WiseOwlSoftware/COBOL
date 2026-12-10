@@ -11,11 +11,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>Two statements walk a group this way: INITIALIZE (§2023:14.9.20.4 GR5 — "a series of implicit MOVE or SET
 /// statements, each of which has an elementary data item as its receiving operand") and the comparison of two
 /// strongly-typed group items (§2023:8.8.4.2.12 — "each elementary item of the first operand is compared with the
-/// corresponding elementary item of the second operand"). It was INITIALIZE's private record until kb/Work PB1469
-/// needed the same walk; a second copy of the three storage-form arms would have been two readings of one layout
-/// law, which is how the BIT unit went missing from three window builders at once. VALIDATE, the group
+/// corresponding elementary item of the second operand"). INITIALIZE and every other walker share it; a second copy of the three storage-form arms would be two readings of one layout
+/// law, and the BIT unit could go missing from a window builder. VALIDATE, the group
 /// MOVE of §2023:14.6.9.2 and a cell-backed group's leaf vector walk it too, and so does CORRESPONDING, from the group's
-/// statement-start anchor (<c>CorrespondingBinder.CorrOperand</c>, kb/Work PB6327: its private copy of the view re-anchor
+/// statement-start anchor (<c>CorrespondingBinder.CorrOperand</c>: its private copy of the view re-anchor
 /// law is gone).</para></summary>
 internal closed record PlaceCursor(DataItem Item)
 {
@@ -41,7 +40,7 @@ internal closed record PlaceCursor(DataItem Item)
     /// <summary>The cursor at one occurrence of the dynamic-capacity table at this cursor, entered through its
     /// direction-specific accessor (§2023:8.5.1.9.2 / §2023:8.5.1.9.3) — a typed element of the table's
     /// <c>CobolDynTable</c> on its <see cref="StoragePath"/>, or, in a cell-backed area, the occurrence's element cell
-    /// (<see cref="ViewCursor"/>; kb/Work PB1042). Null when the position has no table path.</summary>
+    /// (<see cref="ViewCursor"/>). Null when the position has no table path.</summary>
     public virtual PlaceCursor? DynamicElement(Position oneBasedIndex) =>
         StoragePath is { } table ? new DynElementCursor(table.Add(new DynTableSegment(oneBasedIndex, Item)), Item) : null;
 
@@ -142,10 +141,10 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 /// item's in-class offset − the entry item's, <paramref name="BaseOffset"/>) + Σ (index − 1) × per-occurrence storage
 /// width for each OCCURS level crossed (ISO §2023:13.18.44 — a redefined table lays its occurrences end-to-end in the one
 /// backing). Where the window lives and the displacements of the levels crossed are its <paramref name="Scope"/>, stepped by
-/// THE ONE per-level law a resolved reference takes too (<see cref="WindowScope.Cross"/>, kb/Work PB6314).</summary>
+/// THE ONE per-level law a resolved reference takes too (<see cref="WindowScope.Cross"/>).</summary>
 /// <param name="Scope">The cursor's scope: the class backing and, for the three cell-backed surfaces, its <c>StorageCell</c> —
-/// what a pointer-class member's managed slot and a variable-length component's slot address (kb/Work PB231, PB1042;
-/// <see cref="SlotWindow"/>, <see cref="CellComponents"/>) — or a dynamic-capacity table's element cell.</param>
+/// what a pointer-class member's managed slot and a variable-length component's slot address
+/// (<see cref="SlotWindow"/>, <see cref="CellComponents"/>) — or a dynamic-capacity table's element cell.</param>
 internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, WindowScope Scope) : PlaceCursor(Item)
 {
     /// <summary>The cursor over the window <paramref name="rv"/> denotes — re-anchored on its scope's cell, and
@@ -184,8 +183,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     /// <inheritdoc/>
     public override PlaceCursor? DynamicElement(Position oneBasedIndex) => StoragePath is null ? null : Indexed(oneBasedIndex);
 
-    /// <summary>The cursor at the cell-backed dynamic-capacity table <paramref name="table"/> referenced whole (kb/Work
-    /// PB1042) — a level the whole-table INITIALIZE enters only through <see cref="DynamicElement"/>, so the class
+    /// <summary>The cursor at the cell-backed dynamic-capacity table <paramref name="table"/> referenced whole — a level the whole-table INITIALIZE enters only through <see cref="DynamicElement"/>, so the class
     /// backing it starts from is never read. Null outside a cell-backed class.</summary>
     public static ViewCursor? AtCellTable(DataItem table) =>
         PlaceBuilder.BuildCellPath(table.Class) is { } cell

@@ -26,7 +26,7 @@ internal static class CarrierTypes
         CarrierKind.Decimal => new PrimitiveType(Primitive.Decimal),
         CarrierKind.String => new PrimitiveType(Primitive.String),
         // the universal object reference is the runtime root every class derives from (D-U1), never a type of the module
-        // the standard class BASE and its factory are the runtime's types too (§2023:16.1; kb/Work PB6947), a group's own class of that name a module type
+        // the standard class BASE and its factory are the runtime's types too (§2023:16.1), a group's own class of that name a module type
         CarrierKind.ObjectReference => carrier.Class.Standard switch
         {
             StandardClass.Base => RuntimeRefs.Types.BASE,

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ AN OPEN THAT DECIDED ON A PRESENT FILE TAKES A HANDLE THAT REFUSES TO CREATE ONE, AND IS MADE AGAIN WHEN THE FILE WAS REMOVED
-/// MEANWHILE (kb/Work PB3946; the opposite direction of PB3635's <c>FileMode.CreateNew</c>; <c>FileConnector.Open</c>). Another run unit
+/// MEANWHILE (the opposite direction of the <c>FileMode.CreateNew</c> creation; <c>FileConnector.Open</c>). Another run unit
 /// can remove the file between the one presence probe and the connector's handle. A handle opened <see cref="FileMode.OpenOrCreate"/>
 /// then created the file empty and adopted it, so an OPEN INPUT / I-O / EXTEND answered success over a file that was never there, and
 /// a covered OPEN journaled a file that did not exist as present. The OPEN is unsuccessful instead (§2023:14.9.27.4 GR25: the file is not
@@ -109,7 +109,7 @@ public sealed class FileRemovedMeanwhileTests
     }
 
     /// <summary>The OPEN is made again a bounded number of times: a file that is present at every attempt's probe and removed before
-    /// every attempt's handle ends in §2023:9.1.13.6 GR1's '30' after 1 + <c>FileConnector.MaxPathChangedRetries</c> attempts (PB3635's bound
+    /// every attempt's handle ends in §2023:9.1.13.6 GR1's '30' after 1 + <c>FileConnector.MaxPathChangedRetries</c> attempts (the same bound
     /// for a path made at every attempt), and nothing is created.</summary>
     [Fact]
     public void An_open_whose_file_is_removed_at_every_attempt_answers_30_after_the_bound_and_creates_nothing()

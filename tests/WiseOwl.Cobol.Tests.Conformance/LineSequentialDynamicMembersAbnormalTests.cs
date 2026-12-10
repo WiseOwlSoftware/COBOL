@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The abnormal arms of a LINE SEQUENTIAL file whose record holds dynamic-length members that a corpus golden cannot
-/// witness (kb/Work PB1563, docs/CONFORMANCE.md §3 D-FRA (x); campaign PB3353's requirement that file I-O is tested on
+/// witness (docs/CONFORMANCE.md §3 D-FRA (x); the requirement of kb/Work PB3353 that file I-O is tested on
 /// its exception paths as fully as on its success paths). A golden must exit 0; the statements here are the ones that
 /// meet an I-O exception on a file with NEITHER a FILE STATUS clause NOR an applicable USE procedure, which ISO
 /// §2023:9.1.13.1 makes fatal for a status beginning 3, 4 or 7 and §2023:14.6.13.1.3 GR7 ends the run unit for. The arms that have a

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY NAMESPACE-QUALIFIED NAME THE CODE GENERATOR WRITES IS global::-ROOTED (docs/rearchitecture/
-/// DESIGN-external-repository.md §4.5; kb/Work PB2097). Every emitted type lives in the module's namespace
+/// DESIGN-external-repository.md §4.5). Every emitted type lives in the module's namespace
 /// <c>Cobol.&lt;S&gt;</c>, <c>&lt;S&gt;</c> the assembly simple name, so the namespace <c>Cobol.System</c> of an assembly
 /// named <c>System</c> (or <c>Cobol.WiseOwl</c>, <c>Cobol.Microsoft</c>) is a member of the enclosing <c>Cobol</c>
 /// namespace, and C# resolves a written <c>System.Math.Max</c> to <c>Cobol.System.Math</c> before it reaches the

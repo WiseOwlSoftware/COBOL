@@ -256,7 +256,7 @@ internal sealed class MessagingProtocol
 
     // ---------------------------------------------------------------- events
 
-    /// <summary>One event, and the actions it causes. An event for a link or statement the protocol no longer holds is dropped.</summary>
+    /// <summary>One event, and the actions it causes. An event for a link or statement the protocol does not hold is dropped.</summary>
     internal IReadOnlyList<ProtocolAction> Handle(ProtocolEvent protocolEvent)
     {
         if (_ended) return [];

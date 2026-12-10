@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB4838: a FILE record carries a pointer or message-tag leaf as its 8-position token, and READ, RETURN and SORT
-/// GIVING decode it back to the reference it names within the run unit (owner decision 2026-11-06; docs/CONFORMANCE.md §7
+/// a FILE record carries a pointer or message-tag leaf as its 8-position token, and READ, RETURN and SORT
+/// GIVING decode it back to the reference it names within the run unit (docs/CONFORMANCE.md §7
 /// DOC-A.1-212 and DOC-A.1-216). These pin the inverse the conformance goldens cannot see in-process: the same-run round trip
 /// compares equal for every category, and a token the run unit never imaged (the file came from another run unit) keeps its
 /// image, is never NULL, and raises on dereference. ISO §2023:13.18.5.4 GR4: "If the subject of the entry is referenced while
@@ -35,7 +35,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void DataPointerOf_APointerDisplacedBeyondTheWindow_ReadsBackAsItself_NeverAsAnotherArea()
     {
-        // kb/Work PB4925: base + displacement names another area's window once the displacement leaves [-2^31, 2^31), so a far pointer takes a base of its
+        // base + displacement names another area's window once the displacement leaves [-2^31, 2^31), so a far pointer takes a base of its
         // own. A + (B's base - A's base) and that + 5 would otherwise decode as B and B + 5. The displacement is read from the two images, never assumed:
         // bases are process-wide, so a test running in parallel may take bases between A's and B's.
         var a = new StorageCell { Ref = "AAAA" };
@@ -62,7 +62,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void DataPointerOf_AFarPointer_ReadsBackAsItself_AfterACollection()
     {
-        // kb/Work PB5928: the table held a far pointer's entry (a FarDisplacement nothing else references) as a WeakReference, so any collection between
+        // the table held a far pointer's entry (a FarDisplacement nothing else references) as a WeakReference, so any collection between
         // the WRITE and the READ dropped it and the token read back as a ForeignAddress while its cell was alive. The image is taken in a frame of its own,
         // so no local keeps the entry alive, and the collection here is the one a long batch, or a test running in parallel, makes at any moment.
         var cell = new StorageCell { Ref = "AAAA" };
@@ -88,9 +88,9 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void DataPointerOf_ASavedLocaleHandle_WhoseOnlyHolderIsItsToken_ReadsBackAsItself_AfterACollection()
     {
-        // kb/Work PB5928 review R1-1 (probe locptr5d.cob): SET P TO LOCALE LC_ALL, WRITE P, SET P TO NULL, READ, SET LOCALE LC_ALL TO P. The handle's only
-        // holder between the WRITE and the READ is the token on the file, so the table held it weakly and a collection dropped it: the READ restored a
-        // ForeignAddress and SET LOCALE ended the run fatally (EC-LOCALE-INVALID-PTR). The token is the program still holding the handle.
+        // SET P TO LOCALE LC_ALL, WRITE P, SET P TO NULL, READ, SET LOCALE LC_ALL TO P. The handle's only
+        // holder between the WRITE and the READ is the token on the file, so a table that holds it weakly loses it to a collection: the READ restores a
+        // ForeignAddress and SET LOCALE ends the run fatally (EC-LOCALE-INVALID-PTR). The token is the program still holding the handle.
         RunUnit.Run(unit =>
         {
             string image = ImageOfSavedLocale(unit);
@@ -107,7 +107,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void DataPointerOf_AnAddresslessCarrier_WhoseOnlyHolderIsItsToken_ReadsBackAsItself_AfterACollection()
     {
-        // kb/Work PB5928 review R1-1: every addressless identity, not only a saved-locale handle, can leave the program's hold for a file.
+        // Every addressless identity, not only a saved-locale handle, can leave the program's hold for a file.
         RunUnit.Run(unit =>
         {
             string image = ImageOfCarrier();
@@ -128,8 +128,8 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void ACellOfManyLives_HoldsTheBasesOfItsCurrentLifeOnly()
     {
-        // kb/Work PB5928 review R1-2: a static cell re-seeded at every CANCEL lives one life per CALL, and the process-wide memo kept a base (and a far
-        // base) for every life it was imaged in. Structural, never timed: after 100000 lives the memo holds the current life's bases and no more.
+        // A static cell re-seeded at every CANCEL lives one life per CALL, and the process-wide memo keeps no base (and no far
+        // base) for a life it was imaged in once that life has ended. Structural, never timed: after 100000 lives the memo holds the current life's bases and no more.
         var cell = new StorageCell { Ref = "WXYZ" };
         RunUnit.Run(unit =>
         {
@@ -151,7 +151,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void APointerIntoAnEndedLife_ImagesEqual_UntilTheCellIsImagedInALaterLife()
     {
-        // kb/Work PB5928 review R1-2: an ended life's base is dropped when the cell is next imaged in a later life; until then equal pointers image equal.
+        // An ended life's base is dropped when the cell is next imaged in a later life; until then equal pointers image equal.
         var cell = new StorageCell { Ref = "ABCD" };
         RunUnit.Run(unit =>
         {
@@ -241,7 +241,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void ATokenAnotherProcessWrote_NeverDecodesToALiveReferenceOfThisRunUnit()
     {
-        // Review R1-1: every process counted its bases from the start, so a file written by an earlier job decoded to THIS run
+        // A process that counts its bases from the start would decode a file written by an earlier job to THIS run
         // unit's k-th reference. The bases start at a per-process epoch; a token of a process whose epoch differs by 2^29 holds
         // none of this run unit's bases, for a pointer and for a message tag.
         long otherEpoch = PointerImage.Epoch ^ (1L << 29);
@@ -265,7 +265,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void AMessageTagTokenAnotherRunUnitOfThisProcessWrote_IsForeign_EvenWhenThisRunUnitImagedItsOwn()
     {
-        // Review R2-1: tag ids counted from 1 in every run unit, so run unit B's first tag shared run unit A's first id.
+        // Tag ids do not count from 1 in every run unit: run unit B's first tag would share run unit A's first id.
         string fromA = null!;
         RunUnit.Run(unit => fromA = MessageTagImage.Of(new MessageTag("mcs", MessageParty.Server, "PAYROLL-A", 4)));
         RunUnit.Run(unit =>
@@ -282,7 +282,7 @@ public sealed class SlotImageRoundTripTests
     [Fact]
     public void AnEndedCellLife_IsNotRetainedByTheRunUnitsTable()
     {
-        // Review R1-2: the reverse table held every imaged cell strongly for the life of the run unit.
+        // The reverse table does not hold every imaged cell strongly for the life of the run unit.
         WeakReference first = null!;
         RunUnit.Run(unit =>
         {

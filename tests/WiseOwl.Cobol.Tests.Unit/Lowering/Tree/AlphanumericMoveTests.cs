@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ THE MOVE OF AN ELEMENTARY ALPHANUMERIC SENDER TO AN ELEMENTARY ALPHANUMERIC RECEIVER IS EMIT-TREE NODES (kb/Work PB6871; the plan's P1a-3). Each MOVE of the class is one recorded
 /// statement node of family <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the assignment of the receiving fit of §2023:14.9.25.4 GR6
 /// (alignment and space filling as 14.6.8 defines; right-justified for a JUSTIFIED receiver, §2023:13.18.32.4 GR2). Every MOVE outside the class keeps
-/// the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is unchanged by the conversion (PB2116's
+/// the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is unchanged by the conversion (the oracle's
 /// <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
 public sealed class AlphanumericMoveTests
@@ -96,7 +96,7 @@ public sealed class AlphanumericMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>The census walks the converted nodes a recording holds (kb/Work PB6861 review R3-1): the MOVE family is a family used, with nodes, and the recordings are still raw nodes.</summary>
+    /// <summary>The census walks the converted nodes a recording holds: the MOVE family is a family used, with nodes, and the recordings are still raw nodes.</summary>
     [Fact]
     public void TheCensus_SeesTheConvertedNodes_WhereTheRecordingStands()
     {

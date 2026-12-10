@@ -11,8 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// physical file"</i>. The four members below ARE those categories, and they are the column headings of Table 14
 /// (§2023:14.9.6.4 GR3), so a conforming implementation must place every physical file it supports in exactly one —
 /// which is what makes this an enum on the connector rather than a sentence in a comment. The determination
-/// used to live in four unrelated doc comments and `docs/CONFORMANCE.md` §2 contradicted them (kb/Work
-/// PB235).</para>
+/// lives here alone, in one enum, and `docs/CONFORMANCE.md` §2 agrees with it.</para>
 ///
 /// <para>⛔ WiseOwl COBOL'S DETERMINATION IS NOT FREE — IT IS FORCED BY THE STATUS THE COMPILER ALREADY REPORTS.
 /// §2023:9.1.13.2 GR6 defines '07' as <i>"An OPEN or CLOSE statement is successfully executed but a CLOSE

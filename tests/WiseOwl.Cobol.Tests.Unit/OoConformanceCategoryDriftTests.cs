@@ -11,16 +11,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ARM THIS PINS REJECTED LEGAL SOURCE FOR FIVE WHOLE PICTURE CATEGORIES, SILENTLY AND FOR AS LONG AS
-/// THE FUNCTION HAS EXISTED (fix-queue PB46). The identical-description check every INVOKE argument and every
-/// override signature then went through (a <c>DataItem</c> comparator, deleted with kb/Work PB3101: the pair-mode
-/// question is now <see cref="OoConformance.SignatureDifference"/> over two activation descriptions) switched on the
+/// ⛔ THE ARM THIS PINS MUST NOT REJECT LEGAL SOURCE FOR ANY OF FIVE WHOLE PICTURE CATEGORIES, SILENTLY. The
+/// identical-description check every INVOKE argument and every override signature goes through (the pair-mode
+/// question is <see cref="OoConformance.SignatureDifference"/> over two activation descriptions) must not switch on the
 /// formal's category with arms for object-reference, numeric and alphanumeric and a
-/// <c>default:</c> that answered "formal category {c} is not yet carried across INVOKE". So a category-boolean,
-/// category-national, numeric-edited, pointer or program-pointer FORMAL PARAMETER was impossible in every
-/// passing mode — BY REFERENCE, BY CONTENT and bare alike — while the marshaling arms had carried all of them
-/// the whole time.
-/// <para>The failure was invisible to every gate because a "not yet carried" message READS like a deliberate
+/// <c>default:</c> that answers "formal category {c} is not yet carried across INVOKE": that would make a category-boolean,
+/// category-national, numeric-edited, pointer or program-pointer FORMAL PARAMETER impossible in every
+/// passing mode — BY REFERENCE, BY CONTENT and bare alike — while the marshaling arms carry all of them.
+/// <para>Such a failure is invisible to every gate because a "not yet carried" message READS like a deliberate
 /// staging decision (feedback_green_test_can_hold_a_gap_open). Nothing was staged: §2023:14.8.2.3.2 states one rule
 /// for every category, and its own lettered exceptions b and c pair a BIT GROUP and a NATIONAL GROUP with the
 /// matching elementary items — the standard contemplates exactly the categories the default arm refused.</para>
@@ -61,14 +59,14 @@ public sealed class OoConformanceCategoryDriftTests
         // A function-pointer is PICTURE-less like its two class-pointer siblings, and it is always
         // RESTRICTED (§2023:13.18.60.2's TO phrase is unbracketed), so the self-consistent description carries a
         // prototype name — which is also the field §2023:14.8.2.3.2's "both shall be restricted and of the same
-        // type" sentence compares. kb/Work PB452 + PB817.
+        // type" sentence compares.
         PicCategory.FunctionPointer => new PicInfo(category, Usage.FunctionPointer, Length: 0, Digits: 0, Scale: 0, Signed: false)
             { RestrictedPrototypeName = "FPROTO" },
         _ => new PicInfo(category, Usage.Display, Length: 4, Digits: 0, Scale: 0, Signed: false),
     };
 
     /// <summary>Two IDENTICALLY described elementary items conform — for EVERY category. This is the whole
-    /// §2023:14.8.2.3.2 rule-2 identity case, and the arm that used to answer otherwise is the defect.</summary>
+    /// §2023:14.8.2.3.2 rule-2 identity case, and an arm that answers otherwise is the defect.</summary>
     [Theory]
     [MemberData(nameof(ElementaryCategories))]
     public void IdenticalDescriptions_Conform_InEveryCategory(PicCategory category)

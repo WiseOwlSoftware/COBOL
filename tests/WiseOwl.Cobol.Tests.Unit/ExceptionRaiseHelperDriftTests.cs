@@ -9,13 +9,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB676 — the invariant that keeps ISO §2023:14.6.13.1.1's raise rule TRUE PER CONDITION as conditions are
+/// the invariant that keeps ISO §2023:14.6.13.1.1's raise rule TRUE PER CONDITION as conditions are
 /// added: <b>the ambient flag a runtime raise helper READS is the flag the emitter SETS for the exception-name
 /// that helper raises.</b>
 ///
 /// <para><b>Why this test exists.</b> The rule is one sentence — "if checking for an exception that occurs is not
-/// enabled, no exception condition is raised" — but it is applied once per (flag, name) pair, and the pair used to
-/// be transcribed twice: once in <c>EcEmitter</c>'s gate table (which flag the statement guard sets when a TURN
+/// enabled, no exception condition is raised" — but it is applied once per (flag, name) pair, and the pair must not be
+/// transcribed twice: once in <c>EcEmitter</c>'s gate table (which flag the statement guard sets when a TURN
 /// enables the name) and once by hand in the helper body (which flag the raise site tests). Nothing compared them.
 /// A helper written with a NEIGHBOUR's checking flag — one word, in a body identical to its twenty-one siblings —
 /// is silent in both directions: <c>TURN {name} CHECKING ON</c> does not arm the raise, and enabling some
@@ -143,8 +143,8 @@ public sealed class ExceptionRaiseHelperDriftTests
     /// <summary>Every FLAGGED gate row has a helper that reads it: a condition whose flag and emitter row exist but
     /// whose runtime raise was never written is enabled at every statement and raised at none.
     /// <para>⚠ This is the AMBIENT-GATE SLICE of a wider invariant — "every turnable name in
-    /// <see cref="ExceptionCatalog"/> has a raise site", which kb/Work PB349 owns and which reaches the emitter's
-    /// and the runtime's non-ambient raise sites too. When PB349's census lands it SUBSUMES this fact; delete this
+    /// <see cref="ExceptionCatalog"/> has a raise site", which would also reach the emitter's
+    /// and the runtime's non-ambient raise sites. When that census exists it SUBSUMES this fact; delete this
     /// one then rather than keeping two tests for one job.</para></summary>
     [Fact]
     public void EveryFlaggedEmitterGate_HasARaiseHelperThatReadsIt()
@@ -168,7 +168,7 @@ public sealed class ExceptionRaiseHelperDriftTests
         }
     }
 
-    /// <summary>kb/Work PB1138 — the EC-EXTERNAL activating-half flags are read by the activation boundary through
+    /// <summary>the EC-EXTERNAL activating-half flags are read by the activation boundary through
     /// <see cref="ExceptionEngine.ExternalActivatingMask"/>, so the pairing a raise helper proves for the other gates
     /// is proved here the same BEHAVIOURAL way: the flag the emitter sets for an EC-EXTERNAL name, ALONE, turns on
     /// exactly that name's <see cref="WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks"/> bit — never a neighbour's, and never none.</summary>

@@ -143,7 +143,7 @@ public sealed class SeparatorRuleTests
     public void UnspacedArithmeticOperator_IsReportedOnce(string expression, string op) =>
         Assert.Equal([op], Spacing(expression));
 
-    [Theory] // kb/Work PB5989: §1985:VI.6.2.2 has no parenthesis exception — every operator, a unary one included, needs a space on each
+    [Theory] // §1985:VI.6.2.2 has no parenthesis exception — every operator, a unary one included, needs a space on each
              // side at COBOL-85; the exception is a 2002 addition (§2002:8.7.1), so 2002 and later accept the same text
     [InlineData("-(A)", 1, "-")]
     [InlineData("- (A)", 0, "")]
@@ -233,7 +233,7 @@ public sealed class SeparatorRuleTests
         if (!clause.EndsWith("SR2")) Assert.Equal("", CobolLiteral.Decode(raw));   // a hex decoder never throws on it
     }
 
-    [Theory] // every prefixed literal is ONE token of its own type, whatever its content (the lexer no longer judges it)
+    [Theory] // every prefixed literal is ONE token of its own type, whatever its content (the lexer does not judge it)
     [InlineData("X\"GG\"", CobolLexer.HEXLIT)]
     [InlineData("NX\"00G1\"", CobolLexer.NATLIT)]
     [InlineData("BX\"G1\"", CobolLexer.BOOLLIT)]

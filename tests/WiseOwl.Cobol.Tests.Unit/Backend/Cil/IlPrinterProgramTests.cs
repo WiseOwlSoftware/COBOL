@@ -12,10 +12,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ A COBOL PROGRAM'S EMIT TREE, PRINTED AS IL (kb/Work PB6939, plan r2 P3): a program of the pilot's constructs (elementary DISPLAY data, MOVE, DISPLAY, STOP RUN) lowers
+/// ⛔ A COBOL PROGRAM'S EMIT TREE, PRINTED AS IL: a program of the pilot's constructs (elementary DISPLAY data, MOVE, DISPLAY, STOP RUN) lowers
 /// to a module of nodes only, which <see cref="Admission"/> admits once the pilot's families are Converted (the statuses P4 sets; here the test's own), and
 /// <see cref="IlPrinter"/> prints for each IL writer: the image verifies, runs, and writes what the Roslyn image of the same program writes. The DISPLAY after STOP RUN is
-/// no IL (kb/Work PB6867: C# compiles no unreachable statement).
+/// no IL (C# compiles no unreachable statement).
 /// </summary>
 public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
 {
@@ -71,7 +71,7 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         EmitModule module = EmitTreeLoweringTests.Lowered(Source, 2023);
         Emitted emitted = Emitted.Write(Writers.Of(writer), IlPrinter.Print(module, new BackendOptions(dll, "PILOT", EditionInfo.Of(2023), EmitPdb: false)));
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
-        Assert.DoesNotContain("NOT REACHED", emitted.View, StringComparison.Ordinal);   // PB6867
+        Assert.DoesNotContain("NOT REACHED", emitted.View, StringComparison.Ordinal);
         File.WriteAllBytes(dll, emitted.Pe);
         AssemblyPackager.Package(dll, library: false);
         var (ok, stdout, detail) = RunAssembly(dll);
@@ -79,7 +79,7 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         Assert.Equal(expected, stdout);
     }
 
-    /// <summary>The printer's sequence points (DESIGN-listing section 6.9; the plan's section 2.2; review lead R1-2 of wave 20262399): with a PDB, each reachable
+    /// <summary>The printer's sequence points (DESIGN-listing section 6.9; the plan's section 2.2): with a PDB, each reachable
     /// statement of the pilot (its <c>StatementScope</c>) has exactly one visible point, at its own source line, and nothing else is visible. The lines are the
     /// statements' lines in <see cref="Source"/> (MOVE, MOVE, MOVE, DISPLAY, STOP RUN: lines 10 to 14); the DISPLAY after STOP RUN prints no IL and so
     /// no point. A printer whose <c>Visit(StatementScope)</c> stops marking its point leaves this list empty.</summary>

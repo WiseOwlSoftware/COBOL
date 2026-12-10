@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// superset-parses an optional period after every entry so the misplaced one can be refused by name.
 /// </summary>
 /// <param name="Format">The paragraph's general format, as every table that screens it names and cites it
-/// (<see cref="GeneralFormat"/>, kb/Work PB6452).</param>
+/// (<see cref="GeneralFormat"/>).</param>
 /// <param name="Printed">What the format prints, completing "the general format prints …" in the diagnostic.</param>
 /// <param name="OwnSentence">The one clause the format prints as a SENTENCE OF ITS OWN, closed by its own period
 /// (§2023:12.4.6.2's APPLY COMMIT clause), or null where the paragraph is a single sentence.</param>
@@ -71,15 +71,15 @@ public static class ParagraphPeriods
             [typeof(Core.RepositoryParagraphContext)] = new(GeneralFormat.RepositoryParagraph,
                 "one separator period, after the last specifier", null),
             // §2023:12.3.5.2: `SOURCE-COMPUTER. [ computer-name-1 ] .` — §2023:12.3.5.3 SR1 lets the second period go only when
-            // the name is not written; at 2002 the WITH DEBUGGING MODE clause holds the period too (§2002:12.2.4.2 SR1, kb/Work
-            // PB5609). Superset-parsed so the name's prediction commits.
+            // the name is not written; at 2002 the WITH DEBUGGING MODE clause holds the period too (§2002:12.2.4.2 SR1).
+            // Superset-parsed so the name's prediction commits.
             [typeof(Core.SourceComputerParagraphContext)] = new(GeneralFormat.SourceComputerParagraph,
                 "a second separator period after computer-name-1 and the WITH DEBUGGING MODE clause, which only a "
                 + "paragraph with neither may omit (§2023:12.3.5.3 SR1, §2002:12.2.4.2 SR1)", null,
                 Printed1985: "its entries and the one separator period that closes them inside a single bracket, so the period comes "
                     + "only with an entry"),
             // §2023:12.3.6.2: `OBJECT-COMPUTER. [ computer-name-1 ] [ clauses ] .` — §2023:12.3.6.3 SR4 lets the second period go
-            // only when neither the name nor a clause is written (kb/Work PB3370, SOURCE-COMPUTER's twin).
+            // only when neither the name nor a clause is written (SOURCE-COMPUTER's twin).
             [typeof(Core.ObjectComputerParagraphContext)] = new(GeneralFormat.ObjectComputerParagraph,
                 "a second separator period after computer-name-1 and the clauses, which only a paragraph with neither "
                 + "may omit (§2023:12.3.6.3 SR4)", null,

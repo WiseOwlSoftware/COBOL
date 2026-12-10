@@ -155,7 +155,7 @@ internal static class SetNodes
     /// tag (Format 17): the sender's handle is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item referenced by identifier-5 in the order specified"; GR14 and GR16 say the
     /// same of function and program pointers) and stored into each receiver in order. A receiver's "Item identification of the data item referenced by identifier-5 is done immediately before"
     /// its value is changed (GR12), so with ONE receiver that identifies
-    /// at run time beside a sender that does, the sender is evaluated first into a local (<see cref="PlaceIdentification.SenderFirst"/>'s rule, kb/Work PB3261).</summary>
+    /// at run time beside a sender that does, the sender is evaluated first into a local (<see cref="PlaceIdentification.SenderFirst"/>'s rule).</summary>
     public static bool TryHandleCopy(EmitContext ctx, HandleKind kind, IReadOnlyList<Place> receivers, Place? source, bool toNull, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
     {
         statements = default;
@@ -280,7 +280,7 @@ internal static class SetNodes
 
     /// <summary>One receiver of <c>SET CONTENT OF … TO {FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING}</c> (§2023:14.9.39 Format 15, GR33 to GR35): the receiver's
     /// carrier written bit for bit from the encoding the binder recorded (<see cref="SetContentStore.IeeeBits"/>), through the runtime's one opaque from-bits call (a JIT floating
-    /// constant would quiet a signaling NaN, kb/Work PB961). A receiver stored through an image window keeps the text.</summary>
+    /// constant would quiet a signaling NaN). A receiver stored through an image window keeps the text.</summary>
     public static bool TryIeeeStore(EmitContext ctx, SetContentStore st, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;

@@ -13,8 +13,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY PUBLISHED UNIT OF THE CORPUS ROUND-TRIPS THROUGH ITS REPOSITORY RECORD (DESIGN-external-repository §17.2; kb/Work
-/// PB2100). The corpus is every case of the WiseOwl manifest (<see cref="SuiteManifest"/>: <c>conformance-suite/cases/**</c>
+/// ⛔ EVERY PUBLISHED UNIT OF THE CORPUS ROUND-TRIPS THROUGH ITS REPOSITORY RECORD (DESIGN-external-repository §17.2).
+/// The corpus is every case of the WiseOwl manifest (<see cref="SuiteManifest"/>: <c>conformance-suite/cases/**</c>
 /// and <c>conformance-suite/wiseowl/cases/**</c>), bound at EVERY edition it is accepted at — 85 included, since an 85
 /// program is a legal callee and publishes its record (§13) — and for each outermost program, function and prototype unit,
 /// and each method of each class and interface, <see cref="RepositoryCodecTests.RoundTrip"/> holds: <c>Decode(Of(unit))</c>
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RepositoryRoundTripCorpusTests
 {
     /// <summary>§17.2's corpus: every case of the WiseOwl manifest at every edition it is accepted at, as (edition, id, path,
-    /// reference format, whether the conformance rules are checked: a test of the `conformance-checking: off` option is bound as it is run, kb/Work PB6127). The one enumeration both corpus Facts read (this class's and
+    /// reference format, whether the conformance rules are checked: a test of the `conformance-checking: off` option is bound as it is run). The one enumeration both corpus Facts read (this class's and
     /// <c>HostEntryShapeDriftTests.EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord</c>). A multi-unit case
     /// whose build compiles a unit before its own source (DESIGN-external-repository §17.1) is not in it: its program resolves
     /// REPOSITORY specifiers against those separately compiled assemblies (ISO §2023:12.3.8.4 GR10c), which an in-process bind of
@@ -113,7 +113,7 @@ public sealed class RepositoryRoundTripCorpusTests
     }
 
     /// <summary>§17.2's SR2-pair check for one group: for every prototype the group also defines (ISO §2023:10.6.2 SR2 / SR3, the
-    /// pairs kb/Work PB1115 compares; ISO §2023:13.7.3 SR2: "The description of the formal parameters and the returning item that
+    /// pairs it compares; ISO §2023:13.7.3 SR2: "The description of the formal parameters and the returning item that
     /// appear in the linkage section of a function prototype or a program prototype shall match the description of the
     /// formal parameters and the returning item in the corresponding function definition or program definition"),
     /// <c>PrototypeSignatures.Same</c> of the two DECODED records holds, and agrees with <c>Same</c> of the bound pair — so

@@ -19,12 +19,11 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// inventory is built from, and its row count is the denominator v1.0 is defined against (owner decision D13:
 /// zero GAP = P14 done). Every completeness critic inside <c>scripts/spec/extract_rule_catalog.py</c> asks
 /// "did this rule block yield SOMETHING?" — and a block that yields 16 of its 42 rules passes all of them,
-/// because 16 is not zero. That is precisely what happened (fix-queue PB689): the transcription rendered the
+/// because 16 is not zero. That is how rules get lost: a transcription that renders the
 /// in-clause group label <c>SEQUENTIAL FILES</c> as <c>## SEQUENTIAL FILES</c> inside §2023:14.9.51.4's general
-/// rules, the block scan closed the block at it, and GR17–GR42 of the WRITE statement — twenty-six normative
-/// rules including the line-sequential '71' status — never became inventory rows. Five clauses were short by
-/// sixty rules in total, and the published GAP was therefore measured against a denominator that flattered the
-/// project without anyone being able to see it.</para>
+/// rules makes the block scan close the block at it, and GR17–GR42 of the WRITE statement — twenty-six normative
+/// rules including the line-sequential '71' status — never become inventory rows. A published GAP is then
+/// measured against a denominator that flatters the project without anyone being able to see it.</para>
 ///
 /// <para>So this gate counts. For every clause the catalog holds rules for, the ordinals the TRANSCRIPTION
 /// PRINTS at column 0 must equal the rows the CATALOG HOLDS — no segmentation reasoning, no vocabulary, just
@@ -94,7 +93,7 @@ public sealed class CatalogCoverageDriftTests
                 continue;
             }
 
-            // A PROSE-PARAGRAPH row (kb/Work PB284 part 3) has no ordinal line in the transcription to count; its
+            // A PROSE-PARAGRAPH row has no ordinal line in the transcription to count; its
             // own gate is ProseClauses_AreHeldSentenceForSentence.
             if (rule.TryGetProperty("shape", out var shape) && shape.GetString() == "paragraph")
             {
@@ -265,11 +264,11 @@ public sealed class CatalogCoverageDriftTests
             + string.Join("\n  ", interior.Select(h => $"line {h.Line} in §{h.Clause}: {h.Text}")));
     }
 
-    /// <summary>⛔ AN FMT ROW IS A FORMAT THE STANDARD PRINTS (kb/Work PB1536 Q2). The extractor used to emit
-    /// one for any heading titled "General formats", and §2023:5.2 — the description-techniques clause ABOUT general
-    /// formats, whose body is only its sub-clause §2023:5.2.1 — manufactured FMT-5.2: a permanent GAP row whose text
-    /// was a bare anchor. A row with neither a diagram nor a Format label is that shape again, or a format whose
-    /// diagram the transcription lost (§2023:15.78.2 REVERSE printed as bare text until wave 60) — either way nothing
+    /// <summary>⛔ AN FMT ROW IS A FORMAT THE STANDARD PRINTS The extractor must not emit
+    /// one for any heading titled "General formats": §2023:5.2 — the description-techniques clause ABOUT general
+    /// formats, whose body is only its sub-clause §2023:5.2.1 — would manufacture FMT-5.2, a permanent GAP row whose text
+    /// is a bare anchor. A row with neither a diagram nor a Format label is that shape again, or a format whose
+    /// diagram the transcription lost (§2023:15.78.2 REVERSE printed as bare text) — either way nothing
     /// a grammar rule can be verified against. Measured over the WRITTEN catalog, not the extractor's code.</summary>
     [Fact]
     public void EveryFmtRow_CarriesADiagramOrAFormatLabel()
@@ -324,7 +323,7 @@ public sealed class CatalogCoverageDriftTests
     /// excluded by name, as the one reader allowed to talk about the pattern). A lower-case spelling counts only as a
     /// regex (<c>general\s+form…</c>): lower-case words in a keyword list are prose, not the heading. This is the C#
     /// half of the no-copy sweep; the Python half, over the scripts, is <c>scripts/spec/spec_headings.py --self-test</c>
-    /// (<c>spells_the_heading</c>, kb/Work PB4395 item 1: a fact about the scripts lives in a script's self-test).</summary>
+    /// (<c>spells_the_heading</c>: a fact about the scripts lives in a script's self-test).</summary>
     private static readonly Regex HeadingWordsSpelledOut =
         new(@"General(?:\\s[+*]?|\s)\(?\??:?form|general\\s[+*]?\(?\??:?form", RegexOptions.Compiled);
 
@@ -361,10 +360,9 @@ public sealed class CatalogCoverageDriftTests
     private static readonly TreeScope HeadingSources = new(Under: ["src/", "tests/"],
         Except: ["tests/_shared/SpecClauseText.cs", "tests/WiseOwl.Cobol.Tests.RepoDrift/CatalogCoverageDriftTests.cs"], Kinds: [".cs"]);
 
-    /// <summary>⛔ ONE RULE, ONE PLACE: NO COMPILER OR TEST SOURCE SPELLS THE GENERAL-FORMAT HEADING ITSELF (kb/Work
-    /// PB284, branch review round 1). The extractor was repaired for the one clause headed "General forms" while seven
-    /// sibling copies of the heading regex kept keying on "format" alone: the figure sweep located 0 figures for
-    /// §2023:14.9.7.2 and answered CHECK: clean, and was equally blind to §2023:7.3.23.2 ("General format." with a period).
+    /// <summary>⛔ ONE RULE, ONE PLACE: NO COMPILER OR TEST SOURCE SPELLS THE GENERAL-FORMAT HEADING ITSELF A copy of
+    /// the heading regex that keys on "format" alone locates 0 figures for
+    /// §2023:14.9.7.2 and answers CHECK: clean, and is equally blind to §2023:7.3.23.2 ("General format." with a period).
     /// The C# guards compose <c>SpecClauseText.GeneralFormatNoun</c>, the Python readers import
     /// <c>spec_headings.py</c> (the two are held to the same clause set by <c>spec_headings.py --self-test</c>, which
     /// also sweeps the scripts for a private copy). A pattern written anywhere else is a copy that will miss the next
@@ -391,9 +389,8 @@ public sealed class CatalogCoverageDriftTests
             + "'General format.' (7.3.23.2) are never skipped again:\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ EVERY GENERAL FORMAT THE TRANSCRIPTION PRINTS HAS ITS ROW, WHATEVER THE HEADING SAYS (kb/Work
-    /// PB284). §2023:14.9.7.2 is headed "General forms" — the one such heading in the standard — and the extractor, which
-    /// keyed on the word "format", never emitted FMT-14.9.7.2: no parse gap, no unrecognised heading, nothing. This
+    /// <summary>⛔ EVERY GENERAL FORMAT THE TRANSCRIPTION PRINTS HAS ITS ROW, WHATEVER THE HEADING SAYS §2023:14.9.7.2 is headed "General forms" — the one such heading in the standard — and an extractor that
+    /// keys on the word "format" never emits FMT-14.9.7.2: no parse gap, no unrecognised heading, nothing. This
     /// reads the headings straight from the transcription in BOTH spellings and holds the written catalog to them.
     /// </summary>
     [Fact]
@@ -409,10 +406,9 @@ public sealed class CatalogCoverageDriftTests
         Assert.Contains("14.9.7.2", held);   // the one clause headed 'General forms'
     }
 
-    /// <summary>⛔ A PROSE CONCEPT CLAUSE ADMITTED AS PARAGRAPH ROWS IS HELD SENTENCE FOR SENTENCE (kb/Work PB284
-    /// part 3). §2023:9.1.16 (record locking), §2023:9.1.17 and §2023:9.1.18 (commit and rollback) state their rules as running
-    /// prose with no numbered marker, so the numbered scan never opened them and the burn-down was measured against
-    /// a denominator that did not hold the clause that SETS EC-FLOW-APPLY. The rows' text, in order, must be the
+    /// <summary>⛔ A PROSE CONCEPT CLAUSE ADMITTED AS PARAGRAPH ROWS IS HELD SENTENCE FOR SENTENCE §2023:9.1.16 (record locking), §2023:9.1.17 and §2023:9.1.18 (commit and rollback) state their rules as running
+    /// prose with no numbered marker, so a numbered scan never opens them and the burn-down is measured against
+    /// a denominator that does not hold the clause that SETS EC-FLOW-APPLY. The rows' text, in order, must be the
     /// clause's body.</summary>
     [Fact]
     public void ProseClauses_AreHeldSentenceForSentence()
@@ -502,7 +498,7 @@ public sealed class CatalogCoverageDriftTests
         Assert.Empty(Disagreements(PrintedOrdinalsByClause(good),
             new Dictionary<string, int>(StringComparer.Ordinal) { ["14.9.51.4"] = 3 }));
 
-        // PB689 itself: the label transcribed as a heading. The count must NOT change (the scan may not stop
+        // The label transcribed as a heading. The count must NOT change (the scan may not stop
         // there) and the interior-heading gate must report it.
         string[] headingified = [.. good.Select(l => l == "SEQUENTIAL FILES" ? "## SEQUENTIAL FILES" : l)];
         Assert.Equal(3, PrintedOrdinalsByClause(headingified)["14.9.51.4"]);
@@ -510,7 +506,7 @@ public sealed class CatalogCoverageDriftTests
         Assert.Single(reported);
         Assert.Equal("14.9.51.4", reported[0].Clause);
 
-        // A catalog short of the printed count — the truncation PB689 shipped for months.
+        // A catalog short of the printed count — a truncated block.
         Assert.Single(Disagreements(PrintedOrdinalsByClause(good),
             new Dictionary<string, int>(StringComparer.Ordinal) { ["14.9.51.4"] = 2 }));
 
@@ -541,7 +537,7 @@ public sealed class CatalogCoverageDriftTests
         Assert.Single(undrawn);
         Assert.StartsWith("FMT-5.2:", undrawn[0], StringComparison.Ordinal);
 
-        // PB284: a general format printed under the PLURAL heading is found, and so is the singular; a parent
+        // A general format printed under the PLURAL heading is found, and so is the singular; a parent
         // clause with no diagram is not; and the heading scan reads the BODY, so a diagram-less leaf is not a format.
         string[] forms =
         [

@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// Selection-by-VALUE intrinsic bodies over (unscaled, scale) argument pairs — MAX / MIN / ORD-MAX /
-/// ORD-MIN without any argument alignment (fix-queue PB65).
+/// ORD-MIN without any argument alignment.
 /// </summary>
 /// <remarks>
 /// The aligned forms (<c>MaxScaled</c> and siblings) receive arguments pre-widened to the common scale, and

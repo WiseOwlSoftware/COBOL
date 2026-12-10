@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// ⛔ THE SIX RULES OF THE GENERATION LEDGER HOLD ON EVERY WRITE (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.6
-/// R1-R5 and 2.2.1.12's drift tests; kb/Work PB3331). Each case drives <see cref="PagedFile"/> over the deterministic
+/// R1-R5 and 2.2.1.12's drift tests). Each case drives <see cref="PagedFile"/> over the deterministic
 /// <see cref="MemoryPageMedium"/> and judges it from the medium's own log and pages (<see cref="StoreKit"/>'s auditor),
 /// never from the engine's account of itself; every expected value is the rule's text.
 /// </summary>
@@ -142,7 +142,7 @@ public sealed class PagedFileRuleTests
         Assert.Equal("1=a;", StoreKit.Show(c));                                // the committed meta
     }
 
-    /// <summary>Finding R2-2's scenario: a work slot rejected after a torn page and the history restarted — the rerun's
+    /// <summary>A work slot rejected after a torn page and the history restarted — the rerun's
     /// first stamp is the fence's, so no (page, generation) pair is written twice.</summary>
     [Fact]
     public void R3_no_stamp_is_reused_across_a_rejection_and_a_restart()
@@ -168,7 +168,7 @@ public sealed class PagedFileRuleTests
     /// <summary>The same with the abandoned history's mint UNREADABLE: a power loss keeps every page the six statements
     /// wrote and loses every version of page 2 they wrote, so page 2 names the history's start and nothing on the
     /// medium records how far it claimed. Only the fence (F = G + 4 097, above every claim R2's ceiling allows a history
-    /// based on G) keeps the rerun's stamps off the surviving pages' — R3's corollary, finding R2-2.</summary>
+    /// based on G) keeps the rerun's stamps off the surviving pages' — R3's corollary.</summary>
     [Fact]
     public void R3_no_stamp_is_reused_when_the_abandoned_historys_page_2_is_lost_and_its_pages_survive()
     {
@@ -188,7 +188,7 @@ public sealed class PagedFileRuleTests
         Assert.Equal("0=s0;1=s1;2=s2;3=s3;4=s4;5=s5;6=s6;7=s7;", StoreKit.Show(b!));
     }
 
-    /// <summary>Finding R3-4's scenario: A's WRITE claims g + 1, writes the lowest FREE page and dies before page 2; B's
+    /// <summary>A's WRITE claims g + 1, writes the lowest FREE page and dies before page 2; B's
     /// WRITE finds the mint at g + 1 and claims above it; the medium keeps A's page and B's page 2 and loses B's page
     /// — and the OPEN rejects the work slot: the committed meta, never a torn state.</summary>
     [Theory]
@@ -223,7 +223,7 @@ public sealed class PagedFileRuleTests
         Assert.Equal("1=base;", StoreKit.Show(c));
     }
 
-    /// <summary>Finding R4-3: a NO OTHER store's statement refused at its n-th write and then its CLOSE — the retirement's
+    /// <summary>A NO OTHER store's statement refused at its n-th write and then its CLOSE — the retirement's
     /// stamps lie above the refused claim; the power-loss variant that keeps the retirement's page 2 and loses its write
     /// of a page the refused statement had stamped rejects the work slot at the next OPEN.</summary>
     [Fact]
@@ -319,7 +319,7 @@ public sealed class PagedFileRuleTests
 
     // ── R4: a freed page waits for the promotion ───────────────────────────────────────────────────────────────
 
-    /// <summary>Finding R3-2: after a CLOSE (the next OPEN's fence included) or a checkpoint, and ten WRITEs, no write
+    /// <summary>After a CLOSE (the next OPEN's fence included) or a checkpoint, and ten WRITEs, no write
     /// targets a page the committed meta's ledger root reaches: the promoted ledger's own pages are freed, not free.</summary>
     [Fact]
     public void R4_after_a_CLOSE_and_ten_WRITEs_no_write_targets_a_page_the_committed_ledger_reaches()

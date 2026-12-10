@@ -44,7 +44,7 @@ public sealed class LiteralScanDriftTests
         RegexOptions.Compiled);
 
     /// <summary>The stages that still carry their own scan, each to be moved onto <see cref="CobolSourceText"/> by the
-    /// follow-up the PB2621 landing reported: this wave's declared file set did not include them. The list only
+    /// follow-up. The list only
     /// shrinks — <see cref="EveryPendingStage_StillSpellsItsOwnScan"/> fails once a stage is moved, so its entry
     /// goes with it.</summary>
     private static readonly Dictionary<string, string> PendingStages = new(StringComparer.Ordinal)

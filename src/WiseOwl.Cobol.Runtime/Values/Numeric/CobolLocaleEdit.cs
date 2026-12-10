@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// PICTURE format 2 — LOCALE editing and de-editing (ISO/IEC 1989:2023 §2023:13.18.40.2 format 2, §2023:13.18.40.4
-/// GR16–GR18, §2023:13.18.40.5 rules 9–15; DESIGN-locale-facility §4.6; kb/Work PB64 T6). Sits BESIDE
+/// GR16–GR18, §2023:13.18.40.5 rules 9–15; DESIGN-locale-facility §4.6 T6). Sits BESIDE
 /// <see cref="CobolEdit"/>, deliberately not inside it: format 1's mask is a 1:1 character map and locale editing
 /// has no fixed mask — the currency string, separators and sign are the LOCALE's, multi-character, and placed by
 /// the locale's conventions (<see cref="MonetaryPlacement"/>), so the item's rendering is runtime data.
@@ -65,7 +65,7 @@ public static class CobolLocaleEdit
     /// (no '+' ⇒ the absolute value, unsigned); r14's decimal-point alignment (zero fill or SILENT truncation on
     /// either end — EC-LOCALE-SIZE belongs only to the final move), which reads the PICTURE alone and so runs
     /// FIRST, because the two zero short-circuits below are both about the value BEING STORED and that is the
-    /// ALIGNED value (§2023:13.18.8.4 GR1, r15 b; kb/Work PB566); the r10 BLANK WHEN ZERO short-circuit (precedence
+    /// ALIGNED value (§2023:13.18.8.4 GR1, r15 b); the r10 BLANK WHEN ZERO short-circuit (precedence
     /// over locale editing — still no locale consulted, so an unavailable locale still stores blanks for a stored
     /// zero); the §2023:8.2.1 locale resolution (r11 named-else-current, at THIS moment); r15 b's all-Z zero; the
     /// hypothetical data item at FULL width (r9/r12/r13 — grouping, separators, currency string and sign per the
@@ -299,8 +299,8 @@ public static class CobolLocaleEdit
     /// possible editing result (suppression is a leading run). The integer part may be SHORTER than digitsLeft —
     /// r14 b) may have left-truncated it. The separators among the VISIBLE integer digits must stand exactly where
     /// Format's <see cref="GroupBoundaries"/> put them — every mon_grouping position, measured from the decimal
-    /// delimiter, carries one (a separator elsewhere, or a missing one, is not a possible editing result — kb/Work
-    /// PB835); a separator LEFT of the first visible digit is the r14 b) truncation's remainder and is skipped.</summary>
+    /// delimiter, carries one (a separator elsewhere, or a missing one, is not a possible editing result);
+    ///a separator LEFT of the first visible digit is the r14 b) truncation's remainder and is skipped.</summary>
     private static Int128 DeEditNum(string num, in Shape p, MonetaryFacts facts, bool negative, string original)
     {
         Int128 value = 0;

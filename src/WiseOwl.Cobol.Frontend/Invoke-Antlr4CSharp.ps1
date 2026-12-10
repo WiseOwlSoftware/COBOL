@@ -15,7 +15,7 @@
       - CobolParserCore.g4 in Grammar/ (imports + tokenVocab resolve from Grammar/Core/)
       - java on PATH (the only external prerequisite besides pwsh itself)
   - The output directory is a BUILD OUTPUT (.gitignored, never checked in) and a pure function of the inputs: it is
-    emptied before generation (an output a renamed grammar no longer produces cannot linger and be compiled) and
+    emptied before generation (a stale output of a renamed grammar cannot linger and be compiled) and
     emptied again when generation fails, so a failed run — including one whose files ANTLR wrote before it reported
     a warning — leaves no output newer than the inputs for the next build to mistake for up to date. ANTLR emits only
     its own lexer/parser/visitor files; the hand-maintained CobolParserCoreBase.cs (referenced via the superClass

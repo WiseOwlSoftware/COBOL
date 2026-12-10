@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ AN IN-BAND TEXT CARRIER IS DECLARED ONCE, IN TextCarrier, AND EVERY READER ASKS IT. The text stages
 /// pass facts a later stage decides (a debugging line, a COBOL-85 comment-entry candidate, the note for a COPY statement
-/// that brought in nothing) through the text itself, as comment lines that begin with a Unicode noncharacter. Before
-/// PB6443 the three prefixes were declared in three types and each reader wrote its own prefix compare, so a scanner that
+/// that brought in nothing) through the text itself, as comment lines that begin with a Unicode noncharacter. Declaring the
+/// three prefixes in three types, each reader with its own prefix compare, would let a scanner that
 /// forgot one read the sentinel as program text. These facts keep the catalogue the one place: the carriers are distinct
 /// and none is a prefix of another, each is a comment to a reader that does not know it, the lexer never makes a word
 /// of the mark, and no source file but the catalogue spells a mark or a prefix test of its own.

@@ -41,7 +41,7 @@ internal sealed record WhenOtherRuleSets(IReadOnlySet<int> Phrases, IReadOnlySet
 /// statement it holds. Each answer is read from the ATN, never from a list somebody remembered, so a rule the grammar
 /// gains tomorrow is answered the day it is added.
 ///
-/// <para>WHY ONE TYPE. Until PB6454 the answers sat in fourteen statics of the strategy and four of
+/// <para>WHY ONE TYPE. The answers do not sit in fourteen statics of the strategy and four of
 /// <see cref="AdmittedKinds"/>, memoized in four idioms (a <c>ConcurrentDictionary</c>, a <c>Lazy</c>, a nullable static
 /// filled by <c>??=</c> under a "benign race", an <c>sbyte[]</c>), some built from a recognizer argument although the ATN
 /// is one static of the generated parser, and walked by ten hand-written closures with different edge rules. Here
@@ -260,7 +260,7 @@ internal static class ParserGrammarFacts
         RulesReachedFrom(rule, callee => callee != CobolParserCore.RULE_statement)
             .Any(r => CallsIn(r).Any(call => call.target.ruleIndex == CobolParserCore.RULE_statementBlock)));
 
-    /// <summary>⛔ THE TOKENS A STATEMENT'S OWN FORMAT PRINTS AFTER A STATEMENT IT HOLDS (kb/Work PB906, review R1-1): for
+    /// <summary>⛔ THE TOKENS A STATEMENT'S OWN FORMAT PRINTS AFTER A STATEMENT IT HOLDS: for
     /// every call a rule of the statement's own syntax (the statement's rule and every rule it calls except another
     /// statement, and the dispatcher and block rules that lead to every statement) makes to a nested statement or block,
     /// the tokens that may follow the call there, continued through the end of the rule it stands in into the rule that
@@ -308,7 +308,7 @@ internal static class ParserGrammarFacts
     /// <summary>Every explicit scope terminator by its token TYPE, never by the token's text: a lexer word spelled END-x
     /// that some <c>…Statement</c> rule matches in its own body is the terminator of the statements those rules spell
     /// (END-SEARCH → searchStatement and searchAllStatement). END-OF-PAGE, which only a WRITE phrase matches, and a
-    /// user-defined word spelled END-… (END-INVOKE is no ISO word, kb/Work PB758) are no terminator, so the
+    /// user-defined word spelled END-… (END-INVOKE is no ISO word) are no terminator, so the
     /// misplaced-terminator hint never names a statement for them.</summary>
     internal static IReadOnlyDictionary<int, ScopeTerminatorInfo> ScopeTerminators => ScopeTerminatorMap.Value;
 
@@ -369,7 +369,7 @@ internal static class ParserGrammarFacts
     });
 
     /// <summary>Every explicit scope terminator the grammar spells, as its reserved word (<c>END-ADD</c>): the list
-    /// the drift test of the recovery sweeps (<c>ParseRecoveryTailTests</c>, kb/Work PB3843), read from the same map
+    /// the drift test of the recovery sweeps (<c>ParseRecoveryTailTests</c>), read from the same map
     /// the misplaced-terminator hint reads, so a terminator a statement gains tomorrow is swept the day it is added.</summary>
     internal static IReadOnlyList<string> ScopeTerminatorWords()
         => [.. ScopeTerminators.Values.Select(t => t.Word).Order(StringComparer.Ordinal)];
@@ -389,7 +389,7 @@ internal static class ParserGrammarFacts
 
     /// <summary>Every rule that ends at a separator period (<see cref="EndsWithPeriod"/>), by name: the units whose tail a
     /// discarded fault leaves at the period, the list the drift test of the recovery reads
-    /// (<c>ParseRecoveryUnitTailTests</c>, kb/Work PB4173).</summary>
+    /// (<c>ParseRecoveryUnitTailTests</c>).</summary>
     internal static IReadOnlyList<string> PeriodTerminatedUnits()
         => [.. Enumerable.Range(0, CobolParserCore.ruleNames.Length).Where(EndsWithPeriod).Select(r => CobolParserCore.ruleNames[r])];
 
@@ -628,8 +628,7 @@ internal static class ParserGrammarFacts
     /// on: the tokens the rule opens with whatever the token written is. A name rule (<c>cobolWord</c>,
     /// <c>reservedGatedWord</c>) is not entered: the user-defined word a rule may open with (the constant-name of a literal
     /// position, §2023:13.10.3 SR2) is listed by the position as "a user-defined word", never as one more token of the rule's
-    /// own family, and the names <c>cobolWord</c> offers were once guarded by predicates that this set left out (kb/Work PB6811
-    /// moved those off the rule, which changed no word the position takes).</summary>
+    /// own family, and the names <c>cobolWord</c> offers carry no predicate guard that this set could leave out.</summary>
     internal static IntervalSet UnguardedFirst(int rule)
     {
         var set = new IntervalSet();

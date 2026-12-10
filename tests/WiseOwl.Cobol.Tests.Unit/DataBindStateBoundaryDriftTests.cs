@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EACH SLICE OF THE BINDER'S STATE HAS ONE PRODUCER, AND EACH PROCEDURE-BIND SHAPE CHANGES ONLY THROUGH ITS OWN API
-/// (kb/Work PB2296; docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
+/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)).
 /// <para>Step 1 of the <c>DataBinder</c> extract regrouped the binder's state: <c>DataBindState</c> holds the value slices
 /// and the four append-only fact sets, <c>ProcedureBindState</c> the scoped override, the drain queues and the cursors.
 /// The C# types hold most of it (a fact set admits no removal; a scope cursor and a scoped override change through a
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>the inherited-globals slice is written only by <c>InheritStep</c>, so no second inheritance path can
 /// appear;</item>
 /// <item>the data binder's own slices (the type forest and its name tables, the files, the clause facts, the storage tier,
-/// the implicit registers; PB2296 M6) are written only by the files that own their writers
+/// the implicit registers) are written only by the files that own their writers
 /// (<see cref="TheDataBindersSlices_AreWrittenOnlyByTheirWriters"/>), and <c>DataBinder</c> keeps no table of its own: every
 /// collection a reader sees is a read-only view of a slice
 /// (<see cref="TheDataBinder_DeclaresNoCollectionOtherReadersSee_EveryTableIsASliceView"/>).</item>
@@ -57,7 +57,7 @@ public sealed class DataBindStateBoundaryDriftTests
             + "(codegen owns no TurnState, and one fold per element is the rule):\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>The configuration slice is SEEDED in one place (kb/Work PB2296 M5; ISO §2023:12.3.4 GR1, §2023:11.9.4 GR1): what a
+    /// <summary>The configuration slice is SEEDED in one place (ISO §2023:12.3.4 GR1, §2023:11.9.4 GR1): what a
     /// container hands a contained unit or a class hands its halves (the symbol table's configuration-section names,
     /// <c>SymbolTable.InheritConfigurationNames</c>; the OPTIONS baseline and skeleton paragraph) is written only by
     /// <c>ConfigurationStep</c>, and the step is run only by the two drivers that bind units (<c>BinderDriver</c>,
@@ -125,8 +125,8 @@ public sealed class DataBindStateBoundaryDriftTests
             + "producer (ISO §2023:13.18.27.4 GR1–GR2):\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>⛔ A FACT THE BINDER'S PHASES PRODUCE IS A SLICE OF <c>DataBindState</c>, NEVER A TABLE ON THE BINDER (kb/Work
-    /// PB2296 M6; design §8.3 (1)): <c>DataBinder</c> declares no public or internal collection-typed field or property (an
+    /// <summary>⛔ A FACT THE BINDER'S PHASES PRODUCE IS A SLICE OF <c>DataBindState</c>, NEVER A TABLE ON THE BINDER (design
+    /// §8.3 (1)): <c>DataBinder</c> declares no public or internal collection-typed field or property (an
     /// init-only one is a unit-kind input the driver hands in, not a fact). A private collection is the walk's own working
     /// memory, which no other phase can read. So the next table a pass wants to publish has no place to go but a slice, whose
     /// views are read-only and whose writer is pinned below.</summary>
@@ -155,7 +155,7 @@ public sealed class DataBindStateBoundaryDriftTests
             + "phase owns (a read-only view, one writer), not on the binder:\n  " + string.Join("\n  ", offenders));
     }
 
-    /// <summary>Each value slice of the data binder's own phases has the writers its summary names (kb/Work PB2296 M6): the
+    /// <summary>Each value slice of the data binder's own phases has the writers its summary names: the
     /// scan finds every call of a slice's mutator in the compiler's source and fails on a call from any other file. The
     /// views are read-only, so a reader cannot write; this says WHO may.</summary>
     [Fact]

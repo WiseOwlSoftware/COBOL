@@ -35,8 +35,8 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
     private bool _carryingCommentEntry;
 
     /// <summary>Which division the text read so far is in — the one rule the COPY driver shares
-    /// (<see cref="DivisionCursor"/>, kb/Work PB2739). A comment-entry paragraph exists only in an IDENTIFICATION
-    /// DIVISION (kb/Work PB1494: a PROCEDURE DIVISION paragraph named REMARKS was dropped with every line after it). A
+    /// (<see cref="DivisionCursor"/>). A comment-entry paragraph exists only in an IDENTIFICATION
+    /// DIVISION (a PROCEDURE DIVISION paragraph named REMARKS is ordinary program text). A
     /// source text starts in one (a program's IDENTIFICATION DIVISION header is where it begins), library text in the
     /// division its COPY statement stands in.</summary>
     private readonly DivisionCursor _division = new(startsInIdentificationDivision, directiveLines: true);   // this stage precedes conditional compilation, which at an edition with compiler directives reads every >> line it meets as a directive and gates it
@@ -46,8 +46,8 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
     public bool? InIdentificationDivision => _division.InIdentificationDivision;
 
     /// <summary>Convert the lines of one text — a whole file, one SOURCE FORMAT segment of it, or a copybook —
-    /// returning the resultant lines and, per resultant line, the physical lines and columns it came from (kb/Work
-    /// PB82, PB1801). Each <see cref="PhysicalLine.Number"/> is the file's own, so a segment reports file lines, never
+    /// returning the resultant lines and, per resultant line, the physical lines and columns it came from.
+    /// Each <see cref="PhysicalLine.Number"/> is the file's own, so a segment reports file lines, never
     /// segment-relative ones.</summary>
     public (List<string> Lines, List<LineOrigin> Origins) Convert(ReadOnlySpan<PhysicalLine> physicalLines)
     {
@@ -87,7 +87,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
         switch (CommentEntryOf(kind, fixedLine, area, lineNo))
         {
             // The division is not known here (DivisionCursor), so the line is CARRIED for CommentEntryResolver to decide
-            // on the text every stage between has finished with (docs/CONFORMANCE.md D-CE2; kb/Work PB4281).
+            // on the text every stage between has finished with (docs/CONFORMANCE.md D-CE2).
             case CommentEntryText.CandidateHeader:
                 _builder.Classify(site, PhysicalLineKind.CommentEntryCandidate);
                 // Where its comment-entry begins SHOULD the line head a comment-entry paragraph: the listing reads it only
@@ -125,7 +125,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
                 // 2014 (kb/Work R61, row debugging-line-removed-2014). Whether the line is SOURCE or COMMENT is the
                 // program's SOURCE-COMPUTER ... WITH DEBUGGING MODE clause's to say, and the clause is further down the
                 // text than any stage that has read this line, so the line is CARRIED: DebuggingLineRewriter decides
-                // per source unit after lexing (kb/Work PB1705, owner decision R56). Its tokens stay matchable by COPY
+                // per source unit after lexing (owner decision R56). Its tokens stay matchable by COPY
                 // REPLACING / REPLACE as if the D were absent (TextWordScanner skips the carrier).
                 gates.OnDebuggingLine(file, lineNo);
                 _builder.CheckNoFloatingDebuggingOnFixedIndicator(area, site);   // 2002 clause 6.1.2.1 SR8

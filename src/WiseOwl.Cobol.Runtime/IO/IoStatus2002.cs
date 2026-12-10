@@ -4,7 +4,7 @@ using System.Collections.Frozen;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ THE I-O STATUS A COBOL-2002 OR COBOL-2014 PROGRAM IS TOLD (kb/Work PB5900; docs/FILES_DESIGN.md D33; the
+/// <summary>⛔ THE I-O STATUS A COBOL-2002 OR COBOL-2014 PROGRAM IS TOLD (docs/FILES_DESIGN.md D33; the
 /// conformance statement's section 3.13). The connectors keep their CONDITION in the runtime's one vocabulary,
 /// <see cref="FileStatusCode"/>, which is COBOL-2023's; at <c>--std 2002</c> and <c>--std 2014</c>
 /// <see cref="FileConnector.ProgramStatus"/> reports it through <see cref="Report"/>, so the FILE STATUS item never receives

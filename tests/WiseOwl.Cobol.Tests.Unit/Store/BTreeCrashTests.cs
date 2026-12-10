@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// <summary>
 /// ⛔ A B+ TREE STATEMENT KILLED OR REFUSED AT EVERY ONE OF ITS WRITES LEAVES THE FILE AS THE LAST COMPLETED STATEMENT LEFT
 /// IT (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.16, "A changing statement": after some data, FREE-tree or
-/// ledger pages, before page 2; the refused-statement table's rows; kb/Work PB3332).
+/// ledger pages, before page 2; the refused-statement table's rows).
 /// <para>The statement under test is one a connector will issue: appends that split the rightmost leaf, deletes that
 /// merge leaves, an overflow value replacing an inline one and an inline value replacing an overflow one — its overflow
 /// pages, its tree pages, the FREE-tree pages its reservation changes and its ledger pages, then page 2. It runs once
@@ -130,14 +130,14 @@ public sealed class BTreeCrashTests
                 {
                     if (b is not null)
                     {
-                        // Another live run unit's next statement claims above the dead or refused claim (finding R3-4).
+                        // Another live run unit's next statement claims above the dead or refused claim.
                         Assert.Equal(StoreStatus.Ok, StoreKit.Put(b, 6, "six"));
                         Assert.True(StoreKit.Show(b) == "6=six;" + expected, $"{at}: {StoreKit.Show(b)}");
                         expected = "6=six;" + expected;
                     }
                     if (fault == Fault.Refuse)
                     {
-                        // The refused run unit lives on: its own next statement and its CLOSE (finding R4-3).
+                        // The refused run unit lives on: its own next statement and its CLOSE.
                         handle.Heal();
                         Assert.Equal(StoreStatus.Ok, StoreKit.Put(a, 7, "seven"));
                         Assert.True(StoreKit.Show(a) == expected.Insert(expected.StartsWith("6=") ? 6 : 0, "7=seven;"), at);
@@ -163,7 +163,7 @@ public sealed class BTreeCrashTests
         }
     }
 
-    // ── Refused READS: '30', never a verdict on the page (branch review R1-3, PB3331's R1-2 on the tree) ──────────────
+    // ── Refused READS: '30', never a verdict on the page ──────────────
 
     private static int CountReads(bool coherent)
     {
@@ -290,7 +290,7 @@ public sealed class BTreeCrashTests
     [InlineData(nameof(Fault.Refuse))]
     public void A_statement_dropping_a_long_overflow_chain_faulted_at_every_write_leaves_the_last_completed_statement(string faultName)
     {
-        // Branch review R1-1's statement: a DELETE of a committed record of 1 000 overflow pages, whose ledger takes a
+        // A statement: a DELETE of a committed record of 1 000 overflow pages, whose ledger takes a
         // freed entry per page, killed or refused at each of its writes.
         var fault = Enum.Parse<Fault>(faultName);
         static (MemoryPageMedium, MemoryPageMedium.Handle, PagedFile) Scene()

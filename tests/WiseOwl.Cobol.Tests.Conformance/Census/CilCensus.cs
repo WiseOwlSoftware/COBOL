@@ -37,7 +37,7 @@ internal sealed record SkeletonColumn(string Status, int Statements, int HiddenR
 /// writer-only point or a skeleton difference that starts at such a statement is EXCUSED, recorded under the rule's name and never counted. So is the one consequence of it on
 /// the STOP RUN or GOBACK itself: the Roslyn image has no range for the unreachable statements, so the paragraph's code after them (its fall-through return) is read into the
 /// ending statement's range, whose facts then run on past the writer's; a difference there is excused when the writer's facts are the reference's first ones. That the CIL
-/// lowering emits the unreachable code at all is kb/Work PB6867.</item>
+/// lowering emits the unreachable code at all is .</item>
 /// </list>
 /// </summary>
 internal static class PointRules
@@ -118,7 +118,7 @@ internal sealed record TreeFacts(EmitTreeCensus Census, string Hash, IReadOnlyLi
 /// <item><b>The comparisons</b>, per compile: D4 (outcome, diagnostics, standard output and error, exit code, files written) of each IL writer against csharp; D5 (surface and visible
 /// points, apart from <see cref="PointRules"/>) likewise; the twin (cecil's decoded view against srm's, which holds every sequence point, hidden ones by instruction index); and the
 /// <c>skeleton</c> column (<see cref="StatementSkeleton"/>). A column that could compare nothing says <c>not-compared</c>.</item>
-/// <item><b>Hidden points</b> (kb/Work PB6877, section 4.5 item 5): equal between the two IL writers, through the twin, and never compared with the Roslyn image. A hidden point has no
+/// <item><b>Hidden points</b> (section 4.5 item 5): equal between the two IL writers, through the twin, and never compared with the Roslyn image. A hidden point has no
 /// span, so its only datum is its offset, which is the printer's own layout of a branch target (Roslyn places one at each branch target its C# lowering makes, the IL printer one per
 /// dispatcher case boundary); the stepping a user sees is the visible points', compared above. The counts stay recorded (<c>hidden_points</c>, the skeleton's
 /// <c>hidden_reference</c> and <c>hidden_writer</c>).</item>

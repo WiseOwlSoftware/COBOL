@@ -155,7 +155,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// (§1985:XV.3.2.4 GR14) and the content of the item it names "at the time that control passes to the debugging section" (§1985:XV.3.2.4 GR24). A <see cref="Place"/> renders its subscripts at each point of use, so a fire that
     /// runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the NEW SUB names; each data fire's place is therefore frozen into statement locals
     /// before anything of the statement runs (<see cref="PlaceIdentification.Freeze(Place, Func{string, string})"/>, the mechanism INSPECT, STRING, UNSTRING and
-    /// RECEIVE identify their operands by; kb/Work PB5294, PB5279). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
+    /// RECEIVE identify their operands by). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
     /// statement that references the item, so its own subscripts are read then), a fire guarded by a phrase (the phrase may never be evaluated, and
     /// identifying its operands first could raise an exception the statement would not), and a fire with no data place (file-name, cd-name, counter register).
     /// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS. The statement-start rule
@@ -344,8 +344,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// reference modification of identifier-1, and the item is what the rule moves), and moved "exactly as if it was an alphanumeric to
     /// alphanumeric elementary move with no conversion of data from one form of internal representation to another" (general rule 11):
     /// its storage image, the one channel (<see cref="StorageImage.Of"/>) a binary, packed or float item's bytes travel in.
-    /// <para>A WHOLE table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys;
-    /// kb/Work PB4855) is every current occurrence of the item, so its content is their storage images
+    /// <para>A WHOLE table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys)
+    /// is every current occurrence of the item, so its content is their storage images
     /// in storage order (<c>CobolTable.AllImage</c>, each level's range read as the walk enters it).</para></summary>
     private static string DataItemImage(Place referenced)
     {
@@ -357,7 +357,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// <summary>The whole item <paramref name="place"/> references, without the window a statement used (a reference modifier, a slice) but WITH the
     /// current-extent wrapper of a variable-length group: its content is the occurrences the OCCURS DEPENDING ON item says it has, "only that part of the
     /// table area that is specified by the value of the data item referenced by data-name-1 at the start of the operation" (§1985:VI.5.8.4 GR3), and DEBUG-CONTENTS is
-    /// moved as an alphanumeric item with the rest space-filled (§1985:XV.3.2.4 GR11, GR24 c; kb/Work PB5293).</summary>
+    /// moved as an alphanumeric item with the rest space-filled (§1985:XV.3.2.4 GR11, GR24 c).</summary>
     private static Place WholeItem(Place place) => place switch
     {
         OdoGroupPlace odo => odo with { Inner = WholeItem(odo.Inner) },

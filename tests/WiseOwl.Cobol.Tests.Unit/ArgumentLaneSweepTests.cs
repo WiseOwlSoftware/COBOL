@@ -11,19 +11,18 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY ARGUMENT SHAPE UNDER EVERY RECEIVER KIND COMPILES WITHOUT AN INTERNAL COMPILER ERROR (kb/Work PB5893 review R2-1, R2-2).
+/// ⛔ EVERY ARGUMENT SHAPE UNDER EVERY RECEIVER KIND COMPILES WITHOUT AN INTERNAL COMPILER ERROR.
 /// </summary>
 /// <remarks>
 /// <para>The lane of a numeric node is one function of the bound node (<c>NumericLanes.LaneOf</c>), and the renderer asserts every
 /// operation it renders against it (<c>NumericRenderer.AssertLane</c>, an internal compiler error on a disagreement). A disagreement is
-/// found only by a program that has the shape: review R2-1 wrote <c>FUNCTION ABS (FUNCTION ABS (A / 3) + 1)</c> into a COMP-2, whose
-/// inner call's lane ignored the argument's significance, and R2-2 <c>FUNCTION ABS (- FUNCTION ABS (A / 3))</c>, an internal compiler
-/// error on main too. This sweep GENERATES the shapes rather than waiting for a reviewer to write them: each receiver kind (a fixed
+/// found only by a program that has the shape: <c>FUNCTION ABS (FUNCTION ABS (A / 3) + 1)</c> into a COMP-2 (whose
+/// inner call's lane must take the argument's significance) and <c>FUNCTION ABS (- FUNCTION ABS (A / 3))</c> are two such shapes. This sweep GENERATES the shapes rather than waiting for a reviewer to write them: each receiver kind (a fixed
 /// item, the same ROUNDED, COMP-1, COMP-2, FLOAT-LONG, a floating-point numeric-edited item) times each kind of argument position
 /// (a numeric position, an integer position, a position whose function is integer only by its result type) times a small shape
 /// grammar two levels deep (<see cref="Atoms"/>: an item, a quotient that does not terminate, one that does, a negated quotient, a nested
 /// call, a negated nested call, a call as a divisor, a subscripted item, and SUM, RANGE, MEAN and MIDRANGE over a floating-point item beside
-/// a quotient, review R3-1 and R3-3; each under + 1, - 1, * 2, / 2, / 3, negation, a nested call and a two-argument selection), compiled at
+/// a quotient; each under + 1, - 1, * 2, / 2, / 3, negation, a nested call and a two-argument selection), compiled at
 /// 2023, and at 85 where the receiver and functions exist (a fixed receiver; MAX for the nested call, ABS being a 2002 function; no
 /// floating-point item).</para>
 /// <para>One program per receiver kind and edition, compile only (no run): the assertion is a count of compiled statements, never a
@@ -55,7 +54,7 @@ public sealed class ArgumentLaneSweepTests : WiseOwlCobolTestBase
 
     /// <summary>The atoms, in a stable order: an item, a quotient that does not terminate and one that does, a negated quotient, a nested
     /// call, a negated nested call, a call as a divisor, a subscripted item over a quotient, and (from 2002 on, where a floating-point
-    /// usage exists) the list functions over a floating-point item beside a quotient (review R3-1, R3-3: DOC-A.1-92b's binary64 call).</summary>
+    /// usage exists) the list functions over a floating-point item beside a quotient (DOC-A.1-92b's binary64 call).</summary>
     internal static List<string> Atoms(int edition)
     {
         var atoms = new List<string>

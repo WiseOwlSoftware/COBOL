@@ -21,7 +21,7 @@ internal sealed class McsSocketDirectoryRefusedException(string message, Excepti
 /// <c>$XDG_RUNTIME_DIR</c> when it is set, absolute, exists and leaves room for the longest entry of either facility
 /// (<see cref="LongestEntryBytes"/>), else <c>/tmp</c> (never <see cref="Path.GetTempPath"/>, which on macOS is a per-user directory too long
 /// for the limit). On Windows it is <see cref="Path.GetTempPath"/> followed by <c>wiseowl-mcs\&lt;h&gt;\</c>, inside the user's own temp directory, when the longest
-/// entry fits there, else <c>%ProgramData%\wiseowl-mcs-&lt;u&gt;\&lt;h&gt;\</c> with a user level only the user may use (<see cref="WindowsDirectory"/>, kb/Work PB4922).
+/// entry fits there, else <c>%ProgramData%\wiseowl-mcs-&lt;u&gt;\&lt;h&gt;\</c> with a user level only the user may use (<see cref="WindowsDirectory"/>).
 /// On Unix every directory created is mode 0700 and one that already exists with any group or other permission is refused
 /// (<see cref="McsSocketDirectoryRefusedException"/>): a directory this user can create entries in whose mode grants nothing to anyone
 /// else is this user's, so no owner test is needed, and a directory another user made first denies access and is refused the same way.
@@ -40,7 +40,7 @@ internal sealed class McsSocketDirectory
     private McsSocketDirectory(string path) => Path = path;
 
     /// <summary>The longest AF_UNIX path <c>Bind</c> accepts, without its NUL: Linux's <c>sun_path</c> "is 108 bytes in size" (unix(7)) and macOS's is
-    /// <c>char sun_path[104]</c> (xnu <c>bsd/sys/un.h</c>), each counting the NUL; Windows' 107 is what <c>PlatformAssumptionTests</c> (slice S0, PB4739)
+    /// <c>char sun_path[104]</c> (xnu <c>bsd/sys/un.h</c>), each counting the NUL; Windows' 107 is what <c>PlatformAssumptionTests</c> (slice S0)
     /// measures, and that class asserts this constant against its measurement on every host that runs it.</summary>
     internal static int MaxPathBytes { get; } = OperatingSystem.IsMacOS() ? 103 : 107;
 
@@ -83,7 +83,7 @@ internal sealed class McsSocketDirectory
         return "/tmp/" + tail;
     }
 
-    /// <summary>⛔ THE WINDOWS SOCKET DIRECTORY, THE TWIN OF <see cref="UnixDirectory"/> (kb/Work PB4922; DESIGN-message-control.md §5.1, §6): under
+    /// <summary>⛔ THE WINDOWS SOCKET DIRECTORY, THE TWIN OF <see cref="UnixDirectory"/> (DESIGN-message-control.md §5.1, §6): under
     /// <paramref name="tempPath"/> (<see cref="System.IO.Path.GetTempPath"/>, which ends in its separator, a directory the user's own profile already restricts) when the
     /// longest entry of either facility still fits under it, else under <paramref name="commonData"/> (<c>%ProgramData%</c>, short and the same for every user) in
     /// <c>wiseowl-mcs-&lt;u&gt;</c>, <c>&lt;u&gt;</c> the user's key (<see cref="WindowsUserKey"/>). The second result is that user level, which the caller restricts to the

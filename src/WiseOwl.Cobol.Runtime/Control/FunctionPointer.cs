@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The function-pointer carrier (ISO §2023:13.18.60.4 GR26 / §2023:8.5.2.x category function-pointer; kb/Work PB452):
+/// The function-pointer carrier (ISO §2023:13.18.60.4 GR26 / §2023:8.5.2.x category function-pointer):
 /// "A data description entry that specifies the USAGE FUNCTION-POINTER clause specifies a function-pointer data
 /// item, also called a function-pointer, that may contain the address of a function." GR26 leaves alignment,
 /// size and representation implementor-defined — this implementation's representation is the function's

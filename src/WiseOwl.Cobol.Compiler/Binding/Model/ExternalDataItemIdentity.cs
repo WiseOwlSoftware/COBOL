@@ -4,11 +4,11 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE IDENTITY OF ONE EXTERNAL DATA ITEM AS A VALUE WHOSE PARTS STAY APART (kb/Work PB5888 review R1-1): the
+/// <summary>⛔ THE IDENTITY OF ONE EXTERNAL DATA ITEM AS A VALUE WHOSE PARTS STAY APART: the
 /// external record it lies in (<see cref="Record"/>, the record's externalized name, which an <c>AS literal-1</c> makes ANY
 /// character-string, periods included), and the storage it occupies in the record (<see cref="Offset"/>, <see cref="Width"/>). ⛔ NO OCCURRENCE IS PART OF IT:
 /// the offset already places the occurrence a COBOL-2002 integer-literal subscript selects, so the item <c>FS-T(2)</c> and
-/// a plain <c>FS2</c> at the same characters are one external data item, as PB6771's storage identity says, and a part that restated the
+/// a plain <c>FS2</c> at the same characters are one external data item, as the storage identity says, and a part that restated the
 /// subscript would only make them compare unequal. Two items are the same corresponding
 /// external data item iff these values are equal, part by part (record equality). ⛔ NO NAME BELOW THE RECORD IS PART OF IT:
 /// "References to an external object from different programs using separate descriptions of the object are

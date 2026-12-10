@@ -24,10 +24,10 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 ///   XXXXX068     — OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
 ///   XXXXX069     — Implementor's own ADDITIONAL FILE DESCRIPTION clause — DELETED
 ///   XXXXX081     — Non-COBOL characters string value
-///   XXXXX030-043 — The MCS's symbolic names and passwords of the CM module (kb/Work PB4677; tests/nist/data/mcs.json defines them)
+///   XXXXX030-043 — The MCS's symbolic names and passwords of the CM module (tests/nist/data/mcs.json defines them)
 ///   XXXXX082     — SOURCE-COMPUTER name
 ///   XXXXX083     — OBJECT-COMPUTER name
-///   XXXXX075-079 — The VALUE OF clause's object (literal-1; kb/Work PB5070)
+///   XXXXX075-079 — The VALUE OF clause's object (literal-1)
 ///   XXXXX084     — Implementor-specific label clause value (LABEL RECORDS)
 ///   XXXXX086-088 — Implementor's own DATA DESCRIPTION of a file/label identifier item
 ///   XXXXX090     — CLASS definition: single character value ("A")
@@ -89,14 +89,14 @@ public static partial class NistPreprocessor
         new() { ("RL213A", "021") };
 
     /// <summary>
-    /// Replace NIST XXXXX placeholders in COBOL source text. A MAPPED stage (kb/Work PB2986, DESIGN-cc-in-copy.md
+    /// Replace NIST XXXXX placeholders in COBOL source text. A MAPPED stage (DESIGN-cc-in-copy.md
     /// §2023:3.5): a placeholder and its substitute differ in length (<c>XXXXX058</c> is 8 characters, <c>"CONTROL"</c> 9), so
     /// every substitution is written through <see cref="OriginWriter"/> — the characters to its right keep the physical
     /// column they were written at, and a substitute takes the position of the placeholder it stands for. The line count
     /// never changes: no substitute holds a line terminator, and the <see cref="MappedText"/> constructor asserts it.
     /// </summary>
     /// <param name="source">The normalized, COPY-expanded COBOL source text with the origins of its lines.</param>
-    /// <param name="testName">NIST test program name (e.g., "NC101A"). Used to derive
+    /// <param name="testName">NIST test program name (e.g., "NC101A"). It derives
     /// the output file name so each test writes to its own file.</param>
     /// <returns>The text with placeholders replaced, and the origins of what it now holds.</returns>
     public static MappedText Process(MappedText source, string testName)
@@ -165,11 +165,9 @@ public static partial class NistPreprocessor
         // "absent optional" file appear present (IX216A/217A/218A: OPEN INPUT/EXTEND of an absent optional
         // indexed file must give 05 / READ → AT END 10, not 00 from a producer's shared TF###).
         // Region pattern: a SELECT entry runs from the SELECT keyword to its terminating period. Two
-        // hazards drove the exact shape of this regex, both rooted in NormalizeToFreeForm once rewriting
-        // fixed-form indicator-column lines into free-form "*> …" comment lines that survived into this text.
-        // Since kb/Work PB1491/PB1493 the §2023:6.5 logical conversion leaves a comment line EMPTY, so both now guard
-        // only the one "*>" line that still survives — the debugging-line carrier (indicator 'D'), which can sit
-        // inside a SELECT entry just as a comment line did:
+        // hazards drive the exact shape of this regex. The §2023:6.5 logical conversion leaves a comment line EMPTY,
+        // so both guard only the one "*>" line that survives into this text — the debugging-line carrier
+        // (indicator 'D'), which can sit inside a SELECT entry:
         //   (1) It must NOT stop at the first literal '.', because CCVS routinely interposes "*> …" comment
         //       lines (e.g. SM203A/SM204A's "…DURING EXTRACTION." note) BETWEEN `SELECT TEST-FILE ASSIGN TO`
         //       and the `XXXXD002.` operand. A naive `[\s\S]*?\.` stops at the comment's period, leaving the
@@ -187,7 +185,7 @@ public static partial class NistPreprocessor
             region => MapSelectDataFiles(region, testName));
 
         // ── The CM module's message control system (ISO/IEC 1989:2002 E.5.1: the names are "defined by the user to the message control
-        //    system ... prior to the execution of the run unit"; kb/Work PB4677). tests/nist/data/mcs.json defines them. ──
+        //    system ... prior to the execution of the run unit"). tests/nist/data/mcs.json defines them. ──
         source = Literal(source, "XXXXX030", "\"CCVSQ1\"");      // the queue
         source = Literal(source, "XXXXX031", "\"CCVSKEY1\"");    // its password
         source = Literal(source, "XXXXX032", "\"CCVSD1\"");      // the destination
@@ -219,14 +217,15 @@ public static partial class NistPreprocessor
 
         // XXXXX073: the feature-name of a WRITE ... ADVANCING mnemonic-name (SQ207M). CSP — "suppress spacing", a
         // zero-line advance — is the feature-name whose rule the SQ207M golden encodes (the record lands on the
-        // current line). Substituted since kb/Work PB862: the unsubstituted placeholder used to bind as a "device"
-        // only because the SPECIAL-NAMES binder accepted any word as a system-name (§2023:12.3.7.3 SR8 now refuses it).
+        // current line). Substituted because the SPECIAL-NAMES binder refuses an arbitrary word as a system-name
+        // (§2023:12.3.7.3 SR8), so an unsubstituted placeholder cannot stand as a "device".
         source = Literal(source, "XXXXX073", "CSP");
 
         // XXXXX070: the implementor-name of a RECORD DELIMITER clause (SQ219A, "RECORD DELIMITER IS IMPLEMENTOR-NAME").
         // BINARY-SEQUENTIAL is this implementation's name for the record sequential file's own method, the 4-byte length
-        // prefix (docs/CONFORMANCE.md §7, Annex A.1 item 150), so the program's file is framed as it was before. Substituted
-        // since kb/Work PB5844: the unsubstituted placeholder used to compile only because any word was accepted there.
+        // prefix (docs/CONFORMANCE.md §7, Annex A.1 item 150), so the program's file is framed the same way.
+        // Substituted because an arbitrary word is not accepted there, so the placeholder must be a real
+        // implementor-name.
         source = Literal(source, "XXXXX070", "BINARY-SEQUENTIAL");
 
         // ── CONFIGURATION ──
@@ -254,20 +253,20 @@ public static partial class NistPreprocessor
         // XXXXX086/087/088: the implementor's own DATA DESCRIPTION of a file/label identifier item. The card is
         // written `01 IX-FD1-ID1` / `XXXXX086.` — the whole clause list is the X-card, and the implementor
         // supplies it. WiseOwl COBOL provides NO implementor-defined data description clause (§2023:13.16.2 Format 1 is a
-        // closed list, kb/Work PB487), so the description it supplies is a plain alphanumeric item; §2023:13.16.3 SR8
+        // closed list), so the description it supplies is a plain alphanumeric item; §2023:13.16.3 SR8
         // requires an elementary entry to carry a PICTURE, which is exactly what these cards exist to provide.
         // ⛔ Behaviour-preserving for the whole corpus, verified per site: IX206A declares its three
         // (IX-FD1-ID1/IX-FD1-ID2/IX-FS1-ID2) and NEVER references them; IX205A's is a `*`-indicator comment
-        // card; SQ401M's `03 VKEY XXXXX086.` is the operand of the obsolete, inert `VALUE OF` FD clause. Until
-        // PB487 these cards were left unsubstituted and the §2023:13.16.2 vendor catch-all ATE the raw token — the
-        // items bound with no description at all and no diagnostic, which is the silent misbind that closing the
-        // clause list exists to end. Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A embeds
-        // these digit runs inside a baselined test-data literal).
+        // card; SQ401M's `03 VKEY XXXXX086.` is the operand of the obsolete, inert `VALUE OF` FD clause. If
+        // left unsubstituted, these cards would be taken by the §2023:13.16.2 vendor catch-all, which would eat the raw
+        // token — the items would bind with no description at all and no diagnostic, which is the silent misbind that
+        // closing the clause list exists to end. Token-boundary anchored, the XXXXX063/064/065 discipline (IX106A
+        // embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx086To088(), _ => "PICTURE X(10)");
 
         // XXXXX069 / XXXXX053: the two X-cards that name a construct WiseOwl COBOL DOES NOT PROVIDE, so the card is
         // DELETED — which is the CCVS-documented action for an optional card the implementor does not supply,
-        // and the same treatment kb/Work PB487 gave XXXXX086-088 above.
+        // and the same treatment XXXXX086-088 get above.
         //   • XXXXX069 — the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
         //     (*OPT G ONLY)" (DB104A, DB202A-204A), and the card sits inside an FD clause list (ST139A:147,
         //     ST147A:170, between BLOCK CONTAINS and RECORD CONTAINS). It is an IMPLEMENTOR'S OWN FILE
@@ -277,9 +276,9 @@ public static partial class NistPreprocessor
         //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. WiseOwl COBOL supplies none, and an empty
         //     I-O-CONTROL paragraph is legal (the format brackets both of its clauses), so the card and its
         //     separator period go together — leaving the period behind would strand a clause-less DOT.
-        // ⛔ Until kb/Work PB829 both cards were left unsubstituted and the vendor catch-all ATE the raw token,
-        // so an FD and an I-O-CONTROL paragraph bound a description the program never wrote and no diagnostic
-        // said so — the same silent misbind PB487 found under XXXXX086-088. Token-boundary anchored, the
+        // ⛔ Left unsubstituted, both cards would be taken by the vendor catch-all, which would eat the raw token,
+        // so an FD and an I-O-CONTROL paragraph would bind a description the program never wrote, with no diagnostic
+        // — the same silent misbind as under XXXXX086-088. Token-boundary anchored, the
         // XXXXX063/064/065 discipline (IX106A embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx069(), _ => "");
         source = Rewrite(source, Xxxxx053Period(), _ => "");

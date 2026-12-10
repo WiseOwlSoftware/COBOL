@@ -11,8 +11,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WHOLE-RANGE float body takes an SDIDI argument UNNARROWED, and its domain is still the ONE screen's (kb/Work
-/// PB999). The SDIDI reaches 10^±6144 (ISO §2023:8.8.1.5.2) and binary64 does not, so narrowing before the body answered
+/// ⛔ A WHOLE-RANGE float body takes an SDIDI argument UNNARROWED, and its domain is still the ONE screen's.
+/// The SDIDI reaches 10^±6144 (ISO §2023:8.8.1.5.2) and binary64 does not, so narrowing before the body would answer
 /// LOG10(10^−400) with log10(+0.0) and SIN(10^400) with sin(+∞) — the §2023:15.56.4 RV1 / §2023:15.82.4 RV1 returned value is the
 /// approximation of the function OF ARGUMENT-1, not of a substitute.
 /// </summary>
@@ -32,7 +32,7 @@ public sealed class WholeRangeBodiesDriftTests
         Assert.NotEmpty(IntrinsicRenderer.WholeRangeBodies);
         foreach (string method in IntrinsicRenderer.WholeRangeBodies.Keys)
         {
-            // Each member is the binary64 body of exactly one function (IntrinsicRenderer.Binary64Bodies, kb/Work PB2627).
+            // Each member is the binary64 body of exactly one function (IntrinsicRenderer.Binary64Bodies).
             var sig = FunctionOf(method);
             Assert.True(sig.Float, $"{method}: a whole-range body must be a binary64-family (Float) row");
             Type want = sig.Domain is IntrinsicDomain.None ? typeof(CobolDec) : typeof(CobolDec?);
@@ -44,7 +44,7 @@ public sealed class WholeRangeBodiesDriftTests
 
     /// <summary>⛔ A WHOLE-RANGE body takes the EXACT WIDE value of an argument expression past the <c>Int128</c> carrier exactly when
     /// its <see cref="IntrinsicRenderer.ExactIntake.Wide"/> says so: each such member names its wide body in
-    /// <see cref="IntrinsicRenderer.WideBodies"/> (kb/Work PB6559: the emitter looks it up, never composes it), a public
+    /// <see cref="IntrinsicRenderer.WideBodies"/> (the emitter looks it up, never composes it), a public
     /// <c>double (CobolWide[?], int)</c> — nullable exactly when the row carries a §15.x.3 domain, as the SDIDI overload's
     /// <c>CobolDec?</c> is — and no other member has an entry or a <c>{Name}Wide</c> body, so a new ill-conditioned body decides its
     /// wide form here, never silently answers from a 34-digit round-to-odd image.</summary>
@@ -131,8 +131,8 @@ public sealed class WholeRangeBodiesDriftTests
     /// <c>decimal</c> at 140 digits, π by Machin — to within two binary64 ulps. The rows sit where each body is
     /// ILL-CONDITIONED (sin / cos / tan within 10^−18 … 10^−34 of a multiple of π/2, in all four quadrants and both
     /// signs; LOG / LOG10 at 1 ± 10^−26; ACOS / ASIN at ±(1 − 10^−26); EXP / EXP10 at |x| ≈ 700 / 22), where
-    /// narrowing the argument first answered 1.22·10^−16 for 8.46·10^−18, 0 for 10^−26, 0 for 1.414·10^−13 and was
-    /// 150 ulps off — plus ordinary arguments, so the reduced path is pinned where the double body used to be.</summary>
+    /// narrowing the argument first would answer 1.22·10^−16 for 8.46·10^−18, 0 for 10^−26, 0 for 1.414·10^−13 and be
+    /// 150 ulps off — plus ordinary arguments, so the reduced path is pinned, not the double body.</summary>
     [Theory]
     [InlineData("Sin", "314159265358979323", -17, 8.462643383279504e-18)]
     [InlineData("Sin", "-314159265358979323", -17, -8.462643383279504e-18)]
@@ -217,7 +217,7 @@ public sealed class WholeRangeBodiesDriftTests
     /// <summary>⛔ The VARIADIC arm of the exact intake: every variadic Float catalog row is an
     /// <see cref="IntrinsicRenderer.ExactListBodies"/> member — so a new variadic float function cannot silently
     /// take the narrowing body — and every member has the <c>(CobolRounding, …CobolExact…)</c> overload the renderer
-    /// emits (kb/Work PB4111: the exact values, divided once), PRESENT-VALUE's rate leading the amounts.</summary>
+    /// emits (the exact values, divided once), PRESENT-VALUE's rate leading the amounts.</summary>
     [Fact]
     public void EveryVariadicFloatRow_IsAnExactListBody_WithTheListOverload()
     {
@@ -272,7 +272,7 @@ public sealed class WholeRangeBodiesDriftTests
             X("-4000000000000000000000000000000000")));
     }
 
-    /// <summary>⛔ A returned value outside binary64 is the size error condition (kb/Work PB1566; ISO §2023:14.7.5 case
+    /// <summary>⛔ A returned value outside binary64 is the size error condition (ISO §2023:14.7.5 case
     /// 5 under CONFORMANCE.md DOC-A.1-179): ±∞ is EC-SIZE-OVERFLOW, a nonzero value rounded to zero
     /// EC-SIZE-UNDERFLOW — on the exact arm, the floating arm and a list body's narrowed result alike. A subnormal is
     /// in range, and a non-finite ARGUMENT keeps its own disposition.</summary>

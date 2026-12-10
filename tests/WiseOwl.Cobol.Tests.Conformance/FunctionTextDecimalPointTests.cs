@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// DECIMAL-POINT IS COMMA, so the image carries the comma — which is GnuCOBOL 3.2's separator for these values too
 /// (the precedence order of CLAUDE.md rule 1: the standard leaves the choice, GnuCOBOL decides).
 ///
-/// <para>⚠ THE DISPLAY LINE OF EACH EXPECTATION IS THE DEVICE FORM (kb/Work PB3514, DOC-A.1-92): DISPLAY shows ABS(N)'s temporary,
+/// <para>⚠ THE DISPLAY LINE OF EACH EXPECTATION IS THE DEVICE FORM (DOC-A.1-92): DISPLAY shows ABS(N)'s temporary,
 /// a copy of N's signed item holding the magnitude, as it shows an item (<c>+1,50</c>); the MOVE lines keep the literal form,
 /// whose sign GR6a drops. Both spell the separator the program's.</para>
 ///

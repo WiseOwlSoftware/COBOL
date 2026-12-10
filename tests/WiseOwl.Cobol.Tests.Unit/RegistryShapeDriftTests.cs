@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ NO MERGE DRIVER, AND ONE FILE PER ENTRY (kb/Work PB5110; owner, 2026-11-10: "No custom merge drivers are required").
+/// ⛔ NO MERGE DRIVER, AND ONE FILE PER ENTRY (owner: "No custom merge drivers are required").
 /// Two branches that each add an entry to a shared registry must add two FILES, so plain git merges them locally and in
 /// GitHub's merge queue alike. This class holds that shape: <c>.gitattributes</c> names no <c>merge=</c> driver, and each
 /// registry that is a directory of files (the construct catalogue, the traceability inventory of every held edition, WiseOwl's

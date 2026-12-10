@@ -52,8 +52,8 @@ public enum RepositoryReadFailure
 public readonly record struct RepositoryIndexOutcome(RepositoryIndex? Index, RepositoryReadFailure Failure, string? Detail);
 
 /// <summary>
-/// ⛔ THE ONE READER OF A COMPILED MODULE'S REPOSITORY HEADER AND UNIT INDEX (DESIGN-external-repository §7.4, §15.1; kb/Work
-/// PB2100), without loading the assembly: one prefetched <see cref="PEReader"/> and <see cref="MetadataReader"/> read of the
+/// ⛔ THE ONE READER OF A COMPILED MODULE'S REPOSITORY HEADER AND UNIT INDEX (DESIGN-external-repository §7.4, §15.1),
+///without loading the assembly: one prefetched <see cref="PEReader"/> and <see cref="MetadataReader"/> read of the
 /// assembly-level <see cref="CobolRepositoryAttribute"/> — its schema, runtime version, call ABI, registrar, compiler version,
 /// edition and <see cref="Units"/> rows — and of the <c>AssemblyRef</c> table's names (the stale-expansion scan of §2023:10.5).
 /// The file is read into memory and closed, so no handle lingers (a repository entry can be replaced by the next build while
@@ -123,7 +123,7 @@ public sealed class RepositoryIndex : IDisposable
 
     /// <summary>The module version id of the assembly at <paramref name="path"/> (the build identity <see cref="Mvid"/> names), or
     /// null when the file is not a managed assembly. It needs no repository record: the compiler asks it whether the runtime it
-    /// deployed beside a program is this compiler's own build (<c>AssemblyPackager.DeployRuntime</c>, kb/Work PB6825), so the
+    /// deployed beside a program is this compiler's own build (<c>AssemblyPackager.DeployRuntime</c>), so the
     /// one question "which build is this file" has one reader whatever the file holds (DESIGN-external-repository §17.3).</summary>
     /// <param name="path">The assembly file, opened shared for read, write and delete (§7.5) and closed before the call returns.</param>
     /// <exception cref="IOException">The file cannot be opened.</exception>

@@ -7,14 +7,14 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1393 — a literal's OWN syntax rules are asked wherever the literal is written. The length rule
+/// A literal's OWN syntax rules are asked wherever the literal is written. The length rule
 /// (ISO §2023:8.3.3.2.3 SR1 alphanumeric, §2023:8.3.3.4.3 SR1 boolean, §2023:8.3.3.5.3 SR1 national: at most 8,191 character
 /// positions of the class → COBOL0814) and the hexadecimal grouping rule (§2023:8.3.3.2.3 SR6 / §2023:8.3.3.5.3 SR5 →
-/// COBOL1635) used to live in ONE funnel each — the length cap only in the binder's national and boolean
-/// procedure-operand arms, the grouping rule only where the token was a direct child of <c>nonNumericLiteral</c> or of
-/// an ALL figurative — so an over-long alphanumeric literal anywhere, any over-long VALUE / level-88 / CONSTANT / ALL
+/// COBOL1635) are each asked in ONE funnel, wherever the literal is written; a check made only in the binder's national and boolean
+/// procedure-operand arms, or only where the token is a direct child of <c>nonNumericLiteral</c> or of
+/// an ALL figurative, would let an over-long alphanumeric literal anywhere, any over-long VALUE / level-88 / CONSTANT / ALL
 /// literal, a malformed <c>X"4"</c> concatenation operand and a malformed keyword-omitted intrinsic argument all
-/// compiled clean. Each case below is one POSITION a literal can be written in, and each is paired with its 8,191-
+/// compile clean. Each case below is one POSITION a literal can be written in, and each is paired with its 8,191-
 /// position twin so the boundary is pinned from both sides (the rule says "less than or equal to 8,191").
 /// Sources are built programmatically: an 8,192-character literal never belongs in a checked-in file.
 /// </summary>
@@ -71,7 +71,7 @@ public sealed class LiteralScreenTests
         }
     }
 
-    /// <summary>⭐ THE LENGTH BOUND IS THE EDITION'S (kb/Work PB1615, constructs row <c>literal-length-8191-2014</c>, VCR row
+    /// <summary>⭐ THE LENGTH BOUND IS THE EDITION'S (constructs row <c>literal-length-8191-2014</c>, VCR row
     /// 7.43): 8,191 positions from COBOL-2014 (§2023:8.3.3.2.3 SR1, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1, §2023:8.8.3.2 SR2–SR4), 160 below
     /// it — the edge DERIVED from GnuCOBOL 3.2's per-standard dialect files (<c>literal-length</c>: 160 in
     /// <c>cobol85.conf</c> and <c>cobol2002.conf</c>, 8191 in <c>cobol2014.conf</c>). Each row writes ONE class and ONE
@@ -149,11 +149,11 @@ public sealed class LiteralScreenTests
         Assert.Single(errors, e => e.Contains("COBOL0814"));
     }
 
-    /// <summary>The hexadecimal grouping rule at the two positions its former checks could not see: a
+    /// <summary>The hexadecimal grouping rule at the two positions a check keyed to a direct <c>nonNumericLiteral</c> child cannot see: a
     /// concatenation operand (a <c>concatOperand</c>, never a <c>nonNumericLiteral</c>) and the keyword-omitted
     /// intrinsic argument (captured in the SUBSCRIPT lexer mode and re-parsed from text the version pass never
     /// walked) — for the alphanumeric <c>X"…"</c> form (pairs, §2023:8.3.3.2.3 SR6) and the national <c>NX"…"</c> form
-    /// (groups of four, §2023:8.3.3.5.3 SR5). Each malformed literal used to decode to the empty string in silence.</summary>
+    /// (groups of four, §2023:8.3.3.5.3 SR5). Each malformed literal is diagnosed and never decodes to the empty string in silence.</summary>
     [Theory]
     [InlineData("concatenation operand, X", "01 W PIC X(4).", "    MOVE \"Z\" & X\"4\" TO W.", "")]
     [InlineData("concatenation operand, NX", "01 W PIC N(4).", "    MOVE N\"Z\" & NX\"041\" TO W.", "")]

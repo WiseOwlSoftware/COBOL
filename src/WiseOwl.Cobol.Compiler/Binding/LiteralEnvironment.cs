@@ -19,13 +19,13 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// specifies a literal of its class and category, and §2023:12.3.7.4 GR11a makes a symbolic-character a figurative
 /// constant — the §2023:8.8.3.1 format writes literal-1 / literal-2, so both are operands. They resolve through the
 /// program's own tables: a symbolic-character as the table stands at the fold, a constant-name through
-/// <c>SymbolTable.Identify</c>'s constant arm, which binds a constant entry written LATER on demand (kb/Work PB1231 — no clause
+/// <c>SymbolTable.Identify</c>'s constant arm, which binds a constant entry written LATER on demand (no clause
 /// orders a constant entry before its references; §2023:13.10.3 SR4/SR5 forbid only circular dependence).</item>
 /// </list>
 /// ⛔ The constructor is private: an environment is obtained from one of the three NAMED contexts below, so a
-/// fold site cannot forget the national table or the word tables — the PB1406 defect was six fold sites (two in
-/// SPECIAL-NAMES, STOP, INVOKE, the boolean channel, OPTIONS) that passed no national table, so a national
-/// HIGH-VALUE operand folded as U+00FF.
+/// fold site cannot forget the national table or the word tables — a fold site that passes no national table
+/// (SPECIAL-NAMES, STOP, INVOKE, the boolean channel, OPTIONS) would fold a national
+/// HIGH-VALUE operand as U+00FF.
 /// </summary>
 internal sealed class LiteralEnvironment
 {
@@ -74,7 +74,7 @@ internal sealed class LiteralEnvironment
     /// <summary>The HIGH-VALUE character a figurative of class <paramref name="cat"/> stands for here
     /// (§2023:8.3.3.6.4 GR6): inside SPECIAL-NAMES the native extreme (§2023:12.3.7.4 GR10), elsewhere the ONE
     /// fill-character rule, <c>FigurativeConstants.FillChar</c>, over this position's program collating sequences
-    /// (kb/Work PB6346: the class dispatch is never written a second time here).</summary>
+    /// (the class dispatch is never written a second time here).</summary>
     public char HighValue(PicCategory cat) => _inSpecialNames
         ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue
         : FigurativeConstants.FillChar('H', _collate, cat, _natCollate);
@@ -87,7 +87,7 @@ internal sealed class LiteralEnvironment
 
     /// <summary>The character the HIGH-VALUE, LOW-VALUE or QUOTE figurative <paramref name="kind"/> stands for against an operand of
     /// class <paramref name="cat"/> here: <see cref="HighValue"/> and <see cref="LowValue"/> for the two extremes, the ONE fill-character
-    /// rule for QUOTE (kb/Work PB6322: the procedure binder's digit-fill fact reads it here, not through the code generator's type).</summary>
+    /// rule for QUOTE (the procedure binder's digit-fill fact reads it here, not through the code generator's type).</summary>
     public char FigurativeCharacter(char kind, PicCategory cat) => kind switch
     {
         'H' => HighValue(cat),
@@ -101,7 +101,7 @@ internal sealed class LiteralEnvironment
         _data?.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol;
 
     /// <summary>What <paramref name="word"/> stands for at a position that admits BOTH a literal and a system-name
-    /// (§2023:13.10.3 SR2; ASSIGN's device-name-1 / literal-1, kb/Work PB2500): the constant it names, a refused constant
+    /// (§2023:13.10.3 SR2; ASSIGN's device-name-1 / literal-1): the constant it names, a refused constant
     /// entry, or no constant at all. <see cref="Unscoped"/> defines none, so every word is
     /// <see cref="ConstantReadingKind.NotAConstant"/> there.</summary>
     public ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext word) => _data?.ReadConstant(word) ?? ConstantReading.NotAConstant;
@@ -115,6 +115,6 @@ internal sealed class LiteralEnvironment
     /// when <paramref name="word"/> names none that is bound: <c>National</c> is true for one declared
     /// <c>SYMBOLIC CHARACTERS FOR NATIONAL</c> (GR11c), a national figurative rather than an alphanumeric one. There is no
     /// value-only accessor, so no caller can drop the category. A resolution of the written
-    /// <paramref name="word"/>: its source element records the word as used as a symbolic-character (§2023:8.3.2.2; kb/Work PB3153).</summary>
+    /// <paramref name="word"/>: its source element records the word as used as a symbolic-character (§2023:8.3.2.2).</summary>
     public (string Value, bool National)? SymbolicOf(Antlr4.Runtime.ParserRuleContext word) => _data?.SpecialNames.SymbolicOf(word);
 }

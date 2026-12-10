@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// multiple-character combination, that has the highest ordinal position in the runtime collating sequence"</i>;
 /// GR7 the same for LOW-VALUE at the lowest. The native alphanumeric and national character sets are the 65,536
 /// UTF-16 code units in code-unit order (implementor items 31/188, D-N1/D-N3), so both classes answer
-/// <b>U+FFFF / U+0000</b> — owner decision kb/Work R52 (PB1093 option A). Before it the alphanumeric arm answered
-/// U+00FF, which left U+0100..U+FFFF ordered ABOVE "the highest character".</summary>
+/// <b>U+FFFF / U+0000</b> — owner decision kb/Work R52. An alphanumeric arm answering
+/// U+00FF would leave U+0100..U+FFFF ordered ABOVE "the highest character".</summary>
 public static class NativeCollatingSequence
 {
     /// <summary>HIGH-VALUE of the native alphanumeric AND national sequences — U+FFFF, the highest code unit.</summary>

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ THE §2023:15.5 DATE FORMS ARE SPELLED IN ONE TYPE: the integer-date-form ceiling 3,067,671, the
 /// 1601-01-01 epoch and the Gregorian calendar predicates live in <c>IntegerDateForm</c>, and every date intrinsic and
-/// LOCALE-* body asks it. Before it the ceiling was a bare literal at six sites and the day-number conversion was written
-/// out at five, and a forgotten copy had already cost two defects (kb/Work R25, PB23). A runtime or compiler source that
+/// LOCALE-* body asks it. A bare ceiling literal, or a day-number conversion written out
+/// elsewhere, is a copy that can be forgotten, and a forgotten copy costs a defect. A runtime or compiler source that
 /// spells one of them again fails here.
 /// </summary>
 [Trait("Sweep", "tree")]

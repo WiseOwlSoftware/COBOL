@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ COHERENCE ACROSS RUN UNITS AT PAGE GRANULARITY, THROUGH THE CONNECTORS (DESIGN-runtime-library.md 2.2.1.7, in
-/// docs/rearchitecture; kb/Work PB3335). Within a run unit every connector over a physical file attaches to ONE store
+/// docs/rearchitecture). Within a run unit every connector over a physical file attaches to ONE store
 /// (<see cref="StoreTable"/>), so a sibling's change is visible at once; across run units the FILE is the truth, and a
 /// coherent statement learns of another run unit's change by reading ONE page — page 2, the work meta — and, when its
 /// generation moved, adopts page 2 and DROPS the page cache instead of reloading anything. ISO §2023:9.1.15 GR3, <i>"The sharing
@@ -33,11 +33,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   <item>2.2.1.12's last R6 row: an <c>INPUT SHARING WITH ALL OTHER</c> reader that opened a crashed file (page 2 torn,
 ///   rejected) reads the committed tree, statement after statement, until a writable OPEN in another run unit fences the
 ///   file; from then on it reads page 2's tree, and the crashed statement's record is in neither.</item>
-///   <item>PB3330's quadratic case: two run units loading one file through <c>SHARING WITH ALL OTHER</c>, every statement
+///   <item>The quadratic case: two run units loading one file through <c>SHARING WITH ALL OTHER</c>, every statement
 ///   meeting the other's change, write a bounded page count per statement however large the file grows.</item>
-///   <item>The predicate each engine asks follows the engine (2.2.1.13, finding R2-7): the keyed store asks
-///   <see cref="FileLockPosture.AdmitsAnotherRunUnit"/>; so does the sequential release's flush (kb/Work PB1587,
-///   §2023:14.9.51.4 GR12), so a <c>SHARING WITH READ ONLY</c> sequential writer hands each record over at its WRITE, and only
+///   <item>The predicate each engine asks follows the engine (2.2.1.13): the keyed store asks
+///   <see cref="FileLockPosture.AdmitsAnotherRunUnit"/>; so does the sequential release's flush
+///   (§2023:14.9.51.4 GR12), so a <c>SHARING WITH READ ONLY</c> sequential writer hands each record over at its WRITE, and only
 ///   <c>SHARING WITH NO OTHER</c> buffers to the CLOSE; the sequential organization asks
 ///   <see cref="FileLockPosture.AdmitsAnotherWriter"/> only for what another WRITER may do (its append stream, its
 ///   ordinal, its reader's re-anchoring).</item>
@@ -142,7 +142,7 @@ public sealed class StoreCoherenceTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>PB3330's quadratic case, gone: two run units loading ONE file through <c>SHARING WITH ALL OTHER</c>, their
+    /// <summary>The quadratic case: two run units loading ONE file through <c>SHARING WITH ALL OTHER</c>, their
     /// WRITEs interleaved so every statement meets the other's change. Each statement adopts page 2 and writes only its own
     /// pages — at most d + 5 + 1 (2.2.1.11's relative row, and the indexed row with no alternate key: (0 + 1) × d + 6; d ≤ 2
     /// at 2 000 small records) — whatever the file's size: the last hundred statements cost
@@ -345,7 +345,7 @@ public sealed class StoreCoherenceTests
     /// before its CLOSE; page 2 is then torn, so the adoption rule rejects it. An <c>INPUT SHARING WITH ALL OTHER</c>
     /// reader R opens: it adopts the COMMITTED meta (records 1 and 2) and keeps it, statement after statement, while
     /// page 2 still holds the rejected slot — a torn page 2 under a live store leaves a reader on the tree it holds, never
-    /// '30' (2.2.1.7; finding R2-5). Then E opens I-O in another run unit: its fence rewrites page 2 (the generation moves)
+    /// '30' (2.2.1.7). Then E opens I-O in another run unit: its fence rewrites page 2 (the generation moves)
     /// and E WRITEs record 4. R's next statement adopts page 2's tree: record 4 is there, record 3 never was.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
@@ -415,7 +415,7 @@ public sealed class StoreCoherenceTests
         TearWorkMeta(host);
     }
 
-    /// <summary>The READER is the entry, not the store (2.2.1.7; PB3335 review lead R1-L1). Run unit A has A1 I-O and A2
+    /// <summary>The READER is the entry, not the store (2.2.1.7). Run unit A has A1 I-O and A2
     /// INPUT open on the file, both <c>SHARING WITH ALL OTHER</c>, so A's one store is writable; D completes a WRITE and
     /// dies, and page 2 is torn. A2's READ holds the mutex SHARED and writes nothing: a page 2 that does not validate
     /// under a live store leaves a reader on the tree it holds, since nothing it can follow moved, so it answers '00' from
@@ -463,7 +463,7 @@ public sealed class StoreCoherenceTests
     }
 
     /// <summary>A page 2 the medium REFUSES to read is '30' to a reader's entry too (2.2.1.16's refused READ row: <i>"a
-    /// refused read is no verdict on the page"</i>; §2023:9.1.13.6 GR1; PB3335 review lead R1-L1), through the
+    /// refused read is no verdict on the page"</i>; §2023:9.1.13.6 GR1), through the
     /// fault-injecting medium of 2.2.1.12. A2, the INPUT connector beside the writable sibling A1, READs while the host
     /// refuses page 2: '30', and the permanent error remains in effect for A2's next READ after the medium recovers
     /// (§2023:9.1.13.1). A1's file connector met none: its READ and WRITE answer '00', and the next run unit reads the
@@ -513,10 +513,10 @@ public sealed class StoreCoherenceTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>The reader's re-adoption at the writer's CLOSE, REFUSED (PB3335 review lead R1-L2; 2.2.1.16's re-adoption
+    /// <summary>The reader's re-adoption at the writer's CLOSE, REFUSED (2.2.1.16's re-adoption
     /// row). A1 (I-O) closes while its INPUT sibling A2 stays, and the host refuses the reads of the re-adoption (2.2.1.7:
     /// pages 0 to 2): the CLOSE answers '30' (§2023:9.1.13.6 GR1) and A1 is closed; A2 keeps reading the trees the store
-    /// holds. The store's writable state no longer has a fence behind it: D then dies over the file and tears page 2,
+    /// holds. The store's writable state has no fence behind it: D then dies over the file and tears page 2,
     /// and A3's <c>OPEN I-O</c> in the same run unit must FENCE (2.2.1.6 R6: the torn page 2 is FOREIGN, the committed
     /// meta C is adopted) rather than take the store as a live writable one: its WRITE answers '00', D's uncommitted
     /// record is in no tree ('23'), and A2 reads A3's record after it.</summary>
@@ -574,20 +574,20 @@ public sealed class StoreCoherenceTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.13 (finding R2-7): the predicate each connector asks follows the question it answers. The keyed store
+    /// <summary>2.2.1.13: the predicate each connector asks follows the question it answers. The keyed store
     /// writes at every statement, so its connector serializes against ANY other run unit
     /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>) and asks nothing else, through the one object its host handle is
-    /// (<c>StoreHandle.Coherent</c>, kb/Work PB6433). The sequential organization asks two
+    /// (<c>StoreHandle.Coherent</c>). The sequential organization asks two
     /// questions: its release (<c>SequentialConnector.ReleaseRecord</c>'s flush) asks about ANY other connector, a reader
-    /// as well as a writer, through the ONE read <c>FileConnector.OtherConnectorsMayShare</c> (kb/Work PB670 review R1-1 and PB6161,
-    /// which answer no at COBOL-85, where no sibling can be open beside the writer; kb/Work PB1587: §2023:14.9.51.4 GR12 releases the record to the operating environment at the WRITE,
+    /// as well as a writer, through the ONE read <c>FileConnector.OtherConnectorsMayShare</c>, which answers no at COBOL-85, where no sibling can be open beside the writer
+    /// (§2023:14.9.51.4 GR12 releases the record to the operating environment at the WRITE,
     /// and §2023:9.1.15 GR2 admits an INPUT reader beside a READ ONLY writer), while its shared append stream (its append
     /// position), its ordinal count (the release's and the <c>OPEN EXTEND</c>'s) and its reader's re-anchoring ask only
     /// about another WRITER (<see cref="FileLockPosture.AdmitsAnotherWriter"/>).
     /// Behaviourally: a <c>SHARING WITH NO OTHER</c> sequential writer keeps its record in its input-output area until the
     /// CLOSE, while a <c>SHARING WITH READ ONLY</c> or <c>SHARING WITH ALL OTHER</c> one hands each record over at its
     /// WRITE. The files are counted by the CLASS they declare, so a partial class's second file (the sequential connector's
-    /// commit-control half, <c>SequentialConnector.CommitControl.cs</c>, kb/Work PB3340) is its class's: its journal's lock test asks
+    /// commit-control half, <c>SequentialConnector.CommitControl.cs</c>) is its class's: its journal's lock test asks
     /// <see cref="FileLockPosture.AdmitsAnotherWriter"/> as the shared append stream does, while whether a kept handle of either
     /// organization excludes every other open is asked once, by <c>FileConnector.KeptHandleExcludesEveryOpen</c>.</summary>
     [Fact]

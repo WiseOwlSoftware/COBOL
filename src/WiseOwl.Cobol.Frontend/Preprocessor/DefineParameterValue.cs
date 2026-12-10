@@ -21,7 +21,7 @@ internal enum ParameterValueForm
 }
 
 /// <summary>
-/// ⛔ THE ONE RULE FOR WHAT A <c>&gt;&gt;DEFINE … PARAMETER</c> VALUE IS (DOC-A.1-49, kb/Work PB1626). ISO §2023:7.3.11.4 GR4 —
+/// ⛔ THE ONE RULE FOR WHAT A <c>&gt;&gt;DEFINE … PARAMETER</c> VALUE IS (DOC-A.1-49). ISO §2023:7.3.11.4 GR4 —
 /// "If the PARAMETER phrase is specified, the value referenced by compilation-variable-name-1 is obtained from the
 /// operating environment by an implementor-defined method when the DEFINE directive is processed. If no value is made
 /// available from the operating environment, compilation-variable-name-1 is not defined" — leaves the FORM of that value to

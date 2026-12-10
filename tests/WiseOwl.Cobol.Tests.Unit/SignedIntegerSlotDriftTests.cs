@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item><c>integerLiteral</c> is the metalanguage <c>integer-n</c> of a printed general format.
 /// ISO §2023:5.5 SR1 — "When the term 'integer-n' (n = 1, 2, …) is used in a general format and associated rules, it
 /// refers to a fixed-point integer literal that shall be unsigned and nonzero unless otherwise specified in
-/// the associated rules." So <c>01 T PIC X OCCURS +3.</c> is non-conforming. Since kb/Work PB6021 the rule PARSES the
+/// the associated rules." So <c>01 T PIC X OCCURS +3.</c> is non-conforming. The rule PARSES the
 /// sign (one character-string with its digits) so that the one integer-n screen, <c>IntegerOperandPass</c>, refuses it
 /// BY THAT RULE (COBOL7737) instead of a parse error naming a clause list; the sign is still never accepted.</item>
 /// <item><c>signedIntegerLiteral : (PLUS | MINUS)? INTEGERLIT</c> is the other slot: one the standard prints
@@ -21,8 +21,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// §2023:5.5 SR2a to §2023:8.3.3.3.2 SR2 and its signed leftmost character. §2023:13.18.63.2's <c>subscript-1</c> /
 /// <c>subscript-2</c> under §2023:13.18.63.3 SR19 is the one such slot in the whole grammar.</item>
 /// </list>
-/// <para>PB553's own note proposed the opposite fix — sign <c>integerLiteral</c> once and let every
-/// integer-literal position inherit it — which would have ACCEPTED the OCCURS spelling above. This scrape
+/// <para>Signing <c>integerLiteral</c> once and letting every
+/// integer-literal position inherit it would ACCEPT the OCCURS spelling above. This scrape
 /// pins the decision in BOTH directions so neither can be undone silently: the integer-n rule's sign is parsed only
 /// to be refused (its one shape, and the screen that refuses it, are both pinned), and a new signed slot may not be
 /// added without landing here.</para>
@@ -50,8 +50,8 @@ public sealed class SignedIntegerSlotDriftTests
         var m = Regex.Match(src, @"^\s*integerLiteral\s*:(?<body>.*?);", RegexOptions.Multiline | RegexOptions.Singleline);
         Assert.True(m.Success, "the integerLiteral rule is gone from Core/CobolExpressions.g4 — this guard is blind");
         // The left-edge predicate admits no token, so it is set aside before the shape is read: the one that takes a sign only
-        // as the literal's own leftmost character (§2023:8.3.3.3.2; kb/Work PB6021). The next entry's level-number is kept out
-        // of every integer operand by the token stream (kb/Work PB6011, PB6811, AreaAOpeningDriftTests).
+        // as the literal's own leftmost character (§2023:8.3.3.3.2). The next entry's level-number is kept out
+        // of every integer operand by the token stream (AreaAOpeningDriftTests).
         Assert.Contains("{signedIntegerAhead()}?", m.Groups["body"].Value);
         string body = Regex.Replace(Regex.Replace(m.Groups["body"].Value, @"\{[^{}]*\}\?", string.Empty), @"\s+", " ").Trim();
         Assert.Equal("( (PLUS | MINUS))? INTEGERLIT", body);
@@ -87,8 +87,8 @@ public sealed class SignedIntegerSlotDriftTests
     public void SignedIntegerLiteral_IsReferencedByExactlyTheSlotsTheStandardSigns()
     {
         // The §2023:13.18.63.2 Format-2 VALUE clause's FROM/TO subscript lists — and nothing else: valueTableSubscript is
-        // that one slot, a signed integer literal or the integer constant-name standing for it (§2023:13.10.3 SR2, kb/Work
-        // PB780). A NEW entry here is a claim that the standard prints that slot as something other than `integer-n`;
+        // that one slot, a signed integer literal or the integer constant-name standing for it (§2023:13.10.3 SR2).
+        // A NEW entry here is a claim that the standard prints that slot as something other than `integer-n`;
         // make the claim in the rule's comment, cite the syntax rule, and then add the name below.
         string[] expected = ["valueTableSubscript"];
 
@@ -117,7 +117,7 @@ public sealed class SignedIntegerSlotDriftTests
         // ⛔ ANTLR's GetText() concatenates a node's tokens with the whitespace stripped, so `+ 1` and `+1`
         // both read back as "+1" and §2023:8.3.3.3.2 SR2's adjacency violation is INVISIBLE to any caller that goes
         // straight to the text. SignedIntegerLiteral.Read measures it on the token stream's own indices
-        // (LiteralScreen reports it, kb/Work PB1445); this assertion keeps it the only door.
+        // (LiteralScreen reports it); this assertion keeps it the only door.
         string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
         var offenders = new System.Collections.Generic.List<string>();
         int callers = 0;

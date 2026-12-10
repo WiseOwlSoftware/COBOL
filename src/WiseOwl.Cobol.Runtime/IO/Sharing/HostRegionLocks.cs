@@ -89,7 +89,7 @@ internal interface IRegionLockHost
 /// (<see cref="StoreMutexByte"/>, <see cref="LockPresenceByte"/>, <see cref="RecordLockByte"/>) and the one choice of
 /// host, made once from facts of the process:
 /// <list type="bullet">
-/// <item><b>Linux (x86-64, arm64)</b> — open-file-description locks (<see cref="OfdRegionLocks"/>, kb/Work PB833):
+/// <item><b>Linux (x86-64, arm64)</b> — open-file-description locks (<see cref="OfdRegionLocks"/>):
 /// classic <c>fcntl</c> locks and <c>FileStream.Lock</c> are keyed on the process and dropped when any descriptor
 /// it holds on the file closes.</item>
 /// <item><b>Windows</b> — <c>LockFileEx</c>/<c>UnlockFileEx</c>, which are per-handle. They are MANDATORY for the
@@ -97,7 +97,7 @@ internal interface IRegionLockHost
 /// end of the largest file the keyed store's format can describe, 2^44 bytes (<see cref="Store.PagedFile.FormatPages"/> pages of 4 096 bytes,
 /// docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.8).</item>
 /// <item><b>Everywhere else</b> (macOS above all) — a lock FILE per holder beside the physical file
-/// (<see cref="SidecarRegionLocks"/>, kb/Work PB2936): a byte offset cannot be locked there without a native call
+/// (<see cref="SidecarRegionLocks"/>): a byte offset cannot be locked there without a native call
 /// whose ABI differs on Apple's arm64, but a held file can be named for the byte, the mode and the holder. The record
 /// locks and the store mutex bind across run units on every host this runtime runs on.</item>
 /// </list>
@@ -123,8 +123,7 @@ internal static class HostRegionLocks
     /// and the caller releases it; a keyed connector reads anything else as no protection against another run unit's writer
     /// but the file lock (<see cref="RegionLockResult.Unavailable"/>: the host cannot carry the lock, docs/CONFORMANCE.md DOC-A.1-75), and the
     /// message control system (<c>McsStore</c>) reads <see cref="RegionLockResult.Unavailable"/> as status 92, since its store has no file lock
-    /// to fall back on (DESIGN-communication-facility.md §6). The one way the mutex is taken (review finding R1-3 of
-    /// kb/Work PB3494).</summary>
+    /// to fall back on (DESIGN-communication-facility.md §6). The one way the mutex is taken.</summary>
     internal static RegionLockResult HoldStoreMutex(RegionLocks endpoint) =>
         endpoint.Hold(StoreMutexByte, exclusive: endpoint.Writable, wait: true);
 
@@ -147,7 +146,7 @@ internal static class HostRegionLocks
     /// anything in, costs one host question per statement.</summary>
     internal const long LockPresenceByte = RegionBase + 0x101;
 
-    /// <summary>⭐ A SEQUENTIAL file's ENTRY MUTEX (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4; kb/Work PB3340): held
+    /// <summary>⭐ A SEQUENTIAL file's ENTRY MUTEX (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4): held
     /// exclusively for a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a
     /// transaction's first change, a capture and a rollback — never for an ordinary WRITE, READ or REWRITE — so that no other
     /// transaction begins on the file between a lock test and the header it decides, and a dead transaction is settled by one
@@ -173,7 +172,7 @@ internal static class HostRegionLocks
     /// (<see cref="SidecarRegionLocks.ForPath"/>).</summary>
     internal static RegionLocks EntryMutex(string hostPath) => SidecarRegionLocks.ForPath(hostPath);
 
-    /// <summary>⛔ THE ENTRY MUTEX FOR A HOLDER WHO TAKES IT ONCE PER STATEMENT FOR THE LIFE OF A CONNECTOR (kb/Work PB4387; DESIGN-
+    /// <summary>⛔ THE ENTRY MUTEX FOR A HOLDER WHO TAKES IT ONCE PER STATEMENT FOR THE LIFE OF A CONNECTOR (DESIGN-
     /// runtime-library.md 2.2.2.3): the same byte through the same lock-file mechanism, but the endpoint PARKS the byte each statement
     /// gives back (<see cref="SidecarRegionLocks.ParkingForPath"/>), so the next statement's hold is one rename and one listing and not a
     /// publication, a listing and two retirements. The endpoint is disposed by its owner at the connector's CLOSE, which retires the
@@ -210,24 +209,24 @@ internal static class HostRegionLocks
     /// 2^62 + 2^61, past the record region's end.</summary>
     private const long LivenessRegionBase = RegionBase + (1L << 61);
 
-    /// <summary>⛔ THE BYTE THAT SAYS A TRANSACTION'S OWNER IS ALIVE (2.2.1.8, 2.2.1.10; kb/Work PB3337): one byte per
+    /// <summary>⛔ THE BYTE THAT SAYS A TRANSACTION'S OWNER IS ALIVE (2.2.1.8, 2.2.1.10): one byte per
     /// transaction id, <c>2^62 + 2^61 + (id mod 2^60)</c>, held EXCLUSIVELY through the owner's writable handle for the
     /// life of the transaction. The owner's endpoint unlocks it explicitly when it gives the handle back
-    /// (<see cref="RegionLocks.Dispose"/>, never left to the handle's close: kb/Work PB3549), and the operating environment
+    /// (<see cref="RegionLocks.Dispose"/>, never left to the handle's close), and the operating environment
     /// releases it with the handle when the owner dies (the lock-file host deletes a dead holder's file), so "is this
     /// transaction's owner alive" is one test of one byte, by the same
     /// primitive the record locks use. A transaction's own locks are NOT here: they are its HOLDINGS, pages of the file,
-    /// which must outlive the handle (finding R4-1).</summary>
+    /// which must outlive the handle.</summary>
     internal static long TransactionLivenessByte(ulong transaction) =>
         LivenessRegionBase + (long)(transaction & (ulong)RecordRegionMask);
 
-    /// <summary>⛔ THE BYTE THAT SAYS A MESSAGE-CONTROL RUN UNIT IS ALIVE (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store", <c>PartialReceives</c>; kb/Work PB5339): one byte
+    /// <summary>⛔ THE BYTE THAT SAYS A MESSAGE-CONTROL RUN UNIT IS ALIVE (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store", <c>PartialReceives</c>): one byte
     /// per run unit's id on <c>mcs.store</c>, <c>2^62 + 2^61 + (id mod 2^60)</c>, held exclusively through the session's writable handle from its open until it is given back, so another
     /// run unit reads "the owner of this partly received message is dead" as one free byte, exactly as it reads a keyed store's dead transaction (<see cref="TransactionLivenessByte"/>:
     /// the same region, because the two kinds of file never share a physical file).</summary>
     internal static long McsRunUnitLivenessByte(ulong runUnit) => TransactionLivenessByte(runUnit);
 
-    /// <summary>The first byte of the WINDOWS Table 19 COLUMN region (<see cref="HandleColumnLockHost"/>, kb/Work PB3482):
+    /// <summary>The first byte of the WINDOWS Table 19 COLUMN region (<see cref="HandleColumnLockHost"/>):
     /// 2^62 + 2^61 + 2^60, past the transaction-liveness region's end. Linux publishes a column as the ONE byte at
     /// <see cref="RegionBase"/> + its wire number (<see cref="OfdColumnLockHost"/>); a Windows column is a RANGE, because
     /// <c>LockFileEx</c> locks are per handle and a holder must be able to ask "does any holder OTHER than me hold this
@@ -244,7 +243,7 @@ internal static class HostRegionLocks
     internal static long ColumnRangeStart(ExistingSharingColumn column) =>
         ColumnRegionBase + RunUnitFileLock.WireNumber(column) * ColumnRangeWidth;
 
-    /// <summary>The first byte of the OWED-WRITES range (<see cref="HandleColumnLockHost"/>, kb/Work PB3499): the range beside
+    /// <summary>The first byte of the OWED-WRITES range (<see cref="HandleColumnLockHost"/>): the range beside
     /// the last column's, of the same width. A holder whose connector is open in the INPUT mode with a handle open for
     /// WRITING (an INPUT re-OPEN under an active APPLY COMMIT clause while its transaction stands, 2.2.1.10) holds exclusively
     /// ONE byte of it, chosen as a column's byte is, for as long as that handle stands; "does any holder OTHER than me hold

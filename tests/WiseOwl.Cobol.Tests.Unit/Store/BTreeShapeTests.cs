@@ -99,7 +99,7 @@ public sealed class BTreeShapeTests
     private static List<int> SecondLevelChildren(MemoryPageMedium medium, PagedFile store) =>
         StoreKit.ReadNode(medium, store.Meta.PrimeRoot)!.Children.Select(c => StoreKit.ReadNode(medium, c)!.Children.Count).ToList();
 
-    /// <summary>kb/Work PB6551: a tree page in the page cache keeps the node it decodes to, so a warm walk decodes nothing and
+    /// <summary>a tree page in the page cache keeps the node it decodes to, so a warm walk decodes nothing and
     /// allocates nothing for the page (no page buffer, no key arrays); the node leaves with the page — a cold cache, and a
     /// page written again under a new generation, decode afresh.</summary>
     [Fact]
@@ -115,7 +115,7 @@ public sealed class BTreeShapeTests
         long reads = store.Counters.PagesRead;
         Assert.Equal(PageCheck.Whole, store.ReadNode(root, out var warm));
         Assert.Same(cold, warm);
-        // A warm hit allocates NOTHING (before kb/Work PB6551 every hit cost a 4 096-byte buffer, a node, its lists and an
+        // A warm hit allocates NOTHING (a rebuilding hit would cost a 4 096-byte buffer, a node, its lists and an
         // array per key). The loop holds no assertion: xUnit's Assert.Equal of an enum allocates on its own.
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         bool everyHitWhole = true;
@@ -131,7 +131,7 @@ public sealed class BTreeShapeTests
         Assert.Equal(PageCheck.Whole, store.ReadNode(root, out var again));
         Assert.NotSame(cold, again);
         Assert.Equal(cold.Keys.Count, again!.Keys.Count);
-        // A statement that rewrites the root writes it under a new generation: the old stamp no longer reads the cached page.
+        // A statement that rewrites the root writes it under a new generation: the old stamp does not read the cached page.
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 201, "r201"));
         Assert.NotEqual(root, store.Meta.PrimeRoot);
         Assert.Equal(PageCheck.Whole, store.ReadNode(store.Meta.PrimeRoot, out var rewritten));
@@ -325,8 +325,8 @@ public sealed class BTreeShapeTests
     [Fact]
     public void A_cursor_stepped_after_an_edit_of_a_node_the_pending_edit_already_copied_re_seeks_from_its_key()
     {
-        // Branch review R1-2: the second edit of one pending leaf changes it IN PLACE and leaves the root the same, so a
-        // cursor that compared roots stepped through the shifted lists — the entry twice, or one skipped.
+        // The second edit of one pending leaf changes it IN PLACE and leaves the root the same, so a
+        // cursor that compares roots steps through the shifted lists — the entry twice, or one skipped.
         var (_, _, store) = StoreKit.NewStore(coherent: false);
         var tree = StoreKit.Prime(store);
         foreach (int id in new[] { 1, 2, 3 }) Assert.Equal(StoreStatus.Ok, tree.Put(StoreKit.Key(id), StoreKit.Value($"v{id}", 0)));
@@ -412,9 +412,9 @@ public sealed class BTreeShapeTests
     [InlineData(2069)]   // 8 MiB
     public void A_statement_that_drops_a_record_of_thousands_of_overflow_pages_reserves_the_ledger_pages_its_releases_take(int blobPages)
     {
-        // Branch review R1-1: the reservation sized the ledger by the pages the statement RESERVES only, so a DELETE or a
-        // shortening REWRITE of a committed record of k overflow pages — k freed ledger entries — ran out of reserved
-        // pages and escaped as an InvalidOperationException. The record is legal (2.2.1.4: the host's record size).
+        // A reservation that sizes the ledger by the pages the statement RESERVES only fails a DELETE or a
+        // shortening REWRITE of a committed record of k overflow pages — k freed ledger entries — which runs out of reserved
+        // pages and escapes as an InvalidOperationException. The record is legal (2.2.1.4: the host's record size).
         var (medium, _, store) = StoreKit.NewStore();
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 1, "big", blobPages));
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 2, "small"));
@@ -485,7 +485,7 @@ public sealed class BTreeShapeTests
     }
 
     /// <summary>⛔ A START'S PARTIAL KEY UNDER A LOCALE-BASED SEQUENCE IS THE SEQUENTIAL SEARCH §2023:14.9.41.4 GR17 STATES
-    /// (review w1122-a R1-1): <i>"the file is searched sequentially"</i> for EQUAL and the GREATER relations, <i>"in reverse
+    ///: <i>"the file is searched sequentially"</i> for EQUAL and the GREATER relations, <i>"in reverse
     /// order"</i> for the LESS ones, each stored key truncated to the partial key's length. Under the root locale the keys
     /// order "áa" &lt; "ab" &lt; "ác" &lt; "ad" while their one-character prefixes are á, a, á, a, so the qualifying entries
     /// are not one run of the key order and a binary search answered "ác" for NOT LESS THAN "á" (GR17 c) takes "áa") and
@@ -533,8 +533,8 @@ public sealed class BTreeShapeTests
         Assert.Throws<ArgumentException>(() => edit.Insert(Latin1("abc"), Latin1("abc"), out _));
     }
 
-    /// <summary>⛔ A WHOLE-LENGTH START KEY UNDER A LOCALE-BASED SEQUENCE IS A BINARY SEARCH, NOT A WALK OF THE FILE (review
-    /// w1122-a R2-1; kb/Work PB3330's bar: no statement reads the whole file). When the START's key is as long as the
+    /// <summary>⛔ A WHOLE-LENGTH START KEY UNDER A LOCALE-BASED SEQUENCE IS A BINARY SEARCH, NOT A WALK OF THE FILE (
+    /// no statement reads the whole file). When the START's key is as long as the
     /// record key (§2023:14.9.41.4 GR17b), GR17 c) and d) truncate nothing, so the comparison is the key order's own, the
     /// qualifying entries are one run of it, and the seek reads the tree's depth, a leaf or two more where it settles across
     /// a leaf boundary — never the leaves before its answer. Every relation is checked against the sequential search's

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ AN SDIDI OPERAND WHOSE PRECISION ONLY THE RUN TIME KNOWS HAS THE FRACTION DIGITS IT IS HELD AT — WRITTEN, DECLARED OR
 /// FORMED, NEVER A COUNT OF ITS VALUE'S SIGNIFICANT DIGITS — AND A NESTED QUOTIENT CARRIES ITS OPERANDS' PRECISION, NEVER ITS
-/// WORKING SCALE (kb/Work PB3538 review findings R3-1 and R4-1; CONFORMANCE.md DOC-A.1-123). A NUMVAL value, a power or a
+/// WORKING SCALE (CONFORMANCE.md DOC-A.1-123). A NUMVAL value, a power or a
 /// function's result was given the precision 0, so a quotient of 10^-15 was truncated at 14 places, to zero; and counting
 /// significant digits dropped the trailing zero of `NUMVAL ("2.50")`, whose quotient was truncated one place sooner than
 /// `2.50`'s. The expected values are the rule's: the working scale is <c>max(receiver scale, precision) + 14</c>
@@ -21,7 +21,7 @@ public sealed class CobolDecWithPrecisionTests
     [Theory]
     [InlineData(5, -16, 16)]     // 5 × 10^-16
     [InlineData(50, -17, 17)]    // 5.0 × 10^-16, held at 17 places: the scale it is written at, not its significant digits
-    [InlineData(250, -2, 2)]     // 2.50E0 and NUMVAL ("2.50"): the 2 of 2.50 (review finding R4-1)
+    [InlineData(250, -2, 2)]     // 2.50E0 and NUMVAL ("2.50"): the 2 of 2.50
     [InlineData(20, -1, 1)]      // 2.0E0: the 1 of 2.0
     [InlineData(-15, -3, 3)]     // -0.015
     [InlineData(123, 2, 0)]      // 12300
@@ -46,7 +46,7 @@ public sealed class CobolDecWithPrecisionTests
         Assert.Equal(expected, CobolDecWithPrecision.Own(CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, text)).Precision);
     }
 
-    /// <summary>Review finding R4-1's relation: `NUMVAL ("2.50") / 3 * 1000000000000000 > 833333333333333` with no receiver.
+    /// <summary>The relation `NUMVAL ("2.50") / 3 * 1000000000000000 > 833333333333333` with no receiver.
     /// The precision is 2, so w = 16 and the quotient is 0.8333333333333333 (16 places), whose product is
     /// 833333333333333.3: GREATER, as for `2.50` (precision 1 gave w = 15 and exactly 833333333333333, NOT GREATER).</summary>
     [Fact]
@@ -116,7 +116,7 @@ public sealed class CobolDecWithPrecisionTests
         Assert.Equal("EC-SIZE-ZERO-DIVIDE", error.EcName);
     }
 
-    /// <summary>⛔ A ZERO CARRIES ITS PLACES LIKE ANY OTHER VALUE (review finding R5-1). ISO §2023:8.8.1.5.3 performs the four
+    /// <summary>⛔ A ZERO CARRIES ITS PLACES LIKE ANY OTHER VALUE. ISO §2023:8.8.1.5.3 performs the four
     /// operations as ISO/IEC 60559 5.4.1 does, whose exact results take the PREFERRED exponent: the smaller of a sum's two,
     /// the sum of a product's, the dividend's less the divisor's for a quotient — a zero operand's and a zero result's
     /// included. The sum with a zero term was held at the OTHER operand's places, so `0.000 + 2.5` had 1 where

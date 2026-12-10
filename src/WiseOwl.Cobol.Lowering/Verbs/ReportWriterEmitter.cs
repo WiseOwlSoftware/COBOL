@@ -31,7 +31,7 @@ internal sealed class ReportWriterEmitter(
 {
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the report lane reaches it for
     /// exactly one thing: <see cref="DataEmitter.ValueImageOf"/>, the ONE §2023:13.18.63 VALUE recipe a format-4
-    /// operand is initialized by (kb/Work PB506). Lazy and cached because a compose method asks once per
+    /// operand is initialized by. Lazy and cached because a compose method asks once per
     /// printable item per repetition, and a DataEmitter builds a PhysicalModel and its slicer/codec collaborators.</summary>
     private DataEmitter? _data;
     private DataEmitter Data => _data ??= new DataEmitter(ctx);
@@ -49,8 +49,8 @@ internal sealed class ReportWriterEmitter(
         // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
         // data item that behaves as a data item of the category numeric"). Like a printable item, the register
         // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
-        // item it is a RECEIVER too (GR12), so the store needs its profile emitted here (kb/Work PB840).
-        // ONE profile per SUM ENTRY: a repeating entry's occurrences share the one register (kb/Work PB1271).
+        // item it is a RECEIVER too (GR12), so the store needs its profile emitted here.
+        // ONE profile per SUM ENTRY: a repeating entry's occurrences share the one register.
         foreach (var r in reports)
             foreach (var family in r.SumFamilies)
                 if (family.Register.Pic is { } rpic)
@@ -59,8 +59,7 @@ internal sealed class ReportWriterEmitter(
                         + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)");
         // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1 — a temporary unsigned
         // integer data item maintained per report). Same reason as the sum counter above: the register lives
-        // outside the storage forest and §2023:8.4.3.15.3 SR1 makes it a RECEIVER, so its store needs a profile
-        // (kb/Work PB429).
+        // outside the storage forest and §2023:8.4.3.15.3 SR1 makes it a RECEIVER, so its store needs a profile.
         foreach (var r in reports)
             if (r.PageCounterRegister.Pic is { } ppic)
                 w.Line($"private static readonly NumProfile {r.PageCounterRegister.ProfileName} = {EmitHole.Text(NumProfileTree.Of(ppic, ctx.SignEncoding))};"
@@ -80,21 +79,21 @@ internal sealed class ReportWriterEmitter(
             }
     }
 
-    /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION (kb/Work PB1272) — the slots of one report group's
+    /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION — the slots of one report group's
     /// conditioned entries, in a fixed order: each conditioned LINE (its PRESENT WHEN chain AND its enclosing
     /// OCCURS … DEPENDING counts, <see cref="LinePresent"/>), each conditioned printable item (its field-local
     /// chain AND its repetition guards), each conditioned SUM entry the group prints (its FULL chain). ISO
     /// §2023:13.18.41.4 GR2 evaluates every condition-1 of the group "before the processing of any LINE clauses for the
     /// report group" and §2023:13.18.38.4 GR13 evaluates data-name-1 "just before the processing for the first LINE
     /// clause", so the engine runs the probe ONCE, before the page-fit test, and the placement, the compose and the
-    /// sum reset all read its answers. The compose used to evaluate an item's chain itself — after the page advance
-    /// the group's own fit test had caused — and the engine re-ran a SUM entry's chain at the end of the group.
+    /// sum reset all read its answers. The compose never evaluates an item's chain itself — after the page advance
+    /// the group's own fit test causes — and the engine never re-runs a SUM entry's chain at the end of the group.
     /// A GROUP INDICATE condition is NOT a slot: §2023:13.18.28.4 GR1 makes it the engine's own state, which this
-    /// group's page advance legitimately re-arms (kb/Work PB1244).</summary>
+    /// group's page advance legitimately re-arms.</summary>
     private sealed class PresencePlan
     {
         /// <summary>One slot: the C# boolean, and the VARYING counters its PRESENT WHEN chain names, declared at occurrence
-        /// <paramref name="Rep"/> of the placements before the boolean is read (§2023:13.18.64.3 SR2; kb/Work PB5624).</summary>
+        /// <paramref name="Rep"/> of the placements before the boolean is read (§2023:13.18.64.3 SR2).</summary>
         public readonly record struct Test(string Expr, IReadOnlyList<ReportVaryingUse> Counters, int Rep);
 
         public List<Test> Tests { get; } = [];
@@ -146,7 +145,7 @@ internal sealed class ReportWriterEmitter(
                 }
         }
         // A SUM counter's presence is BOTH halves of §2023:13.18.54.4 GR10 — its PRESENT WHEN chain and its occurrence's
-        // OCCURS … DEPENDING tests (kb/Work PB1271): an absent occurrence's counter is neither printed nor reset.
+        // OCCURS … DEPENDING tests: an absent occurrence's counter is neither printed nor reset.
         foreach (var s in r.Sums)
             if (ReferenceEquals(s.PrintedIn, group) && (s.PresentWhen.Count > 0 || s.RepetitionGuards.Count > 0))
             {
@@ -242,10 +241,10 @@ internal sealed class ReportWriterEmitter(
         // The placement's presence — ALL THREE suppressors §2023:13.18.63.4 GR22 names ("a GROUP INDICATE, PRESENT
         // WHEN, or OCCURS clause with the DEPENDING phrase may suppress the appearance of the item"), in one test:
         // the PRESENT WHEN chain (§2023:13.18.41.4 GR2b) and every enclosing repeating entry's OCCURS … DEPENDING test
-        // (§2023:13.18.38.4 GR13) as the group's presence SNAPSHOT recorded them before any LINE clause was processed
-        // (kb/Work PB1272); and the GROUP INDICATE condition, which §2023:13.18.28.4 GR1 makes "the same effect as a
-        // PRESENT WHEN clause" whose condition the engine owns (GroupIndicatePresent, per detail group — kb/Work
-        // PB1244). An absent item places nothing and never advances the horizontal counter, so an indicated item
+        // (§2023:13.18.38.4 GR13) as the group's presence SNAPSHOT recorded them before any LINE clause was processed;
+        // and the GROUP INDICATE condition, which §2023:13.18.28.4 GR1 makes "the same effect as a
+        // PRESENT WHEN clause" whose condition the engine owns (GroupIndicatePresent, per detail group).
+        // An absent item places nothing and never advances the horizontal counter, so an indicated item
         // with a relative COLUMN operand needs nothing of its own.
         // A chain naming the counter of the entry's own multiple COLUMN clause has one slot per placement (PresenceSlotCount),
         // read inside the placement loop; every other chain has the one slot, read once for all placements.
@@ -254,10 +253,10 @@ internal sealed class ReportWriterEmitter(
                           .. f.GroupIndicate ? [$"__RPT_{r.CsIndex}.GroupIndicatePresent"] : (string[])[]];
         // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12b measures every later
         // repetition from the column the items occupy in the preceding repetition, and a WHOLLY absent field occupies none, so its
-        // layout is the one its entry takes when present (kb/Work PB6178): EVERY operand's hoisted seed is written OUTSIDE every
+        // layout is the one its entry takes when present: EVERY operand's hoisted seed is written OUTSIDE every
         // presence test — the field's and each placement's — at the column the operands before it would leave the horizontal
         // counter on. The hoist serves a wholly absent field and an absent operand 0; a LATER operand (repetition > 0) of a
-        // PRESENT field has its anchor rewritten from the live counter INSIDE the field guard (below, kb/Work PB6146).
+        // PRESENT field has its anchor rewritten from the live counter INSIDE the field guard (below).
         EmitAnchorSeeds(f, w);
         using IDisposable? guard = tests.Length > 0
             ? w.Block($"if ({string.Join(" && ", tests)})   // presence (§2023:13.18.41.4 GR2b / §2023:13.18.28.4 GR1 / §2023:13.18.38.4 GR13)")
@@ -269,7 +268,7 @@ internal sealed class ReportWriterEmitter(
             // expression names a counter by its one compose-local variable whichever placement of whichever field reads it.
             // A present operand's anchor is the column GR8 gives it NOW: an absent earlier operand never advanced the horizontal
             // counter (§2023:13.18.41.4 GR2b), so the hoisted seed — which assumes every earlier operand present — would put
-            // this operand at a column no GR8 computation reaches (kb/Work PB6146). Operand 0 reads the same counter the hoisted
+            // this operand at a column no GR8 computation reaches. Operand 0 reads the same counter the hoisted
             // seed does, so only a later operand needs the rewrite.
             if (rep > 0 && f.Columns[rep].Kind == ReportColumnKindModel.AnchorSeed)
                 w.Line($"__ra{f.Columns[rep].AnchorId} = __hc + {f.Columns[rep].Value};   // §2023:13.18.14.4 GR8 — the live counter, an absent earlier operand left it in place");
@@ -321,7 +320,7 @@ internal sealed class ReportWriterEmitter(
     /// would occupy"). Each seed is the column its operand takes when every operand before it is present (§2023:13.18.14.4
     /// GR8/GR9), tracked as a base expression plus a constant: the column the operand would occupy for a later repetition when its whole
     /// field is absent. A field that IS present rewrites each later operand's anchor from the live counter just before the placement
-    /// (<see cref="EmitFieldPlacements"/>), because an absent earlier operand never advanced it (§2023:13.18.41.4 GR2b; kb/Work PB6146).</summary>
+    /// (<see cref="EmitFieldPlacements"/>), because an absent earlier operand never advanced it (§2023:13.18.41.4 GR2b).</summary>
     private static void EmitAnchorSeeds(ReportFieldModel f, CodeWriter w)
     {
         if (!f.Columns.Any(c => c.Kind == ReportColumnKindModel.AnchorSeed)) return;
@@ -358,7 +357,7 @@ internal sealed class ReportWriterEmitter(
     {
         if (g.Spec.DependingItem is not { } dn || places.Of(dn) is not { } place) return "true";
         // The GR13 count through the ONE occurrence-count renderer (AllCount.ReportDepending), which a table(ALL)
-        // argument over a repeating sum counter reads too (kb/Work PB1271).
+        // argument over a repeating sum counter reads too.
         return $"{g.Ordinal} < {PlaceRenderer.OccurrenceCount(new AllCount.ReportDepending(place, g.Spec.Min, g.Spec.Max))}";
     }
 
@@ -388,8 +387,8 @@ internal sealed class ReportWriterEmitter(
     /// <para>The one case the closed form is NOT the recurrence is §2023:13.18.64.3 SR3's "may be referenced in
     /// arithmetic-expression-2 of the same VARYING clause": a BY that names a counter of its own entry adds a value that
     /// changes with each step. That entry's counters are then advanced <c>n</c> times, in clause order, each step adding
-    /// BY evaluated against the counters as the previous step left them (kb/Work PB1306).</para>
-    /// <para>⛔ THE COUNTER IS AN Int128 (kb/Work PB1305). GR1: "an independent temporary integer data item that shall
+    /// BY evaluated against the counters as the previous step left them.</para>
+    /// <para>⛔ THE COUNTER IS AN Int128. GR1: "an independent temporary integer data item that shall
     /// be large enough to contain the maximum expected value" — the expression's own range, which the numeric
     /// renderer widens to Int128 for any operator. The locals were `long`, so `FROM 2 * 3 - 5` was a CS0266
     /// backend crash on conforming source.</para>
@@ -401,7 +400,7 @@ internal sealed class ReportWriterEmitter(
         {
             var uses = entryUses.ToList();
             int n = uses[0].Ordinal + (uses[0].PerPlacement ? rep : 0);
-            // A BY carrying operand-evaluation steps (kb/Work PB4517) is stepped too: GR3b adds "the value of
+            // A BY carrying operand-evaluation steps is stepped too: GR3b adds "the value of
             // arithmetic-expression-2" at each occurrence, and a function's value "is determined when the function is
             // referenced at runtime" (§2023:8.4.3.2.4 GR1), so the closed form's ONE evaluation of BY is not the recurrence.
             if (uses.Any(u => u.Counter.Recurrent || StepsOf(u.Counter.By) is not null))
@@ -437,8 +436,7 @@ internal sealed class ReportWriterEmitter(
     /// evaluation of arithmetic-expression-1 or arithmetic-expression-2 produces a noninteger value and the VARYING
     /// clause was specified in a report description entry, the EC-REPORT-VARYING exception condition is set to
     /// exist". A scale-0 fixed-point value is an integer by construction and needs no test. The expression is evaluated
-    /// under the presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{string})"/>, kb/Work
-    /// PB4031).</summary>
+    /// under the presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{string})"/>).</summary>
     private string VaryValue(ReportModel r, ReportVaryingModel v, BoundExpr? e, string phrase) =>
         InnerOf(e) is not { } value ? "(Int128)1" : UnderPresentingChecking(() => VaryInteger(r, v, value, phrase));
 
@@ -457,11 +455,11 @@ internal sealed class ReportWriterEmitter(
 
     /// <summary>A PRESENT WHEN chain as ONE C# boolean expression — the AND of the chain (ISO §2023:13.18.41.4 GR2b:
     /// an absent ancestor absents every subordinate, so presence = every condition true), evaluated under the
-    /// presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{string})"/>, kb/Work PB4031).</summary>
+    /// presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{string})"/>).</summary>
     private string PresentExpr(IReadOnlyList<BoundCondition> conds) =>
         UnderPresentingChecking(() => string.Join(" && ", conds.Select(c => $"({cond.Render(c)})")));
 
-    /// <summary>⛔ A REPORT CLAUSE OPERAND'S STEPS RUN AT EACH EVALUATION (kb/Work PB4517). The binder drains each clause
+    /// <summary>⛔ A REPORT CLAUSE OPERAND'S STEPS RUN AT EACH EVALUATION. The binder drains each clause
     /// operand's operand-evaluation steps — a function activation, a §2023:15.4 subscript temporary store — into the operand
     /// itself (<c>ReportWriterBinder.BindReportGroupClauses</c>): a condition as a <see cref="BoundUdfEvaluated"/>, which
     /// renders as its own IIFE; an expression as a <see cref="BoundUdfEvaluatedExpr"/> (<see cref="StepsOf"/> /
@@ -485,7 +483,7 @@ internal sealed class ReportWriterEmitter(
     /// <summary>The C# expression of one printable item's image at REPETITION <paramref name="rep"/> — the
     /// operand §2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4 assign to that repetition, rendered by the rule its OWN clause
     /// carries.
-    /// <para>⛔ TWO CLAUSES, TWO RULES, AND THEY ARE NOT THE SAME RULE (kb/Work PB506). A SOURCE operand is "the
+    /// <para>⛔ TWO CLAUSES, TWO RULES, AND THEY ARE NOT THE SAME RULE. A SOURCE operand is "the
     /// sending operand of an implicit MOVE statement in which the data item referenced by identifier-1 is moved
     /// to the printable item" (§2023:13.18.53.4 GR1), so it goes through the orchestrator's ONE MOVE conversion
     /// (<c>ConvertSource</c> — PIC-governed alignment and editing, JUSTIFIED honoured). A VALUE operand is an
@@ -500,12 +498,12 @@ internal sealed class ReportWriterEmitter(
     /// <param name="rep">The PLACEMENT index within this field (one per COLUMN operand). The entry-wide
     /// repetition ORDINAL — what §2023:13.18.63.4 GR23 counts when it assigns "successive operands to successive
     /// repeating printable items", and what §2023:13.18.38's replay makes span the OCCURS repetitions too — is
-    /// <see cref="ReportFieldModel.RepetitionOrdinal"/> + this index (kb/Work PB506 × PB565).</param>
+    /// <see cref="ReportFieldModel.RepetitionOrdinal"/> + this index.</param>
     /// <param name="w">The compose body: a PROHIBITED transfer's rule-7 keep is emitted into it as statements before the
     /// placement that reads the returned image (see <see cref="KeptOnProhibitedInexact"/>).</param>
     private string FieldImage(ReportModel r, ReportFieldModel f, int rep, CodeWriter w)
     {
-        // The SOURCE operand's own steps (a function activation, a §2023:15.4 subscript store — kb/Work PB4517) run here, once
+        // The SOURCE operand's own steps (a function activation, a §2023:15.4 subscript store) run here, once
         // per placement, before the value is read: §2023:13.18.53.4 GR1/GR2's implicit MOVE / COMPUTE "is executed implicitly
         // whenever the associated item is printed", and the transfer below is rendered up to three times.
         EmitSteps(f.SourceAt(f.RepetitionOrdinal + rep).Steps, w);
@@ -521,7 +519,7 @@ internal sealed class ReportWriterEmitter(
         return raising is null ? image : $"({RuntimeApi.SizeTruncationChecking} ? {raising} : {image})";
     }
 
-    /// <summary>⛔ THE PRESENTING STATEMENT'S EC-SIZE CHECKING GOVERNS THE REPORT COMPOSE (kb/Work PB4031). §2023:7.3.25.4 GR6
+    /// <summary>⛔ THE PRESENTING STATEMENT'S EC-SIZE CHECKING GOVERNS THE REPORT COMPOSE. §2023:7.3.25.4 GR6
     /// enables checking "for the procedure division statements and procedure division headers that follow in the
     /// compilation group", so a TURN written at the REPORT SECTION entry enables nothing there, and §2023:14.7.5 names GENERATE
     /// among the statements whose execution the size error condition "may occur as a result of": the implicit COMPUTE
@@ -546,14 +544,14 @@ internal sealed class ReportWriterEmitter(
     private string UnderPresentingChecking(Func<string> render) => UnderPresentingChecking(render(), render);
 
     /// <summary><paramref name="render"/> under <see cref="EcState.ComposeSizeChecking"/> — the one writer of that
-    /// scope, which its end restores (see <see cref="UnderPresentingChecking(string, Func{string})"/>; kb/Work PB6335).</summary>
+    /// scope, which its end restores (see <see cref="UnderPresentingChecking(string, Func{string})"/>).</summary>
     private T RenderChecked<T>(Func<T> render)
     {
         using (ecState.ComposeSizeChecking.Push(true))
             return render();
     }
 
-    /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A PRINTABLE ITEM'S IMPLICIT COMPUTE (kb/Work PB3990 review finding R1-1). "If the
+    /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A PRINTABLE ITEM'S IMPLICIT COMPUTE. "If the
     /// PROHIBITED phrase is specified, and the arithmetic value cannot be represented exactly in the resultant
     /// identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and the
     /// content of the resultant identifier is unchanged": a SOURCE ... ROUNDED MODE IS PROHIBITED operand (§2023:13.18.53.4
@@ -595,7 +593,7 @@ internal sealed class ReportWriterEmitter(
         BoundOperand source;
         // The transfer's ROUNDING MODE (§2023:14.7.4). Only a report value clause's own ROUNDED phrase sets it:
         // §2023:13.18.53.4 GR2 for a SOURCE operand and §2023:13.18.54.4 GR4 for a SUM counter's printable face. With no
-        // phrase the transfer is §2023:13.18.53.4 GR1's MOVE / GR4's MOVE, which truncates (kb/Work PB852).
+        // phrase the transfer is §2023:13.18.53.4 GR1's MOVE / GR4's MOVE, which truncates.
         var rounding = CobolRounding.Truncation;
         switch (f.SourceAt(f.RepetitionOrdinal + rep))
         {
@@ -615,10 +613,10 @@ internal sealed class ReportWriterEmitter(
             case FieldSumSource s:
                 // The SUM counter is the printable entry's source item (§2023:13.18.54.4 GR4 — "the content of the
                 // sum counter is moved, according to the general rules of the MOVE statement, to the printable
-                // item"), reached through the ONE sum-counter place the procedure division also reads and writes
-                // (kb/Work PB840): one identity, one accessor, one conversion. The counter is indexed by its
-                // ENTRY ORDINAL (GR1) — `First(Id == name)` used to pick whichever entry spelled its data-name
-                // first (kb/Work PB882).
+                // item"), reached through the ONE sum-counter place the procedure division also reads and writes:
+                // one identity, one accessor, one conversion. The counter is indexed by its
+                // ENTRY ORDINAL (GR1) — `First(Id == name)` would pick whichever entry spelled its data-name
+                // first.
                 var sum = r.Sums[s.CounterId];
                 // §2023:13.18.54.4 GR4 — with the clause's ROUNDED phrase "the content of the sum counter is computed
                 // according to the general rules for the COMPUTE statement with the ROUNDED phrase".
@@ -629,7 +627,7 @@ internal sealed class ReportWriterEmitter(
                     raiseOnSizeError: raiseOnSizeError && sumCompute);
                 // ⛔ …but only while the counter's SIZE ERROR INDICATOR is unset (GR4: "If the associated size error
                 // indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item
-                // is filled with spaces" — kb/Work PB1130). The engine answers the indicator and raises the
+                // is filled with spaces"). The engine answers the indicator and raises the
                 // condition; the fill is unconditional, so it is decided here and not by the raise.
                 return ($"({RuntimeApi.ReportSumPresentable(r.CsIndex, s.CounterId)} "
                     + $"? {moved} : {CsLiteral(new string(' ', f.PrintItem.DisplayTextWidth))})", sum.Rounding, sumCompute);
@@ -638,7 +636,7 @@ internal sealed class ReportWriterEmitter(
                 // statement that is executed implicitly whenever the associated item is printed. If the ROUNDED
                 // phrase is specified, the implicit COMPUTE statement has the corresponding ROUNDED phrase."
                 // The COMPUTE's receiving operand is the printable item, so the transfer IS the one conversion
-                // every other operand takes — with the clause's rounding mode (kb/Work PB852).
+                // every other operand takes — with the clause's rounding mode.
                 return (move.ConvertSource(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding,
                     raiseOnSizeError: raiseOnSizeError), cs.Rounding, true);
             case FieldComputeSource bad:
@@ -648,20 +646,19 @@ internal sealed class ReportWriterEmitter(
                 return (LoudValue("string",
                     $"report {r.Name}: SOURCE operand not resolvable to storage (ISO §2023:13.18.53.3 SR4)"), rounding, false);
         }
-        // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing (kb/Work PB5807).
+        // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing.
         return (MoveClassifier.IsGroupSender(source)
             ? move.GroupSenderImage(source, f.PrintItem)
             : move.ConvertSource(source, f.PrintItem, rounding: rounding), rounding, false);
     }
 
-    // ⛔ `ValueOperand(string raw)` IS GONE (kb/Work PB506), and this comment stands where it was so it is not
-    // re-added. It turned a format-4 VALUE operand's raw text into a BoundOperand — a quoted literal, an ALL
-    // literal, a figurative, else a numeric literal — purely so the operand could be pushed through
-    // `move.ConvertSource`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE. §2023:13.18.63.4 GR21/GR7/GR8 and
+    // ⛔ A format-4 VALUE operand's raw text is never recognized into a BoundOperand (a quoted literal, an ALL
+    // literal, a figurative, else a numeric literal) to push it through
+    // `move.ConvertSource`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE: §2023:13.18.63.4 GR21/GR7/GR8 and
     // §2023:13.18.63.3 SR34/SR11 say a VALUE is an INITIALIZATION and exclude exactly the transforms a MOVE applies,
-    // so the whole raw-text→BoundOperand recognition chain was a SECOND, DIVERGENT copy of the decode
+    // so a raw-text→BoundOperand recognition chain would be a SECOND, DIVERGENT copy of the decode
     // `ValueInitializer` already owns (its figurative/ALL/edited arms, the CCVS alphanumeric-on-numeric
-    // leniency, the LOCALE compose). `FieldImage` now calls that one recipe.
+    // leniency, the LOCALE compose). `FieldImage` calls that one recipe.
 
     /// <summary>Emit the per-instance report-engine construction (called inside <c>__Activate</c>'s
     /// once-per-instance block, right after the file registration — hazard: the report FD must be
@@ -687,7 +684,7 @@ internal sealed class ReportWriterEmitter(
                     w.Line($"__RPT_{r.CsIndex}.SetCode(static () => {CsLiteral(literal)});   // CODE literal-1 (§2023:13.18.12.4 GR1)");
                 else if (code.Value is { } codePlace)
                     w.Line($"__RPT_{r.CsIndex}.SetCode(() => "
-                        + (code.Steps is null   // a function-bearing subscript's store runs at each read (kb/Work PB4517)
+                        + (code.Steps is null   // a function-bearing subscript's store runs at each read
                             ? CallEmitter.CallStringRead(codePlace)
                             : $"{{ {StepsText(code.Steps)}return {CallEmitter.CallStringRead(codePlace)}; }}")
                         + ");   // CODE identifier-1 (§2023:13.18.12.4 GR3)");
@@ -698,11 +695,11 @@ internal sealed class ReportWriterEmitter(
             foreach (var (group, gi) in r.Groups.Select((g, i) => (g, i)))
             {
                 // A conditioned line carries its slot in the group's presence snapshot, which the engine takes
-                // once per presentation, BEFORE any LINE processing (§2023:13.18.41.4 GR2; kb/Work PB1272);
+                // once per presentation, BEFORE any LINE processing (§2023:13.18.41.4 GR2);
                 // unconditional lines keep the three-argument construction (the characterization-pinned text). A
                 // line that seeds or steps from a §2023:13.18.38.4 GR12c/GR12d step anchor adds the anchor triple,
                 // which then forces the slot argument to be written out even when it is −1. A first line whose
-                // LINE clause carries the NEXT PAGE phrase (§2023:13.18.35.2 Format 1; kb/Work PB1001) adds it as a
+                // LINE clause carries the NEXT PAGE phrase (§2023:13.18.35.2 Format 1) adds it as a
                 // NAMED argument, so every phrase-less line keeps its text.
                 var plan = PlanOf(r, group);
                 string lines = group.Lines.Count == 0
@@ -716,11 +713,11 @@ internal sealed class ReportWriterEmitter(
                     + $"{CsLiteral(group.Name ?? "")}, {group.ControlLevel}, {lines});");
                 if (plan.Tests.Count > 0)
                     w.Line($"__rg{r.CsIndex}_{gi}.SetPresence({plan.Tests.Count}, __RPT_P_{r.CsIndex}_{gi});");
-                // The OR PAGE phrase of a control heading (§2023:13.18.57.2; kb/Work PB1298) — the engine reprints the
+                // The OR PAGE phrase of a control heading (§2023:13.18.57.2) — the engine reprints the
                 // heading after each page advance (§2023:13.18.57.4 GR6c).
                 if (group.OrPage)
                     w.Line($"__rg{r.CsIndex}_{gi}.OrPage = true;");
-                // The NEXT GROUP clause (§2023:13.18.37; kb/Work PB957) — the bound runtime record, written verbatim; the
+                // The NEXT GROUP clause (§2023:13.18.37) — the bound runtime record, written verbatim; the
                 // engine applies it after the group's last line (GR2).
                 if (group.NextGroup is { } ng)
                     w.Line($"__rg{r.CsIndex}_{gi}.NextGroup = new ReportNextGroup(ReportNextGroupKind.{ng.Kind}, "
@@ -736,7 +733,7 @@ internal sealed class ReportWriterEmitter(
                     w.Line($"__RPT_{r.CsIndex}.AddControl(true, static () => \"\", static __v => {{ }});   // FINAL (§2023:13.18.16.4 GR2 — never breaks)");
                     continue;
                 }
-                // ⛔ CITATION REPAIRED (kb/Work PB177 arm C): this said "ISO §2023:13.18.16.3 SR3", but SR3 is
+                // ⛔ NOT "ISO §2023:13.18.16.3 SR3" — SR3 is
                 // "Data-name-1 shall not be subject to any OCCURS clauses" — a real clause answering a
                 // different question. The §2023:13.18.16.3 SHAPE rules (SR3/SR5/SR7) and the §2023:13.18.60.3 SR10 INDEX
                 // rule are REJECTED AT BIND TIME by ReportSectionBinder.ControlOperandShapeViolation (an INDEX operand except at COBOL-85, below)
@@ -744,8 +741,8 @@ internal sealed class ReportWriterEmitter(
                 // unresolved operand — the shapes ReferenceResolver returns null for, which today are the
                 // dynamic-capacity table entry and a leaf beneath one (both ALSO rejected at bind, by the IsTable
                 // arm), so this limb is a backstop for a resolver shape not yet enumerated.
-                // ⛔ A REFERENCE-MODIFIED OPERAND IS SAVED AND COMPARED AS ITS SLICE, NOT AS THE WHOLE ITEM
-                // (kb/Work PB205). §2023:13.18.16.3 SR4 expressly permits the ref-mod and §2023:13.18.16.4 GR3 then defines
+                // ⛔ A REFERENCE-MODIFIED OPERAND IS SAVED AND COMPARED AS ITS SLICE, NOT AS THE WHOLE ITEM.
+                // §2023:13.18.16.3 SR4 expressly permits the ref-mod and §2023:13.18.16.4 GR3 then defines
                 // the prior control as having "the same data description as the corresponding data item" — which
                 // for a reference-modified operand is the §2023:8.4.3.3.4 GR5 unique data item, the slice. The
                 // positions are integer literals (SR4), so the view needs no expression machinery: it is the ONE
@@ -756,7 +753,7 @@ internal sealed class ReportWriterEmitter(
                         + "this backend can save and restore as the prior control value (ISO §2023:13.18.16.4 GR3)"));
                     continue;
                 }
-                // ⛔ AN INDEX DATA ITEM CONTROL SAVES AND COMPARES ITS OCCURRENCE NUMBER (kb/Work PB5774). COBOL-85 provides for
+                // ⛔ AN INDEX DATA ITEM CONTROL SAVES AND COMPARES ITS OCCURRENCE NUMBER. COBOL-85 provides for
                 // it: "If the control data item is an index data item, the relation test is for the comparison of two index
                 // data items" (§1985:XIII.3.7.4 GR3b), and the binder admits it only there (EditionInfo.ControlOperandMayBeIndexDataItem).
                 // An index item has no digits, so the character-image channel below (FormatDisplay over a zero-digit profile)
@@ -770,7 +767,7 @@ internal sealed class ReportWriterEmitter(
                         + "   // index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
                     continue;
                 }
-                // ⛔ A FLOATING-POINT CONTROL ITEM SAVES AND RESTORES ITS BIT PATTERN (kb/Work PB1234). No syntax
+                // ⛔ A FLOATING-POINT CONTROL ITEM SAVES AND RESTORES ITS BIT PATTERN. No syntax
                 // rule of §2023:13.18.16.3 excludes a floating-point data-name-1, and GR3's prior control has "the same
                 // data description as the corresponding data item", so GR4 a)'s store and restore are same-usage
                 // copies. The character-image channel below has no float restore (a string→double assignment),
@@ -796,7 +793,7 @@ internal sealed class ReportWriterEmitter(
                 string set = CallEmitter.CallPlaceIsString(place)
                     ? CallEmitter.CallStringWrite(place, "__v")
                     : PlaceRenderer.Write(place, RuntimeApi.NumStoreDisplay("__v", place.Item.ProfileName, PlaceRenderer.Read(place)));
-                // ⛔ THE BREAK TEST IS THE PROGRAM'S COMPARISON (kb/Work PB1131). §2023:12.3.6.4 GR11c: the program
+                // ⛔ THE BREAK TEST IS THE PROGRAM'S COMPARISON. §2023:12.3.6.4 GR11c: the program
                 // collating sequences "are used to determine the truth value of any alphanumeric comparisons and
                 // national comparisons … Implicitly specified by the presence of a CONTROL clause", and §2023:13.18.16.4
                 // GR3's test is one "for equality with the corresponding prior control" — an operand of the SAME
@@ -806,7 +803,7 @@ internal sealed class ReportWriterEmitter(
                 // the engine's code-unit compare of two equal-length images IS that comparison.
                 var cat = CollatingSelection.OperandCategory(new BoundFieldOperand(place));
                 string collate = ctx.CollateArgFor(cat, cat);
-                // ⛔ A NUMERIC CONTROL IS COMPARED AS TWO NUMERIC OPERANDS (kb/Work PB5782). §1985:XIII.3.7.4 GR3a: "If
+                // ⛔ A NUMERIC CONTROL IS COMPARED AS TWO NUMERIC OPERANDS. §1985:XIII.3.7.4 GR3a: "If
                 // the control data item is a numeric data item, the relation test is for the comparison of two numeric
                 // operands", and zero is "a unique value regardless of the sign" (§1985:VI.6.3.1.1.1; §2023:8.8.4.2.4).
                 // An image-carried numeric item (zoned, packed or a REDEFINES view) can hold -0 and +0 as two different
@@ -819,11 +816,11 @@ internal sealed class ReportWriterEmitter(
             }
             // SUM counters (§2023:13.18.54): the addend delegate yields the addends' total at the counter's scale
             // (GR3 — ADD-consistent accumulation; GR9 — multiple addends sum together).
-            // ⛔ ONE CARRIER, NEVER A NARROWING CAST (kb/Work PB1509/PB1560/PB1666). The counter, every addend and
+            // ⛔ ONE CARRIER, NEVER A NARROWING CAST. The counter, every addend and
             // the term's total are Int128 end to end — the carrier the compiler gives every 19–38-digit numeric
             // item — and GR1's digit count (up to the 31 digit positions a numeric PICTURE may describe,
-            // §2023:13.18.40.3 SR14) is the engine's capacity. The delegate used to be `() => (long)(…)`, so a 20-digit
-            // addend wrapped modulo 2^64 into a wrong printed total with no size error. An alignment or a term
+            // §2023:13.18.40.3 SR14) is the engine's capacity. The delegate is never `() => (long)(…)`, which would wrap a 20-digit
+            // addend modulo 2^64 into a wrong printed total with no size error. An alignment or a term
             // total past Int128 is past every counter's capacity: the checked Align raises CobolSizeError and the
             // checked term sum OverflowException, and the engine takes either as GR3's size error.
             // The arithmetic MODE (§2023:11.9.5.2 GR1 NATIVE / GR3 STANDARD-DECIMAL — both name the SUM clause) selects
@@ -838,21 +835,21 @@ internal sealed class ReportWriterEmitter(
                 int printedGi = r.Groups.IndexOf(sum.PrintedIn);
                 // A conditioned SUM entry passes its slot in its group's presence snapshot — absent at a
                 // presentation suppresses the end-of-group reset (§2023:13.18.41.4 GR3g / §2023:13.18.54.4 GR10), and the
-                // printable face reads the same snapshot, so one answer governs both halves (kb/Work PB1272).
+                // printable face reads the same snapshot, so one answer governs both halves.
                 string sumPresent = PresencePlan.SlotOf(PlanOf(r, sum.PrintedIn).Sums, sum) is var ss and >= 0 ? $", {ss}" : "";
                 // GR1's digit count rides the registration: it is the counter's capacity, and an addition past it is
-                // the GR3 size error that sets the entry's indicator (kb/Work PB1130).
+                // the GR3 size error that sets the entry's indicator.
                 w.Line($"__RPT_{r.CsIndex}.AddSum({sum.Id}, {sum.ResetLevel}, "
                     + $"__rg{r.CsIndex}_{printedGi}{sumPresent});");
-                // ONE TERM PER `SUM … [UPON …]` GROUP (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2 — kb/Work
-                // PB482): the counter belongs to the ENTRY, the UPON filter belongs to its own group, and GR9
+                // ONE TERM PER `SUM … [UPON …]` GROUP (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2):
+                // the counter belongs to the ENTRY, the UPON filter belongs to its own group, and GR9
                 // sums a group's addends together. Each addend is the bound identifier's value — subscripts and
                 // all — rendered through the ONE numeric renderer, so a table addend is an ordinary indexed read
-                // rather than the run-time loud it used to be.
+                // rather than a run-time loud.
                 foreach (var term in sum.Terms)
                 {
-                    // ⛔ THE ADDITION IS THE ADD STATEMENT'S, EVALUATED BY THE ADD STATEMENT'S MACHINERY (kb/Work
-                    // PB1686). §2023:13.18.54.4 GR3: "The adding is consistent with the general rules of the ADD statement
+                    // ⛔ THE ADDITION IS THE ADD STATEMENT'S, EVALUATED BY THE ADD STATEMENT'S MACHINERY.
+                    // §2023:13.18.54.4 GR3: "The adding is consistent with the general rules of the ADD statement
                     // with the ON SIZE ERROR phrase or, in the case of an arithmetic expression, the COMPUTE
                     // statement with the ON SIZE ERROR phrase", and GR9 sums a group's addends together — so ONE
                     // addition is `ADD addend-1 … addend-n TO counter`: the addends' sum is the one initial
@@ -863,8 +860,8 @@ internal sealed class ReportWriterEmitter(
                     // former form aligned EACH addend to the counter's scale (and rounded it there) BEFORE adding, so
                     // an addend finer than the counter lost its extra digits one addend at a time: a 9V99 counter fed
                     // 1.000 then −0.005 held 1.00, where ADD of the same two values gives 0.99 (1.000 − 0.005 =
-                    // 0.995, truncated). The SUM clause's own rounded-phrase (§2023:13.18.54.2) is the mode of that store (kb/Work PB852's determination; GR4 speaks of the SOURCE clause's phrase).
-                    // ⛔ A ROLLED TOTAL IS NOT THIS TERM'S GENERATE-DRIVEN ADDITION (kb/Work PB1294): GR9 sums a clause's
+                    // 0.995, truncated). The SUM clause's own rounded-phrase (§2023:13.18.54.2) is the mode of that store (GR4 speaks of the SOURCE clause's phrase).
+                    // ⛔ A ROLLED TOTAL IS NOT THIS TERM'S GENERATE-DRIVEN ADDITION: GR9 sums a clause's
                     // addends "separately according to the above rules", and a data-name-1 addend's rule is GR7 a)/b) —
                     // added when ITS group is processed — so it registers with that group (RegisterRolledAdditions) and
                     // this term keeps only the addends a GENERATE adds. A term of rolled addends alone adds nothing here.
@@ -891,7 +888,7 @@ internal sealed class ReportWriterEmitter(
             }
         }
         RegisterCrossEngineAdditions(w, reports);
-        // ⛔ NO USE BEFORE REPORTING HOOK IS INSTALLED HERE (kb/Work PB369). The declarative run before a group is
+        // ⛔ NO USE BEFORE REPORTING HOOK IS INSTALLED HERE. The declarative run before a group is
         // produced is selected per STATEMENT (§2023:14.9.49.4 GR4 — "FORMATS 1 AND 2"), so it travels with the GENERATE /
         // TERMINATE call as the selector EmitBeforeReportingSelectors writes; an engine-wide hook installed by the
         // declaring program would run the declaring program's NON-global declaratives for a contained program's
@@ -899,7 +896,7 @@ internal sealed class ReportWriterEmitter(
     }
 
     /// <summary>⛔ ONE ADDITION INTO A SUM COUNTER, AS A CLOSURE — the generate-driven term and the rolled addition both
-    /// are this (kb/Work PB1294; the rule is kb/Work PB1686's). ISO §2023:13.18.54.4 GR3: "The adding is consistent with the
+    /// are this. ISO §2023:13.18.54.4 GR3: "The adding is consistent with the
     /// general rules of the ADD statement with the ON SIZE ERROR phrase or, in the case of an arithmetic expression,
     /// the COMPUTE statement with the ON SIZE ERROR phrase", and GR9 sums the addends together — so ONE addition is
     /// <c>ADD addend-1 … addend-n TO counter</c>: the addends' sum is the one initial evaluation
@@ -911,12 +908,12 @@ internal sealed class ReportWriterEmitter(
         CodeWriter? w = null, ReportItemOccurrence? source = null)
     {
         var family = sum.Family;
-        // The SUM clause is ONE operation of the arithmetic its addends put in force (§2002:8.8.1.3; kb/Work PB6730), decided at bind.
+        // The SUM clause is ONE operation of the arithmetic its addends put in force (§2002:8.8.1.3), decided at bind.
         using var arithmetic = sum.NativeArithmetic is { } native ? ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         var rcv = new ReceiverContext(family.Scale, Real: false, sum.Rounding, Checks: SizeChecks.All,
             IntegerDigits: Math.Max(0, (family.Register.Pic?.DigitPositions ?? 0) - family.Scale));
         var list = addends.ToList();
-        // An addend's operand-evaluation steps (kb/Work PB4517) run inside the closure, before the addition reads it,
+        // An addend's operand-evaluation steps run inside the closure, before the addition reads it,
         // in addend order: the addition IS the addends' evaluation (GR3's ADD / COMPUTE).
         string steps = string.Concat(list.Select(a => StepsText(StepsOf(a))));
         var addendExprs = list.OfType<BoundExpr>().Select(a => InnerOf(a)).ToList();
@@ -931,7 +928,7 @@ internal sealed class ReportWriterEmitter(
         // adds may name a VARYING counter in scope at that entry, whose value is the entry's own occurrence's — a
         // compose-local when the entry PRINTS. The addition runs when the entry's group is processed, so it declares the
         // same locals for the occurrence it adds, by the ONE emission the compose uses (EmitVaryingCounters), and the
-        // closure becomes a block (kb/Work PB1294).
+        // closure becomes a block.
         string declarations = "";
         if (w is not null && source is { VaryingDependent: true })
         {
@@ -944,7 +941,7 @@ internal sealed class ReportWriterEmitter(
     }
 
     /// <summary>⛔ THE ADDITIONS A COUNTER RECEIVES FROM SOMETHING THAT IS NOT ITS OWN REPORT'S GENERATE LOOP, registered
-    /// once EVERY report's engine and groups exist (kb/Work PB1294) — a registration names the OTHER engine's object, so
+    /// once EVERY report's engine and groups exist — a registration names the OTHER engine's object, so
     /// it cannot be written while that engine is still unconstructed:
     /// <list type="bullet">
     /// <item><b>UPON on a detail of another report</b> (§2023:13.18.54.4 GR7c.2, SR7's report-name qualifier): the event is
@@ -953,7 +950,7 @@ internal sealed class ReportWriterEmitter(
     /// <item><b>A rolled total</b> (GR6/GR7 a)/b)): the addition registers with the report GROUP that contains data-name-1
     /// (<c>AddRolled</c>) and happens when that group is processed — in a counter's own report or another's (SR4 g)).
     /// Additions on one group run in the order registered, and the order is the edition's
-    /// (<see cref="DialectBehavior.SumAdditionsInDependencyOrder"/>, kb/Work PB5894): from 2002 an addition that READS a
+    /// (<see cref="DialectBehavior.SumAdditionsInDependencyOrder"/>): from 2002 an addition that READS a
     /// counter follows the additions INTO it (<see cref="InDependencyOrder"/>); at 1985 a group's crossfooting runs
     /// counter by counter in the order the counters are defined, then its rolling forward
     /// (<see cref="RegisterInDefinitionOrder"/>).</item>
@@ -1024,7 +1021,7 @@ internal sealed class ReportWriterEmitter(
         return ordered;
     }
 
-    /// <summary>⛔ THE 1985 ORDER OF A GROUP'S ROLLED ADDITIONS (kb/Work PB5894, PB5895). §1985:XIII.3.20.4 GR10 processes a
+    /// <summary>⛔ THE 1985 ORDER OF A GROUP'S ROLLED ADDITIONS. §1985:XIII.3.20.4 GR10 processes a
     /// control footing by a) crossfooting, then b) rolling forward. §1985:XIII.3.19.4 GR9a orders the crossfooting:
     /// "Crossfooting is performed according to the sequence in which sum counters are defined within the control footing
     /// report group. That is, all crossfooting into the first sum counter defined in the control footing report group is
@@ -1077,7 +1074,7 @@ internal sealed class ReportWriterEmitter(
             + $"   // rolled total of {names} (ISO §2023:13.18.54.4 GR6/GR7)");
     }
 
-    // ── The §2023:14.9.49.4 GR4 Format-2 selector (kb/Work PB369) ─────────────────────────────────────────────────
+    // ── The §2023:14.9.49.4 GR4 Format-2 selector ─────────────────────────────────────────────────
 
     /// <summary>The per-report selector member a unit emits, named by the report's compilation-unique
     /// <see cref="ReportModel.Uid"/> so a contained program and its containers agree on it.</summary>
@@ -1122,7 +1119,7 @@ internal sealed class ReportWriterEmitter(
             asLocal: false, w);
     }
 
-    /// <summary>The METHOD's half of §2023:14.9.49.4 GR4 (kb/Work PB1044): a method is a source element of its own
+    /// <summary>The METHOD's half of §2023:14.9.49.4 GR4: a method is a source element of its own
     /// (§2023:14.2.2 SR10 admits USE declaratives in a method definition; design SSOT §9.10), so its GENERATE and
     /// TERMINATE statements select over ITS declaratives — GR4 a) — and, being contained in no source element with a
     /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are LOCAL
@@ -1188,7 +1185,7 @@ internal sealed class ReportWriterEmitter(
 
     /// <summary>GENERATE: detail reporting names the detail group and prints it; summary reporting (the report-name form,
     /// §2023:14.9.16.4 GR2) prints no detail, and names only the detail it subtotals for and processes unprinted
-    /// (<see cref="BoundGenerate.SummaryDetail"/>, kb/Work PB5249, PB5337).</summary>
+    /// (<see cref="BoundGenerate.SummaryDetail"/>).</summary>
     public void EmitGenerate(BoundGenerate s)
     {
         if (s.Detail is { } det && det.Name is null)
@@ -1213,7 +1210,7 @@ internal sealed class ReportWriterEmitter(
 
     /// <summary>The engine call(s) of a PRESENTING statement — a GENERATE or TERMINATE, the two statements that print report
     /// lines — inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
-    /// methods those calls run (kb/Work PB4031, PB4092; see <see cref="UnderPresentingChecking(string, Func{string})"/> and
+    /// methods those calls run (see <see cref="UnderPresentingChecking(string, Func{string})"/> and
     /// <see cref="FieldImage"/>): one run-time flag for each size condition the line enables
     /// (<see cref="EcState.SizeCheckRows"/>), which the compose reads back as the <see cref="SizeChecks"/> it passes to every
     /// checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
@@ -1233,8 +1230,8 @@ internal sealed class ReportWriterEmitter(
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
     /// (resolved at bind, <see cref="BoundSuppress.Group"/>) to its report's engine, which inhibits the CURRENT
-    /// instance of that group only when the statement executes during that group's own hook (GR1/GR2; kb/Work
-    /// PB1186) — printing, page advance, NEXT GROUP and LINE-COUNTER changes, but NOT the end-of-group sum reset.
+    /// instance of that group only when the statement executes during that group's own hook (GR1/GR2)
+    /// — printing, page advance, NEXT GROUP and LINE-COUNTER changes, but NOT the end-of-group sum reset.
     /// The argument is the group's ordinal in its report description: the <c>ReportGroup.Index</c> that
     /// <see cref="EmitReportConstruction"/>'s AddGroup order assigns and the §2023:14.9.49.4 GR4 selector switches on.</summary>
     public void EmitSuppress(BoundSuppress s) =>

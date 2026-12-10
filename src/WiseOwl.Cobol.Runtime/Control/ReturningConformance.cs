@@ -8,15 +8,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// (<see cref="PairViolation"/>) every lane asks, each after its own ANY LENGTH rule: a universal INVOKE's bound method
 /// (<see cref="ReturningViolation"/>, §2023:14.9.23.4 GR7c, a violation being EC-OO-UNIVERSAL, with
 /// <see cref="ActiveClassReturningViolation"/> for an ACTIVE-CLASS returning item) and a CALL whose activated program is
-/// located by name at run time, or whose formals the bind-time lane knows (<see cref="CallReturningViolation"/>; kb/Work
-/// PB165). The SET and MOVE validities it shares with the match (<see cref="ActivationMatch.ReturningMatches"/>) and the
+/// located by name at run time, or whose formals the bind-time lane knows (<see cref="CallReturningViolation"/>). The SET and MOVE validities it shares with the match (<see cref="ActivationMatch.ReturningMatches"/>) and the
 /// argument conformance (<see cref="ArgumentConformance"/>) are <see cref="ActivationClauses"/>'s.
 /// </summary>
 [GeneratedCodeCallable]
 public static class ReturningConformance
 {
-    /// <summary>ISO §2023:14.8.3 for the RETURNING items of a CALL whose activated program is located by name at run time (kb/Work
-    /// PB165, PB1040): <paramref name="sending"/> is the activated program's returning item, <paramref name="receiving"/>
+    /// <summary>ISO §2023:14.8.3 for the RETURNING items of a CALL whose activated program is located by name at run time: <paramref name="sending"/> is the activated program's returning item, <paramref name="receiving"/>
     /// the activating element's. §2023:14.8.3 does not split on the program-specifier as §2023:14.8.2 does, so every lane asks the
     /// one rule — <see cref="PairViolation"/>, with §2023:14.8.3.3 "Additionally" 4) and 5) for ANY LENGTH. Null when
     /// the pair conforms, else the reason.</summary>
@@ -34,7 +32,7 @@ public static class ReturningConformance
                 + $"({sending}) is not (ISO {c.ReturningElementary} \"Additionally\" 4))";
         // 5) "If the sending operand is described with the ANY LENGTH clause, the length of the sending operand is
         // considered to match the length of the receiving operand" — the LENGTH and nothing else: the receiving item is
-        // compared as if it were described with ANY LENGTH, every other clause still compared (kb/Work PB3127, the
+        // compared as if it were described with ANY LENGTH, every other clause still compared (the
         // sibling of §2023:14.8.2.3.2 "Additionally" d)). The sending item stands where the relaxed formal stands there.
         if (elementary && sending.AnyLength && !receiving.AnyLength)
             return string.Equals(receiving.Category, sending.Category, StringComparison.Ordinal)
@@ -149,7 +147,7 @@ public static class ReturningConformance
         // meaning (currency strings, DECIMAL-POINT IS COMMA, LOCALE) and the TO phrase is not among them, so two
         // prototypes of one signature — or of a signature only the run unit knows (§2023:12.3.8.4 GR10c) — are two USAGE
         // clauses. The signature relation is SET's (ActivationClauses.MaySet), which §2023:14.8.3.3 does not send this pair
-        // to (kb/Work PB4107, overturning PB3686's reading).
+        // to.
         return ActivationClauses.SameElementaryClauses(receiving, sending)
             ? null
             : $"the returning item ({sending}) and the receiving item ({receiving}) are not described with the same "

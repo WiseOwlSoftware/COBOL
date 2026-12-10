@@ -73,7 +73,7 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         // TRIM is COBOL-2014's
         Assert.Contains("FUNCTION TRIM begins in COBOL-2014 (targeting COBOL-2002)", IntrinsicCitations.BareRule(e2002, "§2023:15.96.2"), StringComparison.Ordinal);
         Assert.StartsWith("§2014:15.89.1", IntrinsicCitations.BareRule(e2014, "§2023:15.96.2"), StringComparison.Ordinal);
-        // NUMVAL-C's only-one-currency-string rule is AR3 of COBOL-2023 and AR4 of COBOL-2002 and COBOL-2014 (kb/Work PB6118 review R1-1)
+        // NUMVAL-C's only-one-currency-string rule is AR3 of COBOL-2023 and AR4 of COBOL-2002 and COBOL-2014
         Assert.Equal("ISO §2002:15.55.2 AR4", IntrinsicCitations.Rule(e2002, "§2023:15.68.3 AR3"));
         Assert.Equal("ISO §2014:15.63.2 AR4", IntrinsicCitations.Rule(e2014, "§2023:15.68.3 AR3"));
         // a citation the table does not hold fails loudly, naming the generator

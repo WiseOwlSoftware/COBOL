@@ -5,8 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE DRIFT PIN FOR THE ONE BYTE-WINDOW CARRIAGE GATE (<c>DataBinder.ByteWindowResidueOf</c>; kb/Work
-/// PB231). Four surfaces ask the SAME question — "may this leaf ride a shared byte-window storage area?" —
+/// ⛔ THE DRIFT PIN FOR THE ONE BYTE-WINDOW CARRIAGE GATE (<c>DataBinder.ByteWindowResidueOf</c>). Four surfaces ask the SAME question — "may this leaf ride a shared byte-window storage area?" —
 /// and each has its own statement of the law:
 /// <list type="bullet">
 /// <item>REDEFINES — ISO §2023:13.18.44.4 GR1, "Storage association for the subject of the entry starts at the
@@ -20,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <item>ADDRESS OF — §2023:8.4.3.11, the per-instance cell (same forcer).</item>
 /// </list>
 /// <para>They were TWO hand-written lists — a deny-list in <c>ComputeTier</c>, an allow-list in
-/// <c>ForceStringCanonical</c> — and they drifted. kb/Work PB203 opened the REDEFINES one to USAGE BIT leaves
-/// and the cell one was never touched, so <c>01 R BASED. 05 B PIC 1(8) USAGE BIT.</c> drew a bind-time
+/// <c>ForceStringCanonical</c> — and they drift: opening the REDEFINES one to USAGE BIT leaves
+/// without the cell one would leave <c>01 R BASED. 05 B PIC 1(8) USAGE BIT.</c> drawing a bind-time
 /// COBOL1695 while its byte-identical REDEFINES twin compiled and ran — rejects-legal-source, since no
 /// syntax rule anywhere conditions BASED, EXTERNAL or ADDRESS OF on a subordinate's USAGE. This is the ninth
 /// recorded instance of this repo's two-arm-dispatch shape, and this file is what makes the tenth impossible:
@@ -29,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>The AGREEMENT half is deliberately stated without hard-coding the verdict, so the landing that
 /// discharges a residue does not have to edit it. The PINNED half below states the verdicts that are settled
 /// today, so "they all agree" can never be satisfied by all four regressing together.</para>
-/// <para>⛔ IT WORKED AS DESIGNED, TWICE. kb/Work PB231's NATIONAL third — RESIDUE-11, the D-N1
+/// <para>⛔ IT WORKED AS DESIGNED, TWICE. 's NATIONAL third — RESIDUE-11, the D-N1
 /// two-bytes-per-position byte-window layout — was discharged by ONE edit to the gate plus the geometry behind
 /// it, and the only change needed in this file was flipping the expectation column. The POINTER third then
 /// emptied the gate entirely: a pointer-class leaf's value rides the area's MANAGED SLOT at the byte offset its
@@ -55,21 +54,20 @@ public sealed class ByteWindowResidueDriftTests
         { "BWR05", "USAGE COMP-1", 4, true },
         // BOOLEAN, both representations. A DISPLAY boolean is one '0'/'1' character per position (D-B1);
         // ⛔ a USAGE BIT run is the §2023:13.18.60.4 GR5 sub-byte packing laid out by §2023:8.5.1.6.3 and windowed by
-        // CobolBits.ReadWindow/WriteWindow — THE kb/Work PB231 ARM, carried on every surface or none.
+        // CobolBits.ReadWindow/WriteWindow — THE USAGE BIT ARM, carried on every surface or none.
         { "BWR06", "PIC 1(8)", 8, true },
         { "BWR07", "PIC 1(8) USAGE BIT", 1, true },
         { "BWR08", "PIC 1(4) USAGE BIT", 1, true },
         // NATIONAL, in BOTH its spellings — the category (PIC N / USAGE NATIONAL) and the national-form
-        // NUMERIC (PIC 9 USAGE NATIONAL, §2023:13.18.60.3 SR12). ⛔ CARRIED since kb/Work PB231 discharged
-        // RESIDUE-11: §2023:13.18.60.4 GR8 leaves the size to the implementor ("characters of a uniform size equal
+        // NUMERIC (PIC 9 USAGE NATIONAL, §2023:13.18.60.3 SR12). ⛔ The residue RESIDUE-11 is discharged: §2023:13.18.60.4 GR8 leaves the size to the implementor ("characters of a uniform size equal
         // to or a multiple of the size of characters in the computer's alphanumeric character set") and D-N1
         // pins TWO bytes, so the leaf's storage extent is 2n and the window transcodes the UTF-16BE pair
         // (Place.NationalWindow / NationalImage.ReadWindow). The BYTES column is what proves it: an alias of
         // 2n is what the REDEFINES spelling needs and what §2023:14.9.3.4 GR3 allocates.
         { "BWR09", "PIC N(4)", 8, true },
         // ⛔ AND THE OTHER FOUR SPELLINGS §2023:13.18.60.3 SR12 ADMITS — ROWS AT LAST. The
-        // national-form NUMERIC, NUMERIC-EDITED and BOOLEAN forms used to be a comment here saying why they
-        // could not be rows: `PictureAnalyzer` staged each loud at COBOL0899 before storage classification
+        // national-form NUMERIC, NUMERIC-EDITED and BOOLEAN forms are rows because the staging that made them
+        // non-rows is gone: `PictureAnalyzer` staged each loud at COBOL0899 before storage classification
         // ran, so the gate's arm for them was a derived answer nothing could contradict
         // ([[a_dead_lookup_is_also_unverified]]). The staging is gone and the arm is now MEASURED on all four
         // surfaces. The BYTES column is the §2023:13.18.60.4 GR8 / D-N1 determination applied to §2023:13.18.40.4 GR1's
@@ -104,7 +102,7 @@ public sealed class ByteWindowResidueDriftTests
         // The AGREEMENT half FIRST, stated pairwise so the failure message names the two surfaces that
         // drifted. It comes first deliberately: it is the assertion that survives the landing which
         // discharges a residue, so it is the one whose failure branch was fired to prove it works —
-        // re-introducing PB231's exact divergence (a bit deny in ForceStringCanonical only) makes it red.
+        // re-introducing the exact divergence (a bit deny in ForceStringCanonical only) makes it red.
         for (int i = 1; i < verdicts.Length; i++)
             Assert.True(verdicts[0].Ok == verdicts[i].Ok,
                 $"BYTE-WINDOW GATE DRIFT on '{leaf}': {verdicts[0].Surface} "
@@ -122,21 +120,21 @@ public sealed class ByteWindowResidueDriftTests
     }
 
     /// <summary>⛔ THE GATE HAS NO RESIDUE LEFT, AND WHAT REPLACED ITS LAST REFUSALS ARE CONFORMANCE SCREENS
-    /// (kb/Work PB231, the pointer third). This test is the successor of <c>ARefusal_NamesItsResidue</c>, and
+    /// (the pointer third). This test is the successor of <c>ARefusal_NamesItsResidue</c>, and
     /// the replacement is forced rather than stylistic: that test asserted a refusal, every leaf kind the gate
     /// can see is now carried, and an assertion with no true instance left is not a test
     /// (feedback_measure_the_selectors_complement — a green that looked at nothing).
     /// <para>What must stay true is a THREE-PART fact, and each part fails independently:</para>
     /// <list type="number">
-    /// <item>the level-1 <c>USAGE POINTER BASED</c> shape — §2023:13.18.60.3 SR14's first arm, the one PB231's
+    /// <item>the level-1 <c>USAGE POINTER BASED</c> shape — §2023:13.18.60.3 SR14's first arm, the one the
     /// pointer third implements — COMPILES AND RUNS, and reads NULL after a plain ALLOCATE (§2023:14.9.3.4 GR9);</item>
     /// <item><c>USAGE OBJECT REFERENCE BASED</c> is REFUSED, by §2023:13.18.5.3 SR1 ("The subject of the entry shall
     /// not be of class object") — COBOL1797, not a residue;</item>
     /// <item><c>USAGE POINTER EXTERNAL</c> is REFUSED, by §2023:13.18.22.3 SR4 ("The EXTERNAL clause shall not be
     /// specified for a data item of class object or pointer") — COBOL1796.</item>
     /// </list>
-    /// <para>Parts 2 and 3 are the ones the landing could most easily have broken: both shapes used to be
-    /// rejected by the residue diagnostic COBOL1695, so opening the gate without them would have turned two
+    /// <para>Parts 2 and 3 are the ones opening the gate could most easily break: both shapes are
+    /// rejected by the residue diagnostic COBOL1695 without them, so opening the gate would turn two
     /// NONCONFORMING programs into clean compiles — an under-rejection created by a fix. The asymmetry between
     /// them (BASED bars only class object; EXTERNAL bars class object AND class pointer) is the standard's own,
     /// and asserting BOTH is what keeps a future "simplification" from unifying the two lists.</para></summary>

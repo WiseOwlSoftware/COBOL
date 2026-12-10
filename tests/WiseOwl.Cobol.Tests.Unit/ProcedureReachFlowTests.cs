@@ -11,12 +11,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// THE ONE REACH WALK FOLLOWS CONTROL AS IT RUNS (kb/Work PB6007, PB6008; <c>ProcedureReach.Walk</c>). A path that leaves a range's
-/// procedures by GO TO and comes back is followed (the COBOL-85 segmentation restrictions asked the named span alone and dropped it,
-/// PB6007), and the fall-through of a GO TO's destination ends where the range's return mechanism does ("When control passes the last
+/// THE ONE REACH WALK FOLLOWS CONTROL AS IT RUNS (<c>ProcedureReach.Walk</c>). A path that leaves a range's
+/// procedures by GO TO and comes back is followed (asking the named span alone would drop it, as the COBOL-85 segmentation restrictions
+/// would), and the fall-through of a GO TO's destination ends where the range's return mechanism does ("When control passes the last
 /// statement in the output procedure, the return mechanism provides for termination of the merge", §1985:XI.4.1.4 GR9), at an
 /// unconditional GO TO or at STOP RUN, never at the end of the program, so a procedure written after the range is reached only when
-/// a path flows into it (the RETURN placement rule depended on where an unreached section stood, PB6008). The paragraphs are built
+/// a path flows into it (the RETURN placement rule must not depend on where an unreached section stands). The paragraphs are built
 /// directly: a paragraph's pc is its index.
 /// </summary>
 public sealed class ProcedureReachFlowTests

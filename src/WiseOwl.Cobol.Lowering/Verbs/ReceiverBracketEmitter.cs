@@ -148,7 +148,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
 
     /// <summary>Whether <see cref="Settle"/> on <paramref name="receivers"/> would emit any CLOSE step — so a statement whose
     /// settlement must be guarded (a CALL's: only a successful activation stores, and the SET runs outside the activation's
-    /// own exception partition, kb/Work PB2078) emits its guard only when there is something to guard.</summary>
+    /// own exception partition) emits its guard only when there is something to guard.</summary>
     public bool Settles(IEnumerable<Place?> receivers) =>
         receivers.Any(r => Unsettled(r).Any(u => u.Bracket.Close.Count > 0));
 
@@ -157,8 +157,8 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         receiver is null ? [] : [.. Find(receiver).Where(f => f.Scope.Opened.Contains(f.Bracket) && !f.Scope.Placed.Contains(f.Bracket))];
 
     /// <summary>EVERY bracket, of any scope in force, that has one for <paramref name="receiver"/>, outermost first: an object
-    /// property's own bracket (<see cref="PropertyReceiverKey"/>, kb/Work PB2078) encloses the bracket that evaluates the
-    /// receiver's subscript or reference modifier (<see cref="WrittenReceiverKey"/>, kb/Work PB5386), because the property's
+    /// property's own bracket (<see cref="PropertyReceiverKey"/>) encloses the bracket that evaluates the
+    /// receiver's subscript or reference modifier (<see cref="WrittenReceiverKey"/>), because the property's
     /// identified object is evaluated and fetched before the modifier of its data item is. A function in a reference modifier
     /// of a property receiver carries both, and the binder wraps them as two <see cref="BoundReceiverBrackets"/> nodes, so the
     /// two brackets sit in two scopes.</summary>

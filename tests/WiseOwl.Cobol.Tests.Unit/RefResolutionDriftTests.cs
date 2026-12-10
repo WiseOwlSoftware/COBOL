@@ -6,11 +6,11 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>kb/Work PB1030 — the reference resolver answers a CLOSED <see cref="RefResolution"/> (Place | Reported |
+/// <summary>The reference resolver answers a CLOSED <see cref="RefResolution"/> (Place | Reported |
 /// Deferred), and a silent null is unrepresentable only while three things stay true: every deferred shape is in
 /// the <see cref="DeferredShape"/> census with a description, the resolver puts every deferral on the unbuilt ledger
 /// before a caller sees it, and a caller that gets no place builds its refusal FROM the answer instead of writing
-/// its own (the pre-PB1030 shapes: an "unresolvable" error on top of the resolver's COBOL1639, or a run-time
+/// its own (not an "unresolvable" error on top of the resolver's COBOL1639, nor a run-time
 /// NotImplemented for an ILLEGAL subscript).</summary>
 [Trait("Sweep", "tree")]
 public sealed class RefResolutionDriftTests
@@ -81,8 +81,8 @@ public sealed class RefResolutionDriftTests
             + "PlaceOrReported where the caller cannot carry a deferral) — kb/Work PB1030.");
     }
 
-    /// <summary>The scan's failure branch, fired once (feedback_green_gates_arent_evidence): the pre-PB1030 SET ENTRY
-    /// shape — a second, rule-less "unresolvable" error of the site's own — is reported.</summary>
+    /// <summary>The scan's failure branch, fired once (feedback_green_gates_arent_evidence): the SET ENTRY
+    /// shape of a refusal — a second, rule-less "unresolvable" error of the site's own — is reported.</summary>
     [Fact]
     public void TheScan_ActuallyFails_OnASiteThatIgnoresTheAnswer()
     {

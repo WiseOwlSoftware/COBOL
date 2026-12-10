@@ -10,10 +10,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The run-unit EXTERNAL file-connector conformance check (ISO §2023:14.8.4.2, <see cref="ExternalTable"/> DataMismatch,
 /// §24 review V45-sentinel). Conjunct 1 — the FILE STATUS / RELATIVE KEY / LINAGE data items of an external file
 /// connector SHALL BE external data items — is the descriptor's own <see cref="ExternalFileDescriptor.NonExternalItem"/> field,
-/// set by the codegen when a present item is not external. Two non-external describers used to compare EQUAL
+/// set by the codegen when a present item is not external. Two non-external describers would compare EQUAL
 /// (<c>"!" == "!"</c>) and silently pass; either describer's mark is a violation regardless of equality. Conjunct 2 (same
-/// corresponding item) is the equality of the reference texts, which no reader splits or searches (kb/Work PB5888 review R2-1:
-/// a ';'-split found a "!" token inside a record name externalized AS "A;!;B" and raised a false mismatch). A null ref (clause
+/// corresponding item) is the equality of the reference texts, which no reader splits or searches (
+/// a ';'-split would find a "!" token inside a record name externalized AS "A;!;B" and raise a false mismatch). A null ref (clause
 /// unspecified) is never a violation. The single-program face of conjunct 1 is enforced at COMPILE time (COBOL1624); this covers
 /// the cross-compilation / permissive-carried-to-runtime face.
 /// </summary>
@@ -43,7 +43,7 @@ public class ExternalTableTests
         Assert.Equal("EC-EXTERNAL-DATA-MISMATCH", ex.EcName);
     }
 
-    [Fact]   // kb/Work PB5888 review R2-1: an external record named AS "A;!;B" puts ';' and '!' inside the key; two describers of
+    [Fact]   // an external record named AS "A;!;B" puts ';' and '!' inside the key; two describers of
              // that one external item agree and must NOT raise.
     public void KeyHoldingSemicolonAndBang_NoRaise()
     {
@@ -69,7 +69,7 @@ public class ExternalTableTests
         t.Describe("B", "F", File(), ExternalChecks.DataMismatch);   // no throw
     }
 
-    [Fact]   // kb/Work PB6017: §2023:13.18.22.4 GR6 compares the byte count of records that define one; a null count (a variable-length
+    [Fact]   // §2023:13.18.22.4 GR6 compares the byte count of records that define one; a null count (a variable-length
     public void FixedRecordsOfDifferentSize_RaiseFormatConflict_VariableLengthRecordsDoNot()   // record) defines none and agrees.
     {
         var t = new ExternalTable();

@@ -9,14 +9,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⭐ AN EMBEDDED PRECOMPILER BLOCK IS ONE TOKEN THAT STANDS FOR WHAT ITS PRECOMPILER WRITES IN ITS PLACE, FROM BEFORE THE
-/// FIRST READER OF THE STREAM (kb/Work PB4341, review R1-1). ISO/IEC 1989 defines no EXEC construct: <c>EXEC SQL …
+/// FIRST READER OF THE STREAM. ISO/IEC 1989 defines no EXEC construct: <c>EXEC SQL …
 /// END-EXEC</c> is the input of a vendor's precompiler, which ISO §2023:4.2.14 lets an implementation require ("This permits an
 /// implementation to require components outside the COBOL implementation, such as precompilers"), and this implementation
 /// has none, so every block is refused, once, at its EXEC (COBOL5818, <see cref="Report"/>); a block left without its
 /// END-EXEC is refused as that fault (COBOL5842).
 /// <para>A block is EXEC, a word naming the embedded language, and the text through the first END-EXEC, within one unit:
 /// no separator period between them (ISO §2023:8.3.5 SR3, "The COBOL character period, when followed by a space, is a
-/// separator"), so the period of a qualified SQL name, <c>T.A</c>, is text of the block (review R1-2). <see cref="Read"/>
+/// separator"), so the period of a qualified SQL name, <c>T.A</c>, is text of the block. <see cref="Read"/>
 /// makes each block one <c>EMBEDDED_BLOCK</c> token spanning it and moves the rest of its tokens to the
 /// <c>EMBEDDED_BLOCK_TEXT</c> channel, which the parser does not read and the screens of the COBOL text skip
 /// (<see cref="ProgramText"/>). Where a statement may begin, the parse takes the token as one
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// An EXEC followed by a user-defined word whose sentence ends before any END-EXEC (<see cref="Scan"/>) is a block left
 /// unterminated, or a word the text cannot tell from one (<c>INDEXED BY EXEC IDX.</c>, <c>SYMBOLIC CHARACTERS EXEC BEL ARE
 /// …</c>: a declaration followed by another user-defined word); only the COBOL grammar settles it, so <see cref="Read"/>
-/// asks the parse (kb/Work PB4381, review R1-1).</para>
+/// asks the parse.</para>
 /// <para>One reading per lex: the tokens it changed are that stream's, and every parse pass over it reads them.</para>
 /// </summary>
 public sealed class EmbeddedBlockReading

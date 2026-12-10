@@ -12,8 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ A PROCEDURE-DIVISION DECISION LOOKS NO FURTHER THAN ONE HEADER, HOWEVER MANY PARAGRAPHS A SECTION HOLDS (kb/Work
-/// PB4230).
+/// ⛔ A PROCEDURE-DIVISION DECISION LOOKS NO FURTHER THAN ONE HEADER, HOWEVER MANY PARAGRAPHS A SECTION HOLDS.
 ///
 /// <para><b>Why it exists.</b> Were <c>CobolParserCore.procedureDivision</c> one loop over
 /// <c>(sectionDefinition | paragraphDefinition)</c>, a paragraph after a section header could stay in the section or

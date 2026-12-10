@@ -91,9 +91,9 @@ internal static class LevelNumberRules
         /// <summary>The requirement sentence of the edition in force.</summary>
         internal string RequirementIn(EditionInfo edition) => edition.Cite(Requirement1985 ?? Requirement, Requirement);
 
-        /// <summary>§2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item
-        /// within the hierarchical structure … In addition, level numbers 66, 77, and 88 are used to identify
-        /// special entries." The 1–49 range is common to every arm; <see cref="Specials"/> is the difference.</summary>
+        /// <summary>§2023:13.18.33.1: level numbers 1 through 49 indicate the position of a data item or screen item
+        /// within the hierarchical structure, and level numbers 66, 77, and 88 identify
+        /// special entries. The 1–49 range is common to every arm; <see cref="Specials"/> is the difference.</summary>
         internal bool Permits(int level) => level is >= 1 and <= 49 || Array.IndexOf(Specials, level) >= 0;
     }
 

@@ -121,7 +121,7 @@ public sealed class FunctionLocateResourceWitnessTests
     /// runtime's version and call ABI, naming its registrar and indexing its one function in <c>Units</c> (the locator finds a
     /// unit by that index, DESIGN-external-repository §7.4) — so the probe selects it exactly as it selects a compiled
     /// module, and what is tested is the registrar: its one registration member, <c>EnsureRegistered()</c>, throws
-    /// (DESIGN-external-repository §11.2; kb/Work PB2097).</summary>
+    /// (DESIGN-external-repository §11.2).</summary>
     [Fact]
     public void ThrowingRegistrarSiblingModule_IsNotFound_NeverProgramResources()
     {

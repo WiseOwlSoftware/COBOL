@@ -7,8 +7,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT IS ASKED THROUGH ONE SEAM, AND A KEYED CONNECTOR'S HOST HANDLE IS ONE OBJECT (kb/Work PB6433,
-/// PB6525; DESIGN-architecture-review.md §8.3). Each organization states one fact about its kept handle (<c>KeptHandleShare</c>) and
+/// ⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT IS ASKED THROUGH ONE SEAM, AND A KEYED CONNECTOR'S HOST HANDLE IS ONE OBJECT (DESIGN-architecture-review.md §8.3).
+/// Each organization states one fact about its kept handle (<c>KeptHandleShare</c>) and
 /// builds one give-back (<c>KeptGiveBack</c>, a <see cref="KeptHandleGiveBack"/>); <see cref="FileConnector"/> answers from them,
 /// once, whether the handle is held, whether it excludes every other open, the OPEN OUTPUT's probe for another handle and a DELETE
 /// FILE's give-back. Two copies of the probe-and-retake rule are what let the sequential and keyed organizations drift. The keyed

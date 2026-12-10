@@ -7,30 +7,28 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// Holds the TWO string-image channels for a <c>BoundOperand</c> in their intended relationship, leaf by leaf
-/// (fix-queue PB49).
+/// Holds the TWO string-image channels for a <c>BoundOperand</c> in their intended relationship, leaf by leaf.
 /// </summary>
 /// <remarks>
 /// <para>
 /// ⛔ WHY THIS EXISTS. <c>OperandText.AsString</c> (the DISPLAY / MOVE / STRING channel) and
 /// <c>IntrinsicRenderer.StrArgVisitor</c> (the intrinsic-argument channel) are two visitors over the same leaf
-/// set. <c>StrArgVisitor</c> delegates only SOME leaves and answers the rest itself, so it inherited neither
+/// set. <c>StrArgVisitor</c> that delegated only SOME leaves and answered the rest itself would inherit neither
 /// <c>AsString</c>'s figurative arm nor its ALL-literal arm — and <c>FUNCTION LOWER-CASE(SPACE)</c>, legal
-/// source, compiled clean and aborted at RUN TIME with "intrinsic string argument 'BoundFigurative'"
-/// (fix-queue PB25). That was ONE RULE WRITTEN IN TWO PLACES with only one copy right. PB25 routed the two
-/// offending leaves to <c>AsString</c>; the guard its own evidence file prescribed was never built, and this
-/// is it.
+/// source, would compile clean and abort at RUN TIME with "intrinsic string argument 'BoundFigurative'".
+/// That is ONE RULE WRITTEN IN TWO PLACES with only one copy right. The two
+/// leaves route to <c>AsString</c>, and this is the guard that keeps them there.
 /// </para>
 /// <para>
 /// ⚠ <b>THE TWO CHANNELS ARE NOT REQUIRED TO AGREE, AND A TEST ASSERTING THAT WOULD BE WRONG.</b> A numeric
 /// literal is a legal DISPLAY operand and NOT a legal string-argument operand; the computed-operand arms differ
 /// because the intrinsic channel re-enters <c>RenderString</c> for a nested string-class function where the
 /// DISPLAY channel has a loud stage. So this encodes a PER-LEAF EXPECTATION with the intended answer stated,
-/// exactly as PB49 required — never a blanket "these two functions are equal".
+/// never a blanket "these two functions are equal".
 /// </para>
 /// <para>
-/// ⚙ <b>AND PB49's SECOND QUESTION HAS AN ANSWER RATHER THAN A GUARD.</b> It asked for the same check on the
-/// NUMERIC channels. Measured: the whole compiler has four <c>IBoundOperandVisitor</c> implementations —
+/// ⚙ <b>THE NUMERIC CHANNELS HAVE AN ANSWER RATHER THAN A GUARD.</b> The same check on the
+/// NUMERIC channels is not needed: the whole compiler has four <c>IBoundOperandVisitor</c> implementations —
 /// <c>StrArgVisitor</c> and <c>AsStringVisitor</c> (string), <c>IsStringVisitor</c> (a bool classifier), and
 /// <c>NumericRenderer</c>. <b>NumericRenderer is the ONLY numeric one</b>; <c>OperandText.NumericIntrinsicText</c>
 /// is a helper it is called from, not a parallel visitor. There is no numeric twin to drift from, so there is
@@ -56,7 +54,7 @@ public sealed class OperandStringChannelDriftTests
         return src[at..];
     }
 
-    /// <summary>The leaf arms that MUST route to <c>OperandText.AsString</c> — the PB25 fix, and the exact
+    /// <summary>The leaf arms that MUST route to <c>OperandText.AsString</c> — and the exact
     /// thing that rots if someone re-implements a leaf locally "to avoid the dependency".</summary>
     [Theory]
     // ⚠ The field arm delegates to OperandText.AsTransferString — AsString plus the one-way group image a
@@ -82,9 +80,9 @@ public sealed class OperandStringChannelDriftTests
     /// <summary>
     /// The leaves the two channels are meant to answer DIFFERENTLY, asserted so nobody "fixes" them into
     /// agreement. <c>BoundBoolOperand</c> — a boolean EXPRESSION argument, §2023:8.4.3.2.3 SR8 — images
-    /// through the ONE <c>BooleanRenderer</c>, never a local re-derivation and never a loud stage (it was a stage
-    /// before the grammar admitted the argument). <c>BoundNumericLiteral</c> is ADMITTED
-    /// PER-FUNCTION since PB59 (§2023:15.12.3 AR1 / §2023:15.18.3 AR1 admit numeric literals): the arm must stay
+    /// through the ONE <c>BooleanRenderer</c>, never a local re-derivation and never a loud stage.
+    /// <c>BoundNumericLiteral</c> is ADMITTED
+    /// PER-FUNCTION (§2023:15.12.3 AR1 / §2023:15.18.3 AR1 admit numeric literals): the arm must stay
     /// CONDITIONAL — <c>admitNumeric</c> selecting the shared OperandText image, <c>Loud</c> as the DEFAULT —
     /// because NUMVAL/NUMVAL-F carry open rows (AR-15.67.3-1 / AR-15.69.3-1) demanding a compile-time
     /// rejection; an unconditional delegation would turn their wrong-stage defect into a silently-wrong one.
@@ -163,14 +161,14 @@ public sealed class OperandStringChannelDriftTests
             + $"[{string.Join(", ", strArg.Except(display).Order())}]; only in AsStringVisitor: "
             + $"[{string.Join(", ", display.Except(strArg).Order())}]");
 
-        // Every leaf is DELEGATED (the shared rule), DIVERGENT BY DESIGN, or ADMITTED PER-FUNCTION (PB59 —
-        // the conditional arm the pin test above owns). A leaf in no bucket is one nobody has decided about,
-        // which is how PB25 shipped.
+        // Every leaf is DELEGATED (the shared rule), DIVERGENT BY DESIGN, or ADMITTED PER-FUNCTION (the
+        // conditional arm the pin test above owns). A leaf in no bucket is one nobody has decided about,
+        // and its wrong-stage failure ships unnoticed.
         // BoundCurrentRecord is DELEGATED: its image is the ISO §2023:14.9.30.4 GR4b current
         // record — the record area sliced to the §2023:13.18.43.4 GR16 byte count — written down once in
         // RecordAreaImage.CurrentRecord, so the intrinsic-argument channel forwards rather than going loud.
         // No intrinsic argument can BE one today (it is built only for a READ/RETURN INTO implicit MOVE), and
-        // a loud arm for an unreachable-but-imageable operand is precisely PB25's wrong-stage failure.
+        // a loud arm for an unreachable-but-imageable operand is precisely the wrong-stage failure.
         // BoundPredefinedNull is DELEGATED to the one rule, which THROWS: the predefined NULL is
         // bound only in a §2023:8.4.3.10.3 SR1 context and no intrinsic argument is one (COBOL2576 refuses it first).
         string[] delegated = ["BoundFieldOperand", "BoundFigurative", "BoundAllLiteral", "BoundCurrentRecord",
@@ -187,7 +185,7 @@ public sealed class OperandStringChannelDriftTests
             + "Leaving it undecided is exactly how PB25's figurative arm went missing.");
     }
 
-    /// <summary>PB49's second question, answered as a FACT: there is no second NUMERIC operand channel, so there
+    /// <summary>The numeric channel's question, answered as a FACT: there is no second NUMERIC operand channel, so there
     /// is no numeric drift to guard. If a second one appears, this fails and the per-leaf treatment above has to
     /// be repeated for it.</summary>
     [Fact]

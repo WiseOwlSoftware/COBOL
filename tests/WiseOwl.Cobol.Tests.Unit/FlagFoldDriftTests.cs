@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ WHETHER A FLAG OPTION IS ON, AND THE WARNING IT THEN DRAWS, ARE EACH WRITTEN ONCE. Two stages flag
 /// constructs: the compiler's <c>FlagConformancePass</c> (a construct of the parse tree) and the conditional-compilation stage
-/// (the frontend-inline FLAG-14 options b and c, whose constructs never reach the tree). Each used to keep its own ON/OFF fold
-/// (a <c>FlagScanState</c> dictionary beside <see cref="FlagState"/>) and spell its own warning, so a change to the GR5
-/// default, the ALL fan-out or the message made in one was silently missing from the other. Now <see cref="FlagState"/> is the
+/// (the frontend-inline FLAG-14 options b and c, whose constructs never reach the tree). Neither keeps its own ON/OFF fold
+/// (a <c>FlagScanState</c> dictionary beside <see cref="FlagState"/>) or spells its own warning, so a change to the GR5
+/// default, the ALL fan-out or the message made in one would be silently missing from the other. <see cref="FlagState"/> is the
 /// one fold (its <see cref="FlagState.Scan"/> is the stage's running form) and <see cref="FlagOptions.Warning"/> the one
 /// warning; these tests keep it so.
 /// </summary>

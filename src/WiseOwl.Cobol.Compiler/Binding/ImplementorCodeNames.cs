@@ -53,7 +53,7 @@ public sealed record ImplementorCodeName(string Name, bool National, int Ordinal
 /// <see cref="ImplementorCodeName.Table"/> through <see cref="AlphabetDef"/>/<see cref="AlphabetDef"/>,
 /// and the CODE-SET clause reads its <see cref="ImplementorCodeName.MediumCorrespondence"/>. There is no second
 /// place, and no <c>if (word == "EBCDIC")</c> anywhere (kb/Work PB793; CLAUDE.md rule 5).
-/// <para><b>The set — owner decision, kb/Work PB793 (2026-09-06):</b> <c>ASCII</c> and <c>EBCDIC</c> as
+/// <para><b>The set — owner decision, kb/Work PB793:</b> <c>ASCII</c> and <c>EBCDIC</c> as
 /// code-name-1; NO code-name-2 names. The standard leaves the set open ("if any"), the vendors split, and the
 /// standing latitude protocol (owner decision <c>follow_gnucobol_on_split_latitude</c>) is to follow GnuCOBOL,
 /// which accepts both spellings — its LATITUDE only: none of its sources or translation tables are used here.
@@ -141,7 +141,7 @@ public static class ImplementorCodeNames
 
     /// <summary>The supported spellings of one class, for a diagnostic — "<c>ASCII, EBCDIC</c>" or, for the
     /// empty class, "<c>none</c>". Generated from <see cref="All"/> so a new row cannot leave a stale message
-    /// behind (kb/Work PB793; the SR15 refusal used to name the empty set in prose).</summary>
+    /// behind in the SR15 refusal, which names the empty set from the table.</summary>
     public static string Spellings(bool national)
     {
         var names = All.Where(r => r.National == national).Select(r => r.Name).ToList();

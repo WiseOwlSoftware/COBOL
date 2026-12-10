@@ -37,11 +37,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// producer of a tail of this shape, from the one geometry <c>OdoModel.GeometryOf</c>.</param>
 /// <param name="Trailing">The filler, in the table's unit, that pads the LAST occurrence out to the stride
 /// <paramref name="Elem"/> — zero but for a table counted in bits whose occurrences stride whole bytes (an ALIGNED subject
-/// or member, ISO §2023:13.18.1.4 GR2 "applies to each occurrence of that item"; kb/Work PB3156, PB3167). §2023:8.5.1.6.3 generates
+/// or member, ISO §2023:13.18.1.4 GR2 "applies to each occurrence of that item"). §2023:8.5.1.6.3 generates
 /// filler only "as needed to advance alignment to a required natural boundary for the next item", and the last
 /// occurrence has no next one, so the table ends <paramref name="Trailing"/> units short of its stride count. A table
 /// that begins inside a character (<paramref name="Lead"/> above zero) then ends a character earlier than the stride count
-/// says (kb/Work PB3167 review R1-1).</param>
+/// says.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead = 0, int PositionsPerCharacter = 1,
@@ -91,7 +91,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// dynamic-capacity table), so §2023:14.9.25.4 GR9a moves every character position, "the content of each character position
     /// that is not occupied by a corresponding table", exactly as GR4 does. What the move leaves to the implementor is the
     /// content of the occurrences past the count: §2023:13.18.38.4 GR7 calls it "undefined" and 8) a) leaves those occurrences out
-    /// of the operation. The implementor's choice (the splice's choice since kb/Work PB3030, exercised by
+    /// of the operation. The implementor's choice (the splice's choice since, exercised by
     /// <c>pb3030_bit_odo_run_continuation</c>; the fixed-length lane makes the other one, GR4's whole characters) is that they stay the receiver's, from the first unused occurrence to the
     /// end of the table at its maximum extent
     /// (<see cref="CobolTable.TrimmedExtent"/>) or of the receiver's current characters, whichever ends first. The

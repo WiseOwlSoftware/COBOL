@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The returned-value LENGTH the catalog states for the alphanumeric functions of the 1989 intrinsic function module (kb/Work
-/// PB5425; <see cref="IntrinsicResultLength"/>). "The number of character positions in this data item is specified in the
+/// The returned-value LENGTH the catalog states for the alphanumeric functions of the 1989 intrinsic function module (
+/// <see cref="IntrinsicResultLength"/>). "The number of character positions in this data item is specified in the
 /// function definition" (§1989:A.2.3 GR1), and the module's eight alphanumeric functions are a closed set: CHAR returns "a
 /// one-character alphanumeric value" (§1989:A.2.9.1), CURRENT-DATE "a 21-character alphanumeric value" (§1989:A.2.11.1),
 /// WHEN-COMPILED the 21 positions of its table (§1989:A.2.46.3), LOWER-CASE, UPPER-CASE and REVERSE a string "the same length as

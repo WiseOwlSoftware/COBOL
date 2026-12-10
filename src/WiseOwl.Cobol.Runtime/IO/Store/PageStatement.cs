@@ -74,7 +74,7 @@ internal sealed class PageStatement : IPageSink
         return new PagePointer(page, Generation);
     }
 
-    /// <summary>A page the work tree no longer references (R2: <c>released</c> or <c>freed</c>).</summary>
+    /// <summary>A page the work tree stops referencing (R2: <c>released</c> or <c>freed</c>).</summary>
     public void Release(PagePointer pointer)
     {
         if (!Refused) PagedFile.Supersede(Ledger, pointer);

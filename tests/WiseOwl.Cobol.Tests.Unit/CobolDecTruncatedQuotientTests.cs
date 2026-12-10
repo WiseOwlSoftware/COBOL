@@ -8,8 +8,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A NESTED NATIVE QUOTIENT ON THE SDIDI IS THE QUOTIENT TRUNCATED AT ITS WORKING SCALE (kb/Work PB3538 review finding
-/// R2-1; CONFORMANCE.md DOC-A.1-123). <c>CobolDec.DivTruncatedToOdd</c> forms the same value the scaled lane
+/// ⛔ A NESTED NATIVE QUOTIENT ON THE SDIDI IS THE QUOTIENT TRUNCATED AT ITS WORKING SCALE
+/// (CONFORMANCE.md DOC-A.1-123). <c>CobolDec.DivTruncatedToOdd</c> forms the same value the scaled lane
 /// (<c>CobolNum.Divide</c> at that scale, TRUNCATION) and the wide form (<c>CobolWide.DivTruncated</c>) form, then holds it
 /// to the SDIDI's 34 significant digits by ROUND-TO-ODD. The oracle is <see cref="BigInteger"/> (truncating division) and
 /// the round-to-odd rule written out here: keep the 34-digit truncation, and make its last digit odd when a dropped digit

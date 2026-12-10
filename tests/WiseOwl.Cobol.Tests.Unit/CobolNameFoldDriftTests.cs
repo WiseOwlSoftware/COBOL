@@ -12,8 +12,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A COBOL WORD IS COMPARED BY ONE FOLD, ANNEX C, AND BY NOTHING ELSE (kb/Work PB1402; ISO §2023:8.1.3.2 GR3b) and
-/// GR4 b)), AND A KEYWORD ON THE BASIC LETTERS ALONE (kb/Work PB4240: 4) folds extended letters in user-defined words
+/// ⛔ A COBOL WORD IS COMPARED BY ONE FOLD, ANNEX C, AND BY NOTHING ELSE (ISO §2023:8.1.3.2 GR3b) and
+/// GR4 b)), AND A KEYWORD ON THE BASIC LETTERS ALONE (4) folds extended letters in user-defined words
 /// only). Every name table and every comparison of two words in EVERY project under <c>src</c> goes through
 /// <see cref="CobolNames"/>, every comparison of a word with a keyword through
 /// <see cref="CobolKeywords"/>; .NET's ordinal-ignore-case comparison may not appear there, and
@@ -43,14 +43,14 @@ public sealed class CobolNameFoldDriftTests
     /// identifier derived from a word (<c>Sanitize(x).ToUpperInvariant()</c>), a word looked up in the
     /// <c>&gt;&gt;COBOL-WORDS</c> map (<c>Resolve(x.ToUpperInvariant())</c>), an item's default externalized name
     /// (<c>CobolName.ToUpperInvariant()</c>) — each is <see cref="CobolNames.UpperFold"/> (or
-    /// <c>DataItem.WordIdentifier</c>) now — and, since kb/Work PB2845, the same host mapping as the
+    /// <c>DataItem.WordIdentifier</c>) now — and the same host mapping as the
     /// argument of any table operation (<c>ByWord.TryGetValue((directive, word.ToUpperInvariant()), …)</c>) or of an
-    /// environment lookup (<c>GetEnvironmentVariable(name.ToUpperInvariant())</c>, kb/Work PB2990), as an
+    /// environment lookup (<c>GetEnvironmentVariable(name.ToUpperInvariant())</c>), as an
     /// indexer, and as the left side of a keyword comparison (<c>x.ToUpperInvariant() == "ON"</c>, <c>is</c>,
     /// <c>switch</c>). A <c>char.ToUpperInvariant(c)</c> is a character, not a word, and carries empty parentheses on
-    /// no call. Since kb/Work PB4240's R2-1 also a word handed to <c>CobolWordsMap.Resolve</c> already folded
+    /// no call. Likewise a word handed to <c>CobolWordsMap.Resolve</c> already folded
     /// (<c>Resolve(CobolNames.UpperFold(x))</c>): the map spells the word itself (a keyword is asked on the word as written;
-    /// since kb/Work PB4420 the fold of a user-defined word no longer turns an extended letter into a basic one, so the
+    /// the fold of a user-defined word does not turn an extended letter into a basic one, so the
     /// pre-fold is also pointless).</summary>
     private static readonly System.Text.RegularExpressions.Regex HostUpperKey = new(
         @"Sanitize\([^;]*\)\.ToUpperInvariant\(|\bResolve\([^;]*\.ToUpperInvariant\(|\bResolve\(CobolNames\.UpperFold\(|\bCobolName!?\.ToUpperInvariant\("
@@ -64,7 +64,7 @@ public sealed class CobolNameFoldDriftTests
         Directory.EnumerateDirectories(TestRepo.Src(), "WiseOwl.Cobol.*").Select(d => Path.GetFileName(d)!).Order(StringComparer.Ordinal);
 
     /// <summary>The source files a word comparison can be written in: C#, and the grammars, whose actions and members are
-    /// C# the ANTLR tool copies into the generated lexer and parser (kb/Work PB4240: the lexer's DEFINED retype compared by
+    /// C# the ANTLR tool copies into the generated lexer and parser (the lexer's DEFINED retype compares by
     /// ordinal-ignore-case in a .g4 action, which the scan of the generated output's directory could never reach).</summary>
     private static readonly string[] ScannedKinds = ["*.cs", "*.g4"];
 
@@ -202,7 +202,7 @@ public sealed class CobolNameFoldDriftTests
 
     /// <summary>An exception-name is a COBOL word compared by the Annex C fold, and its open <c>EC-USER-</c> suffix is
     /// basic characters only (§2023:14.6.13.1.1): long s has no Annex C mapping, so it is not the basic letter s
-    /// (the host's upper-casing made <c>EC-USER-ſ</c> the name <c>EC-USER-S</c>, kb/Work PB2845).</summary>
+    /// (the host's upper-casing made <c>EC-USER-ſ</c> the name <c>EC-USER-S</c>).</summary>
     [Theory]
     [InlineData("EC-USER-S", true)]
     [InlineData("ec-user-s", true)]
@@ -225,7 +225,7 @@ public sealed class CobolNameFoldDriftTests
     [InlineData("ͺX", 2023, "U+037A, which is not a character")]
     [InlineData("KX", 2023, null)]                                         // first from 2023 (E.3.3 item 4)
     [InlineData("KX", 2014, "U+212A as its first character")]
-    // COBOL 2002's own Annex C (§2002:8.1.2.1 GR4b, kb/Work PB5702): special and combining characters neither first nor last
+    // COBOL 2002's own Annex C (§2002:8.1.2.1 GR4b): special and combining characters neither first nor last
     [InlineData("Xµ", 2002, "U+00B5 as its last character")]               // MICRO SIGN, C.2.1 special
     [InlineData("µX", 2002, "U+00B5 as its first character")]
     [InlineData("X·", 2002, "U+00B7 as its last character")]               // MIDDLE DOT, C.2.2
@@ -245,8 +245,8 @@ public sealed class CobolNameFoldDriftTests
         else Assert.Contains(expected, v);
     }
 
-    /// <summary>A KEYWORD matches on the basic letters alone (kb/Work PB4240; ISO §2023:8.1.3.2 3) a) and 4): the Annex C fold
-    /// of an extended letter governs user-defined words only, owner decision 2026-10-31): a word written with one of the
+    /// <summary>A KEYWORD matches on the basic letters alone (ISO §2023:8.1.3.2 3) a) and 4): the Annex C fold
+    /// of an extended letter governs user-defined words only, owner decision): a word written with one of the
     /// three letters Annex C folds to a BASIC letter is an IDENTIFIER, never the keyword its fold spells, at every edition,
     /// and so is the primed directive expression's DEFINED. <c>#</c> in <paramref name="word"/> stands for
     /// <paramref name="codePoint"/> (written in the body, so the case names stay ASCII).</summary>
@@ -309,7 +309,7 @@ public sealed class CobolNameFoldDriftTests
         Assert.True(CompilerDirectiveCatalog.IsDirective(e.Word));
     }
 
-    /// <summary>⛔ THE BY-NAME CLASSIFIER'S ONE COMPARISON (kb/Work PB4240, review finding R2-1): the words the lexer leaves
+    /// <summary>⛔ THE BY-NAME CLASSIFIER'S ONE COMPARISON: the words the lexer leaves
     /// an IDENTIFIER (§2023:8.10's CLASSIFICATION, SEGMENT-LIMIT, STEP, …, the §15 phrase words, the SET locale categories) are
     /// recognised by their text through <see cref="CobolWordsMap.Is"/> and <see cref="CobolWordsMap.Resolve"/>, with and
     /// without a <c>&gt;&gt;COBOL-WORDS</c> directive, and they match on the basic letters alone: a word written with
@@ -366,7 +366,7 @@ public sealed class CobolNameFoldDriftTests
     {
         var keywordByFold = new System.Text.RegularExpressions.Regex(
             // A keyword reaches the comparison as a literal ("DISPLAY", "LC_", "IDENTIFICATION DIVISION") or as the
-            // parameter a helper is handed (keyword, word): the second is how the first review round's R2-1 got through.
+            // parameter a helper is handed (keyword, word): the second is the shape a literal-only scan misses.
             @"CobolNames\.(Same|StartsWith|EndsWith|Contains)\([^;]*(""[A-Z][A-Z0-9_ -]*""|,\s*(keyword|word)\s*\))|CobolNames\.UpperFold\([^;]*\)\s*(is\s+(var\s+\w+\s*&&\s*\w+\s+is\s+)?""|==\s*""|switch)");
         var hits = ScannedLines()
             .Where(l => l.Rel.Replace('\\', '/') is var r

@@ -37,7 +37,7 @@ internal interface IColumnLockHost
     /// outcome is <see cref="RunUnitFileLock.Outcome.Held"/> is the old one given back — <paramref name="hold"/> is then
     /// the replacement, and <paramref name="supersedes"/> must not be disposed by the caller (the host may have reused
     /// it as <paramref name="hold"/>). On a refusal or an unavailable lock <paramref name="supersedes"/> is exactly as it
-    /// was, still held (kb/Work PB3483: a connector's re-OPEN after a CLOSE under commit control must keep the file lock
+    /// was, still held (a connector's re-OPEN after a CLOSE under commit control must keep the file lock
     /// the CLOSE kept until the COMMIT or ROLLBACK, §2023:14.9.7.4 GR4, whatever the re-OPEN meets).</para>
     /// <para>⛔ <paramref name="owesWrites"/> is the one fact about the holder that no Table 19 column carries:
     /// its connector is open in the INPUT mode with a handle open for WRITING, because its transaction still owes its COMMIT

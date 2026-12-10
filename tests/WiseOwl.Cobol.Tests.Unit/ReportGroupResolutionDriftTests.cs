@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A REPORT-GROUP REFERENCE RESOLVES THROUGH ONE FUNNEL (<c>ReportGroupResolution</c> — kb/Work PB365), AND
+/// ⛔ A REPORT-GROUP REFERENCE RESOLVES THROUGH ONE FUNNEL (<c>ReportGroupResolution</c>), AND
 /// THIS KEEPS IT TRUE. Two statements name a report group by name — <c>GENERATE data-name-1</c> (ISO
 /// §2023:14.9.16.3 SR1) and <c>USE BEFORE REPORTING identifier-1</c> (§2023:14.9.49.3 SR9) — and both were written as
 /// <c>foreach (report) if (report.Groups.FirstOrDefault(name-matches) is {} g) …</c>, a loop that returns on

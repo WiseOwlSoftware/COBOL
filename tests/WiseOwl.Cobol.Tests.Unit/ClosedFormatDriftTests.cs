@@ -19,8 +19,8 @@ using Core = CobolParserCore;
 /// <para><b>Why it exists.</b> The word run <c>genericClause</c> matches ANY run of words,
 /// so wherever it sits in an alternative list it swallows everything the named alternatives missed. It was ONE
 /// grammar rule reached from SIX sites spanning EIGHT closed general formats, and closing it one site at a time
-/// is exactly how it survived: kb/Work PB487 closed §2023:13.16.2 and swept for siblings, but read the grammar by rule
-/// NAME — so it counted four of the remaining five and missed the I-O-CONTROL paragraph's INLINE alternative,
+/// is exactly how a site is missed: a sweep of §2023:13.16.2 that reads the grammar by rule
+/// NAME counts four of the remaining five and misses the I-O-CONTROL paragraph's INLINE alternative,
 /// which is not a named <c>xxxClause : genericClause</c> wrapper. "One production, one pass, one table" is only
 /// a claim until something derives it mechanically, which is what these facts do.</para>
 ///
@@ -64,8 +64,8 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
 
     /// <summary>⛔ THE GRAMMAR OBLIGATION. The word run's pieces — the unbounded word-run matcher — may be called ONLY
     /// from the error production's two forms (and from one another: a tail item is an opening, or an `&amp;` operand).
-    /// Any other call is a new total sink over some alternative list, which is the defect PB487 and PB829 each spent a
-    /// landing closing. And the two forms differ in ONE thing, the integer-led literals: only
+    /// Any other call is a new total sink over some alternative list, which is the defect of a separate fix for each
+    /// site. And the two forms differ in ONE thing, the integer-led literals: only
     /// <c>unrecognizedClause</c> calls <c>residueInteger</c>, and no FIRST set of the data form's run holds INTEGERLIT,
     /// so the data division's run can never swallow the next entry's level-number.
     /// <para>⚠ THE COMMENT-ENTRY SINK IS NOT THIS. <c>commentEntry</c> (the one body of the six identification comment
@@ -221,7 +221,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
             + "and add the row.");
     }
 
-    /// <summary>⛔ THE TABLE OBLIGATION, backward. A row for a context type the grammar no longer produces is a
+    /// <summary>⛔ THE TABLE OBLIGATION, backward. A row for a context type the grammar does not produce is a
     /// dead lookup, and a dead lookup is never contradicted.</summary>
     [Fact]
     public void EveryClosedFormatRow_IsStillCarriedByTheGrammar()
@@ -255,7 +255,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
         {
             Assert.Contains(f.Diagnostic.Code, new[] { "COBOL1941", "COBOL1970", "COBOL1971" });
             // The noun and the code agree: a PARAGRAPH list is 1971, a CLAUSE list is 1970 (or 1941, the code
-            // §2023:13.16.2 kept from kb/Work PB487). A mismatch sends the reader to the wrong subclause.
+            // §2023:13.16.2 keeps). A mismatch sends the reader to the wrong subclause.
             if (f.Format.Noun == "paragraph") Assert.Equal("COBOL1971", f.Diagnostic.Code);
             else Assert.Contains(f.Diagnostic.Code, new[] { "COBOL1941", "COBOL1970" });
         }
@@ -289,7 +289,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
     /// <summary>⛔ THE RESIDUE'S LITERAL TOKENS ARE EVERY ONE-TOKEN LITERAL BUT THE UNSIGNED INTEGER.
     /// The run opens at a <c>residueLiteral</c>, so <c>SOURCE-COMPUTER. XYZ "LIT".</c> reads XYZ as the
     /// computer-name; the unsigned integer is left out because it may be the next data description entry's
-    /// level-number (it is <c>residueInteger</c>'s, which only the general form holds: kb/Work PB3390). The set is read from the generated parser: the token edges of <c>nonNumericLiteral</c> and
+    /// level-number (it is <c>residueInteger</c>'s, which only the general form holds). The set is read from the generated parser: the token edges of <c>nonNumericLiteral</c> and
     /// <c>numericLiteralCore</c> that end their rule by themselves. A literal token added to either rule therefore fails
     /// here until <c>residueLiteral</c> decides it — the hand-written list cannot rot as <c>IsLiteral</c>'s three-token
     /// list did (STRINGLIT, INTEGERLIT and DECIMALLIT alone).</summary>

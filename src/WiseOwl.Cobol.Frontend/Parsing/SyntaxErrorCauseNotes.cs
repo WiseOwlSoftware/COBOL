@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>⛔ THE CAUSES AN EARLIER STAGE MAY HAVE GIVEN A SYNTAX ERROR, NAMED BESIDE IT: each cause reader
 /// looks at the error's offending token and the token before it for the evidence another stage left (the reference format's
-/// margin-R cut, kb/Work PB2555; a word a <c>&gt;&gt;COBOL-WORDS</c> directive withdrew, PB4360; a synonym of a word that
-/// begins a compiler directing statement, PB4488) and reports a warning beside the error, once per cause, before it (a cause
-/// reads before its effect, PB4131). The readers share one location mapping (<see cref="Locate"/>) and one once-per-cause
+/// margin-R cut; a word a <c>&gt;&gt;COBOL-WORDS</c> directive withdrew; a synonym of a word that
+/// begins a compiler directing statement) and reports a warning beside the error, once per cause, before it (a cause
+/// reads before its effect). The readers share one location mapping (<see cref="Locate"/>) and one once-per-cause
 /// set; <see cref="CobolErrorListener"/> owns one and asks it before each error it reports.</summary>
 internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap,
     IMarginRCutLocator? cuts, EditionInfo? edition)
@@ -31,8 +31,8 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
 
     /// <summary>⛔ THE ONE LOCATION MAPPING of this listener's reports. A resultant line and column (ANTLR's, which count the
     /// text after the reference-format conversion, COPY, REPLACE and continuation joins) are mapped to the file, physical
-    /// line and column the user edits (a copybook's own path and line, kb/Work PB82; the column of the physical line, not
-    /// of the program-text area the fixed-form conversion kept, kb/Work PB1688, PB1801).</summary>
+    /// line and column the user edits (a copybook's own path and line; the column of the physical line, not
+    /// of the program-text area the fixed-form conversion kept).</summary>
     public SourceLocation Locate(int line, int column)
         => lineMap?.Locate(line, column, sourcePath) ?? new SourceOrigin(sourcePath, line).ToLocation(column);
 
@@ -44,8 +44,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         foreach (var reader in Readers) reader(this, recognizer, offending, errorAt);
     }
 
-    /// <summary>⛔ A WORD A &gt;&gt;COBOL-WORDS DIRECTIVE WITHDREW IS NAMED BESIDE THE SYNTAX ERROR IT MAY CAUSE (kb/Work
-    /// PB4360; ISO §2023:7.3.10.4 GR3, GR4). After <c>&gt;&gt;COBOL-WORDS UNDEFINE "DISPLAY"</c> the word DISPLAY "shall no
+    /// <summary>⛔ A WORD A &gt;&gt;COBOL-WORDS DIRECTIVE WITHDREW IS NAMED BESIDE THE SYNTAX ERROR IT MAY CAUSE (ISO §2023:7.3.10.4 GR3, GR4). After <c>&gt;&gt;COBOL-WORDS UNDEFINE "DISPLAY"</c> the word DISPLAY "shall no
     /// longer be reserved or restricted in any way", and any syntax requiring it "shall not be available for use in this
     /// compilation group": <c>DISPLAY "X"</c> is a user-defined word and a literal, not a statement, and the bare COBOL0001
     /// at the literal said nothing of the directive that made it so. The withdrawn word stands at the offending token or
@@ -70,7 +69,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         }
     }
 
-    /// <summary>⛔ A SYNONYM OF COPY OR REPLACE IS NAMED BESIDE THE SYNTAX ERROR IT MAY CAUSE (kb/Work PB4488; ISO §2023:7.3.10.4
+    /// <summary>⛔ A SYNONYM OF COPY OR REPLACE IS NAMED BESIDE THE SYNTAX ERROR IT MAY CAUSE (ISO §2023:7.3.10.4
     /// GR6). "A COBOL-WORDS directive does not affect any Compiler directing statements or Compiler directives", and the
     /// compiler directing statements are the COPY and REPLACE statements (§2023:7.2.2.2;
     /// <see cref="CobolWordsMap.CompilerDirectingStatementWords"/>), found and applied in Steps 1 to 3 of §2023:7.2.1, before the
@@ -97,8 +96,7 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         }
     }
 
-    /// <summary>Name the margin-R cut that may be why the syntax error at <paramref name="errorAt"/> stands there (kb/Work
-    /// PB2555; ISO §2023:6.3.1: the program-text area ends at margin R, which the implementor fixes, so the text past it is not
+    /// <summary>Name the margin-R cut that may be why the syntax error at <paramref name="errorAt"/> stands there (ISO §2023:6.3.1: the program-text area ends at margin R, which the implementor fixes, so the text past it is not
     /// program text and the reference format drops it). The error is the cut's effect in three shapes, each with its evidence
     /// in the token stream, and only where the cut text may have been program text (<see cref="MarginRCut"/>):
     /// <list type="bullet">
@@ -135,8 +133,8 @@ internal sealed class SyntaxErrorCauseNotes(DiagnosticBag diagnostics, string so
         // A line between the two tokens holds no token, so none anchors a question about it. One that holds text ONLY past
         // margin R reads as blank, and a statement written there vanishes wholly. A line that HOLDS program
         // text and yet stands tokenless is one a stage after the reference format consumed (a directive, a COPY statement),
-        // so it is not asked about. Nor is a line the compiler never read, which holds no program text either (kb/Work
-        // PB4412): one a text stage OMITTED (a false >>IF branch; the locator answers null for it, LineOrigin.Omitted) or a
+        // so it is not asked about. Nor is a line the compiler never read, which holds no program text either:
+        // one a text stage OMITTED (a false >>IF branch; the locator answers null for it, LineOrigin.Omitted) or a
         // debugging line without debugging mode (a comment line: the rewriter's decision, read from the token stream).
         // The column is immaterial: the question is of the line.
         var absentDebugging = previous.Line + 1 < offending.Line && recognizer is Parser { TokenStream: { } stream }

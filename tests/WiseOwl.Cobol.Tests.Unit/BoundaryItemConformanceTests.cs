@@ -108,7 +108,7 @@ public sealed class BoundaryItemConformanceTests
     }
 
     /// <summary>§2023:14.8.2.2: "If either the formal parameter or the corresponding argument is a strongly-typed group item,
-    /// both shall be of the same type" — on BOTH lanes (the registry used to exempt the pair from every check).</summary>
+    /// both shall be of the same type" — on BOTH lanes (the registry exempts the pair from no check).</summary>
     [Fact]
     public void StronglyTypedGroups_AreTheSameType_InEveryModeAndLane()
     {

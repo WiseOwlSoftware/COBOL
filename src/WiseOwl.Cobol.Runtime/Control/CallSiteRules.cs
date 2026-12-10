@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE RULES A CALL'S FAILED ACTIVATION CITES, AT THE EDITION THE CALL WAS COMPILED UNDER (kb/Work PB6712, PB6760; PB4950's
+/// <summary>⛔ THE RULES A CALL'S FAILED ACTIVATION CITES, AT THE EDITION THE CALL WAS COMPILED UNDER (PB4950's
 /// decision: a message issued for a program compiled at <c>--std 85</c> cites the 1985 rule). The activation boundary
 /// (<see cref="ProgramTable.CallProgram"/>) has no edition of its own to choose a citation by, so the CALL site hands it the three it
 /// can fail with, each chosen by the compiler's <c>EditionInfo.CiteRule</c> where the CALL is emitted (<c>CallEmitter.SiteRulesText</c>):

@@ -48,9 +48,9 @@ public sealed class CobolWordsDriftTests
     /// it: a name-slot word that ISO §2023:8.9 reserves at ANY edition. §2023:8.3.2.1 SR1 — "Reserved words shall not be
     /// used as user-defined words or system-names" — and <c>cobolWord</c> IS the user-defined-word slot, so an
     /// ungated admission lets an operand list absorb the word at the editions that reserve it.
-    /// <para>Recomputed from <c>reserved-words.json</c> rather than read off a flag ON PURPOSE: the gate used to
-    /// be a hand-set <c>reservationGated</c> row property and fifty-one §2023:8.9-straddling words never got one, so
-    /// this test would have been asserting the mistake against itself.</para>
+    /// <para>Recomputed from <c>reserved-words.json</c> rather than read off a flag ON PURPOSE: a gate that is
+    /// a hand-set <c>reservationGated</c> row property can miss §2023:8.9-straddling words (fifty-one had none), so
+    /// this test would assert the mistake against itself.</para>
     /// <para>⛔ WITH NO EXCLUSION. LENGTH, NATIONAL and BIT were exempt as "function names" and so
     /// were names in every slot at every edition; ISO §2023:8.3.2.1 SR5 names LENGTH among the intrinsic function names that
     /// may not be user-defined words, and NATIONAL and BIT are no §2023:8.11 names. The keyword-omitted <c>LENGTH (A)</c>
@@ -66,7 +66,7 @@ public sealed class CobolWordsDriftTests
     }
 
     /// <summary>The JSON <c>nameSlot=true</c> tokens are exactly the generated <c>cobolWord</c> alternatives plus the
-    /// <c>reservedGatedWord</c> ones, and no token is in both (kb/Work PB655: a gated word's name reading is the
+    /// <c>reservedGatedWord</c> ones, and no token is in both (a gated word's name reading is the
     /// token-level retype, never a cobolWord alternative).</summary>
     [Fact]
     public void CobolWordsG4_CobolWord_Matches_Json_NameSlot()
@@ -180,7 +180,7 @@ public sealed class CobolWordsDriftTests
         Assert.True(ungated.Count == 0, $"keywordWhereFree on word(s) the gate never retypes: [{string.Join(",", ungated)}]");
         // A word §2023:8.9 reserves at EVERY edition is never free: the one way to free it, >>COBOL-WORDS UNDEFINE, withdraws
         // "any syntax requiring the use of" it (§2023:7.3.10.4 GR3), so its keyword rule would accept what GR3 makes
-        // unavailable (kb/Work PB3957: ORDER, whose r85=false the row's determination once rested on).
+        // unavailable (ORDER, whose r85=false the row's determination rests on).
         var reserved = LoadReservedIntervals();
         var neverFree = rows.Where(t => reserved.TryGetValue(ToWord(t), out var f) && f.All(x => x))
             .Order(StringComparer.Ordinal).ToList();
@@ -200,7 +200,7 @@ public sealed class CobolWordsDriftTests
     }
 
     /// <summary>⛔ THE OBLIGATION: the hand-written grammar spells a <c>keywordWhereFree</c> word ONLY through its
-    /// keyword rule. A bare token is the PB3794 defect itself — the position never sees the retyped IDENTIFIER — and
+    /// keyword rule. A bare token is that failure itself — the position never sees the retyped IDENTIFIER — and
     /// the next format to spell the word must not be able to reintroduce it.</summary>
     [Fact]
     public void A_KeywordWhereFree_Word_Is_Spelled_Only_Through_Its_Keyword_Rule()

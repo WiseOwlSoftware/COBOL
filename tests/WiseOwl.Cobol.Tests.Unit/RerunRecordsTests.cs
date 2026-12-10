@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE X3.23-1985 RERUN CLAUSE'S INTEGER-1 RECORDS FORM, at the connector (§1985:VII.2.12.4 GR2 d: the rerun information
-/// is written on the device of implementor-name-1 "whenever integer-1 records of file-name-2 have been processed"; kb/Work
-/// PB5198). The conformance case <c>pb5198_rerun_records_device_85</c> holds the program-level success path; this holds
+/// is written on the device of implementor-name-1 "whenever integer-1 records of file-name-2 have been processed").
+/// The conformance case <c>pb5198_rerun_records_device_85</c> holds the program-level success path; this holds
 /// what a program cannot reach: a statement that did not complete is not a record processed, the count belongs to the OPEN,
 /// and a device the host refuses is the file's own I-O status (§2023:9.1.13.6 GR1, '30'), the record the statement
 /// wrote staying written.

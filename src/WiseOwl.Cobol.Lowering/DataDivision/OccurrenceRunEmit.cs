@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// (<see cref="ValueInitializer.DynTableNew"/>) and the group-VALUE slicer (<see cref="GroupValueSlicer"/>) — composes
 /// ONE element per run period and emits the run, never one element per occurrence. The runs come from
 /// <see cref="TableValueRuns.Of"/> (or, for the slicer, <see cref="RunsOfRepeats"/>), so the emitted text is
-/// proportional to the table's DESCRIPTION, not to its element count: a `10000 x 10000` table used to compile to an
+/// proportional to the table's DESCRIPTION, not to its element count: a `10000 x 10000` table does not compile to an
 /// array literal of one hundred million element initializers.
 /// <para>⛔ EMIT-TREE NODES (kb/Work PB6882, decision 8): each form is a node of the Tables family built with <see cref="EmitBuilder"/> and <c>RuntimeRefs</c>, and an element is a node too, composed by a producer that
 /// states nodes (no text enters here, so no hatch node is made). Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes. A caller that composes text takes a node

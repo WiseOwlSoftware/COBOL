@@ -13,11 +13,11 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6140 — ⛔ A SOURCE ELEMENT RETURNS TO ITS ACTIVATOR DIRECTLY WHERE EVERY FRAME ABOVE IT TESTS FOR THE RETURN, AND
+/// ⛔ A SOURCE ELEMENT RETURNS TO ITS ACTIVATOR DIRECTLY WHERE EVERY FRAME ABOVE IT TESTS FOR THE RETURN, AND
 /// THROWS ITS RETURN SIGNAL EVERYWHERE ELSE; ONE PLACE SPELLS BOTH.
 /// <para>GOBACK, a called program's EXIT PROGRAM, a method's GOBACK and the §2023:14.6.3 implicit GOBACK (ISO §2023:14.9.18.4
-/// GR2/GR4, §2023:14.9.14.4 GR3) used to throw <c>ProgramReturn</c> / <c>MethodReturn</c> from every frame, about 2 us a CALL.
-/// Now a dispatch frame whose <c>__direct</c> argument is true returns <c>ElementReturn.Returned</c>, and the frames that pass
+/// GR2/GR4, §2023:14.9.14.4 GR3) do not throw <c>ProgramReturn</c> / <c>MethodReturn</c> from every frame (about 2 us a CALL).
+/// A dispatch frame whose <c>__direct</c> argument is true returns <c>ElementReturn.Returned</c>, and the frames that pass
 /// <c>__direct</c> on are exactly the ones that test for it (<c>DispatchState.DispatchCall</c>) or ignore a finished run (the
 /// activation entry). A frame entered any other way (<c>__RunUse</c>, <c>__RunDebug</c>) gets false, so a return below it is
 /// thrown, through the exception filter <c>__RunUse</c> keeps for §2023:14.9.40.4 GR17. A dispatch call that passed

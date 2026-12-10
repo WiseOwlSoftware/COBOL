@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 public static partial class CobolNum
 {
     /// <summary>
-    /// ⛔ THE DEVICE FORM OF A NUMERIC FUNCTION'S RETURNED VALUE WHEN THE VALUE ALONE DESCRIBES ITS TEMPORARY (kb/Work PB3514;
+    /// ⛔ THE DEVICE FORM OF A NUMERIC FUNCTION'S RETURNED VALUE WHEN THE VALUE ALONE DESCRIBES ITS TEMPORARY (
     /// ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
     /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
     /// by the implementor"; §2023:14.9.11.4 GR1; docs/CONFORMANCE.md DOC-A.1-92). The standard leaves the temporary's description to
@@ -37,7 +37,7 @@ public static partial class CobolNum
         DeviceFunctionText(CobolDec.From(unscaled, scale), commaMode);
 
     /// <summary>The same text for a returned value carried on the EXACT WIDE intermediate (<paramref name="value"/> at
-    /// <paramref name="scale"/> fraction digits; kb/Work PB3953): an argument expression past the <see cref="Int128"/> carrier, and
+    /// <paramref name="scale"/> fraction digits): an argument expression past the <see cref="Int128"/> carrier, and
     /// the value of an exact function over one, show every digit, as GnuCOBOL's arbitrary-precision temporary does.</summary>
     [GeneratedCodeCallable]
     public static string DeviceFunctionText(CobolWide value, int scale, bool commaMode) =>
@@ -52,7 +52,7 @@ public static partial class CobolNum
     }
 
     /// <summary>The text of a temporary holding an EXACT value of the wide form or past it (<paramref name="signedItem"/> as for
-    /// <see cref="DeviceFunctionText(CobolDec, bool, bool)"/>; kb/Work PB4750): every digit of an arbitrary-precision value, as of a wide one.</summary>
+    /// <see cref="DeviceFunctionText(CobolDec, bool, bool)"/>): every digit of an arbitrary-precision value, as of a wide one.</summary>
     internal static string DeviceFunctionText(CobolExact value, bool signedItem, bool commaMode)
     {
         NumProfile temporary = ReturnedValueProfile(value, out string digits, out _) with { Signed = signedItem };
@@ -87,7 +87,7 @@ public static partial class CobolNum
     /// <param name="value">The exact returned value.</param>
     /// <param name="digits">The magnitude's digits after the trailing fraction zeros are dropped (unpadded).</param>
     /// <param name="storageBytes">The bytes the temporary occupies, which is what <c>FUNCTION LENGTH</c> and <c>FUNCTION BYTE-LENGTH</c> of the
-    /// call answer (§2023:15.50.4 RV3, §2023:15.14.4 RV1; kb/Work PB3951): 4 for the 4-byte binary item, 8 for the 8-byte one, otherwise the DISPLAY item's
+    /// call answer (§2023:15.50.4 RV3, §2023:15.14.4 RV1): 4 for the 4-byte binary item, 8 for the 8-byte one, otherwise the DISPLAY item's
     /// digit count (its sign is carried in the last digit and takes no position). The profile's <c>Digits</c> cannot say which, because it is
     /// the digit POSITIONS DISPLAY pads to (9 or 20 for a binary item).</param>
     internal static NumProfile ReturnedValueProfile(CobolDec value, out string digits, out int storageBytes)
@@ -98,7 +98,7 @@ public static partial class CobolNum
     }
 
     /// <summary>The description of the temporary an EXACT WIDE value describes (<paramref name="value"/> at <paramref name="scale"/>
-    /// fraction digits; kb/Work PB3953): the same rule as the SDIDI value's, over the wide value's own digits.</summary>
+    /// fraction digits): the same rule as the SDIDI value's, over the wide value's own digits.</summary>
     internal static NumProfile ReturnedValueProfile(CobolWide value, int scale, out string digits, out int storageBytes)
     {
         string magnitude = value.MagnitudeDigits();

@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE <c>cobol</c> PROCESS EVERY HARNESS, GATE AND USER STARTS RUNS PRECOMPILED CODE (kb/Work PB6808; DESIGN-test-build-ci
+/// ⛔ THE <c>cobol</c> PROCESS EVERY HARNESS, GATE AND USER STARTS RUNS PRECOMPILED CODE (DESIGN-test-build-ci
 /// §3.19). Every compile starts a new process, and in a process of IL assemblies the JIT compiles the compiler again: Roslyn,
 /// ANTLR, System.CommandLine and the WiseOwl assemblies were ~3 s of a 4.1 s CPU cost on a 40-line program (2.2 s once they were
 /// ReadyToRun, 1.8 s with dynamic PGO off). A broken build step would not fail a single compile: the compiler would run,
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class ReadyToRunCompilerDriftTests
 {
-    /// <summary>The project files under <c>src/</c> (declared, kb/Work PB3531, so the drift-rule index names this class for each).</summary>
+    /// <summary>The project files under <c>src/</c> (declared, so the drift-rule index names this class for each).</summary>
     private static readonly TreeScope SrcProjects = new(Under: ["src/"], Kinds: [".csproj"]);
 
     /// <summary>Every managed assembly beside <c>cobol.exe</c> (the closure it loads), found by listing the CLI's output so a new

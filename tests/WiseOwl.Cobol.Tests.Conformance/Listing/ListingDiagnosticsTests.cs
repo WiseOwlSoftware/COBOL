@@ -118,7 +118,7 @@ public sealed class ListingDiagnosticsTests : IDisposable
     }
 
     /// <summary>
-    /// A diagnosed entry after a supplementary-plane character on its line (listing step 3 review lead R1-1): the record's column is
+    /// A diagnosed entry after a supplementary-plane character on its line: the record's column is
     /// a CHARACTER position of the line's text (DESIGN-listing.md section 6.3; the schema's "1-based character position"), so the
     /// character, two UTF-16 units, counts one. Expected from the line as written: the level-number of the 32-digit entry, which is
     /// where the binder's cursor stands for an entry (§2023:13.18.40.3 SR14 is the rule it breaks), counted in characters. The caret

@@ -21,18 +21,16 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// clauses — never a per-item substitute for a missing VALUE. Nothing here needs sequencing code: a field
 /// initializer is one expression, and this changes only what the expression is when no VALUE was written.</para>
 ///
-/// <para><b>Why it exists as its own type.</b> "What fills a VALUE-less item" was composed in THREE places and
-/// only one of them had ever been fixed. PB151 wired the ALLOCATE arm (§2023:14.9.3.4 GR8/GR9) and left the other
-/// two: <c>PicInfo.DefaultInitializer</c> (the native-field arm) and <c>ImageInitializer</c>'s fall-through (the
-/// Tier-B image arm) each hardcoded <c>' '</c> / <c>'0'</c> / <c>0L</c> and never consulted the OPTIONS model at
-/// all. Worse, the landed arm's fill decoder was PRIVATE to <c>PtrEmitter</c>, so the two dead arms could not
-/// have reused it even if someone had tried. Measured on 41bf3492: with
-/// <c>OPTIONS. INITIALIZE ALL TO X"5A".</c> a VALUE-less <c>PIC X(4)</c> displayed four SPACES.
-/// After this, every storage form added later inherits the background by construction, because there is exactly
-/// one choke point to route through — and a drift test asserts the two arms agree.</para>
+/// <para><b>Why it exists as its own type.</b> "What fills a VALUE-less item" is composed in THREE places:
+/// the ALLOCATE arm (§2023:14.9.3.4 GR8/GR9), <c>PicInfo.DefaultInitializer</c> (the native-field arm) and
+/// <c>ImageInitializer</c>'s fall-through (the Tier-B image arm). One choke point serves all three, so none hardcodes
+/// <c>' '</c> / <c>'0'</c> / <c>0L</c> or bypasses the OPTIONS model: with <c>OPTIONS. INITIALIZE ALL TO X"5A".</c> a
+/// VALUE-less <c>PIC X(4)</c> is four X"5A" characters, not four SPACES. Every storage form added later inherits the
+/// background by construction, because there is exactly one choke point to route through — and a drift test asserts the
+/// two arms agree.</para>
 ///
 /// <para><b>⛔ EVERY STORAGE POSITION TAKES THE FILL, NUMERIC ITEMS INCLUDED</b> (owner decision kb/Work R53,
-/// overturning the former "a native-numeric carrier takes its zero" determination; kb/Work PB1134). §2023:14.6.2.3.2
+/// overturning the former "a native-numeric carrier takes its zero" determination). §2023:14.6.2.3.2
 /// action 1 sets "the storage allocated for the implied or associated sections" to the specified-fill-character
 /// with no exception for numeric items, and §2023:13.18.63.4 GR4c's "undefined" latitude is the NO-clause baseline
 /// (§2023:11.9.10.4 GR6), not a license to ignore a clause the program wrote. So a VALUE-less fixed-point numeric item
@@ -48,7 +46,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 ///   <item><b>Class object / message-tag / pointer take NULL, never the fill.</b> §2023:13.18.63.4 GR4c states this
 ///     as a positive requirement — those items "are initialized to null" — in the same sentence that leaves
 ///     every other item undefined. A rule beats a background.</item>
-///   <item><b>USAGE BIT keeps its packed zero seed</b> (D19 / kb/Work PB43). Its storage is ceil(n/8) PACKED
+///   <item><b>USAGE BIT keeps its packed zero seed</b> (D19). Its storage is ceil(n/8) PACKED
 ///     bytes laid out by the §2023:8.5.1.6.3 walk, not a run of character positions, so a character fill has no
 ///     position to occupy. A DISPLAY-form boolean item DOES take the fill: under D-B1 its storage is one
 ///     alphanumeric character per boolean position, which is exactly what the background sets.</item>
@@ -68,10 +66,9 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     /// <para>⛔ GR5 b and d resolve through <c>FigurativeConstants.FillChar</c> — the compiler's ONE definition
     /// of the alphanumeric high and low value — and NOT through a second map written here. §2023:8.3.3.6.4 GR6 makes
     /// the high-value format "the character … that has the highest ordinal position in the program collating
-    /// sequence", so it is a PCS-dependent fact, not a constant. This was measured wrong: PB151's landed
-    /// ALLOCATE arm carried its own map spelling HIGH-VALUES as U+FFFF, while every other HIGH-VALUE in the
-    /// compiler was U+00FF under the native sequence — one rule, two places, two answers, and the arm with the
-    /// private copy was the one that disagreed with the rest of the compiler.</para>
+    /// sequence", so it is a PCS-dependent fact, not a constant. A private map would disagree:
+    /// a map spelling HIGH-VALUES as U+FFFF would differ from every other HIGH-VALUE in the
+    /// compiler, U+00FF under the native sequence — one rule, two places, two answers.</para>
     ///
     /// <para>⛔ GR5 a is NOT GR5 d. "If BINARY ZEROES is specified, a string of binary zeros is the
     /// specified-fill-character" is the literal zero byte; "If LOW-VALUES is specified, the alphanumeric low
@@ -119,7 +116,7 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     /// The seed depends on the ITEM and its PICTURE, never on which lane is asking: a character-formed item's
     /// background is the same run of fill characters whether it is read through its own typed field or through
     /// the string backing its REDEFINES class shares. Two entry points would have been two places for the rule
-    /// to drift apart, which is the exact defect this type exists to end (kb/Work PB152 — the fill was written
+    /// to drift apart, which is the exact defect this type exists to end (the fill was written
     /// in three places and one of them disagreed).</para></summary>
     public EmitExpr? Seed(EmitBuilder b, DataItem item, PicInfo pic)
     {
@@ -162,7 +159,7 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         _ => false,
     };
 
-    /// <summary>The §2023:14.9.3.4 GR8/GR9 ALLOCATE background as a C# char literal (kb/Work PB151's arm, now reading
+    /// <summary>The §2023:14.9.3.4 GR8/GR9 ALLOCATE background as a C# char literal (reading
     /// the resolved model instead of re-decoding the literal). ⛔ GR8/GR9 key on the CLAUSE, not on its section
     /// list — allocated storage belongs to no section, so <see cref="FillFor"/>'s section predicate deliberately
     /// does NOT govern here; the CONFORMANCE.md GR8 determination records that. No clause ⇒ the space, which

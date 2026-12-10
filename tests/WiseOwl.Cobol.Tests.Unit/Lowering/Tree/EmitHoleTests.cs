@@ -104,7 +104,7 @@ public sealed class EmitHoleTests
         Assert.Equal("B = Align((B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation))), 0);\n", Printed(w));
     }
 
-    /// <summary>Review R3-1: the text around a marker may be any operator, so a hole's expression prints as an operand. <c>{x + 1} * 2</c> is <c>(x + 1) * 2</c>, never
+    /// <summary>The text around a marker may be any operator, so a hole's expression prints as an operand. <c>{x + 1} * 2</c> is <c>(x + 1) * 2</c>, never
     /// <c>x + 1 * 2</c>; an atom (a place, a call, a constant) stays bare, and a negative constant is no atom.</summary>
     [Fact]
     public void AHolesExpression_InsideText_IsParenthesizedUnlessItIsAnAtom()
@@ -242,7 +242,7 @@ public sealed class EmitHoleTests
         w.Line("x = \"\\u0001\";");                                                             // an escaped one is plain text
     }
 
-    /// <summary>⛔ THE ESCAPE PROOF OVER A WHOLE COMPILE (review R3-3; <see cref="EmitHole.Check"/>): a program whose literals carry every control character, U+0000 to
+    /// <summary>⛔ THE ESCAPE PROOF OVER A WHOLE COMPILE (<see cref="EmitHole.Check"/>): a program whose literals carry every control character, U+0000 to
     /// U+001F (a VALUE clause, a MOVE source, a comparison, a DISPLAY operand, a figurative ALL, INSPECT's operands), lowers with every recorded line checked for a stray marker
     /// character (a raw U+0001 or U+0002 would throw), and the C# it writes holds no control character other than a line break or a tab.</summary>
     [Fact]

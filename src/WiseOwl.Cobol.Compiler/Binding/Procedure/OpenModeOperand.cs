@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// <c>useOnTarget</c>) and PERFORM ... WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND (Format 3, <c>performWhenModeList</c>). The
 /// keywords are read here and nowhere else; the two exception operands, the §2023:14.9.49.4 GR3b tier, carry the mode as the
 /// runtime <see cref="FileOpenMode"/> ordinal that <c>BoundDeclarative.ModeIndex</c> and <c>BoundExceptionMatch.ModeIndex</c>
-/// hold (kb/Work PB2723: the keyword set used to map to a string at one site and to the ordinal at the other, with a second
-/// mapping back in the emitter).</summary>
+/// hold (one mapping serves every site; a string at one site, the ordinal at the other and a second
+/// mapping back in the emitter would drift).</summary>
 internal static class OpenModeOperand
 {
     /// <summary>The mode <paramref name="mode"/> writes.</summary>

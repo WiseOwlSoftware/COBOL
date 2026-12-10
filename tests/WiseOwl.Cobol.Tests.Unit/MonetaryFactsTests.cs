@@ -9,14 +9,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The LC_MONETARY model (kb/Work PB64 T6; DESIGN-locale-facility §8, test plan T-C 3): the runtime-DERIVED
+/// The LC_MONETARY model (DESIGN-locale-facility §8, test plan T-C 3): the runtime-DERIVED
 /// pattern→convention tables, the mon_grouping conversion, the L12 normalization, and the drift oracle that
 /// asserts, for EVERY specific culture the host exposes, that WiseOwl COBOL's format-2 edit produces the same
 /// PLACEMENT SHAPE as <c>value.ToString("C", culture)</c> — the "make the next case automatic" guarantee: a
 /// future ICU release that adds a currency pattern fails here instead of silently mis-editing.
 /// </summary>
 [Collection("process-globals")]   // reads the process-global locale configuration (the site tailoring directory variable a
-                                  // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes; kb/Work PB126)
+                                  // CobolLocaleTests / LocaleManagerTests case points at a temp directory it then deletes)
 public sealed class MonetaryFactsTests
 {
     // ── The derived tables (MonetaryPlacement) ─────────────────────────────────────────────────────────────────
@@ -155,7 +155,7 @@ public sealed class MonetaryFactsTests
     [Fact]
     public void GroupingAdmits_PinnedShapes_ThreeThenTwoAndThrees()
     {
-        // kb/Work PB835 — ISO §2023:15.68.3 AR5b.6 "in accordance with locale fields mon_thousands_sep and mon_grouping".
+        // ISO §2023:15.68.3 AR5b.6 "in accordance with locale fields mon_thousands_sep and mon_grouping".
         var us = MonetaryFacts.Of(LocaleFacts.For("en-US"));                // {3} repeating
         Assert.True(us.GroupingAdmits([1, 3, 3], complete: true));          // 1,234,567
         Assert.True(us.GroupingAdmits([7], complete: true));                // no separator — r5b.6 "may"

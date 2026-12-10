@@ -64,7 +64,7 @@ public sealed class CobolPtrTests
         Assert.Equal(0, ((CellPointer)CobolPtr.UpByAmount(p, 25, 1, down: false)).Offset);
     }
 
-    /// <summary>kb/Work PB2697 — a trailing-P amount (negative scale) displaces by its VALUE, the stored digits
+    /// <summary>a trailing-P amount (negative scale) displaces by its VALUE, the stored digits
     /// × 10^|scale| (§2023:13.18.40.4 GR14), and one whose value the widest carrier cannot hold IS an integer, so it is
     /// GR20's EC-RANGE-PTR (no representable address results), never GR19's EC-SIZE-ADDRESS and never a
     /// displacement by 0 — the exact lane now answers what the native-float lane already did.</summary>
@@ -126,9 +126,9 @@ public sealed class CobolPtrTests
         Assert.Equal("\0\0\0", z.Cell.Ref);              // GR6 INITIALIZED — binary zeros
     }
 
-    // kb/Work PB151 — §2023:14.9.3.4 GR5: a not-available request answers NULL + the notAvail flag (the emitter's
+    // §2023:14.9.3.4 GR5: a not-available request answers NULL + the notAvail flag (the emitter's
     // checking-gated EC-STORAGE-NOT-AVAIL), never an unhandled OverflowException; and the size arrives as the
-    // FULL Int128, so a 20-digit request cannot WRAP into a small valid allocation (the PB22 cast family).
+    // FULL Int128, so a 20-digit request cannot WRAP into a small valid allocation (an unchecked narrowing cast).
     [Fact]
     public void Allocate_NotAvailable_IsNullPlusFlag_NeverAThrow()
     {
@@ -138,7 +138,7 @@ public sealed class CobolPtrTests
         Assert.True(na2);                                          // 20 digits — was a WRAPPED small live cell
     }
 
-    // kb/Work PB151 — GR1: a native-float request rounds UP on the DOUBLE (the old (long)(double) truncated
+    // GR1: a native-float request rounds UP on the DOUBLE (a (long)(double) truncation would give
     // 2.5 → 2, a silently undersized cell); NaN is not-available; ≤0 after the ceiling is GR2's NULL, no flag.
     [Fact]
     public void AllocateReal_CeilsAndClassifies()
@@ -152,7 +152,7 @@ public sealed class CobolPtrTests
         Assert.True(naNan);
     }
 
-    // kb/Work PB5619 — the SDIDI lane keeps the value's own exponent: GR1 rounds 2 + 1E-20 up to 3 (a scale-6 landing read 2),
+    // the SDIDI lane keeps the value's own exponent: GR1 rounds 2 + 1E-20 up to 3 (a scale-6 landing read 2),
     // GR2 answers a value at or below zero with NULL and no flag, and an integer past Int128 is GR5's not-available.
     [Theory]
     [InlineData("200000000000000000001", -20, 3, false, false)]   // 2.00000000000000000001 -> 3
@@ -170,8 +170,8 @@ public sealed class CobolPtrTests
         if (!isNull) Assert.Equal(cellLength, ((CellPointer)p).Cell.Ref.Length);
     }
 
-    // kb/Work PB151 — §2023:14.9.39.4 GR19 on a native-float amount: non-integral leaves the pointer UNCHANGED
-    // (the old (long)(double) truncation bypassed the integrality raise); an integral double displaces.
+    // §2023:14.9.39.4 GR19 on a native-float amount: non-integral leaves the pointer UNCHANGED
+    // (a (long)(double) truncation would bypass the integrality raise); an integral double displaces.
     [Fact]
     public void UpByAmountReal_IntegralityOnTheDouble()
     {
@@ -182,12 +182,12 @@ public sealed class CobolPtrTests
         Assert.Same(p, CobolPtr.UpByAmountReal(p, double.PositiveInfinity, down: false));
     }
 
-    // ⛔ kb/Work PB465 — THE AXIS THE TWO TESTS ABOVE HOLD FIXED. Both drive the integrality axis
+    // ⛔ THE AXIS THE TWO TESTS ABOVE HOLD FIXED. Both drive the integrality axis
     // (integral vs fractional) with a SMALL amount; neither drives an INTEGRAL amount whose MAGNITUDE no address
     // can hold, which is where §2023:14.9.39.4 states a DIFFERENT rule with a DIFFERENT condition. GR19 is about the
     // amount's VALUE ("does not evaluate to an integer" — EC-SIZE-ADDRESS); GR20 is about the RESULTING ADDRESS
     // ("outside the range of values allowed by the implementor for a data-pointer data item" — EC-RANGE-PTR).
-    // Measured before the fix: an integral 1.0E19 set EC-SIZE-ADDRESS and terminated the run unit.
+    // An unchecked narrowing would let an integral 1.0E19 set EC-SIZE-ADDRESS and terminate the run unit.
     [Fact]
     public void UpByAmountReal_AnIntegralAmountPastTheCarrier_IsGr20_NotGr19()
     {
@@ -211,9 +211,9 @@ public sealed class CobolPtrTests
         finally { ExceptionState.RangePtrChecking = false; }
     }
 
-    // ⛔ kb/Work PB465 — the SCALED arm of the same two-rule split, and the WRAP the emitter's former
-    // `long __ptrBy = (long)(…)` produced. 2^64 + 2 displaced the pointer by 2; 1844674407370955162.0 (an
-    // INTEGER at scale 1) raised GR19's condition because the wrap left 4, which 10 does not divide.
+    // ⛔ the SCALED arm of the same two-rule split, and the WRAP of
+    // a `long __ptrBy = (long)(…)` narrowing. 2^64 + 2 must not displace the pointer by 2; 1844674407370955162.0 (an
+    // INTEGER at scale 1) must not raise GR19's condition because a wrap leaves 4, which 10 does not divide.
     [Fact]
     public void UpByAmount_KeepsTheFullMagnitude_AndAnswersGr20()
     {
@@ -227,8 +227,8 @@ public sealed class CobolPtrTests
             Assert.Same(p, CobolPtr.UpByAmount(p, twoPow64Plus2, 0, down: false));
             // … and 1844674407370955162.0 at scale 1 is an integer VALUE whose SCALED representation does not
             // fit 64 bits while the value itself does, so GR19 does not apply and GR20 moves by the whole
-            // 1844674407370955162. The emitter's former `(long)` narrowing wrapped the SCALED value to 4,
-            // which 10 does not divide, and raised GR19's condition on an integer (PB465's measured repro).
+            // 1844674407370955162. A `(long)` narrowing would wrap the SCALED value to 4,
+            // which 10 does not divide, and raise GR19's condition on an integer.
             Assert.Equal(1844674407370955162L,
                 ((CellPointer)CobolPtr.UpByAmount(p, Int128.Parse("18446744073709551620"), 1, down: false)).Offset);
         }

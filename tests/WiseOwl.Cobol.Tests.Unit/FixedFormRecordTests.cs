@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE FIXED FORM OF A VARIABLE-LENGTH RECORD in a file of FIXED-length records (docs/CONFORMANCE.md §3
-/// determination D-FRA (vi); kb/Work PB1562). ISO §2023:13.18.43.4 GR6 makes a Format 1 file's records one size and §2023:9.1.6
+/// determination D-FRA (vi)). ISO §2023:13.18.43.4 GR6 makes a Format 1 file's records one size and §2023:9.1.6
 /// makes the record type and size fixed attributes every program shares, so such a file can neither be framed nor
 /// carry an extent table: each member sits at the position it has at its MAXIMUM size, space padded
 /// (<see cref="CobolContiguousLayout.ToFixedForm"/>), and a READ takes it back at that width and drops the padding
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class FixedFormRecordTests
 {
-    // A dynamic (max 9) · KY X(3) · C dynamic (max 8): the PB1562 record — fixed run 3, A at 0, C at 3, 20 bytes at maximum.
+    // A dynamic (max 9) · KY X(3) · C dynamic (max 8): this record — fixed run 3, A at 0, C at 3, 20 bytes at maximum.
     private static readonly CobolContiguousLayout Pb1562 = new(3, [0, 3], [1, 1], [9L, 8L]);
 
     private static (string Image, RecordExtents Extents) Sent(string a, string key, string c) =>

@@ -66,8 +66,8 @@ public sealed record ImplementorName(string Name, SystemNameKind Kind,
 /// Adding the next name is A ROW HERE and nothing else: the SPECIAL-NAMES binder refuses every entry whose name is
 /// not a row (COBOL2241 — kb/Work PB862) and classifies every mnemonic by its row's <see cref="SystemNameKind"/>,
 /// and the ACCEPT / DISPLAY / WRITE / SET binders read the row's capability. There is no second list: the
-/// <c>AcceptInputDevices</c> / <c>DisplayOutputDevices</c> sets that used to live in the ACCEPT/DISPLAY binder, and
-/// the "any switch-name is accepted" leniency of the switch registry, are this table now.
+/// <c>AcceptInputDevices</c> / <c>DisplayOutputDevices</c> sets of the ACCEPT/DISPLAY binder, and
+/// the "any switch-name is accepted" leniency of the switch registry, are this table.
 /// <para><b>device-names</b> (A.1 item 189, documented as DOC-A.1-2 / DOC-A.1-59 before this table existed):
 /// <c>CONSOLE</c> (input AND output — standard input / standard output), <c>SYSIN</c> (input — standard input),
 /// <c>SYSOUT</c> (output — standard output), <c>SYSERR</c> (output — standard error). §2023:12.3.7.3 SR7's "additional

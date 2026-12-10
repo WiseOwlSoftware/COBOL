@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The callee half of the second alphabet a BY CONTENT argument states when the activating element cannot see the formal
-/// (kb/Work PB3587; <see cref="MoveSending.StorageImage"/>). ISO §2023:14.9.25.4 GR4 makes the record of a plain-group formal
+/// (<see cref="MoveSending.StorageImage"/>). ISO §2023:14.9.25.4 GR4 makes the record of a plain-group formal
 /// the result of a move with "no conversion of data from one form of internal representation to another", so a USAGE BIT
 /// or USAGE NATIONAL sender arrives as its representation; an elementary formal reads the characters. These pin what the
 /// end-to-end witness (conformance:cases/14.2-Procedure-division-structure/pb3587_content_group_formal_usage_values)

@@ -109,7 +109,7 @@ public sealed class DeclinedFacilityTests
     /// <summary>The <c>--permissive</c> arm of the declined-optional-element band. All three codes route
     /// through the ONE <c>EditionContext.Removed</c> severity seam, so the migration mode downgrades them to
     /// warnings and the program compiles with the declined element simply absent — the same seam every removed
-    /// construct uses. Asserted on a §2023:13.16.2 validation clause no stage builds yet (INVALID WHEN; DEFAULT is built, kb/Work PB5577).</summary>
+    /// construct uses. Asserted on a §2023:13.16.2 validation clause no stage builds yet (INVALID WHEN; DEFAULT is built).</summary>
     [Fact]
     public void DeclinedBand_IsAWarningUnderPermissive()
     {
@@ -210,15 +210,14 @@ public sealed class DeclinedFacilityTests
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0001");
     }
 
-    /// <summary>THE EDITION ARM, and it is NOT the arm kb/Work PB375 asked for. PB375 proposed the same control
-    /// every other declined validation clause has — "the word is a legal user-defined word at COBOL-85, so
+    /// <summary>THE EDITION ARM, and it is NOT the control every other declined validation clause has — "the word is a legal user-defined word at COBOL-85, so
     /// <c>01 CLASS PIC X.</c> must still compile". MEASURED against
     /// <c>tests/version-matrix/reserved-words.json</c>, that premise is FALSE: CLASS is reserved at all four
     /// editions ("continuous since 1985"), because §2023:12.3.7's SPECIAL-NAMES CLASS clause has always existed.
     /// <para>The fact that matters at 85 is this one: the DATA-DESCRIPTION CLASS clause (§2023:13.18.11) arrived with
     /// VALIDATE at COBOL-2002, so at <c>--std 85</c> the entry is a construct that does not exist in the targeted
     /// edition, and naming the declined VALIDATE facility there would be the wrong answer under the four-editions
-    /// mandate. Since kb/Work PB5007 the grammar spells the clause at every edition and the introduction gate names
+    /// mandate. The grammar spells the clause at every edition and the introduction gate names
     /// COBOL-2002 (COBOL0900) — the same answer as for every other clause of the group, see
     /// <see cref="ValidationClausesAt85_AreRefusedByTheirEdition_NotByTheDecline"/>.</para></summary>
     [Fact]
@@ -231,7 +230,7 @@ public sealed class DeclinedFacilityTests
                                      && e.Contains("the CLASS clause", StringComparison.Ordinal));
     }
 
-    /// <summary>kb/Work PB5007 — at <c>--std 85</c> every clause of the §2023:13.16.2 validation-clauses group, and the
+    /// <summary>At <c>--std 85</c> every clause of the §2023:13.16.2 validation-clauses group, and the
     /// §2023:13.18.63 format-5 phrase, is refused by its EDITION: COBOL0900 naming COBOL-2002 and the clause, one
     /// diagnostic, with neither the decline (COBOL1708: the facility is not COBOL-85's to decline) nor the generic
     /// COBOL5506 / COBOL1941 the {is2002()}? construct gates produced (DEFAULT IS "AB" failed at the literal, PRESENT
@@ -269,7 +268,7 @@ public sealed class DeclinedFacilityTests
         Assert.Contains($"— {named} (", refusal, StringComparison.Ordinal);
     }
 
-    /// <summary>The word-status half of kb/Work PB5007: DEFAULT, PRESENT, VALID, VALIDATE-STATUS and VAL-STATUS are
+    /// <summary>The word-status half: DEFAULT, PRESENT, VALID, VALIDATE-STATUS and VAL-STATUS are
     /// §2023:8.9 user-defined words at COBOL-85, so a COBOL-85 program that names items with them — in an entry-name
     /// slot, a KEY list, an INDEXED BY list, a symbolic-character standing as a VALUE operand — keeps every one of those
     /// readings now that the clause arms are ungated. The reservation gate retypes a declared free word to a

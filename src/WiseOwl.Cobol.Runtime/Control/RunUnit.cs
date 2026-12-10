@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// The single owner of all run-unit-lifetime state (ISO §2023:14.6.1 run unit; DESIGN-runtime-library §2.1).
 /// Replaces the five independent process-global static stores: one instance per run unit owning the program
 /// table, the EC engine, the EXTERNAL store, the MODULE-NAME stack, the file registry, the clock, and the FUNCTION RANDOM
-/// sequence (kb/Work PB307 — the sixth store, which the consolidation first missed). The
+/// sequence (the sixth store). The
 /// ambient current run unit is an <see cref="AsyncLocal{T}"/> so a host that thread-hops or runs run units
 /// concurrently each see their own (uniform threading model — the former <c>[ThreadStatic]</c>-vs-plain-static
 /// split is gone). The pre-existing static facades (<see cref="ProgramRegistry"/>, <see cref="ExceptionState"/>,
@@ -88,22 +88,21 @@ public sealed class RunUnit
     public SwitchStore Switches { get; } = new();
 
     /// <summary>What this run unit has rendered as slot-image tokens, so a file's pointer and message-tag leaves read back as the
-    /// references they were written from (kb/Work PB4838; <see cref="PointerImage"/>, <see cref="MessageTagImage"/>).</summary>
+    /// references they were written from (<see cref="PointerImage"/>, <see cref="MessageTagImage"/>).</summary>
     internal SlotImageTable SlotImages { get; } = new();
 
     /// <summary>The run-unit file-connector registry (§2023:9.1; owns the physical-file sharing table).</summary>
     public FileRegistry Files { get; } = new();
 
-    /// <summary>The run unit's commit and rollback (§2023:9.1.18; kb/Work PB3338): its active APPLY COMMIT clauses and the
+    /// <summary>The run unit's commit and rollback (§2023:9.1.18): its active APPLY COMMIT clauses and the
     /// COMMIT and ROLLBACK statements over them and <see cref="Files"/>.</summary>
     internal TransactionControl Transactions { get; }
 
-    /// <summary>The run unit's dialogue with the message control system (ISO/IEC 1989:2002 Annex A.2; kb/Work PB4677): the portions of messages
+    /// <summary>The run unit's dialogue with the message control system (ISO/IEC 1989:2002 Annex A.2): the portions of messages
     /// it has begun to send or receive, which ISO/IEC 1989:2002 14.5.10 rule 2 eliminates when the run unit ends.</summary>
     internal Communication.MessageControlSession MessageControl { get; } = new();
 
-    /// <summary>The run unit's peer of the 2023 asynchronous messaging facility (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §5.5;
-    /// kb/Work PB4742): a cheap shell whose socket directory, transport and protocol exist from the run unit's first messaging statement, or from its beginning when
+    /// <summary>The run unit's peer of the 2023 asynchronous messaging facility (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §5.5): a cheap shell whose socket directory, transport and protocol exist from the run unit's first messaging statement, or from its beginning when
     /// <see cref="MessagingSettings.ServedName"/> is set. <see cref="Terminate"/> ends it (design 5.6). Independent of <see cref="MessageControl"/>,
     /// the communication facility's.</summary>
     internal MessagingPeer Messaging { get; }
@@ -113,12 +112,12 @@ public sealed class RunUnit
     /// two run units of one process can differ, and the one <see cref="Begin"/> starts inherits it.</summary>
     public MessagingSettings MessagingSettings { get; set; } = new();
 
-    /// <summary>The run unit's sort-merge file stores (ISO §2023:14.9.40 / §2023:14.9.24; kb/Work PB1570) — the in-memory SD
+    /// <summary>The run unit's sort-merge file stores (ISO §2023:14.9.40 / §2023:14.9.24) — the in-memory SD
     /// buffers of the SORT/MERGE statements this run unit executes, which no other run unit can see or mutate.</summary>
     public SortFileTable SortFiles { get; } = new();
 
     /// <summary>The run unit's ONE current FUNCTION RANDOM sequence (ISO §2023:15.75.3 AR4 — the implementor seed belongs
-    /// to "the first reference to this function in the run unit"; kb/Work PB307).</summary>
+    /// to "the first reference to this function in the run unit").</summary>
     public RandomSequence Random { get; } = new();
 
     /// <summary>The run unit's Report Writer control-flow state: the USE BEFORE REPORTING range
@@ -145,7 +144,7 @@ public sealed class RunUnit
     /// is the environment variable <see cref="DebugSwitchVariable"/>, read at its first use in the run unit: <c>OFF</c>
     /// takes the facility away from a program built WITH DEBUGGING MODE, and <c>ON</c>, empty or unset gives it (the
     /// CCVS posture), so a user of a built program turns it either way with no recompilation. A value
-    /// that is neither stops the run (an input the runtime cannot resolve; kb/Work PB5839's rule for the clock pin).
+    /// that is neither stops the run (an input the runtime cannot resolve; the rule for the clock pin).
     /// HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
     [GeneratedCodeCallable]
     public bool DebugMode
@@ -183,10 +182,10 @@ public sealed class RunUnit
 
     /// <summary>The run unit's FACTORY OBJECTS, one per class, created at the first reference in THIS run unit
     /// (ISO §2023:9.3.14.2: "A factory object is created before it is first referenced by a run unit", and "deleted
-    /// after it is last referenced by a run unit" — both lifetimes are the RUN UNIT's; kb/Work PB1069). A factory
-    /// used to be a process-lifetime <c>static readonly</c> singleton on its generated class, so its factory data —
-    /// and every instance object, ALLOCATEd area and dynamic item reachable from it — outlived the run unit and was
-    /// visible to the next one a host began in the same process, contrary to §2023:14.6.11 items 3, 4 and 6. Keyed by
+    /// after it is last referenced by a run unit" — both lifetimes are the RUN UNIT's). A factory
+    /// is therefore never a process-lifetime <c>static readonly</c> singleton on its generated class: its factory data —
+    /// and every instance object, ALLOCATEd area and dynamic item reachable from it — would outlive the run unit and be
+    /// visible to the next one a host begins in the same process, contrary to §2023:14.6.11 items 3, 4 and 6. Keyed by
     /// the generated factory type; a run unit executes on one logical thread, so the table needs no lock.</summary>
     private readonly Dictionary<Type, CobolObject> _factoryObjects = [];
 
@@ -227,7 +226,7 @@ public sealed class RunUnit
 
     /// <summary>The class could not be initialized (§2023:14.9.23.4 GR7b, the resource this implementation checks; DOC-A.1-102).
     /// EC-OO-METHOD is raised when checking for it is enabled in this run unit's current statement; otherwise the run unit
-    /// terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>; kb/Work PB6353). Returns the stop to throw.</summary>
+    /// terminates with no condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>). Returns the stop to throw.</summary>
     private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
         Exceptions.OoMethodViolation(
             $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
@@ -274,7 +273,7 @@ public sealed class RunUnit
             // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user
             // specified rollbacks in that only files and not any of the data items" are restored — the file-only
             // ROLLBACK of an abnormal ending, before the implicit CLOSE, whose own first step commits a NORMAL ending's
-            // transactions (§2023:9.1.18.5; DESIGN-runtime-library.md 2.2.1.10, kb/Work PB3337).
+            // transactions (§2023:9.1.18.5; DESIGN-runtime-library.md 2.2.1.10).
             if (EndedAbnormally) Files.Transactions.EndTransactions(abnormal: true);
             Files.CloseAll();
         }
@@ -323,8 +322,7 @@ public sealed class RunUnit
     /// <c>docs/CONFORMANCE.md</c> §4.2.16; Annex A "required documented behavior" items 192/193): the STATUS value when
     /// specified, else ERROR ⇒ 1 / NORMAL ⇒ 0. <b>It is the RUN UNIT's state and nothing else's</b>: writing it touches no
     /// process-wide cell, because a run unit embedded in a .NET host (<see cref="Run"/>, <see cref="ProgramTable.RunMain"/>)
-    /// must not end or restate the HOST's exit code (DOC-A.1-167 — STOP RUN and a fatal condition "end the RUN UNIT ONLY";
-    /// kb/Work PB3163). The boundary that IS the process entry — the generated <c>Main</c>'s
+    /// must not end or restate the HOST's exit code (DOC-A.1-167 — STOP RUN and a fatal condition "end the RUN UNIT ONLY"). The boundary that IS the process entry — the generated <c>Main</c>'s
     /// <see cref="ProgramTable.RunModule"/> — delivers it to <c>Environment.ExitCode</c> once, when the run unit has ended,
     /// and a host reads it here. The status still crosses assembly boundaries, because STOP RUN terminates the WHOLE run
     /// unit from anywhere (§2023:14.9.42.4 GR6) and every module of the run unit writes this ONE shared field through
@@ -409,7 +407,7 @@ public sealed class RunUnit
     /// reached the outermost boundary (<see cref="ProgramTable.CallProgram"/> with no caller; owner decision R48,
     /// docs/CONFORMANCE.md DOC-A.1-167): the §2023:14.6.11 actions (<see cref="Terminate"/>), then, when this run unit is the
     /// ambient one, a NEW ambient run unit in its place, so the host's next activation begins a run unit that inherits
-    /// nothing (kb/Work PB1069: a new run unit is a new object) while the host process continues. The termination status
+    /// nothing (a new run unit is a new object) while the host process continues. The termination status
     /// travels in the <see cref="RunUnitEndedException"/> the boundary throws, and the new run unit's own
     /// <see cref="ExitStatus"/> starts at 0; neither touches the host process's exit code.</summary>
     internal void EndForHost()

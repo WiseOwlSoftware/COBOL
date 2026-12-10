@@ -7,13 +7,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC CURSOR TAKES THE ANTLR TOKEN'S COLUMN AS IT IS (kb/Work PB1154, branch review round 1). The
-/// cursor (<c>DiagnosticCursor</c>, kb/Work PB82) holds the token's 1-based line and 0-based column and the sink
+/// ⛔ A DIAGNOSTIC CURSOR TAKES THE ANTLR TOKEN'S COLUMN AS IT IS. The
+/// cursor (<c>DiagnosticCursor</c>) holds the token's 1-based line and 0-based column and the sink
 /// converts to the printed 1-based column once, where it renders. A reporter that adds 1 itself —
 /// <c>sink.At(tok.Line, tok.Column + 1)</c>, <c>new DiagnosticCursor(tag.Start.Line, tag.Start.Column + 1)</c> — is
 /// therefore one column to the RIGHT of its construct, and it is invisible to every test that matches a diagnostic
-/// by code only. The branch fixed COBOL2927 and COBOL2158 this way and the reviewer found COBOL1719's three
-/// sites (<c>ExpressionFormationPass</c>) still doing it. The form that cannot be wrong is
+/// by code only. COBOL2927, COBOL2158 and COBOL1719's three
+/// sites (<c>ExpressionFormationPass</c>) are such reporters. The form that cannot be wrong is
 /// <c>sink.At(token)</c> / <c>edition.At(ctx)</c> (<c>DiagnosticCursorAt</c>), which this guard keeps as the only one:
 /// no compiler source adds a literal 1 to a <c>Column</c>. <c>SourceLocation.ToString</c> (the 0-based
 /// <c>SourceLocation</c> record's own rendering) is the one legitimate conversion, and it is not a cursor.

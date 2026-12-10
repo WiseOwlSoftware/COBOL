@@ -66,7 +66,7 @@ public sealed class BitGroupPhaseDriftTests
         Assert.Matches(@"RunBitsAt\(c,\s*\(int\)\(cursor", body);
     }
 
-    /// <summary>kb/Work PB3167: laying every occurrence of a table out as the first is exact only because a table
+    /// <summary>Laying every occurrence of a table out as the first is exact only because a table
     /// whose layout depends on its phase strides whole bytes. The stride asks THAT question (<c>HoldsByteStart</c>,
     /// read through the walk's own placement predicate), never the ALIGNED clause alone, which left an ALIGNED
     /// MEMBER of a table element inside a byte in every occurrence after the first; and a group keeps its position

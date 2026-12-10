@@ -65,7 +65,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("m", new ModuleType("Nowhere"))))), "declares no type 'Nowhere'");
     }
 
-    /// <summary>An object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object class written as text or imported, kb/Work PB6912, PB6927)
+    /// <summary>An object type the module does not declare (<see cref="EmitModule.OoTypes"/>: an object class written as text or imported)
     /// resolves, and is a reference a null test may test (B9); the same tree without it is refused on both counts.</summary>
     [Fact]
     public void AnObjectTypeTheModuleDoesNotDeclare_Resolves_AndIsAReference()
@@ -388,7 +388,7 @@ public sealed class EmitTreeCheckerTests
     private static readonly EmitType UIntT = new PrimitiveType(Primitive.UInt32);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
 
-    /// <summary>R1-1: <c>byte + byte</c> is an <c>int</c> (both C# and the CLI promote), so storing it into a <c>byte</c> without a narrowing conversion is a finding, and the
+    /// <summary><c>byte + byte</c> is an <c>int</c> (both C# and the CLI promote), so storing it into a <c>byte</c> without a narrowing conversion is a finding, and the
     /// node's own type says <c>int</c>.</summary>
     [Fact]
     public void AByteSum_IsAnInt_SoItsStoreIntoAByte_NeedsANarrowingConversion()
@@ -408,7 +408,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("y", ByteT), b.Unary(UnaryOp.Negate, b.Constant(ByteT, (byte)1))))), "the initializer of local 'y' is int, expected byte");
     }
 
-    /// <summary>R1-1: the pairs on which C# and the CLI disagree are refused, so the lowering states the widening: <c>-uint</c> (C# long, CLI int32), <c>byte + uint</c>
+    /// <summary>The pairs on which C# and the CLI disagree are refused, so the lowering states the widening: <c>-uint</c> (C# long, CLI int32), <c>byte + uint</c>
     /// (C# converts the byte to uint), and a checked float operation (no <c>add.ovf</c> of a float).</summary>
     [Fact]
     public void TheOperatorsCSharpAndTheCliDisagreeOn_AreRefused()
@@ -423,7 +423,7 @@ public sealed class EmitTreeCheckerTests
         Assert.Empty(Findings(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("z", Int), b.Binary(BinaryOp.Add, b.Constant(ByteT, (byte)1), b.Constant(new PrimitiveType(Primitive.Int16), (short)2)))))));
     }
 
-    /// <summary>R2-1: <c>==</c> and <c>!=</c> of a non-primitive are an identity comparison only on a class C# compares by reference and the CLI by <c>ceq</c> on
+    /// <summary><c>==</c> and <c>!=</c> of a non-primitive are an identity comparison only on a class C# compares by reference and the CLI by <c>ceq</c> on
     /// <c>O</c>: object, an array, a module sealed class with no equality operator (it has no base class, so no base operator applies). A record struct, a class
     /// that declares <c>op_Equality</c>, a generic parameter, a by-ref, a runtime type and a string are each a finding (their equality is a call).</summary>
     [Theory]
@@ -483,7 +483,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
     }
 
-    /// <summary>R1-2: a local ends with the block that declares it; a catch variable with its clause.</summary>
+    /// <summary>A local ends with the block that declares it; a catch variable with its clause.</summary>
     [Fact]
     public void ALocal_IsUsedOnlyInsideTheBlockThatDeclaresIt()
     {
@@ -510,7 +510,7 @@ public sealed class EmitTreeCheckerTests
         })));
     }
 
-    /// <summary>R1-3: the checker never throws, though the tree's own types cannot be computed: an element of a non-array and a dereference of a non-by-ref under an
+    /// <summary>The checker never throws, though the tree's own types cannot be computed: an element of a non-array and a dereference of a non-by-ref under an
     /// operator, a call, a clone and a conditional.</summary>
     [Fact]
     public void TheChecker_NeverThrows_OnATreeWhoseTypesCannotBeComputed()
@@ -532,7 +532,7 @@ public sealed class EmitTreeCheckerTests
         Assert.Throws<EmitTreeCheckException>(() => EmitTreeChecker.CheckOrThrow(module));
     }
 
-    /// <summary>R1-5: a constant holds a value of exactly its type, in a body and in a declaration.</summary>
+    /// <summary>A constant holds a value of exactly its type, in a body and in a declaration.</summary>
     [Fact]
     public void AConstant_HoldsAValueOfItsType_OrNullForAReference()
     {
@@ -554,7 +554,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(module, "a null constant of int, a value type");
     }
 
-    /// <summary>R1-6: no two methods of a type share a signature; an overload by parameter type is fine.</summary>
+    /// <summary>No two methods of a type share a signature; an overload by parameter type is fine.</summary>
     [Fact]
     public void TwoMethodsOfOneSignature_AreRefused_AndAnOverloadIsNot()
     {
@@ -569,7 +569,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Methods(("M", Int), ("M", Int)), "D7: two methods of the type have the signature M(int)");
     }
 
-    /// <summary>R1-6: the test hosts check every lowered tree in throwing mode (the plan's D7): this host carries the switch, under the spelling the shared audit asserts.</summary>
+    /// <summary>The test hosts check every lowered tree in throwing mode (the plan's D7): this host carries the switch, under the spelling the shared audit asserts.</summary>
     [Fact]
     public void ThisTestHost_ChecksEveryLoweredTree()
     {

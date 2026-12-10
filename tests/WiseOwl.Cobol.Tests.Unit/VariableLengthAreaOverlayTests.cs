@@ -6,8 +6,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A VARIABLE-LENGTH GROUP FORMAL IS LAID OVER ITS ARGUMENT'S AREA ONLY WHERE ITS COMPONENTS ARE THE AREA'S (kb/Work
-/// PB2094). ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the
+/// ⛔ A VARIABLE-LENGTH GROUP FORMAL IS LAID OVER ITS ARGUMENT'S AREA ONLY WHERE ITS COMPONENTS ARE THE AREA'S.
+/// ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the
 /// formal parameter occupies the same storage area as the argument." A dynamic-length item and a dynamic-capacity table
 /// are slots of the cell, numbered in storage order, so a description can share an area that holds them only when every
 /// one of its components falls on the area's component of the same kind and extent

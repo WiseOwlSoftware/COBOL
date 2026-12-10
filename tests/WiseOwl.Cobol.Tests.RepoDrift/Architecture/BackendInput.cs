@@ -6,13 +6,13 @@ using System.Runtime.CompilerServices;
 namespace WiseOwl.Cobol.Tests.RepoDrift.Architecture;
 
 /// <summary>
-/// The BACKEND INPUT measured (DESIGN-backend-abstraction §1, §6; kb/Work PB4266): every type a code-generation backend
+/// The BACKEND INPUT measured (DESIGN-backend-abstraction §1, §6): every type a code-generation backend
 /// can reach from the one value <c>CodeGenBackend.Emit</c> receives, <c>BoundCompilation</c>, inside the layers that ARE
 /// the neutral model (<c>compiler.model</c> and <c>compiler.bound</c>, as <c>docs/rearchitecture/architecture-edges.json</c>
 /// places their namespaces). A backend reaches a type by holding a value (a field of a value it holds), by calling a
 /// member (what a method or property returns: <c>HostSurface.TypeOf</c>'s <c>HostType</c>) and by naming a type of the
 /// layers outright (a static function, a visitor interface it implements, a constant), so the production walk starts from
-/// every type of those layers, never from <c>BoundCompilation</c> alone (kb/Work PB4266 review R1-1). From each type it
+/// every type of those layers, never from <c>BoundCompilation</c> alone. From each type it
 /// follows every field's type (instance and static) and every member's return type, through arrays, by-refs and generic
 /// arguments, includes every subtype of a reached type, and stops at a type outside the layers, recording the member that
 /// reached it (<see cref="Exits"/>): the walk's exits are the seam's leaks into the binder and the parse tree (§1.3 L6),

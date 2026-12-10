@@ -89,7 +89,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
                     own!.Candidates(key, d => qualifies(d, qualifiers), out _),
                     d => qualifies(d, qualifiers), m);   // the method's own type declarations
             // A method condition-name, CAPACITY register or constant-name of the spelling hides the object's
-            // index-name too (GR5 covers every name class; kb/Work PB3165 review R2-1, PB3153 review round 3).
+            // index-name too (GR5 covers every name class).
             if (tier == NameTier.Hidden) return null;
         }
         if (!_indexNames.Declares(key)) return null;
@@ -102,7 +102,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
         // declaration of another class they reach takes the reference: §1985:X.1.3.8.2 GR1, "Using this set of names, the normal
         // rules for qualification and any other rules for uniqueness of reference are applied", qualifies over the whole set
         // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches
-        // (kb/Work PB5975 review R1-1). Only when nothing else is reached does the empty set stand, for the index-name refusal.
+        //. Only when nothing else is reached does the empty set stand, for the index-name refusal.
         if (nearerHides(key.Word, qualifiers, indexDepth, NameSetClass.IndexName)) return null;
         return types.WithLapsedTypeIndexes(key, indexes, d => qualifies(d, qualifiers), null);
     }

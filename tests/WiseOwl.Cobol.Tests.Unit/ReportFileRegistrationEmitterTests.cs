@@ -11,8 +11,8 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A REPORT FILE REGISTERS THROUGH <c>CobolFile.RegisterReport</c>, AND ONLY A REPORT FILE DOES (kb/Work PB677,
-/// PB1880 item 1). A report file has no record description (ISO §2023:13.4.5.3 SR8; §2023:9.1.22), so its connector's width is the
+/// ⛔ A REPORT FILE REGISTERS THROUGH <c>CobolFile.RegisterReport</c>, AND ONLY A REPORT FILE DOES.
+/// A report file has no record description (ISO §2023:13.4.5.3 SR8; §2023:9.1.22), so its connector's width is the
 /// widest report's LINE WIDTH, not a record length, and the connector must be told it has no record description
 /// (<c>recordDescribed: false</c>): otherwise the V59 layout notice ("not a whole multiple of the record length", which
 /// compares the file's bytes with a record length) fires on every OPEN EXTEND of a report written by an earlier run,

@@ -7,11 +7,11 @@ using System.Text;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// ⛔ THE HOST-WIDE CHILD BUDGET, C# SIDE (kb/Work PB6807; DESIGN-test-build-ci.md §3.11.3): one machine-wide counting semaphore
+/// ⛔ THE HOST-WIDE CHILD BUDGET, C# SIDE (DESIGN-test-build-ci.md §3.11.3): one machine-wide counting semaphore
 /// over the child processes the test assemblies and <c>conformance-suite/harness/run.py</c> start, sized to the processors, and
-/// the same pool <c>scripts/gate_slot.py</c>'s <c>ChildSlots</c> holds for run.py. Measured 2026-12-05: one Conformance test host
-/// ran 31 run.py processes at <c>--jobs 8</c>, 203 <c>cobol.exe</c> on 32 processors at 100% CPU, because each of 32 partitions
-/// sized its own parallelism and nothing bounded the sum.
+/// the same pool <c>scripts/gate_slot.py</c>'s <c>ChildSlots</c> holds for run.py. Without it, one Conformance test host
+/// would run 31 run.py processes at <c>--jobs 8</c>, 203 <c>cobol.exe</c> on 32 processors at 100% CPU, because each of 32
+/// partitions sizes its own parallelism and nothing else bounds the sum.
 /// </summary>
 /// <remarks>
 /// <para>

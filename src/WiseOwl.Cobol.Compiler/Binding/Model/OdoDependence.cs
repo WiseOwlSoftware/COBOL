@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ WHICH OCCURS DEPENDING ON OBJECTS DOES IDENTIFYING A <see cref="Place"/> READ? — the ONE answer, for every place kind
-/// (kb/Work PB5119 review R1-1). Identifying a data item evaluates "length evaluation for an occurs-depending group item"
+/// Identifying a data item evaluates "length evaluation for an occurs-depending group item"
 /// as its step 6, before reference modification (ISO §2023:14.6.4), and "the identifiers within a statement are evaluated
 /// in left to right order as the first operation of the execution of that statement"; the part of the table area an
 /// occurs-depending group operand uses is fixed "by the value of the data item referenced by data-name-1 at the start of
@@ -97,7 +97,7 @@ internal static class OdoDependence
     /// extent its identification evaluates (§2023:13.18.38.4 GR8; §2023:14.6.4 step 6), in the order it reads them. The
     /// GR7 bound tests an element reference may carry are left out: they ride the path only when the compilation group can
     /// enable EC-BOUND-ODO (<see cref="FixedTableSegment.Odo"/>), so a rule about what the statement references cannot rest
-    /// on them. The same walk as <see cref="Rebind"/> (kb/Work PB5876: the §1985:X.5.1 GR4 / §2023:13.7.3 SR4 screen of an
+    /// on them. The same walk as <see cref="Rebind"/> (the §1985:X.5.1 GR4 / §2023:13.7.3 SR4 screen of an
     /// implicit reference asks it).</summary>
     public static IReadOnlyList<Place> ExtentObjects(Place place)
     {

@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// <c>tests/_shared/ScratchDirectory.cs</c> does what its summary says (kb/Work PB3194, review R1-2): a directory goes
+/// <c>tests/_shared/ScratchDirectory.cs</c> does what its summary says: a directory goes
 /// whole, read-only entries included; one it cannot remove is REPORTED and the call returns; a test host's directory is
 /// reaped only once its host has ended (its lock is free, or gone), never while the host runs; and a program loaded
 /// through <see cref="ScratchDirectory.LoadAssembly"/> leaves its file deletable.

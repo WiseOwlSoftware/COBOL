@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB1880 item 4 — a WRITE ... WITH LOCK under a permanent error in effect. ISO §2023:9.1.13.1: the condition
+/// A WRITE ... WITH LOCK under a permanent error in effect. ISO §2023:9.1.13.1: the condition
 /// "remains in effect for all subsequent input-output operations on the file unless an implementor-defined technique
 /// is invoked" (DOC-A.1-105: CLOSE), and the record lock a WRITE requests is set only "when the execution of the
 /// WRITE statement is successful" (§2023:14.9.51.4 GR11). So a WRITE WITH LOCK the condition refuses must answer the

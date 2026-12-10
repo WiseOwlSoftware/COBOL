@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// ⛔ THE DEAD-OWNER STEP OF A KEYED CONNECTOR THAT HAS NO WRITABLE HANDLE (DESIGN-runtime-library.md 2.2.1.10, "The dead owner's
-/// rollback is every reader's too"; kb/Work PB4097). §2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made
+/// rollback is every reader's too"). §2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made
 /// since the previous commit or, if none, the beginning of the run unit are rolled back for all files for which there are
 /// active APPLY COMMIT clauses."</i> — and only <i>"In both cases all file and record locks are then released"</i>. A dead
 /// owner's locks are gone with its handles, so no run unit may observe the file between the death and the rollback: the

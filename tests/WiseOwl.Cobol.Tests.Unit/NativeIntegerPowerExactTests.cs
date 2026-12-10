@@ -7,10 +7,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB4569 - a native INTEGER base raised to an integer exponent is the exact power (<c>CobolExact.Pow</c>: exact on the
-/// 256-bit wide form while the VALUE fits its 77 digits, <c>CobolBig</c>'s exact power past it, kb/Work PB4587),
+/// A native INTEGER base raised to an integer exponent is the exact power (<c>CobolExact.Pow</c>: exact on the
+/// 256-bit wide form while the VALUE fits its 77 digits, <c>CobolBig</c>'s exact power past it),
 /// never the binary64 fallback the former <c>PowNativeIntDec</c> took past the <see cref="Int128"/> carrier (NUMERIC_DESIGN D19
-/// (a), superseded by the owner on 2026-11-04). §2023:8.8.1.3 leaves native evaluation to the implementor, so CLAUDE.md rule 1 sends
+/// (a), superseded by the owner). §2023:8.8.1.3 leaves native evaluation to the implementor, so CLAUDE.md rule 1 sends
 /// it to GnuCOBOL, whose run-time power is an exact <c>mpz_pow_ui</c>. Expected values are <see cref="BigInteger"/> powers, an
 /// arbitrary-precision oracle independent of the wide form.
 /// <para>The bases 0, 1 and -1 return at once whatever the exponent: <c>B ** 999999999999999999</c> is a

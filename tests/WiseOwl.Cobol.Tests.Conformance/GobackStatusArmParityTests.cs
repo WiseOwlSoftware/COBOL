@@ -10,13 +10,13 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ THE TWO ARMS OF THE §2023:14.9.18.4 GR2/GR4 FORK OWE THE STATUS PHRASE THE SAME SYNTAX RULES — the parity fact,
 /// asserted by compiling the SAME statement in a program and in a method and comparing the verdicts.
-/// <para>WHY IT IS WRITTEN THIS WAY. kb/Work PB411's second mechanism was not a missing rule, it was a missing
-/// CALLER: <c>CallBinder.BindGoback</c> forked to the OO binder when the GOBACK was inside a METHOD, and that
-/// binder read only the RETURNING and RAISING phrases — so the status phrase was discarded before any rule could
-/// see it. Every rule in this file already passed on the program arm; testing them again there would have proved
-/// nothing. Comparing the arms is what makes the defect visible, and what keeps the next phrase from being
-/// dropped on one of them (<c>feedback_two_arm_dispatch</c>). The measured pre-fix state: the four rows below
-/// each compiled CLEAN inside a method — three syntax rules and an edition gate, all four unenforced.</para>
+/// <para>WHY IT IS WRITTEN THIS WAY. A missing rule is not the risk, a missing
+/// CALLER is: <c>CallBinder.BindGoback</c> forks to the OO binder when the GOBACK is inside a METHOD, and that
+/// binder must read the status phrase as well as the RETURNING and RAISING phrases, or the status phrase is discarded before any rule can
+/// see it. Testing the rules on the program arm alone proves
+/// nothing. Comparing the arms is what makes such a defect visible, and what keeps the next phrase from being
+/// dropped on one of them (<c>feedback_two_arm_dispatch</c>). The four rows below
+/// must each be refused inside a method — three syntax rules and an edition gate.</para>
 /// <para>THE RULES ARE CONTEXT-FREE AND THE SPEC SAYS SO. §2023:14.9.18.3's syntax rules carry no qualifier of any
 /// kind. The context restriction the standard DOES write appears only in the general rules — GR7, GR8, GR9 and
 /// GR10 each open "If the GOBACK … is executing in a main program" — and that is about the phrase's EFFECT, not
@@ -126,14 +126,13 @@ public sealed class GobackStatusArmParityTests
     // SR5's two admitted positions and then rejected source sitting in one of them.
 
     /// <summary>A WHEN phrase of an exception-checking PERFORM is one of SR5's two admitted positions, so the
-    /// statement is LEGAL on both arms. This is the row that was RED on the method arm (COBOL0899).
-    /// <para>⛔ THE HEAD IS A BARE `PERFORM`, AND HAS TO BE. This fixture used to spell it
+    /// statement is LEGAL on both arms. This is the row that must not draw COBOL0899 on the method arm.
+    /// <para>⛔ THE HEAD IS A BARE `PERFORM`, AND HAS TO BE. A fixture must not spell it
     /// `PERFORM UNTIL 1 = 1 … WHEN EC-SIZE …`, which ISO §2023:14.9.28.2 Format 3 does not print: Format 3's head is
     /// `PERFORM [ WITH LOCATION ]` and nothing else, so an exception-checking PERFORM carries NO loop-control
-    /// phrase. The until-phrase was incidental scaffolding — this fact measures WHERE a GOBACK RAISING LAST may
-    /// be written (§2023:14.9.18.3 SR5), not how the PERFORM repeats — and it compiled only because the Format-3
-    /// binder silently DROPPED the phrase. PB431's COBOL2118 now refuses it, which is why the same correction
-    /// was made to twelve <c>ExitPlacementContextDriftTests</c> rows in the same change set.</para></summary>
+    /// phrase. An until-phrase would be incidental scaffolding — this fact measures WHERE a GOBACK RAISING LAST may
+    /// be written (§2023:14.9.18.3 SR5), not how the PERFORM repeats — and COBOL2118 refuses it, as it does in the
+    /// <c>ExitPlacementContextDriftTests</c> rows.</para></summary>
     [Fact]
     public void RaisingLastInAPerformWhenPhrase_IsAcceptedOnBothArms()
     {
@@ -154,7 +153,7 @@ public sealed class GobackStatusArmParityTests
     }
 
     /// <summary>An ordinary paragraph is NEITHER of SR5's two positions, so the statement is refused on both
-    /// arms, with the same code and the same ordinal. The program arm accepted it before PB410.</summary>
+    /// arms, with the same code and the same ordinal. The program arm refuses it as the method arm does.</summary>
     [Fact]
     public void RaisingLastInAnOrdinaryParagraph_IsRejectedOnBothArms()
     {

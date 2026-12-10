@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// 34 digits under STANDARD-DECIMAL, or the 32-digit standard intermediate data item of ARITHMETIC IS STANDARD, each operation's
 /// result truncated (§2002:8.8.1.3.2), so one body is each function's value in both models. MOD and REM take the exact integer
 /// remainder only on the SDIDI: the 2002 expression's 32-digit quotient is the value there.</para>
-/// <para>⛔ THE DEFECT THIS PARTIAL REMOVES: under a standard arithmetic mode, a Dec or float
-/// operand used to LAND to unscaled Int128 at ws = max(receiver scale, 6) with truncation BEFORE the exact
-/// body saw it, so <c>FUNCTION SIGN(A − 0)</c> of a 1e-9 operand returned 0 where §2023:15.81.4 RV1a and
+/// <para>⛔ WHY THIS PARTIAL EXISTS: under a standard arithmetic mode, a Dec or float
+/// operand must not LAND to unscaled Int128 at ws = max(receiver scale, 6) with truncation BEFORE the exact
+/// body sees it, since <c>FUNCTION SIGN(A − 0)</c> of a 1e-9 operand would return 0 where §2023:15.81.4 RV1a and
 /// §2023:15.4.1 r1 ("the returned value shall equal the value of the equivalent arithmetic expression") require
 /// +1. Any fixed working scale is the same defect at a smaller epsilon, so the fix is structural: the EAE
 /// evaluates here on the SDIDI carrier and no argument is ever quantized. The dispatch is
@@ -30,11 +30,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// (§2023:15.59.4 RV2 / §2023:15.63.4 RV2), ORD-MAX/ORD-MIN the first extreme ordinal (§2023:15.71.4 RV2 / §2023:15.72.4 RV2),
 /// via strict <see cref="CobolDec.Compare"/> — value comparison needs no scale alignment on this carrier.
 /// MOD's zero divisor funnels through the ONE §2023:15.64.3 AR2 raise site (<see cref="ModZeroDivisor"/>) and REM's
-/// through the ONE §2023:15.77.3 AR2 site (<see cref="RemZeroDivisor"/>), the PB32 one-raise-site-per-rule discipline —
-/// the two rules are worded identically, so each body must name its OWN (kb/Work PB304;
+/// through the ONE §2023:15.77.3 AR2 site (<see cref="RemZeroDivisor"/>), the one-raise-site-per-rule discipline —
+/// the two rules are worded identically, so each body must name its OWN (
 /// <c>IntrinsicCarrierAgreementDriftTests.EveryModRemBody_RaisesItsOwnFunctionsZeroDivisorRule</c>).</para>
-/// <para>⛔ UNDER NATIVE ARITHMETIC THE MOD, REM, SELECTION, STATISTICAL AND VARIANCE-FAMILY BODIES HERE ARE NOT REACHED (kb/Work
-/// PB4111, PB4568; ANNUITY's and the unary bodies are): there the
+/// <para>⛔ UNDER NATIVE ARITHMETIC THE MOD, REM, SELECTION, STATISTICAL AND VARIANCE-FAMILY BODIES HERE ARE NOT REACHED (
+/// ANNUITY's and the unary bodies are): there the
 /// standard leaves the method of evaluation to the implementor (§2023:8.8.1.3), and the native SDIDI lane takes its arguments as their
 /// EXACT values and rounds the function's value once (<c>CobolIntrinsics.ExactValue.cs</c>, the <c>…Exact</c> bodies). The
 /// per-argument 34-digit lift and per-operation rounding below are §2023:8.8.1.5.2's and §2023:15.4.1 1)'s, the STANDARD-DECIMAL value.</para>
@@ -59,7 +59,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (<see cref="CobolDec.TruncateToInteger"/>; the same
     /// no-landing rule as <see cref="FloorDec"/>), by its equivalent arithmetic expression under ARITHMETIC IS STANDARD
-    /// (<see cref="DecArithmetic.IntegerPart"/>, kb/Work PB6069), so FRACTION-PART and REM inherit it.</summary>
+    /// (<see cref="DecArithmetic.IntegerPart"/>), so FRACTION-PART and REM inherit it.</summary>
     [GeneratedCodeCallable]
     public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) => ar.IntegerPart(a);
 
@@ -81,19 +81,19 @@ public static partial class CobolIntrinsics
         // Not under ARITHMETIC IS STANDARD: there the expression's 32-digit quotient is the value (§2002:15.52.3 RV1), and
         // MOD (-99999999999999999999999999999997, 3) is -1 where the exact remainder is 2.
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib)) return CobolDec.From(ModScaled(ia, ib), 0);
-        // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer, kb/Work PB6069).
+        // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer).
         return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
     }
 
     /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2).
     /// A zero divisor violates §2023:15.77.3 AR2 — REM's OWN rule, identically worded to MOD's §2023:15.64.3 AR2 — → the one
-    /// REM raise site shared with the exact and binary64 carriers (this body called MOD's, kb/Work PB304).</summary>
+    /// REM raise site shared with the exact and binary64 carriers (this body called MOD's).</summary>
     [GeneratedCodeCallable]
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.Sig == 0) return CobolDec.From(RemZeroDivisor(), 0);
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib))
-            return CobolDec.From(RemScaled(ia, ib), 0);   // kb/Work PB69; not the 32-digit model's value, as MOD's
+            return CobolDec.From(RemScaled(ia, ib), 0);   // not the 32-digit model's value, as MOD's
         return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
     }
 
@@ -186,8 +186,8 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.98 VARIANCE under STANDARD-DECIMAL — Σ(xᵢ − mean)² / n (§2023:15.98.4 RV1's equivalent arithmetic expression over
     /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.
-    /// ⚠ The clause number was §2023:15.97 here until kb/Work PB257: §2023:15.97 is UPPER-CASE — the derivation was right
-    /// and the number was inherited without ever being re-derived, CLAUDE.md rule 1's own failure mode.</summary>
+    /// ⚠ Not §2023:15.97, which is UPPER-CASE: re-derive a clause number rather than inheriting it
+    /// (CLAUDE.md rule 1).</summary>
     [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -203,8 +203,8 @@ public static partial class CobolIntrinsics
         return ar.Div(acc, CobolDec.From(xs.Length, 0));
     }
 
-    /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2 — the 34-digit correctly-rounded value;
-    /// kb/Work PB116). §2023:15.84.3 AR2's "zero or positive" is the runtime's value screen here (the bind-time class
+    /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2 — the 34-digit correctly-rounded value)
+    /// §2023:15.84.3 AR2's "zero or positive" is the runtime's value screen here (the bind-time class
     /// screen cannot see values): a negative argument is EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
     [GeneratedCodeCallable]
     public static CobolDec SqrtDec(DecArithmetic ar, CobolDec v)
@@ -215,7 +215,7 @@ public static partial class CobolIntrinsics
         return ar.Sqrt(v);
     }
 
-    /// <summary>FACTORIAL under a STANDARD arithmetic mode (§2023:15.36.4 RV1c; kb/Work PB125): the equivalent
+    /// <summary>FACTORIAL under a STANDARD arithmetic mode (§2023:15.36.4 RV1c): the equivalent
     /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier — each
     /// multiplication rounds per §2023:8.8.1.5.3, so FACTORIAL(34) is the exact 34! (every intermediate
     /// product's dropped digits are its trailing zeros) where the Int128 native lane's 33 cap returned
@@ -234,18 +234,18 @@ public static partial class CobolIntrinsics
         return r;
     }
 
-    /// <summary>§2023:15.86 STANDARD-DEVIATION under STANDARD-DECIMAL (the native value is <see cref="StdDevExact"/>'s, kb/Work
-    /// PB4111) — §2023:15.86.4 RV1's equivalent arithmetic expression, which is literally
+    /// <summary>§2023:15.86 STANDARD-DEVIATION under STANDARD-DECIMAL (the native value is <see cref="StdDevExact"/>'s
+    /// — §2023:15.86.4 RV1's equivalent arithmetic expression, which is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so the two FUNCTION bodies are composed and
     /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the ONE SQRT body rather than
-    /// re-decided. ⚠ The clause number was §2023:15.85 here until kb/Work PB257: §2023:15.85 is STANDARD-COMPARE.</summary>
+    /// re-decided. ⚠ Not §2023:15.85, which is STANDARD-COMPARE.</summary>
     [GeneratedCodeCallable]
     public static CobolDec StdDevDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
         return SqrtDec(ar, VarianceDec(ar, xs));
-    }   // evaluated in SDIDI form end to end (kb/Work PB116 — it
-        // detoured through Math.Sqrt in binary64, ~16 digits).
+    }   // evaluated in SDIDI form end to end (not through
+        // Math.Sqrt in binary64, ~16 digits).
 
     /// <summary>§2023:15.9 ANNUITY — rate = 0 → 1/periods; else rate / (1 − (1 + rate)^(−periods)) (§2023:15.9.4 RV1a/r1b).
     /// Domain per §2023:15.9.3 AR2/r3, through the SAME raise site as the double carrier (one site per rule).

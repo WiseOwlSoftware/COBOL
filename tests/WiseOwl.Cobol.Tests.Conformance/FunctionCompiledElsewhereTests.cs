@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB2103 (DESIGN-external-repository §4.2) — the FUNCTION arm of "a site whose callee is compiled elsewhere
+/// (DESIGN-external-repository §4.2) The FUNCTION arm of "a site whose callee is compiled elsewhere
 /// describes its operands", end to end on the arm the manifest goldens cannot observe: EC-PROGRAM-ARG-MISMATCH is fatal and
 /// a function reference has no ON EXCEPTION phrase, so the run unit ends abnormally (the golden harness requires exit 0).
 /// The CALL arm is the golden <c>conformance:wiseowl/cases/14.9.4-CALL/pb2103_prototype_callee_compiled_elsewhere</c>.

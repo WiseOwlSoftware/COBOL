@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE TYPE 6 CLASSIFIER AND THE CODE GENERATOR EVALUATE AN EXPRESSION ON ONE LANE (kb/Work PB5891 review R1-3).
+/// ⛔ THE TYPE 6 CLASSIFIER AND THE CODE GENERATOR EVALUATE AN EXPRESSION ON ONE LANE.
 /// </summary>
 /// <remarks>
 /// <para>The classifier bounds an intermediate's exactness by the precision of the lane the expression is evaluated on: the SDIDI
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><see cref="EveryOperandKindBesideEveryPartner_TakesTheLaneTheClassifierPredicts"/> pins the two for every operand kind the
 /// classifier admits as a term (an item, a fixed-point and a floating-point literal, a floating-point item, a numeric function, an
 /// integer function, an exact power, an SDIDI-valued function, powers over P-scaled exponents of 9P and 99P and over an exponent that
-/// is an integer by its value but not by its carrier, review R2-1) beside a fixed-point literal, a floating-point literal and a
+/// is an integer by its value but not by its carrier) beside a fixed-point literal, a floating-point literal and a
 /// floating-point item: it compiles <c>COMPUTE R = L + P</c> for each pair, reads the lane of the root operation from the generated
 /// C#, and requires <c>NumericLanes.LaneOf</c> of the same bound expression (the lanes the classifier bounds) to hold it.</para>
 /// </remarks>
@@ -41,7 +41,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     private static readonly DataItem A = Item("A", new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: 4, Digits: 0, Scale: 0, Signed: false));
     private static readonly DataItem B = Item("B", new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: 1, Digits: 0, Scale: 0, Signed: false));
 
-    // kb/Work PB5891 review R2-1: P-scaled exponents, integers by value whose carrier scale is below 0.
+    // P-scaled exponents, integers by value whose carrier scale is below 0.
     private static readonly DataItem P1 = Item("P1", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 1, Digits: 1, Scale: -1, Signed: false));
     private static readonly DataItem X = Item("X", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 31, Digits: 31, Scale: 0, Signed: false));
     private static readonly DataItem K = Item("K", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 2, Digits: 2, Scale: 1, Signed: false));
@@ -67,7 +67,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         ("FUNCTION NUMVAL (A)", () => Call("NUMVAL", new BoundFieldOperand(PlaceOf(A)))),
         ("3 ** P1", () => new BoundPower(new BoundNumLiteral("3"), new BoundNumRef(PlaceOf(P1)), NegativeBaseRealRoots: false)),
         ("3 ** P2", () => new BoundPower(new BoundNumLiteral("3"), new BoundNumRef(PlaceOf(P2)), NegativeBaseRealRoots: false)),
-        // kb/Work PB5891 review R3-1: a wide exponent (31 + 31 digits) and a scale-0 product of a scaled and a P-scaled item.
+        // A wide exponent (31 + 31 digits) and a scale-0 product of a scaled and a P-scaled item.
         ("1 ** (X * X)", () => new BoundPower(new BoundNumLiteral("1"),
             new BoundBinary(new BoundNumRef(PlaceOf(X)), '*', new BoundNumRef(PlaceOf(X))), NegativeBaseRealRoots: false)),
         ("1 ** (K * P1)", () => new BoundPower(new BoundNumLiteral("1"),
@@ -156,7 +156,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         _ => 2,
     };
 
-    /// <summary>⛔ AN ARGUMENT'S LANE AT A RECEIVER'S SCALE IS NEVER LESS EXACT THAN AT SCALE 0 (kb/Work PB5891 review R5-1). The renderer
+    /// <summary>⛔ AN ARGUMENT'S LANE AT A RECEIVER'S SCALE IS NEVER LESS EXACT THAN AT SCALE 0. The renderer
     /// evaluates an argument at the statement's receiver scale (<c>NumericRenderer.ArgumentReceiver</c>) and asserts its nodes in that
     /// context; the type 6 classifier reads scale 0 (<c>LaneContext.Argument</c>). A receiver scale only widens a nested quotient's working
     /// scale, so the quotient may be wide where it was on the Int128 lane, and an SDIDI operation beside it exact (the wide-beside-SDIDI
@@ -201,7 +201,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The renderer's operation dispatch reads its lane from <see cref="NumericLanes.Combine"/> alone: the per-flag lane
-    /// predicates it used to spell out for itself are gone, so a lane rule changed in one place changes both readers.</summary>
+    /// predicates are not spelled out again in it, so a lane rule changed in one place changes both readers.</summary>
     [Fact]
     public void TheRenderersDispatch_ReadsTheOneLaneRule()
     {
@@ -247,7 +247,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         Assert.True(wrong.Count == 0, "the exact-lane digit law has a second copy in the code generator (kb/Work PB6307):\n  " + string.Join("\n  ", wrong));
     }
 
-    /// <summary>The digit law's documented answers (kb/Work PB6307, from the cases its arms cite): a sum of PIC 9(5) and PIC 9V99 is on the
+    /// <summary>The digit law's documented answers (from the cases its arms cite): a sum of PIC 9(5) and PIC 9V99 is on the
     /// Int128 lane at scale 2 with 8 digits; PIC 9(19) beside PIC 9V9(30) aligns to 49 digits and takes the run-time-scaled exact form;
     /// two PIC 9(21) operands multiply to a 42-digit wide value; an operand of no stated bound is
     /// counted at its 39-digit carrier, so its product with a 39-digit bound is 78 digits, past the wide form; 1 / 3

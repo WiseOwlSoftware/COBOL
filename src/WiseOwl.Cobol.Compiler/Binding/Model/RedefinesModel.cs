@@ -60,7 +60,7 @@ public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, int StartBy
 /// </summary>
 public sealed class RenamesInfo
 {
-    /// <summary>The <c>data-name-2</c> (FROM) operand as written, its IN/OF qualifiers innermost first (kb/Work PB978: they are NOT
+    /// <summary>The <c>data-name-2</c> (FROM) operand as written, its IN/OF qualifiers innermost first (they are NOT
     /// redundant inside the owning record, two same-named items in one record are distinguished only by them, §2023:8.4.2.2.3 SR1).
     /// Only the symbol table resolves it (<c>SymbolTable.IdentifyRegionOperand</c>; docs/rearchitecture/DESIGN-listing.md section
     /// 6.7.1, "Step 6b, remainder slice 3").</summary>
@@ -145,8 +145,8 @@ public sealed class RenamesInfo
 ///     equivalent to an implicit redefinition of the area with records aligned on the leftmost byte position"
 ///     (§2023:12.4.6.4.4 GR2). Screened exactly as <see cref="ImplicitFileRecord"/>.</item>
 /// </list>
-/// The binder used to write the storage fact alone, so the file section's implicit redefinitions reached every
-/// REDEFINES-clause screen and were refused under rules about source the program never wrote.
+/// The binder writes the storage fact together with this kind, so the file section's implicit redefinitions never reach a
+/// REDEFINES-clause screen: they are not source the program wrote.
 /// </summary>
 public enum RedefinitionKind
 {
@@ -183,10 +183,9 @@ public enum RedefinesTier
     /// <summary>D — spec-forbidden / unmodelable: a loud diagnostic, which is conformant since these are already
     /// illegal. The rejection set, one entry per screen, each with the rule it enforces:
     /// <list type="bullet">
-    ///   <item>§2023:13.18.44.3 SR12/SR14 — object / pointer / strongly-typed, per WRITTEN ENTRY (COBOL1697,
-    ///     kb/Work PB179).</item>
+    ///   <item>§2023:13.18.44.3 SR12/SR14 — object / pointer / strongly-typed, per WRITTEN ENTRY (COBOL1697).</item>
     ///   <item>§2023:13.18.44.3 SR17 — neither side a variable-length group per §2023:8.5.1.12.1, nor a dynamic-length
-    ///     elementary item (COBOL1698, kb/Work PB177 arm C).</item>
+    ///     elementary item (COBOL1698).</item>
     ///   <item>§2023:13.18.44.3 SR5 SENTENCE 1 — "The data description entry for data-name-2 shall not contain an
     ///     OCCURS clause", every format of it (COBOL1701).</item>
     ///   <item>§2023:13.18.44.3 SR5 SENTENCE 4 — "Neither the original definition nor the redefinition shall include
@@ -235,7 +234,7 @@ public sealed class RedefinesClass
     /// <summary>The C# name of the <c>StorageCell</c> BEHIND the backing, for the three CELL-BACKED surfaces —
     /// EXTERNAL (the run-unit <c>ExternalStore</c> cell), ADDRESS OF (the per-instance cell) and BASED (the
     /// pointer-deref bridge). The emitters define it and then define <see cref="BackingClrName"/> as
-    /// <c>ref {cell}.Ref</c>, so the byte image and the cell's MANAGED SLOTS (kb/Work PB231 — the pointer third)
+    /// <c>ref {cell}.Ref</c>, so the byte image and the cell's MANAGED SLOTS (the pointer third)
     /// are provably the same storage area rather than two expressions that happen to agree. It is
     /// <see cref="IsCellBacked"/> that says whether this name is emitted; a plain REDEFINES class's backing is a
     /// stored string field with no cell behind it.</summary>
@@ -247,7 +246,7 @@ public sealed class RedefinesClass
     public bool IsCellBacked { get; set; }
 
     /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds this class's one string backing
-    /// (<see cref="MethodRedefinesBackingLocal"/>; kb/Work PB4416) when the class is a METHOD's Tier-B class stored by the
+    /// (<see cref="MethodRedefinesBackingLocal"/>) when the class is a METHOD's Tier-B class stored by the
     /// activation — its canonical a level-1 method root (<see cref="DataItem.ActivationLocal"/>) and no cell behind it — else
     /// null: the backing of a nested canonical is a member of its root's storage, and a cell-backed class's backing is the
     /// <c>ref</c> bridge over its cell, a member. A path to the backing then starts at a
@@ -274,7 +273,7 @@ public sealed class RedefinesClass
     /// verdict once per class (its <c>ComputeTier</c> reason table carries the ISO citations — the 2-byte
     /// national overlay per D-N1/D-N2 and the dynamic-table reject per §2023:13.18.44.3 SR5; the float/COMP-5/BINARY-*/
     /// INDEX "Tier-C island" row is GONE, since every numeric usage now has a pinned §2023:13.18.60.4 byte form and a
-    /// mixed-usage class is an ordinary Tier-B byte-window class — kb/Work PB164, the Step D arm-1 dissolution).
+    /// mixed-usage class is an ordinary Tier-B byte-window class, the Step D arm-1 dissolution).
     /// <c>DataBinder.ForceStringCanonical</c> — the ONE cell-backing
     /// forcer — may RE-classify an already-classified class: EXTERNAL/BASED/ADDRESS-OF re-basing deliberately
     /// overrides the stored-member verdict with the cell-backed Tier-B form (§2023:13.18.22.4 GR5), or rejects when a

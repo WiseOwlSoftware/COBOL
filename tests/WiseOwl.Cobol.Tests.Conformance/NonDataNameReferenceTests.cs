@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// is declared as, and every site that refuses such a reference asks it: the procedure division's unidentified
 /// reference (<c>NameResolution.ReportUnidentified</c>), a file clause's data-name operand
 /// (<c>DataBinder.ResolveClauseOperand</c>), an OCCURS DEPENDING ON object and SET Format 4's "not a condition-name"
-/// arm (<c>StatementValidation.RejectSetConditionName</c>). A type-name drew "not defined" at all
-/// three (§2023:13.18.58.4 GR2: "A type declaration has no storage associated with it"), a type declaration's member at all
+/// arm (<c>StatementValidation.RejectSetConditionName</c>). A type-name draws "not defined" at all
+/// three (§2023:13.18.58.4 GR2: "A type declaration has no storage associated with it"), a type declaration's member draws it at all
 /// three (§2023:13.18.58.4 GR1: such data-names "may be referenced only as subordinate items of groups defined using the
 /// type-name"), and every other kind at the two clause sites. One case per kind per site. A file-name is a kind too
-/// (kb/Work PB3557: a visible GLOBAL file of a containing program drew "no declaration in this source element").
+/// (a visible GLOBAL file of a containing program is a declaration, not "no declaration in this source element").
 /// </summary>
 public sealed class NonDataNameReferenceTests
 {
@@ -75,9 +75,9 @@ public sealed class NonDataNameReferenceTests
         { "C-ON", "is declared as a condition-name" },
     };
 
-    /// <summary>The statement site's kinds: a condition-name keeps its one wording (PB567's misqualified-condition text),
+    /// <summary>The statement site's kinds: a condition-name keeps its one wording (the misqualified-condition text),
     /// and a constant-name in a RECEIVING position breaks a rule of its own first (COBOL1548, §2023:13.10.4 GR1) — its
-    /// data-item-position arm is the conformance negative of kb/Work PB3287.</summary>
+    /// data-item-position arm is a conformance negative.</summary>
     public static TheoryData<string, string> StatementKinds => new()
     {
         { "T", "is declared as a type-name" },
@@ -138,8 +138,8 @@ public sealed class NonDataNameReferenceTests
 
     /// <summary>A special register written as SET Format 4's condition-name-1 is no condition-name (§2023:14.9.39.3 SR6) and
     /// names no user word: its <c>cobolWord</c> is the qualifier or absent, so the declaration query is not asked of it
-    /// (<c>ReferenceResolver.WrittenWordOf</c>). The unqualified forms crashed the compiler with a
-    /// NullReferenceException (review w20261769b R1-1); the TO FALSE phrase is named as written.</summary>
+    /// (<c>ReferenceResolver.WrittenWordOf</c>). The unqualified forms must not crash the compiler with a
+    /// NullReferenceException; the TO FALSE phrase is named as written.</summary>
     [Theory]
     [InlineData("LINAGE-COUNTER", "TRUE")]
     [InlineData("LINAGE-COUNTER OF F1", "TRUE")]
@@ -160,8 +160,7 @@ public sealed class NonDataNameReferenceTests
         EditionHarness.AssertHasDiagnostic(errors, "§2023:14.9.39.3 SR6");
     }
 
-    /// <summary>An index-name in a statement operand keeps its category refusal (§2023:13.18.38.3 SR7, COBOL1637, kb/Work
-    /// PB1266) — the query names its kind; the statement site words the rule it breaks.</summary>
+    /// <summary>An index-name in a statement operand keeps its category refusal (§2023:13.18.38.3 SR7, COBOL1637) — the query names its kind; the statement site words the rule it breaks.</summary>
     [Fact]
     public void AnIndexNameStatementOperand_IsTheSr7CategoryRefusal()
     {
@@ -171,7 +170,7 @@ public sealed class NonDataNameReferenceTests
         EditionHarness.AssertNoDiagnostic(errors, "is not defined");
     }
 
-    /// <summary>A FILE-NAME is declared too (kb/Work PB3557, ISO §2023:12.4.5): a file clause's data-name operand and a statement
+    /// <summary>A FILE-NAME is declared too (ISO §2023:12.4.5): a file clause's data-name operand and a statement
     /// operand that name a file say what the word is, at both sites that ask <c>Declarations.OtherThanData</c>.</summary>
     [Theory]
     [InlineData("           MOVE \"A\" TO F1")]

@@ -71,8 +71,8 @@ public sealed class PartialExpressionSpineDriftTests
     /// XOR and AND tier alike — is a SUCCEEDING tier whose leftmost element may be §2023:8.8.4.12's abbreviated relation
     /// ("any relation condition except the first may be abbreviated", §2023:8.8.4.12.1). They differ from the leading
     /// tiers in the leading element only, so their tails are extracted from the leading tiers and required
-    /// identical: the abbreviated tail used to be spelled three different ways, one per tier, and each spelling
-    /// rejected a different legal mix.</summary>
+    /// identical: the abbreviated tail is not spelled differently per tier, because each spelling
+    /// would reject a different legal mix.</summary>
     [Theory]
     // succeeding tier            its first element          the leading tier it mirrors   that tier's first element
     [InlineData("succeedingXorExpression", "succeedingAndExpression", "logicalXorExpression", "logicalAndExpression")]
@@ -87,7 +87,7 @@ public sealed class PartialExpressionSpineDriftTests
 
     /// <summary>Every connective of every leading tier takes a SUCCEEDING operand, and a succeeding condition is an
     /// abbreviated relation, the logical NOT of one (§1985:VI.6.3.3 GRL2.2) or an ordinary (NOT-)condition — nothing else. A connective that took a leading-tier
-    /// operand again would reject `A = B OR &lt; C` at that tier (the PB1390 shape).</summary>
+    /// operand again would reject `A = B OR &lt; C` at that tier.</summary>
     [Fact]
     public void EveryConnective_TakesASucceedingOperand()
     {
@@ -155,7 +155,7 @@ public sealed class PartialExpressionSpineDriftTests
     /// <summary>The range's <c>IN alphabet-name-1</c> phrase (ISO §2023:14.9.13.2's range-expression; §2023:14.7.8 GR2) —
     /// present, and present on the EVALUATE range specifically. Its VALUE-clause twin lives in
     /// <c>CobolData.g4</c>'s <c>valueClause</c>, where §2023:14.7.8's first sentence puts it. IN is an OPTIONAL word in
-    /// both (not underlined, §2023:5.2.3; kb/Work PB983): the EVALUATE rule admits it omitted, and the VALUE clause's
+    /// both (not underlined, §2023:5.2.3): the EVALUATE rule admits it omitted, and the VALUE clause's
     /// IN-less spelling is peeled by symbol in the binder (<c>TrailingInPhraseDriftTests</c> pins that half).</summary>
     [Fact]
     public void ValueRange_CarriesTheInAlphabetPhrase()

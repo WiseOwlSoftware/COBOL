@@ -59,8 +59,8 @@ public enum ExistingSharingColumn
 /// ISO §2023:14.9.27.4 Table 19 — <i>"Table 19, Opening available shared files that are currently open by another file
 /// connector, shows the results of opening available files that are currently open by another file connector,
 /// including those implicitly opened by the SORT and MERGE statements."</i> — as a STRUCTURE the OPEN arbitration
-/// reads, rather than as a hand-written predicate chain (kb/Work PB321; the sibling of <see cref="Table14"/>,
-/// which did the same for CLOSE under kb/Work PB235).
+/// reads, rather than as a hand-written predicate chain (the sibling of <see cref="Table14"/>,
+/// which does the same for CLOSE).
 /// </summary>
 /// <remarks>
 /// <para>⛔ WHY THE TABLE AND NOT THE FIVE SUB-CASES. §2023:9.1.13.9 GR1 enumerates five <i>"possible violations"</i>

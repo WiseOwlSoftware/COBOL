@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
 /// ⛔ EVERY DECLARED NAME IS AN ENTRY, AND EVERY IDENTIFICATION CARRIES ITS ENTRY (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
-/// "Step 6b, the entry ids"; kb/Work PB5932's dated file <c>2026-11-19-step-6b-entry-ids</c>). Each class whose declaration is the
+/// "Step 6b, the entry ids"). Each class whose declaration is the
 /// symbol table's makes its entry (a <see cref="SymbolId"/>) where the binder declares the name, and <c>SymbolTable.Identify</c>,
 /// <c>IdentifyIndexName</c> and <c>ObjectClassNames.Lookup</c> hand the id back with the symbol, so listing step 7b joins an
 /// occurrence to its entry by id.
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// level-number). A class with no witness here is red (<see cref="EveryClassOfTheTable_HasAWitness"/>).</item>
 /// <item>Every identification answers the RIGHT entry: each planted reference, identified through the table's own funnels after the
 /// bind, carries the id of the entry of the declaration the rules resolve it to (class, name and position), so a funnel that answers
-/// some other entry is red even though every id stays set (review round 1, R1-2).</item>
+/// some other entry is red even though every id stays set.</item>
 /// </list>
 /// </summary>
 public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase

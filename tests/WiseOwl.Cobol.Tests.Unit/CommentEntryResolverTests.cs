@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB4281 (docs/CONFORMANCE.md D-CE2): a COBOL-85 comment-entry paragraph is decided on the division the COMPILED
+/// docs/CONFORMANCE.md D-CE2: a COBOL-85 comment-entry paragraph is decided on the division the COMPILED
 /// text stands in. The §2023:6.5 conversion runs before conditional compilation, COPY, REPLACE and the <c>&gt;&gt;COBOL-WORDS</c>
 /// stage, so where its own reading of the division is not certain (a conditional group whose branches disagree, a
 /// <c>&gt;&gt;COBOL-WORDS</c> directive) it CARRIES the candidate (<see cref="CommentEntryCarrier"/>) and
@@ -58,7 +58,7 @@ public sealed class CommentEntryResolverTests
         Assert.Equal(7, carried.Line.Number);
     }
 
-    [Fact] // PB4281 item 1: the SELECTED branch enters the identification division, so the paragraph is a comment-entry
+    [Fact] // the SELECTED branch enters the identification division, so the paragraph is a comment-entry
     public void SelectedBranchEnteringTheIdentificationDivision_MakesTheCandidateACommentEntry()
     {
         string[] lines = Finished(">>DEFINE X AS 1\nIDENTIFICATION DIVISION.\n>>IF X IS DEFINED\nPROGRAM-ID. P.\n>>ELSE\nPROCEDURE DIVISION.\n>>END-IF\n"
@@ -76,7 +76,7 @@ public sealed class CommentEntryResolverTests
         Assert.DoesNotContain(lines, TextCarrier.CommentEntry.IsLine);
     }
 
-    [Fact] // PB4281 item 3: DIVISION respelled by >>COBOL-WORDS — the converter cannot read DIV, so it carries; the map decides
+    [Fact] // DIVISION respelled by >>COBOL-WORDS — the converter cannot read DIV, so it carries; the map decides
     public void RespelledDivisionWord_IsReadThroughTheWordMap()
     {
         const string source = ">>COBOL-WORDS EQUATE \"DIVISION\" WITH \"DIV\"\nIDENTIFICATION DIV.\nPROGRAM-ID. P.\nPROCEDURE DIV.\nREMARKS. DISPLAY \"HI\".\n";
@@ -177,7 +177,7 @@ public sealed class CommentEntryResolverTests
         "IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\n>>IF X IS DEFINED\nID DIVISION.\n>>ELSE\nPROCEDURE DIVISION.\n>>END-IF\n"
         + "REMARKS. DISPLAY \"A\".\n";
 
-    [Fact] // review finding R1-1: a candidate that is program text is NAMED, so the text stages run again and read it
+    [Fact] // a candidate that is program text is NAMED, so the text stages run again and read it
     public void CandidateThatIsProgramText_IsNamedByItsPhysicalLine()
     {
         Assert.Equal(new CommentEntryPin("t.cob", CommentEntryPins.SourceText, 8), Resolved(ProgramTextCandidateSource).ProgramText);
@@ -185,7 +185,7 @@ public sealed class CommentEntryResolverTests
         Assert.Null(Resolved(">>DEFINE X AS 1\n" + ProgramTextCandidateSource.Replace("REMARKS. DISPLAY \"A\".", "REMARKS. Pat O'Brien.", StringComparison.Ordinal)).ProgramText);
     }
 
-    [Fact] // kb/Work PB4487: only the EARLIEST program-text candidate is named; the later ones were decided with it hidden
+    [Fact] // only the EARLIEST program-text candidate is named; the later ones are decided with it hidden
     public void OfTwoProgramTextCandidates_OnlyTheEarliestIsNamed()
     {
         var resolved = Resolved(ProgramTextCandidateSource + "INSTALLATION. DISPLAY \"B\".\n");
@@ -219,7 +219,7 @@ public sealed class CommentEntryResolverTests
         Assert.Equal("REMARKS. .", known[2]);   // a division it knows is not asked of a pin
     }
 
-    [Fact] // kb/Work PB4487: a pin names the INCLUSION it was proved in; another inclusion of the same lines is carried and decided anew
+    [Fact] // a pin names the INCLUSION it was proved in; another inclusion of the same lines is carried and decided anew
     public void APin_AppliesToItsInclusionOnly()
     {
         var pins = CommentEntryPins.None.With(new CommentEntryPin("b.cpy", 2, 8));
@@ -232,7 +232,7 @@ public sealed class CommentEntryResolverTests
         Assert.Equal(1, CommentEntryCarrier.Decode(another[7]).Inclusion);   // the carrier names the inclusion it was read in
     }
 
-    [Fact] // kb/Work PB4487: a library text two COPY statements bring in, decided differently by the two, is pinned in the inclusion that is program text
+    [Fact] // a library text two COPY statements bring in, decided differently by the two, is pinned in the inclusion that is program text
     public void ALineTwoInclusionsDecideDifferently_IsPinnedInTheInclusionThatIsProgramText()
     {
         string Carrier(int inclusion) => CommentEntryCarrier.Encode(isHeader: true, isFixed: false, ccvsIndicators: false, inclusion, new PhysicalLine(1, "REMARKS. X.", null));
@@ -247,7 +247,7 @@ public sealed class CommentEntryResolverTests
         Assert.Equal("REMARKS. .", resolved.Text.Text.Split('\n')[1]);   // the first inclusion is a comment-entry
     }
 
-    [Fact] // review finding R2-1: a candidate inside an OMITTED branch is never decided, yet its line is gated like any other
+    [Fact] // a candidate inside an OMITTED branch is never decided, yet its line is gated like any other
     public void FreeFormLineTooLong_InACandidateOfAnOmittedBranch_IsReported()
     {
         string source = "IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\n>>IF B IS DEFINED\nENVIRONMENT DIVISION.\n>>END-IF\n"
@@ -258,7 +258,7 @@ public sealed class CommentEntryResolverTests
         Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2653");
     }
 
-    [Fact] // review findings R1-2 and R2-1: the free-form 255-position gate is asked once of EVERY physical line, a candidate's too
+    [Fact] // the free-form 255-position gate is asked once of EVERY physical line, a candidate's too
     public void FreeFormLineTooLong_IsReportedOnce_WhateverTheCandidateProvesToBe()
     {
         string padded = "REMARKS. DISPLAY \"B\"." + new string(' ', 260) + "*> long\n";

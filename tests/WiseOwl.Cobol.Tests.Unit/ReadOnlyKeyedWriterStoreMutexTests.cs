@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A KEYED WRITER WHOSE SHARING MODE ADMITS ANOTHER RUN UNIT'S CONNECTOR — <c>SHARING WITH READ ONLY</c> AS WELL AS
 /// <c>ALL OTHER</c> — MAKES EVERY PAGE WRITE OF A STATEMENT INSIDE THE STORE MUTEX, AND GIVES THE MUTEX BACK WHEN THE
-/// HOST REFUSES ONE (kb/Work PB3414; the behavioural witness of traceability row GR-14.9.51.4-12's keyed half).
+/// HOST REFUSES ONE (the behavioural witness of traceability row GR-14.9.51.4-12's keyed half).
 ///
 /// <para><b>The rule.</b> §2023:9.1.15 GR1: <i>"The sharing with no other mode specifies exclusive access to a physical
 /// file"</i>; every other mode admits another run unit's connector, and §2023:9.1.15 GR2 admits an INPUT one beside a
@@ -22,10 +22,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// writes could meet a page the ledger reuses, so the statement is ONE step to every other run unit, which is what the
 /// store mutex (<c>StoreHandle.Coherent</c>, <c>FileLockPosture.AdmitsAnotherRunUnit</c>) is.
 /// The predicate is the connector's, not the engine's alone: weakening it to <c>AdmitsAnotherWriter</c> (the streaming
-/// writer's question, finding R2-7) leaves a READ ONLY writer outside the mutex while the INPUT reader the standard
+/// writer's question) leaves a READ ONLY writer outside the mutex while the INPUT reader the standard
 /// admits is beside it, and the case that pins the choice by source text
 /// (<c>StoreCoherenceTests.The_keyed_store_asks_about_any_run_unit_and_the_sequential_release_about_any_other_connector</c>)
-/// was the only one that noticed.</para>
+/// is the one that notices.</para>
 ///
 /// <para><b>The witness.</b> A medium (<see cref="RefusingPageMedium"/> through <c>PageMediumObserver</c>) sees
 /// every page write and sync of the writer's statement BEFORE it is made, and asks the host there what a reader of

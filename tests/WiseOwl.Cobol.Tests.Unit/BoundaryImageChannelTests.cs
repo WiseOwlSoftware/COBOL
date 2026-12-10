@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE ONE-READER LAW FOR GROUP IMAGES, HELD STRUCTURALLY (kb/Work PB177 + PB178).
+/// ⛔ THE ONE-READER LAW FOR GROUP IMAGES, HELD STRUCTURALLY.
 /// <para>The rule, stated once in <c>PlaceRenderer.GroupImage</c>'s own doc-comment — "THE ONE reader — a
 /// consumer that spells <c>.AsImage()</c> itself is wrong for the window shape" — is: the character image of a
 /// group operand is the struct's generated <c>AsImage()</c>, EXCEPT that a Tier-B / BASED string-canonical
@@ -18,13 +18,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// them.</para>
 /// <para><b>Why a SOURCE-LEVEL test.</b> The law was already written down and FOUR consumers spelled the call
 /// themselves anyway, each missing a different arm: <c>StorageImage.Of</c> had no RedefViewPlace arm
-/// (CS1061 on <c>CobolStr.RefMod(...).AsImage()</c> — PB178), <c>NumericRenderer.FieldNumCore</c> had no ODO
-/// unwrap AND returned the maximum image instead of GR8's current extent (PB178's sibling),
+/// (CS1061 on <c>CobolStr.RefMod(...).AsImage()</c>), <c>NumericRenderer.FieldNumCore</c> had no ODO
+/// unwrap AND returned the maximum image instead of GR8's current extent,
 /// <c>OoEmitter.EmitMethod</c> had no arm and no capability guard at all (CS1061 on a method formal group with
-/// a POINTER leaf — PB177 arm A), and <c>OperandText.FieldAsString</c> was complete only by luck of three
+/// a POINTER leaf), and <c>OperandText.FieldAsString</c> was complete only by luck of three
 /// separate early returns. A doc-comment cannot stop the fifth copy; this can. Rule 5: prefer the shape that
 /// makes the NEXT boundary automatic, and pair it with a drift test so "automatic" stays true.</para>
-/// <para>⛔ THIS TEST HAS BEEN RED. Run against the tree before PB177 arm A landed it reported the three
+/// <para>⛔ THIS TEST FAILS ON AN UNROUTED ARM. Run against a tree that leaves the arms unrouted it reports the three
 /// <c>OoEmitter</c> sites verbatim; a drift test that has never failed is not evidence
 /// (<c>feedback_green_gates_arent_evidence</c>).</para>
 /// </summary>
@@ -39,8 +39,8 @@ public sealed class BoundaryImageChannelTests
     /// <c>FromImage</c> are the character-image pair; <c>AsBits</c>/<c>FromBits</c> are the bit-group
     /// (§2023:13.18.29.4 GR1b) pair, which has the identical window/ODO/capability problem; <c>AsNat</c>/
     /// <c>FromNat</c> are the NATIONAL-group (§2023:13.18.29.4 GR2b) pair, which has it too.
-    /// <para>⛔ THE NATIONAL PAIR WAS MISSING FROM THIS LIST until kb/Work PB678, and that is the two-arm
-    /// shape this file exists to catch, one level up: kb/Work PB327 created <c>AsNat()</c>/<c>FromNat()</c> as
+    /// <para>⛔ THE NATIONAL PAIR BELONGS ON THIS LIST, and omitting it is the two-arm
+    /// shape this file exists to catch, one level up: <c>AsNat()</c>/<c>FromNat()</c> are
     /// the national twin of <c>AsImage()</c>/<c>FromImage()</c> — same window problem, same ODO problem, same
     /// <c>PlaceRenderer.ElementaryAs</c>/<c>ElementaryWrite</c> one-reader pair — and the law's own enforcement covered
     /// only the alphanumeric and bit halves. A consumer could have spelled <c>.AsNat()</c> for itself and this
@@ -57,17 +57,17 @@ public sealed class BoundaryImageChannelTests
         // parameters), never a Place — so no window, ODO or Tier-C shape can reach it and there is no Place to
         // hand PlaceRenderer. Its own IsImageCapable guard sits one line above. Self-spelled by NECESSITY.
         // The count is FOUR because §2023:14.9.40.4 GR5 gives a key of each CLASS its own operand face and the
-        // comparer must read both a key may have: AsImage() for an ordinary group (§2023:8.8.4.2.1 — "an alphanumeric group item shall be treated as an elementary alphanumeric data item"; NOT §2023:8.8.4.2.3 SR2, the identifier-CLASS syntax rule — kb/Work PB741)
+        // comparer must read both a key may have: AsImage() for an ordinary group (§2023:8.8.4.2.1 — "an alphanumeric group item shall be treated as an elementary alphanumeric data item"; NOT §2023:8.8.4.2.3 SR2, the identifier-CLASS syntax rule)
         // and AsNat() for a GROUP-USAGE NATIONAL group (§2023:13.18.29.4 GR2b), each spelled twice (the two element
-        // parameters). kb/Work PB678. (It was six while a GROUP-USAGE BIT group's AsBits() was a third face; a bit
-        // group is a boolean operand and §2023:14.9.40.3 SR14c refuses boolean keys, kb/Work PB1173.)
+        // parameters). (A GROUP-USAGE BIT group's AsBits() is no third face: a bit
+        // group is a boolean operand and §2023:14.9.40.3 SR14c refuses boolean keys.)
         ["Verbs/SortEmitter.cs"] = (4, "TableCompare compares struct rvalues, not Places"),
-        // ⛔ OperandText.FieldAsString's bit-group row IS GONE — routed, not re-justified. It read
-        // `Read(p).AsBits()` for itself and was exempted on the promise "kb/Work PB173 gives the bit channel its
-        // own Place subtype; when that lands this row is the next one to route". PB173 landed and the row was
-        // NOT routed, which is exactly the shape this list exists to catch: the self-spelled call sat BELOW the
-        // OdoGroupPlace early return, so a bit group carrying an occurs-depending table took the CHARACTER
-        // reader — two alphabets on one operand, at a character-unit extent that came out negative. It now calls
+        // ⛔ OperandText.FieldAsString's has no bit-group row — routed, not re-justified. A row that read
+        // `Read(p).AsBits()` for itself and was exempted on the promise "the bit channel gets its
+        // own Place subtype; when that lands this row is the next one to route". The promise is no exemption: a row that stays
+        // unrouted is exactly the shape this list exists to catch: a self-spelled call sits BELOW the
+        // OdoGroupPlace early return, so a bit group carrying an occurs-depending table would take the CHARACTER
+        // reader — two alphabets on one operand, at a character-unit extent that comes out negative. It calls
         // PlaceRenderer.ElementaryAs, THE ONE bit reader. A justification that promises a future routing is a
         // debt; this row is the evidence the debt gets paid rather than renewed.
     };
@@ -137,9 +137,9 @@ public sealed class BoundaryImageChannelTests
 
     /// <summary>⛔ THE §2023:13.18.38.4 GR8 DIRECTION LAW IS WRITTEN ONCE. GR8a and GR8b agree that a
     /// SENDING occurs-depending group uses only its current-count part; only a depending-INSIDE group as a
-    /// RECEIVING operand takes the maximum. The ref-mod READ arm used to spell its own
-    /// <c>OdoGroupPlace { DependingInside: false }</c> test and read the MAXIMUM image of a depending-inside group,
-    /// while the plain MOVE path (through <c>SendingGroupImage</c>) was right — one rule, two spellings, one wrong.
+    /// RECEIVING operand takes the maximum. The ref-mod READ arm does not spell its own
+    /// <c>OdoGroupPlace { DependingInside: false }</c> test, which would read the MAXIMUM image of a depending-inside group,
+    /// while the plain MOVE path (through <c>SendingGroupImage</c>) is right — one rule, two spellings, one wrong.
     /// So: no <c>DependingInside</c> pattern anywhere in the renderer but <c>UsesCurrentExtent</c>; the ref-mod read
     /// arm is the SENDING view; and the ref-mod RECEIVER's splice base is the RECEIVING view on every channel (its
     /// sending-direction read truncated a depending-inside national group under the maximum-length store).</summary>
@@ -175,8 +175,8 @@ public sealed class BoundaryImageChannelTests
         string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         Assert.Contains("BitImagePlace b => ElementaryAs(b.Inner, GroupValueChannel.Bits, AccessDir.Sending)", src);
         Assert.Contains("BitImagePlace b => ElementaryWrite(b.Inner, rhs, GroupValueChannel.Bits, AccessDir.Receiving)", src);
-        // The bit and national channels share ONE direction-parameterized reader and writer (kb/Work PB6271; PB202 — the
-        // GR8 direction law; PB1128 — WriteGroupValue stores INSPECT's identifier-1 over the SENDING extent), so the
+        // The bit and national channels share ONE direction-parameterized reader and writer (the
+        // GR8 direction law; WriteGroupValue stores INSPECT's identifier-1 over the SENDING extent), so the
         // arm-carrying bodies are ElementaryAs and ElementaryWrite, and the extent of each channel is Positions.
         Assert.Contains("channel == GroupValueChannel.Bits ? LengthExpr(p)", src);
         foreach (string one in new[] { "ElementaryAs", "ElementaryWrite" })
@@ -191,12 +191,12 @@ public sealed class BoundaryImageChannelTests
             Assert.Contains("OdoGroupPlace", body);
             Assert.Contains("Positions(o, channel)", body);
         }
-        // The ref-mod pad and the figurative fill are the other two-arm pair PB173 fixed; both must read
+        // The ref-mod pad and the figurative fill are the other two-arm pair; both must read
         // OperandPic (null-safe for a GROUP), never the raw Pic that made a bit-group slice space-fill. The
         // ACCEPT omitted-length width is the THIRD arm of that family: it takes the ONE evaluated-length renderer
         // (PlaceRenderer.SliceLength), whose identifier-1 count is RefModPlace.StaticInnerPositions — PositionCount,
         // which reads OperandPic — or the run-time length of an ANY LENGTH / DYNAMIC LENGTH item, and never re-spells
-        // the count from a PICTURE length (kb/Work PB3128: OperandPic?.Length was one position short of a SIGN
+        // the count from a PICTURE length (OperandPic?.Length is one position short of a SIGN
         // SEPARATE item and one position for both run-time-length shapes).
         Assert.DoesNotContain("r.Inner.Item.Pic is { Category: PicCategory.Boolean }", src);
         string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));

@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// nesting).
 /// <para>⛔ A LAYOUT OF THE DECLARATION ALONE. A field's INITIALIZER is not part of it: it varies with
 /// the occurrence context, the seed recipe, the OPTIONS clause in force and the activation's LOCAL-STORAGE roots, so it
-/// is asked of <see cref="FieldInitializer.InitOf"/> where a field is written. Holding it here made this layout depend on
-/// both initializers, which depend on it — a four-type cycle closed by set-once <c>null!</c> properties — and forced the
-/// memo key to carry all four contexts (kb/Work PB1134 was the defect that caused). The layout now sits below both
+/// is asked of <see cref="FieldInitializer.InitOf"/> where a field is written. Holding it here would make this layout
+/// depend on both initializers, which depend on it — a four-type cycle closed by set-once <c>null!</c> properties — and
+/// force the memo key to carry all four contexts. The layout sits below both
 /// initializers and takes only the emit context.</para></summary>
 internal sealed class PhysicalModel(EmitContext ctx)
 {
@@ -41,7 +41,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// leaf's IMAGE profile (<see cref="ImageProfileOf"/>); null for every string-shaped field (alphanumeric, edited,
     /// <see cref="DataItem.StoreAsImage"/>, a Tier-B class backing) and for nested group structs.</summary>
     /// <param name="BitRun">⛔ Set ONLY on the FIRST field of a <c>USAGE BIT</c> run, and it is what lets a run
-    /// span several FIELDS while occupying ONE image slice (design D19, fix-queue PB43). §2023:8.5.1.6.3 puts two
+    /// span several FIELDS while occupying ONE image slice (design D19). §2023:8.5.1.6.3 puts two
     /// same-level bit items at successive BIT positions — they SHARE a byte — so their image cannot be composed
     /// field-by-field the way every other member is. The run's leaves are listed here, the first field carries the
     /// whole run's <see cref="Width"/> (<c>ceil(bits/8)</c>) and emits one <c>CobolBits.Pack</c> over the
@@ -49,20 +49,20 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// group's image width still falls out of a plain sum and no caller needs to know runs exist. Null on every
     /// non-bit field and on the continuation fields of a run.</param>
     /// <param name="NatLeaf">⛔ Set on a NATIONAL leaf, and it is what makes the field's slice of the group
-    /// image its UTF-16BE BYTES rather than its carrier characters (kb/Work PB327; ISO §2023:13.18.60.4 GR8 leaves the
+    /// image its UTF-16BE BYTES rather than its carrier characters (ISO §2023:13.18.60.4 GR8 leaves the
     /// size of a national character to the implementor and D-N1 pins two bytes, high-order first). The predicate is
     /// <see cref="NationalWindow.PositionsOf"/> — THE ONE national test, shared with the byte-window carriage gate
     /// (<c>DataBinder.ByteWindowResidueOf</c>) and with the Tier-B window geometry, so the codec cannot disagree
     /// with them about which leaves are national. ⛔ It COMPOSES with <paramref name="NumLeaf"/> rather than
-    /// excluding it (design D-N7, kb/Work PB646): this flag decides how a CHARACTER is serialized, NumLeaf decides
+    /// excluding it (design D-N7): this flag decides how a CHARACTER is serialized, NumLeaf decides
     /// how the CARRIER becomes characters, and §2023:13.18.60.3 SR12's national-form numeric is both at once — a
     /// native fixed-point carrier whose zoned digit run is written in national characters. Null on every
     /// non-national field.</param>
-    /// <param name="SlotLeaf">Set on a class pointer / class object leaf (<see cref="SlotWindow.CarriedBySlot"/>; kb/Work
-    /// PB244): the item whose slice of the one-way transfer image <c>GroupImageCodec.AsImageOf</c> renders — the
-    /// pointer's storage image (<c>PointerImage</c>, DOC-A.1-216; kb/Work PB1071) when
-    /// <see cref="SlotWindow.CarriesTokenImage"/>, else the reserved placeholder positions. Null on every other field.</param>
-    /// <param name="FillerBits">⛔ Non-zero ONLY on a STORED IMPLICIT FILLER (ISO §2023:8.5.1.6.3, kb/Work PB3564): the hidden string
+    /// <param name="SlotLeaf">Set on a class pointer / class object leaf (<see cref="SlotWindow.CarriedBySlot"/>): the
+    /// item whose slice of the one-way transfer image <c>GroupImageCodec.AsImageOf</c> renders — the pointer's storage
+    /// image (<c>PointerImage</c>, DOC-A.1-216) when <see cref="SlotWindow.CarriesTokenImage"/>, else the reserved
+    /// placeholder positions. Null on every other field.</param>
+    /// <param name="FillerBits">⛔ Non-zero ONLY on a STORED IMPLICIT FILLER (ISO §2023:8.5.1.6.3): the hidden string
     /// field of boolean positions that holds <c>BitLayout.FillersOf</c>'s entry — the bits after a run's last member, or
     /// between a strided table's occurrences — whose value is data of the owner group (a group move writes it, the next
     /// read gives it back). It is a FIELD and no part of the image: <see cref="Width"/> is 0 and the run leader's packed
@@ -106,14 +106,14 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// field. The class's numeric <c>NumProfile</c>s are still emitted elsewhere (RecordStructEmitter.ProfiledItems — D9).</summary>
     private IEnumerable<Physical> BuildPhysicals(IEnumerable<DataItem> items)
     {
-        // D19/PB43 — the §2023:8.5.1.6.3 bit RUNS in this sibling list, keyed by the leaf that starts each one. A run is
+        // D19 — the §2023:8.5.1.6.3 bit RUNS in this sibling list, keyed by the leaf that starts each one. A run is
         // a maximal stretch of consecutive USAGE BIT leaves at the SAME level: exactly the items the standard puts
         // at successive bit positions, i.e. the ones that share bytes. Computed once so the emit loop below can
         // stay a straight per-child walk — and computed by BitLayout, because the compile-time image SEED needs
-        // the same answer and used to have none.
+        // the same answer.
         var siblings = items as IList<DataItem> ?? items.ToList();
         var runs = BitLayout.RunsOf(siblings);
-        // The owner's stored implicit filler (§2023:8.5.1.6.3, kb/Work PB3564): the root forest has no owner and no filler.
+        // The owner's stored implicit filler (§2023:8.5.1.6.3): the root forest has no owner and no filler.
         var fillers = !ReferenceEquals(runs, BitRunMap.Empty) && siblings[0].Parent is { } owner ? BitLayout.FillersOf(owner) : [];
 
         foreach (var c in siblings)
@@ -164,35 +164,35 @@ internal sealed class PhysicalModel(EmitContext ctx)
             int width = RecordLayout.ItemSize(RecordLayout.Times(elemWidth, c));
             // A NATIVE fixed-point numeric field (the Carrier test excludes the string-stored shapes —
             // StoreAsImage leaves, edited items — and floats): its slice of the group image is its BYTE FORM
-            // (zoned digits, radix-2, BCD — PicInfo.HasImageByteForm, THE ONE image predicate; kb/Work PB164
+            // (zoned digits, radix-2, BCD — PicInfo.HasImageByteForm, THE ONE image predicate
             // admitted COMP-5/BINARY-CHAR..DOUBLE, whose drifted exclusion here was the second copy of the
             // union), encoded/decoded through CobolNum (DESIGN §14.4). INDEX qualifies since the R40
             // pin (ByteForm Binary, 8 bytes; see DataItem.IsImageCapable).
-            // ⛔ DERIVED from the predicate alone (kb/Work PB164 — the review fleet caught the carrier-name
+            // ⛔ DERIVED from the predicate alone (the review fleet caught the carrier-name
             // list `"long" or "Int128"` surviving as a FIFTH drifted copy: an unsigned wide COMP-5/
             // BINARY-DOUBLE leaf carries ulong/UInt128, got NumLeaf null, and the codec emitted
             // string-member code over a ulong field — uncompilable generated C#). StoreAsImage leaves are
             // string-stored and take the pass-through arm.
             // ⛔ A NATIONAL LEAF'S SLICE IS ITS BYTES — THE ONE national test, so the codec, the
             // byte-window gate and the Tier-B window geometry share one answer about which leaves are national.
-            // ⛔ THE TWO ARE ORTHOGONAL, AND COMPOSE (design D-N7, kb/Work PB646): natLeaf says how a
+            // ⛔ THE TWO ARE ORTHOGONAL, AND COMPOSE (design D-N7): natLeaf says how a
             // CHARACTER is serialized (UTF-16BE pairs), numLeaf says how the CARRIER becomes characters (the
             // zoned/radix-2/BCD/IEEE image). §2023:13.18.60.3 SR12's national-form NUMERIC is both, and asking
             // numLeaf only where natLeaf was null made them mutually exclusive — sound only while that shape
             // was staged loud and unreachable.
             DataItem? natLeaf = !c.IsGroup && NationalWindow.PositionsOf(c) is not null ? c : null;
             DataItem? numLeaf = !c.IsGroup && !c.StoreAsImage && c.Pic is { HasImageByteForm: true } ? c : null;
-            // D19/PB43 — a USAGE BIT leaf's image is the PACKED run it belongs to, not its own carrier. The run's
+            // D19 — a USAGE BIT leaf's image is the PACKED run it belongs to, not its own carrier. The run's
             // leader carries the whole run's byte width; a continuation carries 0, so the group's image width is
             // still a plain sum of Width and every downstream caller is unchanged.
             if (runs.IsInRun(c))
             {
                 var run = runs.RunLedBy(c);
                 // A bit GROUP member keeps its record-struct type (IsGroupStruct) — its own AsImage/FromImage still exist
-                // for the standalone (record) case — but inside the run its slice is the run's (D20/PB79).
+                // for the standalone (record) case — but inside the run its slice is the run's (D20).
                 yield return new Physical(c.ClrName, c.EmitFieldType(), run is null ? 0 : BitLayout.RunCharacters(run),
                     c.IsGroup, c, comment, occurs, null, run);
-                // ⛔ THE IMPLICIT FILLER THIS MEMBER OPENS OR PADS HAS A FIELD OF ITS OWN (§2023:8.5.1.6.3, kb/Work PB3564) — see
+                // ⛔ THE IMPLICIT FILLER THIS MEMBER OPENS OR PADS HAS A FIELD OF ITS OWN (§2023:8.5.1.6.3) — see
                 // Physical.FillerBits: the positions after the run's last member (asked of its LEADER) and the ones
                 // between a strided table's occurrences (asked of the table).
                 foreach (var filler in FillerFieldsOf(fillers, c, comment))

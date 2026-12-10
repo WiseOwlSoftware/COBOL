@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// beside a print file (<see cref="NistOutputs.StdoutName"/>). When the run EXITED NON-ZERO (the
 /// abnormal termination a <c>TERMINATES</c> row declares) there is no report to separate out, so it holds EVERY
 /// file the run wrote, the print file among them, and the stdout whenever it printed anything: the files an
-/// abnormal end leaves are graded as fully as a normal end's (kb/Work PB804; campaign PB3353).</param>
+/// abnormal end leaves are graded as fully as a normal end's (kb/Work PB3353).</param>
 internal sealed record NistRunResult(bool Ok, string Report, string Detail, IReadOnlyDictionary<string, byte[]> Written);
 
 /// <summary>Compiles a NIST CCVS program (with its X-card preprocessing) and runs it in an isolated temp directory,
@@ -68,7 +68,7 @@ internal static partial class NistRunner
             // report reads; scripts/guard-verdict.sh#guard_output_verdict scores it the same way.
             if (!runOk)
             {
-                // ⛔ A RUN THAT ENDED ABNORMALLY STILL LEFT FILES (kb/Work PB804; the owner's PB3353 requirement that the
+                // ⛔ A RUN THAT ENDS ABNORMALLY STILL LEAVES FILES (the requirement of kb/Work PB3353 that the
                 // exception paths are covered as fully as the success paths). A TERMINATES row asserts the run unit's
                 // end, and what the program had written by then — the closed files, the print file, the console output —
                 // is what a regression that loses or corrupts a record at that end would change.
@@ -102,16 +102,16 @@ internal static partial class NistRunner
     /// line end go. Applied identically to the golden and the produced output. <c>scripts/guard-verdict.sh</c>'s
     /// <c>guard_normalize_into</c> is the same rule in the shell, and both are held to every case of
     /// <c>tests/nist/normalization-cases.json</c> (<see cref="NistWrittenFilesTests"/> this arm,
-    /// <c>scripts/guard-verify.sh --self-test</c> that one; kb/Work PB5460).
+    /// <c>scripts/guard-verify.sh --self-test</c> that one).
     /// <para>⛔ THE SPACES BEFORE A CR ARE TRAILING SPACES OF AN OVERPRINT SEGMENT. A record sequential
     /// print stream writes each record whole, so an overprinted line reads <c>marker␠␠␠\rtext</c>; the spaces after
     /// <c>marker</c> strike nothing, exactly the trailing spaces the per-line strip drops from a line that is not
     /// overprinted, and the basis compares listing TEXT. A WRITE … ADVANCING 0 is an OVERPRINT written as a carriage
-    /// return (docs/CONFORMANCE.md "ADVANCING 0"; kb/Work PB1667), and the NIST print programs (SQ101M, SQ207M) check
+    /// return (docs/CONFORMANCE.md "ADVANCING 0"), and the NIST print programs (SQ101M, SQ207M) check
     /// that the overprinted line follows its marker on the same line, so a lone CR is dropped, never a line break.</para>
     /// <para>⛔ A FORM FEED IS A PAGE EJECT, NOT A LINE BREAK. The padding of the whole record before
     /// the page eject a WRITE … ADVANCING PAGE writes strikes nothing, as before a CR, so it goes; the form feed stays.
-    /// <c>String.ReplaceLineEndings</c>, which this used to call, reads a form feed (and NEL, LS and PS) as a line end,
+    /// <c>String.ReplaceLineEndings</c> is not used: it reads a form feed (and NEL, LS and PS) as a line end,
     /// so a runtime that wrote a line advance where a page eject is owed compared equal here.</para></summary>
     public static string Normalize(string s)
     {
@@ -135,15 +135,15 @@ internal static partial class NistRunner
 
 /// <summary>
 /// ⛔ THE EVIDENCE BASE OF THE NIST DIFFERENTIAL IS EVERYTHING A PROGRAM WRITES, NOT ONE FILE OF IT.
-/// <para>The harness used to read exactly ONE string per program (the print file, else the first <c>*.txt</c>, else
-/// stdout), normalize it and delete the run directory, so a CCVS program that writes a SECOND file — RW104A's report
+/// <para>Reading exactly ONE string per program (the print file, else the first <c>*.txt</c>, else
+/// stdout) and deleting the run directory would leave a CCVS program's SECOND file — RW104A's report
 /// to <c>xxxxx049.txt</c>, a SORT/MERGE or sequential/relative/indexed file's contents, the console output beside a
-/// print file — had that file neither read nor kept. PB792 hid for a battery cycle behind exactly that: RW104A lost a
-/// report field's COLUMN under <c>--permissive</c> while <c>rw104a.txt</c> stayed byte-identical to its golden.</para>
-/// <para>Now the files a run WROTE (created or modified since just before the program ran — the compiler's artefacts
+/// print file — neither read nor kept, and RW104A could lose a report field's COLUMN under <c>--permissive</c>
+/// while <c>rw104a.txt</c> stayed byte-identical to its golden.</para>
+/// <para>So the files a run WROTE (created or modified since just before the program ran — the compiler's artefacts
 /// and a chain predecessor's files predate that point) are each compared BYTE-FOR-BYTE (<see cref="Canonical"/>: a
 /// text file's host newline aside) with <c>tests/nist/valid-files/&lt;TEST&gt;/&lt;file&gt;</c>, and the two sets must
-/// be EQUAL: a file written with no golden is red (capture it), and a golden the program no longer writes is red.
+/// be EQUAL: a file written with no golden is red (capture it), and a golden the program does not write is red.
 /// The next program that writes a second file is graded with no change here. <c>scripts/guard-verdict.sh</c>
 /// (<c>guard_files_apply</c>) is the shell guard's arm of the same rule, so CI's NIST leg grades the same files.</para>
 /// <para>The expected bytes are the program's own output — the size and layout of records on the storage medium
@@ -199,9 +199,8 @@ internal static class NistOutputs
     /// <summary>A console's text on the acceptance basis, exactly <c>guard-verdict.sh</c>'s
     /// <c>tr -d '\r' | sed 's/ *$//'</c> inside <c>$(...)</c>: carriage returns dropped, each line's trailing spaces
     /// stripped, trailing newlines dropped. A console's line ends are the HOST's, and a stdout of only blanks and
-    /// newlines printed nothing (it is no written file and needs no golden). One rule in both arms: the C# arm used
-    /// to compare the console byte-for-byte in <see cref="Canonical"/>'s form and so disagreed with the shell
-    /// (kb/Work PB804, review round 1).</summary>
+    /// newlines printed nothing (it is no written file and needs no golden). One rule in both arms: the C# arm does not
+    /// compare the console byte-for-byte in <see cref="Canonical"/>'s form, which would disagree with the shell.</summary>
     internal static string StdoutBasis(string stdout) =>
         string.Join('\n', stdout.Replace("\r", "").Split('\n').Select(line => line.TrimEnd(' '))).TrimEnd('\n');
 

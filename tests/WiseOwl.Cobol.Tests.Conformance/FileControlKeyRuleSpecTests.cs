@@ -9,15 +9,15 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The file control entry's key syntax rules, screened AT THE ENTRY (ISO/IEC 1989:2023 §2023:12.4.5.1 Format 1 ·
-/// §2023:12.4.5.2 SR10 · §2023:12.4.5.6.3 · §2023:12.4.5.12.3 · §2023:12.4.5.13.3; kb/Work PB699).
+/// §2023:12.4.5.2 SR10 · §2023:12.4.5.6.3 · §2023:12.4.5.12.3 · §2023:12.4.5.13.3).
 /// <para>⛔ THE DISCRIMINATOR THESE TESTS EXIST FOR is the one the negative corpus cannot state on its own: the
 /// SAME entry, once with a keyed verb and once with nothing but OPEN and CLOSE, has to produce the SAME
-/// diagnostics. The rules used to be screened by <c>KeyedIoBinder.KeyedValidateFile</c> on the first keyed verb
-/// naming the file, so the verb-bearing half was green and the entry-only half compiled clean — a green test
-/// that held the gap open. Every case below is therefore run BOTH ways and the two results compared.</para>
-/// <para>They also pin the two properties the move changed: the diagnostic is positioned at the CLAUSE (not at
+/// diagnostics. Rules screened by <c>KeyedIoBinder.KeyedValidateFile</c> on the first keyed verb
+/// naming the file would leave the verb-bearing half green and the entry-only half compiled clean — a green test
+/// that holds the gap open. Every case below is therefore run BOTH ways and the two results compared.</para>
+/// <para>They also pin two properties of screening at the entry: the diagnostic is positioned at the CLAUSE (not at
 /// whatever statement happened to touch the file first), and a file is reported ONCE however many statements
-/// name it — the one-report-per-file property that used to be a <c>HashSet</c> memo and is now a consequence of
+/// name it — the one-report-per-file property is a consequence of
 /// running the screen once per entry.</para>
 /// </summary>
 public sealed class FileControlKeyRuleSpecTests
@@ -31,7 +31,7 @@ public sealed class FileControlKeyRuleSpecTests
     {
         ["§2023:12.4.5.12.3 SR2"] = "§1985:IX.2.7.3 SR2",
         ["§2023:12.4.5.6.3 SR2"] = "§1985:IX.2.5.3 SR2",
-        // kb/Work PB5627: the OCCURS ban of each key clause is §1985:IV.4.3.8.2.3 SR4 (a table element is named subscripted), and the
+        // The OCCURS ban of each key clause is §1985:IV.4.3.8.2.3 SR4 (a table element is named subscripted), and the
         // RELATIVE KEY's SR2 and SR3 are §1985:VIII.2.4.3 SR2 and SR3.
         ["§2023:12.4.5.12.3 SR1"] = "§1985:IV.4.3.8.2.3 SR4",
         ["§2023:12.4.5.6.3 SR1"] = "§1985:IV.4.3.8.2.3 SR4",
@@ -54,8 +54,7 @@ public sealed class FileControlKeyRuleSpecTests
     private static string CitationAt(string citation2023, int edition) =>
         edition < 2002 && Citations85.TryGetValue(citation2023, out string? c85) ? c85 : citation2023;
 
-    /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014 (kb/Work
-    /// PB6072): the 2014 key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1), so a key naming a table element is
+    /// <summary>The citation of an OCCURS-ban row (§2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) at COBOL-2014: the 2014 key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1), so a key naming a table element is
     /// §2014:8.4.1.2.2 SR5's unsubscripted table element reference; every other edition's citation is <see cref="CitationAt"/>'s.</summary>
     private static string OccursBanCitationAt(string citation2023, int edition) =>
         edition == 2014 ? "§2014:8.4.1.2.2 SR5" : CitationAt(citation2023, edition);
@@ -74,8 +73,8 @@ public sealed class FileControlKeyRuleSpecTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The procedure division that names the file WITHOUT any keyed verb — the shape that used to
-    /// escape every one of these rules.</summary>
+    /// <summary>The procedure division that names the file WITHOUT any keyed verb — the shape a screen on the keyed verb
+    /// would let escape every one of these rules.</summary>
     private const string EntryOnlyBody = """
                 PROCEDURE DIVISION.
                 MAIN.
@@ -84,7 +83,7 @@ public sealed class FileControlKeyRuleSpecTests
                     STOP RUN.
                 """;
 
-    /// <summary>The same, plus the keyed verb that used to be the only thing that triggered the screen.</summary>
+    /// <summary>The same, plus the keyed verb, which must not be the only thing that triggers the screen.</summary>
     private const string WithKeyedVerbBody = """
                 PROCEDURE DIVISION.
                 MAIN.
@@ -227,8 +226,7 @@ public sealed class FileControlKeyRuleSpecTests
         {
             string cited = CitationAt(citation, edition);
             // The edition gate is not the format rule: at --std 85 a RELATIVE KEY clause written outside the ACCESS MODE clause is the
-            // 2002 construct relative-key-clause-alone-2002, refused COBOL0900 citing the same §1985:VIII.2.3.2 (its rule1985, kb/Work
-            // PB6010) on every organization, so its line is not a hit of the format rule counted here.
+            // 2002 construct relative-key-clause-alone-2002, refused COBOL0900 citing the same §1985:VIII.2.3.2 (its rule1985) on every organization, so its line is not a hit of the format rule counted here.
             int hits = Diagnostics(source, edition)
                 .Count(e => e.Contains(cited, StringComparison.Ordinal) && !e.Contains("COBOL0900", StringComparison.Ordinal));
             Assert.True(hits == (expectRefusal ? 1 : 0),
@@ -274,14 +272,14 @@ public sealed class FileControlKeyRuleSpecTests
             int withVerb = Diagnostics(Indexed(p[0], p[1], p[2], WithKeyedVerbBody), edition)
                 .Count(e => e.Contains(citation, StringComparison.Ordinal));
             // ⛔ THE DISCRIMINATOR: the entry rule is reported EXACTLY ONCE whether or not a keyed verb names
-            // the file. Before PB699 the entry-only count was 0 and the verb-bearing one was 1.
+            // the file. A screen on the verb would give an entry-only count of 0 and a verb-bearing one of 1.
             Assert.True(entryOnly == 1, $"{name} @ {edition}: entry-only program reported {citation} {entryOnly}×, expected 1");
             Assert.True(withVerb == 1, $"{name} @ {edition}: verb-bearing program reported {citation} {withVerb}×, expected 1");
         }
     }
 
     /// <summary>§2023:12.4.5.2 SR10 — <i>"The RELATIVE clause shall be specified if the DYNAMIC or RANDOM phrase of
-    /// the ACCESS clause is specified."</i> ⚠ THE CITATION IS THE ASSERTION: this rejection used to cite
+    /// the ACCESS clause is specified."</i> ⚠ THE CITATION IS THE ASSERTION: the rejection does not cite
     /// §2023:12.4.5.13, which has no syntax rules at all, and §2023:12.4.5.1 Format 2 BRACKETS the RELATIVE KEY clause, so
     /// neither the clause nor the format requires it — SR10 is the one sentence that does.</summary>
     [Theory]
@@ -311,7 +309,7 @@ public sealed class FileControlKeyRuleSpecTests
 
     /// <summary>§2023:12.4.5.13.3's three syntax rules, each on an entry-only program: SR1 (OCCURS), SR2 (an unsigned
     /// integer without 'P'), SR3 (not defined in a record description entry subordinate to the file-name).
-    /// SR2 and SR3 were cited as "§2023:12.4.5.13 SR2/SR3" before PB699 — a clause that carries no syntax rules. (citation-audit: example)</summary>
+    /// SR2 and SR3 are not cited as "§2023:12.4.5.13 SR2/SR3" — a clause that carries no syntax rules. (citation-audit: example)</summary>
     [Theory]
     [InlineData("§2023:12.4.5.13.3 SR1", "01 F-REC PIC X(8).", "WORKING-STORAGE SECTION.\n01 W-T.\n   05 W-RK PIC 9(4) OCCURS 3 TIMES.")]
     [InlineData("§2023:12.4.5.13.3 SR2", "01 F-REC PIC X(8).", "WORKING-STORAGE SECTION.\n01 W-RK PIC S9(4).")]
@@ -373,13 +371,13 @@ public sealed class FileControlKeyRuleSpecTests
         """;
 
     /// <summary>⛔ §2023:12.4.5.2 SR8 / SR9, SENTENCE 2 — <i>"The associated file description entry shall not be a
-    /// sort-merge file description entry"</i>, printed verbatim in both rules (COBOL1900, kb/Work PB742).
+    /// sort-merge file description entry"</i>, printed verbatim in both rules (COBOL1900).
     /// <para>The entry may specify its format by a key clause OR by the ORGANIZATION clause ALONE, and the
     /// ORGANIZATION-only rows are the ones no per-key-clause screen could ever reach — they are why the table has
     /// a rule stated about the ENTRY. The last row is the BOUNDARY and is the load-bearing half of this test:
-    /// the screen used to skip every sort-merge file with a blanket early return, so a legal Format-4 entry has
-    /// to keep drawing nothing now that the return is gone.</para>
-    /// <para>At 85 the 1985 entry is narrower (§1985:XI.2.3.3 SR2, only ASSIGN, kb/Work PB5071), so Format 4's own
+    /// the screen does not skip sort-merge files with a blanket early return, so a legal Format-4 entry has
+    /// to keep drawing nothing.</para>
+    /// <para>At 85 the 1985 entry is narrower (§1985:XI.2.3.3 SR2, only ASSIGN), so Format 4's own
     /// ORGANIZATION IS SEQUENTIAL is refused there: <paramref name="expected85"/>.</para></summary>
     [Theory]
     [InlineData("        RECORD KEY IS F-KEY.", 1, 1)]
@@ -400,8 +398,8 @@ public sealed class FileControlKeyRuleSpecTests
     }
 
     /// <summary>⛔ ISO §2023:12.4.5.1 PRINTS THE ASSIGN CLAUSE WITH NO BRACKET IN ALL FOUR FORMATS, so a SELECT entry of any
-    /// kind that omits it is refused at every edition (COBOL5701, kb/Work PB4236). The entry used to compile and
-    /// run, bound to an invented <c>&lt;file-name&gt;.txt</c>. One row per kind of file — Format 3 twice, because
+    /// kind that omits it is refused at every edition (COBOL5701). An entry that compiled would
+    /// run bound to an invented <c>&lt;file-name&gt;.txt</c>. One row per kind of file — Format 3 twice, because
     /// the record-sequential and LINE SEQUENTIAL organizations are two kinds of one format — and every row but one
     /// carries OTHER clauses, so what is missing is the ASSIGN clause alone. The control rows write the clause in
     /// each of its general-format forms and, in the SD's row, AFTER another clause (SR1: any order), and draw
@@ -444,16 +442,15 @@ public sealed class FileControlKeyRuleSpecTests
             Assert.All(hits, hit =>
             {
                 Assert.Contains("file 'F' has no ASSIGN clause", hit, StringComparison.Ordinal);
-                // At COBOL-85 the general format of the entry's module: §1985:VII.2.3.2, VIII.2.3.2, IX.2.3.2 or XI.2.3.2 (kb/Work PB4950).
+                // At COBOL-85 the general format of the entry's module: §1985:VII.2.3.2, VIII.2.3.2, IX.2.3.2 or XI.2.3.2.
                 if (edition < 2002) Assert.Matches(@"§1985:(VII|VIII|IX|XI)\.2\.3\.2", hit);
                 else Assert.Contains("ISO §2023:12.4.5.1", hit, StringComparison.Ordinal);
             });
         }
     }
 
-    /// <summary>THE OTHER HALF OF THE DELETED EARLY RETURN. A legal sort-merge entry must draw no KEY-clause
-    /// diagnostic either — before kb/Work PB742 that was guaranteed by <c>if (file.IsSortMerge) return;</c>, and
-    /// it is now a property of every row's <c>ScreenedOn</c> set. A row that forgot to exclude the sort-merge
+    /// <summary>THE SORT-MERGE HALF. A legal sort-merge entry must draw no KEY-clause
+    /// diagnostic either — a property of every row's <c>ScreenedOn</c> set, not of an early return. A row that forgot to exclude the sort-merge
     /// kind would tell an ordinary SORT program that its file "has no RECORD KEY clause".</summary>
     [Fact]
     public void ALegalSortMergeEntry_DrawsNoKeyClauseDiagnostic()
@@ -469,7 +466,7 @@ public sealed class FileControlKeyRuleSpecTests
 
     /// <summary>⛔ §2023:12.4.5.2 SR11 SENTENCE 2 AND SR13 — every clause a sort-merge file's entry writes beyond
     /// §2023:12.4.5.1 Format 4 (SELECT, ASSIGN, <c>[ [ ORGANIZATION IS ] SEQUENTIAL ]</c>) is refused by exactly ONE
-    /// row, under the rule that fits it (COBOL1900, kb/Work PB773): a clause only Format 3 prints names that
+    /// row, under the rule that fits it (COBOL1900): a clause only Format 3 prints names that
     /// format (SR11), one that several formats print names none (SR13). The minimum edition is where the clause
     /// itself exists, because an edition error for the clause would otherwise be what the case measures, and never
     /// below 2002: at 85 the 1985 rule answers every clause instead (<see cref="EveryClauseBeyondAssign_OnASortMergeEntry_IsRefusedAt85"/>).</summary>
@@ -548,7 +545,7 @@ public sealed class FileControlKeyRuleSpecTests
         }
     }
 
-    /// <summary>The two ALTERNATE RECORD KEY rules of kb/Work PB1073, each over every position the rule names: the
+    /// <summary>The two ALTERNATE RECORD KEY rules, each over every position the rule names: the
     /// prime key's own leftmost byte (an alternate that IS the prime key, and one that is the first subordinate of
     /// the prime GROUP), and another alternate's (two clauses on one item, and a group and its first subordinate).
     /// A clause coincides with something and so does the OTHER one, so a coinciding pair is reported twice — each
@@ -722,10 +719,10 @@ public sealed class FileControlKeyRuleSpecTests
     /// ALTERNATE RECORD KEY clause or in a RECORD KEY clause in the file control entry."</i> A key-level COLLATING
     /// SEQUENCE naming the record-key-name ANOTHER entry declares is refused under SR4/SR5's one message; the same
     /// clause naming its own entry's record-key-name — bare, or qualified by its own file-name (§2023:8.4.2.2.2
-    /// Format 6) — is the complement and compiles. The ALTERNATE rows are kb/Work PB1099 review R1-1: a SOURCE-form
+    /// Format 6) — is the complement and compiles. In the ALTERNATE rows a SOURCE-form
     /// alternate's record-key-name qualified by ANOTHER file-name names no key of this entry and is refused too —
-    /// it was dropped unreported, because a resolved SOURCE alternate read as an unresolved clause (its data-name-1
-    /// item is always null) and the one-fault-one-verdict guard swallowed the report.</summary>
+    /// it must not be dropped unreported because a resolved SOURCE alternate reads as an unresolved clause (its data-name-1
+    /// item is always null) and the one-fault-one-verdict guard swallows the report.</summary>
     [Theory]
     [InlineData("G-PK", true)]
     [InlineData("F-PK", false)]
@@ -781,14 +778,14 @@ public sealed class FileControlKeyRuleSpecTests
     /// <summary>§2023:8.4.2.2.3 SR1 — <i>"For each non unique user-defined name that is explicitly referenced, uniqueness
     /// shall be established through a sequence of qualifiers that precludes any ambiguity of reference."</i> A
     /// position that admits data-name-1 OR record-key-name-1 (the READ and START KEY phrases, the key-level COLLATING
-    /// SEQUENCE clause) counts every reading in one set (kb/Work PB1099 review R1-2): the same record-key-name
+    /// SEQUENCE clause) counts every reading in one set: the same record-key-name
     /// declared by two clauses of ONE entry (no Format 6 qualifier can separate them — the reference bound silently
     /// to the prime key), by two FILES (unqualified), or also declared as a data-name (§2023:8.3.2.2 rule 3 allows it).
     /// Each is refused naming SR1 and counting every declaration that matches; the complement — qualification that
-    /// leaves one reading — compiles. DATA2 is the review R2-1 shape: TWO same-spelled data items (§2023:8.4.2.2.1 SR1,
+    /// leaves one reading — compiles. DATA2 is the shape of TWO same-spelled data items (§2023:8.4.2.2.1 SR1,
     /// "No other name has the identical spelling") must make the reference MORE ambiguous, never resolve it — the
-    /// data-name readings used to be probed (unique only), so a second data item dropped both out of the count and
-    /// the READ bound silently to the record key.</summary>
+    /// data-name readings must not be probed for uniqueness only, or a second data item would drop both out of the count and
+    /// the READ would bind silently to the record key.</summary>
     [Theory]
     [InlineData("TWICE", "READ F KEY IS RK INVALID KEY CONTINUE END-READ", true)]
     [InlineData("TWICE", "START F KEY IS = RK INVALID KEY CONTINUE END-START", true)]
@@ -867,8 +864,7 @@ public sealed class FileControlKeyRuleSpecTests
 
     /// <summary>§2023:12.4.5.12.3 SR4 — <i>"If the indexed file contains variable-length records, data-name-1 and each
     /// data-name-2 shall be contained within the first n bytes of the record, where n equals the minimum record
-    /// size specified for the file."</i> The SOURCE phrase's operands are measured ONE BY ONE (kb/Work PB1099 review
-    /// R1-3: the inventory row still said data-name-2 had no operand to measure): with a 2-byte minimum, F-K1
+    /// size specified for the file."</i> The SOURCE phrase's operands are measured ONE BY ONE: with a 2-byte minimum, F-K1
     /// (bytes 1-2) is within it and F-K2 (bytes 3-4) is not, so the rule is reported once, naming F-K2 alone.</summary>
     [Fact]
     public void SourcePhraseOperand_BeyondTheMinimumRecordSize_IsSR4_ForThatOperandOnly()
@@ -910,7 +906,7 @@ public sealed class FileControlKeyRuleSpecTests
     /// one key clause is refused as ambiguous (§2023:8.4.2.2.3 SR1, COBOL1639) and the screen raises no cascade on it; the other clause's
     /// <c>F-K OF NOSUCH</c> is spelled the same but is ANOTHER operand, which identifies no item of the file's records, so its own clause's
     /// SR2 ("within a record description entry" associated with the file: §2023:12.4.5.6.3 SR2 for the alternate key, §2023:12.4.5.12.3 SR2
-    /// for the prime key) is reported on it. The screen used to skip by a set of refused NAMES, which silenced the second operand too;
+    /// for the prime key) is reported on it. The screen skips the refused operand itself, not a set of refused NAMES, which would silence the second operand too;
     /// both orders are measured, so skipping the wrong operand is red as well.</summary>
     [Theory]
     [InlineData("        RECORD KEY IS F-K\n        ALTERNATE RECORD KEY IS F-K OF NOSUCH.", "RECORD KEY", "ALTERNATE RECORD KEY", "§2023:12.4.5.6.3 SR2")]

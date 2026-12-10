@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// WHERE A FIXED-FORM LINE'S PROGRAM TEXT WAS CUT (kb/Work PB2555; ISO §2023:6.3.1 "Margin R is immediately to the right of the
+/// WHERE A FIXED-FORM LINE'S PROGRAM TEXT WAS CUT (ISO §2023:6.3.1 "Margin R is immediately to the right of the
 /// rightmost character position of the program-text area", Annex A.1 item 158): the non-blank text a line carries past margin
 /// R, which the reference format drops because it is not program text. The compiler is right to drop it, but a statement that
 /// ran past the margin then ends early, and the parse fails at the NEXT token, or at a word the margin cut in two, with nothing
@@ -54,8 +54,8 @@ public readonly record struct MarginRCut(int Column, int LastProgramTextPosition
     public const int MaxDroppedShown = 24;
 
     /// <summary>What was cut, as the ONE sentence both diagnostics that name a cut say it (the note beside a syntax error,
-    /// <c>CobolErrorListener</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>; kb/Work
-    /// PB2555, PB4999): where the program text ended, what lies past it and that the format ignored it (ISO §2023:6.3.1).
+    /// <c>CobolErrorListener</c>, and the warning for a cut inside a token that still parses, <c>MarginRCutScreen</c>:
+    /// where the program text ended, what lies past it and that the format ignored it (ISO §2023:6.3.1).
     /// A line whose program-text area is blank has no "end" to name: all of its text lies past margin R. The
     /// rule it cites is the margin's own in <paramref name="edition"/> (§2023:6.3.1; §1985:IV.7.2 at COBOL-85: Area B "terminates
     /// immediately to the left of margin R"; kb/Work PB4950).</summary>

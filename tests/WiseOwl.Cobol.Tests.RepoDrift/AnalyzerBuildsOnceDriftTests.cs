@@ -7,14 +7,14 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
-/// <summary>⛔ THE BUILD'S ANALYZER IS BUILT ONCE PER BUILD, AND NOT AGAIN ON AN UNCHANGED TREE (kb/Work PB4950 rounds 10 and 11).
-/// <para>THE DEFECT. <c>src/WiseOwl.Cobol.Analyzers</c> is an analyzer of every src project (<c>src/Directory.Build.props</c>). The
+/// <summary>⛔ THE BUILD'S ANALYZER IS BUILT ONCE PER BUILD, AND NOT AGAIN ON AN UNCHANGED TREE.
+/// <para>THE FAILURE IT GUARDS. <c>src/WiseOwl.Cobol.Analyzers</c> is an analyzer of every src project (<c>src/Directory.Build.props</c>). The
 /// runtime builds its ReadyToRun images with a nested publish per platform (<c>CobolRuntimeReadyToRunImages</c>), and that publish adds
 /// global properties of its own: Configuration, RuntimeIdentifier, PublishDir, EnableSourceControlManagerQueries and
 /// IncludeSourceRevisionInInformationalVersion. MSBuild hands a referenced project every global property of the build that references
-/// it, and can drop only a named list of them. So each nested publish built the analyzer AGAIN, as another configuration, into the
-/// same <c>obj</c>. Two builds wrote one assembly at once (CS2012, round 9), and the two configurations wrote different assembly
-/// attributes, so every Release build recompiled the analyzer and none on an unchanged tree was incremental (round 10).</para>
+/// it, and can drop only a named list of them. So each nested publish would build the analyzer AGAIN, as another configuration, into the
+/// same <c>obj</c>. Two builds would write one assembly at once (CS2012), and the two configurations write different assembly
+/// attributes, so every Release build would recompile the analyzer and none on an unchanged tree would be incremental.</para>
 /// <para>THE TEST stages the runtime and the analyzer, with the repository files that configure their build, as committed, in a
 /// scratch git repository. The repository is what makes the attributes differ: a Release build in one stamps the commit, and the
 /// nested publishes do not. It builds the runtime in Release twice at detailed verbosity; that build runs the nested publishes and the
@@ -23,10 +23,10 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <item>The first build runs the analyzer's CoreCompile under exactly one configuration.</item>
 /// <item>The second build, on an unchanged tree, does not recompile the analyzer, and its assembly in obj is untouched.</item>
 /// </list>
-/// <para>With the round-9 shape (a named removal list, nested publishes that build references) both were RED: CoreCompile ran in two
-/// requests, and both recompiled on the second build.</para>
-/// <para>WHY HERE AND NOT A SCRIPT SELF-TEST (round 11, R10-5). A compiler change runs no script self-test in the local gate (owner
-/// 2026-11-01, <c>lane_classification.Classification.classify</c>). The files this test reads are population inputs: src projects,
+/// <para>With a named removal list and nested publishes that build references both are RED: CoreCompile runs in two
+/// requests, and both recompile on the second build.</para>
+/// <para>WHY HERE AND NOT A SCRIPT SELF-TEST A compiler change runs no script self-test in the local gate
+/// (<c>lane_classification.Classification.classify</c>). The files this test reads are population inputs: src projects,
 /// the src and root build files, and the analyzer. So the RepoDrift target's key moves with any of them, and the code lane's gate
 /// runs it. Cost: about 12 s, two Release builds of the runtime, the first with restore and two crossgen images.</para></summary>
 [Trait("Sweep", "tree")]

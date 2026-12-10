@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB1076 + PB813 — the ONE OO environment-division placement table (<c>OoEnvironmentRules</c>), one row
+/// The ONE OO environment-division placement table (<c>OoEnvironmentRules</c>), one row
 /// per (definition kind × element). Every rule quotes its clause; each citation was run through
 /// <c>cite.py --check</c> (§2023:12.3.3 SR2, SR3; §2023:12.4.3 SR1; §2023:12.3.7.3 SR2, SR3). The legal rows are controls: the
 /// table must not refuse what the standard admits (a bare method ENVIRONMENT DIVISION; CURSOR in a factory;

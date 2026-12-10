@@ -9,14 +9,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ A TEST'S SCRATCH DIRECTORY IS MADE AND REMOVED BY <c>ScratchDirectory</c>, AND NO TEST SWALLOWS A FAILED DELETE
-/// (kb/Work PB3194, review R1-2).
+/// ⛔ A TEST'S SCRATCH DIRECTORY IS MADE AND REMOVED BY <c>ScratchDirectory</c>, AND NO TEST SWALLOWS A FAILED DELETE.
 ///
-/// <para><b>What happened.</b> About a hundred test classes made a directory in the machine-wide temp directory and
-/// removed it with <c>try { Directory.Delete(dir, recursive: true); } catch { }</c>. Every failed delete was silent, and
-/// the witness tests that loaded the program they compiled into the test host made every one of theirs fail on Windows:
-/// 16,096 <c>WiseOwlCobol_Tests_*</c> directories in one host's temp directory by 2026-10-23. <c>tests/_shared/ScratchDirectory.cs</c>
-/// is now the one way (its summary gives the mechanism); this test keeps it so.</para>
+/// <para><b>Why.</b> A test class that makes a directory in the machine-wide temp directory and
+/// removes it with <c>try { Directory.Delete(dir, recursive: true); } catch { }</c>. Every failed delete is silent, and
+/// a witness test that loads the program it compiled into the test host fails every one of its deletes on Windows, so
+/// <c>WiseOwlCobol_Tests_*</c> directories pile up in the host's temp directory. <c>tests/_shared/ScratchDirectory.cs</c>
+/// is the one way (its summary gives the mechanism); this test keeps it so.</para>
 ///
 /// <para><b>The rules, over every C# file under <c>tests/</c> (<c>ScratchDirectory.cs</c> itself excepted).</b>
 /// <list type="number">

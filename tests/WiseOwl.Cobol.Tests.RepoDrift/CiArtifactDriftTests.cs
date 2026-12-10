@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ AN ARTIFACT NEVER DECIDES A CI VERDICT (kb/Work PB3140; DESIGN-test-build-ci.md §1.4): no workflow under
+/// ⛔ AN ARTIFACT NEVER DECIDES A CI VERDICT (DESIGN-test-build-ci.md §1.4): no workflow under
 /// <c>.github/workflows/</c> names <c>actions/upload-artifact</c> or <c>actions/download-artifact</c>; every upload
 /// step uses <c>./.github/actions/upload-results</c> under <c>if: ${{ always() }}</c> and every download step uses
 /// <c>./.github/actions/download-results</c>. The upload action tries at least twice, every attempt under
@@ -14,11 +14,11 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// warning; the download action tries at least twice, and only its last attempt can fail the step.
 /// </summary>
 /// <remarks>
-/// Merge-group run 38502926616 (PR #39, 2026-10-14): a Windows conformance shard passed 5338 of 5338 tests, then its
-/// bare <c>actions/upload-artifact</c> step (<c>if: always()</c>, nothing else) failed on the artifact service's
-/// <c>ETIMEDOUT</c>; the job went red, <c>ci-gate</c> failed, and the merge queue removed a pull request whose every
-/// test had passed. <c>always()</c> makes an upload run after a failure (a red job's results are what the artifacts
-/// are for); it never made the upload's own failure harmless. The rule now lives in the two actions, and this test
+/// A bare <c>actions/upload-artifact</c> step (<c>if: always()</c>, nothing else) that fails on the artifact service's
+/// <c>ETIMEDOUT</c> turns a Windows conformance shard whose tests all passed red; <c>ci-gate</c> fails, and the merge
+/// queue removes a pull request whose every test passed. <c>always()</c> makes an upload run after a failure (a red
+/// job's results are what the artifacts are for); it never makes the upload's own failure harmless. The rule lives
+/// in the two actions, and this test
 /// keeps every workflow step on them, so the next upload added cannot bring the service back into the verdict.
 /// </remarks>
 [Trait("Sweep", "tree")]
@@ -99,7 +99,7 @@ public sealed class CiArtifactDriftTests
         // A comment naming the raw action is prose, not a step.
         Assert.Equal((1, 1, 0), Workflows(Workflow.Replace("  - name: tests", "  # once a bare actions/upload-artifact step\n      - name: tests", StringComparison.Ordinal)));
 
-        // A second job whose step list sits at the key's own indentation is read like the first (PB3819: one reader), so an
+        // A second job whose step list sits at the key's own indentation is read like the first (one reader), so an
         // upload there without `always()` is found; a fixed-depth step splitter never saw it.
         const string TwoJobs = """
             jobs:

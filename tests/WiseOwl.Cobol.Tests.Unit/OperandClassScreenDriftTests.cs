@@ -12,7 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE DRIFT GUARD FOR THE ONE OPERAND-CLASS SCREEN (kb/Work PB210 · PB211 · PB212).
+/// ⛔ THE DRIFT GUARD FOR THE ONE OPERAND-CLASS SCREEN.
 ///
 /// <para><b>Why it exists.</b> GO TO … DEPENDING (§2023:14.9.17.3 SR1), SEARCH … VARYING (§2023:14.9.37.3 SR5) and the SET
 /// Format-1 receiver (§2023:14.9.39.3 SR1) each close an identifier position to a set of classes, and each binder bound
@@ -194,8 +194,8 @@ public sealed class OperandClassScreenDriftTests
         select new object[] { i, j };
 
     /// <summary>A function-identifier in a sending row is classed by its RESULT, end to end: refused exactly when
-    /// its temporary item's classes miss what the row admits, and never with a parse error (kb/Work PB1421 — the
-    /// GO TO DEPENDING and WRITE ADVANCING slots admitted no function-identifier at all).</summary>
+    /// its temporary item's classes miss what the row admits, and never with a parse error (the
+    /// GO TO DEPENDING and WRITE ADVANCING slots admit a function-identifier).</summary>
     [Theory]
     [MemberData(nameof(SendingRowsAndFunctionShapes))]
     public void SendingRow_ClassesAFunctionIdentifierByItsResult(int row, int shape)

@@ -26,7 +26,7 @@ public sealed class FatalRaiseSelectionTests
         Assert.Contains(ecName, stderr);
     }
 
-    /// <summary>§2023:8.4.3.13.4 GR4 + §2023:14.6.13.1.3 GR7: the PB1549 repro — no ON EXCEPTION, no declarative.</summary>
+    /// <summary>§2023:8.4.3.13.4 GR4 + §2023:14.6.13.1.3 GR7: the plain case — no ON EXCEPTION, no declarative.</summary>
     [Fact]
     public void SetAddressOfProgram_NotFound_NoHandler_TerminatesAbnormally()
     {
@@ -108,9 +108,9 @@ public sealed class FatalRaiseSelectionTests
         Assert.Equal(0, exit);
     }
 
-    /// <summary>kb/Work PB1453 — the relation-operand surface of §2023:8.4.3.13.4 GR4 + §2023:14.6.13.1.3 GR7: an ADDRESS OF PROGRAM
-    /// operand in an IF's condition raised nothing (the carrying statement's enabled set never named
-    /// EC-PROGRAM-NOT-FOUND), so the IF ran on with the GR4 NULL. The operand, not the statement kind, declares the raise
+    /// <summary>The relation-operand surface of §2023:8.4.3.13.4 GR4 + §2023:14.6.13.1.3 GR7: an ADDRESS OF PROGRAM
+    /// operand in an IF's condition raises (the carrying statement's enabled set names
+    /// EC-PROGRAM-NOT-FOUND), so the IF does not run on with the GR4 NULL. The operand, not the statement kind, declares the raise
     /// (<c>StatementRaiseDeclarations.OperandRaisableNames</c>): no ON EXCEPTION, no declarative — the run unit terminates.</summary>
     [Fact]
     public void RelationOperandAddressOfProgram_NotFound_NoHandler_TerminatesAbnormally()
@@ -255,7 +255,7 @@ public sealed class FatalRaiseSelectionTests
         AssertAbnormal(exit, stdout, stderr, "BEFORE", "EC-PROGRAM-NOT-FOUND");
     }
 
-    /// <summary>kb/Work PB1531 / docs/CONFORMANCE.md DOC-A.1-100 — the EC-level-2-IMP names this implementation PROVIDES
+    /// <summary>docs/CONFORMANCE.md DOC-A.1-100 — the EC-level-2-IMP names this implementation PROVIDES
     /// stay valid when the EC-IMP-suffix arm is closed, and every one is fatal (§2023:14.6.13.1.1: "The implementor defines …
     /// the fatality"): RAISE EXCEPTION EC-PROGRAM-IMP under checking, unhandled, terminates the run unit
     /// (§2023:14.6.13.1.3 7).</summary>

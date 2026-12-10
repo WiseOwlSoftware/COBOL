@@ -19,8 +19,8 @@ public enum LiteralRule { Repertoire, HexGrouping, Length }
 /// doubled OPENING delimiter inside is one embedded delimiter). National / boolean literals (<c>N"…"</c>/<c>B"…"</c>
 /// and their apostrophe forms, ISO §2023:8.3.3.5/§2023:8.3.3.4) carry the prefix letter as part of the token. This single
 /// codec (rearchitecture PHASE 05, Step 1) replaces the three per-layer <c>DecodeCobolString</c>/<c>DecodeString</c>
-/// twins AND — the confirmed silent-miscompile fix — the hard-coded <c>'"'</c>-only guards that used to gate whether
-/// to decode, so an apostrophe-delimited <c>VALUE 'x'</c> no longer falls through to raw text (DESIGN-data-model §2.8).
+/// twins AND — the hard-coded <c>'"'</c>-only guards that would gate whether
+/// to decode, so an apostrophe-delimited <c>VALUE 'x'</c> does not fall through to raw text (DESIGN-data-model §2.8).
 /// </summary>
 public static class CobolLiteral
 {
@@ -59,7 +59,7 @@ public static class CobolLiteral
         // (fix-queue R03). `NX"…"` is §2023:8.3.3.5.2 Format 2 (hexadecimal-national) and `BX"…"` is §2023:8.3.3.4.2
         // Format 2 (hexadecimal-boolean). Both open with a letter that is ALSO a single-letter prefix, so a
         // single-letter test running first sees `N` followed by `X` rather than a quote, concludes "not a
-        // literal", and hands back the raw source text — which is precisely how the token used to degrade.
+        // literal", and hands back the raw source text — which is precisely how the token would degrade.
         raw.Length >= 3 && raw[0] is 'N' or 'n' or 'B' or 'b' && raw[1] is 'X' or 'x' && raw[2] is '"' or '\'' ? 2
         : raw.Length >= 2 && PrefixLetters.Contains(raw[0]) && raw[1] is '"' or '\'' ? 1
         : raw.Length >= 1 && raw[0] is '"' or '\'' ? 0
@@ -107,8 +107,8 @@ public static class CobolLiteral
 
     /// <summary>The CLASS of a quoted literal by its PREFIX — ISO §2023:8.3.3.2 (<c>"…"</c> / <c>X"…"</c> alphanumeric),
     /// §2023:8.3.3.5 (<c>N"…"</c> / <c>NX"…"</c> national), §2023:8.3.3.4 (<c>B"…"</c> / <c>BX"…"</c> boolean) — or
-    /// <see langword="null"/> when <paramref name="raw"/> is not a quoted literal. ⛔ THE ONE CLASSIFIER (kb/Work
-    /// PB71): the VALUE-clause validator computed the class from <c>raw[0]</c>/<c>raw[1]</c> and so refused the
+    /// <see langword="null"/> when <paramref name="raw"/> is not a quoted literal. ⛔ THE ONE CLASSIFIER:
+    /// the VALUE-clause validator computed the class from <c>raw[0]</c>/<c>raw[1]</c> and so refused the
     /// Format-2 hexadecimal spellings (<c>NX"…"</c>, <c>BX"…"</c>) and every <c>ALL literal</c>; the ALL-figurative
     /// binder tested two token kinds of four. Both ask this now.</summary>
     public static LiteralClass? ClassOf(string raw) => SplitLiteral(raw) is { } lit ? ClassOfPrefix(lit.Prefix) : null;
@@ -116,9 +116,9 @@ public static class CobolLiteral
     /// <summary>The class and format of a delimited literal TOKEN by its written prefix — the question
     /// <see cref="ClassOf"/> and <see cref="IsHexadecimalFormat"/> answer, asked of a token the lexer made one of its four
     /// quoted-literal tokens, so it opens a delimiter by construction but may not close one (an open literal is the
-    /// token of a line that ends inside it, COBOL5563, kb/Work PB3245, and the bind still reads it). The class is the
+    /// token of a line that ends inside it, COBOL5563, and the bind still reads it). The class is the
     /// prefix's whether or not the literal closes, as the lexer's token kind is. ⛔ The one reader of the parser's
-    /// <c>quotedLiteral</c> node asks this (<c>Parsing.QuotedLiteral</c>, kb/Work PB2725); text that opens no delimiter
+    /// <c>quotedLiteral</c> node asks this (<c>Parsing.QuotedLiteral</c>); text that opens no delimiter
     /// is no such token and throws.</summary>
     public static (LiteralClass Class, bool Hexadecimal) FormOfToken(string token)
     {
@@ -152,8 +152,8 @@ public static class CobolLiteral
     /// <c>N'…'</c>, <c>NX'…'</c>, <c>B'…'</c>, <c>BX'…'</c> — closed or not. ⛔ THE ONE delimiter question, asked of the
     /// opening delimiter the prefix scan finds (<see cref="OpeningDelimiterAt"/>) and never of a second <c>raw[0]</c> test:
     /// "Either an apostrophe or a quotation mark may be used as the quotation symbol character in opening and closing
-    /// delimiters" (§2023:8.3.5 SR5), a COBOL-2002 introduction (§2002:F.2 item 3, "Apostrophe as quotation symbol";
-    /// kb/Work PB5160), and the closing delimiter is the opening one's twin, so the opening one decides.</summary>
+    /// delimiters" (§2023:8.3.5 SR5), a COBOL-2002 introduction (§2002:F.2 item 3, "Apostrophe as quotation symbol"),
+    /// and the closing delimiter is the opening one's twin, so the opening one decides.</summary>
     public static bool IsApostropheDelimited(string raw) => OpeningDelimiterAt(raw) is >= 0 and var open && raw[open] == '\'';
 
     /// <summary>If <paramref name="raw"/> is the figurative <c>ALL literal</c> form (a VALUE / level-88 operand
@@ -231,9 +231,9 @@ public static class CobolLiteral
     /// for it "for symmetry" would reject legal source.</item>
     /// </list>
     /// <para>
-    /// ⛔ AN ILL-FORMED HEX LITERAL USED TO DECODE TO THE EMPTY STRING WITH NO DIAGNOSTIC — <c>X"414"</c> and
-    /// <c>NX"041"</c> both made <c>FUNCTION LENGTH</c> answer 1, silently, on source the standard rejects. The
-    /// decoders returned "" for a malformed shape and every caller took that as the value.
+    /// ⛔ AN ILL-FORMED HEX LITERAL MUST NOT DECODE TO THE EMPTY STRING WITH NO DIAGNOSTIC — <c>X"414"</c> and
+    /// <c>NX"041"</c> would both make <c>FUNCTION LENGTH</c> answer 1, silently, on source the standard rejects. The
+    /// decoders return "" for a malformed shape and every caller takes that as the value, so this rule screens it first.
     /// </para>
     /// </remarks>
     public static string? HexGroupViolation(string raw)
@@ -282,9 +282,9 @@ public static class CobolLiteral
     /// <item><c>BX"…"</c> — §2023:8.3.3.4.3 SR3: "Hexadecimal-digit-1 shall be a hexadecimal digit".</item>
     /// <item><c>B"…"</c> — §2023:8.3.3.4.3 SR2: "Boolean-character-1 shall be a boolean character, '0' or '1'".</item>
     /// </list>
-    /// <para>⛔ THE LEXER NO LONGER DECIDES THIS, AND MUST NOT. Its bodies used to spell each repertoire, so a body
-    /// outside it was not a literal at all and fell back to IDENTIFIER + Format 1 literal — a silent wrong answer
-    /// beside a data item of the prefix's name. Every prefixed body is now any quoted content (CobolLexer.g4
+    /// <para>⛔ THE LEXER DOES NOT DECIDE THIS, AND MUST NOT. Were its bodies to spell each repertoire, a body
+    /// outside it would not be a literal at all and would fall back to IDENTIFIER + Format 1 literal — a silent wrong answer
+    /// beside a data item of the prefix's name. Every prefixed body is any quoted content (CobolLexer.g4
     /// HEX_BODY), and this rule is asked of every literal token by <c>LiteralScreen</c>. It PRECEDES the
     /// grouping rule: a non-hexadecimal sequence has no digit count to group, so <see cref="HexGroupViolation"/>
     /// declines such a literal, and every decoder answers "" for it (<see cref="IsInRepertoire"/>).</para>
@@ -330,7 +330,7 @@ public static class CobolLiteral
     public const int MaxLiteralPositions = 8191;
 
     /// <summary>The bound below the edition that relaxed it — 160 character positions. THE EDGE IS QUOTED
-    /// (kb/Work PB1615, PB3965; docs/VERSION_CHANGE_REFERENCE.md row 7.43): §1985:IV.4.2.2.2.1 allows "nonnumeric literals
+    /// (docs/VERSION_CHANGE_REFERENCE.md row 7.43): §1985:IV.4.2.2.2.1 allows "nonnumeric literals
     /// of 1 through 160 characters", §2002:8.3.1.2.1.2 SR1 bounds a literal at "less than or equal to 160 alphanumeric
     /// character positions", and §2014:8.3.1.2.1.2 SR1 at 8,191, §2014:E.3 item 15 recording the increase "from 160
     /// character positions to 8,191 character positions".</summary>
@@ -432,7 +432,7 @@ public static class CobolLiteral
     /// digit (both reported by the literal screen) yields the empty string. The
     /// ONE hex decoder (P10 Step 14), reached through <see cref="Decode"/> by every literal consumer — the INVOKE
     /// method name (<c>OoBinder.OoMethodNameOf</c>, which once kept a private copy that read NX"…" as alphanumeric
-    /// hex, kb/Work PB1136) included — and by the §2023:8.8.3 concatenation fold.</summary>
+    /// hex) included — and by the §2023:8.8.3 concatenation fold.</summary>
     public static string DecodeHex(string raw)
         => SplitLiteral(raw) is { Prefix: "X" } lit ? DecodeHexGroups(lit.Body[1..^1], 2) : "";
 
@@ -445,7 +445,7 @@ public static class CobolLiteral
     /// <summary>If <paramref name="raw"/> is the figurative <c>ALL "literal"</c> / <c>ALL 'literal'</c> form (a
     /// VALUE / level-88 operand text), the decoded literal; otherwise <see langword="null"/> (e.g. <c>ALL ZEROS</c>,
     /// a figurative word, is handled elsewhere). The decoded twin of <see cref="AllLiteralRaw"/> and NOT a second
-    /// copy of its test (kb/Work PB461 — the ALL prefix was parted in seven places and no two of them the same
+    /// copy of its test (the ALL prefix was parted in seven places and no two of them the same
     /// way): tolerant of whether the front-end preserved the space between <c>ALL</c> and the literal, and
     /// delimiter-agnostic (the former <c>'"'</c>-only guard was the miscompile) because that ONE test is.</summary>
     public static string? AllLiteralText(string raw) => AllLiteralRaw(raw) is { } lit ? Decode(lit) : null;

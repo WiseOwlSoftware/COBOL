@@ -14,13 +14,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// wrong way: <b>numeric-edited (usage display) is class ALPHANUMERIC</b>, not numeric; and a group item takes
 /// its class from its own kind rather than from an (absent) PICTURE.
 /// <para>
-/// ⚠ <see cref="Alphabetic"/> IS a member, and the remark that used to stand here said it could not be — "the
-/// distinction is not recoverable here, and inventing a class the model cannot produce would make the §2023:15.3
-/// type-1 arm dead code that reads as coverage". <see cref="PicCategory"/> does fold <c>PIC A</c> into
+/// ⚠ <see cref="Alphabetic"/> IS a member: a class the model could not produce would make the §2023:15.3
+/// type-1 arm dead code that reads as coverage. <see cref="PicCategory"/> does fold <c>PIC A</c> into
 /// <see cref="PicCategory.Alphanumeric"/>, but the CLASS question is answered from
 /// <c>PicInfo.IsAlphabetic</c> in <see cref="ClassOfPlace"/>, not from the category — so the member is
-/// reachable and the exclusions that name it (§2023:15.95.3 AR1, §2023:15.93.3 AR1) are enforced (kb/Work PB124 wave 5,
-/// PB245). The stale text survived the change that refuted it; it is recorded here so it is not re-argued.
+/// reachable and the exclusions that name it (§2023:15.95.3 AR1, §2023:15.93.3 AR1) are enforced.
 /// </para>
 /// </remarks>
 internal enum CobolClass
@@ -28,7 +26,7 @@ internal enum CobolClass
     Alphanumeric,
 
     /// <summary>Class ALPHABETIC — §2023:8.5.2.1 Table 2's own first row ("Alphabetic | Alphabetic"), distinct from
-    /// Alphanumeric (kb/Work PB124 wave 5, AR-15.3-1). The STORAGE model folds PIC A into
+    /// Alphanumeric (AR-15.3-1). The STORAGE model folds PIC A into
     /// PicCategory.Alphanumeric (one string carrier); the CLASS question un-folds here via
     /// <c>PicInfo.IsAlphabetic</c>, so a category-worded rule ("shall be of category alphanumeric or
     /// national" — NUMVAL and the AlphanumericOrNational kind's rows) rejects a PIC A item while a class-worded rule
@@ -46,9 +44,8 @@ internal enum CobolClass
     /// ⚠ Anywhere a rule says "shall be of CLASS alphanumeric", this counts as alphanumeric — that is what
     /// Table 2 says and this member does not change it.
     /// <para>
-    /// ⛔ THE NAME IS NOW HISTORICAL AND THE REASONING IT RECORDS WAS OVERTURNED (owner decision 2026-08-02).
-    /// This member used to justify itself by "such an item DE-EDITS to a defined numeric value and is therefore a
-    /// legal arithmetic operand" — which is FALSE. §2023:8.8.1.1 admits "an identifier referencing a NUMERIC data
+    /// ⛔ THE NAME IS HISTORICAL: THE REASONING "such an item DE-EDITS to a defined numeric value and is therefore a
+    /// legal arithmetic operand" IS FALSE (owner decision). §2023:8.8.1.1 admits "an identifier referencing a NUMERIC data
     /// item"; §2023:8.5.2.13 calls this a "numeric-edited data item", a distinct defined term; and §2023:15.43.3 AR1 shows
     /// that when the standard means to admit one it says "category numeric OR NUMERIC-EDITED" explicitly, which
     /// §2023:15.3's integer and numeric types do not. De-editing is granted by the MOVE rules (§2023:14.9.25.4 GR5/GR6d1)
@@ -60,9 +57,9 @@ internal enum CobolClass
 
     /// <summary>NUMERIC-EDITED with usage NATIONAL — ISO §2023:8.5.2.1 Table 2 class NATIONAL ("National | National,
     /// National-edited, Numeric-edited (if usage is national)"), the national twin of
-    /// <see cref="NumericEditedDeEditing"/>. Its absence was kb/Work PB1128: the class was read off the CATEGORY
-    /// alone, which cannot see the usage Table 2 splits the row on, so a national numeric-edited item answered
-    /// "alphanumeric" and INSPECT's §2023:14.9.22.3 SR4 refused the legal N" " operand beside it while admitting the
+    /// <see cref="NumericEditedDeEditing"/>. Reading the class off the CATEGORY
+    /// alone cannot see the usage Table 2 splits the row on, so a national numeric-edited item would answer
+    /// "alphanumeric" and INSPECT's §2023:14.9.22.3 SR4 would refuse the legal N" " operand beside it while admitting the
     /// illegal " ". Every CLASS-worded rule reads it as national through <see cref="IntrinsicArgumentRules.TableTwoClass"/>.</summary>
     NumericEditedNational,
     Boolean,
@@ -79,8 +76,8 @@ internal enum CobolClass
     Index,
 
     /// <summary>Class MESSAGE-TAG (§2023:8.5.2.1 Table 2; §2023:13.18.60.4 GR9 — "The class and category of a message-tag data item
-    /// are message-tag"; kb/Work PB4740). No §15 argument rule admits it, so classifying it is what REJECTS a message-tag
-    /// argument where the lattice used to fail open. The disposition is recorded in
+    /// are message-tag"). No §15 argument rule admits it, so classifying it is what REJECTS a message-tag
+    /// argument, where an unclassified operand would fail open. The disposition is recorded in
     /// <c>IntrinsicArgumentClassDriftTests.EveryUsageMember_HasATable2ClassDisposition</c>.</summary>
     MessageTag,
 }
@@ -142,7 +139,7 @@ internal enum ArgClass
 /// from. <paramref name="Class"/> is the member <see cref="IntrinsicArgumentRules.Admissible"/> resolves.</summary>
 /// <param name="NoZeroLengthClause">
 /// The clause reference for "argument-N shall not be a zero-length literal" when this position carries that
-/// rule, else null (fix-queue PB35). SIX §15 clauses state it — §2023:15.59.3 AR3 (MAX), §2023:15.63.3 AR3 (MIN), §2023:15.66.3
+/// rule, else null SIX §15 clauses state it — §2023:15.59.3 AR3 (MAX), §2023:15.63.3 AR3 (MIN), §2023:15.66.3
 /// r3 (NATIONAL-OF), §2023:15.71.3 AR2 (ORD-MAX), §2023:15.72.3 AR2 (ORD-MIN) and §2023:15.85.3 AR4 (STANDARD-COMPARE, on
 /// argument-1 AND argument-2) — and exactly ONE was enforced, hand-written inside <c>CheckRepertoireArgs</c> for
 /// NATIONAL-OF alone. Declaring it HERE, beside the position's class rule, makes the seventh clause a one-line
@@ -174,7 +171,7 @@ internal readonly record struct ArgRule(ArgClass Class, string Clause, string? N
 }
 
 /// <summary>The KINDS of per-position predicate a §15.x.3 argument rule states beyond the operand's class
-/// (kb/Work PB58 — the sweep measured five predicate kinds the class column could not carry; four are
+/// (five predicate kinds are more than the class column can carry; four are
 /// per-position and live here, the fifth is <see cref="CrossArgRule"/>).</summary>
 internal enum ArgPredicateKind
 {
@@ -189,7 +186,7 @@ internal enum ArgPredicateKind
     /// item or literal" (§2023:15.12.3 AR1's argument-1) — the SHAPE half, the integer-ness being the class kind's. NARROWER than §2023:15.3 type 6:
     /// an arithmetic expression (a parenthesized item or literal included) is barred outright, whatever it
     /// evaluates to; a nested function-identifier is a
-    /// data item (<see cref="IntrinsicArgumentRules.IsDataItem"/>, kb/Work PB4507) and its integer-ness is the class
+    /// data item (<see cref="IntrinsicArgumentRules.IsDataItem"/>) and its integer-ness is the class
     /// kind's test.</summary>
     DataItemOrLiteralOnly,
     /// <summary>"shall be a data item" with no literal alternative (§2023:15.48.3 AR3: INTEGER-OF-FORMATTED-DATE's
@@ -238,8 +235,7 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
 
 /// <summary>A §15.x.3 rule about the argument list AS A WHOLE, which no per-position code can express.</summary>
 /// <remarks>
-/// ⛔ THIS EXISTS BECAUSE THE RULES DO, AND A PER-POSITION SCREEN WAS SILENTLY IGNORING THEM (fix-queue PB31,
-/// and the residue PB12/PB52 recorded three separate times before it was modelled). §2023:15.59.3 AR2 and §2023:15.63.3 AR2
+/// ⛔ THIS EXISTS BECAUSE THE RULES DO, AND A PER-POSITION SCREEN WAS SILENTLY IGNORING THEM. §2023:15.59.3 AR2 and §2023:15.63.3 AR2
 /// are not decoration: without them <c>FUNCTION MAX(1 "A")</c> is accepted, and every argument passes its own
 /// position's check while the LIST is illegal.
 /// </remarks>
@@ -264,8 +260,8 @@ internal enum CrossArgRule
 /// and the cross-argument rule the clause carries.
 /// </summary>
 /// <remarks>
-/// ⛔ THIS REPLACED ONE KIND PER FUNCTION, AND THE OLD SHAPE IS WHY SIX FUNCTIONS COULD NOT BE SCREENED AT ALL
-/// (fix-queue PB12). FIND-STRING and the four FORMATTED-* functions take MIXED argument classes — an
+/// ⛔ ONE KIND PER FUNCTION COULD NOT SCREEN SIX FUNCTIONS AT ALL.
+/// FIND-STRING and the four FORMATTED-* functions take MIXED argument classes — an
 /// alphanumeric/national format string PLUS integer operands — so a single-kind row would have screened every
 /// position by the first one's class and REJECTED LEGAL SOURCE. That is not a gap in the table, it is a gap in
 /// the table's SHAPE, and CLAUDE.md rule 5 says the answer is the restructuring rather than the smallest diff
@@ -382,9 +378,8 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ WHY THIS EXISTS. The catalog row's <c>ArgKinds</c> string (deleted by kb/Work PB6475) declared each argument's
-/// required class on all 79 catalog rows, and <c>IntrinsicSig.ArgKind</c> was written to read it — but it had ZERO
-/// callers. The only consumer of <c>ArgKinds</c> anywhere was <c>IntrinsicBinder</c>'s <c>== "p"</c> MAX/MIN polymorphism test, so
+/// ⛔ WHY THIS EXISTS. The catalog row's <c>ArgKinds</c> string (a column that does not exist) would declare each argument's
+/// required class on every catalog row, and nothing would read it. A consumer of such a string would be only <c>IntrinsicBinder</c>'s <c>== "p"</c> MAX/MIN polymorphism test, so
 /// the table built to enforce §15's argument rules enforced nothing, and class checking survived only as
 /// hand-written arms for a handful of functions (the repertoire pair, CONVERT, CHAR, the ALGEBRAIC family). The
 /// Phase-B traceability review surfaced it as 11 separate DIVERGES rows over 11 functions; it is ONE defect
@@ -397,7 +392,7 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
 /// function's own §15.x argument rule governs, so an alphanumeric operand may be perfectly legal here" — which is
 /// correct, and is exactly why the §2023:8.8.1.1 arithmetic screen must stay suppressed for a SOLE argument (an argument that is
 /// an arithmetic expression by its written shape is screened: <c>OperandContext.Arithmetic</c> and
-/// <c>GroupedFunctionArgument</c>, kb/Work PB4635). The design was
+/// <c>GroupedFunctionArgument</c>). The design was
 /// right; the per-function rule it promised was the missing half. This is that half.
 /// </para>
 /// <para>
@@ -455,8 +450,7 @@ internal static partial class IntrinsicArgumentRules
             ? (CandidateClasses(op) is [var only] ? only : null)
             : ClassOf1(op);
 
-    /// <summary>⛔ THE ONE ISO §2023:8.8.1.1 OPERAND-CLASS ANSWER (kb/Work PB169–PB172 — the burn-down cluster's
-    /// spine): "An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal,
+    /// <summary>⛔ THE ONE ISO §2023:8.8.1.1 OPERAND-CLASS ANSWER ("An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal,
     /// the figurative constant ZERO …", so an operand is admissible in an arithmetic-expression position iff its
     /// class is (or, for a figurative, may be) NUMERIC.
     /// <para>
@@ -466,7 +460,7 @@ internal static partial class IntrinsicArgumentRules
     /// <c>BindPrimary</c> <c>ResultCategory</c> test (which folds §2023:15.2 GR6's INDEX functions into numeric),
     /// the receiving-side <c>ScreenResultant</c> (which DID have the index arm), and this table, which nothing in
     /// the arithmetic funnel used. Expressing the rule over <see cref="CandidateClasses"/> closes the index hole,
-    /// the pointer/object hole and the bit/national-group hole in one stroke, and preserves the 2026-08-02 owner
+    /// the pointer/object hole and the bit/national-group hole in one stroke, and preserves the owner
     /// decision on numeric-edited BY CONSTRUCTION (Table 2 puts category numeric-edited in class alphanumeric,
     /// which this table reports as <see cref="CobolClass.NumericEditedDeEditing"/> — never Numeric).
     /// </para>
@@ -476,10 +470,10 @@ internal static partial class IntrinsicArgumentRules
         CandidateClasses(op) is var set && (set.Length == 0 || set.Contains(CobolClass.Numeric));
 
     /// <summary>Whether an operand §2023:8.8.1.1 refuses can still be read by the <c>--permissive</c> digit-decoding
-    /// extension (decision 2026-07-29: an alphanumeric item's digit characters decoded as an unsigned integer). An
+    /// extension (an alphanumeric item's digit characters decoded as an unsigned integer). An
     /// item of class object or class pointer (§2023:8.5.2.1 Table 2) holds a REFERENCE, not characters, so there is
     /// nothing to decode and the extension cannot reach it: `COMPUTE N = SELF` or `= O` with O an object reference
-    /// went on to a C# conversion error in the generated program (kb/Work PB1425's sweep).</summary>
+    /// goes on to a C# conversion error in the generated program.</summary>
     public static bool IsDigitDecodable(BoundOperand op) => ClassOf(op) is not (CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer);
 
     /// <summary>The §2023:8.8.1.1 answer for a resolved data item — the <see cref="ClassOfItem"/> lane, for the
@@ -525,8 +519,7 @@ internal static partial class IntrinsicArgumentRules
         // GR5/GR6/GR7/GR8 — SPACE, HIGH-VALUE, LOW-VALUE, QUOTE are CHARACTER values, alphanumeric by GR1 or
         // national in a national context. Never numeric, never boolean.
         BoundFigurative { Kind: 'S' or 'H' or 'L' or 'Q' } => [CobolClass.Alphanumeric, CobolClass.National],
-        // NULL is NOT a figurative constant — §2023:8.3.3.6.2 lists Formats 1–7 and NULL is none of them (kb/Work
-        // PB148). It is the predefined address (§2023:8.4.3.10.1, class pointer) / object reference (§2023:8.4.3.7), an
+        // NULL is NOT a figurative constant — §2023:8.3.3.6.2 lists Formats 1–7 and NULL is none of them. It is the predefined address (§2023:8.4.3.10.1, class pointer) / object reference (§2023:8.4.3.7), an
         // identifier with its own grammar rule and bound node: class pointer, so every
         // class-closed slot of an SR1 context (an INITIALIZE MOVE-form category, a non-slot formal) rejects it.
         BoundPredefinedNull => [CobolClass.Pointer],
@@ -550,7 +543,7 @@ internal static partial class IntrinsicArgumentRules
         BoundFieldOperand f => ClassOfPlace(f.Place),
         // An arithmetic expression IS a numeric argument (§2023:15.3 types 6 and 10 admit one outright); a nested
         // intrinsic contributes the class of ITS result category — resolved through the SAME
-        // type the binder gave the call (BoundIntrinsicCall.ResultType, kb/Work PB124 wave 5b): §2023:15.2 GR6
+        // type the binder gave the call (BoundIntrinsicCall.ResultType): §2023:15.2 GR6
         // makes MAX/MIN over index arguments an INDEX function ("these are of the class and category index"),
         // and the storage model's ResultCategory folds Index into Numeric, so reading the category alone let
         // FUNCTION SQRT(FUNCTION MAX(IX1 IX2)) pass a class-numeric screen (GR-15.2-6 / AR-15.3-10).
@@ -562,7 +555,7 @@ internal static partial class IntrinsicArgumentRules
         // compute the occurrence number silently.
         BoundComputedOperand { Expr: BoundIndexRef } => CobolClass.Index,
         BoundComputedOperand => CobolClass.Numeric,
-        BoundBoolOperand => CobolClass.Boolean,   // a boolean EXPRESSION argument (§2023:8.4.3.2.3 SR8; kb/Work PB65)
+        BoundBoolOperand => CobolClass.Boolean,   // a boolean EXPRESSION argument (§2023:8.4.3.2.3 SR8)
         BoundAddressOperand => CobolClass.Pointer,   // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 — "a unique data item of class pointer"
         _ => null,
     };
@@ -574,14 +567,14 @@ internal static partial class IntrinsicArgumentRules
         // always", on the authority of a clause number that DOES NOT EXIST (the old text cited "8.4.2.4";
         // cite.py --check reports no such clause). The rule now lives in ONE
         // place; a ref-modified boolean item is class BOOLEAN and a ref-modified national item class NATIONAL.
-        // ⛔ A table(ALL) ARGUMENT IS ITS ELEMENT AS A STATIC CLASSIFIER SEES IT (TableAllPlace's own contract; kb/Work PB5833):
+        // ⛔ A table(ALL) ARGUMENT IS ITS ELEMENT AS A STATIC CLASSIFIER SEES IT (TableAllPlace's own contract):
         // `N-EL (ALL) (1:1)` is a TableAllPlace OVER the reference-modified element, and testing only `p is RefModPlace`
         // fell to the decorator's Item, the numeric element, where §1985:IV.4.3.8.4.4 GR3a applies the reference-modifier
         // to each implicitly specified element and GR5 makes each class and category alphanumeric (§2023:8.4.3.3.4 GR6
         // the same). IntrinsicResultType.OperandCategory already peels it, so the two readers of one class now agree.
         if (p is TableAllPlace all)
             return ClassOfPlace(all.Element);
-        // A ref-modded GROUP is an elementary alphanumeric item (GR6; kb/Work PB70). A ref-modded ALPHABETIC item stays class
+        // A ref-modded GROUP is an elementary alphanumeric item (GR6). A ref-modded ALPHABETIC item stays class
         // alphabetic (GR6 rewrites only the edited and numeric categories; §1985:IV.4.3.8.4.4 GR5 the same): the storage model
         // folds PIC A into PicCategory.Alphanumeric, so the category alone cannot answer and the ONE place classifier's
         // alphabetic rider does, as ClassOfPic reads IsAlphabetic for the whole item.
@@ -604,7 +597,7 @@ internal static partial class IntrinsicArgumentRules
     /// §2023:15.3 AR2's ARGUMENT-position reading. A diagnostic outside a function argument names §2023:8.5.2.1's class.
     /// A strongly-typed SUBORDINATE group (§2023:8.5.3.1: "subordinate to a group item described with the TYPE clause")
     /// writes no TYPE clause of its own, so it names the type of the nearest TYPE clause it is typed by.</para>
-    /// <para>Three overloads, one reading (kb/Work PB3192 review R1-1): a caller holding a <see cref="Place"/>, a
+    /// <para>Three overloads, one reading: a caller holding a <see cref="Place"/>, a
     /// resolved <see cref="DataItem"/> (a procedure-header formal) or an operand whose class its screen already
     /// computed asks THIS family, never <see cref="Name"/> over <see cref="ClassOfItem"/> — that pair states
     /// "alphanumeric" for a strongly-typed group outside a function argument (<c>ClassSpellingDriftTests</c>).</para></summary>
@@ -684,8 +677,8 @@ internal static partial class IntrinsicArgumentRules
     {
         // §2023:8.5.2.1 — an alphanumeric group item has class alphanumeric, a bit group boolean, a national group
         // national. A group has no PICTURE of its own, so it cannot fall through to the category table.
-        // ⚠ A STRONGLY-TYPED group answers Alphanumeric TOO, and that is the §2023:15.3 reading, not a missing arm (kb/Work
-        // PB1901, refuted): §2023:8.5.2.1 gives it the class and category of its TYPE-NAME, but §2023:15.3 AR2 says "Strongly-typed
+        // ⚠ A STRONGLY-TYPED group answers Alphanumeric TOO, and that is the §2023:15.3 reading, not a missing arm (refuted
+        // reading): §2023:8.5.2.1 gives it the class and category of its TYPE-NAME, but §2023:15.3 AR2 says "Strongly-typed
         // group items are treated as though they were of class and category alphanumeric, unless they are prohibited as
         // arguments of a function" — this classifier answers ARGUMENT positions, where that sentence governs, and the
         // functions that do prohibit one (MAX, MIN, ORD-MAX, ORD-MIN) carry ArgPredicateKind.NotStrongGroup. Every
@@ -694,7 +687,7 @@ internal static partial class IntrinsicArgumentRules
         // UPPER-CASE(G), which §2023:15.3 admits.
         if (item.IsGroup)
         {
-            return item.AsIfPic?.Category switch   // D20/PB79 — a bit / national group's as-if picture
+            return item.AsIfPic?.Category switch   // D20 — a bit / national group's as-if picture
             {
                 PicCategory.National => CobolClass.National,
                 PicCategory.Boolean => CobolClass.Boolean,
@@ -714,7 +707,7 @@ internal static partial class IntrinsicArgumentRules
         // class INDEX — a distinct class no §15 argument rule admits. Keying the usage first is what stops the
         // storage category from answering the CLASS question.
         if (pic is { Usage: Usage.Index }) return CobolClass.Index;
-        // Class ALPHABETIC before the category table (kb/Work PB124 wave 5): the storage model folds PIC A
+        // Class ALPHABETIC before the category table: the storage model folds PIC A
         // into PicCategory.Alphanumeric, so the category cannot answer — IsAlphabetic can, exactly as the
         // Usage.Index arm above un-folds the index item's storage category.
         if (pic.IsAlphabetic) return CobolClass.Alphabetic;
@@ -770,10 +763,8 @@ internal static partial class IntrinsicArgumentRules
         // a legal argument to a rule demanding CLASS NUMERIC (ABS). It is reported as its own REFINED member so
         // that a CATEGORY-worded rule can still see the category Table 2 folds away (§2023:15.68.3 AR1, "shall be of
         // category alphanumeric or national"); every CLASS-worded rule reads it through TableTwoClass.
-        // ⚠ THE JUSTIFICATION THAT STOOD HERE WAS THE OVERTURNED ONE ("so a rule demanding §2023:15.3's INTEGER TYPE
-        // can still admit it, since it de-edits to a numeric value") — owner decision 2026-08-02 refuted exactly
-        // that reading, and the member's own doc comment has said so since; this was the second copy that did
-        // not get the correction.
+        // ⚠ A numeric-edited item does NOT de-edit into a rule demanding §2023:15.3's INTEGER TYPE: the owner decision
+        // refutes that reading, and the member's own doc comment says so.
         PicCategory.NumericEdited => CobolClass.NumericEditedDeEditing,
         PicCategory.National => CobolClass.National,
         PicCategory.Numeric => CobolClass.Numeric,
@@ -781,10 +772,8 @@ internal static partial class IntrinsicArgumentRules
         PicCategory.ObjectReference => CobolClass.Object,
         // ISO §2023:8.5.2.1 Table 2 collapses all THREE pointer categories — data-pointer, function-pointer and
         // program-pointer — into class Pointer, and all three are now declarable, so all three are named
-        // here. The FunctionPointer member arrived with kb/Work PB452 + PB817, which made USAGE
-        // FUNCTION-POINTER a real declaration instead of a COBOL0899 staged-loud refusal; the comment
-        // that stood here recorded the absence as an OPEN GAP rather than a disposition, because the
-        // justification BEFORE that ("documented non-support, COBOL1564, Annex A.3") was false in every
+        // here. USAGE FUNCTION-POINTER is a real declaration, not a staged-loud refusal, and the
+        // justification "documented non-support, COBOL1564, Annex A.3" is false in every
         // clause — A.3 does not contain function-pointer, A.4's entire SET inventory is three items and
         // contains neither format 8 nor format 15, and docs/CONFORMANCE.md §4 carries no such item.
         PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer => CobolClass.Pointer,
@@ -813,18 +802,18 @@ internal static partial class IntrinsicArgumentRules
     /// exception they each state (see <see cref="CrossBlock"/>), which is a different fact.</para>
     /// </para>
     /// <para>
-    /// ⛔ IT IS A PROJECTION AND NOT A FOLD, and that distinction is the whole of kb/Work PB305.
-    /// <see cref="CrossViolation"/> carried a hand-written ONE-CASE fold (Alphabetic → Alphanumeric) in the place
-    /// this projection belongs, so <c>FUNCTION FIND-STRING(&lt;PIC ZZ9 item&gt; "5")</c> — legal under §2023:15.37.3
-    /// r2, which admits "a data item or literal of either class alphabetic or alphanumeric" — was rejected
-    /// COBOL1627 by a message that NAMED the operand's class "alphanumeric (numeric-edited)" in the same
-    /// sentence in which it refused it for not being alphanumeric. TEN catalogued functions inherited it, because
+    /// ⛔ IT IS A PROJECTION AND NOT A FOLD, and that distinction is the point.
+    /// A hand-written ONE-CASE fold (Alphabetic → Alphanumeric) in <see cref="CrossViolation"/> would
+    /// reject <c>FUNCTION FIND-STRING(&lt;PIC ZZ9 item&gt; "5")</c> — legal under §2023:15.37.3
+    /// r2, which admits "a data item or literal of either class alphabetic or alphanumeric" — as COBOL1627 with a
+    /// message that NAMES the operand's class "alphanumeric (numeric-edited)" in the same
+    /// sentence in which it refuses it for not being alphanumeric. TEN catalogued functions would inherit it, because
     /// every cross rule intersects these same candidate sets. A class the lattice refines is un-refined ONCE,
     /// here, never remembered at each screen.
     /// </para>
     /// <para>
     /// The national half of GR6 c) is <see cref="CobolClass.NumericEditedNational"/> (a <c>PIC ZZ9 USAGE NATIONAL</c>
-    /// item, buildable since kb/Work PB646 / PB492 and witnessed by <c>2002/pb876_national_value_no_editing_bwz_inert</c>);
+    /// item, witnessed by <c>2002/pb876_national_value_no_editing_bwz_inert</c>);
     /// this projection un-refines it to <see cref="CobolClass.National"/> exactly as it un-refines its display twin.
     /// </para>
     /// </remarks>
@@ -840,7 +829,7 @@ internal static partial class IntrinsicArgumentRules
     /// states its admissible set, so a refined member is admitted BY ITS CLASS and never by being remembered in
     /// the list.</summary>
     /// <remarks>⛔ THE LITERAL LISTS IT REPLACES WERE THE HAND-MAINTAINED FORM OF <see cref="TableTwoClass"/>
-    /// (kb/Work PB305; CLAUDE.md rule 5 — "never a hand-maintained list where a structure belongs"). The AlphabeticAlphanumericOrNational,
+    /// (CLAUDE.md rule 5 — "never a hand-maintained list where a structure belongs"). The AlphabeticAlphanumericOrNational,
     /// Concat, Numeric, Integer and Boolean arms each spelled out which refined members their class admits, so the NEXT refined
     /// member would have to be remembered at five sites plus <see cref="CrossViolation"/> — and the sixth site
     /// had already been forgotten. A CATEGORY-worded rule is not a set here at all: it is a class set plus the
@@ -863,8 +852,7 @@ internal static partial class IntrinsicArgumentRules
     /// as "leave it to the runtime value screen".</summary>
     public static Usage? StaticUsageOf(BoundOperand op) => op switch
     {
-        // ⛔ OperandPic, NOT `IsGroup: false` + raw Pic (D20's ONE category/usage reader; kb/Work PB173's
-        // sibling sweep). §2023:13.18.29.4 GR1b/GR2b make a bit / national GROUP "an elementary data item of usage
+        // ⛔ OperandPic, NOT `IsGroup: false` + raw Pic (D20's ONE category/usage reader). §2023:13.18.29.4 GR1b/GR2b make a bit / national GROUP "an elementary data item of usage
         // bit" / "of usage national", so it HAS a static representation and the keyword-keyed screens must see
         // it. Measured before the change: `FUNCTION CONVERT(<PIC 1(8) USAGE BIT leaf> ANUM NAT)` was correctly
         // rejected COBOL1514 by §2023:15.19.3 AR5, while the byte-identical GROUP-USAGE BIT group was ADMITTED —
@@ -880,10 +868,10 @@ internal static partial class IntrinsicArgumentRules
         // duplicate of the other.
         BoundFieldOperand { Place.Item.OperandPic: { } pic } => pic.Usage,
         // ⛔ A PARENTHESIZED CLASS-BOOLEAN ITEM, `(BB)`, IS THE BOUND BOOLEAN OPERAND OF §2023:8.8.2 ("a boolean expression enclosed in
-        // parentheses"), NOT THE FIELD OPERAND (IntrinsicBinder.OperandOfWritten, kb/Work PB4635 review R3-3), yet it holds the
+        // parentheses"), NOT THE FIELD OPERAND (IntrinsicBinder.OperandOfWritten), yet it holds the
         // item's own bits or characters: it answers the item's usage, so the usage screens (CONCAT §2023:15.18.3 AR2, BASECONVERT
-        // §2023:15.12.3 AR1, CONVERT §2023:15.19.3 AR5/r6) refuse `(BT)` as they refuse `BT` (review R1-1, R1-2). A compound boolean
-        // expression (`BB B-AND BC`) states no representation and answers null below, as before.
+        // §2023:15.12.3 AR1, CONVERT §2023:15.19.3 AR5/r6) refuse `(BT)` as they refuse `BT`. A compound boolean
+        // expression (`BB B-AND BC`) states no representation and answers null below.
         BoundBoolOperand { Expr: BoundBoolRef { Place.Item.OperandPic: { } pic } } => pic.Usage,
         BoundStringLiteral { Category: PicCategory.National } => Usage.National,
         BoundStringLiteral => Usage.Display,
@@ -891,16 +879,16 @@ internal static partial class IntrinsicArgumentRules
         // (§2023:8.4.3.11.4 GR1) or program-pointer (§2023:8.4.3.13.4 GR1) — the items USAGE POINTER / PROGRAM-POINTER
         // describe — so the §2023:15.19.3 AR7 and §2023:15.12.3 AR1 screens refuse it as they refuse those items. It answered
         // null ("leave it to the runtime"), and `CONVERT(ADDRESS OF X ANY ANUM HEX)` / `BASECONVERT(ADDRESS OF X
-        // 16 10)` compiled and aborted in a NotImplemented render (kb/Work PB1060, train 1021 review C-2).
+        // 16 10)` compiled and aborted in a NotImplemented render (train 1021 review C-2).
         BoundAddressOperand a => a.Data is not null ? Usage.Pointer : Usage.ProgramPointer,
-        // §2023:15.2 items 1-3 (kb/Work PB124 wave 5c, GR-15.2-2): "Boolean functions … have an implicit usage bit." The old
-        // Display answer let a boolean FUNCTION pass CONCAT's §2023:15.18.3 AR2 usage screen as a display argument, though
+        // §2023:15.2 items 1-3 (GR-15.2-2): "Boolean functions … have an implicit usage bit." A
+        // Display answer would let a boolean FUNCTION pass CONCAT's §2023:15.18.3 AR2 usage screen as a display argument, though
         // §2023:15.18.1's own result table enumerates only display and national boolean rows — usage bit satisfies neither of
         // r2's families, so the screen rejects it. A numeric result answers null here (a VALUE, not a stored character
         // string): §2023:15.2 states no usage for it. The usage-by-type table is the ONE IntrinsicSig.ImplicitUsageOf.
         //
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } => IntrinsicSig.ImplicitUsageOf(ic.ResultCategory),
-        // ⛔ A COUNTER REGISTER IS AN ITEM WITH A USAGE (kb/Work PB4766 review R1-1): LINAGE-COUNTER's description is a DISPLAY
+        // ⛔ A COUNTER REGISTER IS AN ITEM WITH A USAGE LINAGE-COUNTER's description is a DISPLAY
         // integer item and LINE-/PAGE-COUNTER's an unsigned 32-bit BINARY one (AlgebraicRanges.CounterRegisterUsage, the ONE
         // statement of the registers' description, which STRING / UNSTRING and the relation already screen by). Answering null
         // let CONCAT (§2023:15.18.3 AR2, r3) and BASECONVERT (§2023:15.12.3 AR1) fail open on a register that has no display or national image.
@@ -972,8 +960,7 @@ internal static partial class IntrinsicArgumentRules
     /// merely UNREAD but UNVERIFIED: <c>BYTE-LENGTH</c> was declared <c>"s"</c> while §2023:15.14.3 admits an argument
     /// "of any class", and the nine rows with an EMPTY string defaulted to numeric, which would have screened
     /// <c>LENGTH</c> and its family as numeric-only. Those declarations were written as dispatch hints and drifted freely
-    /// for years for exactly the reason PB1 exists — nothing read them, so nothing could contradict them. The
-    /// comprehensive gate caught 12 corpus programs; every one was legal COBOL. kb/Work PB6475 deleted the column: this
+    /// for years for exactly this reason: nothing reads a declaration like that, so nothing can contradict it. This
     /// table is the ONE declaration of a position's <see cref="ArgClass"/>, in WRITTEN order with a name position
     /// included (<see cref="ArgSchema.At"/> counts operands, <see cref="ArgSchema.WrittenAt"/> written arguments), and the
     /// binder's polymorphism and locale-name arms and the FLAG-NATIVE-ARITHMETIC pass ask it too.
@@ -1017,7 +1004,7 @@ internal static partial class IntrinsicArgumentRules
     /// <see cref="ArgSchema.At"/> counts operands past a name position by the same fact the drift test holds.
     /// </summary>
     /// <remarks>
-    /// ⛔ THIS EXISTS SO A NEW NAME CLASS CANNOT BE A DEAD DECLARATION (kb/Work PB101; the PB1 trap in its general form).
+    /// ⛔ THIS EXISTS SO A NEW NAME CLASS CANNOT BE A DEAD DECLARATION (the PB1 trap in its general form).
     /// §2023:15.3 enumerates fourteen argument types and four of them — Keyword (7), Locale-name (8), Ordering-name
     /// (12), Type declaration (14) — are not operands, so <see cref="Admissible"/> can never have an arm for
     /// them: it answers "which CLASSES", and a name has none. <c>IntrinsicArgumentClassDriftTests</c> requires every
@@ -1031,7 +1018,7 @@ internal static partial class IntrinsicArgumentRules
     /// <summary>Is operand position <paramref name="position"/> (0-based, the schema's operand convention) of
     /// <paramref name="functionName"/> a §2023:15.3 type-6 position — "An arithmetic expression that will always result in
     /// an integer value or an integer data item shall be specified" — on a SPEC-VERIFIED schema? The renderer's
-    /// type-6 intake keys on it (<c>IntrinsicRenderer.RawArg</c>, kb/Work PB651), so it fails CLOSED — the opposite
+    /// type-6 intake keys on it (<c>IntrinsicRenderer.RawArg</c>), so it fails CLOSED — the opposite
     /// direction from <see cref="ArgumentRunIsAllNumeric"/>, because a false here leaves the operand as it stands, which
     /// is exactly what happened before the intake existed: a function absent from <see cref="Verified"/> or a position
     /// its schema does not describe answers false.</summary>
@@ -1114,7 +1101,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="ByClass"/>-derived, so
     /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
-    /// which is what preserves the 2026-08-02 owner decision by construction.</summary>
+    /// which is what preserves the owner decision by construction.</summary>
 
     /// <summary>§2023:15.45.3 AR1's "shall be of class BOOLEAN" row (Boolean).</summary>
 
@@ -1148,21 +1135,19 @@ internal static partial class IntrinsicArgumentRules
         // 10's two alternatives. The exclusion is correct and `pb1-numeric-arg-numeric-edited` pins it.
         ArgClass.Numeric => Tables.ClassNumeric,
         // ⛔ Boolean — class BOOLEAN, and §2023:15.45.3 AR1 (INTEGER-OF-BOOLEAN) is the only rule in the catalogue that
-        // names it. There was no arm able to express this at all before PB19, which is why the function was
+        // names it. Without this arm the function would be
         // unscreened rather than merely unlisted: a screen cannot reject what its vocabulary cannot describe.
-        // ⚠ IT DEPENDS ON PB20. §2023:8.4.3.3.4 GR6 preserves a reference-modified item's class, so
+        // ⚠ IT DEPENDS ON THE REF-MOD CLASS RULE. §2023:8.4.3.3.4 GR6 preserves a reference-modified item's class, so
         // `FUNCTION INTEGER-OF-BOOLEAN (bit-item (1:6))` — the standard's own Annex D worked example — passes.
-        // Under the pre-PB20 rule, which typed EVERY ref-mod result class alphanumeric on the authority of a
-        // clause that does not exist, this arm would have rejected that example. Adding the row before fixing
-        // the class rule would have shipped a screen that rejects the specification's own sample program.
+        // A rule that typed EVERY ref-mod result class alphanumeric on the authority of a
+        // clause that does not exist would make this arm reject that example, and the screen would reject
+        // the specification's own sample program.
         ArgClass.Boolean => Tables.ClassBoolean,
-        // ⛔ Integer SCREENS EXACTLY AS Numeric DOES (owner decision 2026-08-02). The comment that stood here argued the
-        // opposite — that §2023:15.3 type 6 "admits an ARITHMETIC EXPRESSION — and a numeric-edited item is a legal
-        // arithmetic operand, because it DE-EDITS to a defined numeric value" — and cited DA6's screen, a corpus
-        // golden and an AssertSpec test as encoding it. ⚠ THAT WAS THE SAME READING THE Numeric ARM BELOW HAD
-        // ALREADY REFUTED, so the two arms rested on readings of §2023:8.8.1.1 that could not both be right; the
-        // agreement of a golden and a test is not independent evidence when both were written from the same
-        // wrong premise. Re-derived, all three citations `--check`ed:
+        // ⛔ Integer SCREENS EXACTLY AS Numeric DOES (owner decision). The reading that §2023:15.3 type 6 "admits an ARITHMETIC EXPRESSION — and a numeric-edited item is a legal
+        // arithmetic operand, because it DE-EDITS to a defined numeric value" is refuted, as it is for the Numeric ARM BELOW:
+        // two arms cannot rest on readings of §2023:8.8.1.1 that cannot both be right, and the
+        // agreement of a golden and a test is not independent evidence when both are written from the same
+        // premise. All three citations `--check`ed:
         //   · §2023:8.8.1.1 admits "an identifier referencing a NUMERIC DATA ITEM"; §2023:8.5.2.13 says a numeric-edited
         //     item "is referred to as a NUMERIC-EDITED data item" — a distinct defined term — and §2023:8.5.2.1
         //     Table 2 puts category numeric-edited in class ALPHANUMERIC or NATIONAL, never numeric;
@@ -1172,7 +1157,7 @@ internal static partial class IntrinsicArgumentRules
         // So `FUNCTION CHAR(WS-ED)` over a `PIC Z9` is NOT conforming. The distinction between a CLASS rule and
         // §2023:15.3's integer TYPE is still real — it is just not a distinction about numeric-edited.
         ArgClass.Integer => Tables.ClassNumeric,
-        // The CLASS-worded string rows (kb/Work PB124 wave 5 split the old union): "class alphabetic,
+        // The CLASS-worded string rows (a split of the old union): "class alphabetic,
         // alphanumeric, or national" — UPPER-CASE §2023:15.97.3 AR1, LOWER-CASE §2023:15.57.3 AR1, TRIM §2023:15.96.3 AR1,
         // SUBSTITUTE §2023:15.87.3 AR1, ORD §2023:15.70.3 AR1, REVERSE §2023:15.78.3 AR1, FIND-STRING §2023:15.37.3, STANDARD-COMPARE
         // §2023:15.85.3, LOCALE-COMPARE §2023:15.51.3 — Table 21's cells all print Alph1. Table 2 makes numeric-edited
@@ -1182,18 +1167,16 @@ internal static partial class IntrinsicArgumentRules
         // AlphanumericOrNational — "class alphanumeric or national" (LOCALE-DATE §2023:15.52.3 AR1, LOCALE-TIME §2023:15.53.3 AR1, TEST-NUMVAL
         // §2023:15.93.3 AR1, TEST-NUMVAL-F §2023:15.95.3 AR1) and the string positions of the NUMVAL family and the
         // FORMATTED-* / format-literal functions. Class ALPHABETIC is out (Table 21 prints no Alph in any of their
-        // cells; the old single union admitted PIC A at every one of these positions — AR-15.3-1's measured
-        // over-admission). ⛔ THERE IS NO CATEGORY-WORDED KIND: this row used to be the one hand-listed
-        // CATEGORY set ('t'), which admitted the edited items its own category-worded clauses exclude while a
-        // bespoke IntrinsicBinder arm rejected them for NUMVAL-C alone — two mechanisms for one rule, and the
-        // other category-worded rows (NUMVAL, NUMVAL-F) had only the over-admitting one. A category-worded
+        // cells; a single union would admit PIC A at every one of these positions — AR-15.3-1's
+        // over-admission). ⛔ THERE IS NO CATEGORY-WORDED KIND: a hand-listed
+        // CATEGORY set would admit the edited items its own category-worded clauses exclude while a
+        // bespoke IntrinsicBinder arm rejected them for NUMVAL-C alone — two mechanisms for one rule. A category-worded
         // position is this class set PLUS the CharacterCategory predicate, so the finer axis is declared in the
         // row beside the clause that states it and screened in ONE place (PredicateViolation).
         ArgClass.AlphanumericOrNational => Tables.ClassAlphanumericOrNational,
         // Concat — CONCAT (§2023:15.18.3 AR1): "class alphabetic, alphanumeric, boolean, numeric or national" — everything
-        // Table 2 names but index, object and pointer (kb/Work PB58; the r2/r3 USAGE halves are
-        // IntrinsicBinder.CheckConcatArgs' — a class kind cannot carry them). Alphabetic joined when the class
-        // gained its member (PB124 wave 5) — the rule always named it; the fold made it unreachable.
+        // Table 2 names but index, object and pointer (the r2/r3 USAGE halves are
+        // IntrinsicBinder.CheckConcatArgs' — a class kind cannot carry them). Alphabetic is a member of the class set — the rule names it, and a fold would make it unreachable.
         ArgClass.Concat => Tables.ClassConcat,
         // Unscreened — a DECLARED position whose rule is not a class (BASECONVERT argument-1's usage): no set.
         // NumericDataItem — the ALGEBRAIC family's category rule, BindAlgebraicFold's in full: no set.
@@ -1242,10 +1225,10 @@ internal static partial class IntrinsicArgumentRules
     public static string? Violation(ArgRule rule, BoundOperand op, EditionInfo edition, ArithmeticMode arithmetic, string function)
     {
         ArgClass cls = rule.Class;
-        // §2023:15.3 TYPE 6 IS "INTEGER", AND INTEGER IS NOT A CLASS (fix-queue PB40) — so the class test below
-        // cannot express it and never could. Both an integer function and a numeric function are class NUMERIC
-        // (§2023:15.2 items 5 and 6, "these are of the class and category numeric"), so `Integer` admitted both and
-        // `FUNCTION CHAR(FUNCTION ABS(<scaled item>))` compiled clean. This arm is the missing half.
+        // §2023:15.3 TYPE 6 IS "INTEGER", AND INTEGER IS NOT A CLASS — so the class test below
+        // cannot express it. Both an integer function and a numeric function are class NUMERIC
+        // (§2023:15.2 items 5 and 6, "these are of the class and category numeric"), so `Integer` would admit both and
+        // `FUNCTION CHAR(FUNCTION ABS(<scaled item>))` would compile clean. This arm is the other half.
         if (cls == ArgClass.Integer && IntegerViolation(op, arithmetic, edition) is { } notInteger) return notInteger;
 
         var candidates = CandidateClasses(op);
@@ -1256,7 +1239,7 @@ internal static partial class IntrinsicArgumentRules
             // §2023:15.59.3 AR1 and siblings are a NEGATIVE list, so the operand is rejected only when EVERY class it
             // could present is excluded. A figurative that can be alphanumeric is therefore fine here, which is
             // right: `FUNCTION MAX(SPACE "A")` is two alphanumeric arguments (§2023:15.59.3 AR2 — the same class).
-            // The clause is the ROW's (PB58 — the message used to say "§2023:15.71.3" for MAX's §2023:15.59.3 AR1).
+            // The clause is the ROW's (for MAX it is §2023:15.59.3 AR1, never §2023:15.71.3).
             return candidates.All(Tables.PolymorphicExcluded.Contains)
                 ? $"is of class {Describe(candidates)}, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause))} excludes from a MAX/MIN-family argument list"
                 : null;
@@ -1284,10 +1267,10 @@ internal static partial class IntrinsicArgumentRules
             $"is {w} character position(s) in length; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires exactly {p.N}",
         // "an integer data item or integer literal" — an ARITHMETIC EXPRESSION is neither, whatever it evaluates to
         // (a parenthesised function-identifier or bare data reference or literal is written as one, and is refused: the
-        // argument binder wraps it as the computed operand it is, IntrinsicBinder.BindArgOperandCore, kb/Work PB4635). A
+        // argument binder wraps it as the computed operand it is, IntrinsicBinder.BindArgOperandCore). A
         // nested FUNCTION-IDENTIFIER is a data item (§2023:8.4.3.2.4 GR1: "a temporary data item"; an integer function's
         // is an integer one, §2023:15.2 GR5) and so is admitted here; whether its function is INTEGER is the class
-        // kind's integer test, not this predicate's (kb/Work PB4507 — it used to bar the function outright).
+        // kind's integer test, not this predicate's (this predicate does not bar the function outright).
         // The position's class kind says INTEGER where the rule does (§2023:15.37.3 AR3, §2023:15.12.3 AR1's bases) and class numeric, alphanumeric...
         // where it does not (CONCAT, BASECONVERT argument-1), so the shape verdict names the shape alone. A BOOLEAN expression is refused
         // as the arithmetic one is (kb/Work PB4711): §2023:15.18.3 AR1 says "data items or literals of class ... boolean", and §2023:15.3 type 3's
@@ -1296,7 +1279,7 @@ internal static partial class IntrinsicArgumentRules
         ArgPredicateKind.DataItemOrLiteralOnly when (op is BoundComputedOperand && !IsDataItem(op)) || IsBooleanExpression(op) =>
             $"is {OperandShapeName(op)}, not a data item or literal, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires",
         // §2023:15.48.3 AR3 "shall be a data item": the literal that rule was written to exclude, and an arithmetic or
-        // boolean expression, are not one; a nested function-identifier IS (§2023:8.4.3.2.4 GR1), kb/Work PB4507.
+        // boolean expression, are not one; a nested function-identifier IS (§2023:8.4.3.2.4 GR1).
         ArgPredicateKind.DataItemOnly when !IsDataItem(op) =>
             $"is {OperandShapeName(op)}, not a data item, which {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires",
         ArgPredicateKind.NotStrongGroup when op is BoundFieldOperand { Place.DescribedItem: { } it }
@@ -1308,11 +1291,11 @@ internal static partial class IntrinsicArgumentRules
     };
 
     /// <summary>Does <c>--permissive</c> offer a coercion for a violation of this predicate at this position? A "data item" rule is
-    /// about the operand's SHAPE, which no coercion relaxes (§2023:15.48.3 AR3, kb/Work PB58 / PB4507). A "data item or literal" rule at an INTEGER
+    /// about the operand's SHAPE, which no coercion relaxes (§2023:15.48.3 AR3). A "data item or literal" rule at an INTEGER
     /// position reads the expression's VALUE, which the computed operand has, so the coercion exists (FIND-STRING argument-3,
     /// BASECONVERT's bases); at a CHARACTER-reading position (CONCAT, BASECONVERT argument-1) it reads an IMAGE of characters, which an
-    /// arithmetic or boolean expression does not have, so the shape stays an error (kb/Work PB4635 review R3-1). A BOOLEAN expression
-    /// has no numeric value at an integer position either, so it stays an error there too (kb/Work PB4711 review R1-2).</summary>
+    /// arithmetic or boolean expression does not have, so the shape stays an error. A BOOLEAN expression
+    /// has no numeric value at an integer position either, so it stays an error there too.</summary>
     public static bool IsCoercible(ArgPredicate p, ArgRule rule, BoundOperand op) => p.Kind switch
     {
         ArgPredicateKind.DataItemOnly => false,
@@ -1368,7 +1351,7 @@ internal static partial class IntrinsicArgumentRules
     /// <see cref="PicInfo.IsCharacterEdited"/> answers alphanumeric-edited and national-edited alike (§2023:8.5.2.11 makes
     /// a national-edited item category NATIONAL-EDITED, which "alphanumeric or national" does not name any more than
     /// it names alphanumeric-edited), and the numeric-edited category is read from the ANALYZED category, so a
-    /// recovery profile (no class, PB960) fails open.</para></summary>
+    /// recovery profile (no class) fails open.</para></summary>
     private static string? EditedCategoryOf(BoundOperand op) =>
         op is BoundFieldOperand { Place: { DescribedItem: { IsGroup: false, Pic: { } pic } } }
             && ItemCategory.IsEditedCategory(pic)
@@ -1377,22 +1360,21 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>
     /// ⛔ THE ONE PRIMITIVE behind every §2023:15.3 type 6 screen: the reason this ITEM's DESCRIPTION admits a value
-    /// that is not an integer, or <see langword="null"/> when the description admits only integers (kb/Work
-    /// PB248). Every §2023:15.3 type-6 site reads THIS — the bare-operand arm of <see cref="IntegerViolation"/>, and the item atoms of
+    /// that is not an integer, or <see langword="null"/> when the description admits only integers.
+    /// Every §2023:15.3 type-6 site reads THIS — the bare-operand arm of <see cref="IntegerViolation"/>, and the item atoms of
     /// the type 6 classifier through <see cref="PicInfo.IsIntegerDescription"/>, the predicate it states (an item admitting a
     /// non-integral value is a scaled integer atom or a real atom there, <see cref="Build"/>) — so no type-6 site can see an item
     /// shape the others do not.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// ⛔ THE GOVERNING TEXT IS §2023:15.3 TYPE 6 ITSELF, and the argument is PB40's, applied to the arm PB40's own
-    /// primitive could not see. Type 6 admits exactly two things: "an arithmetic expression that will ALWAYS
+    /// ⛔ THE GOVERNING TEXT IS §2023:15.3 TYPE 6 ITSELF, and the scale arm's argument applies to the arm the scale primitive cannot see. Type 6 admits exactly two things: "an arithmetic expression that will ALWAYS
     /// result in an integer value <b>or</b> an integer data item" (--check verified). A floating-point item is
     /// neither. It is not an always-integral arithmetic expression because §2023:14.6.8.3 sets a floating-point
     /// item's content to "the algebraic value of the sending operand" (--check verified) — its DECLARED value
     /// set contains non-integers, so no reference to it is provably integral. That a particular run happens to
     /// store 7.0 in it is the same irrelevance as a <c>PIC 9V9</c> happening to hold 7.0, which the scale arm
-    /// below has rejected since PB40. IT IS A TYPE TEST, NOT A VALUE TEST — both arms, for the same reason.
+    /// below rejects. IT IS A TYPE TEST, NOT A VALUE TEST — both arms, for the same reason.
     /// </para>
     /// <para>
     /// ⚠ §2023:5.5 2)b)2. CORROBORATES AND DOES NOT GOVERN — the distinction matters, because the tempting move is
@@ -1463,7 +1445,7 @@ internal static partial class IntrinsicArgumentRules
         // (§2023:5.5 2)b)2.'s two conditions: FIXED-POINT, and no digit positions right of the radix point).
         BoundFieldOperand { Place.DescribedItem: { IsGroup: false } item }
             when NonIntegralItemReason(item.Pic, edition) is { } why => why,
-        // A numeric LITERAL whose VALUE is not an integer (kb/Work PB58; the floating form, kb/Work PB248):
+        // A numeric LITERAL whose VALUE is not an integer (the floating form):
         // neither an integer literal (§2023:5.5 2)a) — "an integer literal, as defined in 8.3.3.3.2, Fixed-point
         // numeric literals", which no §2023:8.3.3.3.3 floating-point literal is) nor an arithmetic expression that
         // always results in an integer value. "1.0" and "1.0E2" are left alone — their VALUES are integral and
@@ -1525,7 +1507,7 @@ internal static partial class IntrinsicArgumentRules
         _ => null,
     };
 
-    /// <summary>⛔ THE ONE RULE OF AN INTEGER POWER (kb/Work PB5886 round 2): an integer base (the caller has shown it) to an exponent that
+    /// <summary>⛔ THE ONE RULE OF AN INTEGER POWER ): an integer base (the caller has shown it) to an exponent that
     /// cannot be negative is an integer, and the literal 1 to any integer exponent is 1. <paramref name="exponentIntegral"/> says whether the
     /// caller has shown the exponent an integer term. <c>1 ** M</c> over a signed M is admitted; <c>N ** M</c> is not (M = −1 gives 1/N).</summary>
     private static bool IsIntegerPower(BoundExpr @base, BoundExpr exponent, bool exponentIntegral) =>
@@ -1571,11 +1553,11 @@ internal static partial class IntrinsicArgumentRules
     /// OCCURS DEPENDING table (each a scale-0 integer by its definition), and +, −, ×, unary − over such terms and such a term to a
     /// non-negative integer power (<see cref="IsNonNegativeIntegerExponent"/>). A quotient over an item, a numeric function and every
     /// other shape answer false. The type 6 classifier reads it only for a product or power whose expansion passes
-    /// <see cref="Polynomial.MaxMonomials"/> (kb/Work PB5891: the node is then an integer atom when this answers true).
+    /// <see cref="Polynomial.MaxMonomials"/> (the node is then an integer atom when this answers true).
     /// <para>It is also what <see cref="IntegralForm"/> reads to know a form is already at scale 0. Whether an expression is an integer
-    /// ARGUMENT is <see cref="IsAlwaysIntegral"/>'s question, for the screen and for the result-type rows alike (kb/Work PB5886 R2-1).</para>
+    /// ARGUMENT is <see cref="IsAlwaysIntegral"/>'s question, for the screen and for the result-type rows alike.</para>
     /// <para>A COUNTER REGISTER is an unsigned integer data item (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so it answers true as
-    /// <c>IntrinsicResultType.IsIntegerOperand</c> does (kb/Work PB4709 review R1-3).</para></summary>
+    /// <c>IntrinsicResultType.IsIntegerOperand</c> does.</para></summary>
     internal static bool ProvablyIntegral(BoundExpr e) => e switch
     {
         // ⛔ AN INTEGRAL FOLD IS PROOF ONLY WHEN THE ARITHMETIC REPRODUCES IT. The fold is the ALGEBRAIC value, and the
@@ -1583,8 +1565,8 @@ internal static partial class IntrinsicArgumentRules
         // stores 0.9999, so an argument proved integral by the fold alone was rewritten to the literal 1 (`IntegralForm`) and
         // `FUNCTION ABS (1 / 3 * 3)` returned 1 where `COMPUTE X = 1 / 3 * 3` stores 0.9999. A quotient whose exact value has a
         // non-terminating decimal expansion, or a terminating one longer than the fraction digits the arithmetic keeps
-        // (`1 / 1048576 * 1048576`, PB4794), therefore voids the proof (§2023:15.3 AR6) asks for an expression that "will always result in
-        // an integer value", and that value is the one the arithmetic produces); the argument stays a Numeric one and the type 6 screen does not prove it (it is undecided, kb/Work PB5889: its exact value is 1, so it is checked at run time).
+        // (`1 / 1048576 * 1048576`), therefore voids the proof (§2023:15.3 AR6) asks for an expression that "will always result in
+        // an integer value", and that value is the one the arithmetic produces); the argument stays a Numeric one and the type 6 screen does not prove it (it is undecided: its exact value is 1, so it is checked at run time).
         _ when ExactValue(e) is { } v => v.IsInteger && QuotientsAreExact(e),
         // Category NUMERIC only: any other operand an extension admits (a de-edited numeric-edited item, say) is
         // not provably integral.
@@ -1603,13 +1585,13 @@ internal static partial class IntrinsicArgumentRules
         BoundIndexRef or BoundReportVaryingRef or BoundOdoExtent => true,
         BoundPower pw => ProvablyIntegral(pw.Base) && IsIntegerPower(pw.Base, pw.Exp, ProvablyIntegral(pw.Exp)),
         BoundUdfEvaluatedExpr udf => ProvablyIntegral(udf.Inner),
-        // ⛔ NOT PROVEN (review R4-1): a literal the fold cannot read, an item that is no numeric item, a quotient (the fold took the
+        // ⛔ NOT PROVEN: a literal the fold cannot read, an item that is no numeric item, a quotient (the fold took the
         // literal ones), an operand already refused, and any node kind added later.
         BoundNumLiteral or BoundNumRef or BoundBinary or BoundExprError => false,
         _ => false,
     };
 
-    /// <summary>⛔ THE SCALE-0 FORM OF AN ARGUMENT THAT <see cref="ProvablyIntegral"/> PROVED INTEGRAL (kb/Work PB4709, review R1-1).
+    /// <summary>⛔ THE SCALE-0 FORM OF AN ARGUMENT THAT <see cref="ProvablyIntegral"/> PROVED INTEGRAL.
     /// An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS, MAX, MIN,
     /// RANGE and SUM return their argument's value at the argument's own scale, so an argument integral by VALUE but written with
     /// fraction digits (<c>I2 + 1.0</c>, <c>1.5 + 0.5</c>, <c>4 / 2</c>) would return <c>4.0</c> from a function whose type says it has
@@ -1622,10 +1604,10 @@ internal static partial class IntrinsicArgumentRules
     internal static BoundExpr? IntegralForm(BoundExpr e, ArithmeticMode arithmetic)
     {
         if (LiteralScaleZeroForm(e) is not { } form) return null;
-        // ⛔ AN ARGUMENT THE TYPE 6 CLASSIFIER ADMITS BY A LITERAL FACTOR OR A QUOTIENT BY A LITERAL (kb/Work PB5886 round 2, R2-1) is an
+        // ⛔ AN ARGUMENT THE TYPE 6 CLASSIFIER ADMITS BY A LITERAL FACTOR OR A QUOTIENT BY A LITERAL is an
         // integer by VALUE but is computed at a scale above 0 (`S * 10` at S's scale, `WN / 2 * 2` at the quotient's): its scale-0 form is
         // FUNCTION INTEGER-PART of it, the integer function whose value is the integer part (§2023:15.49.1). ⛔ THE WRAP IS A NO-OP ON
-        // EVERY ARGUMENT IT IS GIVEN (review R3-1): IntegerRowArguments wraps only an argument IsAlwaysIntegral admitted under the
+        // EVERY ARGUMENT IT IS GIVEN: IntegerRowArguments wraps only an argument IsAlwaysIntegral admitted under the
         // arithmetic in force, and that admission requires every intermediate to be exact in that arithmetic (the guard digits of a nested
         // quotient, and the significant digits of a standard intermediate), so the value INTEGER-PART receives is the exact integer and
         // it returns it unchanged; it changes only the scale the value is carried at. A form ProvablyIntegral reads is at scale 0 already.
@@ -1711,7 +1693,7 @@ internal static partial class IntrinsicArgumentRules
                 && System.Numerics.BigInteger.Abs(ev.Numerator) <= MaxFoldedExponent
                 && (bv.Sign != 0 || ev.Sign > 0):
                 return bv.Pow((int)ev.Numerator);
-            // ⛔ THE FOLD READS LITERALS ONLY (review R4-1): every other kind is no literal, and null is "not a constant", never a value.
+            // ⛔ THE FOLD READS LITERALS ONLY: every other kind is no literal, and null is "not a constant", never a value.
             case BoundBinary or BoundPower or BoundNumRef or BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef
                 or BoundReportCounterRef or BoundReportVaryingRef or BoundOdoExtent or BoundExprError or BoundUdfEvaluatedExpr:
             default:
@@ -1746,8 +1728,7 @@ internal static partial class IntrinsicArgumentRules
     /// <summary>Does the arithmetic store a power as <see cref="ExactValue"/> folded it? A power to an integer exponent is NOT a nested
     /// quotient and is never cut at <see cref="Tables.ExactFractionDigits"/>: a non-negative exponent is the exact power
     /// (<c>CobolExact.Pow</c>), a negative one is the reciprocal <c>1 / (b ** |e|)</c> (<c>CobolExact.Pow</c>), ONE rounding of the exact
-    /// quotient to the SDIDI's <see cref="ArithmeticModes.SdidiDigits"/> digits, so <c>2 ** -20</c> (20 fraction digits) is exact (kb/Work PB4794
-    /// review R1-1). A power that does not fold, or whose value does not terminate, is not kept exactly.</summary>
+    /// quotient to the SDIDI's <see cref="ArithmeticModes.SdidiDigits"/> digits, so <c>2 ** -20</c> (20 fraction digits) is exact. A power that does not fold, or whose value does not terminate, is not kept exactly.</summary>
     private static bool PowerIsKeptExactly(BoundPower pw) => ExactValue(pw) is { FractionDigits: { } digits }
         && (ExactValue(pw.Exp)!.Value.Sign >= 0 || digits <= ArithmeticModes.SdidiDigits);
 
@@ -1786,10 +1767,10 @@ internal static partial class IntrinsicArgumentRules
     /// question the screen must ask is about the VALUE, not the written form: <c>1.0</c> and <c>1.0E2</c> pass,
     /// <c>1.5</c> and <c>2.02402299E7</c> do not.
     /// </summary>
-    /// <remarks>⛔ IT USED TO OPEN <c>if (text.Contains('E')) return false;</c> — "an E-form literal is left to
-    /// the runtime" — which disarmed the arm for EVERY floating-point literal, and the grammar
-    /// admits one directly in the argument region. <c>FUNCTION TEST-DATE-YYYYMMDD(2.02402299E7)</c> reached the
-    /// runtime's <c>TryIntegerArg</c>, was truncated to 20240229, and answered "valid date".</remarks>
+    /// <remarks>⛔ IT DOES NOT OPEN WITH <c>if (text.Contains('E')) return false;</c> — "an E-form literal is left to
+    /// the runtime" would disarm the arm for EVERY floating-point literal, and the grammar
+    /// admits one directly in the argument region. <c>FUNCTION TEST-DATE-YYYYMMDD(2.02402299E7)</c> would reach the
+    /// runtime's <c>TryIntegerArg</c>, be truncated to 20240229, and answer "valid date".</remarks>
     private static bool HasNonIntegralValue(string text) =>
         TryLiteralValue(text, out var sig, out int exp10)
         && exp10 < 0
@@ -1806,7 +1787,7 @@ internal static partial class IntrinsicArgumentRules
     /// rather than a special case per figurative. "All arguments shall be of the same class" is exactly "some
     /// class is available to every argument": <c>MAX(ZERO 5)</c> intersects to {numeric} because §2023:8.3.3.6.4 GR4
     /// lets ZERO be either; <c>MAX(SPACE "A")</c> intersects to {alphanumeric}; <c>MAX(SPACE 5)</c> and
-    /// <c>MAX(1 "A")</c> intersect to EMPTY and are rejected. The PB48 set model was built for a different
+    /// <c>MAX(1 "A")</c> intersect to EMPTY and are rejected. The set model was built for a different
     /// question and answers this one for free (CLAUDE.md rule 5 — the shape that makes the next case automatic).
     /// <para>
     /// ⚠ FAIL-OPEN, like every other arm here: an operand whose class is not statically decidable contributes no
@@ -1828,8 +1809,8 @@ internal static partial class IntrinsicArgumentRules
             if (i >= args.Count) continue;
             var cs = CandidateClasses(args[i]);
             if (cs.Length == 0) continue;                       // not statically decidable — contributes nothing
-            // ⛔ TWO NORMALIZATIONS, AND THEY ARE DIFFERENT THINGS — conflating them into the one-case fold that
-            // stood here is the whole of kb/Work PB305, and ten catalogued functions inherited it. See
+            // ⛔ TWO NORMALIZATIONS, AND THEY ARE DIFFERENT THINGS — conflating them into the one-case fold
+            // would make ten catalogued functions inherit it. See
             // CrossBlock: the §2023:8.5.2.1 Table-2 CLASS projection runs FIRST, the cross rules' own
             // alphabetic|alphanumeric merge SECOND. Normalizing the candidate keeps the intersection model intact.
             cs = [.. cs.Select(CrossBlock).Distinct()];
@@ -1869,7 +1850,7 @@ internal static partial class IntrinsicArgumentRules
     /// had already been told "Table 2 makes numeric-edited (display) class ALPHANUMERIC" (the AlphabeticAlphanumericOrNational arm's own
     /// comment, and the member's own doc) came to reject an alphanumeric literal standing beside it. Written the
     /// other way round the message even said so: "argument-2 is of class alphanumeric (numeric-edited), which
-    /// cannot agree with argument-1" (kb/Work PB305 — <c>feedback_two_arm_dispatch</c>).
+    /// cannot agree with argument-1" (<c>feedback_two_arm_dispatch</c>).
     /// </para>
     /// </remarks>
     private static CobolClass CrossBlock(CobolClass c) =>
@@ -1902,7 +1883,7 @@ internal static partial class IntrinsicArgumentRules
             {
                 [new("ABS")] = Uniform(ArgClass.Numeric, "§2023:15.7.3 AR1"),                            // shall be of class numeric
                 // §2023:15.70.3 AR1 is ONE sentence with TWO halves — "shall be ONE CHARACTER POSITION IN LENGTH and shall
-                // be of category alphabetic, alphanumeric, or national" (PB58 — the width half was unscreened).
+                // be of category alphabetic, alphanumeric, or national".
                 // …and "of CATEGORY alphabetic, alphanumeric, or national" — a category wording, so the edited categories
                 // (a one-position PIC Z item is class alphanumeric and category numeric-edited) are out.
                 // From 2002: the 1989 module says "class alphabetic or alphanumeric" (§1989:A.2.31.3 AR1), and the 1985
@@ -1911,26 +1892,26 @@ internal static partial class IntrinsicArgumentRules
                 [new("ORD")] = Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.70.3 AR1").WithTailPredicate(ArgPredicate.ExactWidth(1, "§2023:15.70.3 AR1"))
                     .WithTailPredicate(ArgPredicate.CharacterCategory("§2023:15.70.3 AR1", since: 2002)),
                 // r1's negative class list (Polymorphic) + "nor shall it be a strongly-typed group item" (the predicate);
-                // r2 no zero-length literal; r3 all-same-class (PB58 — ORD-MAX/ORD-MIN never had the cross rule MAX
-                // and MIN had: the two-arm-dispatch scar, one arm fixed).
+                // r2 no zero-length literal; r3 all-same-class (ORD-MAX/ORD-MIN carry the cross rule MAX
+                // and MIN carry: one arm of a two-arm dispatch).
                 [new("ORD-MAX")] = Uniform(ArgClass.Polymorphic, "§2023:15.71.3 AR1", CrossArgRule.AllSameClass, "§2023:15.71.3 AR3", "§2023:15.71.3 AR2")
                     .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.71.3 AR1")),
                 [new("ORD-MIN")] = Uniform(ArgClass.Polymorphic, "§2023:15.72.3 AR1", CrossArgRule.AllSameClass, "§2023:15.72.3 AR3", "§2023:15.72.3 AR2")
                     .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.72.3 AR1")),
                 [new("PRESENT-VALUE")] = Uniform(ArgClass.Numeric, "§2023:15.74.3 AR1"),                 // argument-1 and argument-2 class numeric
                 // ⛔ RANDOM's argument is §2023:15.3 type 6, INTEGER — Table 21 prints "Int1" — and r1 ("class numeric") is
-                // only the class half of it, with r2 ("zero or a positive integer") the value half (kb/Work PB1420: the
-                // row said Numeric, so `FUNCTION RANDOM(FUNCTION SQRT(4))` compiled although §2023:8.4.3.2.3 SR11 bars a numeric
+                // only the class half of it, with r2 ("zero or a positive integer") the value half (a
+                // Numeric row would let `FUNCTION RANDOM(FUNCTION SQRT(4))` compile although §2023:8.4.3.2.3 SR11 bars a numeric
                 // function from an integer operand position). The Table 21 drift test holds every Int position to Integer.
                 [new("RANDOM")] = Uniform(ArgClass.Integer, "§2023:15.75.3 AR1/AR2"),
                 [new("RANGE")] = Uniform(ArgClass.Numeric, "§2023:15.76.3 AR1"),                         // shall be of class numeric
                 [new("REM")] = Uniform(ArgClass.Numeric, "§2023:15.77.3 AR1"),                           // argument-1 and argument-2 class numeric
                 // §2023:15.78.3 AR1 — class alphabetic/alphanumeric/national AND "at least one character position in
-                // length" (the width half, PB58).
+                // length" (the width half).
                 [new("REVERSE")] = Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.78.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.78.3 AR1")),
                 // §2023:15.79.3 AR1/r3 — argument-1 is a national or alphanumeric LITERAL (its literal-ness is enforced by
                 // the existing COBOL1517 arm); argument-2 "shall have the same type as argument-1" — the class
-                // reading of "type", the cross-argument agreement (PB58; MatchArgument1 was already the shape).
+                // reading of "type", the cross-argument agreement (MatchArgument1 is the shape).
                 [new("SECONDS-FROM-FORMATTED-TIME")] = Schema("§2023:15.79.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
                     cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.79.3 AR3"),
                 // PI takes no arguments (§2023:15.73.2) — present so the drift test can hold this table and the Phase-B
@@ -1942,12 +1923,11 @@ internal static partial class IntrinsicArgumentRules
                 [new("ACOS")] = Uniform(ArgClass.Numeric, "§2023:15.8.3 AR1"),                           // shall be of class numeric
                 [new("ASIN")] = Uniform(ArgClass.Numeric, "§2023:15.10.3 AR1"),                          // shall be of class numeric
                 [new("ATAN")] = Uniform(ArgClass.Numeric, "§2023:15.11.3 AR1"),                          // shall be of class numeric
-                // ⛔ FIVE MEMBERS OF THIS SAME FAMILY WERE ABSENT, AND THE QUEUE ENTRY NAMED ONE (fix-queue PB52
-                // cause 1). SQRT, SIGN, COS, SIN and TAN each carry the IDENTICAL rule the three rows above carry —
-                // `FUNCTION SQRT(SPACE)` reached run time as "figurative 'S' in a numeric context" while
-                // `FUNCTION ACOS(SPACE)` had been a bind diagnostic all along. Each clause below was read and cited
+                // ⛔ FIVE MEMBERS OF THIS SAME FAMILY BELONG HERE. SQRT, SIGN, COS, SIN and TAN each carry the IDENTICAL rule the three rows above carry —
+                // `FUNCTION SQRT(SPACE)` would reach run time as "figurative 'S' in a numeric context" while
+                // `FUNCTION ACOS(SPACE)` is a bind diagnostic. Each clause below was read and cited
                 // INDIVIDUALLY rather than inferred from its neighbours: this table is fail-open on purpose, and
-                // PB1 is what asserting an unaudited column costs (12 legal corpus programs rejected).
+                // asserting an unaudited column rejects legal programs.
                 // ⚠ SQRT IS §2023:15.84, NOT §2023:15.81 — §2023:15.81 is SIGN. A first pass read "§2023:15.81.3 AR1: Argument-1 shall
                 // be of class numeric" and took it for SQRT's; the text was real, the clause was another function's
                 // (feedback_a_real_clause_can_answer_a_different_question). Both rows below are now the measured ones.
@@ -1957,7 +1937,7 @@ internal static partial class IntrinsicArgumentRules
                 [new("SQRT")] = Uniform(ArgClass.Numeric, "§2023:15.84.3 AR1"),                          // shall be of class numeric
                 [new("SIGN")] = Uniform(ArgClass.Numeric, "§2023:15.81.3 AR1"),                          // shall be of class numeric
                 // §2023:15.9.3 AR1 — argument-1 class numeric; r3 — "Argument-2 shall be a positive integer": a per-position
-                // schema (PB58 — the Uniform Numeric row let ANNUITY(0.05, 12.50) through, a non-integer period count).
+                // schema (a Uniform Numeric row would let ANNUITY(0.05, 12.50) through, a non-integer period count).
                 [new("ANNUITY")] = Schema("§2023:15.9.3 AR1/AR3", [ArgClass.Numeric, ArgClass.Integer]),
                 [new("CHAR")] = Uniform(ArgClass.Integer, "§2023:15.15.3 AR1"),                          // shall be an integer
                 [new("CHAR-NATIONAL")] = Uniform(ArgClass.Integer, "§2023:15.16.3 AR1"),                 // shall be an integer
@@ -1971,14 +1951,13 @@ internal static partial class IntrinsicArgumentRules
                 // data item and stays legal. The value halves
                 // (positive, range 2 to 16, unequal) stay in CheckBaseConvertArgs and the runtime twins.
                 // Argument-1 is "a usage display or national data item or literal" (the shape half rides position 1's predicate below,
-                // beside the usage half CheckBaseConvertArgs owns): a parenthesized item or literal is neither (kb/Work PB4635 review R3-1).
+                // beside the usage half CheckBaseConvertArgs owns): a parenthesized item or literal is neither.
                 [new("BASECONVERT")] = Schema("§2023:15.12.3 AR1", [ArgClass.Unscreened, ArgClass.Integer, ArgClass.Integer])
                     .WithPredicate(0, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
                     .WithPredicate(1, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1"))
                     .WithPredicate(2, ArgPredicate.DataItemOrLiteralOnly("§2023:15.12.3 AR1")),
                 [new("BOOLEAN-OF-INTEGER")] = Uniform(ArgClass.Integer, "§2023:15.13.3 AR1/AR2"),         // both arguments positive integers
-                // ⛔ THE ALGEBRAIC FAMILY'S RULE IS A CATEGORY RULE THAT ITS OWN ARM ENFORCES IN FULL. The PB12 note that once listed them
-                // as unscreened "until a kind can express 'category numeric or numeric-edited'" was wrong about why: BindAlgebraicFold
+                // ⛔ THE ALGEBRAIC FAMILY'S RULE IS A CATEGORY RULE THAT ITS OWN ARM ENFORCES IN FULL. They are not unscreened "until a kind can express 'category numeric or numeric-edited'": BindAlgebraicFold
                 // enforces §2023:15.43.3 AR1 / §2023:15.58.3 AR1 / §2023:15.83.3 AR1 IN FULL — the category test, the index exclusion,
                 // and the half a class screen structurally cannot express ("shall be a data item … and shall not be an integer
                 // function or numeric function"). An admissible set here would be a SECOND mechanism for that rule, so the position's
@@ -1989,21 +1968,21 @@ internal static partial class IntrinsicArgumentRules
                 [new("SMALLEST-ALGEBRAIC")] = Schema("§2023:15.83.3 AR1", [ArgClass.NumericDataItem]),
                 // §2023:15.17.3 AR1/r2 — argument-1 "in integer date form", argument-2 "in standard numeric time form".
                 // Table 21 types them Int1 and Num2 (§2023:15.3 type 6 and type 10): an integer date, and a time that may
-                // carry fractional seconds (§2023:15.3.3), so position 1 is Integer and position 2 Numeric (kb/Work PB1420 — the
-                // row was Uniform Numeric, which let a numeric function stand where the integer date form is required).
+                // carry fractional seconds (§2023:15.3.3), so position 1 is Integer and position 2 Numeric (a
+                // Uniform Numeric row would let a numeric function stand where the integer date form is required).
                 [new("COMBINED-DATETIME")] = Schema("§2023:15.17.3 AR1/AR2", [ArgClass.Integer, ArgClass.Numeric]),
 
-                // ── §2023:15.32–15.44, the review's fourth batch (fix-queue PB12) ────────────────────────────────────
+                // ── §2023:15.32–15.44, the fourth review batch ────────────────────────────────────
                 // Each row is the function's OWN §15.x.3 argument rule, read and mechanically cited. Six of the
                 // thirteen functions the batch adjudicated are NOT here, and the omissions are the point:
                 //   · FIND-STRING and the four FORMATTED-* functions take MIXED argument classes (an alphanumeric or
                 //     national format string plus integer operands), and this table carries ONE kind for the whole
                 //     function. A row would screen every position by the first one's class and reject legal source.
-                //     That needs a per-POSITION schema, not an entry — it is the half of PB12 that is a design change.
+                //     That needs a per-POSITION schema, not an entry — it is a design change.
                 //   · HIGHEST-ALGEBRAIC is the sharper omission: §2023:15.43.3 AR1 admits "a data item of category numeric
                 //     OR NUMERIC-EDITED", and §2023:8.5.2.1 Table 2 puts numeric-edited under class ALPHANUMERIC when its
                 //     usage is display — so an Numeric row would REJECT an argument the standard admits. That is exactly
-                //     the PB1 trap (12 legal corpus programs rejected by asserting an unaudited kind), so it stays
+                //     the trap of asserting an unaudited kind, so it stays
                 //     unscreened until a kind exists that can say "category numeric or numeric-edited".
                 [new("EXP")] = Uniform(ArgClass.Numeric, "§2023:15.34.3 AR1"),                           // shall be of class numeric
                 [new("EXP10")] = Uniform(ArgClass.Numeric, "§2023:15.35.3 AR1"),                         // shall be of class numeric
@@ -2018,9 +1997,9 @@ internal static partial class IntrinsicArgumentRules
                 [new("EXCEPTION-STATEMENT")] = Uniform(ArgClass.None, "§2023:15.32.2 — no arguments"),
                 [new("EXCEPTION-STATUS")] = Uniform(ArgClass.None, "§2023:15.33.2 — no arguments"),
 
-                // ── §2023:15.45–15.57, the review's fifth batch (fix-queue PB19) ─────────────────────────────────────
-                // Every rule below was read at its own clause and `cite.py --check`ed. The batch reported these as
-                // "entirely unscreened", which they were: CheckArgumentClasses returns at its TryGetValue guard for
+                // ── §2023:15.45–15.57, the fifth review batch ─────────────────────────────────────
+                // Every rule below was read at its own clause and `cite.py --check`ed. These would be
+                // "entirely unscreened" without a row: CheckArgumentClasses returns at its TryGetValue guard for
                 // any function absent from this table, so §2023:15.49.3 AR1 was enforced NOWHERE while the adjacent INTEGER
                 // and FRACTION-PART — whose rule text is the same sentence — were enforced. That asymmetry is what
                 // "the table grows as the review adjudicates each clause" looks like from inside.
@@ -2043,22 +2022,22 @@ internal static partial class IntrinsicArgumentRules
                 // cannot express — the sibling of `AR-15.79.3-3`. This closes the class half, which is the half that
                 // was silently accepting a class-numeric argument-2; the cross-argument half stays PARTIAL.
                 // …r3's cross-argument half now rides MatchArgument1 (the class reading of "the same type as
-                // argument-1"), and its "shall be a DATA ITEM" half the DataItemOnly predicate (PB4507: it was an arm in
-                // BindIntrinsicCore that admitted a field operand ONLY, so it refused the function-identifier that
+                // argument-1"), and its "shall be a DATA ITEM" half the DataItemOnly predicate (an arm in
+                // BindIntrinsicCore that admitted a field operand ONLY would refuse the function-identifier that
                 // §2023:8.4.3.2.4 GR1 makes a temporary data item).
                 [new("INTEGER-OF-FORMATTED-DATE")] = Schema("§2023:15.48.3 AR1/AR3", [ArgClass.AlphanumericOrNational, ArgClass.AlphanumericOrNational],
                     cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.48.3 AR3")
                     .WithPredicate(1, ArgPredicate.DataItemOnly("§2023:15.48.3 AR3")),
-                // ⛔ THE ONE THAT NEEDED PB20 FIRST. §2023:15.45.3 AR1 is "Argument-1 shall be of class BOOLEAN" — the only
-                // rule in the catalogue that names that class, and `Admissible` had no arm able to say it. It is
-                // listed last because it was BLOCKED, not forgotten: until PB20, every reference-modified operand was
-                // typed class ALPHANUMERIC on the authority of a clause that does not exist, so this screen would
-                // have rejected the standard's OWN Annex D worked example, `FUNCTION INTEGER-OF-BOOLEAN (bit (1:6))`.
+                // ⛔ THE ONE THAT DEPENDS ON THE REF-MOD CLASS RULE. §2023:15.45.3 AR1 is "Argument-1 shall be of class BOOLEAN" — the only
+                // rule in the catalogue that names that class, and `Admissible` needs an arm able to say it. It is
+                // listed last because it depends on the ref-mod rule: a reference-modified operand typed class
+                // ALPHANUMERIC on the authority of a clause that does not exist would make this screen
+                // reject the standard's OWN Annex D worked example, `FUNCTION INTEGER-OF-BOOLEAN (bit (1:6))`.
                 // §2023:8.4.3.3.4 GR6 preserves the category, so a ref-modified boolean item is class boolean and the
-                // example is admitted. Ordering was the whole risk here.
+                // example is admitted.
                 [new("INTEGER-OF-BOOLEAN")] = Uniform(ArgClass.Boolean, "§2023:15.45.3 AR1"),            // shall be of class boolean
 
-                // ── fix-queue PB30 · eight functions whose §15.x.3 rule no code consulted ────────────────────────
+                // ── eight functions whose §15.x.3 rule no code consulted ────────────────────────
                 // Each read at its own clause and `cite.py --check`ed. MEAN/MEDIAN/MIDRANGE are VARIADIC and their
                 // rule names argument-1 only, which is the tail form: "argument-1 shall be of class numeric" governs
                 // every occurrence of the repeated argument, so Uniform is the rule's own shape, not a widening.
@@ -2067,9 +2046,9 @@ internal static partial class IntrinsicArgumentRules
                 [new("MIDRANGE")] = Uniform(ArgClass.Numeric, "§2023:15.62.3 AR1"),                      // shall be of class numeric
                 [new("MOD")] = Uniform(ArgClass.Integer, "§2023:15.64.3 AR1"),                           // argument-1 and argument-2 integers
 
-                // ── fix-queue PB31 · the CROSS-ARGUMENT rule, which no per-position screen could express ─────────
+                // ── the CROSS-ARGUMENT rule, which no per-position screen could express ─────────
                 // §2023:15.59.3 / §2023:15.63.3 AR1 is the NEGATIVE class list (Polymorphic); r2 is the list-wide agreement. Both halves
-                // now fire: `FUNCTION MAX(1 "A")` was accepted because every argument passed its own position's
+                // fire: `FUNCTION MAX(1 "A")` would be accepted if every argument passed its own position's
                 // check while the LIST was illegal.
                 // ⚠ RESIDUE, recorded rather than silently dropped: r1's "nor shall it be a strongly-typed group
                 // item" and r3's "argument-1 shall not be a zero-length literal" are not class constraints, so this
@@ -2081,7 +2060,7 @@ internal static partial class IntrinsicArgumentRules
                 [new("MIN")] = Uniform(ArgClass.Polymorphic, "§2023:15.63.3 AR1", CrossArgRule.AllSameClass, "§2023:15.63.3 AR2", "§2023:15.63.3 AR3")
                     .WithTailPredicate(ArgPredicate.NotStrongGroup("§2023:15.63.3 AR1")),
 
-                // ── fix-queue PB12 · the MIXED-CLASS functions, which are why the schema exists ──────────────────
+                // ── the MIXED-CLASS functions, which are why the schema exists ──────────────────
                 // §2023:15.68.3 AR1 makes argument-1 "of category alphanumeric or national"; r2 makes argument-2 "of the
                 // same class as argument-1" — a cross-argument rule, so the currency string cannot be national while
                 // the subject is alphanumeric. ⚠ The screen runs BEFORE the §2023:15.68.3 AR3 default-currency injection,
@@ -2100,7 +2079,7 @@ internal static partial class IntrinsicArgumentRules
                 [new("FIND-STRING")] = Schema("§2023:15.37.3 AR1/AR2/AR3", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.Integer],
                     cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.37.3 AR2")
                     .WithPredicate(2, ArgPredicate.DataItemOrLiteralOnly("§2023:15.37.3 AR3")),
-                // §2023:15.85.3 — STANDARD-COMPARE (kb/Work PB101 T7). r1/r2: argument-1 and argument-2 "shall be of class
+                // §2023:15.85.3 — STANDARD-COMPARE. r1/r2: argument-1 and argument-2 "shall be of class
                 // alphabetic, alphanumeric, or national"; r3 says they "may be of different classes", so there is
                 // deliberately NO cross-argument rule here — adding MatchArgument1 by analogy with TRIM would reject
                 // the exact case r3 permits. r4 prohibits a zero-length LITERAL on both, and r6 makes the ordering
@@ -2112,7 +2091,7 @@ internal static partial class IntrinsicArgumentRules
                 // screens argument-4 by its Integer rule, while a parse-tree walk asks ArgSchema.WrittenAt.
                 [new("STANDARD-COMPARE")] = Schema("§2023:15.85.3 AR1/AR2/AR6", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational, ArgClass.OrderingName, ArgClass.Integer])
                     .WithNoZeroLength("§2023:15.85.3 AR4", 0, 1),
-                // The LOCALE functions (kb/Work PB64 T4): the trailing locale-name-1 is a NAME (ArgClass.LocaleName — §2023:15.51.3 AR4,
+                // The LOCALE functions: the trailing locale-name-1 is a NAME (ArgClass.LocaleName — §2023:15.51.3 AR4,
                 // §2023:15.52.3 AR3, §2023:15.53.3 AR4, §2023:15.54.3 AR2) that IntrinsicBinder.BindLocaleFunction consumes; ArgSchema.At
                 // screens the operands before it.
                 // §2023:15.51.3 AR1/r2 (class alphabetic/alphanumeric/national, r3 the two may differ — no cross rule);
@@ -2134,7 +2113,7 @@ internal static partial class IntrinsicArgumentRules
                 [new("FORMATTED-DATETIME")] = Schema("§2023:15.40.3 AR1/AR3/AR4/AR5", [ArgClass.AlphanumericOrNational, ArgClass.Integer, ArgClass.Numeric, ArgClass.Integer]),
                 [new("FORMATTED-TIME")] = Schema("§2023:15.41.3 AR1/AR3/AR4", [ArgClass.AlphanumericOrNational, ArgClass.Numeric, ArgClass.Integer]),
 
-                // ── kb/Work PB58 · the ABSENT rows. Every catalogued function now has a row here or a reason in
+                // ── the ABSENT rows. Every catalogued function now has a row here or a reason in
                 //    DeliberatelyUnscreened, and IntrinsicArgumentClassDriftTests.EveryCataloguedFunction_HasARow
                 //    holds it — the "no row, so CheckArgumentClasses returns at the TryGetValue guard" class of gap
                 //    dies structurally. Each clause read at its own section and `cite.py --check`ed.
@@ -2177,7 +2156,7 @@ internal static partial class IntrinsicArgumentRules
                 // declared ones: `FUNCTION TRIM(X "A" "BC")` was class-unscreened, width-unscreened AND
                 // cross-unscreened, and the runtime silently kept 'B'. r2 governs EVERY argument-2 identically —
                 // it is one sentence about "argument-2", not about the first one — so the tail carries the same
-                // kind, the same ExactWidth(1) and (through MatchedPositions' PB118 tail arm) the same cross rule.
+                // kind, the same ExactWidth(1) and (through MatchedPositions' tail arm) the same cross rule.
                 [new("TRIM")] = Schema("§2023:15.96.3 AR1/AR2", [ArgClass.AlphabeticAlphanumericOrNational, ArgClass.AlphabeticAlphanumericOrNational], tail: ArgClass.AlphabeticAlphanumericOrNational,
                     cross: CrossArgRule.MatchArgument1, crossClause: "§2023:15.96.3 AR2")
                     .WithPredicate(1, ArgPredicate.ExactWidth(1, "§2023:15.96.3 AR2"))
@@ -2199,7 +2178,7 @@ internal static partial class IntrinsicArgumentRules
                 // unsigned-integer conditions are the StaticUsageOf-axis screen in IntrinsicBinder.CheckConcatArgs.
                 // r1 also says argument-1 and argument-2 "shall be data items or literals": every CONCAT argument is one or the other, so
                 // the shape predicate rides the tail. A parenthesized item or literal is an arithmetic expression (§2023:8.8.1.1) and so
-                // neither, although the class kind admits class numeric (kb/Work PB4635 review R3-1).
+                // neither, although the class kind admits class numeric.
                 [new("CONCAT")] = Uniform(ArgClass.Concat, "§2023:15.18.3 AR1").WithTailPredicate(ArgPredicate.DataItemOrLiteralOnly("§2023:15.18.3 AR1")),
                 // Zero-argument functions — present so the drift test can hold this table and the catalog in
                 // agreement (the general format admits no argument; any argument is an arity error first).
@@ -2222,21 +2201,20 @@ internal static partial class IntrinsicArgumentRules
                 // HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC / SMALLEST-ALGEBRAIC left this table for a Verified row whose position is
                 // ArgClass.NumericDataItem: BindAlgebraicFold still owns the rule in full, and the declared
                 // position is what the FLAG-NATIVE-ARITHMETIC pass asks.
-                // kb/Work PB58 — the remaining catalogued functions, each owned by a bespoke arm or a documented posture:
+                // The remaining catalogued functions, each owned by a bespoke arm or a documented posture:
                 [new("LENGTH")] = "§2023:15.50.3 r1 admits an alphanumeric/national/boolean literal, a data item of ANY class or category, a based entry, or a type-name — nothing a class screen could reject; BindLengthFamily owns it",
                 [new("DISPLAY-OF")] = "§2023:15.26.3 r1/r2 (national argument-1; a one-character alphabetic/alphanumeric argument-2) are enforced IN FULL by CheckRepertoireArgs, width included",
                 [new("NATIONAL-OF")] = "§2023:15.66.3 r1/r2/r3 (alphabetic/alphanumeric argument-1; a one-character national argument-2; no zero-length literal) are enforced IN FULL by CheckRepertoireArgs, width included",
                 [new("MODULE-NAME")] = "§2023:15.65.3 takes ONE phrase keyword (ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL), never an operand — BindModuleName owns it, incl. r1's NESTED-in-a-nested-program rule",
                 [new("EXCEPTION-FILE")] = "§2023:15.28.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs",
                 [new("EXCEPTION-FILE-N")] = "§2023:15.29.3 r1 — the optional argument is a FILE-CONNECTOR NAME (a word, not an operand); BindExceptionFile resolves it against the FDs",
-                // ⛔ THE FOUR LOCALE FUNCTIONS LEFT THIS TABLE at kb/Work PB64 T4, the way STANDARD-COMPARE did at T7: their
-                // entries read "rejected BY NAME before any argument is screened", which stopped being true the moment their
-                // Bind became Runtime. They now carry Verified schemas above.
-                // ⛔ STANDARD-COMPARE LEFT THIS TABLE WHEN ITS SUPPORT WAS CLAIMED (kb/Work PB101 T7). Its entry read
-                // "documented non-support … rejected BY NAME before any argument is screened", which stopped being
-                // true the moment its Bind became Runtime — and a stale UNSCREENED reason is worse than none, because
-                // EveryCataloguedFunction_HasARow is satisfied by it and the §2023:15.85.3 rules would have gone
-                // unenforced with a sentence explaining why that was fine. It now carries a Verified schema above.
+                // ⛔ THE FOUR LOCALE FUNCTIONS ARE NOT IN THIS TABLE, nor is STANDARD-COMPARE: an entry reading
+                // "rejected BY NAME before any argument is screened" is false for a Bind that is Runtime.
+                // They carry Verified schemas above.
+                // ⛔ STANDARD-COMPARE IS NOT IN THIS TABLE: its support is claimed. An entry reading
+                // "documented non-support … rejected BY NAME before any argument is screened" is false once its Bind is Runtime — and a
+                // stale UNSCREENED reason is worse than none, because EveryCataloguedFunction_HasARow is satisfied by it and the
+                // §2023:15.85.3 rules would go unenforced with a sentence explaining why that is fine. It carries a Verified schema above.
             };
 
         public static readonly IReadOnlyDictionary<ArgClass, string> NonOperandArgumentKinds =

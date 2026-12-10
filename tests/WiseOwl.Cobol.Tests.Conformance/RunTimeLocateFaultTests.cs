@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB2101, slice 5 of the §2023:8.13 external repository (docs/rearchitecture/DESIGN-external-repository.md §11.2, §17.1
+/// Slice 5 of the §2023:8.13 external repository (docs/rearchitecture/DESIGN-external-repository.md §11.2, §17.1
 /// "Run-time"): EVERY fault on the way to an activation is one of the CALL's own conditions. The faults here are not COBOL
 /// programs (a module whose registrar throws, a registered program whose dependency assembly is missing, a class whose static
 /// initializer throws, a module of an older schema), so they are C# fixtures, built with Roslyn like

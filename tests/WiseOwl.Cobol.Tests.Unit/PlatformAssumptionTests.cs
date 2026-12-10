@@ -10,7 +10,7 @@ using Xunit.Abstractions;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ SLICE S0 OF THE MESSAGE-CONTROL FACILITY (kb/Work PB4739; docs/rearchitecture/DESIGN-message-control.md §7.2, §9):
+/// ⛔ SLICE S0 OF THE MESSAGE-CONTROL FACILITY (docs/rearchitecture/DESIGN-message-control.md §7.2, §9):
 /// the operating-system facts the peer AF_UNIX transport (§5) and the communication facility's bell
 /// (DESIGN-communication-facility.md §6) rest on, which no document read states. One test per fact, run on Windows and
 /// Linux CI (and macOS when a leg exists), so a runtime slice never builds on an assumption nobody observed.
@@ -92,7 +92,7 @@ public sealed class PlatformAssumptionTests : IDisposable
         string source = Path.Combine(dir, "child.cs");
         File.WriteAllText(source, ChildSource, new UTF8Encoding(false));
         // `dotnet run` is an SDK command, and outside the repository no global.json selects the SDK: the host's newest
-        // one runs, preview or not (a .NET 11 RC installed beside 10.0.404 failed the build, kb/Work PB5942). The child
+        // one runs, preview or not (a preview SDK installed beside the release SDK fails the build). The child
         // carries the repository's own global.json, so it builds with the SDK toolchain.env names and nothing else.
         File.Copy(Path.Combine(TestRepo.Root, "global.json"), Path.Combine(dir, "global.json"), overwrite: true);
         var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = dir };

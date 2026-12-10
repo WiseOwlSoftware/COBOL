@@ -5,13 +5,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A CONDITION-ONLY POSITION WHOSE WORD A NEARER DATA ITEM TAKES NAMES THAT DATA ITEM (kb/Work PB4219 review R1-1).
+/// ⛔ A CONDITION-ONLY POSITION WHOSE WORD A NEARER DATA ITEM TAKES NAMES THAT DATA ITEM
 /// ISO §2023:8.4.6.2.1 GR3a: "If the name is declared in source element B, the item in source element B is the referenced
 /// item", so a contained program's own data item RELF hides its container's GLOBAL condition-name RELF, and
 /// <c>SymbolTable.NearestDeclaringConditions</c> leaves the condition lookup no survivor. The positions that admit only a
-/// condition-name (SET Format 4's condition-name-1, SEARCH ALL's bare WHEN, §2023:14.9.37.2 Format 2) then asked the RAW
-/// condition table and told the user the word "is a condition-name (a level-88 entry), which identifies no data item" —
-/// the inverse of both facts. <c>ConditionBinder.ReportMisqualifiedCondition</c> now asks
+/// condition-name (SET Format 4's condition-name-1, SEARCH ALL's bare WHEN, §2023:14.9.37.2 Format 2) must not ask the RAW
+/// condition table and tell the user the word "is a condition-name (a level-88 entry), which identifies no data item" —
+/// the inverse of both facts. <c>ConditionBinder.ReportMisqualifiedCondition</c> asks
 /// <c>SymbolTable.ConditionNameHiddenByNearerDataItem</c> and says the reference names a data item; the SEARCH ALL
 /// relation screen's "is a condition-name" arm asks the same predicate and leaves the operand to SR8. The codes are pinned
 /// by the <c>pb4219_*_names_own_data_item_hiding_container_global_condition_name</c> goldens; this pins the wording, which
@@ -66,8 +66,8 @@ public sealed class HiddenConditionNameTests
     /// <summary>⛔ A BARE OPERAND ADMITS A DATA ITEM. IF and EVALUATE take <c>RELF (1)</c> as the contained
     /// program's own scalar data item (§2023:8.4.6.2.1 GR3a), so the verdict is the subscript's §2023:8.4.2.3.3 SR2 (COBOL2096), the
     /// one the same reference draws when no level-88 of the spelling exists; the condition-only wording ("this position
-    /// requires a condition-name") is for the positions that admit only a condition-name, and EVALUATE no longer adds a
-    /// Table 15 pairing error about a condition the operand never was.</summary>
+    /// requires a condition-name") is for the positions that admit only a condition-name, and EVALUATE adds no
+        /// Table 15 pairing error about a condition the operand never was.</summary>
     [Theory]
     [InlineData("           IF RELF (1) DISPLAY \"A\" END-IF.")]
     [InlineData("           IF NOT RELF (1) DISPLAY \"A\" END-IF.")]

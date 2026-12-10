@@ -47,7 +47,7 @@ public enum DataClauseKind : uint
     /// <summary>JUSTIFIED / JUST (§2023:13.18.32).</summary>
     Justified = 1u << 7,
     /// <summary>BLANK WHEN ZERO (§2023:13.18.8). ⛔ This cited §2023:13.18.9, which is the BLINK clause — the same
-    /// off-by-one-clause inheritance kb/Work PB932 measured in StrongTypeModel, found by its sweep.</summary>
+    /// off-by-one-clause inheritance measured in StrongTypeModel, found by its sweep.</summary>
     BlankWhenZero = 1u << 8,
     /// <summary>ALIGNED (§2023:13.18.1).</summary>
     Aligned = 1u << 9,
@@ -79,7 +79,7 @@ public enum DataClauseKind : uint
     /// validate-status, which §2023:13.16.2 names as ONE meta-language term and §2023:13.16.3 SR13/SR14 treat as one
     /// group.</summary>
     Validation = 1u << 22,
-    /// <summary>⛔ NOT A CLAUSE — the shared error production, in its data division form <c>unrecognizedDataClause</c> (kb/Work PB487, generalized to eight closed general formats by kb/Work PB829; the form, kb/Work PB3390). It carries a
+    /// <summary>⛔ NOT A CLAUSE — the shared error production, in its data division form <c>unrecognizedDataClause</c> (one of eight closed general formats). It carries a
     /// bit so the permitted-set rules SEE it: an entry whose only defect is an unrecognized word draws
     /// COBOL1941 alone, and one that ALSO violates SR17 draws both, rather than the unknown word masking the
     /// composition rule or the reverse.</summary>
@@ -222,7 +222,7 @@ public static class DataClauseKinds
     /// <para>⛔ CO-permitted, so neither length clause is in it: the subject's OWN bit is OR-ed in at the check
     /// site, which is exactly what makes <c>ANY LENGTH DYNAMIC LENGTH</c> on one entry a violation of BOTH rules
     /// rather than of neither.</para>
-    /// <para>⚠ COBOL-2002's ANY LENGTH list has no VALUE (§2002:13.14.2 SR16; kb/Work PB5708): the binder removes it there
+    /// <para>⚠ COBOL-2002's ANY LENGTH list has no VALUE (§2002:13.14.2 SR16): the binder removes it there
     /// (<c>DataBinder.AnyLengthCoPermitted</c>, through <c>DialectBehavior.AnyLengthAdmitsValue</c>). DYNAMIC LENGTH begins in
     /// 2014, where its list is this one.</para></summary>
     public const DataClauseKind LengthClauseCoPermitted =

@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The LOCALE intrinsic functions of ISO/IEC 1989:2023 Annex A.4.9 items 2–5 (DESIGN-locale-facility §4.7/§4.8;
-/// kb/Work PB64 T4): <see cref="Compare"/> (§2023:15.51 LOCALE-COMPARE), <see cref="Date"/> (§2023:15.52 LOCALE-DATE),
+/// The LOCALE intrinsic functions of ISO/IEC 1989:2023 Annex A.4.9 items 2–5 (DESIGN-locale-facility §4.7/§4.8):
+/// <see cref="Compare"/> (§2023:15.51 LOCALE-COMPARE), <see cref="Date"/> (§2023:15.52 LOCALE-DATE),
 /// <see cref="Time"/> (§2023:15.53 LOCALE-TIME), <see cref="TimeFromSeconds"/> (§2023:15.54 LOCALE-TIME-FROM-SECONDS). Each
 /// takes the bound <c>localeTag</c> of an optional locale-name-1 (null = the locale CURRENT for the category —
 /// §2023:14.6.6 GR7 LC_COLLATE for the comparison, r8 LC_TIME for the three time functions) and resolves it at USE:
@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// checking-gated per §2023:14.6.13.1.1, the root locale's answer standing when checking is off); an available locale
 /// whose LC_TIME content this environment lacks (no .NET culture data — <see cref="LocaleFacts.HasCultureData"/>)
 /// is EC-LOCALE-INVALID (§2023:8.2.1 "invalid or incomplete", the invariant format standing). The three time functions
-/// render ONLY through the locale's <see cref="TimeFacts"/> (the LC_TIME snapshot, kb/Work PB2764): no culture string
+/// render ONLY through the locale's <see cref="TimeFacts"/> (the LC_TIME snapshot): no culture string
 /// reaches a result except through DETERMINATION L12's normalization.
 /// <para>LOCALE-COMPARE IS the locale-based relation comparison (<see cref="LocaleCollation"/> — §2023:15.51.4 RV2's
 /// trailing-space truncation is §2023:8.8.4.2.11 sentence 1 verbatim; r4 the cultural ordering) plus the sign→character
@@ -46,8 +46,8 @@ public static class CobolLocale
     /// length is "based on its contents" (rule 2) returns "one alphanumeric space character" when the contents
     /// are absent — and the row adopts that answer here.</para>
     /// <para>⛔ Do NOT "simplify" this back to <c>return "";</c>. Zero length and one space are INDISTINGUISHABLE
-    /// through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), which is why the defect
-    /// survived from PB64 T4 to PB470 behind a green golden; they differ under DISPLAY (§2023:14.9.11.4 GR1 transfers
+    /// through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), so a MOVE golden cannot tell them apart;
+    /// they differ under DISPLAY (§2023:14.9.11.4 GR1 transfers
     /// nothing for a zero-length operand) and under FUNCTION LENGTH (§2023:15.50.4 RV3), and
     /// <c>2014/pb470_locale_argument_substitute</c> measures both.</para></summary>
     private const int LocaleSubstitutePositions = 1;
@@ -128,7 +128,7 @@ public static class CobolLocale
         // §2023:15.54.4 RV2 — "a character-string containing hours, minutes, and seconds of the time specified by
         // argument-1" (§2023:15.3.3.3: the seconds subfield is up to 60 under LEAP-SECOND ON): the ONE reading of a
         // whole-seconds value as a time of day, which under LEAP-SECOND ON makes 86 400 the leap second 23:59:60
-        // (kb/Work PB1379 — it was 24:00:00, a time the day does not have, rendered "12:00:00 AM" in en-US).
+        // (not 24:00:00, a time the day does not have, which en-US renders "12:00:00 AM").
         var (hh, mm, ss) = CobolDate.TimeOfDay(whole, leapSecond);
         string? fraction = secScale > 0 ? frac.ToString().PadLeft(secScale, '0') : null;
         var facts = Facts(localeTag, LocaleCategory.Time, "LOCALE-TIME-FROM-SECONDS");

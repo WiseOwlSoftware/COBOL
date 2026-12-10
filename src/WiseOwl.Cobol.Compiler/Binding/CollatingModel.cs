@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the 65,536 UTF-16 code units on this substrate (implementor item 188 / D-N1), so one table shape serves both.
 /// <para>SPARSE by design: only the SPECIFIED characters are tabulated; every unspecified character takes a
 /// DISTINCT ascending position above the highest specified one, in native relative order (GR7 k3), which the
-/// runtime computes arithmetically (<c>WiseOwl.Cobol.Runtime.LiteralPhraseCollation</c>). ⛔ The alphanumeric arm was
-/// DENSE over a 256-entry Latin-1 block until kb/Work PB770 and masked every operand with <c>&amp; 0xFF</c>, so
-/// <c>ALPHABET A IS 305 THRU 300</c> — legal source naming U+012B..U+0130 — silently reversed <c>'+'</c>…
-/// <c>'0'</c> instead. The table width IS the repertoire; the check was never the thing that was wrong.</para>
+/// runtime computes arithmetically (<c>WiseOwl.Cobol.Runtime.LiteralPhraseCollation</c>). ⛔ The alphanumeric arm is NOT
+/// dense over a 256-entry Latin-1 block that masks every operand with <c>&amp; 0xFF</c>: that would make
+/// <c>ALPHABET A IS 305 THRU 300</c> — legal source naming U+012B..U+0130 — silently reverse <c>'+'</c>…
+/// <c>'0'</c> instead. The table width IS the repertoire.</para>
 /// <para>Built once per alphabet by the SPECIAL-NAMES binder; an identity sequence (NATIVE / STANDARD-1 /
 /// STANDARD-2 / UCS-4 / the ASCII code-name) normalizes to "no table" at the PCS resolution so the native fast
 /// path costs nothing.</para>
@@ -32,8 +32,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// position. ALSO members share one position (§2023:12.3.7.4 GR7 k6).</param>
 /// <param name="RepByPos">Indexed by position 0..<paramref name="NextFree"/>−1: the FIRST character DEFINED at
 /// that position, in SOURCE order — literal-1 of an ALSO group (§2023:15.15.4 RV2 / §2023:15.16.4 RV2's "first character
-/// defined" / GR7 k6, the CHAR representative; fix-queue PB59 — <c>AlphabetBind</c> computed this into
-/// <c>specOrder</c> and discarded it, so CHAR scanned for the LOWEST-coded member instead).</param>
+/// defined" / GR7 k6, the CHAR representative, which is the first character DEFINED,
+/// not the LOWEST-coded member).</param>
 /// <param name="NextFree">The first position AFTER the specified block (= the number of DISTINCT positions it
 /// occupies; ALSO groups make it smaller than <c>Codes.Length</c>). Unspecified character <c>c</c> takes position
 /// <c>NextFree + (c − |specified codes &lt; c|)</c> (GR7 k3), giving the sequence
@@ -62,13 +62,12 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// <param name="repByPos">Per position 0…<paramref name="nextFree"/>−1, the FIRST character DEFINED there
     /// (§2023:12.3.7.4 GR7 k6 / §2023:15.15.4 RV2 — an ALSO group's literal-1).</param>
     /// <param name="nextFree">The first position after the specified block.</param>
-    /// <remarks>⛔ POSITIONS AND COUNTS ARE <see cref="int"/> HERE, AND ONLY THE STORED ARRAYS ARE 16-BIT (kb/Work
-    /// PB1557). A position is 0 … <see cref="Repertoire"/> − 1, which a <see cref="ushort"/> holds; the COUNT of
+    /// <remarks>⛔ POSITIONS AND COUNTS ARE <see cref="int"/> HERE, AND ONLY THE STORED ARRAYS ARE 16-BIT. A position is 0 … <see cref="Repertoire"/> − 1, which a <see cref="ushort"/> holds; the COUNT of
     /// positions is 0 … <see cref="Repertoire"/>, which it does not. An alphabet that specifies every native
     /// character — legal, since §2023:12.3.7.3 SR14 b4/c4 bound the count by the native set's size, "<i>shall not
-    /// exceed</i>" — has <paramref name="nextFree"/> = 65,536, and the builders used to count it in a
-    /// <see cref="ushort"/> that wrapped to 0: the table then claimed no specified block at all, so CHAR/ORD read
-    /// the wrong characters and every ordinal of its coded character set "did not exist". The invariants are
+    /// exceed</i>" — has <paramref name="nextFree"/> = 65,536, and a count held in a
+    /// <see cref="ushort"/> would wrap to 0: the table would then claim no specified block at all, so CHAR/ORD would read
+    /// the wrong characters and every ordinal of its coded character set would "not exist". The invariants are
     /// asserted, not assumed, so a builder that miscounts fails HERE rather than in a user's program.</remarks>
     public static CollatingTable Build(Dictionary<char, int> pos, List<char> specOrder, List<char> repByPos,
         int nextFree)
@@ -121,7 +120,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// <para>The LOW end is common to both classes: position 0 belongs to the first character specified, and a
     /// position-0 ALSO tie resolves to that same character.</para>
     /// <para>The HIGH end is the same rule for both classes, over the ONE native repertoire (the 65,536 UTF-16 code
-    /// units, D-N1; owner decision kb/Work R52, which retired the alphanumeric arm's Latin-1 pin — kb/Work PB1093).
+    /// units, D-N1; owner decision kb/Work R52: the alphanumeric arm carries no Latin-1 pin).
     /// Unspecified characters sit above every specified one (GR7 k3), so GR8's character is the largest UNSPECIFIED
     /// code unit — U+FFFF unless the definition specified it. A 256-entry single-byte code-name page (EBCDIC)
     /// specifies only U+0000–U+00FF, so its HIGH-VALUE is U+FFFF too, which crosses a byte medium as 0xFF by the
@@ -144,7 +143,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
 
 /// <summary>
 /// A LOCALE-based collating sequence (ISO §2023:12.3.7.2 <c>ALPHABET … IS LOCALE [locale-name-2]</c>; §2023:8.8.4.2.11;
-/// DESIGN-locale-facility §4.4.2 / kb/Work PB101): the runtime <c>LocaleCollation</c> arm of the ONE
+/// DESIGN-locale-facility §4.4.2): the runtime <c>LocaleCollation</c> arm of the ONE
 /// <c>CobolCollation</c> carrier — the derived CLDR/UCA engine for the locale NAMED here or, when
 /// <paramref name="LocaleName"/> is null, for the locale CURRENT at each use (§2023:12.3.7.4 GR7e: "*otherwise by the
 /// locale that is current at the time the collating sequence is used at runtime*").
@@ -214,7 +213,7 @@ public sealed record CollatingAlphabet(string Name, AlphabetDef? Alphanumeric, A
 /// </list>
 /// </summary>
 /// <param name="Class">Which of the two disjoint alphabet classes the ALPHABET clause declared (FOR ALPHANUMERIC, the
-/// default, or FOR NATIONAL — kb/Work PB6537: one record, the class a value, not a second type).</param>
+/// default, or FOR NATIONAL; one record carries the class as a value, not a second type).</param>
 /// <param name="Table">The non-identity collating table (a literal phrase or a code-name's), or null (an identity
 /// sequence, a coded-character-set-only national alphabet, or the LOCALE arm).</param>
 /// <param name="Locale">The LOCALE phrase's arm, or null.</param>
@@ -251,7 +250,7 @@ public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, Loc
     /// <summary>The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9 / §2023:8.3.3.6.4 GR7): the table's, else U+0000.</summary>
     public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;
 
-    /// <summary>The CODED CHARACTER SET this alphabet defines (ISO §2023:12.3.7.4 GR7 Table 6; kb/Work PB110), or null
+    /// <summary>The CODED CHARACTER SET this alphabet defines (ISO §2023:12.3.7.4 GR7 Table 6), or null
     /// for a LOCALE alphabet — Table 6's one blank coded-character-set row (the reference sites raise COBOL1669
     /// through <c>SpecialNamesBinder.CodedCharacterSetOf</c>, the ONE resolver).</summary>
     public CodedCharacterSet? CodedSet => Locale is not null ? null : new CodedCharacterSet(Phrase, IsNational, Table, CodeName);
@@ -269,7 +268,7 @@ public enum CodedSetClass
 
 
 /// <summary>
-/// The CODED CHARACTER SET an alphabet-name references (ISO §2023:12.3.7.4 GR7 + Table 6; kb/Work PB110 — the model
+/// The CODED CHARACTER SET an alphabet-name references (ISO §2023:12.3.7.4 GR7 + Table 6 — the model
 /// the four coded-set reference sites share: the class condition's alphabet-name-1, §2023:8.8.4.4.4 GR3 a; SYMBOLIC
 /// CHARACTERS … IN, GR11 b/c; CLASS … IN, GR12 a; CODE-SET, §2023:13.18.13). A set associates each of its characters
 /// with an ORDINAL POSITION (GR6), and for a literal-phrase alphabet the ordinals ARE the collating positions + 1
@@ -301,8 +300,8 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
     /// <summary>⛔ THE ONE ANSWER to "what does §2023:13.18.13.4 GR6 have to DO to a record described with this coded
     /// character set on the storage medium?" — asked by the CODE-SET binder and by nothing else, so the A.3
     /// item 27 refusal is a PROPERTY OF THE SET rather than a list of phrase names in the file-description
-    /// binder (kb/Work PB770 wrote it as <c>Table is not null || Phrase is "UTF-8" or "UCS-4"</c>, which would
-    /// have refused every code-name set that ever gained a table).</summary>
+    /// binder: spelling it as <c>Table is not null || Phrase is "UTF-8" or "UCS-4"</c>, which would
+    /// refuse every code-name set that gains a table).</summary>
     public CodeSetMedium Medium => MediumNotProvided ? CodeSetMedium.NotProvided
         : MediumCorrespondence is null ? CodeSetMedium.Identity : CodeSetMedium.Translated;
 
@@ -319,7 +318,7 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
     /// set). ⛔ Those carry the identity table rather than nothing because GR6 b replaces a native character
     /// only "<i>with its associated coded character as defined in the alphabet being used</i>", so a record
     /// character above U+007F has none and must be REFUSED by the output statement — which the runtime can do
-    /// only if it knows where the set ends (kb/Work PB1542: with no table, <c>é</c> was written as X'E9' with
+    /// only if it knows where the set ends (with no table, <c>é</c> would be written as X'E9' with
     /// status '00'). The whole-channel identity sets — NATIVE (GR7 d) and UTF-16 (GR7 h on the D-N1 substrate) —
     /// need no conversion: the file character set's own screen covers them (<c>FileCharacterSet</c>).</summary>
     public char[]? MediumCorrespondence => MediumNotProvided ? null
@@ -338,9 +337,9 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
     public string? CharAt(int ordinal)
     {
         if (ordinal < 1 || ordinal > OrdinalCount) return null;
-        // ⛔ ONE literal-phrase arm for both classes: the alphanumeric arm used to carry its own
-        // copy that hard-coded the Latin-1 block width — `256 + (ordinal - 1) - NextFree` — so an ordinal above the
-        // block named the wrong character the moment the table stopped being 256 wide. The sparse walk below is the
+        // ⛔ ONE literal-phrase arm for both classes: a second alphanumeric-arm copy
+        // that hard-coded the Latin-1 block width — `256 + (ordinal - 1) - NextFree` — would name the wrong character for an ordinal above the
+        // block once the table stops being 256 wide. The sparse walk below is the
         // general §2023:12.3.7.4 GR7 k3 inverse and has no block width in it at all.
         if (Table is { } t)
         {
@@ -423,16 +422,16 @@ public enum CodeSetMedium
 /// national, are each separately determined …".
 /// <para>Every consumer picks its own RENDERING from this one classification — the relation-condition renderer's
 /// trailing <c>__COLLATE</c>/<c>__COLLATE_NAT</c> argument, the table sort's comparer argument, the file sort's
-/// runtime key descriptor — but none of them re-decides which class an operand IS (kb/Work PB678: the SORT key
-/// comparator had no national arm at all, and its boolean keys took the alphanumeric weights).</para>
+/// runtime key descriptor — but none of them re-decides which class an operand IS (a SORT key
+/// comparator without a national arm, or one that gives boolean keys the alphanumeric weights, would misorder them).</para>
 /// </summary>
 public enum CollatingClass
 {
     /// <summary>Class alphabetic / alphanumeric (and the edited categories, which compare as alphanumeric), plus
     /// every ordinary GROUP operand — §2023:8.8.4.2.1 "For comparison, an alphanumeric group item shall be treated as an
     /// elementary alphanumeric data item. A class alphabetic operand shall be treated as though it were an operand
-    /// of class alphanumeric." (⛔ NOT §2023:8.8.4.2.3 SR2, which this used to cite: SR2 is the identifier-CLASS syntax
-    /// rule and says nothing about groups — kb/Work PB741, feedback_a_real_clause_can_answer_a_different_question.)
+    /// of class alphanumeric." (⛔ NOT §2023:8.8.4.2.3 SR2: SR2 is the identifier-CLASS syntax
+    /// rule and says nothing about groups.)
     /// </summary>
     Alphanumeric,
 
@@ -455,8 +454,7 @@ public enum CollatingClass
 /// does this relation select?", where §2023:8.8.4.2.5 makes a numeric integer operand compared with an ALPHANUMERIC
 /// operand an alphanumeric comparison that §2023:8.8.4.2.7 collates. Folding the comparison question onto the SORT-key
 /// classifier dropped the program collating sequence from every <c>numeric-item &lt; SPACE</c> relation and turned
-/// NIST NC215A's SEQ-TEST-GF-6/-7 from PASS to FAIL* (kb/Work PB741; the fold was kb/Work PB678's
-/// <c>6b47703e</c>).</para></summary>
+/// NIST NC215A's SEQ-TEST-GF-6/-7 from PASS to FAIL*.</para></summary>
 public static class CollatingSelection
 {
     /// <summary>⛔ THE ONE data-CATEGORY reading of a bound relation operand — literals carry their own tag
@@ -470,18 +468,16 @@ public static class CollatingSelection
     /// range's <c>IN alphabet-name-1</c> phrase only "when the literals or identifiers specified in the THROUGH
     /// phrase are of class alphabetic, alphanumeric, or national", and chooses the alphabet's own class from the
     /// same reading. Two copies of a category reader is precisely the shape that handed a GROUP-USAGE NATIONAL
-    /// operand the alphanumeric weight table twice already (kb/Work PB728 arm 15, PB741).</para>
-    /// <para>⛔ AND IT WAS TWO COPIES ANYWAY, HERE. This name used to carry its OWN switch — the
-    /// same literal / ref-mod / field arms as <see cref="IntrinsicResultType.OperandCategory"/>, plus a
-    /// STRING-ONLY arm for a function result — and every shape it did not carry answered null, which
-    /// <see cref="ForComparison"/> reads as the ALPHANUMERIC arm. That is harmless for a RELATION (a numeric
-    /// operand against an alphanumeric one IS an alphanumeric comparison, §2023:8.8.4.2.5, and two numeric operands
-    /// never reach the string branch) and NOT harmless for the question a BINDER asks of a THROUGH range, where
-    /// §2023:14.7.8's GR1 / GR2 split IS the range's class: an arithmetic-expression-ended range (numeric by
-    /// §2023:8.8.1.1) answered ALPHANUMERIC, so <c>EVALUATE N WHEN A + 1 THRU B + 2 IN AL</c> sailed past SR3 and was
-    /// evaluated as a STRING range (measured on 861b6387). It is now the OTHER reader's body — the one that was
-    /// already total and already declared itself the single definition — so a shape added there is seen
-    /// here.</para>
+    /// operand the alphanumeric weight table twice already.</para>
+    /// <para>⛔ ONE COPY ONLY, HERE. This name is the body of the OTHER category reader
+    /// (<see cref="IntrinsicResultType.OperandCategory"/>), which is total and declares itself the single definition, so a
+    /// shape added there is seen here. A second switch (literal / ref-mod / field arms, plus a STRING-ONLY arm for a function
+    /// result) answers null for every shape it does not carry, which <see cref="ForComparison"/> reads as the ALPHANUMERIC
+    /// arm. That is harmless for a RELATION (a numeric operand against an alphanumeric one IS an alphanumeric comparison,
+    /// §2023:8.8.4.2.5, and two numeric operands never reach the string branch) and NOT harmless for the question a BINDER
+    /// asks of a THROUGH range, where §2023:14.7.8's GR1 / GR2 split IS the range's class: an arithmetic-expression-ended
+    /// range (numeric by §2023:8.8.1.1) would answer ALPHANUMERIC, so <c>EVALUATE N WHEN A + 1 THRU B + 2 IN AL</c> would
+    /// sail past SR3 and be evaluated as a STRING range.</para>
     /// <para>⛔ ONE ARM IS THIS READER'S OWN, AND IT IS THE CLASS: a comparison is collated by
     /// CLASS — §2023:8.8.4.2.9 compares "an operand of class national" under "the current national program collating
     /// sequence" — and Table 2 (§2023:8.5.2.1) puts a numeric-edited item "if usage is national" in class NATIONAL
@@ -503,7 +499,7 @@ public static class CollatingSelection
     /// the same class and shall not be of class boolean, message-tag, object, or pointer" — and the same-class
     /// rule is §2023:13.18.63.3's in the VALUE clause, where both ends are literals of the conditional variable's own
     /// category. Asking <see cref="ForComparison"/> over both ends rather than classifying one of them is the
-    /// kb/Work PB741 rule: a comparison class is a property of the PAIR.</para></summary>
+    /// rule: a comparison class is a property of the PAIR.</para></summary>
     public static CollatingClass ThroughRangeClass(Bound.BoundOperand low, Bound.BoundOperand high) =>
         ForComparison(OperandCategory(low), OperandCategory(high));
 
@@ -619,7 +615,7 @@ public sealed record SortCollation(AlphabetDef? Alphanumeric, AlphabetDef? Natio
 /// the range's node carries its identity (<see cref="Id"/>: <c>BoundRangeMembership.Collation</c>,
 /// <c>Condition88.Collation</c>); its field is declared by <c>ObjectComputerEmit</c> in the type of the unit that
 /// made it, and a contained program that renders the node reaches it through that type (<c>Lowering.Emit.RangeCollationFields</c>;
-/// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4": the renderer used to look the alphabet-NAME up in a
+/// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4": the renderer does not look the alphabet-NAME up in a
 /// table of its own, a lookup by name outside the symbol table).
 /// </summary>
 /// <param name="Id">The identity the range's node carries; its name is alphabet-name-1 as first written.</param>

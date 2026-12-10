@@ -74,7 +74,7 @@ public sealed class GrammarNameSlotDriftTests
     /// six bad rules, each at the slot that hides, and passes its clean one. So the check can fail on each way a slot
     /// can hide: a reused label, an unlabelled <c>cobolWord</c>, an unlabelled alternative-of-a-slot token, a header
     /// whose transition into a reference rule carries no label, a label not of the name-slot label's form, and a classified
-    /// label on an element that is no slot beside an unlabelled slot, whose counts agree (listing step 7 review lead R1-1).</summary>
+    /// label on an element that is no slot beside an unlabelled slot, whose counts agree.</summary>
     [Fact]
     public void TheCounter_ReportsEachPlantedFailure_AtItsSlot()
     {

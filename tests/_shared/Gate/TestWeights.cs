@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace WiseOwl.Cobol.Tests.Shared.Gate;
 
 /// <summary>THE WEIGHTS FILE (<c>tests/_shared/test-weights.json</c>, written by <c>scripts/shard_weights.py
-/// generate</c>; kb/Work PB4329): each test class's median seconds in the merge group, by assembly, and the default
+/// generate</c>): each test class's median seconds in the merge group, by assembly, and the default
 /// for a class it does not name. tests/Directory.Build.props embeds it in every test assembly as
 /// <see cref="ResourceName"/>, so a host deals by the weights it was built with.</summary>
 internal sealed class TestWeights
@@ -130,8 +130,8 @@ internal sealed class TestWeights
     /// other classes even out without it; it is absent from the returned map.
     /// PARTITIONED FAMILIES ARE DEALT BY COUNT: the partitions of one family (<see cref="PartitionStem"/>:
     /// <c>X_P0</c>, <c>X_P1</c>, ...) are equal shares of one body of work, and a shard runs its partitions at once on the
-    /// same processors, so a partition's wall follows how many of its family its shard holds (run 46694281132: 195 s
-    /// beside one sibling, 375 to 383 s beside two), and its measured weight records the shard it was measured in, not
+    /// same processors, so a partition's wall follows how many of its family its shard holds (a partition measured 195 s
+    /// beside one sibling and 375 to 383 s beside two), and its measured weight records the shard it was measured in, not
     /// its work. So a partition goes to the lightest of the shards holding the FEWEST of its family so far, and every
     /// shard holds the floor or the ceiling of the family's partitions over <paramref name="count"/>, whatever the
     /// weights say; the weights balance the shards only within that.</summary>

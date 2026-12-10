@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>
 /// PROVEN TO FAIL before being trusted: giving boolean a packed carrier in <c>Carrier</c> alone (a
 /// <c>PicCategory.Boolean =&gt; "ulong"</c> arm ahead of its string arm) made the first theory red at every boolean row and
-/// the second red at <c>BOOL</c> (26 failures, 2026-12-01).
+/// the second red at <c>BOOL</c>.
 /// </para>
 /// </remarks>
 public sealed class StringCarrierDriftTests

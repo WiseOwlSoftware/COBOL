@@ -24,8 +24,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// ever reaches under the PERFORM.</para>
 ///
 /// <para>A SYNTAX rule scoped to "under" or "within the range of" asks this model, never its own walk:
-/// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and kb/Work PB812 records the SORT/MERGE-procedure
-/// bans (<c>ProcedureRangeRules.GateSortMergeProcedures</c>) as the next reader.</para>
+/// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and so do the SORT/MERGE-procedure
+/// bans (<c>ProcedureRangeRules.GateSortMergeProcedures</c>).</para>
 /// </summary>
 internal static class ProcedureReach
 {
@@ -38,7 +38,7 @@ internal static class ProcedureReach
         foreach (var s in statements)
         {
             if (s is BoundOutOfLinePerform perform) yield return perform.Range;
-            foreach (var procedure in SortMergeProcedureRanges.Of(s)) yield return procedure.Range;   // kb/Work PB6393: the one reader
+            foreach (var procedure in SortMergeProcedureRanges.Of(s)) yield return procedure.Range;   // the one reader
             if (s is BoundExceptionPerform f3)
             {
                 foreach (var when in f3.Whens) yield return PcRange.At(when.Imp2Pc);
@@ -93,7 +93,7 @@ internal static class ProcedureReach
     /// shortest chain — every range a reached paragraph transfers to and returns from.
     /// <para><paramref name="followGoTo"/> is the reading of a RANGE the 1985 sort-merge rules use (§1985:XI.4.4.4 GR7: "The range includes all
     /// statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the
-    /// input procedure"; kb/Work PB5104): control is also followed as it flows (<see cref="Walk{TOrigin}"/>: every GO TO destination, an
+    /// input procedure"): control is also followed as it flows (<see cref="Walk{TOrigin}"/>: every GO TO destination, an
     /// alterable one's ALTER destinations, and the fall-through to the next paragraph until the range's return mechanism), so a statement this
     /// walk does not reach is one no execution of the range can reach. False keeps the model above, which a syntax rule about "under" needs (it
     /// does not follow a GO TO, so it never refuses a statement no execution reaches under the PERFORM).</para></summary>
@@ -104,7 +104,7 @@ internal static class ProcedureReach
     /// <summary>The paragraphs execution of <paramref name="range"/> reaches from its FIRST paragraph by the flow of control alone: the
     /// fall-through and every GO TO (<see cref="Walk{TOrigin}"/>), wherever it leads, out of the range's procedures and back included, and no
     /// PERFORM, SORT or MERGE range inside it (each of those is its own statement's question). The question the COBOL-85 segmentation
-    /// restrictions ask of the procedures a statement names (<c>Segmentation.CheckProcedures</c>, kb/Work PB5442, PB6007).</summary>
+    /// restrictions ask of the procedures a statement names (<c>Segmentation.CheckProcedures</c>).</summary>
     public static IReadOnlyCollection<int> FlowFromEntry(IReadOnlyList<BoundParagraph> paragraphs, PcRange range) =>
         Walk(paragraphs, [(range, 0)], fromEntry: true, followReturning: false, followFlow: true).Keys;
 

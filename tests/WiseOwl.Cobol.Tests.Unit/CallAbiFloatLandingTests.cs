@@ -10,12 +10,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:14.8.2.3.3 2) a) — "If the formal parameter is numeric, the conformance rules are the same as for a COMPUTE
 /// statement with the argument as the sending operand" — has no floating-point exemption, and GR9's first leg says
 /// the same ("if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase"). The landing
-/// used to cover fixed-point formals only, and a float formal's description has ZERO digit positions, so the
-/// fixed-point landing's capacity reduction (<c>value % 10^0</c>) stored 0. The float lane lands through
+/// covers more than fixed-point formals: a float formal's description has ZERO digit positions, so the
+/// fixed-point landing's capacity reduction (<c>value % 10^0</c>) would store 0. The float lane lands through
 /// <see cref="FloatResultant"/> — the one transfer of an arithmetic value into a float resultant identifier —
 /// under implied TRUNCATION (§2023:14.7.4.3 GR10: the nearest representable value nearer to zero).
-/// <para>RED BEFORE THE FIX: the kb/Work PB1114 repro (a <c>PIC 9(3)V99</c> 12.5 BY CONTENT to a FLOAT-LONG formal of a
-/// NESTED activation) printed <c>IN-S [0]</c> — the same zero the first row below asserts away — because
+/// <para>THE REPRO (a <c>PIC 9(3)V99</c> 12.5 BY CONTENT to a FLOAT-LONG formal of a
+/// NESTED activation) would print <c>IN-S [0]</c> — the same zero the first row below asserts away — because
 /// <c>LandForFormal</c>'s guard admitted fixed-point formals only and the callee's <c>Num</c> landed the fixed-point
 /// argument through the float formal's zero-digit description.</para>
 /// </summary>

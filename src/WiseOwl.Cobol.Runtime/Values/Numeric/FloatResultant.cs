@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// identifier" (cite.py-verified), rule 8's TOWARD-GREATER, rule 9's TOWARD-LESSER, rule 3's AWAY-FROM-ZERO, the three
 /// NEAREST-* tie rules (4, 5, 6), and rule 7's PROHIBITED — "the EC-SIZE-TRUNCATION exception condition is set to
 /// exist, the size error condition exists, and the content of the resultant identifier is unchanged"
-/// (cite.py-verified). The store used to be a bare IEEE round-to-nearest-even cast whatever the phrase said, so
-/// implied TRUNCATION stored 0.1 into a FLOAT-SHORT as 0.10000000149 — FARTHER from zero than the value.</para>
+/// (cite.py-verified). The store is not a bare IEEE round-to-nearest-even cast whatever the phrase says, which with
+/// implied TRUNCATION would store 0.1 into a FLOAT-SHORT as 0.10000000149 — FARTHER from zero than the value.</para>
 /// <para>THE CAPACITY HALF is §2023:14.7.5 case 3 — "if, after radix point alignment and any applicable rounding
 /// specifications, the result of an arithmetic statement is further from zero than permitted for the associated
 /// resultant data item" (cite.py-verified). For a binary format that is ISO/IEC 60559's overflow: the value
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// significand, is a binary format's "integer part".</para>
 /// <para>THE ARITHMETIC VALUE is the one the carrier holds: a scaled <see cref="Int128"/>/<see cref="UInt128"/> or
 /// an SDIDI is EXACT, and is converted in ONE rounding (never through a binary64 first — a double rounding lands
-/// a value just above a binary32 midpoint on the even side, kb/Work PB1110); a binary64 intermediate is the value
+/// a value just above a binary32 midpoint on the even side); a binary64 intermediate is the value
 /// native arithmetic produced (CONFORMANCE.md DOC-A.1-123 — an expression whose resultant set is all floating-point
 /// evaluates in binary64), so a binary64 resultant holds it exactly under every mode and only a binary32 resultant
 /// rounds it.</para>
@@ -98,7 +98,7 @@ public static class FloatResultant
         return Admits(o, mode);
     }
 
-    /// <summary>⛔ The unchecked landing of an EXACT NATIVE VALUE (<see cref="CobolExact"/>, kb/Work PB4730, PB4592) - every digit of it, on
+    /// <summary>⛔ The unchecked landing of an EXACT NATIVE VALUE (<see cref="CobolExact"/>) - every digit of it, on
     /// whichever form holds it: a float item's 41-digit binary expansion lands as the item (the SDIDI's 34-digit image of it, truncated,
     /// sat one binary64 below), and a value past the 256-bit form lands from its arbitrary-precision integer. An engine's APPROXIMATION
     /// that entered the exact lane (<see cref="CobolExact.FromApproximation"/>) lands as the binary64 it is.</summary>
@@ -149,7 +149,7 @@ public static class FloatResultant
     private enum Outcome { Exact, Rounded, Overflow }
 
     /// <summary>The §2023:14.7.4.3 mode on the landing's magnitude — the ONE rounding decision's step
-    /// (<see cref="RoundingRule.StepOf"/>, kb/Work PB2644), with PROHIBITED landing as TRUNCATION: r7's inexact value is
+    /// (<see cref="RoundingRule.StepOf"/>), with PROHIBITED landing as TRUNCATION: r7's inexact value is
     /// never stored, and this lane measures first and lets <see cref="Admits"/> / <see cref="Unchecked"/> refuse it.</summary>
     private static MagnitudeStep StepOf(CobolRounding mode, bool neg) =>
         RoundingRule.StepOf(mode == CobolRounding.Prohibited ? CobolRounding.Truncation : mode, neg);
@@ -298,7 +298,7 @@ public static class FloatResultant
 
     /// <summary>The exact magnitude <c>Mag × 10^(−Scale)</c> and the three exact questions the rounding asks of it —
     /// all answered in integer arithmetic over the carrier (no arbitrary-precision type: CobolFloat.TryExactScaled's
-    /// exact expansion is the ONE place a binary64's decimal value is written down, kb/Work PB623).</summary>
+    /// exact expansion is the ONE place a binary64's decimal value is written down).</summary>
     private readonly record struct ExactMagnitude(UInt128 Mag, int Scale) : IBinary64Magnitude
     {
         /// <summary>The correctly rounded (ties-to-even) binary64 of the magnitude — <c>CobolFloat.ScaledToDouble</c>,
@@ -374,7 +374,7 @@ public static class FloatResultant
 
 /// <summary>
 /// ⛔ THE FOUR EXACT QUESTIONS <see cref="FloatResultant"/>'s binary64 rounding asks of a magnitude, whatever form writes it down: the
-/// 128-bit carrier's (<c>ExactMagnitude</c>) and the arbitrary-precision form's (<see cref="CobolBig.Binary64Magnitude"/>, kb/Work PB4730)
+/// 128-bit carrier's (<c>ExactMagnitude</c>) and the arbitrary-precision form's (<see cref="CobolBig.Binary64Magnitude"/>)
 /// - one rounding rule over two spellings of the value.
 /// </summary>
 internal interface IBinary64Magnitude

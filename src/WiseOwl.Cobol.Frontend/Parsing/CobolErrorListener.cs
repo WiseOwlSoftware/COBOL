@@ -10,11 +10,11 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ANTLR4 error listener that feeds syntax errors into a <see cref="DiagnosticBag"/>: the errors the error strategy
-/// diagnosed arrive TYPED (<see cref="IParseErrorSink"/>, kb/Work PB6461), any other one as ANTLR's generic COBOL0001; the
+/// diagnosed arrive TYPED (<see cref="IParseErrorSink"/>), any other one as ANTLR's generic COBOL0001; the
 /// parse's errors are capped at <see cref="MaxErrors"/> to prevent cascading noise. The token screens report through its
 /// typed entry, <see cref="Report(ScreenViolation)"/>, located the same way. Before each error it reports, the causes an
-/// earlier stage may have given it are named beside it (<see cref="SyntaxErrorCauseNotes"/>: the margin-R cut, kb/Work
-/// PB2555; a withdrawn word or a directing-statement synonym of a <c>&gt;&gt;COBOL-WORDS</c> directive).
+/// earlier stage may have given it are named beside it (<see cref="SyntaxErrorCauseNotes"/>: the margin-R cut,
+/// a withdrawn word or a directing-statement synonym of a <c>&gt;&gt;COBOL-WORDS</c> directive).
 /// </summary>
 public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
     IMarginRCutLocator? cuts = null, EditionInfo? edition = null)
@@ -48,7 +48,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     public void ParseError(IRecognizer recognizer, IToken offending, ParseError error)
     {
         // A fault AT a virtual separator period is the missing period itself, reported once at the opening it precedes
-        // (MissingPeriodStream.Violations, kb/Work PB6811): the construct that wanted an operand there meets it instead.
+        // (MissingPeriodStream.Violations): the construct that wanted an operand there meets it instead.
         if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offending))
             return;
 

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// RECEIVER. GR6 d) 3 makes it "an unsigned integer of category numeric" whose SIZE the standard caps at the
 /// rightmost 31 character positions (sub-rule a for a data item, sub-rule c for a literal); GR6 d) 1's closing
 /// sentence sets EC-DATA-INCOMPATIBLE when its content "would result in a false value in a numeric class
-/// condition". Both halves were missing (kb/Work PB426 + PB844), and both are one mechanism: the same decode, at
+/// condition". Both halves were missing, and both are one mechanism: the same decode, at
 /// the same five emit sites.
 ///
 /// <para>The SIZE half is measured by goldens at the editions where its receiver exists
@@ -171,7 +171,7 @@ public sealed class MoveAlphanumericSenderTests
 
     // ── GR6 d) 1 · the exception condition ──────────────────────────────────────────────────────────────────
 
-    // The three shapes kb/Work PB844 measured answering "   0" / "000" in silence. Every one is a VALID move
+    // The three shapes that must not answer "   0" / "000" in silence. Every one is a VALID move
     // (§2023:14.9.25.3 Table 16), so a diagnostic would be wrong; what the standard requires is the condition.
     [Fact]
     public void AlphanumericLiteralWithNonNumericContent_IntoNumericEdited_RaisesDataIncompatible()

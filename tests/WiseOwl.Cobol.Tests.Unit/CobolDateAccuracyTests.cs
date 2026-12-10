@@ -15,10 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// clock. It cannot measure the other half, that the first seven digits ARE the clock tick and nothing
 /// is lost, because the corpus runner injects no environment and the host clock is not a value. That
 /// half needs a pinned instant, which is what this test supplies. Neither half alone verifies r2's
-/// determination; the pair does. (Until 2026-09-02 the row's evidence was
-/// <c>CobolDateWindowingTests.SecondsPastMidnight_PinnedClock_ExactTicks</c> — item 171's test, which
-/// never calls this function — and then <c>NowFunctions_OnePinnedClock_OneInstant</c>, which renders
-/// <c>ss.ss</c>: TWO fraction digits of a seven-digit determination.)</para>
+/// determination; the pair does. </para>
 /// </summary>
 public sealed class CobolDateAccuracyTests
 {
@@ -40,7 +37,7 @@ public sealed class CobolDateAccuracyTests
     [Fact]
     public void FormattedCurrentDate_PinnedClock_ClockTickThenZeros()
     {
-        // The instant: 2026-06-10 05:14:27.8124791 at +02:30 — a tick-exact local time whose SEVENTH
+        // The instant: 05:14:27.8124791 at +02:30 on 10 June — a tick-exact local time whose SEVENTH
         // fraction digit is non-zero (1), so a coarser clock or a narrower carrier is visible, at an
         // offset no test machine runs at, so the offset demonstrably travelled through the seam.
         var at = new DateTimeOffset(2026, 6, 10, 5, 14, 27, TimeSpan.FromMinutes(150)).AddTicks(8_124_791);

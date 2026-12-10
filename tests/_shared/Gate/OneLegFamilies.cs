@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace WiseOwl.Cobol.Tests.Shared.Gate;
 
-/// <summary>THE ONE-LEG FAMILIES (<c>tests/_shared/one-leg-families.json</c>; kb/Work PB6591, PB6592): the test families
+/// <summary>THE ONE-LEG FAMILIES (<c>tests/_shared/one-leg-families.json</c>; kb/Work PB6591): the test families
 /// CI's merge group runs on ONE OS leg, and on no shard of the other. Each is named once, by assembly key, the stem of its
 /// partition classes (<c>…BothRunnersVerdictDriftTests_P</c>, so <c>_P0</c> to <c>_P31</c> and any partition added later are
 /// covered with no edit) and the leg that runs it. <see cref="TestWeights.Deal"/> reads it to deal the family to no shard of

@@ -12,8 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// 1985 rule carries either <see cref="DiagnosticDescriptor.Rule1985"/>, the 1985 rule its message cites at 85 (the 1985 arm of
 /// <c>EditionInfo.Cite</c> at its site), or <see cref="DiagnosticDescriptor.No1985Rule"/>, the reason the 1985 text has no such
 /// rule (a construct 1985 lacks, refused at 85 by the edition gate before this diagnostic can be reached, or a rule a later edition
-/// added). STRICT: there is no list of descriptors still to move (group q of wave 20262131 emptied the ratchet group h laid, 669
-/// descriptors on 3a30f8b2f7, 175 on dda8ee6e75, 0 now), so any descriptor that carries neither fails.</summary>
+/// added). STRICT: there is no list of descriptors still to move (the count is 0), so any descriptor that carries neither fails.</summary>
 public sealed class EditionCitationCatalogDriftTests
 {
     /// <summary>A citation of a rule of a later edition than 1985, in the edition form or the prose form.</summary>

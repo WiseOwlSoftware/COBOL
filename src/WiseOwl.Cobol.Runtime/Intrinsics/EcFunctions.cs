@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// EXCEPTION-STATEMENT/-STATUS) are the SAME renderings projected to the national repertoire through the ONE
 /// <see cref="CobolIntrinsics.NationalOf"/> translator (§2023:15.66.4): each -N section's "converted at runtime to
 /// the runtime national character set" IS that alphanumeric→national conversion, and under the Annex A.1
-/// item-33 determination (both repertoires UTF-16; the correspondence is the total identity, PB59) every code
+/// item-33 determination (both repertoires UTF-16; the correspondence is the total identity) every code
 /// point keeps its value. The compiler-side difference is the result CATEGORY — the catalog's National rows
 /// drive Table-16 MOVE/compare legality.
 /// </summary>
@@ -58,13 +58,13 @@ public static class EcFunctions
     public static string File()
     {
         // r1b's result, two spaces: a RETURNED VALUE the rule defines, not a §2023:15.3 substitute for a broken argument
-        // (ArgumentSubstituteDriftTests reads the Intrinsics folder, which this family joined by kb/Work PB2743).
+        // (ArgumentSubstituteDriftTests reads the Intrinsics folder, which this family is part of).
         const string NoFileConnector = "  ";
         string? name = ExceptionState.LastName;
         if (name is null || !ExceptionCatalog.IsIoName(name)) return "00";          // r1a
         if (ExceptionState.LastFile is not { } file) return NoFileConnector;         // r1b — RAISE-originated
         // r1c — "the file-name exactly as specified in the SELECT clause": the connector's registered SelectName
-        // (kb/Work PB63 — a "::" strip of the registry KEY used to upper-case an EXTERNAL name and keep an OBJECT
+        // (a "::" strip of the registry KEY would upper-case an EXTERNAL name and lose an OBJECT
         // file's per-instance "#N" suffix).
         return (ExceptionState.LastIoStatus ?? "  ") + IO.CobolFile.SelectNameOf(file);   // r1c
     }

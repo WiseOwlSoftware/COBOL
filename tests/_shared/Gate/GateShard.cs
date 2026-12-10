@@ -7,7 +7,7 @@ using Xunit.Abstractions;
 
 namespace WiseOwl.Cobol.Tests.Shared.Gate;
 
-/// <summary>THE SHARD HOOK (kb/Work PB4329; docs/rearchitecture/DESIGN-test-build-ci.md section 1.4): CI's merge group
+/// <summary>THE SHARD HOOK (docs/rearchitecture/DESIGN-test-build-ci.md section 1.4): CI's merge group
 /// runs every assembly as <see cref="Count"/> shards, the job of shard <see cref="Index"/> setting
 /// <c>WISEOWL_COBOL_SHARD=k/N</c>, and each host runs the cases of the test classes <see cref="TestWeights.Deal"/> gives
 /// shard k. Discovery never sees it (the executor deals), so <c>--list-tests</c> stays the whole population that

@@ -3,14 +3,13 @@
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The reference format a compilation group STARTS in, before any <c>&gt;&gt;SOURCE FORMAT</c> directive (kb/Work
-/// PB1362) — the CLI's <c>--source-format</c>. ISO §2023:7.3.24.3 GR2: "The default reference format of a compilation group
-/// is fixed form", so <see cref="Fixed"/> is the default at every entry point. <see cref="Free"/> and
-/// <see cref="Auto"/> are the implementor-defined mechanism §2023:4.2.10 GR3 requires for selecting a nonstandard behavior
-/// of a required language element ("provided that standard-conforming behavior is also implemented and that an
-/// implementor-defined mechanism exists for selection of the nonstandard behavior"); GnuCOBOL, the rule-1 precedent,
-/// likewise defaults to fixed and selects free form by a compiler flag. docs/CONFORMANCE.md DOC-A.1-158 documents
-/// the three.
+/// The reference format a compilation group STARTS in, before any <c>&gt;&gt;SOURCE FORMAT</c> directive — the CLI's
+/// <c>--source-format</c>. ISO §2023:7.3.24.3 GR2: "The default reference format of a compilation group is fixed form",
+/// so <see cref="Fixed"/> is the default at every entry point. <see cref="Free"/> and <see cref="Auto"/> are the
+/// implementor-defined mechanism §2023:4.2.10 GR3 requires for selecting a nonstandard behavior of a required language
+/// element ("provided that standard-conforming behavior is also implemented and that an implementor-defined mechanism
+/// exists for selection of the nonstandard behavior"); GnuCOBOL, the rule-1 precedent, likewise defaults to fixed and
+/// selects free form by a compiler flag. docs/CONFORMANCE.md DOC-A.1-158 documents the three.
 /// <para>A <c>&gt;&gt;SOURCE FORMAT</c> directive switches the format whichever selection started it (§2023:7.3.24.3 GR1);
 /// library text starts in the format in effect for its COPY statement (3)).</para>
 /// </summary>

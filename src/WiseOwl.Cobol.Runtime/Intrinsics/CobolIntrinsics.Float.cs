@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public static partial class CobolIntrinsics
 {
-    // ── The argument-1 VALUE domains (ISO §2023:15.3 AR14; kb/Work PB952) ────────────────────────────────────────
+    // ── The argument-1 VALUE domains (ISO §2023:15.3 AR14) ────────────────────────────────────────
 
     /// <summary>The rational bounds a §15.x.3 "The value of argument-1 shall be …" rule states for the §2023:15.4.1
     /// binary64 family — the whole set, read off the standard (<c>IntrinsicArgumentDomainDriftTests</c> keeps the
@@ -38,13 +38,13 @@ public static partial class CobolIntrinsics
     /// <summary>⛔ THE ONE argument-domain SCREEN of the binary64 family, and it runs on the EXACT operand, BEFORE the
     /// binary64 conversion. §2023:15.3 AR14: "If the evaluation of an argument results in an incorrect
     /// value for that argument … the EC-ARGUMENT-FUNCTION exception condition is set to exist" — a rule about the
-    /// ARGUMENT'S value, and the binary64 the body computes on is not that value. The bodies used to decide it
-    /// after the conversion, two ways and both partial: ACOS/ASIN by the NaN <c>Math.Acos</c> returns past ±1,
+    /// ARGUMENT'S value, and the binary64 the body computes on is not that value. Deciding it
+    /// after the conversion is partial two ways: ACOS/ASIN by the NaN <c>Math.Acos</c> returns past ±1,
     /// SQRT/LOG/LOG10 by an explicit test on the double. A correctly-rounded conversion moves a value
     /// ACROSS a bound: <c>1.000000000000000001</c> (PIC 9V9(18), held exactly) becomes 1.0, so under armed checking
-    /// <c>ASIN</c> answered π/2 and raised nothing; <c>-0.99999999999999999999</c> becomes −1.0, so PRESENT-VALUE
-    /// raised on a legal rate; an SDIDI's <c>ToDouble</c> underflows a tiny negative to −0.0, which SQRT's
-    /// <c>x &lt; 0</c> admitted. So each carrier is screened on its own terms: an exact scaled integer
+    /// <c>ASIN</c> would answer π/2 and raise nothing; <c>-0.99999999999999999999</c> becomes −1.0, so PRESENT-VALUE
+    /// would raise on a legal rate; an SDIDI's <c>ToDouble</c> underflows a tiny negative to −0.0, which SQRT's
+    /// <c>x &lt; 0</c> would admit. So each carrier is screened on its own terms: an exact scaled integer
     /// (<see cref="DomainScaled"/>), the SDIDI (<see cref="DomainDec"/>), or a value that IS a binary64 already —
     /// a float operand, whose double is its exact value (<see cref="DomainReal"/>).</summary>
     /// <returns>The binary64 the body computes on; when the argument is outside the domain, the condition is
@@ -64,7 +64,7 @@ public static partial class CobolIntrinsics
         AdmitsDec(value, domain) ? value.ToDouble() : DomainViolation(domain, function, rule);
 
     /// <summary>The SAME screen as <see cref="DomainDec"/> — one predicate, <see cref="AdmitsDec"/> — for a body
-    /// that takes its argument on the SDIDI carrier UNNARROWED (kb/Work PB999; the renderer's
+    /// that takes its argument on the SDIDI carrier UNNARROWED (the renderer's
     /// <c>IntrinsicRenderer.WholeRangeBodies</c>). It returns the admitted value itself rather than its binary64,
     /// because the SDIDI reaches 10^±6144 and binary64 does not: <c>DomainDec</c>'s <c>ToDouble</c> turned the
     /// LEGAL argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
@@ -116,7 +116,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>The breach of a domain screen. <paramref name="rule"/> is the rule as the message prints it, chosen and designated by
     /// the compiler for the compilation's edition (<c>IntrinsicRenderer.DomainRuleCited</c>: <c>§1989:A.2.5.3 AR2</c> at COBOL-85,
-    /// <c>ISO §2023:15.8.3 AR2</c> after it; kb/Work PB6023).</summary>
+    /// <c>ISO §2023:15.8.3 AR2</c> after it).</summary>
     private static double DomainViolation(ArgumentDomain domain, string function, string rule)
     {
         Exceptions.ExceptionState.ArgumentError($"{function} argument-1 shall be {domain switch
@@ -133,7 +133,7 @@ public static partial class CobolIntrinsics
     // ⛔ NO DOMAIN TEST IN ANY BODY BELOW. ACOS / ASIN / SQRT / LOG / LOG10 carry §15.x.3 rule-2 VALUE domains and
     // every one is decided by the screen above, on the exact operand, before the value reaches the body
     // (IntrinsicRenderer.FloatBody applies it from the catalog row's Domain column). A second test here, on the
-    // double, would be the partial copy PB952 removed — and for a legal argument rounded onto a bound it would
+    // double, would be a partial copy — and for a legal argument rounded onto a bound it would
     // raise where the rule does not.
     [GeneratedCodeCallable]
     public static double Acos(double x) => Math.Acos(x);     // §2023:15.8.4 RV1 — arccos in [0, π]
@@ -149,9 +149,9 @@ public static partial class CobolIntrinsics
     public static double Tan(double x) => Math.Tan(x);       // §2023:15.89
     /// <summary>SQRT (§2023:15.84) on the NATIVE carrier.</summary>
     /// <remarks><para>§2023:15.84.3 <b>rule 2</b> ("The value of argument-1 shall be zero or positive") is decided by the
-    /// <see cref="DomainScaled"/> screen on the exact operand (kb/Work PB952 — the explicit <c>x &lt; 0</c> test
-    /// PB246 put here was the right rule on the wrong value: an SDIDI's <c>ToDouble</c> underflows a tiny negative
-    /// argument to −0.0, which it admitted).</para>
+    /// <see cref="DomainScaled"/> screen on the exact operand (an explicit <c>x &lt; 0</c> test
+    /// here would be the right rule on the wrong value: an SDIDI's <c>ToDouble</c> underflows a tiny negative
+    /// argument to −0.0, which it would admit).</para>
     /// <para>⛔ §2023:15.84.4 <b>rule 4</b> — "When native arithmetic is in effect, the returned value is the
     /// ABSOLUTE VALUE of the approximation of the square root of argument-1". IEC 60559 mandates
     /// <c>sqrt(−0) = −0</c> precisely so that sqrt is NOT the absolute value there, while <c>|−0.0|</c> is +0.0.
@@ -375,7 +375,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>An EXACT returned value narrowed to the family's binary64, range-checked against its own value
     /// (<see cref="InBinary64Range"/>) — the one narrowing of an SDIDI-evaluated body. A value the body evaluated in binary64
-    /// (<see cref="CobolExact.TryBinary64"/>, kb/Work PB4979) is that binary64, already range-checked by its float body.</summary>
+    /// (<see cref="CobolExact.TryBinary64"/>) is that binary64, already range-checked by its float body.</summary>
     private static double NarrowResult(CobolExact v, string function) =>
         v.TryBinary64(out double binary64) ? binary64 : InBinary64Range(v.ToDouble(), v.Sign != 0, function);
 
@@ -431,10 +431,10 @@ public static partial class CobolIntrinsics
 
     // ── Financial (ISO §2023:15.9 / §2023:15.74) ─────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The ONE §2023:15.9.3 AR2/r3 raise site (both carriers funnel here — the PB32 one-site-per-rule
+    /// <summary>The ONE §2023:15.9.3 AR2/r3 raise site (both carriers funnel here — the one-site-per-rule
     /// discipline): a negative rate or a non-positive period count is an incorrect argument VALUE, so
-    /// EC-ARGUMENT-FUNCTION per §2023:15.3 (documented default 0). Fix-queue PB65 — the guards were absent while
-    /// the same file's Log/Log10 carried theirs, and ANNUITY(-0.5 3) returned +0.0714 silently.</summary>
+    /// EC-ARGUMENT-FUNCTION per §2023:15.3 (documented default 0). Without these guards,
+    /// ANNUITY(-0.5 3) would return +0.0714 silently (the same file's Log/Log10 carry theirs).</summary>
     internal static long AnnuityDomain(double rate, double periods) =>
         rate < 0
             ? Exceptions.ExceptionState.ArgumentError($"ANNUITY argument-1 {rate} is not greater than or equal to zero ({Exceptions.ExceptionState.EditionRule("§1989:A.2.6.3 AR2", "§2023:15.9.3 r2")})")
@@ -448,7 +448,7 @@ public static partial class CobolIntrinsics
     /// <c>rate / (1 − (1 + rate)^(−periods))</c> (rule 2). Domain: §2023:15.9.3 AR2 (rate ≥ 0) and r3
     /// (periods a positive integer — integrality is the §2023:15.3 type-6 position intake's, <c>IntrinsicRenderer.RawArg</c>;
     /// positivity is checked here; the magnitude is unconstrained, so a count past <c>long</c> reaches this body as a
-    /// binary64 and the SDIDI twin <see cref="AnnuityDec"/> takes it as the SDIDI integer itself — kb/Work PB637).</summary>
+    /// binary64 and the SDIDI twin <see cref="AnnuityDec"/> takes it as the SDIDI integer itself).</summary>
     /// <remarks>⛔ THE DENOMINATOR IS −expm1(−periods · ln(1 + rate)), NEVER 1 − Math.Pow(1 + rate, −periods).
     /// The two are the same number, but the second forms 1 + rate in binary64 FIRST, which is
     /// exactly 1.0 for every rate below 2^−53: ANNUITY(1E−17, 12) divided by 0 and stored 0 where the value is
@@ -482,11 +482,11 @@ public static partial class CobolIntrinsics
     public static double PresentValue(double discountBase, params ReadOnlySpan<double> amounts)
     {
         RequireArguments(amounts.Length, "PRESENT-VALUE");
-        // §2023:15.74.3 AR2 (rate > −1) is the argument-domain screen's (DomainScaled / DomainDecAdmitted, kb/Work
-        // PB952): a legal rate just above −1 converts to −1.0, and a test here would raise on it.
+        // §2023:15.74.3 AR2 (rate > −1) is the argument-domain screen's (DomainScaled / DomainDecAdmitted):
+        // a legal rate just above −1 converts to −1.0, and a test here would raise on it.
         double pv = 0;
         for (int i = 0; i < amounts.Length; i++) pv += amounts[i] / Math.Pow(discountBase, i + 1);
-        // The binary64 sum's range (kb/Work PB1581 — ListInRange); a zero-crossing sum is not known nonzero.
+        // The binary64 sum's range (ListInRange); a zero-crossing sum is not known nonzero.
         return double.IsFinite(discountBase) ? ListInRange(pv, amounts, nonzero: false, "PRESENT-VALUE") : pv;
     }
 
@@ -514,7 +514,7 @@ public static partial class CobolIntrinsics
         mean /= xs.Length;
         double sum = 0;
         foreach (double x in xs) sum += (x - mean) * (x - mean);
-        // The binary64 value's range (kb/Work PB1581 — ListInRange): an overflowing mean or square reaches the
+        // The binary64 value's range (ListInRange): an overflowing mean or square reaches the
         // result as ±∞; the variance is nonzero exactly when the arguments are not all equal.
         double v = sum / xs.Length;
         return ListInRange(v, xs, nonzero: v == 0 && !AllEqual(xs), "VARIANCE");
@@ -530,8 +530,7 @@ public static partial class CobolIntrinsics
     /// <summary>STANDARD-DEVIATION (§2023:15.86.4 RV1): the equivalent arithmetic expression is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so it is written here as the two FUNCTION
     /// bodies composed — <see cref="Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
-    /// §2023:15.84.4 RV4's absolute value are inherited from the ONE SQRT body rather than re-decided (kb/Work
-    /// PB246/PB257).</summary>
+    /// §2023:15.84.4 RV4's absolute value are inherited from the ONE SQRT body rather than re-decided.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
@@ -600,12 +599,12 @@ public static partial class CobolIntrinsics
     /// value. Same seed ⇒ same sequence on a given implementation (§2023:15.75.4 RV2 — per-process determinism is
     /// what NIST IF131A exercises; hazard H7). Seeds 0..32767 must yield distinct sequences (rule 3) — the .NET
     /// generator satisfies this for the whole int range. ⛔ A NEGATIVE seed violates r2 ("zero or a positive
-    /// integer") and raises EC-ARGUMENT-FUNCTION (fix-queue PB65 — the old mask folded it onto a positive seed
-    /// and RANDOM(-5) silently aliased RANDOM(0x7FFFFFFB &amp; …)); the mask remains only as the documented
+    /// integer") and raises EC-ARGUMENT-FUNCTION (a mask would fold it onto a positive seed
+    /// and RANDOM(-5) would silently alias RANDOM(0x7FFFFFFB &amp; …)); the mask remains only as the documented
     /// wide-seed mapping for legal values beyond the generator's int range.</summary>
     /// <remarks>
     /// ⛔ THE SEED IS A <b>TOTAL</b> §15 INTEGER ARGUMENT, AND THE <c>Int128</c> CARRIER IS THAT CLAIM
-    /// (kb/Work PB636 — see <c>IntrinsicRenderer.AsIntWide</c>, whose pairing guard reads this signature).
+    /// (see <c>IntrinsicRenderer.AsIntWide</c>, whose pairing guard reads this signature).
     /// §2023:15.75.3 AR2 constrains the SIGN and nothing else — "If argument-1 is specified, it shall be zero or a
     /// positive integer" — and §2023:15.75.4 RV3 makes the distinct-sequence subset a FLOOR, not a domain: "This
     /// subset shall include the values from 0 through at least 32767", so a seed outside that subset is still a

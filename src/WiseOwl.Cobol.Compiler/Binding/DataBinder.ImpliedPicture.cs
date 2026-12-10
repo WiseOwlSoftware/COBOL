@@ -33,11 +33,11 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// 'PICTURE 1(length)' c) if the literal is national, 'PICTURE N(length)' where length is the length of the literal
 /// as specified in 8.3.3, Literals."</i>
 ///
-/// <para><b>Why a pass, and why HERE (kb/Work PB504, inventory row SR-13.16.3-9).</b> The rule had no
+/// <para><b>Why a pass, and why HERE (inventory row SR-13.16.3-9).</b> The rule had no
 /// implementation site at all. <c>BindEntry</c>'s <c>pic</c> chain is keyed on USAGE (index, pointer, the BINARY-*
 /// and float families …) and has no arm keyed on the VALUE literal, so <c>01 A VALUE "HELLO".</c> — legal source
-/// whose PICTURE is <c>X(5)</c> — ended bind with <c>Pic == null</c>. Before kb/Work PB487 that leaked a raw Roslyn
-/// <c>CS0103</c> to the user; after it, the SR8 closing guard rejects the program by name. Both are wrong: SR9 says
+/// whose PICTURE is <c>X(5)</c> — ended bind with <c>Pic == null</c>. Without this pass that leaks a raw Roslyn
+/// <c>CS0103</c> to the user, or the SR8 closing guard rejects the program by name. Both are wrong: SR9 says
 /// the clause MAY BE OMITTED. Synthesizing the implied PICTURE is what makes the entry stop being picture-less, and
 /// the SR8 guard then never sees it — which is why this is a SYNTHESIS and never a carve-out in that guard.</para>
 ///
@@ -58,11 +58,11 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// subject of the entry."</i> So a TYPEDEF template (<c>01 U TYPEDEF VALUE "ABCD".</c>, or a member
 /// <c>05 A VALUE "AB".</c>) must OWN its implied PICTURE before its description is copied — and then the one
 /// description copy (<c>CopyEntryDescription</c>) hands it to every TYPE subject and every reproduced subordinate
-/// exactly as it hands over a written PICTURE; SAME AS (§2023:13.18.49.4 GR1) the same way. This pass used to run AFTER
-/// the copy, over the composed forest: the template had no PICTURE yet, the subject's copy took none, and a subject
-/// that wrote its OWN VALUE then had its picture implied from THAT literal — <c>01 W TYPE U VALUE "Q".</c> bound as
+/// exactly as it hands over a written PICTURE; SAME AS (§2023:13.18.49.4 GR1) the same way. This pass runs BEFORE the copy: running it AFTER
+/// the copy, over the composed forest, finds the template without a PICTURE, the subject's copy takes none, and a subject
+/// that wrote its OWN VALUE then has its picture implied from THAT literal — <c>01 W TYPE U VALUE "Q".</c> binds as
 /// PIC X(1) where GR3 makes it the template's X(4), and <c>VALUE "QRSTUV"</c> over a two-character template
-/// silently widened the item instead of drawing the §2023:13.18.63.3 size refusal. An entry whose description is still a
+/// silently widens the item instead of drawing the §2023:13.18.63.3 size refusal. An entry whose description is still a
 /// pending TYPE / SAME AS reference is not picture-less in SR9's sense (<c>IsPictureLessLeaf</c>): its PICTURE is
 /// the referenced description's, so it is left to the copy. Because no clone exists yet, every item visited IS a
 /// written entry and the EDITION GATE fires once per source entry by construction; the pass stays idempotent (a
@@ -79,8 +79,8 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// nothing to apply to. If that module is ever claimed, its implied PICTURE is one more call to
 /// <see cref="Sr9ImpliedFor"/>.</para>
 ///
-/// <para><b>The figurative constant is inside SR9's grant</b> (kb/Work PB828, the adjudication; kb/Work PB831, the
-/// wrong answer the un-derived half produced). §2023:8.3.3.1 makes a figurative constant a LITERAL — "A literal is
+/// <para><b>The figurative constant is inside SR9's grant</b> (kb/Work PB828, the adjudication).
+/// §2023:8.3.3.1 makes a figurative constant a LITERAL — "A literal is
 /// defined by a reserved word that references a figurative constant or is a character-string …" — and SR9's own
 /// length reference resolves for it, because §2023:8.3.3.6, <i>Figurative constant values</i>, is a subclause OF §2023:8.3.3
 /// and §2023:8.3.3.6.4 GR3 supplies the length the context does not: b) "When a figurative constant is other than ALL
@@ -131,7 +131,7 @@ public sealed partial class DataBinder
         // reader has already re-quoted as a one-character ALL literal of its class). §2023:8.3.3.6.4 GR3c — "The
         // length of the string is the length of literal-1" — so the length is literal-1's and, by §2023:8.3.3.6.3 SR2
         // ("Literal-1 shall be an alphanumeric, boolean, or national literal"), so is the category.
-        // ⛔ THIS IS THE ARM kb/Work PB831 MEASURED WRONG: GR3 c) is the rule for an item of unstated size; GR2,
+        // ⛔ GR2, NOT GR3 c), GOVERNS THIS ARM: GR3 c) is the rule for an item of unstated size; GR2,
         // which repeats the string to the receiver's size, governs the case where "the length of the string IS
         // specified in the rules for the context", i.e. a SIZED receiver. Taking `ALL "AB"` to be length-less
         // gave it the one-character recovery item and stored "A" — a silent wrong answer on legal source.

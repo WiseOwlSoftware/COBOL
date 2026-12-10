@@ -28,7 +28,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// Rendering <c>m.Source</c> here is the defect that shape prevents.</para></summary>
     public void Emit(BoundMove m)
     {
-        // ⛔ kb/Work PB2078: each receiver is accessed and stored in turn, so an object-property receiver has its
+        // ⛔ Each receiver is accessed and stored in turn, so an object-property receiver has its
         // accessors placed around ITS store (ISO §2023:14.9.25.4 GR1 — item identification for identifier-2 is performed
         // immediately before the data is moved to the respective data item).
         for (int i = 0; i < m.Targets.Count; i++)
@@ -44,7 +44,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     {
         var target = m.Targets[i];
         var (source, kind, origin) = m.Stores[i];
-        // ⛔ kb/Work PB3261: the sending operand is evaluated BEFORE this receiver is identified (ISO §2023:14.9.25.4 GR1 —
+        // ⛔ The sending operand is evaluated BEFORE this receiver is identified (ISO §2023:14.9.25.4 GR1 —
         // identifier-1's reference modifier, subscript or function-identifier is evaluated "immediately before data is
         // moved to the first of the receiving operands", and "Item identification for identifier-2 is performed
         // immediately before the data is moved to the respective data item"), so every store below renders through
@@ -52,8 +52,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // order (INITIALIZE — ImplicitMovePhrase.ReceiverIdentifiedFirst), and so does an overlap prefill (EmitStore).
         bool senderFirst = m.ImplicitOf is not { ReceiverIdentifiedFirst: true };
         // The store identifies the receiver, and a debugging section that describes it reads that identification (§1985:VI.6.19.4 GR2: "Any length
-        // evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved to the respective data item";
-        // kb/Work PB5385). The classification asks the receiver as bound.
+        // evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved to the respective data item").
+        // The classification asks the receiver as bound.
         var identified = debug.IdentifiedAtStore(target);
         // ⛔ ISO §2023:14.9.25.4 GR1's ZERO-LENGTH-ITEM clause — "If identifier-1 is a zero-length item, it is as
         // if literal-1 were specified as a zero-length literal" — which lands in the GR2/GR3 substitution the
@@ -65,10 +65,10 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         {
             // The LENGTH to test is the sending operand's CURRENT one. For the elementary shapes (§2023:8.5.4
             // items 3, 4, and 6/9 after their materialization) that is the carrier's own `.Length`; for a
-            // GROUP (items 1, 2, 5, 7 — kb/Work PB896) it is the group's SENDING VALUE, which §2023:13.18.38.4
+            // GROUP (items 1, 2, 5, 7) it is the group's SENDING VALUE, which §2023:13.18.38.4
             // GR8 a) already narrows to the occurs-depending current extent — through THE ONE group value
             // reader, because a bit or national group's plain Read() is its STRUCT and has no length at all
-            // (kb/Work PB943: `NG.Length`, CS1061). Asking the plain place would also read the MAXIMUM extent
+            // (`NG.Length` would be CS1061). Asking the plain place would also read the MAXIMUM extent
             // and the test could never fire.
             string len = zlSend.CurrentRecord is { } curRec ? RecordAreaImage.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
                 : zlSend.Place.Item.IsGroup
@@ -79,8 +79,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // ELEMENTARY move while the non-zero arm stays the group move — and the zero arm's
             // kind is whatever the substituted figurative dispatches to against THIS receiver: the image fill
             // into a numeric one, the edited fill into an edited one, a slice fill into a reference-modified
-            // one, a group fill into a group (kb/Work PB943 — the arm used to be hard-wired to the elementary
-            // store, which is why the route could only ever serve the numeric receivers it was filtered to).
+            // one, a group fill into a group (the arm is not hard-wired to the elementary
+            // store, so the route serves more than the numeric receivers).
             var fig = MoveClassifier.ZeroLengthItemFigurative(zlSend);
             ctx.Writer.Line($"if ({len} == 0) {{");
             EmitStore(identified, fig, MoveClassifier.Kind(fig, target), MoveSenderOrigin.ZeroLengthItem, senderFirst);
@@ -163,7 +163,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // WHY this store may be a fill decides how an unstorable one is NAMED: the written
                 // figurative is the pre-2023 residue §2023:14.9.25.3 SR5 removed, the substituted one is
                 // §2023:14.9.25.4 GR2 acting on a zero-length literal the standard still permits. Blaming the
-                // wrong rule in a loud is the misattribution kb/Work PB393 measured, one verb over — and the
+                // wrong rule in a loud diagnostic is a misattribution, and the
                 // provenance rides the STORE, because it is a bind-time fact and reading m.Source to recover
                 // it is the scalar read this shape exists to remove.
                 ctx.Writer.Line(ElementaryStore(target, source, kind, origin, senderFirst));
@@ -172,7 +172,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     }
 
     /// <summary>⛔ ISO §2023:14.6.10 GR1 / Annex A.2 item 36 — operands that overlap have an UNDEFINED result, so what
-    /// WiseOwl COBOL does is documented (docs/CONFORMANCE.md §3 D-OVL1/D-OVL2, kb/Work PB1907, PB1910): the receiver
+    /// WiseOwl COBOL does is documented (docs/CONFORMANCE.md §3 D-OVL1/D-OVL2, kb/Work PB1907): the receiver
     /// is written while the sender is still being read, exactly as GnuCOBOL's <c>libcob</c> does. The decision was
     /// made at bind time (<see cref="MoveOverlap"/>, carried on <see cref="MoveStore.Overlap"/>) and applies only
     /// where the overlap is a compile-time fact, so every other MOVE emits nothing here and is unchanged.
@@ -230,7 +230,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             return;
         }
         // A native receiver takes its carrier from that image through THE ONE crossing decode, never a decode lane of
-        // its own (kb/Work PB186's named sites). The image is the receiver's own, so its value fits the receiver.
+        // its own. The image is the receiver's own, so its value fits the receiver.
         ctx.Writer.Line(PlaceRenderer.Write(target, NumericRenderer.CarrierOfImage(stored, target.Item)));
     }
 
@@ -278,11 +278,11 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// space filled (boolean-zero filled, §2023:14.6.8.6), truncated on the right — and a figurative constant or
     /// <c>ALL literal-1</c> fills EVERY position of the slice (§2023:8.3.3.6.4 GR2 — "the string of characters is repeated
     /// character by character until the size of the resultant string is greater than or equal to the number of
-    /// character positions in the associated data item"; kb/Work PB1655), its fill character read from the slice's
+    /// character positions in the associated data item"), its fill character read from the slice's
     /// CLASS, never the inner item's raw <c>Pic</c>. Every other sender is
     /// <see cref="SendingCharacters"/> — THE characters every elementary character receiver takes, so §2023:14.9.25.4
-    /// GR6 a)'s sign rule is written once for the whole item and the slice alike (kb/Work PB3512: this store used
-    /// to read the sender's raw text and moved the operational sign).</summary>
+    /// GR6 a)'s sign rule is written once for the whole item and the slice alike (reading the sender's raw text
+    /// would move the operational sign).</summary>
     private string SliceStore(RefModPlace slice, BoundOperand source, bool senderFirst) => source switch
     {
         BoundFigurative fig => PlaceRenderer.WriteFill(slice,
@@ -304,14 +304,13 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     /// <summary>The store of <paramref name="value"/>, the rendered sending value, into <paramref name="target"/> —
     /// through <see cref="PlaceIdentification.SenderFirst"/> when the move keeps the MOVE statement's own order
-    /// (<paramref name="senderFirst"/>, decided once per receiver by <see cref="EmitReceiver"/>; kb/Work PB3261), and
+    /// (<paramref name="senderFirst"/>, decided once per receiver by <see cref="EmitReceiver"/>), and
     /// in C#'s receiver-first order otherwise.</summary>
     private static string Ordered(bool senderFirst, BoundOperand source, Place target, string value, Func<string, string> store) =>
         senderFirst ? PlaceIdentification.SenderFirst(source, target, value, store) : store(value);
 
     /// <summary>MOVE of an alphanumeric figurative constant (QUOTE / HIGH-VALUE / LOW-VALUE; SPACE only as the sender
-    /// §2023:14.9.25.4 GR1-GR3 substitute for a zero-length one, since a WRITTEN SPACE is refused at every edition, kb/Work
-    /// PB3605) or an ALL "literal" containing a non-digit into an ELEMENTARY NUMERIC receiver — the PRE-REMOVAL semantics of a
+    /// §2023:14.9.25.4 GR1-GR3 substitute for a zero-length one, since a WRITTEN SPACE is refused at every edition) or an ALL "literal" containing a non-digit into an ELEMENTARY NUMERIC receiver — the PRE-REMOVAL semantics of a
     /// construct ISO/IEC 1989:2023 REMOVED (§2023:14.9.25.3 SR5; Annex E.2 item 1 bullet 1 — permitted through 2014).
     /// The binder's "move-alphanumeric-figurative-removed-2023" gate carries the 0902 diagnostics; this emit path
     /// exists regardless, reachable at --std 85/2002/2014 and at 2023 --permissive. Provisional (ratified decision
@@ -326,7 +325,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// model) remains a NARROW loud guard (§1.4). Eligibility is the NODE's <see cref="MoveKind"/> (classified
     /// once — figurative ZERO classifies as Convert, a VALUE move and not a fill, and a fill that sends a number, a
     /// digit-only ALL or a figurative whose character is a digit, as <see cref="MoveKind.FillNumber"/>,
-    /// the conversion: kb/Work PB6322).</summary>
+    /// the conversion).</summary>
     private string FigurativeToNumericImageStore(Place target, BoundOperand source, string fillCite)
     {
         // The KIND already decided eligibility (MoveClassifier — numeric receiver + S/Q/H/L figurative or
@@ -366,13 +365,13 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// right truncation — and the receiver's JUSTIFIED still applies ("exactly as if … elementary move";
     /// §2023:13.18.32 attaches to the receiver). The width-fitted area is then decoded into the receiver's own
     /// representation by THE ONE elementary storage-area store (<see cref="ReceivingStore.StorageArea"/> — the
-    /// same decode a READ into an elementary record area rides, kb/Work PB1556): string-backed receivers take
+    /// same decode a READ into an elementary record area rides): string-backed receivers take
     /// the bytes as they are; a native numeric receiver decodes them in its OWN byte form (zoned, radix-2, BCD or
     /// IEEE), deterministically for possibly-incompatible content as §2023:14.6.13.2 permits.</summary>
     private void EmitGroupToElementaryMove(Place target, BoundOperand source, bool senderFirst)
     {
         // A REFERENCE-MODIFIED receiver is §2023:8.4.3.3.4 GR6's elementary item, so a group sender into it is GR4's group
-        // move like any other (kb/Work PB3512 — MoveClassifier no longer short-circuits the slice before the sender is
+        // move like any other (MoveClassifier does not short-circuit the slice before the sender is
         // asked): the sending group's image, through the ONE GR4 sending codec, lands in the slice's storage unconverted
         // (ReceivingStore.SliceStorageArea — a national slice decodes its UTF-16BE pairs as the whole national receiver
         // below does). A slice of a dynamic-length item is "treated as a fixed-length data item" (§2023:8.5.1.10.4), so it
@@ -396,17 +395,16 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // dynamic-length item is alphanumeric or national, §2023:8.5.1.10.1), and a reference-modified receiver (the arm
         // above) is by §2023:8.5.1.10.4's own first sentence a FIXED-length item of the current length.</para>
         // The image is the receiver's new STORAGE (GR4: no conversion), so a national receiver decodes its
-        // characters from the bytes exactly as the fixed national receiver below does (design D-N8, kb/Work PB546).
+        // characters from the bytes exactly as the fixed national receiver below does (design D-N8).
         if (item.IsDynamicLength)
         {
             ctx.Writer.Line(Ordered(senderFirst, source, target, StorageImage.GroupMoveSender(source, num, "group MOVE into"),
                 v => PlaceRenderer.Write(target, ReceivingStore.Characters(item, ReceivingStore.ContentCharacters(item, v), ""))));
             return;
         }
-        // ⛔ THE OPERAND'S capability, not the declaring entry's (Place.ImageCapable, kb/Work PB189): one occurrence
+        // ⛔ THE OPERAND'S capability, not the declaring entry's (Place.ImageCapable): one occurrence
         // of an elementary OCCURS DYNAMIC table is an ordinary fixed-length item, while the table entry answers
-        // false on its dynamic axis — `MOVE G TO DN (1)` stopped the run unit as a Tier-C island (kb/Work PB2004's
-        // sibling sweep).
+        // false on its dynamic axis, so `MOVE G TO DN (1)` is not a Tier-C island.
         if (!target.ImageCapable)
         {
             ctx.Writer.Line(LoudStmt(TierCIsland.Reason(item, "group MOVE into")));
@@ -416,12 +414,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // group's image is in. GR4's move is "an alphanumeric to alphanumeric elementary move, except that there
         // is no conversion of data from one form of internal representation to another", so the receiving AREA
         // takes the sending bytes as they are and the receiver's own representation is decoded FROM them, never
-        // the sending characters re-encoded into it (kb/Work PB943's sibling sweep). For every DISPLAY-usage
+        // the sending characters re-encoded into it (one rule for every group receiver). For every DISPLAY-usage
         // receiver the two units coincide (ByteWidth IS ImageWidth: V occupies no position, SIGN SEPARATE adds
         // one, P adds none — §2023:13.18.40). ⛔ For a USAGE NATIONAL receiver they do not — §2023:13.18.60.4 GR8's uniform
         // size, pinned at two bytes by D-N1 — and for a USAGE BIT receiver the area is its ceil(n/8) packed bytes:
-        // both used to take the group's BYTES as their CHARACTERS, so `MOVE AG TO PIC N(4)` stored the sending
-        // characters widened (a conversion GR4 forbids) and `MOVE AG TO PIC 1(3) USAGE BIT` left the letter "A"
+        // taking the group's BYTES as their CHARACTERS would make `MOVE AG TO PIC N(4)` store the sending
+        // characters widened (a conversion GR4 forbids) and `MOVE AG TO PIC 1(3) USAGE BIT` leave the letter "A"
         // in a boolean carrier. An ANY LENGTH receiver's width exists only at runtime (§2023:13.18.2.4 GR1 — the
         // carrier's current length, in its own positions).
         // ReceivingStore.AnyLengthWidth is the ONE spelling of an ANY LENGTH receiver's width.
@@ -480,7 +478,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // image-capable receiver distributes the source's character image via FromImage exactly like a
             // character group — its fixed-point leaves decode their zoned slices (GR4: filled without
             // consideration for the individual items, over the implementor digit-image representation). Only
-            // the genuinely incapable receiver (a VARIABLE-LENGTH group or a group with a pointer/object-class leaf, kb/Work PB164 + R40) stays loud (§1.4).
+            // the genuinely incapable receiver (a VARIABLE-LENGTH group or a group with a pointer/object-class leaf) stays loud (§1.4).
             if (!target.ImageCapable)   // the OPERAND's capability — a dynamic-table ELEMENT has an image
                 return new(GroupMoveArm.Island);
         }
@@ -492,7 +490,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <c>FromImage</c>. Handles any image-capable group — alphanumeric, numeric-edited, numeric-DISPLAY (native or
     /// stored as its character image, <see cref="DataItem.StoreAsImage"/>), and BINARY/PACKED/COMP-5/float
     /// leaves (their image slices are the pinned byte representations — radix-2/BCD/IEEE, DESIGN
-    /// §2023:14.4; kb/Work PB164 + R40 — INDEX leaves included). Only a variable-length group or a group with a
+    /// §2023:14.4 — INDEX leaves included). Only a variable-length group or a group with a
     /// pointer/object-class leaf stays the genuine Tier-C byte-island (deferred, loud).</summary>
     private void EmitGroupMove(Place target, BoundOperand source, bool senderFirst)
     {
@@ -529,7 +527,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             : source is BoundAllLiteral all
             ? CsLiteral(EmitText.RepeatToWidth(all.Literal, width))
             : RuntimeApi.StrStore(StorageImage.GroupMoveSender(source, num, "MOVE to group"), $"{width}");
-        // The ONE group-image store (PlaceRenderer.WriteGroupImage — kb/Work PB70): the §2023:13.18.38.4 GR8a current-extent
+        // The ONE group-image store (PlaceRenderer.WriteGroupImage): the §2023:13.18.38.4 GR8a current-extent
         // splice for an occurs-depending receiver with data-name-1 outside, the Tier-B view's window, the OCCURS
         // DYNAMIC receiving accessor, and the plain FromImage — written once for every verb that deposits an image.
         ctx.Writer.Line(Ordered(senderFirst, source, target, image, v => PlaceRenderer.WriteGroupImage(target, v, "MOVE to group")));
@@ -554,7 +552,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <para>That is exactly the carrier <c>CobolVarGroup</c> already models: the collapsed fixed
     /// run plus each variable-length component's current content, in order. So GR9 IS
     /// <c>receiver.FromVarImage(sender.AsVarImage())</c> — the sender's carrier first seen in the RECEIVER's shape when
-    /// the two differ (<c>VarGroupConversion.Reshape</c>, kb/Work PB2496) — and each of GR9's sub-rules is discharged by a
+    /// the two differ (<c>VarGroupConversion.Reshape</c>) — and each of GR9's sub-rules is discharged by a
     /// part of that codec that was already written to the same clause:</para>
     /// <list type="bullet">
     ///   <item>GR9a's positional move of the non-table character positions — the fixed run, stored through the
@@ -590,7 +588,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // reference-modified operand is an ELEMENTARY alphanumeric item by rule (§2023:8.4.3.3.4 GR6), never a group.
         // ⛔ A level-66 THROUGH alias IS a group item (§2023:13.18.45.4 GR2), so it meets §2023:14.9.25.4 GR9's first conjunct and is
         // asked as ItemCategory.IsGroupItem — the CATEGORY question — never the structural IsGroup, which it
-        // fails for want of subordinate entries (kb/Work PB907; the bind-side twin is
+        // fails for want of subordinate entries (the bind-side twin is
         // MoveClassifier.VariableLengthGroupSender, which this method asks). It is never
         // VARIABLE-LENGTH (§2023:13.18.45.3 SR8), so it takes the FIXED-group arm of PlaceRenderer.VarGroupOperand / VarCarrierWrite:
         // its atoms are its span (VariableLengthCompatibility.GroupAtoms), and its image is the composed RenamesPlace string (PlaceRenderer).
@@ -607,7 +605,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     }
 
     /// <summary>The RECEIVING half of <see cref="PlaceRenderer.VarGroupOperand"/> (the ONE sending-side reader, shared
-    /// with the §2023:8.8.4.2.17 comparison — kb/Work PB1467) — the statement that distributes the sender's carrier, seen in
+    /// with the §2023:8.8.4.2.17 comparison) — the statement that distributes the sender's carrier, seen in
     /// the RECEIVER's shape, into the receiving group's members. ⛔ THE CARRIER IS RESHAPED: two
     /// compatible groups may differ in everything but the positions of their variable-length items (§2023:8.5.1.12.1), so a
     /// sender's carrier is not, in general, the receiver's — a dynamic-capacity table opposite a fixed table (§2023:8.5.1.12.3
@@ -631,7 +629,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     /// <summary>Why a GR9 operand's §2023:8.5.1.12 components cannot be composed by THIS implementation — a named
     /// shape, never the generic Tier-C string, because the generic one blames "a dynamic-length /
-    /// dynamic-capacity member" and a FIXED group operand has none (the misattribution kb/Work PB393 measured).
+    /// dynamic-capacity member" and a FIXED group operand has none (that would be a misattribution).
     /// Both residues are the pre-existing current-extent boundary published as CONFORMANCE.md A.1 item 57, not
     /// something GR9 introduces.</summary>
     private static string VarShapeReason(DataItem g, string role) =>
@@ -688,16 +686,16 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     }
 
     /// <summary>⛔ THE NUMERIC VALUE A FILL SENDS to a numeric or numeric-edited receiver — a digit-only <c>ALL "literal"</c> at every
-    /// edition, and at every edition a HIGH-VALUE, LOW-VALUE or QUOTE whose character is a digit (kb/Work PB5677: a PROGRAM COLLATING
+    /// edition, and at every edition a HIGH-VALUE, LOW-VALUE or QUOTE whose character is a digit (a PROGRAM COLLATING
     /// SEQUENCE can make LOW-VALUE "5") — the one place the repeated string becomes a number, so the receiver's category and the
-    /// edition's rule are decided once (kb/Work PB5176; it keeps the name of its first sender, the figurative being the same
-    /// repeated string of one character); <see langword="null"/> for any other source, which
+    /// edition's rule are decided once (the figurative being the same
+    /// repeated string of one character as the ALL literal); <see langword="null"/> for any other source, which
     /// <see cref="FigurativeToNumericImageStore"/> then fills. §1985:VI.6.19.4 GR3 puts every figurative constant but ZERO and
     /// SPACE in category alphanumeric, so the 1985 arm below is the same for the figurative as for the ALL literal; a fill
     /// of a character that is no digit sends no number, and the value of a numeric item holding it is the implementor's.
     /// From 2002 a figurative constant is replicated in an unsigned integer of the receiver's DIGIT count (§2002:14.8.24.3
-    /// GR4b, §2014:14.9.24.3 GR6d.3.b; kb/Work PB5677), so into <c>PIC 9(3)V99</c> LOW-VALUE "5" is 55555, stored 555.00; the
-    /// ALL literal's 2002 question is kb/Work PB5351's. The string is repeated to a length by
+    /// GR4b, §2014:14.9.24.3 GR6d.3.b), so into <c>PIC 9(3)V99</c> LOW-VALUE "5" is 55555, stored 555.00; the
+    /// ALL literal's 2002 question is separate. The string is repeated to a length by
     /// §2023:8.3.3.6.4 GR2 and the digit string it makes is a number by the move's own rule, and the two editions' texts differ in
     /// both lengths and what the number is:
     /// <list type="bullet">
@@ -710,7 +708,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// literal "12121" does, and into <c>PIC ZZ9.99</c> the integer 121212 edits as 212.00.</item>
     /// <item>COBOL-2002 on: "the number of digits is the same as the number of digits in the receiving operand ... If the
     /// receiving item is not an integer, the number of digits includes both those to the right and the left of the decimal
-    /// point" (§2023:14.9.25.4 GR6 d 3 b), so the digits span the receiver's digit positions at its scale (kb/Work PB426:
+    /// point" (§2023:14.9.25.4 GR6 d 3 b), so the digits span the receiver's digit positions at its scale (for example
     /// <c>ALL "12"</c> into <c>PIC 9(3)V99</c> holds 121.21).</item>
     /// </list>
     /// A numeric-edited receiver is EDITED in both (§2023:14.9.25.4 GR6), through the numeric arm that edits a numeric sender
@@ -729,18 +727,18 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     internal static (string Digits, int Scale)? FillNumber(EmitContext ctx, BoundOperand source, DataItem target)
     {
         // WHETHER the fill sends a number, and its digits, are the bound fact (MoveClassifier.SendsNumber through
-        // FillNumberDigits, kb/Work PB6322); this renders it.
+        // FillNumberDigits); this renders it.
         if (target.OperandPic is not { } pic || MoveClassifier.FillNumberDigits(source, target) is not { } literal) return null;
         bool level1985 = !DialectBehaviors.IsActive(DialectBehavior.FillNumberSpansReceiverDigits, ctx.Data.DialectLevel);
         bool edited = pic.Category is PicCategory.NumericEdited;
         // A figurative constant is an unsigned INTEGER at every edition (the 1985 character-position width, the 2002+ digit
-        // count: §2002:14.8.24.3 GR4b, §2014:14.9.24.3 GR6d.3.b, kb/Work PB5677), aligned by decimal point; the ALL literal
+        // count: §2002:14.8.24.3 GR4b, §2014:14.9.24.3 GR6d.3.b), aligned by decimal point; the ALL literal
         // of 2002+ spreads its digits over the receiver's scale.
         bool integerSender = level1985 || source is BoundFigurative;
         int width = level1985
             ? edited ? pic.Length : pic.ZonedWidth
             : edited ? pic.DigitPositions : pic.Digits;
-        // The ONE receiver-scale rule (PicInfo.ReceiverScale, kb/Work PB2653): a masked edited receiver's is its mask's, a
+        // The ONE receiver-scale rule (PicInfo.ReceiverScale): a masked edited receiver's is its mask's, a
         // LOCALE or numeric receiver's its PIC scale. An integer sender has scale 0.
         int scale = integerSender ? 0 : pic.ReceiverScale();
         return (EmitText.RepeatToWidth(literal, Math.Max(width, 1)), scale);
@@ -775,7 +773,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     ///   <item>an ALPHANUMERIC or NATIONAL one aligns them (§2023:14.6.8: left-justified, space-filled, a JUSTIFIED one
     ///     right-justified — §2023:13.18.32; the national substrate is the character one under the D-N4 correspondence);</item>
     ///   <item>a BOOLEAN one CONVERTS each character ('1' to boolean one, every other character to zero — determination
-    ///     D-B5, kb/Work PB3666: §2023:14.6.8.6 transfers "after any necessary conversion" and no rule names the conversion
+    ///     D-B5: §2023:14.6.8.6 transfers "after any necessary conversion" and no rule names the conversion
     ///     of a character that is not a boolean one) and then pads and left-fills with boolean ZEROS (§2023:14.6.8.6;
     ///     JUSTIFIED §2023:13.18.32.4 GR2), so DISPLAY of the item and the boolean operators over it agree.</item>
     /// </list></summary>
@@ -847,7 +845,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     public string ConvertSource(BoundOperand source, DataItem target, string? runtimeWidth = null,
         CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false)
     {
-        var pic = target.OperandPic!;   // an elementary receiver's picture, or a bit / national group's as-if picture (D20/PB79)
+        var pic = target.OperandPic!;   // an elementary receiver's picture, or a bit / national group's as-if picture (D20)
         // The figurative's CATEGORY is the receiver's character context — §2023:14.9.25.4 GR7 Table 17, i.e. its Table 2
         // CLASS: a numeric-edited USAGE NATIONAL receiver makes HIGH-/LOW-VALUE NATIONAL.
         // A DYNAMIC LENGTH receiver (ISO §2023:8.5.1.10.4 / §2023:13.18.19): store the sender's DISPLAY image, replacing the
@@ -869,9 +867,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // receiving data item", so an INSERTION position still takes its own character — `MOVE SPACES TO
         // PIC XX/XX` yields `  /  ` (NIST NC223A INI-TEST-GF-1) and `MOVE ALL "X"` yields `XX/XX`. The two guards
         // below therefore share ONE predicate, PicInfo.IsCharacterEdited, and defer to the switch's edited arm.
-        // (kb/Work PB492: the figurative guard named only the ALPHANUMERIC half — measured `MOVE SPACE TO
-        // PIC NN0NN` → five spaces where the zero must survive — and the ALL-literal guard named neither, so
-        // `MOVE ALL "X" TO PIC XX/XX` stored `XXXXX`. One rule, two call sites, wrong at both.)
+        // (A guard naming only the ALPHANUMERIC half would turn `MOVE SPACE TO PIC NN0NN` into five spaces where the zero
+        // must survive, and a guard naming neither would store `XXXXX` for `MOVE ALL "X" TO PIC XX/XX`. One rule, two call sites.)
         // The OTHER exception is figurative ZERO into a numeric-edited receiver, which is the numeric value 0
         // EDITED into the mask ('ZZ9.99' shows '  0.00', not a zero-fill).
         if (source is BoundFigurative f && pic.Category is not PicCategory.Numeric
@@ -883,7 +880,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             return $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(f, target))}, {wN})";
         // ALL "literal" repeats the literal to the receiver width (ISO §2023:8.3.3.6.4 GR2). An ANY LENGTH
         // receiver's width exists only at runtime — repeat at runtime, then width-fit (§2023:13.18.2.4 GR1).
-        // (A digit-only ALL into a numeric-EDITED receiver is a numeric value to edit, never the image: AllLiteralNumber, kb/Work PB5176.)
+        // (A digit-only ALL into a numeric-EDITED receiver is a numeric value to edit, never the image: AllLiteralNumber.)
         if (source is BoundAllLiteral a && pic.Category is not PicCategory.Numeric && !pic.IsCharacterEdited
             && AllLiteralNumber(source, target) is null)
             return runtimeWidth is null
@@ -922,14 +919,14 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // an alphanumeric source stays a plain character move.
             case PicCategory.NumericEdited when IsNumericOperand(source, target):
                 // A function whose value is on the exact wide form (an exact-family call over an argument expression past the
-                // Int128 carrier, kb/Work PB3953) is kept exact here and TRANSFERRED at the mask's scale below, so the edit sees
+                // Int128 carrier) is kept exact here and TRANSFERRED at the mask's scale below, so the edit sees
                 // the value's own low-order digits and not its 34-digit image.
                 NumX e = AllLiteralNumber(source, target)
                     ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
-                // A FLOATING-POINT numeric-edited receiver (D21/PB66) takes the sender's EXACT form — no alignment to a
+                // A FLOATING-POINT numeric-edited receiver (D21) takes the sender's EXACT form — no alignment to a
                 // mask scale (it has none) — and the transfer's mode rounds the significand to the mask's digits:
                 // TRUNCATION for a MOVE (§2023:14.6.8.4 GR2), the clause's own for the report's rounded
-                // implicit COMPUTE (kb/Work PB3990 review finding R1-1's sibling: it always truncated). A wide value reaches
+                // implicit COMPUTE (not always truncation). A wide value reaches
                 // it as the SDIDI (round-to-odd), which every mask of at most 32 digit positions rounds as the exact value.
                 if (pic.IsFloatEdited)
                     return raiseOnSizeError
@@ -937,17 +934,16 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                             ArithmeticEmitter.BwzFlag(target) + ctx.EditCfg(pic)))
                         : RuntimeApi.EditFormatFloat(pic, NumericRenderer.LowerWide(e), rounding, ArithmeticEmitter.BwzFlag(target) + ctx.EditCfg(pic));
                 // The edit Format takes a scaled Int128. A NATIVE scaled sender passes at its own scale: the formatter's
-                // own alignment IS the MOVE's truncation (§2023:14.6.8.2). Every other carrier — a float (D16 review: CS1503),
-                // a STANDARD-DECIMAL intermediate (fix-queue PB65: CS1503), an unsigned-wide item (kb/Work PB2163's
-                // sibling sweep: CS1503) — lands at the RECEIVER's fraction scale through the ONE edited landing
+                // own alignment IS the MOVE's truncation (§2023:14.6.8.2). Every other carrier — a float,
+                // a STANDARD-DECIMAL intermediate, an unsigned-wide item (each would be CS1503 through the formatter) — lands at the RECEIVER's fraction scale through the ONE edited landing
                 // (NumericRenderer.EditedLanding), unchecked: a MOVE keeps the low-order digits past the carrier
                 // and carries an unsigned item's full container range (DOC-A.1-179). NB the receiver
                 // scale is the ONE PicInfo.ReceiverScale rule, NOT pic.Scale (a masked item's Scale is 0 — the point
-                // is in the mask; a format-2 LOCALE item's IS pic.Scale — kb/Work PB64 T6).
+                // is in the mask; a format-2 LOCALE item's IS pic.Scale).
                 // ⛔ The formatter's alignment only TRUNCATES, so a native sender whose fraction the receiver drops under
                 // any other mode — the report's rounded implicit COMPUTE, §2023:13.18.53.4 GR2 — lands through the ONE edited
-                // landing with that mode too, where ROUNDED MODE IS PROHIBITED raises rule 7 (kb/Work PB3990 review
-                // finding R1-1's sibling: `SOURCE IS WS-F ROUNDED` printed 1.55 as 1 into Z9).
+                // landing with that mode too, where ROUNDED MODE IS PROHIBITED raises rule 7 (otherwise
+                // `SOURCE IS WS-F ROUNDED` would print 1.55 as 1 into Z9).
                 int ems = pic.ReceiverScale();
                 e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError);
                 bool nativeScaled = e.Carrier == NumXCarrier.Scaled && (rounding == CobolRounding.Truncation || e.Scale <= ems);
@@ -1014,10 +1010,10 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                     // exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only, armed by
                     // EcBinder. THE TEST IS ON THE ALGEBRAIC VALUE, so a decimal sender is handed over WHOLE:
                     // ⛔ an SDIDI sender reaches ±9.999…E+6144 and collapses to ±Infinity in ToDouble, so BOTH arms
-                    // used to miss it — the double arm was a bare cast whose stated premise, "a
-                    // double receiver cannot overflow from a finite double", quietly assumed a finite DOUBLE ever
-                    // reached it, and StoreSingleChecked's own finite-source guard was already false.
-                    // `MOVE 1.0E+400 TO F` stored +Infinity with no condition raised, at every checking level.
+                    // would miss it — a bare double cast rests on the premise "a
+                    // double receiver cannot overflow from a finite double", which assumes a finite DOUBLE reaches it,
+                    // and StoreSingleChecked's own finite-source guard is already false for it.
+                    // `MOVE 1.0E+400 TO F` would store +Infinity with no condition raised, at every checking level.
                     // A non-decimal sender cannot exceed binary64 (a fixed-point item caps at 31 digits, a float
                     // item is already binary64), so it keeps the double-domain single-precision check.
                     string fval = fsrcNum.Dec
@@ -1035,7 +1031,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 }
                 NumX n = AllLiteralNumber(source, target)
                     ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
-                // ⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1; kb/Work PB5852): an image-carried
+                // ⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1): an image-carried
                 // sign holder is written with the sender's sign over a zero result. The sign is read BEFORE the store
                 // truncates, from the one read of the sender (SendersSign), so a store whose digits all truncate away keeps it.
                 SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, source, target)
@@ -1044,17 +1040,16 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // A float SOURCE lands into the fixed receiver via the runtime's ToScaled at the receiver scale (MOVE
                 // truncates toward zero — §2023:14.6.8.2 GR2/GR4 implementor-defined) then the ordinary store funnel
                 // (rescale identity ⇒ no double-rounding; the digit-capacity + SIZE ERROR check still applies).
-                // The ONE receiver-scale rule (PicInfo.ReceiverScale, kb/Work PB2653), as every receiver of this emitter asks it.
+                // The ONE receiver-scale rule (PicInfo.ReceiverScale), as every receiver of this emitter asks it.
                 int recvScaleM = target.OperandPic!.ReceiverScale();
-                // A function whose value is on the exact wide form (kb/Work PB3953: INTEGER (BIG * BIG * K3)) is TRANSFERRED at
+                // A function whose value is on the exact wide form (INTEGER (BIG * BIG * K3)) is TRANSFERRED at
                 // the receiver's scale, unchecked as a MOVE is, so the store keeps the value's own low-order digits (§2023:14.6.8.2 4:
                 // "transferred to the receiving digits with zero fill or truncation on either end as required") and never its
                 // 34-digit image's.
                 n = NumericRenderer.TransferWide(n, recvScaleM, rounding, checkedTransfer: raiseOnSizeError);
                 // A STANDARD-DECIMAL intermediate stores through the SDIDI Store overload (the §2023:14.7 final
-                // transfer), exactly as the arithmetic path does — fix-queue PB65: the MOVE arm was the one
-                // numeric consumer without the Dec case, so MOVE FUNCTION E was a backend CS1503.
-                // …and every carrier stores through the ONE store (NumericRenderer.StoreExpr — kb/Work PB84), so
+                // transfer), exactly as the arithmetic path does: a MOVE arm without the Dec case would make MOVE FUNCTION E a backend CS1503.
+                // …and every carrier stores through the ONE store (NumericRenderer.StoreExpr), so
                 // the Dec/float/native switch is written once for MOVE, the arithmetic store and INVOKE alike.
                 string stored = ArithmeticEmitter.Narrow(
                     NumericRenderer.StoreExpr(n, recvScaleM, target.ProfileName, rounding, raiseOnSizeError), target);
@@ -1080,7 +1075,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             Capture is var (value, variable) ? $"({value} is var {variable} ? {store} : default!)" : store;
     }
 
-    /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A 1985 OR 2002 NUMERIC STORE (§1985:VI.6.19.4 GR4b.1; kb/Work PB5852;
+    /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A 1985 OR 2002 NUMERIC STORE (§1985:VI.6.19.4 GR4b.1;
     /// DESIGN-data-model §2.1.1), read from what the operand IS, never from the truncated value: a negative literal is negative at
     /// compile time; an image-carried sign holder's sign is the one its characters carry, a negative zero's included
     /// (<c>CobolNum.ImageIsNegative</c>, so a negative zero moved on stays negative); every other sender's is its value's.
@@ -1122,8 +1117,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             + "than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact (ISO §2023:14.7.5 — EC-SIZE-TRUNCATION)");
     }
 
-    /// <summary>The RECEIVER-SCALE context a numeric MOVE source renders under (fix-queue PB60 /
-    /// RV-15.68.4-1 half 2). <c>Receiverless</c> STAYS TRUE — the float family keeps its deliberate binary64
+    /// <summary>The RECEIVER-SCALE context a numeric MOVE source renders under (RV-15.68.4-1 half 2).
+    /// <c>Receiverless</c> STAYS TRUE — the float family keeps its deliberate binary64
     /// sending value (only a genuinely receiver-less render keeps a float in binary64, per
     /// <see cref="ReceiverContext"/>'s own doc; MOVE's float landing owns the <c>ToScaled</c> at the receiver
     /// scale) — but the SCALE and the Int128-headroom cap now carry the ACTUAL receiver, so an exact-family
@@ -1132,12 +1127,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// COMPUTE stored the exact value — §2023:15.68.4 RV1 carries no channel qualification. The scale mirrors
     /// <c>ArithmeticEmitter.ScaleOf</c> (a numeric-edited receiver's scale is its MASK's) and the digits
     /// <c>ReceiverContext.Of</c>'s integer-digit rule (from <c>DigitPositions</c>, never the '9' count — under-counting
-    /// breaks the PB13 saturation-is-visible invariant).</summary>
+    /// breaks the saturation-is-visible invariant).</summary>
     private ReceiverContext SenderContext(DataItem target)
     {
         if (target.Pic is not { } pic) return ReceiverContext.None;
-        // The ONE receiver-scale rule (RuntimeApi.ReceiverScaleOf — PB64 T6: this copy and ArithmeticEmitter's
-        // both fell to pic.Scale = 0 for a format-2 LOCALE item, silently truncating a fractional sender).
+        // The ONE receiver-scale rule (RuntimeApi.ReceiverScaleOf): pic.Scale is 0 for a format-2 LOCALE item,
+        // which would silently truncate a fractional sender).
         int scale = pic.ReceiverScale();
         return ReceiverContext.None with { Scale = scale, IntegerDigits = Math.Max(0, pic.DigitPositions - scale) };
     }

@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>Which host of the region locks (<see cref="RegionLocks"/>, kb/Work PB2936) a cross-run-unit scenario runs on.</summary>
+/// <summary>Which host of the region locks (<see cref="RegionLocks"/>) a cross-run-unit scenario runs on.</summary>
 public enum RegionHostKind
 {
     /// <summary>The host of the machine the test runs on: <c>LockFileEx</c> on Windows, open-file-description locks on

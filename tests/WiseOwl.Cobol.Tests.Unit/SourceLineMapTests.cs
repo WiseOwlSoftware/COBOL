@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB82 — the RESULTANT-line → source-origin map the preprocessing chain builds (fixed-form continuation
+/// the RESULTANT-line → source-origin map the preprocessing chain builds (fixed-form continuation
 /// joins, COPY incorporation, REPLACE, the NIST archive-marker strip) and the diagnostic CURSOR the binder-side
 /// <see cref="EditionContext"/> stamps onto every diagnostic reported while a walker has it positioned.
 /// </summary>
@@ -55,7 +55,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal([("cpy", 1), ("cpy", 2)], slice.Lines.Select(o => (o.Origin.File, o.Origin.Line)).ToArray());
     }
 
-    [Fact] // kb/Work PB4412: an EMPTY piece of the input names the output piece it becomes, final or alone, not the piece before it
+    [Fact] // an EMPTY piece of the input names the output piece it becomes, final or alone, not the piece before it
     public void OriginWriter_AnEmptyInputPiece_KeepsItsOwnOrigin()
     {
         var blankLines = new MappedText("\n", [new LineOrigin(new SourceOrigin("f", 10)), new LineOrigin(new SourceOrigin("f", 11))]);
@@ -69,7 +69,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal([("f", 7)], w2.Finish().Lines.Select(o => (o.Origin.File, o.Origin.Line)).ToArray());   // not ("", 0)
     }
 
-    [Fact] // kb/Work PB4412: the omission of a line is part of its origin and survives every rebasing of the piece
+    [Fact] // the omission of a line is part of its origin and survives every rebasing of the piece
     public void LineOrigin_Omitted_TravelsWithTheOrigin_AndTheMapAnswersIt()
     {
         var kept = new LineOrigin(new SourceOrigin("f", 1));
@@ -90,7 +90,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.False(map.IsOmitted(0));
     }
 
-    // ── kb/Work PB1801: a resultant line maps to its source COLUMN by COLUMN ─────────────────────────────────
+    // ── A resultant line maps to its source COLUMN by COLUMN ─────────────────────────────────
 
     [Fact]
     public void LineOrigin_LocatesEachStretchAtItsOwnLineAndColumn()
@@ -120,7 +120,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal("r.cob(1,18)", m.Slice(12, 2).LocateAt(0).ToString());   // a slice begun mid-line is rebased
     }
 
-    [Fact] // kb/Work PB3031: written text counts a CHARACTER POSITION per character (ISO §2023:6.1 GR1a), not a UTF-16 unit
+    [Fact] // written text counts a CHARACTER POSITION per character (ISO §2023:6.1 GR1a), not a UTF-16 unit
     public void OriginWriter_WrittenTextWithSupplementaryCharacters_CountsOnePositionPerCharacter()
     {
         string wide = "\U0001000D\U0001000E";
@@ -140,7 +140,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal("r.cob(1,14)", m.LocateAt(m.Text.Length - 1).ToString());   // the final '.' keeps its own column
     }
 
-    [Fact] // kb/Work PB5313: text a replacement places stands where it replaced, and is laid out where it was written
+    [Fact] // text a replacement places stands where it replaced, and is laid out where it was written
     public void OriginWriter_LaidOutText_StandsAtThePointItReplaced_AndIsLaidOutWhereItWasWritten()
     {
         var statement = MappedText.Identity("REPLACE ==A== BY ==DISPLAY 1.\nP2.\n    DISPLAY 2.==.", "s.cob");
@@ -195,7 +195,7 @@ public sealed class SourceLineMapTests : IDisposable
         Assert.Equal(5, m.Lines[aIndex].Origin.Line);           // the joined line keeps its head line
         // and IS joined — the short continued line read as space-filled to margin R, so positions 33–72 are part of
         // the literal (§2023:6.3.5 "any spaces at the end of the fixed-form continued line are part of the literal";
-        // DOC-A.1-157; kb/Work PB1491)
+        // DOC-A.1-157)
         Assert.Contains("\"abc" + new string(' ', 40) + "def\"", lines[aIndex]);
     }
 

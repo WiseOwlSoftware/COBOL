@@ -83,7 +83,7 @@ public static class ArithmeticModes
     /// writes one cap for every mode, "digit is a string of one to 31 digits" (§2002:15.54.2 AR1), and 2014 names standard arithmetic
     /// beside native in the sub-note, "If either standard arithmetic or native arithmetic is in effect, because the character in error
     /// for an argument that is greater than 31 digits is the 32nd digit" (§2014:15.86.3 RV1). Its 32-digit standard intermediate data
-    /// item is the value's carrier, not the argument's limit (kb/Work PB5718: the row read 34, STANDARD-DECIMAL's cap).</para>
+    /// item is the value's carrier, not the argument's limit (not 34, STANDARD-DECIMAL's cap).</para>
     ///
     /// <para>⛔ <see cref="ArithmeticMode.StandardBinary"/>'s 35 is UNREACHABLE and is written down anyway. The
     /// mode is declined at bind (<c>OptionsBinder.ArithmeticOf</c> → COBOL0806), so no compilation can carry
@@ -103,15 +103,13 @@ public static class ArithmeticModes
 
     /// <summary>The significant digits of the standard-decimal intermediate data item, decimal128 (§2023:8.8.1.5.2 NOTE 2, "a maximum
     /// precision of 34 decimal digits"). ⛔ The one spelling of the number: the SDIDI lift (<c>NumericRenderer</c>) and the type 6 screen
-    /// read it (kb/Work PB5886 review R3-1).</summary>
+    /// read it.</summary>
     public const int SdidiDigits = 34;
 
-    /// <summary>⛔ HOW MANY SIGNIFICANT DIGITS AN INTERMEDIATE KEEPS UNDER THE MODE, or null where it keeps every integer digit (kb/Work
-    /// PB5886 review R3-1). The type 6 screen asks it: an expression whose intermediates carry fraction digits beyond it is not exact
+    /// <summary>⛔ HOW MANY SIGNIFICANT DIGITS AN INTERMEDIATE KEEPS UNDER THE MODE, or null where it keeps every integer digit. The type 6 screen asks it: an expression whose intermediates carry fraction digits beyond it is not exact
     /// under that arithmetic, so it is not shown to be an integer.
     /// <list type="bullet">
-    /// <item>NATIVE — null: the implementor's intermediates widen to the exact carrier past the scaled one (numeric design D2,
-    /// kb/Work PB4592); only a nested quotient's guard digits bound it (<c>CobolNum.NestedQuotientScale</c>), in every mode.</item>
+    /// <item>NATIVE — null: the implementor's intermediates widen to the exact carrier past the scaled one (numeric design D2); only a nested quotient's guard digits bound it (<c>CobolNum.NestedQuotientScale</c>), in every mode.</item>
     /// <item>STANDARD (2002) — 32: "a precision of 32 decimal digits" (§2002:8.8.1.3.1.1; <c>CobolDec.SidiDigits</c>).</item>
     /// <item>STANDARD-DECIMAL — 34 (<see cref="SdidiDigits"/>, §2023:8.8.1.5.2).</item>
     /// <item>STANDARD-BINARY — declined at bind (COBOL0806), so no compilation asks; asked anyway it fails loudly.</item>
@@ -127,8 +125,7 @@ public static class ArithmeticModes
     };
 
     /// <summary>⛔ THE MAGNITUDE PAST WHICH TEST-NUMVAL-F REPORTS THE EXPONENT'S FIRST DIGIT, as the largest admitted ADJUSTED
-    /// exponent (the exponent of the most significant digit), or null where the edition and mode state no such leg (kb/Work
-    /// PB5719). §2014:15.88.3 RV1 NOTE 6: "If standard arithmetic, standard-decimal arithmetic, or standard-binary arithmetic is
+    /// exponent (the exponent of the most significant digit), or null where the edition and mode state no such leg. §2014:15.88.3 RV1 NOTE 6: "If standard arithmetic, standard-decimal arithmetic, or standard-binary arithmetic is
     /// in effect, and the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data
     /// item used for that mode of arithmetic, the returned value is the position of the first digit of the exponent" (2023 the
     /// same for the two modes it keeps). 2002 has no such note (§2002:15.77.3 RV1 NOTE 2 names only the significand's 32nd and the
@@ -161,13 +158,11 @@ public static class ArithmeticModes
     /// <c>DataBinder.BindDeclarations</c>), but not to its MODEL: its standard intermediate data item holds 32 digits,
     /// truncated per operation (§2002:8.8.1.3.1.1, §2002:8.8.1.3.2), which <c>NumericRenderer.StandardIntermediate</c>
     /// and <c>CobolDec.ToSidi</c> add over the carrier.
-    /// <para>The set used to be written down in four places and TWO of the copies named STANDARD-DECIMAL alone.
-    /// Measured 2026-08-31 at <c>--std 2014</c>: <c>01 EA PIC 9(3)E+999.</c> with
-    /// <c>OPTIONS. ARITHMETIC IS STANDARD.</c> was REJECTED — "COBOL1660 … outside the native (binary64)
-    /// intermediate's range" — in a program that had selected a standard mode, while the identical entry under
-    /// STANDARD-DECIMAL compiled and printed <c>999E+999</c>. One arithmetic mode, two contradictory bounds,
-    /// decided by which file the code path happened to reach. <c>ArithmeticModeTableTests</c> now holds the set to
-    /// one home (and to this accessor by a drift test).</para></summary>
+    /// <para>The set has one home: a copy that names STANDARD-DECIMAL alone makes
+    /// <c>01 EA PIC 9(3)E+999.</c> under <c>OPTIONS. ARITHMETIC IS STANDARD.</c> (<c>--std 2014</c>) fail with
+    /// "COBOL1660 … outside the native (binary64) intermediate's range" although the identical entry under
+    /// STANDARD-DECIMAL compiles and prints <c>999E+999</c>: one arithmetic mode, two contradictory bounds.
+    /// <c>ArithmeticModeTableTests</c> holds the set to one home (and to this accessor by a drift test).</para></summary>
     public static bool IsDecimalEngine(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => false,
@@ -286,8 +281,8 @@ public enum FloatEncoding { Unspecified, BinaryEncoding, DecimalEncoding }
 /// has the highest ordinal position in the program collating sequence", so the character depends on
 /// OBJECT-COMPUTER's PROGRAM COLLATING SEQUENCE. The compiler already has exactly one definition of that fact —
 /// <c>FigurativeConstants.FillChar</c> — and <c>InitialStateBackground</c> resolves GR5 a/b/d/e through it.
-/// Writing a second map here is how the landed ALLOCATE arm came to fill with U+FFFF while every other
-/// HIGH-VALUE in the compiler was U+00FF (kb/Work PB152 — measured, and the reason this parameter is the
+/// A second map here would let the ALLOCATE arm fill with U+FFFF while every other
+/// HIGH-VALUE in the compiler is U+00FF (the reason this parameter is the
 /// literal alone).</para>
 /// </param>
 public sealed record OptionsInitialize(OptionsSections Sections, OptionsFill Fill, string? FillLiteral,

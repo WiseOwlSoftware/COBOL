@@ -118,7 +118,7 @@ public sealed class BooleanOperatorTests
     [Theory]
     [InlineData("COMPUTE R ROUNDED = A B-AND B.")]                       // SR: no ROUNDED on F2
     [InlineData("COMPUTE R = A ON SIZE ERROR DISPLAY \"E\".")]           // a sole boolean identifier: parsed as F1, re-routed to F2 by operand class
-    [InlineData("COMPUTE R = ZERO ON SIZE ERROR DISPLAY \"E\".")]        // a sole figurative ZERO: either format (§2023:8.8.1.1), owns the phrase (PB3830 R2-1), F2 by the boolean receiver
+    [InlineData("COMPUTE R = ZERO ON SIZE ERROR DISPLAY \"E\".")]        // a sole figurative ZERO: either format (§2023:8.8.1.1), owns the phrase, F2 by the boolean receiver
     public void BooleanCompute_RoundedOrSizeError_Rejected1511(string proc)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Prog("BOP04", proc), 2002);
@@ -127,8 +127,8 @@ public sealed class BooleanOperatorTests
     }
 
     /// <summary>A right side that PARSES as a boolean-expression (a B-operator) is §2023:14.9.8.2 Format 2, which prints no
-    /// SIZE ERROR phrase, so the phrase may not be syntactically associated with the COMPUTE at all (ISO §2023:14.5.3.3;
-    /// kb/Work PB3830 review R1-1): COBOL2269 at the phrase, never a phrase the binder then refuses.</summary>
+    /// SIZE ERROR phrase, so the phrase may not be syntactically associated with the COMPUTE at all (ISO §2023:14.5.3.3):
+    /// COBOL2269 at the phrase, never a phrase the binder then refuses.</summary>
     [Fact]
     public void BooleanCompute_BooleanExpression_SizeErrorIsUnowned2269()
     {
@@ -195,8 +195,8 @@ public sealed class BooleanOperatorTests
     public void BooleanOperator_At85_Rejected()
     {
         // The operator is unavailable at COBOL-85: the .g4 F2 alternative is predicate-free and the
-        // introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators —
-        // kb/Work PB157 corrected the stale {is2002()}? claim here). (The word B-AND stays a legal user
+        // introduction gate lives in VersionConformancePass.VisitComputeStatement (GateBooleanOperators).
+        // (The word B-AND stays a legal user
         // word at 85 — see below.)
         var (ok, _, _) = EditionHarness.CompileFull(Prog("BOP08", "COMPUTE R = A B-AND B."), 85);
         Assert.False(ok, "the boolean operators are a 2002 introduction — rejected at --std 85");

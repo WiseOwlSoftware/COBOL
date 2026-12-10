@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <summary>
 /// The recorder and its replay (kb/Work PB6839; the plan's §2.5): the emitters' writer calls are recorded, the C# printer replays them into the
 /// line-directive writer, and the two answers the emitters ask during emission (a deferred block's <c>Opened</c>, a captured text) come from the
-/// recorder's own operations. The PB2116 oracle holds the whole population's text byte-identical; these tests hold each rule of the recorder alone.
+/// recorder's own operations. The whole-population oracle holds the whole population's text byte-identical; these tests hold each rule of the recorder alone.
 /// </summary>
 public sealed class CodeWriterTests
 {
@@ -24,7 +24,7 @@ public sealed class CodeWriterTests
         CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([.. operations], "test"))], new ModuleDecl("m", [], [])));
 
     /// <summary>Each <see cref="RecordedKind"/> has a replay arm in the printer, proved by replaying one operation sequence per kind and reading the effect only that
-    /// kind can have: a kind the printer skips (its <c>switch</c> has no default, a hand throw arm over a closed enum being the shape kb/Work PB6169 forbids) leaves the
+    /// kind can have: a kind the printer skips (its <c>switch</c> has no default, a hand throw arm over a closed enum being the shape that hides a new kind) leaves the
     /// text unchanged and fails here, and a kind with no probe fails the coverage assertion, so a new kind is a red test whichever file the person forgets.</summary>
     [Fact]
     public void EveryRecordedKind_HasAReplayArm()
@@ -127,7 +127,7 @@ public sealed class CodeWriterTests
         Assert.Equal("// first;\ninternal sealed class C\n{\n    public void M()\n    {\n        return;\n    }\n}\n// second;\n", Print(w));
     }
 
-    /// <summary>kb/Work PB6939: a run of members holds the member nodes written into it where they were written; the text between two of them is a door, unless it is only
+    /// <summary>A run of members holds the member nodes written into it where they were written; the text between two of them is a door, unless it is only
     /// blank lines before a member, which become that member's trivia; a member cannot stand in a run of statements.</summary>
     [Fact]
     public void AMemberRun_SplitsAtItsMemberNodes_AndBlankLinesBeforeOneAreItsTrivia()

@@ -47,7 +47,7 @@ public sealed partial class DataBinder
     /// it there is the same split. The specifier is the symbol table's (<see cref="PrototypeNames.DeclareProgramSpecifier"/>).</para></summary>
     private void BindProgramSpecifier(Core.RepositoryEntryContext re, string name)
     {
-        // A rejected literal-3 registers NO prototype (the PB237 posture — a CALL through it then draws the
+        // A rejected literal-3 registers NO prototype (a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared.
         if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
@@ -60,8 +60,8 @@ public sealed partial class DataBinder
     }
 
     /// <summary>⛔ THE ONE SCREEN OF A REPOSITORY SPECIFIER'S <c>[ AS literal-n ]</c> — class (literal-1), interface
-    /// (literal-2), program (literal-3), property (literal-4) and user-defined function (literal-5), §2023:12.3.8.2
-    /// (kb/Work PB974; the program specifier had it alone, PB237). Returns the externalized name — the literal's
+    /// (literal-2), program (literal-3), property (literal-4) and user-defined function (literal-5), §2023:12.3.8.2.
+    /// Returns the externalized name — the literal's
     /// value, or the declared name when there is no AS phrase (§2023:12.3.8.4 GR10 NOTE 1 / GR11 NOTE 2) — or null when
     /// the literal was rejected (and reported).
     /// <para>§2023:12.3.8.3 SR2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals
@@ -134,8 +134,7 @@ public sealed partial class DataBinder
         // GLOBAL constant of the n-th container is "The item in source element A if the name is declared in source element A"
         // (GR3b.1, applied outward). So only a data item declared AT THE CONSTANT'S OWN TIER competes with it: one farther out is
         // hidden by the constant, and one nearer has already removed an inherited constant (InheritStep.DropShadowed). The tier is
-        // 0 for a constant of this element (or of the method being bound), else the container's distance (kb/Work PB5301,
-        // reviews R1-1 of w20262006b and of its finisher).
+        // 0 for a constant of this element (or of the method being bound), else the container's distance.
         int constantTier = Symbols.Constants.IsDeclaredConstant(name) ? 0 : Symbols.Constants.InheritedConstantDepthOf(name);
         int dataItems = Symbols.IdentifyDataName(written, report: false)
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
@@ -179,8 +178,7 @@ public sealed partial class DataBinder
         return null;
     }
 
-    /// <summary>What the word <paramref name="written"/> stands for at a literal position INSIDE the data bind (kb/Work
-    /// PB2588): the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
+    /// <summary>What the word <paramref name="written"/> stands for at a literal position INSIDE the data bind: the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
     /// ASSIGN's operand and the PADDING CHARACTER clause's. The same lookup as <see cref="SpecialNamesConstant"/>
     /// (<c>SymbolTable.Identify</c> binds the entry on demand and sees a container's GLOBAL constant), answered as a
     /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>PreBindConstants.Identify</c>) gives the

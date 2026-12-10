@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE POSITIONAL HALF OF THE REPOSITORY SCHEMA, READ FROM ITS ONE STATEMENT (kb/Work PB6295; DESIGN-external-repository §6,
+/// ⛔ THE POSITIONAL HALF OF THE REPOSITORY SCHEMA, READ FROM ITS ONE STATEMENT (DESIGN-external-repository §6,
 /// §6.2): a schema attribute's single constructor. Each constructor parameter initializes the get-only property of the same name
 /// (its first letter upper-cased: <c>externalizedName</c> is <see cref="CobolUnitAttribute.ExternalizedName"/>), so the writer
 /// (<c>RepositoryAttributes</c>) and the reader (<c>RepositoryReader</c>) name a positional argument by that
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// parameters are reordered, renamed or retyped therefore moves both halves with it, or fails the compilation that writes the
 /// attribute. <c>RepositorySchemaDriftTests</c> holds the name correspondence and that both halves name every parameter; the
 /// assembly record, which the runtime's <see cref="RepositoryIndex"/> reads without reflection, is held there by a round trip.
-/// <para>It is MODEL knowledge (like the repository records, kb/Work PB4319): the writer is code generation, which may not depend
+/// <para>It is MODEL knowledge (like the repository records): the writer is code generation, which may not depend
 /// on the binder (DESIGN-architecture-review §8.1), and the reader is the binder; both depend on the model.</para>
 /// </summary>
 internal sealed class SchemaConstructor

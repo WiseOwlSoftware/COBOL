@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>One runtime element's compile-time description of an external data record or an external file connector:
 /// the facts §2023:14.8.4 compares across the run unit's describers. Every field is a compile-time constant emitted at the
-/// describing element's activation entry. The family is CLOSED (DESIGN-architecture-review §8.5; kb/Work PB6605): the kind
+/// describing element's activation entry. The family is CLOSED (DESIGN-architecture-review §8.5): the kind
 /// of external object a description is of is its type, never a string, so <see cref="ExternalTable.Describe"/> switches over
 /// the two leaves exhaustively and a description that names no kind cannot be written.</summary>
 [GeneratedCodeCallable]
@@ -14,7 +14,7 @@ public closed record ExternalDescriptor;
 /// 13.18.22, EXTERNAL clause, General rule 6 apply"; §2023:13.18.22.4 GR6). <see cref="ByteCount"/> is the record's byte count,
 /// or null for a variable-length record (one holding a dynamic-length item or a dynamic-capacity table), which defines no
 /// fixed number of bytes, so GR6's byte agreement does not reach it and a description of its table that disagrees is
-/// EC-DATA-INCOMPATIBLE at the reference (§2023:14.6.13.2 GR6; kb/Work PB6017). <see cref="ValueImage"/> is the record name's
+/// EC-DATA-INCOMPATIBLE at the reference (§2023:14.6.13.2 GR6). <see cref="ValueImage"/> is the record name's
 /// OWN VALUE clause specification as a canonical KEY, else null (GR6's "identical VALUE clause specification": the clause's
 /// words are case-folded, a literal's characters are kept exactly, <c>ExternalRecordDescription.ValueSpecificationKey</c>; it
 /// is NOT a composed image); a complete-record REDEFINES contributes nothing (GR6 exempts it for records that are not
@@ -36,7 +36,7 @@ public sealed record ExternalRecordDescriptor(
     /// <summary>The first of the <paramref name="compared"/> facts in which <paramref name="other"/> does not describe the
     /// record as this description does, or <see cref="ExternalRecordFacts.None"/> when they agree in every one. The size is
     /// compared only between two records that each define one (a null <see cref="ByteCount"/> is a variable-length record,
-    /// which defines none, so it agrees with every description; kb/Work PB6017).</summary>
+    /// which defines none, so it agrees with every description).</summary>
     public ExternalRecordFacts Disagreement(ExternalRecordDescriptor other, ExternalRecordFacts compared) =>
         compared.HasFlag(ExternalRecordFacts.Size) && ByteCount is { } mine && other.ByteCount is { } theirs && mine != theirs
             ? ExternalRecordFacts.Size
@@ -53,13 +53,13 @@ public sealed record ExternalRecordDescriptor(
 /// <see cref="RelativeKeyRef"/> and <see cref="LinageRef"/> are the corresponding-external-item identities of the
 /// file-referencing control items (the compiler's length-prefixed identity key, "!" in the place of an item that exists but is
 /// NOT external, null when the clause is absent), compared ONLY for equality and never split or searched, because an
-/// <c>AS literal-1</c> record name inside a key may hold any character, ';' and '!' included (kb/Work PB5888 review R2-1);
+/// <c>AS literal-1</c> record name inside a key may hold any character, ';' and '!' included;
 /// <see cref="NonExternalItem"/> is whether any of the three names an item that is NOT an external data item (§2023:14.8.4.2
 /// conjunct 1), its own field so no reader parses text. <see cref="SelectFingerprint"/> is the §2023:12.4.5.3 GR1 a–m canonical
 /// fingerprint of the file control entry, every item an entry compares by equality; <see cref="RecordDelimiter"/> is GR1 c),
 /// the RECORD DELIMITER clause's written arm (STANDARD-1 or the implementor-name), null when the entry writes no such clause.
 /// GR1 c) is the one item whose agreement is not an equality, so it travels beside the fingerprint and is compared by
-/// <see cref="RecordDelimitersAgree"/> (kb/Work PB5844).</summary>
+/// <see cref="RecordDelimitersAgree"/>.</summary>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record ExternalFileDescriptor(
@@ -83,13 +83,13 @@ public sealed record ExternalFileDescriptor(
     public bool EntriesDisagree(ExternalFileDescriptor other) =>
         SelectFingerprint != other.SelectFingerprint || !RecordDelimitersAgree(RecordDelimiter, other.RecordDelimiter);
 
-    /// <summary>⛔ THE ONE AGREEMENT RELATION of two entries' RECORD DELIMITER clauses (kb/Work PB5844), read by the compile-time
+    /// <summary>⛔ THE ONE AGREEMENT RELATION of two entries' RECORD DELIMITER clauses, read by the compile-time
     /// check (<c>FileEntrySegment.Agrees</c>) and the run-time one (<see cref="EntriesDisagree"/>). Two WRITTEN clauses agree
     /// when they say the same thing: §1985:VII.2.8.4 GR6, "all RECORD DELIMITER clauses in the run unit which are associated with
     /// that file connector must have the same specifications", so STANDARD-1 differs from every implementor-name, and two
     /// implementor-names agree when they name the same method (each name names its own, so the same name). An entry that writes
     /// NO clause agrees with every other (null): it has the implementor's method (§1985:VII.2.8.4 GR4), which both the declined
-    /// STANDARD-1 and BINARY-SEQUENTIAL leave in force (kb/Work PB5311), and a method it cannot share is the organization's
+    /// STANDARD-1 and BINARY-SEQUENTIAL leave in force, and a method it cannot share is the organization's
     /// difference, which the fingerprint compares. The relation is therefore not transitive, which is why it is checked pairwise.</summary>
     public static bool RecordDelimitersAgree(string? a, string? b) => a is null || b is null || string.Equals(a, b, StringComparison.Ordinal);
 }

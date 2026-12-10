@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The §2023:15.40.4 RV2 UTC roll against the integer-date-form range (kb/Work R25) — the EMIT-side sibling of
-/// PB23's analyzer-side crash: every argument individually legal (the §2023:15.40.3 AR4/r5 screens pass), and the
-/// r2 adjustment then carries the DATE outside 1..3,067,671 (§2023:15.5.2). Before the fix,
-/// <c>FORMATTED-DATETIME("YYYYMMDDThhmmssZ", 3067671, 86399, -1439)</c> threw a raw CLR
-/// <c>ArgumentOutOfRangeException</c> out of <c>Epoch.AddDays</c>, and the low-end mirror emitted year 1600
+/// the analyzer-side range check: every argument individually legal (the §2023:15.40.3 AR4/r5 screens pass), and the
+/// r2 adjustment then carries the DATE outside 1..3,067,671 (§2023:15.5.2). Unguarded,
+/// <c>FORMATTED-DATETIME("YYYYMMDDThhmmssZ", 3067671, 86399, -1439)</c> throws a raw CLR
+/// <c>ArgumentOutOfRangeException</c> out of <c>Epoch.AddDays</c>, and the low-end mirror emits year 1600
 /// (§2023:15.3.1.3 requires "greater than 1600"). §2023:15.3 permits only EC-ARGUMENT-FUNCTION or the default.
 /// <para>⚠ These run with EC checking OFF, so the error surfaces as the §2023:15.3 default "" — the RAISE is
 /// pinned end-to-end by the golden <c>r25_utc_roll_date_range</c>.</para>
@@ -58,9 +58,9 @@ public sealed class CobolDateUtcRollRangeTests
     [Fact]
     public void TheLeapSecond_IsSecond60OfItsShiftedMinute_NeverTheNextDay()
     {
-        // kb/Work PB2629: under >>LEAP-SECOND ON 86 400 s is 23:59:60 (§2023:7.3.17.4 GR4). An offset of 0 (what an
+        // Under >>LEAP-SECOND ON 86 400 s is 23:59:60 (§2023:7.3.17.4 GR4). An offset of 0 (what an
         // omitted offset is, §2023:15.40.3 AR7) must not roll it into 00:00:00 of the next day, and at the last integer
-        // date that roll used to leave the §2023:15.5.2 range and return the default.
+        // date that roll must not leave the §2023:15.5.2 range and return the default.
         Assert.Equal("99991231T235960Z",
             CobolDate.FormattedDatetime("YYYYMMDDThhmmssZ", 3067671, 86400, 0, 0, leapSecond: true));
         // A whole-minute offset shifts the minute and keeps the second at 60 (§2023:15.40.4 RV2).

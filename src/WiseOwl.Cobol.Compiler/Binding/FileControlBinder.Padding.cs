@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 // changes no I-O (§1985:VII.2.7.4 GR2: "If the PADDING CHARACTER clause is not applicable to the device type to which the
 // file is assigned, the creation or recognition of padding characters does not occur"); the clause's syntax rules are
 // still rules of the source program and are enforced, and the clause as written is part of an external file connector's
-// entry identity (FileEntryIdentity, kb/Work PB5069).
+// entry identity (FileEntryIdentity).
 // - Literal-1: §1985:VII.2.7.3 SR1 "Literal-1 must be a one-character nonnumeric literal", §2002:12.3.4.10.2 SR1 "a
 // one-character alphanumeric literal". A figurative constant stands for one character here (its length is "determined by
 // the compiler from context"); an ALL literal does only when its literal is one character.

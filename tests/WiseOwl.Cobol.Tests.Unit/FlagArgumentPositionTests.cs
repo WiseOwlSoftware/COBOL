@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6648 — the position the FLAG-85 e and FLAG-NATIVE-ARITHMETIC detectors ask the intrinsic argument schema at counts
+/// The position the FLAG-85 e and FLAG-NATIVE-ARITHMETIC detectors ask the intrinsic argument schema at counts
 /// the arguments the schema declares, not the phrase words of the function's format (TRIM's LEADING, FIND-STRING's LAST and
 /// START AFTER, §2023:15.96.2 and §2023:15.37.2): an operand written after one sits at the position its §15.x.2 format numbers it.
 /// Asserted on the parse tree, because no flagged function (2002 to 2022) carries a phrase word to show it in a diagnostic.

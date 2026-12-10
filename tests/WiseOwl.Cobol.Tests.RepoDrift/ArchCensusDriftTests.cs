@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
-/// ⛔ THE ARCHITECTURE CENSUS CANNOT SILENTLY SKIP A PROJECT (kb/Work PB2115; docs/rearchitecture/DESIGN-architecture-review.md
+/// ⛔ THE ARCHITECTURE CENSUS CANNOT SILENTLY SKIP A PROJECT (docs/rearchitecture/DESIGN-architecture-review.md
 /// §3 R0): the newest committed census record under <c>docs/rearchitecture/evidence/arch-census/</c> covers every product
 /// project of <c>WiseOwl.Cobol.sln</c> (each <c>src/WiseOwl.Cobol.*</c> project), its census population equals the built
 /// assembly's compiled type population for each, and its type table holds exactly that many rows per project; and
@@ -105,7 +105,7 @@ public sealed class ArchCensusDriftTests
     }
 
     /// <summary>
-    /// THE CENSUS OBSERVER OF THE LAYERING (kb/Work PB2417; DESIGN-architecture-review §8.1 "Two observers, two
+    /// THE CENSUS OBSERVER OF THE LAYERING (DESIGN-architecture-review §8.1 "Two observers, two
     /// ratchets, one file"): every cross-layer entry of the newest record's <c>namespaceEdges</c> is allowed by
     /// <c>docs/rearchitecture/architecture-edges.json</c>, or tolerated by a row whose <c>uses</c> is exactly the count
     /// that record measured — and the file is keyed to that record, so recording a census ratchets the file in the same
@@ -126,7 +126,7 @@ public sealed class ArchCensusDriftTests
     }
 
     /// <summary>
-    /// THE CENSUS COMPUTES THE LAYOUT RULES (kb/Work PB2351; DESIGN-architecture-review §8.2 rule 6): the newest record's
+    /// THE CENSUS COMPUTES THE LAYOUT RULES (DESIGN-architecture-review §8.2 rule 6): the newest record's
     /// type table carries the per-type columns <c>files</c>, <c>publicTypesInFile</c> and <c>fileNameMatches</c> beside
     /// rule 1's <c>folderMismatches</c>, its summary counts the files that break rules 2 and 3, and its findings file
     /// holds exactly one <c>multi-type-file</c> and one <c>misnamed-file</c> finding per counted file, which

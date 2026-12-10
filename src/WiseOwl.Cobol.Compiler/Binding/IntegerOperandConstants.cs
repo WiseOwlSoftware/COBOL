@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
-/// <summary>⛔ AN INTEGER CONSTANT-NAME WHERE A FORMAT SPECIFIES AN INTEGER (ISO §2023:13.10.3 SR2; kb/Work PB6446, one job of the
+/// <summary>⛔ AN INTEGER CONSTANT-NAME WHERE A FORMAT SPECIFIES AN INTEGER (ISO §2023:13.10.3 SR2, one job of the
 /// constant-entry binder): every <c>integer-n</c> position the <c>integerOperand</c> grammar rule prints, the bare data reference
 /// a "data-name-1 or integer-1" operand parsed a constant-name as (LINAGE), and the repetition count of a PICTURE
 /// character-string (SR2's second sentence). Each reads the constant through the symbol table and holds the substituted
@@ -35,7 +35,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     internal const int RecoveredIntegerOperand = 1;
 
     /// <summary>⛔ THE ONE READER OF AN <c>integer-n</c> POSITION THAT ADMITS A CONSTANT-NAME (the <c>integerOperand</c>
-    /// grammar rule; kb/Work PB1947, from the OCCURS-only bound reader of kb/Work PB459): the integer as
+    /// grammar rule): the integer as
     /// written, or an INTEGER constant-name substituting it (ISO §2023:13.10.3 SR2 — "constant-name-1 may be used anywhere
     /// that a format specifies a literal of the class and category of constant-name-1"; §2023:13.10.4 GR1/GR3 — "as if
     /// literal-1 … were written where constant-name-1 is written"). Because the constant stands for the literal, the

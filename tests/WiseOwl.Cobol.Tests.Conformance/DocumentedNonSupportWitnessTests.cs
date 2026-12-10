@@ -23,9 +23,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// corpus structurally cannot make. (feedback_green_test_can_hold_a_gap_open: a warning nothing asserts reads
 /// as implemented support.)</para>
 ///
-/// <para>⛔ SCREEN HANDLING (Annex A.4.2) IS NO LONGER WITNESSED HERE, and its absence is the point. It used to
-/// be the largest client of this class, pinned as an accept-inert WARNING. kb/Work PB260 measured that posture
-/// and refuted it: A.4.1 — "An implementation shall accept the syntax and provide the functionality for an
+/// <para>⛔ SCREEN HANDLING (Annex A.4.2) IS NOT WITNESSED HERE, and its absence is the point. An accept-inert WARNING
+/// is the wrong posture: A.4.1 — "An implementation shall accept the syntax and provide the functionality for an
 /// optional element only when support for that language element is claimed by the implementor" — is a
 /// prohibition on ACCEPTING, so an unclaimed A.4 module is REFUSED, not warned. The whole module is now an
 /// ERROR by name (COBOL1560 data/environment surface, COBOL1707 procedure surface) through the one funnel
@@ -33,13 +32,12 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// refusals, 41 programs <c>a42-*</c> under <c>conformance-suite/wiseowl/cases/</c>, each refusal's expected text
 /// naming the construct as well as the code. <c>ScreenFacilityConstructDriftTests</c> holds that coverage complete against
 /// <c>CobolScreen.g4</c>. Adding a screen test back here would need it to COMPILE, which is exactly what the
-/// module may no longer do.</para>
+/// module must not do.</para>
 ///
-/// <para>THE SPEC BASIS, per remaining facility. (Commit and rollback left this class with kb/Work PB3338, which
-/// built it on the keyed store engine; VALIDATE with kb/Work PB5577, which builds the facility in stages.) The OPTIONS FLOAT-DECIMAL clause (A.3
+/// <para>THE SPEC BASIS, per remaining facility. (Commit, rollback, VALIDATE and asynchronous messaging are built
+/// facilities, so no fact here witnesses them.) The OPTIONS FLOAT-DECIMAL clause (A.3
 /// item 13) is processor-dependent, so its warning (COBOL2424) is a §2023:4.2.6 ¶3
-/// obligation; kb/Work R43 made the rows conditioned solely on them derived verdicts that these facts witness. (Asynchronous messaging,
-/// Annex A.3 item 4, left this class with kb/Work PB4744, which built the facility.)</para>
+/// obligation; kb/Work R43 made the rows conditioned solely on them derived verdicts that these facts witness. </para>
 /// </summary>
 public sealed class DocumentedNonSupportWitnessTests
 {
@@ -156,8 +154,8 @@ public sealed class DocumentedNonSupportWitnessTests
     }
 
     /// <summary>EC-SCREEN is not PermissiveInert (an inert screen statement would move the wrong data), so <c>--permissive</c> still refuses its names: the
-    /// one declined module left in the exception-name funnel (<c>EcNameResolution.DeclinedEcFamilies</c>) keeps its posture. (The EC-VALIDATE family left
-    /// the table when kb/Work PB5577 built the VALIDATE statement, and with it the PermissiveInert exception-name witnesses of kb/Work PB374 review R1-1.)</summary>
+    /// one declined module left in the exception-name funnel (<c>EcNameResolution.DeclinedEcFamilies</c>) keeps its posture. (The EC-VALIDATE family is not in
+    /// the table: VALIDATE is built, so its exception names are not PermissiveInert.)</summary>
     [Fact]
     public void DeclinedModuleExceptionName_Permissive_ScreenStillRefused()
     {
@@ -189,8 +187,8 @@ public sealed class DocumentedNonSupportWitnessTests
         Assert.DoesNotContain(warnings, w => w.Contains(FloatDecimalClauseNonSupport, StringComparison.Ordinal));
     }
 
-    /// <summary>Below its 2014 introduction the clause is the COBOL0900 gate's alone (kb/Work PB916's mechanism, found
-    /// at this sibling): the A.3 item 13 decline names a 2014 facility, so a COBOL2424 beside the gate told a
+    /// <summary>Below its 2014 introduction the clause is the COBOL0900 gate's alone (the same mechanism as for every
+    /// sibling): the A.3 item 13 decline names a 2014 facility, so a COBOL2424 beside the gate told a
     /// COBOL-2002 program about a facility its edition does not have.</summary>
     [Fact]
     public void FloatDecimalClause_At2002_DrawsTheIntroductionGateAndNotTheDecline()
@@ -204,10 +202,10 @@ public sealed class DocumentedNonSupportWitnessTests
     }
 
     /// <summary>EVERY legal spelling of the declined FLOAT-DECIMAL clause reaches the COBOL2424 warning — never a
-    /// parse error (kb/Work PB1508, wave 59 H; owner decision R43 item 5: a decline that diagnoses legal source
+    /// parse error (kb/Work R43 item 5: a decline that diagnoses legal source
     /// wrongly is a leak). §2023:11.9.9.2's phrases are enclosed in CHOICE INDICATORS, and §2023:5.2.6.4 says "The
-    /// alternatives may be specified in any order": the endianness-first order was refused with an anonymous
-    /// COBOL0307 by a second, ORDERED copy of the USAGE clause's phrase group.</summary>
+    /// alternatives may be specified in any order": the endianness-first order is accepted, not refused with an anonymous
+    /// COBOL0307 by an ORDERED copy of the USAGE clause's phrase group.</summary>
     [Theory]
     [InlineData("FLOAT-DECIMAL IS HIGH-ORDER-RIGHT DECIMAL-ENCODING.")]
     [InlineData("FLOAT-DECIMAL DEFAULT HIGH-ORDER-LEFT BINARY-ENCODING.")]

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ISO §2023:15.75.4 RV3 — "The implementor shall specify the subset of the domain of argument-1 values that will yield
 /// distinct sequences of pseudo-random numbers. This subset shall include the values from 0 through at least
 /// 32767." Annex A.1 item 145 requires that subset to be DOCUMENTED (docs/CONFORMANCE.md §7 item 145), and a
-/// documented determination is worth exactly what was measured (kb/Work PB65, RV-15.75.4-3): this test IS the
+/// documented determination is worth exactly what was measured (RV-15.75.4-3): this test IS the
 /// measurement the row cites — the first three draws of every seed 0..65,535 are pairwise distinct across the
 /// whole set (so the required 0..32,767 floor holds with a margin), and a seed at or above 2³¹ selects the same
 /// sequence as its masked value (<c>seed &amp; 0x7FFFFFFF</c> — the documented wide-seed mapping).
@@ -49,10 +49,10 @@ public sealed class RandomSeedSubsetTests
     }
 
     /// <summary>
-    /// kb/Work PB636 — the seed is a TOTAL argument: §2023:15.75.3 AR2 constrains the SIGN alone and §2023:15.75.4 RV3
+    /// The seed is a TOTAL argument: §2023:15.75.3 AR2 constrains the SIGN alone and §2023:15.75.4 RV3
     /// makes the distinct-sequence subset a FLOOR, not a domain, so §2023:15.3's closing paragraph has no incorrect
     /// value to raise on. A seed past <c>long</c> therefore has to ANSWER — in the §2023:15.75.4 RV1 range and
-    /// reproducibly (r2) — with EC-ARGUMENT-FUNCTION checking ARMED, which is the leg that used to terminate
+    /// reproducibly (r2) — with EC-ARGUMENT-FUNCTION checking ARMED, which is the leg that would otherwise terminate
     /// the run unit. The mapping is the SAME documented one: the wide seed aliases to its low 31 bits.
     /// </summary>
     [Fact]
@@ -78,7 +78,7 @@ public sealed class RandomSeedSubsetTests
 
     /// <summary>⛔ THE COMPLEMENT: widening the intake must not widen the one rule that DOES constrain this
     /// argument. §2023:15.75.3 AR2's sign is still an incorrect value, so a negative seed — of any width — still sets
-    /// EC-ARGUMENT-FUNCTION (fatal under checking; kb/Work PB65's raise site, PB636's guard against losing it).</summary>
+    /// EC-ARGUMENT-FUNCTION (fatal under checking).</summary>
     [Fact]
     public void ANegativeSeed_StillRaises_AtEveryWidth()
     {

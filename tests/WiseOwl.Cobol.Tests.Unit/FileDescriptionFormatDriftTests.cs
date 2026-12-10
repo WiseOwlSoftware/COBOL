@@ -16,10 +16,10 @@ using Core = CobolParserCore;
 /// <summary>
 /// ⛔ EVERY FILE DESCRIPTION CLAUSE THE GRAMMAR PARSES HAS DECIDED WHICH §2023:13.4.5.2 FORMATS CONTAIN IT.
 ///
-/// <para><b>Why it exists.</b> Until PB1238 no code decided which of ISO §2023:13.4.5.2's three formats an FD was, so
-/// every clause bound against every organization: LINAGE on a relative file, CODE-SET on an indexed one and LINAGE
-/// on a report FD compiled clean, and the five file-control-entry alternatives the grammar carries in the FD
-/// position had no binder arm at all — parsed and silently DROPPED. The admissibility table
+/// <para><b>Why it exists.</b> Without a decision of which of ISO §2023:13.4.5.2's three formats an FD is,
+/// every clause would bind against every organization: LINAGE on a relative file, CODE-SET on an indexed one and LINAGE
+/// on a report FD would compile clean, and the five file-control-entry alternatives the grammar carries in the FD
+/// position would have no binder arm — parsed and silently DROPPED. The admissibility table
 /// (<see cref="FileDescriptionFormats"/>) is only automatic for the NEXT clause if a new <c>fileDescriptionClause</c>
 /// alternative cannot land without a row; these facts read the generated parser, not a list, so it cannot.</para>
 /// </summary>

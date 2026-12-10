@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 
 /// <summary>
 /// The assembly-level record every compiled COBOL module carries (docs/rearchitecture/DESIGN-external-repository.md
-/// §2023:6.2; kb/Work PB2097): the versions it was compiled against and the registrar that registers its programs into a
+/// §2023:6.2): the versions it was compiled against and the registrar that registers its programs into a
 /// run unit. The run-time probe reads it to find the module's one registration member,
 /// <c>__CobolModule.EnsureRegistered()</c>, without guessing a type name, and refuses a module whose versions differ
 /// from the running runtime's (<see cref="RuntimeAbi.Skew"/>).

@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// DOC-A.1-70's abnormal termination), never whether the condition exists, so the UNCHECKED kernels owe the raise as
 /// much as the checked twins do. The dispatch has three arms — the scaled <see cref="Int128"/> carrier
 /// (<see cref="CobolNum.Divide"/>), binary64 (<see cref="CobolFloat.Div"/>) and the standard-decimal intermediate
-/// (<see cref="CobolDec.Div"/>) — and before PB1605 only the third raised unchecked: the first answered 0 and the
-/// second ±Infinity or NaN, and the run went on with that value. Each arm and each checked twin is asserted here so
+/// (<see cref="CobolDec.Div"/>) — and each raises unchecked: answering 0 from the first or ±Infinity or NaN from the
+/// second would let the run go on with that value. Each arm and each checked twin is asserted here so
 /// the next lane cannot return a value for a quotient that does not exist.
 /// </summary>
 public sealed class ZeroDivisorLaneTests
@@ -31,7 +31,7 @@ public sealed class ZeroDivisorLaneTests
     [InlineData(-7, 2)]
     public void ScaledCarrier_BothKernels_RaiseAZeroDivisor(long dividend, int divisorScale)
     {
-        // One scaled kernel since kb/Work PB3990 deleted DivideOrThrow (CobolNum.Divide raises PROHIBITED's inexact
+        // One scaled kernel (CobolNum.Divide raises PROHIBITED's inexact
         // quotient itself); the zero divisor wins over PROHIBITED, so both modes name EC-SIZE-ZERO-DIVIDE.
         foreach (CobolRounding mode in new[] { CobolRounding.Truncation, CobolRounding.Prohibited })
             AssertZeroDivide(() => CobolNum.Divide(dividend, 0, 0, divisorScale, 2, mode));

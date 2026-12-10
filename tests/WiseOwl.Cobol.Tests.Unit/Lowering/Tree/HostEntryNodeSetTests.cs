@@ -95,7 +95,7 @@ public sealed class HostEntryNodeSetTests
     [Fact]
     public void ALambdaMadeAfterItsCapturedVariableIsStored_IsClean() => Assert.Empty(EmitTreeChecker.Check(Closure(storeFirst: true, lambdaFirst: false)));
 
-    /// <summary>Review R1-1 (kb/Work PB6912): a lambda of an inner environment that reads a variable of the enclosing one, stored before the lambda is made, is clean, as Roslyn
+    /// <summary>A lambda of an inner environment that reads a variable of the enclosing one, stored before the lambda is made, is clean, as Roslyn
     /// compiles it (<c>int a; a = 1; int b; b = 2; Func&lt;int&gt; f = () =&gt; a + b;</c> across two environments); made before the outer store it is refused, as is the C#.</summary>
     [Theory]
     [InlineData(true)]

@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 /// <c>DataBinder.BindEntry</c> reads instead of raw positional <c>GetText()</c>. No wrapper: the binder reads the
 /// generated contexts through <c>frontend.parse</c> (DESIGN-architecture-review §8.1), and these members sit on them,
 /// so a presence-only clause predicate (BASED / EXTERNAL / TYPEDEF / JUSTIFIED / SYNC / SIGN / USAGE / OCCURS …) and a
-/// typed read are asked of the same object (kb/Work PB2731: the two wrapper structs, their implicit conversions and their
+/// typed read are asked of the same object (the two wrapper structs, their implicit conversions and their
 /// <c>Context</c> escape hatch are deleted).
 /// </summary>
 public static class DataDescriptionCst
@@ -31,14 +31,14 @@ public static class DataDescriptionCst
     ///
     /// <para>⛔ <b>Why a SET and not another hand-written condition list.</b> §2023:13.16.3 SR12, SR13, SR14, SR17 and
     /// SR18 are each a rule over the WHOLE clause list — SR17 and SR18 literally read "the only other clauses
-    /// permitted are …". Every one of them used to be spelled in the binder as an <c>||</c> chain over whichever
-    /// local decode flags the author happened to remember, and every one of them was INCOMPLETE the moment a new
-    /// clause landed: SR12 could not see GROUP-USAGE, PROPERTY, SELECT WHEN, DYNAMIC LENGTH or the validation
-    /// clauses; SR13 could not see DYNAMIC LENGTH or SELECT WHEN; SR17 could not see nine of them. The
+    /// permitted are …". None of them is spelled in the binder as an <c>||</c> chain over whichever
+    /// local decode flags happen to be remembered: such a chain is INCOMPLETE the moment a new
+    /// clause is added (SR12 could not see GROUP-USAGE, PROPERTY, SELECT WHEN, DYNAMIC LENGTH or the validation
+    /// clauses; SR13 could not see DYNAMIC LENGTH or SELECT WHEN; SR17 could not see nine of them). The
     /// permitted-set rules are therefore expressed as SET operations over this one classification, and
     /// <c>DataClauseKindDriftTests</c> asserts that every alternative of the <c>dataDescriptionClause</c> grammar
     /// rule has a <see cref="DataClauseKind"/> — so a clause added to the grammar CANNOT silently fall out of
-    /// the rules that govern its composition (kb/Work PB487; CLAUDE.md rule 5).</para>
+    /// the rules that govern its composition (CLAUDE.md rule 5).</para>
     ///
     /// <para>This is the WRITTEN set, deliberately: a syntax rule asks what the programmer specified, not what
     /// survived the binder's per-clause recovery (several decode flags are CLEARED on a violation, which would
@@ -95,7 +95,7 @@ public static class DataDescriptionCst
     // NOT fork a second copy of that computation. This clause façade exposes only the leaf text reads BindEntry
     // migrated in Group C; the report-writer partial migrates in P7.)
 
-    // (The OCCURS fixed bounds are no longer a pure text read: each `integerOperand` is an integer literal OR an
+    // (The OCCURS fixed bounds are not a pure text read: each `integerOperand` is an integer literal OR an
     // integer constant-name (ISO §2023:13.10.3 SR2), and resolving the latter needs the binder's compile-time
     // constant table — so the max-occurrence read lives in DataBinder.IntegerOperands.IntegerOperandValue, not here.)
 

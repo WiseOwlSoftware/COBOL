@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE EC-I-O CONDITION A LINE-FRAMED WRITE OR REWRITE REFUSAL RAISES IS THE ONE ITS EDITION'S I-O STATUS NAMES
-/// (kb/Work PB5900; docs/FILES_DESIGN.md D33). A WRITE or REWRITE whose record area holds a character outside the line
+/// (docs/FILES_DESIGN.md D33). A WRITE or REWRITE whose record area holds a character outside the line
 /// set of a LINE-SEQUENTIAL file is COBOL-2023's '71', "An attempt was made to rewrite or write a record to a line
 /// sequential file" (§2023:9.1.13.10 GR1), whose condition is EC-I-O-RECORD-CONTENT (the '7' class, §2023:9.1.13.1).
 /// §2002:9.1.12 and §2014:9.1.12 list no '71'; a condition the implementor adds is a 9x that "shall not duplicate any

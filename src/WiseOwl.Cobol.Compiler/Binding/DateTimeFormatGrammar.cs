@@ -19,7 +19,7 @@ internal readonly record struct DateTimeFormatInfo(DateTimeFormatKind Kind, Date
 
 /// <summary>
 /// THE RECOGNIZER for the ISO §2023:15.3.1–§2023:15.3.3 date, time and combined date-and-time formats — the answer to
-/// "is this string one of the formats the standard defines?", which nothing previously asked (fix-queue PB11).
+/// "is this string one of the formats the standard defines?", which no other code asks.
 ///
 /// <para>⛔ <b>WHY A RECOGNIZER AND NOT MORE CHECKS.</b> <c>CobolDate.Tokenize</c> validates a format
 /// CHARACTER-WISE: each character belongs to a known class and each run has a permitted width. That accepts any
@@ -53,8 +53,8 @@ internal static class DateTimeFormatGrammar
     /// <summary>The implementor-defined maximum number of digit positions in the seconds fraction
     /// (§2023:15.3.3.2: "The implementor defines the maximum … that maximum shall be greater than or equal to nine").
     /// <para>⛔ 18, NOT 9 AND NOT UNBOUNDED. Nine is the standard's floor and choosing it would reject formats
-    /// this compiler accepts today. Unbounded is what it did before, and a fraction of 19 or more digits
-    /// overflows <c>(long)Pow10.AsWide(width)</c> in the emitter and prints garbage (fix-queue PB16) — so the
+    /// this compiler accepts today. An unbounded fraction of 19 or more digits
+    /// overflows <c>(long)Pow10.AsWide(width)</c> in the emitter and prints garbage — so the
     /// bound is placed exactly where the representation stops being exact, which is what makes it a real
     /// implementor choice rather than an arbitrary cap. Documented in <c>docs/CONFORMANCE.md</c>.</para></summary>
     internal const int MaxFractionDigits = 18;

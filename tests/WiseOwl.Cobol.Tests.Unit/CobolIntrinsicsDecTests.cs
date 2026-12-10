@@ -6,12 +6,12 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The PB56 Dec-carrier intrinsic bodies (<c>CobolIntrinsics.Dec.cs</c>) — §2023:15.4.1 r1's equivalent
+/// The Dec-carrier intrinsic bodies (<c>CobolIntrinsics.Dec.cs</c>) — §2023:15.4.1 r1's equivalent
 /// arithmetic expressions evaluated ON the SDIDI, spec-derived expected values throughout.
 /// </summary>
 /// <remarks>
-/// The defect these pin out: the interim landing truncated Dec operands at working scale 6, so a
-/// sub-microscale operand reached every exact-family body as ZERO (kb/Work PB56; the found instance was
+/// The defect these pin out: truncating Dec operands at working scale 6, so a
+/// sub-microscale operand reached every exact-family body as ZERO (for example
 /// <c>FUNCTION SIGN(1e-9 − 0)</c> returning 0 against §2023:15.81.4 RV1a's +1). The agreement theory is the
 /// drift half: on an all-fixed-point shared domain the Dec body and the exact Int128 body are
 /// digit-identical (<c>NUMERIC_DESIGN.md</c> D3's documented equivalence), so the two engines
@@ -25,12 +25,12 @@ public sealed class CobolIntrinsicsDecTests
         Assert.True(CobolDec.Compare(expected, actual) == 0,
             $"expected {expected.ToFunctionText()} got {actual.ToFunctionText()}");
 
-    // ── The found instance and its siblings: sub-working-scale operands are no longer zero ──────────────
+    // ── Sub-working-scale operands are not zero ──────────────
 
     [Fact]
     public void SignDec_SubMicroscaleOperand_IsPlusOne()
     {
-        Assert.Equal(1, CobolIntrinsics.SignDec(D(1, 9)));      // 1e-9 — the PB56 headline shape
+        Assert.Equal(1, CobolIntrinsics.SignDec(D(1, 9)));      // 1e-9 — the headline shape
         Assert.Equal(-1, CobolIntrinsics.SignDec(D(-1, 34)));   // −1e-34, finer than any fixed ws
         Assert.Equal(0, CobolIntrinsics.SignDec(D(0, 0)));
     }
@@ -75,17 +75,17 @@ public sealed class CobolIntrinsicsDecTests
     public void ModDec_SubMicroscale_IsExact() =>
         AssertDec(D(1, 9), CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(7, 9), D(3, 9)));
 
-    // ── The formerly staged inexact-EAE four (COBOL0899 retired with these bodies) ───────────────────
+    // ── The inexact-EAE four ───────────────────
 
     [Fact]
     public void AnnuityDec_RateZero_IsReciprocalOfPeriods() =>
         AssertDec(D(25, 2), CobolIntrinsics.AnnuityDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(0, 0), D(4, 0)));
 
-    /// <summary>⛔ kb/Work PB637 — argument-2 is a TOTAL integer (§2023:15.9.3 AR3 "positive integer" is a sign rule), so a
+    /// <summary>⛔ argument-2 is a TOTAL integer (§2023:15.9.3 AR3 "positive integer" is a sign rule), so a
     /// count past <c>long</c> reaches the body whole. At rate 0 the equivalent expression §2023:15.9.4 RV1a is
     /// <c>1 / argument-2</c>, which §2023:15.4.1 r1 makes the standard-decimal value for every n: 10^20 → 1E-20 and
-    /// 10^38 → 1E-38 and 10^40 (past <c>Int128</c>: an SDIDI integer the renderer keeps whole — the first fix narrowed
-    /// it to <c>Int128</c>, review R1-1) → 1E-40, with checking ARMED. The count is 10^exponent.</summary>
+    /// 10^38 → 1E-38 and 10^40 (past <c>Int128</c>: an SDIDI integer the renderer keeps whole, never narrowed
+    /// to <c>Int128</c>) → 1E-40, with checking ARMED. The count is 10^exponent.</summary>
     [Theory]
     [InlineData(20)]
     [InlineData(38)]
@@ -168,7 +168,7 @@ public sealed class CobolIntrinsicsDecTests
         Assert.Equal(CobolIntrinsics.MidrangeScaled(exact), CobolIntrinsics.MidrangeDec(DecArithmetic.Sdidi(m), dec).ToUnscaled(3, CobolRounding.Truncation));
     }
 
-    // ── The NUMVAL family under STANDARD-DECIMAL (PB60, RV-15.67.4-1a): the one scan lifted EXACTLY ─────
+    // ── The NUMVAL family under STANDARD-DECIMAL (RV-15.67.4-1a): the one scan lifted EXACTLY ─────
     // §2023:15.4.1 places the returned value in an SDIDI; §2023:15.67.4 RV1 / §2023:15.68.4 RV1 / §2023:15.69.4 RV3 fix it as "the
     // numeric value represented by argument-1" — no working scale, no receiver, no approximation.
 
@@ -186,7 +186,7 @@ public sealed class CobolIntrinsicsDecTests
         // A 34-digit argument is legal under the standard-decimal cap (§2023:15.67.3 AR4) and exact (§2023:8.8.1.5.2's
         // 34 digits) — the native projection saturated its Int128 rescale on this input.
         // ⛔ The cap is passed EXPLICITLY because the family's one convention is that the OMITTED default is the
-        // NATIVE §2023:15.67.3 AR3 cap of 31 (kb/Work PB251 — these bodies now serve native arithmetic too, and the
+        // NATIVE §2023:15.67.3 AR3 cap of 31 (these bodies serve native arithmetic too, and the
         // emitter names the cap exactly when the mode's cap differs).
         var n34 = CobolIntrinsics.NumvalDec("1234567890123456789012345678901234", digitCap: 34);
         Assert.Equal(System.Int128.Parse("1234567890123456789012345678901234"), n34.Sig);

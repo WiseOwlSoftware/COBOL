@@ -6,11 +6,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The parse-error recovery hints say only what is TRUE. A hint keyed on a word's spelling used to win
-/// the message wherever the parse happened to fail at that word, and each such hint claimed a limitation the compiler
+/// The parse-error recovery hints say only what is TRUE. A hint keyed on a word's spelling would win
+/// the message wherever the parse happens to fail at that word, and each such hint would claim a limitation the compiler
 /// does not have: <c>MOVE 1 SET X TO 2</c> (MOVE lacks its TO) answered "This SET form may not be supported",
 /// <c>MOVE 1 SEARCH …</c> "SEARCH statement may not be fully supported", and <c>EVALUATE X ALSO ALSO X …</c>
-/// "EVALUATE with ALSO (multi-subject) may not be fully supported". Those hints are deleted, so each row is refused
+/// "EVALUATE with ALSO (multi-subject) may not be fully supported". Those hints do not exist, so each row is refused
 /// with no "may not be" claim. The misplaced-scope-terminator hint (ISO §2023:14.5.3.2: an explicit scope terminator closes
 /// the most recent unterminated statement having its statement-name) is keyed on the token TYPE and on the statement
 /// rules the ATN says can match it: END-SEARCH inside SEARCH ALL has its matching statement, so the hint is silent; an
@@ -54,10 +54,10 @@ public sealed class ParseRecoveryHintTruthTests
     /// <summary>An explicit scope terminator terminates "the most-recently preceding unterminated statement having the
     /// statement-name for which that scope terminator is defined" (ISO §2023:14.5.3.2 GR1), so one written where no such
     /// statement is unterminated draws COBOL0306 naming the statement it lacks, ONCE, on the fault's one report. The
-    /// rows from PBHT13 are kb/Work PB3832's review R2-2: where the parse's prediction looked past the terminator (a
+    /// rows from PBHT13: where the parse's prediction looks past the terminator (a
     /// statement follows it), the report reads the rules open at the terminator off a re-simulation of the parse, and
-    /// that reading counted every statement rule a statement may BEGIN with there as open, and the IF a terminator had
-    /// just completed (PBHT16), so the terminator found its statement and drew a bare COBOL0001.</summary>
+    /// that reading must not count every statement rule a statement may BEGIN with there as open, nor the IF a terminator has
+    /// just completed (PBHT16), or the terminator would find its statement and draw a bare COBOL0001.</summary>
     [Theory]
     [InlineData("PBHT11","MOVE 1 TO W-N END-IF", "END-IF appears without a matching IF statement.")]
     [InlineData("PBHT12", "MOVE 1 TO W-N END-SEARCH", "END-SEARCH appears without a matching SEARCH statement.")]
@@ -77,10 +77,10 @@ public sealed class ParseRecoveryHintTruthTests
 
     /// <summary>A sentence's last statement "is terminated by a separator period" (ISO §2023:14.5.1), so a section or
     /// paragraph header written after a statement with no period between draws COBOL0307 "A period may be missing",
-    /// once, on the fault's FIRST report, at depth 0 and inside an open statement alike (kb/Work PB3832, review R2-1).
-    /// The parse fails there as a failed prediction, whose report carried no expected set, so the hint spoke only on
+    /// once, on the fault's FIRST report, at depth 0 and inside an open statement alike.
+    /// The parse fails there as a failed prediction, whose report carries no expected set, so the hint would speak only on
     /// the recovery's repeat at the same token, and the one-report-per-fault rule drops that repeat: the commonest
-    /// COBOL syntax error drew a bare COBOL0001. Each row pins the report kind its fault takes: inside an open
+    /// COBOL syntax error would draw a bare COBOL0001. Each row pins the report kind its fault takes: inside an open
     /// statement the header fails a prediction that looked past it ("cannot parse construct near", PBHT37); at depth 0
     /// the header is the token the sentence's statement loop cannot take ("unexpected"), in a section exactly as in a
     /// division without sections, since a section's paragraphs are its own in the grammar's shape and no prediction
@@ -120,8 +120,7 @@ public sealed class ParseRecoveryHintTruthTests
 
     /// <summary>A COMPLETE statement followed by a word its general formats do not print there is that statement written
     /// with an unprinted phrase, a bracket's second alternative, a repeated phrase or a phrase out of its sequence
-    /// (ISO §2023:5.2.1), and the diagnostic says so: COBOL2269 naming the statement, never "A period may be missing" (kb/Work
-    /// PB906). The hint blamed punctuation wherever the word could ALSO be a paragraph-name (<c>WRITE R IGNORING
+    /// (ISO §2023:5.2.1), and the diagnostic says so: COBOL2269 naming the statement, never "A period may be missing". The hint must not blame punctuation wherever the word could ALSO be a paragraph-name (<c>WRITE R IGNORING
     /// LOCK.</c>: <c>. IGNORING</c> parses, and only the LOCK after it fails), so the period must let the whole next
     /// sentence follow before it is called missing. The statement named is the one whose own syntax prints the word
     /// (PBHT44: the IF of a second ELSE, not the DISPLAY before it) when its format prints the word AFTER a statement it
@@ -135,7 +134,7 @@ public sealed class ParseRecoveryHintTruthTests
     [InlineData("PBHT45", "SET IX UP BY 1 DOWN BY 1", "SET", "DOWN")]
     [InlineData("PBHT46", "IF W-N = 1 MOVE 1 TO W-N ROUNDED END-IF", "MOVE", "ROUNDED")]
     // a token the enclosing statement prints only BEFORE the statement it holds (its condition's operators) is not the
-    // enclosing statement's to end before: the nested statement is the one that ended (kb/Work PB906, review R1-1)
+    // enclosing statement's to end before: the nested statement is the one that ended.
     [InlineData("PBHT47", "IF W-N = 1 MOVE 1 TO W-N > 2 END-IF", "MOVE", ">")]
     [InlineData("PBHT48", "PERFORM UNTIL W-N = 1 MOVE 1 TO W-N > 2 END-PERFORM", "MOVE", ">")]
     [InlineData("PBHT49", "EVALUATE W-N WHEN 1 MOVE 1 TO W-N = 2 END-EVALUATE", "MOVE", "=")]

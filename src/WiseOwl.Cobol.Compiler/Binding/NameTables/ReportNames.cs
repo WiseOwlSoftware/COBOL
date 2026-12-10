@@ -27,17 +27,17 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     //    Identify(written, NameClass.Report / ReportGroup / SumCounter / ReportVarying / ReportEntry / ReportSumOperand, ...). ──
 
     /// <summary>This element's own report-names (its RD entries), the first of a spelling: a second RD of one report-name is
-    /// refused at its declaration (§2023:8.3.2.2, <see cref="UserWordKinds.DeclaredUnqualifiable"/>, kb/Work PB5307).</summary>
+    /// refused at its declaration (§2023:8.3.2.2, <see cref="UserWordKinds.DeclaredUnqualifiable"/>).</summary>
     private readonly Dictionary<CobolName, ReportModel> _ownReports = [];
 
     /// <summary>⛔ THE REPORTS A PROCEDURE DIVISION REFERENCE CAN NAME, by report-name: this element's own, then the GLOBAL ones of
-    /// its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2; kb/Work PB369), a name already here hiding a farther
+    /// its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2), a name already here hiding a farther
     /// one (§2023:8.4.6.2). <see cref="ReportScope.Visible"/> keeps the same reports in order.</summary>
     private readonly Dictionary<CobolName, ReportModel> _visibleReports = [];
 
     /// <summary>The inherited report-names a declaration of the spelling in a NEARER source element hides, whatever its class
     /// (§1985:X.1.3.8: a reference is "to the object which that program describes" "even when it is a different type of user-defined
-    /// word"; §1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a; kb/Work PB5973): a reference to the report-name itself names the nearer
+    /// word"; §1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a reference to the report-name itself names the nearer
     /// declaration. The report stays in <see cref="_visibleReports"/>: its report-name still QUALIFIES (GR1 applies qualification
     /// over the whole set before GR3 ranks it), and its groups and sum counters are global names of their own.</summary>
     private readonly HashSet<CobolName> _hiddenReportNames = [];
@@ -79,8 +79,8 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// <para>⛔ EVERY SUM COUNTER JOINS, whatever this element declares. The set a reference is resolved over is
     /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
     /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) BEFORE the nearer one is chosen (GR3a). A
-    /// counter used to be left out when this element declared a data-name of its spelling, so `TOT OF CFG`, which only the
-    /// container's counter answers (GR2), was refused; the nearer data-name now wins at the reference, where the qualifiers are
+        /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the
+        /// container's counter answers (GR2), would be refused; the nearer data-name wins at the reference, where the qualifiers are
     /// known (<c>CounterResolver.SumCounterFamilyFor</c>).</para></summary>
     internal void InheritReport(ReportModel report, int depth)
     {
@@ -91,7 +91,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     }
 
     /// <summary>Hides each inherited report-name that a declaration of its spelling in a NEARER source element hides, whatever that
-    /// declaration's class (§1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a; kb/Work PB5973): a contained program's own `01 R1` is what
+    /// declaration's class (§1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a contained program's own `01 R1` is what
     /// `INITIATE R1` names there, never its container's GLOBAL report R1. Run once every tier is in place
     /// (<c>InheritStep.DropShadowed</c>), as the inherited file-names are (<see cref="HideShadowedFiles"/>).</summary>
     internal void HideShadowedReports(Func<string, int, bool> declaredNearerThan)
@@ -138,7 +138,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// <summary>Enter each report group description entry of one RD entry, named or FILLER, once (both the pre-bind walk of the data
     /// division and the report's declaration reach them): its entry stands at the entry's level-number, where the data map places it.
     /// A reference to a report group description entry's data-name competes with the ordinary data-names for uniqueness
-    /// (§2023:8.4.2.2.3 SR1, kb/Work PB5775), so its class is <see cref="NameClass.Data"/>; the entry's symbol is the written entry, of which the report
+    /// (§2023:8.4.2.2.3 SR1), so its class is <see cref="NameClass.Data"/>; the entry's symbol is the written entry, of which the report
     /// group, a sum counter's family, a report entry's location and a SUM operand's family are each a view.</summary>
     private void EnterReportEntries(IReadOnlyList<Core.ReportGroupEntryContext> groups)
     {
@@ -149,7 +149,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
 
     /// <summary>The report a report-name denotes here: this element's own (<see cref="NameReach.Own"/>), else every visible one
     /// unless a nearer declaration of the spelling hides it, which a qualifier position (<see cref="NameReach.Qualifier"/>, the
-    /// report-name of LINE-COUNTER OF and PAGE-COUNTER OF) reaches all the same (§1985:X.1.3.8.2 GR1; kb/Work PB5973 review R1-1).</summary>
+    /// report-name of LINE-COUNTER OF and PAGE-COUNTER OF) reaches all the same (§1985:X.1.3.8.2 GR1).</summary>
     internal ReportModel? ReportNamed(CobolName key, NameReach reach) => reach switch
     {
         NameReach.Own => _ownReports.GetValueOrDefault(key),
@@ -198,7 +198,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         return CandidatesOf(found, static f => f.Group.Entry!);
     }
 
-    /// <summary>⛔ THE ONE NAME-AND-QUALIFIER LOOKUP OF A SUM COUNTER REFERENCE (kb/Work PB5310 review R1-1), behind the P6 Step-6
+    /// <summary>⛔ THE ONE NAME-AND-QUALIFIER LOOKUP OF A SUM COUNTER REFERENCE, behind the P6 Step-6
     /// watermark gate (the counters exist once <see cref="PassPhase.FilesResolved"/> has run): the SUM entries carrying the written
     /// name — only those of <paramref name="within"/> when a report's own clause writes the reference (§2023:13.18.53.3 SR4,
     /// "defined in the current report") — that the written qualifiers reach through the ONE §2023:8.4.2.2.3 SR4 walk
@@ -247,7 +247,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// the written reference names when the edition is COBOL-85, by the one walk a procedure division reference takes
     /// (<see cref="SumCountersNamed"/>: the qualifier walk, then the nearest declaring program, §1985:X.1.3.8.2 GR3a); none otherwise,
     /// leaving the caller's own verdict. The set is the candidate set of the ONE §2023:8.4.2.2.3 SR1 verdict, which the one reporter,
-    /// <c>ReportSectionBinder.SumCounterOperand85</c>, hands it to (<c>DataBinder.UniqueOrReportAmbiguous</c>, kb/Work PB6302): the
+    /// <c>ReportSectionBinder.SumCounterOperand85</c>, hands it to (<c>DataBinder.UniqueOrReportAmbiguous</c>): the
     /// table counts and reports nothing (DESIGN-architecture-review section 8.3 (10) step 7). Asked only where the ordinary lookup
     /// found no data item.
     /// <para>The operand is the clause's written name as the model keeps it (<see cref="WrittenDataName"/>; DESIGN-listing.md section
@@ -286,7 +286,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         return CandidatesOf(located, static l => l.Entry);
     }
 
-    /// <summary>⛔ A SUM CLAUSE'S DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4; kb/Work PB1294): the entries of this element's
+    /// <summary>⛔ A SUM CLAUSE'S DATA-NAME-1 — A ROLLED TOTAL (ISO §2023:13.18.54.3 SR4): the entries of this element's
     /// own report sections that carry a value (a SUM, SOURCE or VALUE clause, <see cref="ReportModel.EntryFamilies"/>) the written
     /// reference names, the qualifiers consumed against each entry's own hierarchy and the REPORT-name last (§2023:8.4.2.2.3 SR4,
     /// §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is. Null when none; the SUM clause's binder

@@ -7,7 +7,7 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The C# printer's exception region (kb/Work PB6902 review R1-2; <c>CSharpStmtPrinter</c>'s <c>Try</c> and <c>Rethrow</c> arms, checker rule B6): every spelling the arm has, a
+/// The C# printer's exception region (<c>CSharpStmtPrinter</c>'s <c>Try</c> and <c>Rethrow</c> arms, checker rule B6): every spelling the arm has, a
 /// catch with a variable, one with a filter, one with neither, a rethrow and a finally, prints as the C# a reader expects, and a region the checker passes is C# that Roslyn
 /// compiles with no error. The defects B6 refuses are held to Roslyn's errors in <c>EmitDeclarationRulesTests.EachExceptionRegionDefect_IsTheErrorCSharpReports</c>.
 /// </summary>

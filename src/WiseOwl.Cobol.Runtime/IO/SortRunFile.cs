@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>The record-type layouts one SORT/MERGE statement's run files refer to, interned by identity (kb/Work
-/// PB3339). <see cref="RecordExtents.Layout"/> is an object — the fixed form of a GIVING file of fixed-length records
+/// <summary>The record-type layouts one SORT/MERGE statement's run files refer to, interned by identity.
+/// <see cref="RecordExtents.Layout"/> is an object — the fixed form of a GIVING file of fixed-length records
 /// is asked of it (<see cref="CobolSort.FillTo"/>) — so a run file records the layout's index here and the record
 /// comes back with the very object it was released with. A statement has as many layouts as its SD has record
 /// types, so the table stays small.</summary>
@@ -30,7 +30,7 @@ internal sealed class SortLayouts
 }
 
 /// <summary>
-/// ⛔ ONE TEMPORARY RUN of a SORT/MERGE statement (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK): records appended in
+/// ⛔ ONE TEMPORARY RUN of a SORT/MERGE statement (docs/CONFORMANCE.md §3 D-SWK): records appended in
 /// run order, then read back in that order, through ONE handle (<see cref="HostFile.CreateSortWork"/>), which deletes
 /// the file when it closes. The file is private to this process and this statement, so its record format is this
 /// class's alone and no file coded character set applies:

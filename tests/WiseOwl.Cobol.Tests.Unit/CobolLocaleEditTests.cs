@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// PICTURE format 2 locale editing / de-editing (ISO §2023:13.18.40.4 GR16–18, §2023:13.18.40.5 GR9–r15; kb/Work PB64 T6),
+/// PICTURE format 2 locale editing / de-editing (ISO §2023:13.18.40.4 GR16–18, §2023:13.18.40.5 GR9–r15),
 /// pinned against the INVARIANT locale (tag "") whose LC_MONETARY is stable by definition: currency string ¤
 /// (U+00A4), decimal '.', grouping ',' by threes, CurrencyPositivePattern 0 (<c>¤n</c>) and
 /// CurrencyNegativePattern 0 (<c>(¤n)</c> — the PARENTHESES are the negative convention; negative_sign unused).

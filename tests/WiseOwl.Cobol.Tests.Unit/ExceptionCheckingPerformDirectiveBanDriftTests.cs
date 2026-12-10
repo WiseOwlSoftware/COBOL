@@ -10,8 +10,8 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB595 — <b>ONE lexical-containment predicate for the three directive bans</b>, and the warning owner
-/// decision D20 (2026-07-19) specified:
+/// <b>ONE lexical-containment predicate for the three directive bans</b>, and the warning owner
+/// decision D20 specified:
 /// <list type="bullet">
 /// <item>ISO §2023:7.3.25.3 SR5 — "A TURN directive shall not be specified within an exception processing PERFORM statement."</item>
 /// <item>ISO §2023:7.3.22.3 SR4 — "The PUSH directive shall not be specified within an exception checking PERFORM statement."</item>
@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ExceptionCheckingPerformDirectiveBanDriftTests
 {
-    /// <summary>The TURN ban — the row PB595 opened. The warning names §2023:7.3.25.3 SR5 and quotes it, and the
+    /// <summary>The TURN ban — the first row. The warning names §2023:7.3.25.3 SR5 and quotes it, and the
     /// compile SUCCEEDS: a rejection here would be D20's explicitly rejected treatment.</summary>
     [Fact]
     public void ATurnInsideAnExceptionCheckingPerform_WarnsCitingSr5_AndStillCompiles()

@@ -41,7 +41,7 @@ public static partial class FileHarness
     /// <summary>Delete the physical file. ONE artifact per physical file (kb/Work PB802): a keyed file's §2023:9.1.6 fixed file
     /// attributes are the store header INSIDE it, so deleting the data file deletes them. A read-only file (a test that
     /// made it unwritable) goes too; a file that does not exist is no error; a refusal (a handle another process holds) is
-    /// REPORTED, never swallowed (<see cref="HarnessLog.ReportLeft"/>, kb/Work PB3194). It never throws, so it can run in a
+    /// REPORTED, never swallowed (<see cref="HarnessLog.ReportLeft"/>). It never throws, so it can run in a
     /// <c>finally</c> without replacing the test's own failure.</summary>
     public static void TryDelete(string host)
     {

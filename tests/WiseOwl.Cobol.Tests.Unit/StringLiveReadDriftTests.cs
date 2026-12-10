@@ -17,13 +17,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// WiseOwl COBOL runs it in place, as GnuCOBOL's <c>cob_string_append</c> does (docs/CONFORMANCE.md D-STR1 to D-STR3),
 /// so the emitter stores the receiver image back and reads the operand again when its transfer begins.
 /// <para>Three properties keep that true. (1) The decision is <c>StorageOverlap.MayShareStorage</c> (the finer of the two
-/// predicates, kb/Work PB1911 keeps it) and nothing in the STRING emitter walks a record. (2) The cost is paid only
+/// predicates) and nothing in the STRING emitter walks a record. (2) The cost is paid only
 /// where the predicate says so: a STRING over disjoint operands, or whose only reachable operand is its first, renders
 /// ONE store of the image, the code it always had, which is also why the Characterization emit snapshots did not move.
 /// This class reads the EMITTED C# over each arm of the predicate (the same record, REDEFINES, LINKAGE, a level-66
 /// alias) and over the operands that are never in reach (a literal, a sibling field, a function and its arguments, the first
 /// sending), so a new arm that forgets the re-read fails here even if no golden crosses it. (3) Every function
-/// operand is identified up front in statement order (§2023:14.6.4 7, kb/Work PB3261), so its range tests precede
+/// operand is identified up front in statement order (§2023:14.6.4 7), so its range tests precede
 /// identifier-3's, and is evaluated ONCE there (D-STR4, kb/Work PB4973): a function-identifier references a temporary
 /// item (§2023:8.4.3.2.4 GR1) that no transfer stores into, so only a data-item operand is ever read again.</para>
 /// </summary>
@@ -215,7 +215,7 @@ public sealed class StringLiveReadDriftTests
     [Fact]
     public void AFunctionInTheFirstSending_IsEvaluatedUpFront_EvenOverTheReceiver()
     {
-        // Review R1-1: no store precedes the first transfer, so §2023:14.9.43.4 GR10 cannot reach it and its function is
+        // No store precedes the first transfer, so §2023:14.9.43.4 GR10 cannot reach it and its function is
         // identified in statement order (§2023:14.6.4 GR7), before identifier-3 is read - not inline in the transfer after that read.
         string cs = EmitCSharp(Program(Disjoint, """STRING FUNCTION UPPER-CASE(R1) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
@@ -234,7 +234,7 @@ public sealed class StringLiveReadDriftTests
     [Fact]
     public void ARefModifiedFunctionResultOverADisjointItem_IsEvaluatedUpFront()
     {
-        // Review R1-2: the arm that cannot be walked answered "may share" for a shape it CAN walk; every storage the
+        // The arm that cannot be walked would answer "may share" for a shape it CAN walk; every storage the
         // function reads (its argument, the positions of its result's reference modification) is disjoint here.
         const string data = Disjoint + """
 

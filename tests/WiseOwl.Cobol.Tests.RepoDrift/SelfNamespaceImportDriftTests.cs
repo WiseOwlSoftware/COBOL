@@ -10,12 +10,11 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ NO TRACKED C# FILE IMPORTS ITS OWN NAMESPACE OR AN ENCLOSING ONE: a file declaring
 /// <c>namespace A.B.C</c> already sees every type of <c>A.B.C</c>, <c>A.B</c> and <c>A</c>, so a <c>using A.B.C;</c> or
-/// <c>using A.B;</c> directive in it is dead text (IDE0005). The instance: the PB2245 rename of
-/// <c>WiseOwl.Cobol.Frontend.Generated</c> to <c>WiseOwl.Cobol.Frontend.Parsing</c> rewrote every import textually, and
-/// the 34 files of <c>src/WiseOwl.Cobol.Frontend/Parsing/</c> that already declared the new namespace kept a line
-/// importing themselves (one with a comment that still described the old import); three files of namespace
-/// <c>WiseOwl.Cobol.Compiler.Binding.Model</c> imported their parent. The build does not enforce IDE0005, so a rename
-/// leaves the line behind silently; this test is the witness every later rename meets.
+/// <c>using A.B;</c> directive in it is dead text (IDE0005). The instance: a namespace rename
+/// (<c>WiseOwl.Cobol.Frontend.Generated</c> to <c>WiseOwl.Cobol.Frontend.Parsing</c>) rewrites every import textually, so a
+/// file that already declares the new namespace keeps a line importing itself, and a file of a child namespace such as
+/// <c>WiseOwl.Cobol.Compiler.Binding.Model</c> keeps an import of its parent. The build does not enforce IDE0005, so a rename
+/// leaves the line behind silently; this test is the witness every rename meets.
 /// <para>
 /// ⭐ A directive and a declaration count only at column 0, the shape every source of the tree writes them in, so a
 /// namespace written inside a test's planted source string (an indented raw literal) is not a declaration of the file.
@@ -66,7 +65,7 @@ public sealed class SelfNamespaceImportDriftTests
         Assert.True(s_tree.Value.Scanned >= 2000,
             $"the self-import sweep read only {s_tree.Value.Scanned} C# file(s) under {TestRepo.Root}: the enumeration is broken");
 
-    /// <summary>The sweep fires on the PB6367 shape (an own-namespace import with a trailing comment) and on a parent
+    /// <summary>The sweep fires on an own-namespace import (with a trailing comment) and on a parent
     /// import, and passes a sibling namespace, a child namespace, a <c>using static</c> of the own namespace and a
     /// namespace written indented inside a string.</summary>
     [Fact]

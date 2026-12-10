@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SHARED RESOLUTIONS OF THE TWO MESSAGING FACILITIES (kb/Work PB4735; docs/rearchitecture/DESIGN-message-control.md §6, §7.2 "Unit"):
+/// ⛔ THE SHARED RESOLUTIONS OF THE TWO MESSAGING FACILITIES (docs/rearchitecture/DESIGN-message-control.md §6, §7.2 "Unit"):
 /// <see cref="McsDirectory"/> and its identity <c>&lt;h&gt;</c>, <see cref="McsSocketDirectory"/> with the run id and the path budget, and
 /// <see cref="McsFrame"/>. The Unix-only witnesses (mode 0700, a directory open to group or others refused) run on the Linux leg of CI;
 /// the pure string rules (the fallback to <c>/tmp</c>, the budget) run on every host.
@@ -170,7 +170,7 @@ public sealed class McsResolutionTests : IDisposable
     [Fact]
     public void TheWindowsDirectoryStaysUnderATempPathWithRoom_AndFallsBackToTheUsersProgramDataLevelOnOneTooLong()
     {
-        // kb/Work PB4922: a temp path one byte too long for the longest entry falls back to %ProgramData%\wiseowl-mcs-<u>\<h>\ (with its user level, which the caller
+        // A temp path one byte too long for the longest entry falls back to %ProgramData%\wiseowl-mcs-<u>\<h>\ (with its user level, which the caller
         // restricts to the user), as Unix falls back from $XDG_RUNTIME_DIR to /tmp; a host with no %ProgramData% keeps the temp directory and its start then fails.
         string h = "0123456789abcdef", u = "fedcba9876543210";
         const string Tail = "wiseowl-mcs\\0123456789abcdef\\";

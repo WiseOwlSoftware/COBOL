@@ -146,7 +146,7 @@ public sealed class PointerUsageOperandDriftTests
             .Where(t => t != CobolParserCore.IDENTIFIER).ToList();
     }
 
-    /// <summary>The §2023:8.10 words whose construct is the screen description entry (the PB4235 repro set).</summary>
+    /// <summary>The §2023:8.10 words whose construct is the screen description entry.</summary>
     private static readonly string[] ScreenWords =
     [
         "AUTO", "BACKGROUND-COLOR", "BELL", "BLINK", "ERASE", "FOREGROUND-COLOR", "FULL", "HIGHLIGHT", "LOWLIGHT",
