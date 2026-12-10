@@ -100,7 +100,6 @@ def check(root: pathlib.Path, rev: str, base: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ensure_utf8()
     ap = argparse.ArgumentParser(description="Refuse a landing that adds a pair to a tolerated edges row without "
                                              "recording a census (DESIGN-architecture-review §8.1).")
     ap.add_argument("--rev", default="HEAD", help="the merged head")
@@ -115,4 +114,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
