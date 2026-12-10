@@ -2224,7 +2224,10 @@ RECORD … DEPENDING ON — means exactly that reference, and exactly that resol
 **COBOL-2002's reading (kb/Work PB5602).** §2002:5.1.3 lists "User-defined word, including qualification and subscription if needed" as
 what a data-name-n operand is, and the 2002 clauses (FILE STATUS §2002:12.3.4.7.2 SR1, RECORD KEY §2002:12.3.4.12.2 SR1, ALTERNATE RECORD
 KEY §2002:12.3.4.5.2 SR1, RELATIVE KEY §2002:12.3.4.13.2 SR1, key COLLATING SEQUENCE §2002:12.3.4.6.2, READ/START KEY) say only "may be
-qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 SR1). At `EditionInfo.SubscriptedClauseOperands` (2002 alone) the
+qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 SR1). Whether a clause admits the subscript is its row of
+`SubscriptedClauseOperand` (one cell per edition, each citing its rule; kb/Work PB6984, PB6993): these clauses admit it at 2002 alone, and
+ASSIGN … USING (§2023:12.4.5.2 SR7) and RECORD … DEPENDING ON (§2023:13.18.43.3 SR6) at 2002, 2014 and 2023, no rule of theirs refusing it
+(`FileModel.AssignUsingSubscripts`, `VaryingRecordInfo.DependingSubscripts`). Where the row admits it the
 capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals the clause needs (a key's location is
 fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataBinder.ScreenOperandOccurrence` judges them
 against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). The file model carries them beside the qualifiers

@@ -404,10 +404,12 @@ public sealed partial class FileControlBinder
         int? hi = lits.Length > 1 ? _host.IntegerOperands.IntegerOperandValue(lits[1], recWhere) : null;
         if (rc.TO() is not null && lits.Length == 1) { hi = lo; lo = null; }
         WrittenDataName? dep = null;
+        IReadOnlyList<int> depSubscripts = [];
         Editions.DiagnosticCursor depAt = default;
         if (rc.dataReference() is { } d)
         {
-            dep = _host.ClauseDataName(d, "RECORD DEPENDING ON", _host.OperandSubscriptRule("", ""));
+            (dep, depSubscripts) = _host.ClauseDataNameSubscripted(d, "RECORD DEPENDING ON", SubscriptedClauseOperand.RecordDependingOn,
+                _host.OperandSubscriptRule("", ""));
             // The OPERAND's own position, inside the clause cursor pushed at the method top.
             using var _dep = Edition.At(d);
             depAt = Edition.Cursor;
@@ -418,6 +420,7 @@ public sealed partial class FileControlBinder
         bool varyingClause = rc.VARYING() is not null;
         file.Varying = new VaryingRecordInfo(lo, hi, dep, VaryingClause: varyingClause)
         {
+            DependingSubscripts = depSubscripts,
             DependingAt = depAt,
             // Format 3's integers bound a WRITE/REWRITE only where the edition states GR19 (2002 on).
             BoundsEnforced = varyingClause
