@@ -1913,7 +1913,7 @@ of one, and the longest pattern a path lies under wins:
   maps the checkout's root to `/_/` (`PathMap`) for every build, and `CompiledProgramCacheDriftTests.NoBuild_RecordsItsCheckoutPath`
   holds it. The cost, taken on purpose: a stack trace and an IDE's navigation show `/_/src/...` in every configuration, since a
   map in some configurations only would give those builds per-worktree bits again; a test that opens a recorded path maps it
-  back through `TestRepo.FromBuildPath`, the one place (`TypeReferenceWalk` reads a PDB document's first comment through it;
+  back through `TypeReferenceWalk.SourceOf`, the one place (`TypeReferenceWalk` reads a PDB document's first comment through it;
   `RecordedBuildPathTests` holds it).
 - `case`: `conformance-suite/cases/`, `conformance-suite/wiseowl/cases/`, `wiseowl/diagnostics/`, `wiseowl/options/`. A
   file there reaches a case as a file its entry names (staged byte for byte by `ConformanceSuiteRunner.Stage`, so in its
