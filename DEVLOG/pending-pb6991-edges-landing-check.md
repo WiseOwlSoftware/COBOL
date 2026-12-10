@@ -12,3 +12,9 @@ fall passes (the ratchet's), a recorded census passes. Replayed on PR #2617 (fad
 exactly the three rows that landing grew. Self-tests: scripts/selftests/arch/edges_landing (planted files and a scratch
 repository read as committed), gate/test_driver (BASE_SCOPED), enqueue.py --self-test (the eighth check, its exit 6).
 DESIGN-architecture-review §8.1 gains "The landing of a pair".
+
+It closes the walked half only, so PB6991 is `half`: a census `uses` that grows while the walked pairs stay (a use only
+the census sees, or a listed pair the source starts to use where the census counts it) needs a census to measure, and
+the note's fourth row is that case (`Lowering.Roslyn -> Compiler.Binding` 9 -> 10, PB6902's
+`ObjectComputerEmit -> AlphabetDef`): the check replayed on PB6902's landing passes. The branch review found it (R1-1);
+the note's addendum names the two shapes the remaining fix can take.
