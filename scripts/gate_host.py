@@ -90,9 +90,11 @@ STACK_SAMPLE_S = 120
 #: the verdict: the audits, which read only the tree, beside the build and the test hosts; and, when the change touches tooling,
 #: the post-build self-tests, which read the built assemblies, beside the test hosts. A step that needs nothing the critical
 #: path is still making belongs here, not in a serial valley ahead of it.
-BESIDE = ("audits", "post_build_self_tests", "differential_capture")
+BESIDE = ("audits", "post_build_self_tests")
 #: The oracle's host project: its built `digests` verb is the program differential's capture.
 ORACLE_HOST = "tests/WiseOwl.Cobol.ArchOracle/"
+#: The key of the capture's CPU seconds in `Host.cpu`, beside the test hosts' (their file stems).
+CAPTURE_CPU = "capture"
 
 
 Spawn = Callable[..., dict]
@@ -198,6 +200,9 @@ class Host:
         self.hosts_live = _Live()
         #: The hosts the hang watchdog found HUNG (`watched`), by file stem: each one's `gate_watchdog.Hang`.
         self.hangs: dict[str, gate_watchdog.Hang] = {}
+        #: The CPU seconds each test host's whole tree used (`watched`), by file stem, and the capture's (`oracle_digests`) under
+        #: `CAPTURE_CPU`: what a gate's wall time cannot say, since the hosts and the audits share the box.
+        self.cpu: dict[str, float] = {}
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
@@ -297,11 +302,11 @@ class Host:
     def oracle_digests(self, out: Path, spawn: Spawn, handed: dict[str, str], only: Path | None = None) -> Path:
         """THE PROGRAM DIFFERENTIAL'S CAPTURE (scripts/gate_differential.py): the built oracle host's
         `digests` verb over this build, in the environment a test host has (`scrubbed_env`), handed the suite the
-        Conformance host is handed, with the compiled-program cache off (the capture observes the compiler); `only`: a
-        file of the oracle ids to compile (one a line), else every compile. Returns `out`; raises OSError naming the
-        failure."""
+        Conformance host is handed, through the compiled-program store the host compiles through (a program compiled here is
+        a hit for the host, and the reverse: kb/Work PB6989); `only`: a file of the oracle ids to digest (one a line), else
+        every one. Returns `out`; raises OSError naming the failure."""
         host = self.built_assembly(self.repo / ORACLE_HOST, "WiseOwl.Cobol.ArchOracle")
-        env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed, "WISEOWL_COBOL_COMPILE_CACHE": "off"}
+        env = {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **handed}
         # ⛔ IN THE TEST HOST'S WORKING DIRECTORY: the default library searches the working directory
         # first (CopyProcessor), and VSTest starts the Conformance test host in its assembly's output directory, so the
         # capture compiles from there too, and its absent probes there are checked again at every reuse.
@@ -311,6 +316,7 @@ class Host:
                                               cwd=self.test_output_dir("Conformance"),
                                               stdout=fh, stderr=subprocess.STDOUT, **spawn(env=env)) as p:
                 rc = p.wait()
+                self._note_cpu(CAPTURE_CPU, p)
             fh.seek(0)
             tail = fh.read()[-600:]
         if rc != 0 or not out.is_file():
@@ -664,6 +670,12 @@ class Host:
                     return p.wait()
                 finally:
                     self.hosts_live.discard(p)
+                    self._note_cpu(name, p)
+
+    def _note_cpu(self, name: str, p: process_job.ProcessJob) -> None:
+        """Keep the CPU seconds `p`'s tree used, when the platform can say."""
+        if (used := p.cpu_seconds()) is not None:
+            self.cpu[name] = round(used, 1)
 
     def hang_window(self, asm: str) -> gate_watchdog.Window:
         """The idle window of `asm`'s host, from the committed weights (`gate_watchdog.window_for`)."""
