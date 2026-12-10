@@ -143,6 +143,10 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         /// place it was written at.</summary>
         public MappedText Slice(int from, int to) => mapped.Slice(from, to - from);
 
+        /// <summary>The origin of the place text position <paramref name="at"/> was written at, for text the caller writes in
+        /// its stead (<see cref="MappedText.PointAt"/>).</summary>
+        public LineOrigin PointAt(int at) => mapped.PointAt(at);
+
         /// <summary>Record that the caller reported an error of its own, so no syntax error follows it.</summary>
         public void MarkError() => HasError = true;
 
