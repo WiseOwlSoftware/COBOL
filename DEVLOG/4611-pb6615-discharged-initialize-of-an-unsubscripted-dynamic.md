@@ -1,4 +1,10 @@
-## PB6909: the exception-object selector as emit-tree nodes, with a type pattern and an or-pattern
+## Entry 4611 — 2026-12-10 00:59 PST — PB6615 discharged: INITIALIZE of an unsubscripted dynamic table element is already refused; PB6909: the exception-object selector as emit-tree nodes, with a type pattern and an or-pattern
+
+### PB6615 discharged: INITIALIZE of an unsubscripted dynamic table element is already refused
+
+PB6615 asked whether `INITIALIZE WS-ROW` over an `OCCURS DYNAMIC` element is an extension or a refusal. PB6598 adjudicated it (a refusal under §2023:8.4.2.3.3 SR5) and landed the fix at 2c72b2070c. Re-probe on this tree at `--std 2023`: COBOL2270, exit 65. The note is retired as a duplicate of PB6598; no code changed.
+
+### PB6909: the exception-object selector as emit-tree nodes, with a type pattern and an or-pattern
 
 **Note:** kb/Work PB6909 (decision, architecture), wave 20262435 group F. No conformance row moves (`closes_rows: []`).
 
@@ -49,3 +55,4 @@ name: `OoClassSymbol.FactoryOrInstanceClasses` is a `ClassRef` pair marked `Stan
 type patterns alike. New case `pb6909_use_exception_object_base` raises an instance and the factory object of a subclass of BASE, then
 a class outside it. With the old line restored it fails with the same four findings; with the fix it passes. No other site builds a
 `ModuleType` from an OO class name. R1-2: DESIGN-emit-tree.md section 5 again says that `__EcPerform` and `__RunF3` stay text.
+
