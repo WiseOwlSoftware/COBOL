@@ -1168,12 +1168,13 @@ relation-condition-1) — and both consumers of the carry (`BindAbbreviatedRelat
 `BindSoleOperandCondition`) refuse through `RefuseAbbreviationAfterBooleanRelation` (COBOL2723). It used to hold
 only where the boolean-operator parse path happened to reset the carry, and `B1 = B2 OR <> B3` was silently expanded.
 
-**One construction site for a condition error node (kb/Work PB982).** `BoundConditionError` is built ONLY by
-`ConditionBinder.Refused(feature)` (`WhenPhraseBinder` reaches it through `host.Cond`). A refusal reports the rule's
-own diagnostic first; `Refused` then fails the compile with the internal COBOL2319 if no failing diagnostic has
-been recorded, so a condition error node can never reach a successful compile and the emitter's
-`NotImplemented` lowering of it is unreachable. `ConditionErrorConstructionDriftTests` (Unit) keeps every other
-`new BoundConditionError(` out of the compiler.
+**One construction site for a condition error node (kb/Work PB982, PB6310).** `BoundConditionError` is built ONLY by the one
+failure payload's factories, `BoundFailure.Refused<BoundConditionError>(edition, feature)` and its `Report`, `Unbuilt` and
+`Carry` siblings; the node's constructor is private. A refusal reports the rule's own diagnostic first; `Refused` then fails
+the compile with the condition channel's ledger descriptor, the internal COBOL2319, if no failing diagnostic has been
+recorded, so a condition error node can never reach a successful compile and the emitter's `NotImplemented` lowering of it
+is unreachable. `ConditionErrorConstructionDriftTests` (Unit) keeps every other construction of a bound error node out of the
+compiler.
 
 ## Edge cases
 
