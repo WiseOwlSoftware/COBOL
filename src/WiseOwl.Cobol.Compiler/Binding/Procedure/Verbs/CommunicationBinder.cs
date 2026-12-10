@@ -67,7 +67,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     private bool Prints2002 => ctx.Edition.Edition.Year >= 2002;
 
     /// <summary>The rule as the program's edition prints it, located and quoted.</summary>
-    private string Cite(SyntaxRule rule) =>
+    private string Citation(SyntaxRule rule) =>
         ctx.Edition.Edition.CiteRemoved2014($"§1985:{rule.Rule1985}: \"{rule.Sentence1985}\"", $"§2002:{rule.Rule2002}: \"{rule.Sentence2002}\"", "§2014:E.2 item 19");
 
     /// <summary>SEND's general format in the program's edition.</summary>
@@ -81,11 +81,11 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         if (ctx.Symbols.Identify(word, NameClasses.CommunicationDescription, report: true) is not { Symbol: var cd })
         {
             ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is not the cd-name of a communication description entry in this "
-                + $"source element; {Cite(rule.Rule)}");
+                + $"source element; {Citation(rule.Rule)}");
             return null;
         }
         if (rule.Formats.Contains(cd.Format)) return cd;
-        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is {CommunicationFormats.FormatWords(cd.Format)}; {Cite(rule.Rule)}");
+        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is {CommunicationFormats.FormatWords(cd.Format)}; {Citation(rule.Rule)}");
         return null;
     }
 
@@ -183,7 +183,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
                     + $"§2002:A.2.6.2 SR2: \"Identifier-1 shall reference a data item of class alphanumeric\", and SR7 asks a function-identifier the same.");
             else if (s.sendIdentifier().functionCall() is not null)
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendIdentifier())}: the function is not an alphanumeric "
-                    + $"function; {Cite(SendFunction)}");
+                    + $"function; {Citation(SendFunction)}");
         }
         var indicator = SendIndicator.None;
         BoundOperand? indicatorItem = null;
@@ -200,7 +200,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
                 // (kb/Work PB5289).
                 if (!IsIntegerItem(indicatorItem, static pic => pic is { Digits: 1, Signed: false }))
                     using (ctx.Edition.At(ind))
-                        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND WITH {WrittenSource.Of(ind.sendIdentifier())}: {Cite(SendIdentifier2)}");
+                        ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND WITH {WrittenSource.Of(ind.sendIdentifier())}: {Citation(SendIdentifier2)}");
             }
         }
         if (s.sendAdvancingPhrase() is { } advancing) ScreenSendAdvancing(advancing);
@@ -249,14 +249,14 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             && ctx.Mnemonics.TryUse(word, out var system))
         {
             if (system.Kind != SystemNameKind.Feature || (advancing.LINE() ?? advancing.LINES()) is not null)
-                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {WrittenSource.Of(advancing)}: {Cite(SendMnemonic)}, and "
+                ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {WrittenSource.Of(advancing)}: {Citation(SendMnemonic)}, and "
                     + $"{SendFormat} prints no LINE or LINES after it.");
             return;
         }
         // "an integer data item" (kb/Work PB5289): a trailing-P item is one; an index data item, a symbolic-character (a figurative constant, and
         // no mnemonic-name "defined in the SPECIAL-NAMES paragraph", §1985:XIV.3.6.3 SR4), an index-name and a reference-modified item are not.
         if (!IsIntegerItem(BindSendDataOperand(identifier), describedAs: null))
-            ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {WrittenSource.Of(identifier)}: {Cite(SendIdentifier3)}");
+            ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {WrittenSource.Of(identifier)}: {Citation(SendIdentifier3)}");
     }
 
     /// <summary>Integer-1, which "may be zero" (SR5 at 85, SR6 at 2002), and the figurative ZERO is that zero (kb/Work PB5289): the bound literal answers which constant
@@ -268,7 +268,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         using var at = ctx.Edition.At(literal);
         if (host.Expr.LiteralOperand(literal) is not BoundFigurative { Kind: 'Z' })
             ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {ConcatFolder.Spelling(literal)}: {SendFormat} prints integer-1 here, and "
-                + $"{Cite(SendZero)}");
+                + $"{Citation(SendZero)}");
         else if (literal.nonNumericLiteral()?.figurativeConstant() is { } zero && !ExpressionBinder.IsNumericRestrictedZero(zero))
             FigurativeAssociation.GateAllZeroAsNumeric(ctx.Edition.Edition, ctx.Edition.Sink, $"figurative constant '{ConcatFolder.Spelling(zero)}' as SEND ADVANCING integer-1");
     }

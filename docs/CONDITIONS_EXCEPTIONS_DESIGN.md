@@ -53,7 +53,7 @@ OO mechanism (feedback_one_mechanism_per_job):
   EXIT SR6 / GOBACK SR5. The VERB was threaded and the CLAUSE was a literal per message, so every one of those
   messages printed GOBACK's or RAISE's rule number at an EXIT statement. The citation is a property of the
   SITE; each call site passes `EcRaiseSite.Raise` / `.Goback` / `.Exit(verb)` and the messages compose
-  `site.Cite(site.Level3Rule)`. `EcRaiseSiteDriftTests` re-derives every ordinal from `spec-rule-catalog.json`
+  `site.Citation(edition, EcRaiseRule.Level3)`. `EcRaiseSiteDriftTests` re-derives every ordinal from `spec-rule-catalog.json`
   by matching the rule TEXT and asserting the match is UNIQUE, so a renumbering fails a test instead of
   misdirecting a reader; the negative pair `l1-exit-raising-level2-name` / `pb388-goback-raising-level2-name`
   pins BOTH arms through the corpus, each `.err` naming its own statement's citation.
