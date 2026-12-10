@@ -1,6 +1,6 @@
-"""Two real 2002 block records, copied unchanged from the PB5456 campaign's records (E:/COBOL-coord/scratch/pb5456/out)
-and the 2002 manifest's `blocks` at the time of copy: the block-disposition writer's proof on real records
-(test_import_dispositions.case_09, kb/Work PB5456). Not an import: the campaign's records are imported by the mint.
+"""Two real 2002 block records, copied unchanged from a 2002 import campaign's records
+and the 2002 manifest's `blocks` as copied: the block-disposition writer's proof on real records
+(test_import_dispositions.case_09). Not an import: the campaign's records are imported by the mint.
 `measured` is the content-keyed scan's reading of the clause (extract_rule_catalog.manifest_units(2002)), its `digest`
 the block key."""
 

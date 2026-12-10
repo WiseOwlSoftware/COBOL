@@ -34,8 +34,8 @@ FINISHER = agent("cobol-finisher", "Resolve the conflict in x.cs and land it")
 REFUTER = agent("cobol-refuter", "Try to overturn this verdict")
 
 # The cases choose the session kind themselves (UNIT adds COBOL_LOOP_UNIT), so the caller's own kind never leaks in: a gate
-# run inside a loop unit made the "attended session" case a loop unit and turned this self-test red on a correct hook
-#.
+# run inside a loop unit made the "attended session" case a loop unit and turned this self-test red on a correct hook.
+#
 ATTENDED = {k: v for k, v in os.environ.items() if k != "COBOL_LOOP_UNIT"} | {"COBOL_COORD_DIR": str(COORD)}
 UNIT = dict(ATTENDED, COBOL_LOOP_UNIT="wave")
 
@@ -44,7 +44,7 @@ PASSES, REFUSED = 0, 2   # the hook's two answers; any other exit code is the ho
 
 
 def answer(payload: object, env: dict) -> int:
-    """The hook's exit code for one call (kb/Work PB5112 review R1-4: a case that only asked "was it refused?" counted a
+    """The hook's exit code for one call (kb/Work PB5112 a case that only asked "was it refused?" counted a
     crash, exit 1, as a pass, and three planted mutants survived)."""
     r = subprocess.run([sys.executable, str(HOOK)], input=payload if isinstance(payload, str) else json.dumps(payload),
                        capture_output=True, text=True, timeout=180, env=env)

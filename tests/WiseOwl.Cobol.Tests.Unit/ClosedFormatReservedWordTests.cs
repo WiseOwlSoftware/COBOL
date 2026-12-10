@@ -129,8 +129,8 @@ public sealed class ClosedFormatReservedWordTests
           "COBOL1970", "'B\"1\"' is not a clause of the SPECIAL-NAMES paragraph" },
         { "configuration-section", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       \"LIT\".\n" + Proc,
           "COBOL1971", "'\"LIT\"' is not a paragraph of the CONFIGURATION SECTION" },
-        // ... but a run right after a SOURCE-COMPUTER paragraph that wrote no name IS the name, written as what is none
-        //: the paragraph's own rule ends at the period, so the grammar meets the run as the next
+        // ... but a run right after a SOURCE-COMPUTER paragraph that wrote no name IS the name, written as what is none:
+        // the paragraph's own rule ends at the period, so the grammar meets the run as the next
         // configuration paragraph. A paragraph that wrote its name keeps the configuration section's refusal.
         { "source-computer-literal-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. \"LIT\".\n" + Proc,
           "COBOL7654", "'\"LIT\"' is written where the SOURCE-COMPUTER paragraph's computer-name-1 stands" },
@@ -459,8 +459,8 @@ public sealed class ClosedFormatReservedWordTests
         Assert.Contains("error COBOL3408: SOURCE-COMPUTER paragraph: it ends after 'XYZ' without a separator period", errors[0]);
     }
 
-    /// <summary>A stray token right before a superset-parsed period is deleted as it would be before a required one
-    ///: the paragraph keeps its period, and the error in the NEXT paragraph is still reported rather
+    /// <summary>A stray token right before a superset-parsed period is deleted as it would be before a required one:
+    /// the paragraph keeps its period, and the error in the NEXT paragraph is still reported rather
     /// than swallowed by a recovery several divisions up. The stray ')' draws the bare "unexpected ')'": a period is
     /// written right after it, and none written before it would let it follow, so the guess "A period may be missing"
     /// (COBOL0307) it drew while a period merely being expected sufficed is gone (kb/Work PB3832, review R2-1).</summary>

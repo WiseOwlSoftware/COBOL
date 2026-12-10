@@ -20,13 +20,13 @@ from typing import Any, Iterable, Iterator
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-# scripts/, for the one Windows share-retry rule (sharedfile.py, kb/Work PB2564), which gate_slot.py uses too. Appended,
+# scripts/, for the one Windows share-retry rule (sharedfile.py), which gate_slot.py uses too. Appended,
 # so a module of the importer's own directory is never shadowed.
 _SCRIPTS = str(pathlib.Path(__file__).resolve().parents[1])
 if _SCRIPTS not in sys.path:
     sys.path.append(_SCRIPTS)
 import sharedfile  # noqa: E402
-from detached import pid_alive  # noqa: E402  (scripts/: THE one liveness probe, kb/Work PB4008)
+from detached import pid_alive  # noqa: E402  (scripts/: THE one liveness probe)
 
 DEFAULT = r"E:\COBOL-coord"
 ENV = "COBOL_COORD_DIR"
@@ -80,7 +80,7 @@ def family(model: str) -> str:
 
 def coord_path(override: str | None = None) -> pathlib.Path:
     """The coordination directory's path, WITHOUT creating it (a reader on a machine without one stays read-only). An
-    explicit `override` (a script's --coord) must be absolute (absolute_problem, kb/Work PB3114): a drive-relative one,
+    explicit `override` (a script's --coord) must be absolute (absolute_problem): a drive-relative one,
     which Git Bash makes of an unquoted Windows path, names a directory inside whatever the current one is, and a
     writer that takes this path (mailbox.py send) would create its files there. The default and the environment keep
     coord_dir's rule (it refuses either when it is not absolute on this host)."""
@@ -101,8 +101,8 @@ def coord_dir(override: str | None = None) -> pathlib.Path:
     return d
 
 
-# THE GRACEFUL-STOP FILES (kb/Work PB2483, design section 4.6). A stop is SCOPED: one session's stop must never abort
-# another session's agents (2026-10-07 13:26, the loop's wind-down split the Mythos session's refuter).
+# THE GRACEFUL-STOP FILES(design section 4.6). A stop is SCOPED: one session's stop must never abort
+# another session's agents (a loop wind-down must not split another session's refuter).
 #   global  <coord>\scratch\STOP           the OWNER's stop: every agent of every session and the loop obey it
 #   fleet   <scratch>\STOP-<scope>          ONE fleet's stop: only the agents whose dispatch names it obey it
 # Every dispatch names both (make_dispatch_specs.py, wf_rolling_wave.js args); the loop's fleet uses the scope `loop`.
@@ -116,7 +116,7 @@ def global_stop(override: str | None = None) -> pathlib.Path:
 
 def reports_dir(override: str | None = None) -> pathlib.Path:
     """THE fix-lane reports directory, `<coord>\\scratch\\reports`, whatever scratch a wave uses (MANDATORY-PRACTICES
-    O11, kb/Work PB2980). The enqueue unit, prune_worktrees.py and plan_wave.py read only this one, so every rendered
+    O11). The enqueue unit, prune_worktrees.py and plan_wave.py read only this one, so every rendered
     spec names it: wave 1055 was dispatched with its own scratch, its six DONE reports went to `<scratch>\\reports`, and
     the survey never saw them. Never creates the directory."""
     return coord_path(override) / "scratch" / "reports"
@@ -170,7 +170,7 @@ def ledger_groups(coord_dir: pathlib.Path) -> list[dict[str, Any]]:
     """THE reader of the dispatch ledger (<coord>/inflight-groups.json): its wave GROUPS, each keyed by (wave, letter),
     written only by dispatch_ledger.record_dispatch from a planned or rendered wave. An entry with
     `hand: true` or a wave that is not a number is no dispatch: the retired guard hook wrote it from a scrape of every note id a prompt
-    mentioned, with the union of their file sets (six entries of 303-910 files on 2026-10-15). Every reader ignores
+    mentioned, with the union of their file sets. Every reader ignores
     such an entry, and the next record_dispatch drops it."""
     groups = read_json(coord_dir / DISPATCH_LEDGER, {"groups": []}).get("groups", [])
     return [g for g in groups if isinstance(g, dict) and not g.get("hand") and str(g.get("wave", "")).isdigit()
@@ -283,7 +283,7 @@ def locked(cdir: pathlib.Path, name: str) -> Iterator[None]:
         sharedfile.remove(lock, missing_ok=True)
 
 
-# THE UNIT'S WIND-DOWN SIGNAL (kb/Work PB2597, design section 4.3). The supervisor creates <coord>\STOP-UNIT to ask the
+# THE UNIT'S WIND-DOWN SIGNAL(design section 4.3). The supervisor creates <coord>\STOP-UNIT to ask the
 # running unit to start no new step, and exports LOOP_UNIT_ENV (the unit's type) to the unit's session, so
 # scripts/hooks/dispatch_guard.py can refuse a fleet launch in a loop unit once the signal exists; an attended session
 # has no LOOP_UNIT_ENV and is never refused for the loop's signal.
@@ -296,8 +296,8 @@ def stop_unit(override: str | None = None) -> pathlib.Path:
 
 
 # THE STOP SIGNALS PRESENT, AND WHICH ARE STALE. A stop is a file whose mere existence halts what reads
-# it, so one nobody lifts halts that reader silently and for good: the loop's STOP, STOP-UNIT and scratch\STOP-loop of
-# 2026-11-16 were still present on 2026-11-22 ("We should have no STOP files from 6 days ago", the owner), with no line
+# it, so one nobody lifts halts that reader silently and for good: a loop's STOP, STOP-UNIT and scratch\STOP-loop can stay
+# present for days, with no line
 # anywhere showing them. A stop lives for one wind-down, so one older than STALE_STOP_S was forgotten. The session probe
 # prints this (its `stops` line), so the next session start sees every stop and the age of each.
 STALE_STOP_S = 24 * 3600
@@ -306,9 +306,9 @@ STALE_STOP_S = 24 * 3600
 #: finds the HALT without importing the lane.
 LAND_LANE_DIR = "land-lane"
 LAND_HALT = "HALT"
-#: The review lane's directory (review_lane.py, kb/Work PB3608), its holds, and the kind of a FINDINGS hold: the lane's
+#: The review lane's directory (review_lane.py), its holds, and the kind of a FINDINGS hold: the lane's
 #: findings finishers ended ATTEMPT_LIMIT times with the head unchanged, so it hands the branch's review findings back to
-#: the planner (kb/Work PB6578 review R1-1). Their home is here so the survey's `prune_worktrees.lane_findings_file`, which
+#: the planner. Their home is here so the survey's `prune_worktrees.lane_findings_file`, which
 #: the planner reads, finds that hold without importing the lane: the script DAG (scripts/script_layering.py) lets neither
 #: the survey nor the planner import it.
 REVIEW_LANE_DIR = "review-lane"
@@ -346,10 +346,8 @@ def stop_report(override: str | None = None, now: float | None = None) -> tuple[
 
 #: THE paths a worktree's dirt or diff never counts as work, one list for every reader: the harness's
 #: local settings, modified in every agent's worktree; the checkpoint file (gitignored; excluded as well in case a tree
-#: tracks one); and the gate's results directory (an entry ending in `/` is a directory: everything under it). Six
-#: readers carried their own copy, and the planner's (`plan_wave._NOT_PRODUCT`) lacked the settings file, so every
-#: worktree owned `.claude/settings.local.json` and a finisher continuing one worktree collided with all the others
-#: (wave 1134 held PB3337, PB3460 and PB1278).
+#: tracks one); and the gate's results directory (an entry ending in `/` is a directory: everything under it). A reader with its own copy that lacks the settings file would count it as work, since every
+#: worktree owns `.claude/settings.local.json`, and a finisher continuing one worktree would then collide with all the others.
 NEVER_WORK = (".claude/settings.local.json", "STATUS.md", "TestResults/")
 #: The same list as git pathspecs: `git status --porcelain -- . *NEVER_WORK_PATHSPECS`.
 NEVER_WORK_PATHSPECS = tuple(f":!{p}" for p in NEVER_WORK)
@@ -369,8 +367,7 @@ def porcelain_work(lines: Iterable[str]) -> list[str]:
 
 
 # Every coordination read and write goes through sharedfile.py: a reader holding a coordination file open on Windows
-# makes a writer's os.replace or unlink fail for milliseconds, and that one refusal is retried there (kb/Work PB2537,
-# PB2564).
+# makes a writer's os.replace or unlink fail for milliseconds, and that one refusal is retried there.
 def review_lane_holds(cdir: pathlib.Path) -> list[dict[str, Any]]:
     """Every hold record of the review lane (`<coord>/review-lane/holds/<branch slug>.json`), its path as `_path`; a file
     that is no hold record (unreadable, or naming no branch) is left out."""
@@ -449,7 +446,7 @@ LOCK_START_SLACK = datetime.timedelta(seconds=2)
 
 
 def lock_held(held: object) -> bool:
-    """Whether a lock {"pid", "started_at"} names a live process that can be its writer (kb/Work PB6564; LoopLock.psm1
+    """Whether a lock {"pid", "started_at"} names a live process that can be its writer(LoopLock.psm1
     is the PowerShell readers' copy of this rule). A live PID is not enough: Windows hands an exited supervisor's id to
     the next process. The writer started no later than started_at; a lock whose started_at does not parse cannot
     disprove its live PID and stays held."""
@@ -483,7 +480,7 @@ def process_command(pid: int) -> str | None:
 def runs_python(pid: int, mark: str) -> bool:
     """`pid` is a running Python process whose command line names `mark`: THE one rule by which a lane tells its own
     detached process (`land_lane.runner_alive`) from a dead one and from a stranger on a
-    reused pid, its liveness asked of the operating system (`process_name`, kb/Work PB4008). An
+    reused pid, its liveness asked of the operating system (`process_name`). An
     UNREADABLE command line (a process not ours to open, which `detached.pid_alive` reads as running on both systems)
     cannot tell the two apart, and calling a live one dead would start a second beside it, so it reads as alive."""
     name = process_name(pid)
@@ -585,7 +582,7 @@ def process_table() -> list[dict[str, Any]]:
 
 # THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host"}, held while the supervisor runs; a lock
 # whose PID is gone or reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is the ONE
-# landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11, kb/Work PB2602).
+# landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11).
 LOOP_LOCK = "orchestrate.lock"
 
 
@@ -606,7 +603,7 @@ def loop_state(override: str | None = None) -> tuple[str, str]:
 
 
 def _exited_but_listed_arm() -> list[str]:
-    """kb/Work PB4008: a Python child that has EXITED while its object is still kept is dead to `process_name` and to
+    """a Python child that has EXITED while its object is still kept is dead to `process_name` and to
     `runs_python`, however a listing still names it. The state is made, never waited for: on Windows the `Popen` keeps
     the handle after `wait()`, and the listing names the pid as the CI runner's snapshot did three times (this host's
     drops it at once); on Linux `waitid(WNOWAIT)` returns at the exit and leaves the zombie unreaped, and a zombie keeps
@@ -649,7 +646,7 @@ def _self_test() -> int:
             born = datetime.datetime.now(datetime.timezone.utc)
         cases = [(None, "stopped"), ({"pid": os.getpid(), "started_at": "t"}, "running"),
                  ({"pid": os.getpid(), "started_at": (born + datetime.timedelta(seconds=1)).isoformat()}, "running"),
-                 # kb/Work PB6564: a live PID whose process started after the lock was written is a reused id
+                 # a live PID whose process started after the lock was written is a reused id
                  ({"pid": os.getpid(), "started_at": (born - datetime.timedelta(days=30)).isoformat()}, "stopped"),
                  ({"pid": 2 ** 22 + 12345}, "stopped"), ("{not json", "running")]
         for content, want in cases:
@@ -711,7 +708,7 @@ def _self_test() -> int:
     if agent_turn_cap("cobol-implementer") < 1:
         fails.append("agent_turn_cap(cobol-implementer) is not a positive number")
     # process_table reads the REAL table (a kernel snapshot on Windows, /proc elsewhere): this process is in it, under
-    # its parent, with its own command line (mailbox.py's watcher check walks exactly these fields, kb/Work PB2814)
+    # its parent, with its own command line (mailbox.py's watcher check walks exactly these fields)
     me = [p for p in process_table() if p["pid"] == os.getpid()]
     if not me or me[0]["ppid"] != os.getppid() or "coord.py" not in me[0]["cmd"]:
         fails.append(f"process_table: this process (pid {os.getpid()}, ppid {os.getppid()}) not found as itself: {me}")

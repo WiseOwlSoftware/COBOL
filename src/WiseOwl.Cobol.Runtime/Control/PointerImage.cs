@@ -255,8 +255,8 @@ public static class PointerImage
         _ => null,
     };
 
-    /// <summary>The storage image of the value a pointer or message-tag MEMBER of a shared storage area keeps in its managed slot
-    ///, or null when the member has none: a class-object member (an object reference has no image
+    /// <summary>The storage image of the value a pointer or message-tag MEMBER of a shared storage area keeps in its managed slot,
+    /// or null when the member has none: a class-object member (an object reference has no image
     /// here, <see cref="OfCarrier"/>). <typeparamref name="T"/> is the member's own carrier type, because a null
     /// data-pointer and a null object reference are both a null reference and only the type says which.</summary>
     public static string? OfSlot<T>(T value) => value switch

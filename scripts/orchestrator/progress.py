@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """progress.py — the loop's progress line, and the stalls it names (kb/Work PB3638 defect 3).
 
-WHY. The owner, 2026-10-24 ~12:15 PDT: "It's stupid to have work running with no updates or progress for multiple
-hours. Other items simply block and also make no progress." The 10:04 campaign unit of that day wrote two milestones
-in two hours, and the operator learned where the tier-1 PB3612 stood only by reading the wave's files. The supervisor
-(`orchestrate.ps1`) now runs this script every `-ProgressSeconds` while a unit runs, in the background like its other
+WHY. Work running with no updates or progress for multiple
+hours is a failure: other items simply block and also make no progress. Without this line a unit can write two milestones
+in two hours, and the operator learns where a tier-1 note stands only by reading the wave's files. The supervisor
+(`orchestrate.ps1`) runs this script every `-ProgressSeconds` while a unit runs, in the background like its other
 ticks, says the line in its log, and posts each NEW stall to the mailbox of the lane that dispatched the group, once per stalled item (a message
 per tick would wake the attended session every ten minutes for news it already has).
 
 THE LINE, read from the coordination directory only (no git, no GitHub: it runs every few minutes):
   groups        every dispatch-ledger group (coord.ledger_groups: the dispatched work still in flight) by its
                 state: RUNNING (no report answers it, reports.answers, and it has left an act), QUEUED (no report
-                and no act: the rolling wave has not started it, kb/Work PB5097), NOT STARTED and ENDED (below), DONE and reviewed CLEAN, DONE with
+                and no act: the rolling wave has not started it), NOT STARTED and ENDED (below), DONE and reviewed CLEAN, DONE with
                 review FINDINGS, DONE and not yet reviewed, or another status (SPLIT, DISCHARGED, BLOCKED,
                 GATE-PENDING)
   landings      the landing records (landing_measure.read_all) enqueued and merged since the unit started (whether a
@@ -19,9 +19,9 @@ THE LINE, read from the coordination directory only (no git, no GitHub: it runs 
                 merged may be a closed pull request, so the line does not guess)
   oldest        the item that has waited longest, and on what
   reviewed      the groups whose branch review has a verdict, and how many of them drew FINDINGS at round 1 (a CLEAN
-                stamp at round 2 or later means round 1 found something): the round-1 FINDINGS rate (kb/Work PB4888 lever 5)
+                stamp at round 2 or later means round 1 found something): the round-1 FINDINGS rate
   queue empty   the minutes of the unit's window in which no landing record was enqueued and unmerged (the merge queue
-                sat empty; PB4888 lever 5). A record with no merged stamp counts as in the queue for at most
+                sat empty). A record with no merged stamp counts as in the queue for at most
                 `QUEUE_OPEN_MAX_MIN` after its enqueue, so a closed, never-merged record cannot fill the
                 window forever; a pull request queued longer than that is under-counted
 A QUEUED GROUP IS NOT A STALLED GROUP. The ledger stamps `at` once for the whole wave, when it is planned,
@@ -35,8 +35,8 @@ its dispatch, so the notes it holds return to the planner (an unanswered dispatc
 START EVIDENCE, NOT THE LEDGER. A group's agent is read from its transcript (agent_evidence.group_agents:
 every account's subagent transcripts, bound to a group by the dispatch spec name the prompt carries; a Workflow journal
 says how the agent ended), and a transcript's mtime is an act of its group. A group whose newest agent ENDED more than
-`agent_evidence.ENDED_GRACE_MIN` ago with no report is ENDED (wave 20262203's agents died at their first model call and their groups,
-which had made a scratch directory, read `running` and STALLed for two hours); a queued group with no evidence
+`agent_evidence.ENDED_GRACE_MIN` ago with no report is ENDED (an agent that dies at its first model call leaves its group,
+which made a scratch directory, reading `running` and STALLing for hours); a queued group with no evidence
 `LAUNCH_WINDOW_MIN` after its dispatch, in a wave where nothing runs or moved for that long, is NOT STARTED. Neither is a
 stall: each is mailed ONCE to its dispatching lane with its release command (`post_unstarted`, with --post).
 A GATE IS NEVER SILENT. A gate in its test phase and a gate waiting in the slot queue write a line to their
@@ -47,7 +47,7 @@ its review, with no act in the coordination directory for `STALL_IDLE_MIN` minut
 directory, its scratch files and its reports, and for a DONE report the worktree's last act). A gate waiting for a slot or
 running its tests writes a heartbeat line to its log, so neither is a stall. OVER-SIZE means a group still MOVING that
 is past its limit: `RUNNING_LIMIT_MIN` (the owner's unit hand-off, 60 minutes) or its campaign's own `running_limit_min:`
-(work.campaign_running_limit; the owner's decision of 2026-11-07), or a DONE report awaiting its review past
+(work.campaign_running_limit), or a DONE report awaiting its review past
 `REVIEW_LIMIT_MIN` (half the owner's 30-minute dispatch-to-queue bar). Over-size is a finding about the SIZE of the work:
 it is counted in the PROGRESS line, per wave, and never mailed. Only a stall is mailed.
 A DONE REPORT IS NOT YET A RETURN. The rolling wave starts a branch's review only when its implementer
@@ -77,16 +77,16 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "spec"))   # work.py, THE register reader
 import coord  # noqa: E402
 import work  # noqa: E402  (a campaign's running limit: work.campaign_running_limit)
-import group_sizes  # noqa: E402  (THE history of the groups' run times, kb/Work PB4944)
+import group_sizes  # noqa: E402  (THE history of the groups' run times)
 import landing_measure  # noqa: E402
 import reports  # noqa: E402  (THE fleet-report reader: a report, a ledger group's slug, "answered")
-import agent_evidence  # noqa: E402  (THE reader of a group's start evidence: its agent's transcript, kb/Work PB6495)
+import agent_evidence  # noqa: E402  (THE reader of a group's start evidence: its agent's transcript)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-RUNNING_LIMIT_MIN = 60   # the owner, 2026-10-23: "no wave may take hours; one chain link per wave, hand off at ~60 min"
+RUNNING_LIMIT_MIN = 60   # the owner's rule: no wave takes hours; one chain link per wave, handed off at ~60 min
 REVIEW_LIMIT_MIN = 15    # half the owner's 30-minute dispatch-to-queue bar (kb/Work PB3638, landing_measure.BUDGETS)
-STALL_IDLE_MIN = 20      # no act this long is a stall: at least two gate heartbeats (gate_slot.HEARTBEAT_S, PB5097)
+STALL_IDLE_MIN = 20      # no act this long is a stall: at least two gate heartbeats (gate_slot.HEARTBEAT_S)
 ORPHAN_IDLE_MIN = 120    # a begun wave with no running group and no act this long has lost its runner (above the reviewer's 90-minute ceiling)
 LAUNCH_WINDOW_MIN = 30  # a group with no start evidence this long after its dispatch, in a wave with nothing running, is NOT STARTED
 QUEUE_OPEN_MAX_MIN = 60  # an unmerged landing record counts as in the merge queue this long (queue_empty_minutes)
@@ -131,8 +131,8 @@ def group_activity(cdir: pathlib.Path, g: dict) -> float:
     MANDATORY-PRACTICES P16); its branch review's findings file and scratch, which the rolling wave names
     `review-w<wave>-<letter>` (hyphenated, so the slug never matches them); and its reports (`scratch/reports/<slug>-*`).
     The loop reads no git, so a commit shows only as the STATUS.md and gate log the checkpoint rewrites, which land in
-    these places; a gate waiting for a slot or running its tests writes a heartbeat line to its log (gate_slot.HEARTBEAT_S,
-    kb/Work PB5097), so neither is silence. 0.0 also says the group has not STARTED: an implementer's first act is its scratch
+    these places; a gate waiting for a slot or running its tests writes a heartbeat line to its log (gate_slot.HEARTBEAT_S),
+    so neither is silence. 0.0 also says the group has not STARTED: an implementer's first act is its scratch
     directory (P16), and a group the rolling wave has not begun has no file anywhere."""
     slug = reports.ledger_slug(g)
     review = f"review-w{g['wave']}-{str(g['letter']).lower()}"
@@ -171,7 +171,7 @@ def review_round(r: "reports.Review") -> int:
 
 
 def queue_empty_minutes(recs: list[dict], since: float, now: float) -> float:
-    """The minutes of [since, now] in which no landing record was in the merge queue (kb/Work PB4888 lever 5): the union of
+    """The minutes of [since, now] in which no landing record was in the merge queue: the union of
     the records' [enqueued, merged] intervals, cut to the window, taken from the window's length. A record with no merged
     stamp is a pull request still queued, or one closed and never merged (the register holds such records from weeks ago):
     it counts as queued for at most `QUEUE_OPEN_MAX_MIN` after its enqueue, the longest a merge-group run takes, so an
@@ -202,8 +202,8 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     the groups' agents are read from (default agent_evidence.project_dirs(), every account's)."""
     now = time.time() if now is None else now
     reps = reports.load_reports(coord.reports_dir(str(cdir)))
-    # a CLAIM (owner.py --claim, kb/Work PB6792) is no dispatch: nothing runs for it, so it is never NOT STARTED, and
-    # the stall mail's "release it" would drop the claim and let the other account dispatch the note (its review R1-1)
+    # a CLAIM (owner.py --claim) is no dispatch: nothing runs for it, so it is never NOT STARTED, and
+    # the stall mail's "release it" would drop the claim and let the other account dispatch the note
     ledger = [g for g in coord.ledger_groups(cdir) if not g.get("claim")]
     ats = [g["at"] for g in ledger if isinstance(g.get("at"), (int, float))]
     agents = agent_evidence.group_agents(min(ats), agent_dirs) if ats else {}
@@ -299,7 +299,7 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
         by_wave[w["wave"]] = by_wave.get(w["wave"], 0) + 1
     # the running groups as group_sizes.record keeps them: the planner's memory of a campaign's pace
     running = [{**w, "over": any(w is o for o in oversize)} for w in waiting if w["on"] == "running"]
-    # a queued group of a begun wave that has stopped moving: its runner is gone (PB5097; `answer_orphans`)
+    # a queued group of a begun wave that has stopped moving: its runner is gone (`answer_orphans`)
     orphans = [q for q in queued if q["wave"] in wave_act and q["wave"] not in wave_running
                and (now - wave_act[q["wave"]]) / 60 > ORPHAN_IDLE_MIN]
     # NOT STARTED: no start evidence (no agent transcript, no act, no report) LAUNCH_WINDOW_MIN after its
@@ -333,8 +333,8 @@ def answer_orphans(cdir: pathlib.Path, p: dict, now: float | None = None) -> lis
     """Answer each ORPHANED queued group's dispatch with a `NOT STARTED` report and return the slugs
     answered. The report is the one `reports.answers` reads (`<reports>/<slug>-<lead note>-report.md`, written now, so at
     or after the group's `at`), and `plan_wave` plans a NOT STARTED report's notes again as finishers; without it the
-    unanswered dispatch held its notes from the planner for 22 hours while its runner was dead (wave 20261973 groups G
-    and H). A report that already exists is never overwritten (the runner may have started the group in the meantime)."""
+    unanswered dispatch held its notes from the planner indefinitely while its runner was dead
+    A report that already exists is never overwritten (the runner may have started the group in the meantime)."""
     now = time.time() if now is None else now
     out = []
     for q in p.get("orphans", []):
@@ -375,11 +375,11 @@ REPOST_MIN = 60                          # a stall still open an hour after its 
 
 def post_stalls(cdir: pathlib.Path, p: dict, unit_line: str, ref: str, now: float | None = None) -> list[str]:
     """Post each stall to the inbox of the lane that dispatched its group (`stall_lane`; mailbox.send, kind `info`,
-    from the loop; kb/Work PB4190: the operator can neither act on the Mythos lane's agents nor speed them, and six
+    from the loop: the operator can neither act on the Mythos lane's agents nor speed them, and six
     messages about one Mythos wave woke it to close each) and return the subjects posted. One message per stalled
     ITEM: the subject is the stall line's stable head (`STALL <slug> (<notes>)`), sent
     with --unless-pending while one is open, and again only `REPOST_MIN` after the last post (the attended session is
-    woken by every message, kb/Work PB2482, so a message per tick would cost it a turn every ten minutes for news it
+    woken by every message, so a message per tick would cost it a turn every ten minutes for news it
     has). `ref` is an existing path the message points at (the unit's log)."""
     import mailbox  # noqa: PLC0415  (THE writer of a message)
     now = time.time() if now is None else now
@@ -428,7 +428,7 @@ def unstarted_items(p: dict, now: float) -> list[dict]:
 
 
 def post_unstarted(cdir: pathlib.Path, p: dict, ref: str, now: float | None = None) -> list[str]:
-    """Post each NOT STARTED or ENDED group ONCE to the inbox of the lane that dispatched it (`stall_lane`; kb/Work PB6495)
+    """Post each NOT STARTED or ENDED group ONCE to the inbox of the lane that dispatched it (`stall_lane`)
     with its release command, and return the subjects posted. Unlike a stall, the item never moves again, so it is
     never posted twice while it stays; its record goes when the group does (released, answered or started)."""
     import mailbox  # noqa: PLC0415  (THE writer of a message)
@@ -491,7 +491,7 @@ def self_test() -> int:
          "lane": "mythos"}]})                                                                    # its agent died, its worktree remains
     register = cdir / "register"
     register.mkdir()
-    agents_dir = cdir / "projects" / "E--COBOL"   # an account's transcripts (agent_evidence.project_dirs), PB6495
+    agents_dir = cdir / "projects" / "E--COBOL"   # an account's transcripts (agent_evidence.project_dirs)
     run_dir = agents_dir / "s1" / "subagents" / "workflows" / "wf_11"
     run_dir.mkdir(parents=True)
     kept_wt = cdir / "worktrees" / "wt-11e"
@@ -632,7 +632,7 @@ def self_test() -> int:
           and group_activity(cdir, {"wave": "7", "letter": "B", "notes": []}) == 0.0,
           f"a group's acts are its scratch under a wave scratch (K) and its review's hyphenated findings file (M), and a "
           f"silent one (L) has none: {m}")
-    empty = cdir / "scratch" / "w7e"   # R1-1: a started group's first act is an EMPTY scratch directory, not a file
+    empty = cdir / "scratch" / "w7e"   # a started group's first act is an EMPTY scratch directory, not a file
     empty.mkdir()
     os.utime(empty, (now - 3 * 60, now - 3 * 60))
     e = group_activity(cdir, {"wave": "7", "letter": "E", "notes": []})

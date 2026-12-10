@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""THE CITATION OF A RULE AT COBOL-85, DERIVED FROM THE RULE LINEAGE (kb/Work PB6385, PB4950, PB4991;
-DESIGN-spec-conformance-review.md section 10.2, "each diagnostic's citation at each edition").
+"""THE CITATION OF A RULE AT COBOL-85, DERIVED FROM THE RULE LINEAGE
+(DESIGN-spec-conformance-review.md section 10.2, "each diagnostic's citation at each edition").
 
     python scripts/spec/rule_chains.py --write       # regenerate src/WiseOwl.Cobol.Editions/RuleChains.g.cs
     python scripts/spec/rule_chains.py --check       # the gate audit (RULE CHAINS)
@@ -28,7 +28,7 @@ THE AUDIT (`--check`), each a finding:
 - a hand two-arm call `Cite("§1985:X", "§2023:Y")` / `CiteRule(...)` whose X is exactly what Y's chain derives: a second
   mechanism for a fact the lineage holds, written `CiteByChain("§2023:Y")` instead;
 - a held edition other than 1985 is linked into the lineage: the chain then has an edition between, which this
-  script does not compose yet (kb/Work PB5922 carries the 2002 and 2014 directions).
+  script does not compose yet.
 
 A hand pair whose X DIFFERS from Y's chain is not refused: it is a judgment the lineage does not record (a composite
 citation, a 1985 rule stating the same requirement under another subject's number), or a defect of the code or of the

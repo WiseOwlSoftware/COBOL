@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""emit_fraction.py -- HOW MANY PROGRAMS DOES A NON-RUNTIME LANDING CHANGE? THE MEASURE STEP 10 OF PB4323 IS BUILT ON
-(kb/Work PB4333; PIPELINE-REVIEW.md section 3.4; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.13).
+"""emit_fraction.py -- HOW MANY PROGRAMS DOES A NON-RUNTIME LANDING CHANGE? THE MEASURE TEST-BUILD-CI STEP 10 RESTS ON
+(PIPELINE-REVIEW.md section 3.4; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.13).
 
     python scripts/arch/emit_fraction.py [--landings 20] [--rev origin/main]
     python scripts/arch/emit_fraction.py --self-test

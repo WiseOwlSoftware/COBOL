@@ -25,7 +25,7 @@ CASES = [
 ]
 
 
-# git's answer decides every case, never the clock: the hook's 15 s hang guard used to PASS the write
+# git's answer decides every case, never the clock: the hook's 15 s hang guard must not PASS the write
 # when it expired, so a loaded gate could turn the BLOCK cases red
 ENV = dict(os.environ, COBOL_READONLY_GIT_WAIT_S="86400")
 

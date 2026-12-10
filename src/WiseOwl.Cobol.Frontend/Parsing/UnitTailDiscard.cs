@@ -6,8 +6,8 @@ using Antlr4.Runtime.Atn;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE DISCARD OF A UNIT'S TAIL ENDS AT ITS PERIOD, OR WHERE THE STRUCTURE AROUND THE UNIT RESUMES
-///. The tail of a faulted sentence or entry belongs to the unit up to its separator
+/// <summary>⛔ THE DISCARD OF A UNIT'S TAIL ENDS AT ITS PERIOD, OR WHERE THE STRUCTURE AROUND THE UNIT RESUMES.
+/// The tail of a faulted sentence or entry belongs to the unit up to its separator
 /// period, but a unit may lack its period, and the tokens after it then are not its tail: <c>END PROGRAM A.</c>, the
 /// next program's <c>IDENTIFICATION DIVISION.</c>, <c>END DECLARATIVES.</c>, the next section's header, the next
 /// entry of the same list. Discarded up to the first period they were eaten with the fault's tail, the program was

@@ -1,6 +1,6 @@
 # The shared harness of the orchestrate.ps1 self-tests (scripts/orchestrator/test_orchestrate_*.ps1), dot-sourced by
-# each part with `$Here` set to scripts/orchestrator. The cases were ONE file until kb/Work PB2563 split them so the
-# self-test runner (scripts/self_tests.py) runs them in parallel: one file took 3-6 minutes, longer than every other
+# each part with `$Here` set to scripts/orchestrator. The cases are split into parts so the
+# self-test runner (scripts/self_tests.py) runs them in parallel: one file would take 3-6 minutes, longer than every other
 # self-test together. It is not a self-test itself (it is not named test_*), so the runner never runs it alone.
 # Each part ends with `Complete-OrchTest '<part>'`, which prints its count and exits 0 only when every check passed.
 $Orch = Join-Path $Here 'orchestrate.ps1'
@@ -8,7 +8,7 @@ $Fake = Join-Path $Here 'testdata/fake-claude.ps1'
 $Root = Join-Path ([IO.Path]::GetTempPath()) "orch-test-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
 $Tele = Join-Path $Root 'telemetry'
 New-Item -ItemType Directory -Force -Path $Tele | Out-Null
-# The repository the supervisor under test reads (-RepoDir; kb/Work PB2590): a scratch directory that is not a git tree
+# The repository the supervisor under test reads (-RepoDir): a scratch directory that is not a git tree
 # (clean, nothing unpushed, no worktrees, as the campaign part's), so no case's timing or unit choice depends on this
 # machine's real repository. Its 30-odd worktrees made every checkpoint probe take minutes on a loaded host, and the
 # startup watchdog's case went red. A case that needs a git history (the ledger stamp) builds its own scratch repository
@@ -25,12 +25,12 @@ New-Item -ItemType Directory -Force -Path $NoGh | Out-Null
 Set-Content -Path (Join-Path $NoGh 'gh.cmd') -Encoding ascii -Value '@echo gh: the orchestrate self-tests never reach GitHub (kb/Work PB4046) 1>&2& exit /b 1'
 # NO SUPERVISOR UNDER TEST READS A REAL ACCOUNT'S LIVE METER. budget.py takes the account's reading from
 # `<config dir>/rate-limits.json`, which the status line of the developer's own sessions writes, and the default config
-# dir is `~/.claude`. So with the developer's account over its daily allowance and that reading fresh, budget.py answered
-# hold-day and EVERY case's supervisor waited for tomorrow: 13 self-tests hung in each of five gates on 2026-11-09/10,
-# green again whenever the reading was stale or under the allowance. So the WHOLE test process, from the moment a part
+# dir is `~/.claude`. So with the developer's account over its daily allowance and that reading fresh, budget.py answers
+# hold-day and EVERY case's supervisor waits for tomorrow: the self-tests hang, and pass again whenever the reading is
+# stale or under the allowance. So the WHOLE test process, from the moment a part
 # loads this library, runs in a fixture HOME that holds no reading, and the developer's own account selection
 # (CLAUDE_CONFIG_DIR) is dropped: every supervisor a case starts inherits that, through Run-Orch or by its own launch (the
-# lane and startup parts start theirs themselves, and a per-launch isolation missed both: review R1-1 of w20261984a). A
+# lane and startup parts start theirs themselves, and a per-launch isolation would miss both). A
 # case that needs another HOME or an account selection sets it itself (the account part), and its checks can still fail.
 # git reads its global configuration from HOME, so the developer's is named explicitly unless the runner already gave one.
 $script:RealHome = $env:USERPROFILE
@@ -41,7 +41,7 @@ $env:USERPROFILE = $FxHome
 Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue
 $script:fails = @()
 $script:checked = 0
-# A failed check quotes the lines of the newest run's output that say WHY (kb/Work PB4046: the adopt part's restart
+# A failed check quotes the lines of the newest run's output that say WHY (the adopt part's restart
 # scenario failed in CI twice with only "got 'False', want 'True'", and adopt_main's own reason, on its `adopt main:`
 # line, was dropped with the rest of the output). A part names those lines with `$script:Evidence`, a regex.
 $script:Evidence = ''
@@ -78,7 +78,7 @@ function Run-Orch([string]$case, [string]$mode, [string[]]$extra, [scriptblock]$
 }
 
 # A register note for a case's scratch checkout (kb/Work/<id>.md) that the landing lane's tick can read: the tick surveys
-# the CHECKOUT's own kb/Work (prune_worktrees.live_survey, kb/Work PB5227), and a file named like a note without
+# the CHECKOUT's own kb/Work (prune_worktrees.live_survey), and a file named like a note without
 # frontmatter stops work.load, so the tick of every unit in that checkout would fail.
 function Note([string]$id, [string]$what) { "---`nid: $id`nstatus: open`n---`n`n$what" }
 

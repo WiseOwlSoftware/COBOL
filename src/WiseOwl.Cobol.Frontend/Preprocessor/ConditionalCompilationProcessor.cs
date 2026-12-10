@@ -188,8 +188,8 @@ public static partial class ConditionalCompilationProcessor
 
         // The targeted edition. TWO rules read it: the §2023:8.3.2.1 word-length ceiling for >>DEFINE names (a
         // compilation-variable-name never reaches the tree-walk funnel, so this stage enforces it itself —
-        // CobolWordRule, kb/Work R05's sweep) and THE compiler-directive introduction/removal gate below
-        //. The severity axis rides along because a REMOVED directive is an error strict /
+        // CobolWordRule, kb/Work R05's sweep) and THE compiler-directive introduction/removal gate below.
+        // The severity axis rides along because a REMOVED directive is an error strict /
         // a warning permissive (EditionSeverityPolicy), while an unintroduced one is an error on both.
         private readonly int _dialectLevel;
         private readonly EditionInfo _edition;
@@ -1106,8 +1106,8 @@ public static partial class ConditionalCompilationProcessor
             if (bag is not null) LogicalOperatorGate.Check(edition, new BagSink(bag, At), fragment);
         }
 
-        /// <summary>The relational-operator introduction gate over an evaluated constant-conditional-expression fragment
-        ///: a >>IF operand is "formed according to the rules in 8.8.4.2" (ISO §2023:7.3.8.2 SR1a) of the
+        /// <summary>The relational-operator introduction gate over an evaluated constant-conditional-expression fragment:
+        /// a >>IF operand is "formed according to the rules in 8.8.4.2" (ISO §2023:7.3.8.2 SR1a) of the
         /// targeted edition, so the symbol <c>&lt;&gt;</c> below COBOL-2014 is the same COBOL0900 its runtime twin draws
         /// — asked through the ONE body the compilation-unit walk uses (<see cref="RelationalOperatorGate"/>), once per
         /// fragment.</summary>

@@ -8,9 +8,9 @@ finisher Agent call is refused while the supervisor's wind-down signal <coord>/S
 SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither is a
 read-only or mechanical role.
 
-That is the hook's ONE rule. It says nothing about WHEN or HOW a session delegates: the owner removed every such rule on
-2026-11-10 (kb/Work PB5112: "You decide when to delegate"), and with them this hook's former checks that the
-`workstream` skill was loaded and that an implementer's brief was a rendered, checked spec. The skill, the spec renderer
+That is the hook's ONE rule. It says nothing about WHEN or HOW a session delegates: the owner removed every such rule
+(kb/Work PB5112: "You decide when to delegate"), so this hook does not check that the
+`workstream` skill is loaded or that an implementer's brief is a rendered, checked spec. The skill, the spec renderer
 and `check_practices.py` remain tools a session may use.
 
 Exit 2 blocks the call and returns stderr to the agent. Anything unparseable passes (a hook must never wedge a session).

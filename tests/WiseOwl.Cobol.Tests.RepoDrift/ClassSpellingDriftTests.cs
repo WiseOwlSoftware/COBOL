@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 [Trait("Sweep", "tree")]
 public sealed class ClassSpellingDriftTests
 {
-    /// <summary>The C# of the compiler and of its tests, and the conformance suite's COBOL programs, COMMITTED
-    ///: never a walk from the file system, which enters every running test host's <c>bin/</c> and
+    /// <summary>The C# of the compiler and of its tests, and the conformance suite's COBOL programs, COMMITTED:
+    /// never a walk from the file system, which enters every running test host's <c>bin/</c> and
     /// <c>obj/</c>.</summary>
     private static readonly TreeScope CSharpSources = new(Under: ["src/", "tests/"], Kinds: [".cs"]);
 

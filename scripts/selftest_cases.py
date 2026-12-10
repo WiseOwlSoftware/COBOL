@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """selftest_cases.py — THE COLLECTOR A CASE FILE RUNS ITSELF WITH, and the one way it reaches its subject
-(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2; kb/Work PB5428, PB3726).
+(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2).
 
 A case file (`<root>/selftests/<path>/<name>/test_<world>.py`) holds one `case_<name>(expect)` function per case and ends
 

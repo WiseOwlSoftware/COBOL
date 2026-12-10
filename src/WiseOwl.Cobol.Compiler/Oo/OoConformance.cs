@@ -463,8 +463,8 @@ public static class OoConformance
     /// (<see cref="PrototypeSignatures.Same"/>: §2023:13.7.3 SR2, §2023:10.6.2 SR2 / SR3, the SET pointer pairs and the signature
     /// classes of restricted prototype pointers) and the identity conversion of a variable-length MOVE's corresponding
     /// elementary tables (<c>MoveBinder.ElementMovesOf</c>). There is no <c>DataItem</c> comparator beside it (kb/Work
-    /// PB3101). A restricted program- or function-pointer is compared by the prototype its TO phrase names, by every asker
-    ///. Null when the two are the same description, else the difference with the two sides named
+    /// PB3101). A restricted program- or function-pointer is compared by the prototype its TO phrase names, by every asker.
+    /// Null when the two are the same description, else the difference with the two sides named
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole)
     {

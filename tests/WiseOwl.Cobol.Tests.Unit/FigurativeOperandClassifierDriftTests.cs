@@ -117,8 +117,8 @@ public sealed class FigurativeOperandClassifierDriftTests
     /// the Formats 1-5 constants — each with its reason. This is the OTHER half of a private reading, and the
     /// half the ALL-strip fact above cannot see: <c>InitializeBinder.InitializeFigurativeKind</c> carried no
     /// <c>StartsWith("ALL"…)</c> of its own beyond the sanctioned one, yet it was a SIXTH word map, and it
-    /// DISAGREED — it sent <c>NULL</c> to a pointer-class <c>'N'</c> where the shared map sends it to <c>'L'</c>
-    ///. The two facts together are what "one reading" means.</summary>
+    /// DISAGREED — it sent <c>NULL</c> to a pointer-class <c>'N'</c> where the shared map sends it to <c>'L'</c>.
+    /// The two facts together are what "one reading" means.</summary>
     private static readonly Dictionary<string, string> SanctionedWordMaps = new(StringComparer.OrdinalIgnoreCase)
     {
         ["FigurativeConstants.cs"] = "THE vocabulary — FigurativeConstants.KindOf, which every other reader asks",

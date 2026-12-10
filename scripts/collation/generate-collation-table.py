@@ -29,7 +29,7 @@ Output: <out>/root-collation.bin (the table, deflate-compressed; format document
 ⚖ LEGAL: this program never reads, copies or embeds ISO/IEC 14651 text or its Common Template Table. Every weight
 comes from the Unicode data files above; the output is a DERIVED table (primaries are re-scaled by
 PRIMARY_SHIFT so tailorings have room to insert between adjacent root primaries; the order is preserved exactly).
-The WiseOwl COBOL conformance statement (owner decision Q4, 2026-08-18, verbatim): "Implements collation behavior
+The WiseOwl COBOL conformance statement (verbatim): "Implements collation behavior
 consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."
 
 Element flags (format 2): bit 0 = variable (the CLDR `*` marking — spaces and punctuation, the CLDR default
@@ -53,7 +53,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-FORMAT_VERSION = 3          # 3: + the decimal-digit runs; 2 (2026-08-19): + reordering groups; element flags bit 1 = uppercase (case bit)
+FORMAT_VERSION = 3          # 3: + the decimal-digit runs; 2: + reordering groups; element flags bit 1 = uppercase (case bit)
 PRIMARY_SHIFT = 4          # stored primaries are the raw 16-bit CLDR values; the runtime shifts them left by this
 MAGIC = b"CNCT"            # "WiseOwl COBOL Collation Table"
 

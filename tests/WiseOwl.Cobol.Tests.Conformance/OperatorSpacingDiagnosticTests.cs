@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ISO §2023:8.7.1 — the arithmetic operators "shall be preceded by a space and followed by a space except that no space is
-/// required between a left parenthesis and a unary operator or between a unary operator and a left parenthesis"
-///. The corpus entries <c>negative/pb2017-*</c> pin the refusals by code; these facts pin what a
+/// required between a left parenthesis and a unary operator or between a unary operator and a left parenthesis".
+/// The corpus entries <c>negative/pb2017-*</c> pin the refusals by code; these facts pin what a
 /// <c>.err</c> substring cannot — HOW MANY diagnostics, WHICH ones are absent, and the directive lane.
 /// </summary>
 public sealed class OperatorSpacingDiagnosticTests

@@ -2,8 +2,8 @@
 # SELF-TEST-PLATFORM: windows — the orchestrator loop is Windows-hosted: these cases drive Windows Terminal (a fake wt.exe), Win32_Process, USERPROFILE and directory junctions
 # Self-test for orchestrate.ps1 (account), driven by a fake -ClaudeExe (testdata/fake-claude.ps1); no Pester, no real
 # session. Proves: the account is a parameter (-ConfigDir, start-session.ps1) and account-profile.ps1 seeds a named account's config dir.
-# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness;
-# kb/Work PB2563). Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_account.ps1, or every
+# One of the parallel parts of the orchestrate.ps1 self-test (testdata/orchestrate_test_lib.ps1 is their harness).
+# Run: pwsh -NoProfile -File scripts/orchestrator/test_orchestrate_account.ps1, or every
 # self-test at once: python scripts/self_tests.py
 $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
@@ -37,7 +37,7 @@ $r = Run-Orch 'acctbad' 'good' @('-Unit', 'wave', '-ConfigDir', (Join-Path $Root
 Check 'an unknown config dir is refused' "$($r.code) $($r.runs)" '2 0'
 Check 'the refusal names the table' ($r.out -match 'not in model_rules.json accounts.list') $true
 } finally { $env:USERPROFILE = $savedProfile }
-# The account directories of the HOME this part runs in (the library's fixture HOME, kb/Work PB5155): start-session.ps1
+# The account directories of the HOME this part runs in (the library's fixture HOME): start-session.ps1
 # reads the same variable, where PowerShell's $HOME stays the one the process started with.
 $acct2 = Join-Path $env:USERPROFILE '.claude-acct2'
 

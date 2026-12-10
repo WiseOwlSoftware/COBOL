@@ -73,8 +73,8 @@ public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgum
 }
 
 /// <summary>
-/// One catalog row (deep-dive D2 — the SINGLE source of result-category truth). The row carries NO argument-class column
-///: a function's §15.x.3 argument rules, position by position, are its ONE schema
+/// One catalog row (deep-dive D2 — the SINGLE source of result-category truth). The row carries NO argument-class column:
+/// a function's §15.x.3 argument rules, position by position, are its ONE schema
 /// (<c>IntrinsicArgumentRules.Verified</c>, an <c>ArgClass</c> per position), which the class screen, the binder's bespoke
 /// arms (the MAX/MIN polymorphism, the locale-name position) and the FLAG-NATIVE-ARITHMETIC pass all ask. The row's former
 /// <c>ArgKinds</c> character string was a second, unaudited declaration of the same fact keyed by the same codes, and the

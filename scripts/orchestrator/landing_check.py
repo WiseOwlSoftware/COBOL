@@ -2,21 +2,21 @@
 """landing_check.py — the file-set partition's GUARANTEE, checked where every landing passes
 (scripts/orchestrator/enqueue.py checks, exit 3).
 
-WHY (kb/Work PB2118 Drafts 9-10; DESIGN-architecture-review §8.7). The owner made the mechanical file-set partition the
-ONLY gate between the R3 restructuring waves (cluster PB2119) and the fix lane's trains (PB2118 question 5). The
+WHY (Drafts 9-10; DESIGN-architecture-review §8.7). The mechanical file-set partition is the
+ONLY gate between the R3 restructuring waves and the fix lane's trains. The
 planner (plan_wave.py --cluster) admits a wave on its COMPUTED file set; that set is an ADMISSION ESTIMATE, and git's
-merge is the authority on a conflict (the owner, 2026-11-02, kb/Work PB4452: "Non overlapping edits to the same file
-typically will merge without conflict"). This is the second line: before a landing reaches main it first refuses a
+merge is the authority on a conflict (non overlapping edits to the same file
+typically merge without conflict). This is the second line: before a landing reaches main it first refuses a
 path no landing carries (0: coord.NEVER_WORK, above all the harness's tracked `.claude/settings.local.json`, which
-`git add -A` stages) and a public-API baseline that lists a symbol twice (0b: RS0025, in the landing's own tree,
-kb/Work PB3694), then compares what the landing ACTUALLY changed with
+`git add -A` stages) and a public-API baseline that lists a symbol twice (0b: RS0025, in the landing's own tree)
+then compares what the landing ACTUALLY changed with
 
   1. every OTHER in-flight branch's actual changes (inflight.inflight_file_sets: worktrees, unlanded branches, the
      dispatch ledger's declared sets), when the shared file is R3 work on either side and the two EDITS MEET: a member
-     of one matches a member of the other (inflight.hold, on the units each diff touches, inflight.inflight_units;
-     kb/Work PB4452). A shared file whose edits fall in different members, or a file either side changes whole (added,
+     of one matches a member of the other (inflight.hold, on the units each diff touches, inflight.inflight_units).
+     A shared file whose edits fall in different members, or a file either side changes whole (added,
      deleted, unreadable, a dispatch's declared file with no recorded members), stops nothing: git's merge combines
-     them. A meeting STOPS NOTHING either (FIRST READY LANDS, owner 2026-11-02, kb/Work PB4452): the landing proceeds
+     them. A meeting STOPS NOTHING either (FIRST READY LANDS): the landing proceeds
      and the check names the other branch, which merges main after this one lands; a real conflict is that branch's
      finisher's (MANDATORY-PRACTICES L12). Ordering by dispatch time let an idle, unfinished branch hold a finished,
      reviewed one for hours (w20261827a).
@@ -26,34 +26,34 @@ work on R3 notes while the rest are fix lane or tooling. The landing's R3 work i
 (the ids leading the subject, or an R3 status the commit flips) and the partition files those commits change; a
 fix-lane commit in the same train is fix lane, so its files do not make a shared file R3 (1).
 A squashed commit that names both kinds is R3 whole. Each commit is charged only
-with what it ITSELF introduced (commit_work, PB3180): a non-merge commit its diff against its parent; a MERGE commit
+with what it ITSELF introduced (commit_work): a non-merge commit its diff against its parent; a MERGE commit
 the files and the note statuses that differ from EVERY parent (its conflict resolutions and evil-merge edits) plus the
 ids leading its own subject, never its first-parent diff, which carries the other parent's whole history (a merged
 predecessor's commits, attributed one by one by the same walk, or main's own landings in a `Merge origin/main`).
 
 Draft 10 (the ninth refuter's K1-K3). Every diff is read with --no-renames (inflight.changed_files), so a moved file
 counts at its old path too. An in-flight branch is R3 work because its DISPATCH says so, never by its commit wording
-alone (implementers commit `WIP checkpoint: …`), and it is bound to ONE dispatch (identity, kb/Work PB3186): its
+alone (implementers commit `WIP checkpoint: …`), and it is bound to ONE dispatch (identity): its
 fix-lane REPORT (the newest whose branch field names it) and that report's ledger group, else the ids that lead its
 commit subjects or whose status it flips, else the ONE ledger group that best covers its actual diff (best_group). The
-union of every ledger group its diff met made a fix-lane worktree on a file one R3 group also declared R3 work, and with
-the scraped hand entries the dispatch guard once wrote (six of 303-910 files) it stopped 23 fix-lane landings on
-2026-10-14/15. The ledger is read through coord.ledger_groups, which ignores those retired entries. A dispatch
+union of every ledger group its diff met would make a fix-lane worktree on a file one R3 group also declared R3 work, and
+a scraped hand entry (one naming hundreds of files) would stop fix-lane landings.
+The ledger is read through coord.ledger_groups, which ignores such entries. A dispatch
 entry stays in flight with its whole declared set, started or not, until its notes are terminal or its report answers it
-(its agent returned: its work is then its branch's actual diff, kb/Work PB2795). A branch this landing
+(its agent returned: its work is then its branch's actual diff). A branch this landing
 contains (it merged it) is the landing's own: only its later, uncommitted edits count; and so is a file whose version
 on another branch IS the landing's (the same work re-committed). Two kinds of in-flight work never block a landing
-(kb/Work PB3381 section H): a branch that DESCENDS from the landing branch (its merge-base with it lies beyond
+(section H): a branch that DESCENDS from the landing branch (its merge-base with it lies beyond
 `base`: it merged some head of it, so it is a same-file successor, a review finisher or a carrier of this landing,
-and it lands on top of it: wave 1118's successor -326-13 merged an OLDER head of PB3333 and so "shared" six files with
-PB3333's reviewed branch, stopping its own predecessor's landing three times with both gates GREEN), and a worktree
+and it lands on top of it: a successor that merged an OLDER head of the landing branch would otherwise "share" files with
+the reviewed branch, stopping its own predecessor's landing with both gates GREEN), and a worktree
 whose branch has no commit beyond `base` (a finisher cut from main that has not committed: its loose files are a merge
 or an edit in progress, and its dispatch, when the ledger records one, is read through its declared set). Anything
-else whose edits meet this landing's is named in a warning and never stops it (first ready lands, kb/Work PB4452).
+else whose edits meet this landing's is named in a warning and never stops it (first ready lands).
 
 Fix lane against fix lane is never stopped: fix-lane implementers share files by design, and the merge queue merges
 them (at worst through a conflict finisher, MANDATORY-PRACTICES L12). The partition's domain is the campaign's code roots (model_rules.json `campaign.src`, among them
-conformance-suite for its harness since kb/Work PB6567, minus exclude_dir) and only CODE files there (its extensions but .md): a document both sides edit is a
+conformance-suite for its harness since minus exclude_dir) and only CODE files there (its extensions but .md): a document both sides edit is a
 text merge the rebase resolves, and kb/Work and DEVLOG/ are every landing's bookkeeping.
 
 Usage:
@@ -75,18 +75,18 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "spec"))
 import coord  # noqa: E402
-import git_batch  # noqa: E402  (scripts/: the batched git reads, one process for many objects, kb/Work PB3582)
+import git_batch  # noqa: E402  (scripts/: the batched git reads, one process for many objects)
 from git_batch import Ancestry  # noqa: E402
 import inflight  # noqa: E402  (inflight_file_sets: THE in-flight enumeration; hold: THE meeting of two edits)
-import public_api_baselines  # noqa: E402  (THE public-API baselines' rules: scripts/, kb/Work PB5396)
+import public_api_baselines  # noqa: E402  (THE public-API baselines' rules: scripts/)
 from reports import Report, ledger_slug, load_reports  # noqa: E402  (THE fleet-report reader)
 import work  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
 PB = re.compile(r"\bPB\d+\b")
-LEADING_IDS = re.compile(r"^((?:PB\d+[\s+,&-]*)+)", re.M)   # "PB1939+PB2004: ..." — the notes a commit works on
-ID_RANGE = re.compile(r"\bPB(\d+)-PB(\d+)\b")                # "PB2478-PB2483: ..." — every id of the range
+LEADING_IDS = re.compile(r"^((?:PB\d+[\s+,&-]*)+)", re.M)   # "PB<n>+..." — the notes a commit works on
+ID_RANGE = re.compile(r"\bPB(\d+)-PB(\d+)\b")                # "PB<n>-..." — every id of the range
 MAX_RANGE = 64
 STATUS_LINE = re.compile(r"^([-+])status:[ ]*(\S*)")   # a frontmatter status line removed or added by a patch
 WORK_DIR = "kb/Work/"
@@ -100,7 +100,7 @@ def _git(repo: pathlib.Path) -> Callable[..., Any]:
 
 
 def subject_ids(subjects: str) -> set[str]:
-    """The note ids that LEAD the commit subjects, ranges expanded (`PB2478-PB2483:` is six notes, not two)."""
+    """The note ids that LEAD the commit subjects, ranges expanded (`PB<n>-PB<n+5>:` is six notes, not two)."""
     out = set()
     for m in LEADING_IDS.findall(subjects):
         out |= set(PB.findall(m))
@@ -148,9 +148,9 @@ def commit_work(repo: pathlib.Path, git: Callable[..., Any], graph: Ancestry, re
     evil-merge edits) and the notes whose `status` it changes against each parent — plus the ids leading its OWN
     subject. Never its first-parent diff: that carries the other parent's whole history (a merged predecessor's
     commits, which this same walk already attributes one by one, or main's own landings in a `Merge origin/main`), and
-    charging it to the merge smeared one commit's R3 note across other commits' files (the PB3154 false stop).
+    charging it to the merge smeared one commit's R3 note across other commits' files (a false stop).
     The commits, parents and subjects are the graph's (`graph` excludes the base), and every (commit, parent) pair's
-    files and register patch come from ONE `git diff-tree --stdin` each (git_batch, kb/Work PB3582): never a `log -1`
+    files and register patch come from ONE `git diff-tree --stdin` each (git_batch): never a `log -1`
     and two diffs per commit and parent."""
     commits = list(reversed(graph.newest_first(graph.beyond(rev))))
     sides = {sha: graph.parents(sha) or (git_batch.EMPTY_TREE,) for sha in commits}
@@ -198,7 +198,7 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
     # R3 work is attributed PER COMMIT: a landing can be MIXED — a branch that merged a predecessor, a train
     # before kb/Work PB3023 — some commits R3 notes, the rest fix lane or tooling — so the R3 work is the commits that
     # work on an R3 note and the partition files THEY change, never the whole landing's diff, and a merge commit is
-    # charged only with what it introduced (commit_work, PB3180). A squashed commit naming both kinds is R3 whole.
+    # charged only with what it introduced (commit_work). A squashed commit naming both kinds is R3 whole.
     mine_r3_files = set()
     for worked, changed in commit_work(repo, git, graph, rev):
         if worked & r3:
@@ -209,9 +209,8 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
     # 0. a path no landing carries (coord.NEVER_WORK: the harness's tracked per-machine settings, the checkpoint file, the
     # gate's results). `git add -A` and `git commit -a` stage the harness's edits of .claude/settings.local.json, and a
     # landing that carried them would make every checkout whose copy is locally modified refuse `merge --ff-only` and
-    # grant every session the broadened permissions (branch review R2-1 of PB3389; the same shape as round 2 of
-    # kb/Work PB1563, which the DEVLOG recorded and nothing prevented).
-    # (`touched` is the range's names unfiltered; `mine` is its work paths: the range is asked about once, PB3791.)
+    # grant every session the broadened permissions.
+    # (`touched` is the range's names unfiltered; `mine` is its work paths: the range is asked about once.)
     if leaked := sorted(p for p in touched if not coord.is_work(p)):
         stops.append(f"carries {', '.join(leaked[:5])}{' …' if len(leaked) > 5 else ''}, which no landing carries "
                      f"(coord.NEVER_WORK: the harness's per-machine settings, the checkpoint file, the gate's results): "
@@ -244,7 +243,7 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
 
     def identity(m: dict, files: set[str]) -> set[str]:
         """The notes an in-flight branch works on, bound to ONE dispatch by
-        the first of (kb/Work PB3186; never by its WIP commit wording alone, K2; never the union of every ledger group
+        the first of(never by its WIP commit wording alone, K2; never the union of every ledger group
         its diff meets, which made a fix-lane worktree R3 work when one overlapping group was):
           1. its REPORT (the newest whose branch field or worktree names it): that report's ledger group (its slug,
              `w<wave><letter>`), else the report's lead;
@@ -260,11 +259,11 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
         return set()
 
     def depends(their_rev: str) -> bool:
-        """An in-flight branch that blocks nothing (kb/Work PB3381 section H): one with no commit beyond `base` (an
+        """An in-flight branch that blocks nothing (section H): one with no commit beyond `base` (an
         empty worktree: its loose files are work in progress, not a dispatch's claim), or one that DESCENDS from the
         landing branch: their merge-base is a commit beyond `base`, so it merged some head of this branch (a successor,
         a review finisher, a carrier) and lands on top of it. Never one this landing merged: the caller reads that one
-        by its later, uncommitted edits. Read from the graph (no git process, kb/Work PB3582): their merge-base with
+        by its later, uncommitted edits. Read from the graph (no git process): their merge-base with
         this branch lies beyond `base` exactly when the commits each has beyond `base` meet (a common ancestor beyond
         the base, so every best one descending from it is beyond it too)."""
         if graph.on_base(their_rev):
@@ -300,8 +299,8 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
         if not shared & mine_r3_files and not their_notes & r3:
             continue                                       # fix lane against fix lane is never stopped: the merge
                                                            # queue merges them, at worst through a conflict finisher
-                                                           # (PB2703: per file — only a file an R3 commit changed is
-                                                           # R3 here; PB3186: their notes are ONE dispatch's)
+                                                           # (per file — only a file an R3 commit changed is
+                                                           # R3 here; their notes are ONE dispatch's)
         candidates.append((owner, m, shared, ancestor, their_notes))
 
     # THE MEETING: a shared FILE stops nothing. The landing's and each candidate's edits in the files they
@@ -321,7 +320,7 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
         unit_meta[landing] = {"sha": graph.sha(rev), "base": git("merge-base", base, rev).stdout.strip() or base,
                             "committed": every}
         inflight.inflight_units(flights, unit_meta, [], git, repo)
-    # FIRST READY LANDS (owner 2026-11-02, kb/Work PB4452): a branch ready to land never waits for another that edits the
+    # FIRST READY LANDS: a branch ready to land never waits for another that edits the
     # same member, whenever either was dispatched; an unfinished branch could hold a finished, reviewed one for hours
     # (w20261827a, reviewed CLEAN, held by an idle SPLIT branch). The other branch merges main after this one lands, and a
     # real conflict is a finisher's (MANDATORY-PRACTICES L12). The meeting is named so its owner knows.
@@ -400,7 +399,7 @@ def self_test() -> int:
            "branch and against its dispatch entry, which recorded the member)", land("f-two"), 0, 2)
     expect("PLANT 1b: the EARLIER branch (the R3 wave) lands too and names the branch whose edits meet it",
            land("r-one"), 0, 1)
-    # PB4452: the SAME FILE, ANOTHER MEMBER, merges without conflict: nobody waits
+    # the SAME FILE, ANOTHER MEMBER, merges without conflict: nobody waits
     branch("f-other", "PB9100: fix", {"src/A.cs": cs(two="fixed")}, 1_000_500)
     expect("PB4452a: a fix-lane edit to ANOTHER MEMBER of the file in-flight R3 work edits lands (the file is shared, "
            "no member is)", land("f-other"), 0, 0)
@@ -429,7 +428,7 @@ def self_test() -> int:
     scratch.git("branch", "-D", "train")
     # fix lane against fix lane: a train merges them (no R3 work on either side)
     scratch.git("branch", "-D", "r-one")
-    items[0]["status"] = "landed"   # r-one landed: its dispatch entry is no longer in flight
+    items[0]["status"] = "landed"   # r-one landed: its dispatch entry is not in flight
     branch("f-three", "PB9101: fix", {"src/A.cs": cs(one="fixed too")}, 1_000_600)
     expect("fix-lane branches editing one member with no R3 work in flight pass", land("f-three"), 0, 0)
     # a design commit that NAMES an R3 note it does not work on is not R3 work (its subject does not lead with it)
@@ -496,9 +495,9 @@ def self_test() -> int:
     expect("PB4452e: ... while an earlier worktree on ANOTHER MEMBER of the file does not", land("r-train3"), 0, 0)
     drop("wt-two")
     scratch.git("branch", "-D", "r-train2")
-    # kb/Work PB3381 section H: a successor that merged an OLDER head of the landing branch descends from it and lands
-    # on top of it, so it never blocks it (wave 1118: -326-13 held PB3333's ea4ab0ec1 and stopped PB3333's reviewed
-    # -326-20 three times); an empty worktree (no commit beyond main, a merge in progress) blocks nothing; an
+    # section H: a successor that merged an OLDER head of the landing branch descends from it and lands
+    # on top of it, so it never blocks it (a successor holding an older head of the landing branch must not stop the landing branch's reviewed
+    # successor); an empty worktree (no commit beyond main, a merge in progress) blocks nothing; an
     # independent earlier dispatch on the same member (K3d above) is named in a warning, never a stop.
     scratch.git("checkout", "-q", "-b", "succ-old", "wt-impl")   # merged the landing's OLDER head (wt-impl), then its own edit
     write("src/A.cs", cs(one="the successor's own edit on the shared member"))
@@ -537,7 +536,7 @@ def self_test() -> int:
     drop("wt-impl")
     scratch.git("branch", "-D", "r-train3")
 
-    # ── PB3186: a worktree is bound to ONE dispatch (its report, its commit subjects, else the one ledger group that
+    # ── a worktree is bound to ONE dispatch (its report, its commit subjects, else the one ledger group that
     #    best covers its diff), never the union of every group its diff meets; a retired hand entry is no dispatch ──
     r3_ab = {"wave": "3", "letter": "a", "notes": ["PB9001"], "files": ["src/A.cs", "src/B.cs"], "at": 1_000_100}
     fix_bc = {"wave": "3", "letter": "b", "notes": ["PB9100"], "files": ["src/B.cs", "src/C.cs"], "at": 1_000_150}
@@ -584,7 +583,7 @@ def self_test() -> int:
     scratch.git("branch", "-D", "f-c")
     drop("wt-start")
 
-    # ── PB2703: a MIXED train (one commit per cluster: R3 and fix lane) is attributed per commit ──
+    # ── a MIXED train (one commit per cluster: R3 and fix lane) is attributed per commit ──
     def commits(name: str, *steps: tuple[str, dict[str, str], int]) -> None:
         scratch.git("checkout", "-q", "-b", name, "origin/main")
         for msg, edits, when in steps:
@@ -620,7 +619,7 @@ def self_test() -> int:
     scratch.git("branch", "-D", "squashed")
     ledger()
 
-    # ── PB3180:a MERGE commit is attributed only what it introduced (the files and statuses that differ from EVERY
+    # ── a MERGE commit is attributed only what it introduced (the files and statuses that differ from EVERY
     #    parent), never the diff its first parent sees, which carries the other parent's whole history ──
     commits("pred", ("WIP checkpoint: land PB9002 in the register", {"kb/Work/PB9002.md":
                                                                     "---\nid: PB9002\nstatus: landed\n---\n"}, 1_001_000),
@@ -661,7 +660,7 @@ def self_test() -> int:
     for b in ("r-theirs", "side", "f-bc"):
         scratch.git("branch", "-D", b)
 
-    # R2-1 of PB3389: a landing that changes a NEVER_WORK path (the harness edits the tracked settings file in every
+    # A landing that changes a NEVER_WORK path (the harness edits the tracked settings file in every
     # worktree) STOPS, whatever else it carries; the same fix without it lands
     ledger()
     branch("s-set", "PB9100: a fix that also committed the harness's settings edit",
@@ -673,7 +672,7 @@ def self_test() -> int:
     branch("s-clean", "PB9100: the same fix without it", {"src/B.cs": cs(one="fixed")}, 1_000_960)
     expect("... and the same fix without it lands", land("s-clean"), 0, 0)
     scratch.git("branch", "-D", "s-clean")
-    # kb/Work PB3791: `check` asks git for the range's names ONCE, whether the landing carries a NEVER_WORK path (arm 0 reads
+    # `check` asks git for the range's names ONCE, whether the landing carries a NEVER_WORK path (arm 0 reads
     # the names unfiltered) or not (`mine` reads them filtered); a second `git diff --name-only` of the range returning
     # fails this arm
     for name, edits in (("s-count-set", {"src/B.cs": cs(one="fixed"), ".claude/settings.local.json": "{}" + chr(10)}),
@@ -690,7 +689,7 @@ def self_test() -> int:
                ([] if len(reads) == 1 else [f"{len(reads)} reads: {reads}"], []), 0, 0)
         scratch.git("branch", "-D", name)
 
-    # kb/Work PB3694: a public-API baseline that lists a symbol twice fails the Release build (RS0025). The landing's own tree
+    # a public-API baseline that lists a symbol twice fails the Release build (RS0025). The landing's own tree
     # lists it twice, or in both Shipped and Unshipped. (The merge GitHub's merge group makes of a head and a main that moved
     # after the push is not readable before the push: public_api_baselines.baseline_stops says so.) Its own repository, so main's commits do not
     # move the cases above.

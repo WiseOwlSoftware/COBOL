@@ -18,7 +18,7 @@
 
     python scripts/git_batch.py --self-test                  # each reader against the one-process-per-object form
 
-⛔ WHY (kb/Work PB3582, measured on merge-group run 40004159292, one commit on both runners). A Windows process start
+⛔ WHY (one commit measured on both runners). A Windows process start
 costs tens of milliseconds where Linux pays about one, so a script that asks git one question per object (a branch, a
 commit, a pair, a file) is bounded by process creation, not by its own logic: the script self-tests summed 1,444 s on
 CI's Windows runner and 144 s on Linux, and GIT_TRACE2 over prune_worktrees.py's self-test counted 4,636 git processes.
@@ -196,7 +196,7 @@ def path_ids(repo: pathlib.Path | str, rev: str, paths: Sequence[str]) -> dict[s
     ONE `git ls-tree`, which reads trees only: in a partial clone it fetches no blob, so the ids it gives can be fetched
     in one batch (`blobs`). A path the commit lacks is absent; None when `rev` names no commit. The paths go on the command
     line, so a long list is asked in runs of at most PATH_ARGS_BUDGET characters each (Windows caps a command line at
-    32,767), one process per run (kb/Work PB6776: a pin's read-ahead names hundreds of files). The process runs IN `repo`
+    32,767), one process per run (a pin's read-ahead names hundreds of files). The process runs IN `repo`
     (its working directory, not `-C`): the paths are relative to it, and the self-tests' read tracer resolves a path
     argument against the process's own directory."""
     out: dict[str, str] = {}
@@ -237,7 +237,7 @@ def blobs(repo: pathlib.Path | str, oids: Iterable[str]) -> Iterator[tuple[str, 
     names no blob raises GitError: a caller that read it out of a tree must find it. The order is the questions' in a full
     clone; in a partial clone the blobs it already held come first.
 
-    ⛔ A PARTIAL CLONE FETCHES ITS MISSING BLOBS IN ONE REQUEST (the merge-queue bounce of kb/Work PB4992). CI checks out
+    ⛔ A PARTIAL CLONE FETCHES ITS MISSING BLOBS IN ONE REQUEST (a merge-queue run depends on it). CI checks out
     with `filter: blob:none`, and `git cat-file --batch` fetches each absent blob from the promisor remote by itself, one
     round trip per blob: the witness-loss audit read a base commit's 4,214 inventory records that way and was cancelled
     after 8.5 minutes. The first pass reads with lazy fetching off; the ids it reports missing are fetched in ONE `git

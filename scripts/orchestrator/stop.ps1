@@ -14,7 +14,7 @@
   -Clear -Global also removes the global stop (the loop will not start while it exists).
   -Status prints what is running, which stops are pending, the operator's pending steer (steer.ps1 names the next
   unit; a stop never clears it) and whether a ledger publish is owed, read in -RepoDir (default: the checkout this
-  script lives in, as orchestrate.ps1 -RepoDir; the self-tests name a scratch one, kb/Work PB5227).
+  script lives in, as orchestrate.ps1 -RepoDir; the self-tests name a scratch one).
 #>
 [CmdletBinding()]
 param(

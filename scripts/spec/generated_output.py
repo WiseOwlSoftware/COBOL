@@ -5,8 +5,8 @@
 
 A generator that takes `--out DIR` writes into a directory its USER named, so it may never delete that directory
 wholesale: `--out .` would delete the working tree, and `--out` naming a directory of the user's own would delete
-their files (kb/Work PB3176, branch review R1-1: `conformance-suite/harness/generate.py --out` reached an
-unconditional `shutil.rmtree(out)`). `prepare(out, owned)` removes only the entries a previous run of the generator
+their files (an unconditional `shutil.rmtree(out)`, as in `conformance-suite/harness/generate.py --out`, would do
+it). `prepare(out, owned)` removes only the entries a previous run of the generator
 wrote there, the ones `owned` accepts by name, and refuses a directory that holds anything else, deleting nothing.
 
 Callers: `conformance-suite/harness/generate.py` (the suite manifests and the completeness report) and

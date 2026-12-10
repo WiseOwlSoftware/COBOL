@@ -52,13 +52,13 @@ REWRITE = same_origin("fc-rewrite-", (f"url.{ELSEWHERE}.pushInsteadOf", THIS_ORI
 # THE SESSION'S DIRECTORY every case runs the hook from (the payload's `cwd`, which is how Claude Code tells the hook
 # where the session is): a scratch repository on a branch this test names, its origin this repository's. A push that
 # names no repository is resolved from ITS branch and configuration, so no verdict depends on which branch the
-# developer's or the gate's checkout is on (kb/Work PB5227: the hook asked the real checkout `git symbolic-ref HEAD`).
+# developer's or the gate's checkout is on (the hook asked the real checkout `git symbolic-ref HEAD`).
 SESSION = same_origin("fc-session-", branch="unit-work")
 # Directories that EXIST, for the cases that push from another repository by a relative path or a path with a space: a
 # push from a directory that does not exist is refused, since its destination cannot be determined.
 ScratchRepo.init(pathlib.Path(SESSION) / "tools" / "claude-skills").git("remote", "add", "origin", ELSEWHERE)
 # Every other repository a case pushes from is such a scratch repository, never a folder of one host (`/e/claude-skills`):
-# CI's runners have no E: drive, and a push from a folder git cannot read is refused (the PB6780 branch review R1-1).
+# CI's runners have no E: drive, and a push from a folder git cannot read is refused.
 
 
 def other_repo(*parts: str) -> str:
@@ -77,7 +77,7 @@ SKILLS = other_repo("claude-skills")                          # the public skill
 SITE = other_repo("wiseowlsoftware.com")                      # a site repository
 NESTED_SUB = other_repo("COBOL", "tools", "claude-skills")   # the registered submodule's path, under a folder named COBOL
 SPACED = other_repo("wise owl")                               # a path with a space
-# kb/Work PB6136, rule 2c: scratch repositories whose origin is this repository, each with a commit a push would publish.
+# rule 2c: scratch repositories whose origin is this repository, each with a commit a push would publish.
 # The planted stamp is built at run time, so this file holds no stamp of its own.
 PLANTED = "Licensed to " + "Jane" + " Doe"
 
@@ -98,12 +98,12 @@ STAMPED = with_commits("fc-stamped-", ("base", {"a.txt": "one\n"}), ("ocr", {"oc
 STAMPED_MESSAGE = with_commits("fc-stamped-msg-", ("quotes " + PLANTED, {"a.txt": "one\n"}))
 CLEAN = with_commits("fc-clean-", ("base", {"a.txt": "one\n"}), ("more", {"b.txt": "two\n"}))
 ON_ORIGIN = with_commits("fc-on-origin-", ("ocr", {"ocr.json": PLANTED + "\n"}), ("more", {"b.txt": "two\n"}), published=1)
-SPLIT = with_commits("fc-split-", ("split", {"g.txt": "x\norder " + "#\n" + "1234" + "56\n"}))   # review R1-2
-TAGGED = with_commits("fc-tagged-", ("base", {"a.txt": "one\n"}))                               # review R1-3
+SPLIT = with_commits("fc-split-", ("split", {"g.txt": "x\norder " + "#\n" + "1234" + "56\n"}))
+TAGGED = with_commits("fc-tagged-", ("base", {"a.txt": "one\n"}))
 ScratchRepo(TAGGED).git("tag", "-a", "v-stamped", "-m", "release " + PLANTED)
 BS = chr(92)  # a backslash, spelled without one
 NL = chr(10)
-# kb/Work PB3198: every rule reads the ONE model of the command line (shell_location.steps), so each rule is checked
+# every rule reads the ONE model of the command line (shell_location.steps), so each rule is checked
 # AFTER a heredoc (the rules that scanned only the text before the first `<<` passed these) and after a QUOTED `<<`
 # (which made the rest of the line a "heredoc body" for the rules that did not).
 HD = "cat > m.txt <<'EOF'" + NL + "hello" + NL + "EOF" + NL
@@ -148,7 +148,7 @@ CASES = [
     ('dotnet test x.csproj --filter "FullyQualifiedName~Drift"', False),   # unredirected output is not refused (kb/Work PB5234)
     ('dotnet test x.csproj --filter "FullyQualifiedName~Drift" 2>&1 | tail -5', False),
     ("dotnet test x.csproj", False),
-    # a command chained after a verdict command is no longer refused (kb/Work PB5234: 1 true refusal of 127, and
+    # a command chained after a verdict command is not refused (the deleted rule had 1 true refusal in 127 cases, and
     # enqueue.py refuses a tip no GREEN gate record covers); each of these was refused by the deleted rule
     ("dotnet test x.csproj > t.log 2>&1 && git commit -m x", False),
     ("dotnet build WiseOwl.Cobol.sln -c Debug && dotnet test x.csproj > t.log", False),
@@ -170,8 +170,8 @@ CASES = [
     ("grep -n 'wsl --export' docs/x.md", False),
     ("bash -c 'wsl --shutdown'", True),                                  # a -c payload's command is a command
     ("echo y | wsl --terminate Ubuntu", True),                           # so is a pipeline's later side
-    # 6. a `cd` inside a BACKGROUNDED list with another command after its `&` (MANDATORY-PRACTICES P14(b), kb/Work PB3095)
-    ("cd /e/x && git log -1 > a.txt & git status > b.txt &", True),     # the 2026-10-11 shape: b ran in the caller's dir
+    # 6. a `cd` inside a BACKGROUNDED list with another command after its `&` (MANDATORY-PRACTICES P14(b))
+    ("cd /e/x && git log -1 > a.txt & git status > b.txt &", True),     # b runs in the caller's dir
     ("cd /e/x && a & b", True),
     ("pushd /e/x && a & b", True),
     ("cd /e/x || exit 1 && a & wait", True),
@@ -183,14 +183,14 @@ CASES = [
     ("cd /e/x && a &> l.log", False),                                    # `&>` too
     ("cd /e/x && a |& tee l.log", False),                                # and `|&`
     ("echo 'cd /e/x && a & b'", False),                                  # quoted text is text
-    # review R1-1: the rule reads the SHARED parser, so a comment's apostrophe or an escaped quote cannot hide the list
+    # the rule reads the SHARED parser, so a comment's apostrophe or an escaped quote cannot hide the list
     ("git status  # don't worry" + chr(10) + "cd /e/x && a & b", True),
     ("echo it" + BS + "'s here && cd /e/x && a & b", True),
     ("cat > m.txt <<'EOF'" + chr(10) + "cd /e/x && a & b" + chr(10) + "EOF" + chr(10) + "git status", False),   # heredoc body
     ("bash -c 'cd /e/x && a & b'", True),                                # a -c payload is a command line
     ("(cd /e/x && a) & b", False),                                       # the subshell already scopes the cd
     ("{ cd /e/x; a; } & b", True),                                       # a { } group is in the backgrounded list
-    # PB3198: every rule after a heredoc, after a quoted `<<`, and silent on its words inside a body or a quote
+    # every rule after a heredoc, after a quoted `<<`, and silent on its words inside a body or a quote
     (HD + "git stash", True),
     (QS + "git stash", True),
     ("cat > m.txt <<'EOF'" + NL + "git stash" + NL + "EOF" + NL + "git status", False),   # the body is text
@@ -226,7 +226,7 @@ CASES = [
     ("sh <<'EOF'" + NL + 'dotnet test x.csproj --filter "~Foo" > log.txt' + NL + "EOF", True),
     ("pwsh -NoProfile -Command - <<'EOF'" + NL + "git stash" + NL + "EOF", True),
     ("bash run.sh <<'EOF'" + NL + "git stash" + NL + "EOF", False),   # stdin of a script is that script's data
-    # the branch review of PB3198, R1-1: a command substitution is a command line, in a word or inside double quotes
+    # a command substitution is a command line, in a word or inside double quotes
     ("x=$(git stash)", True),
     ("echo `git stash`", True),
     ('echo "$(git stash)"', True),
@@ -252,7 +252,7 @@ CASES = [
     ("( echo 'git stash' ) | bash", True),
     ("echo 'git stash' | ( bash )", True),
     ("echo 'git stash list' | ( bash )", False),
-    # R3-1: reading a pipe never makes a group's FIRST command a pipeline side, so its cd moves the group's later steps
+    # reading a pipe never makes a group's FIRST command a pipeline side, so its cd moves the group's later steps
     # (at c2bdc1b8d the first two passed, a push to this repository's main, and the third was a false block)
     ("cd /e/claude-skills; echo y | ( cd /e/COBOL && git push origin HEAD:main )", True),
     ("cd /e/claude-skills; true | { cd /e/COBOL; git push origin main; }", True),
@@ -262,7 +262,7 @@ CASES = [
     ("echo 'git stash list' | ( cd /e/W; bash )", False),
     ("echo 'git stash' | bash -c 'cd /e/W; bash'", True),
     ("echo 'git stash' | x=$(bash)", True),
-    # R1-2: every other way a shell is handed a command line as a string or through stdin
+    # every other way a shell is handed a command line as a string or through stdin
     ('eval "git stash"', True),
     ('eval "git stash list"', False),
     ('cmd /c "git stash"', True),
@@ -282,7 +282,7 @@ CASES = [
     ("wsl -d Ubuntu -e bash -lc 'git stash'", True),
     ("bash -euc 'git stash'", True),                                       # `-c` among single-letter options
     ("bash -C run.sh", False),                                             # `-C` is noclobber, not a payload
-    # 7. a recursive delete whose target the shell expands (kb/Work PB5764, MANDATORY-PRACTICES P17): each spelling of
+    # 7. a recursive delete whose target the shell expands(MANDATORY-PRACTICES P17): each spelling of
     # the recursive flag, each kind of expansion, each place a command line comes from; and the forms that stay allowed
     ('rd=$R/$id; rm -rf "$rd"; mkdir -p "$rd"', True),                    # the shape the probing agents wrote
     ("rm -rf $B/$id", True),                                              # unquoted
@@ -321,7 +321,7 @@ CASES = [
     ("kill 1234", False),                                                 # a pid
     ('kill "$pid"', False),
     ("taskkill /PID 1234 /F", False),
-    # the branch review of PB6034 (train-1985-c R1-1): a name ENUMERATION and a KILL anywhere in one command line, in
+    # a name ENUMERATION and a KILL anywhere in one command line, in
     # any order or pipe, through a substitution, xargs or a loop
     ("kill $(pgrep cobol)", True),
     ("pgrep cobol | xargs kill", True),
@@ -353,13 +353,13 @@ PS_CASES = [
     ("Set-Location E:/x; & pwsh -File y.ps1", False),                    # `&` that starts a command is the call operator
     ("& git stash pop", True),                                           # the call operator before git
     ("git commit -m 'never git stash'", False),
-    # the branch review of PB3198: PowerShell's subexpressions, expressions and script blocks are command lines
+    # the branch review of PowerShell's subexpressions, expressions and script blocks are command lines
     ("echo $(git stash)", True),
     ('Write-Output "x $(git stash)"', True),
     ("Write-Output (git stash)", True),
     ("Get-ChildItem | ForEach-Object { git stash }", True),
     ("if ($x) { git stash }", True),
-    # R3-1's PowerShell forms: a script block reading the pipeline runs in this runspace, so its Set-Location moves it
+    # PowerShell forms: a script block reading the pipeline runs in this runspace, so its Set-Location moves it
     ("Set-Location E:/claude-skills; 'y' | & { Set-Location E:/COBOL; git push origin main }", True),
     ("Set-Location E:/claude-skills; 'y' | ForEach-Object { Set-Location E:/COBOL; git push origin main }", True),
     ("'y' | & { Set-Location " + SKILLS + "; git push origin main }", False),
@@ -393,7 +393,7 @@ PS_CASES = [
     ("Remove-Item -Recurse:$false $d", False),
     ("Remove-Item -Recurse E:/x -Filter $pat", False),                   # the variable is a filter, not the target
     ('Write-Output "rm -r $d"', False),
-    # 8. a kill by process name (kb/Work PB6034, MANDATORY-PRACTICES P18): the command that killed another gate's
+    # 8. a kill by process name(MANDATORY-PRACTICES P18): the command that killed another gate's
     # compiles, each spelling of a name selection, and the kills of an agent's own pid that stay allowed
     ('Get-Process dotnet-stack,cobol -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; "ok"',
      True),
@@ -415,7 +415,7 @@ PS_CASES = [
     ("taskkill /PID 1234 /T /F", False),
     ("Get-Process cobol", False),                                        # listing kills nothing
     ("Write-Output 'Stop-Process -Name cobol'", False),
-    # the branch review of PB6034 (train-1985-c R1-1): every form that ENUMERATES by name and KILLS in one command line
+    # every form that ENUMERATES by name and KILLS in one command line
     ("Get-Process cobol | Where-Object { $_.StartTime -lt (Get-Date).AddMinutes(-5) } | Stop-Process -Force", True),
     ("Stop-Process -Id (Get-Process cobol).Id -Force", True),
     ("Get-Process -Name cobol | ForEach-Object { $_.Kill() }", True),
@@ -437,12 +437,12 @@ PS_CASES = [
 
 # A guard against a hung hook, never a time expectation: a case's verdict is its exit code. At 30 s (the hook's own
 # settings.json timeout) a unit-push case, whose hook asks git for the push's remote, timed out on a host at 100 % CPU
-# inside a gate (run 000001-20261116T025348Z of the PB5764 branch): a RED no change of the hook caused.
+# inside a gate: a RED no change of the hook caused.
 HANG_GUARD = 300
-#: The hook's own git budget for every case (WISEOWL_COBOL_GUARD_BUDGET_S, kb/Work PB6780), below HANG_GUARD: at the
-#: hook's 20 s a gate at 100 % CPU read three expected refusals as passes (397/400, run 000001-20261205T082158Z) and,
+#: The hook's own git budget for every case (WISEOWL_COBOL_GUARD_BUDGET_S), below HANG_GUARD: at the
+#: hook's 20 s a gate at 100 % CPU read three expected refusals as passes and,
 #: once a slow git refuses, would read expected passes as refusals. A case's verdict is its rule's, never the host's load;
-#: the budget itself is pinned by the PB6780 cases, which set it to 0.
+#: the budget itself is pinned by the budget cases, which set it to 0.
 CASE_BUDGET_S = "240"
 
 
@@ -512,14 +512,14 @@ UNIT_CASES = [
     ("git commit -q -m 'x' && xargs -n1 git -C " + OTHER + " push origin < refs.txt", True),   # git wherever it stands in the step
     # this repository, but its refspecs come from xargs, unreadable to the scan, after a commit: rule 2c
     ("git commit -q -m 'x' && xargs -n1 git push origin < refs.txt", True),
-    ("git status && git push origin HEAD", True),                 # no git call before a push (kb/Work PB6785 review R1-3)
+    ("git status && git push origin HEAD", True),                 # no git call before a push
     ("cd . && echo pushing && git push origin HEAD", False),   # a location change and a literal print may
-    # the branch review of PB3198, R1-1: a push inside a command substitution is a push
+    # a push inside a command substitution is a push
     ("out=$(git -C /e/claude-skills push origin main 2>&1)", True),
     ("out=$(git push -q origin HEAD:main 2>&1)", True),
     ("echo `git -C " + OTHER + " push`", True),
     ("echo `git push`", False),
-    # kb/Work PB5269: the destination is resolved as git resolves it, not read from the first word that has no dash
+    # the destination is resolved as git resolves it, not read from the first word that has no dash
     ("git push --repo=https://github.com/WiseOwlSoftware/claude-skills.git", True),   # no refspec: the old rule read origin
     ("git push -q --force --repo=https://github.com/WiseOwlSoftware/claude-skills.git", True),
     ("git push --repo=https://github.com/WiseOwlSoftware/claude-skills.git HEAD", True),
@@ -546,7 +546,7 @@ UNIT_CASES = [
     ("cd " + REWRITE + " && git push origin HEAD", True),                  # and to a remote's URL
     ("git push " + THIS_ORIGIN + " HEAD", False),
     # `-C` to a repository whose origin is this one (a scratch one: rule 2c scans what a push of THIS repository's own
-    # checkout would publish, which no self-test may read, kb/Work PB6136)
+    # checkout would publish, which no self-test may read)
     ("git -C " + SAME + " push origin HEAD", False),
     ("git commit -q -m 'GIT_DIR=x is why'", False),                        # the name in a message is text
     ("git push --repo=" + OTHER + " HEAD", True),                              # a path to another repository
@@ -574,7 +574,7 @@ fails += [(f"[PowerShell] {c}", e) for c, e in PS_CASES if blocked(c, tool="Powe
 ATTENDED = [("git push -u origin claude/batch-7", False), ("git -C " + SKILLS + " push origin v1.18.0", False),
             ("git push -q origin HEAD:main", True)]
 fails += [(f"[attended] {c}", e) for c, e in ATTENDED if blocked(c) != e]
-# kb/Work PB6136, rule 2c: a push to this repository that would publish a licence stamp, attended or in a unit
+# rule 2c: a push to this repository that would publish a licence stamp, attended or in a unit
 STAMP_CASES = [
     ("cd " + STAMPED + " && git push origin HEAD:refs/heads/pb-topic", True),
     ("git -C " + STAMPED + " push -u origin pb-topic", False),               # names no commit: git refuses it
@@ -598,13 +598,13 @@ fails += [(f"[PowerShell stamp] {c}", True) for c in ["git -C " + STAMPED + " pu
 _said = reason("cd " + STAMPED + " && git push origin HEAD:pb-topic")
 if not ("ocr.json:1" in _said and "per-copy licence stamp naming a purchaser" in _said and "Jane" not in _said):
     fails.append(("[stamp] the refusal names the file, line and shape and never the matched text: " + _said, True))
-# kb/Work PB6136 branch review: R1-1, a push after a step that creates or moves commits on the same line is refused (the
+# a push after a step that creates or moves commits on the same line is refused (the
 # scan runs before the line does; the reviewer's probe is the first case), while reads and staging before it are not;
-# R1-2, a shape broken across a line break; R1-3, an annotated tag's message, by name and through `--follow-tags`
+# a shape broken across a line break; an annotated tag's message, by name and through `--follow-tags`
 LATER_CASES = [
     ("cd " + CLEAN + " && echo x > f.txt && git add f.txt && git commit -q -m x && git push -u origin HEAD", True),
     ("cd " + CLEAN + " && git add f.txt && git status && git push origin HEAD:pb-topic", True),   # no git call before a push
-    ("cd " + CLEAN + " && git fetch -q origin && git push origin HEAD:pb-topic", True),          # (PB6785 review R1-3)
+    ("cd " + CLEAN + " && git fetch -q origin && git push origin HEAD:pb-topic", True),          #
     ("cd " + CLEAN + " && git checkout -q main && git push origin HEAD:pb-topic", True),
     ("cd " + CLEAN + " && git ci -m x && git push origin HEAD:pb-topic", True),              # an alias: fails closed
     ("git -C " + CLEAN + " merge x; git -C " + CLEAN + " push origin HEAD:pb-topic", True),
@@ -618,7 +618,7 @@ fails += [(f"[stamp, review] {c}", e) for c, e in LATER_CASES if blocked(c) != e
 _said = reason(LATER_CASES[0][0])
 if "follows `echo x > f.txt`" not in _said or "as its own command" not in _said:   # the first step that writes
     fails.append(("[stamp, review] the refusal names the step and says to push in its own command: " + _said, True))
-# kb/Work PB6780: a git that does not answer in the guard's budget refuses the push from ANY directory. With the budget
+# a git that does not answer in the guard's budget refuses the push from ANY directory. With the budget
 # spent (0), the clean clone's push, which passes with time to spare, is refused naming the cause; a command that reads
 # no git is never timed; and a budget that does not read as a number falls back to the default instead of failing open.
 _slow = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="0")
@@ -631,18 +631,18 @@ if hook("echo hello", budget="soon").returncode != 0:
     fails.append(("[git budget] an unreadable budget falls back to the default and the hook still runs", False))
 # the watchdog's own thread (a budget still left when git is first read): each git read stalls 120 s, so the timer must
 # fire at 1 s; were it not to, the stall would end and this clean push would PASS, failing the case. No host's speed
-# decides it (the PB6780 branch review: a 0.1 s budget alone passed on a fast Linux host).
+# decides it (a 0.1 s budget alone would pass on a fast Linux host).
 _timer = hook("cd " + CLEAN + " && git push origin HEAD:pb-topic", budget="10", stall="120")
 if _timer.returncode != 2 or "PB6780" not in _timer.stderr or "ran out while git ran" not in _timer.stderr:
     fails.append(("[git budget] the watchdog thread refuses a push still being read when the budget runs out: "
                   + f"exit {_timer.returncode} {_timer.stderr!r}", True))
-# kb/Work PB6780 review: an UNKNOWN destination is not "elsewhere". A push redirected to a clone of this repository by
-# `--git-dir` or `GIT_DIR`, from a directory that is not it, used to pass unscanned (git's own pre-push hook does not
+# review: an UNKNOWN destination is not "elsewhere". A push redirected to a clone of this repository by
+# `--git-dir` or `GIT_DIR`, from a directory that is not it, would pass unscanned (git's own pre-push hook does not
 # run for it either)
 REDIRECTED = ["cd " + OTHER + " && git --git-dir=" + STAMPED + "/.git push origin HEAD:pb-topic",
               "cd " + OTHER + " && GIT_DIR=" + STAMPED + "/.git git push origin HEAD:pb-topic"]
 fails += [(f"[redirected] {c}", True) for c in REDIRECTED if not blocked(c)]
-# kb/Work PB6785, from the third round of the PB6780 hunt: four ways the destination was predicted wrongly. OTHER's
+# four ways the destination was predicted wrongly. OTHER's
 # origin is elsewhere, STAMPED's commits carry a stamp; each line makes its push publish to THIS repository (or may),
 # so each is refused.
 _HOME = scratch_dir("fc-home-")
@@ -663,15 +663,15 @@ DESTINATION = [
     "HOME=" + _HOME.as_posix() + " git -C " + OTHER + " push origin HEAD:pb-topic",
     "export XDG_CONFIG_HOME=" + _HOME.as_posix() + "; git -C " + OTHER + " push origin HEAD:pb-topic",
     "X=" + THIS_ORIGIN + " git -C " + OTHER + " --config-env=remote.origin.pushurl=X push origin HEAD:pb-topic",
-    # the PB6785 branch review, round 1: each passed the first fix
-    "cd " + OTHER + " && printf '[remote " + '"origin"' + "]'>>.git/config && git push origin HEAD:pb-topic",   # R1-1
-    "cd " + OTHER + " && uniq evil.cfg .git/config && git push origin HEAD:pb-topic",                           # R1-2
+    # each of these defeats a destination predicted from the first words of the line
+    "cd " + OTHER + " && printf '[remote " + '"origin"' + "]'>>.git/config && git push origin HEAD:pb-topic",
+    "cd " + OTHER + " && uniq evil.cfg .git/config && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && sort -o .git/config evil.cfg && git push origin HEAD:pb-topic",
     "printf -vHOME " + _HOME.as_posix() + "; git -C " + OTHER + " push origin HEAD:pb-topic",
-    "cd " + CLEAN + " && git fetch -q . +HEAD:pb-topic && git push origin pb-topic",                            # R1-3
+    "cd " + CLEAN + " && git fetch -q . +HEAD:pb-topic && git push origin pb-topic",
     "git -C " + OTHER + " -c core.fsmonitor=x status && git -C " + OTHER + " push origin HEAD:pb-topic",
-    "HOME+=/x git -C " + OTHER + " push origin HEAD:pb-topic",                                                    # R1-4
-    "cd " + OTHER + " && echo x >> $null.git/config && git push origin HEAD:pb-topic",                             # R2-1
+    "HOME+=/x git -C " + OTHER + " push origin HEAD:pb-topic",
+    "cd " + OTHER + " && echo x >> $null.git/config && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && echo x > nul.cfg && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && echo x 2>&1x && git push origin HEAD:pb-topic",
     "cd " + OTHER + " && echo $(git remote set-url origin " + THIS_ORIGIN + ") && git push origin HEAD:pb-topic",
@@ -690,7 +690,7 @@ DESTINATION_PASS = [
     "cd " + OTHER + " && git push https://github.com:443/WiseOwlSoftware/claude-skills.git HEAD:pb-topic",
 ]
 fails += [(f"[destination] {c}", False) for c in DESTINATION_PASS if blocked(c)]
-# the budget a session can set only LOWERS the 15 s default (kb/Work PB6785: a 25 s ceiling left 5 s of the 30 s kill)
+# the budget a session can set only LOWERS the 15 s default (a 25 s ceiling left 5 s of the 30 s kill)
 
 
 def budget_read(value: str, selftest: bool) -> str:
@@ -712,8 +712,8 @@ for _value, _selftest, _want in BUDGET_READS:
     if (_got := budget_read(_value, _selftest)) != _want:
         fails.append((f"[git budget] WISEOWL_COBOL_GUARD_BUDGET_S={_value} (self-test {_selftest}) reads {_want}, "
                       f"not {_got!r}", True))
-# the PB6780 review, round 2: a directory the line itself creates does not exist when the hook reads the disk, so its
-# push cannot be judged and is refused (it once passed as "nothing can run there")
+# a directory the line itself creates does not exist when the hook reads the disk, so its
+# push cannot be judged and is refused (it is not "nothing can run there")
 LATER_DIR = (scratch_dir("fc-later-") / "made-by-the-line").as_posix()
 REDIRECTED += ["git -C " + LATER_DIR + " init -q && git -C " + LATER_DIR + " remote add origin " + THIS_ORIGIN
                + " && git -C " + LATER_DIR + " push origin HEAD:pb-topic",

@@ -871,8 +871,8 @@ internal static partial class IntrinsicArgumentRules
         // one rule, one usage, two verdicts, because the group's raw `Pic` is null. An ordinary ALPHANUMERIC
         // group still answers null (OperandPic is null for it), which is the "leave it to the runtime value
         // screen" answer this contract documents.
-        // ⚠ DELIBERATELY NOT ItemCategory.UsageOf, which answers the OTHER usage question
-        //: that reader gives an alphanumeric group §2023:8.5.2.1's "treated as though it had a usage
+        // ⚠ DELIBERATELY NOT ItemCategory.UsageOf, which answers the OTHER usage question:
+        // that reader gives an alphanumeric group §2023:8.5.2.1's "treated as though it had a usage
         // of display" because the rules it serves — §2023:14.9.18.3 SR6, §2023:8.4.3.3.4 GR6 — ask what usage the item
         // HAS. This one asks whether the argument has a statically fixed REPRESENTATION the §2023:15.19.3 keyword
         // screens may key on, and a group's storage is its leaves', not a character string of its own. The two
@@ -897,8 +897,8 @@ internal static partial class IntrinsicArgumentRules
         // Display answer let a boolean FUNCTION pass CONCAT's §2023:15.18.3 AR2 usage screen as a display argument, though
         // §2023:15.18.1's own result table enumerates only display and national boolean rows — usage bit satisfies neither of
         // r2's families, so the screen rejects it. A numeric result answers null here (a VALUE, not a stored character
-        // string): §2023:15.2 states no usage for it. The usage-by-type table is the ONE IntrinsicSig.ImplicitUsageOf
-        //.
+        // string): §2023:15.2 states no usage for it. The usage-by-type table is the ONE IntrinsicSig.ImplicitUsageOf.
+        //
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } => IntrinsicSig.ImplicitUsageOf(ic.ResultCategory),
         // ⛔ A COUNTER REGISTER IS AN ITEM WITH A USAGE (kb/Work PB4766 review R1-1): LINAGE-COUNTER's description is a DISPLAY
         // integer item and LINE-/PAGE-COUNTER's an unsigned 32-bit BINARY one (AlgebraicRanges.CounterRegisterUsage, the ONE
@@ -1272,8 +1272,8 @@ internal static partial class IntrinsicArgumentRules
         return $"is of class {Describe(candidates)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
     }
 
-    /// <summary>Why this operand violates a per-position <see cref="ArgPredicate"/>, or <see langword="null"/>
-    ///. <paramref name="knownWidth"/> is the operand's STATIC width in character positions when
+    /// <summary>Why this operand violates a per-position <see cref="ArgPredicate"/>, or <see langword="null"/>.
+    /// <paramref name="knownWidth"/> is the operand's STATIC width in character positions when
     /// the caller can determine one (<c>IntrinsicBinder.KnownWidth</c>), else null — the width kinds fail OPEN on
     /// a runtime width, like every arm here.</summary>
     public static string? PredicateViolation(ArgPredicate p, BoundOperand op, int? knownWidth, EditionInfo edition, string function) => p.Kind switch

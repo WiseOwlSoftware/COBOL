@@ -59,7 +59,7 @@ public sealed record BoundCorresponding(
 
     /// <summary>COBOL-85 MOVE only: the identification steps of the two group operands (the statement pre-ops their subscripts
     /// registered), run again before EACH pair's MOVE, because §1985:VI.6.19.4 GR2 evaluates "Any length evaluation or
-    /// subscripting associated with identifier-2 ... immediately before the data is moved to the respective data item"
-    ///. Empty for every other verb and edition, whose operands are identified once, at the start.</summary>
+    /// subscripting associated with identifier-2 ... immediately before the data is moved to the respective data item".
+    /// Empty for every other verb and edition, whose operands are identified once, at the start.</summary>
     public IReadOnlyList<BoundStatement> PairIdentification { get; init; } = [];
 }

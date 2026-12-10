@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fuzz_claude.py — the CLAUDE program writer of the differential fuzz: the twin of fuzz_ollama.py's
-`ollama_chat`, for a run where a Claude model, not a local one, writes the programs (the owner, 2026-11-03: "I would
-expect the cloud to not use a local model but use an appropriate Claude model").
+`ollama_chat`, for a run where a Claude model, not a local one, writes the programs (a cloud run uses
+an appropriate Claude model, not a local one).
 
     python scripts/differential_fuzz.py --writer claude --model sonnet --count 40 --jobs 3     # see differential_fuzz.py
     python scripts/fuzz_claude.py --self-test
@@ -14,14 +14,14 @@ returns no separate reasoning text.
 
 HOW IT CALLS CLAUDE. Through the Claude Code CLI in print mode, `claude -p`, which a cloud session (claude.ai/code) and
 an attended host both have signed in, and the call bills the account that runs it, unless `use_api_key_file` named an
-API key (`--api-key-file`, and `--api-account` naming which of its keys, kb/Work PB4916): then the key goes into the CLI's environment (`ANTHROPIC_API_KEY`, nowhere else) and the call bills it. The CLI
+API key (`--api-key-file`, and `--api-account` naming which of its keys): then the key goes into the CLI's environment (`ANTHROPIC_API_KEY`, nowhere else) and the call bills it. The CLI
 is made a plain text generator: `--safe-mode` (no CLAUDE.md, skills, plugins, hooks, MCP servers or other
 customizations), `--tools ""` (no tools), `--no-session-persistence`, `--setting-sources ""`, `--strict-mcp-config`,
 `--system-prompt` (the fuzz's own, replacing Claude Code's), `--output-format json` (one record: `result`,
 `stop_reason`, `is_error`, `total_cost_usd`) and `--max-budget-usd` (a per-call ceiling), and it runs in an EMPTY
-temporary directory, so nothing about the directory a run starts in reaches the model. Measured 2026-11-03 (kb/Work
-PB4504 review R1-2): without the two, a call from a worktree carried 3,781 input tokens of the repository's agent
-instructions; with them, 693, the CLI's own minimum.
+temporary directory, so nothing about the directory a run starts in reaches the model. Without the two,
+a call from a worktree carries thousands of input tokens of the repository's agent instructions; with them, it
+carries the CLI's own minimum (693).
 
 BILLING. The call bills whatever the CLI is signed in with; with `ANTHROPIC_API_KEY` in its environment it bills that
 key (its init record then reports `apiKeySource: ANTHROPIC_API_KEY`). `--api-key-file` (differential_fuzz.py) loads the
@@ -48,7 +48,7 @@ import threading
 import time
 from pathlib import Path
 
-from api_key import read_api_key  # noqa: E402  (scripts/: THE reader of an API key file, kb/Work PB4816)
+from api_key import read_api_key  # noqa: E402  (scripts/: THE reader of an API key file)
 from standard_streams import ensure_utf8  # noqa: E402  (scripts/: UTF-8 standard streams)
 
 #: The executable; WISEOWL_COBOL_FUZZ_CLAUDE overrides it (the self-test points it at a stub).
@@ -128,7 +128,7 @@ def claude_chat(model: str, messages: list[dict[str, str]], temperature: float,
             raise RuntimeError(f"claude -p could not be started: {e}") from e
         except subprocess.TimeoutExpired as e:
             # A call that timed out may have spent up to its --max-budget-usd, which no record reports: the meter charges
-            # that ceiling, so a run's --max-usd stays a bound (review R1-5).
+            # that ceiling, so a run's --max-usd stays a bound.
             _charge(budget_usd)
             raise RuntimeError(f"claude -p did not answer in {timeout:.0f} s (charged its {budget_usd:.2f} USD ceiling)") from e
     secs = time.monotonic() - start
@@ -225,7 +225,7 @@ def self_test() -> int:
             mode.write_text("key", encoding="utf-8", newline="\n")
             check("an API key file reaches the CLI's environment only", claude_chat("sonnet", msgs[:2], 0.3)[0] == "KEY=sk-test-key"
                   and billed is None)
-            # kb/Work PB4916: a file of labeled keys, the account named (invented labels; no sign-in in a tracked file).
+            # a file of labeled keys, the account named (invented labels; no sign-in in a tracked file).
             keyfile.write_text("account1 (planted)\nsk-test-key-one\n\naccount2 (planted)\nsk-test-key-two\n", encoding="utf-8", newline="\n")
             billed = use_api_key_file(keyfile, "account2")
             check("--api-account selects its key from a labeled file, and the account's name is returned",

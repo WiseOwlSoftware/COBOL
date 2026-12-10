@@ -222,8 +222,8 @@ public sealed class SocketTransportTests : IDisposable
     /// <summary>The connection <paramref name="listener"/> accepts; one that never arrives is the failure of the guard, not a hang.</summary>
     internal static Socket Accepted(Socket listener) => listener.AcceptAsync().WaitAsync(Guard).GetAwaiter().GetResult();
 
-    /// <summary>Holds every thread the pool has and as many as it would add for a while, the way a run unit's own blocking work (or a neighbouring test's) can
-    ///: the transport's accepts and pumps must not wait on the pool. Setting the event releases them; it is never disposed, because a blocker
+    /// <summary>Holds every thread the pool has and as many as it would add for a while, the way a run unit's own blocking work (or a neighbouring test's) can:
+    /// the transport's accepts and pumps must not wait on the pool. Setting the event releases them; it is never disposed, because a blocker
     /// that starts late still waits on it, and a set event holds no handle.</summary>
     internal static ManualResetEventSlim BlockEveryPoolThread()
     {

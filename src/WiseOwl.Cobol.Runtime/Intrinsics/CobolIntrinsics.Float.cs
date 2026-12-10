@@ -365,8 +365,8 @@ public static partial class CobolIntrinsics
     // nonzero value that ROUNDS to zero: a subnormal is a binary64 value (IEC 60559 gradual underflow), not an
     // underflow. A NON-FINITE argument is not an arithmetic operation leaving the range — a COMP-2 already holding
     // ±Infinity or NaN keeps its DOC-A.1-70 disposition — so only a finite argument's result is checked.
-    // ⛔ The check itself is CobolFloat.InBinary64Range — the SAME one the checked native binary64 operators use
-    //, so FUNCTION EXP(1000) and `C * C` over COMP-2 answer one range question one way.
+    // ⛔ The check itself is CobolFloat.InBinary64Range — the SAME one the checked native binary64 operators use,
+    // so FUNCTION EXP(1000) and `C * C` over COMP-2 answer one range question one way.
 
     /// <summary>A float-family returned value range-checked by the ONE binary64 intermediate check
     /// (<see cref="CobolFloat.InBinary64Range"/>), named for the function.</summary>
@@ -449,8 +449,8 @@ public static partial class CobolIntrinsics
     /// (periods a positive integer — integrality is the §2023:15.3 type-6 position intake's, <c>IntrinsicRenderer.RawArg</c>;
     /// positivity is checked here; the magnitude is unconstrained, so a count past <c>long</c> reaches this body as a
     /// binary64 and the SDIDI twin <see cref="AnnuityDec"/> takes it as the SDIDI integer itself — kb/Work PB637).</summary>
-    /// <remarks>⛔ THE DENOMINATOR IS −expm1(−periods · ln(1 + rate)), NEVER 1 − Math.Pow(1 + rate, −periods)
-    ///. The two are the same number, but the second forms 1 + rate in binary64 FIRST, which is
+    /// <remarks>⛔ THE DENOMINATOR IS −expm1(−periods · ln(1 + rate)), NEVER 1 − Math.Pow(1 + rate, −periods).
+    /// The two are the same number, but the second forms 1 + rate in binary64 FIRST, which is
     /// exactly 1.0 for every rate below 2^−53: ANNUITY(1E−17, 12) divided by 0 and stored 0 where the value is
     /// 1/12 + 13/24·rate. <see cref="LogOnePlus"/> and <see cref="ExpMinusOne"/> carry the rate at its own relative
     /// precision, so the result is the ordinary §2023:15.4.1 approximation for every legal rate.</remarks>

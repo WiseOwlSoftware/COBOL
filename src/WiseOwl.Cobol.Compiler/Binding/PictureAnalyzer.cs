@@ -160,8 +160,8 @@ public static class PictureAnalyzer
 
         // Expand (n) repetition into a flat symbol run, e.g. "X(4)" → "XXXX", "9(3)V99" → "999V99". Every
         // repetition factor is VALIDATED here (§2023:13.18.40.3 SR6; at COBOL-85 also the symbol it follows,
-        // §1985:VI.5.9.4 GR7) and the expansion is bounded, so no unchecked count reaches StringBuilder.Append
-        //. The expansion is case-folded by the edition's rule (FoldPictureCase), so the currency
+        // §1985:VI.5.9.4 GR7) and the expansion is bounded, so no unchecked count reaches StringBuilder.Append.
+        // The expansion is case-folded by the edition's rule (FoldPictureCase), so the currency
         // scan below compares each symbol as it stands: at COBOL-85 a lowercase letter that is no PICTURE symbol
         // is not the currency symbol (§1985:VI.5.9.3 SR3; kb/Work PB5174).
         if (!TryExpandRepeats(picture, edition, where, currencySet.ContainsKey, decimalPointIsComma, out string expanded))
@@ -292,8 +292,8 @@ public static class PictureAnalyzer
         // geometry below because that derivation reads the symbol MULTISET and presumes a well-formed string —
         // e.g. the scale, the digit-position count and the floating-string detector all assume the P run, the
         // decimal point and the floating symbol are where the standard requires them.
-        // ⛔ IT ALSO RUNS BEFORE THE CATEGORY ARMS, and that is the whole Table-10 question asked ONCE
-        //. The national and boolean arms each used to carry a hand-written copy of a Table-10
+        // ⛔ IT ALSO RUNS BEFORE THE CATEGORY ARMS, and that is the whole Table-10 question asked ONCE.
+        // The national and boolean arms each used to carry a hand-written copy of a Table-10
         // row — "'N' may be combined only with the insertion symbols B 0 /" — which the 24×24 matrix already
         // answers (row N admits only the 'B 0 /' and 'N' columns; row '1' only the '1' column; and only those
         // same rows admit their columns). Both copies were WRONG in the same way the copies PB490 found were:
@@ -334,8 +334,8 @@ public static class PictureAnalyzer
             // occurrences of the symbol 'N'" — and GR10 — "To define an item as national-edited, character-string-1
             // shall include — at least one symbol 'N', and — at least one instance of character-1 or one of the
             // symbols from the set 'B', '0', '/'". The GR10 insertion set is CobolEdit's ONE definition of it, the
-            // same predicate the alphanumeric-edited arm below reads for the WORD-FOR-WORD IDENTICAL set GR7 names
-            //: two arms spelling one set out is how this one lost character-1.
+            // same predicate the alphanumeric-edited arm below reads for the WORD-FOR-WORD IDENTICAL set GR7 names:
+            // two arms spelling one set out is how this one lost character-1.
             // NationalData2002 / NationalEdited2002 (the introduction gates) fire on the RESOLVED item in the
             // VersionConformancePass GateData/GateReports enumerator (Step 14g.1 / 14g.5).
             bool nationalEdited = runs.Any(c => CobolEdit.IsEditedCategorySymbol(c, char1Set));
@@ -408,8 +408,8 @@ public static class PictureAnalyzer
         // every floating insertion string's occurrences (kb/Work PB155: `PIC $$$$PP` has no 9/Z/* at all, and its
         // rightmost P run read as LEADING put the scale at +2 where the value is a multiple of 10^2, scale −2). The
         // analyzer's own copy of that list once disagreed with the composition's about an extended character-1's
-        // floating string. The floating string's occurrences are rule 6's ADJACENCY property
-        //, read from the same shape.
+        // floating string. The floating string's occurrences are rule 6's ADJACENCY property,
+        // read from the same shape.
         int floatOcc = shape.FloatingString.Occurrences;
         int floatingExtra = floatOcc >= 2 ? floatOcc - 1 : 0;
         int leadingP = shape.LeadingP, trailingP = shape.TrailingP;

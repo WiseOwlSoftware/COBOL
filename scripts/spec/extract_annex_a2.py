@@ -5,7 +5,7 @@
     python scripts/spec/extract_annex_a2.py --check      # exit 1 if the committed artifact differs from the spec
     python scripts/spec/extract_annex_a2.py --self-test  # prove every check here can FAIL
 
-WHY THIS EXISTS. `DESIGN-spec-conformance-review.md` §1.1 (owner decision `kb/Work/PB386`, 2026-09-03) admits an
+WHY THIS EXISTS. `DESIGN-spec-conformance-review.md` §1.1 (owner decision `kb/Work/PB386`) admits an
 owner-signed DERIVATION in place of §1(c)'s spec-derived test for a rule that carries no observable obligation,
 and the FIRST of its three arms is mechanical: the rule is on Annex A.2's list, which the standard states is the
 list of "the COBOL language elements within this Working Draft International Standard that are explicitly
@@ -15,7 +15,7 @@ inventory row r* without a human in the loop — which needs A.2 as DATA.
 
 ⛔ WHY A GENERATED ARTIFACT AND NOT A PARSE AT CHECK TIME. Two engines evaluate the derivation rule — this
 repository's Python writer (`Schema.state_for`) and its C# battery gate (`DerivedState`) — and they must agree
-(`kb/Work/PB315` is the note recording what happens when they do not). Parsing 1.3 MB of spec markdown in BOTH
+(a row is judged twice, differently, when they do not). Parsing 1.3 MB of spec markdown in BOTH
 languages would be a second parser of the same artifact, which is the duplication `feedback_one_rule_one_place`
 names; and `EveryRuleState_AgreesWithThePythonView` recomputes the state of all 4,311 rows every build, so a
 per-row re-parse would be a per-row 1.3 MB read. So the extraction lives HERE, once, and both engines read the
@@ -49,7 +49,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC = spec_pdf.markdown(2023)
 ARTIFACT = REPO / "tests" / "version-matrix" / "annex-a2-undefined.json"
 ARTIFACT_REL = "tests/version-matrix/annex-a2-undefined.json"
@@ -110,10 +110,10 @@ def resolve(items: list[dict], rules: list[dict]) -> list[dict]:
 
     A citation resolves to every catalog rule of the cited KIND whose section falls under the cited clause and
     whose ordinal is one of the cited rule numbers, in the block's PRIMARY numbering (`sublist` 1): "General rule
-    3" names the third top-level rule, never item 3 of a list printed elsewhere in the block. Until kb/Work PB55
-    the ordinal alone was matched, and A.2 items 3, 37 and 41 resolved to six nested-list items numbered 2 or 3
-    (`GR-14.9.30.4-L2.3` …) beside the rule they cite — read at the time as "one id per edition variant", which
-    the catalog has never had. Several ids per citation stay possible when a citation names several rules or a
+    3" names the third top-level rule, never item 3 of a list printed elsewhere in the block: matching the ordinal
+    alone would resolve A.2 items 3, 37 and 41 to six nested-list items numbered 2 or 3 (`GR-14.9.30.4-L2.3` …)
+    beside the rule they cite, as if the catalog had "one id per edition variant", which it has not. Several ids per
+    citation stay possible when a citation names several rules or a
     clause with several rule blocks, and membership, not uniqueness, is the question a checker asks of this data.
     """
     by_kind: dict[str, list[dict]] = {}
@@ -197,7 +197,7 @@ FAKE_CATALOG = [
     {"id": "GR-14.9.25.4-1", "section": "14.9.25.4", "kind": "GR", "ordinal": 1},
     {"id": "GR-13.4.4-1", "section": "13.4.4", "kind": "GR", "ordinal": 1},
     {"id": "GR-13.18.63.4-2", "section": "13.18.63.4", "kind": "GR", "ordinal": 2},
-    # Item 11 of a SECOND list printed in the same block (a peer sub-list, kb/Work PB55): not "General rule 11".
+    # Item 11 of a SECOND list printed in the same block (a peer sub-list): not "General rule 11".
     {"id": "GR-14.9.5.4-L2.11", "section": "14.9.5.4", "kind": "GR", "ordinal": 11, "sublist": 2},
 ]
 

@@ -121,7 +121,7 @@ def load_notes(work_dir: pathlib.Path, harm_weights: dict[str, int]) -> dict[str
             addenda, _ = work.read_addenda(work_dir, p.name)   # a refused addendum is work.py check's to name
             n.examined_attempts, n.retry_model = examination([text, *(t for _, t in addenda)])
             notes[n.id] = n
-        elif work.NOTE_FILE.match(p.name):   # a damaged note leaves the plan as silently as it left the register (PB3654)
+        elif work.NOTE_FILE.match(p.name):   # a damaged note leaves the plan as silently as it left the register
             raise SystemExit(f"⛔ {p.name}: unreadable as a work note — {work.unreadable_why(text)}: no plan is made on a "
                              f"register missing a note (python scripts/spec/work.py check)")
     return notes
@@ -131,8 +131,8 @@ def branch_lead_notes(reports: list[Report], notes: dict[str, Note], harm_weight
                       git: Callable[..., Any]) -> dict[str, Note]:
     """The lead notes of FINDINGS and unfinished (SPLIT, NOT STARTED) reports that main does not have, read from each
     report's own branch: an owner task files its note on its own branch (memory: owner-task-branch-needs-a-note), and
-    the planner reads main's register, so the review finisher of `license-product-name` (PB3146) was never planned
-    (kb/Work PB3150), nor was the finisher of a SPLIT branch that filed its lead the same way (kb/Work PB3699)."""
+    the planner reads main's register, so the review finisher of `license-product-name` was never planned,
+   nor was the finisher of a SPLIT branch that filed its lead the same way."""
     out: dict[str, Note] = {}
     for r in reports:
         if (r.lead in notes or r.lead in out or not r.branch
@@ -170,7 +170,7 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
     its lead and its dispatch group's (answered_notes), and a SPLIT or FINDINGS branch's finisher, which takes that
     branch's work, is planned for them too: left out, each would be planned again as a fresh cluster group that redoes
     the work the finisher cherry-picks (branch review R2-1). With answered_notes, the only readers of "the notes a
-    report answers" (kb/Work PB3473).
+    report answers".
 
     A note that a CONTAINED branch closes belongs to that branch, never to the branch that carries it. A same-file
     successor merges its predecessor's head, so the predecessor's terminal flip is in the successor's diff from main
@@ -179,7 +179,7 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
     predecessor's review finisher, while the survey held the successor for those same findings. Wave 1143 planned
     nothing that way (PB3489 behind fix-pb3504, kb/Work PB3508). The contained branch's own report decides the note,
     as plan()'s carrier rule already says (`branch_carrier`). `is_ancestor` is the local branches' graph's
-    (local_branches), never a `merge-base` per pair (kb/Work PB3582)."""
+    (local_branches), never a `merge-base` per pair."""
     unlanded = list(dict.fromkeys(r.branch for r in reports if r.branch and classify(r.branch) not in LANDED_CLASSES))
     closed = {b: closed_by_branch(b, git) for b in unlanded}
     for r in reports:
@@ -217,7 +217,7 @@ def ready_notes_view(status: str, view: pathlib.Path, work_dir: pathlib.Path | N
 
 def owing(text: str, flags: list[str]) -> str:
     """A note's text with `flags` set true and `process_only` false in its frontmatter (a line added where one is
-    absent): the planner's view of a prerequisite that owes a harmed note's harm (kb/Work PB4769)."""
+    absent): the planner's view of a prerequisite that owes a harmed note's harm."""
     head, sep, body = text.partition("\n---")
     lines = head.split("\n")
     for key, value in [*((f, "true") for f in flags), ("process_only", "false")]:
@@ -230,7 +230,7 @@ def owing(text: str, flags: list[str]) -> str:
 
 
 def fold_unsited(raw: Mapping[str, Any], notes: Mapping[str, Note]) -> dict[str, Any]:
-    """fix_clusters.py's output with every UNSITED note made a group of its own (kb/Work PB4566), the rule the campaign
+    """fix_clusters.py's output with every UNSITED note made a group of its own, the rule the campaign
     lane already follows (campaign_clusters: "a note declaring no site file is a group of its own"). fix_clusters
     resolves a site only against .agent-fleet.json's `src` and `ext` and lists the rest under `unsited`; the planner
     read `clusters` alone, so a ready defect sited in a data file (PB3600 on tests/version-matrix/constructs/, PB3957
@@ -378,7 +378,7 @@ def declared_by_note(clusters: Iterable[Mapping[str, Any]], declared: Callable[[
 
 def declare_fix_lane(clusters: list[dict[str, Any]], declared: Callable[[str], Claim], work_dir: pathlib.Path
                      ) -> dict[str, Claim]:
-    """Give each fix-lane cluster its collision set (kb/Work PB3242, PB3670): fix_clusters.py's `files` are the sites
+    """Give each fix-lane cluster its collision set: fix_clusters.py's `files` are the sites
     its scored reading of the notes' prose found (every path and Type.Member a note mentions), which rank and group the
     lane's notes; the partition checks the notes' DECLARED sets plus the cluster's primary file instead
     (collision_set), so a note that discusses a file it does not change never holds a group back. Returns each note's
@@ -504,7 +504,7 @@ def campaign_clusters(view: dict[str, Any], notes: dict[str, Note], texts: dict[
 
 
 def lift_tiers(clusters: list[dict], deps: dict[str, list[str]]) -> None:
-    """Lower each cluster's `tier` to the lowest tier of every cluster that waits on it, in place (kb/Work PB3423).
+    """Lower each cluster's `tier` to the lowest tier of every cluster that waits on it, in place.
 
     plan() ranks the tier first and letters a dependent only after its blockers' groups, so a blocker's cluster must
     never rank after its dependent's. A NOTE's tier already satisfies that (work.cluster_order's effective tier), but a

@@ -479,8 +479,8 @@ public static class StrongTypeModel
 
     /// <summary>The PICTURE / SIGN / USAGE conjunct, with §2023:8.5.3.1's two exceptions and its "Additionally"
     /// paragraph.
-    /// <para>The comparison is member by member over <see cref="AnalyzedProfile"/>, the ONE list the key reads too
-    ///: each <see cref="ProfileCompare.Value"/> member by its own equality, which is what the record's
+    /// <para>The comparison is member by member over <see cref="AnalyzedProfile"/>, the ONE list the key reads too:
+    /// each <see cref="ProfileCompare.Value"/> member by its own equality, which is what the record's
     /// equality compared; a member the record gains is refused by <c>AnalyzedProfileMembersDriftTests</c> until it is
     /// classified there. Some members are handled apart (<see cref="ProfileCompare.OwnArm"/> — the exceptions below,
     /// and the elided members after them):</para>

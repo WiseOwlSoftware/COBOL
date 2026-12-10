@@ -5,8 +5,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A FUNCTION'S TYPE IS DECIDED BY ITS ARGUMENTS AS WRITTEN, NEVER BY HOW THEIR EVALUATION ORDER WAS SETTLED
-///. ISO §2023:15.59.1's result-type table keys the type of <c>FUNCTION MAX</c> on its arguments ("All
+/// ⛔ A FUNCTION'S TYPE IS DECIDED BY ITS ARGUMENTS AS WRITTEN, NEVER BY HOW THEIR EVALUATION ORDER WAS SETTLED.
+/// ISO §2023:15.59.1's result-type table keys the type of <c>FUNCTION MAX</c> on its arguments ("All
 /// arguments integer" is Integer, "Numeric (some arguments may be integer)" is Numeric), and §2023:8.4.3.2.4 GR2 only
 /// orders their evaluation. A later argument that activates a user-defined function makes the binder hold each
 /// earlier argument in a compiler temporary (<c>ArgumentOrder.Window.Settle</c>), and an arithmetic expression held in

@@ -23,7 +23,7 @@ try {
         throw "the regeneration filter selects nothing (filter_population rc $LASTEXITCODE) — NOTHING WAS REGENERATED; see the finding above (kb/Work PB751)"
     }
     # The test writes the RAW render to this file; `rendered_views.py --write` places it as the view with its stamp, the one
-    # writer of a view (rule (e): an unstamped docs/DIAGNOSTICS.md is a hand edit to it, wave 20262031 review R1-2).
+    # writer of a view (rule (e): an unstamped docs/DIAGNOSTICS.md is a hand edit to it).
     $raw = Join-Path ([System.IO.Path]::GetTempPath()) ("wiseowl-diagnostics-" + [guid]::NewGuid().ToString('N') + '.md')
     $env:WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC = $raw
     # SCRUBBED: a stray leg handshake or VSTest* property would narrow even this one-test run.

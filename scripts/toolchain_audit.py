@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""toolchain_audit.py — ⛔ EVERY PLACE A TOOL IS INSTALLED OR RUN TAKES IT FROM THE ONE MANIFEST (kb/Work PB4007, PB3308,
-PB1637, PB3197, PB4395; DESIGN-test-build-ci.md §1.4 and §3.14.11).
+"""toolchain_audit.py — ⛔ EVERY PLACE A TOOL IS INSTALLED OR RUN TAKES IT FROM THE ONE MANIFEST
+(DESIGN-test-build-ci.md §1.4 and §3.14.11).
 
     python scripts/toolchain_audit.py              # audit the tree: exit 0 clean, 1 naming every offender
     python scripts/toolchain_audit.py --self-test  # each audit fires on every planted shape it forbids, then the tree
 
-The owner, 2026-10-28: "CI tooling should match local tooling versions - always", then "CI and local should always be
+The owner's rule: "CI tooling should match local tooling versions - always", then "CI and local should always be
 using the latest version". toolchain.env names every tool once and scripts/toolchain.py's TOOLS is the one table of them
 (its own self-test holds the manifest's shape, its cloud copy and install-tool.sh's TOOL_INSTALLABLE). This audit holds
 every SITE to that table:
   THE CI JOBS: every job of every workflow runs ./.github/actions/setup-toolchain as the step right after its checkout
-    (the checkout's one retry, kb/Work PB4324, is part of the checkout) and runs on one of the manifest's two images; no
+    (the checkout's one retry is part of the checkout) and runs on one of the manifest's two images; no
     workflow or action installs a tool any other way (no `actions/setup-*` but the toolchain action's own Python step,
     which reads its version from the manifest, no package manager, no `dotnet tool install`); and every command a CI step
     runs is a manifest tool, a repository script, or the shell and the utilities of the pinned runner image, so a new tool
@@ -29,17 +29,16 @@ every SITE to that table:
     scripts/python-resolve.ps1; the two resolvers probe the same candidates in the same order and accept exactly the
     manifest's PYTHON_VERSION; only a provisioner that installs the interpreter (`uv python install`) names one directly.
 
-Why: merge-group run 40754265548 (pull request #734) went red on a self-test that was green on every local leg: CI's
-Windows jobs ran the runner image's Python 3.12 while every local host ran 3.14. From about 18:50Z on
-2026-10-25 every code merge group failed `Setup .NET 10`, which resolved "the newest 10.0" through the aka.ms redirect,
-while builds.dotnet.microsoft.com served the same file. A name on PATH is not an interpreter: the
-Windows Store alias, a python3-only Ubuntu, a python3 below the version in the cloud image, and the
-gate's own entry points once bypassed the resolver. That the manifest is at each tool's LATEST release
+Why: a self-test green on every local leg goes red in CI when CI's Windows jobs run the runner image's Python 3.12
+while every local host runs 3.14. A `Setup .NET 10` that resolves "the newest 10.0" through the aka.ms redirect fails
+while builds.dotnet.microsoft.com serves the same file. A name on PATH is not an interpreter: the
+Windows Store alias, a python3-only Ubuntu, a python3 below the version in the cloud image, and a gate entry point
+that bypasses the resolver are all wrong. That the manifest is at each tool's LATEST release
 is the nightly workflow's (`toolchain.py latest`), since a publisher's newest release is not a fact of the tree.
 
-⛔ WHY A SCRIPT OF ITS OWN (kb/Work PB4395 item 1): these were four C# classes in the compiler's test assembly
-(ToolchainManifestDriftTests, DotnetSdkInstallDriftTests, PythonInterpreterDriftTests), so a workflow edit could only be
-checked by a build. toolchain.py, the nearest owner, runs in every CI job under a sparse checkout, and this audit's
+⛔ WHY A SCRIPT OF ITS OWN: these checks are no C# classes in the compiler's test assembly, where a workflow edit could
+only be checked by a build. toolchain.py, the nearest owner, runs in every CI job under a sparse checkout, and this
+audit's
 workflow reader (scripts/ci_workflow.py) would join every one of those lists; so the audit imports toolchain.py, never
 the reverse.
 """

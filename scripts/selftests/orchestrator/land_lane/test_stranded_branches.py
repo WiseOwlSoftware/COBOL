@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: a stop resolved without a new commit, a stranded branch, a merged branch's view (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
-section 16.2, kb/Work PB5434). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
+section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_stranded_branches.py"""
 from __future__ import annotations
@@ -32,7 +32,7 @@ def case_000_a_collected_exit_5_at_an_unchanged_head_and_a_bo(expect):
     global c12, f12, root
     root = fixtures.world()
 
-    # 12. a stop resolved WITHOUT a new commit (review R1-1): the enqueue unit's `rearm` lands it again at the same
+    # 12. a stop resolved WITHOUT a new commit: the enqueue unit's `rearm` lands it again at the same
     #     head, once; a BOUNCED branch is the enqueue unit's only until it is re-armed or being landed.
     c12 = fresh("rearm")
     f12 = Fake([row("w10a", "WAITING TO LAND", "v1"), row("w10b", "WAITING TO LAND", "x1")])
@@ -100,10 +100,10 @@ def case_005_an_unreviewed_exit_11_waits_then_a_reviewer_s_cl(expect):
 
 def case_006_a_re_armed_branch_the_survey_reads_waiting_to_la(expect):
     global c12c
-    # 12c. kb/Work PB3628: the stranded branch's shape. PR #467 bounced, a finisher fixed the branch locally (a new
-    #      tip, reviewed CLEAN) and the enqueue unit re-armed it, but the survey read it NOT QUEUED (auto-merge was on
-    #      at the pull request's OLD head), a state no reader acts on, and nothing launched for hours. The survey now
-    #      reads such a branch WAITING TO LAND (prune_worktrees' self-test pins that rule on the real lifecycle), and
+    # 12c. the stranded branch's shape: a bounced pull request whose branch a finisher fixed locally (a new tip,
+    #      reviewed CLEAN) and the enqueue unit re-armed would read NOT QUEUED (auto-merge is on at the pull request's
+    #      OLD head), a state no reader acts on, so nothing would launch. The survey reads such a branch WAITING TO
+    #      LAND (prune_worktrees' self-test pins that rule on the real lifecycle), and
     #      the lane lands it; a branch the survey does read NOT QUEUED (its pull request AT the tip) stays the queue
     #      watch's even when re-armed, and the status line says so instead of promising a landing.
     c12c = fresh("rearm-not-queued")
@@ -130,7 +130,7 @@ def case_007_the_status_line_of_a_re_armed_not_queued_branch(expect):
 
 def case_008_candidates_launches_a_re_arm_exactly_when_the_st(expect):
     global arms, rec12
-    # the one re-arm predicate (rearm_hold, review lead R1-1): every arm that keeps candidates() from launching a
+    # the one re-arm predicate (rearm_hold): every arm that keeps candidates() from launching a
     # re-arm is the arm the status line names, the worktree arm included, and only a launchable one is promised
     rec12 = {"head": "r1"}
     arms = {"launch": row("w12c", "WAITING TO LAND", "r1"), "no worktree": {**row("w12c", "WAITING TO LAND", "r1"),
@@ -145,11 +145,10 @@ def case_008_candidates_launches_a_re_arm_exactly_when_the_st(expect):
 
 
 def case_009_the_status_line_of_a_re_armed_landed_branch_name(expect):
-    # 12d. kb/Work PB3609: the lane's view of a MERGED branch. On 2026-10-24 the lane started `enqueue.py land` on a
-    #      branch whose pull request had merged 14 minutes before, 0 commits ahead of main: the enqueue unit had
-    #      re-armed it before a reboot, and the survey read the merged branch IN FLIGHT (touched inside --min-age), so
-    #      no hold applied. The survey now reads it LANDED: the re-arm is DROPPED (not held as "the queue owns it",
-    #      which is wrong for a merged branch), and the status line before the drop says why.
+    # 12d. the lane's view of a MERGED branch: a branch whose pull request has merged, 0 commits ahead of main, that
+    #      the enqueue unit re-armed, is read LANDED, not IN FLIGHT (touched inside --min-age): the re-arm is DROPPED
+    #      (not held as "the queue owns it", which is wrong for a merged branch), and the status line before the drop
+    #      says why.
     landed_effect = rearm_effect(rec12, arms["landed"])
     expect("the status line of a re-armed LANDED branch names its work on main, never the queue's ownership",
            "on main" in landed_effect and "drops the re-arm" in landed_effect and "queue" not in landed_effect,

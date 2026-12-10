@@ -6,8 +6,8 @@ The ISO standard is the authority for two compile-time tables (CLAUDE.md rule 1)
 * Annex B.3 — the characters permitted in a user-defined word, in three POSITION classes: (1) anywhere,
   (2) anywhere but first, (3) anywhere but first or last (§2023:8.1.3.2 GR4; §2023:8.3.2.1).
 * Annex C.2 — the uppercase-to-lowercase case mapping that folds COBOL words (§2023:8.1.3.2 GR3b and GR4b).
-  The fold APPLIES a pair only when both its letters are basic or both extended (kb/Work PB4420, owner decision
-  2026-11-01): GR4 b) folds an uppercase extended letter to "its corresponding lowercase EXTENDED letter", so a pair
+  The fold APPLIES a pair only when both its letters are basic or both extended (the owner's decision):
+  GR4 b) folds an uppercase extended letter to "its corresponding lowercase EXTENDED letter", so a pair
   that crosses between the two classes (today (0130,0069), (0131,0069) and (212A,006B)) is transcribed from the standard
   into NotApplied and left out of the applied lists. The generator DERIVES that set from the lists; there is no hand list.
 
@@ -34,7 +34,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for stand
 from standard_streams import ensure_utf8  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 SPEC = spec_pdf.markdown(2023)
 
 # The section boundaries: (name, first line that OPENS the list, the line that CLOSES it). Each opener and closer

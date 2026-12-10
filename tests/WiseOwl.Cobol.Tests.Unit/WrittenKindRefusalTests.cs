@@ -307,8 +307,8 @@ public sealed class WrittenKindRefusalTests
     [InlineData("level-number-before-its-fd", 2023, "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n"
         + "       FILE-CONTROL.\n           SELECT F ASSIGN TO \"pb3428u.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
         + "       01 W-LOOSE PIC X(5).\n       FD F.\n       01 R PIC X(5).\n" + Proc, "COBOL0001")]
-    // ROUNDED MODE IS is a 2014 phrase, so below 2014 no mode name is a keyword and the position has nothing to name
-    //: the bare COBOL0001, never the 2014 names sent to a COBOL-85 or 2002 reader.
+    // ROUNDED MODE IS is a 2014 phrase, so below 2014 no mode name is a keyword and the position has nothing to name:
+    // the bare COBOL0001, never the 2014 names sent to a COBOL-85 or 2002 reader.
     [InlineData("rounded-mode-85", 85, RoundedMode, "COBOL0001")]
     [InlineData("rounded-mode-2002", 2002, RoundedMode, "COBOL0001")]
     public void APositionTheArmDoesNotName_KeepsItsDiagnosis(string name, int edition, string body, string code)

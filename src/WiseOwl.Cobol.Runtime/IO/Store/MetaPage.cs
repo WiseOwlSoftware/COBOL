@@ -350,8 +350,8 @@ internal sealed record MetaPage(
     }
 
     /// <summary>Write an optional string as a little-endian Int32 code-unit count biased by one (0 = absent), then
-    /// its UTF-16 code units, each little-endian — the exact <see cref="string"/>, lone surrogates included
-    ///. <see cref="ReadCodeUnits"/> is its inverse.</summary>
+    /// its UTF-16 code units, each little-endian — the exact <see cref="string"/>, lone surrogates included.
+    /// <see cref="ReadCodeUnits"/> is its inverse.</summary>
     private static void WriteCodeUnits(Stream fs, string? s)
     {
         var buf = new byte[4 + 2 * (s?.Length ?? 0)];

@@ -3,7 +3,7 @@
 
 A comment or docstring says what the code does now and why: the spec clause, the rule it enforces (with at most a pointer
 to the decision or adjudication note that sets it) and the failure it guards against, in the present tense. History (dates,
-wave and run numbers, review round ids, "used to", and ids of defect or analysis notes) belongs in DEVLOG/ and kb/Work.
+wave and run numbers, review round ids, past-tense phrasing, and ids of defect or analysis notes) belongs in DEVLOG/ and kb/Work.
 
     python scripts/comment_history.py scan [PATH ...]        every violation, file:line: what (exit 1 when any)
     python scripts/comment_history.py count [PATH ...]       violations per file, worst first
@@ -151,8 +151,47 @@ def code_only(path: pathlib.Path, text: str) -> str:
         kinds = csharp_lexer.lex(text).kinds
         kept = "".join(" " if k == csharp_lexer.COMMENT else ch for ch, k in zip(text, kinds))
         return " ".join(kept.split())
-    marks = {lineno for lineno, _ in comment_lines(path, text)}
-    return " ".join(" ".join(l for n, l in enumerate(text.split("\n"), 1) if n not in marks).split())
+    if path.suffix in (".ps1", ".psm1"):
+        return _powershell_code(text)
+    if path.suffix == ".sh":
+        return _shell_code(text)
+    raise ValueError(f"{path.name}: no independent reading of a {path.suffix} file's code; edit its comments by hand")
+
+
+#: PowerShell's own tokenizer: every token but the comments, one per line (independent of `comment_lines`, which only
+#: finds the comments to scan, so a here-string line starting with `#` is code here and a rewrite of it is caught)
+_PS_TOKENS = ("$e=$null;$t=$null;[void][System.Management.Automation.Language.Parser]::ParseInput([Console]::In.ReadToEnd(),"
+              "[ref]$t,[ref]$e);$t|?{$_.Kind -ne 'Comment'}|%{$_.Text}")
+
+
+def _powershell_code(text: str) -> str:
+    out = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", _PS_TOKENS], input=text,
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    return " ".join(out.split())
+
+
+_HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
+
+
+def _shell_code(text: str) -> str:
+    """A shell script without its whole-line comments, a heredoc's body kept whole (its `#` lines are data)."""
+    kept, end = [], None
+    for line in text.split("\n"):
+        if end is not None:
+            kept.append(line)
+            if line.strip() == end:
+                end = None
+            continue
+        if line.lstrip().startswith("#") and not line.startswith("#!"):
+            continue
+        kept.append(line)
+        if m := _HEREDOC.search(line):
+            end = m.group(1)
+    return " ".join(" ".join(kept).split())
+
+
+#: the files `strip` edits: those whose code `code_only` reads with a real parser or lexer
+STRIP_SUFFIXES = {".py", ".cs", ".ps1", ".psm1"}
 
 
 def same(ref: str, paths: list[str]) -> int:
@@ -171,14 +210,14 @@ def same(ref: str, paths: list[str]) -> int:
         try:
             if code_only(p, old.stdout) != code_only(p, p.read_text(encoding="utf-8")):
                 print(f"CODE CHANGED {name}"); bad += 1
-        except SyntaxError as e:
+        except (SyntaxError, ValueError, subprocess.CalledProcessError) as e:
             print(f"UNPARSABLE {name}: {e}"); bad += 1
     print(f"=== COMMENT-ONLY: {'GREEN' if not bad else 'RED'} — {len(changed)} changed file(s) vs {ref}, {bad} not comment-only ===")
     return 1 if bad else 0
 
 
 _ITEM = r"(?:kb/Work )?(?:PB\d{2,5}|R\d+-\d+|wave \d+)"
-STRANDED = re.compile(r"^(?P<lead>\s*(?:(?:#:?|///?|\*)\s+)?)(?P<p>[.,;:])[ \t]?(?P<rest>.*)$")
+STRANDED = re.compile(r"^(?P<lead>\s*(?:(?:#:|#|///|//|\*)\s*)?)(?P<p>[.,;:])(?:[ \t]|$)(?P<rest>.*)$")
 POINTER_LIST = re.compile(r" ?\(" + _ITEM + r"(?:(?:, ?| and |; ?)" + _ITEM + r")*\)")
 
 
@@ -193,6 +232,8 @@ def strip(paths: list[str]) -> int:
     result is not comment-only (`code_only` differs) is left as it was and named."""
     changed = refused = 0
     for p in files(paths):
+        if p.suffix not in STRIP_SUFFIXES:
+            continue
         text = p.read_text(encoding="utf-8")
         marks = {n for n, _ in comment_lines(p, text)}
         if not marks:
@@ -202,8 +243,13 @@ def strip(paths: list[str]) -> int:
         for k in range(1, len(new)):   # a list that opened a line strands its sentence's punctuation: join it upward
             if new[k] != lines[k] and k in marks and (m := STRANDED.match(new[k])) and new[k - 1].strip():
                 new[k - 1] = new[k - 1].rstrip() + m.group("p")
-                rest = m.group("lead") + m.group("rest")
-                new[k] = rest if rest.strip(" \t#:/*") else rest.rstrip()
+                lead, text_ = m.group("lead"), m.group("rest")
+                if not text_:
+                    new[k] = lead.rstrip()
+                elif lead.strip():   # a comment marker: one space between it and the text
+                    new[k] = f"{lead.rstrip()} {text_}"
+                else:                # a docstring line: its indentation
+                    new[k] = lead + text_
         if new == lines:
             continue
         out = "\n".join(new)

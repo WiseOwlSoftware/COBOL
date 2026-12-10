@@ -238,8 +238,8 @@ public static class NumericLiteral
 
     /// <summary>The EXACT value of a canonical numeric literal of EITHER form as a significand and a power of ten
     /// (ISO §2023:8.3.3.3.3 GR5 for the floating form; a fixed-point literal is its unscaled digits at 10^−scale) — the ONE
-    /// exact parser the binder's range checks, the standard-decimal literal operand and the VALUE initializer share
-    ///. False for any non-numeric text; a significand wider than Int128 (never a legal literal —
+    /// exact parser the binder's range checks, the standard-decimal literal operand and the VALUE initializer share.
+    /// False for any non-numeric text; a significand wider than Int128 (never a legal literal —
     /// 36 digits fit) also returns false.</summary>
     public static bool TryParseExact(string text, out Int128 sig, out int exp10)
     {

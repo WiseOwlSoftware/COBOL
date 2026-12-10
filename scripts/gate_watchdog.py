@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""gate_watchdog.py - THE GATE'S HANG WATCHDOG (kb/Work PB6487; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.16): a test
+"""gate_watchdog.py - THE GATE'S HANG WATCHDOG (docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.16): a test
 host whose tree has used next to no CPU, and whose files have not moved, over a window its own assembly's committed weights set is
 HUNG. The watchdog says so, the host samples the tree's stacks (`dotnet-stack report`), the tree is killed and the test is named.
 
-WHY. Train 20261129T182540Z's gate printed `tests running, 2 of 3 test host(s) finished` for 110 minutes while its Unit host sat
-at 0 CPU in one blocked test. `Host.run_host` waited on the host with no bound, so the gate, and through the
-train lane's one-train cycle every landing, waited for ever; the hand kill that ended it read RED and the train lane's
-bisection blamed the train's one member for a failure its diff cannot reach.
+WHY. A gate can print `tests running, 2 of 3 test host(s) finished` for hours while a Unit host sits at 0 CPU in one
+blocked test. `Host.run_host` waits on the host with a bound, so the gate, and through the train lane's one-train cycle
+every landing, does not wait for ever; a hand kill would read RED and the train lane's bisection would blame the
+train's one member for a failure its diff cannot reach.
 
 THE RULE.
   * The WINDOW (`window_for`): HANG_FACTOR times the heaviest class of the host's assembly in the committed weights file

@@ -59,8 +59,8 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
 
     /// <summary>True when <paramref name="other"/>'s decisions prime the lexer differently from this one's at
     /// <paramref name="edition"/> — the declared words of a parse (<see cref="FreedReservedWords"/>) include one whose
-    /// '(' the lexer refused as a subscript trigger. The frontend then lexes and parses the text again with them
-    ///; a program that declares no reserved word — nearly every program — never does.</summary>
+    /// '(' the lexer refused as a subscript trigger. The frontend then lexes and parses the text again with them;
+    /// a program that declares no reserved word — nearly every program — never does.</summary>
     public bool LexesDifferentlyFrom(TokenRetypes other, EditionInfo edition) =>
         !ReservedNonDataNames(edition, FreedReservedWords).SetEquals(ReservedNonDataNames(edition, other.FreedReservedWords));
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The planted worlds of the lanes' tests (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5397): `world(*steps)` is a scratch
+"""The planted worlds of the lanes' tests (DESIGN-orchestrator-loop.md section 16.2): `world(*steps)` is a scratch
 repository holding the base commit and then each named step, in the order the old self-test made them, so a case asks for the
 repository as it stood at the point it checks; `refused` is whether a constructor refuses its arguments."""
 from collections.abc import Callable
@@ -41,7 +41,7 @@ def _tooling(repo):
 
 
 def _listings(repo):
-    # A listing by a literal pattern reads what it matches (PB4395 review R1-1: CorpusManifestTests lists the top-level
+    # A listing by a literal pattern reads what it matches (a manifest test lists the top-level
     # scripts/guard*.sh): never a sibling the pattern misses, never a subdirectory without AllDirectories.
     repo.commit("listings", {
         "scripts/guard-a.sh": "x\n", "scripts/Guard-B.sh": "x\n", "scripts/other.sh": "x\n", "scripts/sub/guard-c.sh": "x\n",
@@ -53,7 +53,7 @@ def _listings(repo):
 
 
 def _imports(repo):
-    # THE IMPORT CLOSURE (kb/Work PB4395 review R2-1): a script a compiler test runs is read with every module it
+    # THE IMPORT CLOSURE: a script a compiler test runs is read with every module it
     # imports, through the sys.path edits of the chain. A harness outside the tooling trees appends scripts/ and imports
     # a module there; a script inserts its lib/ and imports a module there, which imports a package's module lazily.
     repo.commit("imports", {
@@ -71,7 +71,7 @@ def _imports(repo):
 
 
 def _case_files(repo):
-    # A CASE FILE'S CLOSURE (kb/Work PB5428, DESIGN-orchestrator-loop.md section 16.2): `selftest_cases.subject(__file__)`
+    # A CASE FILE'S CLOSURE (DESIGN-orchestrator-loop.md section 16.2): `selftest_cases.subject(__file__)`
     # is an import of the case file's subject, and `import selftest_cases` resolves against scripts/, as the runner's
     # PYTHONPATH makes it; the subject's own sibling import is read through it.
     repo.commit("case files", {

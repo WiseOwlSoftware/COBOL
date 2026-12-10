@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""perf_baseline.py — THE performance baseline of WiseOwl COBOL, recorded and compared (kb/Work PB2117, kb/Work A6;
+"""perf_baseline.py — THE performance baseline of WiseOwl COBOL, recorded and compared (kb/Work A6;
 docs/rearchitecture/DESIGN-architecture-review.md §3 R0 and §4 item 5).
 
     python scripts/arch/perf_baseline.py --gate-run TestResults/build-local/<run>      # record a baseline
@@ -38,7 +38,7 @@ holds two sessions, the between-session spread (|m1 - m2| / (m1 + m2)). A compar
 A row slower than its band is a REGRESSION and a finding (DESIGN-architecture-review §4 item 5), never a footnote;
 a baseline row the current run did not produce is a red too (a measurement that silently vanished).
 
-⛔ No test asserts any of these numbers (owner 2026-09-25, NoWallClockAssertionDriftTests): the baseline is a RECORD,
+⛔ No test asserts any of these numbers (NoWallClockAssertionDriftTests): the baseline is a RECORD,
 and this script is the only thing that compares one.
 
 Exit status: 0 recorded / no regression · 1 a regression or a missing row · 2 a measurement or witness failure ·
@@ -319,7 +319,7 @@ def release_exe(project_dir: str, name: str) -> str:
 
 
 def measure_bdn(work: str) -> dict:
-    """Run the two PB2117 benchmark classes and read BenchmarkDotNet's full JSON report. The witness: each class's
+    """Run the two benchmark classes and read BenchmarkDotNet's full JSON report. The witness: each class's
     GlobalSetup checks its own output, and the case population here must be exactly the classes' [Params] x methods."""
     compile_programs = bench_params(os.path.join("Compile", "CompileBenchmarks.cs"))
     hot = bench_params(os.path.join("GeneratedCode", "GeneratedProgramBenchmarks.cs"))
@@ -533,12 +533,12 @@ def gate_rows(run_dirs: list[str]) -> tuple[dict, list[dict]]:
                                    f"{gate_runs.RECORD_SCHEMA}: its timings measured another gate")
         if v.get("verdict") != "GREEN":
             raise MeasurementError(f"{path} is {v.get('verdict')}: only a GREEN gate ran the whole population")
-        if v.get("reused_from"):  # kb/Work PB3536: a re-gate of an unchanged tree answers from a record, running nothing
+        if v.get("reused_from"):  # a re-gate of an unchanged tree answers from a record, running nothing
             raise MeasurementError(f"{path} REUSED the verdict of run {v['reused_from']} and ran nothing: pass that run")
         if v.get("composed_from"):  # kb/Work PB5099: a retry ran only the cases an earlier run had not passed
             raise MeasurementError(f"{path} COMPOSED its verdict with run(s) {', '.join(v['composed_from'])} and ran only "
                                    "part of the population: pass a run that ran all of it")
-        if v.get("lane") != "full":  # kb/Work PB2878: the inert lane runs the audits and no test
+        if v.get("lane") != "full":  # the inert lane runs the audits and no test
             raise MeasurementError(f"{path} is a gate of the {v.get('lane')} lane: only the full lane ran the population")
         t = v["timings"]
         # The gate's wall time includes its wait for a gate slot (other worktrees' gates), which measures the queue,

@@ -163,8 +163,8 @@ public abstract class KeyedConnector : FileConnector
     /// one) and <see cref="CreateTheFileAgain"/>'s — takes <see cref="FileMode.CreateNew"/>, refused when the path names a file, so a
     /// file another run unit made between that probe and this handle (an OPEN OUTPUT takes no entry mutex) is never adopted or
     /// replaced by the empty store; a file the probe found PRESENT takes <see cref="FileMode.Open"/>, refused when
-    /// the path names none, so a file another run unit removed between the probe and the handle is never created empty and adopted
-    ///. Either refusal makes the OPEN again over the path as it now stands (<see cref="FileConnector.Open"/>); the
+    /// the path names none, so a file another run unit removed between the probe and the handle is never created empty and adopted.
+    /// Either refusal makes the OPEN again over the path as it now stands (<see cref="FileConnector.Open"/>); the
     /// WRITE of <see cref="CreateTheFileAgain"/> answers '30'. Only an OUTPUT whose presence the host could not tell (an unlistable
     /// directory) takes <see cref="FileMode.OpenOrCreate"/>: the file may be there and OUTPUT replaces it. The store's own truncation
     /// is <see cref="PagedFile.Create"/>'s, so a replacing OUTPUT differs from an existing arm by the kept handle alone.

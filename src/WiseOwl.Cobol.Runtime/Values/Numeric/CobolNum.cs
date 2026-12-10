@@ -1037,8 +1037,8 @@ public static partial class CobolNum
     /// (<c>AlgebraicRanges.Decimalize</c>), which never reaches COBOL source.</param>
     [GeneratedCodeCallable]
     public static string FormatFunctionText(Int128 unscaled, int scale, bool deSign = false, bool commaMode = false) =>
-        // The magnitude is the UNSIGNED one: negating the signed value leaves Int128.MinValue (-2^127) NEGATIVE
-        //, which printed as "--170141…" here.
+        // The magnitude is the UNSIGNED one: negating the signed value leaves Int128.MinValue (-2^127) NEGATIVE,
+        // which printed as "--170141…" here.
         FunctionText(unscaled < 0, CobolDec.UAbs(unscaled).ToString(CultureInfo.InvariantCulture), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried on the EXACT WIDE intermediate (<paramref name="value"/> at

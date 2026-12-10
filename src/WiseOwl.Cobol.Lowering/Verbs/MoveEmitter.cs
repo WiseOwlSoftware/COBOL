@@ -24,8 +24,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// the emitter re-derives nothing.
     /// <para>⛔ The SENDER is read per target off the store, never off <c>m.Source</c>: §2023:14.9.25.4 GR2/GR3
     /// substitute the figurative constant SPACE / ZERO for a zero-length literal-1 PER RECEIVING OPERAND
-    /// (excluding a dynamic-length one), so one statement can legitimately store two different senders
-    ///. Rendering <c>m.Source</c> here is the defect that shape prevents.</para></summary>
+    /// (excluding a dynamic-length one), so one statement can legitimately store two different senders.
+    /// Rendering <c>m.Source</c> here is the defect that shape prevents.</para></summary>
     public void Emit(BoundMove m)
     {
         // ⛔ kb/Work PB2078: each receiver is accessed and stored in turn, so an object-property receiver has its
@@ -259,8 +259,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// zero-length-item test can place BOTH of its arms inside one emitted <c>if/else</c>
     /// instead of the emitter growing a second copy of either rendering. <paramref name="kind"/> is THIS sender's bound
     /// kind (GR1's two arms differ in it: the substituted figurative into a numeric receiver is the image fill, the written
-    /// sender is the conversion); a fill that sends a number is <see cref="MoveKind.FillNumber"/>, the conversion
-    ///, decided at bind and never re-asked here.</summary>
+    /// sender is the conversion); a fill that sends a number is <see cref="MoveKind.FillNumber"/>, the conversion,
+    /// decided at bind and never re-asked here.</summary>
     private string ElementaryStore(Place target, BoundOperand source, MoveKind kind, MoveSenderOrigin origin, bool senderFirst) =>
         kind is MoveKind.FigurativeToNumericImage
             ? FigurativeToNumericImageStore(target, source, FillCite(origin))
@@ -927,8 +927,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 NumX e = AllLiteralNumber(source, target)
                     ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
                 // A FLOATING-POINT numeric-edited receiver (D21/PB66) takes the sender's EXACT form — no alignment to a
-                // mask scale (it has none) — and the transfer's mode rounds the significand to the mask's digits
-                //: TRUNCATION for a MOVE (§2023:14.6.8.4 GR2), the clause's own for the report's rounded
+                // mask scale (it has none) — and the transfer's mode rounds the significand to the mask's digits:
+                // TRUNCATION for a MOVE (§2023:14.6.8.4 GR2), the clause's own for the report's rounded
                 // implicit COMPUTE (kb/Work PB3990 review finding R1-1's sibling: it always truncated). A wide value reaches
                 // it as the SDIDI (round-to-odd), which every mask of at most 32 digit positions rounds as the exact value.
                 if (pic.IsFloatEdited)

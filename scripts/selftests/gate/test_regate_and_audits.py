@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A re-gate, the population that cannot be listed, and the audits that stop the gate (DESIGN-orchestrator-loop.md section 16.2, kb/Work PB5432; kb/Work PB1708, PB1721, PB3022, PB3536, PB4328, PB4395)."""
+"""A re-gate, the population that cannot be listed, and the audits that stop the gate (DESIGN-orchestrator-loop.md section 16.2)."""
 import os
 import re
 from gate_slot import (ExclusiveLock, GateSlots, Heartbeat, QueueAbandoned, Slot,  # noqa: E402

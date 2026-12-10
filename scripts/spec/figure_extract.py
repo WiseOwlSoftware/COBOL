@@ -41,7 +41,7 @@ from typing import NamedTuple
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
+import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import figure_geometry  # noqa: E402  (`strokes`: the one reader of a page's vector drawing)
 
 # A bracket FOOT and an underline are both short horizontal rules, and they CANNOT be told apart by width.
@@ -56,8 +56,7 @@ import figure_geometry  # noqa: E402  (`strokes`: the one reader of a page's vec
 # rules too short to underline anything at all. That floor is the underline of a ONE-CHARACTER word: the narrowest
 # measured is 2.85 pt, under the level number `1` of the constant entry's general format (§2002:13.9.1, PDF page 267,
 # where the word is 5.0 pt wide, so the rule covers 57% of it; §2014:13.10.1, PDF page 306, the same). A 3.0 floor
-# dropped it, and the figure made the required `1` an optional word beside a required `01` (kb/Work PB5332, claim
-# p267-1; kb/Work PB5331, claim p306-1).
+# would drop it, and the figure would make the required `1` an optional word beside a required `01`.
 MIN_RULE_W = 2.5
 MAX_RULE_H = 3.0
 MAX_GAP = 4.0         # how far below a word's bottom edge its underline may sit
@@ -269,7 +268,7 @@ def extract(page, band=None):
 def page_extractor(edition: int):
     """The page -> words function of `edition`'s measuring arm (spec_pdf.geometry): `extract` over a PyMuPDF page's text
     layer and vector underlines, or `figure_raster.extract` over a `figure_raster.RasterPage`, whose words are the
-    converted figures' words paired with the scan's pixels (`figure_raster.measure_figures`, PB4849). The stems' twin is
+    converted figures' words paired with the scan's pixels (`figure_raster.measure_figures`). The stems' twin is
     `figure_geometry.page_classifier`."""
     arm = spec_pdf.geometry(edition)
     if arm == "vector":

@@ -132,8 +132,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>The METHOD a reference made now is made in: the method whose statements are being bound
     /// (<see cref="ProcedureBindState.ActiveMethodScope"/>), else the method whose data division is being bound (<see cref="BindingMethodScope"/>);
-    /// null at program, object, factory and interface level. ⛔ THE ONE ANSWER every "which element am I in" lookup reads
-    ///: a method's data division is part of the method's source element, so a reference its entries make
+    /// null at program, object, factory and interface level. ⛔ THE ONE ANSWER every "which element am I in" lookup reads:
+    /// a method's data division is part of the method's source element, so a reference its entries make
     /// (a constant's <c>LENGTH OF</c> operand, a TYPE clause's type-name) is answered from the method first (§2023:11.7.4 GR5)
     /// exactly as one its statements make — <see cref="DataBinder.ActiveScope"/> used to read only the statement half, so the
     /// method's own data-names were invisible to its own data division.</summary>
@@ -423,8 +423,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             m.Accessor != '\0' ? ProcedureHeaderOwner.PropertyMethod : ProcedureHeaderOwner.Method, header, prefix: where + ": ");
     }
 
-    /// <summary>ISO §2023:11.7.3 SR6 / SR7 — the header a GET or SET PROPERTY method shall have, asked of the BOUND header
-    ///: every METHOD-ID with the GET or SET phrase passes here — a class's instance and factory
+    /// <summary>ISO §2023:11.7.3 SR6 / SR7 — the header a GET or SET PROPERTY method shall have, asked of the BOUND header:
+    /// every METHOD-ID with the GET or SET phrase passes here — a class's instance and factory
     /// methods and an interface's prototypes alike — and nowhere else. SR6: "If the GET phrase is specified, then the
     /// method shall have no USING phrase parameters specified in the procedure division header and shall have a single
     /// RETURNING phrase. The returning item shall not be an object reference described with the ACTIVE-CLASS phrase."

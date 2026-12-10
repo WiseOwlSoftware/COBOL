@@ -6,15 +6,15 @@ The unattended orchestrator loop: one fresh headless `claude -p` session per bou
 .DESCRIPTION
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this order:
   1. single instance (orchestrate.lock holds the PID; a lock whose PID is gone, or was reused by a process that started
-     after the lock, is stale and taken over: LoopLock.psm1, kb/Work PB6564)
+     after the lock, is stale and taken over: LoopLock.psm1)
   2. STOP file in the coordination directory (or the owner's global scratch\STOP) ends the loop; during a unit it winds
      the unit down gracefully first (STOP-UNIT plus the LOOP's own fleet stop scratch\STOP-loop, so nothing is lost and
-     no other session's agents are stopped; kb/Work PB2483), see stop.ps1
+     no other session's agents are stopped), see stop.ps1
   3. circuit breaker: three consecutive units that fail (nonzero exit, invalid or missing handoff, or under
      -FastFailSeconds without a `done` handoff) stop the loop with an owner note; exponential backoff between failures
   4. budget.py decides go / hold-session / hold-day / stop-week
   5. the next unit: next_unit.py (the OPERATOR's steer handoff.operator.json first, written by steer.ps1 and consumed when
-     its unit starts, kb/Work PB2596; -Unit writes the first unit through steer.ps1; then the last handoff's next_unit,
+     its unit starts; -Unit writes the first unit through steer.ps1; then the last handoff's next_unit,
      then the deterministic checks);
      with -Cluster LEAD[,LEAD...] the CAMPAIGN lane: next_unit.py alternates `campaign` waves
      (plan_wave.py --cluster LEAD) with fix-lane waves while a lead's cluster has a ready note, the ready leads taking
@@ -26,21 +26,21 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this
      a model turn that ends with a Workflow in flight; the supervisor closes it when the stream is idle with no
      background task), a fresh session id, stream-json to logs\; watch the context size: past -MaxContextTokens the
      unit gets STOP-UNIT only (start no new step, launch no fleet; a running fleet finishes), past -HardContextTokens or
-     on STOP also the loop's fleet stop, and only then a kill after the grace period (kb/Work PB2597, design 4.3);
-     BESIDE the unit, the LANDING DRIVER (landing_driver.py, kb/Work PB6580, design 4.9): `landing_driver.py ensure` as
+     on STOP also the loop's fleet stop, and only then a kill after the grace period (design 4.3);
+     BESIDE the unit, the LANDING DRIVER (landing_driver.py, design 4.9): `landing_driver.py ensure` as
      the unit starts and every -LandLaneSeconds, in the background and never fatal, starts the one detached driver when
      none runs; the driver runs the landing lane's tick (the merge watch, the train lane, the landings of every branch
-     WAITING TO LAND; kb/Work PB3103) and the REVIEW LANE's (`review_lane.py tick`, kb/Work PB3608: one read-only
+     WAITING TO LAND) and the REVIEW LANE's (`review_lane.py tick`: one read-only
      reviewer per branch WAITING FOR REVIEW and one finisher per FINDINGS or CONFLICT stop, at most -ReviewAgents at
      once, charged to the budget) back to back, again within 30 s while a path is in flight; the check runs for as
-     long as the supervisor lives, between units, through a budget hold and a failure backoff too (Step-Lane, kb/Work
-     PB3639), and the driver ends with this supervisor; and the PROGRESS line every -ProgressSeconds (progress.py, in
+     long as the supervisor lives, between units, through a budget hold and a failure backoff too (Step-Lane),
+     and the driver ends with this supervisor; and the PROGRESS line every -ProgressSeconds (progress.py, in
      the background: groups running, done and reviewed, landings, the oldest waiting item; each new stall posted once
      to the mailbox of the lane that dispatched its group), and past -UnitSoftMinutes the unit gets STOP-UNIT as at the context soft cap (the
      owner's hand-off at about 60 minutes; kb/Work PB3638)
   7. validate handoff.json against handoff.schema.json
   8. append one line to units.jsonl
-The Claude ACCOUNT the loop spends is a parameter (kb/Work PB2479; design section 2.1): -ConfigDir names its config dir,
+The Claude ACCOUNT the loop spends is a parameter (design section 2.1): -ConfigDir names its config dir,
 default the one account.py resolves from CLAUDE_CONFIG_DIR. The supervisor exports exactly that account to every child
 (CLAUDE_CONFIG_DIR set to the dir, or UNSET for the default account), finds the unit transcripts under that dir, and
 names the account in its log header and in every units.jsonl line.
@@ -51,7 +51,7 @@ or -ConfigDir names a config dir model_rules.json `accounts` does not know.
 .EXAMPLE
 pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -DryRun
 pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -MaxUnits 1 -Unit resume
-pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -Cluster PB2108 -DryRun
+pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -Cluster <lead> -DryRun
 pwsh -NoProfile -File scripts/orchestrator/orchestrate.ps1 -ConfigDir C:\Users\brent\.claude-acct2
 #>
 [CmdletBinding()]
@@ -63,7 +63,7 @@ param(
     [string]$ClaudeExe = 'claude',
     [string]$CoordDir = $(if ($env:COBOL_COORD_DIR) { $env:COBOL_COORD_DIR } else { 'E:\COBOL-coord' }),
     [string]$RepoDir = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),
-    # The context policy (kb/Work PB2597; design section 4.3 records the measurements behind both numbers).
+    # The context policy (design section 4.3 records the measurements behind both numbers).
     # SOFT cap: STOP-UNIT only, so the unit starts no new step and launches no fleet, and a fleet already running finishes.
     [int]$MaxContextTokens = 200000,
     # HARD cap: STOP-UNIT plus the loop's fleet stop, as for STOP; the grace-period kill applies only after this.
@@ -86,16 +86,16 @@ param(
     # The Claude account's config dir (default: account.py's resolution of CLAUDE_CONFIG_DIR, i.e. this process's account).
     [string]$ConfigDir = '',
     [int]$FastFailSeconds = 120,
-    # How long an idle choice waits before choosing again (the campaign-only steer with no ready note, kb/Work PB6570).
+    # How long an idle choice waits before choosing again (the campaign-only steer with no ready note).
     [int]$IdleSeconds = 600,
     [int]$IdleCloseSeconds = 20,
     [int]$CheckpointSeconds = 300,
-    # THE LANDING DRIVER (kb/Work PB6580, PB3639; design section 4.9): for as long as the supervisor lives, `landing_driver.py
+    # THE LANDING DRIVER (design section 4.9): for as long as the supervisor lives, `landing_driver.py
     # ensure` every this many seconds, in the background, and once as each unit starts: a dead driver is resumed within
     # this period. The driver's own cadence is its own (30 s while a path is in flight). 0 starts no driver (a branch then
     # lands only through an enqueue unit's own `land_lane.py tick`).
     [int]$LandLaneSeconds = 300,
-    # THE REVIEW LANE (kb/Work PB3608; design section 4.9.1): the most reviewers and finishers the lane runs at once, each
+    # THE REVIEW LANE (design section 4.9.1): the most reviewers and finishers the lane runs at once, each
     # a headless `claude -p --agent` session of its own, started by the landing driver's `review` step right after its
     # `land` step. 0 gives the driver no review step (the enqueue unit then ticks the lane once, as it ticks the landing lane).
     [int]$ReviewAgents = 3,
@@ -106,7 +106,7 @@ param(
     [double]$UnitSoftMinutes = 60,
     [int]$StartupTicks = 300,
     [int]$BackoffBaseSeconds = 60,
-    # THE LOOP ADOPTS LANDED CHANGES BY ITSELF (kb/Work PB2699; design section 4.10). The GitHub CLI adopt_main.py asks for
+    # THE LOOP ADOPTS LANDED CHANGES BY ITSELF (design section 4.10). The GitHub CLI adopt_main.py asks for
     # CI's state of origin/main (a test seam, like -ClaudeExe: the self-test names a fake).
     [string]$GhExe = 'gh',
     # What a restart carries over, so a supervisor that re-executes itself between units loses nothing (never set by hand):
@@ -139,16 +139,16 @@ $env:COBOL_COORD_DIR = $CoordDir
 $Lock = Join-Path $CoordDir 'orchestrate.lock'
 $StopFile = Join-Path $CoordDir 'STOP'
 $StopUnit = Join-Path $CoordDir 'STOP-UNIT'
-# The stop files are SCOPED (kb/Work PB2483; coord.py global_stop/fleet_stop; design section 4.6): the owner's GLOBAL stop
+# The stop files are SCOPED (coord.py global_stop/fleet_stop; design section 4.6): the owner's GLOBAL stop
 # stops every agent of every session, and the loop's FLEET stop only the agents this loop dispatched. The supervisor
-# creates only its own fleet stop; a shared scratch\STOP split another session's refuter on 2026-10-07.
+# creates only its own fleet stop; a shared scratch\STOP would stop another session's agents.
 $GlobalStop = Join-Path $CoordDir 'scratch/STOP'
 $FleetStop = Join-Path $CoordDir 'scratch/STOP-loop'
 $Handoff = Join-Path $CoordDir 'handoff.json'
 $LastHandoff = Join-Path $CoordDir 'handoff.last.json'
-# The operator's steer (steer.ps1, kb/Work PB2596; design section 4.8): wins the next choice, consumed when its unit starts.
+# The operator's steer (steer.ps1; design section 4.8): wins the next choice, consumed when its unit starts.
 $OperatorHandoff = Join-Path $CoordDir 'handoff.operator.json'
-# The operator's campaign-only steer (steer.ps1 -CampaignOnly; next_unit.py CAMPAIGN_ONLY reads it at every choice, kb/Work PB6570).
+# The operator's campaign-only steer (steer.ps1 -CampaignOnly; next_unit.py CAMPAIGN_ONLY reads it at every choice).
 $CampaignOnly = Join-Path $CoordDir 'campaign-only.json'
 $Steer = Join-Path $Here 'steer.ps1'
 $UnitsLog = Join-Path $CoordDir 'units.jsonl'
@@ -181,7 +181,7 @@ function Take-Lock {
 function Test-Stop { return (Test-Path $StopFile) -or (Test-Path $GlobalStop) }
 
 # Sleep until $until, waking every minute so STOP is honoured, and when the landing driver's check is due (the driver's lanes
-# spend no unit's tokens, so a budget hold or a failure backoff is no reason to leave a dead driver dead, kb/Work PB3639). Returns $false when STOP appeared.
+# spend no unit's tokens, so a budget hold or a failure backoff is no reason to leave a dead driver dead). Returns $false when STOP appeared.
 function Wait-Until([datetime]$until) {
     while ((Get-Date) -lt $until) {
         if (Test-Stop) { return $false }
@@ -239,9 +239,9 @@ function Start-PyBackground([string[]]$ArgList) {
     return @{ proc = $proc; out = $proc.StandardOutput.ReadToEndAsync(); err = $proc.StandardError.ReadToEndAsync() }
 }
 
-# THE PROGRESS LINE (kb/Work PB3638 defect 3; design section 4.3). The owner, 2026-10-24: "It's stupid to have work
-# running with no updates or progress for multiple hours." progress.py reads the dispatch ledger, the reports and the
-# landing records (no git, no GitHub), prints one PROGRESS line and a STALL line per item that stopped moving (kb/Work PB4944; an item past its size limit is only counted), and
+# THE PROGRESS LINE (design section 4.3). Work that runs with no update is surfaced, never silent:
+# progress.py reads the dispatch ledger, the reports and the
+# landing records (no git, no GitHub), prints one PROGRESS line and a STALL line per item that stopped moving (an item past its size limit is only counted), and
 # posts each new stall once to the mailbox of the lane that dispatched its group (--post: the unit's log is the message's ref), and records each running
 # group's run time in group_sizes.py's history, the planner's measure of a campaign's pace (--record). Background, one at
 # a time, never fatal, as the landing driver's check.
@@ -264,7 +264,7 @@ function Start-ProgressTick([string]$unit, [datetime]$started, [string]$ref) {
     catch { Say "progress line not started (the unit continues): $_" }
 }
 
-# THE LANDING DRIVER (kb/Work PB6579, PB6580; design section 4.9): ONE detached process, landing_driver.py, takes every path
+# THE LANDING DRIVER (kb/Work PB6579; design section 4.9): ONE detached process, landing_driver.py, takes every path
 # to main from READY to merged, running the landing lane's tick (the merge watch, the train lane's build, gate and release,
 # the landings) and the review lane's (the ONE reviewer or finisher of a branch) back to back, again within 30 s while a path
 # is in flight. The supervisor ticks no lane itself: a step waits for no supervisor timer. It only STARTS the driver when none
@@ -272,8 +272,8 @@ function Start-ProgressTick([string]$unit, [datetime]$started, [string]$ref) {
 # lanes' own on-disk state within one period. NEVER ON THE EVENT LOOP and NEVER FATAL: the call runs as a
 # background process, one at a time (one due while one runs is skipped), its lines said (all but "running"), a failure said
 # and the unit continuing. The driver is bound to THIS supervisor (the pid and started_at of $Lock): it ends once this process
-# exits or a restart's successor takes the lock, and the successor's own call starts one on the adopted code (review R1-1,
-# R1-3). -ReviewAgents 0 starts a driver with no review step; -LandLaneSeconds 0 starts none.
+# exits or a restart's successor takes the lock, and the successor's own call starts one on the adopted code.
+# -ReviewAgents 0 starts a driver with no review step; -LandLaneSeconds 0 starts none.
 $script:DriverCall = $null   # the background landing_driver.py ensure in flight: @{ proc; out; err }
 $script:LastDriverCall = [datetime]::MinValue
 
@@ -314,7 +314,7 @@ function Step-Lane([switch]$Now) {
     }
 }
 
-# THE LOOP ADOPTS LANDED CHANGES BY ITSELF (kb/Work PB2699; adopt_main.py owns the rule, design section 4.10). Between units,
+# THE LOOP ADOPTS LANDED CHANGES BY ITSELF (adopt_main.py owns the rule, design section 4.10). Between units,
 # when nothing runs, the checkout is fast-forwarded to origin/main once CI's run on it has succeeded. When that changed the
 # supervisor's own script, the supervisor restarts in place (below) so a landed process fix applies at the NEXT unit.
 function Invoke-AdoptMain {
@@ -410,7 +410,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
     # turn the process waits for background tasks only up to CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS (600 s), then
     # terminates them ("Background tasks still running after 600s; terminating": wave 1017's Workflow, 653 s). With stdin
     # open the session never enters that exit wait, and a finishing task's notification wakes the model (probed
-    # 2026-10-04 with the ceiling set to 5 s: turn ended at 6 s, task done and model woken at 30 s, session alive).
+    # with the ceiling set to 5 s: turn ended at 6 s, task done and model woken at 30 s, session alive).
     # The SUPERVISOR decides when the unit is over (idle, below), never the model's choice of words.
     $claudeArgs = @('-p', '--input-format', 'stream-json', '--model', $model, '--permission-mode', $PermissionMode,
         '--permission-prompts', 'none', '--output-format', 'stream-json', '--verbose', '--session-id', $sessionId)
@@ -444,8 +444,8 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
     $errTask = $proc.StandardError.ReadToEndAsync()
     # ⛔ NEVER WRITE THE PROMPT SYNCHRONOUSLY. The CLI writes a large `init` event to stdout BEFORE it reads stdin; once that
     # fills the stdout pipe it blocks until we read, and a synchronous write of a prompt larger than the stdin pipe buffer
-    # (about 4 KB: the wave prompt grew past it on 2026-10-04) blocks until it reads: a cross-pipe deadlock, found as a wave
-    # unit that sat two hours with a 0-byte log. The write is a task, and the read loop below starts at once.
+    # (about 4 KB: a wave prompt is larger) blocks until it reads: a cross-pipe deadlock that leaves a wave
+    # unit sitting idle with a 0-byte log. The write is a task, and the read loop below starts at once.
     $promptWrite = $proc.StandardInput.WriteLineAsync((@{ type = 'user'; message = @{ role = 'user'; content = $prompt } } | ConvertTo-Json -Compress -Depth 5))
     $startTicks = 0          # loop ticks (one per second waited) with no event at all: immune to the clock, unlike a timestamp
     $anyEvent = $false
@@ -556,7 +556,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
                 Start-ProgressTick $unit $unitStarted "$logBase.jsonl"
                 $lastProgress = Get-Date
             }
-            # THE CONTEXT POLICY (kb/Work PB2597; design section 4.3). Two levels, so a fleet the unit paid to launch is
+            # THE CONTEXT POLICY (design section 4.3). Two levels, so a fleet the unit paid to launch is
             # never thrown away for the unit's own size:
             #   soft  context > -MaxContextTokens: STOP-UNIT only. The unit starts no new step and launches no fleet
             #         (dispatch_guard.py refuses it); a fleet already running finishes and lands, then the unit hands off.
@@ -574,7 +574,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
                 Say "${why}: winding the unit and its fleet down (STOP-UNIT and the loop's fleet stop $FleetStop; agents checkpoint and return SPLIT, the unit hands off, the loop then ends if STOP is set)"
                 # The fleet stop FIRST: the unit acts on STOP-UNIT and then expects the fleet stop to exist (its dispatched
                 # agents must see it); written the other way round, a loaded host showed the unit STOP-UNIT alone
-                # (test_orchestrate_winddown 4f, train 1037t, 2026-10-08).
+                # (test_orchestrate_winddown 4f, train 1037t).
                 New-Item -ItemType File -Force -Path $FleetStop | Out-Null
                 New-Item -ItemType File -Force -Path $StopUnit | Out-Null
                 $stats.fleet_stop_sent = $true
@@ -633,7 +633,7 @@ if (-not (Take-Lock)) { exit 3 }
 $exitCode = 0
 $script:HandedOver = $false
 # A DRY RUN'S STEER lives in this run's own directory under THIS coordination directory, never in the machine-wide TEMP
-# (kb/Work PB2922; design section 4.8): a fixed TEMP name was seen by every other dry run on the host, and one that a killed
+# (design section 4.8): a fixed TEMP name was seen by every other dry run on the host, and one that a killed
 # dry run left behind (a process-tree kill skips the `finally` below) turned every later check of that name RED.
 $dryRunDir = $null
 try {
@@ -643,8 +643,8 @@ try {
         try { Remove-Item $stale.FullName -Recurse -Force; Say "reaped a killed dry run's directory $($stale.FullName)" }
         catch { Say "could not reap a killed dry run's directory $($stale.FullName): $($_.Exception.Message)" }
     }
-    # -Unit is the operator's steer for the first unit, written through steer.ps1 like any other (one steering path,
-    # kb/Work PB2596). A dry run writes it into its own directory and reads it from there: it must leave nothing behind.
+    # -Unit is the operator's steer for the first unit, written through steer.ps1 like any other (one steering path).
+    # A dry run writes it into its own directory and reads it from there: it must leave nothing behind.
     if ($Unit) {
         if ($DryRun) {
             $dryRunDir = Join-Path $CoordDir "scratch/dryrun-$PID"
@@ -681,7 +681,7 @@ try {
 
         # ADOPT what landed, between units: no unit runs now, so no tree a unit reads moves under it. The landing driver's
         # lane ticks run beside it whenever a path is in flight, so the adoption shares nothing a tick
-        # writes (kb/Work PB4046: CI merge-group runs 40918334805 and 40987962746 lost a fetch race, "cannot lock ref"): its
+        # writes (two fetches racing for one ref fail with "cannot lock ref"): its
         # fetch writes only adopt_main's own ref, and a checkout a tick holds busy is kept and said, never forced.
         if ($DryRun) { Say 'DRY RUN: would adopt origin/main here (adopt_main.py adopt) and restart if the supervisor changed' }
         else {
@@ -730,8 +730,8 @@ try {
         foreach ($lead in $Clusters) { $na += @('--cluster', $lead) }
         if ($Clusters.Count -and $WorkDir) { $na += @('--work', $WorkDir) }
         $choice = Invoke-Py $na | ConvertFrom-Json
-        # With -Cluster every choice carries each lead's lane state (`campaigns`) and the starved leads (`starved`,
-        # kb/Work PB2522): a landed lead's lane ends, and a ready note that waits through wave after wave is said aloud.
+        # With -Cluster every choice carries each lead's lane state (`campaigns`) and the starved leads (`starved`):
+        # a landed lead's lane ends, and a ready note that waits through wave after wave is said aloud.
         $campaigns = if ($choice.PSObject.Properties['campaigns']) { $choice.campaigns } else { $null }
         if ($campaigns) {
             foreach ($lead in @($Clusters)) {
@@ -752,14 +752,14 @@ try {
                 reason = "a campaign was named but no campaign lane runs$(if ($UnitCluster) { " for $UnitCluster" }) (no -Cluster, or its cluster landed): $($choice.reason)" }
             $UnitCluster = ''
             if (Test-Path $CampaignOnly) {
-                # kb/Work PB6570 review R1-1: the campaign-only steer froze the fix lane, so the rewrite never becomes a fix-lane
+                # the campaign-only steer freezes the fix lane, so the rewrite never becomes a fix-lane
                 # wave; the loop idles and says how to clear the pending steer.
                 $choice = [pscustomobject]@{ unit = 'idle'
                     reason = "a campaign was named but no campaign lane runs, and the campaign-only steer froze the fix lane: withdraw the steer (steer.ps1 -Withdraw) or end campaign only (steer.ps1 -EndCampaignOnly)" }
             }
         }
         if ($choice.unit -eq 'idle') {
-            # The operator's campaign-only steer (kb/Work PB6570, steer.ps1 -CampaignOnly): no campaign note is ready and the
+            # The operator's campaign-only steer (steer.ps1 -CampaignOnly): no campaign note is ready and the
             # fix lane is frozen, so no unit starts. The landing and review lanes tick through the wait (Wait-Until), so the
             # branches that will make a note ready keep moving; the next choice reads the register again.
             Say "idle: $($choice.reason); choosing again in $IdleSeconds s"
@@ -788,7 +788,7 @@ try {
         # loop's own: the owner's global stop is never the supervisor's to remove.
         Remove-Item $StopUnit, $FleetStop, (Join-Path $CoordDir 'milestones.jsonl'), (Join-Path $CoordDir 'checkpoint.json') -Force -ErrorAction SilentlyContinue
         # handoff.json is the RUNNING unit's file. One found here was written by no unit of this run (a hand edit: the
-        # operator's instruction of 2026-10-07 23:50 was deleted here in silence); it is archived and said, never deleted.
+        # operator's instruction deleted in silence would be lost); it is archived and said, never deleted.
         if (Test-Path $Handoff) {
             $orphan = "$logBase.handoff.orphan.json"
             Move-Item $Handoff $orphan -Force
@@ -843,7 +843,7 @@ try {
             exit_code = $r.exit; handoff_outcome = $outcome; next_unit = $(if ($h -and $h.PSObject.Properties['next_unit']) { $h.next_unit } else { $null })
             failed = $failed; log = "$logBase.jsonl" }
         # The campaign record next_unit.py reads back: whose turn a campaign was, and each lead's lane at this choice
-        # (the round-robin and the starvation measure, kb/Work PB2522).
+        # (the round-robin and the starvation measure).
         if ($UnitCluster) { $line['cluster'] = $UnitCluster }
         if ($campaigns) { $line['campaigns'] = $campaigns }
         foreach ($k in $r.stats.Keys) { $line[$k] = $r.stats[$k] }
@@ -857,13 +857,13 @@ try {
             # landing driver's lane ticks, whose survey fetches the shared remote-tracking ref; a failed fetch says "fetch failed".
             $ls = Invoke-Py @((Join-Path $Here 'ledger_state.py'), 'owed', '--repo', $RepoDir)
             # A lost fetch reads main's stamp from a stale ref: said whatever the answer, so a "current" read on old facts
-            # is never silent (review R3-1); an "owed" one carries it in the publish line below.
+            # is never silent; an "owed" one carries it in the publish line below.
             if ($ls -notmatch '^owed' -and $ls -match 'fetch failed') { Say "ledger check: $ls" }
             if ($ls -match '^owed') {
                 # $ls is read on origin/main, fetched; when it says the checkout is behind, the
                 # publisher fast-forwards it before rendering, and mark-published refuses until then.
                 Say "LEDGER PUBLISH OWED ($ls): render with gen_ledger.py (it writes $CoordDir\ledger.html and prints this account's artifact URL), publish it there, then ledger_state.py mark-published (--url the first time an account publishes)"
-                # The attended session of the account running the loop is woken by its mailbox (send --to account, kb/Work PB6094), not by this log: one open
+                # The attended session of the account running the loop is woken by its mailbox (send --to account), not by this log: one open
                 # `publish` message per stamp (--unless-pending), pointing at this unit's log.
                 $stampOwed = ($ls -split ' ')[1]
                 try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'account', '--from', 'loop',

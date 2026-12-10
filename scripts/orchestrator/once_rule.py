@@ -7,7 +7,7 @@ more, two words or more, whitespace collapsed, may not appear twice in one file)
 always writes. Both read the same sentences, so this module is the rule's ONE home: the unit, the test and the repair.
 
 A sentence is the text between the marks `. ! ? : ;` (a lone token is a path the spec names in two roles, never a rule:
-kb/Work PB4005, hence the two-word floor).
+hence the two-word floor).
 """
 from __future__ import annotations
 

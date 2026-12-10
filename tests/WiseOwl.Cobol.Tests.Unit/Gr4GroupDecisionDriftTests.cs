@@ -73,8 +73,8 @@ public sealed class Gr4GroupDecisionDriftTests
 
     private static string Src(params string[] path) => StripComments(File.ReadAllText(TestRepo.Src(path)));
 
-    /// <summary>⛔ A SENDER WHOSE USAGE HAS A REPRESENTATION OF ITS OWN SENDS THAT REPRESENTATION, NEVER ITS OPERAND TEXT
-    ///. <c>StorageImage.GroupMoveSender</c>'s non-field arm answers by the sender's usage, read through the one
+    /// <summary>⛔ A SENDER WHOSE USAGE HAS A REPRESENTATION OF ITS OWN SENDS THAT REPRESENTATION, NEVER ITS OPERAND TEXT.
+    /// <c>StorageImage.GroupMoveSender</c>'s non-field arm answers by the sender's usage, read through the one
     /// static-usage reader: national through <c>NatBytes</c> (UTF-16BE pairs), bit through <c>BitsPackAll</c> (packed bits) - the two usages whose storage image
     /// is not the '0'/'1' or one-character-a-position text <c>AsString</c> renders. A literal or function value that took the
     /// bare <c>AsString</c> arm deposited that text into a group (`MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` stored
