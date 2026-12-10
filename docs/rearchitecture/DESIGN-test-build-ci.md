@@ -1396,6 +1396,19 @@ only after its handle table is run down), and on POSIX it waits until no live me
 after the kill fails it loudly, naming the pid. A self-test that exits leaving processes of its tree running has them
 killed, and its output names them.
 
+⛔ **No process of a gate runs power-throttled** (kb/Work PB6992). Windows 11 applies EcoQoS (execution-speed throttling)
+to the processes of a session it judges background, which an agent's or the loop's session is, at any priority: measured on
+the 32-processor host at 8 % load, a busy child used 0.07 CPU-s a second at BelowNormal and 0.45 at Normal, against 0.99
+opted out; a running `audit_code_citations.py` 0.18 against 0.99. The opt-out is per process and a child does not inherit
+it (a grandchild of an opted-out child: 0.0). So `process_job` opts out the root of every ProcessJob before it resumes, and
+one sweep thread (`_Unthrottler`) opts out every later member of each held job as it appears; the gate, first thing,
+calls `process_job.unthrottle_tree`, which puts the gate process in a Job object that limits nothing (no kill on close,
+breakaway allowed) so the sweep reaches everything the gate starts, the build, the audits, the hosts and their orphans. A
+refusal is said on standard error, once per process, and changes nothing else: the opt-out decides how fast, never what a
+gate finds. The gate's `BelowNormal` priority stays: priority orders the gate behind interactive work, throttling only
+slowed it on an idle machine. `process_job.py --self-test` holds it (a root, a grandchild, the tree of `unthrottle_tree`,
+and a control child outside every job that reports throttling allowed).
+
 **Proof.** `self_tests.py --self-test` (`fleet_arms`) runs the phase from four CONCURRENT simulated gates over one planted
 repository: a full run records; the gates on the unchanged tree re-run nothing; a changed input (a file read through a name
 built at run time, which only the trace sees) re-runs exactly its self-test in every gate, at most the budget's two at a
