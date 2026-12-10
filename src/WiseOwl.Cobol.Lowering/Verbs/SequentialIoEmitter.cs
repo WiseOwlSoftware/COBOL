@@ -483,7 +483,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// (the length WRITTEN), GR15 (the length READ BACK) and GR16 a) (the INTO sending size) are three rules over
     /// the SAME data item, and they were re-spelling the same four-part pattern independently.</summary>
     public Place? VaryingDepending(FileModel file) =>
-        file is { Varying.DependingOperand: not null, VaryingDependingItem: { } d } ? places.Of(d) : null;
+        file is { Varying: { DependingOperand: not null } varying, VaryingDependingItem: { } d }
+            ? places.OccurrenceOf(d, varying.DependingSubscripts) : null;
 
     /// <summary>The record-length argument for a WRITE/REWRITE on a RECORD VARYING … DEPENDING file (ISO
     /// §2023:13.18.43.4 GR13a — the DEPENDING item's content names the record length), or null when the statement
