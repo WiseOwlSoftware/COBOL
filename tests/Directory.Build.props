@@ -8,7 +8,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <!--
-    ⛔ SERVER GC WITH A BOUNDED HEAP COUNT FOR EVERY TEST HOST (kb/Work PB2526, PB6988). The gate's legs compile thousands of
+    ⛔ SERVER GC WITH A BOUNDED HEAP COUNT FOR EVERY TEST HOST (kb/Work PB2526). The gate's legs compile thousands of
     COBOL programs on every core of one test host, and under the default WORKSTATION GC one heap suspends every allocating
     thread: a 32-thread compile probe spent 69 % of its wall in GC pauses. Server GC takes one heap per logical processor
     by default, and on a 32-processor host its 32 GC threads spin between collections: the Unit leg's same 46,193 cases
